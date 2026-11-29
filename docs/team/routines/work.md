@@ -20,7 +20,7 @@ CLAUDE.md · docs/team/SHIFT.md · docs/team/NORTH-STAR.md · HANDOFF.md · 집�
 
 ## PR
 - 제목 한국어 conventional. 본문 첫 줄 = 오답 검사와 결과, 그다음 `Closes #<n>`, 수락 기준 체크, 증거, 위험 등급.
-- 기록 3곳만(SHIFT 6장): HANDOFF 현재분 덮어쓰기(필요한 줄만), 갈림길이면 DECISIONS, `docs/daily/log.md` 한 줄.
+- 기록: 작업 PR은 **인계·`docs/daily/log.md`를 건드리지 않는다**(PR끼리 충돌 → CI가 아예 안 돌아 멈춤, 11-29). 갈림길이면 DECISIONS만. log 한 줄(날짜 | 라벨·한 일 | 보이는 곳 | 검증)은 PR 본문 끝 `log:` 줄에 쓰면 운영 루틴이 모아 적고, 인계는 계획 루틴이 갱신한다(D-1129-01).
 - `git status --short`로 의도한 파일만. 커밋 공저자 줄은 하네스 attribution 그대로.
 - 푸시 → `gh pr create --label review` → 카드 `review` 라벨(in-progress 제거) → 하트비트 `♥ HH:MM 종료 — PR #<p>`.
 - 머지는 리뷰 루틴이 한다. 이 run에서 머지하지 않는다.
