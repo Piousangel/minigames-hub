@@ -22,6 +22,11 @@ const TICK_MS = 130
 /** 죽은 칸을 보여 줄 시간 — 이 뒤에 결과 오버레이(reduced-motion이면 즉시). */
 export const DEATH_REVEAL_MS = 600
 
+/** 판 한 변: 가로폭(100%)과 남는 세로 높이 중 작은 쪽. 430px = 판 위(사이트 헤더·제목·GOAL·점수줄 ≈ 280) + 판 아래 D-pad 묶음(≈ 114)
+ * + 여유(≈ 36, GOAL 문구가 폰트 차이로 한 줄 더 접혀도 D-pad가 첫 화면 안). 390×844·1440은 100%/400px가 더 작아 그대로,
+ * 360×740만 328→310px로 줄어든다(CI 우분투 폰트에서 D-pad가 화면 밖으로 밀리던 #277 수정). 200px 바닥은 가로 모드 등 극단값 방지. */
+const BOARD_SIZE = 'min(100%, max(200px, calc(100svh - 430px)))'
+
 const STEP: Record<Dir, { x: number; y: number }> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -219,7 +224,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         hint={hint}
       >
-        <div className="aspect-square rounded-xl bg-garden-cream-shade" data-testid="snake-loading" />
+        <div className="mx-auto aspect-square rounded-xl bg-garden-cream-shade" style={{ width: BOARD_SIZE }} data-testid="snake-loading" />
       </GameShell>
     )
   }
@@ -251,11 +256,11 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       onToggleMute={toggleMuted}
       hint={hint}
     >
-      {/* w-full: 결과 패널이 판보다 길면 GameOverlay가 판 min-height를 늘린다 — 폭이 정해져 있지 않으면 aspect-square가
+      {/* 폭 고정(BOARD_SIZE): 결과 패널이 판보다 길면 GameOverlay가 판 min-height를 늘린다 — 폭이 정해져 있지 않으면 aspect-square가
           그 높이를 폭으로 옮겨 390에서 판이 418px로 넓어지고 페이지가 가로로 밀렸다(리마스터 전부터, #272에서 고침). */}
       <div
-        className="anim-board-in relative grid aspect-square w-full gap-px rounded-xl border-[3px] border-garden-ink bg-[#d9e8bd] p-1.5 shadow-garden-island"
-        style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GRID}, minmax(0, 1fr))` }}
+        className="anim-board-in relative mx-auto grid aspect-square gap-px rounded-xl border-[3px] border-garden-ink bg-[#d9e8bd] p-1.5 shadow-garden-island"
+        style={{ width: BOARD_SIZE, gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GRID}, minmax(0, 1fr))` }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         data-testid="snake-board"
