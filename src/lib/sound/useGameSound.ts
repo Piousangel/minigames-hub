@@ -61,7 +61,10 @@ function tone(
   osc.stop(t0 + duration + 0.02)
 }
 
-function render(ctx: AudioContext, master: AudioNode, name: SoundName) {
+/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 지금은 'eat'만 쓴다(Snake 연속 먹기, #272). */
+export type PlayOptions = { pitch?: number }
+
+function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1) {
   switch (name) {
     case 'move':
       tone(ctx, master, { freq: 180, type: 'triangle', duration: 0.06, gain: 0.5 })
@@ -71,7 +74,7 @@ function render(ctx: AudioContext, master: AudioNode, name: SoundName) {
       tone(ctx, master, { freq: 660, type: 'sine', start: 0.02, duration: 0.1, gain: 0.4 })
       break
     case 'eat':
-      tone(ctx, master, { freq: 520, glideTo: 760, type: 'square', duration: 0.09, gain: 0.5 })
+      tone(ctx, master, { freq: 520 * pitch, glideTo: 760 * pitch, type: 'square', duration: 0.09, gain: 0.5 })
       break
     case 'flag':
       tone(ctx, master, { freq: 440, type: 'square', duration: 0.05, gain: 0.4 })
@@ -119,7 +122,7 @@ export function useGameSound() {
     setMuted(value)
   }, [])
 
-  const play = useCallback((name: SoundName) => {
+  const play = useCallback((name: SoundName, opts?: PlayOptions) => {
     if (mutedRef.current) return
     let ctx = ctxRef.current
     if (!ctx) {
@@ -133,7 +136,7 @@ export function useGameSound() {
     }
     // Resume if the context was suspended by autoplay policy.
     if (ctx.state === 'suspended') void ctx.resume()
-    if (masterRef.current) render(ctx, masterRef.current, name)
+    if (masterRef.current) render(ctx, masterRef.current, name, opts?.pitch)
   }, [])
 
   const toggleMuted = useCallback(() => {
