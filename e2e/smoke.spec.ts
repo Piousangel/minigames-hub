@@ -67,6 +67,55 @@ test('snake: 시작 → 자동 전진 → 벽 충돌 게임오버', async ({ pag
   // 10칸 × 130ms ≈ 1.3초 뒤 벽 충돌이 결정론적으로 발생
   await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('score')).toBeVisible()
+  // 정원 지도(#272): 꽃 수 = 먹은 수(먹이가 가는 길에 놓이면 1일 수 있다 — 무작위)
+  const eaten = (await page.getByTestId('score').innerText()).replace(/\D/g, '')
+  await expect(page.getByTestId('snake-garden-map')).toHaveAttribute('data-blooms', eaten)
+})
+
+for (const vp of [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+]) {
+  test(`snake ${vp.width}×${vp.height}: 판 + D-pad 4버튼(≥44px)이 첫 화면 안, 결과가 떠도 가로 넘침 0 (#272)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    // 기록이 있으면 결과 패널에 '기록 차이'·리더보드 제출 칸이 붙어 판보다 길어진다 — 넘침이 나던 조건
+    await page.addInitScript(() => localStorage.setItem('best:snake', '12'))
+    await page.goto('/snake')
+    const board = page.getByTestId('snake-board')
+    await expect(board).toBeVisible()
+    const layoutW = () => board.evaluate((el) => (el as HTMLElement).offsetWidth) // 등장 scale 애니메이션과 무관한 폭
+    const w0 = await layoutW()
+    const b = (await board.boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    for (const name of ['Steer up', 'Steer left', 'Steer down', 'Steer right']) {
+      const r = (await page.getByRole('button', { name }).boundingBox())!
+      expect(r.width).toBeGreaterThanOrEqual(44)
+      expect(r.height).toBeGreaterThanOrEqual(44)
+      expect(r.y + r.height).toBeLessThanOrEqual(vp.height)
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    // 결과 패널이 판보다 길어도(리더보드 칸) 판이 옆으로 넓어지지 않는다 — 예전엔 390에서 418px로 밀렸다
+    await page.getByRole('button', { name: 'Steer up' }).tap()
+    await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 10_000 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await layoutW()).toBe(w0)
+    await ctx.close()
+  })
+}
+
+// 리뷰 ② #277: 판 높이 맞춤은 D-pad가 있는 모바일에만 — 데스크톱 노트북 높이에서도 판이 컨테이너 폭 그대로(리마스터 전과 같음)
+test('snake 1366×768 데스크톱: 판이 높이 때문에 줄지 않는다 (#277)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } })
+  const page = await ctx.newPage()
+  await page.goto('/snake')
+  const board = page.getByTestId('snake-board')
+  await expect(board).toBeVisible()
+  const [w, parentW] = await board.evaluate((el) => [(el as HTMLElement).offsetWidth, (el.parentElement as HTMLElement).clientWidth])
+  expect(w).toBeGreaterThanOrEqual(380)
+  expect(Math.abs(w - parentW)).toBeLessThanOrEqual(2)
+  await ctx.close()
 })
 
 test('minesweeper: 첫 클릭 → 안전 공개', async ({ page }) => {

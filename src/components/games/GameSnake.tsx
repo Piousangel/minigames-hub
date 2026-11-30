@@ -3,6 +3,8 @@
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { changeDir, GRID, newSnakeGame, tick, type Dir, type SnakeState } from '@/lib/games/snake/engine'
+import { eatPitch, growGarden, newGarden, type Garden } from '@/lib/games/snake/garden'
+import { GardenMap, SnakeApple, SnakeBud } from './SnakeGardenArt'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -20,6 +22,11 @@ const TICK_MS = 130
 /** 죽은 칸을 보여 줄 시간 — 이 뒤에 결과 오버레이(reduced-motion이면 즉시). */
 export const DEATH_REVEAL_MS = 600
 
+/** 판 한 변: 가로폭(100%)과 남는 세로 높이 중 작은 쪽. 430px = 판 위(사이트 헤더·제목·GOAL·점수줄 ≈ 280) + 판 아래 D-pad 묶음(≈ 114)
+ * + 여유(≈ 36, GOAL 문구가 폰트 차이로 한 줄 더 접혀도 D-pad가 첫 화면 안). 390×844·1440은 100%/400px가 더 작아 그대로,
+ * 360×740만 328→310px로 줄어든다(CI 우분투 폰트에서 D-pad가 화면 밖으로 밀리던 #277 수정). 200px 바닥은 가로 모드 등 극단값 방지. */
+// 판 크기는 globals.css `.snake-board`: 모바일(D-pad 있음)만 남는 세로 높이에 맞추고, sm 이상은 컨테이너 폭 그대로(리뷰 ② #277)
+
 const STEP: Record<Dir, { x: number; y: number }> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -36,7 +43,10 @@ const EYES: Record<Dir, { left: string; top: string }[]> = {
 
 export function GameSnake({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
-  const [state, setState] = useState<SnakeState | null>(null)
+  // 게임 상태 + 이번 판 정원(먹은 자리·연속 먹기 음 단계)을 한 상태로 — 한 틱에 같이 진행한다(메모리만, 저장 0).
+  const [run, setRun] = useState<{ game: SnakeState; garden: Garden } | null>(null)
+  const state = run?.game ?? null
+  const garden = run?.garden ?? null
   const [running, setRunning] = useState(false)
   const [best, setBest] = useState(0)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
@@ -48,7 +58,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   // 경신이 실제로 일어나는 지점에서 플래그를 세운다(GameTowerStack과 같은 방식).
   const newBestRef = useRef(false)
   const [newBest, setNewBest] = useState(false)
-  const { reducedRef } = useReducedMotion()
+  const { reduced, reducedRef } = useReducedMotion()
   // 죽는 순간 판을 바로 덮지 않는다: 충돌 칸이 깜빡이는 동안(DEATH_REVEAL_MS) 오버레이를 미룬다.
   const [overlayShown, setOverlayShown] = useState(false)
   const overlayTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -65,7 +75,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     clearOverlayTimer()
     setOverlayShown(false)
     setGulpAt(null)
-    setState(newSnakeGame(Math.random))
+    setRun({ game: newSnakeGame(Math.random), garden: newGarden() })
     setRunning(false)
     prevScore.current = 0
     prevOver.current = false
@@ -83,7 +93,15 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
 
   useEffect(() => {
     if (!running || over) return
-    const id = setInterval(() => setState((s) => (s && !s.over ? tick(s, Math.random) : s)), TICK_MS)
+    const id = setInterval(
+      () =>
+        setRun((r) => {
+          if (!r || r.game.over) return r
+          const game = tick(r.game, Math.random)
+          return { game, garden: growGarden(r.garden, r.game, game) }
+        }),
+      TICK_MS,
+    )
     return () => clearInterval(id)
   }, [running, over])
 
@@ -105,9 +123,10 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
 
   // Sound cues driven off state transitions.
   useEffect(() => {
-    if (!state) return
+    if (!state || !garden) return
     if (state.score > prevScore.current) {
-      play('eat')
+      // 연달아 먹으면 한 음씩 오른다(끊기면 처음 음). 음소거면 play가 아무것도 안 낸다.
+      play('eat', { pitch: eatPitch(garden.step) })
       setGulpAt(`${state.snake[0].x},${state.snake[0].y}`)
     } else {
       // 펄스는 먹은 그 틱에만. 남겨 두면 나중에 같은 칸을 지날 때 다시 재생된다.
@@ -131,11 +150,11 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       else overlayTimer.current = setTimeout(() => setOverlayShown(true), DEATH_REVEAL_MS)
     }
     prevOver.current = state.over
-  }, [state, play, storageKey, muted, reducedRef])
+  }, [state, garden, play, storageKey, muted, reducedRef])
 
   const steer = useCallback((dir: Dir) => {
     setRunning(true)
-    setState((s) => (s && !s.over ? changeDir(s, dir) : s))
+    setRun((r) => (r && !r.game.over ? { ...r, game: changeDir(r.game, dir) } : r))
   }, [])
 
   useEffect(() => {
@@ -205,7 +224,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         hint={hint}
       >
-        <div className="aspect-square rounded-xl bg-garden-cream-shade" data-testid="snake-loading" />
+        <div className="snake-board mx-auto aspect-square rounded-xl bg-garden-cream-shade" data-testid="snake-loading" />
       </GameShell>
     )
   }
@@ -218,6 +237,13 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   const crashKey = state.over && crash.x >= 0 && crash.x < GRID && crash.y >= 0 && crash.y < GRID ? `${crash.x},${crash.y}` : null
   const dying = state.over && !overlayShown
   const shortBy = best - state.score
+  // 먹은 자리 → 꽃 번호(같은 칸을 두 번 먹으면 나중 것). 뱀이 지나가는 동안은 몸에 가려졌다가 꼬리가 비키면 피어난다.
+  const blooms = garden?.blooms ?? []
+  const bloomAt = new Map<string, number>()
+  blooms.forEach((p, i) => bloomAt.set(`${p.x},${p.y}`, i))
+  const lawn = (x: number, y: number) => ((x + y) % 2 === 0 ? 'bg-[#eef5d6]' : 'bg-[#e6f0cc]')
+  // 몸통 셀 셰이딩: 아래 그늘 + 위 하이라이트(정원 틀의 2톤 면)
+  const shaded = 'shadow-[inset_0_-2px_0_rgb(58_36_16/0.28),inset_0_1.5px_0_rgb(255_250_240/0.35)]'
 
   return (
     <GameShell
@@ -230,8 +256,10 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       onToggleMute={toggleMuted}
       hint={hint}
     >
+      {/* 폭 고정(.snake-board): 결과 패널이 판보다 길면 GameOverlay가 판 min-height를 늘린다 — 폭이 정해져 있지 않으면 aspect-square가
+          그 높이를 폭으로 옮겨 390에서 판이 418px로 넓어지고 페이지가 가로로 밀렸다(리마스터 전부터, #272에서 고침). */}
       <div
-        className="anim-board-in relative grid aspect-square gap-px rounded-xl bg-garden-cream-shade p-2"
+        className="snake-board anim-board-in relative mx-auto grid aspect-square gap-px rounded-xl border-[3px] border-garden-ink bg-[#d9e8bd] p-1.5 shadow-garden-island"
         style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GRID}, minmax(0, 1fr))` }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -250,7 +278,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
                 key={i}
                 data-testid="snake-head"
                 data-dir={state.dir}
-                className={`relative rounded-[4px] ${state.over ? 'bg-garden-danger-text' : 'bg-garden-leaf-text'} ${
+                className={`relative z-[1] rounded-[4px] ${shaded} ${state.over ? 'bg-garden-danger-text' : 'bg-garden-leaf-text'} ${
                   dying ? 'anim-snake-blink' : !state.over && gulpAt === key ? 'anim-snake-gulp' : ''
                 }`}
               >
@@ -268,18 +296,29 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
             )
           }
           const crashed = key === crashKey
+          if (kind === 'body') {
+            return (
+              <div
+                key={i}
+                data-testid={crashed ? 'snake-crash' : undefined}
+                className={`rounded-[3px] bg-garden-leaf-deep ${shaded} ${crashed ? `ring-[3px] ring-inset ring-garden-ink ${dying ? 'anim-snake-blink' : ''}` : ''}`}
+              />
+            )
+          }
+          if (isFood) {
+            return (
+              <div key={i} data-testid="snake-food" className={`anim-pop relative z-[1] rounded-[2px] ${lawn(x, y)}`}>
+                <span className="absolute -inset-[12%]">
+                  <SnakeApple />
+                </span>
+              </div>
+            )
+          }
+          const b = bloomAt.get(key)
           return (
-            <div
-              key={i}
-              data-testid={crashed ? 'snake-crash' : undefined}
-              className={
-                kind === 'body'
-                  ? `rounded-[3px] bg-garden-leaf-deep ${crashed ? `ring-[3px] ring-inset ring-garden-ink ${dying ? 'anim-snake-blink' : ''}` : ''}`
-                  : isFood
-                    ? 'anim-pop rounded-full border-2 border-garden-ink bg-[radial-gradient(circle_at_35%_35%,var(--garden-apricot)_0%,var(--garden-apricot)_30%,var(--garden-coral)_75%)]'
-                    : 'rounded-[2px] bg-garden-cream-2'
-              }
-            />
+            <div key={i} className={`flex items-center justify-center rounded-[2px] ${lawn(x, y)}`}>
+              {b !== undefined && <SnakeBud palette={b} fresh={!reduced} testId="snake-bud" />}
+            </div>
           )
         })}
         <GameOverlay
@@ -288,21 +327,30 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
           title={newBest ? 'New best!' : 'Game over'}
           testId="game-over"
           tone="cozy"
+          compact
         >
-          <p className="font-semibold tabular-nums">
-            Score: {state.score} · Best: {best}
-            {/* 같은 줄에 붙여 390에서 시트가 판보다 커지지 않게 한다 */}
-            {!newBest && shortBy > 0 && (
-              <span data-testid="snake-short-of-best" className="block text-sm font-bold text-garden-coral-text">
-                {shortBy} short of your best
-              </span>
-            )}
-            {!newBest && shortBy === 0 && state.score > 0 && (
-              <span data-testid="snake-short-of-best" className="block text-sm font-bold text-garden-coral-text">
-                Tied your best!
-              </span>
-            )}
-          </p>
+          {/* 정원 지도: 이번 판 먹은 자리마다 꽃. 점수 줄과 한 줄(가로)로 묶어 390 판(≈358px) 안에 든다. */}
+          <div className="flex items-center gap-3 text-left">
+            <GardenMap blooms={blooms} trail={state.snake} animate={!reduced} size={112} />
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="text-sm font-bold text-garden-leaf-text" data-testid="snake-garden-caption">
+                {blooms.length === 0 ? 'Eat to plant a flower' : `Your garden · ${blooms.length} ${blooms.length === 1 ? 'flower' : 'flowers'}`}
+              </p>
+              <p className="font-semibold tabular-nums">
+                Score: {state.score} · Best: {best}
+                {!newBest && shortBy > 0 && (
+                  <span data-testid="snake-short-of-best" className="block text-sm font-bold text-garden-coral-text">
+                    {shortBy} short of your best
+                  </span>
+                )}
+                {!newBest && shortBy === 0 && state.score > 0 && (
+                  <span data-testid="snake-short-of-best" className="block text-sm font-bold text-garden-coral-text">
+                    Tied your best!
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={restart}

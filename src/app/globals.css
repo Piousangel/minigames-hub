@@ -409,6 +409,23 @@ body {
 .anim-snake-blink {
   animation: snake-blink 150ms steps(2, jump-none) 4;
 }
+/* Snake 정원(#272): 먹은 자리 꽃이 피어난다 — 판 위 꽃·결과 정원 지도 공용(SVG <g>도 제 상자 기준으로 돈다) */
+@keyframes snake-bloom {
+  0% {
+    transform: scale(0) rotate(-40deg);
+  }
+  70% {
+    transform: scale(1.15) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.anim-bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snake-bloom 420ms var(--ease-pop) both;
+}
 
 /* Mismatch: a gentle horizontal shake before the cards flip back. */
 @keyframes juice-shake {
@@ -547,6 +564,7 @@ body {
   .anim-shake,
   .anim-snake-gulp,
   .anim-snake-blink,
+  .anim-bloom,
   .anim-char-ok,
   .btn-press {
     animation: none !important;
@@ -1117,3 +1135,7 @@ main[data-world='garden'] [data-testid='objective'] .text-border {
 main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
   background-color: color-mix(in srgb, var(--garden-ink) 20%, transparent);
 }
+
+/* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */
+.snake-board { width: min(100%, max(200px, calc(100svh - 430px))); }
+@media (min-width: 640px) { .snake-board { width: 100%; } }
