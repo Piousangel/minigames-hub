@@ -164,6 +164,66 @@ test('memory: 두 장 뒤집기 → moves 1', async ({ page }) => {
   await expect(page.getByTestId('moves')).toHaveText('1')
 })
 
+// #280 정원 기억 리마스터: Math.random=0이면 배치가 [1..7,0,1..7,0] → 쌍은 (i, i+8). 기존 Best 14를 심어 결과에 기록 비교 줄이 붙게 한다.
+const memoryInit = () => {
+  localStorage.setItem('best:memory-game', '14')
+  Math.random = () => 0
+}
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`memory ${vp.width}×${vp.height}: 판이 첫 화면 안, 꽃길 연속·꽃다발, 결과가 떠도 가로 넘침 0 (#280)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await page.addInitScript(memoryInit)
+    await page.goto('/memory-game')
+    const board = page.getByTestId('memory-board')
+    await expect(board).toBeVisible()
+    await expect(page.getByTestId('best')).toHaveText('14') // 기존 저장값 그대로 읽음
+    const layoutW = () => board.evaluate((el) => (el as HTMLElement).offsetWidth)
+    const w0 = await layoutW()
+    const b = (await board.boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const cards = page.getByTestId('memory-card')
+    await expect(cards.first().locator('svg[data-art]')).toHaveCount(1)
+    for (let i = 0; i < 8; i++) {
+      await cards.nth(i).tap()
+      await cards.nth(i + 8).tap()
+      if (i === 2) await expect(page.getByTestId('memory-streak')).toHaveText(/Bloom streak ×3/)
+    }
+    await expect(page.getByTestId('game-over')).toBeVisible()
+    await expect(page.getByTestId('memory-bouquet').locator('[data-kind]')).toHaveCount(8)
+    await expect(page.getByTestId('memory-result')).toContainText('Longest streak 8')
+    expect(await page.evaluate(() => localStorage.getItem('best:memory-game'))).toBe('8')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await layoutW()).toBe(w0)
+    await ctx.close()
+  })
+}
+
+// #277 교훈: 데스크톱 판 크기 불변 — 리마스터 전 1366×768·1440×900 모두 400px(컨테이너 폭)
+for (const vp of [
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test(`memory ${vp.width}×${vp.height} 데스크톱: 판 폭 400px 그대로·가로 넘침 0 (#280)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp })
+    const page = await ctx.newPage()
+    await page.addInitScript(memoryInit)
+    await page.goto('/memory-game')
+    const board = page.getByTestId('memory-board')
+    await expect(board).toBeVisible()
+    const [w, parentW] = await board.evaluate((el) => [(el as HTMLElement).offsetWidth, (el.parentElement as HTMLElement).clientWidth])
+    expect(w).toBe(400)
+    expect(Math.abs(w - parentW)).toBeLessThanOrEqual(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
 test('typing: 입력 시작 → 타이머 동작 + WPM 표시', async ({ page }) => {
   await page.goto('/typing-test')
   const input = page.getByTestId('typing-input')

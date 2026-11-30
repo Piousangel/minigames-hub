@@ -380,6 +380,63 @@ body {
 .anim-match {
   animation: juice-match var(--dur-med) var(--ease-pop);
 }
+/* Memory 정원 기억(#280): 흙 화단 판 · 잎 카드 뒷면 · 꽃길 칩 · 꽃다발 — 색은 여기 한 곳(게임 파일 하드코딩 색 상한, gardenRollout.test) */
+.memory-bed {
+  --memory-leaf-ink: #2f5a2b;
+  border-color: #3a2410;
+  background: linear-gradient(170deg, #6b4a2e, #4f331c);
+  box-shadow: inset 0 2px 0 rgba(255, 236, 200, 0.15);
+}
+.memory-leaf {
+  border-color: var(--memory-leaf-ink);
+  background: linear-gradient(155deg, #76b45e, #4c8a40);
+  color: #fff3dc;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+.memory-leaf:hover {
+  background: linear-gradient(155deg, #82c068, #559847);
+}
+.memory-streak-chip {
+  border-color: #5b3a1e;
+  background: #fff3dc;
+  color: #5b3a1e;
+}
+.memory-bouquet-flower {
+  background: #fff8ea;
+  box-shadow: 0 1px 0 #c9a46a;
+}
+.memory-longest {
+  color: #a0561b;
+}
+/* Memory 정원 기억(#280): 맞힌 카드 둘레로 꽃잎 고리가 한 번 퍼진다. 기본 opacity 0 — 모션 줄이기면 아예 안 보임 */
+.memory-bloom {
+  position: absolute;
+  inset: -3px;
+  border-radius: 0.6rem;
+  pointer-events: none;
+  opacity: 0;
+  border: 3px dotted #f8cf4a;
+  box-shadow: 0 0 0 3px rgba(248, 207, 74, 0.35);
+  animation: memory-bloom 620ms ease-out;
+}
+@keyframes memory-bloom {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+/* 결과 꽃다발: 맞힌 순서대로 한 송이씩(지연은 인라인 style) */
+.memory-bouquet-flower {
+  animation: snake-bloom 380ms var(--ease-pop) both;
+}
+/* 꽃길 연속 칩: 단계가 오를 때마다(key 변경) 한 번 통통 */
+.memory-streak-chip {
+  animation: juice-match var(--dur-med) var(--ease-pop);
+}
 
 /* Snake: 먹은 직후 머리 한 번 부풀기(한 틱 130ms 안에 끝나야 다음 칸으로 안 끌려간다) */
 @keyframes snake-gulp {
@@ -565,6 +622,9 @@ body {
   .anim-snake-gulp,
   .anim-snake-blink,
   .anim-bloom,
+  .memory-bloom,
+  .memory-bouquet-flower,
+  .memory-streak-chip,
   .anim-char-ok,
   .btn-press {
     animation: none !important;

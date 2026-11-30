@@ -61,7 +61,7 @@ function tone(
   osc.stop(t0 + duration + 0.02)
 }
 
-/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 지금은 'eat'만 쓴다(Snake 연속 먹기, #272). */
+/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 'eat'(Snake 연속 먹기, #272)·'match'(Memory 꽃길 연속, #280). */
 export type PlayOptions = { pitch?: number }
 
 function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1) {
@@ -89,8 +89,8 @@ function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1
       break
     case 'match': {
       // A pleasant two-note chime when a pair locks in.
-      tone(ctx, master, { freq: 587.33, type: 'triangle', duration: 0.16, gain: 0.6 })
-      tone(ctx, master, { freq: 880, type: 'sine', start: 0.06, duration: 0.2, gain: 0.5 })
+      tone(ctx, master, { freq: 587.33 * pitch, type: 'triangle', duration: 0.16, gain: 0.6 })
+      tone(ctx, master, { freq: 880 * pitch, type: 'sine', start: 0.06, duration: 0.2, gain: 0.5 })
       break
     }
     case 'mismatch':
