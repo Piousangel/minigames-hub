@@ -105,6 +105,19 @@ for (const vp of [
   })
 }
 
+// 리뷰 ② #277: 판 높이 맞춤은 D-pad가 있는 모바일에만 — 데스크톱 노트북 높이에서도 판이 컨테이너 폭 그대로(리마스터 전과 같음)
+test('snake 1366×768 데스크톱: 판이 높이 때문에 줄지 않는다 (#277)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } })
+  const page = await ctx.newPage()
+  await page.goto('/snake')
+  const board = page.getByTestId('snake-board')
+  await expect(board).toBeVisible()
+  const [w, parentW] = await board.evaluate((el) => [(el as HTMLElement).offsetWidth, (el.parentElement as HTMLElement).clientWidth])
+  expect(w).toBeGreaterThanOrEqual(380)
+  expect(Math.abs(w - parentW)).toBeLessThanOrEqual(2)
+  await ctx.close()
+})
+
 test('minesweeper: 첫 클릭 → 안전 공개', async ({ page }) => {
   await page.goto('/minesweeper')
   await expect(page.getByTestId('ms-board')).toBeVisible()

@@ -1135,3 +1135,7 @@ main[data-world='garden'] [data-testid='objective'] .text-border {
 main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
   background-color: color-mix(in srgb, var(--garden-ink) 20%, transparent);
 }
+
+/* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */
+.snake-board { width: min(100%, max(200px, calc(100svh - 430px))); }
+@media (min-width: 640px) { .snake-board { width: 100%; } }
