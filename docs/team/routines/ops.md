@@ -22,3 +22,4 @@ CLAUDE.md · docs/team/SHIFT.md · docs/team/OPS.md · docs/team/NORTH-STAR.md 2
 
 ## 마지막 출력 (3줄)
 Slack 게시 여부 / 올린 결정 ID / 기록 PR
+- log 모으기(D-1129-01): 오늘 머지된 PR 본문의 `log:` 줄을 `docs/daily/log.md`에 옮겨 적는 문서 PR 1개(인계는 손대지 않음) → CI 초록이면 squash 머지.
