@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- 꽃담 정원 G3-3 시안 v3(#279). 코드 렌더 시안 — 판 배치·수는 엔진 generateHop(141)·HOP_PROTO_PUZZLES[0]·legalMoves로 확인.
+     v2(G3-2, 6.4) 대비: ① 시범·실제 판 모두 '울타리 방향 = 누른 곳에서 끈 방향' 한 규칙 ② 1단계 뛰기(탭) 화면 + 탭/끌기 문턱
+     ③ 돌담+덩굴 판 테두리·칸 질감 2종·아래 정원 띠 ④ 변 가운데 작은 손잡이(꽃·잡초 안 가림) ⑤ 안내는 판 밖 안내 줄.
+     보라 점선 상자(SPEC NOTE)는 제품 화면이 아니라 시안 주석이다.
+     렌더: Playwright로 mockup.html?s=a|b|c 를 852×920 · deviceScaleFactor 2 · JPEG 82 전체 캡처 → g3-3-{a,b,c}.jpg -->
+<html lang="en"><head><meta charset="utf-8"><title>Fence Garden G3-3 mockup</title>
+<style>
+:root{--paper:#fffaf0;--cream:#fff3dc;--shade:#f3d9aa;--ink:#5b3a1e;--inks:#7a5636;--inkd:#3a2410;--sun:#ffc933;--coral:#e8643f;--leaf:#7cc26a;--leafd:#4f8a3c;--leaft:#2f6b4f;--danger:#ff5a4a;--sky:#cfeeff;--skyd:#3d8fc4;--note:#7a4bd6}
+*{box-sizing:border-box}body{margin:0;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#e9dcc4}
+.row{display:flex;gap:24px;padding:24px;align-items:flex-start}
+.phone{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;outline:2px solid #0002;background:linear-gradient(180deg,#ff9d7a 0,#ffc6a0 120px,var(--paper) 260px)}
+.cap{font:700 15px/1.3 system-ui;color:#3a2410;margin:0 0 8px 4px;width:390px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px}
+.title{font-weight:900;font-size:22px}.title small{display:block;font-weight:700;font-size:12px;color:var(--inks)}
+.pill{background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--inkd)}
+.turns{display:flex;gap:5px;align-items:center;padding:4px 16px 0}
+.seed{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--cream)}
+.seed.on{background:var(--leaf)}.seed.over{border-style:dashed}.seed.on.over{background:#ffb27a;border-style:solid}
+.turns span{font-weight:800;font-size:14px;margin-left:6px}
+.legend{font-weight:700;font-size:11px;color:var(--inks);padding:2px 16px 0 16px}
+.guide{display:flex;align-items:center;gap:8px;margin:8px 16px 8px;min-height:40px;font-weight:800;font-size:15px;line-height:1.25}
+.guide .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.guide .n.sky{background:var(--sky)}
+.guide em{font-style:normal;font-weight:700;color:var(--inks);font-size:13px;display:block}
+.board{margin:0 11px;width:368px;height:368px;position:relative}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.btn{min-width:110px;height:48px;border-radius:14px;border:2.5px solid var(--ink);background:var(--cream);font-weight:900;font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--inkd);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.main{background:var(--sun);min-width:160px}
+.note{position:absolute;left:12px;right:12px;border:2px dashed var(--note);border-radius:12px;background:#f4eeff;color:#3d2470;font:600 12px/1.4 system-ui;padding:6px 9px;z-index:3}
+.note b{color:var(--note)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--cream);border-top:3px solid var(--ink);border-radius:24px 24px 0 0;padding:16px 16px 26px;z-index:4}
+.sheet h2{margin:0;font-size:24px;font-weight:900}
+.big{font-size:44px;font-weight:900;color:var(--coral);line-height:1}
+.share{font:700 14px/1.45 ui-monospace,Menlo,monospace;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;white-space:pre}
+.band{position:absolute;left:0;right:0;bottom:0;height:190px}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 0}
+.dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:var(--cream)}.dots i.on{background:var(--sun);width:22px;border-radius:6px}
+</style></head><body>
+<script>
+// ---- 판 데이터(엔진에서 옮김, 좌표는 edgeSegment: x=열, y=행) ----
+const N=5, C=68, F=14 // F = 판 테두리(돌담) 두께
+const SEED141={start:6,flowers:[20],weeds:[14,16],fixed:[[2,1,3,1],[0,2,1,2],[2,4,3,4],[3,2,3,3]]}
+const P1={start:12,flowers:[0,10,20],weeds:[4,14,24],fixed:[[3,0,3,1],[3,1,3,2],[3,3,3,4],[3,4,3,5]],gap:[3,2,3,3]}
+// reachable()(HOP_MAX 2) 결과 — 엔진 출력 그대로
+const REACH141=[0,1,2,5,6,7,8,10,11,12], REACHP1=[2,6,7,8,10,11,12,13,16,17,18,22]
+const ART='../../../../public/art/'
+const B=F+N*C+F
+const px=x=>F+x*C, cx=c=>F+(c%N)*C+C/2, cy=c=>F+Math.floor(c/N)*C+C/2
+function leaf(x,y,a,s=1){return `<ellipse cx="${x}" cy="${y}" rx="${6*s}" ry="${3.4*s}" transform="rotate(${a} ${x} ${y})" fill="#7cc26a" stroke="#4f8a3c" stroke-width="1.5"/>`}
+function bloom(x,y,r=4.5,col='#ff9d7a'){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#5b3a1e" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r/3}" fill="#ffc933"/>`}
+// 판 테두리: 돌담(돌 크기·색 흔들기) + 왼위·오른아래 모서리에서 뻗는 덩굴
+function frame(){
+  let s=`<rect x="1.5" y="1.5" width="${B-3}" height="${B-3}" rx="20" fill="#bdb49c" stroke="#5b3a1e" stroke-width="3"/>`
+  const stones=(x0,y0,len,horiz,seed)=>{let t=0,i=0,o='';while(t<len-4){const w=18+((seed+i*7)%4)*4,ww=Math.min(w,len-t);const x=horiz?x0+t:x0,y=horiz?y0:y0+t,W=horiz?ww-2:F-4,H=horiz?F-4:ww-2
+      o+=`<rect x="${x+1}" y="${y+2}" width="${W}" height="${H}" rx="4" fill="${['#d8cfb6','#cbc3aa','#e2dac3'][(seed+i)%3]}" stroke="#5b3a1e" stroke-width="1.4"/>`;t+=ww;i++}return o}
+  s+=stones(10,0,B-20,true,1)+stones(10,B-F,B-20,true,2)+stones(0,10,B-20,false,3)+stones(B-F,10,B-20,false,4)
+  s+=`<rect x="${F-1}" y="${F-1}" width="${N*C+2}" height="${N*C+2}" rx="6" fill="none" stroke="#5b3a1e" stroke-width="2.5"/>`
+  // 덩굴: 왼위 모서리 → 위·왼으로, 오른아래 모서리 → 아래·오른으로
+  const vine=(d)=>`<path d="${d}" stroke="#4f8a3c" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  s+=vine(`M6 6 C40 2 60 12 96 6 S150 2 170 8`)+vine(`M6 6 C2 40 12 60 6 96 S2 140 8 160`)
+  s+=vine(`M${B-6} ${B-6} C${B-40} ${B-2} ${B-60} ${B-12} ${B-96} ${B-6} S${B-150} ${B-2} ${B-170} ${B-8}`)+vine(`M${B-6} ${B-6} C${B-2} ${B-40} ${B-12} ${B-60} ${B-6} ${B-96} S${B-2} ${B-140} ${B-8} ${B-160}`)
+  for(const [x,y,a] of [[30,5,-20],[64,9,25],[110,4,-15],[150,7,20],[5,34,70],[9,72,110],[4,118,60],[7,148,120]]) s+=leaf(x,y,a,1.1)+leaf(B-x,B-y,a+180,1.1)
+  s+=bloom(18,18,6)+bloom(88,6,4.2,'#ffc6e0')+bloom(6,92,4.2)+bloom(B-18,B-18,6,'#ffc6e0')+bloom(B-88,B-6,4.2)+bloom(B-6,B-92,4.2,'#ffc6e0')
+  return s}
+// 칸 질감 2종: 풀밭 칸(연두 + 풀 한 줌) / 흙 칸(크림 + 흙 점). 바둑판으로 번갈아
+function cells(o={}){
+  let s=''
+  for(let c=0;c<N*N;c++){const x=F+(c%N)*C,y=F+Math.floor(c/N)*C,grass=((c%N)+Math.floor(c/N))%2===0,k=(c*7)%5
+    let fill=grass?'#e4efc0':'#f8ebcb'
+    if(o.mine&&o.mine.includes(c)) fill='#cfe8a8'
+    if(o.bad&&o.bad.includes(c)) fill='#ffd6cc'
+    s+=`<rect x="${x+1}" y="${y+1}" width="${C-2}" height="${C-2}" rx="8" fill="${fill}"/>`
+    s+= grass
+      ? `<path d="M${x+11+k*3} ${y+C-10} q-2 -7 -5 -9 M${x+12+k*3} ${y+C-10} q1 -8 0 -11 M${x+13+k*3} ${y+C-10} q3 -6 6 -8 M${x+C-14-k} ${y+18} q-1 -5 -3 -6 M${x+C-13-k} ${y+18} q2 -5 4 -6" stroke="#8fbf6a" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="${x+C-15-k*2}" cy="${y+15+k}" r="1.8" fill="#dcc58f"/><circle cx="${x+C-25}" cy="${y+22+k*2}" r="1.3" fill="#dcc58f"/><circle cx="${x+14+k}" cy="${y+C-14}" r="1.5" fill="#dcc58f"/><path d="M${x+10} ${y+C-22} q6 -3 12 0" stroke="#e3cf9f" stroke-width="1.5" fill="none"/>`}
+  if(o.reach) for(const c of o.reach){const x=F+(c%N)*C,y=F+Math.floor(c/N)*C
+    s+=`<rect x="${x+4}" y="${y+4}" width="${C-8}" height="${C-8}" rx="10" fill="#cfeeff" fill-opacity=".85" stroke="#3d8fc4" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+  return s}
+function fence([x1,y1,x2,y2],kind){
+  const X1=px(x1),Y1=px(y1),X2=px(x2),Y2=px(y2),h=y1===y2
+  if(kind==='fixed'){let s=''
+    for(let i=0;i<3;i++){const t=(i+.5)/3,x=X1+(X2-X1)*t,y=Y1+(Y2-Y1)*t,w=h?21:13,hh=h?13:21,j=(i%2?1:-1)*1.5
+      s+=`<path d="M${x-w/2+3} ${y-hh/2+j} Q${x} ${y-hh/2-3+j} ${x+w/2-2} ${y-hh/2+1} Q${x+w/2+2} ${y} ${x+w/2-2} ${y+hh/2-1} Q${x} ${y+hh/2+3} ${x-w/2+2} ${y+hh/2} Q${x-w/2-2} ${y} ${x-w/2+3} ${y-hh/2+j}Z" fill="${i%2?'#d8cfb6':'#c9c2ad'}" stroke="#5b3a1e" stroke-width="2"/>`}
+    return s}
+  const col=kind==='preview'?'#ffc933':'#b07a45'
+  let s=`<line x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}" stroke="#5b3a1e" stroke-width="${kind==='preview'?14:11}" stroke-linecap="round"/><line x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}" stroke="${col}" stroke-width="${kind==='preview'?9:6.5}" stroke-linecap="round"/>`
+  for(const [X,Y] of [[X1,Y1],[X2,Y2]]) s+=`<circle cx="${X}" cy="${Y}" r="6" fill="${col}" stroke="#5b3a1e" stroke-width="2"/>`
+  if(kind!=='preview'){for(let i=0;i<4;i++){const t=.2+i*.2,x=X1+(X2-X1)*t,y=Y1+(Y2-Y1)*t,a=(h?(i%2?30:-30):(i%2?60:120)),o=(i%2?1:-1)*5;s+=leaf(h?x:x+o,h?y+o:y,a)}
+    s+=bloom((X1+X2)/2,(Y1+Y2)/2,4.2)}
+  return s}
+// 변 가운데 작은 손잡이(r 7): 칸 안쪽 그림(꽃·잡초)을 가리지 않는다. 막힌 변·테두리 변은 그리지 않는다.
+function handles(pos,open,pick){let s=''
+  const r=Math.floor(pos/N),c=pos%N,mid={up:[cx(pos),px(r)],right:[px(c+1),cy(pos)],down:[cx(pos),px(r+1)],left:[px(c),cy(pos)]}
+  for(const k of open){const [x,y]=mid[k],on=k===pick
+    s+=`<circle cx="${x}" cy="${y}" r="${on?9:7}" fill="${on?'#ffc933':'#fff3dc'}" stroke="#5b3a1e" stroke-width="2.2"/>`}
+  return s}
+function dashedSide(pos,k){const r=Math.floor(pos/N),c=pos%N
+  const seg={up:[c,r,c+1,r],right:[c+1,r,c+1,r+1],down:[c,r+1,c+1,r+1],left:[c,r,c,r+1]}[k]
+  return `<line x1="${px(seg[0])}" y1="${px(seg[1])}" x2="${px(seg[2])}" y2="${px(seg[3])}" stroke="#5b3a1e" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" opacity=".55"/>`}
+function sprites(b,pos,face='wave'){let s=''
+  const badge=f=>`<circle cx="${cx(f)+20}" cy="${cy(f)-20}" r="14" fill="#fff3dc" stroke="#5b3a1e" stroke-width="2"/><image href="${ART}plop-flower.webp" x="${cx(f)+8}" y="${cy(f)-33}" width="24" height="26"/>`
+  for(const f of b.flowers) if(f!==pos) s+=`<image href="${ART}plop-flower.webp" x="${cx(f)-24}" y="${cy(f)-26}" width="48" height="52"/>`
+  for(const w of b.weeds) s+=`<image href="${ART}bramble.webp" x="${cx(w)-26}" y="${cy(w)-26}" width="52" height="52"/>`
+  s+=`<ellipse cx="${cx(pos)}" cy="${cy(pos)+25}" rx="20" ry="5" fill="#3a241033"/><image href="${ART}mallang-${face}.webp" x="${cx(pos)-27}" y="${cy(pos)-30}" width="54" height="58"/>`
+  for(const f of b.flowers) if(f===pos) s+=badge(f)
+  return s}
+// 손가락: 닿은 점 + 문턱 고리(12px 실선 = 탭, 24px 점선 = 끌기 시작). 끌기면 수평/수직 궤적
+function finger(x,y,{rings=false,drag=null}={}){let s=''
+  if(rings) s+=`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#7a4bd6" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${x}" cy="${y}" r="12" fill="#7a4bd622" stroke="#7a4bd6" stroke-width="2"/>`
+  if(drag){const [dx,dy]=drag,ex=x+dx,ey=y+dy,ang=Math.atan2(dy,dx)
+    s+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#5b3a1e" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M${ex+Math.cos(ang)*8} ${ey+Math.sin(ang)*8} L${ex+Math.cos(ang+2.5)*12} ${ey+Math.sin(ang+2.5)*12} L${ex+Math.cos(ang-2.5)*12} ${ey+Math.sin(ang-2.5)*12}Z" fill="#5b3a1e"/>`
+    s+=`<circle cx="${x}" cy="${y}" r="6" fill="#5b3a1e" opacity=".45"/>`
+    x=ex;y=ey}
+  s+=`<g transform="translate(${x} ${y})"><path d="M-9 4 C-10 -10 -6 -24 0 -24 C6 -24 9 -12 9 4 C14 10 14 26 4 34 L-6 34 C-14 26 -14 12 -9 4Z" fill="#fff" fill-opacity=".9" stroke="#5b3a1e" stroke-width="2.5" transform="translate(4 14) rotate(-14)"/><circle r="5" fill="#5b3a1e"/></g>`
+  return s}
+function svg(inner){return `<svg width="${B}" height="${B}" viewBox="0 0 ${B} ${B}">${frame()}${inner}</svg>`}
+function topBar(title,sub,undo=true){return `<div class="top"><div class="title">${title}<small>${sub}</small></div><div style="display:flex;gap:8px">${undo?'<div class="pill">↶ Undo</div>':''}<div class="pill">?</div></div></div>`}
+// 턴 점: 쓴 턴 = 채움(최소 안 잎색, 최소 넘김 살구색) · 남은 턴 = 빈 점 · 점선 = 최소를 넘는 턴 + 범례
+function turns(used,label,target=3,limit=5){let s='<div class="turns">';for(let i=0;i<limit;i++)s+=`<div class="seed ${i<used?'on':''} ${i>=target?'over':''}"></div>`;return s+`<span>${label}</span></div><div class="legend">● used · ○ left · dashed ○ = past the fewest (${target})</div>`}
+function guide(n,text,sub,sky=false){return `<div class="guide"><div class="n ${sky?'sky':''}">${n}</div><div>${text}${sub?`<em>${sub}</em>`:''}</div></div>`}
+function band(){ // 아래 정원 띠: 언덕 + 산울타리 + 꽃
+  let s=`<svg class="band" viewBox="0 0 390 190" preserveAspectRatio="none"><path d="M0 46 C60 20 120 40 190 30 S330 14 390 36 V190 H0Z" fill="#a8d98a"/><path d="M0 70 C80 52 150 72 230 60 S350 50 390 62 V190 H0Z" fill="#7cc26a"/><path d="M0 130 C90 116 170 136 250 124 S360 116 390 126 V190 H0Z" fill="#5fae55"/>`
+  for(let i=0;i<9;i++){const x=10+i*46,y=52+(i%3)*6;s+=`<ellipse cx="${x}" cy="${y}" rx="28" ry="16" fill="#5fae55" stroke="#3f7a35" stroke-width="2"/>`}
+  for(let i=0;i<14;i++){const x=24+(i%7)*56+(i>6?28:0),y=(i>6?140:92)+(i%2)*10;s+=`<path d="M${x} ${y+16} v-14" stroke="#4f8a3c" stroke-width="2.5"/>`+bloom(x,y,6,i%2?'#ffc6e0':'#ff9d7a')}
+  return s+`</svg>`}
+function setDots(done){let s='<div class="dots">';for(let i=0;i<12;i++)s+=`<i class="${i===done?'on':''}" style="${i<done?'background:var(--leaf)':''}"></i>`;return s+`</div><div style="text-align:center;font-weight:800;font-size:12px;color:var(--inks);margin-top:4px">Garden ${done+1} of 12</div>`}
+
+const S={}
+// ===== 시범 1/2 — 뛰기(탭). 퍼즐 1(p1-split): 정답은 '제자리(0칸) + 오른 변'이라 말랑이 탭을 보여 준다 =====
+S.demoHop=()=>`<div class="phone">${topBar('How to play','Demo garden · 1 of 2',false)}
+ ${guide(1,'Tap a blue tile to hop there','Up to 2 tiles. Tap Mallang to stay put.',true)}
+ <div class="board">${svg(cells({reach:REACHP1})+P1.fixed.map(f=>fence(f)).join('')+sprites(P1,12)+finger(cx(12)+6,cy(12)+8,{rings:true}))}</div>
+ <div style="text-align:center;font-weight:900;font-size:19px;margin:12px 16px 0">This garden: stay here, then fence.</div>
+ <div class="ctrl"><div class="btn">Skip</div><div class="btn main">Next: fence →</div></div>
+ <div class="note" style="top:648px"><b>SPEC NOTE · one press = one action.</b> Finger moves &lt; 12px (solid ring) = tap → hop on release. Moves ≥ 24px (dashed ring) in the hop step = cancelled, nothing happens. The hop step never builds a fence, so a slipping hop tap cannot place a wrong side.</div>${band()}</div>`
+// ===== 시범 2/2 — 울타리: 판 아무 데서나 눌러 '끈 방향'이 변을 고른다(수평 → = 오른 변). 손잡이까지 끌지 않는다 =====
+S.demoFence=()=>{const g=P1.gap
+ const inner=cells({mine:[0,1,2,5,6,7,10,11,12,15,16,17,20,21,22]})+P1.fixed.map(f=>fence(f)).join('')+fence(g,'preview')+sprites(P1,12)+handles(12,['up','down','left','right'],'right')+finger(cx(16)-10,cy(22),{drag:[56,0]})
+ return `<div class="phone">${topBar('How to play','Demo garden · 2 of 2',false)}
+ ${guide(2,'Drag toward a side, let go to build','Press anywhere — the drag direction picks the side.')}
+ <div class="board">${svg(inner)}</div>
+ <div style="text-align:center;font-weight:900;font-size:19px;margin:12px 16px 0">Drag → = right side. Gap closed: flowers in, burrs out.</div>
+ <div class="ctrl"><div class="btn">Skip</div><div class="btn main">Try it (1 turn)</div></div>
+ <div class="note" style="top:668px"><b>SPEC NOTE · fence step.</b> Direction = drag from press point, ≥ 24px, within ±30° of an axis (diagonal = no preview). Yellow preview while held; let go on the board = build, let go off the board = cancel. Pressing a side dot = same preview. Shown once; “?” brings it back.</div>${band()}</div>`}
+// ===== 실제 판 1번(시드 141) · 턴 1 ① 뛰기 =====
+S.playHop=()=>`<div class="phone">${topBar('Fence Garden #1','Hop, then fence beside you',false)}${turns(0,'Turn 1 of 5 · fewest 3')}
+ ${guide(1,'Tap a blue tile to hop','Tap Mallang to stay.',true)}
+ <div class="board">${svg(cells({reach:REACH141})+SEED141.fixed.map(f=>fence(f)).join('')+sprites(SEED141,6)+finger(cx(10)+4,cy(10)+6,{rings:true}))}</div>
+ <div class="ctrl"><div class="btn">↺ Restart</div></div>${setDots(0)}${band()}</div>`
+// ===== 실제 판 1번 · 턴 1 ② 울타리: 10번 칸으로 뛴 뒤, 아래쪽 엄지로 → 끌기 = 오른 변(엔진 최소 해 첫 수) =====
+S.playFence=()=>`<div class="phone">${topBar('Fence Garden #1','Hop, then fence beside you')}${turns(0,'Turn 1 of 5 · fewest 3')}
+ ${guide(2,'Drag toward a side, let go to build','Let go off the board to cancel.')}
+ <div class="board">${svg(cells()+SEED141.fixed.map(f=>fence(f)).join('')+dashedSide(10,'down')+fence([1,2,1,3],'preview')+sprites(SEED141,10)+handles(10,['right','down'],'right')+finger(cx(21)-14,cy(21)+4,{drag:[60,0]}))}</div>
+ <div class="ctrl"><div class="btn">↺ Restart</div></div>${setDots(0)}
+ <div class="note" style="top:686px"><b>SPEC NOTE.</b> Dots only on open sides (top = old stone wall, left = board edge). Dots sit on the side line, r 7px — never over a flower or burr.</div>${band()}</div>`
+// ===== 실패: 엔진 legalMoves로 합법인 5수(6→11 아래·→15 오른·→21 위·→22 오른·→20 오른) 뒤 턴 소진 =====
+const failPlaced=[[1,3,2,3],[1,3,1,4],[1,4,2,4],[3,4,3,5],[1,4,1,5]], cut=[0,4,1,4]
+S.fail=()=>`<div class="phone">${topBar('Fence Garden #1','Out of turns')}${turns(5,'5 of 5 turns used')}
+ <div style="height:8px"></div>
+ <div class="board">${svg(cells({bad:[14,16]})+SEED141.fixed.map(f=>fence(f)).join('')+failPlaced.map(f=>fence(f)).join('')+
+   `<line x1="${px(cut[0])}" y1="${px(cut[1])}" x2="${px(cut[2])}" y2="${px(cut[3])}" stroke="#ff5a4a" stroke-width="6" stroke-dasharray="8 6" stroke-linecap="round"/>`+sprites(SEED141,20,'sad'))}</div>
+ <div class="sheet" style="top:540px"><h2>One fence short</h2>
+  <div style="font-weight:700;font-size:15px;margin:6px 0 4px">The red dash would have closed it — both burrs still reach Mallang.</div>
+  <div style="font-weight:700;font-size:14px;color:var(--inks);margin-bottom:12px">Fewest here: 3 turns. Tip: fence the flower <b>in</b> instead of walling each burr.</div>
+  <div style="display:flex;gap:10px"><div class="btn" style="flex:1">↶ Undo 1</div><div class="btn main" style="flex:2">Try again</div></div>
+  <div style="text-align:center;font-weight:700;font-size:13px;color:var(--inks);margin-top:14px">Miss it twice and the first move lights up as a hint.</div></div></div>`
+// ===== 결과: 최소 해 3수(→10 오른·→15 오른·→20 오른, 엔진 solveHop line) =====
+const win=[[1,2,1,3],[1,3,1,4],[1,4,1,5]]
+S.result=()=>`<div class="phone">${topBar('Fence Garden #1','Solved',false)}${turns(3,'3 turns')}
+ <div style="height:8px"></div>
+ <div class="board">${svg(cells({mine:[10,15,20]})+SEED141.fixed.map(f=>fence(f)).join('')+win.map(f=>fence(f)).join('')+sprites(SEED141,20,'wave'))}</div>
+ <div class="sheet" style="top:540px"><div style="display:flex;align-items:flex-end;justify-content:space-between"><div><h2>Garden #1 fenced</h2><div style="font-weight:700;font-size:14px;color:var(--leaft)">Same as the fewest possible</div></div><div class="big">3<span style="font-size:18px;color:var(--ink)"> turns</span></div></div>
+  <div class="share" style="margin:12px 0">Fence Garden #1 — 3 turns 🌸
+🪵🪵🪵 (fewest: 3)</div>
+  <div style="display:flex;gap:10px"><div class="btn" style="flex:1">Share</div><div class="btn main" style="flex:2">Next garden · #2</div></div>
+  <div style="text-align:center;font-weight:700;font-size:13px;color:var(--inks);margin-top:14px">12 gardens in this set · a new daily garden tomorrow</div></div></div>`
+const SETS={a:[['첫 화면 — 시범 1/2 뛰기(탭)','demoHop'],['시범 2/2 — 울타리(끄는 방향)','demoFence']],b:[['1번 판 ① 뛰기 — 하늘색 칸 탭','playHop'],['1번 판 ② 울타리 — 아래에서 → 끌기','playFence']],c:[['실패 — 한 개 모자람','fail'],['결과 시트 — 우리 형식','result']]}
+const q=new URLSearchParams(location.search).get('s')||'a'
+document.body.innerHTML=`<div class="row">${SETS[q].map(([cap,k])=>`<div><p class="cap">${cap}</p>${S[k]()}</div>`).join('')}</div>`
+</script></body></html>
