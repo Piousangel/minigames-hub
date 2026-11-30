@@ -1,0 +1,251 @@
+/**
+ * 꽃담 정원 slice-1(#281) — 화면이 쓰는 순수 함수. DOM·시계·Math.random 없음.
+ *  - 1번 판(시드 141): 판은 생성기에서, 최소 턴은 미리 계산해 싣는다(렌더 중 동기 솔버 금지).
+ *  - 입력 판정(스펙 13장 G3-3 '입력 경계 확정'): 한 번 누름 = 한 동작.
+ *  - 실패 숫자: 목표까지 더 필요한 울타리 = 말랑이 영역 최소 절단(뛰기 제약 무시).
+ *  - 결과 한 줄: `Fence Garden #1 — 3 turns (fewest: 3)` (별·이모지 없음, 스펙 13장).
+ */
+import { cellSides, edgeCount, edgeCells, hopGoal, regions, type Cell, type EdgeId, type HopPuzzle, type HopState } from './engine'
+import { generateHop } from './generator'
+
+// ---------------------------------------------------------------------------
+// 1번 판
+// ---------------------------------------------------------------------------
+
+/** 1번 판 = FENCE_SET_SEEDS[0]. min은 solveHop 결과를 미리 적은 값 — garden.test가 gradeHop과 같음을 지킨다. */
+export const GARDEN_ONE = { no: 1, seed: 141, min: 3 } as const
+
+/** gradeHop(generateHop(141)).puzzle과 같은 판(턴 한도 = 최소 + 2). 생성기는 솔버를 돌리지 않아 빠르다. */
+export function gardenPuzzle(): HopPuzzle {
+  const p = generateHop(GARDEN_ONE.seed)
+  return { ...p, turns: GARDEN_ONE.min + 2, min: GARDEN_ONE.min }
+}
+
+// ---------------------------------------------------------------------------
+// 입력 판정 — 화면 px(CSS px) 기준. 변 번호는 cellSides 순서(위0·오른1·아래2·왼3).
+// ---------------------------------------------------------------------------
+
+export type Side = 0 | 1 | 2 | 3
+
+/** 이 거리 미만으로 움직이면 탭(뛰기), 울타리 단계에서는 '처음 누른 점으로 돌아옴'(취소). */
+export const TAP_PX = 12
+/** 울타리 단계에서 이 거리부터 끈 방향을 본다. */
+export const DRAG_PX = 24
+/** 주축에서 이 각도 안이어야 방향으로 친다(대각선은 미리보기 없음). */
+export const AXIS_DEG = 30
+
+const TAN_AXIS = Math.tan((AXIS_DEG * Math.PI) / 180)
+
+/** 누른 점에서 (dx, dy)만큼 끌었을 때의 변. 화면 아래가 +y. 24px 미만이거나 대각선이면 null. */
+export function dragSide(dx: number, dy: number): Side | null {
+  if (Math.hypot(dx, dy) < DRAG_PX) return null
+  const ax = Math.abs(dx)
+  const ay = Math.abs(dy)
+  if (ax >= ay) {
+    if (ay > ax * TAN_AXIS) return null
+    return dx > 0 ? 1 : 3
+  }
+  if (ax > ay * TAN_AXIS) return null
+  return dy > 0 ? 2 : 0
+}
+
+/** ① 뛰기 단계 누름. 한 번이라도 TAP_PX 이상 움직이면 그 누름은 취소(돌아와 떼도). */
+export type HopPress = { cancelled: boolean }
+
+export function hopPressStart(): HopPress {
+  return { cancelled: false }
+}
+
+export function hopPressMove(st: HopPress, dx: number, dy: number): HopPress {
+  return st.cancelled || Math.hypot(dx, dy) < TAP_PX ? st : { cancelled: true }
+}
+
+export function hopPressRelease(st: HopPress, dx: number, dy: number): 'tap' | 'cancel' {
+  return hopPressMove(st, dx, dy).cancelled ? 'cancel' : 'tap'
+}
+
+/**
+ * ② 울타리 단계 누름. dot = 열린 변 점을 눌렀으면 그 변(같은 미리보기), 아니면 null.
+ * moved = 한 번이라도 TAP_PX 밖으로 나갔는지. side = 지금 미리보기(떼면 확정할 변).
+ */
+export type FencePress = { dot: Side | null; moved: boolean; side: Side | null }
+
+export function fencePressStart(dot: Side | null): FencePress {
+  return { dot, moved: false, side: dot }
+}
+
+/**
+ * 누른 점에서 (dx, dy). ≥ DRAG_PX면 끈 방향(대각선이면 미리보기 없음), < TAP_PX면 처음 그대로(움직인 적 있으면 취소),
+ * 그 사이(12~24px)는 앞 판정을 유지한다. 판 밖 좌표여도 방향만 본다(판 밖 취소는 G3-3에서 폐기).
+ */
+export function fencePressMove(st: FencePress, dx: number, dy: number): FencePress {
+  const d = Math.hypot(dx, dy)
+  const moved = st.moved || d >= TAP_PX
+  if (d >= DRAG_PX) return { dot: st.dot, moved, side: dragSide(dx, dy) }
+  if (d < TAP_PX) return { dot: st.dot, moved, side: moved ? null : st.dot }
+  return { dot: st.dot, moved, side: st.side }
+}
+
+// ---------------------------------------------------------------------------
+// 실패 숫자 — 최소 절단
+// ---------------------------------------------------------------------------
+
+/**
+ * 뛰기 제약을 무시하면 말랑이는 지금 영역 안 어디로든 갈 수 있다 → 꽃 영역(꽃이 없으면 말랑이 칸)이 잡초 없이
+ * 한 영역이면 목표에 닿을 수 있다. 꽃은 늘 말랑이의 처음 영역 안에서 고른다(cutEdges가 먼저 확인).
+ */
+function anchor(p: HopPuzzle, s: HopState): Cell {
+  return p.flowers.length ? p.flowers[0] : s.pos
+}
+function regionOk(p: HopPuzzle, s: HopState, fences: ReadonlySet<EdgeId>): boolean {
+  return hopGoal(p, { pos: anchor(p, s), fences })
+}
+
+/** 열린 안쪽 변 목록(울타리 없는 변). */
+function openEdges(n: number, fences: ReadonlySet<EdgeId>): EdgeId[] {
+  const out: EdgeId[] = []
+  for (let e = 0; e < edgeCount(n); e++) if (!fences.has(e)) out.push(e)
+  return out
+}
+
+/**
+ * 꽃(출발 쪽, 꽃이 없으면 말랑이 칸)과 잡초(도착 쪽) 사이 최소 절단(열린 변 용량 1, 최대 흐름). 절단으로 생긴 말랑이 영역이
+ * 목표를 만족하면 그 변들, 아니면(출발 쪽이 둘로 갈라짐 등) 변 4개까지 전수로 찾는다. 불가능하면 null.
+ */
+export function cutEdges(p: HopPuzzle, s: HopState): EdgeId[] | null {
+  const n = p.n
+  const N = n * n
+  const reg0 = regions(n, s.fences)
+  // 울타리는 치울 수 없다: 꽃이 이미 말랑이 영역 밖이면 불가능
+  if (p.flowers.some((f) => reg0[f] !== reg0[s.pos])) return null
+  if (regionOk(p, s, s.fences)) return []
+  const open = openEdges(n, s.fences)
+  // 잔여 용량: 칸 쌍(무방향 변 = 양방향 호 각 1) + 가상 출발(N)·도착(N+1)
+  const SRC = N
+  const SNK = N + 1
+  const V = N + 2
+  const cap = new Map<number, number>()
+  const adj: number[][] = Array.from({ length: V }, () => [])
+  const key = (a: number, b: number) => a * V + b
+  const addArc = (a: number, b: number, c: number) => {
+    if (!cap.has(key(a, b))) {
+      adj[a].push(b)
+      adj[b].push(a)
+      if (!cap.has(key(b, a))) cap.set(key(b, a), 0)
+    }
+    cap.set(key(a, b), (cap.get(key(a, b)) ?? 0) + c)
+  }
+  const BIG = 1000
+  for (const e of open) {
+    const [a, b] = edgeCells(n, e)
+    addArc(a, b, 1)
+    addArc(b, a, 1)
+  }
+  const weeds = new Set(p.weeds)
+  for (const c of p.flowers.length ? p.flowers : [s.pos]) {
+    if (weeds.has(c)) return null
+    addArc(SRC, c, BIG)
+  }
+  for (const w of p.weeds) addArc(w, SNK, BIG)
+  let flow = 0
+  for (;;) {
+    const prev = new Int32Array(V).fill(-1)
+    prev[SRC] = SRC
+    const q = [SRC]
+    while (q.length && prev[SNK] === -1) {
+      const u = q.shift()!
+      for (const v of adj[u]) if (prev[v] === -1 && (cap.get(key(u, v)) ?? 0) > 0) {
+        prev[v] = u
+        q.push(v)
+      }
+    }
+    if (prev[SNK] === -1) break
+    for (let v = SNK; v !== SRC; v = prev[v]) {
+      const u = prev[v]
+      cap.set(key(u, v), cap.get(key(u, v))! - 1)
+      cap.set(key(v, u), cap.get(key(v, u))! + 1)
+    }
+    flow++
+    if (flow >= BIG) return null // 출발 쪽과 잡초가 붙어 있음(끊을 수 없음)
+  }
+  // 출발 쪽 = 잔여 그래프에서 SRC가 닿는 칸
+  const side = new Uint8Array(V)
+  side[SRC] = 1
+  const q = [SRC]
+  while (q.length) {
+    const u = q.shift()!
+    for (const v of adj[u]) if (!side[v] && (cap.get(key(u, v)) ?? 0) > 0) {
+      side[v] = 1
+      q.push(v)
+    }
+  }
+  const cut = open.filter((e) => {
+    const [a, b] = edgeCells(n, e)
+    return side[a] !== side[b]
+  })
+  if (regionOk(p, s, new Set([...s.fences, ...cut]))) return cut
+  return bruteCut(p, s, open, 4)
+}
+
+function bruteCut(p: HopPuzzle, s: HopState, open: EdgeId[], cap: number): EdgeId[] | null {
+  const chosen: EdgeId[] = []
+  const rec = (start: number, k: number): boolean => {
+    if (chosen.length === k) return regionOk(p, s, new Set([...s.fences, ...chosen]))
+    for (let i = start; i < open.length; i++) {
+      chosen.push(open[i])
+      if (rec(i + 1, k)) return true
+      chosen.pop()
+    }
+    return false
+  }
+  for (let k = 1; k <= cap; k++) {
+    chosen.length = 0
+    if (rec(0, k)) return [...chosen]
+  }
+  return null
+}
+
+/** 목표까지 더 필요한 울타리 수(뛰기 제약 무시 — 말랑이는 지금 영역 안 어디로든 간다고 본다). 목표면 0, 불가능(꽃이 이미 떨어짐 등)이면 null. */
+export function fencesNeeded(p: HopPuzzle, s: HopState): number | null {
+  const cut = cutEdges(p, s)
+  return cut === null ? null : cut.length
+}
+
+/** 말랑이 영역에 남은 잡초마다 말랑이까지 최단 길(잡초 칸 → … → 말랑이 칸). 잡초 번호 순. */
+export function leakPaths(p: HopPuzzle, s: HopState): Cell[][] {
+  const n = p.n
+  const reg = regions(n, s.fences)
+  const mine = reg[s.pos]
+  // 말랑이에서 너비 우선 — prev를 따라가면 잡초 → 말랑이 길
+  const prev = new Int32Array(n * n).fill(-1)
+  prev[s.pos] = s.pos
+  const q = [s.pos]
+  while (q.length) {
+    const u = q.shift()!
+    const nb = cellSides(n, u)
+    const to = [u - n, u + 1, u + n, u - 1]
+    for (let k = 0; k < 4; k++) {
+      const e = nb[k]
+      if (e === null || s.fences.has(e) || prev[to[k]] !== -1) continue
+      prev[to[k]] = u
+      q.push(to[k])
+    }
+  }
+  const out: Cell[][] = []
+  for (const w of [...p.weeds].sort((a, b) => a - b)) {
+    if (reg[w] !== mine) continue
+    const path: Cell[] = [w]
+    for (let c = w; c !== s.pos; c = prev[c]) path.push(prev[c])
+    out.push(path)
+  }
+  return out
+}
+
+// ---------------------------------------------------------------------------
+// 결과
+// ---------------------------------------------------------------------------
+
+/** 결과 공유 한 줄. 별·%·메달·이모지 없음(스펙 13장 — 공유 차별 요소는 polish 전 결정). */
+export function resultLine(no: number, turns: number, fewest: number): string {
+  return `Fence Garden #${no} — ${turns} ${turns === 1 ? 'turn' : 'turns'} (fewest: ${fewest})`
+}

@@ -435,7 +435,8 @@ export const HOP_PROTO_PUZZLES: HopPuzzle[] = [
   { id: 'p3-order', n: 5, start: 7, flowers: [0, 4, 20, 24], weeds: [2], fixed: [], turns: 5, min: 3 },
 ]
 
-/** 별: 최소 턴 ★3, 최소+1 ★2, 그 밖(한도 안) ★1. */
+/** 별: 최소 턴 ★3, 최소+1 ★2, 그 밖(한도 안) ★1. G1 터치 시험판(/tools/fence-proto) 전용으로만 남긴다 —
+ * slice(#281)부터 결과는 별 없이 '턴 수 + 최소 비교'(garden.ts resultLine, 스펙 13장). 새 화면에서 쓰지 않는다. */
 export function hopStars(turnsUsed: number, min: number): 1 | 2 | 3 {
   return turnsUsed <= min ? 3 : turnsUsed === min + 1 ? 2 : 1
 }
