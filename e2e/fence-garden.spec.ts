@@ -1,0 +1,130 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// 꽃담 정원 slice-1 비공개 프로토(/tools/fence-garden, noindex) — "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
+// 화면은 그려지는데 ① 1번 판을 최소 3수로 실제로 못 풀거나 ② 판 밖으로 끈 울타리가 안 서거나 ③ 취소 제스처가 울타리를 세우거나
+// ④ 실패 경로가 결과로 가거나 ⑤ 폰·노트북 첫 화면에서 판·버튼이 잘리는 경우.
+// 판 좌표: viewBox 368 = 테두리 14 + 칸 68×5 + 14 (GardenBoard.tsx).
+const B = 368
+const F = 14
+const C = 68
+const BOARD = 'Fence Garden #1 board'
+const TRIAL = 'Try-it garden'
+
+async function cellPt(page: Page, label: string, cell: number) {
+  const box = (await page.getByRole('img', { name: label }).boundingBox())!
+  const k = box.width / B
+  return { x: box.x + (F + (cell % 5) * C + C / 2) * k, y: box.y + (F + Math.floor(cell / 5) * C + C / 2) * k }
+}
+async function tap(page: Page, p: { x: number; y: number }) {
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  await page.mouse.up()
+}
+/** 누른 점에서 path 순서대로 끌고(각 점은 누른 점 기준 px) 뗀다. */
+async function drag(page: Page, p: { x: number; y: number }, path: [number, number][]) {
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  for (const [dx, dy] of path) await page.mouse.move(p.x + dx, p.y + dy, { steps: 6 })
+  await page.mouse.up()
+}
+const RIGHT: [number, number][] = [[60, 0]]
+/** 한 턴: 칸 탭(뛰기) → 맨 아래 줄 칸에서 끌어 울타리. */
+async function turn(page: Page, label: string, hop: number, dragFrom: number, path: [number, number][]) {
+  await tap(page, await cellPt(page, label, hop))
+  await expect(page.getByTestId('fg-guide').last()).toContainText('Drag toward a side')
+  await drag(page, await cellPt(page, label, dragFrom), path)
+}
+const skip = (page: Page) => page.getByRole('button', { name: 'Skip' }).click()
+
+test.describe('fence-garden', () => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`첫 화면·1번 판이 ${vp.width}×${vp.height} 첫 화면 안, 가로 넘침 0, noindex`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/tools/fence-garden/')
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+      await expect(page.getByTestId('fg-demo1')).toBeVisible()
+      const next = (await page.getByRole('button', { name: 'Next: fence →' }).boundingBox())!
+      expect(next.y + next.height).toBeLessThanOrEqual(vp.height)
+      await skip(page)
+      const board = (await page.getByRole('img', { name: BOARD }).boundingBox())!
+      const restart = (await page.getByRole('button', { name: '↺ Restart' }).boundingBox())!
+      expect(board.y).toBeGreaterThanOrEqual(0)
+      expect(restart.y + restart.height).toBeLessThanOrEqual(vp.height)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+      expect(errors).toEqual([])
+    })
+  }
+
+  test('1번 판: 하늘색 칸 10개, 최소 해 3수(→10 오른·→15 오른·→20 오른) → 결과 시트 3 turns', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/tools/fence-garden/')
+    await skip(page)
+    const board = page.getByRole('img', { name: BOARD })
+    await expect(board.locator('[data-reach]')).toHaveCount(10)
+    await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 1 of 5 · fewest 3')
+    await turn(page, BOARD, 10, 21, RIGHT) // 맨 아래 줄에서 → 끌기 = 말랑이(10) 오른 변
+    await expect(board.locator('[data-fence="mine"]')).toHaveCount(1)
+    await turn(page, BOARD, 15, 22, RIGHT)
+    await turn(page, BOARD, 20, 23, RIGHT)
+    await expect(page.getByRole('dialog', { name: 'Result' })).toBeVisible()
+    await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden #1 — 3 turns (fewest: 3)')
+    await expect(page.getByText('Same as the fewest possible')).toBeVisible()
+  })
+
+  test('실패 경로 5수(→11 아래·→15 오른·→21 위·→22 오른·→20 오른) → 실패 시트 One fence short, 결과 아님', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/tools/fence-garden/')
+    await skip(page)
+    const board = page.getByRole('img', { name: BOARD })
+    await turn(page, BOARD, 11, 11, [[0, 60]])
+    await turn(page, BOARD, 15, 15, RIGHT)
+    await turn(page, BOARD, 21, 21, [[0, -60]])
+    await turn(page, BOARD, 22, 22, RIGHT)
+    await turn(page, BOARD, 20, 20, RIGHT)
+    await expect(page.getByRole('dialog', { name: 'Out of turns' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'One fence short' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Result' })).toHaveCount(0)
+    await expect(board.locator('[data-cut]')).toHaveCount(1)
+    await expect(board.locator('[data-leak]')).toHaveCount(2)
+    // Undo 1 → 턴 하나 되돌리면 다시 둘 수 있다
+    await page.getByRole('button', { name: '↶ Undo 1' }).click()
+    await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 5 of 5 · fewest 3')
+  })
+
+  test('입력 경계: 맨 아래 줄에서 판 밖으로 끌어도 아래 변이 서고, 처음 누른 점으로 돌아와 떼면 아무것도 안 선다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/tools/fence-garden/')
+    await page.getByRole('button', { name: 'Next: fence →' }).click()
+    await page.getByRole('button', { name: 'Try it (1 turn)' }).click()
+    const board = page.getByRole('img', { name: TRIAL })
+    const box = (await board.boundingBox())!
+    // 뛰기 단계: 하늘색 칸에서 20px 미끄러지면 취소(뛰지 않음)
+    await drag(page, await cellPt(page, TRIAL, 13), [[20, 0]])
+    await expect(page.getByTestId('fg-guide').last()).toContainText('Tap a blue tile')
+    // 말랑이 탭 = 0칸 뛰기 → ② 단계
+    await tap(page, await cellPt(page, TRIAL, 12))
+    await expect(page.getByTestId('fg-guide').last()).toContainText('Drag toward a side')
+    // 취소: 오른쪽으로 60px 끌어 미리보기를 띄운 뒤 처음 누른 점 4px 안으로 돌아와 뗀다
+    const p22 = await cellPt(page, TRIAL, 22)
+    await page.mouse.move(p22.x, p22.y)
+    await page.mouse.down()
+    await page.mouse.move(p22.x + 60, p22.y, { steps: 6 })
+    await expect(board.locator('[data-preview]')).toHaveCount(1)
+    await page.mouse.move(p22.x + 4, p22.y, { steps: 6 })
+    await page.mouse.up()
+    await expect(board.locator('[data-fence="mine"]')).toHaveCount(0)
+    await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 1 of 3 · fewest 1')
+    // 판 밖: 맨 아래 줄(22)에서 아래로 판 밖까지 끌어 떼면 말랑이(12) 아래 변(id 12)
+    const below = box.y + box.height + 30 - p22.y
+    await drag(page, p22, [[0, below]])
+    await expect(board.locator('[data-fence="mine"][data-edge="12"]')).toHaveCount(1)
+    await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 2 of 3 · fewest 1')
+  })
+})

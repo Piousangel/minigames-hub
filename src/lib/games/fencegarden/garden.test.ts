@@ -1,0 +1,192 @@
+import { describe, expect, it } from 'vitest'
+import { applyMove, edgeCount, hopGoal, initialState, legalMoves, mulberry32, reachable, regions, type EdgeId, type HopMove, type HopPuzzle, type HopState } from './engine'
+import { generateHop, gradeHop } from './generator'
+import {
+  DRAG_PX,
+  GARDEN_ONE,
+  TAP_PX,
+  cutEdges,
+  dragSide,
+  fencePressMove,
+  fencePressStart,
+  fencesNeeded,
+  gardenPuzzle,
+  hopPressMove,
+  hopPressRelease,
+  hopPressStart,
+  leakPaths,
+  resultLine,
+} from './garden'
+
+// 시안 실패판(스펙 13장 G3-2): 6→11 아래 · →15 오른 · →21 위 · →22 오른 · →20 오른 (엔진 id로)
+const FAIL_LINE: HopMove[] = [
+  { to: 11, fence: 11 },
+  { to: 15, fence: 32 },
+  { to: 21, fence: 16 },
+  { to: 22, fence: 38 },
+  { to: 20, fence: 36 },
+]
+const play = (p: HopPuzzle, line: HopMove[]): HopState => line.reduce((s, m) => applyMove(s, m), initialState(p))
+
+/** 울타리 k개 이하 조합 전수 — 최소 절단의 정답 대조용(느리지만 확실). */
+function bruteNeeded(p: HopPuzzle, s: HopState, cap: number): number | null {
+  const free: EdgeId[] = []
+  for (let e = 0; e < edgeCount(p.n); e++) if (!s.fences.has(e)) free.push(e)
+  const chosen: EdgeId[] = []
+  // 뛰기 제약 무시: 말랑이는 지금 영역 안 어디든(= 꽃 칸에) 설 수 있다. 꽃이 이미 영역 밖이면 불가능.
+  const reg0 = regions(p.n, s.fences)
+  if (p.flowers.some((f) => reg0[f] !== reg0[s.pos])) return null
+  const ok = () => hopGoal(p, { pos: p.flowers[0], fences: new Set([...s.fences, ...chosen]) })
+  const rec = (start: number, k: number): boolean => {
+    if (chosen.length === k) return ok()
+    for (let i = start; i < free.length; i++) {
+      chosen.push(free[i])
+      if (rec(i + 1, k)) return true
+      chosen.pop()
+    }
+    return false
+  }
+  for (let k = 0; k <= cap; k++) {
+    chosen.length = 0
+    if (rec(0, k)) return k
+  }
+  return null
+}
+
+describe('꽃담 slice — 1번 판은 엔진 판 그대로', () => {
+  it('오답 검사: 1번 판 = gradeHop(generateHop(141)).puzzle (시작·꽃·잡초·고정 울타리·턴 한도 5·최소 3)', () => {
+    const g = gradeHop(generateHop(GARDEN_ONE.seed), { botTrials: 20, botSeed: 7 })
+    const p = gardenPuzzle()
+    expect(p).toEqual(g.puzzle)
+    expect([p.turns, p.min, g.min]).toEqual([5, 3, 3])
+    // 시안 사본이 아니라 생성기에서 오는지: 다른 시드를 넣으면 다른 판
+    expect(generateHop(142)).not.toEqual(generateHop(GARDEN_ONE.seed))
+  })
+
+  it('첫 하늘색 칸 = reachable(시작 6)', () => {
+    const p = gardenPuzzle()
+    expect(reachable(p, initialState(p))).toEqual([0, 1, 2, 5, 6, 7, 8, 10, 11, 12])
+  })
+
+  it('최소 해 3수(→10 오른·→15 오른·→20 오른)로 목표, 시안 실패 5수는 합법이지만 목표 아님', () => {
+    const p = gardenPuzzle()
+    expect(hopGoal(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toBe(true)
+    let s = initialState(p)
+    for (const m of FAIL_LINE) {
+      expect(legalMoves(p, s).some((x) => x.to === m.to && x.fence === m.fence), `${m.to}/${m.fence}`).toBe(true)
+      s = applyMove(s, m)
+    }
+    expect(hopGoal(p, s)).toBe(false)
+  })
+})
+
+describe('꽃담 slice — 입력 판정(스펙 13장 G3-3 입력 경계 확정)', () => {
+  it('dragSide: 24px 이상·주축 ±30° 안만 방향(위0·오른1·아래2·왼3), 그 밖은 null', () => {
+    expect([dragSide(30, 0), dragSide(0, 30), dragSide(-30, 0), dragSide(0, -30)]).toEqual([1, 2, 3, 0])
+    expect(dragSide(DRAG_PX - 1, 0)).toBeNull() // 문턱 미만
+    expect(dragSide(DRAG_PX, 0)).toBe(1)
+    expect(dragSide(30, 30)).toBeNull() // 45° 대각선
+    expect(dragSide(100, 57)).toBe(1) // 29.7°
+    expect(dragSide(100, 59)).toBeNull() // 30.5°
+    expect(dragSide(-57, -100)).toBe(0)
+  })
+
+  it('뛰기: 12px 미만이면 탭, 한 번이라도 12px 넘게 움직이면 돌아와 떼도 취소', () => {
+    expect(hopPressRelease(hopPressStart(), TAP_PX - 1, 0)).toBe('tap')
+    expect(hopPressRelease(hopPressStart(), 0, TAP_PX)).toBe('cancel')
+    const slipped = hopPressMove(hopPressStart(), 15, 0)
+    expect(hopPressRelease(slipped, 0, 0)).toBe('cancel')
+    expect(hopPressRelease(hopPressMove(hopPressStart(), 5, 5), 3, 3)).toBe('tap')
+  })
+
+  it('울타리: 끈 방향이 변, 처음 누른 점 12px 안으로 돌아오면 취소, 빈 탭은 아무 일 없음', () => {
+    expect(fencePressStart(null).side).toBeNull()
+    expect(fencePressMove(fencePressStart(null), 2, 1).side).toBeNull() // 빈 탭
+    const right = fencePressMove(fencePressStart(null), 60, 4)
+    expect(right.side).toBe(1)
+    expect(fencePressMove(right, 18, 0).side).toBe(1) // 12~24px 구간은 앞 판정 유지
+    expect(fencePressMove(right, 5, 0).side).toBeNull() // 돌아와 떼기 = 취소
+    // 판 밖까지 끌어도(좌표와 무관) 방향만 본다 — 맨 아래 줄에서 아래로 = 아래 변
+    expect(fencePressMove(fencePressStart(null), 0, 140).side).toBe(2)
+    // 대각선으로 가면 미리보기 없음
+    expect(fencePressMove(right, 50, 50).side).toBeNull()
+  })
+
+  it('울타리: 변 점을 누르면 그 변 미리보기, 그대로 떼면 확정, 끌면 끈 방향이 이긴다', () => {
+    const dot = fencePressStart(2)
+    expect(dot.side).toBe(2)
+    expect(fencePressMove(dot, 4, 3).side).toBe(2)
+    const dragged = fencePressMove(dot, 40, 0)
+    expect(dragged.side).toBe(1)
+    expect(fencePressMove(dragged, 2, 0).side).toBeNull()
+  })
+})
+
+describe('꽃담 slice — 실패 숫자(목표까지 더 필요한 울타리 = 최소 절단)', () => {
+  it('오답 검사: 시안 실패판 5수 뒤 = 1, 최소 절단 변은 한 개로 목표가 되는 변(10·15·28) 중 하나', () => {
+    const p = gardenPuzzle()
+    const s = play(p, FAIL_LINE)
+    expect(fencesNeeded(p, s)).toBe(1)
+    const singles: EdgeId[] = []
+    for (let e = 0; e < edgeCount(p.n); e++) if (!s.fences.has(e) && hopGoal(p, { pos: s.pos, fences: new Set([...s.fences, e]) })) singles.push(e)
+    expect(singles).toEqual([10, 15, 28])
+    const cut = cutEdges(p, s)!
+    expect(cut).toHaveLength(1)
+    expect(singles).toContain(cut[0])
+  })
+
+  it('시작 판에서 값은 0보다 크고 최소 턴(3)보다 크지 않다, 목표 상태는 0', () => {
+    const p = gardenPuzzle()
+    const v = fencesNeeded(p, initialState(p))!
+    expect(v).toBeGreaterThan(0)
+    expect(v).toBeLessThanOrEqual(p.min!)
+    expect(fencesNeeded(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toBe(0)
+  })
+
+  it('무작위 상태 60개에서 전수 탐색 값과 같다(3개 이하일 때), 꽃이 이미 떨어진 판은 null', () => {
+    const p = gardenPuzzle()
+    const rnd = mulberry32(281)
+    let compared = 0
+    for (let i = 0; i < 60; i++) {
+      let s = initialState(p)
+      const k = 1 + Math.floor(rnd() * 4)
+      for (let t = 0; t < k; t++) {
+        const ms = legalMoves(p, s)
+        if (!ms.length) break
+        s = applyMove(s, ms[Math.floor(rnd() * ms.length)])
+      }
+      const brute = bruteNeeded(p, s, 3)
+      const got = fencesNeeded(p, s)
+      if (brute === null) {
+        if (got !== null) expect(got).toBeGreaterThan(3)
+        continue
+      }
+      compared++
+      expect(got, `state ${i}`).toBe(brute)
+    }
+    expect(compared).toBeGreaterThan(30)
+    // 꽃(20)을 말랑이(6)에게서 완전히 떼어 낸 상태: 울타리는 못 치우므로 목표 불가
+    const cutOff: HopState = { pos: 6, fences: new Set([...p.fixed, 15, 36]) }
+    expect(fencesNeeded(p, cutOff)).toBeNull()
+  })
+
+  it('새는 길: 실패판에서 말랑이 영역의 잡초마다 말랑이까지 최단 경로, 16은 17로 샌다', () => {
+    const p = gardenPuzzle()
+    const paths = leakPaths(p, play(p, FAIL_LINE))
+    expect(paths.map((x) => [x[0], x[x.length - 1]])).toEqual([
+      [14, 20],
+      [16, 20],
+    ])
+    expect(paths[1][1]).toBe(17)
+    expect(leakPaths(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toEqual([])
+  })
+})
+
+describe('꽃담 slice — 결과 형식', () => {
+  it('오답 검사: `Fence Garden #1 — 3 turns (fewest: 3)`, 별·이모지 없음', () => {
+    expect(resultLine(1, 3, 3)).toBe('Fence Garden #1 — 3 turns (fewest: 3)')
+    expect(resultLine(1, 5, 3)).toBe('Fence Garden #1 — 5 turns (fewest: 3)')
+    expect(resultLine(1, 1, 1)).toBe('Fence Garden #1 — 1 turn (fewest: 1)')
+    for (const t of [1, 3, 4, 5]) expect(resultLine(1, t, 3)).not.toMatch(/[★☆\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u)
+  })
+})
