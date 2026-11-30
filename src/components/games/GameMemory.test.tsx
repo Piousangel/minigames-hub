@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { GameMemory } from './GameMemory'
-import { newMemoryGame } from '@/lib/games/memory/engine'
+import { MEMORY_NAMES, newMemoryGame } from '@/lib/games/memory/engine'
 
 const STORAGE_KEY = 'best:memory-game'
 const TEST_TIMEOUT_MS = 20_000
@@ -12,8 +12,8 @@ function pairs(): [number, number][] {
   const seen = new Map<string, number>()
   const out: [number, number][] = []
   cards.forEach((c, i) => {
-    const j = seen.get(c.emoji)
-    if (j === undefined) seen.set(c.emoji, i)
+    const j = seen.get(c.kind)
+    if (j === undefined) seen.set(c.kind, i)
     else out.push([j, i])
   })
   return out
@@ -180,6 +180,92 @@ describe('GameMemory', () => {
       expect(screen.getByTestId('memory-undo')).toBeInTheDocument()
       tap(0) // 새 판을 실제로 시작
       expect(screen.queryByTestId('memory-undo')).not.toBeInTheDocument()
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  // ── #280 리마스터: 저장 호환·정원 친구·꽃길 연속·꽃다발 ──
+  it(
+    '저장 호환: 기존 Best 14를 읽고, 더 나쁜 판은 덮어쓰지 않고, 더 좋은 판만 저장한다(키는 best:memory-game 하나)',
+    () => {
+      localStorage.setItem(STORAGE_KEY, '14')
+      const keysBefore = Object.keys(localStorage).sort()
+      const first = render(<GameMemory storageKey={STORAGE_KEY} />)
+      expect(screen.getByTestId('best')).toHaveTextContent('14')
+      // 틀림 12번 + 완벽 8 = 20 moves
+      const [a, b] = wrongPair()
+      for (let k = 0; k < 12; k++) {
+        tap(a)
+        tap(b)
+        act(() => {
+          vi.advanceTimersByTime(1000)
+        })
+      }
+      solveAll()
+      expect(screen.getByTestId('moves')).toHaveTextContent('20')
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('14')
+      expect(screen.getByTestId('memory-result')).toHaveTextContent('20 moves · Best 14')
+      first.unmount()
+
+      render(<GameMemory storageKey={STORAGE_KEY} />)
+      solveAll()
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('8')
+      // 판 2회 뒤 전체 키 = 리마스터 전과 같은 셋(Best·스탯 패널·방문자 id) — 꽃길·꽃다발은 저장하지 않는다
+      expect(Object.keys(localStorage).sort()).toEqual([...keysBefore, 'stats:memory-game', 'vid'].sort())
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  it(
+    '카드 앞면은 정원 친구 SVG(이모지 0) — 접근성 이름은 영어 이름',
+    () => {
+      render(<GameMemory storageKey={STORAGE_KEY} />)
+      const [[a, b]] = pairs()
+      tap(a)
+      const kind = newMemoryGame(() => 0).cards[a].kind
+      expect(cards()[a]).toHaveAttribute('aria-label', MEMORY_NAMES[kind])
+      tap(b)
+      expect(cards()[a]).toHaveAttribute('aria-label', `${MEMORY_NAMES[kind]} matched`)
+      expect(cards()[a].querySelector('svg[data-art]')).not.toBeNull()
+      expect(screen.getByTestId('memory-board').textContent).not.toMatch(/\p{Extended_Pictographic}/u)
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  it(
+    '꽃길 연속: 두 쌍째부터 Bloom streak ×N, 틀리면 사라진다',
+    () => {
+      render(<GameMemory storageKey={STORAGE_KEY} />)
+      const ps = pairs()
+      tap(ps[0][0])
+      tap(ps[0][1])
+      expect(screen.queryByTestId('memory-streak')).not.toBeInTheDocument()
+      tap(ps[1][0])
+      tap(ps[1][1])
+      expect(screen.getByTestId('memory-streak')).toHaveTextContent('Bloom streak ×2')
+      tap(ps[2][0])
+      tap(ps[3][0]) // 틀림
+      expect(screen.queryByTestId('memory-streak')).not.toBeInTheDocument()
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  it(
+    '결과: 맞힌 순서대로 꽃다발 8송이 + 최장 연속',
+    () => {
+      render(<GameMemory storageKey={STORAGE_KEY} />)
+      const ps = pairs()
+      tap(ps[0][0])
+      tap(ps[1][0]) // 틀림 한 번
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+      solveAll()
+      const bouquet = screen.getByTestId('memory-bouquet')
+      const flowers = bouquet.querySelectorAll('[data-kind]')
+      const deck = newMemoryGame(() => 0).cards
+      expect([...flowers].map((f) => f.getAttribute('data-kind'))).toEqual(ps.map(([i]) => deck[i].kind))
+      expect(screen.getByTestId('memory-result')).toHaveTextContent('Longest streak 8')
     },
     TEST_TIMEOUT_MS,
   )
