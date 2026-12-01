@@ -10,6 +10,7 @@
  * - `best:unblock:daily`  = { date, moves } — 그날 가장 적은 수. 날짜가 바뀌면 자연히 '오늘 기록 없음'.
  * - `best:unblock:streak` = 공용 DailyStreak(dailyStreak.ts) — GameStats가 meta.daily로 읽는 관례 키.
  */
+import { type DailyStreak, bumpStreak, daysBetweenUTC } from '@/lib/dailyStreak'
 import { type Level, parseGrid } from './engine'
 import { DAILY_PAR, DAILY_POOL } from './dailyPool'
 
@@ -20,7 +21,7 @@ export const DAILY_EPOCH = '2026-12-01'
 const DAY_MS = 86_400_000
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
-/** 요일(UTC, 0=일)별 최소 수 밴드 — 월요일이 가장 쉽고 주말이 가장 어렵다. */
+/** 요일(UTC, 0=일)별 최소 수 밴드 — 월 6–7 · 화 8–9 · 수 9–10 · 목 10–11 · 금 11–12 · 토 13–15 · 일 14–17. */
 export const DAILY_BANDS: Readonly<Record<number, readonly [number, number]>> = {
   1: [6, 7],
   2: [8, 9],
@@ -101,10 +102,30 @@ export function bestOn(rec: DailyRecord | null, date: string): number | null {
   return rec && rec.date === date ? rec.moves : null
 }
 
-/** 새 풀이를 반영한 기록 — 같은 날 더 적은 수일 때만 바뀐다. 다른 날 기록은 덮어쓴다. */
+/** a가 b보다 과거 날짜인가(둘 중 하나라도 망가졌으면 false — 그때는 평소처럼 덮어쓴다). */
+function isBefore(a: string, b: string): boolean {
+  return daysBetweenUTC(b, a) < 0
+}
+
+/**
+ * 새 풀이를 반영한 기록 — 같은 날 더 적은 수일 때만 바뀐다. 더 옛날 기록은 덮어쓴다.
+ * 더 나중 날짜 기록은 그대로 둔다(#302: 자정 전에 연 어제 판을 푸는 사이 다른 탭이 오늘 판을 풀었을 때).
+ */
 export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: number): DailyRecord {
+  if (rec && isBefore(date, rec.date)) return rec
   const prev = bestOn(rec, date)
   return prev != null && prev <= moves ? { date, moves: prev } : { date, moves }
+}
+
+/**
+ * 그 날짜 판을 풀었을 때의 연속 기록(#302). 마지막 날짜보다 과거 날짜 풀이는 연속을 바꾸지 않는다 —
+ * 자정을 넘겨 어제 판을 풀었는데 다른 탭이 이미 오늘 판을 풀었거나, 시계를 되돌린 경우. 이때 공용
+ * bumpStreak는 gap<0을 '끊김'으로 보아 1로 리셋하고 lastDate를 뒤로 물리므로 여기서 먼저 거른다.
+ * 바뀌지 않으면 같은 객체(prev)를 돌려준다 — 호출부는 저장을 건너뛴다.
+ */
+export function recordDailyStreak(prev: DailyStreak | undefined, date: string): DailyStreak {
+  if (prev && isBefore(date, prev.lastDate)) return prev
+  return bumpStreak(prev, date)
 }
 
 // -- 화면 문구 ------------------------------------------------------------------

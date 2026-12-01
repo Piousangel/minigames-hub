@@ -26,10 +26,11 @@ import {
   dailyWeekday,
   mergeDailyBest,
   parseDailyRecord,
+  recordDailyStreak,
 } from '@/lib/games/unblock/daily'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
-import { bumpStreak, currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
+import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
@@ -241,14 +242,17 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         // 오늘의 정원: 새 키 두 개만. best:unblock(깬 레벨 수)·unblock:progress는 그대로.
         const d = dailyDateRef.current
         try {
-          const rec = mergeDailyBest(parseDailyRecord(localStorage.getItem(dailyKey)), d, next.moves)
-          localStorage.setItem(dailyKey, JSON.stringify(rec))
-          setDailyBest(rec.moves)
+          const stored = parseDailyRecord(localStorage.getItem(dailyKey))
+          const rec = mergeDailyBest(stored, d, next.moves)
+          if (rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
+          setDailyBest(bestOn(rec, d) ?? next.moves)
         } catch {
           setDailyBest((b) => (b == null || next.moves < b ? next.moves : b))
         }
-        const bumped = bumpStreak(loadStreak(streakKey), d)
-        saveStreak(streakKey, bumped)
+        // #302: 판 날짜(d)가 저장된 마지막 날짜보다 과거면(다른 탭이 오늘 판을 이미 풂·시계 되돌림) 연속은 그대로.
+        const prevStreak = loadStreak(streakKey)
+        const bumped = recordDailyStreak(prevStreak, d)
+        if (bumped !== prevStreak) saveStreak(streakKey, bumped)
         setStreak(bumped.streak)
       } else {
       const prevBest = bestRef.current[next.levelIndex]
@@ -259,6 +263,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setSolvedCount(Object.keys(nextBest).length)
       persist(nextBest, next.levelIndex)
       }
+      // stats:unblock(plays/wins)은 사이트 공통 의미 '이 게임에서 끝낸 판'이라 Daily 승리도 센다(#302 결정, DECISIONS 12-01).
       recordResult(slug, { won: true })
       // Satisfying escape: let the target slide out the right, THEN reveal the
       // win overlay (whose backdrop would otherwise hide the escape).
@@ -561,80 +566,94 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     </button>
   )
 
-  const parChip = (
-    <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-      <span className="text-fg-muted">Par</span>{' '}
-      <span className="font-bold text-accent" data-testid="par">
-        {par}
-      </span>
-      {bestHere != null && (
-        <>
-          {' · '}
-          <span className="text-fg-muted">Best</span>{' '}
-          <span className="font-bold text-neon-green" data-testid="best-moves">
-            {bestHere}
-          </span>
-        </>
-      )}
-    </span>
-  )
-
-  const headerExtra = isDaily ? (
+  // #302 머리 정리: 1줄 = 숫자(Moves·Par·Best, 라벨 위·값 아래 compact) + Reset, 2줄 = 판 고르기(레벨 선택 | 오늘의 정원 표지) + 모드 전환.
+  // 예전엔 칩 5~6개가 360·390에서 3줄로 흩어졌다(머리 128px → 판이 아래로 밀림).
+  const subRow = isDaily ? (
     <>
-      {/* 눌리지 않는 표지(테두리 없음) — 옆 Levels 버튼과 모양을 나눈다 */}
-      <span data-testid="daily-chip" className="inline-flex flex-col px-1 text-xs leading-tight text-fg-muted">
-        <span className="font-semibold text-fg">Today’s garden</span>
-        <span>
-          {weekday.slice(0, 3)} · {dailyDifficulty(dailyDate)}
+      {/* 눌리지 않는 표지(테두리 없음) — 옆 Levels 버튼과 모양을 나눈다. 연속 용어는 덮개·안내 칸과 같은 'Garden streak'. */}
+      <span data-testid="daily-chip" className="flex min-w-0 flex-col text-sm leading-tight">
+        <span className="truncate">
+          <span className="font-semibold text-fg">Today’s garden</span>
+          <span className="text-fg-muted">
+            {' · '}
+            {weekday.slice(0, 3)} · {dailyDifficulty(dailyDate)}
+          </span>
+        </span>
+        <span className="truncate text-xs text-fg-muted">
+          Garden streak{' '}
+          <span className="font-bold text-accent" data-testid="streak">
+            {streak}
+          </span>{' '}
+          {streak === 1 ? 'day' : 'days'}
         </span>
       </span>
       {dailyToggle}
-      {parChip}
     </>
   ) : (
     <>
-      <label className="sr-only" htmlFor="unblock-level">
-        Level
-      </label>
-      <select
-        id="unblock-level"
-        value={idx}
-        onChange={(e) => openLevel(Number(e.target.value))}
-        data-testid="level-select"
-        // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 헤더 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
-        // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
-        // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
-        className="min-h-11 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        {LEVELS.map((lv, i) => (
-          <option key={lv.id} value={i}>
-            {i + 1}. {lv.name} · par {LEVEL_PAR[i]}
-            {best[i] != null ? ' ✓' : ''}
-          </option>
-        ))}
-      </select>
+      <span className="flex min-w-0 items-center gap-2 xl:flex-col xl:items-start">
+        <label className="sr-only" htmlFor="unblock-level">
+          Level
+        </label>
+        <select
+          id="unblock-level"
+          value={idx}
+          onChange={(e) => openLevel(Number(e.target.value))}
+          data-testid="level-select"
+          // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
+          // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
+          // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
+          className="min-h-11 min-w-0 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {LEVELS.map((lv, i) => (
+            <option key={lv.id} value={i}>
+              {i + 1}. {lv.name} · par {LEVEL_PAR[i]}
+              {best[i] != null ? ' ✓' : ''}
+            </option>
+          ))}
+        </select>
+        <span className="whitespace-nowrap text-sm text-fg-muted">
+          Solved{' '}
+          <span className="font-bold text-accent" data-testid="solved">
+            {solvedCount}
+          </span>
+        </span>
+      </span>
       {dailyToggle}
-      {parChip}
     </>
   )
 
   return (
     <GameShell
       stats={[
-        isDaily ? { label: 'Streak', value: streak, testId: 'streak' } : { label: 'Solved', value: solvedCount, testId: 'solved' },
         { label: 'Moves', value: state.moves, testId: 'moves' },
+        { label: 'Par', value: par, testId: 'par' },
+        ...(bestHere != null ? [{ label: 'Best', value: bestHere, testId: 'best-moves' }] : []),
       ]}
-      headerExtra={headerExtra}
+      compactHeader
       onNewGame={resetLevel}
       newGameLabel="Reset"
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
-      maxWidthClassName="max-w-120"
+      maxWidthClassName="max-w-120 xl:max-w-[45.5rem]"
     >
+      {/* 데스크톱(xl, 1280+): 판 왼쪽 세로 칸에 판 고르기 줄·오늘의 정원 안내 칸 — 머리가 한 줄로 줄어 1366×768에서도
+          판이 첫 화면 안, 판 폭 452px 그대로. 오늘의 정원 칸도 판 아래(접힌 곳)에서 첫 화면 옆으로 올라온다. DOM 순서는 폰과 같다. */}
+      <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:items-start xl:gap-x-6">
+      <div
+        data-testid="unblock-subrow"
+        className="mb-3 flex min-h-11 items-center justify-between gap-2 xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
+        // 마우스로 누른 모드 전환 버튼이 포커스를 가져가 판 키보드 조작을 끊지 않게(GameShell 머리 버튼과 같은 규칙). 레벨 선택은 그대로 포커스.
+        onMouseDown={(e) => {
+          if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) e.preventDefault()
+        }}
+      >
+        {subRow}
+      </div>
       {/* Board + exit lane. Extra right padding holds the garden gate.
           overflow-x-clip: 무당벌레가 문 밖으로 빠져나가는 연출이 페이지 가로 넘침을 만들지 않게(#287 전: 390에서 515px). */}
-      <div className="relative overflow-x-clip pr-6 sm:pr-7">
+      <div className="relative overflow-x-clip pr-6 sm:pr-7 xl:col-start-2 xl:row-span-3 xl:row-start-1">
         <div
           ref={boardRef}
           role="group"
@@ -821,7 +840,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       </div>
 
       {/* Controls */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-2 xl:row-start-4">
         <GameButton variant="ghost" onClick={undo} disabled={history.length === 0 || won} data-testid="undo">
           Undo
         </GameButton>
@@ -846,7 +865,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         <section
           data-testid="daily-card"
           aria-label="Today's garden"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-2 xl:flex-col xl:items-start"
           style={{ borderColor: INK, background: '#fff3dc', color: INK }}
         >
           <div className="min-w-0 text-sm">
@@ -884,7 +903,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
       {!isDaily && (
-      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
+      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
         <p className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
           <span className="font-bold">Garden map</span>
           <span className="text-[#7a5230]">
@@ -907,6 +926,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </div>
       </section>
       )}
+      </div>
     </GameShell>
   )
 }
