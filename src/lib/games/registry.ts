@@ -125,6 +125,7 @@ export type GamePage = GamePageBase &
     | { game: 'acorn-hop' }
     | { game: 'plop-landing' }
     | { game: 'slime-slide' }
+    | { game: 'fence-garden' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3249,6 +3250,36 @@ export const gamePages: GamePage[] = [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
       { q: 'What is the difference between Daily and Practice?', a: 'Daily gives everyone the same stage each UTC day with three tries, and your best score of the day goes to the leaderboard. Practice lets you play every stage as often as you like and does not count toward the leaderboard.' },
       { q: 'What is the hint?', a: 'After two failed tries in a row on a stage, a dotted line shows one path that works. Using it is marked in your shared result so friends know.' },
+    ],
+  },
+  {
+    slug: 'fence-garden',
+    game: 'fence-garden',
+    title: 'Fence Garden — Hop-and-Fence Garden Puzzle, 12 Gardens Free',
+    h1: 'Fence Garden',
+    metaDescription:
+      'Play Fence Garden free online: a 5×5 turn-based garden puzzle. Mallang hops, then builds one fence beside itself each turn. Keep every flower in and every burr out across 12 gardens.',
+    shortDescription: 'Hop, then fence beside you. Keep the flowers in and the burrs out in as few turns as you can.',
+    howToPlay: [
+      'Every turn starts with a hop. The blue tiles are where Mallang can go, up to two tiles away. Fences and burr bushes block the way, and tapping Mallang itself means staying where you are.',
+      'Then build. Press anywhere on the board and drag toward the side you want — up, right, down or left — and let go to put a fence on that side of Mallang’s tile. Slide back to where you pressed to cancel. You can also press the small dot on a side.',
+      'A garden is fenced when the patch Mallang is in holds every flower and no burr. The dots under the title count your turns: each garden can be done in its fewest number of turns, with two spare turns after that.',
+      'Undo takes back one step at a time and Restart starts the garden over. If you run out of turns, the board shows the red path a burr still uses to reach Mallang and the red dashed side that would have closed it.',
+      'Solve a garden to open the next one. Your progress and your best turn count for each garden stay in this browser, and the garden list lets you replay any garden you have opened.',
+    ],
+    strategy: [
+      'Plan the last fence first. Find the gap that finally separates the flowers from the burrs, then work out which tile Mallang must stand on to build it and whether that tile will still be reachable.',
+      'Your own fences block your hops. Building the nearest obvious fence first is the most common way to wall Mallang out of the tile it needs next, so try building the far side before the near one.',
+      'Use the stone walls that are already there. The stone wall pieces count exactly like your fences, so a gap next to a stone often needs one fence where open ground would need two.',
+      'Staying put is a real move. Tapping Mallang to stay and fence the side you are standing next to can save a hop for later.',
+      'Count the fewest number. Gardens 1 to 6 need 3 turns and gardens 7 to 12 need 4; if you are past that, undo a step or two and look for a different order instead of adding more fences.',
+    ],
+    faq: [
+      { q: 'What kind of game is Fence Garden?', a: 'It is a turn-based logic puzzle on a 5×5 garden. Each turn Mallang hops up to two tiles and then must build one fence on a side of its own tile. You win a garden when Mallang’s patch holds every flower and no burr.' },
+      { q: 'How many gardens are there?', a: 'There are 12 gardens, played in order from easiest to hardest. Gardens 1 to 6 can be solved in 3 turns and gardens 7 to 12 in 4 turns. Every garden allows two extra turns beyond its fewest.' },
+      { q: 'Is every garden actually solvable?', a: 'Yes. Every garden was checked by a solver that tries every possible sequence of hops and fences, and the fewest number of turns shown in the game is the number that solver found.' },
+      { q: 'Is my progress saved?', a: 'Yes, in your browser only. The next garden you have opened and your best turn count for each garden are kept on this device, with no account needed. Clearing your browser data resets them.' },
+      { q: 'How is it different from other enclosure puzzles?', a: 'In most fence puzzles you can place a wall anywhere. Here a fence can only go right beside Mallang, and it also blocks Mallang’s own hops, so the answer is an order of moves, not just a set of walls.' },
     ],
   },
 ]

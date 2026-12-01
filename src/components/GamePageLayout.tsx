@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { accentVar, DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { gameWorld } from '@/lib/games/gardenRollout'
+import { GARDEN_PAPER_BOARD, gameWorld } from '@/lib/games/gardenRollout'
 import { roundFont } from '@/app/roundFont'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
 import { hasLeaderboard } from '@/lib/leaderboard'
@@ -85,7 +85,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
       <GameNavProvider slug={page.slug}>
         {framed ? (
           // D8 '밤 정원' 게임판: 게임 컴포넌트 전체를 남보라 판에 올린다. --accent는 여기서 정원 꽃색(--neon-* 재매핑)으로.
-          <div data-garden-board style={{ ['--accent' as string]: neon }}>
+          <div data-garden-board={GARDEN_PAPER_BOARD.has(page.slug) ? 'paper' : true} style={{ ['--accent' as string]: neon }}>
             {children}
           </div>
         ) : (
