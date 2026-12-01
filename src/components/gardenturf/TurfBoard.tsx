@@ -19,8 +19,8 @@ export const cellCy = (c: Cell) => F + Math.floor(c / N) * C + C / 2
 
 /** 편 색·이름(색은 보조 — 모양이 1차 구분). */
 export const SIDES = [
-  { name: 'Mallang', fill: '#bfe6fb', stroke: '#2f7fb5', tint: '#3d8fc4', land: '#9ed2f2', log: '#7fb6dc' },
-  { name: 'Tori', fill: '#ffd3a8', stroke: '#c0571f', tint: '#e0703a', land: '#ffbf8f', log: '#eea06d' },
+  { name: 'Mallang', fill: '#bfe6fb', stroke: '#2f7fb5', tint: '#3d8fc4', land: '#9ed2f2' },
+  { name: 'Tori', fill: '#ffd3a8', stroke: '#c0571f', tint: '#e0703a', land: '#ffbf8f' },
 ] as const
 
 function Leaf({ x, y, a, s = 1 }: { x: number; y: number; a: number; s?: number }) {
@@ -130,8 +130,8 @@ function Cells() {
 }
 
 /**
- * 울타리: 덩굴 통나무. 통나무 속을 세운 편 색(말랑이 하늘·토리 살구)으로 칠하고 가운데에 편 모양 표(원 / 마름모)를 크게 —
- * 색과 모양 둘 다로 누구 울타리인지 보인다(혹평 #5). 막 세운 것은 노랑 테두리로 반짝.
+ * 울타리: 덩굴 통나무, 두 편 같은 모양. 울타리는 양쪽을 똑같이 막아 규칙상 주인이 없으므로 세운 편은 가운데 작은 점(편 색)으로만
+ * 남긴다(혹평 r3 — 편 표시가 '내 울타리만 나를 막나?' 오해를 부름). 막 세운 것은 노랑 테두리로 반짝.
  * plain = 끝난 판: 땅이 주인공이라 잎·편 표 없이 가는 나무 선으로만 그린다(혹평 #1 '철조망').
  */
 function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean; plain: boolean }) {
@@ -155,7 +155,7 @@ function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean;
     <g data-fence={e} data-by={by} data-fresh={fresh ? '' : undefined}>
       {fresh && <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={17} strokeLinecap="round" opacity={0.9} />}
       <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={10} strokeLinecap="round" />
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke={SIDES[by].log} strokeWidth={5.5} strokeLinecap="round" />
+      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={5.5} strokeLinecap="round" />
       {[X1, X2].map((X, i) => (
         <circle key={i} cx={X} cy={i ? Y2 : Y1} r={4.5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
       ))}
@@ -167,11 +167,8 @@ function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean;
         const o = -4.5
         return <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.8} />
       })}
-      {by === 0 ? (
-        <circle cx={mx} cy={my} r={6.5} fill={SIDES[0].fill} stroke={SIDES[0].stroke} strokeWidth={2.4} />
-      ) : (
-        <rect x={mx - 5.5} y={my - 5.5} width={11} height={11} transform={`rotate(45 ${mx} ${my})`} fill={SIDES[1].fill} stroke={SIDES[1].stroke} strokeWidth={2.4} />
-      )}
+      {/* 누가 세웠나는 작은 점 하나로만(편 색) — 울타리는 두 편을 똑같이 막아 규칙상 주인이 없다(혹평 r3 #3 '내 울타리만 나를 막나?') */}
+      <circle cx={mx} cy={my} r={2.6} fill={SIDES[by].stroke} fillOpacity={0.7} />
     </g>
   )
 }

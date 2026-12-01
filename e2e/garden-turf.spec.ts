@@ -11,6 +11,8 @@ const F = 12
 const C = 52
 const N = 7
 const BOARD = 'Garden Turf board'
+/** 게임 판 안만(첫 수 안내의 예시 판 그림에도 울타리·땅이 있다). */
+const onBoard = (page: Page, sel: string) => page.getByRole('img', { name: BOARD }).locator(sel)
 
 async function boardPt(page: Page, vx: number, vy: number) {
   const box = (await page.getByRole('img', { name: BOARD }).boundingBox())!
@@ -113,8 +115,8 @@ test.describe('garden-turf', () => {
     await expect(page.getByTestId('gt-final-0')).toHaveText(String(r.score[0]))
     await expect(page.getByTestId('gt-final-1')).toHaveText(String(r.score[1]))
     // 색칠된 땅 칸 수 = 점수
-    await expect(page.locator('[data-turf="0"]')).toHaveCount(r.score[0])
-    await expect(page.locator('[data-turf="1"]')).toHaveCount(r.score[1])
+    await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.score[0])
+    await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.score[1])
     const again = (await page.getByRole('button', { name: 'Again', exact: true }).boundingBox())!
     expect(again.y + again.height).toBeLessThanOrEqual(844)
     await page.getByRole('button', { name: 'Again', exact: true }).click()
@@ -133,10 +135,10 @@ test.describe('garden-turf', () => {
     await expect(play).toHaveAttribute('data-ply', /^[12]$/)
     await expect(play).toHaveAttribute('data-ply', '2', { timeout: 2000 })
     await expect(play).toHaveAttribute('data-turn', '0')
-    await expect(page.locator('[data-fresh]')).toHaveCount(1)
+    await expect(onBoard(page, '[data-fresh]')).toHaveCount(1)
     await page.getByRole('button', { name: '↶ Undo' }).click()
     await expect(play).toHaveAttribute('data-ply', '0')
-    await expect(page.locator('[data-fence]')).toHaveCount(0)
+    await expect(onBoard(page, '[data-fence]')).toHaveCount(0)
   })
 
   test('울타리: 끌었다 누른 곳으로 돌아와 떼면 서지 않고, Move back은 이동을 취소', async ({ page }) => {
@@ -153,10 +155,10 @@ test.describe('garden-turf', () => {
       [0, 0],
     ])
     await expect(play).toHaveAttribute('data-ply', '0')
-    await expect(page.locator('[data-fence]')).toHaveCount(0)
+    await expect(onBoard(page, '[data-fence]')).toHaveCount(0)
     await page.getByRole('button', { name: '↶ Move back' }).click()
     await expect(play).toHaveAttribute('data-phase', 'pick')
-    await expect(page.locator(`[data-piece="0"]`)).toHaveAttribute('data-cell', String(s.pieces[0]))
+    await expect(onBoard(page, `[data-piece="0"]`)).toHaveAttribute('data-cell', String(s.pieces[0]))
   })
 })
 
@@ -228,11 +230,11 @@ test.describe('garden-turf 공개 페이지', () => {
       await expect(page.getByTestId('gt-result')).toHaveText(r.winner === null ? "It's a draw" : `${r.winner === 0 ? 'Mallang' : 'Tori'} wins!`)
       await expect(page.getByTestId('gt-final-0')).toHaveText(String(r.score[0]))
       await expect(page.getByTestId('gt-final-1')).toHaveText(String(r.score[1]))
-      await expect(page.locator('[data-turf="0"]')).toHaveCount(r.score[0])
-      await expect(page.locator('[data-turf="1"]')).toHaveCount(r.score[1])
+      await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.score[0])
+      await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.score[1])
       // 영역 넓이 표: 편별 합 = 점수
       for (const p of [0, 1]) {
-        const sizes = await page.locator(`[data-region-label][data-owner="${p}"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-size'))))
+        const sizes = await onBoard(page, `[data-region-label][data-owner="${p}"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-size'))))
         expect(sizes.reduce((a, b) => a + b, 0)).toBe(r.score[p])
       }
       await expect(page.getByTestId('gt-share')).toHaveText(`Garden Turf · Mallang ${r.score[0]}–${r.score[1]} Tori`)

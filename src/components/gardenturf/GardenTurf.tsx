@@ -427,18 +427,18 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
   const who = names[s.turn]
   const guide: [string, string] =
     phase === 'cpu'
-      ? ['Tori is thinking…', 'Watch for the glowing fence.']
+      ? ['Tori is thinking…', '']
       : phase === 'pick'
         ? [
             cpu ? 'Your turn — tap a blue Mallang' : `${who}'s turn — tap ${s.turn === 0 ? 'a blue Mallang' : 'an orange Tori'}`,
-            cur.m ? `Yellow glow = ${names[(1 - s.turn) as Player] === 'You' ? 'your' : `${names[(1 - s.turn) as Player]}'s`} last fence.` : 'Dashed rings show whose pieces can move.',
+            '',
           ]
         : phase === 'move'
-          ? ['Tap a blue tile to move', 'Tap the same piece again to stay put.']
+          ? ['Tap a blue tile — or the piece again to stay', '']
           : phase === 'fence'
             ? [
-                'Tap a dot — or drag toward a side',
-                blocked !== null ? `The ${SIDE_NAMES[blocked]} side is already closed.` : preview !== null ? `Let go to fence the ${SIDE_NAMES[preview]} side · slide back to cancel` : 'Fence one side of this tile to end your turn.',
+                'Tap a dot to fence that side (or drag toward it)',
+                blocked !== null ? `The ${SIDE_NAMES[blocked]} side is already closed.` : preview !== null ? `Let go to fence the ${SIDE_NAMES[preview]} side · slide back to cancel` : '',
               ]
             : ['', '']
 
@@ -480,7 +480,6 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
           <Coach phase={phase} cpu={cpu} />
         ) : (
           <div className="flex min-h-11 items-center gap-2" data-testid="gt-guide" aria-live="polite">
-            <ShapeBadge p={s.turn} size={24} />
             {(phase === 'pick' || phase === 'move' || phase === 'fence') && (
               <span
                 aria-label={phase === 'fence' ? 'Step 2 of 2' : 'Step 1 of 2'}
@@ -489,10 +488,8 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
                 {phase === 'fence' ? '2 Fence' : '1 Move'}
               </span>
             )}
-            <p className="text-[15px] font-extrabold leading-tight">
-              {guide[0]}
-              <span className="block text-[12.5px] font-bold text-garden-ink-soft">{guide[1]}</span>
-            </p>
+            {/* 한 줄만(혹평 r3 #5): 울타리 단계에서 막힌 변·미리보기 피드백이 있을 때만 그 문장으로 바꾼다 */}
+            <p className="text-[15px] font-extrabold leading-tight">{phase === 'fence' && (blocked !== null || preview !== null) ? guide[1] : guide[0]}</p>
           </div>
         )}
       </div>
@@ -557,15 +554,21 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
 /** 첫 수 안내 띠: 세 걸음 중 지금 걸음을 칠한다. 판 위 손가락 그림과 짝. */
 function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
   const steps = [
-    ['pick', 'Tap your piece'],
-    ['move', 'Tap a blue tile'],
-    ['fence', 'Tap a dot'],
+    ['pick', 'Tap a Mallang to pick it'],
+    ['move', 'Tap a blue tile to move there'],
+    ['fence', 'Tap a dot to build a fence'],
   ] as const
   const at = steps.findIndex(([k]) => k === phase)
   return (
-    <div data-testid="gt-coach" aria-live="polite" className="rounded-2xl border-2 border-garden-ink bg-[#efe6ff] px-2 py-1.5">
+    <div data-testid="gt-coach" aria-live="polite" className="flex items-stretch gap-2 rounded-2xl border-2 border-garden-ink bg-[#efe6ff] px-2 py-1.5 lg:flex-col">
+      <GoalPicture />
+      <div className="min-w-0 flex-1">
       <p className="text-[12.5px] font-black text-[#5a34a8]">{cpu ? 'Your first move' : 'First move — Mallang starts'}</p>
-      <ol className="mt-1 flex gap-1 lg:flex-col">
+      {/* 폰: 지금 걸음 하나만 온전한 문장으로(칩 셋은 잘렸다 — 혹평 r3 #5). lg: 세 걸음 목록 */}
+      <p className="mt-1 rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
+        {at + 1}/3 · {steps[Math.max(0, at)][1]}
+      </p>
+      <ol className="mt-1 hidden gap-1 lg:flex lg:flex-col">
         {steps.map(([k, label], i) => (
           <li
             key={k}
@@ -576,11 +579,38 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
           </li>
         ))}
       </ol>
+      </div>
     </div>
   )
 }
 
-/** 점수 칸: 큰 숫자 = 지금 기세(더 가까운 칸 수, ≈), 작은 줄 = 이미 울타리로 확정된 땅. */
+/** 첫 판 안내 그림(규칙 3번): 보통 대 보통 고정 시드로 끝까지 둔 판 — 갈린 땅 색 + 넓이 숫자, 옆에 한 줄 설명. 모듈에서 한 번만 계산. */
+let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number] } | null = null
+function goalBoard() {
+  if (goalCache) return goalCache
+  const rng = mulberry32(3)
+  let s = initialState()
+  for (let i = 0; i < 90 && !result(s).over; i++) {
+    const m = chooseMove(s, 'normal', { rng, budgetMs: 1000 })
+    if (!m) break
+    s = applyMove(s, m)
+  }
+  goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: result(s).score }
+  return goalCache
+}
+function GoalPicture() {
+  const g = useMemo(goalBoard, [])
+  return (
+    <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
+      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[68px] flex-none lg:w-[96px]" />
+      <figcaption className="w-[92px] text-[11.5px] font-extrabold leading-tight lg:w-auto lg:text-[13px]">
+        Fenced apart = game over. <span className="text-[#5a34a8]">Bigger turf wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
+      </figcaption>
+    </figure>
+  )
+}
+
+/** 점수 칸: 큰 숫자 = 예상 땅(~N est.), 작은 줄 = 이미 울타리로 확정된 땅(N locked). 끝나면 결과 패널의 확정값. */
 function ScoreBar({ names, score, near, turn, thinking, cpuLevel }: { names: [string, string]; score: [number, number]; near: [number, number]; turn: Player | null; thinking: boolean; cpuLevel: Difficulty | null }) {
   return (
     <div className="flex items-stretch gap-2 pt-2 lg:pt-0" data-testid="gt-score">
@@ -606,13 +636,14 @@ function ScoreBar({ names, score, near, turn, thinking, cpuLevel }: { names: [st
                 {names[p]}
                 {p === 1 && cpuLevel && <span className="text-[11px] font-bold text-garden-ink-soft">· {cpuLevel === 'easy' ? 'Easy' : 'Normal'}</span>}
               </p>
-              <p className="flex items-center gap-1 text-[12px] font-bold text-garden-ink-soft">
-                Turf <b className="text-[16px] font-black text-garden-ink" data-testid={`gt-score-${p}`}>{score[p]}</b>
-                {near[p] - near[1 - p] >= 2 && (
-                  <span className="rounded-full bg-garden-leaf-text px-1.5 text-[10.5px] font-black leading-4 text-white" data-testid={`gt-ahead-${p}`} title="More open garden is closer to this side's pieces">
-                    ahead
-                  </span>
-                )}
+              {/* 진행 중 = 예상 땅(울타리를 따라 이 편 말이 더 가까운 칸 수, 컴퓨터 평가와 같은 셈) '~N'.
+                  확정 점수와 헷갈리지 않게 물결표 + 'so far' 회색 꼬리, 이미 울타리로 확정된 칸은 따로 'N locked'. */}
+              <p className="flex items-baseline gap-1 text-[12px] font-bold text-garden-ink-soft" title="Estimated turf: open tiles your pieces are closer to">
+                Turf <b className="text-[17px] font-black text-garden-ink" data-testid={`gt-est-${p}`}>~{near[p]}</b>
+                <span className="text-[11px]">est.</span>
+              </p>
+              <p className="text-[11px] font-bold leading-tight text-garden-ink-soft">
+                <b className="font-black text-garden-ink" data-testid={`gt-score-${p}`}>{score[p]}</b> locked
               </p>
             </div>
           </div>
