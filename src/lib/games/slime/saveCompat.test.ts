@@ -181,3 +181,29 @@ describe('#298 통합 — 옛 5칸 저장(모든 시도에 선) → 6단계 시�
     expect(r.ok && r.total).toBe(dailyTotal(p))
   })
 })
+
+describe('#307 깨진 칸 원소 — 시도가 객체가 아니면 빈 진행', () => {
+  const NEST = '{"outcome":"nest","stars":3,"score":372,"hint":false}'
+  const BROKEN = ['[[null]]', '[[1]]', '[["nest"]]', '[[[]]]', '[[true]]', `[[${NEST}],[null]]`, `[[${NEST},null]]`, `[[${NEST}],[],[],[],[],[],[[]]]`]
+  it('parseProgress는 빈 진행을 돌려주고 stageState·currentStage·dailyTotal이 던지지 않는다', () => {
+    for (const bad of BROKEN) {
+      const p = parseProgress(bad, 6)
+      expect(() => [0, 1, 2, 3, 4, 5].map((i) => stageState(p, i)), bad).not.toThrow()
+      expect(p, bad).toEqual([[], [], [], [], [], []])
+      expect(currentStage(p)).toBe(0)
+      expect(dailyTotal(p)).toBe(0)
+    }
+  })
+  it('progressForSave는 깨진 기존 값을 무시하고 메모리 진행을 그대로 쓴다(깨진 꼬리를 붙이지 않는다)', () => {
+    const done5 = parseProgress(OLD_5_DONE, 5)
+    expect(dailyOver(done5)).toBe(true)
+    for (const bad of [...BROKEN, `[[${NEST}],[],[],[],[],[null]]`, `[[${NEST}],[],[],[],[],[[1]]]`]) {
+      expect(progressForSave(bad, done5), bad).toEqual(done5)
+    }
+  })
+  it('정상 옛 5칸·6칸 저장값은 그대로 읽힌다', () => {
+    expect(parseProgress(OLD_5_DONE, 6).slice(0, 5)).toEqual(JSON.parse(OLD_5_DONE))
+    expect(parseProgress(OLD_3_MIDWAY, 6).slice(0, 5)).toEqual(JSON.parse(OLD_3_MIDWAY))
+    expect(parseProgress(SIX_DONE, 6)).toEqual(JSON.parse(SIX_DONE))
+  })
+})

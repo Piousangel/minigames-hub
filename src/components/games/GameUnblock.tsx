@@ -169,9 +169,20 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     [slug, storageKey],
   )
 
+  /** 오늘의 정원 칸(날짜·오늘 기록·연속)을 기기 시계의 오늘로 다시 읽는다. 읽기만 한다(저장 키를 쓰지 않음). */
+  const syncDailyCell = useCallback(() => {
+    const today = todayUTC()
+    dailyDateRef.current = today
+    setDailyDate(today)
+    setDailyBest(readDailyBest(dailyKey, today))
+    setStreak(currentStreak(loadStreak(streakKey), today))
+  }, [dailyKey, streakKey])
+
   const openLevel = useCallback(
     (index: number) => {
       const idx = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length
+      // #307: Daily 판(자정 전에 연 어제 판일 수 있다)에서 손 레벨로 돌아오면 칸을 바로 오늘 기준으로 — 다음 focus를 기다리지 않는다.
+      if (modeRef.current === 'daily') syncDailyCell()
       clearTimers()
       wonRef.current = false
       setEscaping(false)
@@ -184,7 +195,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       commit(fromLevel(idx))
       persist(bestRef.current, idx)
     },
-    [clearTimers, commit, persist],
+    [clearTimers, commit, persist, syncDailyCell],
   )
 
   /** 오늘의 정원 열기. date를 주면 그 날 판(Reset이 자정을 넘겨도 같은 판을 다시 놓게). 진행 저장은 건드리지 않는다. */
@@ -241,11 +252,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState === 'hidden' || modeRef.current !== 'levels') return
-      const today = todayUTC()
-      dailyDateRef.current = today
-      setDailyDate(today)
-      setDailyBest(readDailyBest(dailyKey, today))
-      setStreak(currentStreak(loadStreak(streakKey), today))
+      syncDailyCell()
     }
     document.addEventListener('visibilitychange', refresh)
     window.addEventListener('focus', refresh)
@@ -253,7 +260,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('focus', refresh)
     }
-  }, [dailyKey, streakKey])
+  }, [syncDailyCell])
 
   const handleWin = useCallback(
     (next: State) => {
@@ -265,7 +272,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         try {
           const stored = parseDailyRecord(localStorage.getItem(dailyKey))
           const rec = mergeDailyBest(stored, d, next.moves, today)
-          if (rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
+          if (rec && rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
           setDailyBest(bestOn(rec, d) ?? next.moves)
         } catch {
           setDailyBest((b) => (b == null || next.moves < b ? next.moves : b))
@@ -273,9 +280,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         // #302: 판 날짜(d)가 저장된 마지막 날짜보다 과거면(다른 탭이 오늘 판을 이미 풂) 연속은 그대로.
         // #304: 저장된 마지막 날짜가 오늘보다 미래면(시계를 앞으로 잘못 맞췄다 바로잡음) 이 판 날짜로 정상화.
         const prevStreak = loadStreak(streakKey)
+        // #307: 판 날짜가 오늘보다 미래면(앞선 시계로 연 판) 저장하지 않고 오늘 기준 실제 연속을 보여 준다.
         const bumped = recordDailyStreak(prevStreak, d, today)
-        if (bumped !== prevStreak) saveStreak(streakKey, bumped)
-        setStreak(bumped.streak)
+        if (bumped && bumped !== prevStreak) saveStreak(streakKey, bumped)
+        setStreak(bumped && bumped !== prevStreak ? bumped.streak : currentStreak(prevStreak, today))
       } else {
       const prevBest = bestRef.current[next.levelIndex]
       const nextBest = { ...bestRef.current }
