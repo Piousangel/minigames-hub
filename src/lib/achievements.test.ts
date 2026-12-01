@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { goalState, GOALS, nearestGoalHint, totalWins, type Goal } from './achievements'
 
-const g: Goal = { id: 't', label: 't', icon: '⭐', tiers: [5, 15, 30], value: () => 0 }
+const g: Goal = { id: 't', label: 't', icon: 'star', tiers: [5, 15, 30], value: () => 0 }
 
 describe('goalState (누진 티어)', () => {
   it('0이면 첫 티어가 목표', () => {
@@ -58,7 +58,7 @@ describe('nearestGoalHint (게임오버 넛지)', () => {
     mockStore({ 'stats:x': JSON.stringify({ plays: 20, wins: 9 }) }) // champion tier1=10 → 1 남음
     const h = nearestGoalHint()
     expect(h?.text).toBe('1 more win for Champion')
-    expect(h?.icon).toBe('🏆')
+    expect(h?.icon).toBe('trophy')
   })
   it('maxAway 밖이면 null (전부 0, maxAway 2)', () => {
     mockStore({}) // 전부 0 → 가장 가까운 게 daily-three(3 남음). maxAway 2면 제외 → null.

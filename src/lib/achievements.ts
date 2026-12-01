@@ -1,6 +1,7 @@
 import { currentStreak, loadStreak } from './dailyStreak'
 import { todayUTC } from './dailyDate'
 import { loadPlayedToday } from './today'
+import type { GardenGlyphName } from '@/components/icons/GardenGlyph'
 
 /**
  * 목표(Goals) — "다음에 이룰 것"을 주어 계속 플레이하게 만드는 체류/재방문 장치(DOMAIN §2·§3).
@@ -10,7 +11,8 @@ import { loadPlayedToday } from './today'
 export interface Goal {
   id: string
   label: string
-  icon: string
+  /** 정원 손그림 글리프 이름(#291 — 예전엔 이모지). 결과 덮개 넛지가 그린다. */
+  icon: GardenGlyphName
   tiers: number[]
   /** 현재 값(클라이언트에서 localStorage 읽어 계산). */
   value: () => number
@@ -54,11 +56,11 @@ export function totalWins(): number {
 }
 
 export const GOALS: Goal[] = [
-  { id: 'explorer', label: 'Explorer — play different games', icon: '🧭', tiers: [5, 15, 30], value: distinctPlayed, unit: 'game' },
+  { id: 'explorer', label: 'Explorer — play different games', icon: 'compass', tiers: [5, 15, 30], value: distinctPlayed, unit: 'game' },
   {
     id: 'streak',
     label: 'Streak — days in a row',
-    icon: '🔥',
+    icon: 'flame',
     tiers: [3, 7, 30],
     value: () => currentStreak(loadStreak('site:streak')),
     // streak은 지금 당장 늘릴 수 없음(다음 날) → 게임오버 넛지에서 제외.
@@ -66,7 +68,7 @@ export const GOALS: Goal[] = [
   {
     id: 'marathon',
     label: 'Marathon — games in one session',
-    icon: '⚡',
+    icon: 'bolt',
     tiers: [5, 10, 20],
     value: () => {
       try {
@@ -77,11 +79,11 @@ export const GOALS: Goal[] = [
     },
     unit: 'game',
   },
-  { id: 'champion', label: 'Champion — games won', icon: '🏆', tiers: [10, 50, 150], value: totalWins, unit: 'win' },
+  { id: 'champion', label: 'Champion — games won', icon: 'trophy', tiers: [10, 50, 150], value: totalWins, unit: 'win' },
   {
     id: 'daily-three',
     label: "Daily Three — different games today",
-    icon: '🗓️',
+    icon: 'calendar',
     tiers: [3],
     value: () => {
       try {
@@ -101,8 +103,8 @@ export const GOALS: Goal[] = [
 export function nearestGoalHint(
   maxAway = 3,
   opts: { excludeUnits?: string[] } = {},
-): { text: string; icon: string } | null {
-  let best: { remaining: number; text: string; icon: string } | null = null
+): { text: string; icon: GardenGlyphName } | null {
+  let best: { remaining: number; text: string; icon: GardenGlyphName } | null = null
   for (const g of GOALS) {
     if (!g.unit) continue
     // 지금 게임에서 늘릴 수 없는 목표(예: endless 게임의 'win')는 넛지하지 않는다.

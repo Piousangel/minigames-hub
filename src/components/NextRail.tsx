@@ -7,6 +7,8 @@ import { gameMeta, DEFAULT_META } from '@/lib/games/gameMeta'
 import { sendHit } from '@/lib/hit'
 import { useGameNav } from '@/components/GameNav'
 import type { NextPick } from '@/lib/games/nextGame'
+import { GameIcon } from '@/components/icons/GameIcon'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 
 /**
  * 보드 아래 "Play next" 레일(연결 고리 #3, docs/team/specs/2026-11-18-next-game-rail.md):
@@ -53,11 +55,23 @@ export function NextRail() {
         aria-label={`${page.h1}, ${pick.original ? 'Original, ' : ''}${pick.reason}`}
         className="flex min-h-[64px] items-center gap-3 rounded-xl border border-neon-lime/30 bg-surface px-3 py-2 transition-colors hover:border-neon-lime/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime"
       >
-        <span aria-hidden="true" className="text-2xl">{m.icon}</span>
+        {/* 이모지 대신 사이트 공용 게임 선 아이콘(#291) — 색은 게임 accent */}
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-current/30 bg-bg-2"
+          style={{ color: `var(--neon-${m.accent})` }}
+        >
+          <GameIcon slug={pick.slug} className="h-6 w-6" />
+        </span>
         <span className="min-w-0">
           <span className="block break-words text-sm font-bold text-fg">{page.h1}</span>
           <span className="block break-words text-xs text-fg-muted">
-            {pick.original && <span className="font-semibold text-neon-amber">★ Original · </span>}
+            {pick.original && (
+              <span className="font-semibold text-neon-amber">
+                <GardenGlyph name="star" className="mr-0.5 inline-block h-[1.1em] w-[1.1em] align-[-0.2em]" />
+                Original ·{' '}
+              </span>
+            )}
             {pick.reason}
           </span>
         </span>
