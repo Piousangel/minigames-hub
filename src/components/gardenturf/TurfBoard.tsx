@@ -5,6 +5,7 @@
  */
 import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
 import { PIECE_OWNER, edgeSegment, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
+import type { RegionLabel } from '@/lib/games/gardenturf/summary'
 
 export const N = 7
 export const C = 52
@@ -18,8 +19,8 @@ export const cellCy = (c: Cell) => F + Math.floor(c / N) * C + C / 2
 
 /** 편 색·이름(색은 보조 — 모양이 1차 구분). */
 export const SIDES = [
-  { name: 'Mallang', fill: '#bfe6fb', stroke: '#2f7fb5', tint: '#3d8fc4' },
-  { name: 'Tori', fill: '#ffd3a8', stroke: '#c0571f', tint: '#e0703a' },
+  { name: 'Mallang', fill: '#bfe6fb', stroke: '#2f7fb5', tint: '#3d8fc4', land: '#9ed2f2', log: '#7fb6dc' },
+  { name: 'Tori', fill: '#ffd3a8', stroke: '#c0571f', tint: '#e0703a', land: '#ffbf8f', log: '#eea06d' },
 ] as const
 
 function Leaf({ x, y, a, s = 1 }: { x: number; y: number; a: number; s?: number }) {
@@ -128,36 +129,94 @@ function Cells() {
   return <g aria-hidden>{out}</g>
 }
 
-/** 울타리: 덩굴 통나무 + 세운 편 색 꽃. 막 세운 것은 노랑 테두리로 반짝. */
-function Fence({ e, by, fresh }: { e: EdgeId; by: Player; fresh: boolean }) {
+/**
+ * 울타리: 덩굴 통나무. 통나무 속을 세운 편 색(말랑이 하늘·토리 살구)으로 칠하고 가운데에 편 모양 표(원 / 마름모)를 크게 —
+ * 색과 모양 둘 다로 누구 울타리인지 보인다(혹평 #5). 막 세운 것은 노랑 테두리로 반짝.
+ * plain = 끝난 판: 땅이 주인공이라 잎·편 표 없이 가는 나무 선으로만 그린다(혹평 #1 '철조망').
+ */
+function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean; plain: boolean }) {
   const s = edgeSegment(N, e)
   const X1 = px(s.x1)
   const Y1 = px(s.y1)
   const X2 = px(s.x2)
   const Y2 = px(s.y2)
   const h = s.y1 === s.y2
+  const mx = (X1 + X2) / 2
+  const my = (Y1 + Y2) / 2
+  if (plain) {
+    return (
+      <g data-fence={e} data-by={by}>
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={6} strokeLinecap="round" />
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={2.5} strokeLinecap="round" />
+      </g>
+    )
+  }
   return (
     <g data-fence={e} data-by={by} data-fresh={fresh ? '' : undefined}>
       {fresh && <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={17} strokeLinecap="round" opacity={0.9} />}
       <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={10} strokeLinecap="round" />
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={5.5} strokeLinecap="round" />
+      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke={SIDES[by].log} strokeWidth={5.5} strokeLinecap="round" />
       {[X1, X2].map((X, i) => (
-        <circle key={i} cx={X} cy={i ? Y2 : Y1} r={5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
+        <circle key={i} cx={X} cy={i ? Y2 : Y1} r={4.5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
       ))}
-      {[0, 1, 2].map((i) => {
+      {[0, 2].map((i) => {
         const t = 0.25 + i * 0.25
         const x = X1 + (X2 - X1) * t
         const y = Y1 + (Y2 - Y1) * t
-        const a = h ? (i % 2 ? 30 : -30) : i % 2 ? 60 : 120
-        const o = (i % 2 ? 1 : -1) * 4.5
-        return i === 1 ? null : <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.9} />
+        const a = h ? -30 : 120
+        const o = -4.5
+        return <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.8} />
       })}
-      {/* 세운 편 표시: 말랑이 = 둥근 꽃, 토리 = 네모 잎 꽃(모양도 다름) */}
       {by === 0 ? (
-        <Bloom x={(X1 + X2) / 2} y={(Y1 + Y2) / 2} r={4.2} col={SIDES[0].tint} />
+        <circle cx={mx} cy={my} r={6.5} fill={SIDES[0].fill} stroke={SIDES[0].stroke} strokeWidth={2.4} />
       ) : (
-        <rect x={(X1 + X2) / 2 - 4} y={(Y1 + Y2) / 2 - 4} width={8} height={8} transform={`rotate(45 ${(X1 + X2) / 2} ${(Y1 + Y2) / 2})`} fill={SIDES[1].tint} stroke="#5b3a1e" strokeWidth={1.4} />
+        <rect x={mx - 5.5} y={my - 5.5} width={11} height={11} transform={`rotate(45 ${mx} ${my})`} fill={SIDES[1].fill} stroke={SIDES[1].stroke} strokeWidth={2.4} />
       )}
+    </g>
+  )
+}
+
+/** 손가락 시범(첫 수 안내) — 꽃담 정원 FingerMark와 같은 그림(그 파일은 고치지 않으려고 사본). */
+export type Finger = { x: number; y: number; rings?: boolean; drag?: [number, number] }
+function FingerMark({ x, y, rings, drag }: Finger) {
+  let ex = x
+  let ey = y
+  const parts: ReactNode[] = []
+  if (rings) {
+    parts.push(<circle key="r24" cx={x} cy={y} r={24} fill="none" stroke="#7a4bd6" strokeWidth={2.5} strokeDasharray="4 3" />)
+    parts.push(<circle key="r12" cx={x} cy={y} r={12} fill="#7a4bd622" stroke="#7a4bd6" strokeWidth={2} />)
+  }
+  if (drag) {
+    const [dx, dy] = drag
+    ex = x + dx
+    ey = y + dy
+    const ang = Math.atan2(dy, dx)
+    parts.push(<line key="dl" x1={x} y1={y} x2={ex} y2={ey} stroke="#5b3a1e" strokeWidth={4} strokeDasharray="6 5" strokeLinecap="round" />)
+    parts.push(
+      <path
+        key="da"
+        d={`M${ex + Math.cos(ang) * 8} ${ey + Math.sin(ang) * 8} L${ex + Math.cos(ang + 2.5) * 12} ${ey + Math.sin(ang + 2.5) * 12} L${ex + Math.cos(ang - 2.5) * 12} ${ey + Math.sin(ang - 2.5) * 12}Z`}
+        fill="#5b3a1e"
+      />,
+    )
+    parts.push(<circle key="ds" cx={x} cy={y} r={6} fill="#5b3a1e" opacity={0.45} />)
+  }
+  parts.push(
+    <g key="f" transform={`translate(${ex} ${ey})`}>
+      <path
+        d="M-9 4 C-10 -10 -6 -24 0 -24 C6 -24 9 -12 9 4 C14 10 14 26 4 34 L-6 34 C-14 26 -14 12 -9 4Z"
+        fill="#fff"
+        fillOpacity={0.92}
+        stroke="#5b3a1e"
+        strokeWidth={2.5}
+        transform="translate(4 14) rotate(-14)"
+      />
+      <circle r={5} fill="#5b3a1e" />
+    </g>,
+  )
+  return (
+    <g aria-hidden data-finger pointerEvents="none">
+      {parts}
     </g>
   )
 }
@@ -187,12 +246,13 @@ const FACE_ART: Record<Player, Record<Face, string>> = {
 export const faceSrc = (p: Player, f: Face) => `${ART}${FACE_ART[p][f]}.webp`
 
 /** 말 하나: 발판(말랑이 원 / 토리 마름모) + 캐릭터. */
-function Piece({ cell, owner, face, ring }: { cell: Cell; owner: Player; face: Face; ring: 'none' | 'turn' | 'selected' }) {
+function Piece({ cell, owner, face, ring, halo }: { cell: Cell; owner: Player; face: Face; ring: 'none' | 'turn' | 'selected'; halo: boolean }) {
   const x = cellCx(cell)
   const y = cellCy(cell)
   const sd = SIDES[owner]
   return (
     <g>
+      {halo && <circle cx={x} cy={y} r={24} fill="none" stroke={sd.stroke} strokeWidth={3.5} />}
       {ring !== 'none' && (
         <circle cx={x} cy={y} r={24} fill="none" stroke={ring === 'selected' ? '#ffc933' : '#5b3a1e'} strokeWidth={ring === 'selected' ? 5 : 2.5} strokeDasharray={ring === 'turn' ? '5 4' : undefined} />
       )}
@@ -208,9 +268,8 @@ function Piece({ cell, owner, face, ring }: { cell: Cell; owner: Player; face: F
 
 export type TurfView = {
   s: TurfState
-  /** 결과·확정 땅 색칠: 칸 → 편(없으면 칠하지 않음). dim = 빈 땅(결과 화면). */
+  /** 결과·확정 땅 색칠: 칸 → 편(없으면 칠하지 않음). */
   turf?: readonly (Player | null)[]
-  dimEmpty?: readonly boolean[]
   reach?: readonly Cell[]
   selected?: number | null
   /** ② 단계: 말이 서 있는 칸(아직 확정 전 위치)과 열린 변·미리보기. */
@@ -224,6 +283,70 @@ export type TurfView = {
   over?: boolean
   /** 막 둔 수: 이동 흔적 + 새 울타리 반짝. */
   last?: { from: Cell; to: Cell; fence: EdgeId } | null
+  /** 끝난 판: 영역마다 넓이 숫자. */
+  labels?: readonly RegionLabel[]
+  /** 영역 번호(칸 → 영역) — 끝난 판 테두리 그리기용. */
+  region?: Int32Array
+  /** 첫 수 안내 손가락. */
+  finger?: Finger | null
+  /** 첫 수 안내: 눌러 볼 칸(노랑 고리). */
+  hint?: Cell | null
+}
+
+/**
+ * 끝난 판의 땅(혹평 #1 — 영역이 한눈에): 주인 있는 칸은 칸 사이 틈 없이 진한 편 색 + 무늬로 이어 칠하고, 영역 둘레를 편 색
+ * 굵은 선으로 두른다. 빈 땅(말 없는 영역)은 회색 대신 크림으로 씻어 '아무 것도 아님'만 남긴다. 칸은 차례로 피어난다(줄이기 설정이면 바로).
+ */
+function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
+  const turf = view.turf ?? []
+  const region = view.region
+  const out: ReactNode[] = []
+  const edges: ReactNode[] = []
+  let k = 0
+  turf.forEach((p, c) => {
+    const x = F + (c % N) * C
+    const y = F + Math.floor(c / N) * C
+    if (p === null) {
+      out.push(<rect key={`e${c}`} data-empty={c} x={x} y={y} width={C} height={C} fill="#fffaf0" fillOpacity={0.5} />)
+      return
+    }
+    const delay = Math.min(k++ * 22, 900)
+    out.push(
+      <g key={`t${c}`} className="gt-land" style={{ animationDelay: `${delay}ms` }}>
+        <rect data-turf={p} x={x} y={y} width={C} height={C} fill={SIDES[p].land} />
+        <rect x={x} y={y} width={C} height={C} fill={`url(#p${p}-${uid})`} />
+      </g>,
+    )
+    if (!region) return
+    const r = Math.floor(c / N)
+    const col = c % N
+    const nb = [r > 0 ? c - N : -1, col < N - 1 ? c + 1 : -1, r < N - 1 ? c + N : -1, col > 0 ? c - 1 : -1]
+    const seg: [number, number, number, number][] = [
+      [x, y, x + C, y],
+      [x + C, y, x + C, y + C],
+      [x, y + C, x + C, y + C],
+      [x, y, x, y + C],
+    ]
+    const inset: [number, number][] = [
+      [0, 2.5],
+      [-2.5, 0],
+      [0, -2.5],
+      [2.5, 0],
+    ]
+    nb.forEach((o, side) => {
+      if (o !== -1 && region[o] === region[c]) return
+      const [x1, y1, x2, y2] = seg[side]
+      const [ix, iy] = inset[side]
+      edges.push(<line key={`o${c}-${side}`} x1={x1 + ix} y1={y1 + iy} x2={x2 + ix} y2={y2 + iy} stroke={SIDES[p].stroke} strokeWidth={5} strokeLinecap="square" />)
+    })
+  })
+  return (
+    <g>
+      <style>{`.gt-land{animation:gt-land-in .32s ease-out both}@keyframes gt-land-in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.gt-land{animation:none}}`}</style>
+      {out}
+      <g aria-hidden>{edges}</g>
+    </g>
+  )
 }
 
 type SvgProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { view: TurfView; label: string }
@@ -237,34 +360,36 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
     <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} {...rest}>
       <defs>
         <pattern id={`p0-${uid}`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width={9} height={9} fill={SIDES[0].tint} fillOpacity={0.32} />
-          <line x1={0} y1={0} x2={0} y2={9} stroke={SIDES[0].tint} strokeWidth={3} strokeOpacity={0.5} />
+          <rect width={9} height={9} fill={SIDES[0].tint} fillOpacity={0.28} />
+          <line x1={0} y1={0} x2={0} y2={9} stroke={SIDES[0].stroke} strokeWidth={2.5} strokeOpacity={0.45} />
         </pattern>
         <pattern id={`p1-${uid}`} width={10} height={10} patternUnits="userSpaceOnUse">
-          <rect width={10} height={10} fill={SIDES[1].tint} fillOpacity={0.3} />
-          <circle cx={5} cy={5} r={2.2} fill={SIDES[1].tint} fillOpacity={0.6} />
+          <rect width={10} height={10} fill={SIDES[1].tint} fillOpacity={0.26} />
+          <circle cx={5} cy={5} r={2.3} fill={SIDES[1].stroke} fillOpacity={0.5} />
         </pattern>
       </defs>
       <Frame />
       <Cells />
-      {(view.turf ?? []).map((p, c) =>
-        p === null ? (
-          view.dimEmpty?.[c] ? <rect key={`e${c}`} x={F + (c % N) * C + 1} y={F + Math.floor(c / N) * C + 1} width={C - 2} height={C - 2} rx={7} fill="#8a8170" fillOpacity={0.55} /> : null
-        ) : (
-          <rect
-            key={`t${c}`}
-            data-turf={p}
-            x={F + (c % N) * C + 2}
-            y={F + Math.floor(c / N) * C + 2}
-            width={C - 4}
-            height={C - 4}
-            rx={7}
-            fill={`url(#p${p}-${uid})`}
-            stroke={SIDES[p].tint}
-            strokeOpacity={view.over ? 1 : 0.7}
-            strokeWidth={2}
-          />
-        ),
+      {view.over ? (
+        <FinalLand view={view} uid={uid} />
+      ) : (
+        (view.turf ?? []).map((p, c) =>
+          p === null ? null : (
+            <rect
+              key={`t${c}`}
+              data-turf={p}
+              x={F + (c % N) * C + 2}
+              y={F + Math.floor(c / N) * C + 2}
+              width={C - 4}
+              height={C - 4}
+              rx={7}
+              fill={`url(#p${p}-${uid})`}
+              stroke={SIDES[p].tint}
+              strokeOpacity={0.7}
+              strokeWidth={2}
+            />
+          ),
+        )
       )}
       {(view.reach ?? []).map((c) => (
         <rect
@@ -296,11 +421,34 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           strokeLinecap="round"
         />
       )}
-      <g opacity={view.over ? 0.5 : 1}>
-        {Array.from(s.fences).map((by, e) =>
-          by === -1 ? null : <Fence key={`f${e}`} e={e} by={by as Player} fresh={view.last?.fence === e} />,
-        )}
+      <g>
+        {Array.from(s.fences).map((by, e) => {
+          if (by === -1) return null
+          // 끝난 판: 같은 영역 안쪽 울타리(경계가 아닌 것)는 그리지 않는다 — 영역 경계만 남긴다(혹평 r2 #1)
+          if (view.over && view.region) {
+            const g = edgeSegment(N, e)
+            const a = g.y1 === g.y2 ? (g.y1 - 1) * N + g.x1 : g.y1 * N + g.x1 - 1
+            const b = g.y1 === g.y2 ? a + N : a + 1
+            if (view.region[a] === view.region[b]) return null
+            // 빈 땅끼리의 울타리도 지운다 — 누구 것도 아닌 땅은 한 덩어리 크림으로
+            if (view.turf && view.turf[a] == null && view.turf[b] == null) return null
+          }
+          return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} />
+        })}
       </g>
+      {view.hint != null && (
+        <rect
+          data-hint={view.hint}
+          x={F + (view.hint % N) * C + 3}
+          y={F + Math.floor(view.hint / N) * C + 3}
+          width={C - 6}
+          height={C - 6}
+          rx={10}
+          fill="none"
+          stroke="#7a4bd6"
+          strokeWidth={4}
+        />
+      )}
       {view.pending &&
         (view.open ?? []).map((side) => {
           if (view.preview === side) return null
@@ -321,7 +469,7 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
         const ring = view.selected === i || view.pending?.piece === i ? 'selected' : view.turnOf === owner && !view.pending && view.selected == null ? 'turn' : 'none'
         return (
           <g key={`pc${i}`} data-piece={i} data-owner={owner} data-cell={cell}>
-            <Piece cell={cell} owner={owner} face={faces[owner]} ring={ring} />
+            <Piece cell={cell} owner={owner} face={faces[owner]} ring={ring} halo={!!view.over} />
           </g>
         )
       })}
@@ -331,6 +479,23 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           const on = view.preview === side
           return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 8.5 : 6.5} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
         })}
+      {view.over &&
+        (view.labels ?? []).map((l) => {
+          // 말이 선 칸이면 오른쪽 위 모서리에 작게, 아니면 칸 가운데에
+          const onPiece = s.pieces.includes(l.cell)
+          const x = onPiece ? F + (l.cell % N) * C + C - 12 : cellCx(l.cell)
+          const y = onPiece ? F + Math.floor(l.cell / N) * C + 12 : cellCy(l.cell)
+          const r = onPiece ? 12 : 15
+          return (
+            <g key={`lb${l.region}`} data-region-label data-owner={l.owner} data-size={l.size} aria-hidden>
+              <circle cx={x} cy={y} r={r} fill="#fffaf0" stroke={SIDES[l.owner].stroke} strokeWidth={3} />
+              <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={onPiece ? 14 : 17} fontWeight={900} fill="#3a2410" fontFamily="system-ui, sans-serif">
+                {l.size}
+              </text>
+            </g>
+          )
+        })}
+      {view.finger && <FingerMark {...view.finger} />}
     </svg>
   )
 })

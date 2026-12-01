@@ -155,6 +155,8 @@ export const GARDEN_BATCHES = {
   ],
   // 12-01(#289): 꽃담 정원 — 정원 틀 바깥은 그대로, 게임판은 밤 정원 대신 종이 정원(GARDEN_PAPER_BOARD).
   g: ['fence-garden'],
+  // 12-03(#294): Garden Turf — 꽃담 정원과 같은 종이 정원 판(2인 영역 대전, SVG).
+  h: ['garden-turf'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -162,7 +164,7 @@ export const GARDEN_BATCHES = {
  * 그린 게임이라 남보라 판 위에 올리면 글자가 묻힌다. GamePageLayout이 `data-garden-board="paper"`로 그리고 globals.css가
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden'])
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf'])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [

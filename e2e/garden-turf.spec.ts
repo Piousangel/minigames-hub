@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { applyMove, cellSides, initialState, isOver, result, type TurfMove, type TurfState } from '../src/lib/games/gardenturf/engine'
 import { chooseMove, mulberry32 } from '../src/lib/games/gardenturf/ai'
 
-// Garden Turf 비공개 슬라이스(/tools/garden-turf, noindex) — "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
+// Garden Turf — 내부 확인용 /tools/garden-turf(noindex)와 공개 /garden-turf(#294). "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
 // ① 엔진이 낸 수순(고정 시드)을 화면 탭·끌기로 끝까지 두면 결과 넓이가 엔진 점수와 같다 ② 컴퓨터가 첫 수에 응답한다
 // ③ 되돌리기가 내 수 + 컴퓨터 수를 함께 되돌린다 ④ 끌었다 돌아오면 울타리가 서지 않는다 ⑤ 360·390·1366 첫 화면 안·가로 넘침 0·버튼 44px.
 // 판 좌표: viewBox 388 = 테두리 12 + 칸 52×7 + 12 (TurfBoard.tsx).
@@ -115,9 +115,9 @@ test.describe('garden-turf', () => {
     // 색칠된 땅 칸 수 = 점수
     await expect(page.locator('[data-turf="0"]')).toHaveCount(r.score[0])
     await expect(page.locator('[data-turf="1"]')).toHaveCount(r.score[1])
-    const again = (await page.getByRole('button', { name: 'Play again' }).boundingBox())!
+    const again = (await page.getByRole('button', { name: 'Again', exact: true }).boundingBox())!
     expect(again.y + again.height).toBeLessThanOrEqual(844)
-    await page.getByRole('button', { name: 'Play again' }).click()
+    await page.getByRole('button', { name: 'Again', exact: true }).click()
     await expect(play).toHaveAttribute('data-ply', '0')
   })
 
@@ -157,5 +157,135 @@ test.describe('garden-turf', () => {
     await page.getByRole('button', { name: '↶ Move back' }).click()
     await expect(play).toHaveAttribute('data-phase', 'pick')
     await expect(page.locator(`[data-piece="0"]`)).toHaveAttribute('data-cell', String(s.pieces[0]))
+  })
+})
+
+/** 고정 시드 2인 한 판을 화면으로 끝까지 두고 엔진 결과를 돌려준다. */
+async function playDuoGame(page: Page, seed: number) {
+  const play = page.getByTestId('gt-play')
+  const rng = mulberry32(seed)
+  let s = initialState()
+  let i = 0
+  while (!isOver(s)) {
+    const m = chooseMove(s, 'normal', { rng, budgetMs: 1e9 })!
+    await playMove(page, s, m, i % 3 === 2)
+    s = applyMove(s, m)
+    i++
+    await expect(play).toHaveAttribute('data-ply', String(s.ply))
+  }
+  return { s, r: result(s) }
+}
+
+// 공개 /garden-turf(#294): 색인 대상·모드 선택 첫 화면·첫 수 안내·결과(넓이 = 엔진 점수, 공유 문구)·Restart 확인·게임판 안 광고 0.
+test.describe('garden-turf 공개 페이지', () => {
+  for (const vp of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height}: 색인 대상, 모드 선택·판·Restart 첫 화면 안, 가로 넘침 0, 버튼 44px, 첫 수 안내, 게임판 광고 0`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/garden-turf')
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/garden-turf$/)
+      const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
+      expect(ld.some((t) => t.includes('"VideoGame"') && t.includes('Garden Turf') && t.includes('MultiPlayer'))).toBe(true)
+      expect(ld.some((t) => t.includes('"FAQPage"'))).toBe(true)
+      await expect(page.getByTestId('gt-menu')).toBeVisible()
+      for (const name of ['2 players · one device', 'Play the computer']) {
+        const b = (await page.getByRole('button', { name }).boundingBox())!
+        expect(b.y + b.height, name).toBeLessThanOrEqual(vp.height)
+      }
+      await noOverflow(page)
+      for (const b of await page.getByTestId('gt-menu').getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+      await page.getByRole('button', { name: '2 players · one device' }).click()
+      expect(await page.evaluate(() => scrollY)).toBe(0)
+      await expect(page.getByTestId('gt-coach')).toBeVisible()
+      const board = (await page.getByRole('img', { name: BOARD }).boundingBox())!
+      const restart = (await page.getByRole('button', { name: '↺ Restart' }).boundingBox())!
+      expect(board.y).toBeGreaterThanOrEqual(0)
+      expect(board.y + board.height).toBeLessThanOrEqual(vp.height)
+      expect(restart.y + restart.height).toBeLessThanOrEqual(vp.height)
+      for (const b of await page.getByTestId('gt-play').getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      await noOverflow(page)
+      expect(errors).toEqual([])
+    })
+  }
+
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height} 2인 한 판: 결과 넓이 = 엔진 점수, 승패 한 줄·공유 문구, Copy·Again·Change mode 첫 화면 안, 푸터가 덮지 않음`, async ({ page }) => {
+      test.setTimeout(120_000)
+      await page.setViewportSize(vp)
+      await page.goto('/garden-turf')
+      await page.getByRole('button', { name: '2 players · one device' }).click()
+      const { r } = await playDuoGame(page, 5)
+      await expect(page.getByTestId('gt-result')).toHaveText(r.winner === null ? "It's a draw" : `${r.winner === 0 ? 'Mallang' : 'Tori'} wins!`)
+      await expect(page.getByTestId('gt-final-0')).toHaveText(String(r.score[0]))
+      await expect(page.getByTestId('gt-final-1')).toHaveText(String(r.score[1]))
+      await expect(page.locator('[data-turf="0"]')).toHaveCount(r.score[0])
+      await expect(page.locator('[data-turf="1"]')).toHaveCount(r.score[1])
+      // 영역 넓이 표: 편별 합 = 점수
+      for (const p of [0, 1]) {
+        const sizes = await page.locator(`[data-region-label][data-owner="${p}"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-size'))))
+        expect(sizes.reduce((a, b) => a + b, 0)).toBe(r.score[p])
+      }
+      await expect(page.getByTestId('gt-share')).toHaveText(`Garden Turf · Mallang ${r.score[0]}–${r.score[1]} Tori`)
+      await expect(page.getByTestId('gt-verdict')).toBeVisible()
+      for (const name of ['Copy', 'Again', 'Change mode']) {
+        const btn = page.getByRole('button', { name, exact: true })
+        await btn.scrollIntoViewIfNeeded()
+        const b = (await btn.boundingBox())!
+        expect(b.height, name).toBeGreaterThanOrEqual(44)
+        expect(b.y + b.height, name).toBeLessThanOrEqual(vp.height)
+        // 버튼 가운데를 사이트 푸터 등 다른 요소가 덮지 않는다
+        const top = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent ?? '', [b.x + b.width / 2, b.y + b.height / 2])
+        expect(top, name).toContain(name)
+      }
+      await page.getByRole('button', { name: 'Change mode', exact: true }).click()
+      await expect(page.getByTestId('gt-menu')).toBeVisible()
+    })
+  }
+
+  test('컴퓨터(보통): 내 첫 수에 2초 안에 응답, Restart는 확인을 거친다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/garden-turf')
+    await page.getByRole('radio', { name: 'Normal' }).click()
+    await page.getByRole('button', { name: 'Play the computer' }).click()
+    const play = page.getByTestId('gt-play')
+    const s = initialState()
+    const m: TurfMove = { piece: 0, to: s.pieces[0] + N, fence: cellSides(N, s.pieces[0] + N)[2]! }
+    await playMove(page, s, m, false)
+    await expect(play).toHaveAttribute('data-ply', '2', { timeout: 2000 })
+    await expect(page.getByTestId('gt-coach')).toHaveCount(0)
+    await page.getByRole('button', { name: '↺ Restart' }).click()
+    const confirm = page.getByRole('dialog', { name: 'Restart this game?' })
+    await expect(confirm).toBeVisible()
+    await confirm.getByRole('button', { name: 'Keep playing' }).click()
+    await expect(play).toHaveAttribute('data-ply', '2')
+    await page.getByRole('button', { name: '↺ Restart' }).click()
+    await confirm.getByRole('button', { name: 'Restart', exact: true }).click()
+    await expect(play).toHaveAttribute('data-ply', '0')
+  })
+
+  test('색인: sitemap·llms.txt·홈에 /garden-turf, /tools/garden-turf는 noindex + robots 차단', async ({ page, request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).toMatch(/<loc>[^<]*\/garden-turf<\/loc>/)
+    expect(sitemap).not.toContain('/tools/garden-turf')
+    const llms = await (await request.get('/llms.txt')).text()
+    expect(llms).toMatch(/\[Garden Turf\]\([^)]*\/garden-turf\)/)
+    expect(llms).not.toContain('/tools/garden-turf')
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).toMatch(/Disallow: \/tools\//)
+    await page.goto('/')
+    expect(await page.locator('a[href="/garden-turf"]').count()).toBeGreaterThan(0)
+    await page.goto('/tools/garden-turf/')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/garden-turf$/)
   })
 })

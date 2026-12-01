@@ -1,6 +1,6 @@
 # Garden Turf(정원 땅따먹기) — 규칙 확정 + 비공개 슬라이스 (2026-12-01, #292)
 
-> 상태: **비공개 프로토**(`/tools/garden-turf`, noindex·robots 차단·registry·sitemap·홈 미등록). 공개는 별도 카드(정식 slug·홈 등록·SEO).
+> 상태: **공개 준비**(#294) — 정식 `/garden-turf`(registry·sitemap·llms.txt·홈, Classic 선반), 공개 머지 12-03(목). `/tools/garden-turf`는 내부 확인용(noindex·robots 차단·canonical → 공개 페이지).
 > 오너 지시(12-01): 정원 세계관 2인 영역 대전, 한 기기 2인 + vs 컴퓨터. 참고한 장르: 영역 분할 보드게임(말 이동 + 울타리 + 영역 넓이). 이름·아트·연출·말 모양은 전부 우리 오리지널(말랑이 vs 토리, 덩굴 울타리, 돌담 판).
 > 코드: 엔진 `src/lib/games/gardenturf/engine.ts`, 컴퓨터 `ai.ts`, 화면 `src/components/gardenturf/`, 시뮬 `scripts/turf-ai-sim.mts`.
 
@@ -54,3 +54,19 @@
 | 3 | 규칙 3번 'no garden is shared' 모호, 말 2개 정보 없음 | 수용 | 'Move one of your 2 pieces…' / 'once fences split you from your rival, your pieces' patches are your turf. Bigger turf wins.' |
 | 4 | 이동→울타리 단계 표시 없음, 'Fenced 0' 모호, 직전 수 반짝임 뜻 모름 | 수용 | '1 Move'/'2 Fence' 단계 배지, 'Turf N tiles', 'Glowing fence = Tori's last move.' |
 | 5 | 울타리 소유 표시가 3~4px로 작음, Restart가 Menu와 같은 무게 | 보류 | 공개 카드(울타리 편별 질감 2배, Restart 확인) |
+
+## 8. 공개(#294) — 혹평 지적 반영
+| # | 지적(#292 혹평) | 반영 |
+|---|---|---|
+| 1 | 결과 판: 울타리가 판을 덮고 땅이 안 보임, 회색 칸 | 끝난 판은 울타리를 얇은 선(45%)으로, 주인 땅은 칸 사이 틈 없이 진한 편 색 + 무늬 + 영역 둘레 굵은 선, 영역마다 넓이 숫자, 말은 흰 후광. 빈 땅은 회색 대신 크림으로 씻음. 땅은 차례로 피고 점수는 세어 올라감(줄이기 설정이면 바로) |
+| 2 | 결과 시트 뒤 사이트 푸터, '11 tiles apart' | 고정 시트 폐기 → 판 위(승패·한 줄·넓이)·아래(범례·공유 문구·Copy·Again·Change mode) 제자리 패널. lg는 판 왼쪽 + 오른쪽 칸. 한 줄 = 'Mallang holds 11 more tiles — 17 to 6.' |
+| 3 | 규칙 3번 모호 | (#292에서 반영) + 첫 수 안내: 손가락 그림 + '1 Tap your piece · 2 Tap a blue tile · 3 Drag to fence' 띠, 추천 칸 보라 테두리. 저장 없이 매 판 첫 수에만 |
+| 4 | 단계 표시 | (#292에서 반영) |
+| 5 | 울타리 소유 표시 작음, Restart 무게 | 통나무 속을 편 색(하늘·살구)으로 + 가운데 편 모양 표 2배(원 / 마름모). Restart·Menu는 둔 수가 있으면 한 번 묻는다(Keep playing / Restart) |
+- 모드 선택: 'Choose who plays' 머리 + 두 얼굴이 붙은 '2 players · one device'(주 버튼) / 'vs Computer'(Easy·Normal + Play the computer).
+- 공유 문구: `Garden Turf · Mallang 28–21 Tori`(컴퓨터전은 뒤에 ` · vs computer (Normal)`). 저장 키 0.
+- 등록: registry(playMode Single+Multi)·gameMeta(Classic, addedDate 12-03)·intro(첫 문단 = 카드 '검색·AI 노출' 문장)·FAQ 6·아이콘·OG(말랑이·토리 양쪽)·nextGame·히어로 픽·정원 틀 배치 h + 종이 판.
+- 독립 혹평(분리된 리뷰 서브에이전트, 캡처만, 매번 새 리뷰어): #292 5.5 → 1차 5.6(싸 6·규칙 6·조작 5.5·결과 5) → 2차 5.8(6·6·5·6) → 3차 5.8(6·5·6·6). **목표 7.0 미달**(재채점 2회 상한 도달).
+  - 1·2차 반영: 크기 1 영역 숫자가 말 밑에 가림 → 말 위로, 끝난 판에서 같은 영역 안·빈 땅끼리 울타리 지움, 점수 칸에 차례 표('to move')·'ahead' 표, 2인 Undo, lg 첫 수 띠 세로·규칙 접기, 규칙 3번 문장, 범례 무늬 견본, Again 단독 1순위.
+  - 3차 뒤 반영(재채점 없음): 말 후광이 칸 색을 덮어 '말 선 칸이 빈 땅처럼 보임' → 후광 채움 제거, 390 첫 수 띠 잘림 → 'Tap a dot'.
+  - 남은 지적(다음 다듬기 카드 후보): 진행 중 'Turf 0'(확정 땅만 셈 — 예상치 표시 방식 재검토), 울타리 편 표시가 규칙상 의미 없어 오해 소지, 규칙 3번은 그림(끝난 판 미니 보드)으로, 진행 중 안내 줄 정보 과잉, 결과 화면 Undo·Share/Copy 중복.
