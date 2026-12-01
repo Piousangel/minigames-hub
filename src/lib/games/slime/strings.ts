@@ -9,6 +9,8 @@ export interface SlimeText {
   scoreLine: (stars: number, starPts: number, ink: number, total: number) => string
   hintBubble: string
   startBubble: string
+  /** 젤리 선 스테이지(6단계)의 시작 말풍선: 이번엔 선이 튕긴다 */
+  jellyBubble: string
   startStatus: string
   running: string
   banNear: string
@@ -40,6 +42,7 @@ export const KO: SlimeText = {
   scoreLine: (stars, starPts, ink, total) => `도착! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} 별 ${starPts} + 잉크 ${ink} = ${total}점`,
   hintBubble: '이 길로 그어 보세요 (힌트)',
   startBubble: '말랑이 아래에서 꽃까지 선을 그어요',
+  jellyBubble: '이번 잉크는 젤리! 짧게 그어 튕겨 보내요',
   startStatus: '말랑이 아래에서 시작해 꽃까지 선을 그어요',
   running: '미끄러지는 중…',
   banNear: '말랑이 바로 근처(점선 안)에는 못 그어요',
@@ -71,6 +74,7 @@ export const EN: SlimeText = {
   scoreLine: (stars, starPts, ink, total) => `Landed! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} stars ${starPts} + ink ${ink} = ${total} pts`,
   hintBubble: 'Try this path (hint)',
   startBubble: 'Draw a line from Mallang to the flower',
+  jellyBubble: 'Jelly ink! Draw a short pad to bounce',
   startStatus: 'Draw a line from Mallang down to the flower',
   running: 'Sliding…',
   banNear: 'You cannot draw inside the dotted circle',

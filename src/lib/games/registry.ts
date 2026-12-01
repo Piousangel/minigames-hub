@@ -3248,7 +3248,8 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
-      { q: 'What is the difference between Daily and Practice?', a: 'Daily gives everyone the same stage each UTC day with three tries, and your best score of the day goes to the leaderboard. Practice lets you play every stage as often as you like and does not count toward the leaderboard.' },
+      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice lets you replay any stage you have unlocked without affecting your score.' },
+      { q: 'How do I beat stage 6, Jelly Hollow?', a: 'In Jelly Hollow your ink turns to jelly, so Mallang bounces off your line instead of sliding along it, and you only get enough ink for a short pad. A slide all the way to the flower is impossible here; draw a short, nearly flat pad below Mallang over the hollow and let the fall bounce Mallang up onto the high ledge.' },
       { q: 'What is the hint?', a: 'After two failed tries in a row on a stage, a dotted line shows one path that works. Using it is marked in your shared result so friends know.' },
     ],
   },

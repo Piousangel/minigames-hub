@@ -61,6 +61,25 @@ export type StageState = 'locked' | 'open' | 'cleared' | 'failed'
 
 export const emptyProgress = (total: number): DailyProgress => Array.from({ length: total }, () => [])
 
+/**
+ * 저장값(`slime:daily2:<날짜>` 문자열) → 하루 진행. 형식은 예전 그대로(위치 배열, 칸 = 스테이지 순서)이고, 읽기만 넓혔다:
+ * 단계가 끝에 추가되기 전 번들이 남긴 **짧은 배열(1 ≤ 길이 ≤ total)은 뒤를 빈 칸으로 채워** 그대로 이어 간다(12-01 6단계 출시 — 예전 `length === TOTAL` 검사는 옛 기록을 지웠다).
+ * 풀은 끝에만 늘므로 앞 칸의 의미는 바뀌지 않는다. 깨진 값·더 긴 배열·배열 아닌 값은 빈 진행. 칸마다 시도는 DAILY_ATTEMPTS개까지.
+ */
+export function parseProgress(raw: string | null, total: number): DailyProgress {
+  try {
+    const v: unknown = JSON.parse(raw ?? 'null')
+    if (Array.isArray(v) && v.length >= 1 && v.length <= total && v.every((l) => Array.isArray(l))) {
+      const p = (v as Attempt[][]).map((l) => l.slice(0, DAILY_ATTEMPTS))
+      while (p.length < total) p.push([])
+      return p
+    }
+  } catch {
+    /* 깨진 저장값은 새로 시작 */
+  }
+  return emptyProgress(total)
+}
+
 const clearedAt = (p: DailyProgress, i: number): boolean => (p[i] ?? []).some((a) => a.outcome === 'nest')
 /** 시도 3번을 다 쓰고도 못 깼다 = 0점으로 지나간다(다음 스테이지는 열린다. 팀 종합 11-19: 막히면 이탈이 몰린다). */
 const exhaustedAt = (p: DailyProgress, i: number): boolean => !clearedAt(p, i) && (p[i] ?? []).length >= DAILY_ATTEMPTS

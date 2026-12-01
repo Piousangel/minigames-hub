@@ -99,7 +99,7 @@ test.describe('결과 시트(R5)', () => {
       const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       const win = { outcome: 'nest', stars: 2, score: 250, hint: false }
       const miss = { outcome: 'fell', stars: 0, score: 0, hint: false }
-      const progress = [...Array.from({ length: 4 }, () => [win]), [miss, miss]] // SLIME_STAGES 5개(stages.ts)
+      const progress = [...Array.from({ length: 5 }, () => [win]), [miss, miss]] // SLIME_STAGES 6개(stages.ts, 12-01 6단계 추가)
       localStorage.setItem(`slime:daily2:${day}`, JSON.stringify(progress))
     })
     await page.goto('/slime-slide')
@@ -115,7 +115,7 @@ test.describe('결과 시트(R5)', () => {
     const sheet = page.getByTestId('daily-result-sheet')
     await expect(sheet).toBeVisible({ timeout: 45_000 })
     await expect(sheet.getByTestId('sheet-stats')).toContainText('stages')
-    await expect(sheet.getByTestId('sheet-stats')).toContainText(/[45]\/5/)
+    await expect(sheet.getByTestId('sheet-stats')).toContainText(/[56]\/6/)
     expect(await sunCount(page)).toBe(1)
     // 진행 중 칸(공유 줄·제출)은 시트로 옮겨 가고, 보드 아래엔 다시 여는 버튼만
     await sheet.getByTestId('sheet-close').click()

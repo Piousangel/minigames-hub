@@ -7,7 +7,6 @@ import { SlimeProto } from '@/components/SlimeProto'
 import { todayLocal } from '@/lib/dailyDate'
 import { sendHit, visitorId } from '@/lib/hit'
 import {
-  DAILY_ATTEMPTS,
   attemptsLeft,
   clearedCount,
   currentStage,
@@ -15,6 +14,7 @@ import {
   dailyOver,
   dailyTotal,
   emptyProgress,
+  parseProgress,
   progressShareText,
   recordAttempt,
   slimeDayKey,
@@ -38,13 +38,13 @@ const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어
 
 const dayKey = slimeDayKey
 function loadProgress(iso: string): DailyProgress {
+  let raw: string | null = null
   try {
-    const v = JSON.parse(localStorage.getItem(dayKey(iso)) ?? 'null')
-    if (Array.isArray(v) && v.length === TOTAL && v.every((l) => Array.isArray(l))) return (v as Attempt[][]).map((l) => l.slice(0, DAILY_ATTEMPTS))
+    raw = localStorage.getItem(dayKey(iso))
   } catch {
-    /* 깨진 저장값은 새로 시작 */
+    /* 저장소를 못 쓰면 새로 시작 */
   }
-  return emptyProgress(TOTAL)
+  return parseProgress(raw, TOTAL) // 6단계 이전의 5칸 저장값도 그대로 이어 읽는다(daily.ts)
 }
 function saveProgress(iso: string, p: DailyProgress) {
   try {

@@ -31,6 +31,7 @@ export const THEME_BY_STAGE: Record<string, Theme> = {
   'g-wall': 'noon',
   's-wall-b': 'sunset',
   's-bounce': 'dusk',
+  'j-hollow': 'night',
   // 반전본(풀 제외, 골든 전용)
   'g-slide-m': 'morning',
   's-spike-m': 'afternoon',
