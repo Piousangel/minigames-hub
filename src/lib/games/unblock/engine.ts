@@ -343,3 +343,32 @@ export function solveBFS(level: Level): number | null {
   }
   return null
 }
+
+// -- garden display helpers (#287, 표시 전용) ---------------------------------
+// 점수(best:<slug> = 깬 레벨 수)·moves·par 계산에는 쓰지 않는다. 화면에 꽃·조각 모양을 고르는 데만 쓴다.
+
+/** 깬 판의 꽃 수: par 안 3, ceil(par×1.5) 안 2, 그 밖 1. 망가진 값(NaN·0 이하)은 0. */
+export function bloomRating(moves: number, par: number): 0 | 1 | 2 | 3 {
+  if (!Number.isFinite(moves) || moves <= 0) return 0
+  if (moves <= par) return 3
+  if (moves <= Math.ceil(par * 1.5)) return 2
+  return 1
+}
+
+/** 레벨마다 꽃 수(기록 없으면 0) — 기존 progress.best(레벨 → 최소 이동)를 읽기만 한다. */
+export function gardenMap(best: Record<number, number>): Array<0 | 1 | 2 | 3> {
+  return LEVEL_PAR.map((par, i) => {
+    const m = best[i]
+    return typeof m === 'number' ? bloomRating(m, par) : 0
+  })
+}
+
+export type PieceKind = 'oak' | 'birch' | 'hedge' | 'crate'
+const PIECE_KINDS: readonly PieceKind[] = ['oak', 'hedge', 'birch', 'crate']
+
+/** 일반 블록의 정원 조각 종류 — id 해시로 고정(레벨을 다시 열어도 같은 모양). */
+export function pieceKind(id: string): PieceKind {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return PIECE_KINDS[h % PIECE_KINDS.length]
+}

@@ -1230,3 +1230,14 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
 /* Snake 판(#272): 모바일은 D-pad(약 114px)까지 첫 화면에 들도록 남는 세로 높이에 맞춘다. sm 이상은 D-pad가 없으므로 컨테이너 폭 그대로. */
 .snake-board { width: min(100%, max(200px, calc(100svh - 430px))); }
 @media (min-width: 640px) { .snake-board { width: 100%; } }
+
+/* #287 Unblock 정원 길 트기: 결과 덮개의 꽃 평가가 한 송이씩 핀다(지연은 인라인 animation-delay). 모션 줄이기면 최종 상태. */
+.unblock-bloom-in {
+  transform-origin: 50% 100%;
+  animation: daily-sheet-bloom 420ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .unblock-bloom-in {
+    animation: none !important;
+  }
+}

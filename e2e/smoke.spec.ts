@@ -1002,6 +1002,80 @@ test('unblock: 로드 → 보드 표시', async ({ page }) => {
   await expect(page.getByTestId('unblock-board')).toBeVisible()
 })
 
+// #287 정원 길 트기 리마스터: 기존 저장값(레벨 1·2 기록, 깬 수 2)을 심어 저장 호환·정원 지도를 같이 본다.
+// 레벨 1 'First Steps'는 A를 한 칸 내리고 무당벌레를 끝까지 = par 2 → 꽃 3송이.
+const unblockInit = () => {
+  localStorage.setItem('unblock:progress', JSON.stringify({ best: { 0: 2, 1: 5 }, cur: 0 }))
+  localStorage.setItem('best:unblock', '2')
+}
+async function unblockSolveFirst(page: import('@playwright/test').Page) {
+  await page.locator('[data-block="A"]').click()
+  await page.getByLabel('Cell row 5 column 4').click({ force: true })
+  await page.getByTestId('target-block').click()
+  await page.getByLabel('Cell row 3 column 6').click({ force: true })
+  await expect(page.getByTestId('game-over')).toBeVisible()
+}
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`unblock ${vp.width}×${vp.height}: 판·Undo 첫 화면 안, 정원 지도·꽃 평가, 깬 뒤에도 가로 넘침 0 (#287)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await page.addInitScript(unblockInit)
+    await page.goto('/unblock')
+    const board = page.getByTestId('unblock-board')
+    await expect(page.getByTestId('target-block')).toBeVisible()
+    await expect(page.getByTestId('solved')).toHaveText('2') // 기존 저장값 그대로
+    const w0 = await board.evaluate((el) => (el as HTMLElement).offsetWidth)
+    for (const id of ['unblock-board', 'undo']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.y, id).toBeGreaterThanOrEqual(0)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(vp.height)
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    // 레벨 선택: 글자 16px(iOS 확대 방지)·높이 44px 이상
+    const sel = page.getByTestId('level-select')
+    expect(await sel.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px')
+    expect((await sel.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    const map = page.getByTestId('garden-map')
+    await expect(map.locator('[data-plot]')).toHaveCount(27)
+    await expect(map.locator('[data-plot="1"]')).toHaveAttribute('data-bloom', '3')
+    await expect(map.locator('[data-plot="2"]')).toHaveAttribute('data-bloom', '1')
+    await unblockSolveFirst(page)
+    await expect(page.getByTestId('bloom-rating')).toHaveAttribute('data-rating', '3')
+    await page.waitForTimeout(600) // 무당벌레가 문 밖으로 나가는 연출이 끝난 뒤
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await board.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(w0)
+    expect(await page.evaluate(() => localStorage.getItem('best:unblock'))).toBe('2')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('unblock:progress')))!)).toEqual({ best: { 0: 2, 1: 5 }, cur: 0 })
+    await ctx.close()
+  })
+}
+
+// #277 교훈: 데스크톱 판 크기 불변 — 리마스터 전 1366×768·1440×900 모두 unblock-board 452px.
+for (const vp of [
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test(`unblock ${vp.width}×${vp.height} 데스크톱: 판 폭 452px 그대로·판 첫 화면 안·가로 넘침 0 (#287)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp })
+    const page = await ctx.newPage()
+    await page.addInitScript(unblockInit)
+    await page.goto('/unblock')
+    const board = page.getByTestId('unblock-board')
+    await expect(page.getByTestId('target-block')).toBeVisible()
+    expect(await board.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(452)
+    const b = (await board.boundingBox())!
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await unblockSolveFirst(page)
+    await page.waitForTimeout(600)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
 test('yahtzee: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/yahtzee')
   await expect(page.getByTestId('yahtzee-board')).toBeVisible()
