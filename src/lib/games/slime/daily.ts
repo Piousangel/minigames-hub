@@ -61,11 +61,14 @@ export type StageState = 'locked' | 'open' | 'cleared' | 'failed'
 
 export const emptyProgress = (total: number): DailyProgress => Array.from({ length: total }, () => [])
 
-/** 저장값이 위치 배열(칸마다 시도 배열)인가. 아니면 null. */
+/** 시도 하나가 객체인가(null·숫자·문자열·배열이면 아니다 — #307: `[[null]]`이 stageState에서 TypeError를 냈다). */
+const isAttemptLike = (a: unknown): boolean => typeof a === 'object' && a !== null && !Array.isArray(a)
+
+/** 저장값이 위치 배열(칸마다 시도 객체 배열)인가. 아니면 null — 원소 하나라도 깨졌으면 값 전체를 버린다(빈 진행). */
 function storedCells(raw: string | null): Attempt[][] | null {
   try {
     const v: unknown = JSON.parse(raw ?? 'null')
-    if (Array.isArray(v) && v.length >= 1 && v.every((l) => Array.isArray(l))) return v as Attempt[][]
+    if (Array.isArray(v) && v.length >= 1 && v.every((l) => Array.isArray(l) && l.every(isAttemptLike))) return v as Attempt[][]
   } catch {
     /* 깨진 저장값 */
   }

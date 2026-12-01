@@ -191,6 +191,30 @@ describe('연속 기록(best:unblock:streak) — 날짜 경계 (#302)', () => {
   })
 })
 
+// #307 오답 검사(#306 리뷰 ② 부족 1): 시계가 앞선 채 연 Daily 판을 푸는 사이 시계가 바로잡히면 '판 날짜 > today'.
+// 그 풀이가 미래 날짜를 다시 저장하거나 실제 연속을 1로 깎으면 실패 — 같은 객체(저장 안 함)를 돌려줘야 한다.
+describe('#307 판 날짜가 오늘보다 미래인 풀이는 저장하지 않는다', () => {
+  const s = (lastDate: string, streak: number, freezes = 0, maxStreak = streak) => ({ lastDate, streak, freezes, maxStreak })
+  it('mergeDailyBest: 기존 기록(또는 null)을 그대로 돌려준다', () => {
+    const rec = { date: '2026-12-01', moves: 9 }
+    expect(mergeDailyBest(rec, '2027-03-01', 12, '2026-12-02')).toBe(rec)
+    expect(mergeDailyBest(null, '2027-03-01', 12, '2026-12-02')).toBeNull()
+    // 기존 기록도 미래여도 새 미래 값으로 바꾸지 않는다
+    const future = { date: '2027-03-05', moves: 4 }
+    expect(mergeDailyBest(future, '2026-12-03', 12, '2026-12-02')).toBe(future)
+  })
+  it('recordDailyStreak: 기존 연속(또는 undefined)을 그대로 돌려준다', () => {
+    const prev = s('2026-12-01', 5, 1)
+    expect(recordDailyStreak(prev, '2027-03-01', '2026-12-02')).toBe(prev)
+    expect(recordDailyStreak(undefined, '2027-03-01', '2026-12-02')).toBeUndefined()
+    expect(recordDailyStreak(prev, '2026-12-03', '2026-12-02')).toBe(prev) // 하루만 앞서도
+  })
+  it('판 날짜 = today·과거는 예전과 같다', () => {
+    expect(recordDailyStreak(s('2026-12-01', 5), '2026-12-02', '2026-12-02')).toMatchObject({ lastDate: '2026-12-02', streak: 6 })
+    expect(mergeDailyBest(null, '2026-12-01', 9, '2026-12-02')).toEqual({ date: '2026-12-01', moves: 9 })
+  })
+})
+
 describe('화면 문구', () => {
   it('요일 난이도 이름', () => {
     expect(['2026-12-07', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map(dailyDifficulty)).toEqual([

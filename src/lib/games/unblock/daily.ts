@@ -112,8 +112,10 @@ function isBefore(a: string, b: string): boolean {
  * - 더 나중 날짜 기록은 그대로 둔다(#302: 자정 전에 연 어제 판을 푸는 사이 다른 탭이 오늘 판을 풀었을 때).
  * - 단, 그 날짜가 오늘보다도 미래면(#304: 시계를 앞으로 잘못 맞췄다 바로잡음) 믿을 수 없는 값이라 이번 풀이로 덮는다.
  *   그대로 두면 실제 날짜가 따라잡을 때까지 오늘 기록이 저장되지 않는다.
+ * - #307: 판 날짜 자체가 오늘보다 미래면(시계가 앞선 채 판을 열고 푸는 사이 바로잡힘) 기존 값을 그대로 돌려준다(저장 안 함).
  */
-export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: number, today: string): DailyRecord {
+export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: number, today: string): DailyRecord | null {
+  if (isBefore(today, date)) return rec // #307: 판 날짜가 오늘보다 미래(앞선 시계로 연 판) — 쓰지 않는다
   if (rec && isBefore(today, rec.date)) return { date, moves }
   if (rec && isBefore(date, rec.date)) return rec
   const prev = bestOn(rec, date)
@@ -128,8 +130,10 @@ export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: num
  * - #304: 마지막 날짜가 오늘보다도 미래면(시계를 앞으로 잘못 맞췄다 바로잡음·시계 되돌림 — 둘은 구분할 수 없다)
  *   그 연속은 실제 날짜로 이어졌다고 증명할 수 없어 이 판 날짜로 새로 시작한다(연속 1, 프리즈 0, 최고 기록은 보존).
  *   가드를 그대로 타면 실제 날짜가 따라잡을 때까지 몇 달이고 연속이 멈추고, 다시 열면 0으로 보인다.
+ * - #307: 판 날짜 자체가 오늘보다 미래면 prev를 그대로 돌려준다(미래 날짜를 새로 남기지도, 실제 연속을 깎지도 않는다).
  */
-export function recordDailyStreak(prev: DailyStreak | undefined, date: string, today: string): DailyStreak {
+export function recordDailyStreak(prev: DailyStreak | undefined, date: string, today: string): DailyStreak | undefined {
+  if (isBefore(today, date)) return prev // #307: 판 날짜가 오늘보다 미래 — 연속을 바꾸지 않는다
   if (prev && isBefore(today, prev.lastDate)) return bumpStreak(prev, date)
   if (prev && isBefore(date, prev.lastDate)) return prev
   return bumpStreak(prev, date)
