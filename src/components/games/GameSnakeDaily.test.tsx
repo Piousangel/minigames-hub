@@ -82,6 +82,22 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
     expect(screen.getByTestId('daily-best').textContent).toBe(String(rec.score))
   })
 
+  it('#314 자정을 넘긴 뒤 Try again: 머리 Today·연속이 새 날짜 기준으로 다시 읽힌다(전날 값이 남지 않음)', () => {
+    // 2026-12-24 첫 사과는 오른쪽으로만 가도 먹는다 → 그날 기록 ≥1, 연속 1
+    vi.setSystemTime(new Date('2026-12-24T23:58:00Z'))
+    render(<GameSnake storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    runRightToWall()
+    expect(Number(screen.getByTestId('daily-best').textContent)).toBeGreaterThanOrEqual(1)
+    expect(screen.getByTestId('daily-streak').textContent).toBe('1')
+    // 이틀 뒤 자정 직후(12-25를 건너뜀 → 연속은 끊김 0, 오늘 기록 없음)
+    vi.setSystemTime(new Date('2026-12-26T00:01:00Z'))
+    fireEvent.click(screen.getByText('Try again'))
+    expect(screen.getByTestId('daily-best').textContent).toBe('–')
+    expect(screen.getByTestId('streak').textContent).toBe('0')
+    expect(screen.getByTestId('snake-daily-line').textContent).toContain('Daily #25')
+  })
+
   it('어제 연속 3 → 오늘 Daily 끝내면 4', () => {
     localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-12-01', streak: 3 }))
     render(<GameSnake storageKey={KEY} />)

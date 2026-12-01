@@ -8,9 +8,9 @@
  * 저장 키(새 키 2개, 기존 `best:snake`는 읽지도 쓰지도 않는다 — 점수 체계 불변):
  * - `best:snake:daily`  = { date, score } — 그날 가장 높은 점수. 날짜가 바뀌면 자연히 '오늘 기록 없음'.
  * - `best:snake:streak` = 공용 DailyStreak(dailyStreak.ts) — GameStats가 meta.daily로 읽는 관례 키.
- * 날짜 가장자리 규칙은 Unblock 오늘의 정원(#302·#304·#307)과 같다(점수는 높을수록 좋음만 다르다).
+ * 날짜 가장자리 규칙은 공용 @/lib/dailyStreak(mergeDailyRecord·recordDailyStreak, #314) — Unblock 오늘의 정원과 한 벌이다.
  */
-import { type DailyStreak, bumpStreak, daysBetweenUTC } from '@/lib/dailyStreak'
+import { mergeDailyRecord, recordDailyStreak } from '@/lib/dailyStreak'
 import { GRID, newSnakeGame, type Point, type SnakeState } from './engine'
 
 /** #1 날짜. */
@@ -116,33 +116,13 @@ export function bestOn(rec: DailyRecord | null, date: string): number | null {
   return rec && rec.date === date ? rec.score : null
 }
 
-/** a가 b보다 과거 날짜인가(망가진 값이면 false). */
-function isBefore(a: string, b: string): boolean {
-  return daysBetweenUTC(b, a) < 0
-}
-
 /**
- * 새 판을 반영한 기록 — 같은 날 더 높은 점수일 때만 바뀐다. 더 옛날 기록은 덮어쓴다. `today` = 기기 시계의 오늘.
- * - 더 나중 날짜 기록은 그대로(자정 전에 연 어제 판을 끝내는 사이 다른 탭이 오늘 판을 끝냄).
- * - 저장된 날짜가 오늘보다 미래(시계 오류 뒤 바로잡음)면 믿지 않고 이번 판으로 덮는다.
- * - 판 날짜 자체가 오늘보다 미래면 쓰지 않는다(기존 값 그대로).
+ * 새 판을 반영한 기록 — 같은 날 더 높은 점수일 때만 바뀐다(같거나 낮으면 저장값 객체 그대로). 더 옛날 기록은 덮어쓴다.
+ * `today` = 기기 시계의 오늘. 날짜 가장자리(#302·#304·#307)는 공용 mergeDailyRecord(#314).
  */
 export function mergeDailyBest(rec: DailyRecord | null, date: string, score: number, today: string): DailyRecord | null {
-  if (isBefore(today, date)) return rec
-  if (rec && isBefore(today, rec.date)) return { date, score }
-  if (rec && isBefore(date, rec.date)) return rec
-  const prev = bestOn(rec, date)
-  return prev != null && prev >= score ? (rec as DailyRecord) : { date, score }
+  return mergeDailyRecord(rec, { date, score }, today, (stored, next) => (stored.score >= next.score ? stored : next))
 }
 
-/**
- * 그 날짜 판을 끝냈을 때의 연속 기록. 바뀌지 않으면 prev 그대로(호출부는 저장을 건너뛴다).
- * - 판 날짜가 오늘보다 미래 → 그대로. 저장 날짜가 오늘보다 미래 → 이 판 날짜로 새로 시작(최고 보존).
- * - 저장 날짜보다 과거 판 → 그대로(공용 bumpStreak는 gap<0을 끊김으로 본다).
- */
-export function recordDailyStreak(prev: DailyStreak | undefined, date: string, today: string): DailyStreak | undefined {
-  if (isBefore(today, date)) return prev
-  if (prev && isBefore(today, prev.lastDate)) return bumpStreak(prev, date)
-  if (prev && isBefore(date, prev.lastDate)) return prev
-  return bumpStreak(prev, date)
-}
+/** 연속 기록 — 공용 recordDailyStreak(#314, 가장자리 규칙은 @/lib/dailyStreak 주석). 예전 import 경로 유지용. */
+export { recordDailyStreak }

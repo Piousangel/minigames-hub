@@ -150,6 +150,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       const d = todayUTC()
       dailyDateRef.current = d
       setDailyDate(d)
+      // #314 자정을 넘긴 뒤 Try again이면 머리 Today·연속이 전날 값으로 남지 않게 새 날짜로 다시 읽는다
+      syncDaily(d)
       game = dailyStartGame(d)
     } else {
       game = newSnakeGame(Math.random)
@@ -160,7 +162,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     prevOver.current = false
     newBestRef.current = false
     setNewBest(false)
-  }, [])
+  }, [syncDaily])
 
   useEffect(() => {
     restart()
