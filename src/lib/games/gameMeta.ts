@@ -57,7 +57,7 @@ export interface GameMeta {
 export const gameMeta: Record<string, GameMeta> = {
   '2048': { icon: '🔢', accent: 'amber', category: 'Puzzle', featured: true, controls: ['arrows'] },
   '2048-animals': { icon: '🐾', accent: 'lime', category: 'Puzzle', controls: ['arrows'] },
-  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, controls: ['arrows'], endless: true },
+  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, daily: true, controls: ['arrows'], endless: true },
   minesweeper: { icon: '💣', accent: 'red', category: 'Puzzle', featured: true, controls: ['tap'] },
   'memory-game': { icon: '🧠', accent: 'purple', category: 'Skill', controls: ['tap'] },
   'typing-test': { icon: '⌨️', accent: 'cyan', category: 'Skill', controls: ['type'], endless: true },

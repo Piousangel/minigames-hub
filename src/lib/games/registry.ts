@@ -190,13 +190,14 @@ export const gamePages: GamePage[] = [
     title: 'Play Snake Online — Free Classic Snake Game',
     h1: 'Snake',
     metaDescription:
-      'Play the classic Snake game online for free. Eat food, grow longer, and avoid the walls in this timeless arcade game. Works on desktop and mobile — no download needed.',
+      'Play the classic Snake game online for free. Eat food, grow longer, and avoid the walls — plus a Daily mode with the same apples for everyone each day. Works on desktop and mobile, no download needed.',
     shortDescription: 'The timeless snake — eat, grow, survive.',
     howToPlay: [
       'Press any arrow key (or swipe on mobile) to start the game and steer the snake.',
       'Eat the red food to grow longer — each bite is worth one point.',
       'The snake keeps moving in its current direction; you can turn up, down, left, or right, but never straight backwards.',
       'The game ends when the snake hits a wall or runs into its own body.',
+      'Tap Daily for today’s apples: the apples appear in the same spots for everyone that day — play on consecutive days to grow your streak.',
     ],
     strategy: [
       'Hug the edges early: sweeping along the walls keeps the middle of the board open for when your snake gets long.',
@@ -221,6 +222,10 @@ export const gamePages: GamePage[] = [
       {
         q: 'What is a good score?',
         a: 'Anything above 20 is solid. Past 40 the board gets crowded and every turn matters — that is where the real game begins.',
+      },
+      {
+        q: 'Is there a daily Snake challenge?',
+        a: 'Yes. Snake has a Daily mode — the same apple spots for everyone each day, with a new layout at midnight UTC. Your best score of the day earns up to three flowers (at 8, 16 and 25 apples), and playing on consecutive days builds a streak saved in your browser. Daily runs never change your classic best score.',
       },
     ],
   },
