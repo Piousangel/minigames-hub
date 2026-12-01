@@ -108,22 +108,29 @@ function isBefore(a: string, b: string): boolean {
 }
 
 /**
- * 새 풀이를 반영한 기록 — 같은 날 더 적은 수일 때만 바뀐다. 더 옛날 기록은 덮어쓴다.
- * 더 나중 날짜 기록은 그대로 둔다(#302: 자정 전에 연 어제 판을 푸는 사이 다른 탭이 오늘 판을 풀었을 때).
+ * 새 풀이를 반영한 기록 — 같은 날 더 적은 수일 때만 바뀐다. 더 옛날 기록은 덮어쓴다. `today` = 기기 시계의 오늘(todayUTC).
+ * - 더 나중 날짜 기록은 그대로 둔다(#302: 자정 전에 연 어제 판을 푸는 사이 다른 탭이 오늘 판을 풀었을 때).
+ * - 단, 그 날짜가 오늘보다도 미래면(#304: 시계를 앞으로 잘못 맞췄다 바로잡음) 믿을 수 없는 값이라 이번 풀이로 덮는다.
+ *   그대로 두면 실제 날짜가 따라잡을 때까지 오늘 기록이 저장되지 않는다.
  */
-export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: number): DailyRecord {
+export function mergeDailyBest(rec: DailyRecord | null, date: string, moves: number, today: string): DailyRecord {
+  if (rec && isBefore(today, rec.date)) return { date, moves }
   if (rec && isBefore(date, rec.date)) return rec
   const prev = bestOn(rec, date)
   return prev != null && prev <= moves ? { date, moves: prev } : { date, moves }
 }
 
 /**
- * 그 날짜 판을 풀었을 때의 연속 기록(#302). 마지막 날짜보다 과거 날짜 풀이는 연속을 바꾸지 않는다 —
- * 자정을 넘겨 어제 판을 풀었는데 다른 탭이 이미 오늘 판을 풀었거나, 시계를 되돌린 경우. 이때 공용
- * bumpStreak는 gap<0을 '끊김'으로 보아 1로 리셋하고 lastDate를 뒤로 물리므로 여기서 먼저 거른다.
- * 바뀌지 않으면 같은 객체(prev)를 돌려준다 — 호출부는 저장을 건너뛴다.
+ * 그 날짜 판을 풀었을 때의 연속 기록. `today` = 기기 시계의 오늘(todayUTC).
+ * - #302: 마지막 날짜보다 과거 날짜 풀이는 연속을 바꾸지 않는다 — 자정을 넘겨 어제 판을 풀었는데 다른 탭이 이미
+ *   오늘 판을 푼 경우. 공용 bumpStreak는 gap<0을 '끊김'으로 보아 1로 리셋하고 lastDate를 뒤로 물리므로 여기서 먼저 거른다.
+ *   바뀌지 않으면 같은 객체(prev)를 돌려준다 — 호출부는 저장을 건너뛴다.
+ * - #304: 마지막 날짜가 오늘보다도 미래면(시계를 앞으로 잘못 맞췄다 바로잡음·시계 되돌림 — 둘은 구분할 수 없다)
+ *   그 연속은 실제 날짜로 이어졌다고 증명할 수 없어 이 판 날짜로 새로 시작한다(연속 1, 프리즈 0, 최고 기록은 보존).
+ *   가드를 그대로 타면 실제 날짜가 따라잡을 때까지 몇 달이고 연속이 멈추고, 다시 열면 0으로 보인다.
  */
-export function recordDailyStreak(prev: DailyStreak | undefined, date: string): DailyStreak {
+export function recordDailyStreak(prev: DailyStreak | undefined, date: string, today: string): DailyStreak {
+  if (prev && isBefore(today, prev.lastDate)) return bumpStreak(prev, date)
   if (prev && isBefore(date, prev.lastDate)) return prev
   return bumpStreak(prev, date)
 }

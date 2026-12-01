@@ -295,7 +295,7 @@ export function fromLevel(index: number): State {
 
 // -- BFS solver (tests: prove solvable + record min-moves) -------------------
 // Compact search (#299): a position = each block's variable coordinate (0..5) packed
-// base-8 into one number (≤17 blocks → ≤51 bits, exact in a double; real boards have ≤13 — `pack` asserts it). Same move rule
+// base-8 into one number (≤17 blocks → ≤51 bits, exact in a double; real boards have ≤14: hand levels 13, daily pool 14 — `pack` asserts the cap, daily.test.ts pins the counts). Same move rule
 // as `slide` (one block, any distance) — so results equal the classic min-move count —
 // but ~10× faster than cloning Block arrays, so the 364-board daily pool verifies in CI.
 
