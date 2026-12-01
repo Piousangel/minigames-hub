@@ -61,17 +61,18 @@ function tone(
   osc.stop(t0 + duration + 0.02)
 }
 
-/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 'eat'(Snake 연속 먹기, #272)·'match'(Memory 꽃길 연속, #280)·'flag'(Typing 연속 맞힘, #285). 기본 1이면 예전 음 그대로. */
+/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 'eat'(Snake 연속 먹기, #272)·'match'(Memory 꽃길 연속, #280)·'flag'(Typing 연속 맞힘, #285)·'merge'(2048 이어 합치기, #309). 기본 1이면 예전 음 그대로. */
 export type PlayOptions = { pitch?: number }
 
-function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1) {
+/** @internal 테스트용 export */
+export function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1) {
   switch (name) {
     case 'move':
       tone(ctx, master, { freq: 180, type: 'triangle', duration: 0.06, gain: 0.5 })
       break
     case 'merge':
-      tone(ctx, master, { freq: 330, glideTo: 520, type: 'triangle', duration: 0.12, gain: 0.8 })
-      tone(ctx, master, { freq: 660, type: 'sine', start: 0.02, duration: 0.1, gain: 0.4 })
+      tone(ctx, master, { freq: 330 * pitch, glideTo: 520 * pitch, type: 'triangle', duration: 0.12, gain: 0.8 })
+      tone(ctx, master, { freq: 660 * pitch, type: 'sine', start: 0.02, duration: 0.1, gain: 0.4 })
       break
     case 'eat':
       tone(ctx, master, { freq: 520 * pitch, glideTo: 760 * pitch, type: 'square', duration: 0.09, gain: 0.5 })
