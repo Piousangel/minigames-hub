@@ -34,6 +34,7 @@ export function GameOverlay({
   testId,
   tone = 'neon',
   compact = false,
+  minimal = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -45,6 +46,9 @@ export function GameOverlay({
   /** opt-in: 패널 안 간격·제목·여백을 줄여 390 폭의 작은 판(≈358px)보다 패널이 커지지 않게 한다.
    * 결과 줄이 한 줄 더 붙는 게임(2048 Animals)용. 기본 false = 기존 동작 그대로. */
   compact?: boolean
+  /** opt-in: 넛지(목표·RUN)·리더보드 제출/링크를 숨긴다 — 자기 결과 칸이 주인공인 판(Snake Daily #311)용. Next 링크는 남긴다.
+   * 기본 false = 기존 동작 그대로. */
+  minimal?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -118,7 +122,7 @@ export function GameOverlay({
         </p>
         <div className={`flex flex-col items-center ${compact ? 'gap-2' : 'gap-3'} ${cozy ? '' : 'text-fg'}`}>{children}</div>
         {/* 넛지: 목표가 가까우면 구체적으로(강한 동기), 아니면 세션 RUN. 한 줄만 — 클러터 방지. */}
-        {goalHint ? (
+        {minimal ? null : goalHint ? (
           <p data-testid="overlay-goal-hint" className={`text-sm font-semibold ${cozy ? 'text-[#a0561b]' : 'text-neon-amber'}`}>
             {/* 글자 흐름 안의 아이콘 — 두 줄로 접혀도 예전 이모지처럼 첫 줄 앞에 붙는다 */}
             <GardenGlyph name={goalHint.icon} className={INLINE_GLYPH} />
@@ -147,10 +151,10 @@ export function GameOverlay({
             <span>Next: {nav.nextTitle}</span>
           </Link>
         )}
-        {hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
+        {!minimal && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
         {/* 리더보드 발견 유도: 페이지 하단(NextRail/GameStats/DailyDock 다음)에 묻혀 있어
             스크롤로는 잘 안 보임 — 게임오버 순간 바로 점프시켜 존재를 알린다(참여율↑). */}
-        {hasLeaderboard(nav.slug) && (
+        {!minimal && hasLeaderboard(nav.slug) && (
           <a
             href="#leaderboard"
             data-testid="overlay-leaderboard"
