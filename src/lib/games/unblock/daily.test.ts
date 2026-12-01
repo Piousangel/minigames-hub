@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest'
+import { GRID, LEVELS, type Level, type State, blockCells, slide, solveBFS, solvePath } from './engine'
+import {
+  DAILY_BANDS,
+  DAILY_EPOCH,
+  DAILY_PAR,
+  DAILY_POOL,
+  bestOn,
+  dailyIndex,
+  dailyLevel,
+  dailyDifficulty,
+  dailyNumber,
+  dailyShareText,
+  dailyPar,
+  dailyWeekday,
+  daysSinceEpoch,
+  mergeDailyBest,
+  parseDailyRecord,
+} from './daily'
+
+const DAY = 86_400_000
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
+
+/** 블록 이름과 무관한 판 모양: 칸마다 '그 칸을 덮는 블록이 처음 나온 순서'(X는 X). */
+function shape(lv: Level): string {
+  const g: string[] = Array(GRID * GRID).fill('.')
+  for (const b of lv.blocks) for (const c of blockCells(b)) g[c] = b.target ? 'X' : b.id
+  const names = new Map<string, string>()
+  return g.map((ch) => (ch === '.' || ch === 'X' ? ch : (names.get(ch) ?? (names.set(ch, String.fromCharCode(97 + names.size)), names.get(ch)!)))).join('')
+}
+
+describe('오늘의 정원 판 풀 (#299)', () => {
+  it('364판(52주) — par 배열과 길이가 같다', () => {
+    expect(DAILY_POOL).toHaveLength(364)
+    expect(DAILY_PAR).toHaveLength(364)
+  })
+
+  // 오답 검사: 풀 하나라도 풀리지 않거나 BFS 최소 수가 고정값과 다르면 실패.
+  it('364판 전부 엔진 BFS로 풀리고 최소 수가 DAILY_PAR와 같다', { timeout: 120_000 }, () => {
+    const wrong: string[] = []
+    for (let i = 0; i < DAILY_POOL.length; i++) {
+      const lv = dailyLevel(addDays(DAILY_EPOCH, i))
+      const min = solveBFS(lv)
+      if (min !== DAILY_PAR[i]) wrong.push(`#${i}: bfs ${min} ≠ par ${DAILY_PAR[i]}`)
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('요일 난이도 밴드 안(월 6–7 … 일 14–17), 주가 갈수록 평균이 오른다', () => {
+    const byDay: number[][] = [[], [], [], [], [], [], []]
+    for (let i = 0; i < DAILY_POOL.length; i++) {
+      const date = addDays(DAILY_EPOCH, i)
+      const wd = dailyWeekday(date)
+      const [lo, hi] = DAILY_BANDS[wd]
+      expect(DAILY_PAR[i], `${date} (${wd})`).toBeGreaterThanOrEqual(lo)
+      expect(DAILY_PAR[i], `${date} (${wd})`).toBeLessThanOrEqual(hi)
+      byDay[wd].push(DAILY_PAR[i])
+    }
+    const avg = (a: number[]) => a.reduce((s, n) => s + n, 0) / a.length
+    const order = [1, 2, 3, 4, 5, 6, 0].map((d) => avg(byDay[d]))
+    for (let k = 1; k < order.length; k++) expect(order[k]).toBeGreaterThan(order[k - 1])
+  })
+
+  it('판 모양 중복 0 — 풀 안에서도, 손 레벨 27판과도', () => {
+    const bank = new Set(LEVELS.map(shape))
+    const seen = new Set<string>()
+    for (let i = 0; i < DAILY_POOL.length; i++) {
+      const s = shape(dailyLevel(addDays(DAILY_EPOCH, i)))
+      expect(bank.has(s), `#${i} = 손 레벨`).toBe(false)
+      expect(seen.has(s), `#${i} 중복`).toBe(false)
+      seen.add(s)
+    }
+  })
+
+  it('solvePath는 최소 수 길이의 실제 풀이다(오늘 판으로 끝까지 밀어 본다)', () => {
+    const lv = dailyLevel(DAILY_EPOCH)
+    const path = solvePath(lv)!
+    expect(path).toHaveLength(DAILY_PAR[0])
+    let st: State = { blocks: lv.blocks.map((b) => ({ ...b })), status: 'playing', moves: 0, levelIndex: 0 }
+    for (const step of path) {
+      const nx = slide(st, step.id, step.delta)
+      expect(nx).not.toBe(st)
+      st = nx
+    }
+    expect(st.status).toBe('won')
+  })
+})
+
+describe('날짜 → 판', () => {
+  it('같은 날짜 = 같은 판, 다음 날 = 다른 판, 364일 뒤 = 같은 판·같은 요일', () => {
+    expect(dailyLevel('2026-12-05').blocks).toEqual(dailyLevel('2026-12-05').blocks)
+    expect(dailyIndex('2026-12-01')).toBe(0)
+    expect(dailyIndex('2026-12-02')).toBe(1)
+    expect(dailyIndex(addDays('2026-12-01', 364))).toBe(0)
+    expect(dailyWeekday(addDays('2026-12-01', 364))).toBe(dailyWeekday('2026-12-01'))
+    expect(shape(dailyLevel('2026-12-02'))).not.toBe(shape(dailyLevel('2026-12-01')))
+  })
+
+  it('요일: 2026-12-01 = 화(2), 2026-12-06 = 일(0)', () => {
+    expect(dailyWeekday('2026-12-01')).toBe(2)
+    expect(dailyWeekday('2026-12-06')).toBe(0)
+    expect(dailyPar('2026-12-07')).toBeLessThanOrEqual(7) // 월요일 = 가장 쉬움
+  })
+
+  it('EPOCH 이전·망가진 날짜도 던지지 않고 범위 안', () => {
+    expect(dailyIndex('2026-11-30')).toBe(363)
+    expect(dailyIndex('garbage')).toBe(0)
+    expect(daysSinceEpoch('2026-13-40')).toBe(0)
+    expect(dailyNumber('2026-12-01')).toBe(1)
+    expect(dailyNumber('2026-12-31')).toBe(31)
+    expect(dailyNumber('2020-01-01')).toBe(1)
+  })
+})
+
+describe('오늘 기록(best:unblock:daily) — 손상 값 복원', () => {
+  it('망가진 값은 전부 null(던지지 않음)', () => {
+    for (const raw of [null, '', '{garbage', '7', 'null', '[]', '{"date":"x","moves":5}', '{"date":"2026-12-01","moves":0}', '{"date":"2026-12-01","moves":2.5}', '{"date":"2026-12-01","moves":"5"}', '{"date":"2026-12-01"}']) {
+      expect(parseDailyRecord(raw), String(raw)).toBeNull()
+    }
+    expect(parseDailyRecord('{"date":"2026-12-01","moves":9}')).toEqual({ date: '2026-12-01', moves: 9 })
+  })
+
+  it('같은 날은 더 적은 수만, 다른 날 기록은 오늘 것이 아니다', () => {
+    const r = { date: '2026-12-01', moves: 9 }
+    expect(bestOn(r, '2026-12-01')).toBe(9)
+    expect(bestOn(r, '2026-12-02')).toBeNull()
+    expect(mergeDailyBest(r, '2026-12-01', 12)).toEqual(r)
+    expect(mergeDailyBest(r, '2026-12-01', 8)).toEqual({ date: '2026-12-01', moves: 8 })
+    expect(mergeDailyBest(r, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
+    expect(mergeDailyBest(null, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
+  })
+})
+
+describe('화면 문구', () => {
+  it('요일 난이도 이름', () => {
+    expect(['2026-12-07', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map(dailyDifficulty)).toEqual([
+      'Easy',
+      'Medium',
+      'Medium',
+      'Hard',
+      'Hard',
+      'Expert',
+      'Expert',
+    ])
+  })
+
+  it('공유 글은 번호·요일·꽃·수만 — 판 모양(격자 글자)은 담지 않는다', () => {
+    const t = dailyShareText('2026-12-01', 10, 9, 2, 4)
+    expect(t).toBe('Unblock Daily Garden #1 (Tue · Medium)\n🌸🌸🌱 10 moves · par 9 · 4-day streak')
+    expect(t).not.toContain(DAILY_POOL[0].slice(0, 6))
+    expect(dailyShareText('2026-12-01', 9, 9, 3, 1)).not.toContain('streak')
+  })
+})

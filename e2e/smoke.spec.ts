@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { challengeQuery } from '../src/lib/challenge'
+import { slide, solvePath, type State } from '../src/lib/games/unblock/engine'
+import { DAILY_PAR, dailyLevel } from '../src/lib/games/unblock/daily'
 
 test('홈에서 게임 카드로 이동할 수 있다', async ({ page }) => {
   await page.goto('/')
@@ -876,7 +878,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Flapjack', 'Gravwell', 'Grasp', 'Handful', 'Hogline', 'Hunch', 'Interlock', 'Loopgrid', 'Overfold', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Sonar', 'Splice', 'Stackpot', 'Strata', 'Turntile', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Flapjack', 'Gravwell', 'Grasp', 'Handful', 'Hogline', 'Hunch', 'Interlock', 'Loopgrid', 'Overfold', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Sonar', 'Splice', 'Stackpot', 'Strata', 'Turntile', 'Unblock', 'Word Guess'].sort(),
   )
 })
 
@@ -1072,6 +1074,61 @@ for (const vp of [
     await unblockSolveFirst(page)
     await page.waitForTimeout(600)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
+// #299 오늘의 정원: 시계를 2026-12-01 12:00 UTC(풀 0번 판)로 고정하고, 엔진 최단 풀이를 탭으로 그대로 둔다.
+for (const vp of [
+  { width: 360, height: 740, mobile: true },
+  { width: 390, height: 844, mobile: true },
+  { width: 1366, height: 768, mobile: false },
+]) {
+  test(`unblock ${vp.width}×${vp.height} 오늘의 정원: Daily 버튼·판 첫 화면 안, 풀면 연속 1·기존 저장 그대로·가로 넘침 0 (#299)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
+    const page = await ctx.newPage()
+    await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'))
+    await page.addInitScript(unblockInit)
+    await page.goto('/unblock')
+    await expect(page.getByTestId('target-block')).toBeVisible()
+    for (const id of ['daily-toggle', 'unblock-board']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.y, id).toBeGreaterThanOrEqual(0)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(vp.height)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await page.getByTestId('daily-toggle').click()
+    await expect(page.getByTestId('unblock-board')).toHaveAttribute('data-mode', 'daily')
+    await expect(page.getByTestId('daily-chip')).toContainText('Tue · Medium')
+    await expect(page.getByTestId('par')).toHaveText(String(DAILY_PAR[0]))
+    const bb = (await page.getByTestId('unblock-board').boundingBox())!
+    expect(bb.y + bb.height).toBeLessThanOrEqual(vp.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    const lv = dailyLevel('2026-12-01')
+    let st: State = { blocks: lv.blocks.map((b) => ({ ...b })), status: 'playing', moves: 0, levelIndex: 0 }
+    for (const step of solvePath(lv)!) {
+      const b = st.blocks.find((x) => x.id === step.id)!
+      const d = step.delta
+      const r = b.dir === 'h' ? b.row : d > 0 ? b.row + b.len - 1 + d : b.row + d
+      const c = b.dir === 'v' ? b.col : d > 0 ? b.col + b.len - 1 + d : b.col + d
+      await page.locator(`[data-block="${step.id}"]`).click()
+      await page.getByLabel(`Cell row ${r + 1} column ${c + 1}`).click({ force: true })
+      st = slide(st, step.id, d)
+      if (st.status === 'won') break
+      await expect(page.getByTestId('moves')).toHaveText(String(st.moves))
+      await page.waitForTimeout(200) // 미끄러지는 연출(.14s)이 끝나야 다음 탭이 엉뚱한 조각에 안 걸린다
+    }
+    await expect(page.getByTestId('game-over')).toBeVisible()
+    await expect(page.getByTestId('bloom-rating')).toHaveAttribute('data-rating', '3')
+    await expect(page.getByTestId('daily-streak')).toHaveText('1 day')
+    await page.waitForTimeout(600)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await page.evaluate(() => localStorage.getItem('best:unblock'))).toBe('2')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('unblock:progress')))!)).toEqual({ best: { 0: 2, 1: 5 }, cur: 0 })
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:unblock:daily')))!)).toEqual({ date: '2026-12-01', moves: DAILY_PAR[0] })
+    await page.getByTestId('daily-back').click()
+    await expect(page.getByTestId('solved')).toHaveText('2')
+    await expect(page.getByTestId('daily-card-status')).toContainText(`Solved in ${DAILY_PAR[0]}`)
     await ctx.close()
   })
 }
