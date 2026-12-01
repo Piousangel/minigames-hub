@@ -14,7 +14,7 @@ import { SLIME_STAGES, STAGE_HINTS } from './stages'
 import { polyLength } from './strokePipeline'
 import { BOARD_H, BOARD_W, CONST, type Outcome, type Pt, type Stage } from './types'
 
-/** 본문 상한(바이트). 5스테이지×3시도×선 1개(점 ≤~80) ≈ 10KB. 다중 선이 들어와도 넉넉하다. */
+/** 본문 상한(바이트). 6스테이지×3시도×선 1개(점 ≤~80) ≈ 12KB(6단계는 잉크 90이라 점 12개 안팎). 다중 선이 들어와도 넉넉하다. */
 export const SUBMIT_MAX_BYTES = 32_768
 /** 파이프라인 8px 재샘플 + 0.5 격자 스냅(점당 최대 0.354px) → 인접 점 간격 이론 최대 ≈ 8.71. */
 export const MAX_GAP = 8.75

@@ -15,6 +15,7 @@ import {
   dailyTotal,
   emptyProgress,
   parseProgress,
+  progressForSave,
   progressShareText,
   recordAttempt,
   slimeDayKey,
@@ -44,11 +45,12 @@ function loadProgress(iso: string): DailyProgress {
   } catch {
     /* 저장소를 못 쓰면 새로 시작 */
   }
-  return parseProgress(raw, TOTAL) // 6단계 이전의 5칸 저장값도 그대로 이어 읽는다(daily.ts)
+  return parseProgress(raw, TOTAL) // 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
 }
 function saveProgress(iso: string, p: DailyProgress) {
   try {
-    localStorage.setItem(dayKey(iso), JSON.stringify(p))
+    // 기존 값이 더 길면(더 새 번들이 쓴 뒤 칸) 그 칸을 남긴다 — 키·형식은 그대로(#298)
+    localStorage.setItem(dayKey(iso), JSON.stringify(progressForSave(localStorage.getItem(dayKey(iso)), p)))
     const total = dailyTotal(p)
     const prev = Number(localStorage.getItem(`best:${SLUG}`) ?? 0)
     if (total > prev) localStorage.setItem(`best:${SLUG}`, String(total)) // 리더보드 제출용(하루 합산 최고)
