@@ -13,14 +13,14 @@ const OLD_5_DONE = [
 ]
 const NEST_BOTTOM = 289 + 22 // j-hollow 꽃 y + 꽃 반경(보드 좌표, 보드 높이 560)
 
-async function seedOldSave(page: Page) {
+async function seedOldSave(page: Page, value: unknown[] = OLD_5_DONE) {
   await page.addInitScript((old) => {
     if (sessionStorage.getItem('seeded')) return // 새로고침 때 다시 덮지 않는다
     const d = new Date()
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     localStorage.setItem(`slime:daily2:${iso}`, JSON.stringify(old))
     sessionStorage.setItem('seeded', '1')
-  }, OLD_5_DONE)
+  }, value)
 }
 
 for (const vp of [
@@ -47,27 +47,34 @@ for (const vp of [
   })
 }
 
-test('Slime Slide 6단계: 젤리 받침 한 줄로 도착하고 1~5단계 기록은 그대로', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 })
-  await seedOldSave(page)
-  await page.goto('/slime-slide')
-  await expect(page.getByLabel('Stage 6, Jelly Hollow: open')).toBeVisible()
-  const canvas = page.getByTestId('slime-canvas')
-  await page.waitForTimeout(1000) // 타이틀 카드
-  const box = (await canvas.boundingBox())!
-  const at = (x: number, y: number) => [box.x + (x * box.width) / 390, box.y + (y * box.height) / 560] as const
-  // 추천 길과 같은 짧은 받침: (33,261) → (122,269)
-  await page.mouse.move(...at(33, 261))
-  await page.mouse.down()
-  for (let i = 1; i <= 15; i++) await page.mouse.move(...at(33 + (89 * i) / 15, 261 + (8 * i) / 15))
-  await page.mouse.up()
-  await expect(page.getByText(/^Landed! /)).toBeVisible({ timeout: 8000 }) // 점수 줄(Landed! ⭐⭐⭐ …)
-  const saved = await page.evaluate(() => {
-    const d = new Date()
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    return JSON.parse(localStorage.getItem(`slime:daily2:${iso}`) ?? 'null')
+
+// #298: 저장값이 이 번들의 풀(6)보다 길면(다음 단계가 생긴 더 새 탭이 쓴 값) 시도를 저장해도 뒤 칸이 남는다
+const FUTURE_7TH = [{ outcome: 'nest', stars: 2, score: 250, hint: false }]
+
+for (const seven of [false, true]) {
+  test(`Slime Slide 6단계: 젤리 받침 한 줄로 도착하고 1~5단계 기록은 그대로${seven ? ' — 7칸 저장값의 뒤 칸 보존(#298)' : ''}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await seedOldSave(page, seven ? [...OLD_5_DONE, [], FUTURE_7TH] : OLD_5_DONE)
+    await page.goto('/slime-slide')
+    await expect(page.getByLabel('Stage 6, Jelly Hollow: open')).toBeVisible()
+    const canvas = page.getByTestId('slime-canvas')
+    await page.waitForTimeout(1000) // 타이틀 카드
+    const box = (await canvas.boundingBox())!
+    const at = (x: number, y: number) => [box.x + (x * box.width) / 390, box.y + (y * box.height) / 560] as const
+    // 추천 길과 같은 짧은 받침: (33,261) → (122,269)
+    await page.mouse.move(...at(33, 261))
+    await page.mouse.down()
+    for (let i = 1; i <= 15; i++) await page.mouse.move(...at(33 + (89 * i) / 15, 261 + (8 * i) / 15))
+    await page.mouse.up()
+    await expect(page.getByText(/^Landed! /)).toBeVisible({ timeout: 8000 }) // 점수 줄(Landed! ⭐⭐⭐ …)
+    const saved = await page.evaluate(() => {
+      const d = new Date()
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      return JSON.parse(localStorage.getItem(`slime:daily2:${iso}`) ?? 'null')
+    })
+    expect(saved).toHaveLength(seven ? 7 : 6)
+    expect(saved.slice(0, 5)).toEqual(OLD_5_DONE)
+    expect(saved[5][0]).toMatchObject({ outcome: 'nest', stars: 3 })
+    if (seven) expect(saved[6]).toEqual(FUTURE_7TH)
   })
-  expect(saved).toHaveLength(6)
-  expect(saved.slice(0, 5)).toEqual(OLD_5_DONE)
-  expect(saved[5][0]).toMatchObject({ outcome: 'nest', stars: 3 })
-})
+}
