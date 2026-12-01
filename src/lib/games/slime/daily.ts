@@ -93,7 +93,9 @@ export function parseProgress(raw: string | null, total: number): DailyProgress 
  */
 export function progressForSave(prevRaw: string | null, p: DailyProgress): DailyProgress {
   const prev = storedCells(prevRaw)
-  return prev && prev.length > p.length ? [...p, ...prev.slice(p.length)] : p
+  // 이 번들 풀을 다 끝냈을 때만 붙인다 — 앞 칸이 진행 중인데 뒤 칸을 남기면 새 번들이 잠긴 칸 점수를 합계에 넣고
+  // 제출 본문을 서버가 locked로 거절한다(#305 리뷰 ②).
+  return prev && prev.length > p.length && dailyOver(p) ? [...p, ...prev.slice(p.length)] : p
 }
 
 const clearedAt = (p: DailyProgress, i: number): boolean => (p[i] ?? []).some((a) => a.outcome === 'nest')

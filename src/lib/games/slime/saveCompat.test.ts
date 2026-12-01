@@ -112,12 +112,18 @@ describe('#298 저장 — 기존 값이 더 길면 뒤 칸을 보존한다', () 
     expect(saved).toEqual(JSON.parse(SIX_DONE))
     expect(parseProgress(JSON.stringify(saved), 6)[5][0].score).toBe(340)
   })
-  it('앞 칸은 메모리 진행이 이긴다(예전과 같은 덮어쓰기), 뒤 칸만 붙인다', () => {
+  it('이 번들 풀을 다 끝냈을 때 앞 칸은 메모리 진행이 이기고 뒤 칸만 붙인다', () => {
+    const five = parseProgress(SIX_DONE, 5)
+    expect(dailyOver(five)).toBe(true)
+    const saved = progressForSave(SIX_DONE, five)
+    expect(saved.slice(0, 5)).toEqual(five)
+    expect(saved[5]).toEqual(JSON.parse(SIX_DONE)[5])
+  })
+  it('이 번들 풀이 아직 진행 중이면 뒤 칸을 붙이지 않는다(잠긴 칸 점수·locked 제출 방지, #305 리뷰 ②)', () => {
     const mem = parseProgress(OLD_3_MIDWAY, 5)
     const next = recordAttempt(mem, 2, { outcome: 'nest', stars: 1, score: 140, hint: false })
-    const saved = progressForSave(SIX_DONE, next)
-    expect(saved.slice(0, 5)).toEqual(next)
-    expect(saved[5]).toEqual(JSON.parse(SIX_DONE)[5])
+    expect(dailyOver(next)).toBe(false)
+    expect(progressForSave(SIX_DONE, next)).toEqual(next)
   })
   it('기존 값이 같거나 짧거나 깨졌으면 메모리 진행 그대로(6칸으로 쓴다)', () => {
     const p = parseProgress(OLD_5_DONE, 6)
