@@ -133,7 +133,7 @@ export const gameMeta: Record<string, GameMeta> = {
   'yukon-solitaire': { icon: '🃏', accent: 'blue', category: 'Classic', addedDate: '2026-07-21', controls: ['tap'] },
   gomoku: { icon: '⚫', accent: 'cyan', category: 'Classic', addedDate: '2026-07-22', controls: ['tap'] },
   flow: { icon: '🔗', accent: 'cyan', category: 'Puzzle', addedDate: '2026-07-23', featured: true, controls: ['drag'] },
-  unblock: { icon: '🚗', accent: 'red', category: 'Puzzle', addedDate: '2026-07-23', featured: true, controls: ['drag'] },
+  unblock: { icon: '🚗', accent: 'red', category: 'Puzzle', addedDate: '2026-07-23', featured: true, daily: true, controls: ['drag'] },
   yahtzee: { icon: '🎲', accent: 'amber', category: 'Classic', addedDate: '2026-07-23', featured: true, controls: ['tap'], endless: true },
   mancala: { icon: '🪙', accent: 'lime', category: 'Classic', addedDate: '2026-07-23', featured: true, controls: ['tap'] },
   battleship: { icon: '🚢', accent: 'blue', category: 'Classic', addedDate: '2026-07-24', featured: true, controls: ['tap'] },

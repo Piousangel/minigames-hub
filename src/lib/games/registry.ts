@@ -2330,13 +2330,14 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide logs, hedges and crates aside to guide the red ladybug out the garden gate. 27 hand-made levels, easy to expert. No download, no sign-up.',
+      'Play Unblock free online — slide logs, hedges and crates aside to guide the red ladybug out the garden gate. 27 hand-made levels plus a new daily puzzle. No download, no sign-up.',
     shortDescription: 'Slide the blocks, free the ladybug.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
       'Blocks stop against the walls and against each other; they cannot turn or jump.',
       'Clear a path so the red ladybug can walk out through the garden gate on the right edge.',
       'Solve each level in as few moves as you can — every level has a known best.',
+      'Tap Daily for today’s garden: one new puzzle for everyone each day — solve it on consecutive days to grow your streak.',
     ],
     strategy: [
       'Work backwards from the gate: find what is directly blocking the ladybug, then what blocks that.',
@@ -2349,6 +2350,7 @@ export const gamePages: GamePage[] = [
       { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until the red ladybug has a clear path, then slide it out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
       { q: 'How many levels are there?', a: 'There are 27 hand-made levels, verified solvable, from 2-move warm-ups up to a 25-move expert. Your best move count per level is saved locally.' },
+      { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
   },
