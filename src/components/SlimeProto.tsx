@@ -191,6 +191,22 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     }
   }, [])
 
+  // Q1(#237, #260 일반화): 폰 첫 진입에서 꽃(도착점)이 화면 아래로 잘리면 최소한만 스크롤해 꽃 하단을 뷰포트 안으로 올린다(마운트당 1회).
+  // 꽃 높이는 스테이지마다 다르므로(6단계는 턱 위) 고정 비율 대신 지금 스테이지의 nest.y + 꽃 반경으로 잰다. 보드 top은 실측
+  const fitDone = useRef(false)
+  useEffect(() => {
+    if (fitDone.current) return
+    const c = canvas.current
+    if (!c) return
+    fitDone.current = true
+    const flowerBottom = Math.min(BOARD_H, stage.nest.y + CONST.NEST_R)
+    requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect()
+      const over = r.top + (r.height * flowerBottom) / BOARD_H + 12 - window.innerHeight
+      if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, r.top - 8)) })
+    })
+  }, [w, stage])
+
   // 기억 고스트: 앞 스테이지의 내 선과, 그 선이 이 스테이지에서 막히는 지점(✕ — 금지 구역·독꽃·추락 등, ghost.ts)
   useEffect(() => {
     if (!memoryLine || memoryLine.length < 2) {
@@ -349,7 +365,11 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       const cur = line.current ?? (raw.current.length > 1 ? capInk(dropClose(raw.current), stage.ink) : null)
       if (cur) {
         drawLine(g, cur, '#5b3a1e', 10)
-        drawLine(g, cur, '#fff3dc', 5.5)
+        if (stage.bouncyLines) {
+          // 젤리 선(6단계): 튕기는 벽과 같은 산호색 몸통 + 밝은 결 — '이 선은 튕긴다'가 보이게
+          drawLine(g, cur, '#ff7f6b', 7)
+          drawLine(g, cur, '#ffc1b3', 2.5)
+        } else drawLine(g, cur, '#fff3dc', 5.5)
       }
       // 기억 고스트: 아직 안 그어 본 스테이지에서만(앞에서 내가 쓴 길이 어디서 막히는지 보인다)
       const mem = memory.current
@@ -397,7 +417,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
           g.fillText('👆', hp.x + 6, hp.y + 14)
           g.restore()
         }
-        drawBubble(g, tx.startBubble, BOARD_W / 2, 52)
+        drawBubble(g, stage.bouncyLines ? tx.jellyBubble : tx.startBubble, BOARD_W / 2, 52)
       }
       // 말랑이
       let sp: Pt = stage.spawn
