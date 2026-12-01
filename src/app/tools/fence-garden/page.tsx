@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { FenceGarden } from '@/components/fencegarden/FenceGarden'
 
-// 꽃담 정원 slice-1(#281) 비공개 프로토. registry·sitemap·홈·llms.txt에 넣지 않는다 — /tools/는 robots 차단 + noindex.
-// 공개는 B 관문(48시간 내부 써 보기) 뒤 별도 카드.
+// 꽃담 정원 내부 확인용(#281). 공개 페이지는 /fence-garden(#289) — 이 경로는 robots 차단 + noindex라
+// 색인 중복이 없다. storageKey 없이 그려 저장도 하지 않는다(공개 페이지 진행과 섞이지 않음).
 export const metadata: Metadata = {
   title: 'Fence Garden prototype (internal)',
   robots: { index: false, follow: false },

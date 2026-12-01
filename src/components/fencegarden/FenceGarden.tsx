@@ -1,12 +1,14 @@
 'use client'
 
 /**
- * 꽃담 정원 slice-1(#281) 비공개 프로토 — /tools/fence-garden.
- * 흐름: 시범 1/2(뛰기) → 시범 2/2(울타리) → 'Try it' 1턴 판(HOP_PROTO_PUZZLES[0]) → 1번 판(시드 141). Skip·'?'.
- * 저장 없음(본 적 있음 표시도 저장 키를 만들지 않는다 — 매 방문 시범부터, Skip 한 번).
+ * 꽃담 정원 — 공개 게임 /fence-garden(#289). slice-1(#281) 프로토에 12판 세트를 잇는다.
+ * 흐름: 시범 1/2(뛰기) → 시범 2/2(울타리) → 'Try it' 1턴 판(HOP_PROTO_PUZZLES[0]) → 'Garden N of 12'(FENCE_SET_SEEDS 순).
+ * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
+ * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { recordResult } from '@/lib/gameStats'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -21,11 +23,11 @@ import {
   type HopState,
 } from '@/lib/games/fencegarden/engine'
 import {
-  GARDEN_ONE,
+  GARDEN_SET,
   cutEdges,
   fencePressMove,
   fencePressStart,
-  gardenPuzzle,
+  gardenPuzzleAt,
   hopPressMove,
   hopPressRelease,
   hopPressStart,
@@ -35,9 +37,10 @@ import {
   type HopPress,
   type Side,
 } from '@/lib/games/fencegarden/garden'
+import { clearGarden, emptyProgress, isOpen, openGarden, parseProgress, progressKey, serializeProgress, type GardenProgress } from '@/lib/games/fencegarden/progress'
 import { B, C, F, GardenBoard, N, cellCx, cellCy, sideMid, type BoardView } from './GardenBoard'
 
-export const GOAL_LINE = 'Keep every flower with Mallang, every burr out'
+export const GOAL_LINE = 'Fence Mallang the jelly in with every flower — burrs stay out'
 const SIDE_NAMES = ['top', 'right', 'bottom', 'left'] as const
 /** 변 점을 눌렀다고 보는 반경(화면 px). 점 r 7 + 손가락 여유. */
 const DOT_HIT_PX = 22
@@ -45,29 +48,83 @@ const DOT_HIT_PX = 22
 const BTN =
   'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[14px] border-[2.5px] border-garden-ink bg-garden-cream px-4 text-base font-black text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 const BTN_MAIN = `${BTN} bg-garden-sun`
+/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). */
+const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-410px)))]'
 const PILL =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-sm font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 
 type Screen = 'demo1' | 'demo2' | 'trial' | 'play'
 
-export function FenceGarden() {
-  const [screen, setScreen] = useState<Screen>('demo1')
-  /** 1번 판을 한 번이라도 열었는지 — '?'로 시범을 다시 봐도 판 진행은 그대로 둔다. */
-  const [playOpened, setPlayOpened] = useState(false)
-  const one = useMemo(() => gardenPuzzle(), [])
+const SLUG = 'fence-garden'
+
+function loadProgress(storageKey: string | undefined): GardenProgress {
+  if (!storageKey) return emptyProgress()
+  try {
+    return parseProgress(localStorage.getItem(progressKey(storageKey)))
+  } catch {
+    return emptyProgress()
+  }
+}
+
+function saveProgress(storageKey: string | undefined, p: GardenProgress) {
+  if (!storageKey) return
+  try {
+    localStorage.setItem(progressKey(storageKey), serializeProgress(p))
+  } catch {
+    // 저장 불가(사파리 비공개 등) — 이번 방문 안에서는 그대로 이어진다
+  }
+}
+
+/** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'. */
+export type ClearInfo = { newBest: boolean; prevBest: number | null }
+
+export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
+  const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
+  /** 한 번이라도 깬 판이 있으면 돌아온 사람 — 시범 없이 저장된 판부터. */
+  const returning = prog.best.some((b) => b !== null)
+  const [screen, setScreen] = useState<Screen>(returning ? 'play' : 'demo1')
+  /** 판을 한 번이라도 열었는지 — '?'로 시범을 다시 봐도 판 진행은 그대로 둔다. */
+  const [playOpened, setPlayOpened] = useState(returning)
+  const i = prog.cur
+  const garden = GARDEN_SET[i]
+  const puzzle = useMemo(() => gardenPuzzleAt(i), [i])
+  const commit = (next: GardenProgress) => {
+    setProg(next)
+    saveProgress(storageKey, next)
+  }
   const toPlay = () => {
     setPlayOpened(true)
     setScreen('play')
   }
   const showHelp = () => setScreen('demo1')
+  const onSolved = (turns: number): ClearInfo => {
+    const r = clearGarden(prog, i, turns)
+    commit(r.next)
+    if (storageKey) recordResult(SLUG, { won: true, bucket: Math.min(2, turns - garden.min) })
+    return { newBest: r.newBest, prevBest: r.prevBest }
+  }
+  const onFailed = () => {
+    if (storageKey) recordResult(SLUG, { won: false })
+  }
+  const pick = (j: number) => commit(openGarden(prog, j))
   return (
-    <div className="mx-auto w-full max-w-[440px] text-garden-ink">
+    <div className="mx-auto w-full max-w-[440px] text-garden-ink" data-testid="fence-garden">
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
       {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
       {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
-          <GardenPlay puzzle={one} mode="play" no={GARDEN_ONE.no} onHelp={showHelp} />
+          <GardenPlay
+            key={i}
+            puzzle={puzzle}
+            mode="play"
+            no={garden.no}
+            prog={prog}
+            onHelp={showHelp}
+            onSolved={onSolved}
+            onFailed={onFailed}
+            onPick={pick}
+          />
         </div>
       )}
     </div>
@@ -78,21 +135,33 @@ export function FenceGarden() {
 // 머리·안내 줄·턴 점
 // ---------------------------------------------------------------------------
 
-function TopBar({ title, sub, right }: { title: string; sub: string; right?: React.ReactNode }) {
+function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: string; right?: React.ReactNode; strip?: React.ReactNode; onTitle?: () => void }) {
   return (
-    <div className="flex items-start justify-between gap-2 pb-1 pt-2">
-      <div className="min-w-0">
-        <h2 className="text-[22px] font-black leading-tight">{title}</h2>
-        <p className="text-xs font-bold text-garden-ink-soft" data-testid="fg-goal">
-          {sub}
-        </p>
+    <div className="pb-1 pt-2">
+      <div className="flex min-h-11 items-start justify-between gap-2">
+        <div className="min-w-0">
+        {onTitle ? (
+          <h2 className="text-[22px] font-black leading-tight">
+            <button type="button" onClick={onTitle} className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-left underline decoration-2 decoration-dotted underline-offset-4" aria-haspopup="dialog">
+              {title}
+              <span aria-hidden className="text-base">▾</span>
+            </button>
+          </h2>
+        ) : (
+          <h2 className="text-[22px] font-black leading-tight">{title}</h2>
+        )}
+        </div>
+        <div className="flex shrink-0 gap-2">{right}</div>
       </div>
-      <div className="flex shrink-0 gap-2">{right}</div>
+      <p className="text-xs font-bold text-garden-ink-soft" data-testid="fg-goal">
+        {sub}
+      </p>
+      {strip}
     </div>
   )
 }
 
-function Guide({ n, text, sub }: { n: 1 | 2; text: string; sub?: string }) {
+function Guide({ n, text, sub, inline }: { n: 1 | 2; text: string; sub?: string; inline?: string }) {
   return (
     <div className="my-2 flex min-h-10 items-center gap-2" data-testid="fg-guide">
       <span
@@ -103,6 +172,7 @@ function Guide({ n, text, sub }: { n: 1 | 2; text: string; sub?: string }) {
       </span>
       <p className="text-[15px] font-extrabold leading-tight">
         {text}
+        {inline && <span className="text-[13px] font-bold text-garden-ink-soft"> · {inline}</span>}
         {sub && <span className="block text-[13px] font-bold text-garden-ink-soft">{sub}</span>}
       </p>
     </div>
@@ -129,9 +199,6 @@ function TurnDots({ used, limit, min, label }: { used: number; limit: number; mi
           {label}
         </span>
       </div>
-      <p className="mt-0.5 text-[11px] font-bold leading-snug text-garden-ink-soft">
-        <span className="text-garden-leaf">●</span> used · <span className="text-garden-apricot">●</span> over fewest · ○ left · dashed = past fewest ({min})
-      </p>
     </div>
   )
 }
@@ -154,8 +221,8 @@ function DemoHop({ onSkip, onNext }: { onSkip: () => void; onNext: () => void })
   return (
     <section aria-label="How to play 1 of 2" data-testid="fg-demo1">
       <TopBar title="How to play · 1 of 2" sub={GOAL_LINE} />
-      <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Hop up to 2 tiles. A press that slides 12px or more does nothing." />
-      <GardenBoard view={view} label="Demo garden: hop step" className="block h-auto w-full" />
+      <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Mallang hops up to 2 tiles, then builds one fence." />
+      <GardenBoard view={view} label="Demo garden: hop step" className={BOARD_FIT} />
       <p className="mx-2 mt-2 text-center text-[17px] font-black">This garden: stay here, then fence.</p>
       <div className="mt-3 flex justify-center gap-2.5">
         <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
@@ -188,7 +255,7 @@ function DemoFence({ onSkip, onNext }: { onSkip: () => void; onNext: () => void 
     <section aria-label="How to play 2 of 2" data-testid="fg-demo2">
       <TopBar title="How to play · 2 of 2" sub={GOAL_LINE} />
       <Guide n={2} text="Drag toward a side, let go to build" sub="Press anywhere — the drag direction picks the side. Slide back to where you pressed to cancel." />
-      <GardenBoard view={view} label="Demo garden: fence step" className="block h-auto w-full" />
+      <GardenBoard view={view} label="Demo garden: fence step" className={BOARD_FIT} />
       <p className="mx-2 mt-2 text-center text-[17px] font-black">Drag → = right side. Gap closed: flowers in, burrs out.</p>
       <div className="mt-3 flex justify-center gap-2.5">
         <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
@@ -219,7 +286,20 @@ type Press =
   | { kind: 'hop'; id: number; x0: number; y0: number; cell: Cell; st: HopPress }
   | { kind: 'fence'; id: number; x0: number; y0: number; st: FencePress }
 
-function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle; mode: 'trial' | 'play'; no?: number; onHelp: () => void; onDone?: () => void }) {
+type PlayProps = {
+  puzzle: HopPuzzle
+  mode: 'trial' | 'play'
+  no?: number
+  prog?: GardenProgress
+  onHelp: () => void
+  onDone?: () => void
+  /** 목표에 닿은 수 직후 1번(쓴 턴 수) — 저장하고 '이전 최고'를 돌려준다. */
+  onSolved?: (turns: number) => ClearInfo
+  onFailed?: () => void
+  onPick?: (i: number) => void
+}
+
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -227,6 +307,8 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
   const [preview, setPreview] = useState<Side | null>(null)
   const [blocked, setBlocked] = useState<Side | null>(null)
   const [copied, setCopied] = useState(false)
+  const [clear, setClear] = useState<ClearInfo | null>(null)
+  const [picker, setPicker] = useState(false)
   const press = useRef<Press | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -249,6 +331,7 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
     setPreview(null)
     setBlocked(null)
     setCopied(false)
+    setClear(null)
     press.current = null
   }
   const undo = () => {
@@ -328,8 +411,12 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
     setBlocked(null)
     if (side === null || !open.includes(side) || pending === null) return // 취소·막힌 변
     const fence = cellSides(p.n, pending)[side]!
-    setHist((h) => [...h, applyMove(h[h.length - 1], { to: pending, fence })])
+    const next = applyMove(s, { to: pending, fence })
+    const turns = hist.length
+    setHist([...hist, next])
     setPending(null)
+    if (hopGoal(p, next)) setClear(onSolved?.(turns) ?? null)
+    else if (turns >= p.turns || legalMoves(p, next).length === 0) onFailed?.()
   }
   const onCancel = () => {
     press.current = null
@@ -353,24 +440,29 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
     face: won ? 'happy' : lost ? 'sad' : 'wave',
     reach,
     mine,
-    open: over ? [] : open,
+    // 미리보기 중에는 고른 변 하나만(다른 열린 변 점이 함께 보이면 두 변이 서는 것처럼 읽힌다 — #289 혹평 6)
+    open: over || preview !== null ? [] : open,
     preview,
     bad: lost ? p.weeds.filter((w) => leaks.some((l) => l[0] === w)) : [],
     leaks,
     cut: cut ?? [],
   }
 
-  const title = mode === 'trial' ? 'Try it · 1 turn' : `Fence Garden #${no}`
+  const title = mode === 'trial' ? 'Try it · 1 turn' : `Garden ${no} of ${GARDEN_SET.length}`
   const sub = won ? 'Solved' : lost ? 'Out of turns' : GOAL_LINE
+  const idx = (no ?? 1) - 1
+  const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
   const canUndo = !won && (pending !== null || hist.length > 1)
   const share = no !== undefined ? resultLine(no, used, min) : ''
 
   return (
-    <section aria-label={title} data-testid={mode === 'trial' ? 'fg-trial' : 'fg-play'}>
+    <section aria-label={mode === 'trial' ? title : `Fence Garden #${no}`} data-testid={mode === 'trial' ? 'fg-trial' : 'fg-play'}>
       <TopBar
         title={title}
         sub={sub}
+        strip={mode === 'play' && prog ? <GardenStrip prog={prog} cur={idx} /> : undefined}
+        onTitle={mode === 'play' && onPick ? () => setPicker(true) : undefined}
         right={
           <>
             {canUndo && !lost && (
@@ -387,7 +479,7 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
       <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} />
       {!over &&
         (phase === 'hop' ? (
-          <Guide n={1} text="Tap a blue tile to hop" sub="Tap Mallang to stay." />
+          <Guide n={1} text="Tap a blue tile to hop" inline="or Mallang to stay" />
         ) : (
           <Guide
             n={2}
@@ -400,7 +492,7 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
         ref={svgRef}
         view={view}
         label={mode === 'trial' ? 'Try-it garden' : `Fence Garden #${no} board`}
-        className="block h-auto w-full touch-none select-none"
+        className={`${BOARD_FIT} touch-none select-none`}
         style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
         data-phase={over ? 'over' : phase}
         onPointerDown={onDown}
@@ -431,7 +523,7 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
                   Again
                 </button>
                 <button type="button" className={`${BTN_MAIN} flex-[2]`} onClick={onDone}>
-                  Garden #1 →
+                  To the gardens →
                 </button>
               </div>
             </>
@@ -441,8 +533,13 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
                 <div>
                   <h3 className="text-2xl font-black">Garden #{no} fenced</h3>
                   <p className="text-sm font-bold text-garden-leaf-text">{used <= min ? 'Same as the fewest possible' : `Fewest is ${min} — can you match it?`}</p>
+                  {clear?.prevBest != null && (
+                    <p className="text-sm font-bold text-garden-ink-soft" data-testid="fg-best">
+                      {clear.newBest ? `New best · was ${clear.prevBest}` : `Your best: ${clear.prevBest} turns`}
+                    </p>
+                  )}
                 </div>
-                <p className="text-[44px] font-black leading-none text-garden-coral">
+                <p className={`text-[44px] font-black leading-none ${used <= min ? 'text-garden-leaf-text' : 'text-garden-coral'}`}>
                   {used}
                   <span className="text-lg text-garden-ink"> {used === 1 ? 'turn' : 'turns'}</span>
                 </p>
@@ -453,18 +550,27 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
               <div className="flex gap-2.5">
                 <button
                   type="button"
-                  className={`${BTN} flex-1`}
+                  className={`${BTN} flex-1 px-2`}
                   onClick={() => {
                     void navigator.clipboard?.writeText(share).then(() => setCopied(true), () => setCopied(false))
                   }}
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
-                <button type="button" className={`${BTN_MAIN} flex-[2]`} onClick={reset}>
-                  Play again
+                <button type="button" className={`${BTN} flex-1 px-2`} onClick={reset}>
+                  Again
                 </button>
+                {last ? (
+                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2`} onClick={() => setPicker(true)}>
+                    All gardens
+                  </button>
+                ) : (
+                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2`} onClick={() => onPick?.(idx + 1)}>
+                    Next garden
+                  </button>
+                )}
               </div>
-              <p className="mt-3 text-center text-[13px] font-bold text-garden-ink-soft">Private prototype · garden #1 only</p>
+              {last && <p className="mt-3 text-center text-[15px] font-black text-garden-leaf-text">All 12 gardens fenced. Try to match the fewest in each one.</p>}
             </>
           )}
         </Sheet>
@@ -490,12 +596,80 @@ function GardenPlay({ puzzle: p, mode, no, onHelp, onDone }: { puzzle: HopPuzzle
           </div>
           {mode === 'trial' && (
             <button type="button" className="mt-3 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onDone}>
-              Skip to Garden #1
+              Skip to the gardens
             </button>
           )}
         </Sheet>
       )}
+      {picker && prog && onPick && (
+        <GardenPicker
+          prog={prog}
+          cur={idx}
+          onClose={() => setPicker(false)}
+          onPick={(j) => {
+            setPicker(false)
+            if (j !== idx) onPick(j)
+          }}
+        />
+      )}
     </section>
+  )
+}
+
+/** 12판 진행 띠(턴 원과 모양을 다르게 — 짧은 막대): 깬 판 = 잎색, 지금 판 = 해바라기, 열린 판 = 크림, 잠긴 판 = 흐린 막대. */
+function GardenStrip({ prog, cur }: { prog: GardenProgress; cur: number }) {
+  const done = prog.best.filter((b) => b !== null).length
+  return (
+    <span className="mt-1.5 flex items-center gap-1" data-testid="fg-strip" aria-label={`${done} of ${GARDEN_SET.length} gardens fenced`} role="img">
+      {GARDEN_SET.map((g, j) => (
+        <span
+          key={g.no}
+          data-garden-dot={j}
+          data-state={j === cur ? 'current' : prog.best[j] !== null ? 'done' : isOpen(prog, j) ? 'open' : 'locked'}
+          className={`h-[7px] w-[18px] rounded-full ${
+            j === cur ? 'h-[9px] border-2 border-garden-ink bg-garden-sun' : prog.best[j] !== null ? 'border-2 border-garden-ink bg-garden-leaf' : isOpen(prog, j) ? 'border-2 border-garden-ink bg-garden-cream' : 'bg-garden-ink/20'
+          }`}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** 판 고르기: 열린 판만 누를 수 있다. 칸에 판 번호와 최고 턴(없으면 최소). */
+function GardenPicker({ prog, cur, onClose, onPick }: { prog: GardenProgress; cur: number; onClose: () => void; onPick: (j: number) => void }) {
+  return (
+    <Sheet label="Gardens">
+      <div className="flex items-center justify-between">
+        <h3 className="text-2xl font-black">Gardens</h3>
+        <button type="button" className={PILL} onClick={onClose} aria-label="Close garden list">
+          ✕
+        </button>
+      </div>
+      <p className="mt-1 text-sm font-bold text-garden-ink-soft">Solve a garden to open the next one.</p>
+      <ol className="mt-3 grid grid-cols-4 gap-2" data-testid="fg-picker">
+        {GARDEN_SET.map((g, j) => {
+          const open = isOpen(prog, j)
+          const best = prog.best[j]
+          return (
+            <li key={g.no}>
+              <button
+                type="button"
+                disabled={!open}
+                onClick={() => onPick(j)}
+                aria-current={j === cur ? 'true' : undefined}
+                aria-label={open ? `Garden ${g.no}${best !== null ? `, best ${best} turns` : ''}` : `Garden ${g.no}, locked`}
+                className={`flex min-h-14 w-full flex-col items-center justify-center rounded-xl border-2 text-garden-ink ${
+                  !open ? 'border-garden-ink/30 bg-garden-cream-2 text-garden-ink-soft' : `border-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${j === cur ? 'bg-garden-sun' : best !== null ? 'bg-garden-clover' : 'bg-garden-cream'}`
+                }`}
+              >
+                <span className="text-lg font-black leading-none">{g.no}</span>
+                <span className="text-[11px] font-bold leading-tight">{!open ? <span aria-hidden>🔒</span> : best !== null ? `best ${best}` : `fewest ${g.min}`}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </Sheet>
   )
 }
 
@@ -507,8 +681,13 @@ function failTitle(cut: readonly number[] | null, stuck: boolean): string {
 
 /** 결과·실패 시트: 폰은 아래에서 올라오는 시트(판 위쪽은 보이게), md 이상은 판 아래 카드. */
 function Sheet({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // md 이상은 판 아래 카드(static)라 낮은 화면에서 첫 화면 밖일 수 있다 → 열릴 때 한 번 보이게 스크롤(폰은 fixed라 그대로).
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [])
   return (
-    <div role="dialog" aria-label={label} className="fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-4 md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island">
+    <div ref={ref} role="dialog" aria-label={label} className="fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-4 md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island">
       {children}
     </div>
   )

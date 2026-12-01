@@ -20,6 +20,7 @@ export const PICKS = [
   'plop-landing',
   'acorn-hop',
   'slime-slide',
+  'fence-garden',
 ]
 
 /**

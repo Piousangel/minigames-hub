@@ -1070,6 +1070,16 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // fence-garden — 울타리 기둥 셋과 그 안의 꽃 한 송이
+  'fence-garden': (
+    <>
+      <path d="M4 21V9l1.5-2L7 9v12M17 21V9l1.5-2L20 9v12" />
+      <path d="M7 12h10M7 18h10" />
+      <circle cx="12" cy="8" r="2.2" {...soft} />
+      <path d="M12 10.2V15M12 13.5c-1.2-.2-2-1-2.2-2" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

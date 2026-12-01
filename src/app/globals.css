@@ -1156,6 +1156,26 @@ main[data-world='garden'] [data-garden-board] {
     margin-bottom: 20px;
   }
 }
+/* 종이 정원 게임판(GARDEN_PAPER_BOARD, #289): 처음부터 --garden-* 토큰으로 그린 게임은 남보라 대신 크림 판에 올린다.
+   위 밤 정원 규칙(토큰·배경)만 되돌리고 테두리·여백·그림자는 같은 '액자'를 쓴다. */
+main[data-world='garden'] [data-garden-board='paper'] {
+  --bg: var(--garden-paper);
+  --bg-2: var(--garden-cream);
+  --surface: var(--garden-cream);
+  --surface-2: var(--garden-cream-2);
+  --fg: var(--garden-ink);
+  --fg-muted: var(--garden-ink-soft);
+  --border: color-mix(in srgb, var(--garden-ink) 22%, transparent);
+  color-scheme: light;
+  color: var(--garden-ink);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  background: linear-gradient(180deg, #ffe6cc, var(--garden-paper) 180px);
+}
+@media (max-width: 39.99rem) {
+  main[data-world='garden'] [data-garden-board='paper'] {
+    border-block: 3px solid var(--garden-ink);
+  }
+}
 
 /* 제목·섹션 머리: Fraunces + ink, 글로우 없음 */
 main[data-world='garden'] .garden-page-title {
