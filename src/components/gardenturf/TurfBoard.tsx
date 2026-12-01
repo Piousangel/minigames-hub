@@ -1,0 +1,336 @@
+/**
+ * Garden Turf 판 그림(SVG). 돌담 테두리·풀밭/흙 칸·덩굴 울타리 아트는 꽃담 정원 GardenBoard(5×5 고정)를
+ * 7×7용으로 옮겨 그린 사본이다(꽃담 정원 파일은 수정하지 않는다). 입력은 받지 않는다 — GardenTurf가 감싼다.
+ * 두 편 구분은 색만이 아니라 모양으로도: 말랑이 = 둥근 젤리 + 원 발판 + 빗금 땅, 토리 = 다람쥐 + 마름모 발판 + 점 땅.
+ */
+import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
+import { PIECE_OWNER, edgeSegment, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
+
+export const N = 7
+export const C = 52
+export const F = 12
+export const B = F + N * C + F
+
+const ART = '/art/'
+const px = (x: number) => F + x * C
+export const cellCx = (c: Cell) => F + (c % N) * C + C / 2
+export const cellCy = (c: Cell) => F + Math.floor(c / N) * C + C / 2
+
+/** 편 색·이름(색은 보조 — 모양이 1차 구분). */
+export const SIDES = [
+  { name: 'Mallang', fill: '#bfe6fb', stroke: '#2f7fb5', tint: '#3d8fc4' },
+  { name: 'Tori', fill: '#ffd3a8', stroke: '#c0571f', tint: '#e0703a' },
+] as const
+
+function Leaf({ x, y, a, s = 1 }: { x: number; y: number; a: number; s?: number }) {
+  return <ellipse cx={x} cy={y} rx={5 * s} ry={2.8 * s} transform={`rotate(${a} ${x} ${y})`} fill="#7cc26a" stroke="#4f8a3c" strokeWidth={1.3} />
+}
+function Bloom({ x, y, r = 4, col = '#ff9d7a' }: { x: number; y: number; r?: number; col?: string }) {
+  return (
+    <>
+      <circle cx={x} cy={y} r={r} fill={col} stroke="#5b3a1e" strokeWidth={1.4} />
+      <circle cx={x} cy={y} r={r / 3} fill="#ffc933" />
+    </>
+  )
+}
+
+/** 판 테두리: 돌담 + 모서리 덩굴(결정적). */
+function Frame() {
+  const out: ReactNode[] = [<rect key="bg" x={1.5} y={1.5} width={B - 3} height={B - 3} rx={18} fill="#bdb49c" stroke="#5b3a1e" strokeWidth={3} />]
+  const stones = (x0: number, y0: number, len: number, horiz: boolean, seed: number) => {
+    let t = 0
+    let i = 0
+    while (t < len - 4) {
+      const w = 18 + ((seed + i * 7) % 4) * 4
+      const ww = Math.min(w, len - t)
+      out.push(
+        <rect
+          key={`st${seed}-${i}`}
+          x={(horiz ? x0 + t : x0) + 1}
+          y={(horiz ? y0 : y0 + t) + 2}
+          width={horiz ? ww - 2 : F - 4}
+          height={horiz ? F - 4 : ww - 2}
+          rx={3.5}
+          fill={['#d8cfb6', '#cbc3aa', '#e2dac3'][(seed + i) % 3]}
+          stroke="#5b3a1e"
+          strokeWidth={1.3}
+        />,
+      )
+      t += ww
+      i++
+    }
+  }
+  stones(10, 0, B - 20, true, 1)
+  stones(10, B - F, B - 20, true, 2)
+  stones(0, 10, B - 20, false, 3)
+  stones(B - F, 10, B - 20, false, 4)
+  out.push(<rect key="in" x={F - 1} y={F - 1} width={N * C + 2} height={N * C + 2} rx={6} fill="none" stroke="#5b3a1e" strokeWidth={2.5} />)
+  const vines = [
+    'M6 6 C40 2 60 12 96 6 S150 2 170 8',
+    'M6 6 C2 40 12 60 6 96 S2 140 8 160',
+    `M${B - 6} ${B - 6} C${B - 40} ${B - 2} ${B - 60} ${B - 12} ${B - 96} ${B - 6} S${B - 150} ${B - 2} ${B - 170} ${B - 8}`,
+    `M${B - 6} ${B - 6} C${B - 2} ${B - 40} ${B - 12} ${B - 60} ${B - 6} ${B - 96} S${B - 2} ${B - 140} ${B - 8} ${B - 160}`,
+  ]
+  vines.forEach((d, i) => out.push(<path key={`v${i}`} d={d} stroke="#4f8a3c" strokeWidth={3} fill="none" strokeLinecap="round" />))
+  const leaves: [number, number, number][] = [
+    [30, 5, -20],
+    [64, 8, 25],
+    [110, 4, -15],
+    [150, 6, 20],
+    [5, 34, 70],
+    [8, 72, 110],
+    [4, 118, 60],
+    [6, 148, 120],
+  ]
+  leaves.forEach(([x, y, a], i) => {
+    out.push(<Leaf key={`la${i}`} x={x} y={y} a={a} s={1.1} />)
+    out.push(<Leaf key={`lb${i}`} x={B - x} y={B - y} a={a + 180} s={1.1} />)
+  })
+  const blooms: [number, number, number, string][] = [
+    [16, 16, 5.5, '#ff9d7a'],
+    [88, 6, 4, '#ffc6e0'],
+    [6, 92, 4, '#ff9d7a'],
+    [B - 16, B - 16, 5.5, '#ffc6e0'],
+    [B - 88, B - 6, 4, '#ff9d7a'],
+    [B - 6, B - 92, 4, '#ffc6e0'],
+  ]
+  blooms.forEach(([x, y, r, col], i) => out.push(<Bloom key={`b${i}`} x={x} y={y} r={r} col={col} />))
+  return <g aria-hidden>{out}</g>
+}
+
+/** 풀밭/흙 바둑판 칸. */
+function Cells() {
+  const out: ReactNode[] = []
+  for (let c = 0; c < N * N; c++) {
+    const x = F + (c % N) * C
+    const y = F + Math.floor(c / N) * C
+    const grass = ((c % N) + Math.floor(c / N)) % 2 === 0
+    const k = (c * 7) % 5
+    out.push(<rect key={`c${c}`} x={x + 1} y={y + 1} width={C - 2} height={C - 2} rx={7} fill={grass ? '#e4efc0' : '#f8ebcb'} />)
+    out.push(
+      grass ? (
+        <path
+          key={`t${c}`}
+          d={`M${x + 9 + k * 2} ${y + C - 8} q-2 -6 -4 -7 M${x + 10 + k * 2} ${y + C - 8} q1 -6 0 -9 M${x + 11 + k * 2} ${y + C - 8} q3 -5 5 -6`}
+          stroke="#8fbf6a"
+          strokeWidth={1.8}
+          fill="none"
+          strokeLinecap="round"
+        />
+      ) : (
+        <g key={`t${c}`}>
+          <circle cx={x + C - 12 - k * 2} cy={y + 12 + k} r={1.6} fill="#dcc58f" />
+          <circle cx={x + 12 + k} cy={y + C - 12} r={1.3} fill="#dcc58f" />
+        </g>
+      ),
+    )
+  }
+  return <g aria-hidden>{out}</g>
+}
+
+/** 울타리: 덩굴 통나무 + 세운 편 색 꽃. 막 세운 것은 노랑 테두리로 반짝. */
+function Fence({ e, by, fresh }: { e: EdgeId; by: Player; fresh: boolean }) {
+  const s = edgeSegment(N, e)
+  const X1 = px(s.x1)
+  const Y1 = px(s.y1)
+  const X2 = px(s.x2)
+  const Y2 = px(s.y2)
+  const h = s.y1 === s.y2
+  return (
+    <g data-fence={e} data-by={by} data-fresh={fresh ? '' : undefined}>
+      {fresh && <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={17} strokeLinecap="round" opacity={0.9} />}
+      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={10} strokeLinecap="round" />
+      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={5.5} strokeLinecap="round" />
+      {[X1, X2].map((X, i) => (
+        <circle key={i} cx={X} cy={i ? Y2 : Y1} r={5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
+      ))}
+      {[0, 1, 2].map((i) => {
+        const t = 0.25 + i * 0.25
+        const x = X1 + (X2 - X1) * t
+        const y = Y1 + (Y2 - Y1) * t
+        const a = h ? (i % 2 ? 30 : -30) : i % 2 ? 60 : 120
+        const o = (i % 2 ? 1 : -1) * 4.5
+        return i === 1 ? null : <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.9} />
+      })}
+      {/* 세운 편 표시: 말랑이 = 둥근 꽃, 토리 = 네모 잎 꽃(모양도 다름) */}
+      {by === 0 ? (
+        <Bloom x={(X1 + X2) / 2} y={(Y1 + Y2) / 2} r={4.2} col={SIDES[0].tint} />
+      ) : (
+        <rect x={(X1 + X2) / 2 - 4} y={(Y1 + Y2) / 2 - 4} width={8} height={8} transform={`rotate(45 ${(X1 + X2) / 2} ${(Y1 + Y2) / 2})`} fill={SIDES[1].tint} stroke="#5b3a1e" strokeWidth={1.4} />
+      )}
+    </g>
+  )
+}
+
+function sideLine(pos: Cell, side: Side): [number, number, number, number] {
+  const r = Math.floor(pos / N)
+  const c = pos % N
+  return [
+    [c, r, c + 1, r],
+    [c + 1, r, c + 1, r + 1],
+    [c, r + 1, c + 1, r + 1],
+    [c, r, c, r + 1],
+  ][side] as [number, number, number, number]
+}
+
+/** 변 가운데 손잡이 위치(viewBox). */
+export function sideMid(pos: Cell, side: Side): [number, number] {
+  const [x1, y1, x2, y2] = sideLine(pos, side)
+  return [px((x1 + x2) / 2), px((y1 + y2) / 2)]
+}
+
+export type Face = 'idle' | 'happy' | 'sad' | 'think'
+const FACE_ART: Record<Player, Record<Face, string>> = {
+  0: { idle: 'mallang-idle', happy: 'mallang-happy', sad: 'mallang-sad', think: 'mallang-idle' },
+  1: { idle: 'tori-idle', happy: 'tori-happy', sad: 'tori-dizzy', think: 'tori-think' },
+}
+export const faceSrc = (p: Player, f: Face) => `${ART}${FACE_ART[p][f]}.webp`
+
+/** 말 하나: 발판(말랑이 원 / 토리 마름모) + 캐릭터. */
+function Piece({ cell, owner, face, ring }: { cell: Cell; owner: Player; face: Face; ring: 'none' | 'turn' | 'selected' }) {
+  const x = cellCx(cell)
+  const y = cellCy(cell)
+  const sd = SIDES[owner]
+  return (
+    <g>
+      {ring !== 'none' && (
+        <circle cx={x} cy={y} r={24} fill="none" stroke={ring === 'selected' ? '#ffc933' : '#5b3a1e'} strokeWidth={ring === 'selected' ? 5 : 2.5} strokeDasharray={ring === 'turn' ? '5 4' : undefined} />
+      )}
+      {owner === 0 ? (
+        <ellipse cx={x} cy={y + 13} rx={17} ry={8} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
+      ) : (
+        <path d={`M${x} ${y + 3} L${x + 19} ${y + 13} L${x} ${y + 23} L${x - 19} ${y + 13}Z`} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
+      )}
+      <image href={faceSrc(owner, face)} x={x - 19} y={y - 22} width={38} height={40} />
+    </g>
+  )
+}
+
+export type TurfView = {
+  s: TurfState
+  /** 결과·확정 땅 색칠: 칸 → 편(없으면 칠하지 않음). dim = 빈 땅(결과 화면). */
+  turf?: readonly (Player | null)[]
+  dimEmpty?: readonly boolean[]
+  reach?: readonly Cell[]
+  selected?: number | null
+  /** ② 단계: 말이 서 있는 칸(아직 확정 전 위치)과 열린 변·미리보기. */
+  pending?: { piece: number; to: Cell } | null
+  open?: readonly Side[]
+  preview?: Side | null
+  /** 지금 차례 편(고리 표시). null이면 고리 없음. */
+  turnOf?: Player | null
+  faces?: [Face, Face]
+  /** 끝난 판: 울타리를 흐리게, 땅 색칠을 진하게. */
+  over?: boolean
+  /** 막 둔 수: 이동 흔적 + 새 울타리 반짝. */
+  last?: { from: Cell; to: Cell; fence: EdgeId } | null
+}
+
+type SvgProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { view: TurfView; label: string }
+
+export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard({ view, label, ...rest }, ref) {
+  const uid = useId().replace(/:/g, '')
+  const { s } = view
+  const pieces = s.pieces.map((c, i) => (view.pending?.piece === i ? view.pending.to : c))
+  const faces = view.faces ?? ['idle', 'idle']
+  return (
+    <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} {...rest}>
+      <defs>
+        <pattern id={`p0-${uid}`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width={9} height={9} fill={SIDES[0].tint} fillOpacity={0.32} />
+          <line x1={0} y1={0} x2={0} y2={9} stroke={SIDES[0].tint} strokeWidth={3} strokeOpacity={0.5} />
+        </pattern>
+        <pattern id={`p1-${uid}`} width={10} height={10} patternUnits="userSpaceOnUse">
+          <rect width={10} height={10} fill={SIDES[1].tint} fillOpacity={0.3} />
+          <circle cx={5} cy={5} r={2.2} fill={SIDES[1].tint} fillOpacity={0.6} />
+        </pattern>
+      </defs>
+      <Frame />
+      <Cells />
+      {(view.turf ?? []).map((p, c) =>
+        p === null ? (
+          view.dimEmpty?.[c] ? <rect key={`e${c}`} x={F + (c % N) * C + 1} y={F + Math.floor(c / N) * C + 1} width={C - 2} height={C - 2} rx={7} fill="#8a8170" fillOpacity={0.55} /> : null
+        ) : (
+          <rect
+            key={`t${c}`}
+            data-turf={p}
+            x={F + (c % N) * C + 2}
+            y={F + Math.floor(c / N) * C + 2}
+            width={C - 4}
+            height={C - 4}
+            rx={7}
+            fill={`url(#p${p}-${uid})`}
+            stroke={SIDES[p].tint}
+            strokeOpacity={view.over ? 1 : 0.7}
+            strokeWidth={2}
+          />
+        ),
+      )}
+      {(view.reach ?? []).map((c) => (
+        <rect
+          key={`r${c}`}
+          data-reach={c}
+          x={F + (c % N) * C + 4}
+          y={F + Math.floor(c / N) * C + 4}
+          width={C - 8}
+          height={C - 8}
+          rx={9}
+          fill="#cfeeff"
+          fillOpacity={0.85}
+          stroke="#3d8fc4"
+          strokeWidth={2.5}
+          strokeDasharray="6 4"
+        />
+      ))}
+      {view.last && view.last.from !== view.last.to && (
+        <line
+          data-trail
+          x1={cellCx(view.last.from)}
+          y1={cellCy(view.last.from)}
+          x2={cellCx(view.last.to)}
+          y2={cellCy(view.last.to)}
+          stroke="#5b3a1e"
+          strokeOpacity={0.35}
+          strokeWidth={6}
+          strokeDasharray="2 9"
+          strokeLinecap="round"
+        />
+      )}
+      <g opacity={view.over ? 0.5 : 1}>
+        {Array.from(s.fences).map((by, e) =>
+          by === -1 ? null : <Fence key={`f${e}`} e={e} by={by as Player} fresh={view.last?.fence === e} />,
+        )}
+      </g>
+      {view.pending &&
+        (view.open ?? []).map((side) => {
+          if (view.preview === side) return null
+          const [x1, y1, x2, y2] = sideLine(view.pending!.to, side)
+          return <line key={`ds${side}`} x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#5b3a1e" strokeWidth={3} strokeDasharray="5 5" strokeLinecap="round" opacity={0.6} />
+        })}
+      {view.pending && view.preview != null && (() => {
+        const [x1, y1, x2, y2] = sideLine(view.pending.to, view.preview)
+        return (
+          <g data-preview={view.preview}>
+            <line x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#5b3a1e" strokeWidth={13} strokeLinecap="round" />
+            <line x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#ffc933" strokeWidth={8} strokeLinecap="round" />
+          </g>
+        )
+      })()}
+      {pieces.map((cell, i) => {
+        const owner = PIECE_OWNER[i]
+        const ring = view.selected === i || view.pending?.piece === i ? 'selected' : view.turnOf === owner && !view.pending && view.selected == null ? 'turn' : 'none'
+        return (
+          <g key={`pc${i}`} data-piece={i} data-owner={owner} data-cell={cell}>
+            <Piece cell={cell} owner={owner} face={faces[owner]} ring={ring} />
+          </g>
+        )
+      })}
+      {view.pending &&
+        (view.open ?? []).map((side) => {
+          const [x, y] = sideMid(view.pending!.to, side)
+          const on = view.preview === side
+          return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 8.5 : 6.5} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
+        })}
+    </svg>
+  )
+})
