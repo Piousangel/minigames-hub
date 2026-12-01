@@ -438,6 +438,34 @@ body {
   animation: juice-match var(--dur-med) var(--ease-pop);
 }
 
+/* Typing 정원 타자(#285): 화단 띠 · 연속 칩 · 결과 꽃밭 — 색은 여기 한 곳(게임 파일 하드코딩 색 상한, gardenRollout.test) */
+.typing-bed {
+  border-color: #3a2410;
+  background: linear-gradient(180deg, #4a3b6e 0%, #4a3b6e 55%, #6b4a2e 56%, #4f331c 100%);
+  box-shadow: inset 0 -2px 0 rgba(255, 236, 200, 0.12);
+}
+.typing-streak-chip {
+  border-color: #5b3a1e;
+  background: #fff3dc;
+  color: #5b3a1e;
+}
+.typing-garden {
+  background: linear-gradient(180deg, #fff8ea 0%, #fff8ea 70%, #e9d2a8 100%);
+  box-shadow: 0 1px 0 #c9a46a;
+}
+.typing-longest {
+  color: #a0561b;
+}
+.typing-bloom,
+.typing-garden-flower {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: snake-bloom 380ms var(--ease-pop) both;
+}
+.typing-streak-chip {
+  animation: juice-match var(--dur-med) var(--ease-pop);
+}
+
 /* Snake: 먹은 직후 머리 한 번 부풀기(한 틱 130ms 안에 끝나야 다음 칸으로 안 끌려간다) */
 @keyframes snake-gulp {
   0% {
@@ -625,6 +653,9 @@ body {
   .memory-bloom,
   .memory-bouquet-flower,
   .memory-streak-chip,
+  .typing-bloom,
+  .typing-garden-flower,
+  .typing-streak-chip,
   .anim-char-ok,
   .btn-press {
     animation: none !important;

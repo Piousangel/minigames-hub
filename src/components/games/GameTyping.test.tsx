@@ -100,4 +100,48 @@ describe('GameTyping', () => {
     fireEvent.click(screen.getByTestId('typing-words'))
     expect(document.activeElement).toBe(input)
   })
+
+  // #285 정원 타자 리마스터
+  function typeWrong() {
+    const input = screen.getByTestId('typing-input')
+    fireEvent.change(input, { target: { value: 'xyz' } })
+    fireEvent.change(input, { target: { value: 'xyz ' } })
+  }
+
+  it('이어 맞히면 Bloom streak ×N, 틀리면 칩이 사라지고 화단엔 꽃·시든 잎(글자 기호 ✓✗ 0)', () => {
+    render(<GameTyping storageKey={KEY} />)
+    typeWords(1)
+    expect(screen.queryByTestId('typing-streak')).toBeNull() // 1은 칩 없음
+    typeWords(2)
+    expect(screen.getByTestId('typing-streak').textContent).toBe('Bloom streak ×3')
+    typeWrong()
+    expect(screen.queryByTestId('typing-streak')).toBeNull()
+    const bed = screen.getByTestId('typing-bed')
+    expect(bed.querySelectorAll('[data-bloom]')).toHaveLength(3)
+    expect(bed.querySelectorAll('[data-wilt]')).toHaveLength(1)
+    expect(screen.getByTestId('typing-words').textContent).not.toMatch(/[✓✗]/)
+  })
+
+  it('결과: 맞힌 단어 수만큼 꽃밭 + Longest streak', () => {
+    render(<GameTyping storageKey={KEY} />)
+    typeWords(4)
+    typeWrong()
+    typeWords(2)
+    finishRound()
+    const garden = screen.getByTestId('typing-garden')
+    expect(garden.querySelectorAll('[data-kind]')).toHaveLength(6)
+    expect(screen.getByTestId('typing-results').textContent).toContain('Longest streak 4')
+  })
+
+  it('저장 호환: 기존 42 → Best 42, 더 낮은 판 뒤 42 유지, 새 저장 키 0', () => {
+    localStorage.setItem(KEY, '42')
+    const keysBefore = Object.keys(localStorage).sort()
+    render(<GameTyping storageKey={KEY} />)
+    expect(screen.getAllByText('42').length).toBeGreaterThan(0)
+    typeWords(25) // 20 WPM
+    finishRound()
+    expect(localStorage.getItem(KEY)).toBe('42')
+    const added = Object.keys(localStorage).filter((k) => !keysBefore.includes(k)).sort()
+    expect(added.filter((k) => k !== 'stats:typing-test' && k !== 'vid' && k !== 'minigames:muted')).toEqual([])
+  })
 })
