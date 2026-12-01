@@ -169,6 +169,71 @@ describe('GameUnblock 오늘의 정원 (#299)', () => {
     expect(JSON.parse(localStorage.getItem(DAILY)!).moves).toBe(DAILY_PAR[0])
   })
 
+  it('같은 날 재풀이는 연속 기록을 바이트 그대로 둔다(연속 4일)', () => {
+    const rec = JSON.stringify({ lastDate: DAY, streak: 4, freezes: 0, maxStreak: 6 })
+    localStorage.setItem(STREAK, rec)
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    expect(localStorage.getItem(STREAK)).toBe(rec)
+    expect(screen.getByTestId('daily-streak').textContent).toBe('4 days')
+  })
+
+  // #302 오답 검사: 자정을 넘겨 어제 판을 푸는 사이 다른 탭이 오늘 판을 풀었으면, 어제 판 풀이가
+  // 연속을 1로 리셋하거나 마지막 날짜를 어제로 되돌리면 실패.
+  it('자정을 넘겨 어제 판을 풀어도, 이미 오늘 판을 푼 기록(다른 탭)은 그대로', () => {
+    vi.setSystemTime(new Date(`${DAY}T23:59:00Z`))
+    localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-11-30', streak: 4, freezes: 0, maxStreak: 4 }))
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle')) // 12-01 판
+    // 다른 탭: 자정 뒤 12-02 판을 풀어 연속 6, 오늘 기록 11수
+    const other = JSON.stringify({ lastDate: '2026-12-02', streak: 6, freezes: 1, maxStreak: 6 })
+    const otherBest = JSON.stringify({ date: '2026-12-02', moves: 11 })
+    localStorage.setItem(STREAK, other)
+    localStorage.setItem(DAILY, otherBest)
+    vi.setSystemTime(new Date('2026-12-02T00:01:00Z'))
+    solveDaily() // 열어 둔 12-01 판을 끝까지
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    expect(localStorage.getItem(STREAK)).toBe(other)
+    expect(localStorage.getItem(DAILY)).toBe(otherBest)
+    expect(screen.getByTestId('daily-streak').textContent).toBe('6 days')
+  })
+
+  it('이틀 건너뛰면(프리즈 없음) 연속은 1로, 최고 기록은 보존', () => {
+    localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-11-29', streak: 6, freezes: 0, maxStreak: 6 }))
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    expect(JSON.parse(localStorage.getItem(STREAK)!)).toMatchObject({ lastDate: DAY, streak: 1, maxStreak: 6 })
+    expect(screen.getByTestId('daily-streak').textContent).toBe('1 day')
+  })
+
+  it('사흘 비면 프리즈가 있어도 연속은 1로', () => {
+    localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-11-28', streak: 9, freezes: 2, maxStreak: 9 }))
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    expect(JSON.parse(localStorage.getItem(STREAK)!)).toMatchObject({ lastDate: DAY, streak: 1, freezes: 0, maxStreak: 9 })
+  })
+
+  // #302 오답 검사: 시계를 되돌려(저장된 마지막 날짜가 미래) 푼 판이 연속을 1로 깎으면 실패.
+  it('시계를 되돌려 과거 날짜 판을 풀어도 연속 기록을 깎지 않는다', () => {
+    const ahead = JSON.stringify({ lastDate: '2026-12-03', streak: 7, freezes: 1, maxStreak: 7 })
+    localStorage.setItem(STREAK, ahead)
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    expect(localStorage.getItem(STREAK)).toBe(ahead)
+  })
+
+  // #302 결정: stats:unblock(plays/wins)은 사이트 공통 의미 '이 게임에서 끝낸 판' 그대로 — Daily 승리도 센다.
+  it('Daily 승리도 stats:unblock에 1승으로 들어간다(모드 무관 게임 전체 기록)', () => {
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    expect(JSON.parse(localStorage.getItem('stats:unblock')!)).toEqual({ plays: 1, wins: 1 })
+  })
+
   it('어제 풀었으면 오늘 풀이로 연속 +1', () => {
     localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-11-30', streak: 4, freezes: 0, maxStreak: 4 }))
     render(<GameUnblock storageKey={KEY} />)

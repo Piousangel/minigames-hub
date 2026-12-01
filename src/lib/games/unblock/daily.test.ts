@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { gamePages } from '../registry'
 import { GRID, LEVELS, type Level, type State, blockCells, slide, solveBFS, solvePath } from './engine'
 import {
   DAILY_BANDS,
@@ -16,6 +17,7 @@ import {
   daysSinceEpoch,
   mergeDailyBest,
   parseDailyRecord,
+  recordDailyStreak,
 } from './daily'
 
 const DAY = 86_400_000
@@ -46,7 +48,7 @@ describe('오늘의 정원 판 풀 (#299)', () => {
     expect(wrong).toEqual([])
   })
 
-  it('요일 난이도 밴드 안(월 6–7 … 일 14–17), 주가 갈수록 평균이 오른다', () => {
+  it('요일 난이도 밴드 안(월 6–7 … 토 13–15 · 일 14–17), 주가 갈수록 평균이 오른다', () => {
     const byDay: number[][] = [[], [], [], [], [], [], []]
     for (let i = 0; i < DAILY_POOL.length; i++) {
       const date = addDays(DAILY_EPOCH, i)
@@ -59,6 +61,13 @@ describe('오늘의 정원 판 풀 (#299)', () => {
     const avg = (a: number[]) => a.reduce((s, n) => s + n, 0) / a.length
     const order = [1, 2, 3, 4, 5, 6, 0].map((d) => avg(byDay[d]))
     for (let k = 1; k < order.length; k++) expect(order[k]).toBeGreaterThan(order[k - 1])
+  })
+
+  // #302: 글로 적은 수 범위가 코드 밴드와 어긋나면 실패(#301 본문 '토일 14–17' ↔ 토 13–15 같은 불일치를 검사로).
+  it('FAQ의 월·일 수 범위 = DAILY_BANDS', () => {
+    const faq = gamePages.find((g) => g.slug === 'unblock')!.faq.map((f) => f.a).join(' ')
+    expect(faq).toContain(`Monday boards take ${DAILY_BANDS[1].join('–')} moves`)
+    expect(faq).toContain(`Sunday boards ${DAILY_BANDS[0].join('–')}`)
   })
 
   it('판 모양 중복 0 — 풀 안에서도, 손 레벨 27판과도', () => {
@@ -128,6 +137,31 @@ describe('오늘 기록(best:unblock:daily) — 손상 값 복원', () => {
     expect(mergeDailyBest(r, '2026-12-01', 8)).toEqual({ date: '2026-12-01', moves: 8 })
     expect(mergeDailyBest(r, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
     expect(mergeDailyBest(null, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
+  })
+
+  it('#302 더 나중 날짜 기록(다른 탭이 오늘 판을 푼 기록)은 어제 판 풀이가 덮지 않는다', () => {
+    const today = { date: '2026-12-02', moves: 11 }
+    expect(mergeDailyBest(today, '2026-12-01', 9)).toEqual(today)
+  })
+})
+
+describe('연속 기록(best:unblock:streak) — 날짜 경계 (#302)', () => {
+  const s = (lastDate: string, streak: number, freezes = 0, maxStreak = streak) => ({ lastDate, streak, freezes, maxStreak })
+  it('마지막 날짜보다 과거 날짜 풀이는 같은 객체 그대로(저장 안 함)', () => {
+    const today = s('2026-12-02', 6, 1)
+    expect(recordDailyStreak(today, '2026-12-01')).toBe(today) // 다른 탭이 오늘 판을 이미 풂
+    const ahead = s('2026-12-03', 7, 1)
+    expect(recordDailyStreak(ahead, '2026-11-20')).toBe(ahead) // 시계 되돌림
+  })
+  it('어제 +1, 같은 날 그대로, 이틀 건너뜀 리셋(최고 보존), 기록 없음 1', () => {
+    expect(recordDailyStreak(s('2026-11-30', 4), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 5 })
+    const same = s('2026-12-01', 4)
+    expect(recordDailyStreak(same, '2026-12-01')).toBe(same)
+    expect(recordDailyStreak(s('2026-11-29', 6), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1, maxStreak: 6 })
+    expect(recordDailyStreak(undefined, '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
+  })
+  it('망가진 마지막 날짜는 과거로 보지 않고 새로 시작', () => {
+    expect(recordDailyStreak(s('garbage', 3), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
   })
 })
 

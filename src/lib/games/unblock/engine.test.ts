@@ -304,4 +304,15 @@ describe('garden display helpers (#287)', () => {
   it('par 표는 그대로(리마스터가 점수 기준을 바꾸지 않음)', () => {
     expect(LEVEL_PAR).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25])
   })
+
+  // #302: BFS 키는 블록마다 3비트(base-8). 18블록이면 54비트로 2^53을 넘어 키가 겹칠 수 있다 → 단언으로 막는다.
+  it('BFS 키 인코딩은 블록 17개까지만 — 18개 판은 조용히 틀리지 않고 던진다', () => {
+    const full = ['AABBCC', 'DDEEFF', 'XXGGHH', 'IIJJKK', 'LLMMNN', 'OOPPQQ']
+    const lv18 = parseGrid(-1, 'eighteen', full)
+    expect(lv18.blocks).toHaveLength(18)
+    expect(() => solveBFS(lv18)).toThrow(/17 blocks/)
+    const lv17 = parseGrid(-1, 'seventeen', [...full.slice(0, 5), 'OOPP..'])
+    expect(lv17.blocks).toHaveLength(17)
+    expect(() => solveBFS(lv17)).not.toThrow()
+  })
 })

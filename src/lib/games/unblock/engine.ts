@@ -295,7 +295,7 @@ export function fromLevel(index: number): State {
 
 // -- BFS solver (tests: prove solvable + record min-moves) -------------------
 // Compact search (#299): a position = each block's variable coordinate (0..5) packed
-// base-8 into one number (≤17 blocks → ≤51 bits, exact in a double; real boards have ≤13). Same move rule
+// base-8 into one number (≤17 blocks → ≤51 bits, exact in a double; real boards have ≤13 — `pack` asserts it). Same move rule
 // as `slide` (one block, any distance) — so results equal the classic min-move count —
 // but ~10× faster than cloning Block arrays, so the 364-board daily pool verifies in CI.
 
@@ -306,8 +306,14 @@ interface Packed {
   target: number // index of the target block
 }
 
+/** 3 bits per block must stay within a double's 53-bit exact integer range (17 × 3 = 51). */
+export const MAX_PACKED_BLOCKS = 17
+
 function pack(level: Level): { info: Packed; start: number[] } {
   const bl = level.blocks
+  // #302: 18+ blocks would overflow 2^53 and let two positions share a key — fail loudly, not silently.
+  if (bl.length > MAX_PACKED_BLOCKS)
+    throw new Error(`level ${level.id}: ${bl.length} blocks — BFS key packs at most ${MAX_PACKED_BLOCKS} blocks`)
   return {
     info: {
       fixed: bl.map((b) => (b.dir === 'h' ? b.row : b.col)),
