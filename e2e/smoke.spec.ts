@@ -55,6 +55,79 @@ test('2048: 로드 → 조작 → 상태 변화', async ({ page }) => {
     .toBeGreaterThanOrEqual(3)
 })
 
+// #309 정원 2048 리마스터: 같은 시드(Math.random 고정)로 끝까지 둔다. 기존 Best 2400을 심어 저장 키가 그대로 읽히는지 본다.
+const g2048Init = () => {
+  let a = 309
+  Math.random = () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  localStorage.setItem('best:2048', '2400')
+  localStorage.setItem('best:2048-animals', '2400')
+}
+const G2048_KEYS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']
+async function play2048ToEnd(page: import('@playwright/test').Page) {
+  for (let i = 0; i < 2000; i++) {
+    await page.keyboard.press(G2048_KEYS[(i * 7 + (i >> 2)) % 4])
+    if (i % 25 === 24 && (await page.getByTestId('game-over').count())) break
+  }
+  await expect(page.getByTestId('game-over')).toBeVisible()
+}
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`2048 ${vp.width}×${vp.height}: 첫 화면에 판 전체 + 점수, 정원 타일, 결과 성장 사다리, 결과가 떠도 가로 넘침 0 (#309)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await page.addInitScript(g2048Init)
+    await page.goto('/2048')
+    const board = page.getByTestId('board')
+    await expect(board.getByTestId('tile').first()).toBeVisible()
+    await expect(page.getByTestId('game-shell-stats')).toContainText('2400') // 기존 best:2048 그대로 읽음
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const b = (await board.boundingBox())!
+    const sc = (await page.getByTestId('score').boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(sc.y).toBeGreaterThanOrEqual(0)
+    expect(sc.y + sc.height).toBeLessThanOrEqual(vp.height)
+    expect(b.width).toBe(vp.width - 32)
+    await expect(board.getByTestId('tile').first().locator('svg[data-garden-stage]')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await play2048ToEnd(page)
+    const over = page.getByTestId('game-over')
+    await expect(over.getByTestId('growth-ladder').locator('[data-step]')).toHaveCount(11)
+    await expect(over.getByTestId('next-goal')).toHaveText(/^Next goal: \d+$/)
+    expect(await page.evaluate(() => localStorage.getItem('best:2048'))).toBe('2400')
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('2048')).sort())).toEqual(['best:2048', 'best:2048-animals', 'stats:2048']) // 새 저장 키 0(animals 키는 위 init이 심은 것)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
+test('2048-animals 390×844: 정원 장식 없음, 사다리·도감·결과 동물 줄 그대로, 가로 넘침 0 (#309 회귀)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.addInitScript(g2048Init)
+  await page.goto('/2048-animals')
+  const board = page.getByTestId('board')
+  await expect(board.getByTestId('tile').first()).toBeVisible()
+  await expect(board.locator('svg[data-garden-stage]')).toHaveCount(0)
+  await expect(page.getByTestId('evolution-ladder')).toBeVisible()
+  await expect(page.getByTestId('friend-collection')).toBeVisible()
+  await play2048ToEnd(page)
+  await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
+  await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
+  await expect(page.getByTestId('garden-chain')).toHaveCount(0)
+  expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await ctx.close()
+})
+
 test('게임 페이지에 SEO 텍스트 섹션이 있다', async ({ page }) => {
   await page.goto('/2048')
   await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible()

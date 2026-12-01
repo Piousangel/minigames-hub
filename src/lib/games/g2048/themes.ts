@@ -5,12 +5,15 @@ export interface Theme2048 {
   names?: Record<number, string>
   /** 선택: 판 아래 진화 사다리 + 이모지 타일 보정(셀 비례 크기·대비 원판·모서리 값). classic은 지정하지 않음 → 화면 불변. */
   ladder?: boolean
+  /** 선택: 정원 2048(#309) — 씨앗→새싹→꽃 타일 장식·흙 화단 판·이어 합치기 음·결과 성장 사다리. classic만. animals는 화면 불변. */
+  garden?: boolean
 }
 
 export const themes2048: Record<string, Theme2048> = {
   classic: {
     key: 'classic',
     tiles: Object.fromEntries([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048].map((v) => [v, String(v)])),
+    garden: true,
   },
   animals: {
     key: 'animals',

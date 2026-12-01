@@ -11,6 +11,8 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { findSpawn, planMove, tilesFromBoard, type Tile } from './tiles2048'
+import { STAGE_NAMES, chainPitch, gardenStage, growthLadder, isSecondOfStage, nextChain } from '@/lib/games/g2048/garden'
+import { GARDEN_TILE_STYLES, GardenStageGlyph } from './Garden2048Art'
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowLeft: 'left',
@@ -202,6 +204,47 @@ function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; l
   )
 }
 
+/** 정원 2048 결과(#309): 이번 판 최고 타일까지 자란 성장 사다리 + 다음 목표 타일. 기존 점수·판만 읽는다(새 저장 키 0). */
+function GrowthLadder({ max }: { max: number }) {
+  const { steps, next } = growthLadder(max)
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div
+        data-testid="growth-ladder"
+        role="img"
+        aria-label={`Your garden grew to ${max} — next goal ${next}`}
+        className="flex items-center gap-px"
+      >
+        {steps.map(({ value, state }) => (
+          <span
+            key={value}
+            data-step={value}
+            data-state={state}
+            className={`flex h-[clamp(20px,6.4vw,26px)] w-[clamp(20px,6.4vw,26px)] items-center justify-center rounded-md border-2 ${
+              state === 'reached'
+                ? value === max
+                  ? 'garden2048-rung-top'
+                  : 'garden2048-rung'
+                : state === 'next'
+                  ? 'garden2048-rung-next border-dashed'
+                  : 'garden2048-rung-locked'
+            }`}
+          >
+            <GardenStageGlyph stage={gardenStage(value)} className="h-[72%] w-[72%]" />
+          </span>
+        ))}
+      </div>
+      <p className="text-sm font-bold tabular-nums text-garden-ink">
+        Grew to {STAGE_NAMES[gardenStage(max)]} {max}
+        <span aria-hidden="true"> · </span>
+        <span data-testid="next-goal" className="garden2048-next-goal">
+          Next goal: {next}
+        </span>
+      </p>
+    </div>
+  )
+}
+
 function fontSize(label: string): string {
   if (label.length <= 2) return 'text-[1.625rem]'
   if (label.length === 3) return 'text-[1.375rem]'
@@ -225,6 +268,10 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   const [bestTileBefore, setBestTileBefore] = useState(0) // 이 판 시작 시점의 역대 최고 — 'New animal!' 판정
   const [friend, setFriend] = useState<(FriendMeet & { seq: number }) | null>(null) // 새 친구 등장 연출(names 테마만)
   const friendSeqRef = useRef(0)
+  // 정원 2048(#309): 이어 합치기 사슬. bloomFrom = 이번 이동의 합치기 타일만 꽃이 피게 하는 animKey 하한.
+  const garden = theme.garden === true
+  const chainRef = useRef(0)
+  const [chain, setChain] = useState({ n: 0, bloomFrom: 0 })
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
@@ -282,6 +329,8 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     setNewBest(false)
     recordedRef.current = false
     setFriend(null)
+    chainRef.current = 0
+    setChain({ n: 0, bloomFrom: 0 })
     setBestTileBefore(bestTileRef.current)
     const s = newGame(Math.random)
     commitState(s)
@@ -364,6 +413,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       const spawn = findSpawn(slid, newEngine.board)
 
       const finish = () => {
+        const bloomFrom = animSeqRef.current
         const survivors = tilesRef.current
           .filter((t) => !plan.deadIds.has(t.id))
           .map((t) => {
@@ -383,12 +433,18 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         // 기록 갱신을 동기적으로 latch — 아래 사운드가 이 값을 바로 읽는다.
         if (newEngine.score > bestRef.current) newBestRef.current = true
 
+        if (garden) {
+          // 끊기면 0, 이어지면 합친 수만큼(한 번에 2개면 2) — 음 높이는 chainPitch가 상한에서 멈춘다
+          chainRef.current = nextChain(chainRef.current, plan.merges.length)
+          setChain({ n: chainRef.current, bloomFrom })
+        }
         if (plan.merges.length) {
           // 이번 판 첫 만남 / 평생 첫 만남(기존 bestTile 기록을 읽기만 — 저장은 위 이펙트 그대로).
           // 연출 렌더는 names 테마에서만(아래 FriendBanner 조건) — 원조 2048은 상태만 잠깐 바뀌고 화면 변화 0.
           const meet = friendMeet(maxTileOf(s.board), Math.max(...plan.merges.map((m) => m.newValue)), bestTileRef.current)
           if (meet) setFriend({ ...meet, seq: ++friendSeqRef.current })
-          play('merge')
+          if (garden) play('merge', { pitch: chainPitch(chainRef.current) })
+          else play('merge')
           if (!mutedRef.current) vibrateMerge(Math.max(...plan.merges.map((m) => m.newValue)))
         }
         if (newEngine.won && !s.won) play('win')
@@ -438,7 +494,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       slideTimerRef.current = window.setTimeout(settle, SLIDE_MS)
       return true
     },
-    [commitState, commitTiles, nextId, play, reducedRef, storageKey],
+    [commitState, commitTiles, garden, nextId, play, reducedRef, storageKey],
   )
 
   const doMove = useCallback(
@@ -492,6 +548,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   }
 
   const hint = 'Arrow keys or swipe to move the tiles.'
+  const boardSkin = garden ? 'garden2048-bed' : 'bg-garden-cream-2' // classic(정원)만 흙 화단 — Animals 클래스 문자열은 그대로
 
   if (!state) {
     return (
@@ -510,7 +567,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
             New Game
           </button>
         </div>
-        <div className="aspect-square w-full rounded-xl border-[3px] border-garden-ink bg-garden-cream-2 p-2 shadow-garden-island" data-testid="board-loading" />
+        <div className={`aspect-square w-full rounded-xl border-[3px] border-garden-ink ${boardSkin} p-2 shadow-garden-island`} data-testid="board-loading" />
         {/* 사다리 자리를 미리 잡아 로드 뒤 아래 내용이 밀리지 않게(CLS) */}
         {theme.ladder && theme.names && <EvolutionLadder theme={theme} max={0} />}
         {theme.ladder && theme.names && <FriendCollection theme={theme} lifetimeBest={0} before={0} />}
@@ -550,11 +607,24 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={hint}
+      hint={
+        garden && chain.n >= 2 ? (
+          <span
+            key={chain.n}
+            data-testid="garden-chain"
+            className={`garden2048-chain inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
+          >
+            <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
+            Bloom chain ×{chain.n}
+          </span>
+        ) : (
+          hint
+        )
+      }
       compactHeader
     >
       <div
-        className="anim-board-in relative aspect-square w-full rounded-xl border-[3px] border-garden-ink bg-garden-cream-2 p-2 shadow-garden-island"
+        className={`anim-board-in relative aspect-square w-full rounded-xl border-[3px] border-garden-ink ${boardSkin} p-2 shadow-garden-island`}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         data-testid="board"
@@ -563,7 +633,11 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         {/* Background grid — the empty slots (depth) */}
         <div className="grid h-full w-full grid-cols-4 gap-2">
           {Array.from({ length: 16 }, (_, i) => (
-            <div key={i} data-testid="cell" className="rounded-lg bg-garden-cream-shade shadow-[inset_0_2px_0_rgba(58,36,16,0.14)]" />
+            <div
+              key={i}
+              data-testid="cell"
+              className={`rounded-lg ${garden ? 'garden2048-hole' : 'bg-garden-cream-shade shadow-[inset_0_2px_0_rgba(58,36,16,0.14)]'}`}
+            />
           ))}
         </div>
 
@@ -571,7 +645,12 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         <div ref={boardInnerRef} className="pointer-events-none absolute inset-2">
           {tiles.map((tile) => {
             const label = theme.tiles[tile.value] ?? String(tile.value)
-            const style = TILE_STYLES[tile.value] ?? TILE_STYLES[2048]
+            const style = garden
+              ? (GARDEN_TILE_STYLES[tile.value] ?? GARDEN_TILE_STYLES[2048])
+              : (TILE_STYLES[tile.value] ?? TILE_STYLES[2048])
+            // 이번 이동의 합치기 타일 + 이어 합치기 2 이상일 때만 꽃잎 고리(reduced-motion이면 그리지 않음)
+            const bloom =
+              garden && !reduced && chain.n >= 2 && tile.animKey.startsWith('m') && Number(tile.animKey.slice(1)) > chain.bloomFrom
             const depth = tileDepth(tile.value)
             const emoji = theme.ladder === true
             return (
@@ -588,7 +667,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               >
                 <div
                   key={tile.animKey}
-                  className={`flex h-full w-full items-center justify-center rounded-lg border-2 border-garden-ink font-display font-bold leading-none tabular-nums ${emoji ? 'relative' : fontSize(label)} ${style} ${depth} ${faceAnimClass(tile.animKey)}`}
+                  className={`flex h-full w-full items-center justify-center rounded-lg border-2 border-garden-ink font-display font-bold leading-none tabular-nums ${emoji ? 'relative' : `${fontSize(label)}${garden ? ' relative' : ''}`} ${style} ${depth} ${faceAnimClass(tile.animKey)}`}
                   style={
                     emoji
                       ? { fontSize: Math.round(cell * 0.55), ...(tile.enterDelay ? { animationDelay: `${tile.enterDelay}ms` } : {}) }
@@ -617,6 +696,15 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
                         {tile.value}
                       </span>
                     </>
+                  ) : garden ? (
+                    <>
+                      <span aria-hidden="true" className="pointer-events-none absolute left-[3px] top-[3px] flex h-[30%] items-end">
+                        <GardenStageGlyph stage={gardenStage(tile.value)} className="h-full w-auto" />
+                        {isSecondOfStage(tile.value) && <GardenStageGlyph stage={gardenStage(tile.value)} className="-ml-[18%] h-[72%] w-auto" />}
+                      </span>
+                      {bloom && <span aria-hidden="true" className="anim-garden-bloom" />}
+                      {label}
+                    </>
                   ) : (
                     label
                   )}
@@ -634,8 +722,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
           title={newBest ? 'New best!' : 'Game over'}
           testId="game-over"
           tone="cozy"
-          compact={theme.ladder === true}
+          compact={theme.ladder === true || garden}
         >
+          {garden && <GrowthLadder max={maxTile} />}
           {reachedLine ? (
             <div className="flex flex-col items-center gap-0.5">
               {reachedLine}
@@ -648,7 +737,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               Score: {state.score} · Best: {best}
             </p>
           )}
-          <GameButton onClick={restart} className="px-4 py-2">
+          <GameButton onClick={restart} className={garden ? 'w-full max-w-56 px-6 py-2.5 text-base' : 'px-4 py-2'}>
             Try again
           </GameButton>
         </GameOverlay>
