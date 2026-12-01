@@ -8,9 +8,12 @@ import {
   LEVEL_PAR,
   type Block,
   type State,
+  bloomRating,
   fromLevel,
+  gardenMap,
   isSolved,
   maxSlide,
+  pieceKind,
   slide,
 } from '@/lib/games/unblock/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
@@ -18,27 +21,13 @@ import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { BloomFlower, Chevron, GardenBed, GardenGate, GardenPiece, INK, Ladybug, MapPlot, PATH_SOIL } from './UnblockGardenArt'
 
 // -- presentation ------------------------------------------------------------
 
-/** Neon palette for the ordinary blocks (the target is always red). */
-const BLOCK_NEON = [
-  '#22d3ee', // cyan
-  '#a3e635', // lime
-  '#b06bff', // purple
-  '#4d7cff', // blue
-  '#ff3d9a', // magenta
-  '#fbbf24', // amber
-  '#34e39b', // green
-]
-const TARGET_NEON = '#ff4d6d' // --neon-red
-
-function colorFor(b: Block): string {
-  if (b.target) return TARGET_NEON
-  let h = 0
-  for (let i = 0; i < b.id.length; i++) h = (h * 31 + b.id.charCodeAt(i)) >>> 0
-  return BLOCK_NEON[h % BLOCK_NEON.length]
-}
+// #287 정원 길 트기: 네온 블록 → 손그림 정원 조각(통나무·자작나무·생울타리·꽃 상자), 목표 = 무당벌레.
+/** 꽃 평가 음(장조 1·3·5도) — 덮개가 뜰 때 핀 꽃 수만큼 한 음씩. */
+const BLOOM_PITCH = [1, 1.26, 1.5]
 
 const pct = (n: number) => `${(n / GRID) * 100}%`
 
@@ -224,6 +213,16 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     openLevel((cur?.levelIndex ?? 0) + 1)
   }, [openLevel])
 
+  // 덮개가 뜨면 핀 꽃 수만큼 한 음씩 오르는 소리(표시 전용 — 점수·저장과 무관).
+  const shownRating = state && state.status === 'won' ? bloomRating(state.moves, LEVEL_PAR[state.levelIndex]) : 0
+  useEffect(() => {
+    if (!overlayShown || shownRating === 0) return
+    const ids = BLOOM_PITCH.slice(0, shownRating).map((pitch, i) =>
+      window.setTimeout(() => play('match', { pitch }), 260 + i * 170),
+    )
+    return () => ids.forEach((t) => window.clearTimeout(t))
+  }, [overlayShown, shownRating, play])
+
   // -- pointer drag (axis-locked, clamps to the legal range) -----------------
 
   const onBlockPointerDown = useCallback(
@@ -386,12 +385,20 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const bestHere = best[idx]
   const won = state.status === 'won'
   const beatPar = won && state.moves <= par
+  const rating = won ? bloomRating(state.moves, par) : 0
+  const map = gardenMap(best)
+  const bloomed = map.filter((n) => n > 0).length
+  const fullBloom = map.filter((n) => n === 3).length
 
   const slideTrans = reduced ? 'none' : 'left .14s cubic-bezier(.2,.8,.3,1), top .14s cubic-bezier(.2,.8,.3,1)'
 
-  const hint = won
-    ? '🎉 Escaped! Pick the next level to keep going.'
-    : 'Slide the RED block out through the gap on the right. Drag a block (or tap it, then tap where to go) — blocks only move along their length.'
+  const hint = (
+    <span data-testid="unblock-hint">
+      {won
+        ? 'The ladybug is out! Pick the next level to keep going.'
+        : 'Guide the red ladybug out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
+    </span>
+  )
 
   const headerExtra = (
     <>
@@ -404,7 +411,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         onChange={(e) => openLevel(Number(e.target.value))}
         data-testid="level-select"
         // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 헤더 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
-        className="max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
+        // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
+        className="min-h-11 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {LEVELS.map((lv, i) => (
           <option key={lv.id} value={i}>
@@ -445,8 +454,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       hint={hint}
       maxWidthClassName="max-w-120"
     >
-      {/* Board + exit lane. Extra right padding holds the escape arrow. */}
-      <div className="relative pr-6 sm:pr-7">
+      {/* Board + exit lane. Extra right padding holds the garden gate.
+          overflow-x-clip: 무당벌레가 문 밖으로 빠져나가는 연출이 페이지 가로 넘침을 만들지 않게(#287 전: 390에서 515px). */}
+      <div className="relative overflow-x-clip pr-6 sm:pr-7">
         <div
           ref={boardRef}
           role="group"
@@ -454,43 +464,18 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           tabIndex={0}
           onKeyDown={onKeyDown}
           data-testid="unblock-board"
-          className="relative aspect-square w-full rounded-xl border border-border bg-surface p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="relative aspect-square w-full rounded-xl border-2 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          style={{ borderColor: INK, background: '#9ccf72', boxShadow: '0 4px 0 #3a2410' }}
         >
-          {/* Exit lane highlight — a faint red band leading to the gap. */}
-          <div
-            className="pointer-events-none absolute"
-            style={{
-              top: pct(EXIT_ROW),
-              height: pct(1),
-              left: 0,
-              right: 0,
-              background: `linear-gradient(90deg, transparent, color-mix(in srgb, ${TARGET_NEON} 14%, transparent))`,
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Grid lines */}
-          <div className="pointer-events-none absolute inset-0 rounded-xl">
-            {Array.from({ length: GRID - 1 }).map((_, i) => (
-              <div key={`v${i}`} className="absolute top-0 bottom-0 w-px bg-border" style={{ left: pct(i + 1) }} />
-            ))}
-            {Array.from({ length: GRID - 1 }).map((_, i) => (
-              <div key={`h${i}`} className="absolute right-0 left-0 h-px bg-border" style={{ top: pct(i + 1) }} />
-            ))}
+          {/* 잔디 화단 + 출구 줄 흙길 */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]">
+            <GardenBed grid={GRID} exitRow={EXIT_ROW} />
           </div>
 
-          {/* Exit gap — the right wall opens on the exit row, glowing red. */}
+          {/* 출구 틈 — 오른쪽 담이 출구 줄에서 흙길로 열린다 */}
           <div
-            className="pointer-events-none absolute rounded-r-xl"
-            style={{
-              top: pct(EXIT_ROW),
-              height: pct(1),
-              right: -2,
-              width: 4,
-              background: TARGET_NEON,
-              boxShadow: `0 0 12px 2px ${TARGET_NEON}`,
-              opacity: 0.9,
-            }}
+            className="pointer-events-none absolute"
+            style={{ top: `calc(${pct(EXIT_ROW)} + 4px)`, height: `calc(${pct(1)} - 8px)`, right: -3, width: 4, background: PATH_SOIL }}
             aria-hidden="true"
           />
 
@@ -515,9 +500,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             )),
           )}
 
-          {/* Blocks */}
+          {/* Blocks — 손그림 정원 조각, 목표는 무당벌레 */}
           {state.blocks.map((b) => {
-            const color = colorFor(b)
             const isSel = sel === b.id
             const isDragging = drag?.id === b.id
             const dragT =
@@ -526,7 +510,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                   ? `translateX(${drag.offPx}px)`
                   : `translateY(${drag.offPx}px)`
                 : undefined
-            // The target's celebratory escape: slide out the gap and fade.
+            // The target's celebratory escape: slide out the gate and fade.
             const escapeT = b.target && escaping && !reduced ? 'translateX(150%)' : undefined
             return (
               <div
@@ -537,7 +521,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 onPointerMove={onBlockPointerMove}
                 onPointerUp={endDrag}
                 onPointerCancel={cancelDrag}
-                className="absolute flex items-center justify-center rounded-lg font-bold"
+                className="absolute flex items-center justify-center"
                 style={{
                   left: pct(b.col),
                   top: pct(b.row),
@@ -559,73 +543,70 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 }}
               >
                 <span
-                  className="flex h-full w-full items-center justify-center rounded-md"
+                  className="block h-full w-full"
                   style={{
-                    background: b.target
-                      ? `linear-gradient(150deg, ${color}, #ff2d55)`
-                      : `linear-gradient(150deg, ${color}, color-mix(in srgb, ${color} 55%, #000))`,
-                    border: `1px solid color-mix(in srgb, ${color} 70%, #fff)`,
-                    boxShadow: `inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.35), 0 0 ${
-                      isSel ? 14 : 6
-                    }px ${color}${b.target ? ', 0 0 18px #ff2d55' : ''}`,
-                    color: '#0a0a12',
+                    // 고른 조각 = 크림빛 테두리 빛, 끄는 중 = 들어 올린 그림자
+                    filter: isDragging
+                      ? 'drop-shadow(0 6px 3px rgba(58,36,16,.45)) drop-shadow(0 0 4px #fff3b0)'
+                      : isSel
+                        ? 'drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 6px #fff3b0)'
+                        : 'drop-shadow(0 3px 0 rgba(58,36,16,.35))',
                   }}
                 >
-                  {b.target ? (
-                    <span aria-hidden="true" className="text-lg font-black tracking-tight sm:text-2xl">
-                      ►
-                    </span>
-                  ) : (
-                    // grip dots — a subtle "this is draggable" affordance
-                    <span
-                      aria-hidden="true"
-                      className="rounded-full"
-                      style={{
-                        width: b.dir === 'h' ? 4 : 12,
-                        height: b.dir === 'v' ? 4 : 12,
-                        background: 'rgba(10,10,18,.5)',
-                        boxShadow:
-                          b.dir === 'h'
-                            ? '-7px 0 0 rgba(10,10,18,.5), 7px 0 0 rgba(10,10,18,.5)'
-                            : '0 -7px 0 rgba(10,10,18,.5), 0 7px 0 rgba(10,10,18,.5)',
-                      }}
-                    />
-                  )}
+                  {b.target ? <Ladybug /> : <GardenPiece kind={pieceKind(b.id)} len={b.len} dir={b.dir} />}
                 </span>
               </div>
             )
           })}
 
-          <GameOverlay show={won && overlayShown} variant="win" title={beatPar ? 'Perfect escape!' : 'Escaped!'} testId="game-over">
+          <GameOverlay
+            show={won && overlayShown}
+            variant="win"
+            title={beatPar ? 'Perfect escape!' : 'Escaped!'}
+            testId="game-over"
+            tone="cozy"
+            compact
+          >
             <div className="flex flex-col items-center gap-1 text-sm">
+              <div data-testid="bloom-rating" data-rating={rating} role="img" aria-label={`${rating} of 3 flowers`} className="flex items-end gap-1">
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className={`block h-10 w-9 ${i < rating && !reduced ? 'unblock-bloom-in' : ''}`}
+                    style={{ animationDelay: `${260 + i * 170}ms` }}
+                  >
+                    <BloomFlower open={i < rating} i={i} />
+                  </span>
+                ))}
+              </div>
               <p>
-                Solved in <span className="font-bold text-accent">{state.moves}</span> moves
-                <span className="text-fg-muted"> · par {par}</span>
+                Solved in <span className="font-bold text-[#a0561b]">{state.moves}</span> moves
+                <span className="text-[#7a5230]"> · par {par}</span>
               </p>
               {beatPar ? (
-                <p className="font-semibold text-neon-green">Optimal solution! 🏆</p>
+                <p className="font-semibold text-[#3f7a3a]">Optimal solution — full bloom!</p>
               ) : (
-                <p className="text-fg-muted">Best here: {bestHere ?? state.moves}</p>
+                <p className="text-[#7a5230]">
+                  Best here: {bestHere ?? state.moves}
+                  {rating < 3 ? ` · ${par} moves for 3 flowers` : ''}
+                </p>
               )}
             </div>
             <GameButton onClick={nextLevel} data-testid="next-level">
-              Next level ▶
+              <span className="inline-flex items-center gap-1.5">
+                Next level <Chevron dir="right" />
+              </span>
             </GameButton>
           </GameOverlay>
         </div>
 
-        {/* Escape arrow just outside the exit gap */}
+        {/* 정원 문 — 출구 틈 바로 밖 */}
         <div
-          className="pointer-events-none absolute flex items-center"
-          style={{ top: pct(EXIT_ROW), height: pct(1), right: -2 }}
+          className="pointer-events-none absolute w-6 sm:w-7"
+          style={{ top: pct(EXIT_ROW), height: pct(1), right: 0 }}
           aria-hidden="true"
         >
-          <span
-            className={reduced ? '' : 'anim-pulse'}
-            style={{ color: TARGET_NEON, fontSize: '1.25rem', lineHeight: 1, textShadow: `0 0 8px ${TARGET_NEON}` }}
-          >
-            ▶
-          </span>
+          <GardenGate pulse={!reduced && !won} />
         </div>
       </div>
 
@@ -635,10 +616,40 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           Undo
         </GameButton>
         <GameButton variant="ghost" onClick={() => openLevel(idx - 1)} disabled={idx === 0}>
-          ◀ Prev
+          <span className="inline-flex items-center gap-1.5">
+            <Chevron dir="left" /> Prev
+          </span>
         </GameButton>
-        <GameButton onClick={nextLevel}>Next ▶</GameButton>
+        <GameButton onClick={nextLevel}>
+          <span className="inline-flex items-center gap-1.5">
+            Next <Chevron dir="right" />
+          </span>
+        </GameButton>
       </div>
+
+      {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
+      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
+        <p className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+          <span className="font-bold">Garden map</span>
+          <span className="text-[#7a5230]">
+            {bloomed} of {LEVELS.length} bloomed · {fullBloom} in full bloom
+          </span>
+        </p>
+        <div className="grid grid-cols-9 gap-1">
+          {map.map((n, i) => (
+            <span
+              key={i}
+              data-plot={i + 1}
+              data-bloom={n}
+              title={`Level ${i + 1}: ${n} of 3 flowers`}
+              className={`block aspect-square rounded-md ${i === idx ? 'ring-2 ring-[#a0561b]' : ''}`}
+              style={{ background: i === idx ? '#fbe2b4' : 'transparent' }}
+            >
+              <MapPlot bloom={n} />
+            </span>
+          ))}
+        </div>
+      </section>
     </GameShell>
   )
 }
