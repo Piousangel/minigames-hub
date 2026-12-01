@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '../registry'
-import { GRID, LEVELS, type Level, type State, blockCells, slide, solveBFS, solvePath } from './engine'
+import { GRID, LEVELS, type Level, MAX_PACKED_BLOCKS, type State, blockCells, slide, solveBFS, solvePath } from './engine'
 import {
   DAILY_BANDS,
   DAILY_EPOCH,
@@ -35,6 +35,14 @@ describe('오늘의 정원 판 풀 (#299)', () => {
   it('364판(52주) — par 배열과 길이가 같다', () => {
     expect(DAILY_POOL).toHaveLength(364)
     expect(DAILY_PAR).toHaveLength(364)
+  })
+
+  // #304: 주석·문서의 블록 수가 실제와 어긋나면 실패(#301·#303 본문의 '최대 13'은 손 레벨만 센 값이었다).
+  it('블록 수 실측: 손 레벨 최대 13 · 데일리 최대 14 — BFS 키 상한(MAX_PACKED_BLOCKS) 안', () => {
+    const daily = Math.max(...DAILY_POOL.map((_, i) => dailyLevel(addDays(DAILY_EPOCH, i)).blocks.length))
+    const hand = Math.max(...LEVELS.map((lv) => lv.blocks.length))
+    expect({ hand, daily }).toEqual({ hand: 13, daily: 14 })
+    expect(Math.max(hand, daily)).toBeLessThanOrEqual(MAX_PACKED_BLOCKS)
   })
 
   // 오답 검사: 풀 하나라도 풀리지 않거나 BFS 최소 수가 고정값과 다르면 실패.
@@ -133,35 +141,53 @@ describe('오늘 기록(best:unblock:daily) — 손상 값 복원', () => {
     const r = { date: '2026-12-01', moves: 9 }
     expect(bestOn(r, '2026-12-01')).toBe(9)
     expect(bestOn(r, '2026-12-02')).toBeNull()
-    expect(mergeDailyBest(r, '2026-12-01', 12)).toEqual(r)
-    expect(mergeDailyBest(r, '2026-12-01', 8)).toEqual({ date: '2026-12-01', moves: 8 })
-    expect(mergeDailyBest(r, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
-    expect(mergeDailyBest(null, '2026-12-02', 15)).toEqual({ date: '2026-12-02', moves: 15 })
+    expect(mergeDailyBest(r, '2026-12-01', 12, '2026-12-01')).toEqual(r)
+    expect(mergeDailyBest(r, '2026-12-01', 8, '2026-12-01')).toEqual({ date: '2026-12-01', moves: 8 })
+    expect(mergeDailyBest(r, '2026-12-02', 15, '2026-12-02')).toEqual({ date: '2026-12-02', moves: 15 })
+    expect(mergeDailyBest(null, '2026-12-02', 15, '2026-12-02')).toEqual({ date: '2026-12-02', moves: 15 })
   })
 
   it('#302 더 나중 날짜 기록(다른 탭이 오늘 판을 푼 기록)은 어제 판 풀이가 덮지 않는다', () => {
     const today = { date: '2026-12-02', moves: 11 }
-    expect(mergeDailyBest(today, '2026-12-01', 9)).toEqual(today)
+    expect(mergeDailyBest(today, '2026-12-01', 9, '2026-12-02')).toBe(today)
+  })
+
+  // #304 오답 검사: 시계를 앞으로 잘못 맞췄던 때의 미래 기록이 오늘 풀이를 막으면 실패(따라잡을 때까지 기록이 멈춤).
+  it('#304 오늘보다 미래 날짜 기록은 오늘 풀이로 덮는다(자정 경계 가드는 그대로)', () => {
+    const future = { date: '2027-03-01', moves: 5 }
+    expect(mergeDailyBest(future, '2026-12-02', 12, '2026-12-02')).toEqual({ date: '2026-12-02', moves: 12 })
+    // 자정을 넘겨 어제 판을 마저 푼 경우: 미래 기록은 버리고 그 판 날짜로
+    expect(mergeDailyBest(future, '2026-12-01', 9, '2026-12-02')).toEqual({ date: '2026-12-01', moves: 9 })
+    // 하루만 앞서 있어도 미래다
+    expect(mergeDailyBest({ date: '2026-12-03', moves: 4 }, '2026-12-02', 8, '2026-12-02')).toEqual({ date: '2026-12-02', moves: 8 })
   })
 })
 
 describe('연속 기록(best:unblock:streak) — 날짜 경계 (#302)', () => {
   const s = (lastDate: string, streak: number, freezes = 0, maxStreak = streak) => ({ lastDate, streak, freezes, maxStreak })
-  it('마지막 날짜보다 과거 날짜 풀이는 같은 객체 그대로(저장 안 함)', () => {
+  it('마지막 날짜(= 오늘)보다 과거 날짜 풀이는 같은 객체 그대로(저장 안 함)', () => {
     const today = s('2026-12-02', 6, 1)
-    expect(recordDailyStreak(today, '2026-12-01')).toBe(today) // 다른 탭이 오늘 판을 이미 풂
-    const ahead = s('2026-12-03', 7, 1)
-    expect(recordDailyStreak(ahead, '2026-11-20')).toBe(ahead) // 시계 되돌림
+    expect(recordDailyStreak(today, '2026-12-01', '2026-12-02')).toBe(today) // 다른 탭이 오늘 판을 이미 풂
+  })
+  // #304 오답 검사: 저장된 마지막 날짜가 오늘(기기 시계)보다 미래면 — 시계를 앞으로 잘못 맞췄다 바로잡은 흔적 —
+  // 그대로 두면 실제 날짜가 따라잡을 때까지 연속이 멈춘다. 오늘 날짜로 다시 시작하지 않으면 실패.
+  it('#304 오늘보다 미래인 마지막 날짜는 오늘 기준으로 정상화: 연속 1, 최고 기록 보존', () => {
+    const ahead = s('2027-03-01', 7, 1)
+    expect(recordDailyStreak(ahead, '2026-12-02', '2026-12-02')).toEqual({ lastDate: '2026-12-02', streak: 1, freezes: 0, maxStreak: 7 })
+    // 하루만 앞서 있어도(시계 +1일) 멈추지 않는다
+    expect(recordDailyStreak(s('2026-12-03', 4), '2026-12-02', '2026-12-02')).toMatchObject({ lastDate: '2026-12-02', streak: 1, maxStreak: 4 })
+    // 자정을 넘겨 어제 판을 마저 풀었는데 저장값이 미래: 그 판 날짜로 정상화(미래 날짜를 남기지 않음)
+    expect(recordDailyStreak(ahead, '2026-12-01', '2026-12-02')).toMatchObject({ lastDate: '2026-12-01', streak: 1, maxStreak: 7 })
   })
   it('어제 +1, 같은 날 그대로, 이틀 건너뜀 리셋(최고 보존), 기록 없음 1', () => {
-    expect(recordDailyStreak(s('2026-11-30', 4), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 5 })
+    expect(recordDailyStreak(s('2026-11-30', 4), '2026-12-01', '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 5 })
     const same = s('2026-12-01', 4)
-    expect(recordDailyStreak(same, '2026-12-01')).toBe(same)
-    expect(recordDailyStreak(s('2026-11-29', 6), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1, maxStreak: 6 })
-    expect(recordDailyStreak(undefined, '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
+    expect(recordDailyStreak(same, '2026-12-01', '2026-12-01')).toBe(same)
+    expect(recordDailyStreak(s('2026-11-29', 6), '2026-12-01', '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1, maxStreak: 6 })
+    expect(recordDailyStreak(undefined, '2026-12-01', '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
   })
-  it('망가진 마지막 날짜는 과거로 보지 않고 새로 시작', () => {
-    expect(recordDailyStreak(s('garbage', 3), '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
+  it('망가진 마지막 날짜는 과거·미래로 보지 않고 새로 시작', () => {
+    expect(recordDailyStreak(s('garbage', 3), '2026-12-01', '2026-12-01')).toMatchObject({ lastDate: '2026-12-01', streak: 1 })
   })
 })
 

@@ -216,14 +216,73 @@ describe('GameUnblock 오늘의 정원 (#299)', () => {
     expect(JSON.parse(localStorage.getItem(STREAK)!)).toMatchObject({ lastDate: DAY, streak: 1, freezes: 0, maxStreak: 9 })
   })
 
-  // #302 오답 검사: 시계를 되돌려(저장된 마지막 날짜가 미래) 푼 판이 연속을 1로 깎으면 실패.
-  it('시계를 되돌려 과거 날짜 판을 풀어도 연속 기록을 깎지 않는다', () => {
-    const ahead = JSON.stringify({ lastDate: '2026-12-03', streak: 7, freezes: 1, maxStreak: 7 })
-    localStorage.setItem(STREAK, ahead)
+  // #304 오답 검사(#302 '시계 되돌림' 테스트를 대체): 저장값의 날짜가 오늘(기기 시계)보다 미래면 — 시계를 앞으로
+  // 잘못 맞췄다 바로잡은 흔적 — 실제 날짜가 따라잡을 때까지 연속·오늘 기록이 멈춘다. 두 키 모두 오늘로 정상화되지
+  // 않으면 실패. 시계 되돌림과 구분할 수 없어 같은 규칙(DECISIONS 12-02 #304).
+  it('저장된 마지막 날짜가 미래(시계 앞으로 → 바로잡음)면 두 키 모두 오늘 기준으로 정상화', () => {
+    localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2027-03-01', streak: 7, freezes: 1, maxStreak: 7 }))
+    localStorage.setItem(DAILY, JSON.stringify({ date: '2027-03-01', moves: 5 }))
     render(<GameUnblock storageKey={KEY} />)
+    // 미래 기록은 '오늘 기록'이 아니다 — 안내 칸은 아직 안 푼 오늘(빨간 점 있음)
+    expect(screen.getByTestId('daily-card-status').textContent).toContain('start a streak')
     fireEvent.click(screen.getByTestId('daily-toggle'))
     solveDaily()
-    expect(localStorage.getItem(STREAK)).toBe(ahead)
+    expect(JSON.parse(localStorage.getItem(STREAK)!)).toEqual({ lastDate: DAY, streak: 1, freezes: 0, maxStreak: 7 })
+    expect(JSON.parse(localStorage.getItem(DAILY)!)).toEqual({ date: DAY, moves: DAILY_PAR[0] })
+    expect(screen.getByTestId('daily-streak').textContent).toBe('1 day')
+  })
+
+  // #304 오답 검사: 풀이 직후 보인 연속과 다시 열었을 때의 연속이 다르면 실패(#303: 풀이 직후 7 → 다시 열면 0).
+  it('미래 날짜 저장값으로 푼 뒤 다시 열어도 연속·오늘 기록이 풀이 직후와 같다', () => {
+    localStorage.setItem(STREAK, JSON.stringify({ lastDate: '2026-12-09', streak: 7, freezes: 1, maxStreak: 7 }))
+    const first = render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    solveDaily()
+    const shown = screen.getByTestId('daily-streak').textContent
+    first.unmount()
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('daily-card-status').textContent).toContain(`Solved in ${DAILY_PAR[0]}`)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    expect(`${screen.getByTestId('streak').textContent} day`).toBe(shown)
+  })
+
+  // #304 오답 검사: 탭을 자정 넘게 열어 두었다가 돌아왔을 때 오늘의 정원 칸·빨간 점이 어제 상태로 남으면 실패.
+  for (const ev of ['visibilitychange', 'focus'] as const) {
+    it(`자정을 넘긴 탭으로 돌아오면(${ev}) 오늘의 정원 칸·빨간 점이 새 날로 바뀐다`, () => {
+      vi.setSystemTime(new Date(`${DAY}T23:50:00Z`))
+      localStorage.setItem(DAILY, JSON.stringify({ date: DAY, moves: 9 }))
+      localStorage.setItem(STREAK, JSON.stringify({ lastDate: DAY, streak: 3, freezes: 0, maxStreak: 3 }))
+      render(<GameUnblock storageKey={KEY} />)
+      const card = () => screen.getByTestId('daily-card')
+      const dot = () => screen.getByTestId('daily-toggle').querySelector('span')
+      expect(card().textContent).toContain('Tuesday')
+      expect(screen.getByTestId('daily-card-status').textContent).toContain('Solved in 9')
+      expect(dot()).toBeNull()
+      vi.setSystemTime(new Date('2026-12-02T00:10:00Z'))
+      act(() => {
+        if (ev === 'focus') window.dispatchEvent(new Event('focus'))
+        else document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(card().textContent).toContain('Wednesday')
+      expect(card().textContent).toContain(`par ${DAILY_PAR[1]}`)
+      expect(screen.getByTestId('daily-card-status').textContent).toContain('Keep your 3-day garden streak')
+      expect(dot()).not.toBeNull()
+      // 저장은 읽기만 — 돌아오기만으로는 아무 키도 쓰지 않는다
+      expect(JSON.parse(localStorage.getItem(DAILY)!)).toEqual({ date: DAY, moves: 9 })
+    })
+  }
+
+  it('Daily 판을 푸는 중에 자정을 넘겨 돌아와도 열어 둔 판은 그대로(판을 바꿔치지 않음)', () => {
+    vi.setSystemTime(new Date(`${DAY}T23:50:00Z`))
+    render(<GameUnblock storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    vi.setSystemTime(new Date('2026-12-02T00:10:00Z'))
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(screen.getByTestId('unblock-board').getAttribute('aria-label')).toBe(`Unblock daily garden ${DAY}`)
+    solveDaily()
+    expect(JSON.parse(localStorage.getItem(DAILY)!)).toEqual({ date: DAY, moves: DAILY_PAR[0] })
   })
 
   // #302 결정: stats:unblock(plays/wins)은 사이트 공통 의미 '이 게임에서 끝낸 판' 그대로 — Daily 승리도 센다.

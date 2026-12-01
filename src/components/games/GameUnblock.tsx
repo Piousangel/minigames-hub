@@ -235,23 +235,45 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
 
+  // #304: 탭을 자정 넘게 열어 두었다가 돌아오면(가시성 복귀·포커스) 오늘의 정원 칸·빨간 점·연속을 새 날 기준으로 다시 읽는다.
+  // 손 레벨 화면에서만 — Daily 판을 푸는 중이면 열어 둔 판(그 날짜)을 바꿔치지 않는다(Reset도 같은 판, #302).
+  // 읽기만 한다(저장 키를 쓰지 않음).
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'hidden' || modeRef.current !== 'levels') return
+      const today = todayUTC()
+      dailyDateRef.current = today
+      setDailyDate(today)
+      setDailyBest(readDailyBest(dailyKey, today))
+      setStreak(currentStreak(loadStreak(streakKey), today))
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [dailyKey, streakKey])
+
   const handleWin = useCallback(
     (next: State) => {
       wonRef.current = true
       if (modeRef.current === 'daily') {
         // 오늘의 정원: 새 키 두 개만. best:unblock(깬 레벨 수)·unblock:progress는 그대로.
         const d = dailyDateRef.current
+        const today = todayUTC()
         try {
           const stored = parseDailyRecord(localStorage.getItem(dailyKey))
-          const rec = mergeDailyBest(stored, d, next.moves)
+          const rec = mergeDailyBest(stored, d, next.moves, today)
           if (rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
           setDailyBest(bestOn(rec, d) ?? next.moves)
         } catch {
           setDailyBest((b) => (b == null || next.moves < b ? next.moves : b))
         }
-        // #302: 판 날짜(d)가 저장된 마지막 날짜보다 과거면(다른 탭이 오늘 판을 이미 풂·시계 되돌림) 연속은 그대로.
+        // #302: 판 날짜(d)가 저장된 마지막 날짜보다 과거면(다른 탭이 오늘 판을 이미 풂) 연속은 그대로.
+        // #304: 저장된 마지막 날짜가 오늘보다 미래면(시계를 앞으로 잘못 맞췄다 바로잡음) 이 판 날짜로 정상화.
         const prevStreak = loadStreak(streakKey)
-        const bumped = recordDailyStreak(prevStreak, d)
+        const bumped = recordDailyStreak(prevStreak, d, today)
         if (bumped !== prevStreak) saveStreak(streakKey, bumped)
         setStreak(bumped.streak)
       } else {
