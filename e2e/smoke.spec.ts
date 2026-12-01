@@ -237,6 +237,71 @@ test('typing: 입력 시작 → 타이머 동작 + WPM 표시', async ({ page })
   await expect(page.getByTestId('wpm')).toBeVisible()
 })
 
+// #285 정원 타자 리마스터: Math.random=0이면 단어가 전부 'the'. 기존 Best 42를 심어 저장 호환·기록 비교를 같이 본다.
+const typingInit = () => {
+  localStorage.setItem('best:typing-test', '42')
+  Math.random = () => 0
+}
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`typing ${vp.width}×${vp.height}: 화단·단어 판·입력칸이 첫 화면 안, 연속 칩·결과 꽃밭, 가로 넘침 0 (#285)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await page.clock.install()
+    await page.addInitScript(typingInit)
+    await page.goto('/typing-test')
+    const input = page.getByTestId('typing-input')
+    await expect(input).toBeVisible()
+    await expect(page.getByTestId('best')).toHaveText('42') // 기존 저장값 그대로 읽음
+    const area = page.getByTestId('typing-area')
+    const w0 = await area.evaluate((el) => (el as HTMLElement).offsetWidth)
+    for (const id of ['typing-bed', 'typing-words', 'typing-input']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.y, id).toBeGreaterThanOrEqual(0)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(vp.height)
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    for (const w of ['the', 'the', 'the', 'xyz', 'the', 'the']) {
+      await input.fill(w)
+      await input.fill(`${w} `)
+    }
+    await expect(page.getByTestId('typing-streak')).toHaveText('Bloom streak ×2')
+    await expect(page.getByTestId('typing-bed').locator('[data-bloom]')).toHaveCount(5)
+    await expect(page.getByTestId('typing-bed').locator('[data-wilt]')).toHaveCount(1)
+    await page.clock.runFor(62_000)
+    await expect(page.getByTestId('typing-results')).toBeVisible()
+    await expect(page.getByTestId('typing-garden').locator('[data-kind]')).toHaveCount(5)
+    await expect(page.getByTestId('typing-results')).toContainText('Longest streak 3')
+    expect(await page.evaluate(() => localStorage.getItem('best:typing-test'))).toBe('42')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await area.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(w0)
+    await ctx.close()
+  })
+}
+
+// #277 교훈: 데스크톱 판 크기 불변 — 리마스터 전 1366×768·1440×900 모두 typing-area 672px(max-w-2xl 안쪽)
+for (const vp of [
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test(`typing ${vp.width}×${vp.height} 데스크톱: 판 폭 672px 그대로·입력칸 첫 화면 안·가로 넘침 0 (#285)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp })
+    const page = await ctx.newPage()
+    await page.addInitScript(typingInit)
+    await page.goto('/typing-test')
+    await expect(page.getByTestId('typing-input')).toBeVisible()
+    for (const id of ['typing-area', 'typing-words', 'typing-input']) {
+      expect(await page.getByTestId(id).evaluate((el) => (el as HTMLElement).offsetWidth), id).toBe(672)
+    }
+    const b = (await page.getByTestId('typing-input').boundingBox())!
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
 test('tetris: 로드 → 조작 → 점수판 표시', async ({ page }) => {
   await page.goto('/tetris')
   await expect(page.getByTestId('tetris-board')).toBeVisible()

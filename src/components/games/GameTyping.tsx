@@ -1,10 +1,22 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { compareToBest, computeAccuracy, computeWpm, liveWpm, sampleWords } from '@/lib/games/typing/engine'
+import {
+  bedPlot,
+  BED_SLOTS,
+  compareToBest,
+  computeAccuracy,
+  computeWpm,
+  liveWpm,
+  resultGarden,
+  sampleWords,
+  streakPitch,
+  wordStreaks,
+} from '@/lib/games/typing/engine'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { recordFinish } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { TypingFlower, TypingMark, TypingMound, TypingWilt } from './TypingGardenArt'
 
 const TEST_SECONDS = 60
 const WORD_COUNT = 200
@@ -140,7 +152,8 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
       }
       const target = words[progress.wordIndex]
       const correct = typed === target
-      if (correct) play('flag')
+      // 정원 타자 연속 음(#285): 이어 맞힐수록 맞힘 음이 한 음씩(상한, 틀리면 처음 음). 점수와 무관.
+      if (correct) play('flag', { pitch: streakPitch(wordStreaks([...progress.results, true]).streak) })
       else {
         play('error')
         flashError()
@@ -164,7 +177,7 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
   const stats = [
     { label: 'Time', value: secondsLeft, testId: 'typing-timer' },
     { label: 'WPM', value: shownWpm, testId: 'wpm' },
-    { label: 'Best', value: best },
+    { label: 'Best', value: best, testId: 'best' },
   ]
 
   const hint = 'Type each word and press space. 60 seconds.'
@@ -204,6 +217,10 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
   const current = words[progress.wordIndex] ?? ''
   const upcoming = words.slice(progress.wordIndex + 1, progress.wordIndex + 18)
   const recent = progress.results.slice(-6)
+  const { streak, longest } = wordStreaks(progress.results)
+  const streaking = streak >= 2 && !finished
+  const bed = bedPlot(progress.results)
+  const garden = finished ? resultGarden(progress.results) : []
   const caretPos = Math.min(input.length, current.length)
 
   // Current word: per-character live feedback (green flash correct / red shake wrong).
@@ -246,6 +263,35 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
           예전엔 128px 단어 판에만 덮여 패널이 목표 띠·입력칸·페이지 위로 넘쳤다(390).
           높이는 첫 입력 직후(running)에 미리 잡는다: 끝날 때 늘리면 입력 없는 레이아웃 밀림(CLS ≈0.07~0.09)이 됐다. */}
       <div className={`relative ${running || finished ? 'min-h-[27rem]' : ''}`} data-testid="typing-area">
+        {/* 정원 타자 화단(#285): 높이 고정(h-11) — 꽃이 피고 칩이 떠도 단어 판·입력칸 위치는 그대로. 최근 칸이 오른쪽, 넘치면 오래된 칸이 왼쪽으로 잘린다. */}
+        <div className="typing-bed mb-2 flex h-11 items-end gap-2 overflow-hidden rounded-xl border-2 px-2" data-testid="typing-bed">
+          {streaking ? (
+            <span
+              key={streak}
+              data-testid="typing-streak"
+              className="typing-streak-chip mb-2 inline-flex flex-none items-center whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-sm font-bold tabular-nums"
+            >
+              Bloom streak ×{streak}
+            </span>
+          ) : null}
+          <div className="flex min-w-0 flex-1 items-end justify-end gap-0.5 overflow-hidden">
+            {Array.from({ length: BED_SLOTS - bed.length }, (_, i) => (
+              <TypingMound key={`m${i}`} className="h-8 w-6 flex-none" />
+            ))}
+            {bed.map((kind, i) => {
+              const n = progress.results.length - bed.length + i
+              return kind ? (
+                <span key={n} data-bloom="" className="typing-bloom flex-none">
+                  <TypingFlower kind={kind} className="h-8 w-6" />
+                </span>
+              ) : (
+                <span key={n} className="flex-none">
+                  <TypingWilt className="h-8 w-6" />
+                </span>
+              )
+            })}
+          </div>
+        </div>
         <div
           className="anim-board-in flex min-h-28 cursor-text flex-wrap content-start items-baseline gap-x-2 gap-y-1 rounded-xl bg-surface p-4 text-lg leading-relaxed"
           data-testid="typing-words"
@@ -253,9 +299,7 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
           onClick={() => inputRef.current?.focus()}
         >
           {recent.map((ok, i) => (
-            <span key={`r${i}`} className={ok ? 'text-green-400/60' : 'text-red-400/60'}>
-              {ok ? '✓' : '✗'}
-            </span>
+            <TypingMark key={`r${progress.results.length - recent.length + i}`} ok={ok} />
           ))}
           <span className="rounded bg-accent/25 px-1 font-semibold whitespace-pre" data-testid="typing-current">
             {currentChars}
@@ -293,6 +337,19 @@ export function GameTyping({ storageKey }: { storageKey: string }) {
           <p className="font-semibold tabular-nums text-garden-ink-soft">
             Accuracy {accuracy}% · {correctWords} words{missedWords > 0 ? ` · ${missedWords} missed` : ''}
           </p>
+          {/* 이번 판 꽃밭(#285): 맞힌 단어마다 한 송이(상한), 연속이 길수록 큰 꽃 */}
+          <div className="typing-garden flex max-w-[18rem] flex-wrap justify-center gap-0.5 rounded-lg px-2 py-1" data-testid="typing-garden">
+            {garden.length === 0 ? (
+              <TypingMound className="h-7 w-5" />
+            ) : (
+              garden.map((kind, i) => (
+                <span key={i} className="typing-garden-flower" style={{ animationDelay: `${Math.min(i, 23) * 30}ms` }}>
+                  <TypingFlower kind={kind} className="h-7 w-5" />
+                </span>
+              ))
+            )}
+          </div>
+          <p className="typing-longest text-sm font-semibold tabular-nums">Longest streak {longest}</p>
           <p
             data-testid="typing-best-compare"
             className={`text-sm font-bold tabular-nums ${cmp.kind === 'new' || cmp.kind === 'first' ? 'text-garden-coral-text' : ''}`}

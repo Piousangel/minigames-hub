@@ -61,7 +61,7 @@ function tone(
   osc.stop(t0 + duration + 0.02)
 }
 
-/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 'eat'(Snake 연속 먹기, #272)·'match'(Memory 꽃길 연속, #280). */
+/** 소리별 선택 값. pitch = 주파수 배율(기본 1) — 'eat'(Snake 연속 먹기, #272)·'match'(Memory 꽃길 연속, #280)·'flag'(Typing 연속 맞힘, #285). 기본 1이면 예전 음 그대로. */
 export type PlayOptions = { pitch?: number }
 
 function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1) {
@@ -77,7 +77,7 @@ function render(ctx: AudioContext, master: AudioNode, name: SoundName, pitch = 1
       tone(ctx, master, { freq: 520 * pitch, glideTo: 760 * pitch, type: 'square', duration: 0.09, gain: 0.5 })
       break
     case 'flag':
-      tone(ctx, master, { freq: 440, type: 'square', duration: 0.05, gain: 0.4 })
+      tone(ctx, master, { freq: 440 * pitch, type: 'square', duration: 0.05, gain: 0.4 })
       break
     case 'error':
       // A short, low buzz for a mistyped word — restrained, not punishing.
