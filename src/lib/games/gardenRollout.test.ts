@@ -69,6 +69,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'bubble-shooter': 'GameBubbleShooter', flappy: 'GameFlappy', 'space-shooter': 'GameSpaceShooter',
       'tower-stack': 'GameTowerStack', flywheel: 'GameFlywheel', ripple: 'GameRipple', latch: 'GameLatch',
       backspace: 'GameBackspace',
+      // 배치 g(#289): 게임 컴포넌트가 components/fencegarden/ 아래(판 그림 GardenBoard는 SVG, 캔버스 0)
+      'fence-garden': '../fencegarden/FenceGarden',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

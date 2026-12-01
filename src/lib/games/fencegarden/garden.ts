@@ -6,19 +6,32 @@
  *  - 결과 한 줄: `Fence Garden #1 — 3 turns (fewest: 3)` (별·이모지 없음, 스펙 13장).
  */
 import { cellSides, edgeCount, edgeCells, hopGoal, regions, type Cell, type EdgeId, type HopPuzzle, type HopState } from './engine'
-import { generateHop } from './generator'
+import { FENCE_SET_SEEDS, generateHop } from './generator'
 
 // ---------------------------------------------------------------------------
-// 1번 판
+// 12판 세트(공개 #289) — FENCE_SET_SEEDS 순서. min은 solveHop 결과를 미리 적은 값(렌더 중 솔버 금지).
+// gardenSet.test가 12판 모두 솔버 값과 같고 그 턴 수로 실제로 풀림을 지킨다.
 // ---------------------------------------------------------------------------
 
-/** 1번 판 = FENCE_SET_SEEDS[0]. min은 solveHop 결과를 미리 적은 값 — garden.test가 gradeHop과 같음을 지킨다. */
-export const GARDEN_ONE = { no: 1, seed: 141, min: 3 } as const
+export type GardenDef = { no: number; seed: number; min: number }
 
-/** gradeHop(generateHop(141)).puzzle과 같은 판(턴 한도 = 최소 + 2). 생성기는 솔버를 돌리지 않아 빠르다. */
+const SET_MINS = [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4] as const
+
+export const GARDEN_SET: readonly GardenDef[] = FENCE_SET_SEEDS.map((seed, i) => ({ no: i + 1, seed, min: SET_MINS[i] }))
+
+/** 1번 판 = GARDEN_SET[0](시드 141). */
+export const GARDEN_ONE = GARDEN_SET[0]
+
+/** i번째(0부터) 판 = gradeHop(generateHop(seed)).puzzle과 같은 판(턴 한도 = 최소 + 2). 생성기는 솔버를 돌리지 않아 빠르다. */
+export function gardenPuzzleAt(i: number): HopPuzzle {
+  const g = GARDEN_SET[i]
+  const p = generateHop(g.seed)
+  return { ...p, turns: g.min + 2, min: g.min }
+}
+
+/** 1번 판(#284 호환). */
 export function gardenPuzzle(): HopPuzzle {
-  const p = generateHop(GARDEN_ONE.seed)
-  return { ...p, turns: GARDEN_ONE.min + 2, min: GARDEN_ONE.min }
+  return gardenPuzzleAt(0)
 }
 
 // ---------------------------------------------------------------------------

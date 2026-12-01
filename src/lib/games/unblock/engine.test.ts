@@ -264,3 +264,44 @@ describe('parseGrid + bank access', () => {
     expect(LEVELS[3].blocks[0].col).not.toBe(99) // bank untouched
   })
 })
+
+// #287 정원 길 트기 리마스터: 표시 전용 함수 — 점수(best = 깬 레벨 수)·par·moves에는 손대지 않는다.
+describe('garden display helpers (#287)', () => {
+  it('bloomRating: par 안 3, ceil(par×1.5) 안 2, 그 밖 1', async () => {
+    const { bloomRating } = await import('./engine')
+    expect(bloomRating(2, 2)).toBe(3)
+    expect(bloomRating(1, 2)).toBe(3)
+    expect(bloomRating(3, 2)).toBe(2)
+    expect(bloomRating(4, 2)).toBe(1)
+    expect(bloomRating(25, 25)).toBe(3)
+    expect(bloomRating(37, 25)).toBe(2)
+    expect(bloomRating(38, 25)).toBe(2)
+    expect(bloomRating(39, 25)).toBe(1)
+    // 망가진 저장값은 꽃 0(지도에서 빈 칸) — 예외 없이
+    expect(bloomRating(Number.NaN, 2)).toBe(0)
+    expect(bloomRating(0, 2)).toBe(0)
+  })
+
+  it('gardenMap: 레벨 수만큼, 기록 없는 레벨은 0, 문자열 키(JSON)도 읽는다', async () => {
+    const { gardenMap } = await import('./engine')
+    const best = JSON.parse('{"0":2,"1":5,"26":30}') as Record<number, number>
+    const map = gardenMap(best)
+    expect(map).toHaveLength(LEVELS.length)
+    expect(map[0]).toBe(3) // par 2, 2수
+    expect(map[1]).toBe(1) // par 2, 5수
+    expect(map[2]).toBe(0)
+    expect(map[26]).toBe(2) // par 25, 30수 ≤ 38
+    expect(gardenMap({ 3: 'x' as unknown as number })[3]).toBe(0)
+  })
+
+  it('pieceKind: 같은 id는 늘 같은 종류, 4종이 모두 쓰인다', async () => {
+    const { pieceKind } = await import('./engine')
+    expect(pieceKind('A')).toBe(pieceKind('A'))
+    const kinds = new Set('ABCDEFGHIJKL'.split('').map((c) => pieceKind(c)))
+    expect([...kinds].sort()).toEqual(['birch', 'crate', 'hedge', 'oak'])
+  })
+
+  it('par 표는 그대로(리마스터가 점수 기준을 바꾸지 않음)', () => {
+    expect(LEVEL_PAR).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25])
+  })
+})

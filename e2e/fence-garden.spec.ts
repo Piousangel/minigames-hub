@@ -128,3 +128,53 @@ test.describe('fence-garden', () => {
     await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 2 of 3 · fewest 1')
   })
 })
+
+// 공개 /fence-garden(#289): 정식 게임 페이지 — 색인 대상·첫 화면 안·1→2판 이어하기·새로고침 복원·결과 시트·게임판 안 광고 0.
+test.describe('fence-garden 공개 페이지', () => {
+  for (const vp of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height}: 시범·판·Restart 첫 화면 안, 가로 넘침 0, 1번 판 3수 → 결과 → Next garden → 2번 판, 새로고침 복원`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden')
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/fence-garden$/)
+      await expect(page.getByTestId('fg-demo1')).toBeVisible()
+      const next = (await page.getByRole('button', { name: 'Next: fence →' }).boundingBox())!
+      expect(next.y + next.height).toBeLessThanOrEqual(vp.height)
+      // 스크롤 없이 Skip(클릭이 스크롤을 바꾸지 않게 DOM으로)
+      await page.getByRole('button', { name: 'Skip' }).evaluate((b: HTMLButtonElement) => b.click())
+      await expect(page.getByRole('button', { name: /Garden 1 of 12/ })).toBeVisible()
+      expect(await page.evaluate(() => scrollY)).toBe(0)
+      const board = (await page.getByRole('img', { name: BOARD }).boundingBox())!
+      const restart = (await page.getByRole('button', { name: '↺ Restart' }).boundingBox())!
+      expect(board.y).toBeGreaterThanOrEqual(0)
+      expect(restart.y + restart.height).toBeLessThanOrEqual(vp.height)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      // 게임판 안 광고 0
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+
+      await turn(page, BOARD, 10, 21, RIGHT)
+      await turn(page, BOARD, 15, 22, RIGHT)
+      await turn(page, BOARD, 20, 23, RIGHT)
+      const sheet = page.getByRole('dialog', { name: 'Result' })
+      await expect(sheet).toBeVisible()
+      await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden #1 — 3 turns (fewest: 3)')
+      const nextGarden = page.getByRole('button', { name: 'Next garden' })
+      await expect(nextGarden).toBeInViewport()
+      await nextGarden.click()
+      await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
+      await expect(page.getByRole('img', { name: 'Fence Garden #2 board' })).toBeVisible()
+      await expect(page.locator('[data-garden-dot="0"]')).toHaveAttribute('data-state', 'done')
+
+      await page.reload()
+      await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
+      await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
+      expect(errors).toEqual([])
+    })
+  }
+})
