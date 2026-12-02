@@ -279,9 +279,14 @@ test.describe('garden-turf 공개 페이지', () => {
   })
 
   test('색인: sitemap·llms.txt·홈에 /garden-turf, /tools/garden-turf는 noindex + robots 차단', async ({ page, request }) => {
-    const sitemap = await (await request.get('/sitemap.xml')).text()
+    // sitemap.xml은 색인(index) — 게임 URL은 sitemap-games.xml에 있다(#355 분할). 색인이 games 사이트맵을 가리키는지도 본다
+    const index = await (await request.get('/sitemap.xml')).text()
+    expect(index).toMatch(/<loc>[^<]*\/sitemap-games\.xml<\/loc>/)
+    const sitemap = await (await request.get('/sitemap-games.xml')).text()
     expect(sitemap).toMatch(/<loc>[^<]*\/garden-turf<\/loc>/)
-    expect(sitemap).not.toContain('/tools/garden-turf')
+    for (const f of ['/sitemap.xml', '/sitemap-games.xml', '/sitemap-pages.xml', '/sitemap-guides.xml']) {
+      expect(await (await request.get(f)).text()).not.toContain('/tools/garden-turf')
+    }
     const llms = await (await request.get('/llms.txt')).text()
     expect(llms).toMatch(/\[Garden Turf\]\([^)]*\/garden-turf\)/)
     expect(llms).not.toContain('/tools/garden-turf')
