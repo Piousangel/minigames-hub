@@ -4,8 +4,10 @@ import type { Outcome } from './types'
 /** 화면 문구 테이블. 정식 출시는 영어(사이트가 영어 전용), 시험판은 한국어. 나중에 언어를 늘릴 때 여기만 추가한다. */
 export interface SlimeText {
   outcome: Record<Outcome, string>
-  /** 판 위 실패 말풍선(짧게, 2.4초) — 실패 이유별(#380, guide.failReason) */
+  /** 판 위 실패 말풍선(2.4초) — 실패 이유 + 다음 행동을 짧게(#380, guide.failReason). 폰에선 판 아래 상태줄이 첫 화면 밖이라 판 위에서 말한다 */
   failBubble: Record<FailReason, string>
+  /** 젤리 잉크 단계(6단계)의 잉크 0% 말풍선 */
+  failBubbleJellyInk: string
   /** 판 아래 상태줄의 실패 이유 한 줄(#380). 'Stuck' 한 단어 대신 무엇에 막혔고 어떻게 하면 되는지 */
   failLine: Record<FailReason, string>
   /** 젤리 잉크 단계(6단계)에서 잉크 0%로 끊긴 실패 한 줄 */
@@ -56,7 +58,8 @@ export interface SlimeText {
 
 export const KO: SlimeText = {
   outcome: { nest: '도착!', spiked: '독꽃에 닿았어요', fell: '떨어졌어요', stalled: '멈췄어요', timeout: '시간이 다 됐어요' },
-  failBubble: { poison: '앗, 독꽃!', time: '시간 초과', ink: '잉크가 떨어졌어요', missed: '선을 놓쳤어요', fell: '미끄러져 떨어졌어요', wall: '벽에 막혔어요', flat: '경사가 없어 멈췄어요' },
+  failBubble: { poison: '독꽃! 보라 꽃을 비켜 가요', time: '시간 초과: 계속 굴러가게', ink: '잉크 0%: 더 짧게 그어요', missed: '선을 놓침: 말랑이 바로 아래부터', fell: '미끄러짐: 꽃까지 이어요', wall: '벽에 막힘: 벽 위로 넘겨요', flat: '경사 없음: 계속 내리막으로' },
+  failBubbleJellyInk: '잉크 0%: 짧은 받침만 놓아요',
   failLine: {
     poison: '독꽃에 닿았어요. 보라 독꽃을 비켜 가게 그어요',
     time: '시간이 다 됐어요. 말랑이가 꽃 쪽으로 계속 움직이게 그어요',
@@ -119,7 +122,8 @@ export const KO: SlimeText = {
 
 export const EN: SlimeText = {
   outcome: { nest: 'Landed!', spiked: 'Touched a poison flower', fell: 'Fell off', stalled: 'Got stuck', timeout: 'Out of time' },
-  failBubble: { poison: 'Oops, poison!', time: 'Too slow', ink: 'Out of ink!', missed: 'Missed the line', fell: 'Slid off the edge', wall: 'Blocked by a wall', flat: 'No slope, stopped' },
+  failBubble: { poison: 'Poison! Steer around purple', time: 'Too slow: keep it moving', ink: 'Out of ink: draw shorter', missed: 'Missed: start under Mallang', fell: 'Slid off: reach the flower', wall: 'Wall! Draw over the top', flat: 'No slope: keep it downhill' },
+  failBubbleJellyInk: 'Out of ink: just a short pad',
   failLine: {
     poison: 'Touched a poison flower. Steer your line around the purple ones',
     time: 'Out of time. Keep Mallang moving toward the flower',

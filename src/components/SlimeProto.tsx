@@ -510,7 +510,9 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         sp = clampPt(sp) // 보드 밖으로 떨어져도 어지러운 얼굴과 ✕가 보이게 가장자리에 남긴다
         if (failAt.current && t - failAt.current < 2400) {
           drawFailMark(g, { x: sp.x, y: sp.y + 4 }, (t - failAt.current) / 1000)
-          drawBubble(g, tx.failBubble[failWhy.current ?? 'fell'], Math.max(80, Math.min(BOARD_W - 80, sp.x)), Math.max(30, sp.y - 54), 200)
+          // 이유 + 다음 행동(#380). 폰에선 판 아래 상태줄이 첫 화면 밖이라 판 위에서 말한다
+          const why = failWhy.current ?? 'fell'
+          drawBubble(g, why === 'ink' && stage.bouncyLines ? tx.failBubbleJellyInk : tx.failBubble[why], Math.max(134, Math.min(BOARD_W - 134, sp.x)), Math.max(30, sp.y - 54), 260)
         }
       }
       if (phase === 'run') {
