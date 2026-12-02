@@ -1,5 +1,6 @@
 import { OBJECTIVES } from '@/lib/games/objectives'
 import { CONTROL_GLYPH, gameMeta } from '@/lib/games/gameMeta'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 
 /**
  * 보드 위 '목표(승리 조건)' 한 줄 — above-the-fold 노출(DOMAIN §5). 글로벌·모바일 낯선
@@ -15,6 +16,11 @@ export function ObjectiveBanner({ slug }: { slug: string }) {
   if (!objective) return null
   const controls = gameMeta[slug]?.controls
   const primary = controls?.[0] ? CONTROL_GLYPH[controls[0]] : null
+  // #359: 예전엔 '·'·글리프가 flex 칸으로 따로 서서, 목표 글이 두 줄이 되는 폰(390)에서 글 옆에 떠 보였다.
+  // 이제 목표 글의 마지막 낱말 + '·' + 글리프를 한 덩어리(줄바꿈 없음)로 묶어 늘 마지막 줄 끝에 붙인다.
+  const cut = objective.lastIndexOf(' ')
+  const head = cut >= 0 ? objective.slice(0, cut + 1) : ''
+  const tail = cut >= 0 ? objective.slice(cut + 1) : objective
   return (
     <p
       className="mx-auto mb-4 flex max-w-md items-center justify-center gap-2 rounded-lg border border-border bg-surface/50 px-3 py-2 text-center text-sm text-fg-muted"
@@ -26,22 +32,28 @@ export function ObjectiveBanner({ slug }: { slug: string }) {
       >
         Goal
       </span>
-      <span className="text-fg">{objective}</span>
-      {primary && (
-        <>
-          <span aria-hidden="true" className="text-border">
-            ·
+      <span className="text-fg">
+        {head}
+        {primary ? (
+          <span className="whitespace-nowrap">
+            {tail}
+            <span aria-hidden="true" className="mx-1.5 text-border">
+              ·
+            </span>
+            <span
+              data-testid="controls-glyph"
+              aria-label={`Controls: ${controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}`}
+              className="text-fg-muted"
+              title={controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}
+            >
+              {/* 끄는 조작은 이모지(✋) 대신 ink 손그림 글리프 — 정원 결과 덮개(#291)와 같은 결 */}
+              {controls![0] === 'drag' ? <GardenGlyph name="drag" /> : primary.icon}
+            </span>
           </span>
-          <span
-            data-testid="controls-glyph"
-            aria-label={`Controls: ${controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}`}
-            className="whitespace-nowrap text-fg-muted"
-            title={controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}
-          >
-            {primary.icon}
-          </span>
-        </>
-      )}
+        ) : (
+          tail
+        )}
+      </span>
     </p>
   )
 }
