@@ -1,5 +1,5 @@
 # 출시 브리프 — Garden Turf (2026-12-03 공개, PR #300)
-상태: 확정 (12-02 마케팅 회의, #minigame-hub 1202 스탠드업 스레드 — D-1202-06) · 양식 [LAUNCH-BRIEF](../LAUNCH-BRIEF.md)
+상태: 확정 ([12-02 마케팅 회의 Slack](https://w1795522162-mrs525437.slack.com/archives/C0CLG4R8VPG/p1796179727479209?thread_ts=1796155838.260929&cid=C0CLG4R8VPG), D-1202-06) · 양식 [LAUNCH-BRIEF](../LAUNCH-BRIEF.md)
 
 ## 메시지
 - 한 줄(영어): A two-player garden board game — move, build a fence, and wall more of the nine flowers into your side than your rival. Play a friend on one phone or the computer.
@@ -23,13 +23,15 @@
 - 게시 전 확인(오너): ① #300 머지·배포 Actions 성공·`/garden-turf` 200 ② Threads 토큰 상태(12-02 지표 '새 토큰 발급 — 시크릿 교체 필요할 수 있음') ③ 큐 파일 날짜 = 머지하는 날.
 
 ## 장면
-| 장면 | 파일 | 쓰는 곳 | alt |
+| 장면 | 파일 | 쓰는 곳 | alt(요지) |
 |---|---|---|---|
-| 끝난 판 결과(편 색 땅·구역별 꽃 수·승패 줄) | `docs/marketing/images/2026-12/garden-turf-result.jpg` | Threads·Bluesky | 7장 참고(파일과 함께 확정) |
-| 중반(울타리·고리) | `docs/marketing/images/2026-12/garden-turf-mid.jpg` | 예비 | |
-| GIF 몇 수 | `docs/marketing/images/2026-12/garden-turf-play.gif` | 수동 채널 예비(이번 2주 미사용) | |
-- 캡처: PR #300 빌드를 Playwright로(이미지 생성 0). 공개 뒤 라이브 화면이 다르면 다시 찍어 교체. 사이트 머리·Play next 목록은 잘라낸다(다른 게임 노출 방지).
-- og:image: `/garden-turf` OG(말랑이·토리 양쪽, PR #300 `gardenCard.tsx`) — Bluesky가 이미지 첨부라 카드에 의존하지 않음.
+| 2인 끝난 판 'Tori wins! 4 to 3'(넓은 파랑 땅 꽃 3 vs 좁은 주황 땅 꽃 4 — 후크를 그대로 보여 줌) | `docs/marketing/images/2026-12/garden-turf-result-2p.jpg` | Threads·Bluesky | 큐 파일 alt |
+| 컴퓨터전 결과(꽃 2–2, 넓이로 승) | `garden-turf-result.jpg` | 예비 | |
+| 메뉴(규칙 3줄·모드) | `garden-turf-menu.jpg` | 예비 | |
+| 컴퓨터전 중반(울타리·'+3 likely (ringed)') | `garden-turf-mid.jpg` | 예비 | |
+| GIF 컴퓨터와 몇 수 | `garden-turf-vs-computer.gif` | 수동 채널 예비(이번 2주 미사용) | |
+- 캡처: PR #300 빌드(48934fa)를 Playwright로(390×844, dpr 2, 이미지 생성 0). 2인 결과는 e2e '고정 시드 2인 한 판' 수순 그대로(엔진 값 [3,4]와 화면 일치). 공개 뒤 라이브 화면이 다르면 다시 찍어 교체한다.
+- og:image: `/garden-turf` OG(말랑이·토리 양쪽, PR #300 `gardenCard.tsx`). 두 게시 모두 이미지 첨부라 링크 카드에 기대지 않는다.
 
 ## 측정
 - 태그: `threads-turf`·`bluesky-turf`(큐 URL에 직접 씀 — 스크립트는 ref가 있으면 덮어쓰지 않는다). 지표 파일 '유입 태그(?ref=, 7일)' 줄.

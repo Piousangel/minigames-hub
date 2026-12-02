@@ -28,7 +28,7 @@ pnpm verify 2>&1 | tail -n 80   # typecheck · lint · test · check:docs · bui
 - Merge method: squash
 - Project type: static web app (SSG, no server runtime)
 - Post-deploy health check: `curl -sf https://quickminigames.site/ -o /dev/null -w "%{http_code}"` → 200 (또는 /snake /2048 개별 라우트)
-- 메모: Cloudflare 무료 플랜은 AdSense 상업 이용 허용. 예전 workers.dev 주소는 404. 도메인을 바꾸면 `src/lib/siteConfig.ts`의 `url` + Cloudflare 라우트. 지표는 Actions(`metrics.yml`)가 `docs/daily/metrics/`에 커밋.
+- 메모: 도메인을 바꾸면 `src/lib/siteConfig.ts`의 `url` + Cloudflare 라우트. 지표는 Actions(`metrics.yml`)가 `docs/daily/metrics/`에 커밋.
 
 ## Skill routing
 요청이 스킬과 맞으면 Skill 도구로 부른다: 아이디어 /office-hours · 전략 /plan-ceo-review · 아키텍처 /plan-eng-review · 버그 /investigate · QA /qa·/qa-only · 리뷰 /review · 시각 /design-review · PR /ship.

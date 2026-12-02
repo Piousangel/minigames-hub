@@ -1,0 +1,16 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "A small patch with two flowers can beat a big empty field. Garden Turf: move a piece, build a fence beside it, and wall more of the 9 flowers into your side. Two players on one phone, or vs the computer. #boardgame #webgames",
+      "url": "https://quickminigames.site/garden-turf?ref=bluesky-turf",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/garden-turf-result-2p.jpg",
+          "alt": "A finished two-player Garden Turf board: Mallang's wide blue turf holds 3 flowers, while Tori's narrow orange strips hold 4, so Tori wins 4 to 3"
+        }
+      ]
+    }
+  ]
+}
