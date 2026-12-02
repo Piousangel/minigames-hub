@@ -1,4 +1,4 @@
-import { CONST, type Pt } from './types'
+import { BOARD_W, CONST, type Pt, type Stage } from './types'
 
 /**
  * 손을 뗄 때 1회 적용하는 선 처리(브리프 4-2): 3px 미만 점 버림 → RDP 1.5px → Chaikin 1회 → 8px 재샘플 → 0.5px 격자 반올림.
@@ -134,4 +134,80 @@ export function lineHitsSpawnBan(pts: Pt[], spawn: Pt): boolean {
   if (pts.length === 1) return inSpawnBan(pts[0], spawn)
   for (let i = 1; i < pts.length; i++) if (segmentHitsSpawnBan(pts[i - 1], pts[i], spawn)) return true
   return false
+}
+
+/**
+ * 첫 선 착지 관용(#317, 리뷰 2026-12-02 C1). 말랑이는 놓으면 **바로 아래로 떨어진다**. 선 윗끝이 말랑이 바로 아래(점선 원 아래 띠)에 있으면
+ * 말랑이가 선의 둥근 끝(모서리)에 떨어져 뒤로 굴러떨어지거나(fell) 꼭대기에 얹혀 멈춘다(stalled) — 시작점이 말랑이보다 10px 이상
+ * 뒤에 있어야만 탔다. 그래서 윗끝이 그 띠 안이면 **말랑이 뒤쪽으로 짧은 턱**(뒤로 뻗은 받침 + 끝을 살짝 세운 턱)을 선 앞에 붙인다.
+ *
+ * - 엔진·스테이지·점수식은 그대로다. 턱은 **선의 일부**라 잉크에 들어가고(`capInk`로 끝을 자른다), 시뮬·저장·서버 제출이 모두 이 선을 쓴다
+ *   → 서버 재생(`verifyDay`)은 받은 선을 그대로 다시 시뮬하므로 결과가 같다(서버 검사: 간격 ≤ MAX_GAP·스폰 금지 원·잉크 한도 — 턱은 셋 다 지킨다).
+ * - 턱의 모든 선분은 스폰 원 중심에서 `LIP.clear`(36) 이상 떨어져 점선 원(34)을 지나지 않고, 보드 밖으로 나가지 않는다(손으로 못 긋는 곳에 자동으로 긋지 않는다).
+ * - 띠 밖(이미 충분히 뒤에서 시작했거나, 훨씬 아래·옆에서 시작한 선)은 **같은 배열을 그대로** 돌려준다(6단계 젤리 받침처럼 낮게 긋는 풀이는 안 건드린다).
+ * - 솔버·봇·골든(`runLine`)은 이 함수를 쓰지 않는다(골든 30행+6단계 3행 비트 동일). 관용이 무작위 선을 얼마나 쉽게 하는지는 `landingLip.test.ts`가 잰다.
+ */
+export const LIP = {
+  /** 띠: 진행 방향 기준 말랑이 x에서 뒤로 12px ~ 앞으로 34px(점선 원 반지름), 말랑이 y 아래 0 ~ 120px. */
+  behind: 12,
+  ahead: 34,
+  below: 120,
+  /** 받침 뒤끝: 말랑이 x에서 뒤로 28px부터(원에 걸리면 2px씩 더 뒤로, 최대 +40px). 윗끝까지 기울기 0.3(안 되면 0.18·0.105), 최소 낙차 8px.
+   * 28은 무작위 선 표본에서 6단계 젤리 판의 도착률이 늘지 않는 값(24는 +0.4%p, landingLip.test.ts). */
+  back: 28,
+  slope: 0.3,
+  minDrop: 8,
+  /** 턱 높이(뒤끝을 위로 세운 길이, 원에 걸리면 2px씩 줄이고 0이면 생략). */
+  up: 10,
+  /** 턱 선분과 스폰 중심의 최소 거리(점선 원 34 + 스냅 여유 2). */
+  clear: 36,
+} as const
+
+function inLipBand(line: Pt[], stage: Stage): 1 | -1 | 0 {
+  const sp = stage.spawn
+  const p0 = line[0]
+  const last = line[line.length - 1]
+  const f = last.x > p0.x ? 1 : last.x < p0.x ? -1 : stage.nest.x >= sp.x ? 1 : -1
+  const u = (p0.x - sp.x) * f
+  const dy = p0.y - sp.y
+  return u >= -LIP.behind && u <= LIP.ahead && dy > 0 && dy <= LIP.below ? f : 0
+}
+
+/** `processStroke` 결과에 턱을 붙인다(윗끝 = 그은 시작점이 띠 밖이면 같은 배열). */
+export function addLandingLip(line: Pt[], stage: Stage): Pt[] {
+  if (line.length < 2) return line
+  const f = inLipBand(line, stage)
+  if (!f) return line
+  const sp = stage.spawn
+  const p0 = line[0]
+  // 보드 밖(서버는 첫 점이 보드 밖이면 거절)·원 근처에는 긋지 않는다. 선분까지 재므로 0.5 격자 스냅(점당 ≤0.36px)으로 밀려도 점선 원(34)에 안 닿는다
+  const hits = (pts: Pt[]) => pts.some((q, i) => q.x < 0 || q.x > BOARD_W || perpDist(sp, i ? pts[i - 1] : q, q) < LIP.clear)
+  let B: Pt | null = null
+  for (const slope of [LIP.slope, LIP.slope * 0.6, LIP.slope * 0.35]) {
+    for (let back = LIP.back; back <= LIP.back + 40 && !B; back += 2) {
+      const bx = sp.x - f * back
+      const cand = { x: bx, y: p0.y - Math.max(LIP.minDrop, slope * Math.abs(p0.x - bx)) }
+      if (!hits([cand, p0])) B = cand
+    }
+    if (B) break
+  }
+  if (!B) return line
+  let guide: Pt[] = [B, p0]
+  for (let up = LIP.up; up > 0; up -= 2) {
+    const C = { x: B.x - f * 2, y: B.y - up }
+    if (!hits([C, B])) {
+      guide = [C, B, p0]
+      break
+    }
+  }
+  // 7px 간격(스냅 오차를 더해도 서버 MAX_GAP 8.75 안). 마지막 점(= 윗끝)은 원래 선의 첫 점이 맡는다
+  const lip = resample(guide, 7).map(snapHalf)
+  while (lip.length && dist(lip[lip.length - 1], p0) < 1) lip.pop()
+  return capInk(lip.concat(line), stage.ink).map(snapHalf)
+}
+
+/** 손으로 그은 원점 → 실제로 시뮬·저장·제출하는 선(파이프라인 + 첫 선 착지 턱). 40px 미만이면 null. */
+export function playerLine(raw: Pt[], stage: Stage): Pt[] | null {
+  const l = processStroke(raw, stage.ink)
+  return l && addLandingLip(l, stage)
 }
