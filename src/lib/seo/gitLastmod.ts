@@ -8,6 +8,8 @@ import type { LastmodRule, SitemapEntry, SitemapGroup } from './sitemapEntries'
  * 커미터 시각이다(squash 머지 = 머지 시각). 빌드 날짜로 덮지 않는다.
  * 얕은 클론(CI checkout depth 1)에서는 모든 파일이 HEAD 날짜가 되므로 거부한다 —
  * `pnpm build`가 먼저 scripts/ensure-git-history.mjs로 이력을 채운다.
+ * 예외(historyPolicy): GitHub Actions 밖(Vercel 미리보기 빌드 등)에서 이력이 없으면 빌드를 멈추지 않고 모든 lastmod를
+ * HEAD 커밋 날짜로 낸다. 그 sitemap은 check-seo(모든 lastmod가 한 값 금지)를 통과하지 못하므로 배포·verify에 섞이지 않는다.
  */
 
 export interface Commit {
@@ -113,11 +115,19 @@ export const toW3c = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}
 
 // ---------- git·fs (빌드 때) ----------
 
+/**
+ * 이력이 없을 때(얕은 클론·git 없음) 어떻게 할지. GitHub Actions(PR ci·Cloudflare deploy)는 'require' — 던져서 빌드를 멈춘다.
+ * 그 밖은 'fallback'(lastmod = HEAD 커밋 날짜). CI=1은 Vercel도 켜므로 기준이 아니다. scripts/ensure-git-history.mjs와 같은 규칙.
+ */
+export function historyPolicy(env: Record<string, string | undefined> = process.env): 'require' | 'fallback' {
+  return env.GITHUB_ACTIONS === 'true' ? 'require' : 'fallback'
+}
+
+const SHALLOW_MSG = 'sitemap lastmod: 얕은 클론이라 git 이력으로 날짜를 낼 수 없다 — node scripts/ensure-git-history.mjs 먼저'
+
 export function readCommits(cwd: string): Commit[] {
   const git = (args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 })
-  if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
-    throw new Error('sitemap lastmod: 얕은 클론이라 git 이력으로 날짜를 낼 수 없다 — node scripts/ensure-git-history.mjs 먼저')
-  }
+  if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') throw new Error(SHALLOW_MSG)
   // main 줄기만: 머지 커밋은 첫 부모와의 차이 전체로 센다(옆 가지 커밋 시각·머지 해소 변경이 섞이지 않게)
   return parseGitLog(
     git(['log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--format=%x1e%H %ct', '--name-only', 'HEAD']),
@@ -218,12 +228,39 @@ export function gameSourceMap(cwd: string, modules: Set<string>): Map<string, st
   return out
 }
 
+/**
+ * 이력이 온전하면 undefined(정상 경로 — 결과는 이 함수가 없던 때와 같다). 얕은 클론·git 없음이면
+ * historyPolicy가 'require'일 때 던지고, 'fallback'일 때 HEAD 커밋 시각(그것도 없으면 지금)을 돌려준다.
+ */
+export function historyFallback(cwd: string, env: Record<string, string | undefined> = process.env): number | undefined {
+  const git = (args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  let shallow: boolean
+  try {
+    shallow = git(['rev-parse', '--is-shallow-repository']) === 'true'
+  } catch (e) {
+    if (historyPolicy(env) === 'require') throw e
+    console.warn('sitemap lastmod: git 저장소가 아니다 — 모든 lastmod를 빌드 시각으로 낸다(배포용 아님)')
+    return Date.now()
+  }
+  if (!shallow) return undefined
+  if (historyPolicy(env) === 'require') throw new Error(SHALLOW_MSG)
+  const head = Number(git(['log', '-1', '--format=%ct', 'HEAD'])) * 1000
+  console.warn(`sitemap lastmod: 얕은 클론 — 모든 lastmod를 HEAD 커밋 날짜 ${toW3c(head)}로 낸다(배포용 아님)`)
+  return head
+}
+
 export interface ResolvedEntry extends SitemapEntry {
   lastmod: string
 }
 
 /** 모든 항목의 lastmod를 git 이력으로 푼다. 근거 파일이 없거나 날짜를 못 내면 던진다(빈 lastmod로 내보내지 않는다). */
-export function resolveLastmods(entries: SitemapEntry[], cwd = process.cwd()): ResolvedEntry[] {
+export function resolveLastmods(
+  entries: SitemapEntry[],
+  cwd = process.cwd(),
+  env: Record<string, string | undefined> = process.env,
+): ResolvedEntry[] {
+  const fallback = historyFallback(cwd, env)
+  if (fallback != null) return entries.map((e) => ({ ...e, lastmod: toW3c(fallback) }))
   const commits = readCommits(cwd)
   const read = (f: string) => readFileSync(path.join(cwd, f), 'utf8')
   const cases = parseRendererCases(read(RENDERER))

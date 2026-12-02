@@ -612,3 +612,7 @@
 - 버린 안: draft #368 기준 재배치(12-13 Bluesky·12-16 Threads — 성장 1차·반론), 옛 세트 대체본 게시(상자 꼼수가 남은 판 홍보).
 - 반대 의견 기록: 성장은 #368(오너 승인 대기)의 일정이 더 최신이라 그쪽을 기준으로 하자고 했다 — 확정 계획(D-1202-06)을 기준으로 두고, #368의 꽃담 3건(12-07 Threads·12-10 Bluesky·12-13 Bluesky 공략)은 14일 중복·옛 수치라 승인하지 않도록 오너에게 요청. #368과 계획의 다른 게임 칸 충돌(12-12 Threads Snake 등)은 이 회의 범위 밖(마케팅 리드).
 - 오너 지원 요청(결정 아님): ① #368의 꽃담 3건 승인하지 않기 ② 12-05 Reddit 게시 보류(12-19 이후) ③ 12-11 GN 날 질문 응대 가능 여부 ④ Threads 토큰 확인.
+## 2026-12-02 이력 없는 빌드(Vercel)는 lastmod를 HEAD 커밋 날짜로 내고 계속, GitHub Actions는 지금처럼 이력 필수 (#347 후속)
+- 맥락: #355(e67f2b7)부터 Vercel 프로덕션·미리보기 빌드가 전부 실패. Vercel은 origin 없이 얕게 받아 `ensure-git-history`가 exit 1. 같은 날 PR #373 ci·deploy 644877f는 `landingLip.test.ts` 무작위 선 표본 테스트가 CI 15초 한도를 넘어 실패.
+- 선택: 엄격 판정 = `GITHUB_ACTIONS=true`(PR ci·Cloudflare deploy) — 이력 없으면 지금처럼 빌드 중단. 그 밖은 경고 후 계속, sitemap lastmod 전부 HEAD 커밋 날짜(check-seo의 '모든 lastmod 한 값' 금지에 걸리므로 verify·배포에 섞이지 않음). `CI=1`은 Vercel도 켜서 기준으로 쓰지 않는다. 표본 테스트는 표본·상한 그대로 단계별 6개 it로 나누고 턱이 안 붙은 선의 두 번째 재생을 건너뜀(결정적이라 결과 동일), it별 한도 60초.
+- 버린 안: Vercel에서 lastmod 생략(빈 lastmod는 #347이 막은 상태), 표본 6,000 축소(검사 약화), Vercel 연결 해제(계정 설정 — 오너 몫).

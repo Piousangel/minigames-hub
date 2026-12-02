@@ -1,14 +1,19 @@
-import { readFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import {
   entryChangeTimes,
   gameSourceMap,
+  historyFallback,
+  historyPolicy,
   latestPathChange,
   parseGitLog,
   parseImports,
   parseRendererCases,
+  resolveLastmods,
   splitIntroEntries,
   splitRegistryEntries,
   toW3c,
@@ -128,5 +133,79 @@ describe('sitemap 목록·XML', () => {
     expect(xml).toContain('<loc>https://e.test/a&amp;b</loc>\n<lastmod>2026-12-01T00:00:00Z</lastmod>')
     expect(sitemapIndexXml([{ url: 'https://e.test/s.xml', lastmod: '2026-12-01T00:00:00Z' }])).toMatch(/<sitemapindex [^>]+>\n<sitemap>\n<loc>/)
     expect(newest([{ lastmod: '2026-11-01T00:00:00Z' }, { lastmod: '2026-12-01T00:00:00Z' }])).toBe('2026-12-01T00:00:00Z')
+  })
+})
+
+describe('이력 없는 빌드(Vercel 얕은 클론) 폴백 — GitHub Actions에는 섞이지 않는다', () => {
+  // 12-02: #355 뒤 Vercel 빌드가 ensure-git-history exit 1로 실패. Actions(ci·Cloudflare deploy)는 지금처럼 이력 필수.
+  const ACTIONS = { GITHUB_ACTIONS: 'true' }
+  const VERCEL = { VERCEL: '1', CI: '1' } // Vercel은 CI=1도 켠다 — CI로 판정하면 안 된다
+  const T1 = 1764500000
+  const T2 = 1764600000
+  /** 커밋 2개짜리 저장소와, 그것을 depth 1 · origin 없이 받은 얕은 클론(Vercel과 같은 조건). */
+  function repos() {
+    const dir = mkdtempSync(path.join(tmpdir(), 'lastmod-hist-'))
+    const full = path.join(dir, 'full')
+    const g = (cwd: string, args: string[], date?: number) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], {
+        cwd,
+        env: { ...process.env, ...(date ? { GIT_AUTHOR_DATE: `${date} +0000`, GIT_COMMITTER_DATE: `${date} +0000` } : {}) },
+        stdio: 'ignore',
+      })
+    g(dir, ['init', '-q', full])
+    writeFileSync(path.join(full, 'a.txt'), '1')
+    g(full, ['add', '.'])
+    g(full, ['commit', '-qm', 'one'], T1)
+    writeFileSync(path.join(full, 'b.txt'), '2')
+    g(full, ['add', '.'])
+    g(full, ['commit', '-qm', 'two'], T2)
+    const shallow = path.join(dir, 'shallow')
+    g(dir, ['clone', '-q', '--depth', '1', `file://${full}`, shallow])
+    g(shallow, ['remote', 'remove', 'origin'])
+    return { full, shallow, dir }
+  }
+  const { full, shallow, dir } = repos()
+  const script = path.join(root, 'scripts/ensure-git-history.mjs')
+  const runScript = (cwd: string, extra: Record<string, string>) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, ...extra }
+    for (const k of ['GITHUB_ACTIONS', 'VERCEL', 'CI']) if (!(k in extra)) delete env[k]
+    return spawnSync('node', [script], { cwd, env, encoding: 'utf8' })
+  }
+
+  it('판정: GITHUB_ACTIONS=true면 require(Vercel 변수가 같이 있어도), 그 밖은 fallback', () => {
+    expect(historyPolicy(ACTIONS)).toBe('require')
+    expect(historyPolicy({ ...ACTIONS, ...VERCEL })).toBe('require')
+    expect(historyPolicy(VERCEL)).toBe('fallback')
+    expect(historyPolicy({})).toBe('fallback')
+  })
+
+  it('이력이 온전하면 어느 환경이든 폴백 없음(정상 경로 그대로)', () => {
+    expect(historyFallback(full, ACTIONS)).toBeUndefined()
+    expect(historyFallback(full, VERCEL)).toBeUndefined()
+  })
+
+  it('얕은 클론: Actions는 던지고(빌드 중단), Vercel은 HEAD 커밋 날짜', () => {
+    expect(() => historyFallback(shallow, ACTIONS)).toThrow(/얕은 클론/)
+    expect(() => resolveLastmods([], shallow, ACTIONS)).toThrow(/얕은 클론/)
+    expect(historyFallback(shallow, VERCEL)).toBe(T2 * 1000)
+  })
+
+  it('git 저장소가 아니면: Actions는 던지고, 그 밖은 빌드 시각', () => {
+    expect(() => historyFallback(dir, ACTIONS)).toThrow()
+    const t = historyFallback(dir, VERCEL)!
+    expect(Math.abs(t - Date.now())).toBeLessThan(60_000)
+  })
+
+  it('ensure-git-history: 얕은 클론·origin 없음 — Actions는 exit 1, Vercel·로컬은 경고 후 exit 0, 온전한 저장소는 exit 0', () => {
+    const a = runScript(shallow, ACTIONS)
+    expect(a.status, a.stderr).toBe(1)
+    expect(a.stderr).toMatch(/GitHub Actions는 정확한 이력 필수/)
+    const v = runScript(shallow, VERCEL)
+    expect(v.status, v.stderr).toBe(0)
+    expect(v.stderr).toMatch(/경고 — Vercel/)
+    const l = runScript(shallow, {})
+    expect(l.status, l.stderr).toBe(0)
+    expect(l.stderr).toMatch(/경고/)
+    expect(runScript(full, ACTIONS).status).toBe(0)
   })
 })
