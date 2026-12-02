@@ -630,14 +630,17 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           value={idx}
           onChange={(e) => openLevel(Number(e.target.value))}
           data-testid="level-select"
-          // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
+          // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한.
+          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 27판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
+          // 판 고르기 줄은 사이트 웹 글꼴(font-ui)로 — 시스템 글꼴이면 리눅스(CI·안드로이드 일부)에서 글 폭이 15% 넓어져 다시 잘렸다.
           // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
           // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
-          className="min-h-11 min-w-0 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="min-h-11 min-w-0 max-w-46 xl:max-w-full rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {LEVELS.map((lv, i) => (
             <option key={lv.id} value={i}>
-              {i + 1}. {lv.name} · par {LEVEL_PAR[i]}
+              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 27판 모두 칸 안에 다 보인다 */}
+              {i + 1}. {lv.name}
               {best[i] != null ? ' ✓' : ''}
             </option>
           ))}
@@ -670,10 +673,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     >
       {/* 데스크톱(xl, 1280+): 판 왼쪽 세로 칸에 판 고르기 줄·오늘의 정원 안내 칸 — 머리가 한 줄로 줄어 1366×768에서도
           판이 첫 화면 안, 판 폭 452px 그대로. 오늘의 정원 칸도 판 아래(접힌 곳)에서 첫 화면 옆으로 올라온다. DOM 순서는 폰과 같다. */}
-      <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:items-start xl:gap-x-6">
+      {/* #359: 행 = [판 고르기, 조작 버튼, 오늘의 정원 칸(남는 높이 1fr)] — 판(3행 걸침)의 남는 높이가 앞 두 행을 벌리지 않고 마지막 행으로만 간다. */}
+      <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:grid-rows-[auto_auto_1fr] xl:items-start xl:gap-x-6">
       <div
         data-testid="unblock-subrow"
-        className="mb-3 flex min-h-11 items-center justify-between gap-2 xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
+        className="mb-3 flex min-h-11 items-center justify-between gap-2 font-ui xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
         // 마우스로 누른 모드 전환 버튼이 포커스를 가져가 판 키보드 조작을 끊지 않게(GameShell 머리 버튼과 같은 규칙). 레벨 선택은 그대로 포커스.
         onMouseDown={(e) => {
           if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) e.preventDefault()
@@ -869,8 +873,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-2 xl:row-start-4">
+      {/* Controls — #359: 데스크톱(xl)은 판 왼쪽 칸(판 고르기 바로 아래, 오늘의 정원 칸 위)으로 올린다. 판 아래 두면 1366×768에서
+          y 737~772로 첫 화면 경계에 걸렸다. 판 폭 452px·폰 배치(판 아래 가운데)는 그대로. 행 순서 = DOM 순서라 Tab 순서도 화면 순서. */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-1 xl:row-start-2 xl:mt-4 xl:flex-nowrap xl:justify-start xl:gap-1.5">
         <GameButton variant="ghost" onClick={undo} disabled={history.length === 0 || won} data-testid="undo">
           Undo
         </GameButton>
@@ -895,7 +900,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         <section
           data-testid="daily-card"
           aria-label="Today's garden"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-2 xl:flex-col xl:items-start"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-3 xl:flex-col xl:items-start"
           style={{ borderColor: INK, background: '#fff3dc', color: INK }}
         >
           <div className="min-w-0 text-sm">
@@ -933,7 +938,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
       {!isDaily && (
-      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
+      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-4" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
         <p className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
           <span className="font-bold">Garden map</span>
           <span className="text-[#7a5230]">
