@@ -66,5 +66,44 @@
     "link": "https://www.threads.com/@makhimupsi/post/Df8BRr4mxCG",
     "ref": "18026296061714053",
     "status": "posted"
+  },
+  {
+    "id": "2026-12-02#0",
+    "date": "2026-12-02",
+    "channel": "threads",
+    "at": "2026-12-02T03:20:57.159Z",
+    "url": "https://quickminigames.site/unblock?ref=threads-unblock",
+    "status": "error",
+    "error": "threads publish: 400 {\"error\":{\"message\":\"The requested resource does not exist\",\"code\":24,\"type\":\"OAuthException\",\"error_subcode\":4279009,\"is_transient\":false,\"error_user_msg\":\"The media with id 17956212978305298 cannot "
+  },
+  {
+    "id": "2026-12-02#1",
+    "date": "2026-12-02",
+    "channel": "bluesky",
+    "at": "2026-12-02T03:21:02.894Z",
+    "url": "https://quickminigames.site/2048?ref=bluesky-2048",
+    "link": "https://bsky.app/profile/piousangel.bsky.social/post/3n3nsl2m4cm2s",
+    "ref": "at://did:plc:5jko3o5kkgiskomb3ntwp4kt/app.bsky.feed.post/3n3nsl2m4cm2s",
+    "status": "posted"
+  },
+  {
+    "id": "2026-12-02#2",
+    "date": "2026-12-02",
+    "channel": "threads",
+    "at": "2026-12-02T03:21:04.803Z",
+    "url": "https://quickminigames.site/tetris?ref=threads-blocks",
+    "link": "https://www.threads.com/@makhimupsi/post/Dgbk4gADKGS",
+    "ref": "18041897159850033",
+    "status": "posted"
+  },
+  {
+    "id": "2026-12-02#3",
+    "date": "2026-12-02",
+    "channel": "bluesky",
+    "at": "2026-12-02T03:21:14.132Z",
+    "url": "https://quickminigames.site/snake?ref=bluesky-snake",
+    "link": "https://bsky.app/profile/piousangel.bsky.social/post/3n3nslfd7r72f",
+    "ref": "at://did:plc:5jko3o5kkgiskomb3ntwp4kt/app.bsky.feed.post/3n3nslfd7r72f",
+    "status": "posted"
   }
 ]
