@@ -64,6 +64,16 @@ describe('오늘 기록(새로고침으로 실수 지우기 차단)', () => {
     const done = rec({ found: [], tries: ['w', 'w', 'w'], done: true, won: false })
     expect(mergeRecord(done, rec(freshProgress()), date)).toEqual(done)
   })
+  it('리뷰 ① 지적 1: 먼저 끝난 기록은 다른 탭의 나중 기록(이긴 판)에 덮이지 않는다', () => {
+    const lost = rec({ found: [], tries: ['w', 'w', 'w'], done: true, won: false })
+    const won = rec({ found: sols, tries: Array(sols.length).fill('f'), done: true, won: true })
+    expect(mergeRecord(lost, won, date)).toEqual(lost)
+  })
+  it('리뷰 ① 지적 1: 같은 길이면 저장된 쪽을 지킨다(실수 2 → 1로 줄지 않음)', () => {
+    const stored = rec({ found: [], tries: ['w', 'w'], done: false, won: false })
+    const stale = rec({ found: [sols[0]], tries: ['w', 'f'], done: false, won: false })
+    expect(mergeRecord(stored, stale, date)).toEqual(stored)
+  })
   it('어제 기록은 오늘 판에 덮인다', () => {
     const y = rec({ found: [], tries: ['w'], done: false, won: false }, { date: '2026-12-04' })
     const t = rec(freshProgress())

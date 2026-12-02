@@ -78,8 +78,19 @@ export function parseRecord(raw: string | null): DailyRecord | null {
 
 /** 같은 날 두 기록 중 남길 것: 끝난 쪽 > 시도가 더 많은 쪽(다른 탭이 더 진행했으면 그것을 지킨다). */
 export function pickSameDay(stored: DailyRecord, next: DailyRecord): DailyRecord {
-  if (stored.done !== next.done) return stored.done ? stored : next
-  return stored.tries.length > next.tries.length ? stored : next
+  // 리뷰 ① 지적 1: 먼저 끝난 기록이 확정 — 다른 탭의 나중 기록(예: 진 판 뒤 이긴 판)이 덮지 못한다.
+  if (stored.done) return stored
+  if (next.done) return next
+  // 같은 길이면 저장된 쪽(오래된 탭이 실수 수를 줄이지 못하게)
+  return next.tries.length > stored.tries.length ? next : stored
+}
+
+/** 저장된 오늘 기록이 이 화면보다 앞서 있나(끝남, 또는 시도가 더 많음, 또는 같은 수인데 내용이 다름) — 다른 탭이 진행함. */
+export function storedIsAhead(stored: DailyRecord | null, p: Progress): boolean {
+  if (!stored) return false
+  if (stored.done && !p.done) return true
+  if (stored.tries.length !== p.tries.length) return stored.tries.length > p.tries.length
+  return stored.tries.join() !== p.tries.join() || stored.found.join() !== p.found.join()
 }
 
 /** 기록 병합 — 날짜 가장자리는 공용 mergeDailyRecord(#302·#304·#307). */
