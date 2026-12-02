@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { VINES, evalVine, solve } from './engine'
 import { dailyBoard, dailyK } from './daily'
-import { DAILY_KEY, TRIAL_BOARD, TRIAL_K, TUTORIAL_BOARD, TUTORIAL_RIGHT, TUTORIAL_WRONG, freshProgress, mergeRecord, parseRecord, playVine, resolveDay, shareText, wiltsOf, type DailyRecord, type Progress } from './play'
+import { DAILY_KEY, TRIAL_BOARD, TRIAL_BOARDS, TRIAL_K, TUTORIAL_BOARD, TUTORIAL_RIGHT, TUTORIAL_WRONG, freshProgress, mergeRecord, parseRecord, playVine, resolveDay, shareText, wiltsOf, type DailyRecord, type Progress } from './play'
 import { DAILY_POOL } from './daily'
 import { parseBoard } from './engine'
 import { gradeBoard } from './generator'
@@ -87,12 +87,14 @@ describe('공유 글(칸 위치 없음)', () => {
 
 describe('풀 밖 시범 판(답 유출 방지)', () => {
   it('시범 판·튜토리얼 판 모두 풀 364판에 없고 관문(K=3)을 통과하며, 서로 다른 판이다', () => {
-    for (const b of [TRIAL_BOARD, TUTORIAL_BOARD]) {
+    expect(TRIAL_BOARDS.length).toBeGreaterThanOrEqual(5)
+    expect(TRIAL_BOARDS[0]).toBe(TRIAL_BOARD)
+    expect(new Set(TRIAL_BOARDS.map((b) => parseBoard(b).tags.map((t) => t.op + t.n).join())).size).toBe(TRIAL_BOARDS.length)
+    for (const b of [...TRIAL_BOARDS, TUTORIAL_BOARD]) {
       expect(DAILY_POOL).not.toContain(b)
       expect(gradeBoard(parseBoard(b), TRIAL_K)).toBeNull()
     }
-    expect(TUTORIAL_BOARD).not.toBe(TRIAL_BOARD)
-    expect(parseBoard(TUTORIAL_BOARD).tags).not.toEqual(parseBoard(TRIAL_BOARD).tags)
+    for (const b of TRIAL_BOARDS) expect(parseBoard(TUTORIAL_BOARD).tags).not.toEqual(parseBoard(b).tags)
   })
   it('튜토리얼: 정답 예시는 해, 오답 예시는 해가 아니고 겹치는 화분이 없다', () => {
     const t = parseBoard(TUTORIAL_BOARD)

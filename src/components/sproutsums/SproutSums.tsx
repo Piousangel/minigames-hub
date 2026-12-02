@@ -14,7 +14,7 @@ import { DAILY_EPOCH, dailyBoard, dailyDifficulty, dailyIndex, dailyK, dailyNumb
 import {
   DAILY_KEY,
   STREAK_KEY,
-  TRIAL_BOARD,
+  TRIAL_BOARDS,
   TRIAL_K,
   TUTORIAL_BOARD,
   TUTORIAL_KEY,
@@ -47,7 +47,7 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 
 const SLUG = 'sprout-sums'
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
-const TRIAL = parseBoard(TRIAL_BOARD)
+const TRIALS = TRIAL_BOARDS.map(parseBoard)
 const TUTORIAL = parseBoard(TUTORIAL_BOARD)
 const EPOCH_MS = Date.parse(`${DAILY_EPOCH}T00:00:00Z`)
 
@@ -148,6 +148,8 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const [clock, setClock] = useState('')
   const [shareMsg, setShareMsg] = useState<string | null>(null)
   const [focusMiss, setFocusMiss] = useState<number | null>(0)
+  const [trialIdx, setTrialIdx] = useState(0)
+  const orderTold = useRef(false)
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
   const dragging = useRef(false)
@@ -178,14 +180,14 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const open = date !== null && (choice?.trial || choice?.override || isDailyOpen(date))
   const game = useMemo(() => {
     if (!choice || !date) return null
-    if (choice.trial) return { board: TRIAL, k: TRIAL_K, label: 'Trial garden', difficulty: 'Medium' as const }
+    if (choice.trial) return { board: TRIALS[trialIdx % TRIALS.length], k: TRIAL_K, label: `Trial garden ${(trialIdx % TRIALS.length) + 1} of ${TRIALS.length}`, difficulty: 'Medium' as const }
     return {
       board: dailyBoard(date),
       k: dailyK(date),
       label: `Garden #${dailyNumber(date)} · ${WEEKDAYS[weekdayAt(dailyIndex(date))]}${choice.override ? ' · test day' : ''}`,
       difficulty: dailyDifficulty(date),
     }
-  }, [choice, date])
+  }, [choice, date, trialIdx])
   const solutions = useMemo(() => (game ? solve(game.board) : []), [game])
 
   // 카운트다운: 열리기 전 화면 · 결과 시트
@@ -258,7 +260,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
       } else if (verdict.kind === 'found') {
         play('match')
         const left = game.k - next.found.length
-        setFlash({ kind: 'good', text: left ? `It sprouts! ${left} more to find.` : 'Every vine found!' })
+        setFlash({ kind: 'good', text: left ? `It sprouts! ${left} more to find.` : wiltsOf(next) ? 'Every vine found!' : 'Full bloom — not a leaf lost!' })
         if (real) sendHit(SLUG, 'sprout_found')
       } else {
         play('mismatch')
@@ -313,6 +315,11 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
       setSel(next)
       setFlash(null)
       play('move', { pitch: 1 + next.length * 0.18 })
+      // 계산 순서 안내(4조: 계산 순서가 직관적이지 않음) — 위·왼쪽 화분을 나중에 고르면 배지 번호가 바뀐다는 것을 한 번 말해 준다
+      if (next.length < 3 && cur.length > 0 && k < Math.max(...cur) && !orderTold.current) {
+        orderTold.current = true
+        setFlash({ kind: 'info', text: 'Numbers = water order: top pots first.' })
+      }
       if (next.length === 3) submit(next)
     },
     [game, progress.done, play, submit],
@@ -333,6 +340,9 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   }
 
   const replayTrial = () => {
+    setTrialIdx((i) => (i + 1) % TRIALS.length)
+    setLast(null)
+    setFocusMiss(0)
     setProgress(freshProgress())
     setStartMs(null)
     setEndMs(null)
@@ -548,9 +558,11 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
         {flash?.text ??
           (progress.done
             ? progress.won
-              ? 'Full bloom — every vine found!'
+              ? wilts
+                ? `Every vine found — ${wilts} ${wilts === 1 ? 'leaf' : 'leaves'} lost.`
+                : 'Full bloom — every vine found, not a leaf lost!'
               : `${mode === 'daily' ? 'The garden rests today.' : 'Out of leaves.'} Tap A, B or C to see each vine you missed.`
-            : `Find ${left} more ${left === 1 ? 'vine' : 'vines'} that ${left === 1 ? 'makes' : 'make'} ${board.target}.`)}
+            : `Find ${left}${progress.found.length ? ' more' : ''} ${left === 1 ? 'vine' : 'vines'} that ${left === 1 ? 'makes' : 'make'} ${board.target}.`)}
       </p>
       <div className="mt-1 flex min-h-11 flex-wrap justify-center gap-2">
         {!progress.done && (
@@ -824,9 +836,14 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
       <span className="flex items-center gap-1 rounded-full px-2 py-0.5" style={{ background: INK, color: PAPER }}>
         <DropIcon /> {start}
       </span>
-      {cells.length === 0 && (
-        <span className="text-[15px] font-bold" style={{ color: '#a07a52' }}>
-          {done ? '' : 'pick 3 touching pots · water runs top → bottom'}
+      {cells.length === 0 && !done && (
+        <span className="flex flex-col text-left text-[14px] font-bold leading-snug" style={{ color: INK_SOFT }} data-testid="sprout-calc-help">
+          <span>
+            Tap <b style={{ color: INK }}>3 pots that touch</b> (sides meet)
+          </span>
+          <span>
+            Water runs <b style={{ color: INK }}>top ↓ bottom</b>, left → right
+          </span>
         </span>
       )}
       {cells.map((c, i) => {
@@ -989,13 +1006,13 @@ function Tutorial({ onClose }: { onClose: () => void }) {
         <li className="flex gap-2">
           <Num n={1} />
           <span>
-            Tap <b>3 pots that touch</b> — a line, a bend or a triangle.
+            Tap <b>3 pots that touch</b> (their sides meet) — a line, a bend or a triangle. While you pick, the pots you can reach stay bright.
           </span>
         </li>
         <li className="flex gap-2">
           <Num n={2} />
           <span>
-            Whatever order you tap, the water always runs <b>top to bottom, left to right</b>.
+            Whatever order you tap, the water always runs <b>top to bottom, left to right</b> — the badges 1·2·3 show that order.
           </span>
         </li>
         <li className="flex gap-2">
@@ -1048,7 +1065,7 @@ function ResultSheet(p: {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={p.won ? '/art/mallang-wave.webp' : '/art/mallang-sleepy.webp'} alt="" width={80} height={80} className="mt-1 h-20 w-20" />
         <p className="mt-1 text-[26px] font-black leading-tight" data-testid="sprout-result-title">
-          {p.won ? 'Full bloom!' : daily ? 'The garden rests today' : 'Out of leaves'}
+          {p.won ? (wilts ? 'Garden in bloom!' : 'Full bloom!') : daily ? 'The garden rests today' : 'Out of leaves'}
         </p>
         <div className="mt-2 flex items-center gap-1.5" aria-label={`${p.found} of ${p.k} vines found`}>
           {Array.from({ length: p.k }, (_, i) => (
@@ -1081,7 +1098,7 @@ function ResultSheet(p: {
           )}
           {p.onReplay && (
             <button type="button" className={BTN_MAIN} onClick={p.onReplay} data-testid="sprout-replay">
-              Play the trial again
+              Next trial garden
             </button>
           )}
           <button type="button" className="min-h-11 text-[15px] font-extrabold underline underline-offset-4" style={{ color: INK }} onClick={p.onClose}>
@@ -1093,7 +1110,7 @@ function ResultSheet(p: {
         </p>
         {!daily && (
           <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }}>
-            Trial garden — replay any time. Dailies start Dec 5, with streaks and sharing.
+            Trial gardens — {TRIALS.length} to practise on. Dailies start Dec 5, with streaks and sharing.
           </p>
         )}
         <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }} data-testid="sprout-next">

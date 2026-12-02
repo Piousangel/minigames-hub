@@ -92,9 +92,17 @@ export function progressOn(rec: DailyRecord | null, date: string): DailyRecord |
   return rec && rec.date === date ? rec : null
 }
 
-// -- 풀 밖 판 2개(데일리 답 유출 금지, D-1202-19 4·7) — 둘 다 'sprout-sums:trial' 시드로 뽑은 K=3 판, 풀에 없고 관문 통과(play.test) ----
+// -- 풀 밖 판(데일리 답 유출 금지, D-1202-19 4·7) — 둘 다 'sprout-sums:trial' 시드로 뽑은 K=3 판, 풀에 없고 관문 통과(play.test) ----
 // 시범 판: /tools ?trial로 해 보는 판(시안·마케팅 장면도 이 판).
-export const TRIAL_BOARD = '8|x6/6+3/6x8-4+7+6x5x2|14'
+// 시범 판은 5개(4조 혹평: 하나뿐이라 다시 하면 답을 안다) — 'Next trial garden'으로 차례로 돈다. 0번이 시안·캡처 판.
+export const TRIAL_BOARDS: readonly string[] = [
+  '8|x6/6+3/6x8-4+7+6x5x2|14',
+  '7|+2+1/1x9+3-1x2-2x8/7|10',
+  '6|+8-8+6/9+7-5+9/8-1+6|13',
+  '2|-1+4+6-1/1+8-3x7+7/5|13',
+  '1|+1x9/8-2+9-4x3/1+3+5|14',
+]
+export const TRIAL_BOARD = TRIAL_BOARDS[0]
 export const TRIAL_K = 3
 // 튜토리얼 예시 판: 시범 판과 다른 판이라 예시를 따라 해도 실제로 할 판의 답·오답이 새지 않는다(새 reviewer 혹평 [치명]).
 // 정답 예시 0-4-7: 9 ×4 ÷3 −2 = 10. 오답 예시 2-6-9(겹치는 칸 없음): 9 +3 −2 … ≠ 10.

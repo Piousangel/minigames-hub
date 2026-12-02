@@ -67,7 +67,7 @@ describe('SproutSums 화면', () => {
     expect(write.mock.calls[0][0]).toMatch(/^Sprout Sums #1 🌼\n🌸🌸🌸🌸 · 0 wilts .*\nhttps:\/\/.*\/sprout-sums\?ref=share-native$/s)
   })
 
-  it('시범 판(/tools ?trial): 결과에 연속·공유 없이 \'Play the trial again\'', () => {
+  it('시범 판(/tools ?trial): 결과에 연속·공유 없이 \'Next trial garden\'', () => {
     mount('?trial', true)
     expect(screen.getByTestId('sprout-label').textContent).toMatch(/Trial garden/)
     for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
@@ -79,6 +79,40 @@ describe('SproutSums 화면', () => {
     fireEvent.click(screen.getByTestId('sprout-replay'))
     expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Medium · 3 to find · 3 left')
     expect(localStorage.getItem(DAILY_KEY)).toBeNull()
+  })
+
+  it('4조 지적: 시작 문구에 more가 없고, 하나 찾은 뒤에만 more가 붙는다', () => {
+    mount()
+    expect(screen.getByTestId('sprout-flash').textContent).toBe(`Find ${sols.length} vines that make ${board.target}.`)
+    tap(VINES[sols[0]])
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(screen.getByTestId('sprout-flash').textContent).toMatch(/more/)
+  })
+
+  it('4조 지적: 실수가 있으면 Full bloom이 아니다(실수 0일 때만)', () => {
+    mount()
+    tap(VINES[wrong[0]])
+    for (const v of sols) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.getByTestId('sprout-result-title').textContent).toBe('Garden in bloom!')
+    expect(screen.getByTestId('sprout-flash').textContent).not.toMatch(/Full bloom/)
+  })
+
+  it('4조 지적: 시범 판이 여러 개 — 다음 시범 판은 다른 화단이다', () => {
+    mount('?trial', true)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Trial garden 1 of 5')
+    for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    const firstTag = screen.getByTestId('sprout-pot-0').textContent
+    fireEvent.click(screen.getByTestId('sprout-replay'))
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Trial garden 2 of 5')
+    expect(screen.getByTestId('sprout-pot-0').textContent).not.toBe(firstTag)
   })
 
   it('실수 3번이면 끝나고 놓친 덩굴을 보여 준다(화분 누르기 막힘)', () => {
