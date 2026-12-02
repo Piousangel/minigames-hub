@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { VINES, solve } from '@/lib/games/sproutsums/engine'
 import { dailyBoard } from '@/lib/games/sproutsums/daily'
 import { DAILY_KEY, STREAK_KEY, TUTORIAL_KEY } from '@/lib/games/sproutsums/play'
-import { SproutSums, missedHint } from './SproutSums'
+import { SproutSums, missedHint, partialSteps } from './SproutSums'
 
 const hits: string[] = []
 vi.mock('@/lib/hit', () => ({ sendHit: (_s: string, e: string) => hits.push(e), visitorId: () => 'v' }))
@@ -215,5 +215,65 @@ describe('SproutSums 화면', () => {
     })
     const keys = Object.keys(localStorage)
     expect(keys.filter((k) => /streak|stats:sprout|garden:done/.test(k))).toEqual([])
+  })
+
+  it('리뷰 ② 지적 1: 두 탭 — 오래된 탭의 오답은 저장된 실수를 줄이지 못하고, 한 날에 승·패가 둘 다 기록되지 않는다', () => {
+    window.history.replaceState(null, '', '/x')
+    const A = render(<SproutSums />)
+    const B = render(<SproutSums />)
+    const tapIn = (r: ReturnType<typeof render>, cells: readonly number[]) => {
+      for (const c of cells) fireEvent.pointerDown(within(r.container).getByTestId(`sprout-pot-${c}`))
+      act(() => {
+        vi.advanceTimersByTime(1500)
+      })
+    }
+    tapIn(A, VINES[wrong[0]]) // A: 오답 1 (저장 [w])
+    tapIn(B, VINES[wrong[1]]) // B는 화면 [] — 재읽기로 [w]를 채택하고 이 판정은 버림
+    tapIn(A, VINES[wrong[2]]) // A: [w,w]
+    tapIn(B, VINES[wrong[3]]) // B 화면 [w] < 저장 [w,w] → 채택, 판정 버림
+    tapIn(B, VINES[wrong[4]]) // B: [w,w,w] → 끝(짐)
+    expect(JSON.parse(localStorage.getItem(DAILY_KEY)!).tries).toEqual(['w', 'w', 'w'])
+    // 진 뒤 A에서 정답을 그어도 이긴 판이 되지 않고 결과 기록은 하루 1번
+    for (const v of sols) tapIn(A, VINES[v])
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY)!)
+    expect([saved.won, saved.done]).toEqual([false, true])
+    const stats = JSON.parse(localStorage.getItem('stats:sprout-sums') ?? '{}')
+    expect(stats.plays).toBe(1)
+    expect(stats.wins ?? 0).toBe(0)
+  })
+
+  it('리뷰 ② 지적 2: ÷가 나누어떨어지지 않는 길을 고르면 3번째 화분 전에 알려 준다(잎은 그대로)', () => {
+    // ÷가 있는 테스트 날 판에서 '두 화분까지 고른 순간 ÷가 안 나눠지는' 화분 쌍을 엔진으로 찾는다
+    let found: { day: string; pair: number[] } | null = null
+    for (const day of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12']) {
+      const b = dailyBoard(day)
+      for (const v of VINES)
+        for (const two of [[v[0], v[1]], [v[0], v[2]], [v[1], v[2]]])
+          if (!found && partialSteps(b.start, b.tags, two).steps.length < 2) found = { day, pair: two }
+    }
+    expect(found).not.toBeNull()
+    mount(`?day=${found!.day}`, true)
+    for (const c of found!.pair) fireEvent.pointerDown(screen.getByTestId(`sprout-pot-${c}`))
+    expect(screen.getByTestId('sprout-flash').textContent).toMatch(/divides evenly/)
+    expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('0 of 3 leaves wilted')
+  })
+
+  it('리뷰 ② 지적 3: 결과 시트를 연 채 자정이 지나면 새 판 안내', () => {
+    mount()
+    for (const v of sols) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.queryByTestId('sprout-new-day')).toBeNull()
+    act(() => {
+      vi.setSystemTime(new Date('2026-12-06T00:00:05Z'))
+      vi.advanceTimersByTime(1500)
+    })
+    expect(screen.getByTestId('sprout-new-day').textContent).toMatch(/new garden is ready/i)
+  })
+
+  it('리뷰 ② 지적 6: 첫 연습 판(쉬운 판)은 Easy로 보인다', () => {
+    mount('?trial', true)
+    expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Easy · find 3')
   })
 })
