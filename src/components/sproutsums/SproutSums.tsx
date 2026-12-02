@@ -97,6 +97,13 @@ function untilLabel(ms: number): string {
   return s >= 86_400 ? `${Math.floor(s / 86_400)}d ${Math.floor((s % 86_400) / 3600)}h` : formatHMS(s)
 }
 
+/** 놓친 덩굴 수에 맞춘 안내(6조: 2개인데 'A, B or C'). */
+export function missedHint(n: number): string {
+  if (n <= 1) return 'The vine you missed is shown on the bed.'
+  const letters = MISS_LETTERS.slice(0, n)
+  return `Tap ${letters.slice(0, -1).join(', ')} or ${letters[letters.length - 1]} to see each vine you missed.`
+}
+
 function kDifficulty(k: number): 'Easy' | 'Medium' | 'Hard' {
   return k <= 2 ? 'Easy' : k === 3 ? 'Medium' : 'Hard'
 }
@@ -499,11 +506,11 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
           {Array.from({ length: k }, (_, i) => (
             <span
               key={i}
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
               style={{ background: i < progress.found.length ? '#cfe8b8' : 'transparent', opacity: i < progress.found.length ? 1 : 0.5, filter: i < progress.found.length ? undefined : 'grayscale(1)', outline: i < progress.found.length ? undefined : `1.5px dashed ${INK}`, outlineOffset: -2 }}
               aria-hidden="true"
             >
-              <FlowerIcon size={i < progress.found.length ? 25 : 23} />
+              <FlowerIcon size={i < progress.found.length ? 22 : 20} />
             </span>
           ))}
         </div>
@@ -512,7 +519,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
             Leaves {MAX_WILTS - wilts}/{MAX_WILTS}
           </span>
           {Array.from({ length: MAX_WILTS }, (_, i) => (
-            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={21} />
+            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={18} />
           ))}
         </div>
       </div>
@@ -577,7 +584,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
               ? wilts === 0
                 ? 'Full bloom — every vine, no leaves lost!'
                 : 'Every vine found!'
-              : `${mode === 'daily' ? 'The garden rests today.' : 'Out of leaves.'} Tap A, B or C to see each vine you missed.`
+              : `${mode === 'daily' ? 'The garden rests today.' : 'Out of leaves.'} ${missedHint(missing.length)}`
             : progress.found.length === 0
               ? `Find ${k} ${k === 1 ? 'vine' : 'vines'} that make ${board.target}.`
               : `${left} more ${left === 1 ? 'vine' : 'vines'} to find.`)}

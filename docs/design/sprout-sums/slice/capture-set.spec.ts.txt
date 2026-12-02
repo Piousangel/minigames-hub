@@ -61,6 +61,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
     await shot('Step 3: short rules summary, then "Start planting".')
     await page.getByTestId('sprout-tutorial-ok').click()
     await shot('The practice garden (not today’s daily) before any tap.')
+    // 6조 버그: 잎 HUD가 카드 안에 들어가야 한다
+    const hud = (await page.getByTestId('sprout-wilts').boundingBox())!
+    const card = (await page.getByTestId('sprout-sums').boundingBox())!
+    expect(hud.x + hud.width).toBeLessThanOrEqual(card.x + card.width - 8)
     await down(page, SOL[0][0]); await down(page, SOL[0][1])
     overlaps.push((await noOverlap(page)).hits)
     await shot('Tapped 2 touching pots — touching neighbours stay bright, others fade.')

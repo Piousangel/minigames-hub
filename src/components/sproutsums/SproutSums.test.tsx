@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { VINES, solve } from '@/lib/games/sproutsums/engine'
 import { dailyBoard } from '@/lib/games/sproutsums/daily'
 import { DAILY_KEY, STREAK_KEY, TUTORIAL_KEY } from '@/lib/games/sproutsums/play'
-import { SproutSums } from './SproutSums'
+import { SproutSums, missedHint } from './SproutSums'
 
 const hits: string[] = []
 vi.mock('@/lib/hit', () => ({ sendHit: (_s: string, e: string) => hits.push(e), visitorId: () => 'v' }))
@@ -166,5 +166,11 @@ describe('SproutSums 화면', () => {
     fireEvent.click(screen.getByTestId('sprout-tutorial-next'))
     fireEvent.click(screen.getByTestId('sprout-tutorial-ok'))
     expect(localStorage.getItem(TUTORIAL_KEY)).toBe('1')
+  })
+
+  it('6조 버그: 놓친 덩굴 수에 맞춘 안내 문구', () => {
+    expect(missedHint(1)).toBe('The vine you missed is shown on the bed.')
+    expect(missedHint(2)).toBe('Tap A or B to see each vine you missed.')
+    expect(missedHint(3)).toBe('Tap A, B or C to see each vine you missed.')
   })
 })
