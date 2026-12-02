@@ -21,6 +21,7 @@ import { guide as guideClusters } from './guides/clusters'
 import { guide as guideOverfold } from './guides/overfold'
 import { guide as guidePrismbox } from './guides/prismbox'
 import { guide as guideTetris } from './guides/tetris'
+import { guide as guideFenceGarden } from './guides/fence-garden'
 
 // 새 공략/기사는 여기에 등록해야 /guides·sitemap·게임 페이지 링크에 나타난다.
 export const GUIDES: GameGuide[] = [
@@ -40,6 +41,7 @@ export const GUIDES: GameGuide[] = [
   guidePrismbox,
   guideTetris,
   guideBattleship,
+  guideFenceGarden,
 ]
 
 export const ARTICLES: Article[] = [
