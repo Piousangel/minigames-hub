@@ -129,7 +129,7 @@ for (const vp of VPS) {
     await ctx.close()
   })
 
-  test(`unblock ${vp.width}: 크림 종이 판 — 강조 숫자(MOVES·PAR·Solved·연속) 대비 ≥ 4.5:1·가로 넘침 0 (#360)`, async ({ browser }) => {
+  test(`unblock ${vp.width}: 크림 종이 판 — 강조 숫자(MOVES·PAR·Solved·연속)·강조 버튼 글자 대비 ≥ 4.5:1·가로 넘침 0 (#360)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
     const page = await ctx.newPage()
     await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'))
@@ -142,7 +142,15 @@ for (const vp of VPS) {
     await expect(page.getByTestId('target-block')).toBeVisible()
     const measure = () =>
       page.evaluate(() => {
-        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number)
+        // 계산된 색은 oklab()·color-mix 결과로 올 수 있다 → 캔버스 1px에 칠해 sRGB(0~255)+알파로 읽는다
+        const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+        const rgb = (c: string) => {
+          cv.clearRect(0, 0, 1, 1)
+          cv.fillStyle = c
+          cv.fillRect(0, 0, 1, 1)
+          const [r, g, b, a] = cv.getImageData(0, 0, 1, 1).data
+          return [r, g, b, a / 255]
+        }
         const lum = ([r, g, b]: number[]) => {
           const f = (v: number) => {
             const x = v / 255
@@ -158,8 +166,8 @@ for (const vp of VPS) {
         const bgOf = (el: Element): number[][] => {
           for (let e: Element | null = el; e; e = e.parentElement) {
             const c = rgb(getComputedStyle(e).backgroundColor)
-            const a = c.length === 4 ? c[3] : 1
-            if (c.length >= 3 && a > 0) {
+            const a = c[3]
+            if (a > 0) {
               if (a >= 0.99) return [c.slice(0, 3)]
               return [
                 [255, 230, 204],
@@ -172,16 +180,24 @@ for (const vp of VPS) {
             [255, 250, 240],
           ]
         }
-        return ['moves', 'par', 'solved', 'best-moves', 'streak']
+        const nums = ['moves', 'par', 'solved', 'best-moves', 'streak']
           .map((id) => document.querySelector(`[data-testid="${id}"]`))
           .filter((el): el is Element => !!el)
           .map((el) => ({
             id: el.getAttribute('data-testid'),
             ratio: Math.min(...bgOf(el).map((bg) => ratio(rgb(getComputedStyle(el).color), bg))),
           }))
+        // 강조색을 바탕으로 칠한 버튼(Reset·Next·Play 등): 글자 ↔ 버튼 바탕
+        const buttons = [...document.querySelectorAll('[data-garden-board] .bg-accent')]
+          .filter((el) => (el as HTMLElement).offsetParent !== null)
+          .map((el) => ({
+            id: `button ${(el.textContent ?? '').trim()}`,
+            ratio: ratio(rgb(getComputedStyle(el).color), rgb(getComputedStyle(el).backgroundColor)),
+          }))
+        return [...nums, ...buttons]
       })
     const levels = await measure()
-    expect(levels.map((x) => x.id)).toEqual(expect.arrayContaining(['moves', 'par', 'solved']))
+    expect(levels.map((x) => x.id)).toEqual(expect.arrayContaining(['moves', 'par', 'solved', 'button Reset']))
     for (const x of levels) expect(x.ratio, `${x.id} 대비`).toBeGreaterThanOrEqual(4.5)
     await page.getByTestId('daily-toggle').click()
     await expect(page.getByTestId('streak')).toBeVisible()

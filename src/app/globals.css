@@ -1466,6 +1466,12 @@ main[data-world='garden'] [data-garden-board='paper'] {
     border-block: 3px solid var(--garden-ink);
   }
 }
+/* 종이 판의 --accent는 coral 글자색(#b3431f, GamePageLayout 인라인 — #360). 그 색을 바탕으로 칠하는 강조 버튼(GameButton accent:
+   bg-accent + text-stone-900 = 2.7:1)은 글자를 크림으로(5.11:1), 네온 호박빛 글로우는 ink 그림자로. */
+main[data-world='garden'] [data-garden-board='paper'] .bg-accent {
+  color: var(--garden-cream);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--garden-ink) 55%, transparent);
+}
 
 /* 제목·섹션 머리: Fraunces + ink, 글로우 없음 */
 main[data-world='garden'] .garden-page-title {
