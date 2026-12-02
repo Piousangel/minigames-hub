@@ -75,6 +75,12 @@ const clearedLine = (list: Attempt[]): number[][] | null => {
   return won.length ? (won.reduce((b, a) => (a.score > b.score ? a : b)).line ?? null) : null
 }
 
+/** 마지막 시도가 실패면 그 선(1차 힌트의 ✕ 복원용). */
+const lastFailLineOf = (list: Attempt[]): number[][] | null => {
+  const a = list[list.length - 1]
+  return a && a.outcome !== 'nest' ? (a.line ?? null) : null
+}
+
 const failStreakOf = (list: Attempt[]): number => {
   let n = 0
   for (let i = list.length - 1; i >= 0 && list[i].outcome !== 'nest'; i--) n++
@@ -221,7 +227,14 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         </div>
         {mode === 'daily' && (
           <p className="text-sm text-fg-muted" aria-live="polite">
-            {dailyOver(seen) ? (clearedCount(seen) === TOTAL ? 'All stages cleared!' : 'Done for today') : `${shownLeft} ${shownLeft === 1 ? 'try' : 'tries'} left`}
+            {dailyOver(seen)
+              ? clearedCount(seen) === TOTAL
+                ? 'All stages cleared!'
+                : 'Done for today'
+              : // 깬 단계에 남은 시도 수를 보여 주면 '다음 단계도 1번 남았다'로 읽힌다(#338 지적) → 깼다고만 말한다. 다음 단계는 3번으로 새로 시작
+                stageState(seen, view) === 'cleared'
+                ? `Stage ${view + 1} cleared ✓`
+                : `${shownLeft} ${shownLeft === 1 ? 'try' : 'tries'} left`}
           </p>
         )}
       </div>
@@ -238,6 +251,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         onRunEnd={() => setSettled(true)}
         memoryLine={mode === 'daily' && view > 0 ? clearedLine(progress[view - 1] ?? []) : null}
         initialFailStreak={mode === 'daily' ? failStreakOf(progress[view] ?? []) : 0}
+        lastFailLine={mode === 'daily' ? lastFailLineOf(progress[view] ?? []) : null}
         devTools={false}
       />
 

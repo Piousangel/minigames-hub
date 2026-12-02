@@ -22,17 +22,12 @@ import { recordFinish } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { GatePanel, PauseButton } from '@/components/game-shell/GatePanel'
 import { useGameGate, type GatePhase } from '@/lib/useGameGate'
+import { PIECE_FLOWER, bloomPitch, harvest, nextBloom, nextGoal } from '@/lib/games/tetris/garden'
+import { GardenStageGlyph } from './Garden2048Art'
 
-// 조각 id(1..7) → 색상. 위쪽 하이라이트 + 아래쪽 그림자로 입체감.
-const PIECE_STYLE: Record<number, string> = {
-  1: 'bg-cyan-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // I
-  2: 'bg-yellow-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // O
-  3: 'bg-purple-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // T
-  4: 'bg-green-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // S
-  5: 'bg-red-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // Z
-  6: 'bg-blue-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // J
-  7: 'bg-orange-400 shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.28)]', // L
-}
+// 조각 id(1..7) → 정원 꽃 7종(#339). 색·손그림 무늬·잉크 테두리는 globals.css `.tetris-p1`~`.tetris-p7` 한 곳
+// (색만으로 가르지 않게 종류마다 무늬가 다르다). 이름은 PIECE_FLOWER.
+const pieceClass = (id: number) => `tetris-cell tetris-p${id}`
 
 type CellView = { id: number; ghost?: boolean; lock?: boolean }
 
@@ -99,6 +94,12 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const newBestRef = useRef(false)
   const [newBest, setNewBest] = useState(false)
   const [flashKey, setFlashKey] = useState(0) // 라인 클리어 화면 연출 트리거
+  // 정원 테트리스(#339): 이어 지우기 사슬 — 고정 때 줄을 지우면 지운 줄 수만큼 오르고, 줄 없이 고정하면 0.
+  // 점수·속도·저장과 무관한 표시·음 전용(엔진 그대로, 새 저장 키 0).
+  const bloomRef = useRef(0)
+  const longestRef = useRef(0)
+  const lockedRef = useRef<TetrisState['lastLockedCells'] | null>(null)
+  const [bloom, setBloom] = useState({ n: 0, longest: 0 })
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -124,6 +125,10 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
     setState(s)
     newBestRef.current = false
     setNewBest(false)
+    bloomRef.current = 0
+    longestRef.current = 0
+    lockedRef.current = null
+    setBloom({ n: 0, longest: 0 })
   }, [])
 
   // Play again·New Game은 게이트를 다시 거치지 않는다.
@@ -164,11 +169,20 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const prevOver = useRef(false)
   useEffect(() => {
     if (!state) return
-    if (state.lastClearedCount > 0) {
-      play('merge')
-      setFlashKey((k) => k + 1)
-    } else if (state.lastLockedCells.length > 0) {
-      play('move')
+    // 고정은 lastLockedCells 배열이 새로 생길 때 한 번만 센다(같은 상태로 effect가 다시 돌아도 사슬이 두 번 오르지 않게).
+    const locked = state.lastLockedCells.length > 0 && state.lastLockedCells !== lockedRef.current
+    if (locked) {
+      lockedRef.current = state.lastLockedCells
+      bloomRef.current = nextBloom(bloomRef.current, state.lastClearedCount)
+      longestRef.current = Math.max(longestRef.current, bloomRef.current)
+      setBloom({ n: bloomRef.current, longest: longestRef.current })
+      if (state.lastClearedCount > 0) {
+        // 이어 지우면 장조 5음 음계로 한 단계씩(상한 한 옥타브), 끊기면 처음 음
+        play('merge', { pitch: bloomPitch(bloomRef.current) })
+        setFlashKey((k) => k + 1)
+      } else {
+        play('move')
+      }
     }
     if (state.over && !prevOver.current) {
       // 이 effect는 위의 best 갱신 effect보다 뒤에 선언돼 있어 플래그가 이미 서 있다.
@@ -281,13 +295,26 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={hint}
+      hint={
+        bloom.n >= 2 && !state.over ? (
+          <span
+            key={bloom.n}
+            data-testid="tetris-bloom"
+            className={`tetris-bloom inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
+          >
+            <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
+            Bloom ×{bloom.n}
+          </span>
+        ) : (
+          hint
+        )
+      }
       compactHeader
     >
       <div className="flex items-start justify-center gap-3">
         {/* 보드 */}
         <div
-          className="anim-board-in relative rounded-xl bg-surface p-2"
+          className="tetris-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-1.5 shadow-garden-island"
           // 키 작은 폰(360×740)에서 조작 버튼까지 첫 화면에 들게 높이로도 줄인다(판 높이 ≈ 폭×2). 180px 아래로는 줄이지 않는다.
           style={{ width: 'min(60vw, 260px, max(180px, calc(50svh - 166px)))' }}
           data-testid="tetris-board"
@@ -299,16 +326,17 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
           >
             {cells.map((cell, i) => {
               if (cell.id === 0) {
-                return <div key={i} className="rounded-[2px] bg-white/[0.035]" />
+                return <div key={i} className="tetris-hole rounded-[2px]" />
               }
               if (cell.ghost) {
-                return <div key={i} className="rounded-[2px] border border-white/25 bg-white/[0.06]" />
+                // 고스트 = 씨앗 자리(점선) — 착지 미리보기
+                return <div key={i} className="tetris-ghost rounded-[2px]" />
               }
-              const style = PIECE_STYLE[cell.id]
               return (
                 <div
                   key={i}
-                  className={`rounded-[2px] ${style} ${cell.lock && !reduced ? 'anim-pop' : ''}`}
+                  data-piece={PIECE_FLOWER[cell.id]}
+                  className={`rounded-[3px] ${pieceClass(cell.id)} ${cell.lock && !reduced ? 'anim-pop' : ''}`}
                 />
               )
             })}
@@ -338,6 +366,10 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
                 <p className="text-fg-muted">
                   Score: {state.score} · Best: {best}
                 </p>
+                <TetrisHarvest lines={state.lines} longest={bloom.longest} />
+                <p data-testid="tetris-next-goal" className="text-sm font-bold tabular-nums text-accent">
+                  {nextGoal({ score: state.score, best, lines: state.lines, newBest })}
+                </p>
                 <GameButton onClick={restart} className="px-4 py-2">
                   Play again
                 </GameButton>
@@ -354,7 +386,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
               {preview.map((v, i) => (
                 <div
                   key={i}
-                  className={`aspect-square rounded-[2px] ${v ? PIECE_STYLE[v] : 'bg-white/[0.04]'}`}
+                  className={`aspect-square rounded-[2px] ${v ? pieceClass(v) : 'bg-white/[0.04]'}`}
                 />
               ))}
             </div>
@@ -379,6 +411,35 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
         <TouchButton phase={gate.phase} label="⤓" aria="Hard drop" onPress={doHardDrop} />
       </div>
     </GameShell>
+  )
+}
+
+/**
+ * 결과 '이번 판 꽃밭'(#339): 지운 줄 하나마다 꽃 한 송이(상한 HARVEST_CAP, 넘으면 +N) + 가장 길게 이어 지운 사슬.
+ * 이번 판 상태만 읽는다(새 저장 키 0).
+ */
+function TetrisHarvest({ lines, longest }: { lines: number; longest: number }) {
+  const { shown, extra } = harvest(lines)
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div
+        data-testid="tetris-harvest"
+        role="img"
+        aria-label={lines > 0 ? `Your garden: ${lines} ${lines === 1 ? 'flower' : 'flowers'}, one per line cleared` : 'No flowers yet — clear a line to grow one'}
+        className="tetris-harvest flex min-h-7 max-w-60 flex-wrap items-center justify-center gap-0.5 rounded-lg border-2 px-1.5 py-1"
+      >
+        {Array.from({ length: shown }, (_, i) => (
+          <span key={i} data-flower="" className="inline-flex">
+            <GardenStageGlyph stage="flower" className="h-4 w-4" />
+          </span>
+        ))}
+        {extra > 0 && <span className="ml-0.5 text-xs font-bold tabular-nums text-garden-ink">+{extra}</span>}
+        {shown === 0 && <span className="text-xs font-bold text-garden-ink">Clear a line to grow a flower</span>}
+      </div>
+      <p data-testid="tetris-longest" className="text-sm font-bold tabular-nums text-fg-muted">
+        {lines} {lines === 1 ? 'line' : 'lines'} · Longest bloom ×{longest}
+      </p>
+    </div>
   )
 }
 

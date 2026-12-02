@@ -1,0 +1,15 @@
+{
+  "posts": [
+    {
+      "channel": "threads",
+      "text": "Falling Blocks(떨어지는 블록 줄 지우기)가 정원으로 바뀌었어요.\n판은 흙 화단이고, 블록 일곱 종류가 꽃 일곱 종류예요. 꽃마다 무늬가 달라서 색을 안 봐도 구분돼요.\n줄을 여러 개 한꺼번에, 또는 이어서 지우면 소리가 한 단계씩 올라가고 Bloom ×N이 떠요.\n게임이 끝나면 지운 줄 하나가 꽃 한 송이인 이번 판 꽃밭을 보여 줘요. 점수와 속도는 그대로예요.\n오늘은 꽃 몇 송이 피우셨어요? #퍼즐게임",
+      "url": "https://quickminigames.site/tetris?ref=threads-blocks",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/falling-blocks-result.jpg",
+          "alt": "Falling Blocks 정원 결과 화면: 흙 화단 판 위로 'New best!', 지운 줄 8개만큼 핀 꽃 8송이, '8 lines · Longest bloom ×3'"
+        }
+      ]
+    }
+  ]
+}
