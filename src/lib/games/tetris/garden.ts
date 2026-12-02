@@ -46,6 +46,62 @@ export const PIECE_FLOWER: Record<number, string> = {
   3: 'lavender', // T
   4: 'clover', // S
   5: 'poppy', // Z
-  6: 'blueberry', // J
+  6: 'cherry-blossom', // J (#358: 파랑 둘이 헷갈려 블루베리 → 분홍 벚꽃)
   7: 'marigold', // L
+}
+
+/**
+ * 줄 지우기 꽃 피움(#358)이 필 자리: 고정 직전 판(prevBoard)에 방금 고정된 칸을 얹었을 때 꽉 찬 행(고정 전 좌표, 위→아래).
+ * 엔진은 지운 행 번호를 주지 않으므로 화면에서만 다시 센다(엔진·점수 불변). 직전 판이 어긋나 개수가 안 맞으면
+ * 고정된 칸 중 아래쪽 행부터 cleared개로 대신한다(연출 위치만 조금 다를 뿐 판·점수와 무관).
+ */
+export function clearedRows(
+  prevBoard: readonly (readonly number[])[] | null,
+  locked: ReadonlyArray<{ r: number; c: number }>,
+  cleared: number,
+): number[] {
+  if (cleared <= 0 || locked.length === 0) return []
+  const rows = [...new Set(locked.map((p) => p.r))].sort((a, b) => a - b)
+  if (prevBoard) {
+    const full = rows.filter((r) => {
+      const row = prevBoard[r]
+      if (!row) return false
+      return row.every((v, c) => v !== 0 || locked.some((p) => p.r === r && p.c === c))
+    })
+    if (full.length === cleared) return full
+  }
+  return rows.slice(-cleared)
+}
+
+/**
+ * 흙 칸 결(#358): 칸 번호로 정하는 결정적 무늬 — 바둑판 2톤 + 흙 점·풀 한 줌·조약돌·새싹 자국.
+ * 무늬는 대략 8칸에 1칸만(혹평 1차: 바닥이 조각보다 바쁘다).
+ */
+const SOIL_PATTERN = ['a', '', '', '', 'b', '', '', '', 'c', '', '', '', 'a', '', '', '', 'd', '', '', '', '', '', '', ''] as const
+export function soilClass(index: number, width: number): string {
+  const r = Math.floor(index / width)
+  const c = index % width
+  const tone = (r + c) % 2 === 0 ? 'tetris-hole' : 'tetris-hole tetris-hole-alt'
+  const k = SOIL_PATTERN[(r * 7 + c * 3 + ((r * c) % 4)) % SOIL_PATTERN.length]
+  return k ? `${tone} tetris-soil-${k}` : tone
+}
+
+/**
+ * 같은 조각 이음(#358): 칸마다 오른쪽·아래 이웃이 같은 무리면 그 변을 잇는다(안쪽 잉크 선을 지워 조각이 한 덩어리로 읽히게).
+ * groups[i] = 무리 키(고정된 칸은 꽃 id, 떨어지는 조각은 'a'+id, 빈 칸·고스트는 null). 반환 = 칸마다 이음 클래스.
+ * 고정된 판에는 조각 경계가 남지 않으므로 같은 꽃끼리 맞닿으면 한 화단처럼 잇는다(판·점수와 무관한 그림).
+ */
+export function joinClasses(groups: ReadonlyArray<string | null>, width: number): string[] {
+  return groups.map((g, i) => {
+    if (g === null) return ''
+    const c = i % width
+    const out: string[] = []
+    if (c < width - 1 && groups[i + 1] === g) out.push('tetris-jr')
+    if (c > 0 && groups[i - 1] === g) out.push('tetris-jl')
+    if (groups[i + width] === g) out.push('tetris-jb')
+    if (i - width >= 0 && groups[i - width] === g) out.push('tetris-jt')
+    // 2×2로 모인 가운데(오른쪽·아래·오른아래가 다 같은 무리) — 가운데 십자 틈을 메운다
+    if (c < width - 1 && groups[i + 1] === g && groups[i + width] === g && groups[i + width + 1] === g) out.push('tetris-jc')
+    return out.join(' ')
+  })
 }

@@ -129,3 +129,48 @@ describe('정원 테트리스(#339)', () => {
     expect(TETROMINOES.I).toBeDefined()
   })
 })
+
+describe('정원 테트리스 보강(#358)', () => {
+  const bloomTops = () => screen.queryAllByTestId('tetris-bloom-row').map((el) => el.style.top)
+
+  it('줄 지우기 꽃 피움: Tetris(아래 4줄)면 지운 행 자리 4곳에 꽃 줄, 판 격자 자체에는 변환 연출이 없다', () => {
+    render(<GameTetris storageKey="best:tetris" />)
+    key(' ')
+    expect(bloomTops()).toEqual([])
+    dropInWell()
+    // 우물(0열)에 세로 I → 맨 아래 16~19행이 지워진다(HEIGHT 20)
+    expect(bloomTops()).toEqual(['80%', '85%', '90%', '95%'])
+    const grid = screen.getByTestId('tetris-grid')
+    expect(grid.className).not.toMatch(/anim-pulse|anim-pop/)
+    expect(grid.querySelector('.anim-pop')).toBeNull()
+    // 행·열 모두 고정 등분 — 칸 테두리가 행 높이를 바꾸지 못한다(출렁임 회귀 방지, e2e tetris-jitter가 실제 픽셀로 본다)
+    expect(grid.style.gridTemplateRows).toBe(`repeat(${HEIGHT}, minmax(0, 1fr))`)
+  })
+
+  it('reduced-motion이면 꽃 피움 줄이 없고 점수·줄은 같다', () => {
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ ...real(q), matches: q.includes('reduce') })) as typeof window.matchMedia
+    try {
+      render(<GameTetris storageKey="best:tetris" />)
+      key(' ')
+      dropInWell()
+      expect(bloomTops()).toEqual([])
+      expect(document.querySelector('[data-tetris-stat="lines"]')?.textContent).toBe('4')
+    } finally {
+      window.matchMedia = real
+    }
+  })
+
+  it('흙 칸은 결 클래스(바둑판 2톤 + 무늬), 결과 꽃밭은 꽃 7종을 번갈아 그린다', () => {
+    render(<GameTetris storageKey="best:tetris" />)
+    const grid = screen.getByTestId('tetris-grid')
+    expect(grid.querySelectorAll('.tetris-hole-alt').length).toBeGreaterThan(0)
+    expect(grid.querySelectorAll('[class*="tetris-soil-"]').length).toBeGreaterThan(0)
+    key(' ')
+    dropInWell()
+    dropInWell()
+    for (let i = 0; i < 80 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+    const flowers = Array.from(screen.getByTestId('tetris-harvest').querySelectorAll('[data-flower]'))
+    expect(new Set(flowers.map((f) => f.className.match(/tetris-f(\d)/)?.[1])).size).toBe(7)
+  })
+})

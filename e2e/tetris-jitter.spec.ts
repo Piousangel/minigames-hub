@@ -23,7 +23,11 @@ for (const vp of [
     const record = page.evaluate(
       () =>
         new Promise<{ frames: number; maxShift: number; worst: string; rowSpread: number }>((resolve) => {
-          const grid = document.querySelector('[data-testid="tetris-board"] > div.grid') as HTMLElement
+          // main(수정 전)에는 testid가 없어 구조 선택자로도 찾는다 — 오답 검사를 main에서 그대로 돌리려고.
+          const grid = (document.querySelector('[data-testid="tetris-grid"]') ??
+            document.querySelector('[data-testid="tetris-board"] > div.grid')) as HTMLElement
+          const board = document.querySelector('[data-testid="tetris-board"]') as HTMLElement
+          const gb0 = grid.getBoundingClientRect().y - board.getBoundingClientRect().y
           const cells = Array.from(grid.children) as HTMLElement[]
           const base: DOMRect[] = []
           const g0 = grid.getBoundingClientRect()
@@ -39,6 +43,12 @@ for (const vp of [
           const step = () => {
             frames++
             const g = grid.getBoundingClientRect()
+            // 격자 자체가 판 안에서 움직여도(판 전체 펄스·밀림) 출렁임이다
+            const gb = Math.abs(g.y - board.getBoundingClientRect().y - gb0)
+            if (gb > maxShift && grid.getAnimations().length === 0) {
+              maxShift = gb
+              worst = `grid frame ${frames}: Δ${gb.toFixed(2)}px`
+            }
             const live = Array.from(grid.children) as HTMLElement[]
             const heights = new Set<number>()
             live.forEach((c, i) => {
