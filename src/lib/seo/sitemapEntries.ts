@@ -51,16 +51,16 @@ const page = (
  * 얇은 목록/허브 페이지 — siteConfig.thinPagesNoindex가 켜져 있으면(AdSense 심사 기간)
  * 해당 페이지들이 robots noindex이므로 sitemap에서도 뺀다. 플래그를 false로 돌리면 복구.
  */
-function thinListPages(): SitemapEntry[] {
+export function thinListPages(): SitemapEntry[] {
+  // 게임을 나열하는 허브라 registry(문구)·gameMeta(분류·아이콘)도 근거
+  const games = ['src/lib/games/registry.ts', 'src/lib/games/gameMeta.ts']
   const collections = 'src/lib/games/collections.ts'
   return [
-    page('/collections', ['src/app/collections/', collections], 'weekly', 0.6),
-    page('/unblocked', ['src/app/unblocked/'], 'weekly', 0.7),
-    page('/leaderboards', ['src/app/leaderboards/'], 'daily', 0.7),
-    ...['puzzle', 'arcade', 'classic', 'skill'].map((c) =>
-      page(`/category/${c}`, ['src/app/category/', 'src/lib/games/gameMeta.ts'], 'weekly', 0.7),
-    ),
-    ...COLLECTION_SLUGS.map((c) => page(`/collection/${c}`, ['src/app/collection/', collections], 'weekly', 0.6)),
+    page('/collections', ['src/app/collections/', collections, ...games], 'weekly', 0.6),
+    page('/unblocked', ['src/app/unblocked/', ...games], 'weekly', 0.7),
+    page('/leaderboards', ['src/app/leaderboards/', ...games], 'daily', 0.7),
+    ...['puzzle', 'arcade', 'classic', 'skill'].map((c) => page(`/category/${c}`, ['src/app/category/', ...games], 'weekly', 0.7)),
+    ...COLLECTION_SLUGS.map((c) => page(`/collection/${c}`, ['src/app/collection/', collections, ...games], 'weekly', 0.6)),
   ]
 }
 
@@ -69,11 +69,25 @@ export function sitemapEntries(): SitemapEntry[] {
     // 홈: 자기 화면 + 홈이 그리는 게임 카드 데이터(registry 문구·gameMeta 아이콘/분류)
     page(
       '',
-      ['src/app/page.tsx', 'src/components/home/', 'src/lib/home/', 'src/lib/games/registry.ts', 'src/lib/games/gameMeta.ts'],
+      [
+        'src/app/page.tsx',
+        'src/components/home/',
+        'src/lib/home/',
+        'src/components/GameBrowser.tsx',
+        'src/components/SpotlightReveal.tsx',
+        'src/lib/games/registry.ts',
+        'src/lib/games/gameMeta.ts',
+      ],
       'daily',
       1,
     ),
-    page('/daily', ['src/app/daily/', 'src/components/daily/'], 'daily', 0.8),
+    // /daily: 자기 화면 + 그리는 허브 틀·카운트다운 + 데일리 게임 목록 데이터
+    page(
+      '/daily',
+      ['src/app/daily/', 'src/components/garden-hub/', 'src/components/DailyCountdown.tsx', 'src/lib/games/registry.ts', 'src/lib/games/gameMeta.ts'],
+      'daily',
+      0.8,
+    ),
     page('/guides', ['src/app/guides/page.tsx'], 'weekly', 0.8, 'guides'),
     ...allContent().map(
       (c): SitemapEntry => ({

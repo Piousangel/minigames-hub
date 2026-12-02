@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import {
   entryChangeTimes,
+  gameSourceMap,
   latestPathChange,
   parseGitLog,
   parseImports,
@@ -12,7 +13,8 @@ import {
   splitRegistryEntries,
   toW3c,
 } from './gitLastmod'
-import { sitemapEntries, SITEMAP_FILES } from './sitemapEntries'
+import { existsSync } from 'node:fs'
+import { sitemapEntries, SITEMAP_FILES, thinListPages } from './sitemapEntries'
 import { newest, sitemapIndexXml, urlsetXml } from './sitemapXml'
 
 const root = path.resolve(__dirname, '../../..')
@@ -84,6 +86,19 @@ describe('이 저장소 파일 파싱', () => {
     for (const g of gamePages) expect(cases.get(g.game), g.game).toMatch(/^src\/components\//)
   })
 
+  it('게임 근거 경로: 도우미 너머 전용 모듈까지 따라가고 공용 틀은 뺀다', () => {
+    const cases = parseRendererCases(read('src/components/GameRenderer.tsx'))
+    const map = gameSourceMap(root, new Set(cases.values()))
+    const g2048 = map.get(cases.get('2048')!)!
+    expect(g2048).toContain('src/components/games/Game2048.tsx')
+    expect(g2048).toContain('src/components/games/Garden2048Art.tsx')
+    expect(g2048).toContain('src/lib/games/g2048/')
+    const snake = map.get(cases.get('snake')!)!
+    expect(snake).toContain('src/lib/games/snake/')
+    expect(snake).not.toContain('src/components/game-shell/')
+    expect(map.get(cases.get('fence-garden')!)).toContain('src/components/fencegarden/')
+  })
+
   it('import 경로를 읽는다(정적·동적·side-effect)', () => {
     expect(parseImports("import a from './A'\nimport { b } from '@/lib/games/snake/engine'\nimport './x.css'\nconst c = import('@/c')")).toEqual([
       './A',
@@ -100,6 +115,12 @@ describe('sitemap 목록·XML', () => {
   it('URL 중복 없음, 세 묶음 모두 비어 있지 않음', () => {
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length)
     for (const g of Object.keys(SITEMAP_FILES)) expect(entries.some((e) => e.group === g), g).toBe(true)
+  })
+
+  it('lastmod 근거 경로가 모두 있다(얇은 허브 포함 — 플래그를 꺼도 빌드가 안 깨지게)', () => {
+    for (const e of [...entries, ...thinListPages()]) {
+      if (e.rule.kind === 'paths') for (const p of e.rule.paths) expect(existsSync(path.join(root, p)), `${e.url} ${p}`).toBe(true)
+    }
   })
 
   it('urlset·index XML에 lastmod가 들어가고 &는 이스케이프된다', () => {

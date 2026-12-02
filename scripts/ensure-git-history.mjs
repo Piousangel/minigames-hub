@@ -15,7 +15,12 @@ try {
 if (!shallow) process.exit(0)
 
 console.log('ensure-git-history: 얕은 클론 → 이력 받는 중(sitemap lastmod용)')
-git('fetch', '--quiet', '--unshallow')
+try {
+  git('fetch', '--quiet', '--unshallow')
+} catch (e) {
+  console.error(`ensure-git-history: 이력 받기 실패(네트워크·origin·권한 확인) — sitemap lastmod를 낼 수 없다\n${e.message}`)
+  process.exit(1)
+}
 if (git('rev-parse', '--is-shallow-repository') === 'true') {
   console.error('ensure-git-history: fetch 뒤에도 얕은 클론 — sitemap lastmod를 낼 수 없다')
   process.exit(1)

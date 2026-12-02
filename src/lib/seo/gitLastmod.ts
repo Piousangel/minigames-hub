@@ -4,8 +4,8 @@ import path from 'node:path'
 import type { LastmodRule, SitemapEntry, SitemapGroup } from './sitemapEntries'
 
 /**
- * 빌드 때만 쓰는 lastmod 해석기(node 전용 — git·fs). 날짜는 "그 URL의 내용·코드가 마지막으로 바뀐 커밋"의
- * 커미터 시각이다(main은 squash 머지라 = 머지 시각). 빌드 날짜로 덮지 않는다.
+ * 빌드 때만 쓰는 lastmod 해석기(node 전용 — git·fs). 날짜는 "그 URL의 내용·코드가 마지막으로 바뀐 main 줄기 커밋"의
+ * 커미터 시각이다(squash 머지 = 머지 시각). 빌드 날짜로 덮지 않는다.
  * 얕은 클론(CI checkout depth 1)에서는 모든 파일이 HEAD 날짜가 되므로 거부한다 —
  * `pnpm build`가 먼저 scripts/ensure-git-history.mjs로 이력을 채운다.
  */
@@ -118,7 +118,10 @@ export function readCommits(cwd: string): Commit[] {
   if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
     throw new Error('sitemap lastmod: 얕은 클론이라 git 이력으로 날짜를 낼 수 없다 — node scripts/ensure-git-history.mjs 먼저')
   }
-  return parseGitLog(git(['log', '--no-renames', '--format=%x1e%H %ct', '--name-only', 'HEAD']))
+  // main 줄기만: 머지 커밋은 첫 부모와의 차이 전체로 센다(옆 가지 커밋 시각·머지 해소 변경이 섞이지 않게)
+  return parseGitLog(
+    git(['log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--format=%x1e%H %ct', '--name-only', 'HEAD']),
+  )
 }
 
 /** file의 커밋별 버전(오래된 것 먼저)을 cat-file --batch 한 번으로 읽는다. */
@@ -147,42 +150,70 @@ function fileVersions(cwd: string, commits: Commit[], file: string): Array<{ tim
 }
 
 /**
- * 게임 컴포넌트 모듈 → 그 게임의 근거 경로: 컴포넌트 파일(games/ 밖에 있으면 그 폴더 전체) +
- * 컴포넌트가 import하는 모듈 중 그 게임 전용(게임 컴포넌트 2개 이하가 쓰는) 파일·폴더. 공용 틀(game-shell 등)은 빠진다.
+ * 게임 컴포넌트 모듈 → 그 게임의 근거 경로.
+ * - 컴포넌트 파일(src/components/games/ 밖에 있으면 그 폴더 전체)
+ * - `src/lib/games/<게임>/` 폴더: 폴더 이름이 게임별이라 항상 그 게임 것. 안쪽 import도 따라간다(다른 게임 엔진 재사용 포함)
+ * - 그 밖의 파일·폴더(games/ 도우미, components/<폴더>/, lib/games/*.ts): 게임 컴포넌트 2개 이하가 쓸 때만 전용으로 본다
+ *   (game-shell·gameMeta 같은 공용 틀은 빠진다). games/ 도우미가 전용이면 그 안쪽 import도 따라간다.
  */
-function gameSourceMap(cwd: string, modules: Set<string>): Map<string, string[]> {
+export function gameSourceMap(cwd: string, modules: Set<string>): Map<string, string[]> {
   const abs = (p: string) => path.join(cwd, p)
-  const isDir = (p: string) => existsSync(abs(p)) && statSync(abs(p)).isDirectory()
-  const resolveFile = (p: string) =>
-    ['', '.tsx', '.ts', '/index.tsx', '/index.ts'].map((ext) => p + ext).find((f) => existsSync(abs(f)) && statSync(abs(f)).isFile())
-  const ownUnit = (file: string) => (path.posix.dirname(file) === 'src/components/games' ? file : `${path.posix.dirname(file)}/`)
-  const unitOf = (spec: string, from: string): string | undefined => {
-    if (spec.startsWith('./') || spec.startsWith('../')) {
-      const f = resolveFile(path.posix.join(path.posix.dirname(from), spec))
-      return f && ownUnit(f)
-    }
-    const m = spec.match(/^@\/(lib\/games|components)\/([^/]+)(\/.*)?$/)
-    if (!m) return undefined
-    const dir = `src/${m[1]}/${m[2]}`
-    if (!isDir(dir)) return undefined
-    if (m[2] !== 'games') return `${dir}/`
-    const f = resolveFile(`${dir}${m[3] ?? ''}`)
-    return f && ownUnit(f)
+  const isFile = (p: string) => existsSync(abs(p)) && statSync(abs(p)).isFile()
+  const resolveFile = (p: string) => ['', '.tsx', '.ts', '/index.tsx', '/index.ts'].map((ext) => p + ext).find(isFile)
+  const GAMES = 'src/components/games'
+  const importsOf = (file: string): string[] =>
+    parseImports(readFileSync(abs(file), 'utf8')).flatMap((spec) => {
+      const base = spec.startsWith('.') ? path.posix.join(path.posix.dirname(file), spec) : spec.startsWith('@/') ? `src/${spec.slice(2)}` : null
+      const f = base && resolveFile(base)
+      return f ? [f] : []
+    })
+  /** 파일 → 근거 단위와 종류. undefined = 추적하지 않는 공용 영역 */
+  const unitOf = (f: string): { unit: string; always: boolean } | undefined => {
+    const lib = f.match(/^src\/lib\/games\/([^/]+)\//)
+    if (lib) return { unit: `src/lib/games/${lib[1]}/`, always: true }
+    if (/^src\/lib\/games\/[^/]+$/.test(f)) return { unit: f, always: false }
+    if (path.posix.dirname(f) === GAMES) return { unit: f, always: false }
+    const comp = f.match(/^src\/components\/([^/]+)\//)
+    if (comp) return { unit: `src/components/${comp[1]}/`, always: false }
+    return undefined
   }
-  const units = new Map<string, Set<string>>()
-  const usedBy = new Map<string, number>()
+  const ownUnit = (file: string) => (path.posix.dirname(file) === GAMES ? file : `${path.posix.dirname(file)}/`)
+
+  // 1단계: 컴포넌트가 직접 쓰는 단위 수 — '2개 이하' 판정용
+  const files = new Map<string, string>()
   for (const mod of modules) {
     const file = resolveFile(mod)
     if (!file) throw new Error(`sitemap lastmod: 게임 컴포넌트 ${mod} 파일 없음`)
-    const own = ownUnit(file)
-    const set = new Set(parseImports(readFileSync(abs(file), 'utf8')).map((s) => unitOf(s, file)).filter((u): u is string => !!u))
-    set.delete(own)
-    units.set(mod, set)
-    for (const u of set) usedBy.set(u, (usedBy.get(u) ?? 0) + 1)
+    files.set(mod, file)
   }
+  const usedBy = new Map<string, number>()
+  for (const file of files.values()) {
+    const units = new Set(importsOf(file).map((f) => unitOf(f)?.unit).filter((u): u is string => !!u))
+    units.delete(ownUnit(file))
+    for (const u of units) usedBy.set(u, (usedBy.get(u) ?? 0) + 1)
+  }
+  const specific = (u: { unit: string; always: boolean }) => u.always || (usedBy.get(u.unit) ?? 0) <= 2
+
+  // 2단계: 전용 단위 안쪽 import를 따라가며 모은다
   const out = new Map<string, string[]>()
-  for (const [mod, set] of units) {
-    out.set(mod, [ownUnit(resolveFile(mod)!), ...[...set].filter((u) => (usedBy.get(u) ?? 0) <= 2)])
+  for (const [mod, file] of files) {
+    const own = ownUnit(file)
+    const units = new Set<string>([own])
+    const seen = new Set<string>([file])
+    const queue = [file]
+    while (queue.length) {
+      const cur = queue.pop()!
+      for (const f of importsOf(cur)) {
+        if (seen.has(f)) continue
+        seen.add(f)
+        const u = f.startsWith(own) ? { unit: own, always: true } : unitOf(f)
+        if (!u || !specific(u)) continue
+        units.add(u.unit)
+        // 공용으로 쓰일 수 있는 components/<폴더>/는 따라 들어가지 않는다(전용 판정은 직접 import 기준)
+        if (u.always || path.posix.dirname(f) === GAMES || u.unit === own) queue.push(f)
+      }
+    }
+    out.set(mod, [...units])
   }
   return out
 }
@@ -203,16 +234,15 @@ export function resolveLastmods(entries: SitemapEntry[], cwd = process.cwd()): R
 
   const pathTime = (paths: string[], url: string) => {
     for (const p of paths) if (!existsSync(path.join(cwd, p))) throw new Error(`sitemap lastmod: ${url}의 근거 경로 ${p} 없음`)
-    const t = latestPathChange(commits, paths)
-    if (t == null) throw new Error(`sitemap lastmod: ${url} — ${paths.join(', ')}를 바꾼 커밋이 없음`)
-    return t
+    // 아직 커밋 안 한 새 파일(로컬 작업 중) = 지금. CI·배포는 커밋된 트리라 여기 오지 않는다
+    return latestPathChange(commits, paths) ?? Date.now()
   }
   const timeOf = (rule: LastmodRule, url: string): number => {
     if (rule.kind === 'paths') return pathTime(rule.paths, url)
     const comp = cases.get(rule.game)
     if (!comp) throw new Error(`sitemap lastmod: ${url} — GameRenderer에 '${rule.game}' case 없음`)
-    const reg = registryTimes.get(rule.slug)
-    if (reg == null || !current.registry.has(rule.slug)) throw new Error(`sitemap lastmod: ${url} — registry 항목 이력 없음`)
+    if (!current.registry.has(rule.slug)) throw new Error(`sitemap lastmod: ${url} — registry에 '${rule.slug}' 항목 없음`)
+    const reg = registryTimes.get(rule.slug) ?? Date.now() // 커밋 전 새 항목
     const intro = current.intros.has(rule.slug) ? introTimes.get(rule.slug) : undefined
     return Math.max(reg, intro ?? 0, pathTime(sources.get(comp)!, url))
   }
