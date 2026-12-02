@@ -174,18 +174,19 @@ function playLine(label: string, line: { to: number; fence: number }[]) {
 }
 
 describe('FenceGarden 오늘의 정원', () => {
-  const DAY = '2026-12-02'
+  const DAY = '2026-12-03'
   beforeEach(() => {
     localStorage.clear()
-    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
     vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
   })
   afterEach(() => {
     vi.useRealTimers()
     localStorage.clear()
   })
+  const returning = () => localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
 
-  it('오답 검사: Daily → 그날 판(= dailyPuzzle(오늘)), 최소 해로 풀면 하루 기록·연속 1이 저장되고 세트 저장 값은 바이트 그대로', () => {
+  it('오답 검사: Today → 그날 판(= dailyPuzzle(오늘)), 최소 해로 풀면 하루 기록·연속 1이 저장되고 세트 저장 값은 바이트 그대로', () => {
     const setRaw = JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] })
     localStorage.setItem(progressKey(KEY), setRaw)
     render(<FenceGarden storageKey={KEY} />)
@@ -194,40 +195,95 @@ describe('FenceGarden 오늘의 정원', () => {
     fireEvent.click(chip)
     const p = dailyPuzzle(DAY)
     const label = `Daily garden #${dailyGarden(DAY).no} board`
+    expect(dailyGarden(DAY).no).toBe(1)
     const board = screen.getByRole('img', { name: label })
     expect(Number(board.querySelector('[data-mallang]')!.getAttribute('data-mallang'))).toBe(p.start)
     expect(nums(board, 'data-flower')).toEqual(p.flowers)
     expect(nums(board, 'data-weed')).toEqual(p.weeds)
     expect(within(screen.getByTestId('fg-daily')).getByTestId('fg-turns').textContent).toBe(`Turn 1 of ${p.turns} · fewest ${p.min}`)
-    const sol = solveHop(p, 4)
-    playLine(label, sol.line!)
+    playLine(label, solveHop(p, 4).line!)
     expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
     expect(screen.getByTestId('fg-share').textContent).toBe(`Fence Garden Daily #1 — ${p.min} turns (fewest: ${p.min})`)
     expect(screen.getByTestId('fg-streak').textContent).toContain('1-day streak')
     expect(JSON.parse(localStorage.getItem(dailyKey(KEY))!)).toEqual({ date: DAY, turns: p.min })
     expect(JSON.parse(localStorage.getItem(streakKey(KEY))!)).toMatchObject({ lastDate: DAY, streak: 1 })
     expect(localStorage.getItem(progressKey(KEY))).toBe(setRaw)
-    // 세트로 돌아가면 같은 2번 판, Daily는 완료 표시
     fireEvent.click(screen.getByRole('button', { name: '12 gardens' }))
     expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
     expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('true')
   })
 
-  it('어제 연속 4일이면 오늘 깨서 5일, 공유 한 줄에 연속, 새로고침 뒤에도 Daily 완료 표시', () => {
-    localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 0, best: [3, ...Array(11).fill(null)] }))
-    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-01', streak: 4 }))
+  it('D-1202-04 ①: 연속 일수는 결과 시트 띠 한 곳에만 — 판 머리·완료 칩·공유 줄에는 없다(어제 4일 → 오늘 5일)', () => {
+    returning()
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-02', streak: 4 }))
     const { unmount } = render(<FenceGarden storageKey={KEY} />)
     fireEvent.click(screen.getByTestId('fg-today'))
-    expect(screen.getByTestId('fg-daily-info').textContent).toContain('4-day streak')
+    expect(screen.queryAllByText(/day streak/)).toHaveLength(0)
     const p = dailyPuzzle(DAY)
     playLine('Daily garden #1 board', solveHop(p, 4).line!)
-    expect(screen.getByTestId('fg-share').textContent).toBe(`Fence Garden Daily #1 — ${p.min} turns (fewest: ${p.min}) · 5-day streak`)
+    expect(screen.getAllByText(/day streak/)).toHaveLength(1)
+    expect(screen.getByTestId('fg-streak').textContent).toContain('5-day streak')
+    expect(screen.getByTestId('fg-share').textContent).toBe(`Fence Garden Daily #1 — ${p.min} turns (fewest: ${p.min})`)
     unmount()
     render(<FenceGarden storageKey={KEY} />)
     expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('true')
+    expect(screen.getByTestId('fg-today').textContent).not.toMatch(/streak|-day/)
   })
 
-  it('storageKey 없으면(내부 /tools) Daily 버튼이 없다', () => {
+  it('D-1202-04 ②③: 완료 칩 Today ✓ · hh:mm 이 60초마다 줄고, 탭 복귀(visibilitychange) 때 다시 재고, UTC 자정을 넘으면 새 판(점)으로 바뀐다', () => {
+    returning()
+    vi.setSystemTime(new Date(`${DAY}T23:57:30Z`))
+    localStorage.setItem(dailyKey(KEY), JSON.stringify({ date: DAY, turns: dailyGarden(DAY).min }))
+    render(<FenceGarden storageKey={KEY} />)
+    const chip = () => screen.getByTestId('fg-today')
+    expect(chip().getAttribute('data-done')).toBe('true')
+    expect(chip().textContent).toBe('Today ✓ · 00:02')
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
+    expect(chip().textContent).toBe('Today ✓ · 00:01')
+    // 탭이 백그라운드였다 돌아옴: 타이머 없이 시계만 30초 흐름 → visibilitychange로 다시 잼
+    act(() => {
+      vi.setSystemTime(new Date(`${DAY}T23:59:10Z`))
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(chip().textContent).toBe('Today ✓ · 00:00')
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
+    expect(chip().getAttribute('data-done')).toBe('false')
+    expect(chip().textContent).toBe('Today')
+    expect(chip().textContent).not.toContain('✓')
+  })
+
+  it('D-1202-04 ③: 결과 시트의 다음 판까지도 실제로 줄고, 자정을 넘기면 새 판 안내', () => {
+    returning()
+    vi.setSystemTime(new Date(`${DAY}T23:58:00Z`))
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    playLine('Daily garden #1 board', solveHop(dailyPuzzle(DAY), 4).line!)
+    expect(screen.getByTestId('fg-next').textContent).toBe('next garden in 00:02')
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
+    expect(screen.getByTestId('fg-next').textContent).toBe('next garden in 00:01')
+    act(() => {
+      vi.advanceTimersByTime(120_000)
+    })
+    expect(screen.getByTestId('fg-next').textContent).toBe('New garden ready')
+  })
+
+  it('D-1202-04 ⑥: 데일리 판에만 리본(Daily · Dec 3), 세트 판에는 없다', () => {
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-daily-ribbon')).toBeNull()
+    fireEvent.click(screen.getByTestId('fg-today'))
+    expect(screen.getByTestId('fg-daily-ribbon').textContent).toBe('Daily · Dec 3')
+    fireEvent.click(screen.getByRole('button', { name: '← 12 gardens' }))
+    expect(screen.queryByTestId('fg-daily-ribbon')).toBeNull()
+  })
+
+  it('storageKey 없으면(내부 /tools) Today 버튼이 없다', () => {
     render(<FenceGarden />)
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(screen.queryByTestId('fg-today')).toBeNull()

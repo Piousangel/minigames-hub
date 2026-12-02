@@ -12,6 +12,7 @@ import {
   dailyNumber,
   dailyPuzzle,
   dailyShareLine,
+  nextDailyHhMm,
   mergeDailyBest,
   parseDailyRecord,
   streakKey,
@@ -46,31 +47,32 @@ describe('오늘의 정원 풀', () => {
   }
 
   it('dailyPuzzle = gradeHop 판(턴 한도 = 최소 + 2)', () => {
-    const date = '2026-12-02'
+    const date = '2026-12-03'
     expect({ ...dailyPuzzle(date) }).toEqual({ ...gradeHop(generateHop(DAILY_SEEDS[0]), { botTrials: 1, botSeed: 7 }).puzzle })
   })
 })
 
 describe('날짜 → 판', () => {
-  it('EPOCH = Daily #1 = 풀 0번, 다음 날 = #2·1번, 같은 날짜는 언제나 같은 판', () => {
+  it('EPOCH = 출시일 12-03 = Daily #1 = 풀 0번(D-1202-04 — 첫 화면이 #2로 열리지 않게), 다음 날 = #2·1번, 같은 날짜는 언제나 같은 판', () => {
+    expect(DAILY_EPOCH).toBe('2026-12-03')
     expect(dailyIndex(DAILY_EPOCH)).toBe(0)
     expect(dailyNumber(DAILY_EPOCH)).toBe(1)
-    expect(dailyIndex('2026-12-03')).toBe(1)
-    expect(dailyNumber('2026-12-03')).toBe(2)
+    expect(dailyIndex('2026-12-04')).toBe(1)
+    expect(dailyNumber('2026-12-04')).toBe(2)
     expect(dailyGarden('2026-12-09')).toEqual(dailyGarden('2026-12-09'))
     expect(dailyGarden('2026-12-09').seed).not.toBe(dailyGarden('2026-12-10').seed)
   })
 
   it('364일 뒤 풀 0번으로 돌아가고(요일 같음) 번호는 계속 늘어난다, 월말·연말 경계', () => {
-    expect(dailyIndex('2027-12-01')).toBe(0)
-    expect(dailyNumber('2027-12-01')).toBe(365)
-    expect(dailyIndex('2026-12-31')).toBe(29)
-    expect(dailyIndex('2027-01-01')).toBe(30)
+    expect(dailyIndex('2027-12-02')).toBe(0)
+    expect(dailyNumber('2027-12-02')).toBe(365)
+    expect(dailyIndex('2026-12-31')).toBe(28)
+    expect(dailyIndex('2027-01-01')).toBe(29)
   })
 
   it('EPOCH 이전·망가진 날짜는 던지지 않는다(번호 1, 인덱스는 0..363)', () => {
-    expect(dailyNumber('2026-11-30')).toBe(1)
-    expect(dailyIndex('2026-11-30')).toBe(362)
+    expect(dailyNumber('2026-12-02')).toBe(1)
+    expect(dailyIndex('2026-12-02')).toBe(363)
     expect(dailyIndex('garbage')).toBe(0)
     expect(dailyNumber('garbage')).toBe(1)
   })
@@ -117,8 +119,19 @@ describe('하루 기록·저장', () => {
 })
 
 describe('공유 한 줄', () => {
-  it('세트 형식(#284)에 Daily 번호, 연속은 2일부터, 판 모양·칸 번호는 없다', () => {
-    expect(dailyShareLine(3, 4, 3, 1)).toBe('Fence Garden Daily #3 — 4 turns (fewest: 3)')
-    expect(dailyShareLine(3, 3, 3, 5)).toBe('Fence Garden Daily #3 — 3 turns (fewest: 3) · 5-day streak')
+  it('세트 형식(#284)에 Daily 번호만 — 연속은 결과 시트 띠 한 곳(D-1202-04), 판 모양·칸 번호 없음', () => {
+    expect(dailyShareLine(3, 4, 3)).toBe('Fence Garden Daily #3 — 4 turns (fewest: 3)')
+    expect(dailyShareLine(3, 1, 1)).toBe('Fence Garden Daily #3 — 1 turn (fewest: 1)')
+  })
+})
+
+describe('다음 판까지(hh:mm)', () => {
+  const at = (iso: string) => Date.parse(iso)
+  it('UTC 자정까지 남은 시간을 분 내림으로, 1분 지나면 1 줄고 자정 직전은 00:00', () => {
+    expect(nextDailyHhMm(at('2026-12-03T12:00:00Z'))).toBe('12:00')
+    expect(nextDailyHhMm(at('2026-12-03T12:01:00Z'))).toBe('11:59')
+    expect(nextDailyHhMm(at('2026-12-03T00:00:01Z'))).toBe('23:59')
+    expect(nextDailyHhMm(at('2026-12-03T23:58:30Z'))).toBe('00:01')
+    expect(nextDailyHhMm(at('2026-12-03T23:59:30Z'))).toBe('00:00')
   })
 })

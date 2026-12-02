@@ -11,15 +11,15 @@
  * - `best:fence-garden:daily`  = { date, turns } — 그날 가장 적은 턴. 날짜가 바뀌면 자연히 '오늘 기록 없음'.
  * - `best:fence-garden:streak` = 공용 DailyStreak(@/lib/dailyStreak) — 개인 기록 패널이 meta.daily로 읽는 관례 키.
  */
-import { mergeDailyRecord } from '@/lib/dailyStreak'
+import { mergeDailyRecord, msUntilNextUTCDay } from '@/lib/dailyStreak'
 import type { HopPuzzle } from './engine'
 import { generateHop } from './generator'
 import { DAILY_MINS, DAILY_SEEDS } from './dailyPool'
 
 export { DAILY_MINS, DAILY_SEEDS }
 
-/** 풀의 0번 판 날짜 = Daily garden #1. */
-export const DAILY_EPOCH = '2026-12-02'
+/** 풀의 0번 판 날짜 = Daily garden #1 = 출시일(D-1202-04 — 첫 화면이 #1로 열리게). 머지 뒤에는 바꾸지 않는다(지난 판·번호가 밀린다). */
+export const DAILY_EPOCH = '2026-12-03'
 const DAY_MS = 86_400_000
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
@@ -100,8 +100,14 @@ export function mergeDailyBest(rec: DailyRecord | null, date: string, turns: num
   return mergeDailyRecord(rec, { date, turns }, today, (stored, next) => (stored.turns <= next.turns ? stored : next))
 }
 
-/** 공유 한 줄 — 세트 판(#284 형식)과 같은 꼴에 'Daily'만. 판 모양·풀이는 담지 않는다. 연속 2일 이상이면 뒤에 붙인다. */
-export function dailyShareLine(no: number, turns: number, fewest: number, streak: number): string {
-  const s = streak > 1 ? ` · ${streak}-day streak` : ''
-  return `Fence Garden Daily #${no} — ${turns} ${turns === 1 ? 'turn' : 'turns'} (fewest: ${fewest})${s}`
+/** 공유 한 줄 — 세트 판(#284 형식)과 같은 꼴에 'Daily'만. 판 모양·풀이·연속은 담지 않는다(연속은 결과 시트 띠 한 곳, D-1202-04). */
+export function dailyShareLine(no: number, turns: number, fewest: number): string {
+  return `Fence Garden Daily #${no} — ${turns} ${turns === 1 ? 'turn' : 'turns'} (fewest: ${fewest})`
+}
+
+/** 다음 판(UTC 자정)까지 'hh:mm' — 분은 내림(23:58:30 → '00:01'). nowMs 주입(순수). */
+export function nextDailyHhMm(nowMs: number): string {
+  const min = Math.floor(msUntilNextUTCDay(nowMs) / 60_000)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`
 }
