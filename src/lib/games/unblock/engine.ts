@@ -259,6 +259,17 @@ const RAW: Array<{ name: string; grid: string[] }> = [
   { name: 'Endgame', grid: ['IGGFFF', 'I.AABB', 'XXHL..', '..HLC.', 'EEELCD', 'KKK..D'] },
   { name: 'The Vault', grid: ['..BBBF', '.DDJ.F', 'XXIJ.F', 'KKIHH.', 'G.AALL', 'GEE.CC'] },
   { name: 'Last Stand', grid: ['HCCCDF', 'HEEEDF', 'XXJGDF', '..JGAA', 'BIII..', 'B.....'] },
+  // -- #361 (D-1202-09) 새 판 8개 — 뒤에만 붙인다(index 27~34). 위 27판·순서는 바이트 그대로(저장 키 = 판 index).
+  // 추천 경로(RECOMMENDED_PATH)가 par 자리에 끼워 넣는다. 생성: scripts/unblock-levels-gen.mts(시드 고정 + BFS).
+  // ′ = 기존 판 블록 그대로 '풀린 상태에서 가장 먼 위치'. 흔들기 해결률 상한은 path.test.ts.
+  { name: 'Hedgerow', grid: ['..AAAB', '..C..B', 'XXCD.E', 'FFGD.E', '..GD..', '.HHH..'] }, // 28번 par 11 · seed 361078
+  { name: 'Thicket', grid: ['A..BBB', 'A.C.DE', 'XXCFDE', 'GGHFDE', '..HII.', '..JJJ.'] }, // 29번 par 9 · seed 361263
+  { name: 'Bramble', grid: ['..ABCC', 'DDAB.E', 'F.XXGE', 'F.HIGJ', 'F.HI.J', 'KKKLLJ'] }, // 30번 par 20 · Tangle′
+  { name: 'Still Pond', grid: ['.A....', 'BACC.D', 'BXXE.D', 'FFGEHH', '..GIII', '..G...'] }, // 31번 par 20 · Standstill′
+  { name: 'Woodpile', grid: ['..ABBC', 'D.AEEC', 'DXXF.G', '.HHF.G', '...IJJ', '...I..'] }, // 32번 par 13 · Logjam′
+  { name: 'Briar Patch', grid: ['.ABBCD', '.A.ECD', 'XXFEC.', 'G.F.HH', 'GII.JJ', '.KKLL.'] }, // 33번 par 16 · seed 362958
+  { name: 'Overgrown', grid: ['A.BB.C', 'A.D.EC', 'XXD.EC', 'FFF.E.', '.GHHII', '.GJJKK'] }, // 34번 par 22 · seed 361757
+  { name: 'Side Gate', grid: ['..AA.B', '.....B', '.XXCDE', 'F..CDE', 'F..CD.', 'F...GG'] }, // 35번 par 5 · seed 362042
 ]
 
 /** The parsed, immutable level bank in play order. */
@@ -271,10 +282,48 @@ export const LEVELS: readonly Level[] = RAW.map((r, i) => parseGrid(i, r.name, r
  */
 export const LEVEL_PAR: readonly number[] = [
   2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25,
+  // #361 새 판(index 27~34 = 28~35번)
+  11, 9, 20, 20, 13, 16, 22, 5,
 ]
 
 export function levelCount(): number {
   return LEVELS.length
+}
+
+// -- 추천 경로(#361, D-1202-09) ------------------------------------------------
+// Next가 따라가는 순서(index, 0부터). 판 배열(RAW)과 진행 저장(판 index로 기록)은 그대로 두고
+// '다음 판'만 이 순서를 따른다. 무작위로 흔들어 깨지는 곁길 9판(3·4·5·7·8·12·14·16·17번)은 경로에서 빠지고
+// 드롭다운·정원 지도에는 그대로 남는다(기록·✓ 그대로). 새 판(28~35번)은 경로 안 par 자리에 끼운다.
+// 흔들기 해결률 상한은 path.test.ts가 시드 고정으로 고정한다.
+export const RECOMMENDED_PATH: readonly number[] = [
+  0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25, 26,
+]
+
+/**
+ * Next가 열 판. 경로 위 판은 경로의 다음 판, 경로 끝(27번 Last Stand)은 null(엔딩 — 1판으로 돌지 않는다).
+ * 곁길 판은 '그 판보다 앞 번호인 가장 가까운 경로 판'의 다음 경로 판(예: 7·8번 → 35번, 16·17번 → 28번).
+ */
+export function nextOnPath(index: number): number | null {
+  const at = RECOMMENDED_PATH.indexOf(index)
+  if (at >= 0) return at + 1 < RECOMMENDED_PATH.length ? RECOMMENDED_PATH[at + 1] : null
+  for (let i = index - 1; i >= 0; i--) {
+    const p = RECOMMENDED_PATH.indexOf(i)
+    if (p >= 0) return RECOMMENDED_PATH[p + 1] ?? null
+  }
+  return RECOMMENDED_PATH[0]
+}
+
+/** Prev가 열 판: 경로 위 판은 경로의 앞 판(1번은 null), 곁길 판은 그 앞 번호의 가장 가까운 경로 판. */
+export function prevOnPath(index: number): number | null {
+  const at = RECOMMENDED_PATH.indexOf(index)
+  if (at >= 0) return at > 0 ? RECOMMENDED_PATH[at - 1] : null
+  for (let i = index - 1; i >= 0; i--) if (RECOMMENDED_PATH.includes(i)) return i
+  return null
+}
+
+/** 경로 끝(엔딩이 뜨는 판)인가. */
+export function isPathEnd(index: number): boolean {
+  return index === RECOMMENDED_PATH[RECOMMENDED_PATH.length - 1]
 }
 
 export function getLevel(index: number): Level {

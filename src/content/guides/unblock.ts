@@ -2,10 +2,10 @@ import type { GameGuide } from '../types'
 
 export const guide: GameGuide = {
   slug: 'unblock',
-  title: 'Unblock Guide: Par, Opening Moves and the Shape of All 27 Levels',
-  seoTitle: 'Unblock Guide: Par, Openings and All 27 Levels',
+  title: 'Unblock Guide: Par, Opening Moves and the Shape of All 35 Levels',
+  seoTitle: 'Unblock Guide: Par, Openings and All 35 Levels',
   description:
-    'I mapped every reachable position in all 27 Unblock levels. See how many opening moves keep par, where levels hide traps, and how to hit par.',
+    'I mapped every reachable position in all 35 Unblock levels and measured which ones random shuffling can solve. See the recommended path, the traps and how to hit par.',
   updated: '2026-12-02',
   sections: [
     {
@@ -18,14 +18,16 @@ export const guide: GameGuide = {
     {
       heading: 'The level set in numbers',
       paragraphs: [
-        "There are 27 levels, and their pars run 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25 and 25. Together that is 264 moves at par for the whole set, and the median level has a par of 8. The difficulty climbs steadily, with one big jump at the end: the last two levels, The Vault and Last Stand, each need 25 moves, six more than Endgame before them.",
-        "To go beyond the par list, I wrote a script that uses the game's own slide function to explore every position each level can reach. Across the 27 levels that came to 459,397 distinct positions. Level size has almost nothing to do with difficulty. Deadlock, with a par of 12, has the largest space at 75,508 positions. Last Stand, with a par of 25, has only 521, and Tangle, with a par of 8, has just 297. Small spaces are tight: you have few legal moves at each step, but the one you need is usually not the one that looks productive.",
+        "There are 35 levels. The original 27 have pars of 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25 and 25. Eight harder levels were added in December 2026 as levels 28–35, with pars of 11, 9, 20, 20, 13, 16, 22 and 5. Together that is 380 moves at par for the whole set, and the median level has a par of 10. The longest levels are still The Vault and Last Stand at 25 moves each, and the longest new one, Overgrown, needs 22.",
+        "I also measured how much thinking each level really needs. A script made random moves (any block, any distance) for up to 200 moves, 300 times per level. Nine of the original levels fell to that random shuffling 25–92% of the time: 3, 4, 5, 7, 8, 12, 14, 16 and 17. The Next button now follows a recommended path of 26 levels that skips those nine, puts the new levels where their par fits, and ends at Last Stand. From the fourth level on that path, random shuffling solves no level more than 21% of the time, and from Deadlock onward no more than 4%. The skipped levels stay in the level menu, along with your records for them.",
+        "To go beyond the par list, I wrote a script that uses the game's own slide function to explore every position each level can reach. Across the 35 levels that came to 531,218 distinct positions. Level size has almost nothing to do with difficulty. Deadlock, with a par of 12, has the largest space at 75,508 positions. Last Stand, with a par of 25, has only 521, and Tangle, with a par of 8, has just 297. Small spaces are tight: you have few legal moves at each step, but the one you need is usually not the one that looks productive.",
       ],
       list: [
         'Warm-up and easy tier (levels 1–8): par 2–4.',
         'Medium (levels 9–14): par 6–8.',
         'Hard (levels 15–20): par 10–12.',
         'Brutal (levels 21–27): par 14–25.',
+        'Added in December 2026 (levels 28–35): par 5–22, each placed on the recommended path next to levels with a similar par.',
       ],
     },
     {
@@ -65,7 +67,7 @@ export const guide: GameGuide = {
     {
       heading: 'Progress and what gets saved',
       paragraphs: [
-        "All 27 levels can be chosen from the level menu from the start. Each entry shows its par and a tick once you have solved it, so you can skip ahead to a tier that suits you. For each level the game keeps your fewest moves in your browser. The leaderboard number counts how many different levels you have solved, not your total moves, so a cleaner replay of an old level improves your personal best but not your rank.",
+        "All 35 levels can be chosen from the level menu from the start. Each entry shows a tick once you have solved it (the par is shown just above the board), so you can skip ahead to a tier that suits you. The Next button follows the recommended path; when you finish Last Stand, the path ends with a finale screen that points you to the daily garden instead of looping back to level 1. For each level the game keeps your fewest moves in your browser. The leaderboard number counts how many different levels you have solved, not your total moves, so a cleaner replay of an old level improves your personal best but not your rank.",
         "If you are going for par across the whole set, a sensible order is to clear everything once, then return to the levels where you went over. Each one has a single exact target, so you always know how far off you are.",
       ],
     },
