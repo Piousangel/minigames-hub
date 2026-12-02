@@ -487,59 +487,231 @@ body {
   color: #2f6b4f;
 }
 
-/* 테트리스 정원(#339): 흙 화단 판 · 흙 구멍 · 씨앗 자리 고스트 · 꽃 7종 블록(색 + 무늬 — 색만으로 가르지 않음) · 이어 지우기 칩 · 결과 꽃밭 — 색은 여기 한 곳 */
+/* 테트리스 정원(#339·#358): 판 = 덩굴 두른 나무 화단, 칸 = 흙·풀 결 4종(바둑판 2톤), 블록 = 잉크 테두리 꽃잎 타일 + 큰 손그림 꽃 7종(종류마다 모양이 달라 색만으로 가르지 않음),
+   고스트 = 씨앗 자리, 줄 지우기 = 꽃 피움(reduced-motion이면 없음). 색은 여기 한 곳 — SVG는 scratchpad gen-css 결과를 붙인 것. */
 .tetris-bed {
-  background: linear-gradient(180deg, #b88552 0%, #9c6a3d 100%);
+  background-color: #a8723f;
+  background-image: repeating-linear-gradient(180deg, rgba(91, 58, 30, 0.16) 0 1px, transparent 1px 6px), linear-gradient(180deg, #c99158 0%, #a06a3b 100%);
+}
+.tetris-grid {
+  background: #7a4c29;
+  box-shadow: 0 0 0 1.5px #5b3a1e;
 }
 .tetris-hole {
-  background: rgba(74, 46, 22, 0.32);
-  box-shadow: inset 0 1px 0 rgba(58, 36, 16, 0.35);
+  background-color: #8d5c32;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 1.5px 0 rgba(58, 36, 16, 0.35), inset 0 -1px 0 rgba(255, 226, 180, 0.12);
+}
+.tetris-hole-alt {
+  background-color: #94623a;
+}
+.tetris-soil-a {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%235e3b1d' fill-opacity='.35'%3E%3Ccircle cx='6' cy='7' r='1'/%3E%3Ccircle cx='16.5' cy='5.5' r='.8'/%3E%3Ccircle cx='12' cy='16' r='1.1'/%3E%3Ccircle cx='19' cy='18' r='.8'/%3E%3C/g%3E%3Ccircle cx='8.5' cy='18.5' r='.8' fill='%23c79a66'/%3E%3Cpath d='M14 11.5q2-1 4 0' fill='none' stroke='%235e3b1d' stroke-opacity='.45' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.tetris-soil-b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%237fb25a' stroke-opacity='.8' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M6 21q-.6-4-3-5.6'/%3E%3Cpath d='M7.2 21q.2-4.6-.8-7'/%3E%3Cpath d='M8.4 21q1.2-3.4 3.4-4.6'/%3E%3C/g%3E%3Ccircle cx='17' cy='7' r='.9' fill='%235e3b1d' fill-opacity='.5'/%3E%3Ccircle cx='15' cy='14' r='.7' fill='%23c79a66'/%3E%3C/svg%3E");
+}
+.tetris-soil-c {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='15.5' cy='16' rx='3.4' ry='2.4' fill='%23c9a77a' stroke='%235b3a1e' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M13.6 15.2q1.4-1 3-.6' fill='none' stroke='%23f0dcb8' stroke-width='.9' stroke-linecap='round'/%3E%3Ccircle cx='6.5' cy='7.5' r='1' fill='%235e3b1d' fill-opacity='.5'/%3E%3C/svg%3E");
+}
+.tetris-soil-d {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19v-3.6' stroke='%234f8a3c' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M12 15.6c-.6-2-2.4-2.8-4-2.4.3 1.8 1.9 2.8 4 2.4zM12 15.2c.6-2 2.4-3 4.1-2.6-.3 1.9-2 2.9-4.1 2.6z' fill='%238fcf6a' stroke='%234f8a3c' stroke-width='.9' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='6' r='.9' fill='%235e3b1d' fill-opacity='.5'/%3E%3C/svg%3E");
 }
 .tetris-ghost {
-  border: 1.5px dashed rgba(255, 243, 220, 0.85);
-  background: rgba(255, 243, 220, 0.14);
+  border: 2px solid #fff3dc;
+  background: rgba(255, 243, 220, 0.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 15.5c0-3.8 3-7.6 6.4-8 3.4-.3 4.5 2.7 3.4 5.3-1.3 3-4.5 4.5-7.2 4.5-1.7 0-2.6-.7-2.6-1.8z' fill='%23c8915a' stroke='%235b3a1e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M9.8 15c1.1-2.6 3-4.5 5.6-5.4' fill='none' stroke='%238a5a2f' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12.2 9.4c.8-.7 1.7-1.1 2.5-1.1' fill='none' stroke='%23f0cf9c' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") center / 62% 62% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(91, 58, 30, 0.35);
 }
 .tetris-cell {
-  border: 1px solid #5b3a1e;
+  --tetris-hi: rgba(255, 255, 255, 0.5);
+  --tetris-lip: rgba(58, 36, 16, 0.38);
+  position: relative;
+  border: 2px solid #5b3a1e;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 72% 72%;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(58, 36, 16, 0.28);
+  background-size: 94% 94%;
+  box-shadow: inset 0 2px 0 var(--tetris-hi), inset 0 -3px 0 var(--tetris-lip);
+}
+/* 같은 조각 이음: 맞닿은 변의 모서리를 각지게 하고, 두 칸의 잉크 선(2px+격자 틈 1px+2px)을 타일 색 다리로 덮는다.
+   다리는 칸 안쪽(padding 상자) 높이·폭만 덮어 바깥 윤곽선은 끊기지 않는다. 2×2로 모인 가운데는 아래 다리를 오른쪽으로 늘려 메운다. */
+.tetris-jr {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tetris-jl {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tetris-jb {
+  --tetris-lip: transparent;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tetris-jt {
+  --tetris-hi: transparent;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.tetris-jr::after,
+.tetris-jb::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background-color: inherit;
+}
+.tetris-jr::after {
+  top: 0;
+  bottom: 0;
+  right: -5px;
+  width: 5px;
+  box-shadow: inset 0 2px 0 var(--tetris-hi), inset 0 -3px 0 var(--tetris-lip);
+}
+.tetris-jb::before {
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 5px;
+}
+.tetris-jb.tetris-jc::before {
+  right: -5px;
 }
 .tetris-p1 {
   /* I 블루벨 */
-  background-color: #8ec5f0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 3.2c0-1.3.9-2.2 2-2.2s2 .9 2 2.2v2.6l1 1.2H2l1-1.2z' fill='%23fff8ea' stroke='%235b3a1e' stroke-width='.8' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='8.2' r='.8' fill='%235b3a1e'/%3E%3C/svg%3E");
+  background-color: #5ea8ec;
+}
+.tetris-g1 {
+  border-color: #5ea8ec;
+}
+.tetris-p1,
+.tetris-f1 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.6V2.2c0-.8 1.2-1.2 3-.9' fill='none' stroke='%235b3a1e' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M15 1.4c2.2-.6 4 .2 4.6 1.8-2 .8-3.8.3-4.6-1.8z' fill='%236fb555' stroke='%235b3a1e' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M6.6 13.6V9.8C6.6 6.7 9 4.5 12 4.5s5.4 2.2 5.4 5.3v3.8l2.2 3c-1.2 1.3-2.4 1.3-3.5.3-1.3 1.4-2.8 1.4-4.1 0-1.3 1.4-2.8 1.4-4.1 0-1.1 1-2.3 1-3.5-.3z' fill='%23f2f8ff' stroke='%235b3a1e' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M9 13.5c0-2 0-4 .6-5.6' fill='none' stroke='%238fb8e8' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M9.4 7.6c.6-1 1.5-1.6 2.6-1.8' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='19.4' r='1.9' fill='%23ffd966' stroke='%235b3a1e' stroke-width='1.1'/%3E%3C/svg%3E");
 }
 .tetris-p2 {
   /* O 해바라기 */
-  background-color: #ffcf3d;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='3.6' fill='none' stroke='%23fff3c4' stroke-width='1.2' stroke-dasharray='1.3 .9'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%237a4a22' stroke='%235b3a1e' stroke-width='.6'/%3E%3C/svg%3E");
+  background-color: #ffe25a;
+}
+.tetris-g2 {
+  border-color: #ffe25a;
+}
+.tetris-p2,
+.tetris-f2 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(0 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(30 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(60 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(90 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(120 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(150 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(180 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(210 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(240 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(270 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(300 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Cellipse cx='12' cy='5.1' rx='2.2' ry='3.9' transform='rotate(330 12 12)' fill='%23ff9a00' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='12' r='4.7' fill='%237a4a22' stroke='%235b3a1e' stroke-width='1.2'/%3E%3Ccircle cx='10.5' cy='10.8' r='.9' fill='%23c08850'/%3E%3Ccircle cx='13.4' cy='11.6' r='.9' fill='%23c08850'/%3E%3Ccircle cx='11.4' cy='13.7' r='.8' fill='%23c08850'/%3E%3Cpath d='M9.6 9.5c.6-.7 1.4-1.1 2.2-1.2' fill='none' stroke='%23a6703f' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .tetris-p3 {
   /* T 라벤더 */
-  background-color: #b99be8;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 9V2.5' stroke='%235b3a1e' stroke-width='.7'/%3E%3Cg fill='%23f6efff' stroke='%235b3a1e' stroke-width='.5'%3E%3Cellipse cx='5' cy='2.3' rx='1' ry='1.3'/%3E%3Cellipse cx='3.9' cy='4.8' rx='.9' ry='1.1'/%3E%3Cellipse cx='6.1' cy='4.8' rx='.9' ry='1.1'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #b08ae6;
+}
+.tetris-g3 {
+  border-color: #b08ae6;
+}
+.tetris-p3,
+.tetris-f3 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22.5V5' stroke='%233f7a3a' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M12 21c-2.4-.6-4.2-2.4-4.8-4.8 2.6.2 4.2 2 4.8 4.8zM12 21c2.4-.6 4.2-2.4 4.8-4.8-2.6.2-4.2 2-4.8 4.8z' fill='%236fb555' stroke='%235b3a1e' stroke-width='1' stroke-linejoin='round'/%3E%3Cellipse cx='12' cy='3.4' rx='1.9' ry='2.4' fill='%23f3eaff' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='9.7' cy='6.6' rx='2' ry='2.4' fill='%236a3cc0' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='14.3' cy='6.6' rx='2' ry='2.4' fill='%23f3eaff' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='12' cy='8.8' rx='2' ry='2.3' fill='%236a3cc0' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='9.5' cy='11.4' rx='2.1' ry='2.4' fill='%23f3eaff' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='14.5' cy='11.4' rx='2.1' ry='2.4' fill='%236a3cc0' stroke='%235b3a1e' stroke-width='1'/%3E%3Cellipse cx='12' cy='13.8' rx='1.9' ry='2.1' fill='%23f3eaff' stroke='%235b3a1e' stroke-width='1'/%3E%3Cpath d='M11.2 2.6c.3-.5.7-.8 1.1-.9' stroke='%23efe4ff' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .tetris-p4 {
   /* S 클로버 */
-  background-color: #7fc860;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 8c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z' fill='%23e8f7d8' stroke='%235b3a1e' stroke-width='.7' stroke-linejoin='round'/%3E%3Cpath d='M2.6 7.4 6.6 3.4' stroke='%235b3a1e' stroke-width='.6'/%3E%3C/svg%3E");
+  background-color: #7cc75c;
+}
+.tetris-g4 {
+  border-color: #7cc75c;
+}
+.tetris-p4,
+.tetris-f4 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.6 13c.6 3.4 2 6 4.6 8.6' fill='none' stroke='%233f7a3a' stroke-width='1.5' stroke-linecap='round'/%3E%3Cg transform='rotate(0 12 12)'%3E%3Cpath d='M12 12C7.4 9.2 6.6 3.8 9.6 3.2c1.4-.3 2.4.8 2.4 1.8 0-1 1-2.1 2.4-1.8 3 .6 2.2 6-2.4 8.8z' fill='%232f8f3e' stroke='%235b3a1e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M10.3 6.6 12 9.2l1.7-2.6' fill='none' stroke='%23e2f6cf' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(120 12 12)'%3E%3Cpath d='M12 12C7.4 9.2 6.6 3.8 9.6 3.2c1.4-.3 2.4.8 2.4 1.8 0-1 1-2.1 2.4-1.8 3 .6 2.2 6-2.4 8.8z' fill='%232f8f3e' stroke='%235b3a1e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M10.3 6.6 12 9.2l1.7-2.6' fill='none' stroke='%23e2f6cf' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(240 12 12)'%3E%3Cpath d='M12 12C7.4 9.2 6.6 3.8 9.6 3.2c1.4-.3 2.4.8 2.4 1.8 0-1 1-2.1 2.4-1.8 3 .6 2.2 6-2.4 8.8z' fill='%232f8f3e' stroke='%235b3a1e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M10.3 6.6 12 9.2l1.7-2.6' fill='none' stroke='%23e2f6cf' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.1' fill='%233f7a3a'/%3E%3C/svg%3E");
 }
 .tetris-p5 {
   /* Z 양귀비 */
-  background-color: #ff7f6e;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='1.5' fill='%233a2410'/%3E%3Cg fill='%233a2410'%3E%3Ccircle cx='5' cy='2.2' r='.5'/%3E%3Ccircle cx='7.8' cy='5' r='.5'/%3E%3Ccircle cx='5' cy='7.8' r='.5'/%3E%3Ccircle cx='2.2' cy='5' r='.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #e8402e;
+}
+.tetris-g5 {
+  border-color: #e8402e;
+}
+.tetris-p5,
+.tetris-f5 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='6.8' r='5.2' transform='rotate(45 12 12)' fill='%23ff8c7a' stroke='%235b3a1e' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='6.8' r='5.2' transform='rotate(135 12 12)' fill='%23ff8c7a' stroke='%235b3a1e' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='6.8' r='5.2' transform='rotate(225 12 12)' fill='%23ff8c7a' stroke='%235b3a1e' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='6.8' r='5.2' transform='rotate(315 12 12)' fill='%23ff8c7a' stroke='%235b3a1e' stroke-width='1.2'/%3E%3Cpath d='M12 9.2V3.4' transform='rotate(45 12 12)' stroke='%23d8301f' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 9.2V3.4' transform='rotate(135 12 12)' stroke='%23d8301f' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 9.2V3.4' transform='rotate(225 12 12)' stroke='%23d8301f' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 9.2V3.4' transform='rotate(315 12 12)' stroke='%23d8301f' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='3.3' fill='%232e1d10' stroke='%235b3a1e' stroke-width='1'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(0 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(45 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(90 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(135 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(180 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(225 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(270 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='7.9' r='.7' transform='rotate(315 12 12)' fill='%232e1d10'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%237f9a3a'/%3E%3Cpath d='M6.2 6.6c.8-1 1.9-1.6 3-1.8' fill='none' stroke='%23ffc0b5' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .tetris-p6 {
-  /* J 블루베리 */
-  background-color: #6c8de0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5.4' r='3' fill='%23d9e4ff' stroke='%235b3a1e' stroke-width='.7'/%3E%3Cpath d='M5 3.4l.5 1 1 .1-.8.7.3 1L5 5.7l-1 .5.3-1-.8-.7 1-.1z' fill='%235b3a1e'/%3E%3C/svg%3E");
+  /* J 벚꽃 */
+  background-color: #ff9fc6;
+}
+.tetris-g6 {
+  border-color: #ff9fc6;
+}
+.tetris-p6,
+.tetris-f6 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 11.4C9.4 9.6 8 7.2 8.6 4.6c.4-1.6 1.6-2.5 2.6-2.4l.8 1.6.8-1.6c1 0 2.2.8 2.6 2.4.6 2.6-.8 5-3.4 6.8z' transform='rotate(0 12 12)' fill='%23fff2f7' stroke='%235b3a1e' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M12 11.4C9.4 9.6 8 7.2 8.6 4.6c.4-1.6 1.6-2.5 2.6-2.4l.8 1.6.8-1.6c1 0 2.2.8 2.6 2.4.6 2.6-.8 5-3.4 6.8z' transform='rotate(72 12 12)' fill='%23fff2f7' stroke='%235b3a1e' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M12 11.4C9.4 9.6 8 7.2 8.6 4.6c.4-1.6 1.6-2.5 2.6-2.4l.8 1.6.8-1.6c1 0 2.2.8 2.6 2.4.6 2.6-.8 5-3.4 6.8z' transform='rotate(144 12 12)' fill='%23fff2f7' stroke='%235b3a1e' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M12 11.4C9.4 9.6 8 7.2 8.6 4.6c.4-1.6 1.6-2.5 2.6-2.4l.8 1.6.8-1.6c1 0 2.2.8 2.6 2.4.6 2.6-.8 5-3.4 6.8z' transform='rotate(216 12 12)' fill='%23fff2f7' stroke='%235b3a1e' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M12 11.4C9.4 9.6 8 7.2 8.6 4.6c.4-1.6 1.6-2.5 2.6-2.4l.8 1.6.8-1.6c1 0 2.2.8 2.6 2.4.6 2.6-.8 5-3.4 6.8z' transform='rotate(288 12 12)' fill='%23fff2f7' stroke='%235b3a1e' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M12 10.6V6.4' transform='rotate(0 12 12)' stroke='%23f27aa6' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 10.6V6.4' transform='rotate(72 12 12)' stroke='%23f27aa6' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 10.6V6.4' transform='rotate(144 12 12)' stroke='%23f27aa6' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 10.6V6.4' transform='rotate(216 12 12)' stroke='%23f27aa6' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M12 10.6V6.4' transform='rotate(288 12 12)' stroke='%23f27aa6' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='2.3' fill='%23ff5c93' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='8.6' r='.75' transform='rotate(36 12 12)' fill='%23ffd23f' stroke='%235b3a1e' stroke-width='.5'/%3E%3Ccircle cx='12' cy='8.6' r='.75' transform='rotate(108 12 12)' fill='%23ffd23f' stroke='%235b3a1e' stroke-width='.5'/%3E%3Ccircle cx='12' cy='8.6' r='.75' transform='rotate(180 12 12)' fill='%23ffd23f' stroke='%235b3a1e' stroke-width='.5'/%3E%3Ccircle cx='12' cy='8.6' r='.75' transform='rotate(252 12 12)' fill='%23ffd23f' stroke='%235b3a1e' stroke-width='.5'/%3E%3Ccircle cx='12' cy='8.6' r='.75' transform='rotate(324 12 12)' fill='%23ffd23f' stroke='%235b3a1e' stroke-width='.5'/%3E%3C/svg%3E");
 }
 .tetris-p7 {
   /* L 금잔화 */
-  background-color: #ffa64a;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='%23fff8ea' stroke='%235b3a1e' stroke-width='.5'%3E%3Ccircle cx='5' cy='2.6' r='1.3'/%3E%3Ccircle cx='7.3' cy='4.3' r='1.3'/%3E%3Ccircle cx='6.4' cy='7.1' r='1.3'/%3E%3Ccircle cx='3.6' cy='7.1' r='1.3'/%3E%3Ccircle cx='2.7' cy='4.3' r='1.3'/%3E%3C/g%3E%3Ccircle cx='5' cy='5' r='1.3' fill='%23e06a1b'/%3E%3C/svg%3E");
+  background-color: #ff8f3a;
+}
+.tetris-g7 {
+  border-color: #ff8f3a;
+}
+.tetris-p7,
+.tetris-f7 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(0 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(25.714285714285715 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(51.42857142857143 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(77.14285714285714 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(102.85714285714286 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(128.57142857142858 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(154.28571428571428 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(180 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(205.71428571428572 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(231.42857142857144 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(257.14285714285717 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(282.8571428571429 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(308.57142857142856 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='4.6' r='2.7' transform='rotate(334.2857142857143 12 12)' fill='%23ffc46b' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='12' cy='12' r='6.4' fill='%23ffc46b'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(20 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(60 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(100 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(140 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(180 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(220 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(260 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(300 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='8' r='2.3' transform='rotate(340 12 12)' fill='%23ffe2a6' stroke='%23c25a0e' stroke-width='.8'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23c25a0e' stroke='%235b3a1e' stroke-width='.9'/%3E%3Ccircle cx='11.3' cy='11.3' r='.7' fill='%23ffd28a'/%3E%3C/svg%3E");
+}
+.tetris-f {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.tetris-bloom-row {
+  background: linear-gradient(90deg, transparent, rgba(255, 243, 220, 0.75) 15%, rgba(255, 243, 220, 0.75) 85%, transparent);
+  animation: tetris-bloom-band 760ms ease-out forwards;
+}
+.tetris-bloom-row > span {
+  animation: tetris-bloom-burst 760ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes tetris-bloom-band {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-color: transparent;
+  }
+}
+@keyframes tetris-bloom-burst {
+  0% {
+    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.25) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-40%) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-110%) scale(0.9);
+    opacity: 0;
+  }
+}
+.tetris-side {
+  border: 2px solid #5b3a1e;
+  background: #fff3dc;
+  color: #5b3a1e;
+  box-shadow: 0 2px 0 #5b3a1e;
+}
+.tetris-side-num {
+  color: #2f6b4f;
+}
+.tetris-pad {
+  border: 2px solid #5b3a1e;
+  background: linear-gradient(180deg, #fff8ea 0%, #f3dfb8 100%);
+  color: #5b3a1e;
+  box-shadow: 0 3px 0 #5b3a1e;
+}
+.tetris-pad:hover {
+  background: #fff8ea;
+}
+.tetris-pad:active {
+  box-shadow: 0 1px 0 #5b3a1e;
 }
 .tetris-bloom {
   border-color: #5b3a1e;
@@ -772,6 +944,9 @@ body {
   .anim-garden-chain,
   .anim-garden-bloom,
   .anim-char-ok,
+  .tetris-settle,
+  .tetris-bloom-row,
+  .tetris-bloom-row > span,
   .btn-press {
     animation: none !important;
     transition: none !important;
