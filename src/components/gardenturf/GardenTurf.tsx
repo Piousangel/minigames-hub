@@ -26,14 +26,14 @@ import {
 } from '@/lib/games/gardenturf/engine'
 import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
-import { nearTiles, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
+import { nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
 import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
 export const RULES = [
   ['Move', 'one of your 2 pieces up to 2 tiles in a straight line (or stay).'],
   ['Fence', 'one side of the tile it lands on — every turn.'],
-  ['Win', 'when fences split the two sides, count the tiles in patches with your pieces. Bigger turf wins — empty patches count for nobody.'],
+  ['Win', 'when fences split the two sides, count the flowers in patches with your pieces. Most flowers wins.'],
 ] as const
 const SIDE_NAMES = ['top', 'right', 'bottom', 'left'] as const
 /** 손잡이 점을 눌렀다고 보는 반경(화면 px). */
@@ -167,7 +167,7 @@ function Tagline({ internal }: { internal: boolean }) {
   return (
     <>
       {internal && <p className="text-[22px] font-black leading-none">Garden Turf</p>}
-      <p className="text-[17px] font-black leading-snug lg:text-[22px]">Fence off more garden than your rival.</p>
+      <p className="text-[17px] font-black leading-snug lg:text-[22px]">Fence in more flowers than your rival.</p>
       <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-extrabold">
         <ShapeBadge p={0} size={18} /> Mallang <span className="text-garden-ink-soft">vs</span> <ShapeBadge p={1} size={18} /> Tori
       </p>
@@ -365,7 +365,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
   }
 
   const turf = useMemo(() => sealedTurf(s), [s])
-  const near = useMemo(() => nearTiles(s), [s])
+  const near = useMemo(() => nearFlowers(s), [s])
   const final = useMemo(() => (over ? { labels: regionLabels(s), region: territory(s).region } : null), [s, over])
 
   const faces: [Face, Face] = over
@@ -467,7 +467,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
   return (
     <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_auto_1fr]`}>
       <div className={RIGHT}>
-        <ScoreBar names={names} score={res.score} near={near} turn={s.turn} thinking={cpuTurn} cpuLevel={cpu ? mode.level : null} />
+        <ScoreBar names={names} score={res.score} near={near} ply={s.ply} turn={s.turn} thinking={cpuTurn} cpuLevel={cpu ? mode.level : null} />
       </div>
       <div className={`${RIGHT} my-1.5 lg:my-3`}>
         {coach ? (
@@ -593,14 +593,17 @@ function GoalPicture() {
     <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
       <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[68px] flex-none lg:w-[96px]" />
       <figcaption className="w-[92px] text-[11.5px] font-extrabold leading-tight lg:w-auto lg:text-[13px]">
-        Fenced apart = game over. <span className="text-[#5a34a8]">Bigger turf wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
+        Fenced apart = game over. <span className="text-[#5a34a8]">Most flowers wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
       </figcaption>
     </figure>
   )
 }
 
-/** 점수 칸: 큰 숫자 = 예상 땅(~N est.), 작은 줄 = 이미 울타리로 확정된 땅(N locked). 끝나면 결과 패널의 확정값. */
-function ScoreBar({ names, score, near, turn, thinking, cpuLevel }: { names: [string, string]; score: [number, number]; near: [number, number]; turn: Player | null; thinking: boolean; cpuLevel: Difficulty | null }) {
+/**
+ * 점수 칸: 큰 숫자 = 이미 울타리로 내 영역에 넣은 꽃(확정). 둘째 수부터 '+k near'(울타리를 따라 내 말이 더 가까운 꽃, 추정)를 작게.
+ * 첫 수 전에는 양쪽이 같은 추정이라 숨긴다(#331 ④). 끝나면 결과 패널의 확정값.
+ */
+function ScoreBar({ names, score, near, ply, turn, thinking, cpuLevel }: { names: [string, string]; score: [number, number]; near: [number, number]; ply: number; turn: Player | null; thinking: boolean; cpuLevel: Difficulty | null }) {
   return (
     <div className="flex items-stretch gap-2 pt-2 lg:pt-0" data-testid="gt-score">
       {([0, 1] as const).map((p) => {
@@ -625,15 +628,16 @@ function ScoreBar({ names, score, near, turn, thinking, cpuLevel }: { names: [st
                 {names[p]}
                 {p === 1 && cpuLevel && <span className="text-[11px] font-bold text-garden-ink-soft">· {cpuLevel === 'easy' ? 'Easy' : 'Normal'}</span>}
               </p>
-              {/* 진행 중 = 예상 땅(울타리를 따라 이 편 말이 더 가까운 칸 수, 컴퓨터 평가와 같은 셈) '~N'.
-                  확정 점수와 헷갈리지 않게 물결표 + 'so far' 회색 꼬리, 이미 울타리로 확정된 칸은 따로 'N locked'. */}
-              <p className="flex items-baseline gap-1 text-[12px] font-bold text-garden-ink-soft" title="Estimated turf: open tiles your pieces are closer to">
-                Turf <b className="text-[17px] font-black text-garden-ink" data-testid={`gt-est-${p}`}>~{near[p]}</b>
-                <span className="text-[11px]">est.</span>
+              <p className="flex items-center gap-1 text-[12px] font-bold text-garden-ink-soft" title="Flowers already fenced into this side's patches">
+                <FlowerIcon size={15} />
+                <b className="text-[17px] font-black text-garden-ink" data-testid={`gt-score-${p}`}>{score[p]}</b>
+                <span>{score[p] === 1 ? 'flower' : 'flowers'}</span>
               </p>
-              <p className="text-[11px] font-bold leading-tight text-garden-ink-soft">
-                <b className="font-black text-garden-ink" data-testid={`gt-score-${p}`}>{score[p]}</b> locked
-              </p>
+              {ply > 0 && near[p] > score[p] && (
+                <p className="text-[11px] font-bold leading-tight text-garden-ink-soft" data-testid={`gt-near-${p}`} title="Open flowers this side's pieces are closer to">
+                  +{near[p] - score[p]} within reach
+                </p>
+              )}
             </div>
           </div>
         )
@@ -669,7 +673,8 @@ function FinalScore({ p, name, score, win }: { p: Player; name: string; score: n
     <div className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border-2 border-garden-ink px-2 py-1 ${win ? 'bg-garden-sun' : 'bg-garden-paper'}`} style={win ? undefined : { background: `color-mix(in srgb, ${SIDES[p].land} 35%, #fffaf0)` }}>
       <ShapeBadge p={p} size={18} />
       <span className="min-w-0 truncate text-[13px] font-extrabold">{name}</span>
-      <span className="ml-auto text-[28px] font-black leading-none tabular-nums" data-testid={`gt-final-${p}`} aria-label={`${name} ${score} tiles`}>
+      <span className="ml-auto"><FlowerIcon size={20} /></span>
+      <span className="text-[28px] font-black leading-none tabular-nums" data-testid={`gt-final-${p}`} aria-label={`${name} ${score} flowers`}>
         {v}
       </span>
     </div>
@@ -716,7 +721,7 @@ function ResultFoot({ res, mode, onUndo, onAgain, onMenu }: { res: ReturnType<ty
           <Swatch p={1} /> Tori’s turf
         </span>
         <span className="flex items-center gap-1">
-          <Swatch p={null} /> nobody’s (no piece)
+          <Swatch p={null} /> nobody’s (no piece) · <FlowerIcon size={13} /> = 1 point
         </span>
       </p>
       <p className="mt-1.5 flex items-center gap-2 rounded-xl bg-garden-cream px-3 py-1.5 text-[13.5px] font-extrabold">
@@ -761,4 +766,10 @@ function Swatch({ p }: { p: Player | null }) {
       {p === 1 && [5, 9, 13].map((x) => <circle key={x} cx={x} cy={7} r={1.4} fill={SIDES[1].stroke} fillOpacity={0.7} />)}
     </svg>
   )
+}
+
+/** 꽃 한 송이(점수 단위) — 판의 꽃 칸과 같은 그림. */
+function FlowerIcon({ size = 16 }: { size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element -- 정적 내보내기, 작은 아이콘
+  return <img src="/art/plop-flower.webp" alt="" width={size} height={Math.round(size * 1.08)} className="inline-block flex-none object-contain" style={{ width: size, height: Math.round(size * 1.08) }} />
 }

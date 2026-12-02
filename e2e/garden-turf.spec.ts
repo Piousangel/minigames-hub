@@ -3,7 +3,7 @@ import { applyMove, cellSides, initialState, isOver, result, type TurfMove, type
 import { chooseMove, mulberry32 } from '../src/lib/games/gardenturf/ai'
 
 // Garden Turf — 내부 확인용 /tools/garden-turf(noindex)와 공개 /garden-turf(#294). "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
-// ① 엔진이 낸 수순(고정 시드)을 화면 탭·끌기로 끝까지 두면 결과 넓이가 엔진 점수와 같다 ② 컴퓨터가 첫 수에 응답한다
+// ① 엔진이 낸 수순(고정 시드)을 화면 탭·끌기로 끝까지 두면 결과 꽃 점수·넓이가 엔진 값과 같다 ② 컴퓨터가 첫 수에 응답한다
 // ③ 되돌리기가 내 수 + 컴퓨터 수를 함께 되돌린다 ④ 끌었다 돌아오면 울타리가 서지 않는다 ⑤ 360·390·1366 첫 화면 안·가로 넘침 0·버튼 44px.
 // 판 좌표: viewBox 388 = 테두리 12 + 칸 52×7 + 12 (TurfBoard.tsx).
 const B = 388
@@ -94,7 +94,7 @@ test.describe('garden-turf', () => {
     })
   }
 
-  test('2인: 고정 시드 수순을 화면으로 끝까지 두면 결과 넓이 = 엔진 점수', async ({ page }) => {
+  test('2인: 고정 시드 수순을 화면으로 끝까지 두면 결과 꽃 점수·넓이 = 엔진 값', async ({ page }) => {
     test.setTimeout(120_000)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/tools/garden-turf/')
@@ -114,9 +114,9 @@ test.describe('garden-turf', () => {
     await expect(page.getByTestId('gt-result')).toHaveText(r.winner === null ? "It's a draw" : `${r.winner === 0 ? 'Mallang' : 'Tori'} wins!`)
     await expect(page.getByTestId('gt-final-0')).toHaveText(String(r.score[0]))
     await expect(page.getByTestId('gt-final-1')).toHaveText(String(r.score[1]))
-    // 색칠된 땅 칸 수 = 점수
-    await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.score[0])
-    await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.score[1])
+    // 색칠된 땅 칸 수 = 넓이(동점 가르기 값)
+    await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.tiles[0])
+    await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.tiles[1])
     const again = (await page.getByRole('button', { name: 'Again', exact: true }).boundingBox())!
     expect(again.y + again.height).toBeLessThanOrEqual(844)
     await page.getByRole('button', { name: 'Again', exact: true }).click()
@@ -178,7 +178,7 @@ async function playDuoGame(page: Page, seed: number) {
   return { s, r: result(s) }
 }
 
-// 공개 /garden-turf(#294): 색인 대상·모드 선택 첫 화면·첫 수 안내·결과(넓이 = 엔진 점수, 공유 문구)·Restart 확인·게임판 안 광고 0.
+// 공개 /garden-turf(#294): 색인 대상·모드 선택 첫 화면·첫 수 안내·결과(꽃 점수·넓이 = 엔진 값, 공유 문구)·판의 꽃 9송이·Restart 확인·게임판 안 광고 0.
 test.describe('garden-turf 공개 페이지', () => {
   for (const vp of [
     { width: 360, height: 740 },
@@ -206,6 +206,9 @@ test.describe('garden-turf 공개 페이지', () => {
       await page.getByRole('button', { name: '2 players · one device' }).click()
       expect(await page.evaluate(() => scrollY)).toBe(0)
       await expect(page.getByTestId('gt-coach')).toBeVisible()
+      // 정원 고유 규칙(#331): 판에 꽃 9송이, 첫 수 전에는 '추정' 줄을 보이지 않는다
+      await expect(onBoard(page, '[data-flower]')).toHaveCount(9)
+      await expect(page.locator('[data-testid^="gt-near-"]')).toHaveCount(0)
       const board = (await page.getByRole('img', { name: BOARD }).boundingBox())!
       const restart = (await page.getByRole('button', { name: '↺ Restart' }).boundingBox())!
       expect(board.y).toBeGreaterThanOrEqual(0)
@@ -221,7 +224,7 @@ test.describe('garden-turf 공개 페이지', () => {
     { width: 390, height: 844 },
     { width: 1366, height: 768 },
   ]) {
-    test(`${vp.width}×${vp.height} 2인 한 판: 결과 넓이 = 엔진 점수, 승패 한 줄·공유 문구, Copy·Again·Change mode 첫 화면 안, 푸터가 덮지 않음`, async ({ page }) => {
+    test(`${vp.width}×${vp.height} 2인 한 판: 결과 꽃 점수·넓이 = 엔진 값, 승패 한 줄·공유 문구, Copy·Again·Change mode 첫 화면 안, 푸터가 덮지 않음`, async ({ page }) => {
       test.setTimeout(120_000)
       await page.setViewportSize(vp)
       await page.goto('/garden-turf')
@@ -230,9 +233,9 @@ test.describe('garden-turf 공개 페이지', () => {
       await expect(page.getByTestId('gt-result')).toHaveText(r.winner === null ? "It's a draw" : `${r.winner === 0 ? 'Mallang' : 'Tori'} wins!`)
       await expect(page.getByTestId('gt-final-0')).toHaveText(String(r.score[0]))
       await expect(page.getByTestId('gt-final-1')).toHaveText(String(r.score[1]))
-      await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.score[0])
-      await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.score[1])
-      // 영역 넓이 표: 편별 합 = 점수
+      await expect(onBoard(page, '[data-turf="0"]')).toHaveCount(r.tiles[0])
+      await expect(onBoard(page, '[data-turf="1"]')).toHaveCount(r.tiles[1])
+      // 영역 꽃 수 표: 편별 합 = 점수(꽃)
       for (const p of [0, 1]) {
         const sizes = await onBoard(page, `[data-region-label][data-owner="${p}"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-size'))))
         expect(sizes.reduce((a, b) => a + b, 0)).toBe(r.score[p])

@@ -61,7 +61,7 @@ describe('컴퓨터', () => {
     expect(isOver(s)).toBe(false)
     const m = chooseMove(s, 'normal', { rng: mulberry32(1) })!
     const after = applyMove(s, m)
-    expect(result(after)).toMatchObject({ over: true, winner: 0, score: [28, 21] })
+    expect(result(after)).toMatchObject({ over: true, winner: 0, score: [6, 3], tiles: [28, 21] })
   })
 
   it('예산을 넘기면 탐색을 끊고 그래도 합법 수를 낸다', () => {

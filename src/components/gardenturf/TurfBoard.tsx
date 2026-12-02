@@ -4,7 +4,7 @@
  * 두 편 구분은 색만이 아니라 모양으로도: 말랑이 = 둥근 젤리 + 원 발판 + 빗금 땅, 토리 = 다람쥐 + 마름모 발판 + 점 땅.
  */
 import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
-import { PIECE_OWNER, edgeSegment, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
+import { PIECE_OWNER, edgeSegment, isFlower, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
 import type { RegionLabel } from '@/lib/games/gardenturf/summary'
 
 export const N = 7
@@ -404,6 +404,16 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           strokeDasharray="6 4"
         />
       ))}
+      {/* 꽃 칸(점수, 정원 고유 규칙 #331): 말이 서 있으면 왼쪽 위 모서리에 작게 */}
+      {Array.from({ length: N * N }, (_, c) => c)
+        .filter((c) => isFlower(N, c))
+        .map((c) => {
+          const under = pieces.includes(c)
+          const w = under ? 22 : 38
+          const x = under ? F + (c % N) * C + 2 : cellCx(c) - w / 2
+          const y = under ? F + Math.floor(c / N) * C + 1 : cellCy(c) - w * 0.56
+          return <image key={`fl${c}`} data-flower={c} href={`${ART}plop-flower.webp`} x={x} y={y} width={w} height={w * 1.08} />
+        })}
       {view.last && view.last.from !== view.last.to && (
         <line
           data-trail
