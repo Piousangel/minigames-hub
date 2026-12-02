@@ -113,51 +113,59 @@ export function GardenPiece({ kind, len, dir }: { kind: PieceKind; len: number; 
  * 목표 블록 = 우편 꿀벌 보미(#360, D-1202-08) — 허브 마스코트(public/art/bomi-*.webp)의 톤을 가로 2칸 캡슐로 옮긴 인라인 SVG.
  * 얼굴은 오른쪽 끝(정원 문 쪽). 규칙(회의 D′): 침 0·다리 0·검정 0(가장 어두운 색 = ink #5b3a1e), 몸 윤곽 ink 4px,
  * 날개 크림 2장은 칸 안(y≥4), 우편 모자 = 원본 카키 #d9c08a + 갈색 띠(빨강 금지), 가방은 끈 1줄만, 갈색 줄 ≤ 몸 면적 40%.
+ * 아트 리뷰 1차(6.5) 반영: 머리 큰 실루엣·큰 눈+윙크·모자 키움(챙이 출구 쪽)·물방울 날개+하늘빛 맥·줄은 통나무보다 어두운 초콜릿 호.
  * 노랑은 판에서 보미만 쓴다(덤불·판자 꽃은 분홍·크림·하늘). 래스터·Mascot 컴포넌트를 쓰지 않는 이유: 1:1 그림이
  * 2:1 칸에서 찌그러지고, PITFALLS '뷰포트당 마스코트 1' 검사가 덮개·데일리 보미와 겹친다.
  * e2e unblock-bomi.spec이 data-part로 칸 밖 0px·갈색 줄 비율·어두운 색 0을 잰다.
  */
 export function Bomi() {
   const clip = `bomi-body-${useId().replace(/[^\w-]/g, '')}`
+  // 몸 = 엉덩이 캡슐(왼쪽) + 큰 머리 원(오른쪽 45%) — 실루엣만으로 '머리 큰 벌'이 읽히게(리뷰 1차: 핫도그·굼벵이로 읽힘).
+  const tail = { x: 8, y: 32, width: 150, height: 60, rx: 30 }
+  const head = { cx: 150, cy: 60, r: 38 }
   return (
     <svg aria-hidden="true" data-art="hero" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" className="block h-full w-full overflow-visible">
       <defs>
         <clipPath id={clip}>
-          <rect x="8" y="25" width="184" height="70" rx="35" />
+          <rect {...tail} />
+          <circle {...head} />
         </clipPath>
       </defs>
-      {/* 날개 2장 — 몸 뒤, 칸 안 */}
+      {/* 날개 2장 — 등 위 물방울, 몸 뒤, 칸 안(y≥4). 크림 + 원화 날개의 하늘빛 맥 */}
       <g data-part="wing" stroke={INK} strokeWidth="3" strokeLinejoin="round">
-        {/* 기울인 타원을 transform 없이 호(arc)로 — 경계 상자가 실제 모양과 같아 '칸 안' 측정이 정확하다 */}
-        <path d="M43.97 30.89A25 15 -16 1 1 92.03 17.11A25 15 -16 1 1 43.97 30.89z" fill="#fff8ea" />
-        <path d="M79.56 17.4A19 13 14 1 1 116.44 26.6A19 13 14 1 1 79.56 17.4z" fill="#fdf3dc" />
+        <path d="M80 34C60 31 43 21 47 12C51 4 70 7 80 34z" fill="#fff8ea" />
+        <path d="M92 33C87 18 94 5 105 8C116 11 110 27 92 33z" fill="#fdf6e6" />
       </g>
-      <rect data-part="body" x="8" y="25" width="184" height="70" rx="35" fill={BOMI_YELLOW} />
+      <path d="M77 29Q63 21 54 14M93 28Q97 18 103 12" fill="none" stroke="#a9c4d8" strokeWidth="2.2" strokeLinecap="round" />
+      {/* 잉크로 한 번 그리고 안쪽을 다시 칠해 머리·몸 겹친 선을 지운다 */}
+      <rect {...tail} fill={BOMI_YELLOW} stroke={INK} strokeWidth="4" />
+      <circle {...head} fill={BOMI_YELLOW} stroke={INK} strokeWidth="4" />
+      <rect data-part="body" {...tail} fill={BOMI_YELLOW} />
+      <circle data-part="body" {...head} fill={BOMI_YELLOW} />
       <g clipPath={`url(#${clip})`}>
-        <path d="M8 74c40 18 144 18 184 0v24H8z" fill="#eaa21f" />
-        <path data-part="stripe" d="M44 20q-7 40 0 80h17q-7-40 0-80zM82 20q-6 40 0 80h17q-6-40 0-80z" fill="#7a4a24" />
+        <path d="M0 78c50 18 150 22 200 6v20H0z" fill="#eaa21f" />
+        {/* 줄 2개 — 몸 곡률을 따르는 호, 통나무(#a8693a)보다 한 단계 어두운 초콜릿 */}
+        <path data-part="stripe" d="M44 28q-9 34 0 68h14q-9-34 0-68zM78 26q-8 36 0 72h14q-8-36 0-72z" fill="#5a3a22" />
         {/* 우편 가방 끈 1줄(가방 몸은 55px 칸에서 잡음이라 뺀다) */}
-        <path d="M116 26q-6 34-14 70" fill="none" stroke="#a8743f" strokeWidth="5" strokeLinecap="round" />
+        <path d="M118 24 100 98" fill="none" stroke="#8a5a33" strokeWidth="5" strokeLinecap="round" />
       </g>
-      <rect x="8" y="25" width="184" height="70" rx="35" fill="none" stroke={INK} strokeWidth="4" />
-      <path d="M22 54c0-12 8-20 19-22" fill="none" stroke="#fff6d6" strokeWidth="5" strokeLinecap="round" />
-      {/* 우편 모자: 카키 + 갈색 띠 + 앞챙(오른쪽) + 금빛 단추 */}
+      <path d="M20 56c0-10 6-17 15-19" fill="none" stroke="#fff6d6" strokeWidth="5" strokeLinecap="round" />
+      {/* 우편 모자: 머리 꼭대기에 살짝 기울여 — 카키 크라운 + 갈색 띠 + 오른쪽 챙(진행 방향) + 크림 방패 배지 */}
       <g data-part="hat">
-        <path d="M132 31c1-19 48-22 54-1z" fill="#d9c08a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M140 22q8-7 18-7" fill="none" stroke="#efe0b8" strokeWidth="3.5" strokeLinecap="round" />
-        <path d="M131 31h52" stroke="#8a5a33" strokeWidth="6" strokeLinecap="round" />
-        <path d="M180 30q10 0 15 6" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="158" cy="23" r="3.6" fill="#f6d98a" stroke={INK} strokeWidth="1.5" />
+        <path d="M118 31c-1-20 56-27 64-4z" fill="#d9c08a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M128 20q10-8 24-8" fill="none" stroke="#efe0b8" strokeWidth="4" strokeLinecap="round" />
+        <path d="M116 31l68-5" stroke="#5a3a22" strokeWidth="7" strokeLinecap="round" />
+        <path d="M182 26q11-2 15 6" fill="none" stroke="#5a3a22" strokeWidth="5" strokeLinecap="round" />
+        <path d="M148 22h8v4l-4 4-4-4z" fill="#fff4dc" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       </g>
-      {/* 얼굴 — 오른쪽 끝, 출구 쪽 */}
+      {/* 얼굴 — 머리(오른쪽, 출구 쪽): 큰 눈 + 원화처럼 윙크 + 볼터치 */}
       <g data-part="face">
-        <ellipse cx="151" cy="56" rx="5.5" ry="7" fill={INK} />
-        <ellipse cx="175" cy="56" rx="5.5" ry="7" fill={INK} />
-        <circle cx="153" cy="53" r="2.2" fill="#fff" />
-        <circle cx="177" cy="53" r="2.2" fill="#fff" />
-        <path d="M156 68q7 6 14 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <ellipse cx="141" cy="67" rx="6" ry="3.6" fill="#ff9e8a" opacity=".9" />
-        <ellipse cx="184" cy="67" rx="4.5" ry="3.6" fill="#ff9e8a" opacity=".9" />
+        <ellipse cx="139" cy="58" rx="6.5" ry="8.5" fill={INK} />
+        <circle cx="141.5" cy="54.5" r="2.6" fill="#fff" />
+        <path d="M159 60q7-9 14 0" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        <path d="M145 72q8 8 16 0" fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="129" cy="72" rx="7.5" ry="5" fill="#f2a7a0" opacity=".9" />
+        <ellipse cx="178" cy="71" rx="7" ry="5" fill="#f2a7a0" opacity=".9" />
       </g>
     </svg>
   )
