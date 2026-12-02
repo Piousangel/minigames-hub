@@ -79,6 +79,7 @@ const GameStrata = dynamic(() => import('@/components/games/GameStrata').then((m
 const GameBankshot = dynamic(() => import('@/components/games/GameBankshot').then((m) => m.GameBankshot), { ssr: false, loading: Loading })
 const GameMorseRelay = dynamic(() => import('@/components/games/GameMorseRelay').then((m) => m.GameMorseRelay), { ssr: false, loading: Loading })
 const GameLagline = dynamic(() => import('@/components/games/GameLagline').then((m) => m.GameLagline), { ssr: false, loading: Loading })
+const GameGardenTurf = dynamic(() => import('@/components/gardenturf/GardenTurf').then((m) => m.GardenTurf), { ssr: false, loading: Loading })
 const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGarden').then((m) => m.FenceGarden), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
@@ -336,6 +337,9 @@ export function GameRenderer({ page }: { page: GamePage }) {
       return <GameSlimeSlide storageKey={`best:${page.slug}`} />
     case 'fence-garden':
       return <GameFenceGarden storageKey={`best:${page.slug}`} />
+    // garden-turf: 저장 없음(전적 저장 = 새 저장 키는 별도 카드, #294 범위 밖). case와 return 사이에 주석을 두면 sitemap lastmod 파서(parseRendererCases)가 못 읽는다
+    case 'garden-turf':
+      return <GameGardenTurf />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

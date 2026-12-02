@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BOARD_N,
+  FLOWERS,
   applyMove,
   cellSides,
   edgeCount,
@@ -99,34 +100,52 @@ describe('종료·점수', () => {
     expect(isOver(s)).toBe(false)
     expect(result(s)).toMatchObject({ over: false, winner: null, score: [0, 0] })
   })
-  it('말랑이 왼쪽 21칸 · 토리 오른쪽 28칸 → 끝, 토리 승', () => {
+  it('꽃 9송이: 좌우·상하 대칭, 시작 칸 위에 없음', () => {
+    const f = [...FLOWERS].sort((a, b) => a - b)
+    expect(f).toEqual([0, 6, 10, 22, 24, 26, 38, 42, 48])
+    for (const c of f) {
+      const r = Math.floor(c / 7)
+      const col = c % 7
+      expect(FLOWERS.has(r * 7 + (6 - col))).toBe(true)
+      expect(FLOWERS.has((6 - r) * 7 + col)).toBe(true)
+    }
+    for (const c of initialState().pieces) expect(FLOWERS.has(c)).toBe(false)
+  })
+  it('점수 = 내 영역 안 꽃 수(정원 고유 규칙): 말랑이 왼쪽 21칸·꽃 3 · 토리 오른쪽 28칸·꽃 6 → 토리 승', () => {
     const s = withFences(initialState(BOARD_N, [at(7, 1, 1), at(7, 5, 0), at(7, 1, 5), at(7, 5, 5)]), line)
-    expect(result(s)).toEqual({ over: true, winner: 1, score: [21, 28], largest: [21, 28] })
+    expect(result(s)).toEqual({ over: true, winner: 1, score: [3, 6], tiles: [21, 28] })
+  })
+  it('빈 땅의 꽃은 아무 편도 아니다: 토리가 꽃 칸 둘만 막아 두고 큰 땅(꽃 4)을 비우면 말랑이(꽃 3) 승', () => {
+    // 오른쪽 4열 안에서 (0,6) 꽃 칸 하나를 따로 막고, 토리 둘을 (0,6)·(6,6) 칸에 — (6,6)도 따로 막는다
+    const box = [...line, hEdge(7, 0, 6), vEdge(7, 0, 5), hEdge(7, 5, 6), vEdge(7, 6, 5)]
+    const s = withFences(initialState(BOARD_N, [at(7, 1, 1), at(7, 5, 0), at(7, 0, 6), at(7, 6, 6)]), box)
+    expect(result(s)).toEqual({ over: true, winner: 0, score: [3, 2], tiles: [21, 2] })
   })
   it('한 편 말이 둘로 갈려도 각 영역 넓이를 더한다, 빈 영역은 아무도 아님', () => {
     // 왼쪽 21칸을 다시 가로로 (0~2행 9칸 / 3~6행 12칸) 나누고 말랑이를 양쪽에
     const split = [...line, hEdge(7, 2, 0), hEdge(7, 2, 1), hEdge(7, 2, 2)]
     const s = withFences(initialState(BOARD_N, [at(7, 1, 1), at(7, 5, 0), at(7, 1, 5), at(7, 5, 5)]), split)
-    expect(result(s).score).toEqual([21, 28])
-    expect(result(s).largest).toEqual([12, 28])
-    // 말랑이 둘 다 아래쪽 → 위 9칸은 빈 땅
+    expect(result(s).score).toEqual([3, 6])
+    expect(result(s).tiles).toEqual([21, 28])
+    // 말랑이 둘 다 아래쪽 → 위 9칸(꽃 1)은 빈 땅
     const s2 = withFences(initialState(BOARD_N, [at(7, 4, 1), at(7, 5, 0), at(7, 1, 5), at(7, 5, 5)]), split)
-    expect(result(s2).score).toEqual([12, 28])
+    expect(result(s2).score).toEqual([2, 6])
+    expect(result(s2).tiles).toEqual([12, 28])
   })
-  it('동점이면 가장 넓은 한 영역이 큰 쪽 승, 그것도 같으면 무승부', () => {
-    // 4×4: 왼쪽 8칸 말랑이 / 오른쪽 8칸을 4·4로 나눠 토리 둘
+  it('꽃이 같으면 땅 넓이로, 그것도 같으면 무승부(꽃 없는 4×4 판)', () => {
     const n = 4
+    const pcs = [at(n, 0, 0), at(n, 3, 0), at(n, 0, 3), at(n, 3, 3)]
+    const left1 = Array.from({ length: 4 }, (_, r) => vEdge(n, r, 0))
+    const s = withFences(initialState(n, pcs), left1)
+    expect(result(s)).toEqual({ over: true, winner: 1, score: [0, 0], tiles: [4, 12] })
     const mid = Array.from({ length: 4 }, (_, r) => vEdge(n, r, 1))
-    const right = [hEdge(n, 1, 2), hEdge(n, 1, 3)]
-    const s = withFences(initialState(n, [at(n, 0, 0), at(n, 3, 0), at(n, 0, 3), at(n, 3, 3)]), [...mid, ...right])
-    expect(result(s)).toEqual({ over: true, winner: 0, score: [8, 8], largest: [8, 4] })
-    const d = withFences(initialState(n, [at(n, 0, 0), at(n, 3, 0), at(n, 0, 3), at(n, 3, 3)]), mid)
-    expect(result(d)).toEqual({ over: true, winner: null, score: [8, 8], largest: [8, 8] })
+    const d = withFences(initialState(n, pcs), mid)
+    expect(result(d)).toEqual({ over: true, winner: null, score: [0, 0], tiles: [8, 8] })
   })
 })
 
 describe('무작위 대국 300판(불변식)', () => {
-  it('모든 수가 합법, 차례는 늘 번갈아(패스 없음), 울타리 수 이내에 끝나고, 점수 + 빈 땅 = 49', () => {
+  it('모든 수가 합법, 차례는 늘 번갈아(패스 없음), 울타리 수 이내에 끝나고, 땅 + 빈 땅 = 49, 꽃 + 빈 땅 꽃 = 9', () => {
     const rng = mulberry32(2026)
     let maxPly = 0
     for (let g = 0; g < 300; g++) {
@@ -144,7 +163,9 @@ describe('무작위 대국 300판(불변식)', () => {
       const reg = regions(7, s.fences)
       const occupied = new Set(s.pieces.map((c) => reg[c]))
       const empty = [...reg].filter((x) => !occupied.has(x)).length
-      expect(r.score[0] + r.score[1] + empty).toBe(49)
+      expect(r.tiles[0] + r.tiles[1] + empty).toBe(49)
+      const emptyFlowers = [...FLOWERS].filter((c) => !occupied.has(reg[c])).length
+      expect(r.score[0] + r.score[1] + emptyFlowers).toBe(FLOWERS.size)
     }
     expect(maxPly).toBeLessThanOrEqual(edgeCount(7))
   })

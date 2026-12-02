@@ -176,6 +176,7 @@ shadowfit: { icon: '🧊', accent: 'cyan', category: 'Puzzle', addedDate: '2026-
 slosh: { icon: '🥛', accent: 'blue', category: 'Skill', addedDate: '2026-10-10', cover: '/art/slosh-cover.webp', controls: ['arrows', 'tap'] },
 polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '2026-10-10', cover: '/art/polarity-cover.webp', controls: ['tap'], endless: true },
 'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', controls: ['tap', 'drag'] },
+'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', controls: ['tap', 'drag'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']
