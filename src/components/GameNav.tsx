@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { gamePages } from '@/lib/games/registry'
-import { pickNextGames, type NextPicks } from '@/lib/games/nextGame'
+import { pickNextGames, type NextPick, type NextPicks } from '@/lib/games/nextGame'
 import { withNewFirst } from '@/lib/games/nextNew'
+import { dailyHref, pickDailyFirst } from '@/lib/games/dailyFirst'
 import { newSlugs } from '@/lib/newGames'
 import { todayUTC } from '@/lib/dailyDate'
 import { loadPlayedToday } from '@/lib/today'
@@ -15,11 +16,12 @@ export interface GameNav {
   slug: string // 현재 게임(오버레이가 리더보드 존재 여부 등을 판단할 때 씀)
   nextSlug: string | null // 다음에 권할 게임
   nextTitle: string | null
+  nextHref: string | null // 다음 게임 링크(오늘 판이면 `&daily=1`) — 오버레이·결과 시트·레일이 같은 곳으로
   runCount: number // 이번 세션 연속 플레이 수
   picks: NextPicks // 레일용 2장(같은 장르·다른 입력)
 }
 
-const Ctx = createContext<GameNav>({ slug: '', nextSlug: null, nextTitle: null, runCount: 0, picks: { same: null, diff: null } })
+const Ctx = createContext<GameNav>({ slug: '', nextSlug: null, nextTitle: null, nextHref: null, runCount: 0, picks: { same: null, diff: null } })
 export const useGameNav = () => useContext(Ctx)
 
 /**
@@ -29,7 +31,7 @@ export const useGameNav = () => useContext(Ctx)
  * 클라이언트 전용(하이드레이션 안전). 프로바이더 밖에선 nextSlug=null이라 버튼이 안 뜬다.
  */
 export function GameNavProvider({ slug, children }: { slug: string; children: ReactNode }) {
-  const [nav, setNav] = useState<GameNav>({ slug, nextSlug: null, nextTitle: null, runCount: 0, picks: { same: null, diff: null } })
+  const [nav, setNav] = useState<GameNav>({ slug, nextSlug: null, nextTitle: null, nextHref: null, runCount: 0, picks: { same: null, diff: null } })
 
   useEffect(() => {
     let run = 0
@@ -48,10 +50,19 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     }
     const input = { current: slug, all: gamePages.map((g) => g.slug), exclude: [...played, ...recent], run }
     // 세션 첫 추천은 같은 장르의 NEW 오리지널을 먼저(#326) — run ≥ 2·NEW 창 밖은 원래 규칙 그대로
-    const picks = withNewFirst(pickNextGames(input), input, newSlugs(Date.now()))
-    const nextSlug = picks.same?.slug ?? picks.diff?.slug ?? null
+    const base = withNewFirst(pickNextGames(input), input, newSlugs(Date.now()))
+    // #392 첫 칸 = 아직 안 한 데일리의 오늘 판(저장은 읽기만). 없으면(다 했거나 저장소 막힘) 기존 추천 그대로.
+    let today: NextPick | null = null
+    try {
+      today = pickDailyFirst({ current: slug, storage: window.localStorage, today: todayUTC(), all: input.all })
+    } catch {
+      today = null
+    }
+    const picks = today ? { ...base, today } : base
+    const nextSlug = today?.slug ?? picks.same?.slug ?? picks.diff?.slug ?? null
     const g = nextSlug ? gamePages.find((p) => p.slug === nextSlug) : null
-    setNav({ slug, nextSlug, nextTitle: g?.h1 ?? null, runCount: run, picks })
+    const nextHref = !nextSlug ? null : today ? dailyHref(nextSlug) : `/${nextSlug}?ref=next`
+    setNav({ slug, nextSlug, nextTitle: g?.h1 ?? null, nextHref, runCount: run, picks })
   }, [slug])
 
   return <Ctx.Provider value={nav}>{children}</Ctx.Provider>

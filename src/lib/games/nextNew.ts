@@ -1,5 +1,5 @@
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { ORIGINAL_SLUGS, type NextPicks, type PickInput } from '@/lib/games/nextGame'
+import { FIRST_SLOT_HOLD, ORIGINAL_SLUGS, type NextPicks, type PickInput } from '@/lib/games/nextGame'
 
 /**
  * 'Play next' 같은 장르 카드의 새 게임 우선(#326, 오너 12-02 "꽃담 정원 홍보"). 순수 함수.
@@ -15,9 +15,11 @@ export function withNewFirst(picks: NextPicks, input: PickInput, fresh: readonly
   const category = (meta[input.current] ?? DEFAULT_META).category
   const ex = new Set(input.exclude)
   const known = new Set(input.all)
+  const hold = input.hold ?? FIRST_SLOT_HOLD
   const pick = fresh.find(
     (s) =>
       s !== input.current &&
+      !hold.has(s) &&
       known.has(s) &&
       !ex.has(s) &&
       originals.has(s) &&

@@ -191,7 +191,7 @@ export function DailyResultSheet({
     setChannels(true) // 채널 줄(Threads·Facebook·카카오톡…)을 펼친다 — 예전 결과 화면의 공유 줄
   }
 
-  const nextHref = nav.nextSlug ? `/${nav.nextSlug}?ref=next` : ''
+  const nextHref = nav.nextHref ?? (nav.nextSlug ? `/${nav.nextSlug}?ref=next` : '')
   const onNext = (e: ReactMouseEvent<HTMLAnchorElement>, sheet: SheetApi) => {
     sendHit(nav.slug, 'next_ovl')
     // 시트 history 칸 위에 새 페이지를 쌓지 않고 그 칸을 바꿔 끼운다(뒤로 가기 한 번 = 게임 페이지)

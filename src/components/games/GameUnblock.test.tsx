@@ -464,3 +464,21 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
     expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('8')
   })
 })
+
+describe('Play next 오늘 판 링크(?daily=1, #392)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('?daily=1로 들어오면 오늘의 정원 판으로 바로 열리고, 저장은 건드리지 않는다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next&daily=1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('파라미터가 없으면 예전처럼 손 레벨로 연다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('levels')
+  })
+})

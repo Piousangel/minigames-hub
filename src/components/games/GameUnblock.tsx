@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
 import {
   GRID,
   EXIT_ROW,
@@ -246,7 +247,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     setDailyDate(today)
     setDailyBest(readDailyBest(dailyKey, today))
     setStreak(currentStreak(loadStreak(streakKey)))
-    commit(fromLevel(p.cur))
+    // #392 Play next '오늘 판' 링크(?daily=1)면 오늘의 정원으로 바로 연다(진행 저장 cur은 그대로 — 손 레벨로 돌아가면 이어서)
+    if (wantsDailyFromUrl(window.location.search)) openDaily(today)
+    else commit(fromLevel(p.cur))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
 
