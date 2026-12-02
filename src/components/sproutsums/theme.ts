@@ -27,7 +27,7 @@ export const FRAME_CSS = `
         .sprout-shake { animation: sprout-shake 200ms ease 2; }
         @keyframes sprout-pop { 0%{transform:scale(.6);opacity:0} 100%{transform:scale(1);opacity:1} }
         .sprout-pop { animation: sprout-pop 320ms cubic-bezier(.3,1.6,.5,1) both; }
-        @keyframes sprout-guide { 0%,100%{filter:drop-shadow(0 0 0 #f2c14e)} 50%{filter:drop-shadow(0 0 5px #f2c14e) drop-shadow(0 0 2px #f2c14e)} }
+        @keyframes sprout-guide { 0%,100%{filter:drop-shadow(0 0 3px #e0a43a) drop-shadow(0 0 1px #e0a43a)} 50%{filter:drop-shadow(0 0 7px #e0a43a) drop-shadow(0 0 2px #e0a43a)} }
         .sprout-guide { animation: sprout-guide 1.2s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .sprout-shake, .sprout-pop, .sprout-guide { animation: none } .sprout-guide { filter: drop-shadow(0 0 3px #f2c14e) } }
       `

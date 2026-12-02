@@ -110,8 +110,8 @@ export const TRIAL_K = 3
 /** 연습(시범) 판 6개 — 'Play another' 때마다 다음 판(같은 판 반복 금지, 새 reviewer 4조 지적). TRIAL_BOARD(시안·마케팅 판)는 3번째.
  * 'sprout-sums:trial-k<K>' 시드로 뽑음, 탐욕 ≤ 24·점프 정답 ≤ 1, 풀에 없음·관문 통과(play.test). */
 // 첫 연습 판은 쉬운 판(D-1203-02 3): × ÷ 꼬리표 2개 이하 · 정답끼리 함께 쓰는 화분 1개 이하(play.test).
-export const TRIAL_BOARDS: readonly { board: string; k: number }[] = [
-  { board: '5|x6+8-1-4-8+5-6-3/1+9|18', k: 3 },
+export const TRIAL_BOARDS: readonly { board: string; k: number; level?: 'Easy' | 'Medium' | 'Hard' }[] = [
+  { board: '5|x6+8-1-4-8+5-6-3/1+9|18', k: 3, level: 'Easy' }, // 쉬운 판(× ÷ 2개·공유 화분 1개) — 찾을 수는 3이지만 난도 표시는 Easy(리뷰 ② 지적 6)
   { board: '9|-2+3/3x9-1x4+7-9+1+2|12', k: 2 },
   { board: TRIAL_BOARD, k: 3 },
   { board: '2|-1+9+3x6+5+4-7+8+4-6|14', k: 4 },

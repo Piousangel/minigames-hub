@@ -146,6 +146,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   const [sheet, setSheet] = useState(false)
   const [ending, setEnding] = useState<Ending | null>(null)
   const [clock, setClock] = useState('')
+  const [newDay, setNewDay] = useState(false) // 리뷰 ② 지적 3: 결과 시트를 연 채 자정이 지남
   const [shareMsg, setShareMsg] = useState<string | null>(null)
   const [focusMiss, setFocusMiss] = useState<number | null>(0)
   const [trialIdx, setTrialIdx] = useState(0)
@@ -176,13 +177,14 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   }, [allowDayOverride, pastDaysOnly])
 
   const date = choice?.date ?? null
-  const real = choice !== null && !choice.override // 실제 오늘 판(저장·연속·이벤트)
+  // 실제 오늘 판(저장·연속·이벤트)은 공개 경로에서만 — /tools(allowDayOverride)는 어떤 경우에도 기록을 남기지 않는다(D-1203-04 ①)
+  const real = choice !== null && !choice.override && !allowDayOverride
   const open = date !== null && (choice?.trial || choice?.override || isDailyOpen(date))
   const game = useMemo(() => {
     if (!choice || !date) return null
     if (choice.trial) {
       const t = TRIAL_BOARDS[trialIdx % TRIAL_BOARDS.length]
-      return { board: parseBoard(t.board), k: t.k, label: `Sprout Sums · practice ${(trialIdx % TRIAL_BOARDS.length) + 1}/${TRIAL_BOARDS.length}`, difficulty: kDifficulty(t.k) }
+      return { board: parseBoard(t.board), k: t.k, label: `Sprout Sums · practice ${(trialIdx % TRIAL_BOARDS.length) + 1}/${TRIAL_BOARDS.length}`, difficulty: t.level ?? kDifficulty(t.k) }
     }
     return {
       board: dailyBoard(date),
@@ -199,11 +201,33 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
     const tick = () => {
       const now = Date.now()
       setClock(now < EPOCH_MS ? untilLabel(EPOCH_MS - now) : nextEditionLabel(now))
+      setNewDay(real && date !== null && new Date(now).toISOString().slice(0, 10) !== date)
     }
     tick()
     const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)
-  }, [choice, open, sheet])
+  }, [choice, open, sheet, real, date])
+
+  // 리뷰 ② 지적 1: 다른 탭이 저장하면(storage 이벤트) 이 탭 화면도 앞선 기록으로 맞춘다
+  useEffect(() => {
+    if (!real || !date) return
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== DAILY_KEY) return
+      const stored = progressOn(parseRecord(e.newValue), date)
+      setProgress((p) => {
+        if (!stored || !storedIsAhead(stored, p)) return p
+        setStartMs(stored.startMs)
+        setEndMs(stored.endMs)
+        if (stored.done) {
+          setEnding({ streak: currentStreak(loadStreak(STREAK_KEY), todayUTC()) })
+          setSheet(true)
+        }
+        return { found: stored.found, tries: stored.tries, done: stored.done, won: stored.won }
+      })
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [real, date])
 
   // 결과 시트 열림 = result_sheet(실제 오늘 판만)
   useEffect(() => {
@@ -337,6 +361,11 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       if (next.length < 3 && cur.length > 0 && k < Math.max(...cur) && !orderTold.current) {
         orderTold.current = true
         setFlash({ kind: 'info', text: 'Numbers = water order: top pots first.' })
+      }
+      // 리뷰 ② 지적 2: ÷가 나누어떨어지지 않는 길이면 잎을 깎기 전에(3번째 화분 전) 알려 준다
+      if (next.length < 3) {
+        const ps = partialSteps(game.board.start, game.board.tags, next)
+        if (ps.steps.length < ps.cells.length) setFlash({ kind: 'info', text: '÷ only works when it divides evenly — this vine would wilt a leaf.' })
       }
       play('move', { pitch: 1 + next.length * 0.18 })
       if (next.length === 3) submit(next)
@@ -575,6 +604,14 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
         </div>
       </div>
 
+      {/* 리뷰 ② 지적 4: 끝난 판은 결과 버튼을 놓친 덩굴 목록 위에(1366×768 첫 화면 안) */}
+      {progress.done && !sheet && ending && missing.length > 0 && (
+        <div className="mt-2 flex justify-center">
+          <button type="button" className={BTN_MAIN} onClick={() => setSheet(true)} data-testid="sprout-show-result">
+            See my result
+          </button>
+        </div>
+      )}
       {/* 계산 줄(물이 읽기 순서로 흐른다) — 끝난 판에서는 놓친 덩굴 목록 */}
       {missing.length > 0 ? (
         <MissedList board={board} missing={missing} focus={focusMiss} onFocus={(i) => setFocusMiss(i)} />
@@ -604,7 +641,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
             Clear
           </button>
         )}
-        {progress.done && !sheet && ending && (
+        {progress.done && !sheet && ending && missing.length === 0 && (
           <button type="button" className={BTN_MAIN} onClick={() => setSheet(true)} data-testid="sprout-show-result">
             See my result
           </button>
@@ -624,6 +661,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           clock={clock}
           beforeEpoch={Date.now() < EPOCH_MS}
           tomorrow={tomorrowLine(mode, date)}
+          newDay={newDay}
           shareMsg={shareMsg}
           onShare={share}
           onReplay={mode === 'trial' ? replayTrial : undefined}
@@ -874,6 +912,9 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
           <span>
             Water runs <b style={{ color: INK }}>top ↓ bottom</b>, left → right
           </span>
+          <span>
+            <b style={{ color: INK }}>÷</b> only works when it divides evenly
+          </span>
         </span>
       )}
       {cells.map((c, i) => {
@@ -903,7 +944,7 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
           <li key={v}>
             <button
               type="button"
-              className="flex min-h-10 w-full items-center gap-x-1 whitespace-nowrap rounded-[10px] px-1 text-left text-[14px]"
+              className="flex min-h-11 w-full items-center gap-x-1 whitespace-nowrap rounded-[10px] px-1 text-left text-[14px]"
               style={{ background: focus === i ? PAPER : 'transparent', opacity: focus === null || focus === i ? 1 : 0.8 }}
               aria-pressed={focus === i}
               onClick={() => onFocus(i)}
@@ -1023,6 +1064,7 @@ function Tutorial({ onClose }: { onClose: () => void }) {
         {step === 2 && (
           <ul className="space-y-1 text-left">
             <li>🌱 Find <b>every</b> vine that makes Bloom — vines can share pots.</li>
+            <li>➗ A ÷ tag only works when the number divides evenly — otherwise the vine wilts a leaf.</li>
             <li>🍂 A wrong vine wilts one of your <b>3 leaves</b>. Lose all 3 and today’s daily garden is over.</li>
             <li>📅 A new garden every day — Mon/Tue easy, weekends hardest.</li>
           </ul>
@@ -1048,7 +1090,7 @@ function Tutorial({ onClose }: { onClose: () => void }) {
 
 /** 재방문 예고: 내일(또는 첫 데일리) 판의 난도와 찾을 수. */
 function tomorrowLine(mode: 'daily' | 'trial' | 'test', date: string): string {
-  if (mode !== 'daily' && Date.now() < EPOCH_MS) return `First daily garden: ${WEEKDAYS[weekdayAt(0)]} · ${kDifficulty(kAt(0))} (weekends are hardest, Mondays easiest) · find ${kAt(0)}`
+  if (mode === 'trial' && Date.now() < EPOCH_MS) return `First daily garden: ${WEEKDAYS[weekdayAt(0)]} · ${kDifficulty(kAt(0))} (weekends are hardest, Mondays easiest) · find ${kAt(0)}`
   const next = dateAt(daysSinceEpoch(date) + 1)
   const i = dailyIndex(next)
   return `Tomorrow: ${WEEKDAYS[weekdayAt(i)]} · ${kDifficulty(kAt(i))} · find ${kAt(i)}`
@@ -1066,6 +1108,7 @@ function ResultSheet(p: {
   clock: string
   beforeEpoch: boolean
   tomorrow: string
+  newDay: boolean
   shareMsg: string | null
   onShare: () => void
   onReplay?: () => void
@@ -1121,15 +1164,23 @@ function ResultSheet(p: {
         <p className="mt-1 min-h-4 text-[12px] font-bold" style={{ color: INK_SOFT }} aria-live="polite">
           {p.shareMsg ?? ''}
         </p>
-        {!daily && (
+        {p.mode === 'trial' && (
           <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }}>
-            Practice gardens don’t count. Daily gardens start Dec 5 — one a day, with streaks and sharing.
+            Practice gardens don’t count.{p.beforeEpoch ? ' Daily gardens start Dec 5 — one a day, with streaks and sharing.' : ' Today’s daily garden is the one that counts.'}
           </p>
         )}
         <p className="mt-2 rounded-full px-3 py-1 text-[14px] font-extrabold" style={{ background: BED, color: INK }} data-testid="sprout-tomorrow">
           {p.tomorrow}
         </p>
-        <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }} data-testid="sprout-next">
+        {p.newDay && (
+          <p className="mt-1 text-sm font-extrabold" style={{ color: INK }} data-testid="sprout-new-day">
+            A new garden is ready —{' '}
+            <button type="button" className="underline underline-offset-4" onClick={() => window.location.reload()}>
+              reload
+            </button>
+          </p>
+        )}
+        <p className={`mt-1 text-sm font-bold ${p.newDay ? 'hidden' : ''}`} style={{ color: INK_SOFT }} data-testid="sprout-next">
           {p.beforeEpoch ? 'The first daily garden opens in' : 'Next garden in'}{' '}
           <span className="font-black tabular-nums" style={{ color: INK }}>
             {p.clock}
