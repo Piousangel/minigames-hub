@@ -14,6 +14,16 @@ export interface SlimeText {
   /** 젤리 선 스테이지(6단계)의 시작 말풍선: 이번엔 선이 튕긴다 */
   jellyBubble: string
   startStatus: string
+  /** 단계별 시작 말풍선 한 줄(스테이지 id → 그 단계의 새 요소 하나, #319). 1단계는 startBubble과 같다 */
+  stageBubble: Record<string, string>
+  /** 단계별 판 아래 상태줄(스테이지 id). 없으면 startStatus */
+  stageStatus: Record<string, string>
+  /** 힌트 1차(1번 실패): 실패 지점 ✕ + 추천 시작점 고리 */
+  hint1Bubble: string
+  /** 힌트 1차 시작점 고리 옆 글자 */
+  hintStartLabel: string
+  /** 판 안 성공 말풍선(착지 뒤): 별·점수 */
+  landedBubble: (stars: number, total: number) => string
   running: string
   banNear: string
   scrollNote: string
@@ -43,10 +53,29 @@ export const KO: SlimeText = {
   perfect: '완벽해요!',
   scoreLine: (stars, starPts, ink, total) => `도착! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} 별 ${starPts} + 잉크 ${ink} = ${total}점`,
   hintCap: (cap) => ` · 힌트 사용: 별 점수는 최대 ${cap}개`,
-  hintBubble: '이 길로 그어 보세요 (힌트)',
+  hintBubble: '힌트 길 · 별 점수는 최대 2개',
   startBubble: '말랑이가 떨어질 미끄럼틀을 꽃까지 그어요',
   jellyBubble: '이번 잉크는 젤리! 짧게 그어 튕겨 보내요',
   startStatus: '말랑이는 아래로 떨어져요. 바로 아래나 조금 뒤에서 시작해 꽃까지 그어요',
+  stageBubble: {
+    'g-slide': '말랑이가 떨어질 미끄럼틀을 꽃까지 그어요',
+    'c-meadow': '독꽃에 닿으면 그 판은 끝나요',
+    'g-wall': '말랑이를 기둥 너머로 넘겨요',
+    's-wall-b': '말랑이를 기둥 너머로 넘겨요',
+    's-bounce': '빨간 발판은 말랑이를 튕겨요',
+    'j-hollow': '이번 잉크는 젤리! 짧게 그어 튕겨 보내요',
+  },
+  stageStatus: {
+    'g-slide': '말랑이는 아래로 떨어져요. 바로 아래나 조금 뒤에서 시작해 꽃까지 그어요',
+    'c-meadow': '보라 독꽃을 피해 꽃까지 이어요',
+    'g-wall': '말랑이는 기둥을 못 올라가요. 기둥 위로 넘어가게 그어요',
+    's-wall-b': '낮은 기둥도 막혀요. 기둥 위로 넘겨요',
+    's-bounce': '빨간 발판에 닿으면 튕겨 나가요. 튕긴 뒤 갈 곳을 생각해요',
+    'j-hollow': '잉크가 짧아요. 떨어지는 말랑이 아래 골 위에 짧은 받침을 놓아 턱 위로 튕겨요',
+  },
+  hint1Bubble: '힌트: 고리에서 선을 시작해 봐요 (✕ = 실패한 곳)',
+  hintStartLabel: '여기서',
+  landedBubble: (stars, total) => `별 ${stars}/3 · ${total}점`,
   running: '미끄러지는 중…',
   banNear: '말랑이 바로 근처(점선 안)에는 못 그어요',
   scrollNote: '스크롤은 보드 바깥(위·아래·옆 띠)에서 해요',
@@ -76,10 +105,29 @@ export const EN: SlimeText = {
   perfect: 'Perfect!',
   scoreLine: (stars, starPts, ink, total) => `Landed! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} stars ${starPts} + ink ${ink} = ${total} pts`,
   hintCap: (cap) => ` · hint: stars capped at ${cap}`,
-  hintBubble: 'Try this path (hint)',
+  hintBubble: 'Hint path · stars capped at 2',
   startBubble: 'Draw a slide for Mallang to drop onto',
   jellyBubble: 'Jelly ink! Draw a short pad to bounce',
   startStatus: 'Mallang drops straight down. Start just under or behind it and lead the line to the flower',
+  stageBubble: {
+    'g-slide': 'Draw a slide for Mallang to drop onto',
+    'c-meadow': 'Poison flowers end the try',
+    'g-wall': 'Hop Mallang over the post',
+    's-wall-b': 'Hop Mallang over the post',
+    's-bounce': 'Red pads bounce Mallang',
+    'j-hollow': 'Jelly ink! Draw a short pad to bounce',
+  },
+  stageStatus: {
+    'g-slide': 'Mallang drops straight down. Start just under or behind it and lead the line to the flower',
+    'c-meadow': 'Steer around the purple poison flowers on the way to the flower',
+    'g-wall': 'Mallang cannot climb the post. Lead your slide over the top of it',
+    's-wall-b': 'Even a low post stops Mallang. Carry it over the top',
+    's-bounce': 'Touching a red pad bounces Mallang away. Think about where it lands',
+    'j-hollow': 'Short on ink. Put a small pad over the hollow, under Mallang’s fall, to bounce it up onto the ledge',
+  },
+  hint1Bubble: 'Hint: start your line at the ring (✕ = where the try ended)',
+  hintStartLabel: 'Start',
+  landedBubble: (stars, total) => `${stars}/3 stars · ${total} pts`,
   running: 'Sliding…',
   banNear: 'You cannot draw inside the dotted circle',
   scrollNote: 'To scroll the page, swipe on the strips outside the board',
