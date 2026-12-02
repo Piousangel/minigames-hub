@@ -7,7 +7,6 @@ import { SlimeProto } from '@/components/SlimeProto'
 import { todayLocal } from '@/lib/dailyDate'
 import { sendHit, visitorId } from '@/lib/hit'
 import {
-  DAILY_ATTEMPTS,
   attemptsLeft,
   clearedCount,
   currentStage,
@@ -15,6 +14,8 @@ import {
   dailyOver,
   dailyTotal,
   emptyProgress,
+  parseProgress,
+  progressForSave,
   progressShareText,
   recordAttempt,
   slimeDayKey,
@@ -38,17 +39,18 @@ const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어
 
 const dayKey = slimeDayKey
 function loadProgress(iso: string): DailyProgress {
+  let raw: string | null = null
   try {
-    const v = JSON.parse(localStorage.getItem(dayKey(iso)) ?? 'null')
-    if (Array.isArray(v) && v.length === TOTAL && v.every((l) => Array.isArray(l))) return (v as Attempt[][]).map((l) => l.slice(0, DAILY_ATTEMPTS))
+    raw = localStorage.getItem(dayKey(iso))
   } catch {
-    /* 깨진 저장값은 새로 시작 */
+    /* 저장소를 못 쓰면 새로 시작 */
   }
-  return emptyProgress(TOTAL)
+  return parseProgress(raw, TOTAL) // 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
 }
 function saveProgress(iso: string, p: DailyProgress) {
   try {
-    localStorage.setItem(dayKey(iso), JSON.stringify(p))
+    // 기존 값이 더 길면(더 새 번들이 쓴 뒤 칸) 그 칸을 남긴다 — 키·형식은 그대로(#298)
+    localStorage.setItem(dayKey(iso), JSON.stringify(progressForSave(localStorage.getItem(dayKey(iso)), p)))
     const total = dailyTotal(p)
     const prev = Number(localStorage.getItem(`best:${SLUG}`) ?? 0)
     if (total > prev) localStorage.setItem(`best:${SLUG}`, String(total)) // 리더보드 제출용(하루 합산 최고)

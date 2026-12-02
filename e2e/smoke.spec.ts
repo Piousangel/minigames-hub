@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { challengeQuery } from '../src/lib/challenge'
+import { slide, solvePath, type State } from '../src/lib/games/unblock/engine'
+import { DAILY_PAR, dailyLevel } from '../src/lib/games/unblock/daily'
 
 test('홈에서 게임 카드로 이동할 수 있다', async ({ page }) => {
   await page.goto('/')
@@ -51,6 +53,79 @@ test('2048: 로드 → 조작 → 상태 변화', async ({ page }) => {
   await expect
     .poll(async () => page.getByTestId('tile').count())
     .toBeGreaterThanOrEqual(3)
+})
+
+// #309 정원 2048 리마스터: 같은 시드(Math.random 고정)로 끝까지 둔다. 기존 Best 2400을 심어 저장 키가 그대로 읽히는지 본다.
+const g2048Init = () => {
+  let a = 309
+  Math.random = () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  localStorage.setItem('best:2048', '2400')
+  localStorage.setItem('best:2048-animals', '2400')
+}
+const G2048_KEYS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']
+async function play2048ToEnd(page: import('@playwright/test').Page) {
+  for (let i = 0; i < 2000; i++) {
+    await page.keyboard.press(G2048_KEYS[(i * 7 + (i >> 2)) % 4])
+    if (i % 25 === 24 && (await page.getByTestId('game-over').count())) break
+  }
+  await expect(page.getByTestId('game-over')).toBeVisible()
+}
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`2048 ${vp.width}×${vp.height}: 첫 화면에 판 전체 + 점수, 정원 타일, 결과 성장 사다리, 결과가 떠도 가로 넘침 0 (#309)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await page.addInitScript(g2048Init)
+    await page.goto('/2048')
+    const board = page.getByTestId('board')
+    await expect(board.getByTestId('tile').first()).toBeVisible()
+    await expect(page.getByTestId('game-shell-stats')).toContainText('2400') // 기존 best:2048 그대로 읽음
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const b = (await board.boundingBox())!
+    const sc = (await page.getByTestId('score').boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(sc.y).toBeGreaterThanOrEqual(0)
+    expect(sc.y + sc.height).toBeLessThanOrEqual(vp.height)
+    expect(b.width).toBe(vp.width - 32)
+    await expect(board.getByTestId('tile').first().locator('svg[data-garden-stage]')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await play2048ToEnd(page)
+    const over = page.getByTestId('game-over')
+    await expect(over.getByTestId('growth-ladder').locator('[data-step]')).toHaveCount(11)
+    await expect(over.getByTestId('next-goal')).toHaveText(/^Next goal: \d+$/)
+    expect(await page.evaluate(() => localStorage.getItem('best:2048'))).toBe('2400')
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('2048')).sort())).toEqual(['best:2048', 'best:2048-animals', 'stats:2048']) // 새 저장 키 0(animals 키는 위 init이 심은 것)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
+test('2048-animals 390×844: 정원 장식 없음, 사다리·도감·결과 동물 줄 그대로, 가로 넘침 0 (#309 회귀)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.addInitScript(g2048Init)
+  await page.goto('/2048-animals')
+  const board = page.getByTestId('board')
+  await expect(board.getByTestId('tile').first()).toBeVisible()
+  await expect(board.locator('svg[data-garden-stage]')).toHaveCount(0)
+  await expect(page.getByTestId('evolution-ladder')).toBeVisible()
+  await expect(page.getByTestId('friend-collection')).toBeVisible()
+  await play2048ToEnd(page)
+  await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
+  await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
+  await expect(page.getByTestId('garden-chain')).toHaveCount(0)
+  expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await ctx.close()
 })
 
 test('게임 페이지에 SEO 텍스트 섹션이 있다', async ({ page }) => {
@@ -876,7 +951,7 @@ test('홈: Daily 필터가 Daily 모드 게임만 보여준다', async ({ page }
   // TodayBoard/RecentlyPlayed도 게임 카드를 그리므로 브라우저 결과 그리드로 좁힌다.
   const titles = await page.getByTestId('browse-results').locator('a:has(h3) h3').allInnerTexts()
   expect(titles.sort()).toEqual(
-    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Flapjack', 'Gravwell', 'Grasp', 'Handful', 'Hogline', 'Hunch', 'Interlock', 'Loopgrid', 'Overfold', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Sonar', 'Splice', 'Stackpot', 'Strata', 'Turntile', 'Word Guess'].sort(),
+    ['Acorn Hop', 'Plop Landing', 'Bankshot', 'Beatline', 'Bearing', 'Clusters', 'Decant', 'Deepdive', 'Duplex', 'Equate', 'Flapjack', 'Gravwell', 'Grasp', 'Handful', 'Hogline', 'Hunch', 'Interlock', 'Loopgrid', 'Overfold', 'Prismbox', 'Quadle', 'Quarry', 'Recoil', 'Ricochet', 'Slime Slide', 'Snake', 'Sonar', 'Splice', 'Stackpot', 'Strata', 'Turntile', 'Unblock', 'Word Guess'].sort(),
   )
 })
 
@@ -1072,6 +1147,61 @@ for (const vp of [
     await unblockSolveFirst(page)
     await page.waitForTimeout(600)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
+// #299 오늘의 정원: 시계를 2026-12-01 12:00 UTC(풀 0번 판)로 고정하고, 엔진 최단 풀이를 탭으로 그대로 둔다.
+for (const vp of [
+  { width: 360, height: 740, mobile: true },
+  { width: 390, height: 844, mobile: true },
+  { width: 1366, height: 768, mobile: false },
+]) {
+  test(`unblock ${vp.width}×${vp.height} 오늘의 정원: Daily 버튼·판 첫 화면 안, 풀면 연속 1·기존 저장 그대로·가로 넘침 0 (#299)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
+    const page = await ctx.newPage()
+    await page.clock.setFixedTime(new Date('2026-12-01T12:00:00Z'))
+    await page.addInitScript(unblockInit)
+    await page.goto('/unblock')
+    await expect(page.getByTestId('target-block')).toBeVisible()
+    for (const id of ['daily-toggle', 'unblock-board']) {
+      const b = (await page.getByTestId(id).boundingBox())!
+      expect(b.y, id).toBeGreaterThanOrEqual(0)
+      expect(b.y + b.height, id).toBeLessThanOrEqual(vp.height)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await page.getByTestId('daily-toggle').click()
+    await expect(page.getByTestId('unblock-board')).toHaveAttribute('data-mode', 'daily')
+    await expect(page.getByTestId('daily-chip')).toContainText('Tue · Medium')
+    await expect(page.getByTestId('par')).toHaveText(String(DAILY_PAR[0]))
+    const bb = (await page.getByTestId('unblock-board').boundingBox())!
+    expect(bb.y + bb.height).toBeLessThanOrEqual(vp.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    const lv = dailyLevel('2026-12-01')
+    let st: State = { blocks: lv.blocks.map((b) => ({ ...b })), status: 'playing', moves: 0, levelIndex: 0 }
+    for (const step of solvePath(lv)!) {
+      const b = st.blocks.find((x) => x.id === step.id)!
+      const d = step.delta
+      const r = b.dir === 'h' ? b.row : d > 0 ? b.row + b.len - 1 + d : b.row + d
+      const c = b.dir === 'v' ? b.col : d > 0 ? b.col + b.len - 1 + d : b.col + d
+      await page.locator(`[data-block="${step.id}"]`).click()
+      await page.getByLabel(`Cell row ${r + 1} column ${c + 1}`).click({ force: true })
+      st = slide(st, step.id, d)
+      if (st.status === 'won') break
+      await expect(page.getByTestId('moves')).toHaveText(String(st.moves))
+      await page.waitForTimeout(200) // 미끄러지는 연출(.14s)이 끝나야 다음 탭이 엉뚱한 조각에 안 걸린다
+    }
+    await expect(page.getByTestId('game-over')).toBeVisible()
+    await expect(page.getByTestId('bloom-rating')).toHaveAttribute('data-rating', '3')
+    await expect(page.getByTestId('daily-streak')).toHaveText('1 day')
+    await page.waitForTimeout(600)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    expect(await page.evaluate(() => localStorage.getItem('best:unblock'))).toBe('2')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('unblock:progress')))!)).toEqual({ best: { 0: 2, 1: 5 }, cur: 0 })
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:unblock:daily')))!)).toEqual({ date: '2026-12-01', moves: DAILY_PAR[0] })
+    await page.getByTestId('daily-back').click()
+    await expect(page.getByTestId('solved')).toHaveText('2')
+    await expect(page.getByTestId('daily-card-status')).toContainText(`Solved in ${DAILY_PAR[0]}`)
     await ctx.close()
   })
 }

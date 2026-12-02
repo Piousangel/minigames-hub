@@ -10,6 +10,10 @@ import { hasLeaderboard } from '@/lib/leaderboard'
 import { sendHit } from '@/lib/hit'
 import { isEndless } from '@/lib/games/gameMeta'
 import { OverlayScoreSubmit } from './OverlayScoreSubmit'
+import { GardenGlyph, type GardenGlyphName } from '@/components/icons/GardenGlyph'
+
+/** 글자 흐름 안에 놓는 정원 글리프(#291) — 1em 남짓, 글자 기준선에 맞춤 */
+const INLINE_GLYPH = 'mr-1.5 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]'
 
 /** 덮개 자리(offsetParent)별: 덮개 전 min-height와 지금 떠 있는 덮개 수(R7f 짧은 판 최소 높이). */
 const seats = new WeakMap<HTMLElement, { prev: string; open: number }>()
@@ -30,6 +34,7 @@ export function GameOverlay({
   testId,
   tone = 'neon',
   compact = false,
+  minimal = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -41,13 +46,16 @@ export function GameOverlay({
   /** opt-in: 패널 안 간격·제목·여백을 줄여 390 폭의 작은 판(≈358px)보다 패널이 커지지 않게 한다.
    * 결과 줄이 한 줄 더 붙는 게임(2048 Animals)용. 기본 false = 기존 동작 그대로. */
   compact?: boolean
+  /** opt-in: 넛지(목표·RUN)·리더보드 제출/링크를 숨긴다 — 자기 결과 칸이 주인공인 판(Snake Daily #311)용. Next 링크는 남긴다.
+   * 기본 false = 기존 동작 그대로. */
+  minimal?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
   // 훅은 early-return 전에 호출.
   const nav = useGameNav()
   // 게임오버 순간, 지금 바로 늘릴 수 있는 목표가 가깝다면 구체적 넛지("1 more win for Champion").
-  const [goalHint, setGoalHint] = useState<{ text: string; icon: string } | null>(null)
+  const [goalHint, setGoalHint] = useState<{ text: string; icon: GardenGlyphName } | null>(null)
   useEffect(() => {
     // endless 게임은 승리가 없으므로 'N more wins' 넛지는 이 판에서 이룰 수 없다 — 제외.
     setGoalHint(show ? nearestGoalHint(3, { excludeUnits: isEndless(nav.slug) ? ['win'] : [] }) : null)
@@ -114,9 +122,11 @@ export function GameOverlay({
         </p>
         <div className={`flex flex-col items-center ${compact ? 'gap-2' : 'gap-3'} ${cozy ? '' : 'text-fg'}`}>{children}</div>
         {/* 넛지: 목표가 가까우면 구체적으로(강한 동기), 아니면 세션 RUN. 한 줄만 — 클러터 방지. */}
-        {goalHint ? (
+        {minimal ? null : goalHint ? (
           <p data-testid="overlay-goal-hint" className={`text-sm font-semibold ${cozy ? 'text-[#a0561b]' : 'text-neon-amber'}`}>
-            {goalHint.icon} {goalHint.text} — one more?
+            {/* 글자 흐름 안의 아이콘 — 두 줄로 접혀도 예전 이모지처럼 첫 줄 앞에 붙는다 */}
+            <GardenGlyph name={goalHint.icon} className={INLINE_GLYPH} />
+            <span>{goalHint.text} — one more?</span>
           </p>
         ) : (
           run > 1 && (
@@ -124,7 +134,8 @@ export function GameOverlay({
               data-testid="overlay-run"
               className={`text-sm font-semibold ${cozy ? 'text-[#7a5230]' : runMilestone ? 'text-neon-amber' : 'text-fg-muted'}`}
             >
-              {runMilestone ? `🔥 ${run}-game run! Keep it going —` : `🔥 Run ×${run} · one more?`}
+              <GardenGlyph name="flame" className={INLINE_GLYPH} />
+              <span>{runMilestone ? `${run}-game run! Keep it going —` : `Run ×${run} · one more?`}</span>
             </p>
           )
         )}
@@ -133,16 +144,17 @@ export function GameOverlay({
             href={`/${nav.nextSlug}?ref=next`}
             onClick={() => sendHit(nav.slug, 'next_ovl')}
             data-testid="overlay-next-game"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 text-sm ${compact ? 'py-1.5' : 'mt-1 py-2'} font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${cozy ? 'border-2 border-[#5b3a1e] bg-[#fff8e8] text-[#5b3a1e] hover:bg-white focus-visible:ring-[#a0561b]' : 'border border-neon-lime/50 bg-surface text-neon-lime hover:bg-neon-lime/10 focus-visible:ring-neon-lime focus-visible:ring-offset-bg'}`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm ${compact ? 'py-1.5' : 'mt-1 py-2'} font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${cozy ? 'border-2 border-[#5b3a1e] bg-[#fff8e8] text-[#5b3a1e] hover:bg-white focus-visible:ring-[#a0561b]' : 'border border-neon-lime/50 bg-surface text-neon-lime hover:bg-neon-lime/10 focus-visible:ring-neon-lime focus-visible:ring-offset-bg'}`}
           >
-            <span aria-hidden="true">▶</span>
+            {/* 정원 팻말(#291) — 예전 '▶' 글리프. 이름은 글자 'Next: …'가 그대로 맡는다 */}
+            <GardenGlyph name="next" size="md" className="h-5 w-5 shrink-0" />
             <span>Next: {nav.nextTitle}</span>
           </Link>
         )}
-        {hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
+        {!minimal && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
         {/* 리더보드 발견 유도: 페이지 하단(NextRail/GameStats/DailyDock 다음)에 묻혀 있어
             스크롤로는 잘 안 보임 — 게임오버 순간 바로 점프시켜 존재를 알린다(참여율↑). */}
-        {hasLeaderboard(nav.slug) && (
+        {!minimal && hasLeaderboard(nav.slug) && (
           <a
             href="#leaderboard"
             data-testid="overlay-leaderboard"
@@ -150,9 +162,10 @@ export function GameOverlay({
               e.preventDefault()
               document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
-            className={`text-xs underline decoration-dotted underline-offset-2 transition-colors ${cozy ? 'text-garden-ink-soft hover:text-garden-coral-text' : 'text-fg-muted hover:text-neon-amber'}`}
+            className={`inline-flex items-center gap-1 text-xs underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 ${cozy ? 'text-garden-ink-soft hover:text-garden-coral-text' : 'text-fg-muted hover:text-neon-amber'}`}
           >
-            🏆 See this week&apos;s leaderboard
+            <GardenGlyph name="trophy" />
+            <span>See this week&apos;s leaderboard</span>
           </a>
         )}
         {/* 후원 넛지: RUN 마일스톤(몰입한 유저)에만, 세션당 한 번뿐인 순간이라 부담 없음. */}
@@ -162,9 +175,11 @@ export function GameOverlay({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="overlay-support"
-            className="text-xs text-fg-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-neon-magenta"
+            // 크림 상자(cozy) 안에서 text-fg-muted는 밤 판의 연보라라 대비가 모자랐다(#291) — 정원 잉크로
+            className={`inline-flex items-center gap-1 text-xs underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 ${cozy ? 'text-garden-ink-soft hover:text-garden-coral-text' : 'text-fg-muted hover:text-neon-magenta'}`}
           >
-            ☕ On a roll — support the site?
+            <GardenGlyph name="cup" />
+            <span>On a roll — support the site?</span>
           </a>
         )}
       </div>

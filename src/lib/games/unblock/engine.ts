@@ -294,27 +294,102 @@ export function fromLevel(index: number): State {
 }
 
 // -- BFS solver (tests: prove solvable + record min-moves) -------------------
+// Compact search (#299): a position = each block's variable coordinate (0..5) packed
+// base-8 into one number (≤17 blocks → ≤51 bits, exact in a double; real boards have ≤14: hand levels 13, daily pool 14 — `pack` asserts the cap, daily.test.ts pins the counts). Same move rule
+// as `slide` (one block, any distance) — so results equal the classic min-move count —
+// but ~10× faster than cloning Block arrays, so the 364-board daily pool verifies in CI.
 
-/** Positional key: each block's variable coordinate, in fixed block order. */
-function key(blocks: Block[]): string {
-  let s = ''
-  for (const b of blocks) s += (b.dir === 'h' ? b.col : b.row) + ','
-  return s
+interface Packed {
+  fixed: number[] // row (h) or col (v)
+  len: number[]
+  horiz: boolean[]
+  target: number // index of the target block
 }
 
-/** All one-move successors of a position (each = sliding one block any distance). */
-function successors(blocks: Block[]): Block[][] {
-  const out: Block[][] = []
-  for (let i = 0; i < blocks.length; i++) {
-    for (const sign of [1, -1] as const) {
-      const far = reach(blocks, i, sign)
-      for (let d = 1; d <= far; d++) {
-        const delta = sign * d
-        out.push(blocks.map((b, j) => (j === i ? moveBlock(b, delta) : b)))
+/** 3 bits per block must stay within a double's 53-bit exact integer range (17 × 3 = 51). */
+export const MAX_PACKED_BLOCKS = 17
+
+function pack(level: Level): { info: Packed; start: number[] } {
+  const bl = level.blocks
+  // #302: 18+ blocks would overflow 2^53 and let two positions share a key — fail loudly, not silently.
+  if (bl.length > MAX_PACKED_BLOCKS)
+    throw new Error(`level ${level.id}: ${bl.length} blocks — BFS key packs at most ${MAX_PACKED_BLOCKS} blocks`)
+  return {
+    info: {
+      fixed: bl.map((b) => (b.dir === 'h' ? b.row : b.col)),
+      len: bl.map((b) => b.len),
+      horiz: bl.map((b) => b.dir === 'h'),
+      target: bl.findIndex((b) => b.target),
+    },
+    start: bl.map((b) => (b.dir === 'h' ? b.col : b.row)),
+  }
+}
+
+function packKey(pos: number[]): number {
+  let k = 0
+  for (let i = pos.length - 1; i >= 0; i--) k = k * 8 + pos[i]
+  return k
+}
+
+function packSolved(info: Packed, pos: number[]): boolean {
+  return info.target >= 0 && pos[info.target] + info.len[info.target] - 1 >= EXIT_COL
+}
+
+/** Every one-move successor of `pos`, as (block index, delta, next position). */
+function packedMoves(info: Packed, pos: number[], visit: (i: number, delta: number, next: number[]) => boolean): boolean {
+  const occ = new Uint8Array(GRID * GRID)
+  for (let i = 0; i < pos.length; i++) {
+    for (let k = 0; k < info.len[i]; k++) {
+      occ[info.horiz[i] ? info.fixed[i] * GRID + pos[i] + k : (pos[i] + k) * GRID + info.fixed[i]] = 1
+    }
+  }
+  for (let i = 0; i < pos.length; i++) {
+    for (const sign of [1, -1]) {
+      let p = pos[i]
+      for (;;) {
+        const lead = sign > 0 ? p + info.len[i] : p - 1
+        if (lead < 0 || lead >= GRID) break
+        if (occ[info.horiz[i] ? info.fixed[i] * GRID + lead : lead * GRID + info.fixed[i]]) break
+        p += sign
+        const next = pos.slice()
+        next[i] = p
+        if (visit(i, p - pos[i], next)) return true
       }
     }
   }
-  return out
+  return false
+}
+
+/** BFS core. With `parents`, records how each position was first reached. */
+function search(level: Level, parents?: Map<number, [number, number, number]>): { depth: number; end: number } | null {
+  const { info, start } = pack(level)
+  if (packSolved(info, start)) return { depth: 0, end: packKey(start) }
+  const seen = new Set<number>([packKey(start)])
+  let frontier: number[][] = [start]
+  let depth = 0
+  while (frontier.length > 0) {
+    depth++
+    const next: number[][] = []
+    let end = -1
+    for (const cur of frontier) {
+      const ck = parents ? packKey(cur) : 0
+      const hit = packedMoves(info, cur, (i, delta, nb) => {
+        const k = packKey(nb)
+        if (seen.has(k)) return false
+        seen.add(k)
+        parents?.set(k, [ck, i, delta])
+        if (packSolved(info, nb)) {
+          end = k
+          return true
+        }
+        next.push(nb)
+        return false
+      })
+      if (hit) return { depth, end }
+    }
+    frontier = next
+  }
+  return null
 }
 
 /**
@@ -322,29 +397,37 @@ function successors(blocks: Block[]): Block[][] {
  * or `null` if unsolvable. 6×6 state space is small — this is exhaustive.
  */
 export function solveBFS(level: Level): number | null {
-  const start = level.blocks.map((b) => ({ ...b }))
-  if (isSolvedBlocks(start)) return 0
-  const seen = new Set<string>([key(start)])
-  let frontier: Block[][] = [start]
-  let depth = 0
-  while (frontier.length > 0) {
-    depth++
-    const next: Block[][] = []
-    for (const cur of frontier) {
-      for (const nb of successors(cur)) {
-        const k = key(nb)
-        if (seen.has(k)) continue
-        if (isSolvedBlocks(nb)) return depth
-        seen.add(k)
-        next.push(nb)
-      }
-    }
-    frontier = next
-  }
-  return null
+  return search(level)?.depth ?? null
 }
 
-// -- garden display helpers (#287, 표시 전용) ---------------------------------
+/** One move of a solution: slide block `id` by `delta` cells along its axis. */
+export interface SolutionStep {
+  id: string
+  delta: number
+}
+
+/**
+ * A shortest solution (list of slides), or `null` if unsolvable. Its length always
+ * equals `solveBFS(level)`. Used by tests/e2e to play a board end-to-end (#299
+ * daily garden) — the UI never runs it.
+ */
+export function solvePath(level: Level): SolutionStep[] | null {
+  const parents = new Map<number, [number, number, number]>()
+  const r = search(level, parents)
+  if (!r) return null
+  const ids = level.blocks.map((b) => b.id)
+  const startKey = packKey(pack(level).start)
+  const path: SolutionStep[] = []
+  let at = r.end
+  while (at !== startKey) {
+    const [prev, i, delta] = parents.get(at)!
+    path.push({ id: ids[i], delta })
+    at = prev
+  }
+  return path.reverse()
+}
+
+// -- garden display helpers (#287, 표시 전용)---------------------------------
 // 점수(best:<slug> = 깬 레벨 수)·moves·par 계산에는 쓰지 않는다. 화면에 꽃·조각 모양을 고르는 데만 쓴다.
 
 /** 깬 판의 꽃 수: par 안 3, ceil(par×1.5) 안 2, 그 밖 1. 망가진 값(NaN·0 이하)은 0. */

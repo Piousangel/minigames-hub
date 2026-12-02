@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import { sendHit } from '@/lib/hit'
 import { parseRankInfo, rankLine, type RankInfo } from '@/lib/leaderboardOrder'
 import {
@@ -105,7 +106,8 @@ export function OverlayScoreSubmit({ slug, show, verified, tone = 'neon' }: { sl
   if (state === 'done') {
     return (
       <p data-testid="overlay-submit-done" className={`text-xs font-semibold ${c.done}`}>
-        ✓ Submitted to this week&apos;s board
+        <GardenGlyph name="check" className="mr-1 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]" />
+        Submitted to this week&apos;s board
         {rankInfo && (
           <span data-testid="overlay-rank" className={`mt-0.5 block text-sm font-bold ${c.rank}`}>
             {rankLine(rankInfo)}
@@ -163,7 +165,10 @@ export function OverlayScoreSubmit({ slug, show, verified, tone = 'neon' }: { sl
           void submit()
         }}
       >
-        <span className={`text-xs font-semibold ${c.hint}`}>🏆 Your best {shown} — put it on the board</span>
+        <span className={`inline-flex items-center gap-1 text-xs font-semibold ${c.hint}`}>
+          <GardenGlyph name="trophy" />
+          <span>Your best {shown} — put it on the board</span>
+        </span>
         <div className="flex w-full items-center gap-2">
           <input
             data-testid="overlay-submit-name"
@@ -199,9 +204,16 @@ export function OverlayScoreSubmit({ slug, show, verified, tone = 'neon' }: { sl
         data-testid="overlay-submit"
         onClick={submit}
         disabled={state === 'sending'}
-        className={`btn-press max-w-full truncate rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${c.btn}`}
+        className={`btn-press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${c.btn}`}
       >
-        {state === 'sending' ? '…' : `🏆 Submit ${shown} as ${trimmed}`}
+        {state === 'sending' ? (
+          '…'
+        ) : (
+          <>
+            <GardenGlyph name="trophy" />
+            <span className="min-w-0 truncate">{`Submit ${shown} as ${trimmed}`}</span>
+          </>
+        )}
       </button>
       <button
         type="button"

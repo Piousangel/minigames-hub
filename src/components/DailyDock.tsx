@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SpotlightTeaser } from '@/components/SpotlightTeaser'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import {
   currentStreak,
   formatCountdown,
@@ -61,14 +62,19 @@ export function DailyDock() {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {/* 사이트 day-streak */}
         <div className="flex items-baseline gap-2">
-          <span className="text-xl font-bold text-neon-amber">🔥 {streak}</span>
+          <span className="inline-flex items-center gap-1.5 self-center text-xl font-bold text-neon-amber" data-testid="dock-streak">
+            <GardenGlyph name="flame" size="md" className="h-5 w-5 shrink-0" />
+            {streak}
+          </span>
           <span className="text-xs text-fg-muted">day{streak === 1 ? '' : 's'}</span>
           {freezes > 0 && (
             <span
-              className="rounded-full border border-neon-cyan/40 px-1.5 py-0.5 text-[10px] font-semibold text-neon-cyan"
+              className="inline-flex items-center gap-1 rounded-full border border-neon-cyan/40 px-1.5 py-0.5 text-[10px] font-semibold text-neon-cyan"
               title="A freeze protects your streak if you miss a day"
             >
-              ❄️ {freezes}
+              <GardenGlyph name="frost" className="h-3 w-3 shrink-0" />
+              <span className="sr-only">Streak freezes: </span>
+              {freezes}
             </span>
           )}
         </div>
@@ -101,16 +107,18 @@ export function DailyDock() {
       </div>
 
       <p className="mt-2 text-xs text-fg-muted">
+        {milestone && <GardenGlyph name="bloom" className="mr-1 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]" />}
         {milestone
-          ? `🎉 ${milestone}-day milestone! Come back tomorrow to keep it going.`
+          ? `${milestone}-day milestone! Come back tomorrow to keep it going.`
           : questComplete
             ? "Daily goal done — nice run. Come back tomorrow to keep your streak."
             : doneToday
               ? 'Streak safe for today. '
               : 'Play a daily game today to keep your streak alive. '}
         {!questComplete && !milestone && (
-          <Link href="/daily" className="text-neon-cyan hover:underline">
-            See today&apos;s daily games →
+          <Link href="/daily" className="hit-44 inline-flex items-center text-neon-cyan hover:underline">
+            See today&apos;s daily games
+            <GardenGlyph name="chevron" className="h-3.5 w-3.5 shrink-0" />
           </Link>
         )}
       </p>

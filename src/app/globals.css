@@ -438,6 +438,55 @@ body {
   animation: juice-match var(--dur-med) var(--ease-pop);
 }
 
+/* 2048 정원(#309): 흙 화단 판 · 씨앗 구멍 · 이어 합치기 칩 · 합치기 꽃잎 고리 · 결과 성장 사다리 — 색은 여기 한 곳. 2048 Animals는 안 씀 */
+.garden2048-bed {
+  background: linear-gradient(180deg, #b88552 0%, #9c6a3d 100%);
+}
+.garden2048-hole {
+  background: linear-gradient(180deg, #7d5230 0%, #8f6139 100%);
+  box-shadow: inset 0 3px 0 rgba(58, 36, 16, 0.35), 0 1px 0 rgba(255, 236, 200, 0.25);
+}
+.garden2048-chain {
+  border-color: #5b3a1e;
+  background: #fff3dc;
+  color: #5b3a1e;
+}
+.anim-garden-chain {
+  animation: juice-match var(--dur-med) var(--ease-pop);
+}
+.anim-garden-bloom {
+  position: absolute;
+  inset: -4px;
+  border-radius: 0.7rem;
+  pointer-events: none;
+  opacity: 0;
+  border: 3px dotted #ff8fa8;
+  box-shadow: 0 0 0 3px rgba(255, 217, 102, 0.45);
+  animation: memory-bloom 560ms ease-out;
+}
+.garden2048-rung {
+  border-color: #5b3a1e;
+  background: #e6f0bf;
+}
+.garden2048-rung-top {
+  border-color: #5b3a1e;
+  background: #ffd966;
+  box-shadow: 0 2px 0 #5b3a1e;
+}
+.garden2048-rung-next {
+  border-color: #2f6b4f;
+  background: #fff8ea;
+}
+.garden2048-rung-locked {
+  border-color: rgba(91, 58, 30, 0.45);
+  background: #fbeccc;
+  opacity: 0.8;
+  filter: grayscale(1);
+}
+.garden2048-next-goal {
+  color: #2f6b4f;
+}
+
 /* Typing 정원 타자(#285): 화단 띠 · 연속 칩 · 결과 꽃밭 — 색은 여기 한 곳(게임 파일 하드코딩 색 상한, gardenRollout.test) */
 .typing-bed {
   border-color: #3a2410;
@@ -656,6 +705,8 @@ body {
   .typing-bloom,
   .typing-garden-flower,
   .typing-streak-chip,
+  .anim-garden-chain,
+  .anim-garden-bloom,
   .anim-char-ok,
   .btn-press {
     animation: none !important;

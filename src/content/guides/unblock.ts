@@ -12,7 +12,7 @@ export const guide: GameGuide = {
       heading: 'What counts as a move, and what par means here',
       paragraphs: [
         "In this version of Unblock, one move means sliding one block in one direction by any distance. Dragging a car across four empty squares counts as one move, the same as nudging it by a single square. Tapping a block and then tapping a destination counts the same way. This is the classic Rush Hour rule, and it is the rule the game's par numbers use. In practice, a slide that stops halfway is often a wasted move, because carrying on to the far end of the same lane would have cost nothing extra.",
-        "The board is 6x6. Blocks are 2 or 3 squares long, and the red block is always two squares long on the third row. You win the moment its right end touches the right wall, so the final slide into the exit is part of the count. Par is not a designer's estimate. Each level's par is the exact minimum found by an exhaustive breadth-first search in the engine, and the game counts you as beating par when your total is at or below it.",
+        "The board is 6x6. Blocks are 2 or 3 squares long, and the red ladybug (the target block) is always two squares long on the third row. You win the moment its right end touches the right wall, so the final slide into the exit is part of the count. Par is not a designer's estimate. Each level's par is the exact minimum found by an exhaustive breadth-first search in the engine, and the game counts you as beating par when your total is at or below it.",
       ],
     },
     {
@@ -43,16 +43,16 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'The red block moves less than you expect',
+      heading: 'The ladybug moves less than you expect',
       paragraphs: [
-        "On the optimal solutions my solver found, the red block itself moved exactly once in 13 of the first 14 levels: a single final slide out. Tangle was the exception, with two red moves. From level 18 onward it moved two to four times, because the solution parks it part-way along its row to make room for vertical blocks to pass behind it.",
-        "Bottleneck is the clearest example. Moving the red block forward is one of the four openings that keep par there, which runs against the usual advice to leave the target alone until the path is clear. On the late levels, when a vertical block needs the squares the red block is sitting on, sliding red forward or back can be the move that unlocks everything.",
+        "On the optimal solutions my solver found, the ladybug itself moved exactly once in 13 of the first 14 levels: a single final slide out. Tangle was the exception, with two ladybug moves. From level 18 onward it moved two to four times, because the solution parks it part-way along its row to make room for vertical blocks to pass behind it.",
+        "Bottleneck is the clearest example. Moving the ladybug forward is one of the four openings that keep par there, which runs against the usual advice to leave the target alone until the path is clear. On the late levels, when a vertical block needs the squares the ladybug is sitting on, sliding it forward or back can be the move that unlocks everything.",
       ],
     },
     {
       heading: 'A working method for hitting par',
       paragraphs: [
-        "Reading the board backwards still works best, but count as you go. List the blocks that sit on the exit row to the right of the red block. For each one, ask which way it must slide to leave that row and what stands in its way. A vertical length-3 block that crosses the exit row can only clear it by moving down into the bottom three rows, because there are only two rows above the exit row. That makes it a fixed target, so plan around it first.",
+        "Reading the board backwards still works best, but count as you go. List the blocks that sit on the exit row to the right of the ladybug. For each one, ask which way it must slide to leave that row and what stands in its way. A vertical length-3 block that crosses the exit row can only clear it by moving down into the bottom three rows, because there are only two rows above the exit row. That makes it a fixed target, so plan around it first.",
         "Next, look for the move that serves two purposes. On levels with few optimal openings, prefer moves that help two blocks at once, such as freeing a second blocker or clearing a lane a later block will need. If a candidate move helps only one block, check whether another move would help that block and a second one too.",
       ],
       list: [

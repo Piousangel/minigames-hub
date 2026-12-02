@@ -111,3 +111,29 @@ describe('canMove / move', () => {
     expect(next.over).toBe(true)
   })
 })
+
+// #309 오답 검사: 정원 리마스터 전후로 같은 시드·같은 입력열이면 판·점수가 같다(아래 값은 리마스터 전 엔진으로 뽑은 정답).
+function mulberry32(a: number) {
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+describe('같은 시드·입력열 → 같은 판·점수 (#309 리마스터 회귀)', () => {
+  it('시드 2048, 300수: 60수째와 끝 상태가 리마스터 전 정답과 같다', () => {
+    const dirs = ['left', 'up', 'right', 'down'] as const
+    const rng = mulberry32(2048)
+    let s = newGame(rng)
+    let at60: unknown = null
+    for (let i = 0; i < 300; i++) {
+      s = move(s, dirs[(i * 7 + (i >> 2)) % 4], rng)
+      if (i === 59) at60 = s
+    }
+    expect(at60).toEqual({ board: [[0, 2, 0, 0], [32, 2, 16, 4], [2, 8, 2, 32], [4, 16, 8, 2]], score: 376, won: false, over: false })
+    expect(s).toEqual({ board: [[4, 8, 16, 2], [16, 64, 128, 4], [4, 8, 4, 8], [2, 16, 8, 2]], score: 1280, won: false, over: true })
+  })
+})

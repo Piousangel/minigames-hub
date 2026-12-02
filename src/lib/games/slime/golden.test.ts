@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { runLine, waypointsToRaw } from './solver'
 import type { Stage } from './types'
-import { KNOWN_LEGACY_STAGES, SHIPPED_EXTRA_STAGES, STAGE_HINTS } from './stages'
+import { J6_HOLLOW, KNOWN_LEGACY_STAGES, SHIPPED_EXTRA_STAGES, STAGE_HINTS } from './stages'
 
 /**
  * 골든 회귀(11-19): 엔진에 기믹(튕기는 벽 등)을 더해도 **기존 스테이지의 결과는 한 비트도 바뀌지 않는다**.
@@ -48,6 +48,13 @@ const GOLDEN_SHIPPED_EXTRA: string[] = [
   "s-bounce|flat|fell,385,3,164.6881"
 ]
 
+/** 12-01 6단계 j-hollow(젤리 선). 출시 뒤 이 행이 바뀌면 그날 이후 일일 결과가 바뀐다는 뜻 — 위 두 표와 같은 규칙. */
+const GOLDEN_STAGE6: string[] = [
+  "j-hollow|hint|nest,261,3,19.7129",
+  "j-hollow|diag|stalled,346,2,92.6104",
+  "j-hollow|flat|nest,234,3,18.1303"
+]
+
 function goldenRows(stages: Stage[]): string[] {
   const rows: string[] = []
   for (const st of stages) {
@@ -71,5 +78,8 @@ describe('엔진 골든 회귀', () => {
   })
   it('출시된 추가 스테이지(c-meadow·s-bounce)도 같다', () => {
     expect(goldenRows(SHIPPED_EXTRA_STAGES)).toEqual(GOLDEN_SHIPPED_EXTRA)
+  })
+  it('6단계 j-hollow(젤리 선)도 고정한다', () => {
+    expect(goldenRows([J6_HOLLOW])).toEqual(GOLDEN_STAGE6)
   })
 })

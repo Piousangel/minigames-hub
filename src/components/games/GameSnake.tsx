@@ -10,6 +10,24 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import {
+  applyDailyFood,
+  bestOn,
+  DAILY_FLOWERS,
+  dailyNumber,
+  dailyShareText,
+  dailyStartGame,
+  flowersFor,
+  mergeDailyBest,
+  parseDailyRecord,
+  recordDailyStreak,
+} from '@/lib/games/snake/daily'
+import { todayUTC } from '@/lib/dailyDate'
+import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
+import { sendHit } from '@/lib/hit'
+import { siteConfig } from '@/lib/siteConfig'
+import { FlowerIcon } from '@/components/site-chrome/GardenIcons'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowLeft: 'left',
@@ -41,6 +59,34 @@ const EYES: Record<Dir, { left: string; top: string }[]> = {
   down: [{ left: '16%', top: '56%' }, { left: '62%', top: '56%' }],
 }
 
+// #311 오늘의 사과: Classic(무작위 사과, best:snake)과 Daily(날짜로 정해진 사과 순서). Daily는 기존 best:snake를
+// 읽지도 쓰지도 않고 새 키 두 개(<storageKey>:daily · <storageKey>:streak)만 쓴다.
+type Mode = 'classic' | 'daily'
+
+function readDailyBest(key: string, date: string): number | null {
+  try {
+    return bestOn(parseDailyRecord(localStorage.getItem(key)), date)
+  } catch {
+    return null
+  }
+}
+
+/** '다음 사과까지 HH:MM:SS' — active일 때만 1초마다. */
+function useCountdown(active: boolean): string {
+  const [cd, setCd] = useState('')
+  useEffect(() => {
+    if (!active) return
+    const t = () => setCd(formatCountdown(msUntilNextUTCDay(Date.now())))
+    t()
+    const id = window.setInterval(t, 1000)
+    return () => window.clearInterval(id)
+  }, [active])
+  return cd
+}
+
+const smallBtn =
+  'btn-press inline-flex h-11 items-center justify-center rounded-full border-[3px] border-garden-ink px-4 text-sm font-bold text-garden-ink shadow-garden-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text focus-visible:ring-offset-2'
+
 export function GameSnake({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
   // 게임 상태 + 이번 판 정원(먹은 자리·연속 먹기 음 단계)을 한 상태로 — 한 틱에 같이 진행한다(메모리만, 저장 0).
@@ -65,6 +111,29 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   // 먹은 직후 머리 칸 펄스 — 먹은 그 칸 좌표. 다음 틱에 머리가 옮겨 가면 자연히 꺼진다.
   const [gulpAt, setGulpAt] = useState<string | null>(null)
 
+  // #311 오늘의 사과
+  const dailyKey = `${storageKey}:daily`
+  const streakKey = `${storageKey}:streak`
+  const [mode, setMode] = useState<Mode>('classic')
+  const modeRef = useRef<Mode>('classic')
+  const dailyDateRef = useRef('') // 지금 판(Daily)의 UTC 날짜 — 자정을 넘겨도 판이 끝날 때까지 그 날짜
+  const [dailyDate, setDailyDate] = useState('')
+  const [dailyBest, setDailyBest] = useState<number | null>(null)
+  const [streak, setStreak] = useState(0)
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
+  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (shareTimer.current) clearTimeout(shareTimer.current)
+  }, [])
+
+  const syncDaily = useCallback(
+    (date: string) => {
+      setDailyBest(readDailyBest(dailyKey, date))
+      setStreak(currentStreak(loadStreak(streakKey), todayUTC()))
+    },
+    [dailyKey, streakKey],
+  )
+
   const clearOverlayTimer = () => {
     if (overlayTimer.current) clearTimeout(overlayTimer.current)
     overlayTimer.current = null
@@ -75,19 +144,44 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     clearOverlayTimer()
     setOverlayShown(false)
     setGulpAt(null)
-    setRun({ game: newSnakeGame(Math.random), garden: newGarden() })
+    setShareMsg(null)
+    let game: SnakeState
+    if (modeRef.current === 'daily') {
+      const d = todayUTC()
+      dailyDateRef.current = d
+      setDailyDate(d)
+      // #314 자정을 넘긴 뒤 Try again이면 머리 Today·연속이 전날 값으로 남지 않게 새 날짜로 다시 읽는다
+      syncDaily(d)
+      game = dailyStartGame(d)
+    } else {
+      game = newSnakeGame(Math.random)
+    }
+    setRun({ game, garden: newGarden() })
     setRunning(false)
     prevScore.current = 0
     prevOver.current = false
     newBestRef.current = false
     setNewBest(false)
-  }, [])
+  }, [syncDaily])
 
   useEffect(() => {
     restart()
     const stored = Number(localStorage.getItem(storageKey))
     setBest(Number.isFinite(stored) ? stored : 0)
-  }, [restart, storageKey])
+    const d = todayUTC()
+    setDailyDate(d)
+    syncDaily(d)
+  }, [restart, storageKey, syncDaily])
+
+  /** Classic ↔ Daily. 진행 중인 판은 버리고 새 판. */
+  const switchMode = useCallback(() => {
+    const next: Mode = modeRef.current === 'daily' ? 'classic' : 'daily'
+    modeRef.current = next
+    setMode(next)
+    restart()
+    syncDaily(todayUTC())
+    if (next === 'daily') sendHit('snake', 'mode_daily')
+  }, [restart, syncDaily])
 
   const over = state?.over ?? false
 
@@ -97,7 +191,9 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       () =>
         setRun((r) => {
           if (!r || r.game.over) return r
-          const game = tick(r.game, Math.random)
+          const ticked = tick(r.game, Math.random)
+          // Daily: 먹은 틱이면 엔진의 무작위 사과를 그날 다음 순번 사과로 바꿔 끼운다(엔진 불변)
+          const game = modeRef.current === 'daily' ? applyDailyFood(r.game, ticked, dailyDateRef.current) : ticked
           return { game, garden: growGarden(r.garden, r.game, game) }
         }),
       TICK_MS,
@@ -114,7 +210,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   }, [])
 
   useEffect(() => {
-    if (state && state.score > best) {
+    // Classic만 best:snake를 올린다 — Daily 점수는 오늘 기록(best:snake:daily)에만(점수 체계 불변)
+    if (state && modeRef.current === 'classic' && state.score > best) {
       setBest(state.score)
       localStorage.setItem(storageKey, String(state.score))
       newBestRef.current = true
@@ -134,6 +231,27 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     }
     prevScore.current = state.score
     if (state.over && !prevOver.current) {
+      if (modeRef.current === 'daily') {
+        // 오늘의 사과 한 판 끝 = 오늘 기록·연속 갱신. 날짜는 판을 받은 날짜, today는 지금 시계.
+        const d = dailyDateRef.current
+        const today = todayUTC()
+        let prevBest: number | null = null
+        try {
+          const stored = parseDailyRecord(localStorage.getItem(dailyKey))
+          prevBest = bestOn(stored, d)
+          const rec = mergeDailyBest(stored, d, state.score, today)
+          if (rec && rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
+          setDailyBest(bestOn(rec, d) ?? state.score)
+        } catch {
+          setDailyBest((b) => (b == null || state.score > b ? state.score : b))
+        }
+        const prevStreak = loadStreak(streakKey)
+        const bumped = recordDailyStreak(prevStreak, d, today)
+        if (bumped && bumped !== prevStreak) saveStreak(streakKey, bumped)
+        setStreak(bumped && bumped !== prevStreak ? bumped.streak : currentStreak(prevStreak, today))
+        newBestRef.current = state.score > 0 && (prevBest == null || state.score > prevBest)
+        sendHit('snake', 'daily_done')
+      }
       // 이 effect는 위의 best 갱신 effect보다 뒤에 선언돼 있어 플래그가 이미 서 있다.
       setNewBest(newBestRef.current)
       play(newBestRef.current ? 'win' : 'lose')
@@ -150,7 +268,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       else overlayTimer.current = setTimeout(() => setOverlayShown(true), DEATH_REVEAL_MS)
     }
     prevOver.current = state.over
-  }, [state, garden, play, storageKey, muted, reducedRef])
+  }, [state, garden, play, storageKey, muted, reducedRef, dailyKey, streakKey])
 
   const steer = useCallback((dir: Dir) => {
     setRunning(true)
@@ -200,8 +318,62 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
   }
 
-  const hint =
-    running && !over ? (
+  /** 결과 공유: 번호·점수·꽃·연속 글만(사과 자리 없음). 주소는 기존 /snake 그대로. */
+  const shareDaily = useCallback(async () => {
+    if (!state) return
+    const text = dailyShareText(dailyDateRef.current, state.score, streak)
+    const url = `${siteConfig.url}/snake`
+    let msg = 'Copied!'
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ text, url })
+        msg = 'Shared!'
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`)
+      }
+      sendHit('snake', 'share_copy')
+    } catch {
+      msg = 'Could not share'
+    }
+    setShareMsg(msg)
+    if (shareTimer.current) clearTimeout(shareTimer.current)
+    shareTimer.current = setTimeout(() => setShareMsg(null), 2000)
+  }, [state, streak])
+
+  const isDaily = mode === 'daily'
+  const countdown = useCountdown(isDaily && over)
+
+  const dailyToggle = (
+    <button
+      type="button"
+      onClick={switchMode}
+      aria-pressed={isDaily}
+      aria-label={isDaily ? 'Daily mode on — tap for classic Snake' : 'Play today’s daily apples'}
+      title={isDaily ? 'Back to classic' : 'Today’s apples'}
+      data-testid="daily-toggle"
+      className={`btn-press relative min-h-11 shrink-0 rounded-lg border-2 border-[#3a2410] px-2 py-1.5 text-sm font-semibold sm:px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        isDaily ? 'bg-[#f3d9aa] text-[#3a2410] shadow-[inset_0_2px_0_rgb(58_36_16/0.35)]' : 'bg-[#fff3dc] text-[#3a2410]'
+      }`}
+    >
+      {isDaily ? 'Daily ✓' : 'Daily'}
+      {!isDaily && dailyBest == null && (
+        <span aria-hidden="true" data-testid="daily-dot" className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[#3a2410] bg-[#e0533d]" />
+      )}
+    </button>
+  )
+
+  const dailyLine = (
+    <span data-testid="snake-daily-line">
+      <span className="font-semibold text-fg">Daily #{dailyNumber(dailyDate)}</span> · same apples for everyone · streak{' '}
+      <span className="font-bold text-accent" data-testid="streak">
+        {streak}
+      </span>
+    </span>
+  )
+
+  const hint = isDaily ? (
+    dailyLine
+  ) : running && !over ? (
       'Eat the food to grow — avoid the walls and your own tail.'
     ) : (
       <>
@@ -218,6 +390,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
           { label: 'Score', value: 0, testId: 'score', float: true },
           { label: 'Best', value: best },
         ]}
+        headerActions={dailyToggle}
+        compactHeader
         onNewGame={restart}
         newGameDisabled
         muted={muted}
@@ -249,8 +423,10 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     <GameShell
       stats={[
         { label: 'Score', value: state.score, testId: 'score', float: true },
-        { label: 'Best', value: best },
+        isDaily ? { label: 'Today', value: dailyBest ?? '–', testId: 'daily-best' } : { label: 'Best', value: best },
       ]}
+      headerActions={dailyToggle}
+      compactHeader
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
@@ -324,11 +500,67 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         <GameOverlay
           show={state.over && overlayShown}
           variant={newBest ? 'win' : 'lose'}
-          title={newBest ? 'New best!' : 'Game over'}
+          title={isDaily ? (streak >= 2 ? `${streak}-day streak!` : newBest ? 'Today’s best!' : `Daily #${dailyNumber(dailyDate)} done`) : newBest ? 'New best!' : 'Game over'}
           testId="game-over"
           tone="cozy"
           compact
+          minimal={isDaily}
         >
+          {isDaily ? (
+            <div className="flex flex-col items-center gap-2" data-testid="snake-daily-result">
+              <div className="flex items-center gap-3 text-left">
+                <GardenMap blooms={blooms} trail={state.snake} animate={!reduced} size={88} />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <p className="text-sm font-bold uppercase tracking-wide text-garden-ink-soft">Daily #{dailyNumber(dailyDate)}</p>
+                  <p className="text-lg font-bold leading-tight tabular-nums">
+                    {state.score} {state.score === 1 ? 'apple' : 'apples'}
+                    {dailyBest != null && dailyBest > state.score && (
+                      <span className="block text-sm font-semibold text-garden-ink-soft">best today {dailyBest}</span>
+                    )}
+                  </p>
+                  {/* 꽃 3자리: 받은 만큼 꽃, 나머지는 점선 빈 자리. 문턱 8·16·25를 밑에 적는다(새싹 3개 = 0송이 오해 #311 혹평) */}
+                  <div role="img" aria-label={`${flowersFor(state.score)} of 3 flowers`} data-testid="snake-daily-flowers" data-flowers={flowersFor(state.score)}>
+                    <span className="flex gap-1">
+                      {DAILY_FLOWERS.map((t, i) => (
+                        <span key={t} className="flex w-8 flex-col items-center">
+                          {i < flowersFor(state.score) ? (
+                            <FlowerIcon className="h-7 w-7" />
+                          ) : (
+                            <span aria-hidden="true" className="block h-7 w-7 rounded-full border-2 border-dashed border-garden-ink/40" />
+                          )}
+                          <span className="text-[0.65rem] font-bold tabular-nums text-garden-ink-soft">{t}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p className="flex items-center gap-1.5 text-base font-bold text-garden-coral-text">
+                <GardenGlyph name="flame" className="h-6 w-6" />
+                <span>
+                  {flowersFor(state.score) < 3
+                    ? `${DAILY_FLOWERS[flowersFor(state.score)] - state.score} more for the next flower`
+                    : 'Full bloom today!'}
+                  <span className="sr-only">
+                    {' '}
+                    · streak <span data-testid="daily-streak">{streak}</span>
+                  </span>
+                </span>
+              </p>
+              <p className="text-sm font-semibold tabular-nums text-garden-ink" data-testid="daily-countdown">
+                Tomorrow’s apples in {countdown || '—'}
+              </p>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={shareDaily} autoFocus className={`${smallBtn} bg-garden-sun`} data-testid="daily-share">
+                  {shareMsg ?? 'Share result'}
+                </button>
+                <button type="button" onClick={restart} className={`${smallBtn} bg-garden-cream`}>
+                  Try again
+                </button>
+              </div>
+            </div>
+          ) : (
+          <>
           {/* 정원 지도: 이번 판 먹은 자리마다 꽃. 점수 줄과 한 줄(가로)로 묶어 390 판(≈358px) 안에 든다. */}
           <div className="flex items-center gap-3 text-left">
             <GardenMap blooms={blooms} trail={state.snake} animate={!reduced} size={112} />
@@ -360,6 +592,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
             Try again
           </button>
           <p className="hidden text-xs text-garden-ink-soft sm:block">or press Enter</p>
+          </>
+          )}
         </GameOverlay>
       </div>
 

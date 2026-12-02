@@ -38,6 +38,13 @@ export interface GameMeta {
   category: GameCategory
   /** 매일 같은 판이 주어지는 Daily 모드가 있는 게임. 홈의 Daily 필터가 이걸 읽는다. */
   daily?: true
+  /**
+   * 데일리가 된 뒤 '오늘의 스포트라이트' 후보로 들어가는 날짜 'YYYY-MM-DD'(UTC, #314). 이 날짜 전의 선정은 바뀌지 않는다.
+   * 2026-12-02 이후 `daily: true`를 다는 게임은 반드시 적는다 — **머지 예정일 + 2일 이상**(어제 본 '내일의 스포트라이트'
+   * 예고·오늘 선정이 그대로 남게). 없으면 스포트라이트 후보에서 빠지고 spotlight 테스트가 실패한다.
+   * 그 전부터 데일리였던 33개(spotlight.ts FOUNDING_SPOTLIGHT_POOL)에는 달지 않는다.
+   */
+  dailySince?: string
   /** 추가된 날짜 'YYYY-MM-DD'(UTC). 최근이면 홈 'New games' 행 + NEW 뱃지(자동 만료). */
   addedDate?: string
   /** 홈 최상단 '최신 출시' 카드용 커버(16:9, public/ 아래 경로). 없으면 아이콘 그라데이션 카드. 새 게임은 Gemini로 만들어 넣는다(docs/team/GEMINI.md). */
@@ -57,7 +64,7 @@ export interface GameMeta {
 export const gameMeta: Record<string, GameMeta> = {
   '2048': { icon: '🔢', accent: 'amber', category: 'Puzzle', featured: true, controls: ['arrows'] },
   '2048-animals': { icon: '🐾', accent: 'lime', category: 'Puzzle', controls: ['arrows'] },
-  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, controls: ['arrows'], endless: true },
+  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, daily: true, controls: ['arrows'], endless: true },
   minesweeper: { icon: '💣', accent: 'red', category: 'Puzzle', featured: true, controls: ['tap'] },
   'memory-game': { icon: '🧠', accent: 'purple', category: 'Skill', controls: ['tap'] },
   'typing-test': { icon: '⌨️', accent: 'cyan', category: 'Skill', controls: ['type'], endless: true },
@@ -133,7 +140,7 @@ export const gameMeta: Record<string, GameMeta> = {
   'yukon-solitaire': { icon: '🃏', accent: 'blue', category: 'Classic', addedDate: '2026-07-21', controls: ['tap'] },
   gomoku: { icon: '⚫', accent: 'cyan', category: 'Classic', addedDate: '2026-07-22', controls: ['tap'] },
   flow: { icon: '🔗', accent: 'cyan', category: 'Puzzle', addedDate: '2026-07-23', featured: true, controls: ['drag'] },
-  unblock: { icon: '🚗', accent: 'red', category: 'Puzzle', addedDate: '2026-07-23', featured: true, controls: ['drag'] },
+  unblock: { icon: '🚗', accent: 'red', category: 'Puzzle', addedDate: '2026-07-23', featured: true, daily: true, controls: ['drag'] },
   yahtzee: { icon: '🎲', accent: 'amber', category: 'Classic', addedDate: '2026-07-23', featured: true, controls: ['tap'], endless: true },
   mancala: { icon: '🪙', accent: 'lime', category: 'Classic', addedDate: '2026-07-23', featured: true, controls: ['tap'] },
   battleship: { icon: '🚢', accent: 'blue', category: 'Classic', addedDate: '2026-07-24', featured: true, controls: ['tap'] },

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import { useGameNav } from '@/components/GameNav'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { nextDayUTC } from '@/lib/dailyStreak'
@@ -97,9 +98,8 @@ export function SpotlightTeaser() {
       className="w-full max-w-xs rounded-lg border border-dashed border-border bg-surface/60 px-3 py-1.5 text-left"
     >
       <div className="flex items-center gap-2">
-        <span aria-hidden="true" className="select-none text-xl blur-[2px]">
-          🎁
-        </span>
+        {/* 정원 선물 꾸러미(#291) — 예전 🎁 이모지. 내일 게임은 비밀이라 살짝 흐리게 */}
+        <GardenGlyph name="gift" size="md" className="h-6 w-6 shrink-0 select-none blur-[1px]" />
         <div className="min-w-0 flex-1 text-xs">
           <p className="text-[11px] font-semibold tracking-[0.15em] text-neon-amber">TOMORROW&apos;S SPOTLIGHT</p>
           <p className="text-fg-muted">
@@ -117,7 +117,7 @@ export function SpotlightTeaser() {
           aria-label="Add to calendar — downloads a daily reminder file"
           className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-neon-cyan/50 bg-surface px-3 py-1 text-xs font-semibold text-neon-cyan transition-colors hover:bg-neon-cyan/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
-          <span aria-hidden="true">📅</span>
+          <GardenGlyph name="calendar" />
           <span>Add to calendar</span>
         </button>
       </div>

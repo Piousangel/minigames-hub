@@ -193,13 +193,14 @@ export const gamePages: GamePage[] = [
     title: 'Play Snake Online — Free Classic Snake Game',
     h1: 'Snake',
     metaDescription:
-      'Play the classic Snake game online for free. Eat food, grow longer, and avoid the walls in this timeless arcade game. Works on desktop and mobile — no download needed.',
+      'Play the classic Snake game online for free. Eat food, grow longer, and avoid the walls — plus a Daily mode with the same apples for everyone each day. Works on desktop and mobile, no download needed.',
     shortDescription: 'The timeless snake — eat, grow, survive.',
     howToPlay: [
       'Press any arrow key (or swipe on mobile) to start the game and steer the snake.',
       'Eat the red food to grow longer — each bite is worth one point.',
       'The snake keeps moving in its current direction; you can turn up, down, left, or right, but never straight backwards.',
       'The game ends when the snake hits a wall or runs into its own body.',
+      'Tap Daily for today’s apples: the apples appear in the same spots for everyone that day — play on consecutive days to grow your streak.',
     ],
     strategy: [
       'Hug the edges early: sweeping along the walls keeps the middle of the board open for when your snake gets long.',
@@ -224,6 +225,10 @@ export const gamePages: GamePage[] = [
       {
         q: 'What is a good score?',
         a: 'Anything above 20 is solid. Past 40 the board gets crowded and every turn matters — that is where the real game begins.',
+      },
+      {
+        q: 'Is there a daily Snake challenge?',
+        a: 'Yes. Snake has a Daily mode — the same apple spots for everyone each day, with a new layout at midnight UTC. Your best score of the day earns up to three flowers (at 8, 16 and 25 apples), and playing on consecutive days builds a streak saved in your browser. Daily runs never change your classic best score.',
       },
     ],
   },
@@ -2333,25 +2338,27 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide the blocking cars out of the way and drive the red block out through the exit. 27 hand-made levels from easy to expert. No download, no sign-up.',
-    shortDescription: 'Slide the blocks, free the red one.',
+      'Play Unblock free online — slide logs, hedges and crates aside to guide the red ladybug out the garden gate. 27 hand-made levels plus a new daily puzzle. No download, no sign-up.',
+    shortDescription: 'Slide the blocks, free the ladybug.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
       'Blocks stop against the walls and against each other; they cannot turn or jump.',
-      'Clear a path so the red block can slide out through the gap on the right edge.',
+      'Clear a path so the red ladybug can walk out through the garden gate on the right edge.',
       'Solve each level in as few moves as you can — every level has a known best.',
+      'Tap Daily for today’s garden: one new puzzle for everyone each day — solve it on consecutive days to grow your streak.',
     ],
     strategy: [
-      'Work backwards from the exit: find what is directly blocking the red block, then what blocks that.',
-      'A vertical block only helps when it slides fully clear of the red block’s row — half-way is still in the way.',
+      'Work backwards from the gate: find what is directly blocking the ladybug, then what blocks that.',
+      'A vertical block only helps when it slides fully clear of the ladybug’s row — half-way is still in the way.',
       'Do not shuffle blindly; each move should open a specific block’s path, not just rearrange the jam.',
       'Corner and edge blocks have the least freedom — plan their one useful move early.',
       'If you are stuck, Undo back a few moves and try freeing a different blocker first.',
     ],
     faq: [
-      { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until the red block has a clear path, then slide it out through the gap on the right edge.' },
+      { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until the red ladybug has a clear path, then slide it out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
       { q: 'How many levels are there?', a: 'There are 27 hand-made levels, verified solvable, from 2-move warm-ups up to a 25-move expert. Your best move count per level is saved locally.' },
+      { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
   },
@@ -3251,7 +3258,8 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
-      { q: 'What is the difference between Daily and Practice?', a: 'Daily gives everyone the same stage each UTC day with three tries, and your best score of the day goes to the leaderboard. Practice lets you play every stage as often as you like and does not count toward the leaderboard.' },
+      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice lets you replay any stage you have unlocked without affecting your score.' },
+      { q: 'How do I beat stage 6, Jelly Hollow?', a: 'In Jelly Hollow your ink turns to jelly, so Mallang bounces off your line instead of sliding along it, and you only get enough ink for a short pad. A slide all the way to the flower is impossible here; draw a short, nearly flat pad below Mallang over the hollow and let the fall bounce Mallang up onto the high ledge.' },
       { q: 'What is the hint?', a: 'After two failed tries in a row on a stage, a dotted line shows one path that works. Using it is marked in your shared result so friends know.' },
     ],
   },

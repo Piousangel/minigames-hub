@@ -27,6 +27,8 @@ export function simulate(stage: Stage, lines: Pt[][], phys: Physics = DEFAULT_PH
   }
   // 튕기는 벽(terrain 인덱스): 기믹이 없는 스테이지는 이 배열이 비어 기존 계산 경로 그대로다
   const bouncy = stage.bouncy && stage.bouncy.length ? stage.bouncy : null
+  // 젤리 선: 지형 뒤에 붙은 선분(인덱스 ≥ terrain.length)이 튕긴다. 필드가 없으면 Infinity라 비교가 항상 거짓 → 기존 경로 그대로
+  const jellyFrom = stage.bouncyLines ? stage.terrain.length : Infinity
 
   let x = stage.spawn.x
   let y = stage.spawn.y
@@ -93,7 +95,7 @@ export function simulate(stage: Stage, lines: Pt[][], phys: Physics = DEFAULT_PH
         // 속도: 법선 성분 반사(e), 접선 성분 쿨롱 마찰
         const vn = vx * nx + vy * ny
         if (vn < 0) {
-          const isB = bouncy !== null && s < stage.terrain.length && bouncy.includes(s)
+          const isB = s >= jellyFrom || (bouncy !== null && s < stage.terrain.length && bouncy.includes(s))
           const imp = -(isB ? CONST.BOUNCE_E1 : e1) * vn // 법선 임펄스 크기
           vx += imp * nx
           vy += imp * ny

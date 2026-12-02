@@ -16,6 +16,21 @@ import {
   pieceKind,
   slide,
 } from '@/lib/games/unblock/engine'
+import {
+  WEEKDAY_NAMES,
+  bestOn,
+  dailyDifficulty,
+  dailyLevel,
+  dailyPar,
+  dailyShareText,
+  dailyWeekday,
+  mergeDailyBest,
+  parseDailyRecord,
+  recordDailyStreak,
+} from '@/lib/games/unblock/daily'
+import { todayUTC } from '@/lib/dailyDate'
+import { siteConfig } from '@/lib/siteConfig'
+import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
@@ -70,8 +85,35 @@ interface Drag {
 
 const TAP_SLOP = 6 // px of movement below which a press counts as a tap
 
+// #299 오늘의 정원: 손 레벨(levels)과 날짜로 정해지는 하루 한 판(daily). daily는 기존 저장(best:unblock·
+// unblock:progress)을 건드리지 않고 새 키 두 개(<storageKey>:daily · <storageKey>:streak)만 쓴다.
+type Mode = 'levels' | 'daily'
+
+function readDailyBest(key: string, date: string): number | null {
+  try {
+    return bestOn(parseDailyRecord(localStorage.getItem(key)), date)
+  } catch {
+    return null
+  }
+}
+
+/** '다음 판까지 HH:MM:SS' — active일 때만 1초마다. */
+function useCountdown(active: boolean): string {
+  const [cd, setCd] = useState('')
+  useEffect(() => {
+    if (!active) return
+    const tick = () => setCd(formatCountdown(msUntilNextUTCDay(Date.now())))
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [active])
+  return cd
+}
+
 export function GameUnblock({ storageKey }: { storageKey: string }) {
   const slug = storageKey.replace(/^best:/, '')
+  const dailyKey = `${storageKey}:daily`
+  const streakKey = `${storageKey}:streak`
 
   // SSR-safe: build the level on the client only.
   const [state, setState] = useState<State | null>(null)
@@ -85,6 +127,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   // A just-dropped block is already under the finger — commit WITHOUT a slide
   // animation (tap/keyboard moves, by contrast, animate for juice).
   const [justDragged, setJustDragged] = useState<string | null>(null)
+  const [mode, setMode] = useState<Mode>('levels')
+  const [dailyDate, setDailyDate] = useState('') // 지금 판(또는 오늘)의 UTC 날짜
+  const [dailyBest, setDailyBest] = useState<number | null>(null)
+  const [streak, setStreak] = useState(0)
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
@@ -93,6 +140,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const boardRef = useRef<HTMLDivElement | null>(null)
   const bestRef = useRef<Record<number, number>>({})
   const wonRef = useRef(false)
+  const modeRef = useRef<Mode>('levels')
+  const dailyDateRef = useRef('')
   const timers = useRef<number[]>([])
 
   const clearTimers = useCallback(() => {
@@ -120,9 +169,20 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     [slug, storageKey],
   )
 
+  /** 오늘의 정원 칸(날짜·오늘 기록·연속)을 기기 시계의 오늘로 다시 읽는다. 읽기만 한다(저장 키를 쓰지 않음). */
+  const syncDailyCell = useCallback(() => {
+    const today = todayUTC()
+    dailyDateRef.current = today
+    setDailyDate(today)
+    setDailyBest(readDailyBest(dailyKey, today))
+    setStreak(currentStreak(loadStreak(streakKey), today))
+  }, [dailyKey, streakKey])
+
   const openLevel = useCallback(
     (index: number) => {
       const idx = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length
+      // #307: Daily 판(자정 전에 연 어제 판일 수 있다)에서 손 레벨로 돌아오면 칸을 바로 오늘 기준으로 — 다음 focus를 기다리지 않는다.
+      if (modeRef.current === 'daily') syncDailyCell()
       clearTimers()
       wonRef.current = false
       setEscaping(false)
@@ -130,10 +190,40 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setHistory([])
       setSel(null)
       setDrag(null)
+      modeRef.current = 'levels'
+      setMode('levels')
       commit(fromLevel(idx))
       persist(bestRef.current, idx)
     },
-    [clearTimers, commit, persist],
+    [clearTimers, commit, persist, syncDailyCell],
+  )
+
+  /** 오늘의 정원 열기. date를 주면 그 날 판(Reset이 자정을 넘겨도 같은 판을 다시 놓게). 진행 저장은 건드리지 않는다. */
+  const openDaily = useCallback(
+    (date?: string) => {
+      const d = date ?? todayUTC()
+      const lvl = dailyLevel(d)
+      clearTimers()
+      wonRef.current = false
+      setEscaping(false)
+      setOverlayShown(false)
+      setHistory([])
+      setSel(null)
+      setDrag(null)
+      modeRef.current = 'daily'
+      dailyDateRef.current = d
+      setMode('daily')
+      setDailyDate(d)
+      setDailyBest(readDailyBest(dailyKey, d))
+      setStreak(currentStreak(loadStreak(streakKey)))
+      commit({
+        blocks: lvl.blocks.map((b) => ({ ...b })),
+        status: 'playing',
+        moves: 0,
+        levelIndex: stateRef.current?.levelIndex ?? 0, // 돌아갈 손 레벨 자리
+      })
+    },
+    [clearTimers, commit, dailyKey, streakKey],
   )
 
   // Bootstrap.
@@ -147,13 +237,54 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     setOverlayShown(false)
     setHistory([])
     setSel(null)
+    const today = todayUTC()
+    dailyDateRef.current = today
+    setDailyDate(today)
+    setDailyBest(readDailyBest(dailyKey, today))
+    setStreak(currentStreak(loadStreak(streakKey)))
     commit(fromLevel(p.cur))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
 
+  // #304: 탭을 자정 넘게 열어 두었다가 돌아오면(가시성 복귀·포커스) 오늘의 정원 칸·빨간 점·연속을 새 날 기준으로 다시 읽는다.
+  // 손 레벨 화면에서만 — Daily 판을 푸는 중이면 열어 둔 판(그 날짜)을 바꿔치지 않는다(Reset도 같은 판, #302).
+  // 읽기만 한다(저장 키를 쓰지 않음).
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'hidden' || modeRef.current !== 'levels') return
+      syncDailyCell()
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [syncDailyCell])
+
   const handleWin = useCallback(
     (next: State) => {
       wonRef.current = true
+      if (modeRef.current === 'daily') {
+        // 오늘의 정원: 새 키 두 개만. best:unblock(깬 레벨 수)·unblock:progress는 그대로.
+        const d = dailyDateRef.current
+        const today = todayUTC()
+        try {
+          const stored = parseDailyRecord(localStorage.getItem(dailyKey))
+          const rec = mergeDailyBest(stored, d, next.moves, today)
+          if (rec && rec !== stored) localStorage.setItem(dailyKey, JSON.stringify(rec))
+          setDailyBest(bestOn(rec, d) ?? next.moves)
+        } catch {
+          setDailyBest((b) => (b == null || next.moves < b ? next.moves : b))
+        }
+        // #302: 판 날짜(d)가 저장된 마지막 날짜보다 과거면(다른 탭이 오늘 판을 이미 풂) 연속은 그대로.
+        // #304: 저장된 마지막 날짜가 오늘보다 미래면(시계를 앞으로 잘못 맞췄다 바로잡음) 이 판 날짜로 정상화.
+        const prevStreak = loadStreak(streakKey)
+        // #307: 판 날짜가 오늘보다 미래면(앞선 시계로 연 판) 저장하지 않고 오늘 기준 실제 연속을 보여 준다.
+        const bumped = recordDailyStreak(prevStreak, d, today)
+        if (bumped && bumped !== prevStreak) saveStreak(streakKey, bumped)
+        setStreak(bumped && bumped !== prevStreak ? bumped.streak : currentStreak(prevStreak, today))
+      } else {
       const prevBest = bestRef.current[next.levelIndex]
       const nextBest = { ...bestRef.current }
       if (prevBest == null || next.moves < prevBest) nextBest[next.levelIndex] = next.moves
@@ -161,6 +292,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setBest(nextBest)
       setSolvedCount(Object.keys(nextBest).length)
       persist(nextBest, next.levelIndex)
+      }
+      // stats:unblock(plays/wins)은 사이트 공통 의미 '이 게임에서 끝낸 판'이라 Daily 승리도 센다(#302 결정, DECISIONS 12-01).
       recordResult(slug, { won: true })
       // Satisfying escape: let the target slide out the right, THEN reveal the
       // win overlay (whose backdrop would otherwise hide the escape).
@@ -173,7 +306,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         timers.current.push(window.setTimeout(() => setOverlayShown(true), 470))
       }
     },
-    [persist, play, reducedRef, slug],
+    [dailyKey, persist, play, reducedRef, slug, streakKey],
   )
 
   /** Apply a slide by `delta` cells to `id`. Returns whether it moved. */
@@ -205,16 +338,22 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
   const resetLevel = useCallback(() => {
     const cur = stateRef.current
-    if (cur) openLevel(cur.levelIndex)
-  }, [openLevel])
+    if (modeRef.current === 'daily') openDaily(dailyDateRef.current)
+    else if (cur) openLevel(cur.levelIndex)
+  }, [openDaily, openLevel])
 
+  /** 손 레벨: 다음 레벨. 오늘의 정원: 하던 손 레벨로 돌아간다. */
   const nextLevel = useCallback(() => {
     const cur = stateRef.current
-    openLevel((cur?.levelIndex ?? 0) + 1)
+    if (modeRef.current === 'daily') openLevel(cur?.levelIndex ?? 0)
+    else openLevel((cur?.levelIndex ?? 0) + 1)
   }, [openLevel])
 
   // 덮개가 뜨면 핀 꽃 수만큼 한 음씩 오르는 소리(표시 전용 — 점수·저장과 무관).
-  const shownRating = state && state.status === 'won' ? bloomRating(state.moves, LEVEL_PAR[state.levelIndex]) : 0
+  const shownRating =
+    state && state.status === 'won'
+      ? bloomRating(state.moves, modeRef.current === 'daily' ? dailyPar(dailyDateRef.current) : LEVEL_PAR[state.levelIndex])
+      : 0
   useEffect(() => {
     if (!overlayShown || shownRating === 0) return
     const ids = BLOOM_PITCH.slice(0, shownRating).map((pitch, i) =>
@@ -360,13 +499,44 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           e.preventDefault()
           nextLevel()
           break
+        case 'd':
+        case 'D':
+          e.preventDefault()
+          openDaily()
+          break
         case 'Escape':
           setSel(null)
           break
       }
     },
-    [applySlide, nextLevel, resetLevel, sel, undo],
+    [applySlide, nextLevel, openDaily, resetLevel, sel, undo],
   )
+
+  /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 기존 /unblock 그대로. */
+  const shareDaily = useCallback(async () => {
+    const cur = stateRef.current
+    if (!cur || modeRef.current !== 'daily') return
+    const d = dailyDateRef.current
+    const par = dailyPar(d)
+    const text = dailyShareText(d, cur.moves, par, bloomRating(cur.moves, par), streak)
+    const url = `${siteConfig.url}/unblock`
+    let msg = 'Copied!'
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ text, url })
+        msg = 'Shared!'
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`)
+      }
+    } catch {
+      msg = 'Could not share'
+    }
+    setShareMsg(msg)
+    timers.current.push(window.setTimeout(() => setShareMsg(null), 2000))
+  }, [streak])
+
+  // 카운트다운은 오늘의 정원 결과 덮개·오늘 이미 푼 날의 안내 칸에서만 돈다(플레이 중 매초 다시 그리지 않게).
+  const countdown = useCountdown((mode === 'daily' && state?.status === 'won') || (mode === 'levels' && dailyBest != null))
 
   // -- render ----------------------------------------------------------------
 
@@ -379,10 +549,14 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     )
   }
 
+  const isDaily = mode === 'daily'
   const idx = state.levelIndex
   const level = LEVELS[idx]
-  const par = LEVEL_PAR[idx]
-  const bestHere = best[idx]
+  const par = isDaily ? dailyPar(dailyDate) : LEVEL_PAR[idx]
+  const bestHere = isDaily ? (dailyBest ?? undefined) : best[idx]
+  const weekday = dailyDate ? WEEKDAY_NAMES[dailyWeekday(dailyDate)] : ''
+  const todayPar = dailyDate ? dailyPar(dailyDate) : 0
+  const todayRating = dailyBest != null ? bloomRating(dailyBest, todayPar) : 0
   const won = state.status === 'won'
   const beatPar = won && state.moves <= par
   const rating = won ? bloomRating(state.moves, par) : 0
@@ -394,73 +568,127 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
   const hint = (
     <span data-testid="unblock-hint">
-      {won
-        ? 'The ladybug is out! Pick the next level to keep going.'
-        : 'Guide the red ladybug out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
+      {isDaily
+        ? won
+          ? 'Today’s garden is done — a new one grows at midnight UTC.'
+          : 'Today’s garden: the same puzzle for everyone, new every day. Mondays are gentle, weekends are tough.'
+        : won
+          ? 'The ladybug is out! Pick the next level to keep going.'
+          : 'Guide the red ladybug out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
     </span>
   )
 
-  const headerExtra = (
+  // 오늘의 정원 ↔ 손 레벨 전환. 오늘 아직 안 풀었으면 눈에 띄는 색(크림 바탕 + 갈색 점).
+  const dailyToggle = (
+    <button
+      type="button"
+      onClick={() => (isDaily ? openLevel(idx) : openDaily())}
+      aria-pressed={isDaily}
+      data-testid="daily-toggle"
+      className={`btn-press relative min-h-11 rounded-lg border-2 px-3 py-1.5 text-sm font-semibold pointer-fine:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        isDaily ? 'border-border bg-surface/80 text-fg' : 'border-[#3a2410] bg-[#fff3dc] text-[#3a2410]'
+      }`}
+    >
+      {isDaily ? 'Levels' : 'Daily'}
+      {!isDaily && dailyBest == null && (
+        <span aria-hidden="true" className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[#3a2410] bg-[#e0533d]" />
+      )}
+    </button>
+  )
+
+  // #302 머리 정리: 1줄 = 숫자(Moves·Par·Best, 라벨 위·값 아래 compact) + Reset, 2줄 = 판 고르기(레벨 선택 | 오늘의 정원 표지) + 모드 전환.
+  // 예전엔 칩 5~6개가 360·390에서 3줄로 흩어졌다(머리 128px → 판이 아래로 밀림).
+  const subRow = isDaily ? (
     <>
-      <label className="sr-only" htmlFor="unblock-level">
-        Level
-      </label>
-      <select
-        id="unblock-level"
-        value={idx}
-        onChange={(e) => openLevel(Number(e.target.value))}
-        data-testid="level-select"
-        // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 헤더 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
-        // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
-        // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
-        className="min-h-11 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        {LEVELS.map((lv, i) => (
-          <option key={lv.id} value={i}>
-            {i + 1}. {lv.name} · par {LEVEL_PAR[i]}
-            {best[i] != null ? ' ✓' : ''}
-          </option>
-        ))}
-      </select>
-      <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-        <span className="text-fg-muted">Par</span>{' '}
-        <span className="font-bold text-accent" data-testid="par">
-          {par}
-        </span>
-        {bestHere != null && (
-          <>
+      {/* 눌리지 않는 표지(테두리 없음) — 옆 Levels 버튼과 모양을 나눈다. 연속 용어는 덮개·안내 칸과 같은 'Garden streak'. */}
+      <span data-testid="daily-chip" className="flex min-w-0 flex-col text-sm leading-tight">
+        <span className="truncate">
+          <span className="font-semibold text-fg">Today’s garden</span>
+          <span className="text-fg-muted">
             {' · '}
-            <span className="text-fg-muted">Best</span>{' '}
-            <span className="font-bold text-neon-green" data-testid="best-moves">
-              {bestHere}
-            </span>
-          </>
-        )}
+            {weekday.slice(0, 3)} · {dailyDifficulty(dailyDate)}
+          </span>
+        </span>
+        <span className="truncate text-xs text-fg-muted">
+          Garden streak{' '}
+          <span className="font-bold text-accent" data-testid="streak">
+            {streak}
+          </span>{' '}
+          {streak === 1 ? 'day' : 'days'}
+        </span>
       </span>
+      {dailyToggle}
+    </>
+  ) : (
+    <>
+      <span className="flex min-w-0 items-center gap-2 xl:flex-col xl:items-start">
+        <label className="sr-only" htmlFor="unblock-level">
+          Level
+        </label>
+        <select
+          id="unblock-level"
+          value={idx}
+          onChange={(e) => openLevel(Number(e.target.value))}
+          data-testid="level-select"
+          // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한(긴 이름은 잘려 보이고, 펼친 목록에선 전부 보인다)
+          // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
+          // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
+          className="min-h-11 min-w-0 max-w-40 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {LEVELS.map((lv, i) => (
+            <option key={lv.id} value={i}>
+              {i + 1}. {lv.name} · par {LEVEL_PAR[i]}
+              {best[i] != null ? ' ✓' : ''}
+            </option>
+          ))}
+        </select>
+        <span className="whitespace-nowrap text-sm text-fg-muted">
+          Solved{' '}
+          <span className="font-bold text-accent" data-testid="solved">
+            {solvedCount}
+          </span>
+        </span>
+      </span>
+      {dailyToggle}
     </>
   )
 
   return (
     <GameShell
       stats={[
-        { label: 'Solved', value: solvedCount, testId: 'solved' },
         { label: 'Moves', value: state.moves, testId: 'moves' },
+        { label: 'Par', value: par, testId: 'par' },
+        ...(bestHere != null ? [{ label: 'Best', value: bestHere, testId: 'best-moves' }] : []),
       ]}
-      headerExtra={headerExtra}
+      compactHeader
       onNewGame={resetLevel}
       newGameLabel="Reset"
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
-      maxWidthClassName="max-w-120"
+      maxWidthClassName="max-w-120 xl:max-w-[45.5rem]"
     >
+      {/* 데스크톱(xl, 1280+): 판 왼쪽 세로 칸에 판 고르기 줄·오늘의 정원 안내 칸 — 머리가 한 줄로 줄어 1366×768에서도
+          판이 첫 화면 안, 판 폭 452px 그대로. 오늘의 정원 칸도 판 아래(접힌 곳)에서 첫 화면 옆으로 올라온다. DOM 순서는 폰과 같다. */}
+      <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:items-start xl:gap-x-6">
+      <div
+        data-testid="unblock-subrow"
+        className="mb-3 flex min-h-11 items-center justify-between gap-2 xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
+        // 마우스로 누른 모드 전환 버튼이 포커스를 가져가 판 키보드 조작을 끊지 않게(GameShell 머리 버튼과 같은 규칙). 레벨 선택은 그대로 포커스.
+        onMouseDown={(e) => {
+          if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) e.preventDefault()
+        }}
+      >
+        {subRow}
+      </div>
       {/* Board + exit lane. Extra right padding holds the garden gate.
           overflow-x-clip: 무당벌레가 문 밖으로 빠져나가는 연출이 페이지 가로 넘침을 만들지 않게(#287 전: 390에서 515px). */}
-      <div className="relative overflow-x-clip pr-6 sm:pr-7">
+      <div className="relative overflow-x-clip pr-6 sm:pr-7 xl:col-start-2 xl:row-span-3 xl:row-start-1">
         <div
           ref={boardRef}
           role="group"
-          aria-label={`Unblock level ${idx + 1}: ${level.name}`}
+          aria-label={isDaily ? `Unblock daily garden ${dailyDate}` : `Unblock level ${idx + 1}: ${level.name}`}
+          data-mode={mode}
           tabIndex={0}
           onKeyDown={onKeyDown}
           data-testid="unblock-board"
@@ -562,7 +790,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           <GameOverlay
             show={won && overlayShown}
             variant="win"
-            title={beatPar ? 'Perfect escape!' : 'Escaped!'}
+            title={isDaily ? (beatPar ? 'Perfect garden!' : 'Daily garden cleared!') : beatPar ? 'Perfect escape!' : 'Escaped!'}
             testId="game-over"
             tone="cozy"
             compact
@@ -587,16 +815,47 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 <p className="font-semibold text-[#3f7a3a]">Optimal solution — full bloom!</p>
               ) : (
                 <p className="text-[#7a5230]">
-                  Best here: {bestHere ?? state.moves}
+                  Best {isDaily ? 'today' : 'here'}: {bestHere ?? state.moves}
                   {rating < 3 ? ` · ${par} moves for 3 flowers` : ''}
                 </p>
               )}
+              {isDaily && (
+                <p className="text-[#3a2410]" data-testid="daily-result">
+                  Garden streak{' '}
+                  <span className="font-bold" data-testid="daily-streak">
+                    {streak} {streak === 1 ? 'day' : 'days'}
+                  </span>{' '}
+                  · next garden in{' '}
+                  <span className="font-semibold tabular-nums" data-testid="daily-countdown">
+                    {countdown || '--:--:--'}
+                  </span>
+                </p>
+              )}
             </div>
-            <GameButton onClick={nextLevel} data-testid="next-level">
-              <span className="inline-flex items-center gap-1.5">
-                Next level <Chevron dir="right" />
-              </span>
-            </GameButton>
+            {isDaily ? (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <GameButton onClick={shareDaily} data-testid="daily-share">
+                  {shareMsg ?? 'Share result'}
+                </GameButton>
+                {rating < 3 ? (
+                  <GameButton variant="ghost" onClick={resetLevel} data-testid="daily-retry">
+                    Try for 3 flowers
+                  </GameButton>
+                ) : (
+                  <GameButton variant="ghost" onClick={nextLevel} data-testid="daily-back">
+                    <span className="inline-flex items-center gap-1.5">
+                      Levels <Chevron dir="right" />
+                    </span>
+                  </GameButton>
+                )}
+              </div>
+            ) : (
+              <GameButton onClick={nextLevel} data-testid="next-level">
+                <span className="inline-flex items-center gap-1.5">
+                  Next level <Chevron dir="right" />
+                </span>
+              </GameButton>
+            )}
           </GameOverlay>
         </div>
 
@@ -611,24 +870,70 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       </div>
 
       {/* Controls */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-2 xl:row-start-4">
         <GameButton variant="ghost" onClick={undo} disabled={history.length === 0 || won} data-testid="undo">
           Undo
         </GameButton>
-        <GameButton variant="ghost" onClick={() => openLevel(idx - 1)} disabled={idx === 0}>
-          <span className="inline-flex items-center gap-1.5">
-            <Chevron dir="left" /> Prev
-          </span>
-        </GameButton>
-        <GameButton onClick={nextLevel}>
-          <span className="inline-flex items-center gap-1.5">
-            Next <Chevron dir="right" />
-          </span>
-        </GameButton>
+        {!isDaily && (
+          <>
+            <GameButton variant="ghost" onClick={() => openLevel(idx - 1)} disabled={idx === 0}>
+              <span className="inline-flex items-center gap-1.5">
+                <Chevron dir="left" /> Prev
+              </span>
+            </GameButton>
+            <GameButton onClick={nextLevel}>
+              <span className="inline-flex items-center gap-1.5">
+                Next <Chevron dir="right" />
+              </span>
+            </GameButton>
+          </>
+        )}
       </div>
 
+      {/* 오늘의 정원 안내 칸(손 레벨 화면에서만) — 오늘 했는지·꽃·연속·다음 판까지 */}
+      {!isDaily && (
+        <section
+          data-testid="daily-card"
+          aria-label="Today's garden"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-2 xl:flex-col xl:items-start"
+          style={{ borderColor: INK, background: '#fff3dc', color: INK }}
+        >
+          <div className="min-w-0 text-sm">
+            <p className="font-bold">
+              Today’s garden{' '}
+              <span className="font-normal text-[#7a5230]">
+                · {weekday} · {dailyDate ? dailyDifficulty(dailyDate) : ''} · par {todayPar}
+              </span>
+            </p>
+            <p className="text-[#7a5230]" data-testid="daily-card-status">
+              {dailyBest != null ? (
+                <>
+                  Solved in {dailyBest} · {todayRating} of 3 flowers ·{' '}
+                  <span className="whitespace-nowrap">
+                    next in <span className="tabular-nums">{countdown || '--:--:--'}</span>
+                  </span>
+                </>
+              ) : streak > 0 ? (
+                `Keep your ${streak}-day garden streak growing`
+              ) : (
+                'A new puzzle every day — start a streak'
+              )}
+            </p>
+          </div>
+          <GameButton
+            variant={dailyBest != null ? 'ghost' : 'accent'}
+            onClick={() => openDaily()}
+            data-testid="daily-play"
+            className="shrink-0"
+          >
+            {dailyBest != null ? 'Replay' : 'Play'}
+          </GameButton>
+        </section>
+      )}
+
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
-      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
+      {!isDaily && (
+      <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-5" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
         <p className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
           <span className="font-bold">Garden map</span>
           <span className="text-[#7a5230]">
@@ -642,14 +947,16 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
               data-plot={i + 1}
               data-bloom={n}
               title={`Level ${i + 1}: ${n} of 3 flowers`}
-              className={`block aspect-square rounded-md ${i === idx ? 'ring-2 ring-[#a0561b]' : ''}`}
-              style={{ background: i === idx ? '#fbe2b4' : 'transparent' }}
+              className={`block aspect-square rounded-md ${i === idx && !isDaily ? 'ring-2 ring-[#a0561b]' : ''}`}
+              style={{ background: i === idx && !isDaily ? '#fbe2b4' : 'transparent' }}
             >
               <MapPlot bloom={n} />
             </span>
           ))}
         </div>
       </section>
+      )}
+      </div>
     </GameShell>
   )
 }

@@ -61,6 +61,46 @@ export type StageState = 'locked' | 'open' | 'cleared' | 'failed'
 
 export const emptyProgress = (total: number): DailyProgress => Array.from({ length: total }, () => [])
 
+/** 시도 하나가 객체인가(null·숫자·문자열·배열이면 아니다 — #307: `[[null]]`이 stageState에서 TypeError를 냈다). */
+const isAttemptLike = (a: unknown): boolean => typeof a === 'object' && a !== null && !Array.isArray(a)
+
+/** 저장값이 위치 배열(칸마다 시도 객체 배열)인가. 아니면 null — 원소 하나라도 깨졌으면 값 전체를 버린다(빈 진행). */
+function storedCells(raw: string | null): Attempt[][] | null {
+  try {
+    const v: unknown = JSON.parse(raw ?? 'null')
+    if (Array.isArray(v) && v.length >= 1 && v.every((l) => Array.isArray(l) && l.every(isAttemptLike))) return v as Attempt[][]
+  } catch {
+    /* 깨진 저장값 */
+  }
+  return null
+}
+
+/**
+ * 저장값(`slime:daily2:<날짜>` 문자열) → 하루 진행. 형식은 예전 그대로(위치 배열, 칸 = 스테이지 순서)이고, 읽기만 넓혔다:
+ * - 단계가 끝에 추가되기 전 번들이 남긴 **짧은 배열은 뒤를 빈 칸으로 채워** 그대로 이어 간다(12-01 6단계 출시 — 예전 `length === TOTAL` 검사는 옛 기록을 지웠다).
+ * - **긴 배열은 앞 total칸만** 읽는다(#298 — 풀에서 끝 단계만 빼는 부분 되돌리기에도 앞 단계 기록이 남는다).
+ * 풀은 끝에만 늘거나 줄므로 앞 칸의 의미는 바뀌지 않는다. 깨진 값·빈 배열·배열 아닌 값은 빈 진행. 칸마다 시도는 DAILY_ATTEMPTS개까지.
+ */
+export function parseProgress(raw: string | null, total: number): DailyProgress {
+  const v = storedCells(raw)
+  if (!v) return emptyProgress(total)
+  const p = v.slice(0, total).map((l) => l.slice(0, DAILY_ATTEMPTS))
+  while (p.length < total) p.push([])
+  return p
+}
+
+/**
+ * 저장할 값 = 메모리 진행 + (기존 저장값이 더 길면) 그 뒤 칸 그대로(#298).
+ * 이 번들의 풀보다 긴 저장값은 더 새 번들(다음 단계가 추가된 탭)이 쓴 것이다 — 이 번들은 그 칸을 모르므로 지우지 않고 남긴다.
+ * 앞 칸은 예전처럼 메모리 진행이 이긴다(같은 번들의 다른 탭 사이 덮어쓰기는 그대로).
+ */
+export function progressForSave(prevRaw: string | null, p: DailyProgress): DailyProgress {
+  const prev = storedCells(prevRaw)
+  // 이 번들 풀을 다 끝냈을 때만 붙인다 — 앞 칸이 진행 중인데 뒤 칸을 남기면 새 번들이 잠긴 칸 점수를 합계에 넣고
+  // 제출 본문을 서버가 locked로 거절한다(#305 리뷰 ②).
+  return prev && prev.length > p.length && dailyOver(p) ? [...p, ...prev.slice(p.length)] : p
+}
+
 const clearedAt = (p: DailyProgress, i: number): boolean => (p[i] ?? []).some((a) => a.outcome === 'nest')
 /** 시도 3번을 다 쓰고도 못 깼다 = 0점으로 지나간다(다음 스테이지는 열린다. 팀 종합 11-19: 막히면 이탈이 몰린다). */
 const exhaustedAt = (p: DailyProgress, i: number): boolean => !clearedAt(p, i) && (p[i] ?? []).length >= DAILY_ATTEMPTS

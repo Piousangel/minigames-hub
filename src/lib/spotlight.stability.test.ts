@@ -1,0 +1,47 @@
+import { describe, it, expect, vi } from 'vitest'
+
+/**
+ * #314 오답 검사: 데일리 게임이 1개 늘어도 그 게임의 편입 날짜(dailySince) 전까지의 선정은 그대로여야 한다.
+ * 예전 방식(풀 크기 N으로 순열을 섞음)은 후보 1개 추가에 40일 중 39일이 바뀌었다(#301 32→33, #313).
+ * 가상 후보를 넣으려고 gameMeta만 갈아 끼운다 — registry에 있는데 데일리가 아닌 게임(minesweeper)을 데일리로.
+ */
+const JOIN_DATE = '2027-01-15'
+
+vi.mock('@/lib/games/gameMeta', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/games/gameMeta')>()
+  return {
+    ...actual,
+    gameMeta: { ...actual.gameMeta, minesweeper: { ...actual.gameMeta.minesweeper, daily: true, dailySince: JOIN_DATE } },
+  }
+})
+
+const { spotlightFor, dailyGameSlugs } = await import('./spotlight')
+const { nextDayUTC } = await import('./dailyStreak')
+
+/** 2026-12-02 main(#313 머지 뒤 후보 33개)이 보여 주던 선정 — 11-15부터 47일. 어제 예고·오늘·내일이 여기에 든다. */
+const MAIN_PICKS =
+  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive ricochet quarry plop-landing splice sonar loopgrid prismbox overfold equate stackpot word-guess bearing acorn-hop flapjack slime-slide recoil turntile snake quadle hogline duplex hunch gravwell strata bankshot decant clusters'.split(
+    ' ',
+  )
+
+function datesFrom(start: string, count: number): string[] {
+  const dates: string[] = []
+  for (let date = start; dates.length < count; date = nextDayUTC(date)) dates.push(date)
+  return dates
+}
+
+describe('스포트라이트 안정성 (#314)', () => {
+  it('가상 후보(minesweeper)가 데일리 목록에 들어 있다 — 검사가 실제로 후보를 늘린 상태에서 돈다', () => {
+    expect(dailyGameSlugs()).toContain('minesweeper')
+  })
+
+  it('후보를 1개 추가해도 편입 날짜 전 47일(11-15~12-31) 선정이 main과 같다', () => {
+    const dates = datesFrom('2026-11-15', MAIN_PICKS.length)
+    expect(dates.map((date) => spotlightFor(date))).toEqual(MAIN_PICKS)
+  })
+
+  it('편입 날짜부터는 새 후보도 뽑힌다(언젠가 나온다)', () => {
+    const picks = datesFrom(JOIN_DATE, 120).map((date) => spotlightFor(date))
+    expect(picks).toContain('minesweeper')
+  })
+})
