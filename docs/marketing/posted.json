@@ -71,10 +71,11 @@
     "id": "2026-12-02#0",
     "date": "2026-12-02",
     "channel": "threads",
-    "at": "2026-12-02T03:20:57.159Z",
+    "at": "2026-12-02T03:32:05.506Z",
     "url": "https://quickminigames.site/unblock?ref=threads-unblock",
-    "status": "error",
-    "error": "threads publish: 400 {\"error\":{\"message\":\"The requested resource does not exist\",\"code\":24,\"type\":\"OAuthException\",\"error_subcode\":4279009,\"is_transient\":false,\"error_user_msg\":\"The media with id 17956212978305298 cannot "
+    "link": "https://www.threads.com/@makhimupsi/post/DgbmJPdIX1p",
+    "ref": "18141841250503076",
+    "status": "posted"
   },
   {
     "id": "2026-12-02#1",
