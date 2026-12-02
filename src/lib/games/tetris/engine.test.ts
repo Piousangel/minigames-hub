@@ -222,3 +222,56 @@ describe('gravityMs', () => {
     expect(gravityMs(50)).toBe(80) // 하한
   })
 })
+
+// #339 정원 테트리스 리마스터 오답 검사: 같은 시드·같은 입력열이면 리마스터 전후 판·점수·줄·레벨이 같다.
+// 아래 정답은 리마스터 전 main(9106af0) 엔진으로 뽑았다 — 점수 체계·7-bag·라인 클리어가 바뀌면 깨진다.
+describe('seed golden (#339 — score/board diff 0)', () => {
+  function place(st: TetrisState, r: number, dx: number, rng: () => number) {
+    let s = st
+    for (let i = 0; i < r; i++) s = rotate(s)
+    for (let i = 0; i < Math.abs(dx); i++) s = moveHorizontal(s, Math.sign(dx))
+    return hardDrop(s, rng)
+  }
+  function evalBoard(s: TetrisState) {
+    let holes = 0
+    let agg = 0
+    for (let c = 0; c < WIDTH; c++) {
+      let seen = false
+      for (let r = 0; r < HEIGHT; r++) {
+        if (s.board[r][c]) {
+          if (!seen) agg += HEIGHT - r
+          seen = true
+        } else if (seen) holes++
+      }
+    }
+    return s.lines * 50 - agg - holes * 8 - (s.over ? 1e6 : 0)
+  }
+
+  it('greedy bot 60 pieces with Lehmer seed 7 → same score/lines/board as before the remaster', () => {
+    let seed = 7
+    const rng = () => {
+      seed = (seed * 16807) % 2147483647
+      return (seed - 1) / 2147483646
+    }
+    let st: TetrisState = newGame(rng)
+    for (let n = 0; n < 60 && !st.over; n++) {
+      let best = -Infinity
+      let pick = [0, 0]
+      for (let r = 0; r < 4; r++)
+        for (let dx = -5; dx <= 5; dx++) {
+          const save = seed
+          const v = evalBoard(place(st, r, dx, rng))
+          seed = save
+          if (v > best) {
+            best = v
+            pick = [r, dx]
+          }
+        }
+      st = place(st, pick[0], pick[1], rng)
+    }
+    expect({ score: st.score, lines: st.lines, level: st.level, over: st.over }).toEqual({ score: 988, lines: 3, level: 1, over: true })
+    expect(st.board.map((r) => r.join('')).join('/')).toBe(
+      '0000000030/0011110333/0066007400/0066777440/1066105440/1066155440/1022150340/1022122330/1005722370/1055707770/1050772260/1040052260/1044556660/1044536660/1044337220/1074337220/1070337740/5522022551/5440322571/4403337771',
+    )
+  })
+})
