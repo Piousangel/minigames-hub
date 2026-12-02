@@ -17,7 +17,7 @@ import { runLine, waypointsToRaw } from '@/lib/games/slime/solver'
 import { drawBubble, drawFailMark, drawFlowerGoal, drawGoalGlow, drawIslandFloors, drawPoisonFlower, drawSky, drawStar, drawTerrain } from '@/lib/games/slime/draw'
 import { Fx, starPath } from '@/lib/games/slime/fx'
 import { SLIME_STAGES } from '@/lib/games/slime/stages'
-import { capInk, dist, dropClose, polyLength, processStroke, segmentHitsSpawnBan } from '@/lib/games/slime/strokePipeline'
+import { capInk, dist, dropClose, playerLine, polyLength, segmentHitsSpawnBan } from '@/lib/games/slime/strokePipeline'
 import { BOARD_H, BOARD_W, CONST, DEFAULT_PHYSICS, type Outcome, type Pt } from '@/lib/games/slime/types'
 
 type Phase = 'draw' | 'run' | 'done'
@@ -631,7 +631,8 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       force((n) => n + 1)
       return
     }
-    const l = processStroke(raw.current, stage.ink)
+    // 말랑이 바로 아래에서 시작한 선은 뒤쪽에 짧은 턱을 붙인다(#317). 시뮬·저장·서버 제출이 모두 이 선을 쓴다
+    const l = playerLine(raw.current, stage)
     if (!l) {
       raw.current = []
       play('invalid')
