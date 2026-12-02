@@ -173,15 +173,17 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onDailySolved = (turns: number): ClearInfo => {
     const date = dailyDate ?? todayUTC()
     const now = todayUTC()
-    const prevBest = bestOn(dailyRec, date)
+    // 풀 때 저장소를 다시 읽는다 — 다른 탭이 그사이 더 좋은 기록·더 늦은 연속을 저장했을 수 있다(#302 선례, #333 리뷰 ②).
+    const freshRec = storageKey ? loadDaily(storageKey) : dailyRec
+    const freshStreak = storageKey ? loadStreak(streakKey(storageKey)) : streak
+    const prevBest = bestOn(freshRec, date)
     if (storageKey) {
-      const rec = mergeDailyBest(dailyRec, date, turns, now)
-      if (rec !== dailyRec && rec) {
-        setDailyRec(rec)
-        saveDaily(storageKey, rec)
-      }
-      const st = recordDailyStreak(streak, date, now)
-      if (st !== streak && st) {
+      const rec = mergeDailyBest(freshRec, date, turns, now)
+      if (rec && rec !== freshRec) saveDaily(storageKey, rec)
+      setDailyRec(rec ?? freshRec)
+      const st = recordDailyStreak(freshStreak, date, now)
+      setStreak(st ?? freshStreak)
+      if (st !== freshStreak && st) {
         setStreak(st)
         saveStreak(streakKey(storageKey), st)
       }

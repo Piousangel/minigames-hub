@@ -213,6 +213,20 @@ describe('FenceGarden 오늘의 정원', () => {
     expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('true')
   })
 
+  it('#333 리뷰 ②: 풀 때 저장소를 다시 읽는다 — 마운트 뒤 다른 탭이 오늘 연속 5일을 저장했으면 이 탭이 1로 덮지 않는다', () => {
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    // 다른 탭이 그사이 오늘 판을 풀어 연속 5일·기록을 남김
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: DAY, streak: 5, maxStreak: 5 }))
+    const p = dailyPuzzle(DAY)
+    localStorage.setItem(dailyKey(KEY), JSON.stringify({ date: DAY, turns: p.min }))
+    playLine('Daily garden #1 board', solveHop(p, 4).line!)
+    expect(JSON.parse(localStorage.getItem(streakKey(KEY))!)).toMatchObject({ lastDate: DAY, streak: 5 })
+    expect(JSON.parse(localStorage.getItem(dailyKey(KEY))!)).toEqual({ date: DAY, turns: p.min })
+    expect(screen.getByTestId('fg-streak').textContent).toContain('5-day streak')
+  })
+
   it('D-1202-12 ⑥: 연속은 진입 칩(2일 이상 ☀nd)과 결과 띠 두 곳만 — 데일리 판 머리·공유 줄에는 없다(어제 4일 → 오늘 5일)', () => {
     returning()
     localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-09', streak: 4 }))
