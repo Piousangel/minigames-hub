@@ -85,7 +85,11 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
       <GameNavProvider slug={page.slug}>
         {framed ? (
           // D8 '밤 정원' 게임판: 게임 컴포넌트 전체를 남보라 판에 올린다. --accent는 여기서 정원 꽃색(--neon-* 재매핑)으로.
-          <div data-garden-board={GARDEN_PAPER_BOARD.has(page.slug) ? 'paper' : true} style={{ ['--accent' as string]: neon }}>
+          // 종이 판(#360)은 크림 위라 네온 꽃색(예: red #ffa184 on #fff3dc = 1.79:1)이 안 읽힌다 → 정원 coral 글자색(5.11:1).
+          <div
+            data-garden-board={GARDEN_PAPER_BOARD.has(page.slug) ? 'paper' : true}
+            style={{ ['--accent' as string]: GARDEN_PAPER_BOARD.has(page.slug) ? 'var(--garden-coral-text)' : neon }}
+          >
             {children}
           </div>
         ) : (
