@@ -7,8 +7,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { todayUTC } from '@/lib/dailyDate'
 import { VINES, judge, parseBoard, solve, valueMap, vineIndex, type SproutBoard } from './engine'
-import { DAILY_K, DAILY_POOL, POOL_SIZE, dailyBoard, dailyIndex, isDailyOpen, dailyK, dailyNumber, dateAt, generateSlot, greedyBandAt, kAt, weekdayAt } from './daily'
+import { DAILY_K, DAILY_POOL, POOL_SIZE, LAUNCH_SLOTS, dailyBoard, dailyIndex, isDailyOpen, jumpSolutions, dailyK, dailyNumber, dateAt, generateSlot, greedyBandAt, kAt, weekdayAt } from './daily'
 import { formatBoard } from './engine'
+import { dailySeed } from '@/lib/games/equate/engine'
 import { GATE, blindTapClears, comb, gradeBoard, greedyChecks, lastGap, randomClearProb, subsetBotClears, TOP_DOWN } from './generator'
 import { groupReport, percentile } from './report'
 
@@ -35,6 +36,18 @@ describe('364판 전수', () => {
   })
   it('날짜 시드로 다시 만들면 같은 풀(생성기 결정성)', () => {
     for (let i = 0; i < POOL_SIZE; i++) expect([i, formatBoard(generateSlot(i) as SproutBoard)]).toEqual([i, DAILY_POOL[i]])
+  })
+})
+
+describe('출시 슬롯 0·1 상향(D-1202-19 8-(a))', () => {
+  it('슬롯 0·1: 탐욕 검사 ≤ 24 · 점프 정답 ≤ 1', () => {
+    for (let i = 0; i < LAUNCH_SLOTS.count; i++) {
+      expect(greedyChecks(sols[i])).toBeLessThanOrEqual(LAUNCH_SLOTS.greedyMax)
+      expect(jumpSolutions(boards[i])).toBeLessThanOrEqual(LAUNCH_SLOTS.jumpMax)
+    }
+  })
+  it('나머지 362판은 #387 풀과 바이트 단위로 같다(지문 고정)', () => {
+    expect(dailySeed(DAILY_POOL.slice(LAUNCH_SLOTS.count).join('\n')).toString(16)).toBe('d12620d2')
   })
 })
 

@@ -10,8 +10,8 @@
  * 순수 모듈: Date.now·Math.random 없음. 날짜 문자열은 컴포넌트가 todayUTC()로 읽어 넘긴다.
  */
 import { dailySeed, mulberry32 } from '@/lib/games/equate/engine'
-import { parseBoard, type SproutBoard } from './engine'
-import { GATE, generateBoard } from './generator'
+import { VINES, isJumpVine, parseBoard, solve, type SproutBoard } from './engine'
+import { GATE, generateBoard, greedyChecks } from './generator'
 import { DAILY_POOL } from './sproutPool'
 
 export { DAILY_POOL }
@@ -78,10 +78,25 @@ export function greedyBandAt(index: number): readonly [number, number] {
   return Math.floor(index / 7) % 13 === 12 ? [GATE.greedyP90Max + 1, 40] : [1, GATE.greedyP90Max]
 }
 
+/**
+ * 출시 슬롯(0 = 12-05 #1, 1 = 12-06 #2) 상향 조건(D-1202-19 8-(a)): 첫 화면 혼동을 줄이려고 탐욕 검사 ≤ 24, 점프 정답 ≤ 1.
+ * 같은 날짜 시드로 이어 뽑아 처음 맞는 판을 쓴다 — 나머지 슬롯(2..363)의 판은 바뀌지 않는다(gate.test가 지문으로 고정).
+ */
+export const LAUNCH_SLOTS = { count: 2, greedyMax: 24, jumpMax: 1 } as const
+
+export function jumpSolutions(b: SproutBoard): number {
+  return solve(b).filter((v) => isJumpVine(VINES[v])).length
+}
+
 /** 슬롯 i의 판을 날짜 시드로 생성(풀 조립 스크립트·결정성 테스트가 쓴다). */
 export function generateSlot(index: number): SproutBoard | null {
   const rng = mulberry32(dailySeed(`sprout-sums:${dateAt(index)}`))
-  return generateBoard(rng, kAt(index), { greedy: greedyBandAt(index) })
+  const k = kAt(index)
+  for (;;) {
+    const b = generateBoard(rng, k, { greedy: greedyBandAt(index) })
+    if (!b || index >= LAUNCH_SLOTS.count) return b
+    if (greedyChecks(solve(b)) <= LAUNCH_SLOTS.greedyMax && jumpSolutions(b) <= LAUNCH_SLOTS.jumpMax) return b
+  }
 }
 
 export function dailyBoard(date: string): SproutBoard {
