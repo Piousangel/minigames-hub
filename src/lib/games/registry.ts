@@ -3245,7 +3245,7 @@ export const gamePages: GamePage[] = [
       'Draw a slide for Mallang to drop onto: start your line just under or behind the jelly and lead it down to the flower. When you lift your finger, Mallang drops straight down after a very short pause, lands on your line and slides along it. If you start right under Mallang, the game adds a tiny backstop behind it so the jelly lands instead of rolling off the top of your line.',
       'You have a limited amount of ink, shown as a bar above the board. A longer line uses more ink, and the ink you have left at the end is worth bonus points. You cannot draw inside the dotted circle around Mallang.',
       'Slide through the stars for 100 points each. Touching a purple poison flower, falling off the board or getting stuck ends the try, and the board shows where it went wrong.',
-      'To scroll the page, swipe on the strips along the top, bottom and sides of the board. If you fail twice in a row on a stage, a dotted hint shows one path that works.',
+      'To scroll the page, swipe on the strips along the top, bottom and sides of the board. Each stage opens with a one-line tip about its new idea. Fail once and the board marks where Mallang stopped and rings a good place to start; fail twice in a row and a dotted path appears.',
     ],
     strategy: [
       'Think about where Mallang will be going, not where it starts. A gentle slope builds speed gradually, while a steep line sends Mallang flying past the flower.',
@@ -3257,7 +3257,7 @@ export const gamePages: GamePage[] = [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
       { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice lets you replay any stage you have unlocked without affecting your score.' },
       { q: 'How do I beat stage 6, Jelly Hollow?', a: 'In Jelly Hollow your ink turns to jelly, so Mallang bounces off your line instead of sliding along it, and you only get enough ink for a short pad. A slide all the way to the flower is impossible here; draw a short, nearly flat pad below Mallang over the hollow and let the fall bounce Mallang up onto the high ledge.' },
-      { q: 'What is the hint?', a: 'After two failed tries in a row on a stage, a dotted line shows one path that works. Using it is marked in your shared result so friends know.' },
+      { q: 'How do hints work?', a: 'Fail once and the board marks where Mallang fell and rings a good place to start your line; fail twice and a dotted path appears, but a hinted clear scores at most two stars. A clear that used the dotted path is marked in your shared result so friends know.' },
     ],
   },
   {

@@ -73,3 +73,27 @@ describe('GameSlimeSlide — 결과는 착지 뒤에 보이고, 저장은 놓는
     expect(screen.getByText('2 tries left')).toBeInTheDocument()
   })
 })
+
+describe('GameSlimeSlide — 깬 단계는 남은 시도 수 대신 "cleared"(#338 지적: 2번째 시도로 깬 뒤 "1 try left" 오해)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    board.props = null
+  })
+  it('2번째 시도로 1단계를 깨면 착지 뒤 "Stage 1 cleared ✓"이고 "1 try left"는 없다. 2단계로 넘어가면 3번', () => {
+    vi.useFakeTimers()
+    try {
+      render(<GameSlimeSlide />)
+      act(() => board.props!.onAttempt!({ stageId: 's1', ...fail }))
+      act(() => board.props!.onRunEnd!())
+      expect(screen.getByText('2 tries left')).toBeInTheDocument()
+      act(() => board.props!.onAttempt!({ stageId: 's1', ...win }))
+      act(() => board.props!.onRunEnd!())
+      expect(screen.queryByText('1 try left')).toBeNull()
+      expect(screen.getByText('Stage 1 cleared ✓')).toBeInTheDocument()
+      act(() => vi.advanceTimersByTime(3300))
+      expect(screen.getByText('3 tries left')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
