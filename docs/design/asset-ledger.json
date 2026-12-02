@@ -401,8 +401,28 @@
       "out": "docs/design/brand-3/v2r-app2.webp",
       "model": "gemini-3-pro-image",
       "at": "2026-11-20T04:33:29+00:00"
+    },
+    "sprout-sums-g3-direction-1": {
+      "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp",
+      "model": "gemini-3.1-flash-image",
+      "at": "2026-12-02T13:42:54+00:00"
+    },
+    "sprout-sums-g3-direction-2": {
+      "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-2.webp",
+      "model": "gemini-3.1-flash-image",
+      "at": "2026-12-02T13:43:03+00:00"
+    },
+    "sprout-sums-g3-direction-3": {
+      "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-3.webp",
+      "model": "gemini-3.1-flash-image",
+      "at": "2026-12-02T13:43:11+00:00"
+    },
+    "sprout-sums-g3-critique-code": {
+      "out": "docs/design/critiques/sprout-sums-g3-critique-code.md",
+      "model": "gemini-3.1-pro-preview",
+      "at": "2026-12-02T13:43:42+00:00"
     }
   },
-  "month": "2026-11",
-  "count": 79
+  "month": "2026-12",
+  "count": 4
 }
