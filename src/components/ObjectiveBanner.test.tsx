@@ -27,6 +27,7 @@ describe('ObjectiveBanner', () => {
     expect(glyph.textContent).not.toMatch(/\p{Extended_Pictographic}/u)
     expect(glyph.querySelector('svg[data-glyph="drag"][aria-hidden="true"]')).not.toBeNull()
     expect(glyph).toHaveAttribute('aria-label', 'Controls: Drag')
+    expect(screen.getByRole('img', { name: 'Controls: Drag' })).toBe(glyph)
   })
 
   it('renders nothing for a slug with no objective text', () => {

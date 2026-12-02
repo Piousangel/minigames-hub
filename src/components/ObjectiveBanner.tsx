@@ -42,6 +42,8 @@ export function ObjectiveBanner({ slug }: { slug: string }) {
             </span>
             <span
               data-testid="controls-glyph"
+              // 글리프가 SVG(aria-hidden)여도 조작 설명이 읽히게: 이름 붙은 그림(role=img). 일반 span의 aria-label은 무시될 수 있다.
+              role="img"
               aria-label={`Controls: ${controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}`}
               className="text-fg-muted"
               title={controls!.map((c) => CONTROL_GLYPH[c].label).join(' or ')}

@@ -50,6 +50,10 @@ for (const vp of [
           const board = (await page.getByTestId('unblock-board').boundingBox())!
           expect(card.x + card.width).toBeLessThanOrEqual(board.x)
           expect(card.y + card.height).toBeLessThanOrEqual(vp.height)
+          // #359: 조작 버튼 줄도 판 왼쪽 칸 안(넘쳐서 판 쪽으로 밀리지 않음), Tab 순서 = 화면 순서(버튼이 오늘의 정원 칸 위)
+          const next = (await page.getByRole('button', { name: 'Next', exact: true }).boundingBox())!
+          expect(next.x + next.width).toBeLessThanOrEqual(board.x)
+          expect(next.y + next.height).toBeLessThanOrEqual(card.y)
         }
       }
     }

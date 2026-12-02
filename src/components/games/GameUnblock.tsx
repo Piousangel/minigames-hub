@@ -672,7 +672,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     >
       {/* 데스크톱(xl, 1280+): 판 왼쪽 세로 칸에 판 고르기 줄·오늘의 정원 안내 칸 — 머리가 한 줄로 줄어 1366×768에서도
           판이 첫 화면 안, 판 폭 452px 그대로. 오늘의 정원 칸도 판 아래(접힌 곳)에서 첫 화면 옆으로 올라온다. DOM 순서는 폰과 같다. */}
-      {/* #359: 행 = [판 고르기, 오늘의 정원 칸, 조작 버튼(남는 높이 1fr)] — 판(3행 걸침)의 남는 높이가 앞 두 행을 벌리지 않고 마지막 행으로만 간다. */}
+      {/* #359: 행 = [판 고르기, 조작 버튼, 오늘의 정원 칸(남는 높이 1fr)] — 판(3행 걸침)의 남는 높이가 앞 두 행을 벌리지 않고 마지막 행으로만 간다. */}
       <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:grid-rows-[auto_auto_1fr] xl:items-start xl:gap-x-6">
       <div
         data-testid="unblock-subrow"
@@ -872,9 +872,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </div>
       </div>
 
-      {/* Controls — #359: 데스크톱(xl)은 판 왼쪽 칸(오늘의 정원 칸 아래)으로 올린다. 판 아래 두면 1366×768에서 y 737~772로
-          첫 화면 경계에 걸렸다. 판 폭 452px·폰 배치(판 아래 가운데)는 그대로. */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-1 xl:row-start-3 xl:mt-4 xl:flex-nowrap xl:justify-start xl:gap-1.5">
+      {/* Controls — #359: 데스크톱(xl)은 판 왼쪽 칸(판 고르기 바로 아래, 오늘의 정원 칸 위)으로 올린다. 판 아래 두면 1366×768에서
+          y 737~772로 첫 화면 경계에 걸렸다. 판 폭 452px·폰 배치(판 아래 가운데)는 그대로. 행 순서 = DOM 순서라 Tab 순서도 화면 순서. */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 xl:col-start-1 xl:row-start-2 xl:mt-4 xl:flex-nowrap xl:justify-start xl:gap-1.5">
         <GameButton variant="ghost" onClick={undo} disabled={history.length === 0 || won} data-testid="undo">
           Undo
         </GameButton>
@@ -899,7 +899,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         <section
           data-testid="daily-card"
           aria-label="Today's garden"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-2 xl:flex-col xl:items-start"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2.5 xl:col-start-1 xl:row-start-3 xl:flex-col xl:items-start"
           style={{ borderColor: INK, background: '#fff3dc', color: INK }}
         >
           <div className="min-w-0 text-sm">
