@@ -33,6 +33,27 @@ for (const width of [320, 360]) {
   })
 }
 
+// #326 오너 12-02 "NEW 게임에 등록돼 있나": 히어로가 390 첫 화면을 다 채우므로 새 게임은 마스트헤드 줄 'New' 링크로 보인다.
+for (const vp of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+  test(`홈 New 슬롯 ${vp.width}: 최신 게임 링크가 첫 화면 안, 44px, 가로 넘침 0`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await page.goto('/')
+    const link = page.getByTestId('hero-new')
+    await expect(link).toBeVisible()
+    await expect(page.getByTestId('hero-new-label')).toHaveText(/^(New|Latest)$/i)
+    const b = (await link.boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(b.height).toBeGreaterThanOrEqual(44)
+    // 제목이 잘려 사라지지 않는다(…로 줄어도 최소 60px)
+    expect(b.width).toBeGreaterThanOrEqual(60)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    const slug = await link.getAttribute('data-slug')
+    await link.click()
+    await expect(page).toHaveURL(new RegExp(`/${slug}\\?ref=hero-new$`))
+  })
+}
+
 test('게임 페이지(모바일): 헤더 2행 내비 숨김, 홈은 보임(R3)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/2048')

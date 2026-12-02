@@ -15,3 +15,8 @@ scratch-*
 
 # Toss 앱 빌드 산출물(실수로 커밋돼 CI 린트가 깨졌던 적 있음)
 toss/dist/
+
+# 로컬 시크릿 — 키 값이 커밋되지 않게(값은 오너 셸·Actions 시크릿에만)
+.env
+.env.*
+.dev.vars
