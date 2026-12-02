@@ -29,6 +29,11 @@ assignees: []
 - JSON-LD 타입 · OG 이미지 · sitemap·`llms.txt` 포함(CI가 확인):
 - 기대 지표와 확인 날짜(머지 +14일, 주간 SEO 표):
 
+## 마케팅 출시 브리프 (신규 게임·데일리·새 모드 출시 카드는 필수 — D-1202-07, 양식 docs/marketing/LAUNCH-BRIEF.md)
+- 브리프 파일(`docs/marketing/briefs/YYYY-MM-DD-<slug>.md`, PR과 같은 사실):
+- [ ] 출시 전 마케팅 회의 확정(Slack 링크) — PR 본문 맨 위 `출시 브리프: <경로> (확정)`
+- 해당 없음(버그·문구·H1 리마스터는 선택):
+
 ## 위험 등급
 - [ ] 문서 (가벼운 리뷰 1회)
 - [ ] 제품 (독립 리뷰 1회)

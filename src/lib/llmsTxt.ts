@@ -1,4 +1,4 @@
-import sitemap from '@/app/sitemap'
+import { sitemapEntries } from '@/lib/seo/sitemapEntries'
 import { gamePages } from '@/lib/games/registry'
 import { allContent } from '@/content'
 import { siteConfig } from '@/lib/siteConfig'
@@ -9,12 +9,12 @@ export const LLMS_EXCLUDED_PATHS = ['/privacy', '/terms', '/contact']
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /**
- * llms.txt 본문. URL 목록은 sitemap()과 같은 소스에서 뽑는다(손으로 쓴 목록 금지) —
+ * llms.txt 본문. URL 목록은 sitemap.xml과 같은 sitemapEntries()에서 뽑는다(손으로 쓴 목록 금지) —
  * sitemap에 새 색인 대상이 생기면 자동으로 따라오고, 빠지면 llmsTxt.test.ts가 실패한다.
  */
 export function buildLlmsTxt(): string {
   const base = siteConfig.url
-  const urls = sitemap().map((e) => e.url)
+  const urls = sitemapEntries().map((e) => e.url)
   const games = new Map(gamePages.map((g) => [`${base}/${g.slug}`, g]))
   const content = new Map(allContent().map((c) => [`${base}/guides/${c.entry.slug}`, c.entry]))
 
