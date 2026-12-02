@@ -60,10 +60,17 @@ function expectFits(s: Awaited<ReturnType<typeof widthState>>, w: number) {
 }
 
 /** 사이트맵의 모든 페이지(허브·게임·가이드 등, noindex라 빠진 얇은 목록 페이지 제외). 새 게임이 생기면 저절로 검사에 들어온다. */
+/** /sitemap.xml은 sitemap index(pages·games·guides) — 하위 sitemap을 따라가 페이지 경로를 모은다. */
 async function sitemapPaths(page: Page) {
-  const res = await page.request.get('/sitemap.xml')
-  const xml = await res.text()
-  return [...xml.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/')
+  const locs = async (path: string) => {
+    const xml = await (await page.request.get(path)).text()
+    return { xml, paths: [...xml.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/') }
+  }
+  const index = await locs('/sitemap.xml')
+  if (!/<sitemapindex[\s>]/.test(index.xml)) return index.paths
+  const out: string[] = []
+  for (const child of index.paths) out.push(...(await locs(child)).paths)
+  return out
 }
 
 const CHUNKS = 4

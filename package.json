@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/og-compress.mjs",
+    "build": "node scripts/ensure-git-history.mjs && next build && node scripts/og-compress.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
