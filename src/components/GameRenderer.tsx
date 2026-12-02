@@ -337,8 +337,8 @@ export function GameRenderer({ page }: { page: GamePage }) {
       return <GameSlimeSlide storageKey={`best:${page.slug}`} />
     case 'fence-garden':
       return <GameFenceGarden storageKey={`best:${page.slug}`} />
+    // garden-turf: 저장 없음(전적 저장 = 새 저장 키는 별도 카드, #294 범위 밖). case와 return 사이에 주석을 두면 sitemap lastmod 파서(parseRendererCases)가 못 읽는다
     case 'garden-turf':
-      // 저장 없음(전적 저장 = 새 저장 키는 별도 카드, #294 범위 밖)
       return <GameGardenTurf />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
