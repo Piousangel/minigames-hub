@@ -436,7 +436,8 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
       {/* 시작 수 → 오늘의 꽃 수 */}
       <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-[22px] border-2 px-3 py-2" style={{ borderColor: INK, background: PAPER, boxShadow: `0 3px 0 ${INK}` }}>
         <div className="flex items-center gap-2">
-          <WateringCan />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${ART}sprout-can.webp`} alt="" width={44} height={44} className="h-11 w-11" />
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
               Start
@@ -458,7 +459,8 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
               {board.target}
             </p>
           </div>
-          <FlowerIcon size={40} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${ART}sprout-bloom.webp`} alt="" width={44} height={44} className="h-11 w-11" />
         </div>
       </div>
 
@@ -613,46 +615,40 @@ function Frame({ children }: { children: ReactNode }) {
   )
 }
 
-const HEX_CLIP = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)'
-
-// G3 시안 A(#398 생성, docs/design/sprout-sums/direction/…-1.webp) 방향: 흙이 담긴 테라코타 화분 + 라벤더 바닥 그늘 + 꽂힌 꼬리표.
-const TERRA = 'linear-gradient(180deg,#e08a5c 0,#d27447 45%,#bd6236 46%,#b05c33 100%)'
-const POT_FILL: Record<PotState, { rim: string; body: string; soil: string; tag: string }> = {
-  idle: { rim: INK, body: TERRA, soil: '#6b4426', tag: PAPER },
-  picked: { rim: '#e0a43a', body: TERRA, soil: '#4f3420', tag: '#fff6d8' },
-  wrong: { rim: INK, body: 'linear-gradient(180deg,#cfc1ae 0,#b8a690 45%,#a89480 46%,#9c8874 100%)', soil: '#8a7a66', tag: '#efe8de' },
-  right: { rim: LEAF_DEEP, body: 'linear-gradient(180deg,#bfe6a6 0,#8fd16f 45%,#7cc26a 46%,#6fb553 100%)', soil: '#5b4a2e', tag: PAPER },
-  wrongFound: { rim: WRONG, body: 'linear-gradient(180deg,#e2f2d4 0,#cfe8b8 45%,#bfe0a6 46%,#b5d99b 100%)', soil: '#5b4a2e', tag: '#f3e6d3' },
-  found: { rim: LEAF_DEEP, body: 'linear-gradient(180deg,#e2f2d4 0,#cfe8b8 45%,#bfe0a6 46%,#b5d99b 100%)', soil: '#5b4a2e', tag: PAPER },
+/** 화분 스프라이트(#402 생성, 시안 A 화풍 — 글자 0, 배경 투명). 고름·놓친 덩굴 강조는 코드(들어 올림·외곽선). */
+const ART = '/art/sprout-sums/'
+const POT_SPRITE: Record<PotState, string> = {
+  idle: 'sprout-pot-base',
+  picked: 'sprout-pot-base',
+  wrong: 'sprout-pot-dry',
+  wrongFound: 'sprout-pot-found',
+  right: 'sprout-pot-found',
+  found: 'sprout-pot-found',
 }
+const outline = (c: string, w: number) => `drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c}) drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c})`
 
-function Pot({ tag, state, badges = [], sprouted, small, ring }: { tag: Tag; state: PotState; badges?: { n: string; color: string }[]; sprouted: boolean; small?: boolean; ring?: string }) {
-  const f = ring ? { ...POT_FILL[state], rim: ring } : POT_FILL[state]
+function Pot({ tag, state, badges = [], small, ring }: { tag: Tag; state: PotState; badges?: { n: string; color: string }[]; sprouted?: boolean; small?: boolean; ring?: string }) {
+  const edge = ring ?? (state === 'picked' ? '#e0a43a' : state === 'right' ? LEAF_DEEP : undefined)
   return (
-    <span className={`relative block h-full w-full transition-transform ${state === 'picked' ? '-translate-y-[4px]' : ''}`}>
-      {/* 라벤더 바닥 그늘 → 테두리 → 화분 몸통(아래 절반 그늘 면) → 흙(윗면, 위쪽 밝은 띠) → 꽂힌 씨앗 꼬리표 */}
-      {!small && <span className="absolute inset-x-[4%] top-[9%] bottom-[-7%]" style={{ clipPath: HEX_CLIP, background: INK, opacity: 0.2 }} />}
-      <span className="absolute inset-0" style={{ clipPath: HEX_CLIP, background: f.rim }} />
-      <span className={`absolute ${state === 'picked' || ring ? 'inset-[9%]' : 'inset-[6%]'}`} style={{ clipPath: HEX_CLIP, background: f.body }} />
-      <span className="absolute inset-x-[19%] top-[12%] h-[24%] rounded-[45%] border-t-[3px]" style={{ background: f.soil, borderColor: '#8a5a3a' }} />
-      {state === 'wrong' && !small && (
-        <span className="absolute left-[14%] top-[2%] -rotate-12" aria-hidden="true">
-          <LeafIcon wilted size={20} />
-        </span>
-      )}
-      {sprouted && !small && (
-        <span className="sprout-pop absolute left-1/2 top-[-4%] -translate-x-1/2" aria-hidden="true">
-          <SproutIcon />
-        </span>
-      )}
+    <span className={`relative block h-full w-full transition-transform ${state === 'picked' ? '-translate-y-[5px]' : ''}`}>
+      {/* 바닥 그늘(흙색 20%) → 화분 그림 → 꽂힌 씨앗 꼬리표(앞면) → 배지 */}
+      {!small && <span className="absolute bottom-[3%] left-1/2 h-[12%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: INK, opacity: 0.18 }} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${ART}${POT_SPRITE[state]}.webp`}
+        alt=""
+        draggable={false}
+        className="pointer-events-none absolute inset-x-0 top-[2%] h-[92%] w-full select-none object-contain"
+        style={edge ? { filter: outline(edge, small ? 2 : 3) } : undefined}
+      />
       <span
-        className={`absolute inset-x-[15%] top-[45%] flex h-[37%] -rotate-2 items-center justify-center rounded-[10px] border-2 font-black leading-none tabular-nums ${small ? 'text-[14px]' : 'text-[clamp(24px,6.9vw,29px)]'}`}
-        style={{ borderColor: INK, background: f.tag, color: '#3a2410' }}
+        className={`absolute inset-x-[20%] top-[50%] flex h-[33%] -rotate-2 items-center justify-center rounded-[9px] border-2 font-black leading-none tabular-nums ${small ? 'text-[13px] border-[1.5px]' : 'text-[clamp(23px,6.6vw,28px)]'}`}
+        style={{ borderColor: INK, background: state === 'wrong' ? '#efe8de' : PAPER, color: INK_DEEP }}
       >
         {tagText(tag)}
       </span>
       {badges.length > 0 && (
-        <span className="absolute right-[8%] top-[6%] flex gap-0.5" aria-hidden="true">
+        <span className="absolute right-[6%] top-[4%] flex gap-0.5" aria-hidden="true">
           {badges.map((b) => (
             <span key={b.n} className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[12px] font-black text-white shadow-[0_0_0_2px_#fffaf0]" style={{ background: b.color, borderColor: INK }}>
               {b.n}
@@ -662,6 +658,35 @@ function Pot({ tag, state, badges = [], sprouted, small, ring }: { tag: Tag; sta
       )}
     </span>
   )
+}
+
+/** 찾은 덩굴: 맞닿은 두 화분 사이마다 잎 덩굴 그림(화분 위 층, 두 화분 경계 위 — 꼬리표 밖). 점프 구간은 그리지 않는다. */
+function VineSprites({ cells }: { cells: readonly number[] }) {
+  const pts = [...cells].sort((a, b) => a - b)
+  const out = []
+  for (let i = 0; i + 1 < pts.length; i++) {
+    if (!isAdjacent(pts[i], pts[i + 1])) continue
+    const p = potCenter(pts[i])
+    const q = potCenter(pts[i + 1])
+    const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI
+    out.push(
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        key={i}
+        src={`${ART}sprout-vine-leaf.webp`}
+        alt=""
+        draggable={false}
+        className="pointer-events-none absolute select-none"
+        style={{
+          left: `${(p.x + q.x) / 2}%`,
+          top: `${(((p.y + q.y) / 2) / BED_H) * 100}%`,
+          width: `${W * 0.44}%`,
+          transform: `translate(-50%,-50%) rotate(${ang}deg)`,
+        }}
+      />,
+    )
+  }
+  return <>{out}</>
 }
 
 /** 고른 화분을 읽기 순서로 잇는 덩굴: 화분 사이 틈에만 그린다(꼬리표 글자를 가리지 않게). 점프 구간·놓친 덩굴은 점선. */
@@ -747,6 +772,7 @@ function Bed({
           </button>
         )
       })}
+      {!small && found.map((v) => <VineSprites key={`vs${v}`} cells={VINES[v]} />)}
       {sel.length >= 2 && (
         <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 100 ${BED_H}`} aria-hidden="true">
           <VinePath cells={sel} color={SEL_COLOR[selTone] ?? SEL_COLOR.picked} width={small ? 4 : 3.2} gapOnly />
@@ -824,18 +850,6 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
   )
 }
 
-function WateringCan() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M8 16h18v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill={LEAF} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M26 20l9-7" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-      <path d="M12 16a5 5 0 0 1 10 0" fill="none" stroke={INK} strokeWidth="2.5" />
-      <circle cx="36" cy="11" r="1.6" fill="#6ab0d8" />
-      <circle cx="38" cy="15" r="1.3" fill="#6ab0d8" />
-    </svg>
-  )
-}
-
 function FlowerIcon({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
@@ -859,16 +873,6 @@ function LeafIcon({ wilted, size = 26 }: { wilted?: boolean; size?: number }) {
         transform={wilted ? 'rotate(18 12 12)' : undefined}
       />
       <path d={wilted ? 'M6 19c4-4 7-7 11-10' : 'M5 19c4-5 8-9 13-13'} fill="none" stroke={wilted ? '#8a5a3a' : '#4f8a3c'} strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function SproutIcon() {
-  return (
-    <svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true">
-      <path d="M12 19v-8" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-      <path d="M12 12C11 6 7 4 3 5c0 5 4 8 9 7z" fill={LEAF} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M12 11c1-5 5-7 9-6 0 5-4 7-9 6z" fill="#a8d98f" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   )
 }
