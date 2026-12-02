@@ -149,6 +149,10 @@ describe('SproutSums 화면', () => {
     r.unmount()
     mount('', true)
     expect(screen.getByTestId('sprout-test-days')).toBeInTheDocument()
+    // 리뷰 ① 지적 4: 내부 테스트 링크가 출시일 #1 판을 열지 않는다
+    const hrefs = [...screen.getByTestId('sprout-test-days').querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    expect(hrefs).not.toContain('?day=2026-12-05')
+    expect(hrefs).toContain('?day=2026-12-12')
   })
 
   it('튜토리얼: 예시 판에서 정답 3칸을 눌러야 Next, 다른 칸은 안내만, 오답 3칸 뒤 요약', () => {
@@ -172,5 +176,44 @@ describe('SproutSums 화면', () => {
     expect(missedHint(1)).toBe('The vine you missed is shown on the bed.')
     expect(missedHint(2)).toBe('Tap A or B to see each vine you missed.')
     expect(missedHint(3)).toBe('Tap A, B or C to see each vine you missed.')
+  })
+
+  it('리뷰 ① 지적 1: 다른 탭에서 진 판이 저장된 뒤 이 탭에서 정답을 그어도 이긴 판·승수가 생기지 않는다', () => {
+    mount()
+    // 다른 탭: 같은 날 실수 3으로 끝남
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ date: DATE, found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
+    for (const v of sols) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY)!)
+    expect(saved.won).toBe(false)
+    const stats = JSON.parse(localStorage.getItem('stats:sprout-sums') ?? '{"wins":0}')
+    expect(stats.wins ?? 0).toBe(0)
+    expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('3 of 3 leaves wilted')
+  })
+
+  it('리뷰 ① 지적 2: 어제 날짜 기록은 오늘 판에 복원되지 않는다', () => {
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ date: '2026-12-04', found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
+    mount()
+    expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('0 of 3 leaves wilted')
+    expect(screen.queryByTestId('sprout-result')).toBeNull()
+  })
+
+  it('리뷰 ① 지적 3: ?trial·?day 판을 끝내도 연속·통계·정원 키에 쓰지 않는다', () => {
+    const r = mount('?trial', true)
+    for (const cells of [[0, 3, 4], [1, 5, 8], [2, 5, 9]]) tap(cells)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    r.unmount()
+    const b = dailyBoard('2026-12-07')
+    mount('?day=2026-12-07', true)
+    for (const v of solve(b)) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    const keys = Object.keys(localStorage)
+    expect(keys.filter((k) => /streak|stats:sprout|garden:done/.test(k))).toEqual([])
   })
 })

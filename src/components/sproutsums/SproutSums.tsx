@@ -25,6 +25,7 @@ import {
   parseRecord,
   playVine,
   progressOn,
+  storedIsAhead,
   resolveDay,
   shareText,
   wiltsOf,
@@ -120,7 +121,7 @@ function writeStorage(key: string, value: string) {
 }
 
 /** 열리기 전(EPOCH 이전) /tools에서 써 볼 날짜 — K=4·2·3 판을 고루(D-1202-19 3). */
-const TEST_DAYS = [0, 2, 4].map((i) => dateAt(i))
+const TEST_DAYS = [7, 2, 4].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시일 #1 판(0번)은 열지 않는다 — K=4 표본은 다음 토요일(7번)
 
 /**
  * allowDayOverride: /tools 비공개 경로만 true — `?day=YYYY-MM-DD`(그날 판)·`?trial`(풀 밖 시범 판).
@@ -248,6 +249,22 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const submit = useCallback(
     (cells: number[]) => {
       if (!game || progress.done) return
+      // 리뷰 ① 지적 1: 판정 직전 저장소를 다시 읽는다 — 다른 탭이 이미 더 진행했거나 끝냈으면 그 기록을 따르고 이 판정은 버린다.
+      if (real && date) {
+        const stored = progressOn(parseRecord(readStorage(DAILY_KEY)), date)
+        if (stored && storedIsAhead(stored, progress)) {
+          setProgress({ found: stored.found, tries: stored.tries, done: stored.done, won: stored.won })
+          setStartMs(stored.startMs)
+          setEndMs(stored.endMs)
+          setSel([])
+          setFlash({ kind: 'info', text: 'Updated from another tab.' })
+          if (stored.done) {
+            setEnding({ streak: currentStreak(loadStreak(STREAK_KEY), todayUTC()) })
+            setSheet(true)
+          }
+          return
+        }
+      }
       const { progress: next, verdict } = playVine(game.board, game.k, progress, cells)
       busy.current = true
       setLocked(true)
