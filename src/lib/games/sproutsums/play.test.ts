@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { VINES, evalVine, solve } from './engine'
 import { dailyBoard, dailyK } from './daily'
-import { DAILY_KEY, TRIAL_BOARD, TRIAL_K, TUTORIAL_BOARD, TUTORIAL_RIGHT, TUTORIAL_WRONG, freshProgress, mergeRecord, parseRecord, playVine, resolveDay, shareText, wiltsOf, type DailyRecord, type Progress } from './play'
+import { DAILY_KEY, TRIAL_BOARD, TRIAL_BOARDS, TRIAL_K, TUTORIAL_BOARD, TUTORIAL_RIGHT, TUTORIAL_WRONG, freshProgress, mergeRecord, parseRecord, playVine, resolveDay, shareText, wiltsOf, type DailyRecord, type Progress } from './play'
 import { DAILY_POOL } from './daily'
 import { parseBoard } from './engine'
 import { gradeBoard } from './generator'
@@ -102,6 +102,19 @@ describe('풀 밖 시범 판(답 유출 방지)', () => {
     expect(evalVine(t.start, t.tags, TUTORIAL_RIGHT)).toEqual({ steps: [36, 12, 10], value: 10 })
     expect(evalVine(t.start, t.tags, TUTORIAL_WRONG).value).not.toBe(t.target)
     expect(TUTORIAL_WRONG.some((c) => TUTORIAL_RIGHT.includes(c))).toBe(false)
+  })
+})
+
+describe('연습 판 여러 개(4조 [상]: 다시 하면 같은 판)', () => {
+  it('6개 모두 풀에 없고, 서로 다르며, 튜토리얼 판과도 다르고, 각자 K로 관문 통과', () => {
+    expect(TRIAL_BOARDS.length).toBeGreaterThanOrEqual(3)
+    expect(new Set(TRIAL_BOARDS.map((t) => t.board)).size).toBe(TRIAL_BOARDS.length)
+    for (const t of TRIAL_BOARDS) {
+      expect(DAILY_POOL).not.toContain(t.board)
+      expect(t.board).not.toBe(TUTORIAL_BOARD)
+      expect([t.board, gradeBoard(parseBoard(t.board), t.k)]).toEqual([t.board, null])
+    }
+    expect(new Set(TRIAL_BOARDS.map((t) => t.k))).toEqual(new Set([2, 3, 4]))
   })
 })
 

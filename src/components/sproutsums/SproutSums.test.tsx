@@ -69,7 +69,7 @@ describe('SproutSums 화면', () => {
 
   it('시범 판(/tools ?trial): 결과에 연속·공유 없이 \'Play the trial again\'', () => {
     mount('?trial', true)
-    expect(screen.getByTestId('sprout-label').textContent).toMatch(/Trial garden/)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Practice garden 1 of 6')
     for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
     act(() => {
       vi.advanceTimersByTime(2000)
@@ -77,7 +77,9 @@ describe('SproutSums 화면', () => {
     expect(screen.queryByTestId('sprout-share')).toBeNull()
     expect(screen.queryByTestId('sprout-result-streak')).toBeNull()
     fireEvent.click(screen.getByTestId('sprout-replay'))
-    expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Medium · 3 to find · 3 left')
+    // 다시 하기 = 다른 연습 판(같은 판 반복 금지)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Practice garden 2 of 6')
+    expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Easy · 2 to find · 2 left')
     expect(localStorage.getItem(DAILY_KEY)).toBeNull()
   })
 
@@ -113,5 +115,22 @@ describe('SproutSums 화면', () => {
     r.unmount()
     mount('', true)
     expect(screen.getByTestId('sprout-test-days')).toBeInTheDocument()
+  })
+
+  it('튜토리얼: 예시 판에서 정답 3칸을 눌러야 Next, 다른 칸은 안내만, 오답 3칸 뒤 요약', () => {
+    localStorage.removeItem(TUTORIAL_KEY)
+    mount('?trial', true)
+    const next = screen.getByTestId('sprout-tutorial-next')
+    expect(next).toBeDisabled()
+    fireEvent.click(screen.getByTestId('sprout-tut-pot-1'))
+    expect(screen.getByTestId('sprout-tutorial').textContent).toMatch(/glowing pots/)
+    for (const c of [7, 0, 4]) fireEvent.click(screen.getByTestId(`sprout-tut-pot-${c}`))
+    expect(screen.getByTestId('sprout-tutorial').textContent).toMatch(/makes 10/)
+    fireEvent.click(next)
+    for (const c of [2, 6, 9]) fireEvent.click(screen.getByTestId(`sprout-tut-pot-${c}`))
+    expect(screen.getByTestId('sprout-tutorial').textContent).toMatch(/short|over/)
+    fireEvent.click(screen.getByTestId('sprout-tutorial-next'))
+    fireEvent.click(screen.getByTestId('sprout-tutorial-ok'))
+    expect(localStorage.getItem(TUTORIAL_KEY)).toBe('1')
   })
 })

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SproutSumsToolPage() {
   return (
-    <main data-game-page className="min-h-full bg-[linear-gradient(180deg,#cfe8b8_0,#eef5dc_140px,#fffaf0_300px)] px-4 pb-8 pt-3">
+    <main data-game-page className="min-h-[100svh] bg-[linear-gradient(180deg,#cfe8b8_0,#eef5dc_140px,#fffaf0_300px)] px-4 pb-8 pt-3">
       <h1 className="sr-only">Sprout Sums (private prototype)</h1>
       <SproutSums allowDayOverride />
     </main>
