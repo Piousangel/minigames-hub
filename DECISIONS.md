@@ -474,6 +474,7 @@
 - 선택: `strokePipeline.addLandingLip` — 선 윗끝이 말랑이 아래 띠(진행 방향 기준 뒤 12px~앞 34px, 아래 0~120px)면 말랑이 뒤쪽(28px~)으로 기울기 0.3 받침 + 10px 턱을 선 앞에 붙인다. 턱은 선의 일부(잉크 포함·`capInk`), 점선 원(34)+2px 밖, 7px 간격·0.5 격자. SlimeProto는 `playerLine`(= `processStroke` + 턱)을 시뮬하고 같은 선을 저장·제출 → 서버 `verifyDay`는 받은 선을 그대로 재생하므로 `verify.ts` 무변경으로 결과·점수가 같다(테스트).
 - 솔버·봇·골든(`runLine`)은 턱을 쓰지 않는다(골든 비트 동일). 관용 영향은 `landingLip.test.ts`가 무작위 선 6,000개로 잰다(상한 tier1 +1%p·tier2 +0.3%p).
 - 버린 안: 엔진 마찰·반발이나 선 끝 판정 변경(골든·지난 날짜 결과가 바뀜), 서버에서도 정규화(verify 변경 = high-risk, 옛 클라 제출과 갈림), 반대 방향(꽃→말랑이)으로 그은 선의 끝점 쪽 턱(무작위 선이 턱을 받는 비율이 2배, 6단계 무작위 도착 +0.4%p), 받침 뒤끝 24px(6단계 무작위 도착 +0.4%p — 28px은 +0.03%p).
+
 ## 2026-12-02 새 게임 노출: 홈 마스트헤드 'New' 슬롯 + Play next 세션 첫 추천은 같은 장르 NEW 오리지널 (#326)
 - 맥락: 오너 12-02 "꽃담 정원도 홍보 많이 해 달라"·"NEW 게임에 등록돼 있나". 실측: 홈 정적 HTML에서 Fence Garden은 맨 아래 전체 목록 한 곳뿐. 390에선 히어로가 첫 화면(844)을 다 채워 새 게임이 들어갈 자리가 없고, NEW 배지는 클라이언트 렌더라 정적 HTML에 없다. Play next는 같은 장르 오리지널 20여 개를 run으로 돌려 새 게임이 걸릴 확률이 1/20 남짓.
 - 선택: ① 마스트헤드 줄 오른쪽에 `latestSlug()`(registry 게임 중 addedDate 최신) 링크 — 높이 0 추가, 새 게임을 등록하면 자동으로 바뀐다. 21일 지나면 'Latest'. ② Play next는 run 1(세션 첫 추천)에서만 같은 장르·오리지널·NEW 창 안·미플레이 게임 중 최신을 same 카드로(`withNewFirst`). run ≥ 2·diff 카드·NEW 창 밖은 원래 결과 그대로(전후 스냅숏: 바뀐 것은 run 1 same 93건 — fence-garden 49·plop-landing 24·acorn-hop 19·slime-slide 1).
