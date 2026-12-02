@@ -7,6 +7,8 @@ export interface SlimeText {
   win: string
   perfect: string
   scoreLine: (stars: number, starPts: number, ink: number, total: number) => string
+  /** 힌트로 깬 판의 점수 줄 꼬리: 별 점수 상한 설명(HINT_STAR_CAP, 점수식은 daily.ts) */
+  hintCap: (cap: number) => string
   hintBubble: string
   startBubble: string
   /** 젤리 선 스테이지(6단계)의 시작 말풍선: 이번엔 선이 튕긴다 */
@@ -40,6 +42,7 @@ export const KO: SlimeText = {
   win: '도착!',
   perfect: '완벽해요!',
   scoreLine: (stars, starPts, ink, total) => `도착! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} 별 ${starPts} + 잉크 ${ink} = ${total}점`,
+  hintCap: (cap) => ` · 힌트 사용: 별 점수는 최대 ${cap}개`,
   hintBubble: '이 길로 그어 보세요 (힌트)',
   startBubble: '말랑이가 떨어질 미끄럼틀을 꽃까지 그어요',
   jellyBubble: '이번 잉크는 젤리! 짧게 그어 튕겨 보내요',
@@ -72,6 +75,7 @@ export const EN: SlimeText = {
   win: 'Landed!',
   perfect: 'Perfect!',
   scoreLine: (stars, starPts, ink, total) => `Landed! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} stars ${starPts} + ink ${ink} = ${total} pts`,
+  hintCap: (cap) => ` · hint: stars capped at ${cap}`,
   hintBubble: 'Try this path (hint)',
   startBubble: 'Draw a slide for Mallang to drop onto',
   jellyBubble: 'Jelly ink! Draw a short pad to bounce',
