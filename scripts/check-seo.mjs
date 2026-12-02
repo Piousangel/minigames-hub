@@ -4,9 +4,11 @@
 // 색인 대상(noindex 아님) HTML마다: title(브랜드만 금지·중복 금지)·description(중복 금지)·canonical(자기 경로)·
 // h1 정확히 1개·JSON-LD 파싱·og:image(파일 존재)·og:site_name·twitter:card 큰 카드. 홈은 WebSite 마크업(name = 브랜드) 1개.
 // 수정 전 main(63fa1be) 빌드에 돌리면 36건 실패했다(가이드 22편 og:image 없음, 홈 브랜드만 title 등).
+// 12-02: sitemap 오답 검사 추가(checks/sitemap.mjs) — lastmod 없음·미래 0, loc = canonical, sitemap URL 집합 = 색인 대상 집합.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { titleLengthWarnings } from './checks/seo-title.mjs'
+import { checkSitemap } from './checks/sitemap.mjs'
 
 const OUT = 'out'
 const BRAND = 'Quick MiniGames'
@@ -34,6 +36,8 @@ const titles = new Map()
 const descs = new Map()
 const titleList = []
 let indexable = 0
+/** 색인 대상 URL → canonical (sitemap 대조용) */
+const indexableUrls = new Map()
 
 for (const file of htmlFiles(OUT)) {
   const html = readFileSync(file, 'utf8')
@@ -57,6 +61,7 @@ for (const file of htmlFiles(OUT)) {
 
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
   const expected = rel === '/index.html' ? [ORIGIN, `${ORIGIN}/`] : [`${ORIGIN}${rel.replace(/\.html$/, '').replace(/\/index$/, '')}`]
+  indexableUrls.set(rel === '/index.html' ? ORIGIN : expected[0], canonical)
   if (!canonical) err('canonical 없음')
   else if (!expected.includes(canonical)) err(`canonical ${canonical} ≠ ${expected[0]}`)
 
@@ -93,6 +98,9 @@ for (const file of htmlFiles(OUT)) {
 for (const [t, pages] of titles) if (pages.length > 1) errors.push(`title 중복 "${t}": ${pages.join(', ')}`)
 for (const [d, pages] of descs) if (pages.length > 1) errors.push(`description 중복 "${d.slice(0, 50)}…": ${pages.join(', ')}`)
 
+const sitemap = checkSitemap({ outDir: OUT, origin: ORIGIN, indexable: indexableUrls })
+for (const e of sitemap.errors) errors.push(`sitemap: ${e}`)
+
 if (indexable < 100) errors.push(`색인 대상 HTML ${indexable}개뿐(빌드 확인)`)
 
 const warnings = titleLengthWarnings(titleList)
@@ -102,4 +110,4 @@ if (errors.length) {
   console.error(`check-seo FAILED (${errors.length}):\n` + errors.join('\n'))
   process.exit(1)
 }
-console.log(`check-seo OK — 색인 대상 ${indexable}쪽` + (warnings.length ? ` (title 길이 경고 ${warnings.length})` : ''))
+console.log(`check-seo OK — 색인 대상 ${indexable}쪽 = sitemap ${sitemap.urls} URL(lastmod 전부)` + (warnings.length ? ` (title 길이 경고 ${warnings.length})` : ''))
