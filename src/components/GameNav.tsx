@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { gamePages } from '@/lib/games/registry'
 import { pickNextGames, type NextPicks } from '@/lib/games/nextGame'
+import { withNewFirst } from '@/lib/games/nextNew'
+import { newSlugs } from '@/lib/newGames'
 import { todayUTC } from '@/lib/dailyDate'
 import { loadPlayedToday } from '@/lib/today'
 import { RECENT_KEY } from '@/components/RecordPlay'
@@ -44,12 +46,9 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     } catch {
       recent = []
     }
-    const picks = pickNextGames({
-      current: slug,
-      all: gamePages.map((g) => g.slug),
-      exclude: [...played, ...recent],
-      run,
-    })
+    const input = { current: slug, all: gamePages.map((g) => g.slug), exclude: [...played, ...recent], run }
+    // 세션 첫 추천은 같은 장르의 NEW 오리지널을 먼저(#326) — run ≥ 2·NEW 창 밖은 원래 규칙 그대로
+    const picks = withNewFirst(pickNextGames(input), input, newSlugs(Date.now()))
     const nextSlug = picks.same?.slug ?? picks.diff?.slug ?? null
     const g = nextSlug ? gamePages.find((p) => p.slug === nextSlug) : null
     setNav({ slug, nextSlug, nextTitle: g?.h1 ?? null, runCount: run, picks })

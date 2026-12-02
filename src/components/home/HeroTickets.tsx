@@ -8,6 +8,7 @@ import { BudIcon, FlowerIcon } from '@/components/site-chrome/GardenIcons'
 import { sendHit } from '@/lib/hit'
 import { GARDEN_SLUGS, nextSlot, type Garden, type GardenSlot, type GardenSlug } from '@/lib/home/garden'
 import { useTodayGarden } from '@/lib/home/useTodayGarden'
+import { hasThumb, thumbBase } from '@/lib/home/thumbs'
 
 export type TicketGame = { slug: string; title: string }
 
@@ -89,6 +90,8 @@ export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyC
           const href = t.kind === 'garden' ? `/${t.slot.slug}` : t.kind === 'continue' ? `/${t.slug}` : '/daily'
           const key = `${i}` // 칸 위치로 key(내용이 바뀌어도 칸이 '이동'하지 않게 — R4 Continue와 같은 이유)
           const bloomed = t.kind === 'garden' && t.slot.status === 'bloomed'
+          // 그림: 정원 3종 + 썸네일 아트가 있는 Continue 게임(#326). 없는 게임은 아이콘 — 목록은 빌드 시점 상수(404 방지)
+          const thumb = t.kind === 'garden' ? thumbBase(t.slot.slug) : t.kind === 'continue' && hasThumb(t.slug) ? thumbBase(t.slug) : null
           return (
             <li key={key} className="relative h-[126px] w-[384px] shrink-0">
               <Link
@@ -106,9 +109,9 @@ export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyC
                 </svg>
                 <span className="absolute inset-x-0 top-0 flex h-[120px] items-center px-4">
                   <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-garden-ink bg-garden-cream-2">
-                    {t.kind === 'garden' ? (
+                    {thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/art/thumb-${t.slot.slug}-144.webp`} srcSet={`/art/thumb-${t.slot.slug}-144.webp 144w, /art/thumb-${t.slot.slug}.webp 512w`} sizes="88px" alt="" width={88} height={88} loading="lazy" decoding="async" className="block h-full w-full object-cover" />
+                      <img src={`${thumb}-144.webp`} srcSet={`${thumb}-144.webp 144w, ${thumb}.webp 512w`} sizes="88px" alt="" width={88} height={88} loading="lazy" decoding="async" data-testid={`hero-ticket-thumb-${i}`} className="block h-full w-full object-cover" />
                     ) : t.kind === 'continue' ? (
                       <GameIcon slug={t.slug} className="h-10 w-10" />
                     ) : (

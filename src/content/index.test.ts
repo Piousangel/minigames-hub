@@ -21,3 +21,48 @@ describe('content registry', () => {
     expect(g?.tables?.[0].rows.every((r) => r.length === g.tables![0].columns.length)).toBe(true)
   })
 })
+
+describe('fence-garden 공략(#326)', () => {
+  const g = guideForGame('fence-garden')!
+  const words = (xs: string[]) => xs.join(' ').split(/\s+/).filter(Boolean).length
+  it('등록되어 있고 본문 600~900단어(섹션 제목·문단·목록)', () => {
+    expect(g).toBeDefined()
+    const n = words(g.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.list ?? [])]))
+    expect(n).toBeGreaterThanOrEqual(600)
+    expect(n).toBeLessThanOrEqual(900)
+  })
+  it('표 12행(12판)·열 수 일치, FAQ ≥ 3, HowTo 단계 ≥ 3', () => {
+    expect(g.tables![0].rows).toHaveLength(12)
+    expect(g.tables![0].rows.every((r) => r.length === g.tables![0].columns.length)).toBe(true)
+    expect(g.faq!.length).toBeGreaterThanOrEqual(3)
+    expect(g.howTo!.steps.length).toBeGreaterThanOrEqual(3)
+  })
+  it('공략 FAQ 질문이 게임 페이지 FAQ와 겹치지 않는다(같은 질문 두 페이지 = 중복 콘텐츠)', async () => {
+    const { gamePages } = await import('@/lib/games/registry')
+    const gameQs = new Set(gamePages.find((p) => p.slug === 'fence-garden')!.faq.map((f) => f.q))
+    for (const f of g.faq!) expect(gameQs.has(f.q), f.q).toBe(false)
+  })
+})
+
+describe('fence-garden 공략 표 = 실제 엔진(#326 — 글의 수치가 게임과 어긋나면 실패)', () => {
+  it('판별 최소 턴·꽃·잡초·돌 수, 첫 수 개수, 3턴 판의 "최소 유지" 첫 수 수', async () => {
+    const { GARDEN_SET, gardenPuzzleAt } = await import('@/lib/games/fencegarden/garden')
+    const { applyMove, hopGoal, initialState, legalMoves, solveHop } = await import('@/lib/games/fencegarden/engine')
+    const rows = guideForGame('fence-garden')!.tables![0].rows
+    GARDEN_SET.forEach((def, i) => {
+      const p = gardenPuzzleAt(i)
+      const s0 = initialState(p)
+      const ms = legalMoves(p, s0)
+      expect(rows[i].slice(0, 6), `garden ${def.no}`).toEqual(
+        [def.no, def.min, p.flowers.length, p.weeds.length, p.fixed.length, ms.length].map(String),
+      )
+      if (def.min !== 3) return // 4턴 판의 전수(3턴 탐색 × 첫 수)는 느려서 3턴 판만 다시 센다
+      const keep = ms.filter((m) => {
+        const s1 = applyMove(s0, m)
+        if (hopGoal(p, s1)) return true
+        return solveHop({ ...p, start: s1.pos, fixed: [...s1.fences], turns: 2 }, 2).min != null
+      }).length
+      expect(rows[i][6], `garden ${def.no} keep`).toBe(String(keep))
+    })
+  }, 60_000)
+})

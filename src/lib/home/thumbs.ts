@@ -1,0 +1,14 @@
+/**
+ * 홈 히어로 썸네일 아트가 있는 게임(`public/art/thumb-<slug>.webp` 512 + `-144.webp`).
+ * 빌드 시점에 확정한 목록 — 없는 그림을 <img>로 부르면 404·빈 칸이 된다(#326). thumbs.test.ts가 파일과 대조한다
+ * (목록에 있는데 파일이 없거나, 파일이 있는데 목록에 없으면 실패).
+ * 노을 정원 3종은 오너가 그린 아트(11-19), fence-garden은 게임 실제 화면 캡처(#326, 이미지 생성 API 아님).
+ */
+export const THUMB_SLUGS: ReadonlySet<string> = new Set(['slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden'])
+
+export function hasThumb(slug: string): boolean {
+  return THUMB_SLUGS.has(slug)
+}
+
+/** 확장자 없는 경로. + '-144.webp'(작은 칸 2x) / '.webp'(512 원본). */
+export const thumbBase = (slug: string) => `/art/thumb-${slug}`

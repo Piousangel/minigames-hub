@@ -25,6 +25,10 @@ export interface GameGuide {
   updated: string
   sections: ContentSection[]
   tables?: ContentTable[]
+  /** 공략 FAQ(선택) — 있으면 본문 끝 'Questions' 절 + FAQPage JSON-LD. 게임 페이지 FAQ와 질문이 겹치지 않게(#326). */
+  faq?: { q: string; a: string }[]
+  /** 푸는 순서(선택) — 있으면 HowTo JSON-LD(본문은 이미 섹션에 있음, 단계는 그 요약). */
+  howTo?: { name: string; steps: string[] }
 }
 
 export interface Article {
