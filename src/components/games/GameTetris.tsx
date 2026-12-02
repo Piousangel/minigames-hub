@@ -322,7 +322,13 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
           <div
             key={flashKey}
             className={`grid aspect-[1/2] w-full gap-px overflow-hidden rounded-md ${flashKey && !reduced ? 'anim-pulse' : ''}`}
-            style={{ gridTemplateColumns: `repeat(${WIDTH}, minmax(0, 1fr))` }}
+            // 행도 열처럼 고정 등분(#358): 행이 auto면 테두리 있는 칸(블록·고스트)이 든 행만 몇 px 커지고
+            // 나머지가 줄어, 조각이 한 칸 내려올 때마다 모든 행 경계가 출렁였다(e2e tetris-jitter).
+            style={{
+              gridTemplateColumns: `repeat(${WIDTH}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${HEIGHT}, minmax(0, 1fr))`,
+            }}
+            data-testid="tetris-grid"
           >
             {cells.map((cell, i) => {
               if (cell.id === 0) {
