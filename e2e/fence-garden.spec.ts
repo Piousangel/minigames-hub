@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { DAILY_SEEDS } from '../src/lib/games/fencegarden/dailyPool'
+import { cellSides, solveHop } from '../src/lib/games/fencegarden/engine'
+import { R3_OPTS, generateHop } from '../src/lib/games/fencegarden/generator'
 
 // 꽃담 정원 slice-1 비공개 프로토(/tools/fence-garden, noindex) — "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
 // 화면은 그려지는데 ① 1번 판을 최소 3수로 실제로 못 풀거나 ② 판 밖으로 끈 울타리가 안 서거나 ③ 취소 제스처가 울타리를 세우거나
@@ -180,14 +183,13 @@ test.describe('fence-garden 공개 페이지', () => {
 })
 
 // 오늘의 정원(#322): 돌아온 사람(1번 판 깸) 기준 — Daily 버튼·판·Restart 첫 화면 안, 가로 넘침 0, 최소 해 → 결과·연속 1, 새로고침 뒤 완료 표시.
-// 시계를 2026-12-03 12:00 UTC(출시일 = DAILY_EPOCH)로 고정 = Daily #1 = 풀 0번(시드 1013). 최소 해 3수: →1 왼 · →2 오른 · →2 아래(solveHop).
+// 시계를 2026-12-10 12:00 UTC(출시일 = DAILY_EPOCH, 목요일)로 고정 = Daily #1 = 풀 슬롯 3(ANCHOR 12-07 월 + 3). 최소 해는 solveHop으로.
 test.describe('fence-garden 오늘의 정원', () => {
   const DIRS: [number, number][][] = [[[0, -60]], [[60, 0]], [[0, 60]], [[-60, 0]]]
-  const LINE: [number, number][] = [
-    [1, 3],
-    [2, 1],
-    [2, 2],
-  ]
+  const SLOT = 3
+  const DAILY_P = generateHop(DAILY_SEEDS[SLOT], R3_OPTS)
+  const DAILY_MIN = solveHop(DAILY_P, 4).min!
+  const LINE: [number, number][] = solveHop(DAILY_P, 4).line!.map((m) => [m.to, cellSides(5, m.to).indexOf(m.fence)])
   const DAILY = 'Daily garden #1 board'
   for (const vp of [
     { width: 360, height: 740 },
@@ -197,7 +199,7 @@ test.describe('fence-garden 오늘의 정원', () => {
     test(`${vp.width}×${vp.height}: Daily → 판·Restart 첫 화면 안, 최소 해 → 연속 1·공유, 세트 진행 그대로, 새로고침 뒤 완료`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(String(e)))
-      await page.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'))
+      await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
       await page.setViewportSize(vp)
       await page.goto('/fence-garden')
       const setRaw = JSON.stringify({ v: 1, cur: 1, best: [3, null, null, null, null, null, null, null, null, null, null, null] })
@@ -209,7 +211,7 @@ test.describe('fence-garden 오늘의 정원', () => {
       await chip.evaluate((b: HTMLButtonElement) => b.click())
       await expect(page.getByRole('button', { name: 'Daily garden #1' })).toHaveCount(0) // 제목은 판 고르기 버튼이 아님
       await expect(page.getByRole('heading', { name: 'Daily garden #1' })).toBeVisible()
-      await expect(page.getByTestId('fg-daily-ribbon')).toHaveText('Daily · Dec 3')
+      await expect(page.getByTestId('fg-daily-ribbon')).toHaveText('Daily · Dec 10')
       const board = (await page.getByRole('img', { name: DAILY }).boundingBox())!
       const restart = (await page.getByTestId('fg-daily').getByRole('button', { name: '↺ Restart' }).boundingBox())!
       expect(board.y).toBeGreaterThanOrEqual(0)
@@ -224,14 +226,21 @@ test.describe('fence-garden 오늘의 정원', () => {
         await drag(page, p, DIRS[side])
       }
       await expect(page.getByRole('dialog', { name: 'Result' })).toBeVisible()
-      await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden Daily #1 — 3 turns (fewest: 3)')
+      await expect(page.getByTestId('fg-share')).toHaveText(`Fence Garden Daily #1 — ${DAILY_MIN} turns (fewest: ${DAILY_MIN})`)
       await expect(page.getByTestId('fg-streak')).toContainText('1-day streak')
       await expect(page.getByText(/\d+-day streak/)).toHaveCount(1) // D-1202-04 ① 연속은 결과 띠 한 곳
-      await expect(page.getByTestId('fg-next')).toHaveText('next garden in 12:00')
+      await expect(page.getByTestId('fg-next')).toHaveText('next garden in 12h 0m')
       // D-1202-04 ⑤ 결과 때 판 머리가 반투명 사이트 머리(64px) 뒤로 들어가지 않고, 결과 시트 버튼은 화면 안
       const top = await page.getByTestId('fg-daily').evaluate((el) => el.getBoundingClientRect().top)
       expect(top).toBeGreaterThanOrEqual(vp.width >= 768 ? 64 : -Infinity)
       await expect(page.getByRole('button', { name: 'Copy result' })).toBeInViewport()
+      // D-1202-12 ⑤ 1366×768 결과 첫 화면: Practice가 화면 안(완전히), 판 ≥280px
+      if (vp.width >= 768) {
+        await expect(page.getByRole('button', { name: /Practice again/ })).toBeInViewport({ ratio: 1 })
+        const over = (await page.getByRole('img', { name: DAILY }).boundingBox())!
+        expect(over.width).toBeGreaterThanOrEqual(280)
+        expect(over.y + over.height).toBeLessThanOrEqual(vp.height)
+      }
       const back = page.getByRole('button', { name: '12 gardens', exact: true })
       await expect(back).toBeInViewport()
       expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(setRaw)
@@ -239,7 +248,7 @@ test.describe('fence-garden 오늘의 정원', () => {
       await back.click()
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       await expect(page.getByTestId('fg-today')).toHaveAttribute('data-done', 'true')
-      await expect(page.getByTestId('fg-today')).toHaveText('Today ✓ · 12:00')
+      await expect(page.getByTestId('fg-today')).toHaveText('Today ✓ · 12h 0m')
       await page.reload()
       await expect(page.getByTestId('fg-today')).toHaveAttribute('data-done', 'true')
       expect(errors).toEqual([])

@@ -2,10 +2,10 @@
  * 꽃담 정원 오늘의 정원(Daily garden, #322) — 날짜(UTC 'YYYY-MM-DD')로 정해지는 하루 한 판. 순수 모듈(시계·Math.random 없음).
  * 날짜 문자열은 화면이 todayUTC()로 읽어 넘긴다.
  *
- * 판 = 생성기 시드 풀(DAILY_SEEDS, dailyPool.ts). 풀은 scripts/fence-daily-pool.mts로 골랐다:
- * 세트 12판 시드와 겹치지 않고 G2 관문(최소 턴 3~4·최소 해 울타리 집합 ≤3·잡초 우선 봇 <20%) + 한 수 앞 봇 <25%(세트와 같은 기준).
- * 364판 = 52주라 풀을 한 바퀴 돌아도 요일이 어긋나지 않는다. 최소 턴(DAILY_MINS)은 미리 계산해 싣는다(렌더 중 솔버 금지) —
- * daily.test.ts가 표본 판을 솔버로 다시 풀어 지킨다.
+ * 판 = 생성기 시드 풀(DAILY_SEEDS, dailyPool.ts) + R3 생성기 옵션(generateHop(seed, R3_OPTS), #371). 풀은 scripts/fence-daily-pool.mts로 골랐다(D-1202-12):
+ * #371 관문(passesBoxGate — 최소 턴 3~4·집합 ≤3·잡초 우선 봇 <20%·한 수 앞 봇 <25%·상자 봇 한도 안 성공 0), 시드 10000 이상(옛 풀·12판·#372 후보와 겹침 0).
+ * 364판 = 52주. 슬롯은 DAILY_ANCHOR(월요일)부터 센 날짜라 슬롯 % 7 = 요일(0 = 월) — EPOCH(출시일)를 옮겨도 요일 난이도 띠가 어긋나지 않는다.
+ * 최소 턴(DAILY_MINS)은 미리 계산해 싣는다(렌더 중 솔버 금지) — daily.test.ts가 364판 지문과 표본 판 솔버 재생으로 지킨다.
  *
  * 저장(새 키 2개, 기존 `best:fence-garden:set`은 읽지도 쓰지도 않는다):
  * - `best:fence-garden:daily`  = { date, turns } — 그날 가장 적은 턴. 날짜가 바뀌면 자연히 '오늘 기록 없음'.
@@ -13,13 +13,18 @@
  */
 import { mergeDailyRecord, msUntilNextUTCDay } from '@/lib/dailyStreak'
 import type { HopPuzzle } from './engine'
-import { generateHop } from './generator'
-import { DAILY_MINS, DAILY_SEEDS } from './dailyPool'
+import { R3_OPTS, generateHop } from './generator'
+import { DAILY_BAND_MIN, DAILY_MINS, DAILY_SEEDS } from './dailyPool'
 
-export { DAILY_MINS, DAILY_SEEDS }
+export { DAILY_BAND_MIN, DAILY_MINS, DAILY_SEEDS }
 
-/** 풀의 0번 판 날짜 = Daily garden #1 = 출시일(D-1202-04 — 첫 화면이 #1로 열리게). 머지 뒤에는 바꾸지 않는다(지난 판·번호가 밀린다). */
-export const DAILY_EPOCH = '2026-12-03'
+/**
+ * Daily garden #1 = 출시일 = 실제 머지일(D-1202-12 ②, 목표 12-10 목). 머지가 밀리면 머지하는 쪽이 이 값과 daily.test.ts의 EPOCH 줄만 바꾼다
+ * (판은 DAILY_ANCHOR로 날짜에 묶여 그대로). 머지 뒤에는 바꾸지 않는다(번호가 밀린다).
+ */
+export const DAILY_EPOCH = '2026-12-10'
+/** 풀 슬롯 0번 날짜(월요일). 슬롯 = 이 날부터 지난 일수 mod 364 → 슬롯 % 7 = 요일(0 = 월). 바꾸면 모든 날의 판이 바뀐다. */
+export const DAILY_ANCHOR = '2026-12-07'
 const DAY_MS = 86_400_000
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
@@ -35,10 +40,11 @@ export function daysSinceEpoch(date: string): number {
   return d === null ? 0 : d - dayNumber(DAILY_EPOCH)!
 }
 
-/** 그날의 풀 인덱스(0..363). 음수 일수도 양의 나머지로. */
+/** 그날의 풀 슬롯(0..363) = DAILY_ANCHOR부터 지난 일수 mod 364. 음수 일수도 양의 나머지로. 잘못된 날짜는 EPOCH의 슬롯. */
 export function dailyIndex(date: string): number {
   const n = DAILY_SEEDS.length
-  return ((daysSinceEpoch(date) % n) + n) % n
+  const d = daysSinceEpoch(date) + dayNumber(DAILY_EPOCH)! - dayNumber(DAILY_ANCHOR)!
+  return ((d % n) + n) % n
 }
 
 /** 화면·공유에 쓰는 'Daily garden #n'(EPOCH = #1). EPOCH 이전 날짜는 1로 묶는다. */
@@ -53,10 +59,10 @@ export function dailyGarden(date: string): DailyDef {
   return { date, no: dailyNumber(date), seed: DAILY_SEEDS[i], min: DAILY_MINS[i] }
 }
 
-/** 그날의 판 = gradeHop(generateHop(seed)).puzzle과 같은 판(턴 한도 = 최소 + 2). */
+/** 그날의 판 = gradeHop(generateHop(seed, R3_OPTS)).puzzle과 같은 판(턴 한도 = 최소 + 2). */
 export function dailyPuzzle(date: string): HopPuzzle {
   const d = dailyGarden(date)
-  return { ...generateHop(d.seed), turns: d.min + 2, min: d.min }
+  return { ...generateHop(d.seed, R3_OPTS), turns: d.min + 2, min: d.min }
 }
 
 // -- 저장(그날 가장 적은 턴) ----------------------------------------------------
@@ -105,9 +111,13 @@ export function dailyShareLine(no: number, turns: number, fewest: number): strin
   return `Fence Garden Daily #${no} — ${turns} ${turns === 1 ? 'turn' : 'turns'} (fewest: ${fewest})`
 }
 
-/** 다음 판(UTC 자정)까지 'hh:mm' — 분은 내림(23:58:30 → '00:01'). nowMs 주입(순수). */
-export function nextDailyHhMm(nowMs: number): string {
+/**
+ * 다음 판(UTC 자정)까지 남은 시간 '9h 37m' · 1시간 미만 '37m' · 1분 미만 '<1m'(D-1202-12 ④ — 'hh:mm'은 시각으로 읽혔다).
+ * 분은 내림(23:58:30 → '1m'). nowMs 주입(순수).
+ */
+export function nextDailyLeft(nowMs: number): string {
   const min = Math.floor(msUntilNextUTCDay(nowMs) / 60_000)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`
+  if (min < 1) return '<1m'
+  const h = Math.floor(min / 60)
+  return h > 0 ? `${h}h ${min % 60}m` : `${min}m`
 }
