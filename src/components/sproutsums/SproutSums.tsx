@@ -127,7 +127,7 @@ const TEST_DAYS = [7, 2, 4].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시
  * allowDayOverride: /tools 비공개 경로만 true — `?day=YYYY-MM-DD`(그날 판)·`?trial`(풀 밖 시범 판).
  * 날짜 지정·시범 판은 저장·연속·분석 이벤트를 하지 않는다.
  */
-export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: boolean }) {
+export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: { allowDayOverride?: boolean; pastDaysOnly?: boolean }) {
   const [choice, setChoice] = useState<DayChoice | null>(null)
   const [progress, setProgress] = useState<Progress>(freshProgress)
   const [startMs, setStartMs] = useState<number | null>(null)
@@ -158,7 +158,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
 
   useEffect(() => {
     const today = todayUTC()
-    const c = resolveDay(window.location.search, today, allowDayOverride)
+    const c = resolveDay(window.location.search, today, allowDayOverride, pastDaysOnly)
     setChoice(c)
     if (readStorage(TUTORIAL_KEY) !== '1') setTutorial(true)
     const rec = c.override ? null : progressOn(parseRecord(readStorage(DAILY_KEY)), today)
@@ -173,7 +173,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
     }
     const t = timers.current
     return () => t.forEach((id) => window.clearTimeout(id))
-  }, [allowDayOverride])
+  }, [allowDayOverride, pastDaysOnly])
 
   const date = choice?.date ?? null
   const real = choice !== null && !choice.override // 실제 오늘 판(저장·연속·이벤트)

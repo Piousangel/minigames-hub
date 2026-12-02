@@ -22,7 +22,9 @@ describe('Play next 새 게임 우선(#326)', () => {
   })
 
   it('run ≥ 2·NEW 없는 장르·NEW 창이 지난 뒤는 원래 결과 그대로(다른 게임 추천 순서 불변)', () => {
-    const later = DEC2 + (NEW_WINDOW_DAYS + 1) * 86_400_000
+    // NEW 창이 모두 지난 시각 = 가장 늦은 addedDate + 창 + 1일(Sprout Sums 12-05 공개가 들어와도 '지난 뒤'가 되게, #388)
+    const latestAdded = Math.max(...Object.values(gameMeta).map((m) => (m.addedDate ? Date.parse(`${m.addedDate}T00:00:00Z`) : 0)))
+    const later = Math.max(DEC2, latestAdded) + (NEW_WINDOW_DAYS + 1) * 86_400_000
     for (const current of all) {
       for (const run of [2, 3, 4]) {
         const input = { current, all, exclude: [], run }
