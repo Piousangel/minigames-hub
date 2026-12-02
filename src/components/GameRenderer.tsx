@@ -80,6 +80,7 @@ const GameBankshot = dynamic(() => import('@/components/games/GameBankshot').the
 const GameMorseRelay = dynamic(() => import('@/components/games/GameMorseRelay').then((m) => m.GameMorseRelay), { ssr: false, loading: Loading })
 const GameLagline = dynamic(() => import('@/components/games/GameLagline').then((m) => m.GameLagline), { ssr: false, loading: Loading })
 const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGarden').then((m) => m.FenceGarden), { ssr: false, loading: Loading })
+const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -336,6 +337,8 @@ export function GameRenderer({ page }: { page: GamePage }) {
       return <GameSlimeSlide storageKey={`best:${page.slug}`} />
     case 'fence-garden':
       return <GameFenceGarden storageKey={`best:${page.slug}`} />
+    case 'sprout-sums':
+      return <GameSproutSums />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

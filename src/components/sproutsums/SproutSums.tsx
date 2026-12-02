@@ -35,6 +35,8 @@ import {
 } from '@/lib/games/sproutsums/play'
 import { recordDoneInBrowser } from '@/lib/daily/result'
 import { TOKENS, pathColor, potVisual, type VisualState } from './visual'
+import { BADGE_HALO, BED, BLOOM, BTN_MAIN, FOCUS_RING, FOUND_FILL, FRAME_CSS, GOOD_TEXT, INK, INK_DEEP, INK_SOFT, PANEL, PAPER, PILL, SCRIM, SOFT_INK, WRONG, WRONG_TEXT } from './theme'
+import { DropIcon, FlowerIcon, LeafIcon, SpeakerIcon } from './icons'
 import { formatHMS, nextEditionLabel } from '@/lib/daily/countdown'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak } from '@/lib/dailyStreak'
 import { todayUTC } from '@/lib/dailyDate'
@@ -50,16 +52,6 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 const TUTORIAL = parseBoard(TUTORIAL_BOARD)
 const EPOCH_MS = Date.parse(`${DAILY_EPOCH}T00:00:00Z`)
 
-// 색(이 게임 한 곳). 흙 윤곽 · 크림 종이 · 테라코타 · 잎 · 꽃분홍. 틸·크림 #fff3dc 넓은 면 없음(D-1202-16).
-const INK = '#5b3a1e'
-const INK_DEEP = '#3a2410'
-const INK_SOFT = '#7a5636'
-const PAPER = '#fffaf0'
-const BED = '#f6ead2'
-const LEAF = '#7cc26a'
-const BLOOM = INK_DEEP
-const WRONG = '#b5452b'
-const WRONG_TEXT = '#9a4a24'
 const MISS_LETTERS = ['A', 'B', 'C', 'D'] as const
 
 /** 화단 기하(판 너비 = 100 단위). 가운데 줄 4칸이 너비를 채운다. 벌집 세로 간격 = √3/2 × 칸 너비. */
@@ -385,7 +377,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
             {clock}
           </p>
           {allowDayOverride && (
-            <div className="mt-3 w-full rounded-[16px] border-2 border-dashed p-3" style={{ borderColor: '#a07a52' }} data-testid="sprout-test-days">
+            <div className="mt-3 w-full rounded-[16px] border-2 border-dashed p-3" style={{ borderColor: SOFT_INK }} data-testid="sprout-test-days">
               <p className="mb-2 text-[12px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
                 Internal test page only
               </p>
@@ -479,7 +471,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
             </p>
           </div>
         </div>
-        <span className="text-2xl font-black text-[#a07a52]" aria-hidden="true">
+        <span className="text-2xl font-black" style={{ color: SOFT_INK }} aria-hidden="true">
           →
         </span>
         <div className="flex items-center justify-end gap-2">
@@ -507,7 +499,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
             <span
               key={i}
               className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
-              style={{ background: i < progress.found.length ? '#cfe8b8' : 'transparent', opacity: i < progress.found.length ? 1 : 0.5, filter: i < progress.found.length ? undefined : 'grayscale(1)', outline: i < progress.found.length ? undefined : `1.5px dashed ${INK}`, outlineOffset: -2 }}
+              style={{ background: i < progress.found.length ? FOUND_FILL : 'transparent', opacity: i < progress.found.length ? 1 : 0.5, filter: i < progress.found.length ? undefined : 'grayscale(1)', outline: i < progress.found.length ? undefined : `1.5px dashed ${INK}`, outlineOffset: -2 }}
               aria-hidden="true"
             >
               <FlowerIcon size={i < progress.found.length ? 22 : 20} />
@@ -574,7 +566,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
       )}
       <p
         className="mt-1 min-h-[1.5rem] text-center text-[16px] font-extrabold"
-        style={{ color: flash?.kind === 'good' ? '#2f6b4f' : flash?.kind === 'bad' ? WRONG_TEXT : INK_SOFT }}
+        style={{ color: flash?.kind === 'good' ? GOOD_TEXT : flash?.kind === 'bad' ? WRONG_TEXT : INK_SOFT }}
         role="status"
         data-testid="sprout-flash"
       >
@@ -629,12 +621,6 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
 // 조각
 // ---------------------------------------------------------------------------
 
-const BTN_BASE =
-  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[14px] border-[2.5px] border-[#5b3a1e] px-4 text-base font-black text-[#5b3a1e] shadow-[0_4px_0_#5b3a1e] active:translate-y-[3px] active:shadow-none'
-const BTN_MAIN = `${BTN_BASE} bg-[#e8b04a]`
-const PILL =
-  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-[#5b3a1e] bg-[#fffaf0] px-3 text-sm font-extrabold text-[#5b3a1e] shadow-[0_3px_0_#5b3a1e] active:translate-y-[2px] active:shadow-none'
-
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div
@@ -642,15 +628,7 @@ function Frame({ children }: { children: ReactNode }) {
       style={{ borderColor: INK, background: BED, color: INK, boxShadow: `0 6px 0 ${INK}` }}
       data-testid="sprout-sums"
     >
-      <style>{`
-        @keyframes sprout-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
-        .sprout-shake { animation: sprout-shake 200ms ease 2; }
-        @keyframes sprout-pop { 0%{transform:scale(.6);opacity:0} 100%{transform:scale(1);opacity:1} }
-        .sprout-pop { animation: sprout-pop 320ms cubic-bezier(.3,1.6,.5,1) both; }
-        @keyframes sprout-guide { 0%,100%{filter:drop-shadow(0 0 0 #f2c14e)} 50%{filter:drop-shadow(0 0 5px #f2c14e) drop-shadow(0 0 2px #f2c14e)} }
-        .sprout-guide { animation: sprout-guide 1.2s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .sprout-shake, .sprout-pop, .sprout-guide { animation: none } .sprout-guide { filter: drop-shadow(0 0 3px #f2c14e) } }
-      `}</style>
+      <style>{FRAME_CSS}</style>
       {children}
     </div>
   )
@@ -808,7 +786,7 @@ function Bed({
           <button
             key={i}
             type="button"
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-2 focus-visible:ring-[#3f7d30]"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-2 ${FOCUS_RING}`}
             style={style}
             onClick={onTap ? () => onTap(i) : undefined}
             tabIndex={onTap ? 0 : -1}
@@ -820,7 +798,7 @@ function Bed({
             </span>
           </button>
         ) : (
-          <button key={i} type="button" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-4 focus-visible:ring-[#3f7d30]" style={style} {...potProps?.(i)}>
+          <button key={i} type="button" className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-4 ${FOCUS_RING}`} style={style} {...potProps?.(i)}>
             <Pot tag={t} vs={vsOf(i)} />
           </button>
         )
@@ -846,7 +824,7 @@ function Bed({
           <span
             key={`b${i}`}
             data-badge
-            className={`pointer-events-none absolute grid place-items-center rounded-full border-2 font-black shadow-[0_0_0_2px_#fffaf0] ${small ? 'h-[16px] w-[16px] text-[9px]' : 'h-[23px] w-[23px] text-[12px]'}`}
+            className={`pointer-events-none absolute grid place-items-center rounded-full border-2 font-black ${BADGE_HALO} ${small ? 'h-[16px] w-[16px] text-[9px]' : 'h-[23px] w-[23px] text-[12px]'}`}
             style={{ left: `${c.x - HEX_W * 0.2}%`, top: `${((c.y - HEX_H * 0.26) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)', background: look.bg, color: look.fg, borderColor: TOKENS.ink }}
             aria-hidden="true"
           >
@@ -864,7 +842,7 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
   return (
     <div
       className="mt-3 flex min-h-[76px] flex-wrap content-center items-center justify-center gap-x-1.5 gap-y-1 rounded-[16px] px-2 py-1.5 text-[17px] font-black tabular-nums"
-      style={{ background: '#efe2c8' }}
+      style={{ background: PANEL }}
       data-testid="sprout-calc"
       aria-label="Calculation"
     >
@@ -883,12 +861,12 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
       )}
       {cells.map((c, i) => {
         const v = steps[i]
-        const color = v === undefined ? WRONG : i === 2 && full ? (ok ? '#2f6b4f' : tone === 'wrong' ? WRONG : INK) : INK
+        const color = v === undefined ? WRONG : i === 2 && full ? (ok ? GOOD_TEXT : tone === 'wrong' ? WRONG : INK) : INK
         return (
           <span key={`${c}-${i}`} className="flex items-center gap-1 whitespace-nowrap">
-            <span style={{ color: '#a07a52' }}>→</span>
+            <span style={{ color: SOFT_INK }}>→</span>
             <span>{tagText(tags[c])}</span>
-            <span style={{ color: '#a07a52' }}>=</span>
+            <span style={{ color: SOFT_INK }}>=</span>
             <span style={{ color }}>{v === undefined ? '✗' : v}</span>
             {i === cells.length - 1 && full && <span className="ml-0.5">{ok ? <FlowerIcon size={22} /> : <LeafIcon wilted size={22} />}</span>}
           </span>
@@ -901,7 +879,7 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
 /** 끝난 판(실수 3): 놓친 덩굴마다 번호·색과 계산 줄. */
 function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; missing: readonly number[]; focus: number | null; onFocus: (i: number) => void }) {
   return (
-    <ul className="mt-3 space-y-1 rounded-[16px] px-2 py-2 text-[15px] font-black tabular-nums" style={{ background: '#efe2c8' }} data-testid="sprout-missed">
+    <ul className="mt-3 space-y-1 rounded-[16px] px-2 py-2 text-[15px] font-black tabular-nums" style={{ background: PANEL }} data-testid="sprout-missed">
       {missing.map((v, i) => {
         const { cells, steps } = partialSteps(board.start, board.tags, VINES[v])
         return (
@@ -922,7 +900,7 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
             <span className="ml-1">{board.start}</span>
             {cells.map((c, j) => (
               <span key={c}>
-                <span style={{ color: '#a07a52' }}> → </span>
+                <span style={{ color: SOFT_INK }}> → </span>
                 {tagText(board.tags[c])} = {steps[j]}
               </span>
             ))}
@@ -931,50 +909,6 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
         )
       })}
     </ul>
-  )
-}
-
-function FlowerIcon({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      {[0, 72, 144, 216, 288].map((a) => (
-        <ellipse key={a} cx="20" cy="11" rx="6" ry="8" fill="#f2a7b5" stroke={INK} strokeWidth="2.2" transform={`rotate(${a} 20 20)`} />
-      ))}
-      <circle cx="20" cy="20" r="5" fill="#f6c445" stroke={INK} strokeWidth="2.2" />
-    </svg>
-  )
-}
-
-function LeafIcon({ wilted, size = 26 }: { wilted?: boolean; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d={wilted ? 'M5 20c1-8 6-12 14-13-1 7-5 12-14 13z' : 'M4 20C5 11 10 5 20 4c0 9-6 15-16 16z'}
-        fill={wilted ? '#c98a4b' : LEAF}
-        stroke={INK}
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-        transform={wilted ? 'rotate(18 12 12)' : undefined}
-      />
-      <path d={wilted ? 'M6 19c4-4 7-7 11-10' : 'M5 19c4-5 8-9 13-13'} fill="none" stroke={wilted ? '#8a5a3a' : '#4f8a3c'} strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function DropIcon() {
-  return (
-    <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true">
-      <path d="M6 1C4 5 1 8 1 11a5 5 0 0 0 10 0c0-3-3-6-5-10z" fill="#8fd0f0" stroke={PAPER} strokeWidth="1.4" />
-    </svg>
-  )
-}
-
-function SpeakerIcon({ muted }: { muted: boolean }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M3 8h3l4-3v10l-4-3H3z" fill={INK} />
-      {muted ? <path d="M13 7l5 6M18 7l-5 6" stroke={INK} strokeWidth="2" strokeLinecap="round" /> : <path d="M13 7c1.5 1.5 1.5 4.5 0 6M15.5 5c3 3 3 7 0 10" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />}
-    </svg>
   )
 }
 
@@ -993,7 +927,7 @@ function Sheet({ children, onClose, label, testId }: { children: ReactNode; onCl
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(91,58,30,.32)] p-3" role="dialog" aria-modal="true" aria-label={label} data-testid={testId}>
+    <div className={`fixed inset-0 z-50 flex items-center justify-center ${SCRIM} p-3`} role="dialog" aria-modal="true" aria-label={label} data-testid={testId}>
       <div className="sprout-pop max-h-[92dvh] w-full max-w-[400px] overflow-y-auto rounded-[24px] border-[3px] p-4" style={{ borderColor: INK, background: PAPER, color: INK, boxShadow: `0 6px 0 ${INK}` }}>
         {children}
       </div>
@@ -1065,7 +999,7 @@ function Tutorial({ onClose }: { onClose: () => void }) {
         {step <= 1 && picked.length > 0 && (
           <p className="mt-1 font-black tabular-nums">
             {t.start} {calc.cells.map((c, j) => `→ ${tagText(t.tags[c])} = ${calc.steps[j]}`).join(' ')}
-            {doneStep && (step === 0 ? <span style={{ color: '#2f6b4f' }}> ✓ makes {t.target}!</span> : <span style={{ color: WRONG_TEXT }}> — {diff > 0 ? `${diff} over` : `${-diff} short`}. A leaf wilts.</span>)}
+            {doneStep && (step === 0 ? <span style={{ color: GOOD_TEXT }}> ✓ makes {t.target}!</span> : <span style={{ color: WRONG_TEXT }}> — {diff > 0 ? `${diff} over` : `${-diff} short`}. A leaf wilts.</span>)}
           </p>
         )}
         {nudge && <p style={{ color: WRONG_TEXT }}>Try the glowing pots.</p>}
