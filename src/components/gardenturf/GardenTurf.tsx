@@ -24,9 +24,10 @@ import {
   type TurfMove,
   type TurfState,
 } from '@/lib/games/gardenturf/engine'
-import { chooseMove, mulberry32, type Difficulty } from '@/lib/games/gardenturf/ai'
+import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
 import { nearTiles, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
+import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
 export const RULES = [
@@ -77,16 +78,9 @@ export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
 // 모드 선택
 // ---------------------------------------------------------------------------
 
-/** 첫 화면 미리보기용 판: 보통 vs 보통 고정 시드로 14수 둔 장면(결정적). */
+/** 첫 화면 미리보기용 판: 보통 vs 보통 고정 시드 14수(상수 — 렌더 중 AI 계산 없음, demoBoards.test가 재계산과 대조). */
 function previewState(): TurfState {
-  const rng = mulberry32(11)
-  let s = initialState()
-  for (let i = 0; i < 14; i++) {
-    const m = chooseMove(s, 'normal', { rng, budgetMs: 1000 })
-    if (!m) break
-    s = applyMove(s, m)
-  }
-  return s
+  return decodeBoard(PREVIEW_BOARD)
 }
 
 function ShapeBadge({ p, size = 22 }: { p: Player; size?: number }) {
@@ -584,17 +578,12 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
   )
 }
 
-/** 첫 판 안내 그림(규칙 3번): 보통 대 보통 고정 시드로 끝까지 둔 판 — 갈린 땅 색 + 넓이 숫자, 옆에 한 줄 설명. 모듈에서 한 번만 계산. */
+/** 첫 판 안내 그림(규칙 3번): 보통 대 보통 고정 시드로 끝까지 둔 판(상수 GOAL_BOARD) — 갈린 땅 색 + 넓이 숫자, 옆에 한 줄 설명.
+ *  예전엔 여기서 AI로 56수를 동기 계산했다(≈183ms, 첫 판이 뜨는 순간 멈춤 — 리뷰 ②). 상수는 demoBoards.test가 재계산과 대조. */
 let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number] } | null = null
 function goalBoard() {
   if (goalCache) return goalCache
-  const rng = mulberry32(3)
-  let s = initialState()
-  for (let i = 0; i < 90 && !result(s).over; i++) {
-    const m = chooseMove(s, 'normal', { rng, budgetMs: 1000 })
-    if (!m) break
-    s = applyMove(s, m)
-  }
+  const s = decodeBoard(GOAL_BOARD)
   goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: result(s).score }
   return goalCache
 }
