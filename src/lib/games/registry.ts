@@ -3294,7 +3294,7 @@ export const gamePages: GamePage[] = [
   {
     slug: 'sprout-sums',
     game: 'sprout-sums',
-    title: 'Sprout Sums — Daily Number Puzzle: Find Every Vine That Makes Today’s Number',
+    title: 'Sprout Sums — Daily Number Puzzle in a Flower Bed',
     h1: 'Sprout Sums',
     metaDescription:
       'Play Sprout Sums free online: a daily number puzzle in a honeycomb flower bed. Join 3 touching pots, water flows from the start number through their tags, and find every vine that makes today’s bloom number.',
