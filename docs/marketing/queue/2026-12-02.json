@@ -1,0 +1,52 @@
+{
+  "posts": [
+    {
+      "channel": "threads",
+      "text": "Unblock에 '오늘의 정원'이 생겼어요.\n하루 한 판, 누구에게나 같은 판이 나오고 요일마다 어려워져요. 월요일 Easy, 화·수 Medium, 목·금 Hard, 주말은 Expert예요.\n며칠 이어서 풀면 연속 기록이 쌓이고, 판은 한국 시간 오전 9시에 바뀌어요.\n오늘 판은 몇 수에 푸셨어요? #퍼즐게임",
+      "url": "https://quickminigames.site/unblock?ref=threads-unblock",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/unblock-daily.jpg",
+          "alt": "Unblock 오늘의 정원 화면: 통나무와 덤불 사이에 갇힌 무당벌레, 위에 Today's garden·요일·난이도 표시"
+        }
+      ]
+    },
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "Our 2048 grew a garden. Same numbers, same scoring, but tiles now grow from seed (2) to sprout, leaf, bud and flower, and the 2048 tile is a sunflower. Back-to-back merges climb a little five-note scale. #2048 #webgames",
+      "url": "https://quickminigames.site/2048?ref=bluesky-2048",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/2048-garden-tiles.jpg",
+          "alt": "2048 on a soil-colored board: seed tiles 2 and 4, sprouts 8 and 16, leaves 64, a pink flower 512, and a Bloom chain x8 chip"
+        }
+      ]
+    },
+    {
+      "channel": "threads",
+      "text": "Falling Blocks(떨어지는 블록 줄 지우기)가 정원으로 바뀌었어요.\n판은 흙 화단이고, 블록 일곱 종류가 꽃 일곱 종류예요. 꽃마다 무늬가 달라서 색을 안 봐도 구분돼요.\n줄을 여러 개 한꺼번에, 또는 이어서 지우면 소리가 한 단계씩 올라가고 Bloom ×N이 떠요.\n게임이 끝나면 지운 줄 하나가 꽃 한 송이인 이번 판 꽃밭을 보여 줘요. 점수와 속도는 그대로예요.\n오늘은 꽃 몇 송이 피우셨어요? #퍼즐게임",
+      "url": "https://quickminigames.site/tetris?ref=threads-blocks",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/falling-blocks-result.jpg",
+          "alt": "Falling Blocks 정원 결과 화면: 흙 화단 판 위로 'New best!', 지운 줄 8개만큼 핀 꽃 8송이, '8 lines · Longest bloom ×3'"
+        }
+      ],
+      "ownerApprovedExtra": "오너 12-02 메인 채팅 직접: 첫 주 게시물 '전부승인' + '걍 지금 올리면 안되나' — 같은 채널 2건째 즉시 게시 승인"
+    },
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "Snake now has a daily mode. Today's apples land in the same spots, in the same order, for everyone, and a new set arrives at midnight UTC. Grow three flowers (8, 16 and 25 apples) and keep a streak going. #snake #webgames",
+      "url": "https://quickminigames.site/snake?ref=bluesky-snake",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/snake-daily-play.jpg",
+          "alt": "Snake daily mode on a phone: score 5, with small flowers blooming where apples were eaten; caption reads Daily #1, same apples for everyone"
+        }
+      ],
+      "ownerApprovedExtra": "오너 12-02 메인 채팅 직접: 첫 주 게시물 '전부승인' + '걍 지금 올리면 안되나' — 같은 채널 2건째 즉시 게시 승인"
+    }
+  ]
+}
