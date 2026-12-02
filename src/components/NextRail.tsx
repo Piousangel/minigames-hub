@@ -123,7 +123,8 @@ export function NextRail() {
       </Link>
     )
   }
-  const second = picks.same ? card(picks.same, 'same') : card(picks.diff, 'diff')
+  const notToday = (p: NextPick | null) => (p && p.slug !== picks.today?.slug ? p : null)
+  const second = notToday(picks.same) ? card(picks.same, 'same') : card(notToday(picks.diff), 'diff')
 
   return (
     <section ref={ref} aria-label="Next game" data-testid="next-rail" className="mt-6">

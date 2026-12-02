@@ -248,8 +248,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     setDailyBest(readDailyBest(dailyKey, today))
     setStreak(currentStreak(loadStreak(streakKey)))
     // #392 Play next '오늘 판' 링크(?daily=1)면 오늘의 정원으로 바로 연다(진행 저장 cur은 그대로 — 손 레벨로 돌아가면 이어서)
-    if (wantsDailyFromUrl(window.location.search)) openDaily(today)
-    else commit(fromLevel(p.cur))
+    // openDaily는 stateRef의 levelIndex를 '돌아갈 손 레벨'로 쓴다 — 저장된 cur을 먼저 놓아야 Levels가 0판으로 덮어쓰지 않는다(#405 리뷰 ①)
+    if (wantsDailyFromUrl(window.location.search)) {
+      stateRef.current = fromLevel(p.cur)
+      openDaily(today)
+    } else commit(fromLevel(p.cur))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
 

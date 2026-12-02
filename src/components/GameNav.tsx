@@ -58,12 +58,18 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     } catch {
       today = null
     }
-    const picks = today ? { ...base, today } : base
+    // 오늘 판 카드와 둘째 카드(same)가 같은 게임이면 그 게임을 빼고 다시 고른다(#405 리뷰 ② — 같은 카드 2장 방지)
+    let picks: NextPicks = base
+    if (today) {
+      const rest = { ...input, all: input.all.filter((s) => s !== today!.slug) }
+      const other = base.same?.slug === today.slug || base.diff?.slug === today.slug ? withNewFirst(pickNextGames(rest), rest, newSlugs(Date.now())) : base
+      picks = { ...other, today }
+    }
     const nextSlug = today?.slug ?? picks.same?.slug ?? picks.diff?.slug ?? null
     const g = nextSlug ? gamePages.find((p) => p.slug === nextSlug) : null
     const nextHref = !nextSlug ? null : today ? dailyHref(nextSlug) : `/${nextSlug}?ref=next`
-    // 오늘 판이면 덮개·시트 버튼도 그렇게 말한다('Next: Unblock · today’s puzzle') — 폰에선 레일이 접힘선 아래라 덮개가 주 경로
-    const nextTitle = g ? (today ? `${g.h1} · today’s puzzle` : g.h1) : null
+    // 오늘 판이면 덮개·시트 버튼도 그렇게 말한다('Next: Today’s Unblock' — 좁은 덮개에서 한 줄, #405 리뷰 ④). 폰에선 레일이 접힘선 아래라 덮개가 주 경로
+    const nextTitle = g ? (today ? `Today’s ${g.h1}` : g.h1) : null
     setNav({ slug, nextSlug, nextTitle, nextHref, runCount: run, picks })
   }, [slug])
 

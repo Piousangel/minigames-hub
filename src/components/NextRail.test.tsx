@@ -144,7 +144,7 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     expect(cards[0].textContent).not.toMatch(/\p{Extended_Pictographic}|★/u)
     expect(cards[0].querySelector('svg, img')).not.toBeNull() // 72px 칸: 썸네일 없으면 게임 선 아이콘
     expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/unblock?ref=next&daily=1')
-    expect(screen.getByTestId('overlay-next-game').textContent).toBe('Next: Unblock · today’s puzzle')
+    expect(screen.getByTestId('overlay-next-game').textContent).toBe('Next: Today’s Unblock')
     fireEvent.click(cards[0])
     expect(sendHit).toHaveBeenCalledWith('2048', 'next_daily')
     expect(sendHit).not.toHaveBeenCalledWith('2048', 'next_same')
@@ -170,5 +170,17 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     expect(localWrites).toHaveLength(0)
     expect(JSON.stringify(Object.entries({ ...localStorage }).sort())).toBe(before)
     expect(screen.getByTestId('next-rail-today').getAttribute('href')).toBe('/snake?ref=next&daily=1')
+  })
+
+  it('오늘 판 카드와 둘째 카드는 다른 게임 — Tetris에서 Acorn Hop이 오늘 판이면 same은 다음 후보(리뷰 ②)', () => {
+    const d = new Date().toISOString().slice(0, 10)
+    localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
+    localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
+    render(<GameNavProvider slug="tetris"><NextRail /></GameNavProvider>)
+    const cards = [...screen.getByTestId('next-rail').querySelectorAll('a')]
+    expect(cards[0].getAttribute('href')).toBe('/acorn-hop?ref=next&daily=1')
+    expect(cards).toHaveLength(2)
+    const slugs = cards.map((a) => a.getAttribute('href')!.split('?')[0])
+    expect(new Set(slugs).size).toBe(2)
   })
 })
