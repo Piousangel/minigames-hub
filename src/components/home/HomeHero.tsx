@@ -4,6 +4,8 @@ import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
+import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
+import { isNew, latestSlug } from '@/lib/newGames'
 
 /** 키아트 크기(파일 실제 픽셀). width·height 속성으로 자리를 먼저 잡아 CLS 0. */
 export const HERO_ART = {
@@ -31,6 +33,15 @@ export const HERO_ART = {
 // 티켓 세 번째 칸 'Continue'가 최근 게임 이름을 찾는 목록(slug·제목만, 약 4KB)
 const ticketGames: TicketGame[] = gamePages.map((g) => ({ slug: g.slug, title: g.h1 }))
 const dailyCount = gamePages.filter((g) => gameMeta[g.slug]?.daily).length
+// 마스트헤드 'New' 슬롯(#326): addedDate가 가장 늦은 게임. 새 게임을 등록하면 손대지 않아도 이 자리가 바뀐다.
+// registry에 없는 meta(비공개 게임)는 빼고 고른다(gameMeta 선언 순서는 유지 — 동률 규칙이 그 순서를 본다).
+const registered = new Set(gamePages.map((g) => g.slug))
+const newest = latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([slug]) => registered.has(slug))))
+const newGame: HeroNewGame | null = (() => {
+  const page = newest ? gamePages.find((g) => g.slug === newest) : undefined
+  const addedDate = newest ? gameMeta[newest]?.addedDate : undefined
+  return page && addedDate ? { slug: page.slug, title: page.h1, addedDate } : null
+})()
 
 export function HomeHero() {
   const games: TodayCardGame[] = GARDEN_SLUGS.map((slug) => ({
@@ -41,7 +52,7 @@ export function HomeHero() {
     <section className="home-hero" data-testid="home-hero" aria-labelledby="home-h1">
       <div className="home-hero__inner">
         <div className="home-hero__copy font-ui">
-          <HeroMasthead />
+          <HeroMasthead>{newGame && <HeroNewLink game={newGame} freshAtBuild={isNew(newGame.addedDate, Date.now())} />}</HeroMasthead>
           <h1 id="home-h1" className="mt-4 text-garden-ink lg:mt-7">
             <span className="block text-[18px] leading-6 font-semibold text-garden-ink-deep">Free online mini games</span>{' '}
             <span className="font-display mt-1 block text-[36px] leading-10 font-semibold tracking-[-0.02em] lg:mt-2 lg:text-[56px] lg:leading-[60px] lg:tracking-[-0.025em]">

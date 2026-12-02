@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import { gamePages } from '@/lib/games/registry'
+import { gameMeta } from '@/lib/games/gameMeta'
+import { newSlugs, NEW_WINDOW_DAYS } from '@/lib/newGames'
+import { ORIGINAL_SLUGS, pickNextGames, type PickInput } from './nextGame'
+import { withNewFirst } from './nextNew'
+
+const all = gamePages.map((g) => g.slug)
+const DEC2 = Date.parse('2026-12-02T12:00:00Z')
+const pick = (input: PickInput, now = DEC2) => withNewFirst(pickNextGames(input), input, newSlugs(now))
+
+describe('Play next 새 게임 우선(#326)', () => {
+  it('퍼즐 게임 세션 첫 추천(run 1) same = Fence Garden(같은 장르 NEW 오리지널 중 최신)', () => {
+    for (const current of ['sudoku', 'unblock', 'minesweeper', 'flow', 'overfold']) {
+      expect(pick({ current, all, exclude: [], run: 1 }).same, current).toEqual({ slug: 'fence-garden', reason: 'More Puzzle', original: true })
+    }
+  })
+
+  it('Fence Garden 자신에서는 다음 NEW 퍼즐 오리지널(Slime Slide), 최근에 한 게임은 건너뛴다', () => {
+    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1 }).same?.slug).toBe('slime-slide')
+    expect(pick({ current: 'sudoku', all, exclude: ['fence-garden'], run: 1 }).same?.slug).toBe('slime-slide')
+  })
+
+  it('run ≥ 2·NEW 없는 장르·NEW 창이 지난 뒤는 원래 결과 그대로(다른 게임 추천 순서 불변)', () => {
+    const later = DEC2 + (NEW_WINDOW_DAYS + 1) * 86_400_000
+    for (const current of all) {
+      for (const run of [2, 3, 4]) {
+        const input = { current, all, exclude: [], run }
+        expect(pick(input), `${current} run ${run}`).toEqual(pickNextGames(input))
+      }
+      const first = { current, all, exclude: [], run: 1 }
+      expect(pick(first, later), `${current} expired`).toEqual(pickNextGames(first))
+      // 같은 장르에 NEW 오리지널이 없으면(예: Classic) run 1도 그대로
+      const freshSame = newSlugs(DEC2).filter((s) => s !== current && ORIGINAL_SLUGS.has(s) && gameMeta[s]?.category === gameMeta[current]?.category)
+      if (freshSame.length === 0) expect(pick(first), `${current} no new in category`).toEqual(pickNextGames(first))
+    }
+  })
+
+  it('규칙 유지: same은 같은 장르, diff와 다르고, diff 카드는 바뀌지 않는다', () => {
+    for (const current of all) {
+      const input = { current, all, exclude: [], run: 1 }
+      const a = pickNextGames(input)
+      const b = pick(input)
+      expect(b.diff).toEqual(a.diff)
+      if (b.same) expect(gameMeta[b.same.slug].category).toBe(gameMeta[current].category)
+      if (b.same && b.diff) expect(b.same.slug).not.toBe(b.diff.slug)
+      expect(b.same?.slug).not.toBe(current)
+    }
+  })
+})
