@@ -12,7 +12,7 @@ import { renderTerrainLayer } from '@/lib/games/slime/terrainRender'
 import { paintSkyStars, paintSkyTheme, paintSkyVeil, skyStarsAnimated, slotName, themeOf } from '@/lib/games/slime/theme'
 import { backingSize, bgLayerKey, canvasDpr, createBoardLayer } from '@/lib/games/slime/canvasLayer'
 import { KO, type SlimeText } from '@/lib/games/slime/strings'
-import { bubbleY, failPointOf, guideView, hintCapsStars, shownHintLine, titleCardSpot } from '@/lib/games/slime/guide'
+import { bubbleY, failPointOf, failReason, guideView, hintCapsStars, shownHintLine, shownStars, titleCardSpot, type FailReason } from '@/lib/games/slime/guide'
 import { drawBubble, drawFailMark, drawFlowerGoal, drawGoalGlow, drawIslandFloors, drawPoisonFlower, drawSky, drawStar, drawTerrain } from '@/lib/games/slime/draw'
 import { Fx, starPath } from '@/lib/games/slime/fx'
 import { SLIME_STAGES } from '@/lib/games/slime/stages'
@@ -132,6 +132,9 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     if (initialFailStreak > 0 && lastFailLine && st0) failPt.current = failPointOf(st0, lastFailLine.map(([x, y]) => ({ x: x / 2, y: y / 2 })))
   }
   const landed = useRef<{ stars: number; total: number } | null>(null) // 판 안 성공 말풍선(착지 뒤)
+  const failWhy = useRef<FailReason | null>(null) // 마지막 실패 이유(말풍선·상태줄 한 줄, #380)
+  const redrawBtn = useRef<HTMLButtonElement>(null)
+  const hintSeenSent = useRef(false) // 이번 연속 실패에서 전체 추천 길을 실제로 그렸다고 이미 보냈는가(sl_hint_seen_s*, #380)
 
   // 카카오톡 같은 인앱 브라우저는 touch-action을 무시해 그리는 중에 화면이 스크롤되거나 당겨진다 →
   // 그리기 구역의 touchstart/touchmove를 passive:false로 취소하고, 그리는 동안 페이지 스크롤을 잠근다(스크롤 띠는 구역 밖이라 영향 없음).
@@ -261,6 +264,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       ghost.current = null // 다른 스테이지로 가면 이전 스테이지의 선을 남기지 않는다
       failStreak.current = 0
       failPt.current = null
+      hintSeenSent.current = false
     }
     activePointer.current = null
     raw.current = []
@@ -268,6 +272,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     trace.current = []
     result.current = null
     landed.current = null
+    failWhy.current = null
     resetRunFx()
     setPhase('draw')
     setMsg('')
@@ -367,14 +372,25 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         }
       })
       // 안내(#319, guide.ts): 1단계 첫 화면 = 손짓 시연, 1번 실패 = ✕ + 추천 시작점 고리, 2번 연속 실패 = 전체 추천 길 점선
+      // #380: 힌트(✕·시작점·추천 길)는 빈 판뿐 아니라 실패 결과 위와 선을 긋는 동안에도 그린다 — 실패 화면을 눌러 바로 다시 긋는 사람(#318)도
+      // 별 상한을 받기 전에 추천 길을 본다. 시연 손짓·시작 말풍선은 빈 판에서만
       const blank = phase === 'draw' && !line.current && raw.current.length === 0
+      const drawingNow = phase === 'draw' && !blank
+      const failedShown = phase === 'done' && result.current !== null && result.current.outcome !== 'nest'
+      const failAnim = failedShown && failAt.current > 0 && t - failAt.current < 2400 // 실패 ✕·말풍선 연출 중
       const triedHere = recs.current.some((r) => r.stage === stage.id) || failStreak.current > 0
-      const guide = blank ? guideView({ stageIndex: si, stage, tried: triedHere, failStreak: failStreak.current, failAt: failPt.current }) : null
+      const guideOn = blank || ((drawingNow || failedShown) && failStreak.current > 0 && !attemptsLocked)
+      const guideAll = guideOn ? guideView({ stageIndex: si, stage, tried: triedHere, failStreak: failStreak.current, failAt: failPt.current }) : null
+      const guide = guideAll && !blank ? { ...guideAll, demo: null, failMark: failAnim ? null : guideAll.failMark, bubble: failAnim || guideAll.bubble === 'intro' ? null : guideAll.bubble } : guideAll
       if (guide?.path) {
         g.save()
         g.setLineDash([2, 12])
         drawLine(g, guide.path, 'rgba(255,243,220,0.95)', 6)
         g.restore()
+        if (!hintSeenSent.current) {
+          hintSeenSent.current = true
+          sendHit(SLUG, `sl_hint_seen_s${si + 1}`) // 전체 추천 길이 실제로 화면에 그려졌다(sl_hint_s*는 failStreak 2를 센다 — 그대로 둔다)
+        }
       }
       // 지난 시도(고스트)·내 선(분필: 은은한 빛 + 선명한 선)
       if (ghost.current && phase !== 'run') drawLine(g, ghost.current, 'rgba(91,58,30,0.28)', 5)
@@ -457,7 +473,17 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       }
       if (guide?.bubble) {
         const intro = tx.stageBubble[stage.id] ?? (stage.bouncyLines ? tx.jellyBubble : tx.startBubble)
-        drawBubble(g, guide.bubble === 'intro' ? intro : guide.bubble === 'hint1' ? tx.hint1Bubble : tx.hintBubble, BOARD_W / 2, bubbleY(stage))
+        const rd = redrawBtn.current
+        if (failedShown && rd) {
+          // 실패 화면엔 오른쪽 위에 Redraw 버튼이 있다 → 말풍선을 버튼 왼쪽에 붙이고, 1차 힌트는 짧은 문구(#380)
+          const text = guide.bubble === 'hint1' ? tx.hint1BubbleShort : tx.hintBubble
+          const room = (rd.offsetLeft * BOARD_W) / w - 14
+          g.save()
+          g.font = '700 15px sans-serif'
+          const bw = Math.min(room, g.measureText(text).width + 28)
+          g.restore()
+          drawBubble(g, text, 8 + bw / 2, bubbleY(stage), room)
+        } else drawBubble(g, guide.bubble === 'intro' ? intro : guide.bubble === 'hint1' ? tx.hint1Bubble : tx.hintBubble, BOARD_W / 2, bubbleY(stage))
       }
       // 착지 성공: 판 안 위쪽 말풍선(판 아래 상태줄은 첫 화면 밖일 수 있다)
       if (phase === 'done' && landed.current) drawBubble(g, tx.landedBubble(landed.current.stars, landed.current.total), BOARD_W / 2, bubbleY(stage))
@@ -484,7 +510,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         sp = clampPt(sp) // 보드 밖으로 떨어져도 어지러운 얼굴과 ✕가 보이게 가장자리에 남긴다
         if (failAt.current && t - failAt.current < 2400) {
           drawFailMark(g, { x: sp.x, y: sp.y + 4 }, (t - failAt.current) / 1000)
-          drawBubble(g, tx.failBubble[result.current?.outcome ?? 'fell'], Math.max(80, Math.min(BOARD_W - 80, sp.x)), Math.max(30, sp.y - 54), 200)
+          drawBubble(g, tx.failBubble[failWhy.current ?? 'fell'], Math.max(80, Math.min(BOARD_W - 80, sp.x)), Math.max(30, sp.y - 54), 200)
         }
       }
       if (phase === 'run') {
@@ -585,7 +611,8 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         fx.current.confetti(stage.nest.x, stage.nest.y - 10, 48)
         fx.current.stars(stage.nest.x, stage.nest.y - 10, 10)
         fx.current.ring(stage.nest.x, stage.nest.y, '#ffd86b', 72, 0.75)
-        fx.current.text(stage.nest.x, stage.nest.y - 46, r.acorns === 3 ? tx.perfect : tx.win, '#ffe27a', 24, 1.3)
+        // 힌트 시도는 별 상한(2)이라 'Perfect!'를 띄우지 않는다(#380: 판 위 별 표기 = 실제 상한)
+        fx.current.text(stage.nest.x, stage.nest.y - 46, shownStars(r.acorns, hintCapsStars(failStreak.current), HINT_STAR_CAP) === 3 ? tx.perfect : tx.win, '#ffe27a', 24, 1.3)
         if (typeof navigator !== 'undefined') navigator.vibrate?.([20, 40, 30])
       } else {
         failAt.current = now
@@ -603,16 +630,20 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       const ink = line.current ? polyLength(line.current) : 0
       recs.current.push({ stage: stage.id, outcome: r.outcome, acorns: r.acorns, ink: Math.round(ink), pts: (line.current ?? []).map((p) => [Math.round(p.x * 2), Math.round(p.y * 2)]), ms: Math.round(performance.now() - downAt.current) })
       const inkBonus = Math.round((100 * (stage.ink - ink)) / stage.ink)
-      // 힌트가 보인 시도는 점수 계산에서 별 상한 2(표시 별은 실제 개수, 점수는 attemptScore와 같게)
+      // 힌트가 보인 시도는 점수 계산에서 별 상한 2(점수는 attemptScore와 같게). 판 위 별 표기도 상한에 맞춘다(#380 — 예전엔
+      // 판에 '3/3 stars · Perfect!', 아래 줄에 'capped at 2'가 같이 떠 서로 달랐다). 저장·제출하는 별 개수(onAttempt)는 그대로 실제 개수
       const capped = hintCapsStars(failStreak.current) // 전체 추천 길을 본 시도만(1차 힌트는 아님)
-      const starPts = (capped ? Math.min(r.acorns, HINT_STAR_CAP) : r.acorns) * 100
-      // 힌트로 깬 판은 별 점수 상한을 화면에서 설명한다(점수식은 그대로 — '⭐⭐⭐인데 200'이 계산 실수로 보이지 않게, #318)
-      setMsg(r.outcome === 'nest' ? tx.scoreLine(r.acorns, starPts, inkBonus, starPts + inkBonus) + (capped ? tx.hintCap(HINT_STAR_CAP) : '') : tx.outcome[r.outcome])
+      const stars = shownStars(r.acorns, capped, HINT_STAR_CAP)
+      const starPts = stars * 100
+      failWhy.current = failReason(stage, r.outcome, trace.current, line.current ?? [])
+      const why = failWhy.current
+      setMsg(r.outcome === 'nest' ? tx.scoreLine(stars, starPts, inkBonus, starPts + inkBonus) + (capped ? tx.hintCap(HINT_STAR_CAP) : '') : why === 'ink' && stage.bouncyLines ? tx.failLineJellyInk : tx.failLine[why ?? 'fell'])
       sendHit(SLUG, r.outcome === 'nest' ? `sl_win_s${si + 1}` : `sl_f_${r.outcome}_s${si + 1}`)
       if (r.outcome === 'nest') {
-        landed.current = { stars: r.acorns, total: starPts + inkBonus }
+        landed.current = { stars, total: starPts + inkBonus }
         failStreak.current = 0
         failPt.current = null
+        hintSeenSent.current = false
       } else {
         failPt.current = clampPt(last)
         failStreak.current += 1
@@ -624,7 +655,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [w, stage, phase, play, si, tx, SLUG, setPhase])
+  }, [w, stage, phase, play, si, tx, SLUG, setPhase, attemptsLocked])
 
   const pt = (e: React.PointerEvent): Pt => {
     const r = canvas.current!.getBoundingClientRect()
@@ -814,6 +845,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
               reset()
             }}
             data-testid="slime-redraw"
+            ref={redrawBtn}
           >
             <span aria-hidden="true">↺</span>
             {tx.retry}
