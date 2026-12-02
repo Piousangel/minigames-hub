@@ -144,6 +144,7 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     expect(cards[0].textContent).not.toMatch(/\p{Extended_Pictographic}|★/u)
     expect(cards[0].querySelector('svg, img')).not.toBeNull() // 72px 칸: 썸네일 없으면 게임 선 아이콘
     expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/unblock?ref=next&daily=1')
+    expect(screen.getByTestId('overlay-next-game').textContent).toBe('Next: Unblock · today’s puzzle')
     fireEvent.click(cards[0])
     expect(sendHit).toHaveBeenCalledWith('2048', 'next_daily')
     expect(sendHit).not.toHaveBeenCalledWith('2048', 'next_same')

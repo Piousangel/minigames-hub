@@ -62,7 +62,9 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     const nextSlug = today?.slug ?? picks.same?.slug ?? picks.diff?.slug ?? null
     const g = nextSlug ? gamePages.find((p) => p.slug === nextSlug) : null
     const nextHref = !nextSlug ? null : today ? dailyHref(nextSlug) : `/${nextSlug}?ref=next`
-    setNav({ slug, nextSlug, nextTitle: g?.h1 ?? null, nextHref, runCount: run, picks })
+    // 오늘 판이면 덮개·시트 버튼도 그렇게 말한다('Next: Unblock · today’s puzzle') — 폰에선 레일이 접힘선 아래라 덮개가 주 경로
+    const nextTitle = g ? (today ? `${g.h1} · today’s puzzle` : g.h1) : null
+    setNav({ slug, nextSlug, nextTitle, nextHref, runCount: run, picks })
   }, [slug])
 
   return <Ctx.Provider value={nav}>{children}</Ctx.Provider>
