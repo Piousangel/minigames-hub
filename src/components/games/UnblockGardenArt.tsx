@@ -204,16 +204,19 @@ export function GardenBed({ grid, exitRow }: { grid: number; exitRow: number }) 
 }
 
 /** 출구 밖 정원 문: 문기둥 둘 + 바깥으로 열린 문짝 + 깜빡이는 길 표시. */
-export function GardenGate({ pulse }: { pulse: boolean }) {
+/** `arrow` false = 경로 끝 엔딩(#361): '더 있다'는 빨간 화살표를 숨긴다(문은 그대로). */
+export function GardenGate({ pulse, arrow = true }: { pulse: boolean; arrow?: boolean }) {
   return (
     <svg aria-hidden="true" data-art="gate" viewBox="0 0 24 64" className="block h-full w-full overflow-visible">
       <path d="M3 9l17-7v14L3 20z" fill="#e2b27a" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M8 7v11M13 5v11M17 3.5v11" stroke="#a8693a" strokeWidth="1.4" />
       <rect x="0" y="0" width="6" height="14" rx="1.5" fill="#8a5a33" stroke={INK} strokeWidth="1.5" />
       <rect x="0" y="50" width="6" height="14" rx="1.5" fill="#8a5a33" stroke={INK} strokeWidth="1.5" />
-      <g className={pulse ? 'anim-pulse' : ''} style={{ transformOrigin: '14px 32px' }}>
-        <path d="M9 25l7 7-7 7" fill="none" stroke="#d93a32" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      {arrow && (
+        <g className={pulse ? 'anim-pulse' : ''} style={{ transformOrigin: '14px 32px' }} data-gate-arrow="">
+          <path d="M9 25l7 7-7 7" fill="none" stroke="#d93a32" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </svg>
   )
 }

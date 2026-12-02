@@ -6,14 +6,18 @@ import {
   EXIT_ROW,
   LEVELS,
   LEVEL_PAR,
+  RECOMMENDED_PATH,
   type Block,
   type State,
   bloomRating,
   fromLevel,
   gardenMap,
+  isPathEnd,
   isSolved,
   maxSlide,
+  nextOnPath,
   pieceKind,
+  prevOnPath,
   slide,
 } from '@/lib/games/unblock/engine'
 import {
@@ -342,11 +346,14 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     else if (cur) openLevel(cur.levelIndex)
   }, [openDaily, openLevel])
 
-  /** 손 레벨: 다음 레벨. 오늘의 정원: 하던 손 레벨로 돌아간다. */
+  /** 손 레벨: 추천 경로의 다음 판(#361 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
   const nextLevel = useCallback(() => {
     const cur = stateRef.current
     if (modeRef.current === 'daily') openLevel(cur?.levelIndex ?? 0)
-    else openLevel((cur?.levelIndex ?? 0) + 1)
+    else {
+      const next = nextOnPath(cur?.levelIndex ?? 0)
+      if (next != null) openLevel(next)
+    }
   }, [openLevel])
 
   // 덮개가 뜨면 핀 꽃 수만큼 한 음씩 오르는 소리(표시 전용 — 점수·저장과 무관).
@@ -536,7 +543,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   }, [streak])
 
   // 카운트다운은 오늘의 정원 결과 덮개·오늘 이미 푼 날의 안내 칸에서만 돈다(플레이 중 매초 다시 그리지 않게).
-  const countdown = useCountdown((mode === 'daily' && state?.status === 'won') || (mode === 'levels' && dailyBest != null))
+  const countdown = useCountdown(
+    (mode === 'daily' && state?.status === 'won') ||
+      (mode === 'levels' && (dailyBest != null || (state?.status === 'won' && isPathEnd(state.levelIndex)))),
+  )
 
   // -- render ----------------------------------------------------------------
 
@@ -558,6 +568,13 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const todayPar = dailyDate ? dailyPar(dailyDate) : 0
   const todayRating = dailyBest != null ? bloomRating(dailyBest, todayPar) : 0
   const won = state.status === 'won'
+  // #361: 추천 경로 끝(27번 Last Stand)을 깨면 1판으로 돌지 않고 엔딩 — 오늘의 정원으로 잇는다.
+  const ending = !isDaily && won && isPathEnd(idx)
+  // 혹평 1차: 'All cleared!' 아래 '4 of 35'는 모순 — 엔딩은 경로(26판) 기준으로 세고, 경로를 다 깼을 때만 All cleared.
+  const pathSolved = RECOMMENDED_PATH.filter((i) => best[i] != null).length
+  const pathDone = pathSolved === RECOMMENDED_PATH.length
+  const prevIdx = isDaily ? null : prevOnPath(idx)
+  const nextIdx = isDaily ? null : nextOnPath(idx)
   const beatPar = won && state.moves <= par
   const rating = won ? bloomRating(state.moves, par) : 0
   const map = gardenMap(best)
@@ -572,7 +589,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         ? won
           ? 'Today’s garden is done — a new one grows at midnight UTC.'
           : 'Today’s garden: the same puzzle for everyone, new every day. Mondays are gentle, weekends are tough.'
-        : won
+        : ending
+          ? 'Bomi delivered every letter on the path! Come back for a new garden every day.'
+          : won
           ? 'Bomi is out with the post! Pick the next level to keep going.'
           : 'Help Bomi the bee out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
     </span>
@@ -632,7 +651,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           onChange={(e) => openLevel(Number(e.target.value))}
           data-testid="level-select"
           // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한.
-          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 27판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
+          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 35판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
           // 판 고르기 줄은 사이트 웹 글꼴(font-ui)로 — 시스템 글꼴이면 리눅스(CI·안드로이드 일부)에서 글 폭이 15% 넓어져 다시 잘렸다.
           // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
           // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
@@ -640,7 +659,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         >
           {LEVELS.map((lv, i) => (
             <option key={lv.id} value={i}>
-              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 27판 모두 칸 안에 다 보인다 */}
+              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 35판 모두 칸 안에 다 보인다 */}
               {i + 1}. {lv.name}
               {best[i] != null ? ' ✓' : ''}
             </option>
@@ -795,7 +814,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           <GameOverlay
             show={won && overlayShown}
             variant="win"
-            title={isDaily ? (beatPar ? 'Perfect garden!' : 'Daily garden cleared!') : beatPar ? 'Perfect escape!' : 'Escaped!'}
+            title={isDaily ? (beatPar ? 'Perfect garden!' : 'Daily garden cleared!') : ending ? (pathDone ? 'All cleared!' : 'End of the path!') : beatPar ? 'Perfect escape!' : 'Escaped!'}
             testId="game-over"
             tone="cozy"
             compact
@@ -854,6 +873,27 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                   </GameButton>
                 )}
               </div>
+            ) : ending ? (
+              // #361 엔딩: 경로 끝. 다음 판 대신 오늘의 정원(안 했으면 강조) + 다음 정원까지 카운트다운.
+              <div className="flex flex-col items-center gap-1.5 text-sm" data-testid="all-cleared">
+                <p className="text-[#3a2410]" data-testid="path-progress">
+                  Garden path: <span className="font-bold">{pathSolved}</span> of {RECOMMENDED_PATH.length} levels solved
+                </p>
+                <p className="text-[#7a5230]">
+                  {pathDone ? 'Every level on the path is done — new garden daily.' : 'Pick any unsolved level from the menu, or try today’s garden.'}
+                </p>
+                <GameButton variant={dailyBest != null ? 'ghost' : 'accent'} onClick={() => openDaily()} data-testid="ending-daily">
+                  <span className="inline-flex items-center gap-1.5">
+                    {dailyBest != null ? 'Replay today’s garden' : 'Play today’s garden'} <Chevron dir="right" />
+                  </span>
+                </GameButton>
+                <p className="text-[#7a5230]">
+                  Next daily garden in{' '}
+                  <span className="font-semibold tabular-nums" data-testid="ending-countdown">
+                    {countdown || '--:--:--'}
+                  </span>
+                </p>
+              </div>
             ) : (
               <GameButton onClick={nextLevel} data-testid="next-level">
                 <span className="inline-flex items-center gap-1.5">
@@ -870,7 +910,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           style={{ top: pct(EXIT_ROW), height: pct(1), right: 0 }}
           aria-hidden="true"
         >
-          <GardenGate pulse={!reduced && !won} />
+          <GardenGate pulse={!reduced && !won} arrow={!ending} />
         </div>
       </div>
 
@@ -882,12 +922,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </GameButton>
         {!isDaily && (
           <>
-            <GameButton variant="ghost" onClick={() => openLevel(idx - 1)} disabled={idx === 0}>
+            <GameButton variant="ghost" onClick={() => prevIdx != null && openLevel(prevIdx)} disabled={prevIdx == null} data-testid="prev">
               <span className="inline-flex items-center gap-1.5">
                 <Chevron dir="left" /> Prev
               </span>
             </GameButton>
-            <GameButton onClick={nextLevel}>
+            <GameButton onClick={nextLevel} disabled={nextIdx == null} data-testid="next">
               <span className="inline-flex items-center gap-1.5">
                 Next <Chevron dir="right" />
               </span>
@@ -937,6 +977,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </section>
       )}
 
+      {/* #361: 판은 35개(새 판 8개가 index 27~34). 칸 배치는 9열 그대로(4줄째 8칸) — 경로 순 재배치는 #366 */}
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
       {!isDaily && (
       <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-4" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>
