@@ -69,8 +69,8 @@ describe('SproutSums 화면', () => {
 
   it('시범 판(/tools ?trial): 결과에 연속·공유 없이 다른 연습 판으로', () => {
     mount('?trial', true)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 1 of 6')
-    for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 1/6')
+    for (const cells of [[0, 3, 4], [1, 5, 8], [2, 5, 9]]) tap(cells)
     act(() => {
       vi.advanceTimersByTime(2000)
     })
@@ -78,7 +78,7 @@ describe('SproutSums 화면', () => {
     expect(screen.queryByTestId('sprout-result-streak')).toBeNull()
     fireEvent.click(screen.getByTestId('sprout-replay'))
     // 다시 하기 = 다른 연습 판(같은 판 반복 금지)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 2 of 6')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 2/6')
     expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Easy · 2 to find · 2 left')
     expect(localStorage.getItem(DAILY_KEY)).toBeNull()
   })
@@ -106,14 +106,14 @@ describe('SproutSums 화면', () => {
 
   it('4조 지적: 시범 판이 여러 개 — 다음 시범 판은 다른 화단이다', () => {
     mount('?trial', true)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 1 of 6')
-    for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 1/6')
+    for (const cells of [[0, 3, 4], [1, 5, 8], [2, 5, 9]]) tap(cells)
     act(() => {
       vi.advanceTimersByTime(2000)
     })
     const firstTag = screen.getByTestId('sprout-pot-0').textContent
     fireEvent.click(screen.getByTestId('sprout-replay'))
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 2 of 6')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 2/6')
     expect(screen.getByTestId('sprout-pot-0').textContent).not.toBe(firstTag)
   })
 

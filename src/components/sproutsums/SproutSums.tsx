@@ -34,6 +34,7 @@ import {
   type Try,
 } from '@/lib/games/sproutsums/play'
 import { recordDoneInBrowser } from '@/lib/daily/result'
+import { TOKENS, pathColor, potVisual, type VisualState } from './visual'
 import { formatHMS, nextEditionLabel } from '@/lib/daily/countdown'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak } from '@/lib/dailyStreak'
 import { todayUTC } from '@/lib/dailyDate'
@@ -56,11 +57,9 @@ const INK_SOFT = '#7a5636'
 const PAPER = '#fffaf0'
 const BED = '#f6ead2'
 const LEAF = '#7cc26a'
-const LEAF_DEEP = '#3f7d30'
 const BLOOM = INK_DEEP
 const WRONG = '#b5452b'
 const WRONG_TEXT = '#9a4a24'
-const MISS_COLORS = ['#5f7f2e', '#c98a2e', '#a8584a', '#7a5636'] as const
 const MISS_LETTERS = ['A', 'B', 'C', 'D'] as const
 
 /** 화단 기하(판 너비 = 100 단위). 가운데 줄 4칸이 너비를 채운다. 벌집 세로 간격 = √3/2 × 칸 너비. */
@@ -183,7 +182,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
     if (!choice || !date) return null
     if (choice.trial) {
       const t = TRIAL_BOARDS[trialIdx % TRIAL_BOARDS.length]
-      return { board: parseBoard(t.board), k: t.k, label: `Sprout Sums · practice ${(trialIdx % TRIAL_BOARDS.length) + 1} of ${TRIAL_BOARDS.length}`, difficulty: kDifficulty(t.k) }
+      return { board: parseBoard(t.board), k: t.k, label: `Sprout Sums · practice ${(trialIdx % TRIAL_BOARDS.length) + 1}/${TRIAL_BOARDS.length}`, difficulty: kDifficulty(t.k) }
     }
     return {
       board: dailyBoard(date),
@@ -407,7 +406,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const calc = partialSteps(board.start, board.tags, sel)
   const judged = sel.length === 3 && last ? (last.kind === 'found' ? 'right' : last.kind === 'not-vine' || last.kind === 'again' ? 'picked' : 'wrong') : 'picked'
   const potState = (i: number): PotState => {
-    if (sel.includes(i)) return judged === 'wrong' && progress.found.some((v) => VINES[v].includes(i)) ? 'found' : judged
+    if (sel.includes(i)) return judged
     if (progress.found.some((v) => VINES[v].includes(i))) return 'found'
     return 'idle'
   }
@@ -652,46 +651,30 @@ function Frame({ children }: { children: ReactNode }) {
 
 /** 화분 스프라이트(#402 생성, 시안 A 화풍 — 글자 0, 배경 투명). 고름·놓친 덩굴 강조는 코드(들어 올림·외곽선). */
 const ART = '/art/sprout-sums/'
-const POT_SPRITE: Record<PotState, string> = {
-  idle: 'sprout-pot-base',
-  picked: 'sprout-pot-base',
-  wrong: 'sprout-pot-base', // 오답은 잠깐만 표시 — 화분은 다른 덩굴에 다시 쓸 수 있으니 마른 화분으로 바꾸지 않는다
-  wrongFound: 'sprout-pot-found',
-  right: 'sprout-pot-found',
-  found: 'sprout-pot-found',
-}
 const outline = (c: string, w: number) => `drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c}) drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c})`
 
-function Pot({ tag, state, small, ring, hint, dim }: { tag: Tag; state: PotState; sprouted?: boolean; small?: boolean; ring?: string; hint?: boolean; dim?: boolean }) {
-  const w = small ? 2 : 3
-  // 고름: 크림 고리 + 흙색 바깥선(주황 화분 위에서도 보이게), 오답: 짙은 적갈색 선(잠깐), 정답: 초록 선, 이웃 힌트: 크림 고리만
-  const filter = ring
-    ? outline(ring, w)
-    : state === 'picked'
-      ? `${outline('#f2c14e', w)} ${outline(INK, 1.5)}`
-      : state === 'wrong'
-        ? `grayscale(.7) brightness(1.05) ${outline('#b8463a', w)}`
-        : state === 'right'
-          ? outline(LEAF_DEEP, w)
-          : hint
-            ? outline('#fff4dc', 2)
-            : undefined
+/** 화분 하나 — 모양·색은 potVisual(state) 한 곳에서만 정한다(visual.ts 범례 표). 배지는 Bed가 맨 위 층에 그린다. */
+function Pot({ tag, vs, small }: { tag: Tag; vs: VisualState; small?: boolean }) {
+  const v = potVisual(vs)
+  const w = small ? 2 : (v.ring?.width ?? 0)
+  const filter = [v.gray ? 'grayscale(.7) brightness(1.05)' : '', v.ring ? outline(v.ring.color, small ? Math.min(2, w) : w) : '', v.outer ? outline(TOKENS.ink, 1.5) : ''].filter(Boolean).join(' ')
   return (
     <span
-      className={`relative block h-full w-full transition-[transform,opacity] ${state === 'picked' ? '-translate-y-[6px]' : ''}`}
-      style={{ opacity: dim ? 0.72 : 1 }}
+      className={`relative block h-full w-full transition-[transform,opacity] ${v.lift ? '-translate-y-[6px]' : ''}`}
+      style={{ opacity: v.faded ? 0.72 : 1 }}
+      data-visual={vs}
     >
-      {/* 바닥 그늘(흙색 20%) → 화분 그림 → 꽂힌 씨앗 꼬리표(앞면) → 배지 */}
       {!small && <span className="absolute bottom-[3%] left-1/2 h-[12%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: INK, opacity: 0.18 }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${ART}${POT_SPRITE[state]}.webp`}
+        src={`${ART}${v.sprite}.webp`}
         alt=""
         draggable={false}
         className="pointer-events-none absolute inset-x-0 top-[2%] h-[92%] w-full select-none object-contain"
         style={filter ? { filter } : undefined}
       />
       <span
+        data-tag
         className={`absolute inset-x-[20%] top-[50%] flex h-[33%] -rotate-2 items-center justify-center rounded-[9px] border-2 font-black leading-none tabular-nums ${small ? 'text-[13px] border-[1.5px]' : 'text-[clamp(23px,6.6vw,28px)]'}`}
         style={{ borderColor: INK, background: PAPER, color: INK_DEEP }}
       >
@@ -765,10 +748,7 @@ function VinePath({ cells, color, width, dashed, gapOnly, arrows }: { cells: rea
   return <g>{segs}</g>
 }
 
-const WRONG_EDGE = '#8a2a1a'
-const SEL_COLOR: Record<string, string> = { picked: INK, wrong: WRONG_EDGE, right: LEAF_DEEP }
-
-/** 화단(화분 10개 + 덩굴). 손 입력은 부모가 붙인다. small = 튜토리얼 미리보기(누를 수 없음). */
+/** 화단(화분 10개 + 덩굴). 화분 모양은 potVisual(visual.ts) 한 곳. small = 튜토리얼 미니 화단. */
 function Bed({
   board,
   sel,
@@ -791,7 +771,7 @@ function Bed({
   potState: (i: number) => PotState
   small?: boolean
   potProps?: (i: number) => Record<string, unknown>
-  /** 튜토리얼: 눌러야 할 화분(금색 점선 고리) */
+  /** 튜토리얼: 눌러야 할 화분(금빛 숨쉬기) */
   guide?: readonly number[]
   /** 튜토리얼: 작은 화단을 누를 수 있게 */
   onTap?: (i: number) => void
@@ -800,21 +780,22 @@ function Bed({
   // 이웃 힌트: 1~2개 고른 동안, 고른 화분과 맞닿은 칸만 밝히고 나머지는 살짝 흐리게
   const selecting = !small && sel.length > 0 && sel.length < 3
   const near = new Set(selecting ? sel.flatMap((k) => ADJ[k]).filter((k) => !sel.includes(k)) : [])
+  const missVine = focus !== null && missing[focus] !== undefined ? VINES[missing[focus]] : null
+  const vsOf = (i: number): VisualState => {
+    const st = potState(i)
+    if (st === 'picked' || st === 'right' || st === 'wrong') return st
+    if (st === 'wrongFound') return 'wrong'
+    if (missVine?.includes(i)) return 'missed'
+    if (st === 'found') return 'found'
+    if (small) return guide.includes(i) ? 'reachable' : 'idle'
+    if (selecting) return near.has(i) ? 'reachable' : 'faded'
+    return 'idle'
+  }
+  const selPath = selTone === 'right' ? 'right' : selTone === 'wrong' ? 'wrong' : 'picked'
   return (
     <div className="relative w-full" style={{ aspectRatio: `100 / ${BED_H}` }}>
-      {/* 덩굴은 화분 아래 층: 화분 사이 틈으로 보이고 꼬리표 글자·배지를 가리지 않는다 */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 100 ${BED_H}`} aria-hidden="true">
-        {missing.map((v, i) => (
-          <VinePath key={`m${v}`} cells={VINES[v]} color={MISS_COLORS[i % MISS_COLORS.length]} dashed width={3} />
-        ))}
-        {found.map((v) => (
-          <VinePath key={`f${v}`} cells={VINES[v]} color={LEAF_DEEP} width={3.4} />
-        ))}
-      </svg>
       {board.tags.map((t, i) => {
         const c = potCenter(i)
-        const sprouted = found.some((v) => VINES[v].includes(i))
-        const ring = focus !== null && missing[focus] !== undefined && VINES[missing[focus]].includes(i) ? MISS_COLORS[focus % MISS_COLORS.length] : undefined
         const style = { left: `${c.x}%`, top: `${(c.y / BED_H) * 100}%`, width: `${HEX_W}%`, aspectRatio: '1 / 1.1547' }
         return small ? (
           <button
@@ -828,12 +809,12 @@ function Bed({
             data-testid={`sprout-tut-pot-${i}`}
           >
             <span className={`block h-full w-full ${guide.includes(i) ? 'sprout-guide' : ''}`}>
-              <Pot tag={t} state={potState(i)} sprouted={false} small hint={guide.includes(i)} />
+              <Pot tag={t} vs={vsOf(i)} small />
             </span>
           </button>
         ) : (
           <button key={i} type="button" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-4 focus-visible:ring-[#3f7d30]" style={style} {...potProps?.(i)}>
-            <Pot tag={t} state={potState(i)} sprouted={sprouted} ring={ring} hint={near.has(i)} dim={selecting && !near.has(i) && !sel.includes(i)} />
+            <Pot tag={t} vs={vsOf(i)} />
           </button>
         )
       })}
@@ -841,31 +822,28 @@ function Bed({
       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 100 ${BED_H}`} aria-hidden="true">
         <defs>
           <marker id="sprout-arrow" viewBox="0 0 6 6" refX="1" refY="3" markerWidth="2.6" markerHeight="2.6" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M0,0 L6,3 L0,6 z" fill={INK} />
+            <path d="M0,0 L6,3 L0,6 z" fill={TOKENS.ink} />
           </marker>
         </defs>
-        {sel.length >= 2 && <VinePath cells={sel} color={SEL_COLOR[selTone] ?? SEL_COLOR.picked} width={small ? 4 : 3.2} gapOnly arrows />}
-        {missing.map((v, mi) => (focus === mi ? <VinePath key={`mt${v}`} cells={VINES[v]} color={MISS_COLORS[mi % MISS_COLORS.length]} width={4.4} gapOnly arrows /> : null))}
+        {sel.length >= 2 && <VinePath cells={sel} color={pathColor(selPath)} width={small ? 4 : 3.2} gapOnly arrows />}
+        {missVine && <VinePath cells={missVine} color={pathColor('missed')} width={4} gapOnly arrows />}
       </svg>
-      {/* 배지는 맨 위 층(덩굴 그림·선에 가리지 않게): 고름 = 계산 순서 1·2·3, 놓친 덩굴 = A·B·C */}
+      {/* 배지 = 모양 부호(맨 위 층, 자기 화분 흙 위 왼쪽 — 자기·이웃 꼬리표 숫자와 겹치지 않게, 캡처 검사): 고름 1·2·3(물 순서) · 맞힘 ✓ · 틀림 ✕ · 놓친 덩굴 A·B·C */}
       {board.tags.map((_, i) => {
-        const badges = order.includes(i)
-          ? [{ n: String(order.indexOf(i) + 1), color: SEL_COLOR[selTone] ?? SEL_COLOR.picked }]
-          : missing.flatMap((v, mi) => ((focus === null || focus === mi) && VINES[v].includes(i) ? [{ n: MISS_LETTERS[mi % MISS_LETTERS.length], color: MISS_COLORS[mi % MISS_COLORS.length] }] : []))
-        if (!badges.length) return null
+        const vs = vsOf(i)
+        const look = potVisual(vs).badge
+        if (!look) return null
+        const text = look.shape === 'number' ? String(order.indexOf(i) + 1) : look.shape === 'check' ? '✓' : look.shape === 'cross' ? '✕' : MISS_LETTERS[(focus ?? 0) % MISS_LETTERS.length]
         const c = potCenter(i)
         return (
           <span
             key={`b${i}`}
-            className="pointer-events-none absolute flex gap-0.5"
-            style={{ left: `${c.x + HEX_W * 0.3}%`, top: `${((c.y - HEX_H * 0.56) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)' }}
+            data-badge
+            className={`pointer-events-none absolute grid place-items-center rounded-full border-2 font-black shadow-[0_0_0_2px_#fffaf0] ${small ? 'h-[16px] w-[16px] text-[9px]' : 'h-[23px] w-[23px] text-[12px]'}`}
+            style={{ left: `${c.x - HEX_W * 0.2}%`, top: `${((c.y - HEX_H * 0.26) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)', background: look.bg, color: look.fg, borderColor: TOKENS.ink }}
             aria-hidden="true"
           >
-            {badges.map((b) => (
-              <span key={b.n} className={`grid place-items-center rounded-full border-2 font-black text-white shadow-[0_0_0_2px_#fffaf0] ${small ? 'h-[16px] w-[16px] text-[9px]' : 'h-[23px] w-[23px] text-[12px]'}`} style={{ background: b.color, borderColor: INK }}>
-                {b.n}
-              </span>
-            ))}
+            {text}
           </span>
         )
       })}
@@ -931,7 +909,7 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
               <span className="order-last ml-auto pl-1 text-[13px] font-extrabold" style={{ color: INK_SOFT }} aria-hidden="true">
                 {focus === i ? '▾' : '▸'}
               </span>
-            <span className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[12px] text-white" style={{ background: MISS_COLORS[i % MISS_COLORS.length], borderColor: INK }}>
+            <span className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[12px] text-white" style={{ background: TOKENS.ink, borderColor: INK }}>
               {MISS_LETTERS[i % MISS_LETTERS.length]}
             </span>
             <span className="ml-1">{board.start}</span>

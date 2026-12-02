@@ -88,7 +88,7 @@ describe('공유 글(칸 위치 없음)', () => {
 describe('풀 밖 시범 판(답 유출 방지)', () => {
   it('시범 판·튜토리얼 판 모두 풀 364판에 없고 관문(K=3)을 통과하며, 서로 다른 판이다', () => {
     expect(TRIAL_BOARDS.length).toBeGreaterThanOrEqual(5)
-    expect(TRIAL_BOARDS[0].board).toBe(TRIAL_BOARD)
+    expect(TRIAL_BOARDS.map((t) => t.board)).toContain(TRIAL_BOARD)
     expect(new Set(TRIAL_BOARDS.map((b) => parseBoard(b.board).tags.map((t) => t.op + t.n).join())).size).toBe(TRIAL_BOARDS.length)
     for (const b of TRIAL_BOARDS) {
       expect(DAILY_POOL).not.toContain(b.board)
@@ -119,6 +119,16 @@ describe('연습 판 여러 개(4조 [상]: 다시 하면 같은 판)', () => {
       expect([t.board, gradeBoard(parseBoard(t.board), t.k)]).toEqual([t.board, null])
     }
     expect(new Set(TRIAL_BOARDS.map((t) => t.k))).toEqual(new Set([2, 3, 4]))
+  })
+})
+
+describe('첫 연습 판은 쉬운 판(D-1203-02 3)', () => {
+  it('× ÷ 꼬리표 2개 이하, 정답끼리 함께 쓰는 화분 1개 이하', () => {
+    const b = parseBoard(TRIAL_BOARDS[0].board)
+    expect(b.tags.filter((t) => t.op === 'x' || t.op === '/').length).toBeLessThanOrEqual(2)
+    const count = new Map<number, number>()
+    for (const v of solve(b)) for (const c of VINES[v]) count.set(c, (count.get(c) ?? 0) + 1)
+    expect([...count.values()].filter((n) => n > 1).length).toBeLessThanOrEqual(1)
   })
 })
 

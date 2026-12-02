@@ -1,0 +1,12 @@
+1366-01.png — First visit: the how-to-play card opens with a small example garden.
+1366-02.png — Tapped the 3 glowing example pots — it shows the sum and that it makes the target.
+1366-03.png — Step 2: tapped 2 of the 3 pots of a wrong example — numbers show the water order.
+1366-04.png — Step 3: short rules summary, then "Start planting".
+1366-05.png — The practice garden (not today’s daily) before any tap.
+1366-06.png — Tapped 2 touching pots — touching neighbours stay bright, others fade.
+1366-07.png — Tapped a 3rd pot — this vine makes the target (found).
+1366-08.png — Tried a wrong vine — it lands near the target and a leaf wilts.
+1366-09.png — Found every vine (with 1 miss) — result card.
+1366-10.png — Next practice garden: 3 wrong vines in a row — out of leaves; missed vine A is shown on the bed.
+1366-11.png — Tapped "B" in the list — the bed now shows missed vine B.
+1366-12.png — Opened the result after losing.

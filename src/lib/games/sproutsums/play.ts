@@ -96,15 +96,16 @@ export function progressOn(rec: DailyRecord | null, date: string): DailyRecord |
 // 시범 판: /tools ?trial로 해 보는 판(시안·마케팅 장면도 이 판).
 export const TRIAL_BOARD = '8|x6/6+3/6x8-4+7+6x5x2|14'
 export const TRIAL_K = 3
-/** 연습(시범) 판 6개 — 'Play another' 때마다 다음 판(같은 판 반복 금지, 새 reviewer 4조 지적). 첫 판 = TRIAL_BOARD.
+/** 연습(시범) 판 6개 — 'Play another' 때마다 다음 판(같은 판 반복 금지, 새 reviewer 4조 지적). TRIAL_BOARD(시안·마케팅 판)는 3번째.
  * 'sprout-sums:trial-k<K>' 시드로 뽑음, 탐욕 ≤ 24·점프 정답 ≤ 1, 풀에 없음·관문 통과(play.test). */
+// 첫 연습 판은 쉬운 판(D-1203-02 3): × ÷ 꼬리표 2개 이하 · 정답끼리 함께 쓰는 화분 1개 이하(play.test).
 export const TRIAL_BOARDS: readonly { board: string; k: number }[] = [
-  { board: TRIAL_BOARD, k: 3 },
-  { board: '9|-2+3/3x9-1x4+7-9+1+2|12', k: 2 },
-  { board: '2|-1+9+3x6+5+4-7+8+4-6|14', k: 4 },
-  { board: '7|x3-2+9x9/9+5x1/6/8/1|21', k: 3 },
-  { board: '9|+9-3/3+7x5x7x3-2-8+2|23', k: 2 },
   { board: '5|x6+8-1-4-8+5-6-3/1+9|18', k: 3 },
+  { board: '9|-2+3/3x9-1x4+7-9+1+2|12', k: 2 },
+  { board: TRIAL_BOARD, k: 3 },
+  { board: '2|-1+9+3x6+5+4-7+8+4-6|14', k: 4 },
+  { board: '9|+9-3/3+7x5x7x3-2-8+2|23', k: 2 },
+  { board: '7|x3-2+9x9/9+5x1/6/8/1|21', k: 3 },
 ]
 // 튜토리얼 예시 판: 시범 판과 다른 판이라 예시를 따라 해도 실제로 할 판의 답·오답이 새지 않는다(새 reviewer 혹평 [치명]).
 // 정답 예시 0-4-7: 9 ×4 ÷3 −2 = 10. 오답 예시 2-6-9(겹치는 칸 없음): 9 +3 −2 … ≠ 10.
