@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { VINES, solve } from '@/lib/games/sproutsums/engine'
+import { dailyBoard } from '@/lib/games/sproutsums/daily'
+import { DAILY_KEY, STREAK_KEY, TUTORIAL_KEY } from '@/lib/games/sproutsums/play'
+import { SproutSums } from './SproutSums'
+
+const hits: string[] = []
+vi.mock('@/lib/hit', () => ({ sendHit: (_s: string, e: string) => hits.push(e), visitorId: () => 'v' }))
+
+const DATE = '2026-12-05'
+const board = dailyBoard(DATE)
+const sols = solve(board)
+const wrong = VINES.map((_, i) => i).filter((i) => !sols.includes(i))
+
+function tap(cells: readonly number[]) {
+  for (const c of cells) fireEvent.pointerDown(screen.getByTestId(`sprout-pot-${c}`))
+  act(() => {
+    vi.advanceTimersByTime(1500)
+  })
+}
+function mount(search = '', allow = false) {
+  window.history.replaceState(null, '', `/x${search}`)
+  return render(<SproutSums allowDayOverride={allow} />)
+}
+
+describe('SproutSums 화면', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem(TUTORIAL_KEY, '1')
+    hits.length = 0
+    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Date'] })
+    vi.setSystemTime(new Date(`${DATE}T03:00:00Z`))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('오답 검사: 실수 1번 뒤 새로 열어도(새로고침) 실수가 그대로다 — 저장 키 sprout-sums:daily:v1', () => {
+    const r = mount()
+    tap(VINES[wrong[0]])
+    expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('1 of 3 leaves wilted')
+    expect(JSON.parse(localStorage.getItem(DAILY_KEY)!).tries).toEqual(['w'])
+    r.unmount()
+    mount()
+    expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('1 of 3 leaves wilted')
+    expect(hits).toEqual(['sprout_wilt', 'sprout_start'])
+  })
+
+  it('해를 다 찾으면 연속 +1, 결과 시트는 한 상태(Full bloom · 4/4 · 연속 1)만 보여 준다', async () => {
+    mount()
+    for (const v of sols) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(JSON.parse(localStorage.getItem(STREAK_KEY)!).streak).toBe(1)
+    expect(screen.getByTestId('sprout-result-title').textContent).toBe('Full bloom!')
+    expect(screen.getByLabelText('4 of 4 vines found')).toBeInTheDocument()
+    expect(screen.getByTestId('sprout-result-streak').textContent).toBe('1')
+    expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Hard · find 4')
+    expect(hits).toContain('result_sheet')
+    const write = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve())
+    Object.assign(navigator, { clipboard: { writeText: write } })
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('sprout-share'))
+    })
+    expect(write.mock.calls[0][0]).toMatch(/^Sprout Sums #1 🌼\n🌸🌸🌸🌸 · 0 wilts .*\nhttps:\/\/.*\/sprout-sums\?ref=share-native$/s)
+  })
+
+  it('시범 판(/tools ?trial): 결과에 연속·공유 없이 \'Play the trial again\'', () => {
+    mount('?trial', true)
+    expect(screen.getByTestId('sprout-label').textContent).toMatch(/Trial garden/)
+    for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.queryByTestId('sprout-share')).toBeNull()
+    expect(screen.queryByTestId('sprout-result-streak')).toBeNull()
+    fireEvent.click(screen.getByTestId('sprout-replay'))
+    expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Medium · 3 to find · 3 left')
+    expect(localStorage.getItem(DAILY_KEY)).toBeNull()
+  })
+
+  it('실수 3번이면 끝나고 놓친 덩굴을 보여 준다(화분 누르기 막힘)', () => {
+    mount()
+    for (const v of wrong.slice(0, 3)) tap(VINES[v])
+    expect(screen.getByTestId('sprout-flash').textContent).toMatch(/rests today/)
+    expect(screen.getByTestId('sprout-missed').querySelectorAll('li')).toHaveLength(sols.length)
+    expect(screen.getByTestId('sprout-pot-0')).toBeDisabled()
+  })
+
+  it('공개 경로는 ?day=를 무시한다(오늘 판·저장 그대로)', () => {
+    mount('?day=2026-12-07')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Garden #1 · Sat')
+  })
+
+  it('/tools ?day=: 그날 판을 하되 저장·연속·이벤트를 하지 않는다', () => {
+    mount('?day=2026-12-07', true)
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Garden #3 · Mon · test day')
+    expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Easy · find 2')
+    const b = dailyBoard('2026-12-07')
+    const w = VINES.map((_, i) => i).filter((i) => !solve(b).includes(i))
+    tap(VINES[w[0]])
+    expect(localStorage.getItem(DAILY_KEY)).toBeNull()
+    expect(hits).toEqual([])
+  })
+
+  it('열리기 전(UTC 12-04): 공개 경로는 닫힘, /tools는 시험 날짜 링크', () => {
+    vi.setSystemTime(new Date('2026-12-04T22:07:00Z'))
+    const r = mount()
+    expect(screen.getByTestId('sprout-closed')).toBeInTheDocument()
+    expect(screen.queryByTestId('sprout-test-days')).toBeNull()
+    r.unmount()
+    mount('', true)
+    expect(screen.getByTestId('sprout-test-days')).toBeInTheDocument()
+  })
+})
