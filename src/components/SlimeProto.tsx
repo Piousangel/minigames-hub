@@ -12,8 +12,7 @@ import { renderTerrainLayer } from '@/lib/games/slime/terrainRender'
 import { paintSkyStars, paintSkyTheme, paintSkyVeil, skyStarsAnimated, slotName, themeOf } from '@/lib/games/slime/theme'
 import { backingSize, bgLayerKey, canvasDpr, createBoardLayer } from '@/lib/games/slime/canvasLayer'
 import { KO, type SlimeText } from '@/lib/games/slime/strings'
-import { STAGE_HINTS } from '@/lib/games/slime/stages'
-import { runLine, waypointsToRaw } from '@/lib/games/slime/solver'
+import { bubbleY, failPointOf, failReason, guideView, hintCapsStars, shownHintLine, shownStars, titleCardSpot, type FailReason } from '@/lib/games/slime/guide'
 import { drawBubble, drawFailMark, drawFlowerGoal, drawGoalGlow, drawIslandFloors, drawPoisonFlower, drawSky, drawStar, drawTerrain } from '@/lib/games/slime/draw'
 import { Fx, starPath } from '@/lib/games/slime/fx'
 import { SLIME_STAGES } from '@/lib/games/slime/stages'
@@ -50,12 +49,14 @@ export interface SlimeBoardProps {
   devTools?: boolean
   /** 재생(애니메이션)이 끝났을 때. 시도 기록은 놓는 순간 이미 끝났으므로, 화면 전환 같은 후속 동작의 타이밍에만 쓴다. */
   onRunEnd?: () => void
-  /** 이 스테이지에서 이미 연속으로 실패한 횟수(저장된 시도 기준). 새로고침해도 2회 이상이면 추천 길이 바로 보인다. */
+  /** 이 스테이지에서 이미 연속으로 실패한 횟수(저장된 시도 기준). 새로고침해도 1회면 1차 힌트, 2회 이상이면 추천 길이 바로 보인다. */
   initialFailStreak?: number
+  /** 저장된 마지막 실패 선(좌표×2 정수). 새로고침 뒤에도 1차 힌트의 실패 지점 ✕를 다시 찍는다. */
+  lastFailLine?: number[][] | null
 }
 
 /** 그리기 → 시뮬 재생 → 결과. 시험판(/tools/slime-proto)과 정식 게임이 같이 쓴다. */
-export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null }: SlimeBoardProps = {}) {
+export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps = {}) {
   const SLUG = slug
   const onRunEndRef = useRef(onRunEnd)
   useEffect(() => {
@@ -70,7 +71,13 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [w, setW] = useState(360)
-  const [phase, setPhase] = useState<Phase>('draw')
+  const [phase, setPhaseState] = useState<Phase>('draw')
+  // 포인터 핸들러는 같은 제스처 안에서 바뀐 단계를 바로 봐야 한다(실패 뒤 판 터치 → 초기화 → 곧바로 그리기, #318). 렌더 루프는 state를 쓴다
+  const phaseNow = useRef<Phase>('draw')
+  const setPhase = useCallback((p: Phase) => {
+    phaseNow.current = p
+    setPhaseState(p)
+  }, [])
   const [msg, setMsg] = useState('')
   const [copied, setCopied] = useState('')
   const [muted, setMuted] = useState(false)
@@ -114,10 +121,20 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const prevSpeed = useRef(0)
   const squash = useRef(0)
   const ringFlash = useRef(0)
-  const failStreak = useRef(initialFailStreak) // 현재 스테이지에서 연속 실패 수(2회 이상이면 추천 길 표시)
-  const demoPath = useRef<Pt[] | null>(null)
+  const failStreak = useRef(initialFailStreak) // 현재 스테이지에서 연속 실패 수(1회 = 1차 힌트, 2회 이상 = 전체 추천 길, guide.ts)
   const memory = useRef<{ pts: Pt[]; x: Pt | null } | null>(null)
-  const hintLine = useRef<Pt[] | null>(initialFailStreak >= 2 && STAGE_HINTS[SLIME_STAGES[fixedStage ?? 0]?.id] ? runLine(SLIME_STAGES[fixedStage ?? 0], waypointsToRaw(STAGE_HINTS[SLIME_STAGES[fixedStage ?? 0].id]))?.line ?? null : null)
+  // 1차 힌트의 ✕: 마지막 실패에서 말랑이가 멈춘 곳. 새로고침이면 저장된 실패 선을 다시 돌려 찾는다
+  const failPt = useRef<Pt | null>(null)
+  const failPtInit = useRef(false)
+  if (!failPtInit.current) {
+    failPtInit.current = true
+    const st0 = SLIME_STAGES[fixedStage ?? 0]
+    if (initialFailStreak > 0 && lastFailLine && st0) failPt.current = failPointOf(st0, lastFailLine.map(([x, y]) => ({ x: x / 2, y: y / 2 })))
+  }
+  const landed = useRef<{ stars: number; total: number } | null>(null) // 판 안 성공 말풍선(착지 뒤)
+  const failWhy = useRef<FailReason | null>(null) // 마지막 실패 이유(말풍선·상태줄 한 줄, #380)
+  const redrawBtn = useRef<HTMLButtonElement>(null)
+  const hintSeenSent = useRef(false) // 이번 연속 실패에서 전체 추천 길을 실제로 그렸다고 이미 보냈는가(sl_hint_seen_s*, #380)
 
   // 카카오톡 같은 인앱 브라우저는 touch-action을 무시해 그리는 중에 화면이 스크롤되거나 당겨진다 →
   // 그리기 구역의 touchstart/touchmove를 passive:false로 취소하고, 그리는 동안 페이지 스크롤을 잠근다(스크롤 띠는 구역 밖이라 영향 없음).
@@ -149,8 +166,13 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     if (!el) return
     // 한 화면 안에 보드+컨트롤이 들어오게 높이로도 제한(스크롤할 일을 줄여 그리다 스크롤하는 사고를 막는다). 위쪽 크롬(헤더·제목·잉크 막대) ≈ 200px, 아래 컨트롤 ≈ 130px
     const update = () => {
-      // 폭을 최대한 채운다(오너: 화면이 꽉 안 참). 낮은 화면에서도 340px 아래로 줄이지 않고, 넓은 화면은 480px까지 키운다
-      const byHeight = Math.max(340, Math.floor(((window.innerHeight - 250) * BOARD_W) / BOARD_H))
+      // 폭을 최대한 채운다(오너: 화면이 꽉 안 참). 넓은 화면은 480px까지 키운다.
+      // 높이 한도 = 창 높이 − 보드 윗변의 문서 위치(헤더·제목·탭·단계 점·잉크 줄, 실측) − 여백. 예전엔 위쪽을 250px로 어림해
+      // 1366×768에서 보드 바닥이 첫 화면 밖으로 잘렸다(#338 지적). 폰 폭(<440)은 지금처럼 340px 아래로 줄이지 않는다(그리기 정밀도)
+      const c = canvas.current
+      const top = c ? c.getBoundingClientRect().top + window.scrollY : 250
+      const floor = el.clientWidth >= 440 ? 300 : 340
+      const byHeight = Math.max(floor, Math.floor(((window.innerHeight - top - 12) * BOARD_W) / BOARD_H))
       setW(Math.max(260, Math.min(480, Math.floor(el.clientWidth), byHeight)))
     }
     update()
@@ -217,12 +239,6 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     memory.current = { pts, x: ghostMark(stage, pts) }
   }, [memoryLine, stage])
 
-  // 안내 시범용 길: 이 스테이지의 추천 길(없으면 시범 없이 말풍선만)
-  useEffect(() => {
-    const wp = STAGE_HINTS[stage.id]
-    demoPath.current = wp ? (runLine(stage, waypointsToRaw(wp))?.line ?? null) : null
-  }, [stage])
-
   // 스테이지에 들어올 때 이름 카드를 잠깐 보여 준다(입력하면 바로 사라진다)
   useEffect(() => {
     setCard(true)
@@ -247,17 +263,20 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       setSi(next)
       ghost.current = null // 다른 스테이지로 가면 이전 스테이지의 선을 남기지 않는다
       failStreak.current = 0
-      hintLine.current = null
+      failPt.current = null
+      hintSeenSent.current = false
     }
     activePointer.current = null
     raw.current = []
     line.current = null
     trace.current = []
     result.current = null
+    landed.current = null
+    failWhy.current = null
     resetRunFx()
     setPhase('draw')
     setMsg('')
-  }, [resetRunFx])
+  }, [resetRunFx, setPhase])
 
   // 렌더 루프
   useEffect(() => {
@@ -352,13 +371,26 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
           if (q < 1) drawStar(g, imgStar.current, a, t, i, 1 + 0.9 * q, 1 - q)
         }
       })
-      // 추천 길(두 번 연속 실패 후): 점선 + 말풍선
-      if (hintLine.current && phase === 'draw' && !line.current && raw.current.length === 0) {
+      // 안내(#319, guide.ts): 1단계 첫 화면 = 손짓 시연, 1번 실패 = ✕ + 추천 시작점 고리, 2번 연속 실패 = 전체 추천 길 점선
+      // #380: 힌트(✕·시작점·추천 길)는 빈 판뿐 아니라 실패 결과 위와 선을 긋는 동안에도 그린다 — 실패 화면을 눌러 바로 다시 긋는 사람(#318)도
+      // 별 상한을 받기 전에 추천 길을 본다. 시연 손짓·시작 말풍선은 빈 판에서만
+      const blank = phase === 'draw' && !line.current && raw.current.length === 0
+      const drawingNow = phase === 'draw' && !blank
+      const failedShown = phase === 'done' && result.current !== null && result.current.outcome !== 'nest'
+      const failAnim = failedShown && failAt.current > 0 && t - failAt.current < 2400 // 실패 ✕·말풍선 연출 중
+      const triedHere = recs.current.some((r) => r.stage === stage.id) || failStreak.current > 0
+      const guideOn = blank || ((drawingNow || failedShown) && failStreak.current > 0 && !attemptsLocked)
+      const guideAll = guideOn ? guideView({ stageIndex: si, stage, tried: triedHere, failStreak: failStreak.current, failAt: failPt.current }) : null
+      const guide = guideAll && !blank ? { ...guideAll, demo: null, failMark: failAnim ? null : guideAll.failMark, bubble: failAnim || guideAll.bubble === 'intro' ? null : guideAll.bubble } : guideAll
+      if (guide?.path) {
         g.save()
         g.setLineDash([2, 12])
-        drawLine(g, hintLine.current, 'rgba(255,243,220,0.95)', 6)
+        drawLine(g, guide.path, 'rgba(255,243,220,0.95)', 6)
         g.restore()
-        drawBubble(g, tx.hintBubble, BOARD_W / 2, 52)
+        if (!hintSeenSent.current) {
+          hintSeenSent.current = true
+          sendHit(SLUG, `sl_hint_seen_s${si + 1}`) // 전체 추천 길이 실제로 화면에 그려졌다(sl_hint_s*는 failStreak 2를 센다 — 그대로 둔다)
+        }
       }
       // 지난 시도(고스트)·내 선(분필: 은은한 빛 + 선명한 선)
       if (ghost.current && phase !== 'run') drawLine(g, ghost.current, 'rgba(91,58,30,0.28)', 5)
@@ -393,32 +425,68 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         }
         g.restore()
       }
-      // 안내 시범: 이 스테이지에서 아직 한 번도 그어 보지 않았으면, 이 스테이지의 추천 길을 따라 손가락이 선을 긋는 시범과 말풍선을 보여준다
-      // (예전에는 1번 스테이지 전용·고정 좌표라 2번 스테이지부터는 아무 안내가 없어 '게임이 시작 안 되는' 것처럼 보였다)
-      const triedHere = recs.current.some((r) => r.stage === stage.id) || failStreak.current > 0
-      if (phase === 'draw' && !triedHere && raw.current.length === 0 && !line.current) {
-        const dl = demoPath.current
-        if (dl && dl.length > 1) {
-          const q = Math.min(1, (t % 3200) / 2400)
-          const upto = Math.max(1, Math.floor(q * (dl.length - 1)))
-          const hp = dl[upto]
-          g.save()
-          g.setLineDash([9, 9])
-          g.strokeStyle = 'rgba(255,243,220,0.9)'
-          g.lineWidth = 5
-          g.beginPath()
-          g.moveTo(dl[0].x, dl[0].y)
-          for (let i = 1; i <= upto; i++) g.lineTo(dl[i].x, dl[i].y)
-          g.stroke()
-          g.setLineDash([])
-          g.font = '30px sans-serif'
-          g.textAlign = 'center'
-          g.textBaseline = 'middle'
-          g.fillText('👆', hp.x + 6, hp.y + 14)
-          g.restore()
-        }
-        drawBubble(g, stage.bouncyLines ? tx.jellyBubble : tx.startBubble, BOARD_W / 2, 52)
+      if (guide?.failMark) drawFailMark(g, guide.failMark, 0.6)
+      if (guide?.start) {
+        // 추천 시작점: 숨 쉬는 고리 + 글자(전체 길은 그리지 않는다)
+        const p = guide.start
+        const pulse = fx.current.calm ? 0 : Math.sin(t / 260) * 3
+        g.save()
+        g.strokeStyle = '#5b3a1e'
+        g.lineWidth = 7
+        g.beginPath()
+        g.arc(p.x, p.y, 15 + pulse, 0, Math.PI * 2)
+        g.stroke()
+        g.strokeStyle = '#ffe27a'
+        g.lineWidth = 4
+        g.stroke()
+        g.font = '800 14px sans-serif'
+        g.textAlign = 'left'
+        g.textBaseline = 'middle'
+        g.lineWidth = 4
+        g.strokeStyle = '#5b3a1e'
+        g.fillStyle = '#fff3dc'
+        const lx = Math.min(BOARD_W - 60, p.x + 22)
+        g.strokeText(tx.hintStartLabel, lx, p.y - 18)
+        g.fillText(tx.hintStartLabel, lx, p.y - 18)
+        g.restore()
       }
+      if (guide?.demo && guide.demo.length > 1) {
+        // 1단계 첫 화면 손짓 시연: 말랑이 바로 뒤·아래에서 눌러 짧게 긋는 제스처(정답 길이 아니다, guide.demoGesture)
+        const dl = guide.demo
+        const q = Math.min(1, (t % 3200) / 2400)
+        const upto = Math.max(1, Math.floor(q * (dl.length - 1)))
+        const hp = dl[upto]
+        g.save()
+        g.setLineDash([9, 9])
+        g.strokeStyle = 'rgba(255,243,220,0.9)'
+        g.lineWidth = 5
+        g.beginPath()
+        g.moveTo(dl[0].x, dl[0].y)
+        for (let i = 1; i <= upto; i++) g.lineTo(dl[i].x, dl[i].y)
+        g.stroke()
+        g.setLineDash([])
+        g.font = '30px sans-serif'
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        g.fillText('👆', hp.x + 6, hp.y + 14)
+        g.restore()
+      }
+      if (guide?.bubble) {
+        const intro = tx.stageBubble[stage.id] ?? (stage.bouncyLines ? tx.jellyBubble : tx.startBubble)
+        const rd = redrawBtn.current
+        if (failedShown && rd) {
+          // 실패 화면엔 오른쪽 위에 Redraw 버튼이 있다 → 말풍선을 버튼 왼쪽에 붙이고, 1차 힌트는 짧은 문구(#380)
+          const text = guide.bubble === 'hint1' ? tx.hint1BubbleShort : tx.hintBubble
+          const room = (rd.offsetLeft * BOARD_W) / w - 14
+          g.save()
+          g.font = '700 15px sans-serif'
+          const bw = Math.min(room, g.measureText(text).width + 28)
+          g.restore()
+          drawBubble(g, text, 8 + bw / 2, bubbleY(stage), room)
+        } else drawBubble(g, guide.bubble === 'intro' ? intro : guide.bubble === 'hint1' ? tx.hint1Bubble : tx.hintBubble, BOARD_W / 2, bubbleY(stage))
+      }
+      // 착지 성공: 판 안 위쪽 말풍선(판 아래 상태줄은 첫 화면 밖일 수 있다)
+      if (phase === 'done' && landed.current) drawBubble(g, tx.landedBubble(landed.current.stars, landed.current.total), BOARD_W / 2, bubbleY(stage))
       // 말랑이
       let sp: Pt = stage.spawn
       let moving = false
@@ -442,7 +510,9 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         sp = clampPt(sp) // 보드 밖으로 떨어져도 어지러운 얼굴과 ✕가 보이게 가장자리에 남긴다
         if (failAt.current && t - failAt.current < 2400) {
           drawFailMark(g, { x: sp.x, y: sp.y + 4 }, (t - failAt.current) / 1000)
-          drawBubble(g, tx.failBubble[result.current?.outcome ?? 'fell'], Math.max(80, Math.min(BOARD_W - 80, sp.x)), Math.max(30, sp.y - 54), 200)
+          // 이유 + 다음 행동(#380). 폰에선 판 아래 상태줄이 첫 화면 밖이라 판 위에서 말한다
+          const why = failWhy.current ?? 'fell'
+          drawBubble(g, why === 'ink' && stage.bouncyLines ? tx.failBubbleJellyInk : tx.failBubble[why], Math.max(134, Math.min(BOARD_W - 134, sp.x)), Math.max(30, sp.y - 54), 260)
         }
       }
       if (phase === 'run') {
@@ -482,8 +552,10 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         hop = Math.abs(Math.sin(q * 9)) * 16 * Math.exp(-q * 2.2) // 통통 튄다
       }
       if (dizzy && failAt.current) wob = Math.sin((t - failAt.current) / 90) * 0.2 * Math.max(0, 1 - (t - failAt.current) / 1500)
+      // 도착하면 꽃 위로 살짝 올라앉는다(그림이 꽃을 다 가리지 않게)
+      const perch = happy && celebrateAt.current ? Math.min(1, (t - celebrateAt.current) / 300) * 16 : 0
       g.save()
-      g.translate(p.x, p.y - hop)
+      g.translate(p.x, p.y - hop - perch)
       const calm = fx.current.calm
       // 놓은 직후 웅크렸다 튀어 나가는 예비 동작(디자이너 검수: 대기 0.5초가 길고 맥이 없다)
       if (phase === 'run' && !moving && !calm) {
@@ -541,7 +613,8 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
         fx.current.confetti(stage.nest.x, stage.nest.y - 10, 48)
         fx.current.stars(stage.nest.x, stage.nest.y - 10, 10)
         fx.current.ring(stage.nest.x, stage.nest.y, '#ffd86b', 72, 0.75)
-        fx.current.text(stage.nest.x, stage.nest.y - 46, r.acorns === 3 ? tx.perfect : tx.win, '#ffe27a', 24, 1.3)
+        // 힌트 시도는 별 상한(2)이라 'Perfect!'를 띄우지 않는다(#380: 판 위 별 표기 = 실제 상한)
+        fx.current.text(stage.nest.x, stage.nest.y - 46, shownStars(r.acorns, hintCapsStars(failStreak.current), HINT_STAR_CAP) === 3 ? tx.perfect : tx.win, '#ffe27a', 24, 1.3)
         if (typeof navigator !== 'undefined') navigator.vibrate?.([20, 40, 30])
       } else {
         failAt.current = now
@@ -559,33 +632,46 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       const ink = line.current ? polyLength(line.current) : 0
       recs.current.push({ stage: stage.id, outcome: r.outcome, acorns: r.acorns, ink: Math.round(ink), pts: (line.current ?? []).map((p) => [Math.round(p.x * 2), Math.round(p.y * 2)]), ms: Math.round(performance.now() - downAt.current) })
       const inkBonus = Math.round((100 * (stage.ink - ink)) / stage.ink)
-      // 힌트가 보인 시도는 점수 계산에서 별 상한 2(표시 별은 실제 개수, 점수는 attemptScore와 같게)
-      const starPts = (hintLine.current ? Math.min(r.acorns, HINT_STAR_CAP) : r.acorns) * 100
-      setMsg(r.outcome === 'nest' ? tx.scoreLine(r.acorns, starPts, inkBonus, starPts + inkBonus) : tx.outcome[r.outcome])
+      // 힌트가 보인 시도는 점수 계산에서 별 상한 2(점수는 attemptScore와 같게). 판 위 별 표기도 상한에 맞춘다(#380 — 예전엔
+      // 판에 '3/3 stars · Perfect!', 아래 줄에 'capped at 2'가 같이 떠 서로 달랐다). 저장·제출하는 별 개수(onAttempt)는 그대로 실제 개수
+      const capped = hintCapsStars(failStreak.current) // 전체 추천 길을 본 시도만(1차 힌트는 아님)
+      const stars = shownStars(r.acorns, capped, HINT_STAR_CAP)
+      const starPts = stars * 100
+      failWhy.current = failReason(stage, r.outcome, trace.current, line.current ?? [])
+      const why = failWhy.current
+      setMsg(r.outcome === 'nest' ? tx.scoreLine(stars, starPts, inkBonus, starPts + inkBonus) + (capped ? tx.hintCap(HINT_STAR_CAP) : '') : why === 'ink' && stage.bouncyLines ? tx.failLineJellyInk : tx.failLine[why ?? 'fell'])
       sendHit(SLUG, r.outcome === 'nest' ? `sl_win_s${si + 1}` : `sl_f_${r.outcome}_s${si + 1}`)
       if (r.outcome === 'nest') {
+        landed.current = { stars, total: starPts + inkBonus }
         failStreak.current = 0
-        hintLine.current = null
+        failPt.current = null
+        hintSeenSent.current = false
       } else {
+        failPt.current = clampPt(last)
         failStreak.current += 1
-        if (failStreak.current >= 2 && !hintLine.current && STAGE_HINTS[stage.id]) {
-          hintLine.current = runLine(stage, waypointsToRaw(STAGE_HINTS[stage.id]))?.line ?? null
-          if (hintLine.current) sendHit(SLUG, `sl_hint_s${si + 1}`)
-        }
+        if (failStreak.current === 1 && shownHintLine(stage)) sendHit(SLUG, `sl_hint1_s${si + 1}`)
+        if (failStreak.current === 2 && shownHintLine(stage)) sendHit(SLUG, `sl_hint_s${si + 1}`)
       }
       force((n) => n + 1)
       onRunEndRef.current?.()
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [w, stage, phase, play, si, tx, SLUG])
+  }, [w, stage, phase, play, si, tx, SLUG, setPhase, attemptsLocked])
 
   const pt = (e: React.PointerEvent): Pt => {
     const r = canvas.current!.getBoundingClientRect()
     return { x: ((e.clientX - r.left) / r.width) * BOARD_W, y: ((e.clientY - r.top) / r.height) * BOARD_H }
   }
   const onDown = (e: React.PointerEvent) => {
-    if (phase !== 'draw' || attemptsLocked || !inPlayZone(e) || activePointer.current !== null) return
+    if (attemptsLocked || !inPlayZone(e) || activePointer.current !== null) return
+    // 실패 결과가 떠 있으면 판을 누르는 것 자체가 '다시 그리기'다: Redraw와 같은 초기화 후 같은 제스처로 새 선을 시작한다(#318).
+    // 도착(nest)한 판은 그대로 둔다(축하·다음 단계 이동을 손이 스쳐 지우지 않게 — 점수를 올리려면 Redraw 버튼)
+    if (phaseNow.current === 'done' && result.current && result.current.outcome !== 'nest') {
+      sendHit(SLUG, 'sl_retry_touch')
+      reset()
+    }
+    if (phaseNow.current !== 'draw') return
     const p = pt(e)
     if (dist(p, stage.spawn) < CONST.SPAWN_BAN_R) {
       ringFlash.current = performance.now() + 400
@@ -605,7 +691,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     setMsg('')
   }
   const onMove = (e: React.PointerEvent) => {
-    if (phase !== 'draw' || !raw.current.length || e.pointerId !== activePointer.current) return
+    if (phaseNow.current !== 'draw' || !raw.current.length || e.pointerId !== activePointer.current) return
     const p = pt(e)
     // 스폰 금지 반경: 점이 안이거나 직전 점과의 선분이 원을 지나가도 못 긋는다(빠른 선이 점 사이를 건너뛰는 경우 포함)
     if (segmentHitsSpawnBan(raw.current[raw.current.length - 1], p, stage.spawn)) return
@@ -617,7 +703,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     if (e.pointerId !== activePointer.current) return // 다른 손가락을 뗀 것은 무시
     activePointer.current = null
     lockScroll(false)
-    if (phase !== 'draw' || !raw.current.length) return
+    if (phaseNow.current !== 'draw' || !raw.current.length) return
     // 스크롤 제스처 판별: 빠르게(0.45초 안) 위로 길게 쓸어올린 거의 수직 동작은 선이 아니라 '아래로 스크롤'하려는 손짓이다.
     // 선을 그을 때는 보통 아래·옆으로 천천히 그으므로(위로 급하게 긋는 선은 거의 의도되지 않음) 시도로 세지 않고 안내만 한다.
     const r0 = raw.current[0]
@@ -646,7 +732,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     trace.current = tr.length ? tr : [stage.spawn]
     result.current = { outcome: res.outcome, acorns: res.acorns }
     // 시도는 놓는 순간 기록한다: 결과가 이미 확정이라, 재생 중 탭을 닫아도 시도·해금이 남는다(공짜 재시도 방지, PR-0)
-    onAttemptRef.current?.({ stageId: stage.id, outcome: res.outcome, stars: res.acorns, score: attemptScore(res.outcome, res.acorns, polyLength(l), stage.ink, hintLine.current !== null), hint: hintLine.current !== null, line: l.map((q) => [Math.round(q.x * 2), Math.round(q.y * 2)]) })
+    onAttemptRef.current?.({ stageId: stage.id, outcome: res.outcome, stars: res.acorns, score: attemptScore(res.outcome, res.acorns, polyLength(l), stage.ink, hintCapsStars(failStreak.current)), hint: hintCapsStars(failStreak.current), line: l.map((q) => [Math.round(q.x * 2), Math.round(q.y * 2)]) })
     runStart.current = performance.now()
     ghost.current = l
     finished.current = false
@@ -678,6 +764,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const used = line.current ? polyLength(line.current) : polyLength(capInk(dropClose(raw.current), stage.ink))
   const left = Math.max(0, Math.round(100 * (1 - used / stage.ink)))
   const success = phase === 'done' && result.current?.outcome === 'nest'
+  const cardSpot = titleCardSpot(stage)
   // 도착하면 축하를 보여 준 뒤 3.2초 후 자동으로 다음 스테이지(버튼으로 바로 넘길 수도 있다). 마지막 스테이지는 넘기지 않는다
   useEffect(() => {
     if (fixedStage !== undefined || !success || si + 1 >= SLIME_STAGES.length) return
@@ -739,23 +826,36 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       <div className="mb-2 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
         <div className="h-full rounded-full bg-[#f4f0ff] transition-[width]" style={{ width: `${left}%` }} />
       </div>
-      <div className="relative" style={{ width: w, height: Math.round(w * (BOARD_H / BOARD_W)) }}>
+      <div className="relative mx-auto" style={{ width: w, height: Math.round(w * (BOARD_H / BOARD_W)) }}>
         <canvas ref={canvas} style={{ width: w, height: Math.round(w * (BOARD_H / BOARD_W)), touchAction: 'pan-y' }} className="garden-frame block" role="img" aria-label={tx.canvasLabel} data-testid="slime-canvas" />
         {/* 그리기 구역: 가로 90%·세로 84%. 스크롤용 띠는 위·아래 8%·좌우 5%만 남긴다(오너 11-19: 띠가 넓어 선이 안 그려지는 곳이 많았음). 위로 빠르게 쓸어올리는 스크롤 손짓은 onUp 필터가 선으로 세지 않는다 */}
         {card && (
-          <div className="pointer-events-none absolute inset-x-0 top-[14%] z-[5] flex flex-col items-center" aria-hidden="true" data-testid="slime-title-card">
-            <span className="rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-4 py-1 text-xs font-bold tracking-wide text-[#5b3a1e] shadow-[0_3px_0_#3a2410]">STAGE {si + 1}</span>
-            <span className="mt-1 rounded-2xl border-[3px] border-[#5b3a1e] bg-[#ffc933] px-5 py-1.5 text-xl font-extrabold text-[#5b3a1e] shadow-[0_4px_0_#3a2410]">{slotName(si)}</span>
+          // 자리는 guide.titleCardSpot: 말풍선·별·말랑이·꽃을 덮지 않는 곳(6단계에서 별·말풍선을 덮던 문제, #319)
+          <div className="pointer-events-none absolute z-[5] flex -translate-x-1/2 flex-col items-center" style={{ top: `${(cardSpot.top / BOARD_H) * 100}%`, left: `${(cardSpot.cx / BOARD_W) * 100}%` }} aria-hidden="true" data-testid="slime-title-card">
+            <span className="whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-4 py-1 text-xs font-bold tracking-wide text-[#5b3a1e] shadow-[0_3px_0_#3a2410]">STAGE {si + 1}</span>
+            <span className="mt-1 whitespace-nowrap rounded-2xl border-[3px] border-[#5b3a1e] bg-[#ffc933] px-5 py-1.5 text-xl font-extrabold text-[#5b3a1e] shadow-[0_4px_0_#3a2410]">{slotName(si)}</span>
           </div>
         )}
         <PlayZone top={0.08} bottom={0.08} left={0.05} right={0.05} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} data-testid="slime-zone" />
+        {/* Redraw: 판 안 오른쪽 위 모서리(#318). 예전엔 판 아래 상태줄 밑이라 첫 실패 때 390×844·1366×768 모두 첫 화면 밖이었다 */}
+        {phase === 'done' && !attemptsLocked && (
+          <button
+            type="button"
+            className="absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center gap-1 rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-3 text-sm font-bold text-[#5b3a1e] shadow-[0_3px_0_#3a2410]"
+            onClick={() => {
+              sendHit(SLUG, 'sl_retry')
+              reset()
+            }}
+            data-testid="slime-redraw"
+            ref={redrawBtn}
+          >
+            <span aria-hidden="true">↺</span>
+            {tx.retry}
+          </button>
+        )}
       </div>
-      <p role="status" aria-live="polite" className="mt-6 min-h-6 text-center text-sm font-semibold">{msg || (phase === 'draw' ? tx.startStatus : phase === 'run' ? tx.running : '')}</p>
-      <div className="mt-2 flex items-center justify-center gap-2 text-sm">
-        <button type="button" className="min-h-11 rounded-lg border border-white/15 px-4 py-2" onClick={() => {
-            sendHit(SLUG, 'sl_retry')
-            reset()
-          }} disabled={phase === 'run' || attemptsLocked}>{tx.retry}</button>
+      <p role="status" aria-live="polite" className="mt-6 min-h-6 text-center text-sm font-semibold">{msg || (phase === 'draw' ? (tx.stageStatus[stage.id] ?? tx.startStatus) : phase === 'run' ? tx.running : '')}</p>
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm empty:hidden">
         {fixedStage === undefined && success && si + 1 < SLIME_STAGES.length && <button type="button" className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-black" onClick={() => {
             sendHit(SLUG, 'sl_next')
             reset(si + 1)

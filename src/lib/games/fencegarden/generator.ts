@@ -4,9 +4,12 @@
  * 합격선(G1 브리프 10장): 최소 턴 ≥ 3 · 집합 ≤ 3 · 봇 < 20%. 200개 중 합격 비율 ≥ 10%면 G3.
  * DOM·시계·Math.random 없음.
  */
+import { botRate } from './bots'
+import { solveBox } from './boxbot'
 import { edgeCount, initialState, hopGoal, mulberry32, planlessBotRate, solveHop, type Cell, type EdgeId, type HopMove, type HopPuzzle } from './engine'
 
-export const GATE = { minTurns: 3, maxSets: 3, maxBot: 0.2, passRatio: 0.1 } as const
+/** maxBoxBot(#371, D-1202-11): 상자 봇(boxbot.ts)이 턴 한도(최소 + 2) 안에 찾은 해 수의 상한 — 0. passesBoxGate가 쓴다. */
+export const GATE = { minTurns: 3, maxSets: 3, maxBot: 0.2, passRatio: 0.1, maxBoxBot: 0 } as const
 
 /** 솔버 상한 턴. 5×5·5턴은 상태 150만·14초(G1 7장) — 생성기는 4턴까지만 본다. 그 위는 '최소 턴 없음'(탈락). */
 export const SOLVE_CAP = 4
@@ -19,15 +22,39 @@ export type GenOpts = {
   flowers?: [number, number]
   /** 고정 울타리 수 [최소, 최대] */
   fixed?: [number, number]
+  /** 꽃끼리 맨해튼 거리 하한(#371 R3). 어긋나면 같은 난수열에서 판 전체를 다시 뽑는다. 0이면 검사 없음(기존 경로). */
+  minFlowerGap?: number
 }
 
-const DEFAULT: Required<GenOpts> = { n: 5, weeds: [1, 3], flowers: [1, 3], fixed: [0, 4] }
+const DEFAULT: Required<GenOpts> = { n: 5, weeds: [1, 3], flowers: [1, 3], fixed: [0, 4], minFlowerGap: 0 }
 
-/** 시드 → 판. 시작 칸·꽃·잡초는 서로 다른 칸, 고정 울타리는 서로 다른 안쪽 변. 시작부터 목표인 판은 다음 후보로 넘긴다(결정적). */
+/** D-1202-11 R3: 꽃 2~3송이, 서로 맨해튼 거리 ≥ 3. 새 데일리 풀(#333)·새 12판(#372)이 이 옵션으로 뽑는다. */
+export const R3_OPTS = { flowers: [2, 3], minFlowerGap: 3 } as const satisfies GenOpts
+
+/** 꽃 쌍마다 맨해튼 거리 ≥ gap인가. */
+export function flowersSpread(n: number, flowers: readonly Cell[], gap: number): boolean {
+  for (let i = 0; i < flowers.length; i++)
+    for (let j = i + 1; j < flowers.length; j++) {
+      const a = flowers[i]
+      const b = flowers[j]
+      if (Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs((a % n) - (b % n)) < gap) return false
+    }
+  return true
+}
+
+/** 분산 조건으로 다시 뽑는 상한. 5×5·꽃 2~3·gap 3이면 대개 몇 번 안에 맞는다 — 넘으면 옵션이 불가능한 것. */
+const MAX_SPREAD_REDRAWS = 10_000
+
+/**
+ * 시드 → 판. 시작 칸·꽃·잡초는 서로 다른 칸, 고정 울타리는 서로 다른 안쪽 변. 시작부터 목표인 판은 다음 후보로 넘긴다(결정적).
+ * minFlowerGap > 0이면 꽃 분산이 어긋난 후보도 다음 후보로 넘긴다(같은 난수열을 이어 씀 — 결정적). 이 재추첨은 attempt 상한(50)과 따로 센다.
+ * 옵션을 주지 않으면 출력은 #371 이전과 바이트 단위로 같다(generator.test 스냅숏).
+ */
 export function generateHop(seed: number, opts: GenOpts = {}): HopPuzzle {
   const o = { ...DEFAULT, ...opts }
   const rnd = mulberry32(seed * 2654435761 + 1)
   const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1))
+  let redraws = 0
   for (let attempt = 0; ; attempt++) {
     const cells = Array.from({ length: o.n * o.n }, (_, i) => i)
     // 피셔-예이츠 앞부분만
@@ -54,6 +81,11 @@ export function generateHop(seed: number, opts: GenOpts = {}): HopPuzzle {
     }
     fixed.sort((a, b) => a - b)
     const p: HopPuzzle = { id: `g-${seed}`, n: o.n, start, flowers, weeds, fixed, turns: SOLVE_CAP }
+    if (o.minFlowerGap > 0 && !flowersSpread(o.n, flowers, o.minFlowerGap)) {
+      if (++redraws > MAX_SPREAD_REDRAWS) throw new Error(`generateHop(${seed}): minFlowerGap ${o.minFlowerGap}를 맞출 수 없음`)
+      attempt--
+      continue
+    }
     if (!hopGoal(p, initialState(p)) || attempt > 50) return p
   }
 }
@@ -80,6 +112,32 @@ export type GateInput = { min: number | null; fenceSetsAtMin: number; bot: numbe
 
 export function passesGate(g: GateInput): boolean {
   return g.min !== null && g.min >= GATE.minTurns && g.fenceSetsAtMin <= GATE.maxSets && g.bot < GATE.maxBot
+}
+
+/** #371 관문 입력: 기존 3조건 + 한 수 앞 봇 성공률 + 상자 봇이 한도 안에 찾은 해 수(0 또는 1). */
+export type BoxGateInput = GateInput & { greedy: number; boxBot: number }
+
+/** #371 관문(D-1202-11): 기존 관문(최소 턴 ≥3·집합 ≤3·잡초 우선 봇 <20%) + 한 수 앞 봇 < MAX_GREEDY + 상자 봇 ≤ GATE.maxBoxBot. */
+export function passesBoxGate(g: BoxGateInput): boolean {
+  return passesGate(g) && g.greedy < MAX_GREEDY && g.boxBot <= GATE.maxBoxBot
+}
+
+export type BoxGateReason = 'base' | 'greedy' | 'box' | null
+
+export type BoxGrade = Grade & { greedy: number | null; boxTurns: number | null; boxLine: HopMove[] | null; pass: boolean; reason: BoxGateReason }
+
+/**
+ * 판 하나를 #371 관문에 넣는다. 기존 관문에서 떨어지면 봇·상자 봇을 돌리지 않는다(reason 'base').
+ * 상자 봇은 채점된 판(턴 한도 = 최소 + 2)의 한도까지 찾는다. 봇은 botTrials회·botSeed(측정 기준 1,000회·시드 7).
+ */
+export function gradeBoxGate(p: HopPuzzle, opts: { botTrials: number; botSeed: number }): BoxGrade {
+  const g = gradeHop(p, opts)
+  if (!passesGate(g)) return { ...g, greedy: null, boxTurns: null, boxLine: null, pass: false, reason: 'base' }
+  const greedy = botRate(g.puzzle, 'greedy', opts.botTrials, opts.botSeed)
+  const box = solveBox(g.puzzle, g.puzzle.turns)
+  const pass = passesBoxGate({ ...g, greedy, boxBot: box.line ? 1 : 0 })
+  const reason: BoxGateReason = pass ? null : greedy >= MAX_GREEDY ? 'greedy' : 'box'
+  return { ...g, greedy, boxTurns: box.turns, boxLine: box.line, pass, reason }
 }
 
 export type Summary = {

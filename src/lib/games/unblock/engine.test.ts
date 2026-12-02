@@ -76,8 +76,10 @@ describe('level bank', () => {
     for (const lvl of LEVELS) expect(isSolvedBlocks(lvl.blocks)).toBe(false)
   })
 
-  it('difficulty increases monotonically (min-moves non-decreasing)', () => {
-    for (let i = 1; i < KNOWN_MIN.length; i++) {
+  // #361: 원래 27판은 번호 순으로 오른다. 새 판(index 27~34)은 뒤에 붙었을 뿐 추천 경로 안 par 자리에 들어가므로
+  // 경로 순 단조는 path.test.ts가 본다.
+  it('difficulty increases monotonically (min-moves non-decreasing) over the original 27', () => {
+    for (let i = 1; i < 27; i++) {
       expect(KNOWN_MIN[i]).toBeGreaterThanOrEqual(KNOWN_MIN[i - 1])
     }
   })
@@ -302,7 +304,8 @@ describe('garden display helpers (#287)', () => {
   })
 
   it('par 표는 그대로(리마스터가 점수 기준을 바꾸지 않음)', () => {
-    expect(LEVEL_PAR).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25])
+    // #361: 기존 27판 par 그대로 + 새 판 8개(index 27~34)
+    expect(LEVEL_PAR).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25, 11, 9, 20, 20, 13, 16, 22, 5])
   })
 
   // #302: BFS 키는 블록마다 3비트(base-8). 18블록이면 54비트로 2^53을 넘어 키가 겹칠 수 있다 → 단언으로 막는다.

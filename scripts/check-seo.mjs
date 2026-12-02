@@ -4,9 +4,11 @@
 // 색인 대상(noindex 아님) HTML마다: title(브랜드만 금지·중복 금지)·description(중복 금지)·canonical(자기 경로)·
 // h1 정확히 1개·JSON-LD 파싱·og:image(파일 존재)·og:site_name·twitter:card 큰 카드. 홈은 WebSite 마크업(name = 브랜드) 1개.
 // 수정 전 main(63fa1be) 빌드에 돌리면 36건 실패했다(가이드 22편 og:image 없음, 홈 브랜드만 title 등).
+// 12-02: sitemap 오답 검사 추가(checks/sitemap.mjs) — lastmod 없음·미래 0, loc = canonical, sitemap URL 집합 = 색인 대상 집합.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { titleLengthWarnings } from './checks/seo-title.mjs'
+import { checkSitemap } from './checks/sitemap.mjs'
 
 const OUT = 'out'
 const BRAND = 'Quick MiniGames'
@@ -34,6 +36,8 @@ const titles = new Map()
 const descs = new Map()
 const titleList = []
 let indexable = 0
+/** 색인 대상 URL → canonical (sitemap 대조용) */
+const indexableUrls = new Map()
 
 for (const file of htmlFiles(OUT)) {
   const html = readFileSync(file, 'utf8')
@@ -57,6 +61,7 @@ for (const file of htmlFiles(OUT)) {
 
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
   const expected = rel === '/index.html' ? [ORIGIN, `${ORIGIN}/`] : [`${ORIGIN}${rel.replace(/\.html$/, '').replace(/\/index$/, '')}`]
+  indexableUrls.set(rel === '/index.html' ? ORIGIN : expected[0], canonical)
   if (!canonical) err('canonical 없음')
   else if (!expected.includes(canonical)) err(`canonical ${canonical} ≠ ${expected[0]}`)
 
@@ -69,6 +74,11 @@ for (const file of htmlFiles(OUT)) {
     // 카드 파일이 실제로 빌드됐나(슬러그 오타·없는 게임 → 깨진 미리보기)
     const p = ogImg.replace(ORIGIN, '').split('?')[0]
     if (!existsSync(path.join(OUT, p))) err(`og:image 파일 없음 ${p}`)
+    // 12-02 #346: 게임 쪽(/<slug>)과 같은 이름의 공략(/guides/<slug>)은 그 게임 카드를 써야 한다 — 홈 카드로 떨어지면
+    // Bluesky·Reddit 링크 미리보기가 게임을 보여 주지 못한다(홍보 7쪽 점검)
+    const own = rel.match(/^\/(?:guides\/)?([^/]+)\.html$/)?.[1]
+    if (own && existsSync(path.join(OUT, own, 'opengraph-image')) && !p.startsWith(`/${own}/opengraph-image`))
+      err(`og:image ${p} — 게임 카드 /${own}/opengraph-image 여야(홈 카드 폴백 금지)`)
   }
   const card = html.match(/<meta name="twitter:card" content="([^"]*)"/)?.[1]
   if (card !== 'summary_large_image') err(`twitter:card ${card ?? '없음'}(summary_large_image여야 — 빠지면 작은 정사각 카드)`)
@@ -93,6 +103,9 @@ for (const file of htmlFiles(OUT)) {
 for (const [t, pages] of titles) if (pages.length > 1) errors.push(`title 중복 "${t}": ${pages.join(', ')}`)
 for (const [d, pages] of descs) if (pages.length > 1) errors.push(`description 중복 "${d.slice(0, 50)}…": ${pages.join(', ')}`)
 
+const sitemap = checkSitemap({ outDir: OUT, origin: ORIGIN, indexable: indexableUrls })
+for (const e of sitemap.errors) errors.push(`sitemap: ${e}`)
+
 if (indexable < 100) errors.push(`색인 대상 HTML ${indexable}개뿐(빌드 확인)`)
 
 const warnings = titleLengthWarnings(titleList)
@@ -102,4 +115,4 @@ if (errors.length) {
   console.error(`check-seo FAILED (${errors.length}):\n` + errors.join('\n'))
   process.exit(1)
 }
-console.log(`check-seo OK — 색인 대상 ${indexable}쪽` + (warnings.length ? ` (title 길이 경고 ${warnings.length})` : ''))
+console.log(`check-seo OK — 색인 대상 ${indexable}쪽 = sitemap ${sitemap.urls} URL(lastmod 전부)` + (warnings.length ? ` (title 길이 경고 ${warnings.length})` : ''))

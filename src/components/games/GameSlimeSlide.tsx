@@ -36,6 +36,8 @@ const SLUG = 'slime-slide'
 const TOTAL = SLIME_STAGES.length
 type Mode = 'daily' | 'practice'
 const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어가기까지
+/** 하루를 끝낸 착지 뒤 결과 시트까지(#380): SlimeProto 도착 연출(꽃 빛 1.6초·말랑이 통통)을 다 본 뒤에 올린다. */
+const SHEET_DELAY_MS = 1800
 
 const dayKey = slimeDayKey
 function loadProgress(iso: string): DailyProgress {
@@ -73,6 +75,12 @@ function fireVisit(iso: string, trigger: VisitTrigger) {
 const clearedLine = (list: Attempt[]): number[][] | null => {
   const won = list.filter((a) => a.outcome === 'nest' && a.line)
   return won.length ? (won.reduce((b, a) => (a.score > b.score ? a : b)).line ?? null) : null
+}
+
+/** 마지막 시도가 실패면 그 선(1차 힌트의 ✕ 복원용). */
+const lastFailLineOf = (list: Attempt[]): number[][] | null => {
+  const a = list[list.length - 1]
+  return a && a.outcome !== 'nest' ? (a.line ?? null) : null
 }
 
 const failStreakOf = (list: Attempt[]): number => {
@@ -161,19 +169,40 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   }, [mode, cur, view, settled])
 
   const over = dailyOver(progress)
+  // 화면에 보이는 결과(#318): 저장·시도 차감은 놓는 순간(progress), 단계 점 ✓·시도 수·점수·완료 문구는 착지 연출이 끝난 뒤(settled)에 바뀐다.
+  // 재생 중에는 직전에 공개한 값을 그대로 보여 준다(말랑이가 미끄러지는 중에 결과가 먼저 뜨던 문제)
+  const [shown, setShown] = useState<DailyProgress>(progress)
+  useEffect(() => {
+    if (settled) setShown(progress)
+  }, [settled, progress])
+  const seen = settled ? progress : shown // settled로 바뀐 첫 렌더에서 한 프레임 늦지 않게
 
-  // 하루를 끝낸 마지막 시도의 재생이 끝나면(settled): 완료 기록(R5) + 결과 시트
+  // 하루를 끝낸 마지막 시도의 재생이 끝나면(settled): 완료 기록(R5)은 바로, 결과 시트는 착지 연출(꽃 빛·통통 튀기 1.6초)을 본 뒤(#380 —
+  // 예전엔 착지하는 순간 시트가 6단계 도착 장면을 덮었다)
+  const [sheetDue, setSheetDue] = useState(false)
   useEffect(() => {
     if (mode !== 'daily') finishedNow.current = false // 재생 중 연습으로 바꿨다가 돌아와도 시트가 갑자기 뜨지 않게(버튼으로 연다)
     if (mode !== 'daily' || !day || !over || !settled || !finishedNow.current) return
     finishedNow.current = false
     setDaily(recordDoneInBrowser(doneInput(day, progress)))
-    setSheetOpen(true)
+    setSheetDue(true)
   }, [mode, day, over, settled, progress])
+  useEffect(() => {
+    if (!sheetDue) return
+    if (mode !== 'daily') {
+      setSheetDue(false)
+      return
+    }
+    const id = window.setTimeout(() => {
+      setSheetDue(false)
+      setSheetOpen(true)
+    }, SHEET_DELAY_MS)
+    return () => window.clearTimeout(id)
+  }, [sheetDue, mode])
   const state = stageState(progress, view)
   const locked = mode === 'daily' && state !== 'open'
   const total = dailyTotal(progress)
-  const left = attemptsLeft(progress[view] ?? [])
+  const shownLeft = attemptsLeft(seen[view] ?? [])
   const share = day ? progressShareText(day, progress, '') : '' // 링크는 ShareButtons가 붙인다
 
   if (!day) return <div className="mx-auto h-[560px] w-full max-w-[480px]" aria-busy="true" />
@@ -199,6 +228,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
               aria-selected={mode === m}
               onClick={() => {
                 sendHit(SLUG, `mode_${m}`)
+                setSettled(true) // 탭을 바꾸면 보드가 새로 올라가 재생이 끝난 것과 같다(결과 공개·자동 이동이 멈춰 있지 않게)
                 if (m === 'practice') {
                   const open = Math.min(TOTAL, progress.filter((_, i) => stageState(progress, i) !== 'locked').length || 1)
                   setPracticeIdx(Math.floor(Math.random() * open))
@@ -213,12 +243,19 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         </div>
         {mode === 'daily' && (
           <p className="text-sm text-fg-muted" aria-live="polite">
-            {over ? (clearedCount(progress) === TOTAL ? 'All stages cleared!' : 'Done for today') : `${left} ${left === 1 ? 'try' : 'tries'} left`}
+            {dailyOver(seen)
+              ? clearedCount(seen) === TOTAL
+                ? 'All stages cleared!'
+                : 'Done for today'
+              : // 깬 단계에 남은 시도 수를 보여 주면 '다음 단계도 1번 남았다'로 읽힌다(#338 지적) → 깼다고만 말한다. 다음 단계는 3번으로 새로 시작
+                stageState(seen, view) === 'cleared'
+                ? `Stage ${view + 1} cleared ✓`
+                : `${shownLeft} ${shownLeft === 1 ? 'try' : 'tries'} left`}
           </p>
         )}
       </div>
 
-      {mode === 'daily' && <SlimeJourney states={SLIME_STAGES.map((_, i) => stageState(progress, i))} current={view} names={SLIME_STAGES.map((_, i) => slotName(i))} />}
+      {mode === 'daily' && <SlimeJourney states={SLIME_STAGES.map((_, i) => stageState(seen, i))} current={view} names={SLIME_STAGES.map((_, i) => slotName(i))} />}
 
       <SlimeProto
         key={mode === 'daily' ? `daily-${view}` : `practice-${practiceIdx}`}
@@ -230,15 +267,16 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         onRunEnd={() => setSettled(true)}
         memoryLine={mode === 'daily' && view > 0 ? clearedLine(progress[view - 1] ?? []) : null}
         initialFailStreak={mode === 'daily' ? failStreakOf(progress[view] ?? []) : 0}
+        lastFailLine={mode === 'daily' ? lastFailLineOf(progress[view] ?? []) : null}
         devTools={false}
       />
 
       {mode === 'daily' && (
         <section className="mt-4 rounded-xl border border-white/15 bg-surface p-3 text-center" aria-label="Today's result">
           <p className="text-sm font-semibold">
-            {clearedCount(progress)}/{TOTAL} stages · {total} pts
+            {clearedCount(seen)}/{TOTAL} stages · {dailyTotal(seen)} pts
           </p>
-          {state === 'cleared' && cur !== null && cur !== view && <p className="mt-1 text-xs text-fg-muted">Stage {cur + 1} unlocks in a moment…</p>}
+          {stageState(seen, view) === 'cleared' && cur !== null && cur !== view && <p className="mt-1 text-xs text-fg-muted">Stage {cur + 1} unlocks in a moment…</p>}
           {over && daily ? (
             // 하루를 끝냈다: 공유·리더보드 제출은 결과 시트 안(R5). 여기선 다시 여는 버튼만
             <button
@@ -251,12 +289,12 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
             </button>
           ) : (
             <>
-              {total > 0 && (
+              {dailyTotal(seen) > 0 && (
                 <div className="mt-2">
                   <ShareButtons slug={SLUG} title="Slime Slide" text={share} />
                 </div>
               )}
-              <OverlayScoreSubmit slug={SLUG} show={total > 0} verified={submit} />
+              <OverlayScoreSubmit slug={SLUG} show={dailyTotal(seen) > 0} verified={submit} />
             </>
           )}
         </section>

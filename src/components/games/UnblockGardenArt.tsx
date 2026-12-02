@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { PieceKind } from '@/lib/games/unblock/engine'
 
 /**
@@ -11,6 +11,9 @@ const ink = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const, str
 
 /** 출구 줄 흙길 색 — 판 테두리의 출구 틈도 같은 색으로 메운다. */
 export const PATH_SOIL = '#d9b47c'
+
+/** 보미 몸 노랑 — 판에서 이 노랑을 쓰는 건 보미뿐(#360: 덤불·판자 꽃의 노랑 #f2b52e는 분홍·크림으로). */
+export const BOMI_YELLOW = '#ffc933'
 
 function Oak({ w, birch }: { w: number; birch?: boolean }) {
   const body = birch ? '#efe6d2' : '#a8693a'
@@ -57,13 +60,14 @@ function Hedge({ w }: { w: number }) {
         <circle key={`h${i}`} cx={x - 8} cy={cy(i) - 10} r="12" fill="#74b356" />
       ))}
       {xs.map((x, i) => (
-        <circle key={`b${i}`} cx={x + 10} cy={cy(i) + 8} r="5.5" fill={i % 2 ? '#f2b52e' : '#e8607a'} stroke={INK} strokeWidth="1.5" />
+        <circle key={`b${i}`} cx={x + 10} cy={cy(i) + 8} r="5.5" fill={i % 2 ? '#fff3dc' : '#e8607a'} stroke={INK} strokeWidth="1.5" />
       ))}
     </>
   )
 }
 
-const CRATE_FLOWERS = ['#f2b52e', '#e8607a', '#fff3dc', '#8fa8ee']
+// #360: 노랑(#f2b52e)은 보미 몫 — 판자 꽃은 연분홍·분홍·크림·하늘
+const CRATE_FLOWERS = ['#f7b2c4', '#e8607a', '#fff3dc', '#8fa8ee']
 
 function Crate({ w }: { w: number }) {
   const heads: number[] = []
@@ -105,31 +109,64 @@ export function GardenPiece({ kind, len, dir }: { kind: PieceKind; len: number; 
   )
 }
 
-/** 목표 블록 = 빨간 무당벌레(머리가 오른쪽 정원 문을 본다). 가로 2칸. */
-export function Ladybug() {
+/**
+ * 목표 블록 = 우편 꿀벌 보미(#360, D-1202-08) — 허브 마스코트(public/art/bomi-*.webp)의 톤을 가로 2칸 캡슐로 옮긴 인라인 SVG.
+ * 얼굴은 오른쪽 끝(정원 문 쪽). 규칙(회의 D′): 침 0·다리 0·검정 0(가장 어두운 색 = ink #5b3a1e), 몸 윤곽 ink 4px,
+ * 날개 크림 2장은 칸 안(y≥4), 우편 모자 = 원본 카키 #d9c08a + 갈색 띠(빨강 금지), 가방은 끈 1줄만, 갈색 줄 ≤ 몸 면적 40%.
+ * 아트 리뷰 1차(6.5) 반영: 머리 큰 실루엣·큰 눈+윙크·모자 키움(챙이 출구 쪽)·물방울 날개+하늘빛 맥·줄은 통나무보다 어두운 초콜릿 호.
+ * 노랑은 판에서 보미만 쓴다(덤불·판자 꽃은 분홍·크림·하늘). 래스터·Mascot 컴포넌트를 쓰지 않는 이유: 1:1 그림이
+ * 2:1 칸에서 찌그러지고, PITFALLS '뷰포트당 마스코트 1' 검사가 덮개·데일리 보미와 겹친다.
+ * e2e unblock-bomi.spec이 data-part로 칸 밖 0px·갈색 줄 비율·어두운 색 0을 잰다.
+ */
+export function Bomi() {
+  const clip = `bomi-body-${useId().replace(/[^\w-]/g, '')}`
+  // 몸 = 엉덩이 캡슐(왼쪽) + 큰 머리 원(오른쪽 45%) — 실루엣만으로 '머리 큰 벌'이 읽히게(리뷰 1차: 핫도그·굼벵이로 읽힘).
+  const tail = { x: 8, y: 32, width: 150, height: 60, rx: 30 }
+  const head = { cx: 150, cy: 60, r: 38 }
   return (
-    <svg aria-hidden="true" data-art="ladybug" viewBox="0 0 200 100" preserveAspectRatio="none" className="block h-full w-full overflow-visible">
-      {[48, 92, 132].map((x) => (
-        <path key={x} d={`M${x} 16l-6-10M${x} 84l-6 10`} stroke="#2b1d17" strokeWidth="5" strokeLinecap="round" />
-      ))}
-      <path d="M176 36c8-12 14-20 20-22M176 64c8 12 14 20 20 22" fill="none" stroke="#2b1d17" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="170" cy="50" r="22" fill="#2b1d17" {...ink} />
-      <circle cx="178" cy="40" r="5" fill="#fffaf0" />
-      <circle cx="178" cy="60" r="5" fill="#fffaf0" />
-      <ellipse cx="92" cy="50" rx="78" ry="40" fill="#d93a32" {...ink} />
-      <path d="M22 64c18 20 110 26 140 2-4 12-30 22-70 22S26 78 22 64z" fill="#ad2a24" />
-      <path d="M152 50H16" stroke="#2b1d17" strokeWidth="3.5" strokeLinecap="round" />
-      {[
-        [124, 30],
-        [124, 70],
-        [84, 25],
-        [84, 75],
-        [46, 36],
-        [46, 64],
-      ].map(([cx, cy]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="9" fill="#2b1d17" />
-      ))}
-      <ellipse cx="100" cy="24" rx="26" ry="5" fill="#fffaf0" opacity="0.45" />
+    <svg aria-hidden="true" data-art="hero" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" className="block h-full w-full overflow-visible">
+      <defs>
+        <clipPath id={clip}>
+          <rect {...tail} />
+          <circle {...head} />
+        </clipPath>
+      </defs>
+      {/* 날개 2장 — 등 위 물방울, 몸 뒤, 칸 안(y≥4). 크림 + 원화 날개의 하늘빛 맥 */}
+      <g data-part="wing" stroke={INK} strokeWidth="3" strokeLinejoin="round">
+        <path d="M80 34C60 31 43 21 47 12C51 4 70 7 80 34z" fill="#fff8ea" />
+        <path d="M92 33C87 18 94 5 105 8C116 11 110 27 92 33z" fill="#fdf6e6" />
+      </g>
+      <path d="M77 29Q63 21 54 14M93 28Q97 18 103 12" fill="none" stroke="#a9c4d8" strokeWidth="2.2" strokeLinecap="round" />
+      {/* 잉크로 한 번 그리고 안쪽을 다시 칠해 머리·몸 겹친 선을 지운다 */}
+      <rect {...tail} fill={BOMI_YELLOW} stroke={INK} strokeWidth="4" />
+      <circle {...head} fill={BOMI_YELLOW} stroke={INK} strokeWidth="4" />
+      <rect data-part="body" {...tail} fill={BOMI_YELLOW} />
+      <circle data-part="body" {...head} fill={BOMI_YELLOW} />
+      <g clipPath={`url(#${clip})`}>
+        <path d="M0 78c50 18 150 22 200 6v20H0z" fill="#eaa21f" />
+        {/* 줄 2개 — 몸 곡률을 따르는 호, 통나무(#a8693a)보다 한 단계 어두운 초콜릿 */}
+        <path data-part="stripe" d="M44 28q-9 34 0 68h14q-9-34 0-68zM78 26q-8 36 0 72h14q-8-36 0-72z" fill="#5a3a22" />
+        {/* 우편 가방 끈 1줄(가방 몸은 55px 칸에서 잡음이라 뺀다) */}
+        <path d="M118 24 100 98" fill="none" stroke="#8a5a33" strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <path d="M20 56c0-10 6-17 15-19" fill="none" stroke="#fff6d6" strokeWidth="5" strokeLinecap="round" />
+      {/* 우편 모자: 머리 꼭대기에 살짝 기울여 — 카키 크라운 + 갈색 띠 + 오른쪽 챙(진행 방향) + 크림 방패 배지 */}
+      <g data-part="hat">
+        <path d="M118 31c-1-20 56-27 64-4z" fill="#d9c08a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M128 20q10-8 24-8" fill="none" stroke="#efe0b8" strokeWidth="4" strokeLinecap="round" />
+        <path d="M116 31l68-5" stroke="#5a3a22" strokeWidth="7" strokeLinecap="round" />
+        <path d="M182 26q11-2 15 6" fill="none" stroke="#5a3a22" strokeWidth="5" strokeLinecap="round" />
+        <path d="M148 22h8v4l-4 4-4-4z" fill="#fff4dc" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      </g>
+      {/* 얼굴 — 머리(오른쪽, 출구 쪽): 큰 눈 + 원화처럼 윙크 + 볼터치 */}
+      <g data-part="face">
+        <ellipse cx="139" cy="58" rx="6.5" ry="8.5" fill={INK} />
+        <circle cx="141.5" cy="54.5" r="2.6" fill="#fff" />
+        <path d="M159 60q7-9 14 0" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        <path d="M145 72q8 8 16 0" fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="129" cy="72" rx="7.5" ry="5" fill="#f2a7a0" opacity=".9" />
+        <ellipse cx="178" cy="71" rx="7" ry="5" fill="#f2a7a0" opacity=".9" />
+      </g>
     </svg>
   )
 }
@@ -167,16 +204,19 @@ export function GardenBed({ grid, exitRow }: { grid: number; exitRow: number }) 
 }
 
 /** 출구 밖 정원 문: 문기둥 둘 + 바깥으로 열린 문짝 + 깜빡이는 길 표시. */
-export function GardenGate({ pulse }: { pulse: boolean }) {
+/** `arrow` false = 경로 끝 엔딩(#361): '더 있다'는 빨간 화살표를 숨긴다(문은 그대로). */
+export function GardenGate({ pulse, arrow = true }: { pulse: boolean; arrow?: boolean }) {
   return (
     <svg aria-hidden="true" data-art="gate" viewBox="0 0 24 64" className="block h-full w-full overflow-visible">
       <path d="M3 9l17-7v14L3 20z" fill="#e2b27a" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M8 7v11M13 5v11M17 3.5v11" stroke="#a8693a" strokeWidth="1.4" />
       <rect x="0" y="0" width="6" height="14" rx="1.5" fill="#8a5a33" stroke={INK} strokeWidth="1.5" />
       <rect x="0" y="50" width="6" height="14" rx="1.5" fill="#8a5a33" stroke={INK} strokeWidth="1.5" />
-      <g className={pulse ? 'anim-pulse' : ''} style={{ transformOrigin: '14px 32px' }}>
-        <path d="M9 25l7 7-7 7" fill="none" stroke="#d93a32" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      {arrow && (
+        <g className={pulse ? 'anim-pulse' : ''} style={{ transformOrigin: '14px 32px' }} data-gate-arrow="">
+          <path d="M9 25l7 7-7 7" fill="none" stroke="#d93a32" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
     </svg>
   )
 }

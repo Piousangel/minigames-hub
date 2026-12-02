@@ -81,3 +81,27 @@ for (const vp of [
     await expect(page.getByRole('button', { name: 'Play again' })).toBeInViewport()
   })
 }
+
+// #339 정원 테트리스: 흙 화단 판·꽃 블록이 그려지고, 결과(꽃밭·다음 목표)가 떠도 가로 넘침 0 · Play again 첫 화면 안.
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`tetris ${vp.width}: 정원 화단 + 결과 꽃밭이 떠도 가로 넘침 0`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await page.goto('/tetris')
+    const board = page.getByTestId('tetris-board')
+    await expect(board).toHaveClass(/tetris-bed/)
+    await page.locator('body').click({ position: { x: 2, y: 2 } })
+    await page.keyboard.press('Space') // 시작
+    await expect(board.locator('[data-piece]').first()).toBeVisible()
+    const over = page.getByTestId('game-over')
+    for (let i = 0; i < 80 && !(await over.isVisible()); i++) await page.keyboard.press('Space')
+    await expect(over).toBeVisible()
+    await expect(page.getByTestId('tetris-harvest')).toBeVisible()
+    await expect(page.getByTestId('tetris-next-goal')).toBeVisible()
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(sw, '가로 넘침').toBeLessThanOrEqual(vp.width)
+    await expect(page.getByRole('button', { name: 'Play again' })).toBeInViewport()
+  })
+}

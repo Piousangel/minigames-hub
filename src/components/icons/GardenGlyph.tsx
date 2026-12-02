@@ -23,6 +23,7 @@ export type GardenGlyphName =
   | 'star' // Original — 별
   | 'gift' // 내일의 스포트라이트 — 리본 묶은 씨앗 꾸러미
   | 'chevron' // 링크 끝 — 꺾쇠
+  | 'drag' // 끄는 조작(GOAL 띠, #359) — 네 방향 화살표 + 씨앗 손잡이(예전 ✋ 이모지)
 
 export const INK = '#5b3a1e'
 
@@ -148,6 +149,13 @@ const GLYPHS: Record<GardenGlyphName, Draw> = {
     </>
   ),
   chevron: () => <path d="M9.5 6l6 6-6 6" fill="none" strokeWidth="2.4" />,
+  drag: (d) => (
+    <>
+      <path d="M12 3.5v17M3.5 12h17M9.2 6.3 12 3.5l2.8 2.8M9.2 17.7l2.8 2.8 2.8-2.8M6.3 9.2 3.5 12l2.8 2.8M17.7 9.2l2.8 2.8-2.8 2.8" fill="none" />
+      <circle cx="12" cy="12" r={d ? 3.2 : 3.4} fill="#e2aa70" />
+      {d && <path d="M10.8 10.6a1.6 1.6 0 0 1 1.6-.9" fill="none" stroke="#f6d3a6" strokeWidth="1.2" />}
+    </>
+  ),
 }
 
 /** 정원 글리프. size 'sm'(기본) = 글자 옆 단순판, 'md' = 디테일판. className으로 크기(h-4 w-4 등)를 준다. */

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sprout-sums-g3-direction-1",
+    "type": "image",
+    "aspect": "9:16",
+    "key": "none",
+    "size": 1376,
+    "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp",
+    "refs": [
+      "docs/design/sprout-sums/g3/trial-390-2-start.png"
+    ],
+    "prompt": "Art direction target for a calm one-player daily number puzzle web game, portrait 9:16, mobile screen composition without any phone frame. Centre: a small garden bed seen from straight above, made of exactly ten hexagonal terracotta flower pots packed in a honeycomb of three rows: 3 pots, then 4 pots, then 3 pots (top and bottom rows sit between the middle-row pots). Each pot shows dark soil and a BLANK cream paper seed tag stuck in it (no writing). Two or three pots that touch are joined by a soft green vine with tiny leaves, and one sprout pokes out of one of those pots. Top area: a small green watering can on the left and one pink five-petal flower on the right, each on a blank cream rounded label (no writing), with soft water droplets. Background: warm cream paper with a faint grass-green wash at the very top. Generous empty margins, clear hierarchy, toy-like but quiet, readable at phone size. Variation A: closest to the attached code-rendered screenshot layout (pot bed in the middle, header strip above, a blank dashed calculation strip below the bed). Cozy hand-drawn storybook illustration, warm dark-brown ink outlines (#5b3a1e), matte two-tone cel shading (flat fill + one hard-edged shadow step, shadows lean lavender #b79ad9, never grey), no glow, no gloss, no blur drop shadows, no photo texture, no 3D clay. Palette: cream paper #fffaf0, soil brown #8a5a2b, terracotta pot orange #c96a3d with darker #a9532d, moss #7cc26a, leaf shadow #4f8a3c, sun gold #ffc933 only as a tiny accent, bloom pink #f59ab0. Avoid teal and avoid the cream #fff3dc as a large area. ABSOLUTELY NO text, no letters, no numbers, no math symbols, no logos, no watermark anywhere in the image — every label and tag must be left blank (the game draws numbers in code). No trophies, crowns, coins, neon, pixel art, confetti, VS lightning, quiz-show stage, buzzers, spotlights, black or gold stage colors, cards or chips."
+  },
+  {
+    "id": "sprout-sums-g3-direction-2",
+    "type": "image",
+    "aspect": "9:16",
+    "key": "none",
+    "size": 1376,
+    "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-2.webp",
+    "refs": [
+      "docs/design/sprout-sums/g3/trial-390-2-start.png",
+      "public/art/mallang-wave.webp"
+    ],
+    "prompt": "Art direction target for a calm one-player daily number puzzle web game, portrait 9:16, mobile screen composition without any phone frame. Centre: a small garden bed seen from straight above, made of exactly ten hexagonal terracotta flower pots packed in a honeycomb of three rows: 3 pots, then 4 pots, then 3 pots (top and bottom rows sit between the middle-row pots). Each pot shows dark soil and a BLANK cream paper seed tag stuck in it (no writing). Two or three pots that touch are joined by a soft green vine with tiny leaves, and one sprout pokes out of one of those pots. Top area: a small green watering can on the left and one pink five-petal flower on the right, each on a blank cream rounded label (no writing), with soft water droplets. Background: warm cream paper with a faint grass-green wash at the very top. Generous empty margins, clear hierarchy, toy-like but quiet, readable at phone size. Variation B: the bed sits on a round patch of soil framed by a low woven-twig border; softer, rounder pots like jelly-soft clay; more breathing room between pots. Cozy hand-drawn storybook illustration, warm dark-brown ink outlines (#5b3a1e), matte two-tone cel shading (flat fill + one hard-edged shadow step, shadows lean lavender #b79ad9, never grey), no glow, no gloss, no blur drop shadows, no photo texture, no 3D clay. Palette: cream paper #fffaf0, soil brown #8a5a2b, terracotta pot orange #c96a3d with darker #a9532d, moss #7cc26a, leaf shadow #4f8a3c, sun gold #ffc933 only as a tiny accent, bloom pink #f59ab0. Avoid teal and avoid the cream #fff3dc as a large area. ABSOLUTELY NO text, no letters, no numbers, no math symbols, no logos, no watermark anywhere in the image — every label and tag must be left blank (the game draws numbers in code). No trophies, crowns, coins, neon, pixel art, confetti, VS lightning, quiz-show stage, buzzers, spotlights, black or gold stage colors, cards or chips."
+  },
+  {
+    "id": "sprout-sums-g3-direction-3",
+    "type": "image",
+    "aspect": "9:16",
+    "key": "none",
+    "size": 1376,
+    "out": "docs/design/sprout-sums/direction/sprout-sums-g3-direction-3.webp",
+    "refs": [
+      "docs/design/sprout-sums/g3/trial-390-5-wilt.png",
+      "public/art/mallang-happy.webp"
+    ],
+    "prompt": "Art direction target for a calm one-player daily number puzzle web game, portrait 9:16, mobile screen composition without any phone frame. Centre: a small garden bed seen from straight above, made of exactly ten hexagonal terracotta flower pots packed in a honeycomb of three rows: 3 pots, then 4 pots, then 3 pots (top and bottom rows sit between the middle-row pots). Each pot shows dark soil and a BLANK cream paper seed tag stuck in it (no writing). Two or three pots that touch are joined by a soft green vine with tiny leaves, and one sprout pokes out of one of those pots. Top area: a small green watering can on the left and one pink five-petal flower on the right, each on a blank cream rounded label (no writing), with soft water droplets. Background: warm cream paper with a faint grass-green wash at the very top. Generous empty margins, clear hierarchy, toy-like but quiet, readable at phone size. Variation C: the moment a vine is found — the three joined pots glow very softly green, tiny leaves unfurl along the vine, the small jelly mascot from the reference image (Mallang: matte mint-to-lavender jelly blob, white oval eyes, dark brown outline) peeks from behind the watering can. Do not redesign the mascot. Cozy hand-drawn storybook illustration, warm dark-brown ink outlines (#5b3a1e), matte two-tone cel shading (flat fill + one hard-edged shadow step, shadows lean lavender #b79ad9, never grey), no glow, no gloss, no blur drop shadows, no photo texture, no 3D clay. Palette: cream paper #fffaf0, soil brown #8a5a2b, terracotta pot orange #c96a3d with darker #a9532d, moss #7cc26a, leaf shadow #4f8a3c, sun gold #ffc933 only as a tiny accent, bloom pink #f59ab0. Avoid teal and avoid the cream #fff3dc as a large area. ABSOLUTELY NO text, no letters, no numbers, no math symbols, no logos, no watermark anywhere in the image — every label and tag must be left blank (the game draws numbers in code). No trophies, crowns, coins, neon, pixel art, confetti, VS lightning, quiz-show stage, buzzers, spotlights, black or gold stage colors, cards or chips."
+  },
+  {
+    "id": "sprout-sums-g3-critique-code",
+    "type": "critique",
+    "refs": [
+      "docs/design/sprout-sums/g3/trial-390-2-start.png",
+      "docs/design/sprout-sums/g3/trial-390-5-wilt.png",
+      "docs/design/sprout-sums/g3/trial-390-1-tutorial.png"
+    ],
+    "prompt": "당신은 Nintendo·Monument Valley 수준의 까다로운 모바일 캐주얼 게임 아트 디렉터입니다. 첨부는 무료 웹게임 허브의 새 데일리 숫자 퍼즐 'Sprout Sums'의 코드 렌더 화면 3장(390px, 시범 판)입니다: ① 첫 화면 ② 틀린 덩굴을 그은 직후(계산 줄 '11 — 3 short') ③ 첫 방문 튜토리얼. 규칙: 3-4-3 벌집 화단의 화분 10개 중 맞닿은 3개를 이어 시작 수에서 위→아래 순서로 계산해 꽃 수를 만든다. 목표 톤: 사이트 세계관 '노을 정원'(갈색 #5b3a1e 윤곽, 크림 종이, 흙색·초록, 말랑한 젤리 마스코트), 퀴즈쇼·방송·카지노 느낌 0. 한국어로 혹평해 주세요: (1) 3초 안에 할 일이 읽히는지, (2) 가장 약한 3가지(위치와 함께), (3) 각각의 수정 지시(색·크기·간격 수치로), (4) 숫자 가독성(390px에서 꼬리표 26px 이상 목표), (5) 가장 먼저 고칠 1가지. 마지막 줄에 '총점 N/10'."
+  }
+]
