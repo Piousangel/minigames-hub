@@ -244,7 +244,7 @@ test.describe('fence-garden 오늘의 정원', () => {
       const back = page.getByRole('button', { name: '12 gardens', exact: true })
       await expect(back).toBeInViewport()
       expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(setRaw)
-      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:daily')))!)).toEqual({ date: '2026-12-03', turns: 3 })
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:daily')))!)).toEqual({ date: '2026-12-10', turns: DAILY_MIN })
       await back.click()
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       await expect(page.getByTestId('fg-today')).toHaveAttribute('data-done', 'true')
