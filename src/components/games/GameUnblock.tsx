@@ -632,6 +632,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           data-testid="level-select"
           // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한.
           // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 27판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
+          // 판 고르기 줄은 사이트 웹 글꼴(font-ui)로 — 시스템 글꼴이면 리눅스(CI·안드로이드 일부)에서 글 폭이 15% 넓어져 다시 잘렸다.
           // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
           // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
           className="min-h-11 min-w-0 max-w-46 xl:max-w-full rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base font-semibold pointer-fine:min-h-0 pointer-fine:text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -676,7 +677,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:grid-rows-[auto_auto_1fr] xl:items-start xl:gap-x-6">
       <div
         data-testid="unblock-subrow"
-        className="mb-3 flex min-h-11 items-center justify-between gap-2 xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
+        className="mb-3 flex min-h-11 items-center justify-between gap-2 font-ui xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
         // 마우스로 누른 모드 전환 버튼이 포커스를 가져가 판 키보드 조작을 끊지 않게(GameShell 머리 버튼과 같은 규칙). 레벨 선택은 그대로 포커스.
         onMouseDown={(e) => {
           if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) e.preventDefault()

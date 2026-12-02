@@ -80,6 +80,15 @@ for (const vp of [
     const select = page.getByTestId('level-select')
     await expect(select).toBeVisible()
     await expect(select.locator('option')).toHaveCount(27)
+    // 웹 글꼴이 실제로 쓰였는지(시스템 글꼴 폴백이면 OS마다 폭이 달라 판정이 흔들린다 — CI 리눅스에서 15% 넓어 잘렸다)
+    await page.evaluate(() => document.fonts.ready)
+    expect(
+      await select.evaluate((el) => {
+        const fam = getComputedStyle(el).fontFamily.split(',')[0].trim()
+        return !/^(ui-sans-serif|system-ui|sans-serif)$/.test(fam) && document.fonts.check(`16px ${fam}`)
+      }),
+      '드롭다운 글꼴 = 로드된 웹 글꼴',
+    ).toBe(true)
     const cut = await select.evaluate((el) => {
       const s = el as HTMLSelectElement
       const cs = getComputedStyle(s)
