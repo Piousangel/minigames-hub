@@ -588,3 +588,7 @@
 - 선택: `gridTemplateRows`도 `minmax(0,1fr)` 등분. 칸 연출은 위치·크기 불변 — 고정 순간 scale 팝 → 밝기만, 줄 지우기 판 전체 scale 1.22 펄스 → 지운 행 자리에 겹친 꽃 줄. 같은 조각 이음은 테두리를 지우지 않고 타일 색 다리(pseudo, `isolate` 격자 안 z-index)로 덮는다.
 - 버린 안: 칸 테두리를 outline/box-shadow로만 그리기(행 auto는 그대로라 다음 연출이 또 흔들 수 있음), 캔버스로 다시 그리기(범위 과함).
 - 같이: 혹평 1차에서 파랑 둘(블루벨·블루베리)이 헷갈려 J를 분홍 벚꽃으로 바꿈(`data-piece` 이름만, 저장·점수 무관).
+## 2026-12-02 이력 없는 빌드(Vercel)는 lastmod를 HEAD 커밋 날짜로 내고 계속, GitHub Actions는 지금처럼 이력 필수 (#347 후속)
+- 맥락: #355(e67f2b7)부터 Vercel 프로덕션·미리보기 빌드가 전부 실패. Vercel은 origin 없이 얕게 받아 `ensure-git-history`가 exit 1. 같은 날 PR #373 ci·deploy 644877f는 `landingLip.test.ts` 무작위 선 표본 테스트가 CI 15초 한도를 넘어 실패.
+- 선택: 엄격 판정 = `GITHUB_ACTIONS=true`(PR ci·Cloudflare deploy) — 이력 없으면 지금처럼 빌드 중단. 그 밖은 경고 후 계속, sitemap lastmod 전부 HEAD 커밋 날짜(check-seo의 '모든 lastmod 한 값' 금지에 걸리므로 verify·배포에 섞이지 않음). `CI=1`은 Vercel도 켜서 기준으로 쓰지 않는다. 표본 테스트는 표본·상한 그대로 단계별 6개 it로 나누고 턱이 안 붙은 선의 두 번째 재생을 건너뜀(결정적이라 결과 동일), it별 한도 60초.
+- 버린 안: Vercel에서 lastmod 생략(빈 lastmod는 #347이 막은 상태), 표본 6,000 축소(검사 약화), Vercel 연결 해제(계정 설정 — 오너 몫).

@@ -146,10 +146,13 @@ describe('#317 관용이 퍼즐을 쉽게 만들지 않는다 — 무작위 선 
    * gate.randomDensity와 같은 표본(웨이포인트 3~5개 균일 6,000개, 시드 20261118+3)에 턱만 더한 비교.
    * 상한: 입문(tier1)은 +1%p(1단계 직선을 살리는 것이 목적), tier2는 +0.3%p. 그리고 턱을 붙인 뒤에도 합격선 v4 해 밀도 한도(tier1 ≤8%·tier2 ≤3%) 안.
    */
-  it('턱 전후 무작위 선 도착률 증가 ≤ tier1 1%p·tier2 0.3%p, 합격선 해 밀도 한도 안, 턱이 붙는 선은 5% 미만', () => {
-    const N = 6000
-    const rows: string[] = []
-    for (const st of SLIME_STAGES) {
+  // 단계별로 나눠 돈다(표본·상한은 그대로). 한 it에 6단계 × 6,000선 × 2회 재생을 몰면 CI 러너에서 15초 기본 한도를 넘었다(12-02 PR #373·deploy 644877f).
+  // 턱이 안 붙은 선(L === l, 98%+)은 같은 선이라 결과가 같다 — simulate는 결정적이므로 두 번째 재생을 건너뛴다(결과 동일, 시간 약 절반).
+  it.each(SLIME_STAGES.map((st) => st.id))(
+    '%s: 턱 전후 무작위 선 도착률 증가 ≤ tier1 1%%p·tier2 0.3%%p, 합격선 해 밀도 한도 안, 턱이 붙는 선은 5% 미만',
+    (id) => {
+      const st = SLIME_STAGES.find((s) => s.id === id)!
+      const N = 6000
       const rng = mulberry32(20261118 + 3)
       let before = 0
       let after = 0
@@ -160,15 +163,18 @@ describe('#317 관용이 퍼즐을 쉽게 만들지 않는다 — 무작위 선 
         const l = processStroke(waypointsToRaw(wp), st.ink)
         if (!l || lineHitsSpawnBan(l, st.spawn)) continue
         const L = addLandingLip(l, st)
-        if (L !== l) lipped++
-        if (simulate(st, [l]).outcome === 'nest') before++
-        if (simulate(st, [L]).outcome === 'nest') after++
+        const hitBefore = simulate(st, [l]).outcome === 'nest'
+        if (hitBefore) before++
+        if (L !== l) {
+          lipped++
+          if (simulate(st, [L]).outcome === 'nest') after++
+        } else if (hitBefore) after++
       }
-      rows.push(`${st.id} ${((100 * before) / N).toFixed(2)}% → ${((100 * after) / N).toFixed(2)}% (턱 ${((100 * lipped) / N).toFixed(1)}%)`)
-      expect((after - before) / N, st.id).toBeLessThanOrEqual(st.tier === 1 ? 0.01 : 0.003)
-      expect(after / N, st.id).toBeLessThanOrEqual(st.tier === 1 ? 0.08 : 0.03)
-      expect(lipped / N, st.id).toBeLessThan(0.05)
-    }
-    console.info(rows.join('\n'))
-  })
+      console.info(`${id} ${((100 * before) / N).toFixed(2)}% → ${((100 * after) / N).toFixed(2)}% (턱 ${((100 * lipped) / N).toFixed(1)}%)`)
+      expect((after - before) / N, id).toBeLessThanOrEqual(st.tier === 1 ? 0.01 : 0.003)
+      expect(after / N, id).toBeLessThanOrEqual(st.tier === 1 ? 0.08 : 0.03)
+      expect(lipped / N, id).toBeLessThan(0.05)
+    },
+    60_000,
+  )
 })
