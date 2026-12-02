@@ -70,7 +70,13 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [w, setW] = useState(360)
-  const [phase, setPhase] = useState<Phase>('draw')
+  const [phase, setPhaseState] = useState<Phase>('draw')
+  // 포인터 핸들러는 같은 제스처 안에서 바뀐 단계를 바로 봐야 한다(실패 뒤 판 터치 → 초기화 → 곧바로 그리기, #318). 렌더 루프는 state를 쓴다
+  const phaseNow = useRef<Phase>('draw')
+  const setPhase = useCallback((p: Phase) => {
+    phaseNow.current = p
+    setPhaseState(p)
+  }, [])
   const [msg, setMsg] = useState('')
   const [copied, setCopied] = useState('')
   const [muted, setMuted] = useState(false)
@@ -257,7 +263,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     resetRunFx()
     setPhase('draw')
     setMsg('')
-  }, [resetRunFx])
+  }, [resetRunFx, setPhase])
 
   // 렌더 루프
   useEffect(() => {
@@ -561,7 +567,8 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       const inkBonus = Math.round((100 * (stage.ink - ink)) / stage.ink)
       // 힌트가 보인 시도는 점수 계산에서 별 상한 2(표시 별은 실제 개수, 점수는 attemptScore와 같게)
       const starPts = (hintLine.current ? Math.min(r.acorns, HINT_STAR_CAP) : r.acorns) * 100
-      setMsg(r.outcome === 'nest' ? tx.scoreLine(r.acorns, starPts, inkBonus, starPts + inkBonus) : tx.outcome[r.outcome])
+      // 힌트로 깬 판은 별 점수 상한을 화면에서 설명한다(점수식은 그대로 — '⭐⭐⭐인데 200'이 계산 실수로 보이지 않게, #318)
+      setMsg(r.outcome === 'nest' ? tx.scoreLine(r.acorns, starPts, inkBonus, starPts + inkBonus) + (hintLine.current ? tx.hintCap(HINT_STAR_CAP) : '') : tx.outcome[r.outcome])
       sendHit(SLUG, r.outcome === 'nest' ? `sl_win_s${si + 1}` : `sl_f_${r.outcome}_s${si + 1}`)
       if (r.outcome === 'nest') {
         failStreak.current = 0
@@ -578,14 +585,21 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [w, stage, phase, play, si, tx, SLUG])
+  }, [w, stage, phase, play, si, tx, SLUG, setPhase])
 
   const pt = (e: React.PointerEvent): Pt => {
     const r = canvas.current!.getBoundingClientRect()
     return { x: ((e.clientX - r.left) / r.width) * BOARD_W, y: ((e.clientY - r.top) / r.height) * BOARD_H }
   }
   const onDown = (e: React.PointerEvent) => {
-    if (phase !== 'draw' || attemptsLocked || !inPlayZone(e) || activePointer.current !== null) return
+    if (attemptsLocked || !inPlayZone(e) || activePointer.current !== null) return
+    // 실패 결과가 떠 있으면 판을 누르는 것 자체가 '다시 그리기'다: Redraw와 같은 초기화 후 같은 제스처로 새 선을 시작한다(#318).
+    // 도착(nest)한 판은 그대로 둔다(축하·다음 단계 이동을 손이 스쳐 지우지 않게 — 점수를 올리려면 Redraw 버튼)
+    if (phaseNow.current === 'done' && result.current && result.current.outcome !== 'nest') {
+      sendHit(SLUG, 'sl_retry_touch')
+      reset()
+    }
+    if (phaseNow.current !== 'draw') return
     const p = pt(e)
     if (dist(p, stage.spawn) < CONST.SPAWN_BAN_R) {
       ringFlash.current = performance.now() + 400
@@ -605,7 +619,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     setMsg('')
   }
   const onMove = (e: React.PointerEvent) => {
-    if (phase !== 'draw' || !raw.current.length || e.pointerId !== activePointer.current) return
+    if (phaseNow.current !== 'draw' || !raw.current.length || e.pointerId !== activePointer.current) return
     const p = pt(e)
     // 스폰 금지 반경: 점이 안이거나 직전 점과의 선분이 원을 지나가도 못 긋는다(빠른 선이 점 사이를 건너뛰는 경우 포함)
     if (segmentHitsSpawnBan(raw.current[raw.current.length - 1], p, stage.spawn)) return
@@ -617,7 +631,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
     if (e.pointerId !== activePointer.current) return // 다른 손가락을 뗀 것은 무시
     activePointer.current = null
     lockScroll(false)
-    if (phase !== 'draw' || !raw.current.length) return
+    if (phaseNow.current !== 'draw' || !raw.current.length) return
     // 스크롤 제스처 판별: 빠르게(0.45초 안) 위로 길게 쓸어올린 거의 수직 동작은 선이 아니라 '아래로 스크롤'하려는 손짓이다.
     // 선을 그을 때는 보통 아래·옆으로 천천히 그으므로(위로 급하게 긋는 선은 거의 의도되지 않음) 시도로 세지 않고 안내만 한다.
     const r0 = raw.current[0]
@@ -749,13 +763,24 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
           </div>
         )}
         <PlayZone top={0.08} bottom={0.08} left={0.05} right={0.05} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} data-testid="slime-zone" />
+        {/* Redraw: 판 안 오른쪽 위 모서리(#318). 예전엔 판 아래 상태줄 밑이라 첫 실패 때 390×844·1366×768 모두 첫 화면 밖이었다 */}
+        {phase === 'done' && !attemptsLocked && (
+          <button
+            type="button"
+            className="absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center gap-1 rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-3 text-sm font-bold text-[#5b3a1e] shadow-[0_3px_0_#3a2410]"
+            onClick={() => {
+              sendHit(SLUG, 'sl_retry')
+              reset()
+            }}
+            data-testid="slime-redraw"
+          >
+            <span aria-hidden="true">↺</span>
+            {tx.retry}
+          </button>
+        )}
       </div>
       <p role="status" aria-live="polite" className="mt-6 min-h-6 text-center text-sm font-semibold">{msg || (phase === 'draw' ? tx.startStatus : phase === 'run' ? tx.running : '')}</p>
-      <div className="mt-2 flex items-center justify-center gap-2 text-sm">
-        <button type="button" className="min-h-11 rounded-lg border border-white/15 px-4 py-2" onClick={() => {
-            sendHit(SLUG, 'sl_retry')
-            reset()
-          }} disabled={phase === 'run' || attemptsLocked}>{tx.retry}</button>
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm empty:hidden">
         {fixedStage === undefined && success && si + 1 < SLIME_STAGES.length && <button type="button" className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-black" onClick={() => {
             sendHit(SLUG, 'sl_next')
             reset(si + 1)
