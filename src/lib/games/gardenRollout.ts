@@ -155,7 +155,7 @@ export const GARDEN_BATCHES = {
   ],
   // 12-01(#289): 꽃담 정원 — 정원 틀 바깥은 그대로, 게임판은 밤 정원 대신 종이 정원(GARDEN_PAPER_BOARD).
   g: ['fence-garden'],
-  // 12-03(#294): Garden Turf — 꽃담 정원과 같은 종이 정원 판(2인 영역 대전, SVG).
+  // 12-03(#294, #331 조건 충족 뒤 오너 12-02 지시로 공개): Garden Turf — 꽃담 정원과 같은 종이 정원 판(2인 영역 대전, SVG).
   h: ['garden-turf'],
 } as const satisfies Record<string, readonly string[]>
 

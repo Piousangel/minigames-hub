@@ -3313,7 +3313,7 @@ export const gamePages: GamePage[] = [
       'Play for the flowers, not the floor. Three flowers sit on the middle column, two on the middle row and four in the corners; a small patch with two flowers beats a big empty one.',
       'The corners are nearly yours from the start, because each side begins next to two of them. The middle five flowers decide most games.',
       'Watch the empty patches. A flower in a patch with no piece scores for nobody, so walk a piece in before your rival closes the door, or close it on them first.',
-      'Count before the last few fences. The flower number at the top only counts flowers already fenced in; the small "within reach" line shows open flowers your pieces are closer to.',
+      'Count before the last few fences. The flower number at the top only counts flowers already fenced in; the small "+N likely (ringed)" line counts the open flowers your pieces are closer to, and those flowers wear a dashed ring in your colour.',
       'Normal computer looks two moves ahead. To beat it, set up a split that needs two fences, so one fence it blocks still leaves you the other.',
     ],
     faq: [
