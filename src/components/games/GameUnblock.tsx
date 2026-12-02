@@ -579,6 +579,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   )
 
   // 오늘의 정원 ↔ 손 레벨 전환. 오늘 아직 안 풀었으면 눈에 띄는 색(크림 바탕 + 갈색 점).
+  // #360 크림 판: 오늘의 정원 화면의 'Levels'(눌린 상태)는 ink로 채운다 — 판 토큰(surface)이면 크림 위 크림이라 묻힌다.
   const dailyToggle = (
     <button
       type="button"
@@ -586,7 +587,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       aria-pressed={isDaily}
       data-testid="daily-toggle"
       className={`btn-press relative min-h-11 rounded-lg border-2 px-3 py-1.5 text-sm font-semibold pointer-fine:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-        isDaily ? 'border-border bg-surface/80 text-fg' : 'border-[#3a2410] bg-[#fff3dc] text-[#3a2410]'
+        isDaily ? 'border-[#3a2410] bg-[#5b3a1e] text-[#fff3dc]' : 'border-[#3a2410] bg-[#fff3dc] text-[#3a2410]'
       }`}
     >
       {isDaily ? 'Levels' : 'Daily'}

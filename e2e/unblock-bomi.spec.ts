@@ -201,6 +201,34 @@ for (const vp of VPS) {
     for (const x of levels) expect(x.ratio, `${x.id} 대비`).toBeGreaterThanOrEqual(4.5)
     await page.getByTestId('daily-toggle').click()
     await expect(page.getByTestId('streak')).toBeVisible()
+    // 오늘의 정원 화면의 'Levels' 전환 버튼: 크림 판 위에서 묻히지 않음(글자·바탕 대비 ≥ 4.5)
+    const toggle = page.getByTestId('daily-toggle')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(toggle).toHaveCSS('background-color', 'rgb(91, 58, 30)') // 색 전환(transition)이 끝난 뒤 잰다
+    const tc = await toggle.evaluate((el) => {
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const rgb = (c: string) => {
+        cv.clearRect(0, 0, 1, 1)
+        cv.fillStyle = c
+        cv.fillRect(0, 0, 1, 1)
+        return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      }
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const cs = getComputedStyle(el)
+      const [a, b] = [lum(rgb(cs.color)), lum(rgb(cs.backgroundColor))].sort((p, q) => q - p)
+      return (a + 0.05) / (b + 0.05)
+    })
+    expect(tc, 'Levels 전환 버튼 글자 대비').toBeGreaterThanOrEqual(4.5)
+    // 강조 버튼 포커스 링이 종이 판 그림자 규칙에 덮이지 않는다
+    await page.keyboard.press('Tab')
+    const reset = page.getByRole('button', { name: 'Reset' })
+    await reset.focus()
+    expect(await reset.evaluate((el) => el.matches(':focus-visible'))).toBe(true)
+    // ring-2(+offset)는 퍼짐 그림자 '0px 0px 0px Npx'로 그려진다 — 종이 판 그림자(0 3px 0)로 덮이면 사라진다
+    await expect.poll(() => reset.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(/0px 0px 0px [1-9]/)
     const daily = await measure()
     expect(daily.map((x) => x.id)).toContain('streak')
     for (const x of daily) expect(x.ratio, `daily ${x.id} 대비`).toBeGreaterThanOrEqual(4.5)
