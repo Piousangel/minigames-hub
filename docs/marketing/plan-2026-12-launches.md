@@ -9,7 +9,7 @@
 |---|---|---|---|
 | Garden Turf (2인·컴퓨터 대전 정원 땅따먹기, 꽃 점수) | 12-03 00:07 KST 자동 머지 예정(#300) | `/garden-turf` | 신규 — **출시 브리프 1번**(5장) |
 | 꽃담 정원 (5×5 턴 퍼즐, 12판) | 12-01 | `/fence-garden`, 공략 `/guides/fence-garden` | 신규, 외부 게시 0 |
-| 꽃담 '오늘의 정원' (데일리 364판 + 연속) | 혹평 미달로 **12-07 이후**(#333, ≥6.5 조건) | `/fence-garden` | 조건부 — 라이브 확인 뒤에만(2주차) |
+| 꽃담 '오늘의 정원' (데일리 364판 + 연속) | **12-10 목표**(D-1202-12: 새 풀 R3·상자 봇 0 + 혹평 ≥6.5) | `/fence-garden` | 조건부 — 라이브 확인 뒤에만(2주차), 브리프 [`briefs/2026-12-10-fence-garden-daily.md`](briefs/2026-12-10-fence-garden-daily.md) |
 | Unblock '오늘의 정원' (요일별 난이도 데일리) | 12-01(#301) | `/unblock` | 라이브 |
 | Snake '오늘의 사과' (날짜별 같은 사과 순서) | 12-02(#313) | `/snake` | 라이브 |
 | 2048 정원 리마스터 (씨앗→해바라기 타일) | 12-02(#316) | `/2048` | 라이브 |
@@ -60,7 +60,7 @@
 |---|---|---|---|---|---|
 | 12-03 목 12:30 | Threads | Garden Turf `/garden-turf` | `threads-turf` | 큐 PR | #300 라이브 200·토큰 |
 | 12-04 금 08:00 | Bluesky | Garden Turf `/garden-turf` | `bluesky-turf` | 큐 PR | |
-| 12-05 토 23:00 | Reddit r/WebGames | 꽃담 정원 `/fence-garden` | `reddit-fence` | 수동(오너) | **계정 관문**: 계정 나이·카마·최근 활동 중 자기 링크 비율 확인, 규칙 원문 확인. 미달이면 12-19 이후 |
+| 12-05 토 23:00 | Reddit r/WebGames | 꽃담 정원 `/fence-garden` | `reddit-fence` | 수동(오너) | **계정 관문**: 계정 나이·카마·최근 활동 중 자기 링크 비율 확인, 규칙 원문 확인. 미달이면 12-19 이후. **D-1202-13: 12-19 이후로 미룸(#372 새 12판 라이브 + 계정 관문)** |
 | 12-06 일 21:00 | Threads | Unblock 오늘의 정원 `/unblock` | `threads-unblock` | 큐 PR | 일요일(UTC) = Expert 판 |
 | 12-07 월 08:00 | Bluesky | 2048 정원 `/2048` | `bluesky-2048` | 큐 PR | |
 | 12-08 화 12:30 | Threads | Falling Blocks `/tetris` | `threads-blocks` | 큐 PR | #340 라이브 200 |
@@ -68,7 +68,7 @@
 | 12-10 목 12:30 | Threads | Snake 오늘의 사과 `/snake` | `threads-snake` | 큐(2주차) | 1주 결과(12-10 파일)로 확정 |
 | 12-11 금 10:00 | GeekNews | 꽃담 정원(솔버 제작기 + 데일리) `/fence-garden` | `gn-fence` | 수동 | **#333 라이브** + 오너가 그날 질문에 답할 수 있을 때, 아니면 12-18 이후. GN은 같은 서비스 재홍보를 제한해 허브 전체로 사실상 1회 |
 | 12-12 토 08:00 | Bluesky | 꽃담 정원 `/fence-garden` | `bluesky-fence` | 큐 | |
-| 12-13 일 12:30 | Threads | 꽃담 오늘의 정원 `/fence-garden` | `threads-fence` | 큐 | **#333 라이브일 때만**(12-07 이후로 밀림). 아니면 규칙 후크 대체본 |
+| 12-13 일 12:30 | Threads | 꽃담 오늘의 정원 `/fence-garden` | `threads-fence` | 큐 | **#333 라이브일 때만**. 아니면 12-21 이후(D-1202-13 — 옛 세트 대체본 없음) |
 | 12-14 월 08:00 | Bluesky | Unblock 오늘의 정원 `/unblock` | `bluesky-unblock` | 큐 | |
 | 12-15 화 12:30 | Threads | 2048 정원 `/2048` | `threads-2048` | 큐 | |
 | 12-16 수 08:00 | Bluesky | Falling Blocks `/tetris` | `bluesky-blocks` | 큐 | |
