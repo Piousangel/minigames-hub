@@ -175,7 +175,7 @@ siteswap: { icon: '🤹', accent: 'lime', category: 'Skill', addedDate: '2026-10
 shadowfit: { icon: '🧊', accent: 'cyan', category: 'Puzzle', addedDate: '2026-10-10', cover: '/art/shadowfit-cover.webp', endless: true, controls: ['arrows', 'tap', 'drag'] },
 slosh: { icon: '🥛', accent: 'blue', category: 'Skill', addedDate: '2026-10-10', cover: '/art/slosh-cover.webp', controls: ['arrows', 'tap'] },
 polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '2026-10-10', cover: '/art/polarity-cover.webp', controls: ['tap'], endless: true },
-'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', controls: ['tap', 'drag'] },
+'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', daily: true, dailySince: '2027-01-01', controls: ['tap', 'drag'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

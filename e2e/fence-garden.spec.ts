@@ -178,3 +178,63 @@ test.describe('fence-garden 공개 페이지', () => {
     })
   }
 })
+
+// 오늘의 정원(#322): 돌아온 사람(1번 판 깸) 기준 — Daily 버튼·판·Restart 첫 화면 안, 가로 넘침 0, 최소 해 → 결과·연속 1, 새로고침 뒤 완료 표시.
+// 시계를 2026-12-02 12:00 UTC로 고정 = Daily #1 = 풀 0번(시드 1013). 최소 해 3수: →1 왼 · →2 오른 · →2 아래(solveHop).
+test.describe('fence-garden 오늘의 정원', () => {
+  const DIRS: [number, number][][] = [[[0, -60]], [[60, 0]], [[0, 60]], [[-60, 0]]]
+  const LINE: [number, number][] = [
+    [1, 3],
+    [2, 1],
+    [2, 2],
+  ]
+  const DAILY = 'Daily garden #1 board'
+  for (const vp of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height}: Daily → 판·Restart 첫 화면 안, 최소 해 → 연속 1·공유, 세트 진행 그대로, 새로고침 뒤 완료`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden')
+      const setRaw = JSON.stringify({ v: 1, cur: 1, best: [3, null, null, null, null, null, null, null, null, null, null, null] })
+      await page.evaluate((raw) => localStorage.setItem('best:fence-garden:set', raw), setRaw)
+      await page.reload()
+      const chip = page.getByTestId('fg-today')
+      await expect(chip).toHaveAttribute('data-done', 'false')
+      await expect(chip).toBeInViewport()
+      await chip.evaluate((b: HTMLButtonElement) => b.click())
+      await expect(page.getByRole('button', { name: 'Daily garden #1' })).toHaveCount(0) // 제목은 판 고르기 버튼이 아님
+      await expect(page.getByRole('heading', { name: 'Daily garden #1' })).toBeVisible()
+      const board = (await page.getByRole('img', { name: DAILY }).boundingBox())!
+      const restart = (await page.getByTestId('fg-daily').getByRole('button', { name: '↺ Restart' }).boundingBox())!
+      expect(board.y).toBeGreaterThanOrEqual(0)
+      expect(restart.y + restart.height).toBeLessThanOrEqual(vp.height)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+
+      for (const [cell, side] of LINE) {
+        const p = await cellPt(page, DAILY, cell)
+        await tap(page, p)
+        await expect(page.getByTestId('fg-daily').getByTestId('fg-guide')).toContainText('Drag toward a side')
+        await drag(page, p, DIRS[side])
+      }
+      await expect(page.getByRole('dialog', { name: 'Result' })).toBeVisible()
+      await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden Daily #1 — 3 turns (fewest: 3)')
+      await expect(page.getByTestId('fg-streak')).toContainText('1-day streak')
+      const back = page.getByRole('button', { name: '12 gardens', exact: true })
+      await expect(back).toBeInViewport()
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(setRaw)
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:daily')))!)).toEqual({ date: '2026-12-02', turns: 3 })
+      await back.click()
+      await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
+      await expect(page.getByTestId('fg-today')).toHaveAttribute('data-done', 'true')
+      await page.reload()
+      await expect(page.getByTestId('fg-today')).toHaveAttribute('data-done', 'true')
+      expect(errors).toEqual([])
+    })
+  }
+})

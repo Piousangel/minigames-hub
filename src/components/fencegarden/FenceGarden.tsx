@@ -4,11 +4,16 @@
  * 꽃담 정원 — 공개 게임 /fence-garden(#289). slice-1(#281) 프로토에 12판 세트를 잇는다.
  * 흐름: 시범 1/2(뛰기) → 시범 2/2(울타리) → 'Try it' 1턴 판(HOP_PROTO_PUZZLES[0]) → 'Garden N of 12'(FENCE_SET_SEEDS 순).
  * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
- * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음.
+ * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
+ * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { todayUTC } from '@/lib/dailyDate'
+import { siteConfig } from '@/lib/siteConfig'
+import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
+import { bestOn, dailyGarden, dailyKey, dailyPuzzle, dailyShareLine, mergeDailyBest, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -48,12 +53,12 @@ const DOT_HIT_PX = 22
 const BTN =
   'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[14px] border-[2.5px] border-garden-ink bg-garden-cream px-4 text-base font-black text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 const BTN_MAIN = `${BTN} bg-garden-sun`
-/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). */
-const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-410px)))]'
+/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). 432 = 머리·진행 띠(Daily 버튼 줄)·안내·Restart 높이. */
+const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-432px)))]'
 const PILL =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-sm font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 
-type Screen = 'demo1' | 'demo2' | 'trial' | 'play'
+type Screen = 'demo1' | 'demo2' | 'trial' | 'play' | 'daily'
 
 const SLUG = 'fence-garden'
 
@@ -75,8 +80,25 @@ function saveProgress(storageKey: string | undefined, p: GardenProgress) {
   }
 }
 
-/** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'. */
-export type ClearInfo = { newBest: boolean; prevBest: number | null }
+function loadDaily(storageKey: string | undefined): DailyRecord | null {
+  if (!storageKey) return null
+  try {
+    return parseDailyRecord(localStorage.getItem(dailyKey(storageKey)))
+  } catch {
+    return null
+  }
+}
+
+function saveDaily(storageKey: string, rec: DailyRecord) {
+  try {
+    localStorage.setItem(dailyKey(storageKey), JSON.stringify(rec))
+  } catch {
+    // 저장 불가 — 이번 방문 안에서는 그대로
+  }
+}
+
+/** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'(오늘의 정원이면 연속 일수도). */
+export type ClearInfo = { newBest: boolean; prevBest: number | null; streak?: number }
 
 export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
@@ -107,6 +129,40 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     if (storageKey) recordResult(SLUG, { won: false })
   }
   const pick = (j: number) => commit(openGarden(prog, j))
+
+  // 오늘의 정원 — storageKey가 있을 때만(비공개 /tools는 세트만)
+  const [dailyRec, setDailyRec] = useState<DailyRecord | null>(() => loadDaily(storageKey))
+  const [streak, setStreak] = useState<DailyStreak | undefined>(() => (storageKey ? loadStreak(streakKey(storageKey)) : undefined))
+  /** 연 판의 날짜 — 자정을 넘겨 끝내도 받은 날 판으로 기록한다(공용 가장자리 규칙). */
+  const [dailyDate, setDailyDate] = useState<string | null>(null)
+  const today = todayUTC()
+  const doneToday = bestOn(dailyRec, today) !== null
+  const openDaily = () => {
+    setDailyDate(todayUTC())
+    setPlayOpened(true)
+    setScreen('daily')
+  }
+  const onDailySolved = (turns: number): ClearInfo => {
+    const date = dailyDate ?? todayUTC()
+    const now = todayUTC()
+    const prevBest = bestOn(dailyRec, date)
+    if (storageKey) {
+      const rec = mergeDailyBest(dailyRec, date, turns, now)
+      if (rec !== dailyRec && rec) {
+        setDailyRec(rec)
+        saveDaily(storageKey, rec)
+      }
+      const st = recordDailyStreak(streak, date, now)
+      if (st !== streak && st) {
+        setStreak(st)
+        saveStreak(streakKey(storageKey), st)
+      }
+      recordResult(SLUG, { won: true, bucket: Math.min(2, turns - dailyGarden(date).min) })
+      return { newBest: prevBest === null || turns < prevBest, prevBest, streak: currentStreak(st, now) }
+    }
+    return { newBest: prevBest === null || turns < prevBest, prevBest }
+  }
+  const dailyChip = storageKey ? <TodayChip done={doneToday} streak={currentStreak(streak, today)} onClick={openDaily} /> : undefined
   return (
     <div className="mx-auto w-full max-w-[440px] text-garden-ink" data-testid="fence-garden">
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
@@ -124,8 +180,22 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
             onSolved={onSolved}
             onFailed={onFailed}
             onPick={pick}
+            extra={dailyChip}
           />
         </div>
+      )}
+      {screen === 'daily' && dailyDate && (
+        <GardenPlay
+          key={`daily-${dailyDate}`}
+          puzzle={dailyPuzzle(dailyDate)}
+          mode="daily"
+          no={dailyGarden(dailyDate).no}
+          daily={{ date: dailyDate, streak: currentStreak(streak, today), best: bestOn(dailyRec, dailyDate) }}
+          onHelp={showHelp}
+          onDone={toPlay}
+          onSolved={onDailySolved}
+          onFailed={onFailed}
+        />
       )}
     </div>
   )
@@ -288,7 +358,7 @@ type Press =
 
 type PlayProps = {
   puzzle: HopPuzzle
-  mode: 'trial' | 'play'
+  mode: 'trial' | 'play' | 'daily'
   no?: number
   prog?: GardenProgress
   onHelp: () => void
@@ -297,9 +367,13 @@ type PlayProps = {
   onSolved?: (turns: number) => ClearInfo
   onFailed?: () => void
   onPick?: (i: number) => void
+  /** 진행 띠 오른쪽(세트 판의 'Today' 버튼). */
+  extra?: React.ReactNode
+  /** 오늘의 정원: 지금 연속 일수·오늘 최소 턴(없으면 null). */
+  daily?: { date: string; streak: number; best: number | null }
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -448,20 +522,24 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     cut: cut ?? [],
   }
 
-  const title = mode === 'trial' ? 'Try it · 1 turn' : `Garden ${no} of ${GARDEN_SET.length}`
+  const title = mode === 'trial' ? 'Try it · 1 turn' : mode === 'daily' ? `Daily garden #${no}` : `Garden ${no} of ${GARDEN_SET.length}`
   const sub = won ? 'Solved' : lost ? 'Out of turns' : GOAL_LINE
   const idx = (no ?? 1) - 1
   const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
   const canUndo = !won && (pending !== null || hist.length > 1)
-  const share = no !== undefined ? resultLine(no, used, min) : ''
+  const streakNow = clear?.streak ?? daily?.streak ?? 0
+  const share = no === undefined ? '' : mode === 'daily' ? dailyShareLine(no, used, min, streakNow) : resultLine(no, used, min)
+  let strip: React.ReactNode
+  if (mode === 'play' && prog) strip = <GardenStrip prog={prog} cur={idx} extra={extra} />
+  else if (mode === 'daily' && daily && onDone) strip = <DailyStrip date={daily.date} streak={daily.streak} best={daily.best} onBack={onDone} />
 
   return (
-    <section aria-label={mode === 'trial' ? title : `Fence Garden #${no}`} data-testid={mode === 'trial' ? 'fg-trial' : 'fg-play'}>
+    <section aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
       <TopBar
         title={title}
         sub={sub}
-        strip={mode === 'play' && prog ? <GardenStrip prog={prog} cur={idx} /> : undefined}
+        strip={strip}
         onTitle={mode === 'play' && onPick ? () => setPicker(true) : undefined}
         right={
           <>
@@ -491,7 +569,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
       <GardenBoard
         ref={svgRef}
         view={view}
-        label={mode === 'trial' ? 'Try-it garden' : `Fence Garden #${no} board`}
+        label={mode === 'trial' ? 'Try-it garden' : mode === 'daily' ? `Daily garden #${no} board` : `Fence Garden #${no} board`}
         className={`${BOARD_FIT} touch-none select-none`}
         style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
         data-phase={over ? 'over' : phase}
@@ -527,6 +605,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                 </button>
               </div>
             </>
+          ) : mode === 'daily' ? (
+            <DailyResult no={no ?? 1} used={used} min={min} clear={clear} share={share} onAgain={reset} onBack={onDone} />
           ) : (
             <>
               <div className="flex items-end justify-between gap-2">
@@ -616,22 +696,137 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   )
 }
 
-/** 12판 진행 띠(턴 원과 모양을 다르게 — 짧은 막대): 깬 판 = 잎색, 지금 판 = 해바라기, 열린 판 = 크림, 잠긴 판 = 흐린 막대. */
-function GardenStrip({ prog, cur }: { prog: GardenProgress; cur: number }) {
+/** 12판 진행 띠(턴 원과 모양을 다르게 — 짧은 막대): 깬 판 = 잎색, 지금 판 = 해바라기, 열린 판 = 크림, 잠긴 판 = 흐린 막대. extra = 오른쪽 'Today'. */
+function GardenStrip({ prog, cur, extra }: { prog: GardenProgress; cur: number; extra?: React.ReactNode }) {
   const done = prog.best.filter((b) => b !== null).length
-  return (
-    <span className="mt-1.5 flex items-center gap-1" data-testid="fg-strip" aria-label={`${done} of ${GARDEN_SET.length} gardens fenced`} role="img">
+  const bars = (
+    <span className="flex items-center gap-1" data-testid="fg-strip" aria-label={`${done} of ${GARDEN_SET.length} gardens fenced`} role="img">
       {GARDEN_SET.map((g, j) => (
         <span
           key={g.no}
           data-garden-dot={j}
           data-state={j === cur ? 'current' : prog.best[j] !== null ? 'done' : isOpen(prog, j) ? 'open' : 'locked'}
-          className={`h-[7px] w-[18px] rounded-full ${
+          className={`h-[7px] w-[14px] rounded-full min-[400px]:w-[18px] ${
             j === cur ? 'h-[9px] border-2 border-garden-ink bg-garden-sun' : prog.best[j] !== null ? 'border-2 border-garden-ink bg-garden-leaf' : isOpen(prog, j) ? 'border-2 border-garden-ink bg-garden-cream' : 'bg-garden-ink/20'
           }`}
         />
       ))}
     </span>
+  )
+  return (
+    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+      {bars}
+      {extra}
+    </div>
+  )
+}
+
+/** 오늘의 정원 버튼('Today' — 사이트 머리의 'Daily puzzles'와 이름을 나눔): 오늘 안 깼으면 해바라기 칩 + 점, 깼으면 ✓ + 연속 일수. */
+function TodayChip({ done, streak, onClick }: { done: boolean; streak: number; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid="fg-today"
+      data-done={done ? 'true' : 'false'}
+      aria-label={done ? `Today’s garden — solved${streak > 0 ? `, ${streak}-day streak` : ''}. Play again` : `Today’s garden — new${streak > 0 ? `, keep your ${streak}-day streak` : ''}`}
+      className={`relative inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-2 border-garden-ink px-3 text-[13px] font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${done ? 'bg-garden-clover' : 'bg-garden-sun'}`}
+    >
+      <span aria-hidden>{done ? '✓' : '☀'}</span>
+      {done ? (streak > 0 ? `${streak}-day` : 'Today') : 'Today'}
+      {!done && <span aria-hidden className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-garden-ink bg-garden-coral" />}
+    </button>
+  )
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** 'YYYY-MM-DD' → 'Dec 2'. */
+function shortDate(date: string): string {
+  const m = Number(date.slice(5, 7))
+  return `${MONTHS[m - 1] ?? ''} ${Number(date.slice(8, 10))}`
+}
+
+/** 오늘의 정원 머리 띠: 날짜·연속 배지 + 세트로 돌아가기. */
+function DailyStrip({ date, streak, best, onBack }: { date: string; streak: number; best: number | null; onBack: () => void }) {
+  return (
+    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+      <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-extrabold" data-testid="fg-daily-info">
+        <span className="shrink-0 rounded-full border-2 border-garden-ink bg-garden-cream px-2 py-0.5">{shortDate(date)}</span>
+        {streak > 0 ? (
+          <span className="shrink-0 rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5">
+            <span aria-hidden>☀ </span>
+            {streak}-day streak
+          </span>
+        ) : (
+          <span className="text-garden-ink-soft">Same garden for everyone</span>
+        )}
+        {best !== null && <span className="truncate text-garden-ink-soft">best {best}</span>}
+      </span>
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-[13px] font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
+      >
+        ← 12 gardens
+      </button>
+    </div>
+  )
+}
+
+/** 오늘의 정원 결과: 턴·최소, 연속, 공유 한 줄, 다음 판까지(열 때 한 번 계산 — 째깍임은 2순위 카드). */
+/** 공유 글 둘째 줄 — 게임 주소(기존 공유 URL 그대로, 쿼리 없음). */
+const SHARE_URL = `${siteConfig.url}/${SLUG}`
+
+function DailyResult({ no, used, min, clear, share, onAgain, onBack }: { no: number; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const [next] = useState(() => formatCountdown(msUntilNextUTCDay(Date.now())).slice(0, 5).replace(':', 'h ') + 'm')
+  const streak = clear?.streak ?? 0
+  return (
+    <>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <h3 className="text-2xl font-black">Daily #{no} fenced</h3>
+          <p className="text-sm font-bold text-garden-leaf-text">{used <= min ? 'Perfect — the fewest possible' : `Fewest is ${min} — can you match it?`}</p>
+          {clear?.prevBest != null && (
+            <p className="text-sm font-bold text-garden-ink-soft" data-testid="fg-best">
+              {clear.newBest ? `New best today · was ${clear.prevBest}` : `Today’s best: ${clear.prevBest} turns`}
+            </p>
+          )}
+        </div>
+        <p className={`text-[44px] font-black leading-none ${used <= min ? 'text-garden-leaf-text' : 'text-garden-coral'}`}>
+          {used}
+          <span className="text-lg text-garden-ink"> {used === 1 ? 'turn' : 'turns'}</span>
+        </p>
+      </div>
+      {streak > 0 && (
+        <p className="mt-2 flex items-center gap-2 rounded-xl bg-garden-sun/40 px-3 py-1.5 text-[15px] font-black" data-testid="fg-streak">
+          <span aria-hidden>☀</span>
+          {streak}-day streak
+          <span className="ml-auto text-[13px] font-bold text-garden-ink-soft">next garden in {next}</span>
+        </p>
+      )}
+      <div className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug">
+        <p data-testid="fg-share">{share}</p>
+        <p className="text-[13px] font-bold text-garden-ink-soft">{SHARE_URL.replace(/^https:\/\//, '')}</p>
+      </div>
+      <div className="flex gap-2.5">
+        <button
+          type="button"
+          className={`${BTN_MAIN} flex-[1.6] px-2`}
+          onClick={() => {
+            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(() => setCopied(true), () => setCopied(false))
+          }}
+        >
+          {copied ? 'Copied ✓' : 'Copy result'}
+        </button>
+        <button type="button" className={`${BTN} flex-1 px-2`} onClick={onBack}>
+          12 gardens
+        </button>
+      </div>
+      <button type="button" className="mt-2 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
+        Practice again (today’s best stays)
+      </button>
+    </>
   )
 }
 

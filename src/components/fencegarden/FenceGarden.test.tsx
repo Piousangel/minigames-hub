@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GARDEN_SET, gardenPuzzleAt } from '@/lib/games/fencegarden/garden'
 import { progressKey } from '@/lib/games/fencegarden/progress'
-import { HOP_PROTO_PUZZLES, initialState, reachable } from '@/lib/games/fencegarden/engine'
+import { HOP_PROTO_PUZZLES, cellSides, initialState, reachable, solveHop } from '@/lib/games/fencegarden/engine'
+import { dailyGarden, dailyKey, dailyPuzzle, streakKey } from '@/lib/games/fencegarden/daily'
 import { generateHop, gradeHop } from '@/lib/games/fencegarden/generator'
 import { FenceGarden, GOAL_LINE } from './FenceGarden'
 
@@ -144,5 +145,91 @@ describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
     solveGardenOne()
     expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
     expect(localStorage.length).toBe(0)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 오늘의 정원(#322): 날짜로 정해진 하루 한 판 + 연속 — 새 키 `best:fence-garden:daily`·`:streak`
+// ---------------------------------------------------------------------------
+
+/** 솔버 최소 해를 포인터로 둔다: 칸 탭(뛰기) → 그 칸에서 변 방향으로 끌기. */
+function playLine(label: string, line: { to: number; fence: number }[]) {
+  const board = screen.getByRole('img', { name: label }) as unknown as SVGSVGElement
+  board.getBoundingClientRect = () => ({ left: 0, top: 0, width: 368, height: 368, right: 368, bottom: 368, x: 0, y: 0, toJSON: () => ({}) })
+  const at = (cell: number) => ({ clientX: 14 + (cell % 5) * 68 + 34, clientY: 14 + Math.floor(cell / 5) * 68 + 34, pointerId: 1 })
+  const DIR = [[0, -60], [60, 0], [0, 60], [-60, 0]]
+  for (const m of line) {
+    const p = at(m.to)
+    act(() => {
+      fireEvent.pointerDown(board, p)
+      fireEvent.pointerUp(board, p)
+    })
+    const [dx, dy] = DIR[cellSides(5, m.to).indexOf(m.fence)]
+    act(() => {
+      fireEvent.pointerDown(board, p)
+      fireEvent.pointerMove(board, { ...p, clientX: p.clientX + dx, clientY: p.clientY + dy })
+      fireEvent.pointerUp(board, { ...p, clientX: p.clientX + dx, clientY: p.clientY + dy })
+    })
+  }
+}
+
+describe('FenceGarden 오늘의 정원', () => {
+  const DAY = '2026-12-02'
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  it('오답 검사: Daily → 그날 판(= dailyPuzzle(오늘)), 최소 해로 풀면 하루 기록·연속 1이 저장되고 세트 저장 값은 바이트 그대로', () => {
+    const setRaw = JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] })
+    localStorage.setItem(progressKey(KEY), setRaw)
+    render(<FenceGarden storageKey={KEY} />)
+    const chip = screen.getByTestId('fg-today')
+    expect(chip.getAttribute('data-done')).toBe('false')
+    fireEvent.click(chip)
+    const p = dailyPuzzle(DAY)
+    const label = `Daily garden #${dailyGarden(DAY).no} board`
+    const board = screen.getByRole('img', { name: label })
+    expect(Number(board.querySelector('[data-mallang]')!.getAttribute('data-mallang'))).toBe(p.start)
+    expect(nums(board, 'data-flower')).toEqual(p.flowers)
+    expect(nums(board, 'data-weed')).toEqual(p.weeds)
+    expect(within(screen.getByTestId('fg-daily')).getByTestId('fg-turns').textContent).toBe(`Turn 1 of ${p.turns} · fewest ${p.min}`)
+    const sol = solveHop(p, 4)
+    playLine(label, sol.line!)
+    expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
+    expect(screen.getByTestId('fg-share').textContent).toBe(`Fence Garden Daily #1 — ${p.min} turns (fewest: ${p.min})`)
+    expect(screen.getByTestId('fg-streak').textContent).toContain('1-day streak')
+    expect(JSON.parse(localStorage.getItem(dailyKey(KEY))!)).toEqual({ date: DAY, turns: p.min })
+    expect(JSON.parse(localStorage.getItem(streakKey(KEY))!)).toMatchObject({ lastDate: DAY, streak: 1 })
+    expect(localStorage.getItem(progressKey(KEY))).toBe(setRaw)
+    // 세트로 돌아가면 같은 2번 판, Daily는 완료 표시
+    fireEvent.click(screen.getByRole('button', { name: '12 gardens' }))
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+    expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('true')
+  })
+
+  it('어제 연속 4일이면 오늘 깨서 5일, 공유 한 줄에 연속, 새로고침 뒤에도 Daily 완료 표시', () => {
+    localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 0, best: [3, ...Array(11).fill(null)] }))
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-01', streak: 4 }))
+    const { unmount } = render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    expect(screen.getByTestId('fg-daily-info').textContent).toContain('4-day streak')
+    const p = dailyPuzzle(DAY)
+    playLine('Daily garden #1 board', solveHop(p, 4).line!)
+    expect(screen.getByTestId('fg-share').textContent).toBe(`Fence Garden Daily #1 — ${p.min} turns (fewest: ${p.min}) · 5-day streak`)
+    unmount()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('true')
+  })
+
+  it('storageKey 없으면(내부 /tools) Daily 버튼이 없다', () => {
+    render(<FenceGarden />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.queryByTestId('fg-today')).toBeNull()
   })
 })
