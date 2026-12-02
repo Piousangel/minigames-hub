@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "I built a daily Unblock board that gets harder through the week: Monday is Easy, weekends are Expert at 14 to 17 moves. Everyone gets the same board, so today's Expert is the one to compare. #puzzle #webgames",
+      "url": "https://quickminigames.site/unblock?ref=bluesky-unblock",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/unblock-daily.jpg",
+          "alt": "A weekday Unblock daily board (Wednesday, Medium): a ladybug boxed in by logs and hedges, with Today's garden and par 10 shown above"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-06(일) 21:00",
+    "series": "오늘의 정원 주간 판"
+  }
+}

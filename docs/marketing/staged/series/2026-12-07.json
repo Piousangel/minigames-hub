@@ -1,0 +1,19 @@
+{
+  "posts": [
+    {
+      "channel": "threads",
+      "text": "말랑이 일기 1편 🫧\n말랑이는 울타리를 자기 바로 옆에만 칠 수 있어. 그래서 꽃을 가두려다 자기가 먼저 갇히는 일이 자꾸 생겨\n1번 정원은 3턴이면 끝나는데, 솔버로 돌려 보니 첫 수 29개 중에 3턴으로 끝나는 건 딱 하나더라\n그 하나 찾았으면 알려줘\n#퍼즐게임",
+      "url": "https://quickminigames.site/fence-garden?ref=threads-fence",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/fence-garden-result.jpg",
+          "alt": "꽃담 정원 1번 판을 3턴에 끝낸 결과 화면, 말랑이가 꽃 옆에 울타리로 둘러싸여 있다"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-07(월) 21:00",
+    "series": "말랑이 일기 1편"
+  }
+}

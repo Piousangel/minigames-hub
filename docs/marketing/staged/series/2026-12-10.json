@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "In Fence Garden you can only build a fence on the tile you stand on, so your own fences end up blocking you. I ran a solver over garden 1: of 29 legal first moves, exactly one still finishes in the fewest turns. #puzzle #webgames",
+      "url": "https://quickminigames.site/fence-garden?ref=bluesky-fence",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/fence-garden-start.jpg",
+          "alt": "Fence Garden, garden 1 of 12: Mallang the jelly among blue hop tiles, with a flower and two burrs on a 5x5 board"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-10(목) 08:00",
+    "series": "꽃담 정원(제작 노트)"
+  }
+}

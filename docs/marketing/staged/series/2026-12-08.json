@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "Before and after: I repainted our falling-blocks game as a garden. The seven pieces are now seven flowers, each with its own pattern so you don't need color, and every cleared line grows a flower on the results screen. #gamedev #webgames",
+      "url": "https://quickminigames.site/tetris?ref=bluesky-blocks",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/falling-blocks-before-after.jpg",
+          "alt": "Falling Blocks before and after, side by side: plain bright blocks on a dark grid on the left, patterned flower blocks on a soil-colored bed on the right"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-08(화) 08:00",
+    "series": "리마스터 전후"
+  }
+}
