@@ -92,7 +92,7 @@ export function progressOn(rec: DailyRecord | null, date: string): DailyRecord |
   return rec && rec.date === date ? rec : null
 }
 
-// -- 풀 밖 판 2개(데일리 답 유출 금지, D-1202-19 4·7) — 둘 다 'sprout-sums:trial' 시드로 뽑은 K=3 판, 풀에 없고 관문 통과(play.test) ----
+// -- 풀 밖 판(데일리 답 유출 금지, D-1202-19 4·7) — 둘 다 'sprout-sums:trial' 시드로 뽑은 K=3 판, 풀에 없고 관문 통과(play.test) ----
 // 시범 판: /tools ?trial로 해 보는 판(시안·마케팅 장면도 이 판).
 export const TRIAL_BOARD = '8|x6/6+3/6x8-4+7+6x5x2|14'
 export const TRIAL_K = 3

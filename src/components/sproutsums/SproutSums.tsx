@@ -150,6 +150,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const [shareMsg, setShareMsg] = useState<string | null>(null)
   const [focusMiss, setFocusMiss] = useState<number | null>(0)
   const [trialIdx, setTrialIdx] = useState(0)
+  const orderTold = useRef(false)
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
   const dragging = useRef(false)
@@ -317,6 +318,11 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
       const next = [...cur, k]
       setSel(next)
       setFlash(null)
+      // 계산 순서 안내(e5a1ccd, 4조): 위·왼쪽 화분을 나중에 고르면 배지 번호가 바뀐다는 것을 한 번 말해 준다
+      if (next.length < 3 && cur.length > 0 && k < Math.max(...cur) && !orderTold.current) {
+        orderTold.current = true
+        setFlash({ kind: 'info', text: 'Numbers = water order: top pots first.' })
+      }
       play('move', { pitch: 1 + next.length * 0.18 })
       if (next.length === 3) submit(next)
     },
@@ -880,9 +886,14 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
       <span className="flex items-center gap-1 rounded-full px-2 py-0.5" style={{ background: INK, color: PAPER }}>
         <DropIcon /> {start}
       </span>
-      {cells.length === 0 && (
-        <span className="text-[14px] font-extrabold" style={{ color: INK }}>
-          {done ? '' : 'Tap 3 touching pots · water runs top → bottom, left → right'}
+      {cells.length === 0 && !done && (
+        <span className="flex flex-col text-left text-[14px] font-bold leading-snug" style={{ color: INK_SOFT }} data-testid="sprout-calc-help">
+          <span>
+            Tap <b style={{ color: INK }}>3 pots that touch</b> (sides meet)
+          </span>
+          <span>
+            Water runs <b style={{ color: INK }}>top ↓ bottom</b>, left → right
+          </span>
         </span>
       )}
       {cells.map((c, i) => {
