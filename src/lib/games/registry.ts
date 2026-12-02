@@ -3245,7 +3245,7 @@ export const gamePages: GamePage[] = [
       'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. A new daily stage every day.',
     shortDescription: 'Draw one line, watch Mallang slide to the flower. Grab the stars, dodge the poison flowers, save ink.',
     howToPlay: [
-      'Put your finger below Mallang and draw one line from there to the flower. When you lift your finger the line becomes a slide and Mallang starts moving after a very short pause.',
+      'Draw a slide for Mallang to drop onto: start your line just under or behind the jelly and lead it down to the flower. When you lift your finger, Mallang drops straight down after a very short pause, lands on your line and slides along it. If you start right under Mallang, the game adds a tiny backstop behind it so the jelly lands instead of rolling off the top of your line.',
       'You have a limited amount of ink, shown as a bar above the board. A longer line uses more ink, and the ink you have left at the end is worth bonus points. You cannot draw inside the dotted circle around Mallang.',
       'Slide through the stars for 100 points each. Touching a purple poison flower, falling off the board or getting stuck ends the try, and the board shows where it went wrong.',
       'To scroll the page, swipe on the strips along the top, bottom and sides of the board. If you fail twice in a row on a stage, a dotted hint shows one path that works.',
