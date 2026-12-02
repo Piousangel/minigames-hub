@@ -1,0 +1,62 @@
+[
+  {
+    "id": "sprout-pot-base",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "magenta",
+    "size": 512,
+    "out": "public/art/sprout-sums/sprout-pot-base.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp", "public/art/mallang-wave.webp"],
+    "prompt": "A single game sprite on a flat pure magenta (#ff00ff) background, centred, nothing else in the frame. Subject: ONE small hexagonal terracotta flower pot exactly like the pots in the first reference image — seen from slightly above (gentle three-quarter top view), a six-sided rim with a lighter top band, filled with dark crumbly soil, warm terracotta body #d27447 with ONE hard-edged lower shadow step #b05c33. No ground shadow under the base (the game draws its own shadow). The front face of the pot is plain and empty (a number label will be drawn on top by code), no seed tag, no sticks, no plants. Style: cozy hand-drawn storybook, warm dark-brown ink outline #5b3a1e about 3px at this size, matte two-tone cel shading, no glow, no gloss, no blur, no photo texture, no 3D clay look, no wood grain or vertical stripes. ABSOLUTELY NO text, letters, numbers, symbols, logos or watermark. Do not use any magenta or pink on the pot itself."
+  },
+  {
+    "id": "sprout-pot-found",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "magenta",
+    "size": 512,
+    "out": "public/art/sprout-sums/sprout-pot-found.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp", "docs/design/sprout-sums/direction/sprout-sums-g3-direction-3.webp"],
+    "prompt": "A single game sprite on a flat pure magenta (#ff00ff) background, centred, nothing else in the frame. Subject: the SAME hexagonal terracotta flower pot as the reference (slight three-quarter top view, six-sided rim, dark soil, front face plain and empty for a code-drawn label), but this is the 'found' state: a small fresh two-leaf seedling (moss #7cc26a, leaf shadow #4f8a3c) grows from the soil, and the pot body is washed with a soft pale-green tint (#cfe8b8 mixed into the terracotta). No ground shadow (the game draws its own). Same framing, size and position as a plain pot so the two can be swapped. Style: cozy hand-drawn storybook, dark-brown ink outline #5b3a1e, matte two-tone cel shading, no glow, no gloss, no blur, no stripes. ABSOLUTELY NO text, letters, numbers, symbols, logos or watermark. No magenta or pink on the subject."
+  },
+  {
+    "id": "sprout-pot-dry",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "magenta",
+    "size": 512,
+    "out": "public/art/sprout-sums/sprout-pot-dry.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp"],
+    "prompt": "A single game sprite on a flat pure magenta (#ff00ff) background, centred, nothing else in the frame. Subject: the SAME hexagonal flower pot as the reference (slight three-quarter top view, six-sided rim, front face plain and empty for a code-drawn label) in a 'wilted / dried out' state: the terracotta is clearly desaturated and lighter, a dusty grey-beige #a89480, the soil is pale and cracked, and ONE small droopy dry brown leaf (#c98a4b) lies on the rim. No ground shadow (the game draws its own). Same framing, size and position as a plain pot so they can be swapped. Style: cozy hand-drawn storybook, dark-brown ink outline #5b3a1e, matte two-tone cel shading, no glow, no gloss, no blur, no stripes. ABSOLUTELY NO text, letters, numbers, symbols, logos or watermark. No magenta or pink on the subject."
+  },
+  {
+    "id": "sprout-vine-leaf",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "magenta",
+    "size": 384,
+    "out": "public/art/sprout-sums/sprout-vine-leaf.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-3.webp"],
+    "prompt": "A single game sprite on a flat pure magenta (#ff00ff) background, centred, nothing else in the frame: a short horizontal piece of soft curling green vine (stem #4f8a3c, 3 small rounded leaves #7cc26a with one hard-edged shadow step), gently S-curved, about three times wider than tall, meant to be placed between two flower pots to join them. Style: cozy hand-drawn storybook, dark-brown ink outline #5b3a1e, matte two-tone cel shading, no glow, no gloss, no blur. ABSOLUTELY NO text, letters, numbers or watermark. No magenta or pink on the subject."
+  },
+  {
+    "id": "sprout-can",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "magenta",
+    "size": 256,
+    "out": "public/art/sprout-sums/sprout-can.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp"],
+    "prompt": "A single small game icon sprite on a flat pure magenta (#ff00ff) background, centred, nothing else in the frame: a small rounded green watering can (#7cc26a body, #4f8a3c shadow step) pouring three light-blue water drops (#8fd0f0) from its spout, side view facing right, like the can in the reference image. Style: cozy hand-drawn storybook, dark-brown ink outline #5b3a1e, matte two-tone cel shading, no glow, no gloss, no blur. ABSOLUTELY NO text, letters, numbers or watermark. No magenta or pink on the subject."
+  },
+  {
+    "id": "sprout-bloom",
+    "model": "gemini-3-pro-image",
+    "aspect": "1:1",
+    "key": "green",
+    "size": 256,
+    "out": "public/art/sprout-sums/sprout-bloom.webp",
+    "refs": ["docs/design/sprout-sums/direction/sprout-sums-g3-direction-1.webp"],
+    "prompt": "A single small game icon sprite on a flat pure green (#00ff00) background, centred, nothing else in the frame: one soft pink five-petal flower (petals #f2a7b5 with one hard-edged shadow step #d98a9a, sunny yellow centre #f6c445), seen from the front, like the flower in the reference image. Style: cozy hand-drawn storybook, dark-brown ink outline #5b3a1e, matte two-tone cel shading, no glow, no gloss, no blur. ABSOLUTELY NO text, letters, numbers or watermark. No green on the subject (no leaves, no stem)."
+  }
+]

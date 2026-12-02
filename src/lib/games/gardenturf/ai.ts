@@ -4,7 +4,7 @@
  * - normal: 2수 앞(내 수 상위 K개 × 상대 모든 응수) 최소최대. 시간 예산을 넘으면 그때까지의 최선.
  * 평가 = 땅 추정(보로노이): 울타리를 따라 각 편 말에서 더 가까운 칸 수의 차. 끝난 판은 실제 점수.
  */
-import { PIECE_OWNER, applyFast, legalMoves, result, step, type Player, type Side, type TurfMove, type TurfState } from './engine'
+import { PIECE_OWNER, applyFast, isFlower, legalMoves, result, step, type Player, type Side, type TurfMove, type TurfState } from './engine'
 
 export type Difficulty = 'easy' | 'normal'
 export type Rng = () => number
@@ -46,11 +46,14 @@ function bfs(s: TurfState, who: Player, dist: Int16Array, queue: Int16Array) {
   }
 }
 
-/** who 편에서 본 판 값. 끝났으면 ±(WIN + 점수 차), 아니면 (내 쪽이 더 가까운 칸 − 상대 쪽이 더 가까운 칸). */
+/** 꽃 칸 한 개의 무게(보통 칸 = 1). 점수는 꽃이고 넓이는 동점 가르기라 꽃을 크게 본다. */
+export const FLOWER_WEIGHT = 8
+
+/** who 편에서 본 판 값. 끝났으면 ±(WIN + 꽃 차 × 무게 + 넓이 차), 아니면 (내 쪽이 더 가까운 칸 − 상대 쪽이 더 가까운 칸, 꽃 칸은 FLOWER_WEIGHT). */
 export function evaluate(s: TurfState, who: Player): number {
   const r = result(s)
   if (r.over) {
-    const diff = r.score[who] - r.score[1 - who]
+    const diff = (r.score[who] - r.score[1 - who]) * FLOWER_WEIGHT + (r.tiles[who] - r.tiles[1 - who])
     if (r.winner === null) return 0
     return (r.winner === who ? WIN : -WIN) + diff
   }
@@ -62,8 +65,9 @@ export function evaluate(s: TurfState, who: Player): number {
   bfs(s, (1 - who) as Player, b, q)
   let v = 0
   for (let c = 0; c < cells; c++) {
-    if (a[c] < b[c]) v++
-    else if (b[c] < a[c]) v--
+    const w = isFlower(s.n, c) ? FLOWER_WEIGHT : 1
+    if (a[c] < b[c]) v += w
+    else if (b[c] < a[c]) v -= w
   }
   return v
 }
