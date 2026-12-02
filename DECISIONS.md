@@ -532,3 +532,8 @@
 - 반대 의견 기록: 기획·게임 디자인은 lg 2링크를 '수용 가능', 아트는 '선택'으로 남겼다 — 12-15에 ref=hero-new 대 ref=next 비교 뒤 다시 볼 수 있다. 기획은 반론에서 '30일 1회' 제한을 빼고 7일 노출만 두자고 했다(성장은 남기자 — 남김).
 - 실행 카드: #335(규칙 구현), #331(Garden Turf 공개 때 addedDate를 실제 공개일로 — 조건 추가 코멘트).
 - 오너 지원 요청(결정 아님): 꽃담 정원 오늘의 정원 출시 뒤 외부 게시(Threads 등) — 외부 유입을 만든 것은 11-17 Threads 게시뿐이었다. Threads 토큰 시크릿 교체가 필요할 수 있다(12-02 지표 기록).
+
+## 2026-12-02 sitemap lastmod는 git 이력(그 URL의 내용·코드가 마지막으로 바뀐 커밋), /sitemap.xml은 index로 (#347)
+- 맥락: Search Console 허브 sitemap '마지막으로 읽은 날짜'가 07-16(발견 56)에 멈춤. 라이브 144 URL 중 121개에 lastmod가 없고 나머지 21개는 10-09 고정(가이드 `updated` 필드).
+- 선택: 빌드 때 git 이력으로 URL마다 lastmod — 게임 = registry 항목·gameIntros 문단(항목 단위 텍스트 비교)·컴포넌트·그 게임 전용 모듈(게임 컴포넌트 2개 이하가 쓰는 것), 가이드 = 글 파일, 허브 = 자기 파일·보여 주는 데이터. 공용 틀·테스트만 바뀐 커밋은 세지 않는다. 얕은 클론이면 `pnpm build`가 이력을 먼저 받는다(scripts/ensure-git-history.mjs). /sitemap.xml은 경로 유지한 채 pages·games·guides 하위 sitemap의 index.
+- 버린 안: 빌드 날짜로 전부(구글이 lastmod를 불신하게 됨), 커밋한 날짜표 JSON(갱신을 잊으면 썩음), 워크플로 fetch-depth 0(토큰에 workflow 권한 없음).
