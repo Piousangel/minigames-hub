@@ -58,6 +58,14 @@ export function regionLabels(s: TurfState): RegionLabel[] {
  * 이미 갈린 영역의 꽃은 그 편 말만 닿으니 확정 점수가 그대로 들어간다 — 끝난 판에서는 점수와 같다.
  */
 export function nearFlowers(s: TurfState): [number, number] {
+  const lean = flowerLean(s)
+  const out: [number, number] = [0, 0]
+  for (const p of lean) if (p === 0 || p === 1) out[p]++
+  return out
+}
+
+/** 칸마다(꽃 칸만) 울타리를 따라 더 가까운 편, 같거나 꽃이 아니면 null. 판의 꽃 밑 고리 색과 '+k likely' 숫자의 정본. */
+export function flowerLean(s: TurfState): (Player | null)[] {
   const cells = s.n * s.n
   const dist = ([0, 1] as const).map((who) => {
     const d = new Int16Array(cells).fill(999)
@@ -80,11 +88,5 @@ export function nearFlowers(s: TurfState): [number, number] {
     }
     return d
   })
-  const out: [number, number] = [0, 0]
-  for (let c = 0; c < cells; c++) {
-    if (!isFlower(s.n, c)) continue
-    if (dist[0][c] < dist[1][c]) out[0]++
-    else if (dist[1][c] < dist[0][c]) out[1]++
-  }
-  return out
+  return Array.from({ length: cells }, (_, c) => (!isFlower(s.n, c) ? null : dist[0][c] < dist[1][c] ? 0 : dist[1][c] < dist[0][c] ? 1 : null))
 }

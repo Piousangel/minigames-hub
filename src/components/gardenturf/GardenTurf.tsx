@@ -26,7 +26,7 @@ import {
 } from '@/lib/games/gardenturf/engine'
 import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
-import { nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
+import { flowerLean, nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
 import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
@@ -366,6 +366,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
 
   const turf = useMemo(() => sealedTurf(s), [s])
   const near = useMemo(() => nearFlowers(s), [s])
+  const leanMap = useMemo(() => (s.ply > 0 ? flowerLean(s) : null), [s])
   const final = useMemo(() => (over ? { labels: regionLabels(s), region: territory(s).region } : null), [s, over])
 
   const faces: [Face, Face] = over
@@ -380,13 +381,12 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
 
   // 첫 수 안내 그림: 말 고르기 → 칸 → 울타리 끌기
   let finger: Finger | null = null
-  let hint: Cell | null = null
   if (coach && confirm === null) {
     if (phase === 'pick') {
       const c = s.pieces[0]
       finger = { x: cellCx(c) + 6, y: cellCy(c) + 8, rings: true }
     } else if (phase === 'move' && selected !== null) {
-      hint = hintTile(s, selected)
+      const hint = hintTile(s, selected)
       finger = { x: cellCx(hint) + 6, y: cellCy(hint) + 8 }
     } else if (phase === 'fence' && pending && preview === null) {
       const side = open.includes(2) ? 2 : open[0]
@@ -415,7 +415,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
     labels: final?.labels,
     region: final?.region,
     finger,
-    hint,
+    lean: over ? null : leanMap,
   }
 
   const who = names[s.turn]
@@ -431,7 +431,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
           ? ['Tap a blue tile — or the piece again to stay', '']
           : phase === 'fence'
             ? [
-                'Tap a dot to fence that side (or drag toward it)',
+                'Tap a yellow dot on the tile edge to fence it',
                 blocked !== null ? `The ${SIDE_NAMES[blocked]} side is already closed.` : preview !== null ? `Let go to fence the ${SIDE_NAMES[preview]} side · slide back to cancel` : '',
               ]
             : ['', '']
@@ -459,7 +459,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
       <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_1fr]`}>
         <ResultHead names={names} res={res} />
         <div className={`mt-2 lg:mt-0 ${LEFT}`}>{board}</div>
-        <ResultFoot res={res} mode={mode} onUndo={canUndo ? undo : null} onAgain={onAgain} onMenu={onMenu} />
+        <ResultFoot res={res} mode={mode} onAgain={onAgain} onMenu={onMenu} />
       </section>
     )
   }
@@ -475,11 +475,11 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
         ) : (
           <div className="flex min-h-11 items-center gap-2" data-testid="gt-guide" aria-live="polite">
             {(phase === 'pick' || phase === 'move' || phase === 'fence') && (
-              <span
-                aria-label={phase === 'fence' ? 'Step 2 of 2' : 'Step 1 of 2'}
-                className={`flex-none rounded-full border-2 border-garden-ink px-2 py-0.5 text-[12px] font-black ${phase === 'fence' ? 'bg-garden-sun' : 'bg-[#cfeeff]'}`}
-              >
-                {phase === 'fence' ? '2 Fence' : '1 Move'}
+              // 매 턴 두 걸음을 늘 함께 보인다(지금 걸음만 칠함) — 이동 뒤 울타리가 온다는 예고(혹평 r5 #1)
+              <span className="flex flex-none items-center gap-0.5" aria-label={phase === 'fence' ? 'Step 2 of 2: fence' : 'Step 1 of 2: move'}>
+                <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-transparent text-garden-ink-soft' : 'border-garden-ink bg-[#cfeeff]'}`}>1 Move</span>
+                <span aria-hidden className="text-[11px] font-black text-garden-ink-soft">→</span>
+                <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-garden-ink bg-garden-sun' : 'border-transparent text-garden-ink-soft'}`}>2 Fence</span>
               </span>
             )}
             {/* 한 줄만(혹평 r3 #5): 울타리 단계에서 막힌 변·미리보기 피드백이 있을 때만 그 문장으로 바꾼다 */}
@@ -550,17 +550,19 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
   const steps = [
     ['pick', 'Tap a Mallang to pick it'],
     ['move', 'Tap a blue tile to move there'],
-    ['fence', 'Tap a dot to build a fence'],
+    ['fence', 'Tap a yellow dot to build a fence'],
   ] as const
   const at = steps.findIndex(([k]) => k === phase)
   return (
     <div data-testid="gt-coach" aria-live="polite" className="flex items-stretch gap-2 rounded-2xl border-2 border-garden-ink bg-[#efe6ff] px-2 py-1.5 lg:flex-col">
       <GoalPicture />
       <div className="min-w-0 flex-1">
-      <p className="text-[12.5px] font-black text-[#5a34a8]">{cpu ? 'Your first move' : 'First move — Mallang starts'}</p>
+      {/* 폰: 머리 줄은 숨김(360×740에서 Restart가 첫 화면 밖으로 밀림) — 걸음 알약이 곧 안내 */}
+      <p className="hidden text-[12.5px] font-black text-[#5a34a8] lg:block">{cpu ? 'Your first move' : 'First move — Mallang starts'}</p>
       {/* 폰: 지금 걸음 하나만 온전한 문장으로(칩 셋은 잘렸다 — 혹평 r3 #5). lg: 세 걸음 목록 */}
-      <p className="mt-1 rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
+      <p className="rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
         {at + 1}/3 · {steps[Math.max(0, at)][1]}
+        {at < 2 && <span className="block text-[11px] font-bold text-garden-ink-soft">next: {steps[at + 1][1].toLowerCase()}</span>}
       </p>
       <ol className="mt-1 hidden gap-1 lg:flex lg:flex-col">
         {steps.map(([k, label], i) => (
@@ -591,7 +593,7 @@ function GoalPicture() {
   const g = useMemo(goalBoard, [])
   return (
     <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
-      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[68px] flex-none lg:w-[96px]" />
+      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[76px] flex-none lg:w-[110px]" />
       <figcaption className="w-[92px] text-[11.5px] font-extrabold leading-tight lg:w-auto lg:text-[13px]">
         Fenced apart = game over. <span className="text-[#5a34a8]">Most flowers wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
       </figcaption>
@@ -635,7 +637,7 @@ function ScoreBar({ names, score, near, ply, turn, thinking, cpuLevel }: { names
               </p>
               {ply > 0 && near[p] > score[p] && (
                 <p className="text-[11px] font-bold leading-tight text-garden-ink-soft" data-testid={`gt-near-${p}`} title="Open flowers this side's pieces are closer to">
-                  +{near[p] - score[p]} within reach
+                  +{near[p] - score[p]} likely (ringed)
                 </p>
               )}
             </div>
@@ -708,7 +710,7 @@ function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<t
 }
 
 /** 결과 발(판 아래 / lg 오른쪽 칸): 범례 + 공유 문구 + Copy·Again·Change mode. */
-function ResultFoot({ res, mode, onUndo, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onUndo: (() => void) | null; onAgain: () => void; onMenu: () => void }) {
+function ResultFoot({ res, mode, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onAgain: () => void; onMenu: () => void }) {
   const [copied, setCopied] = useState(false)
   const share = shareLine(res.score, mode)
   return (
@@ -748,11 +750,6 @@ function ResultFoot({ res, mode, onUndo, onAgain, onMenu }: { res: ReturnType<ty
           Change mode
         </button>
       </div>
-      {onUndo && (
-        <button type="button" className="mt-1 min-h-11 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onUndo}>
-          ↶ Undo my last move
-        </button>
-      )}
     </div>
   )
 }

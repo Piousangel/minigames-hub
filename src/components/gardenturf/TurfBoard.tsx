@@ -249,7 +249,8 @@ function Piece({ cell, owner, face, ring, halo }: { cell: Cell; owner: Player; f
   const sd = SIDES[owner]
   return (
     <g>
-      {halo && <circle cx={x} cy={y} r={24} fill="none" stroke={sd.stroke} strokeWidth={3.5} />}
+      {/* 끝난 판: 말 밑 칸도 편 땅 색으로(1칸짜리 땅이 말에 가려 '빈 땅에 선 말'처럼 보였다 — 혹평 r5 #3) */}
+      {halo && <circle cx={x} cy={y} r={24} fill={sd.land} stroke={sd.stroke} strokeWidth={3.5} />}
       {ring !== 'none' && (
         <circle cx={x} cy={y} r={24} fill="none" stroke={ring === 'selected' ? '#ffc933' : '#5b3a1e'} strokeWidth={ring === 'selected' ? 5 : 2.5} strokeDasharray={ring === 'turn' ? '5 4' : undefined} />
       )}
@@ -286,8 +287,8 @@ export type TurfView = {
   region?: Int32Array
   /** 첫 수 안내 손가락. */
   finger?: Finger | null
-  /** 첫 수 안내: 눌러 볼 칸(노랑 고리). */
-  hint?: Cell | null
+  /** 진행 중: 꽃 칸마다 더 가까운 편(울타리를 따라) — 꽃 밑 고리 색. null = 같은 거리. */
+  lean?: readonly (Player | null)[] | null
 }
 
 /**
@@ -412,7 +413,15 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           const w = under ? 22 : 38
           const x = under ? F + (c % N) * C + 2 : cellCx(c) - w / 2
           const y = under ? F + Math.floor(c / N) * C + 1 : cellCy(c) - w * 0.56
-          return <image key={`fl${c}`} data-flower={c} href={`${ART}plop-flower.webp`} x={x} y={y} width={w} height={w * 1.08} />
+          const lean = view.lean?.[c]
+          // 끝난 판: 빈 땅(누구 것도 아님)의 꽃은 흐리게 — 점수에 안 들어간다
+          const dead = view.over && view.turf?.[c] == null
+          return (
+            <g key={`fl${c}`} data-flower={c} data-lean={lean ?? undefined} data-dead={dead ? '' : undefined} opacity={dead ? 0.35 : 1}>
+              {!view.over && lean != null && !under && <circle cx={cellCx(c)} cy={cellCy(c)} r={21} fill="none" stroke={SIDES[lean].stroke} strokeWidth={3} strokeDasharray="4 3" />}
+              <image href={`${ART}plop-flower.webp`} x={x} y={y} width={w} height={w * 1.08} />
+            </g>
+          )
         })}
       {view.last && view.last.from !== view.last.to && (
         <line
@@ -443,19 +452,6 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} />
         })}
       </g>
-      {view.hint != null && (
-        <rect
-          data-hint={view.hint}
-          x={F + (view.hint % N) * C + 3}
-          y={F + Math.floor(view.hint / N) * C + 3}
-          width={C - 6}
-          height={C - 6}
-          rx={10}
-          fill="none"
-          stroke="#7a4bd6"
-          strokeWidth={4}
-        />
-      )}
       {view.pending &&
         (view.open ?? []).map((side) => {
           if (view.preview === side) return null
@@ -484,7 +480,7 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
         (view.open ?? []).map((side) => {
           const [x, y] = sideMid(view.pending!.to, side)
           const on = view.preview === side
-          return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 8.5 : 6.5} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
+          return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 9.5 : 8} fill={on ? '#ffc933' : '#ffe58a'} stroke="#5b3a1e" strokeWidth={2.4} />
         })}
       {view.over &&
         (view.labels ?? []).map((l) => {
