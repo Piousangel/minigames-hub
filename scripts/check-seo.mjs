@@ -74,6 +74,11 @@ for (const file of htmlFiles(OUT)) {
     // 카드 파일이 실제로 빌드됐나(슬러그 오타·없는 게임 → 깨진 미리보기)
     const p = ogImg.replace(ORIGIN, '').split('?')[0]
     if (!existsSync(path.join(OUT, p))) err(`og:image 파일 없음 ${p}`)
+    // 12-02 #346: 게임 쪽(/<slug>)과 같은 이름의 공략(/guides/<slug>)은 그 게임 카드를 써야 한다 — 홈 카드로 떨어지면
+    // Bluesky·Reddit 링크 미리보기가 게임을 보여 주지 못한다(홍보 7쪽 점검)
+    const own = rel.match(/^\/(?:guides\/)?([^/]+)\.html$/)?.[1]
+    if (own && existsSync(path.join(OUT, own, 'opengraph-image')) && !p.startsWith(`/${own}/opengraph-image`))
+      err(`og:image ${p} — 게임 카드 /${own}/opengraph-image 여야(홈 카드 폴백 금지)`)
   }
   const card = html.match(/<meta name="twitter:card" content="([^"]*)"/)?.[1]
   if (card !== 'summary_large_image') err(`twitter:card ${card ?? '없음'}(summary_large_image여야 — 빠지면 작은 정사각 카드)`)
