@@ -7,6 +7,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePat
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { gamePages } from '@/lib/games/registry'
+import { gameMeta } from '@/lib/games/gameMeta'
+import { latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
 import { GARDEN_DONE_EVENT, doneKey } from '@/lib/daily/result'
 import { HomeHero } from './HomeHero'
 import { SiteHeader } from '@/components/site-chrome/SiteHeader'
@@ -178,6 +180,58 @@ describe('데스크톱 히어로 티켓 줄(R5, R4 이월)', () => {
     expect(ticketSlugs()).toEqual(['slime-slide', 'plop-landing', 'acorn-hop'])
     expect(screen.getByTestId('hero-ticket-status-1')).toHaveTextContent('Bloomed · best 58')
     expect(sunSurfaces(container)).toHaveLength(1)
+  })
+})
+
+describe('마스트헤드 New 슬롯(#326 — 새 게임이 390 첫 화면 안에)', () => {
+  // 슬롯 게임 = registry에 있는 게임 중 addedDate가 가장 늦은 것(동률이면 gameMeta에서 나중 선언)
+  const expected = () => {
+    const reg = new Set(gamePages.map((g) => g.slug))
+    return latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([s]) => reg.has(s))))!
+  }
+
+  it('정적 HTML에 최신 게임 링크(?ref=hero-new)가 마스트헤드 줄 안에 있다 — 호수 글자(testid)와 분리', () => {
+    const html = renderToStaticMarkup(<HomeHero />)
+    const slug = expected()
+    expect(html).toContain(`href="/${slug}?ref=hero-new"`)
+    render(<HomeHero />)
+    const link = screen.getByTestId('hero-new')
+    expect(link).toHaveAttribute('data-slug', slug)
+    expect(link).toHaveTextContent(gamePages.find((g) => g.slug === slug)!.h1)
+    expect(screen.getByTestId('hero-masthead')).not.toHaveTextContent(gamePages.find((g) => g.slug === slug)!.h1)
+    expect(link.parentElement).toBe(screen.getByTestId('hero-masthead').parentElement)
+  })
+
+  it('NEW 창 안이면 "New", 지나면 "Latest"(클라이언트 시계로 다시 판정)', () => {
+    const added = gameMeta[expected()]!.addedDate!
+    vi.setSystemTime(new Date(`${added}T12:00:00Z`))
+    const { unmount } = render(<HomeHero />)
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
+    unmount()
+    vi.setSystemTime(new Date(Date.parse(`${added}T12:00:00Z`) + (NEW_WINDOW_DAYS + 1) * 86_400_000))
+    render(<HomeHero />)
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('Latest')
+  })
+
+  it('새 게임이 들어오면 자동으로 바뀐다(latestSlug 규칙) — fence-garden(12-01)보다 늦은 날짜가 이긴다', () => {
+    const meta = { ...Object.fromEntries(Object.entries(gameMeta)), zz: { addedDate: '2099-01-01' } }
+    expect(latestSlug(meta)).toBe('zz')
+    expect(latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([s]) => s !== 'zz')))).not.toBe('zz')
+  })
+})
+
+describe('Continue 티켓 그림(#326)', () => {
+  it('썸네일 아트가 있는 게임(fence-garden)은 그림, 없는 게임(2048)은 아이콘(img 없음 → 404 0)', () => {
+    localStorage.setItem('recent:games', JSON.stringify(['fence-garden']))
+    const { unmount } = render(<HomeHero />)
+    expect(screen.getByTestId('hero-ticket-2')).toHaveAttribute('data-slug', 'fence-garden')
+    expect(screen.getByTestId('hero-ticket-thumb-2')).toHaveAttribute('src', '/art/thumb-fence-garden-144.webp')
+    unmount()
+    localStorage.setItem('recent:games', JSON.stringify(['2048']))
+    render(<HomeHero />)
+    expect(screen.getByTestId('hero-ticket-2')).toHaveAttribute('data-slug', '2048')
+    expect(screen.queryByTestId('hero-ticket-thumb-2')).toBeNull()
+    expect(screen.getByTestId('hero-ticket-2').querySelector('img')).toBeNull()
   })
 })
 
