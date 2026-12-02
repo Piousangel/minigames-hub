@@ -1,6 +1,9 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { HOP_PROTO_PUZZLES, applyMove, hopGoal, initialState, legalMoves, solveHop, type HopPuzzle } from './engine'
-import { GATE, generateHop, gradeHop, passesGate, summarize } from './generator'
+import { GATE, R3_OPTS, flowersSpread, generateHop, gradeHop, passesGate, summarize } from './generator'
+
+const sha = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
 
 describe('꽃담 G2 생성기', () => {
   it('같은 시드 2회 → 같은 판, 다른 시드 → 대체로 다른 판', () => {
@@ -53,7 +56,7 @@ describe('꽃담 G2 생성기', () => {
   })
 
   it('합격선: 최소 턴 ≥3 · 집합 ≤3 · 봇 <20% — 경계값', () => {
-    expect(GATE).toEqual({ minTurns: 3, maxSets: 3, maxBot: 0.2, passRatio: 0.1 })
+    expect(GATE).toEqual({ minTurns: 3, maxSets: 3, maxBot: 0.2, passRatio: 0.1, maxBoxBot: 0 })
     const base = { min: 3, fenceSetsAtMin: 3, bot: 0.199 }
     expect(passesGate(base)).toBe(true)
     expect(passesGate({ ...base, min: 2 })).toBe(false)
@@ -86,5 +89,53 @@ describe('꽃담 G2 생성기', () => {
     expect(s.verdict).toBe('G3')
     expect(s.minHist).toEqual({ '1': 1, '3': 1, '4': 1, 'none': 1 })
     expect(summarize([rows[1]]).verdict).toBe('below')
+  })
+})
+
+describe('꽃담 #371 R3 옵션 — 기존 경로 불변', () => {
+  // 오답 검사(카드): 옵션 없는 기존 경로 출력이 #371 이전(main 644877f)과 바이트 그대로. 값은 그 커밋에서 뽑아 적었다.
+  it('스냅숏: generateHop(141)·generateHop(1013) 리터럴', () => {
+    expect(JSON.stringify(generateHop(141))).toBe('{"id":"g-141","n":5,"start":6,"flowers":[20],"weeds":[14,16],"fixed":[2,5,17,30],"turns":4}')
+    expect(JSON.stringify(generateHop(1013))).toBe('{"id":"g-1013","n":5,"start":7,"flowers":[2],"weeds":[9,10,11],"fixed":[1,17],"turns":4}')
+  })
+
+  it('스냅숏: 옵션 없는 시드 0~9999 · { flowers: [2, 3] } 시드 0~1999 전체 해시', () => {
+    expect(sha(Array.from({ length: 10000 }, (_, i) => generateHop(i)))).toBe('b41a4a117701b1ec18a6b77a95eb986873be7d7e527cbaa190d775ea46b9e813')
+    expect(sha(Array.from({ length: 2000 }, (_, i) => generateHop(i, { flowers: [2, 3] })))).toBe('564c4c64c1a5e86f3e7c44e42aa3b42e0e8190f2da60b31e7c9a65000fa86ae8')
+    // minFlowerGap 0은 '검사 없음' — 기존 경로와 같다
+    for (let i = 0; i < 200; i++) expect(generateHop(i, { minFlowerGap: 0 })).toEqual(generateHop(i))
+  })
+
+  it('R3: 꽃 2~3송이 · 서로 맨해튼 ≥3 · 규칙에 맞는 판 · 결정적', () => {
+    for (let seed = 0; seed < 500; seed++) {
+      const p = generateHop(seed, R3_OPTS)
+      expect(p.flowers.length, `seed ${seed}`).toBeGreaterThanOrEqual(2)
+      expect(p.flowers.length, `seed ${seed}`).toBeLessThanOrEqual(3)
+      expect(flowersSpread(p.n, p.flowers, 3), `seed ${seed}`).toBe(true)
+      const cells = [p.start, ...p.flowers, ...p.weeds]
+      expect(new Set(cells).size).toBe(cells.length)
+      expect(hopGoal(p, initialState(p)), `seed ${seed}`).toBe(false)
+      expect(generateHop(seed, R3_OPTS)).toEqual(p)
+    }
+  })
+
+  it('R3: 첫 추첨이 이미 분산이면 { flowers: [2, 3] }와 같은 판(재추첨은 어긋날 때만)', () => {
+    let same = 0
+    for (let seed = 0; seed < 300; seed++) {
+      const plain = generateHop(seed, { flowers: [2, 3] })
+      if (!flowersSpread(plain.n, plain.flowers, 3)) continue
+      expect(generateHop(seed, R3_OPTS), `seed ${seed}`).toEqual(plain)
+      same++
+    }
+    expect(same).toBeGreaterThan(100)
+  })
+
+  it('flowersSpread 경계: 거리 2는 탈락, 3은 통과', () => {
+    expect(flowersSpread(5, [0, 2], 3)).toBe(false)
+    expect(flowersSpread(5, [0, 6], 3)).toBe(false)
+    expect(flowersSpread(5, [0, 7], 3)).toBe(true)
+    expect(flowersSpread(5, [0, 3], 3)).toBe(true)
+    expect(flowersSpread(5, [0, 11, 24], 3)).toBe(true)
+    expect(flowersSpread(5, [0, 11, 12], 3)).toBe(false)
   })
 })
