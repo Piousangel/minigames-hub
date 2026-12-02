@@ -69,7 +69,7 @@ describe('SproutSums 화면', () => {
 
   it('시범 판(/tools ?trial): 결과에 연속·공유 없이 \'Play the trial again\'', () => {
     mount('?trial', true)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Practice garden 1 of 6')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 1 of 6')
     for (const cells of [[0, 3, 7], [2, 5, 6], [2, 5, 9]]) tap(cells)
     act(() => {
       vi.advanceTimersByTime(2000)
@@ -78,7 +78,7 @@ describe('SproutSums 화면', () => {
     expect(screen.queryByTestId('sprout-result-streak')).toBeNull()
     fireEvent.click(screen.getByTestId('sprout-replay'))
     // 다시 하기 = 다른 연습 판(같은 판 반복 금지)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Practice garden 2 of 6')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · practice 2 of 6')
     expect(screen.getByTestId('sprout-found')).toHaveAccessibleName('Easy · 2 to find · 2 left')
     expect(localStorage.getItem(DAILY_KEY)).toBeNull()
   })
@@ -93,12 +93,12 @@ describe('SproutSums 화면', () => {
 
   it('공개 경로는 ?day=를 무시한다(오늘 판·저장 그대로)', () => {
     mount('?day=2026-12-07')
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Garden #1 · Sat')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #1 · Sat')
   })
 
   it('/tools ?day=: 그날 판을 하되 저장·연속·이벤트를 하지 않는다', () => {
     mount('?day=2026-12-07', true)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Garden #3 · Mon · test day')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #3 · Mon · test day')
     expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Easy · find 2')
     const b = dailyBoard('2026-12-07')
     const w = VINES.map((_, i) => i).filter((i) => !solve(b).includes(i))

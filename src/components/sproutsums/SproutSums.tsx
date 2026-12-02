@@ -148,7 +148,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
   const [ending, setEnding] = useState<Ending | null>(null)
   const [clock, setClock] = useState('')
   const [shareMsg, setShareMsg] = useState<string | null>(null)
-  const [focusMiss, setFocusMiss] = useState<number | null>(null)
+  const [focusMiss, setFocusMiss] = useState<number | null>(0)
   const [trialIdx, setTrialIdx] = useState(0)
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -182,12 +182,12 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
     if (!choice || !date) return null
     if (choice.trial) {
       const t = TRIAL_BOARDS[trialIdx % TRIAL_BOARDS.length]
-      return { board: parseBoard(t.board), k: t.k, label: `Practice garden ${(trialIdx % TRIAL_BOARDS.length) + 1} of ${TRIAL_BOARDS.length}`, difficulty: kDifficulty(t.k) }
+      return { board: parseBoard(t.board), k: t.k, label: `Sprout Sums · practice ${(trialIdx % TRIAL_BOARDS.length) + 1} of ${TRIAL_BOARDS.length}`, difficulty: kDifficulty(t.k) }
     }
     return {
       board: dailyBoard(date),
       k: dailyK(date),
-      label: `Garden #${dailyNumber(date)} · ${WEEKDAYS[weekdayAt(dailyIndex(date))]}${choice.override ? ' · test day' : ''}`,
+      label: `Sprout Sums · #${dailyNumber(date)} · ${WEEKDAYS[weekdayAt(dailyIndex(date))]}${choice.override ? ' · test day' : ''}`,
       difficulty: dailyDifficulty(date),
     }
   }, [choice, date, trialIdx])
@@ -339,7 +339,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
 
   const replayTrial = () => {
     setTrialIdx((i) => i + 1) // 다음 연습 판(같은 판 반복 금지)
-    setFocusMiss(null)
+    setFocusMiss(0)
     setProgress(freshProgress())
     setStartMs(null)
     setEndMs(null)
@@ -357,8 +357,13 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
     return (
       <Frame>
         <div className="flex flex-col items-center gap-3 px-2 py-8 text-center" data-testid="sprout-closed">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/art/mallang-sleepy.webp" alt="" width={96} height={96} className="h-24 w-24" />
+          { }
+          <span className="flex items-end gap-1" aria-hidden="true">
+            {['sprout-pot-base', 'sprout-pot-found', 'sprout-pot-base'].map((n, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={`${ART}${n}.webp`} alt="" width={64} height={64} className={i === 1 ? 'h-20 w-20' : 'h-16 w-16'} />
+            ))}
+          </span>
           <p className="text-2xl font-black">Sprout Sums</p>
           <p className="text-lg font-black">The first garden opens soon</p>
           <p className="text-sm font-bold" style={{ color: INK_SOFT }}>
@@ -424,6 +429,14 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
     later(() => setShareMsg(null), 2500)
   }
 
+  // 튜토리얼은 실제 판 위 덮개가 아니라 카드 자리에 띄운다(뒤 판의 다른 숫자와 헷갈리지 않게, 5조 지적)
+  if (tutorial)
+    return (
+      <Frame>
+        <Tutorial onClose={closeTutorial} />
+      </Frame>
+    )
+
   return (
     <Frame>
       <div className="flex items-center justify-between gap-2 px-1">
@@ -477,6 +490,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
           <span className="mr-1 whitespace-nowrap text-[13px] font-extrabold" data-testid="sprout-difficulty">
             {game.difficulty} · find {k}
           </span>
+          <span className="sr-only">Vines</span>
           {Array.from({ length: k }, (_, i) => (
             <span
               key={i}
@@ -489,11 +503,11 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
           ))}
         </div>
         <div className="flex shrink-0 items-center gap-0.5" data-testid="sprout-wilts" aria-label={`${wilts} of ${MAX_WILTS} leaves wilted`}>
-          <span className="mr-0.5 text-[12px] font-extrabold" style={{ color: INK_SOFT }} aria-hidden="true">
-            Leaves
+          <span className="mr-0.5 text-[13px] font-extrabold tabular-nums" aria-hidden="true">
+            Leaves {MAX_WILTS - wilts}/{MAX_WILTS}
           </span>
           {Array.from({ length: MAX_WILTS }, (_, i) => (
-            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={23} />
+            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={21} />
           ))}
         </div>
       </div>
@@ -509,7 +523,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
         data-testid="sprout-bed"
         data-garden-board
       >
-        <div className="mx-auto w-full sm:max-w-[400px]">
+        <div className="mx-auto w-full px-1 sm:max-w-[440px]">
         <Bed
           board={board}
           sel={sel}
@@ -542,7 +556,7 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
 
       {/* 계산 줄(물이 읽기 순서로 흐른다) — 끝난 판에서는 놓친 덩굴 목록 */}
       {missing.length > 0 ? (
-        <MissedList board={board} missing={missing} focus={focusMiss} onFocus={(i) => setFocusMiss(focusMiss === i ? null : i)} />
+        <MissedList board={board} missing={missing} focus={focusMiss} onFocus={(i) => setFocusMiss(i)} />
       ) : (
         <CalcLine start={board.start} target={board.target} tags={board.tags} cells={calc.cells} steps={calc.steps} tone={judged} done={progress.done} />
       )}
@@ -576,7 +590,6 @@ export function SproutSums({ allowDayOverride = false }: { allowDayOverride?: bo
         )}
       </div>
 
-      {tutorial && <Tutorial onClose={closeTutorial} />}
       {sheet && ending && (
         <ResultSheet
           mode={mode}
@@ -651,7 +664,7 @@ function Pot({ tag, state, small, ring, hint, dim }: { tag: Tag; state: PotState
     : state === 'picked'
       ? `${outline('#f2c14e', w)} ${outline(INK, 1.5)}`
       : state === 'wrong'
-        ? outline(WRONG_EDGE, w)
+        ? `grayscale(.7) brightness(1.05) ${outline('#b8463a', w)}`
         : state === 'right'
           ? outline(LEAF_DEEP, w)
           : hint
@@ -826,7 +839,7 @@ function Bed({
           </marker>
         </defs>
         {sel.length >= 2 && <VinePath cells={sel} color={SEL_COLOR[selTone] ?? SEL_COLOR.picked} width={small ? 4 : 3.2} gapOnly arrows />}
-        {missing.map((v, mi) => (focus === null || focus === mi ? <VinePath key={`mt${v}`} cells={VINES[v]} color={MISS_COLORS[mi % MISS_COLORS.length]} width={focus === mi ? 4.4 : 3.4} gapOnly arrows /> : null))}
+        {missing.map((v, mi) => (focus === mi ? <VinePath key={`mt${v}`} cells={VINES[v]} color={MISS_COLORS[mi % MISS_COLORS.length]} width={4.4} gapOnly arrows /> : null))}
       </svg>
       {/* 배지는 맨 위 층(덩굴 그림·선에 가리지 않게): 고름 = 계산 순서 1·2·3, 놓친 덩굴 = A·B·C */}
       {board.tags.map((_, i) => {
@@ -839,7 +852,7 @@ function Bed({
           <span
             key={`b${i}`}
             className="pointer-events-none absolute flex gap-0.5"
-            style={{ left: `${c.x + HEX_W * 0.3}%`, top: `${((c.y - HEX_H * 0.46) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)' }}
+            style={{ left: `${c.x + HEX_W * 0.3}%`, top: `${((c.y - HEX_H * 0.56) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)' }}
             aria-hidden="true"
           >
             {badges.map((b) => (
@@ -868,8 +881,8 @@ function CalcLine({ start, target, tags, cells, steps, tone, done }: { start: nu
         <DropIcon /> {start}
       </span>
       {cells.length === 0 && (
-        <span className="text-[15px] font-bold" style={{ color: '#a07a52' }}>
-          {done ? '' : 'pick 3 touching pots · water runs top → bottom'}
+        <span className="text-[14px] font-extrabold" style={{ color: INK }}>
+          {done ? '' : 'Tap 3 touching pots · water runs top → bottom, left → right'}
         </span>
       )}
       {cells.map((c, i) => {
@@ -1018,10 +1031,10 @@ function Tutorial({ onClose }: { onClose: () => void }) {
   }
   const diff = (calc.steps[2] ?? 0) - t.target
   return (
-    <Sheet onClose={onClose} label="How to play">
+    <section aria-label="How to play" className="px-1 py-1">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/mallang-wave.webp" alt="" width={48} height={48} className="h-12 w-12" />
+        <img src={`${ART}sprout-pot-found.webp`} alt="" width={48} height={48} className="h-12 w-12" />
         <div>
           <p className="text-xl font-black leading-tight">Let’s grow a practice vine</p>
           <p className="text-[13px] font-extrabold" style={{ color: INK_SOFT }}>
@@ -1050,7 +1063,7 @@ function Tutorial({ onClose }: { onClose: () => void }) {
         )}
         {step === 1 && !doneStep && (
           <p>
-            <b>Now tap these 3.</b> Whatever order you tap, the water always runs <b>top to bottom, left to right</b> — follow the numbers.
+            <b>Now a wrong one — tap these 3.</b> Whatever order you tap, the water runs <b>top to bottom, left to right</b> (follow the numbers).
           </p>
         )}
         {step <= 1 && picked.length > 0 && (
@@ -1063,7 +1076,7 @@ function Tutorial({ onClose }: { onClose: () => void }) {
         {step === 2 && (
           <ul className="space-y-1 text-left">
             <li>🌱 Find <b>every</b> vine that makes Bloom — vines can share pots.</li>
-            <li>🍂 A wrong vine wilts one of your <b>3 leaves</b>. No leaves left, and the garden rests till tomorrow.</li>
+            <li>🍂 A wrong vine wilts one of your <b>3 leaves</b>. Lose all 3 and today’s daily garden is over.</li>
             <li>📅 A new garden every day — Mon/Tue easy, weekends hardest.</li>
           </ul>
         )}
@@ -1082,13 +1095,13 @@ function Tutorial({ onClose }: { onClose: () => void }) {
           Start planting
         </button>
       )}
-    </Sheet>
+    </section>
   )
 }
 
 /** 재방문 예고: 내일(또는 첫 데일리) 판의 난도와 찾을 수. */
 function tomorrowLine(mode: 'daily' | 'trial' | 'test', date: string): string {
-  if (mode !== 'daily' && Date.now() < EPOCH_MS) return `First daily garden: ${WEEKDAYS[weekdayAt(0)]} · ${kDifficulty(kAt(0))} · find ${kAt(0)}`
+  if (mode !== 'daily' && Date.now() < EPOCH_MS) return `First daily garden: ${WEEKDAYS[weekdayAt(0)]} · ${kDifficulty(kAt(0))} (weekends are hardest, Mondays easiest) · find ${kAt(0)}`
   const next = dateAt(daysSinceEpoch(date) + 1)
   const i = dailyIndex(next)
   return `Tomorrow: ${WEEKDAYS[weekdayAt(i)]} · ${kDifficulty(kAt(i))} · find ${kAt(i)}`
@@ -1120,27 +1133,22 @@ function ResultSheet(p: {
         <p className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
           {kicker}
         </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.won ? '/art/mallang-wave.webp' : '/art/mallang-sleepy.webp'} alt="" width={80} height={80} className="mt-1 h-20 w-20" />
         <p className="mt-1 text-[26px] font-black leading-tight" data-testid="sprout-result-title">
           {p.won ? (wilts === 0 ? 'Full bloom!' : 'Garden in bloom') : daily ? 'The garden rests today' : 'Out of leaves'}
         </p>
-        <div className="mt-2 flex items-center gap-1.5" aria-label={`${p.found} of ${p.k} vines found`}>
+        {/* 보상 장면: 오늘 찾은 덩굴 수만큼 싹 튼 화분 한 줄 */}
+        <div className="mt-2 flex items-end justify-center gap-0.5 rounded-[18px] px-3 pt-2" style={{ background: BED }} aria-label={`${p.found} of ${p.k} vines found`}>
           {Array.from({ length: p.k }, (_, i) => (
-            <span key={i} className="grid h-10 w-10 place-items-center rounded-full border-2" style={{ borderColor: INK, borderStyle: i < p.found ? 'solid' : 'dashed', background: i < p.found ? '#cfe8b8' : PAPER }}>
-              {i < p.found ? <FlowerIcon size={28} /> : null}
-            </span>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={`${ART}${i < p.found ? 'sprout-pot-found' : 'sprout-pot-base'}.webp`} alt="" width={64} height={64} className="h-16 w-16" style={i < p.found ? undefined : { filter: 'grayscale(.5)', opacity: 0.7 }} />
           ))}
         </div>
-        <p className="mt-1 text-[15px] font-extrabold" data-testid="sprout-result-vines">
-          {p.found} of {p.k} vines found
+        <p className="mt-1.5 text-[16px] font-extrabold" data-testid="sprout-result-vines">
+          {p.found} of {p.k} vines · {wilts === 0 ? 'no leaves lost' : `${wilts} ${wilts === 1 ? 'leaf' : 'leaves'} lost`}
+          {daily && p.ms !== null ? ` · ${formatTime(p.ms)}` : ''}
         </p>
-        <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-sm font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-wilts">
-          <TriesLine tries={p.tries} size={22} />
-          <span>
-            {p.found} found · {wilts} {wilts === 1 ? 'leaf' : 'leaves'} lost
-            {daily && p.ms !== null ? ` · ${formatTime(p.ms)}` : ''}
-          </span>
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[13px] font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-wilts">
+          Your tries in order: <TriesLine tries={p.tries} size={20} /> <span>(🌸 vine · 🍂 miss)</span>
         </p>
         {daily && (
           <dl className="mt-3 w-full">
@@ -1160,7 +1168,7 @@ function ResultSheet(p: {
             </button>
           )}
           <button type="button" className="min-h-11 text-[15px] font-extrabold underline underline-offset-4" style={{ color: INK }} onClick={p.onClose}>
-            Back to the bed
+            Back to the garden
           </button>
         </div>
         <p className="mt-1 min-h-4 text-[12px] font-bold" style={{ color: INK_SOFT }} aria-live="polite">
