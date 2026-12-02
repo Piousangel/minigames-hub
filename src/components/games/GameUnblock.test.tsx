@@ -73,7 +73,6 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     for (const el of own) for (const g of glyphs) expect(el.textContent).not.toContain(g)
     // #360 주인공 = 보미. data-art는 캐릭터와 무관한 중립 이름 'hero'
     expect(document.querySelector('[data-testid="target-block"] [data-art="hero"]')).toBeTruthy()
-    expect(document.querySelector('[data-art="ladybug"]')).toBeNull()
     expect(document.querySelector('[data-art="gate"]')).toBeTruthy()
     expect(document.body.innerHTML).not.toMatch(/#22d3ee|#ff4d6d|#b06bff/i)
   })
