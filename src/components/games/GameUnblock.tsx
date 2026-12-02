@@ -36,7 +36,7 @@ import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-import { BloomFlower, Chevron, GardenBed, GardenGate, GardenPiece, INK, Ladybug, MapPlot, PATH_SOIL } from './UnblockGardenArt'
+import { BloomFlower, Chevron, GardenBed, Bomi, GardenGate, GardenPiece, INK, MapPlot, PATH_SOIL } from './UnblockGardenArt'
 
 // -- presentation ------------------------------------------------------------
 
@@ -573,12 +573,13 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           ? 'Today’s garden is done — a new one grows at midnight UTC.'
           : 'Today’s garden: the same puzzle for everyone, new every day. Mondays are gentle, weekends are tough.'
         : won
-          ? 'The ladybug is out! Pick the next level to keep going.'
-          : 'Guide the red ladybug out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
+          ? 'Bomi is out with the post! Pick the next level to keep going.'
+          : 'Help Bomi the bee out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}
     </span>
   )
 
   // 오늘의 정원 ↔ 손 레벨 전환. 오늘 아직 안 풀었으면 눈에 띄는 색(크림 바탕 + 갈색 점).
+  // #360 크림 판: 오늘의 정원 화면의 'Levels'(눌린 상태)는 ink로 채운다 — 판 토큰(surface)이면 크림 위 크림이라 묻힌다.
   const dailyToggle = (
     <button
       type="button"
@@ -586,7 +587,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       aria-pressed={isDaily}
       data-testid="daily-toggle"
       className={`btn-press relative min-h-11 rounded-lg border-2 px-3 py-1.5 text-sm font-semibold pointer-fine:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-        isDaily ? 'border-border bg-surface/80 text-fg' : 'border-[#3a2410] bg-[#fff3dc] text-[#3a2410]'
+        isDaily ? 'border-[#3a2410] bg-[#5b3a1e] text-[#fff3dc]' : 'border-[#3a2410] bg-[#fff3dc] text-[#3a2410]'
       }`}
     >
       {isDaily ? 'Levels' : 'Daily'}
@@ -686,7 +687,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         {subRow}
       </div>
       {/* Board + exit lane. Extra right padding holds the garden gate.
-          overflow-x-clip: 무당벌레가 문 밖으로 빠져나가는 연출이 페이지 가로 넘침을 만들지 않게(#287 전: 390에서 515px). */}
+          overflow-x-clip: 보미가 문 밖으로 빠져나가는 연출이 페이지 가로 넘침을 만들지 않게(#287 전: 390에서 515px). */}
       <div className="relative overflow-x-clip pr-6 sm:pr-7 xl:col-start-2 xl:row-span-3 xl:row-start-1">
         <div
           ref={boardRef}
@@ -732,7 +733,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             )),
           )}
 
-          {/* Blocks — 손그림 정원 조각, 목표는 무당벌레 */}
+          {/* Blocks — 손그림 정원 조각, 목표는 우편 꿀벌 보미(#360) */}
           {state.blocks.map((b) => {
             const isSel = sel === b.id
             const isDragging = drag?.id === b.id
@@ -785,7 +786,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                         : 'drop-shadow(0 3px 0 rgba(58,36,16,.35))',
                   }}
                 >
-                  {b.target ? <Ladybug /> : <GardenPiece kind={pieceKind(b.id)} len={b.len} dir={b.dir} />}
+                  {b.target ? <Bomi /> : <GardenPiece kind={pieceKind(b.id)} len={b.len} dir={b.dir} />}
                 </span>
               </div>
             )

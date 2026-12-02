@@ -59,7 +59,7 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     expect(keys.sort()).toEqual([KEY, PROGRESS, 'stats:unblock'].sort())
   })
 
-  it('네온·글리프·이모지 0: ► ▶ ◀ 🎉 🏆 없음, 무당벌레·정원 문 SVG', () => {
+  it('네온·글리프·이모지 0: ► ▶ ◀ 🎉 🏆 없음, 보미·정원 문 SVG', () => {
     const { container } = render(<GameUnblock storageKey={KEY} />)
     const glyphs = ['►', '▶', '◀', '🎉', '🏆']
     // 플레이 중: 게임이 그리는 전부
@@ -71,7 +71,8 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     // 결과: 게임 몫(꽃 평가·Next level·안내 줄). 덮개 아래 'Next: <게임>'·Daily 안내는 공용 GameOverlay 문구라 범위 밖.
     const own = [screen.getByTestId('bloom-rating').parentElement!, screen.getByTestId('next-level'), screen.getByTestId('unblock-hint')]
     for (const el of own) for (const g of glyphs) expect(el.textContent).not.toContain(g)
-    expect(document.querySelector('[data-art="ladybug"]')).toBeTruthy()
+    // #360 주인공 = 보미. data-art는 캐릭터와 무관한 중립 이름 'hero'
+    expect(document.querySelector('[data-testid="target-block"] [data-art="hero"]')).toBeTruthy()
     expect(document.querySelector('[data-art="gate"]')).toBeTruthy()
     expect(document.body.innerHTML).not.toMatch(/#22d3ee|#ff4d6d|#b06bff/i)
   })

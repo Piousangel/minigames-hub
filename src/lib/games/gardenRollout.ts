@@ -162,7 +162,8 @@ export const GARDEN_BATCHES = {
  * 그린 게임이라 남보라 판 위에 올리면 글자가 묻힌다. GamePageLayout이 `data-garden-board="paper"`로 그리고 globals.css가
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden'])
+// 12-02(#360): Unblock도 처음부터 garden 토큰(ink·크림·정원 조각)으로 그린 판이라 종이 판으로(#289 규칙).
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'unblock'])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [
