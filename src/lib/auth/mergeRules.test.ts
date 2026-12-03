@@ -1,7 +1,7 @@
 // 규칙표 등록 검사(#418, 코디네이터 지시): 코드가 쓰는 best:*·stats:*·*:daily·garden:*·quest·played·site 키가 전부 규칙표에 있어야 한다.
 // 새 게임이 키를 추가하고 표에 안 넣으면 여기서 실패한다 — '표에 없음 = 로컬 유지'로 조용히 빠지는 것을 막는다.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import { BEST_SLUG_RULES, NOT_SYNCED_KEYS, registeredRule } from './mergeRules'
@@ -33,6 +33,51 @@ function expand(tpl: string): string[] {
   return outs
 }
 
+/**
+ * 파일 → 그 파일을 (직접·간접) 쓰는 게임 slug(#447, #333 리뷰 참고 ④). GameRenderer의 `case '<game>': return <Comp storageKey=…>`와
+ * `const Comp = dynamic(() => import('<경로>'))`로 게임 컴포넌트를 찾고, 그 컴포넌트의 상대·`@/` import를 따라가 닿는 파일마다 slug를 붙인다.
+ */
+function resolveImport(from: string, spec: string): string | undefined {
+  const src = join(process.cwd(), 'src')
+  const base = spec.startsWith('@/') ? join(src, spec.slice(2)) : spec.startsWith('.') ? join(dirname(from), spec) : undefined
+  if (!base) return undefined
+  for (const p of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
+    try {
+      if (statSync(p).isFile()) return p
+    } catch {
+      // 없는 후보
+    }
+  }
+  return undefined
+}
+
+function slugOwners(): Map<string, Set<string>> {
+  const renderer = join(process.cwd(), 'src/components/GameRenderer.tsx')
+  const text = readFileSync(renderer, 'utf8')
+  const compPath = new Map([...text.matchAll(/const (\w+) = dynamic\(\(\) => import\('([^']+)'\)/g)].map((m) => [m[1], m[2]]))
+  const owners = new Map<string, Set<string>>()
+  for (const m of text.matchAll(/case '([^']+)':\s*return <(\w+)[^>]*storageKey=\{`best:\$\{page\.slug\}`\}/g)) {
+    const slugs = gamePages.filter((g) => g.game === m[1]).map((g) => g.slug)
+    const entry = compPath.get(m[2]) && resolveImport(renderer, compPath.get(m[2])!)
+    if (!entry) continue
+    const stack = [entry]
+    const seen = new Set<string>()
+    while (stack.length) {
+      const f = stack.pop()!
+      if (seen.has(f)) continue
+      seen.add(f)
+      const set = owners.get(f) ?? new Set<string>()
+      for (const s of slugs) set.add(s)
+      owners.set(f, set)
+      for (const im of readFileSync(f, 'utf8').matchAll(/(?:from|import\()\s*'([^']+)'/g)) {
+        const r = resolveImport(f, im[1])
+        if (r && !/\.test\.tsx?$/.test(r)) stack.push(r)
+      }
+    }
+  }
+  return owners
+}
+
 describe('규칙표 등록', () => {
   it('레지스트리의 모든 slug가 best:<slug> 규칙을 가진다', () => {
     const missing = gamePages.map((g) => g.slug).filter((s) => !(s in BEST_SLUG_RULES))
@@ -57,6 +102,30 @@ describe('규칙표 등록', () => {
     }
     expect(seen).toBeGreaterThan(30) // 스캔이 실제로 키를 찾는지(정규식이 망가지면 0)
     expect(missing).toEqual([])
+  })
+
+  // #447(#333 리뷰 참고 ④): 위 검사는 storageKey 템플릿을 slug 전부로 펼쳐 '하나라도' 등록되면 통과한다 — best:snake:daily가 있으니
+  // best:fence-garden:daily를 표에서 빼도 초록이었다. 템플릿을 쓰는 파일의 게임 slug를 찾아 그 slug '전부'가 등록됐는지 본다.
+  it('storageKey 템플릿 키는 그 파일을 쓰는 게임 slug 전부에 등록돼 있다', () => {
+    const owners = slugOwners()
+    const missing: string[] = []
+    let checked = 0
+    for (const file of walk(join(process.cwd(), 'src'))) {
+      const slugs = owners.get(file)
+      if (!slugs?.size) continue
+      const text = readFileSync(file, 'utf8')
+      for (const m of text.matchAll(STORAGE_KEY_TEMPLATE)) {
+        for (const slug of slugs) {
+          const candidates = expand(`best:${slug}${m[1]}`).filter((k) => isSyncKey(k))
+          if (!candidates.length) continue
+          checked++
+          if (!candidates.some((k) => registeredRule(k) !== undefined)) missing.push(`best:${slug}${m[1]}  (${file.replace(process.cwd() + '/', '')})`)
+        }
+      }
+    }
+    expect(owners.get(join(process.cwd(), 'src/lib/games/fencegarden/daily.ts'))).toEqual(new Set(['fence-garden'])) // import 추적이 실제로 닿는지
+    expect(checked).toBeGreaterThan(30)
+    expect([...new Set(missing)]).toEqual([])
   })
 
   // #431-L1: 'kakuro:times'·'jigsaw:solved'처럼 best:·stats: 접두사 밖에 기록을 두는 게임 키. 위 검사는 화이트리스트 안만 보므로
