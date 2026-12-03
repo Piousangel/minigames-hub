@@ -45,5 +45,7 @@ PR-1 #426(처리방침), PR-2 #429(서버), PR-3(클라이언트)이 머지된 �
 
 ## 4. 정리 작업
 - 만료 세션·만료 nonce·미접속 계정(`ACCOUNT_POLICY.inactiveDeleteMonths`, 한 달 = 31일) 정리는 **로그인 요청의 약 2%가 응답 뒤에 실행**합니다. 한 번에 사용자 100명·세션 500개를 지웁니다.
-- 로그인이 드물면 정리가 늦어질 수 있습니다. 이 경우 지금은 처리방침이 약속한 시점보다 **늦게** 지워지는 방향으로만 틀립니다. 다만 약속한 기간을 지키려면 켠 뒤 Worker cron 트리거(하루 1회 `pruneStatements`)를 별도 PR로 붙이는 것이 다음 할 일입니다(wrangler `triggers.crons` — high-risk).
+- 하루 1회 cron 정리용 핸들러(worker `scheduled` → `scheduledPrune`, #431)는 코드에 있지만 **트리거(`wrangler.jsonc` `triggers.crons`)는 아직 등록하지 않았습니다.** 계정 cron 한도를 넘으면 배포 전체가 실패할 수 있어, 오너가 대시보드에서 계정의 cron 트리거 수를 확인한 뒤 별도 PR로 붙입니다. 핸들러는 `AUTH_ENABLED`가 꺼져 있으면 D1을 건드리지 않습니다.
+- `/account`에는 켜진 빌드에서만 CSP 헤더가 붙습니다(`scripts/auth-headers.mjs`가 `out/_headers`에 추가). 켠 뒤 `curl -sI https://quickminigames.site/account | grep -i content-security`로 확인합니다.
+- 주의: `public/_headers`에 `/*` 전역 CSP를 새로 넣으면 `/account`에는 두 정책이 함께 적용되어(둘 다 통과해야 함) Google 로그인 스크립트가 막힙니다. 전역 CSP에도 `accounts.google.com/gsi` 출처를 넣거나 `/account`를 빼야 합니다(#436 리뷰 ②).
 - 수동 실행이 필요하면 오너 터미널에서 `pruneStatements`의 SQL 4개를 같은 순서로 실행합니다.

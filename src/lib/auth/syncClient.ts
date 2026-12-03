@@ -5,7 +5,7 @@
  */
 import { CSRF_COOKIE, CSRF_HEADER } from './session'
 import { mergeItems, type Items } from './merge'
-import { applyMerged, BACKUP_KEY, LAST_SYNC_KEY, PAUSED_KEY, readLocal, syncableKey, toSnapshot } from './snapshot'
+import { ACCOUNT_HOLD_PREFIX, ACCOUNT_KEY, applyMerged, BACKUP_KEY, LAST_SYNC_KEY, PAUSED_KEY, readLocal, syncableKey, toSnapshot } from './snapshot'
 import { addDaysUTC, hasFutureDate } from './syncSchema'
 import { isExpiredDone } from './merge'
 import { ruleFor } from './mergeRules'
@@ -60,14 +60,17 @@ function markSynced(store: Storage, at: number, version: number) {
   }
 }
 
-/** 되돌린 뒤: 이 기기 값으로 서버를 덮고(병합 없음) 동기화를 다시 켠다. */
+/** 되돌린 뒤: 이 기기가 다루는 키는 이 기기 값으로 서버를 덮고(병합 없음) 동기화를 다시 켠다. 다루지 않는 서버 키는 그대로 둔다. */
 export async function overwriteServer(csrf: string, store: Storage = localStorage, now: () => number = Date.now): Promise<SyncResult> {
-  const got = await req<{ version: number }>('/api/sync')
+  const got = await req<{ version: number; data: SyncSnapshot | null }>('/api/sync')
   if (got.status !== 200) return { ok: false, changed: 0, version: 0, error: String(got.status) }
+  const today = todayUTC(now())
+  // 이 기기가 다루지 않는 서버 키(미래 날짜·모르는 키·never)는 남긴다 — syncNow와 같은 passThrough(#431-③)
+  const items = { ...passThrough(got.body.data?.items ?? {}, today), ...readLocal(store, today) }
   const put = await req<{ version?: number; error?: string }>('/api/sync', {
     method: 'PUT',
     csrf,
-    body: JSON.stringify({ baseVersion: got.body.version, data: toSnapshot(readLocal(store, todayUTC(now()))) }),
+    body: JSON.stringify({ baseVersion: got.body.version, data: toSnapshot(items) }),
   })
   if (put.status !== 200) return { ok: false, changed: 0, version: got.body.version, error: put.body.error ?? String(put.status) }
   try {
@@ -86,6 +89,102 @@ export function resumeSync(store: Pick<Storage, 'removeItem'> = localStorage): v
     store.removeItem(PAUSED_KEY)
   } catch {
     // 무시
+  }
+}
+
+// -- 다른 계정의 기록이 있는 기기(#431-M5) ------------------------------------------------------------------------
+// 기획 5장: '다른 계정 데이터가 로컬에 있을 때 로그인: 합치기 / 이 기기만 유지 묻기'. 묻는 동안(답하기 전 페이지를 떠나도)
+// 어떤 동기화도 일어나지 않게 sync:paused에 'account:<표지>'를 남긴다 — 게임 페이지의 자동 백업(syncNow)도 멈춘다.
+
+function b64urlDecode(s: string): string {
+  const b = s.replace(/-/g, '+').replace(/_/g, '/')
+  return atob(b + '='.repeat((4 - (b.length % 4)) % 4))
+}
+
+/**
+ * 로그인 응답 ID 토큰의 sub → 계정 표지(SHA-256 앞 16자, base64url). 서명 검증은 서버가 이미 했다 — 여기선 '같은 계정인가'만 본다.
+ * sub 자체·이메일·이름은 저장하지 않는다. 읽을 수 없으면 null(그때는 묻지 않고 예전처럼 합친다 — 서버 로그인 성공 뒤라 계정은 있다).
+ */
+export async function accountTag(credential: string): Promise<string | null> {
+  try {
+    const payload = JSON.parse(b64urlDecode(credential.split('.')[1] ?? '')) as { sub?: unknown }
+    if (typeof payload.sub !== 'string' || !payload.sub) return null
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`qmg-account|${payload.sub}`)))
+    return btoa(String.fromCharCode(...d)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 16)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 이 기기에 다른 계정의 기록이 있나: 동기화할 기록이 있고, ① 마지막으로 합친 계정 표지가 지금 계정과 다르거나
+ * ② 표지 없이 동기화 흔적(sync:last·sync:backup)만 있으면(누구 것인지 모름) 묻는다. 처음 로그인하는 기기(흔적 없음)는 묻지 않는다.
+ */
+export function needsAccountConfirm(store: Storage, tag: string, today: string = todayUTC(Date.now())): boolean {
+  try {
+    if (!Object.keys(readLocal(store, today)).length) return false
+    const prev = store.getItem(ACCOUNT_KEY)
+    if (prev) return prev !== tag
+    return store.getItem(LAST_SYNC_KEY) != null || store.getItem(BACKUP_KEY) != null
+  } catch {
+    return false
+  }
+}
+
+/** 확인을 기다리는 동안 동기화를 멈춘다. */
+export function holdForAccount(store: Pick<Storage, 'setItem'>, tag: string): void {
+  try {
+    store.setItem(PAUSED_KEY, ACCOUNT_HOLD_PREFIX + tag)
+  } catch {
+    // 저장 불가면 표지도 못 남긴다 — 동기화는 어차피 sync:last를 못 쓴다
+  }
+}
+
+/** 계정 확인 대기 중이면 그 계정 표지, 아니면 null. */
+export function accountHold(store: Pick<Storage, 'getItem'> = localStorage): string | null {
+  try {
+    const v = store.getItem(PAUSED_KEY)
+    return v?.startsWith(ACCOUNT_HOLD_PREFIX) ? v.slice(ACCOUNT_HOLD_PREFIX.length) : null
+  } catch {
+    return null
+  }
+}
+
+/** 이 기기 기록을 이 계정과 합친다고 기록(로그인 직후 묻지 않아도 될 때, 또는 '합치기'를 고른 뒤). */
+export function markAccount(store: Pick<Storage, 'setItem'>, tag: string): void {
+  try {
+    store.setItem(ACCOUNT_KEY, tag)
+  } catch {
+    // 무시
+  }
+}
+
+/**
+ * 계정 확인 보류를 푼다(Undo로 멈춘 것은 그대로). 로그아웃·계정 삭제·묻지 않는 로그인·세션 없음에서 부른다 —
+ * 보류는 '지금 로그인한 계정'에만 유효하다(#436 리뷰 ①-M1: B 보류가 남아 A 재로그인 뒤 B 표지로 합쳐지던 문제).
+ */
+export function clearAccountHold(store: Pick<Storage, 'getItem' | 'removeItem'> = localStorage): void {
+  try {
+    if (accountHold(store) != null) store.removeItem(PAUSED_KEY)
+  } catch {
+    // 무시
+  }
+}
+
+/**
+ * '합치기'를 골랐다: currentTag = 지금 로그인한 계정 표지. 보류 표지와 같을 때만 표지를 바꾸고 멈춤을 푼다(다르면 낡은 보류 — false).
+ * 앞 계정과의 병합 사본은 버린다 — 남겨 두면 Undo가 새 계정 병합을 넘어 앞 계정 병합 전까지 되돌린다. 성공하면 true.
+ */
+export function confirmAccountMerge(store: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, currentTag: string): boolean {
+  const tag = accountHold(store)
+  if (!tag || tag !== currentTag) return false
+  try {
+    store.setItem(ACCOUNT_KEY, tag)
+    store.removeItem(BACKUP_KEY)
+    store.removeItem(PAUSED_KEY)
+    return true
+  } catch {
+    return false
   }
 }
 

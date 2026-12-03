@@ -135,6 +135,12 @@ export default function PrivacyPage() {
           sections of this page). The copy is limited to 64 KB.
         </li>
         <li>When your account was created and when it was last used.</li>
+        <li>
+          <strong>On your device only.</strong> After you sign in, your browser keeps a short
+          scrambled code made from your account ID (not the ID itself). If a different Google account
+          later signs in on the same browser, we use it to ask before mixing the two accounts&apos;
+          records. It is never sent to us, and it is removed when you clear the site&apos;s data.
+        </li>
       </ul>
       <p>
         <strong>Why.</strong> Only to back up your records and keep them in step across your

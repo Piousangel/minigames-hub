@@ -4,8 +4,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
-import { BEST_SLUG_RULES, registeredRule } from './mergeRules'
+import { BEST_SLUG_RULES, NOT_SYNCED_KEYS, registeredRule } from './mergeRules'
 import { isSyncKey } from './syncSchema'
+import { mergeItems } from './merge'
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -56,6 +57,47 @@ describe('규칙표 등록', () => {
     }
     expect(seen).toBeGreaterThan(30) // 스캔이 실제로 키를 찾는지(정규식이 망가지면 0)
     expect(missing).toEqual([])
+  })
+
+  // #431-L1: 'kakuro:times'·'jigsaw:solved'처럼 best:·stats: 접두사 밖에 기록을 두는 게임 키. 위 검사는 화이트리스트 안만 보므로
+  // '<slug>:…'·'${slug}:…' 모양 키는 화이트리스트+규칙표에 등록됐거나 NOT_SYNCED_KEYS에 이유와 함께 적혀 있어야 한다.
+  // 한계(#436 리뷰 ①-I1): 접두사가 slug가 아닌 템플릿(`bestPiece:${slug}`)·문자열 이어 붙이기(slug + ':wins')는 스캔이 못 본다.
+  // bestTile:은 아래 결정 테스트로만 고정. 그런 키를 새로 만들면 여기 결정 테스트에 직접 추가한다.
+  it('접두사 밖 게임 키는 등록됐거나 never로 명시돼 있다', () => {
+    const slugs = new Set(gamePages.map((g) => g.slug))
+    const OUTSIDE = /(['"`])((?:[a-z0-9-]+|\$\{slug\}):[A-Za-z0-9${}._:-]+)\1/g
+    // 저장 키가 아닌 같은 모양(시드 문자열·날짜 표기) — 게임 엔진의 PRNG 시드
+    const SEEDS = /^(ricochet:\$\{isoDate\}|tetris:daily:\$\{date\}|snake:\$\{date\}:.*|slime-slide:\d{4}-\d{2}-\d{2}|sprout-sums:trial.*)$/
+    const extraPrefixes = new Set(['plop', 'slime', 'save', 'minigames'])
+    const missing: string[] = []
+    let seen = 0
+    for (const file of walk(join(process.cwd(), 'src'))) {
+      if (file.includes('/lib/auth/')) continue
+      const text = readFileSync(file, 'utf8')
+      for (const m of text.matchAll(OUTSIDE)) {
+        const key = m[2]
+        const head = key.slice(0, key.indexOf(':'))
+        if (!(slugs.has(head) || extraPrefixes.has(head) || head === '${slug}') || SEEDS.test(key) || key.endsWith(':')) continue
+        const candidates = head === '${slug}' ? gamePages.flatMap((g) => expand(key.replace('${slug}', g.slug))) : expand(key)
+        seen++
+        const ok = candidates.some((k) => (isSyncKey(k) && registeredRule(k) !== undefined) || NOT_SYNCED_KEYS.some(([re]) => re.test(k)))
+        if (!ok) missing.push(`${key}  (${file.replace(process.cwd() + '/', '')})`)
+      }
+    }
+    expect(seen).toBeGreaterThan(10)
+    expect(missing).toEqual([])
+  })
+
+  it('#431-L1 결정: kakuro:times·jigsaw:solved·bestTile은 동기화, flow:level은 never', () => {
+    expect([isSyncKey('kakuro:times'), registeredRule('kakuro:times')]).toEqual([true, 'fieldsMin'])
+    expect([isSyncKey('jigsaw:solved'), registeredRule('jigsaw:solved')]).toEqual([true, 'max'])
+    expect([isSyncKey('bestTile:2048-animals'), registeredRule('bestTile:2048-animals')]).toEqual([true, 'max'])
+    expect(isSyncKey('flow:level')).toBe(false)
+    expect(NOT_SYNCED_KEYS.some(([re]) => re.test('flow:level'))).toBe(true)
+    // 형식대로 병합: 퍼즐별 최단 시간, 푼 수는 합산 아닌 max
+    const m = mergeItems({ 'kakuro:times': '{"e1":90,"h2":300}', 'jigsaw:solved': '7' }, { 'kakuro:times': '{"e1":75,"m3":200}', 'jigsaw:solved': '4' }, '2026-12-03')
+    expect(JSON.parse(m['kakuro:times'])).toEqual({ e1: 75, h2: 300, m3: 200 })
+    expect(m['jigsaw:solved']).toBe('7')
   })
 
   it('감사에서 찾은 위험 키는 max가 아니다', () => {

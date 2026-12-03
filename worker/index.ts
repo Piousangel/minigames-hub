@@ -29,7 +29,7 @@ import { RATE_LIMIT_PRUNE_BATCH, rateLimitPruneCutoff, shouldPruneRateLimits } f
 import { buildPopularSql, createTtlCache, parsePopularRows, type PopularResponse } from '../src/lib/popular'
 import { SUBMIT_MAX_BYTES, dayAcceptable, verifyDay } from '../src/lib/games/slime/verify'
 import { isSameSite, readVisitors, recordVisit, type VisitorsPayload } from '../src/lib/visitors'
-import { handleAuth, loggedInFlag } from '../src/lib/auth/handlers'
+import { handleAuth, loggedInFlag, scheduledPrune } from '../src/lib/auth/handlers'
 import { createJwksCache, fetchGoogleJwks } from '../src/lib/auth/googleToken'
 
 // 최소 타입(CF 타입 의존 없이) — 번들은 wrangler(esbuild)가 처리.
@@ -408,6 +408,13 @@ async function slimeSubmit(request: Request, env: Env, defer: Defer, origin: str
 }
 
 export default {
+  // 하루 1회 cron(트리거는 wrangler.jsonc triggers.crons — 오너 cron 한도 확인 뒤 별도 PR, #431-⑥): 로그인 만료 세션·nonce·미접속 계정 정리. 로그인이 꺼져 있으면 아무것도 하지 않는다.
+  async scheduled(_controller: unknown, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    const job = scheduledPrune(env, Date.now())
+    if (ctx) ctx.waitUntil(job)
+    await job
+  },
+
   async fetch(request: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const defer: Defer = (p) => (ctx ? ctx.waitUntil(p) : void p)
     const url = new URL(request.url)

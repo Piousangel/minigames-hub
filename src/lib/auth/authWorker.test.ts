@@ -12,7 +12,7 @@ vi.mock('./policy', async (orig) => {
   const m = (await orig()) as typeof import('./policy')
   return { ...m, ACCOUNT_POLICY: { ...m.ACCOUNT_POLICY, privacyOfficer: 'Officer', privacyContactEmail: 'privacy@example.com', inactiveDeleteConfirmed: true, legalReviewed: true } }
 })
-import { AUTH_PATHS, INACTIVE_MS, pruneStatements, type AuthDb } from './handlers'
+import { AUTH_PATHS, INACTIVE_MS, pruneStatements, scheduledPrune, type AuthDb } from './handlers'
 import { SYNC_MAX_BYTES } from './syncSchema'
 import { TEST_CLIENT_ID, TEST_SUB, claims, makeKey, signJwt, type TestKey } from './testJwt'
 
@@ -457,4 +457,31 @@ describe('정리(만료 세션·미접속 계정)', () => {
     expect(env.rows('SELECT token_hash FROM sessions')).toEqual([{ token_hash: 'h2' }])
     expect(env.rows('SELECT user_id FROM sync_docs')).toEqual([{ user_id: 'new' }])
   })
+})
+
+describe('cron 정리(#431-⑥)', () => {
+  it('꺼짐(AUTH_ENABLED≠true)이면 D1을 한 번도 건드리지 않는다 — 0003 표가 없는 운영 D1에서도 오류 0', async () => {
+    let touched = 0
+    const db = { prepare: () => (touched++, {}) as never, batch: async () => (touched++, []) }
+    await worker.scheduled({}, { DB: db, AUTH_ENABLED: 'false' } as never)
+    await worker.scheduled({}, { DB: db } as never)
+    expect(touched).toBe(0)
+  })
+
+  it('켜짐이면 미접속 계정·만료 세션을 지운다', async () => {
+    const env = setup()
+    const now = Date.now()
+    env.raw.exec(`INSERT INTO users VALUES ('old','1',0,${now - INACTIVE_MS - 1000}), ('new','2',0,${now})`)
+    env.raw.exec(`INSERT INTO sessions VALUES ('h1','old',0,${now - 1}), ('h2','new',0,${now + 1000})`)
+    expect(await scheduledPrune({ DB: env.db, AUTH_ENABLED: 'true' }, now)).toBe(true)
+    expect(env.rows('SELECT id FROM users')).toEqual([{ id: 'new' }])
+    expect(env.rows('SELECT token_hash FROM sessions')).toEqual([{ token_hash: 'h2' }])
+  })
+
+  it('켰는데 표가 없으면 throw 대신 false + 분류 로그', async () => {
+    const env = setup(undefined, { accounts: false })
+    expect(await scheduledPrune({ DB: env.db, AUTH_ENABLED: 'true' }, Date.now())).toBe(false)
+    expect(logs.some((l) => /tables missing/.test(l))).toBe(true)
+  })
+
 })

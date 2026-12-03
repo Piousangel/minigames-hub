@@ -63,7 +63,7 @@ describe('사본 창(#430 리뷰 ①-B3)', () => {
     const s = mem({ 'best:snake': '1' })
     applyMerged(s, { 'best:snake': '1' }, { 'best:snake': '5' }, 1_000)
     applyMerged(s, { 'best:snake': '5' }, { 'best:snake': '9', 'best:2048': '3' }, 2_000)
-    expect(JSON.parse(s.getItem(BACKUP_KEY)!)).toEqual({ at: 1_000, previous: { 'best:snake': '1' }, added: ['best:2048'] })
+    expect(JSON.parse(s.getItem(BACKUP_KEY)!)).toEqual({ at: 1_000, previous: { 'best:snake': '1' }, added: ['best:2048'], wrote: { 'best:snake': '9', 'best:2048': '3' } })
     applyMerged(s, { 'best:snake': '9' }, { 'best:snake': '12' }, 1_000 + 25 * 3600_000)
     expect(JSON.parse(s.getItem(BACKUP_KEY)!).previous).toEqual({ 'best:snake': '9' })
   })
