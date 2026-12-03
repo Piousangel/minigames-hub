@@ -2338,7 +2338,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 35 levels plus a new daily puzzle. No download, no sign-up.',
+      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 42 levels plus a new daily puzzle. No download, no sign-up.',
     shortDescription: 'Slide the blocks, free the bee.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
@@ -2357,7 +2357,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until Bomi the bee has a clear path, then slide Bomi out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
-      { q: 'How many levels are there?', a: 'There are 35 levels, each checked by a solver: 27 hand-made boards plus 8 harder ones added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
+      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling or greedy play can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
       { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],

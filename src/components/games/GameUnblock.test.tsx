@@ -38,11 +38,11 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     expect(screen.getByTestId('solved').textContent).toBe('2')
     expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('1')
     const plots = screen.getByTestId('garden-map').querySelectorAll('[data-plot]')
-    expect(plots).toHaveLength(35)
+    expect(plots).toHaveLength(42)
     expect(plots[0].getAttribute('data-bloom')).toBe('3')
     expect(plots[1].getAttribute('data-bloom')).toBe('1')
     expect(plots[2].getAttribute('data-bloom')).toBe('0')
-    expect(screen.getByTestId('garden-map').textContent).toContain('2 of 35')
+    expect(screen.getByTestId('garden-map').textContent).toContain('2 of 42')
   })
 
   it('한 판 깨면 저장 형식·키는 그대로, 결과에 꽃 3송이', () => {
@@ -395,7 +395,7 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
     const ticked = [...select.options].filter((o) => o.textContent!.includes('✓')).map((o) => o.value)
     expect(ticked).toEqual(['0', '8'])
     const plots = [...screen.getByTestId('garden-map').querySelectorAll('[data-plot]')].map((p) => p.getAttribute('data-bloom'))
-    expect(plots).toHaveLength(35)
+    expect(plots).toHaveLength(42)
     expect(plots.filter((b) => b !== '0')).toEqual(['3', '3'])
     expect([plots[0], plots[8]]).toEqual(['3', '3'])
     expect(localStorage.getItem(PROGRESS)).toBe(raw)
@@ -403,21 +403,22 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
   })
 
   // 오답 검사: 6번(Nudge)에서 Next가 7번(Detour, 흔들기 92%)으로 가면 실패 — 경로상 다음은 35번.
-  it('Next·N 키는 추천 경로를 따른다: 6번 → 35번 → 9번, 곁길 7번 → 35번', () => {
+  // #395: 35번 다음은 퇴화 판 9번(탐욕 봇 100%)이 아니라 대체 판 36번(index 35).
+  it('Next·N 키는 추천 경로를 따른다: 6번 → 35번 → 36번, 곁길 7번 → 35번', () => {
     localStorage.setItem(PROGRESS, '{"best":{},"cur":5}')
     render(<GameUnblock storageKey={KEY} />)
     const select = () => (screen.getByTestId('level-select') as HTMLSelectElement).value
     fireEvent.click(screen.getByTestId('next'))
     expect(select()).toBe('34')
     fireEvent.keyDown(screen.getByTestId('unblock-board'), { key: 'n' })
-    expect(select()).toBe('8')
+    expect(select()).toBe('35')
     fireEvent.click(screen.getByTestId('prev'))
     expect(select()).toBe('34')
     fireEvent.change(screen.getByTestId('level-select'), { target: { value: '6' } })
     fireEvent.click(screen.getByTestId('next'))
     expect(select()).toBe('34')
-    // 드롭다운에는 35판 모두
-    expect((screen.getByTestId('level-select') as HTMLSelectElement).options).toHaveLength(35)
+    // 드롭다운에는 42판 모두(경로에서 빠진 9·10·11·13·15·30·31번도 곁길로 남는다)
+    expect((screen.getByTestId('level-select') as HTMLSelectElement).options).toHaveLength(42)
   })
 
   // 오답 검사: 27번(경로 끝)을 깬 뒤 Next level이 보이거나 1판으로 돌아가면 실패.
@@ -447,7 +448,7 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
 
   it('경로 25판을 깬 기록으로 27번을 깨면 All cleared!(경로 26 of 26)', () => {
     const best: Record<number, number> = {}
-    for (const i of [0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25]) best[i] = 99
+    for (const i of [0, 1, 5, 34, 35, 36, 37, 38, 28, 39, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 40, 41, 33, 25]) best[i] = 99
     localStorage.setItem(PROGRESS, JSON.stringify({ best, cur: 26 }))
     render(<GameUnblock storageKey={KEY} />)
     solveHandLevel(26)
@@ -455,13 +456,32 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
     expect(screen.getByTestId('path-progress').textContent).toBe('Garden path: 26 of 26 levels solved')
   })
 
-  it('새 판(35번)을 깨면 index 34에 기록되고 Next는 9번', () => {
+  it('새 판(35번)을 깨면 index 34에 기록되고 Next는 36번(#395 대체 판)', () => {
     localStorage.setItem(PROGRESS, '{"best":{},"cur":34}')
     render(<GameUnblock storageKey={KEY} />)
     solveHandLevel(34)
     expect(JSON.parse(localStorage.getItem(PROGRESS)!)).toEqual({ best: { 34: 5 }, cur: 34 })
     fireEvent.click(screen.getByTestId('next-level'))
-    expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('8')
+    expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('35')
+  })
+
+  // #395 오답 검사: 경로에서 빠진 판(9·10·11·13·15·30·31번 = index 8·9·10·12·14·29·30)의 옛 기록이 읽는 동안
+  // 한 바이트라도 바뀌거나, 지도에서 꽃이 사라지거나, 경로 이동으로 cur가 덮이면 실패.
+  it('경로에서 빠진 판의 옛 저장값(unblock:progress)은 바이트 그대로, 꽃·✓도 그대로', () => {
+    const old = '{"best":{"8":6,"9":7,"10":9,"12":8,"14":10,"29":20,"30":24},"cur":14}'
+    localStorage.setItem(PROGRESS, old)
+    localStorage.setItem(KEY, '7')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(localStorage.getItem(PROGRESS)).toBe(old)
+    expect(screen.getByTestId('solved').textContent).toBe('7')
+    const select = screen.getByTestId('level-select') as HTMLSelectElement
+    expect(select.value).toBe('14')
+    const ticked = [...select.options].filter((o) => o.textContent!.includes('✓')).map((o) => o.value)
+    expect(ticked).toEqual(['8', '9', '10', '12', '14', '29', '30'])
+    const plots = [...screen.getByTestId('garden-map').querySelectorAll('[data-plot]')].map((p) => p.getAttribute('data-bloom'))
+    expect([8, 9, 10, 12, 14, 29, 30].map((i) => plots[i])).toEqual(['3', '2', '2', '3', '3', '3', '2'])
+    expect(localStorage.getItem(PROGRESS)).toBe(old)
+    expect(localStorage.getItem(KEY)).toBe('7')
   })
 })
 
