@@ -5,12 +5,19 @@
  * - 버튼만(공식 renderButton, popup·FedCM). One Tap·prompt()·auto_select 없음 — 자동으로 뜨는 것은 0.
  * - 인앱 브라우저(카톡·인스타 등)는 Google이 막으므로 버튼 대신 '브라우저로 열기' 안내 + 링크 복사.
  * - 로그인하면 바로 동기화(병합 규칙 src/lib/auth/merge.ts). 로그아웃·삭제는 이 기기 기록을 건드리지 않는다.
+ * - 이 기기 기록을 마지막으로 합친 계정과 다른 계정으로 로그인하면 합치기 전에 묻는다(#431-M5). 답하기 전엔 동기화 0.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { detectInAppBrowser } from '@/lib/inAppBrowser'
-import { BACKUP_KEY, undoLastMerge } from '@/lib/auth/snapshot'
+import { BACKUP_KEY, undoMerge } from '@/lib/auth/snapshot'
 import {
   EXPORT_URL,
+  accountHold,
+  accountTag,
+  confirmAccountMerge,
+  holdForAccount,
+  markAccount,
+  needsAccountConfirm,
   deleteAccount,
   getMe,
   getNonce,
@@ -67,6 +74,14 @@ export function syncMessage(r: SyncResult): string {
     : 'Sync failed. Your records on this device are unchanged — try again in a moment.'
 }
 
+/** Undo 결과 문구(#431-④): 병합 뒤 새로 세운 기록은 지켰다고 알린다. */
+export function undoMessage(restored: number, kept: number): string {
+  if (!restored && !kept) return 'Nothing to undo.'
+  const keptNote = kept ? ` ${kept} record${kept === 1 ? '' : 's'} you set after the merge ${kept === 1 ? 'was' : 'were'} kept.` : ''
+  if (!restored) return `Nothing to undo — every merged record has changed since.${keptNote}`
+  return `Restored this device to how it was before the last merge.${keptNote} Syncing is paused so the backup does not merge it back.`
+}
+
 export function AccountPanel() {
   const [view, setView] = useState<View>('loading')
   const [me, setMe] = useState<Me>({ signedIn: false })
@@ -75,6 +90,7 @@ export function AccountPanel() {
   const [confirmDelete, setConfirmDelete] = useState(0)
   const [hasBackup, setHasBackup] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [hold, setHold] = useState(false)
   const btn = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(async () => {
@@ -86,6 +102,7 @@ export function AccountPanel() {
       setHasBackup(false)
     }
     setPaused(isPaused())
+    setHold(!!accountHold())
     return m
   }, [])
 
@@ -104,7 +121,7 @@ export function AccountPanel() {
     }
     void refresh().then((m) => {
       setView(m.signedIn ? 'signedIn' : 'signedOut')
-      if (m.signedIn) void runSync(m.csrf)
+      if (m.signedIn && !accountHold()) void runSync(m.csrf) // 계정 확인 대기 중이면 묻는 상자만(#431-M5)
     })
   }, [refresh, runSync])
 
@@ -126,10 +143,18 @@ export function AccountPanel() {
           callback: async (r: { credential?: string }) => {
             if (!r.credential) return
             setBusy(true)
+            const tag = await accountTag(r.credential)
             const res = await signIn(r.credential).catch(() => null)
             setBusy(false)
             if (res?.status === 200 && res.body.csrf) {
               setView('signedIn')
+              if (tag && needsAccountConfirm(localStorage, tag)) {
+                // 다른 계정의 기록 — 묻기 전엔 합치지도 올리지도 않는다
+                holdForAccount(localStorage, tag)
+                await refresh()
+                return
+              }
+              if (tag) markAccount(localStorage, tag)
               await runSync(res.body.csrf)
             } else {
               setMsg(res?.status === 429 ? 'Too many attempts — wait a few seconds and try again.' : 'Sign-in failed. Please try again.')
@@ -144,7 +169,7 @@ export function AccountPanel() {
     return () => {
       cancelled = true
     }
-  }, [view, runSync])
+  }, [view, runSync, refresh])
 
   const copyLink = async () => {
     try {
@@ -182,8 +207,8 @@ export function AccountPanel() {
 
   const doUndo = () => {
     try {
-      const n = undoLastMerge(localStorage)
-      setMsg(n ? 'Restored this device to how it was before the last merge. Syncing is paused so the backup does not merge it back.' : 'Nothing to undo.')
+      const r = undoMerge(localStorage, new Date().toISOString().slice(0, 10))
+      setMsg(undoMessage(r.restored, r.kept))
     } catch {
       setMsg('Nothing to undo.')
     }
@@ -198,6 +223,20 @@ export function AccountPanel() {
     setBusy(false)
     setMsg(r.ok ? 'Backup replaced with the records on this device. Syncing is back on.' : 'Could not replace the backup. Please try again.')
     await refresh()
+  }
+
+  const doMergeAccount = async () => {
+    if (!me.signedIn) return
+    confirmAccountMerge()
+    setHold(false)
+    setPaused(isPaused())
+    await runSync(me.csrf)
+  }
+
+  const doKeepLocal = () => {
+    setMsg(
+      "Nothing was merged. This device's records stay here and won't be backed up to this account. You can merge them later, or sign out.",
+    )
   }
 
   const doResume = async () => {
@@ -235,7 +274,23 @@ export function AccountPanel() {
             You&apos;re signed in.{' '}
             {me.sync ? `Last backup: ${new Date(me.sync.updatedAt).toLocaleString()}.` : 'No backup yet.'}
           </p>
-          {paused && (
+          {hold && (
+            <div className="space-y-2" data-testid="account-hold">
+              <p>
+                This device has records from a different account. Merge them into the account you just signed in with? Your best
+                result for each game would be kept in this account&apos;s backup.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className={btnCls} disabled={busy} onClick={doMergeAccount}>
+                  Merge into this account
+                </button>
+                <button type="button" className={btnCls} disabled={busy} onClick={doKeepLocal}>
+                  Keep them on this device only
+                </button>
+              </div>
+            </div>
+          )}
+          {paused && !hold && (
             <div className="space-y-2" data-testid="sync-paused">
               <p>Syncing is paused after an undo. Keep this device&apos;s records as the backup, or merge with the backup again?</p>
               <div className="flex flex-wrap gap-3">
@@ -252,7 +307,7 @@ export function AccountPanel() {
             <button type="button" className={btnCls} disabled={busy || paused} onClick={() => runSync(me.csrf)}>
               {busy ? 'Syncing…' : 'Sync now'}
             </button>
-            {hasBackup && (
+            {hasBackup && !hold && (
               <button type="button" className={btnCls} onClick={doUndo}>
                 Undo last merge
               </button>

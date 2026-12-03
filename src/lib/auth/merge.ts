@@ -56,19 +56,20 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00
 
 /**
  * 날짜 이력 없는 연속 기록 두 개를 '구간'으로 이어 붙인다(#430 리뷰 ①-B1·B2). 기록 = [lastDate − streak + 1, lastDate].
- * 늦은 쪽 구간이 이른 쪽 끝 다음 날까지 닿으면(겹치거나 바로 이어지면) 이어진 길이 = 이른.streak + 늦은.streak − 겹친 날.
- * 하루 비고 이른 쪽에 프리즈가 있으면 이어 준다. 그 밖(끊김)은 늦은 쪽 그대로.
- * 길이를 '달력 구간'으로 보므로 구간 합집합과 같다 → 멱등·교환. 대가: 프리즈로 건너뛴 날도 하루로 세어
- * bumpStreak 재생보다 프리즈 쓴 날 수만큼(기기당 최대 2) 길게 나올 수 있다 — 줄어드는 쪽으로는 틀리지 않는다.
+ * 늦은 쪽 구간이 이른 쪽 끝 다음 날까지 닿으면(겹치거나 바로 이어지면) 이어진 길이 = 이른.streak + d(이른 끝 → 늦은 끝 일수).
+ * 하루 비고 이른 쪽에 프리즈가 있으면 bumpStreak처럼 빈 날은 세지 않고 잇는다: 이른.streak + 늦은.streak(#431-⑤).
+ * 멱등: 그렇게 이은 결과(= 이른.streak + d − 1)를 같은 이른 기록과 다시 합치면 구간 모델은 빈 날을 채워 +1을 하려 한다 —
+ * 이른 쪽에 프리즈가 있고 늦은 쪽이 이미 '이른 + d − 1'에 닿으면 늦은 쪽이 이른 쪽을 품은 것으로 본다(늦은 그대로).
+ * 대가: 두 기기가 하루 차이로 겹쳐 시작한 드문 경우(이른 쪽 프리즈 보유) 진짜 합집합보다 하루 짧을 수 있다 — 두 기기 각자의 값보다 줄지는 않는다.
  */
 export function mergeRuns(a: Run, b: Run): Run {
   if (a.last === b.last) return { last: a.last, n: Math.max(a.n, b.n), freezes: Math.max(a.freezes, b.freezes) }
   const [early, late] = a.last < b.last ? [a, b] : [b, a]
-  const lateStart = addDays(late.last, -(late.n - 1))
-  const gap = daysBetweenUTC(early.last, lateStart) // 1 = 바로 다음 날 시작, ≤0 = 겹침
+  const d = daysBetweenUTC(early.last, late.last) // ≥ 1
+  const gap = d - (late.n - 1) // 늦은 구간 시작 − 이른 끝: 1 = 바로 다음 날 시작, ≤0 = 겹침
   let n = late.n
-  if (gap <= 1) n = Math.max(late.n, early.n + late.n - Math.max(0, 1 - gap))
-  else if (gap === 2 && early.freezes > 0) n = early.n + 1 + late.n // 빈 날도 달력 하루로 센다 — 구간 합집합이라 멱등
+  if (gap <= 1) n = early.freezes > 0 && late.n >= early.n + d - 1 ? late.n : Math.max(late.n, early.n + d)
+  else if (gap === 2 && early.freezes > 0) n = early.n + late.n // 프리즈가 빈 날을 메운다 — 빈 날은 세지 않음(bumpStreak)
   return { last: late.last, n, freezes: late.freezes }
 }
 

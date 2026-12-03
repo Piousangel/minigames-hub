@@ -2,7 +2,7 @@
  * 동기화 스냅샷 형식과 화이트리스트(#418, 기획 3장·5장). 서버(PUT /api/sync 검증)와 클라이언트(보낼 키 고르기)가 같이 쓴다.
  * 스냅샷 = { v: 1, items: { <localStorage 키>: <저장된 문자열 그대로> } }. 서버는 병합하지 않는다 — 버전만 본다(불일치 409).
  *
- * 화이트리스트: site:streak · quest:<날짜> · <slug>:daily · best:* · stats:* · garden:* · played:all.
+ * 화이트리스트: site:streak · quest:<날짜> · <slug>:daily · best:* · stats:* · garden:* · played:all · kakuro:times · jigsaw:solved · bestTile:<slug>(#431-L1).
  * 제외(기기 설정·되살아나면 안 되는 것): favorites · recent:games · *:muted · spotlight:seen · vid · lb:name 등 — 패턴에 안 걸린다.
  * 미래 날짜 거부: 키나 값(date·lastDate)에 UTC 오늘+1일보다 늦은 날짜가 있으면 스냅샷 전체를 받지 않는다.
  */
@@ -25,6 +25,10 @@ export const SYNC_KEY_PATTERNS: readonly RegExp[] = [
   new RegExp(`^stats:${SLUG}$`),
   new RegExp(`^garden:[a-z0-9-]{1,32}(:[a-z0-9-]{1,48}){0,3}$`),
   /^played:all$/,
+  // 접두사 밖 기록 키(#431-L1, 형식 확인 뒤 등록 — 규칙은 mergeRules.ts)
+  /^kakuro:times$/,
+  /^jigsaw:solved$/,
+  new RegExp(`^bestTile:${SLUG}$`),
 ]
 
 export function isSyncKey(key: string): boolean {
