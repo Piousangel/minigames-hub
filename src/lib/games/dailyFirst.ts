@@ -1,0 +1,90 @@
+import { readDone } from '@/lib/daily/result'
+import { FIRST_SLOT_HOLD, ORIGINAL_SLUGS, type NextPick } from '@/lib/games/nextGame'
+
+export { FIRST_SLOT_HOLD }
+
+/**
+ * Play next 첫 칸 = 아직 안 한 데일리의 '오늘 판'(#392, D-1202-21). 순수 함수 — 저장소는 getItem만 주입받는다(쓰기 0).
+ *
+ * 후보(순서 = 우선순위): 데일리가 있고 관문을 통과한 게임 중, 그 게임이 '오늘 끝냈다'를 남기는 기존 키를 읽을 수 있는 것.
+ * - unblock(장부 23) · snake(장부 22): `best:<slug>:daily` = { date(UTC), … } — 날짜가 오늘이면 끝냄(#299·#311 키, 읽기만).
+ * - acorn-hop · plop-landing: `garden:done:<UTC>:<slug>`(daily/result.ts readDone).
+ *   plop은 처음 온 사람에게 연습 판부터 열리므로(`plop:played` 없음) 그때는 후보에서 뺀다 — '오늘 판' 약속을 지킬 수 있을 때만.
+ * - 말랑 미끄럼길: 재채점 4.8(D-1202-14) — 12-14 판 교체 뒤 재채점 통과 전까지 첫 칸 제외(FIRST_SLOT_HOLD).
+ * - 꽃담 정원: 데일리(#333)가 아직 main에 없다. 머지되면 그 완료 키로 한 줄 추가한다.
+ */
+
+type Storage1 = Pick<Storage, 'getItem'>
+
+export interface DailyFirstEntry {
+  slug: string
+  /** 카드 둘째 줄(게임 안 데일리 이름과 같게). */
+  label: string
+  done: (s: Storage1, today: string) => boolean
+  /** 링크를 따라가면 오늘 판이 바로 열리는가(아니면 후보에서 뺀다). */
+  opensDaily?: (s: Storage1) => boolean
+}
+
+const get = (s: Storage1, k: string): string | null => {
+  try {
+    return s.getItem(k)
+  } catch {
+    return null
+  }
+}
+
+/** `{ date: 'YYYY-MM-DD', … }` 기록의 날짜가 오늘인가(망가졌으면 false = 안 한 것). */
+const datedToday = (key: string) => (s: Storage1, today: string): boolean => {
+  const raw = get(s, key)
+  if (!raw) return false
+  try {
+    const o = JSON.parse(raw) as { date?: unknown } | null
+    return !!o && typeof o === 'object' && o.date === today
+  } catch {
+    return false
+  }
+}
+
+const gardenDone = (slug: string) => (s: Storage1, today: string): boolean => {
+  try {
+    return readDone(s, today, slug) !== null
+  } catch {
+    return false
+  }
+}
+
+export const DAILY_FIRST: readonly DailyFirstEntry[] = [
+  { slug: 'unblock', label: 'Today’s garden', done: datedToday('best:unblock:daily') },
+  { slug: 'snake', label: 'Today’s apples', done: datedToday('best:snake:daily') },
+  { slug: 'acorn-hop', label: 'Today’s sky', done: gardenDone('acorn-hop') },
+  { slug: 'plop-landing', label: 'Today’s landing', done: gardenDone('plop-landing'), opensDaily: (s) => get(s, 'plop:played') === '1' },
+]
+
+/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake가 읽는다. */
+export const dailyHref = (slug: string): string => `/${slug}?ref=next&daily=1`
+
+/** Play next 오늘 판 링크로 들어왔나(`?daily=1`). Unblock·Snake가 첫 화면을 Daily로 연다. 저장과 무관. */
+export function wantsDailyFromUrl(search: string): boolean {
+  try {
+    return new URLSearchParams(search).get('daily') === '1'
+  } catch {
+    return false
+  }
+}
+
+export function pickDailyFirst(input: {
+  current: string
+  storage: Storage1
+  /** UTC 날짜(todayUTC). */
+  today: string
+  all: readonly string[]
+}): NextPick | null {
+  const known = new Set(input.all)
+  for (const d of DAILY_FIRST) {
+    if (d.slug === input.current || !known.has(d.slug) || FIRST_SLOT_HOLD.has(d.slug)) continue
+    if (d.opensDaily && !d.opensDaily(input.storage)) continue
+    if (d.done(input.storage, input.today)) continue
+    return { slug: d.slug, reason: d.label, original: ORIGINAL_SLUGS.has(d.slug) }
+  }
+  return null
+}

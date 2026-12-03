@@ -55,6 +55,13 @@ describe('결과 덮개 — 이모지 0·접근성 이름 유지 (#291)', () => 
   beforeEach(() => {
     sessionStorage.clear()
     localStorage.clear()
+    // 기존 2장 레일·Next 링크를 본다: 데일리 4종 오늘 판을 끝낸 상태(#392 첫 칸 '오늘 판'은 NextRail.test에서)
+    const d = todayUTC()
+    localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
+    localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
+    for (const slug of ['acorn-hop', 'plop-landing']) {
+      localStorage.setItem(`garden:done:${d}:${slug}`, JSON.stringify({ slug, day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
+    }
   })
 
   it('Daily Three 넛지 + Next + 리더보드 + 점수 칸: 글자에 이모지·글리프 0, 아이콘은 정원 SVG', async () => {

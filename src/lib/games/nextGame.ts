@@ -16,6 +16,12 @@ export const ORIGINAL_SLUGS: ReadonlySet<string> = new Set([
   ...EXTRA_ORIGINALS,
 ])
 
+/**
+ * 관문 미달 게임 — Play next 첫 칸(오늘 판·same·NEW 우선)에 오지 않는다(#392, D-1202-21).
+ * 말랑 미끄럼길 재채점 4.8(D-1202-14): 12-14 판 교체 뒤 재채점 통과하면 지운다. 둘째 칸(diff)은 그대로.
+ */
+export const FIRST_SLOT_HOLD: ReadonlySet<string> = new Set(['slime-slide'])
+
 export interface NextPick {
   slug: string
   /** 카드 한 줄 이유(자동 생성). */
@@ -25,6 +31,8 @@ export interface NextPick {
 export interface NextPicks {
   same: NextPick | null
   diff: NextPick | null
+  /** 첫 칸 '오늘 판'(아직 안 한 데일리, #392). 있으면 레일 = [today, same]. dailyFirst.ts가 채운다. */
+  today?: NextPick | null
 }
 
 export interface PickInput {
@@ -36,9 +44,11 @@ export interface PickInput {
   run: number
   meta?: Record<string, GameMeta>
   originals?: ReadonlySet<string>
+  /** 첫 칸(same) 제외 목록. 기본 FIRST_SLOT_HOLD. */
+  hold?: ReadonlySet<string>
 }
 
-export const NEXT_EVENTS = ['next_show', 'next_seen', 'next_ovl', 'next_same', 'next_diff'] as const
+export const NEXT_EVENTS = ['next_show', 'next_seen', 'next_ovl', 'next_same', 'next_diff', 'next_daily'] as const
 
 const CONTROL_LABEL: Record<string, string> = {
   arrows: 'Arrow keys', tap: 'Tap', type: 'Typing', drag: 'Drag', point: 'Pointer',
@@ -74,8 +84,9 @@ export function pickNextGames(input: PickInput): NextPicks {
   // 후보가 모자라면 '최근/오늘' 제외를 풀고 현재만 제외한다(빈 추천 방지).
   const fresh = known.filter((s) => !ex.has(s))
 
+  const hold = input.hold ?? FIRST_SLOT_HOLD
   const sameOf = (pool: readonly string[]) =>
-    pool.filter((s) => (meta[s] ?? DEFAULT_META).category === cur.category)
+    pool.filter((s) => !hold.has(s) && (meta[s] ?? DEFAULT_META).category === cur.category)
   const curCtl = cur.controls?.[0]
   const diffOf = (pool: readonly string[]) =>
     pool.filter((s) => {

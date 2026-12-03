@@ -9,6 +9,8 @@ import { useGameNav } from '@/components/GameNav'
 import type { NextPick } from '@/lib/games/nextGame'
 import { GameIcon } from '@/components/icons/GameIcon'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
+import { dailyHref } from '@/lib/games/dailyFirst'
+import { hasThumb, thumbBase } from '@/lib/home/thumbs'
 
 /**
  * 보드 아래 "Play next" 레일(연결 고리 #3, docs/team/specs/2026-11-18-next-game-rail.md):
@@ -19,7 +21,7 @@ import { GardenGlyph } from '@/components/icons/GardenGlyph'
 export function NextRail() {
   const { slug, picks, runCount } = useGameNav()
   const ref = useRef<HTMLElement>(null)
-  const ready = !!(picks.same || picks.diff)
+  const ready = !!(picks.today || picks.same || picks.diff)
 
   useEffect(() => {
     const el = ref.current
@@ -79,6 +81,51 @@ export function NextRail() {
     )
   }
 
+  // #392 첫 칸 '오늘 판'(아직 안 한 데일리): 72px 썸네일 카드(그림 없으면 게임 선 아이콘). 클릭은 next_daily.
+  const todayCard = (pick: NextPick) => {
+    const page = gamePages.find((p) => p.slug === pick.slug)
+    if (!page) return null
+    const m = gameMeta[pick.slug] ?? DEFAULT_META
+    return (
+      <Link
+        key="today"
+        href={dailyHref(pick.slug)}
+        onClick={() => sendHit(slug, 'next_daily')}
+        data-testid="next-rail-today"
+        aria-label={`${page.h1}, ${pick.reason}, not played yet today`}
+        className="flex min-h-[88px] items-center gap-3 rounded-xl border-2 border-neon-amber/70 bg-surface px-2 py-2 transition-colors hover:border-neon-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber"
+      >
+        {hasThumb(pick.slug) ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 정적 내보내기(next/image 최적화 없음), 홈 썸네일과 같은 파일
+          <img
+            src={`${thumbBase(pick.slug)}-144.webp`}
+            alt=""
+            width={72}
+            height={72}
+            loading="lazy"
+            decoding="async"
+            className="h-[72px] w-[72px] shrink-0 rounded-lg object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg border border-current/30 bg-bg-2"
+            style={{ color: `var(--neon-${m.accent})` }}
+          >
+            <GameIcon slug={pick.slug} className="h-10 w-10" />
+          </span>
+        )}
+        <span className="min-w-0">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-neon-amber">Today · not played yet</span>
+          <span className="block break-words text-base font-bold text-fg">{page.h1}</span>
+          <span className="block break-words text-xs text-fg-muted">{pick.reason} · new every day</span>
+        </span>
+      </Link>
+    )
+  }
+  const notToday = (p: NextPick | null) => (p && p.slug !== picks.today?.slug ? p : null)
+  const second = notToday(picks.same) ? card(picks.same, 'same') : card(notToday(picks.diff), 'diff')
+
   return (
     <section ref={ref} aria-label="Next game" data-testid="next-rail" className="mt-6">
       <div className="mb-2 flex items-center justify-between gap-3">
@@ -93,8 +140,17 @@ export function NextRail() {
         )}
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {card(picks.same, 'same')}
-        {card(picks.diff, 'diff')}
+        {picks.today ? (
+          <>
+            {todayCard(picks.today)}
+            {second}
+          </>
+        ) : (
+          <>
+            {card(picks.same, 'same')}
+            {card(picks.diff, 'diff')}
+          </>
+        )}
       </div>
     </section>
   )
