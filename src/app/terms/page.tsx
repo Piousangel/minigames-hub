@@ -3,6 +3,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProsePage } from '@/components/ProsePage'
 import { siteConfig } from '@/lib/siteConfig'
+import { AUTH_ENABLED } from '@/lib/auth/flag'
+import { ACCOUNT_POLICY, assertPolicyReadyForAuth } from '@/lib/auth/policy'
+
+// 로그인을 켠 빌드는 오너 칸이 비면 실패한다(#418, privacy와 같은 관문).
+assertPolicyReadyForAuth(AUTH_ENABLED, ACCOUNT_POLICY)
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
@@ -15,7 +20,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <ProsePage page="terms" kicker="Site policy" title="Terms of Use">
-      <p>Last updated: November 16, 2026</p>
+      <p>Last updated: December 3, 2026</p>
       <p>
         These terms explain how {siteConfig.name} may be used. By using the site, you agree to them.
       </p>
@@ -30,10 +35,37 @@ export default function TermsPage() {
 
       <h2>Your saved progress</h2>
       <p>
-        Scores, streaks and other progress are saved only in your own browser. Clearing your browser
-        data, switching browsers or devices, or using a private window will lose or hide that progress,
-        and it cannot be restored from the site. See the{' '}
+        Scores, streaks and other progress are saved in your own browser. Unless you have signed in
+        (see below), clearing your browser data, switching browsers or devices, or using a private
+        window will lose or hide that progress, and it cannot be restored from the site. See the{' '}
         <Link href="/privacy">privacy policy</Link> for what is stored.
+      </p>
+
+      <h2>Optional account</h2>
+      {AUTH_ENABLED ? (
+        <p>
+          You can sign in with a Google account on the <Link href="/account">Account page</Link>.
+        </p>
+      ) : (
+        <p>
+          Sign-in is not available yet. Once it is turned on, the rules in this section apply to
+          people who choose to sign in.
+        </p>
+      )}
+      <p>
+        An account is optional and is only a backup of your records: every game works the same
+        without one. Sign-in is not intended for children under {ACCOUNT_POLICY.minAge}. Please use
+        only your own Google account. We try to keep the backup safe and accurate, but it is provided
+        &quot;as is&quot; like the rest of the site, and we cannot promise that every record will
+        always be restored.
+      </p>
+      <p>
+        You can sign out, download your data or delete your account at any time on the Account page.
+        Deleting your account removes it and its synced records from our server immediately and
+        cannot be undone; the records on your device are not touched. We may delete an account that
+        has not been used for {ACCOUNT_POLICY.inactiveDeleteMonths} months, or one used to abuse the
+        site (for example to flood the server with automated requests). What an account stores is
+        described in the <Link href="/privacy">privacy policy</Link>.
       </p>
 
       <h2>Leaderboards, comments and reactions</h2>
@@ -48,7 +80,7 @@ export default function TermsPage() {
 
       <h2>How comments are moderated</h2>
       <p>
-        Comments appear as soon as they are posted; there is no account system and no pre-approval
+        Comments appear as soon as they are posted; they are not linked to accounts and there is no pre-approval
         queue. To keep them on topic, the server applies automatic limits to every comment: text is
         capped at 240 characters, anything containing a web link (in the name or the text) is
         rejected, the same connection can post at most once every 30 seconds, and a hidden form
