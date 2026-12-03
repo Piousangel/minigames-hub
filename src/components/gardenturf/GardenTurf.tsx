@@ -3,6 +3,7 @@
 /**
  * Garden Turf(정원 땅따먹기) — 공개 /garden-turf(#294) + 내부 확인용 /tools/garden-turf(internal). 스펙: docs/team/specs/2026-12-01-garden-turf.md
  * 모드: 한 기기 2인 / vs 컴퓨터(쉬움·보통, 사람 = 말랑이 선공). 저장 없음(새 저장 키를 만들지 않는다).
+ * 이벤트(#343): 첫 수 turf_start, 끝 win/lose/draw·finish + 보조, Copy share_copy — 판마다 1회, sendHit 직접(recordResult 안 씀). internal은 0.
  * 입력: ① 내 말 탭 → 하늘색 칸 탭(떼는 순간 확정, 끌면 취소) ② 손잡이 점 탭 또는 누른 채 끌어 변 고르기 → 떼면 울타리.
  * 배치: 폰은 한 줄(점수 → 안내 → 판 → 버튼), lg(1024+)는 판 왼쪽 + 오른쪽 칸(점수·안내·버튼·결과).
  * 결과는 판 아래(옆) 제자리 패널 — 고정 시트를 쓰지 않아 사이트 푸터가 겹치지 않는다(혹평 #2).
@@ -28,6 +29,7 @@ import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
 import { flowerLean, nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
 import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
+import { useTurfEvents } from './useTurfEvents'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
 export const RULES = [
@@ -68,7 +70,7 @@ export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
           }}
         />
       ) : (
-        <Play key={game} mode={mode} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
+        <Play key={game} mode={mode} track={!internal} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
       )}
     </div>
   )
@@ -196,7 +198,7 @@ function hintTile(s: TurfState, piece: number): Cell {
 type Entry = { s: TurfState; m: TurfMove | null; from: Cell | null }
 type Press = { kind: 'tap'; id: number; x0: number; y0: number; cell: Cell; cancelled: boolean } | { kind: 'fence'; id: number; x0: number; y0: number; st: FencePress }
 
-function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAgain: () => void }) {
+function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; onMenu: () => void; onAgain: () => void }) {
   const [hist, setHist] = useState<Entry[]>(() => [{ s: initialState(), m: null, from: null }])
   const [selected, setSelected] = useState<number | null>(null)
   const [pending, setPending] = useState<{ piece: number; to: Cell } | null>(null)
@@ -214,6 +216,9 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
   const cpuTurn = cpu && s.turn === 1 && !over
   const humanTurn = !over && !cpuTurn
   const names: [string, string] = cpu ? ['You', 'Tori'] : [SIDES[0].name, SIDES[1].name]
+
+  // 분석 이벤트(#343): 판마다 시작·결과·Copy 1회 — useTurfEvents
+  const copied = useTurfEvents({ track, mode, ply: s.ply, over, winner: res.winner })
 
   // 컴퓨터 차례: '생각 중'을 먼저 그린 뒤 계산(수 ms) → 둔다.
   useEffect(() => {
@@ -459,7 +464,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
       <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_1fr]`}>
         <ResultHead names={names} res={res} />
         <div className={`mt-2 lg:mt-0 ${LEFT}`}>{board}</div>
-        <ResultFoot res={res} mode={mode} onAgain={onAgain} onMenu={onMenu} />
+        <ResultFoot res={res} mode={mode} onCopied={copied} onAgain={onAgain} onMenu={onMenu} />
       </section>
     )
   }
@@ -710,7 +715,7 @@ function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<t
 }
 
 /** 결과 발(판 아래 / lg 오른쪽 칸): 범례 + 공유 문구 + Copy·Again·Change mode. */
-function ResultFoot({ res, mode, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onAgain: () => void; onMenu: () => void }) {
+function ResultFoot({ res, mode, onCopied, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onCopied: () => void; onAgain: () => void; onMenu: () => void }) {
   const [copied, setCopied] = useState(false)
   const share = shareLine(res.score, mode)
   return (
@@ -736,7 +741,10 @@ function ResultFoot({ res, mode, onAgain, onMenu }: { res: ReturnType<typeof res
           className={`${BTN} px-2`}
           onClick={() => {
             void navigator.clipboard?.writeText(share).then(
-              () => setCopied(true),
+              () => {
+                setCopied(true)
+                onCopied() // share_copy: 복사 성공만, 판마다 1회
+              },
               () => setCopied(false),
             )
           }}
