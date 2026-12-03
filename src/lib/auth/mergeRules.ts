@@ -14,9 +14,10 @@ export type Rule =
   | 'fieldsMin' // JSON 객체의 숫자 필드별 '양수 중 min'(난이도별 최단 시간)
   | 'siteStreak' // site:streak — quest 날짜 합집합으로 bumpStreak 재생
   | 'streak' // DailyStreak 모양(날짜 이력 없음) — 같은 날 max, 다르면 늦은 쪽 + maxStreak max
-  | 'daily' // { date, … } 하루 기록 — 늦은 날짜, 같은 날은 로컬
+  | 'dailyScoreMax' // { date, score } — 늦은 날짜, 같은 날은 score 높은 쪽(snake)
+  | 'dailyMovesMin' // { date, moves } — 늦은 날짜, 같은 날은 moves 적은 쪽(unblock)
   | 'gardenDone' // garden:done — 같은 키는 primary.value 높은 쪽
-  | 'gardenStreak' // garden:streak — { last, n }: 늦은 last, 같으면 n max
+  | 'gardenStreak' // garden:streak — { last, n }: 두 기기 연속 구간을 이어 붙인다(mergeRuns)
   | 'local' // 형식이 복합(현재 연속·포인터 섞임) — 로컬 유지, 없으면 서버 값
   | 'never' // 동기화하지 않는다(진행 중 판·UI 설정·버전 짝 키)
 
@@ -85,7 +86,8 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
   [/^best:[a-z0-9-]+:mode$/, 'never'],
   [/^best:[a-z0-9-]+:streak$/, 'streak'],
   [/^best:word-guess:daily$/, 'never'], // 진행 중 판(recorded 플래그)
-  [/^best:(snake|unblock):daily$/, 'daily'],
+  [/^best:snake:daily$/, 'dailyScoreMax'],
+  [/^best:unblock:daily$/, 'dailyMovesMin'],
   [/^best:(splice|overfold):daily$/, 'local'], // 시드별 맵(fewest* 낮을수록 + MAX_SAFE_INTEGER 센티널 + bestSolution 짝)
   [/^(sonar|recoil|hunch|bearing|beatline|grasp|loopgrid|hogline|deepdive|handful|strata|bankshot|turntile|interlock|prismbox|decant|gravwell|flapjack):daily$/, 'streak'],
   [/^best:minesweeper:time$/, 'minPositive'],
@@ -101,7 +103,7 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
   [/^best:fence-garden:set$/, 'local'], // cur = 열린 판 포인터
 ]
 
-/** 등록된 규칙. 표에 없으면 undefined(호출부는 'local'로 다룬다 — 테스트가 소스의 키를 전부 등록하게 강제). */
+/** 등록된 규칙. 표에 없으면 undefined — 호출부는 'never'로 다룬다(모르는 키는 보내지도 받지도 않는다, #430 리뷰 ①-M1). */
 export function registeredRule(key: string): Rule | undefined {
   for (const [re, rule] of KEY_RULES) if (re.test(key)) return rule
   const m = /^best:([a-z0-9-]+)$/.exec(key)
@@ -110,5 +112,5 @@ export function registeredRule(key: string): Rule | undefined {
 }
 
 export function ruleFor(key: string): Rule {
-  return registeredRule(key) ?? 'local'
+  return registeredRule(key) ?? 'never'
 }

@@ -20,7 +20,9 @@ function walk(dir: string, out: string[] = []): string[] {
 const NOT_STORAGE_KEYS = new Set(['garden:done', 'best:slug']) // 이벤트 이름, Leaderboard.tsx 주석의 표기
 
 const LITERAL = /(['"`])((?:best|stats|garden|quest|played|site):[^'"`\s]*|[a-z0-9-]+:daily)\1/g
-const SAMPLES = ['1', '2026-12-03', 'snake']
+// 게임 side 키 대부분은 `${storageKey}:streak`처럼 storageKey(= best:<slug>)를 이어 붙인다(#430 리뷰 ①-M1)
+const STORAGE_KEY_TEMPLATE = /`\$\{(?:storageKey|STORAGE_KEY|BEST_KEY|bestKey)\}(:[^`\s]*)`/g
+const SAMPLES = ['1', '2026-12-03', 'snake', 'easy']
 
 function expand(tpl: string): string[] {
   const holes = tpl.match(/\$\{[^}]*\}/g) ?? []
@@ -41,11 +43,12 @@ describe('규칙표 등록', () => {
     let seen = 0
     for (const file of walk(join(process.cwd(), 'src'))) {
       const text = readFileSync(file, 'utf8')
-      for (const m of text.matchAll(LITERAL)) {
-        const key = m[2]
+      const found = [...[...text.matchAll(LITERAL)].map((m) => m[2]), ...[...text.matchAll(STORAGE_KEY_TEMPLATE)].map((m) => `best:\${slug}${m[1]}`)]
+      for (const key of found) {
         if (/[<>]/.test(key) || key.endsWith(':') || NOT_STORAGE_KEYS.has(key)) continue
         if (/^best:\$\{[^}]*\}$/.test(key)) continue // best:${slug} — 위 테스트가 slug 전부를 본다
-        const candidates = expand(key).filter((k) => isSyncKey(k))
+        // storageKey 템플릿은 그 파일이 어느 slug인지 모르므로 레지스트리 slug 전부로 펼쳐 '하나라도' 등록돼 있으면 통과
+        const candidates = (key.startsWith('best:${slug}') ? gamePages.flatMap((g) => expand(key.replace('${slug}', g.slug))) : expand(key)).filter((k) => isSyncKey(k))
         if (!candidates.length) continue // 화이트리스트 밖(동기화 안 함)
         seen++
         if (!candidates.some((k) => registeredRule(k) !== undefined)) missing.push(`${key}  (${file.replace(process.cwd() + '/', '')})`)

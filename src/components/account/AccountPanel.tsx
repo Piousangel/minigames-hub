@@ -9,7 +9,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { detectInAppBrowser } from '@/lib/inAppBrowser'
 import { BACKUP_KEY, undoLastMerge } from '@/lib/auth/snapshot'
-import { EXPORT_URL, deleteAccount, getMe, getNonce, signIn, signOut, syncNow, type Me, type SyncResult } from '@/lib/auth/syncClient'
+import {
+  EXPORT_URL,
+  deleteAccount,
+  getMe,
+  getNonce,
+  isPaused,
+  overwriteServer,
+  resumeSync,
+  signIn,
+  signOut,
+  syncNow,
+  type Me,
+  type SyncResult,
+} from '@/lib/auth/syncClient'
 
 export const GIS_SRC = 'https://accounts.google.com/gsi/client'
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''
@@ -40,6 +53,20 @@ function loadGis(): Promise<GoogleId> {
 
 type View = 'loading' | 'inapp' | 'signedOut' | 'signedIn'
 
+/** 동기화 결과 문구(#430 리뷰 ①-M6: 병합은 됐는데 저장이 실패한 경우를 '변화 없음'이라고 하지 않는다). */
+export function syncMessage(r: SyncResult): string {
+  if (r.ok) {
+    return r.changed > 0
+      ? `Records merged — we kept your best result for each game (${r.changed} updated on this device).`
+      : 'Your records are backed up and up to date.'
+  }
+  if (r.error === 'paused') return 'Syncing is paused because you undid a merge. Choose below how to continue.'
+  if (r.error === 'too-large') return "Your records are too large to back up right now. They're still safe on this device."
+  return r.changed > 0
+    ? `We updated ${r.changed} record${r.changed === 1 ? '' : 's'} on this device, but the backup didn't save. We'll try again next time — you can also press Sync now.`
+    : 'Sync failed. Your records on this device are unchanged — try again in a moment.'
+}
+
 export function AccountPanel() {
   const [view, setView] = useState<View>('loading')
   const [me, setMe] = useState<Me>({ signedIn: false })
@@ -47,6 +74,7 @@ export function AccountPanel() {
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(0)
   const [hasBackup, setHasBackup] = useState(false)
+  const [paused, setPaused] = useState(false)
   const btn = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(async () => {
@@ -57,6 +85,7 @@ export function AccountPanel() {
     } catch {
       setHasBackup(false)
     }
+    setPaused(isPaused())
     return m
   }, [])
 
@@ -64,13 +93,7 @@ export function AccountPanel() {
     setBusy(true)
     const r: SyncResult = await syncNow(csrf).catch(() => ({ ok: false, changed: 0, version: 0, error: 'network' }))
     setBusy(false)
-    setMsg(
-      r.ok
-        ? r.changed > 0
-          ? `Records merged — we kept your best result for each game (${r.changed} updated on this device).`
-          : 'Your records are backed up and up to date.'
-        : 'Sync failed. Your records on this device are unchanged — try again in a moment.',
-    )
+    setMsg(syncMessage(r))
     await refresh()
   }, [refresh])
 
@@ -134,7 +157,11 @@ export function AccountPanel() {
 
   const doSignOut = async () => {
     if (!me.signedIn) return
-    await signOut(me.csrf).catch(() => null)
+    const r = await signOut(me.csrf).catch(() => null)
+    if (r?.status !== 200) {
+      setMsg("Couldn't sign out — check your connection and try again. Your records on this device are unchanged.")
+      return
+    }
     window.google?.accounts?.id?.disableAutoSelect()
     setMsg('Signed out. Your records stay on this device.')
     setView('signedOut')
@@ -156,11 +183,27 @@ export function AccountPanel() {
   const doUndo = () => {
     try {
       const n = undoLastMerge(localStorage)
-      setMsg(n ? 'Restored this device to how it was before the last merge.' : 'Nothing to undo.')
+      setMsg(n ? 'Restored this device to how it was before the last merge. Syncing is paused so the backup does not merge it back.' : 'Nothing to undo.')
     } catch {
       setMsg('Nothing to undo.')
     }
     setHasBackup(false)
+    setPaused(isPaused())
+  }
+
+  const doOverwrite = async () => {
+    if (!me.signedIn) return
+    setBusy(true)
+    const r = await overwriteServer(me.csrf).catch(() => ({ ok: false, changed: 0, version: 0 }) as SyncResult)
+    setBusy(false)
+    setMsg(r.ok ? 'Backup replaced with the records on this device. Syncing is back on.' : 'Could not replace the backup. Please try again.')
+    await refresh()
+  }
+
+  const doResume = async () => {
+    resumeSync()
+    setPaused(false)
+    if (me.signedIn) await runSync(me.csrf)
   }
 
   const btnCls = 'min-h-11 rounded-full border border-garden-ink/30 px-4 font-semibold text-garden-ink disabled:opacity-50'
@@ -192,8 +235,21 @@ export function AccountPanel() {
             You&apos;re signed in.{' '}
             {me.sync ? `Last backup: ${new Date(me.sync.updatedAt).toLocaleString()}.` : 'No backup yet.'}
           </p>
+          {paused && (
+            <div className="space-y-2" data-testid="sync-paused">
+              <p>Syncing is paused after an undo. Keep this device&apos;s records as the backup, or merge with the backup again?</p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className={btnCls} disabled={busy} onClick={doOverwrite}>
+                  Use this device&apos;s records
+                </button>
+                <button type="button" className={btnCls} disabled={busy} onClick={doResume}>
+                  Merge again
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className={btnCls} disabled={busy} onClick={() => runSync(me.csrf)}>
+            <button type="button" className={btnCls} disabled={busy || paused} onClick={() => runSync(me.csrf)}>
               {busy ? 'Syncing…' : 'Sync now'}
             </button>
             {hasBackup && (

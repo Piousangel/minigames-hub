@@ -27,9 +27,11 @@ describe('findAuthLeaks', () => {
         '_next/c.js': 'fetch("/api/sync",{method:"PUT"})',
         '_next/d.js': 'fetch("/api/auth/nonce")',
         '_next/e.js': 'href:"/account"',
+        '_next/f.js': 'localStorage.setItem("sync:backup",x)',
+        '_next/g.js': '(0,n.jsx)(i.pG,{text:"Keep your streak"})',
       }),
     )
     // privacy.html의 href="/account"는 링크 + 경로 문자열 두 규칙에 걸린다
-    expect(leaks.length).toBe(7)
+    expect(leaks.length).toBe(9)
   })
 })

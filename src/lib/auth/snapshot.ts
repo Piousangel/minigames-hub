@@ -1,7 +1,8 @@
 /**
  * 로컬 저장소 ↔ 동기화 스냅샷(#418). 읽기: 화이트리스트 + never 제외 + 미래 날짜 제외 + 64KB 맞추기.
  * 쓰기: 병합 결과에서 바뀐 키만 쓰고, 쓰기 전에 병합 전 로컬을 `sync:backup` 1회분으로 남긴다(되돌리기).
- * 저장 키 신설(high-risk): `sync:backup`(병합 직전 로컬 사본), `sync:last`(마지막 동기화 시각·버전), `account:nudge-hide`(결과 시트 링크 30일 숨김).
+ * 저장 키 신설(high-risk): `sync:backup`(병합 직전 로컬 사본), `sync:last`(마지막 동기화 시각·버전), `sync:paused`(되돌린 뒤 동기화 멈춤),
+ * `account:nudge-hide`(결과 시트 링크 30일 숨김).
  */
 import { addDaysUTC, hasFutureDate, isSyncKey, SYNC_MAX_BYTES, SYNC_VERSION, type SyncSnapshot } from './syncSchema'
 import { ruleFor } from './mergeRules'
@@ -9,6 +10,10 @@ import type { Items } from './merge'
 
 export const BACKUP_KEY = 'sync:backup'
 export const LAST_SYNC_KEY = 'sync:last'
+/** 되돌린 뒤 '동기화 멈춤'(서버본이 되돌린 값을 다시 덮지 않게, #430 리뷰 ①-B3). 'Upload this device'나 'Resume'으로 푼다. */
+export const PAUSED_KEY = 'sync:paused'
+/** 이 시간 안의 병합들은 사본 하나로 묶는다 — 되돌리기는 그 창의 첫 병합 직전으로 간다(409 재시도·페이지 진입 동기화가 사본을 덮지 않게). */
+export const BACKUP_WINDOW_MS = 24 * 3600_000
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>
 
@@ -33,12 +38,20 @@ export function snapshotBytes(items: Items): number {
   return new TextEncoder().encode(JSON.stringify({ v: SYNC_VERSION, items })).length
 }
 
-/** 64KB를 넘으면 오래된 quest 날짜부터 뺀다(과거 quest는 연속 재생에만 쓰이고, 로컬에서는 지우지 않는다). */
+/** 키 안의 날짜(날짜 키만). */
+const keyDate = (k: string) => /:(\d{4}-\d{2}-\d{2})(:|$)/.exec(k)?.[1]
+
+/**
+ * 64KB를 넘으면 날짜가 박힌 오래된 키(quest·garden:done·duplex 하루 기록)부터 뺀다 — 로컬에서는 지우지 않는다.
+ * 그래도 넘으면 그대로 돌려주고 서버가 413으로 거절한다(화면은 'too-large' 문구, #430 리뷰 ①-M2).
+ */
 export function fitToLimit(items: Items): Items {
   if (snapshotBytes(items) <= SYNC_MAX_BYTES) return items
   const out = { ...items }
-  const quests = Object.keys(out).filter((k) => k.startsWith('quest:')).sort()
-  for (const k of quests) {
+  const dated = Object.keys(out)
+    .filter((k) => keyDate(k) && k !== 'site:streak')
+    .sort((a, b) => (keyDate(a)! < keyDate(b)! ? -1 : keyDate(a)! > keyDate(b)! ? 1 : a < b ? -1 : 1))
+  for (const k of dated) {
     delete out[k]
     if (snapshotBytes(out) <= SYNC_MAX_BYTES) break
   }
@@ -49,14 +62,38 @@ export function toSnapshot(items: Items): SyncSnapshot {
   return { v: SYNC_VERSION, items: fitToLimit(items) }
 }
 
-/** 병합 결과를 로컬에 적용. 바뀐 키 수를 돌려준다. 바뀌는 게 있으면 먼저 병합 전 사본을 남긴다. */
+interface Backup {
+  at: number
+  previous: Items
+  added: string[]
+}
+
+function readBackup(store: Store): Backup | null {
+  try {
+    const b = JSON.parse(store.getItem(BACKUP_KEY) ?? 'null') as Backup | null
+    return b && typeof b.at === 'number' && b.previous && Array.isArray(b.added) ? b : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 병합 결과를 로컬에 적용. 바뀐 키 수를 돌려준다. 바뀌는 게 있으면 먼저 병합 전 사본을 남긴다.
+ * 사본은 BACKUP_WINDOW_MS 안에서 하나로 묶는다: 이미 사본에 있는 키는 처음 값을 지키고 새 키만 더한다(첫 병합 직전으로 되돌리기).
+ */
 export function applyMerged(store: Store, before: Items, merged: Items, nowMs: number): number {
   const changed = Object.keys(merged).filter((k) => merged[k] !== before[k])
   if (!changed.length) return 0
-  const added = changed.filter((k) => !(k in before))
-  const previous: Items = {}
-  for (const k of changed) if (k in before) previous[k] = before[k]
-  store.setItem(BACKUP_KEY, JSON.stringify({ at: nowMs, previous, added }))
+  const prev = readBackup(store)
+  const keep = prev && nowMs - prev.at < BACKUP_WINDOW_MS && nowMs >= prev.at ? prev : null
+  const previous: Items = { ...(keep?.previous ?? {}) }
+  const added = new Set(keep?.added ?? [])
+  for (const k of changed) {
+    if (k in previous || added.has(k)) continue // 창 안의 앞선 병합이 이미 처음 값을 기록함
+    if (k in before) previous[k] = before[k]
+    else added.add(k)
+  }
+  store.setItem(BACKUP_KEY, JSON.stringify({ at: keep?.at ?? nowMs, previous, added: [...added] }))
   for (const k of changed) store.setItem(k, merged[k])
   return changed.length
 }
@@ -79,5 +116,7 @@ export function undoLastMerge(store: Store): number {
     n++
   }
   store.removeItem(BACKUP_KEY)
+  // 서버에는 병합본이 있으므로 다음 동기화가 되돌린 값을 다시 덮지 않게 멈춘다
+  if (n) store.setItem(PAUSED_KEY, String(Date.now()))
   return n
 }

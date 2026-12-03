@@ -51,7 +51,7 @@ export function AccountNudge({ streak }: { streak: number }) {
   return (
     <p className="mt-1 flex items-center justify-center gap-2 text-[13px] text-garden-ink-soft" data-testid="account-nudge">
       <AccountTextLink />
-      <button type="button" onClick={hide} className="min-h-11 px-2 text-[13px]" aria-label="Hide this for 30 days">
+      <button type="button" onClick={hide} className="min-h-11 px-2 text-[13px]" aria-label="Not now — hide for 30 days">
         Not now
       </button>
     </p>

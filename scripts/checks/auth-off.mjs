@@ -10,6 +10,10 @@ export const FORBIDDEN = [
   { what: 'Google 로그인 스크립트', re: /accounts\.google\.com\/gsi/ },
   { what: '로그인 API', re: /\/api\/(auth\/|account\/|sync\b|me\b)/ },
   { what: '/account 경로 문자열', re: /["'`]\/account["'`/?#]/ },
+  // 로그인 기능이 새로 쓰는 저장 키 — 꺼진 빌드에서는 쓰기 코드 자체가 없어야 한다(#430 리뷰 ①-L2)
+  { what: '로그인 저장 키', re: /sync:backup|sync:last|sync:paused|account:nudge-hide/ },
+  // 로그인 UI 문구·테스트 id — 꺼진 빌드 번들에 조각도 남지 않아야 한다(#430 리뷰 ②-L-1)
+  { what: '로그인 UI 조각', re: /Keep your streak|Keep your scores|account-link|account-nudge|AccountPanel/ },
 ]
 
 export function findAuthLeaks(outDir) {

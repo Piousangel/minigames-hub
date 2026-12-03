@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { sendHit } from '@/lib/hit'
-import { AUTH_ENABLED } from '@/lib/auth/flag'
 import { LazyAccountAutoSync } from '@/components/account/lazy'
 
 /** worker의 `String(b.slug).slice(0, 40)`과 같은 상한 — 잘림이 서버에서 조용히 일어나지 않게 여기서 맞춘다. */
@@ -51,6 +50,6 @@ export function RecordPageView() {
     }
   }, [pathname])
 
-  // 로그인한 사람만 30분에 한 번 백업(#418). 꺼진 빌드에서는 lazy.tsx의 상수 접기로 코드째 빠진다(auth-off.mjs가 확인).
-  return AUTH_ENABLED ? <LazyAccountAutoSync /> : null
+  // 로그인한 사람만 30분에 한 번 백업(#418). 조건을 그 자리에 써야 꺼진 빌드에서 상수로 접혀 코드째 빠진다(lazy.tsx 주석, auth-off.mjs가 확인).
+  return process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' ? <LazyAccountAutoSync /> : null
 }

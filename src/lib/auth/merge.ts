@@ -8,6 +8,7 @@
 import { bumpStreak, daysBetweenUTC, type DailyStreak } from '@/lib/dailyStreak'
 import { hasFutureDate } from './syncSchema'
 import { ruleFor } from './mergeRules'
+import { DONE_KEEP_DAYS } from '@/lib/daily/result'
 
 export type Items = Record<string, string>
 
@@ -51,14 +52,37 @@ function isStreak(o: unknown): o is DailyStreak {
   return isObj(o) && typeof o.lastDate === 'string' && typeof o.streak === 'number'
 }
 
-/** 날짜 이력 없는 DailyStreak 두 개. */
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
+
+/**
+ * 날짜 이력 없는 연속 기록 두 개를 '구간'으로 이어 붙인다(#430 리뷰 ①-B1·B2). 기록 = [lastDate − streak + 1, lastDate].
+ * 늦은 쪽 구간이 이른 쪽 끝 다음 날까지 닿으면(겹치거나 바로 이어지면) 이어진 길이 = 이른.streak + 늦은.streak − 겹친 날.
+ * 하루 비고 이른 쪽에 프리즈가 있으면 이어 준다. 그 밖(끊김)은 늦은 쪽 그대로.
+ * 길이를 '달력 구간'으로 보므로 구간 합집합과 같다 → 멱등·교환. 대가: 프리즈로 건너뛴 날도 하루로 세어
+ * bumpStreak 재생보다 프리즈 쓴 날 수만큼(기기당 최대 2) 길게 나올 수 있다 — 줄어드는 쪽으로는 틀리지 않는다.
+ */
+export function mergeRuns(a: Run, b: Run): Run {
+  if (a.last === b.last) return { last: a.last, n: Math.max(a.n, b.n), freezes: Math.max(a.freezes, b.freezes) }
+  const [early, late] = a.last < b.last ? [a, b] : [b, a]
+  const lateStart = addDays(late.last, -(late.n - 1))
+  const gap = daysBetweenUTC(early.last, lateStart) // 1 = 바로 다음 날 시작, ≤0 = 겹침
+  let n = late.n
+  if (gap <= 1) n = Math.max(late.n, early.n + late.n - Math.max(0, 1 - gap))
+  else if (gap === 2 && early.freezes > 0) n = early.n + 1 + late.n // 빈 날도 달력 하루로 센다 — 구간 합집합이라 멱등
+  return { last: late.last, n, freezes: late.freezes }
+}
+
+export interface Run {
+  last: string
+  n: number
+  freezes: number
+}
+
+/** DailyStreak 두 개(날짜 이력 없음) — 구간 이어 붙이기 + maxStreak 보존. */
 export function mergeStreakRecords(a: DailyStreak, b: DailyStreak): DailyStreak {
-  const maxStreak = Math.max(a.maxStreak ?? 0, b.maxStreak ?? 0, a.streak, b.streak)
-  if (a.lastDate === b.lastDate) {
-    return { lastDate: a.lastDate, streak: Math.max(a.streak, b.streak), freezes: Math.min(Math.max(a.freezes ?? 0, b.freezes ?? 0), 2), maxStreak }
-  }
-  const later = a.lastDate > b.lastDate ? a : b
-  return { ...later, maxStreak }
+  const r = mergeRuns({ last: a.lastDate, n: a.streak, freezes: a.freezes ?? 0 }, { last: b.lastDate, n: b.streak, freezes: b.freezes ?? 0 })
+  const maxStreak = Math.max(a.maxStreak ?? 0, b.maxStreak ?? 0, a.streak, b.streak, r.n)
+  return { lastDate: r.last, streak: r.n, freezes: Math.min(r.freezes, 2), maxStreak }
 }
 
 /** site:streak 재생. dates = 두 기기 quest 날짜 합집합(오늘 이하). */
@@ -121,11 +145,15 @@ function mergeValue(key: string, local: string | undefined, remote: string | und
       const out = mergeStreakRecords(a, b)
       return JSON.stringify(out) === JSON.stringify(a) ? local : JSON.stringify(out)
     }
-    case 'daily': {
+    case 'dailyScoreMax':
+    case 'dailyMovesMin': {
       const a = parse(local)
       const b = parse(remote)
       if (!isObj(a) || !isObj(b) || typeof a.date !== 'string' || typeof b.date !== 'string') return local
-      return b.date > a.date ? remote : local
+      if (b.date !== a.date) return b.date > a.date ? remote : local
+      // 같은 날은 더 좋은 기록(#430 리뷰 ①-M3) — snake score 높을수록, unblock moves 적을수록
+      if (ruleFor(key) === 'dailyScoreMax') return typeof b.score === 'number' && typeof a.score === 'number' && b.score > a.score ? remote : local
+      return typeof b.moves === 'number' && b.moves > 0 && (typeof a.moves !== 'number' || a.moves <= 0 || b.moves < a.moves) ? remote : local
     }
     case 'gardenDone': {
       const a = parse(local)
@@ -141,13 +169,19 @@ function mergeValue(key: string, local: string | undefined, remote: string | und
       const b = parse(remote)
       const ok = (o: unknown): o is { last: string; n: number } => isObj(o) && typeof o.last === 'string' && typeof o.n === 'number'
       if (!ok(a) || !ok(b)) return local
-      if (b.last > a.last) return remote
-      if (b.last === a.last && b.n > a.n) return remote
-      return local
+      const r = mergeRuns({ last: a.last, n: a.n, freezes: 0 }, { last: b.last, n: b.n, freezes: 0 })
+      const out = JSON.stringify({ last: r.last, n: r.n })
+      return out === JSON.stringify({ last: a.last, n: a.n }) ? local : out
     }
     default:
       return local
   }
+}
+
+/** garden:done:<날짜>:<slug> 중 앱 보존 기간(DONE_KEEP_DAYS)을 넘은 것. */
+export function isExpiredDone(key: string, today: string): boolean {
+  const m = /^garden:done:(\d{4}-\d{2}-\d{2}):/.exec(key)
+  return !!m && m[1] < addDays(today, -DONE_KEEP_DAYS)
 }
 
 /** 보낼·받을 수 있는 키인가(화이트리스트 + never 제외). */
@@ -165,6 +199,8 @@ export function mergeItems(local: Items, remote: Items, today: string): Items {
   for (const [k, v] of Object.entries(remote)) {
     if (ruleFor(k) === 'never' || ruleFor(k) === 'siteStreak') continue
     if (hasFutureDate(k, v, limit)) continue
+    // 14일 지난 garden:done은 앱이 지우는 기록 — 되살리지 않는다(#430 리뷰 ①-M2, 스냅샷 크기)
+    if (isExpiredDone(k, today)) continue
     const m = mergeValue(k, local[k], v)
     if (m !== undefined) out[k] = m
   }

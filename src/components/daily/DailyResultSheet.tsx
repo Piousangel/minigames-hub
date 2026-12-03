@@ -17,7 +17,6 @@ import { sendHit } from '@/lib/hit'
 import { editionFor, type Edition } from '@/lib/home/edition'
 import { FIRST_GARDEN, bloomedCount, readGarden, type Garden } from '@/lib/home/garden'
 import { tagShareUrl } from '@/lib/share'
-import { AUTH_ENABLED } from '@/lib/auth/flag'
 import { LazyAccountNudge } from '@/components/account/lazy'
 import { siteConfig } from '@/lib/siteConfig'
 
@@ -345,7 +344,7 @@ export function DailyResultSheet({
           </p>
         </div>
         {/* 구글 로그인(#418) 보조 텍스트 링크 — 시트 맨 아래, 연속 3일 이상, Not now면 30일 숨김. 꺼진 빌드에는 없다 */}
-        {AUTH_ENABLED && <LazyAccountNudge streak={result.streak} />}
+        {process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' && <LazyAccountNudge streak={result.streak} />}
       </div>
       )}
     </BottomSheet>
