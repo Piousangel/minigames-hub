@@ -90,7 +90,8 @@ function botBid(cfg, day, k, r, t, sc, useNoise = true) {
   const lead = Math.max(sc[0], sc[1], sc[2], sc[3])
   const chase = cfg.chase === 'vsHuman' ? (sc[k + 1] < sc[0] ? 1 : 0) : cfg.chase && sc[k + 1] < lead ? Math.max(1, Math.floor(cfg.chase * (lead - sc[k + 1]))) : 0 // 1등과의 꽃잎 차 × chase틱(chase 0이면 끔)
   const base = Math.floor((spend * (w(r) + sc[4]) / left) * cfg.mult[k] * (cfg.boost || 1)) + chase // boost: 낙찰자만 지불일 때 지는 입찰은 공짜라 더 세게
-  if (cfg.lastMode === 'hidden' && r === R - 1) return Math.max(0, Math.min(t, spend, Math.floor(spend * day.lastU[k])))
+  // useNoise=false(봇 식을 아는 계획자·공식 학습자)는 숨긴 u를 모르고 기대값(구간 가운데)만 안다 — v3 리뷰 [중] 5 누출 수정
+  if (cfg.lastMode === 'hidden' && r === R - 1) { const u = useNoise ? day.lastU[k] : (1 + (cfg.lastLo ?? 0.6)) / 2; return Math.max(0, Math.min(t, spend, Math.floor(spend * u))) }
   let b = base + (useNoise ? day.noise[r][k] + Math.round(base * (cfg.noiseFrac || 0) * day.unoise[r][k]) : 0)
   return Math.max(0, Math.min(t, spend, cfg.cap || Infinity, capOf(cfg, t), b))
 }
