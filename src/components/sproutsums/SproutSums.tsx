@@ -562,16 +562,17 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
         </div>
       </div>
 
-      {/* 화단 */}
+      {/* 화단 — 정원 틀(/sprout-sums)의 종이 판(GamePageLayout `data-garden-board="paper"`) 안에 그대로 놓인다.
+          여기에 `data-garden-board`를 다시 달면 globals.css 밤 정원 규칙(남보라 배경·margin -16px)을 받아 /tools와 달라진다(#432).
+          font-sans: 종이 판의 Figtree 대신 /tools(본문 기본 산세리프)와 같은 글꼴로 고정 — 화분 꼬리표 '−4'가 가늘어지지 않게. */}
       <div
-        className={`mt-2 select-none touch-none ${shake && !reducedRef.current ? 'sprout-shake' : ''}`}
+        className={`mt-2 select-none touch-none font-sans ${shake && !reducedRef.current ? 'sprout-shake' : ''}`}
         key={`bed-${shake}`}
         onPointerMove={onBedMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onPointerLeave={endDrag}
         data-testid="sprout-bed"
-        data-garden-board
       >
         <div className="mx-auto w-full px-1 sm:max-w-[440px]">
         <Bed
