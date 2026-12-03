@@ -3300,7 +3300,7 @@ export const gamePages: GamePage[] = [
     title: 'Garden Turf — 2 Player Fence & Flower Board Game, Free',
     h1: 'Garden Turf',
     metaDescription:
-      'Play Garden Turf free: a 2 player garden board game on one device or vs the computer. Move a piece up to two tiles, build a fence beside it, and fence more of the 9 flowers into your patches than your rival.',
+      'Play Garden Turf free: a 2 player garden board game on one device or vs the computer. Move a piece up to two tiles, fence one side of the tile it lands on, and wall more of the 9 flowers into your patches than your rival.',
     shortDescription: 'Move, fence, and wall more flowers into your side of the garden than your rival — with a friend on one device or against the computer.',
     playMode: ['SinglePlayer', 'MultiPlayer'],
     howToPlay: [
@@ -3318,7 +3318,7 @@ export const gamePages: GamePage[] = [
       'Normal computer looks two moves ahead. To beat it, set up a split that needs two fences, so one fence it blocks still leaves you the other.',
     ],
     faq: [
-      { q: 'What kind of game is Garden Turf?', a: 'It is a free two-player garden board game. Each turn you move one of your two pieces up to two tiles in a straight line, then build one fence beside it. When fences have split the two sides apart, the side that has fenced more of the garden\u2019s 9 flowers into its patches wins.' },
+      { q: 'What kind of game is Garden Turf?', a: 'It is a free two-player garden board game. Each turn you move one of your two pieces up to two tiles in a straight line, then fence one side of the tile it lands on. When fences have split the two sides apart, the side that has fenced more of the garden\u2019s 9 flowers into its patches wins.' },
       { q: 'What are the rules in three lines?', a: '1. Move one of your 2 pieces up to 2 tiles in a straight line, or stay. 2. Build one fence on a side of the tile it stands on — every turn. 3. When no patch holds both sides, count the flowers in patches with your pieces — most flowers wins.' },
       { q: 'What happens on a tie?', a: 'If both sides hold the same number of flowers, the side whose patches cover more tiles wins. If that is equal too, the game is a draw.' },
       { q: 'Can I play with a friend on one phone?', a: 'Yes. Choose 2 players on one device and pass the phone or tablet between turns. Mallang uses round bases and striped turf, Tori uses diamond bases and dotted turf, so the sides are easy to tell apart.' },
