@@ -1,5 +1,5 @@
-# 출시 브리프 — Sprout Sums (2026-12-05 저녁 공개, 공개 전환 PR-B · 앞 PR #387 G2 · 카드 #383)
-상태: 확정 — 최소 양식(LAUNCH-BRIEF 2장 '급한 공개' 조항, [12-02 회의 5회차 Slack](https://w1795522162-mrs525437.slack.com/archives/C0CLG4R8VPG/p1796217416389429?thread_ts=1796155838.260929&cid=C0CLG4R8VPG), D-1202-20). 장면 파일·숫자 칸은 공개 +2일(12-07) 안에 채운다. · 양식 [LAUNCH-BRIEF](../LAUNCH-BRIEF.md)
+# 출시 브리프 — Sprout Sums (2026-12-03 공개 — 오너 12-03 '오늘 오후 공개'로 12-05에서 당김, 파일명은 링크 유지를 위해 그대로 · 공개 전환 PR-B #413 · 앞 PR #387 G2 · 카드 #383)
+상태: 확정 — 최소 양식(LAUNCH-BRIEF 2장 '급한 공개' 조항, [12-02 회의 5회차 Slack](https://w1795522162-mrs525437.slack.com/archives/C0CLG4R8VPG/p1796217416389429?thread_ts=1796155838.260929&cid=C0CLG4R8VPG), D-1202-20). 장면 파일·숫자 칸은 공개 +2일(12-05) 안에, 늦어도 첫 게시(12-07) 전에 채운다. · 양식 [LAUNCH-BRIEF](../LAUNCH-BRIEF.md)
 > **숫자 칸(⟨…⟩)은 G2 `gate.test`·봇 보고 출력 값으로만 채운다.** 그 전에는 어떤 게시물에도 숫자를 쓰지 않는다. 원작(방송) 이름·'방송' 단어는 쓰지 않는다.
 
 ## 메시지
@@ -18,7 +18,7 @@
 ## 채널·게시 일정 (하루 1채널, 같은 경로·채널 14일 중복 0, 같은 채널 이틀 연속 0)
 | 날짜·시각(KST) | 채널 | 언어 | 방식 | URL(태그 포함) | 조건 |
 |---|---|---|---|---|---|
-| 12-05 토 저녁(공개) | — | — | — | — | 외부 게시 0. 홈 New 칸만(D-1202-05) |
+| 12-03 목(공개) | — | — | — | — | 외부 게시 0. 홈 히어로 New는 12-03 Garden Turf, 12-04 UTC부터 Sprout Sums(#413 리뷰 ②) |
 | 12-07 월 12:30 | Threads | 한국어 | 큐 PR(오너 머지 = 게시) | `https://quickminigames.site/sprout-sums?ref=threads-sprout` | 라이브 200. 이날은 UTC로도 12-07이라 K=2 판. Garden Turf가 12-07에 공개되면 12-11 이후 Threads 빈 날로 |
 | 12-10 목 08:00 | Bluesky | 영어 | 큐 PR(오너 머지 = 게시) | `https://quickminigames.site/sprout-sums?ref=bluesky-sprout` | 앞뒤 날 Bluesky 없음 확인 |
 - Reddit·GeekNews는 이번 2주에 쓰지 않는다.
