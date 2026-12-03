@@ -111,6 +111,31 @@ describe('POST /api/slime/submit', () => {
     expect(await bad(big)).toBe(413)
   })
 
+  it('v:3(#382 분기 틀): 클라 본문(slimeSubmitBody) 그대로 200, ids가 그날 판과 다르거나 없으면 400', async () => {
+    const { env } = fakeDb({ hasTable: true })
+    const p: DailyProgress = [[{ outcome: 'nest', stars: 3, score: 1, hint: false, line: winLine }], [], [], [], [], []]
+    const v3 = slimeSubmitBody(today(), p, 'Mal', 'abcdef12-3456')!
+    expect(v3.v).toBe(3)
+    expect(v3.ids).toEqual([s0.id])
+    const ok = await worker.fetch(post('/api/slime/submit', v3), env)
+    expect(ok.status).toBe(200)
+    const j = (await ok.json()) as { verified: { cleared: number } }
+    expect(j.verified.cleared).toBe(1)
+    const st = async (b: unknown) => {
+      const r = await worker.fetch(post('/api/slime/submit', b), env)
+      return [r.status, ((await r.json()) as { error?: string }).error]
+    }
+    expect(await st({ ...v3, ids: ['fake-new-1'] })).toEqual([400, 'stale plan @1'])
+    expect(await st({ ...v3, ids: undefined })).toEqual([400, 'bad ids'])
+    expect(await st({ ...v3, ids: [s0.id, SLIME_STAGES[1].id] })).toEqual([400, 'bad ids']) // 칸 수와 다름
+  })
+
+  it('v:2(분기 틀 이전 번들) 본문은 ids 없이 그대로 받는다 — 열린 옛 탭 호환', async () => {
+    const { env } = fakeDb({ hasTable: true })
+    const res = await worker.fetch(post('/api/slime/submit', { ...body(), ids: undefined }), env)
+    expect(res.status).toBe(200)
+  })
+
   it('숫자만 받는 /api/score는 slime-slide를 받지 않는다(curl 한 줄 1위 방지)', async () => {
     const { env } = fakeDb({ hasTable: true })
     const res = await worker.fetch(post('/api/score', { game: 'slime-slide', score: 400, name: 'Z' }), env)
@@ -121,7 +146,8 @@ describe('POST /api/slime/submit', () => {
 describe('slimeSubmitBody(클라 제출 본문)', () => {
   it('마지막으로 시도한 스테이지까지 선을 그린 순서대로 싣고, 선 없는 옛 시도가 있으면 null', () => {
     const p: DailyProgress = [[{ outcome: 'nest', stars: 2, score: 250, hint: false, line: winLine }], [], []]
-    expect(slimeSubmitBody('2026-11-20', p, 'A', 'vid-1')).toEqual({ v: 2, day: '2026-11-20', vid: 'vid-1', name: 'A', stages: [[{ lines: [winLine] }]] })
+    // v:3(#382): 보낸 칸 수만큼 그날 판 id를 싣는다
+    expect(slimeSubmitBody('2026-11-20', p, 'A', 'vid-1')).toEqual({ v: 3, day: '2026-11-20', vid: 'vid-1', name: 'A', ids: ['g-slide'], stages: [[{ lines: [winLine] }]] })
     expect(slimeSubmitBody('2026-11-20', [[{ outcome: 'fell', stars: 0, score: 0, hint: false }]], 'A', 'v')).toBeNull()
     expect(slimeSubmitBody('2026-11-20', [[], []], 'A', 'v')).toBeNull()
   })

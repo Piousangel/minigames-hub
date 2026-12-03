@@ -72,6 +72,13 @@ describe('GameSlimeSlide — 결과는 착지 뒤에 보이고, 저장은 놓는
     render(<GameSlimeSlide />)
     expect(screen.getByText('2 tries left')).toBeInTheDocument()
   })
+
+  it('#382: 저장된 시도에는 그 칸의 그날 판 id(sid)가 붙는다(보드가 보낸 stageId가 아니라 planForDay 기준)', () => {
+    render(<GameSlimeSlide />)
+    act(() => board.props!.onAttempt!({ stageId: 's1', ...fail }))
+    const key = Object.keys(localStorage).find((k) => k.startsWith('slime:daily2:'))!
+    expect(JSON.parse(localStorage.getItem(key)!)[0][0].sid).toBe('g-slide')
+  })
 })
 
 describe('GameSlimeSlide — 깬 단계는 남은 시도 수 대신 "cleared"(#338 지적: 2번째 시도로 깬 뒤 "1 try left" 오해)', () => {

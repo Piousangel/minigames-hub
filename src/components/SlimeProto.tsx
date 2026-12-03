@@ -15,9 +15,10 @@ import { KO, type SlimeText } from '@/lib/games/slime/strings'
 import { bubbleY, failPointOf, failReason, guideView, hintCapsStars, shownHintLine, shownStars, titleCardSpot, type FailReason } from '@/lib/games/slime/guide'
 import { drawBubble, drawFailMark, drawFlowerGoal, drawGoalGlow, drawIslandFloors, drawPoisonFlower, drawSky, drawStar, drawTerrain } from '@/lib/games/slime/draw'
 import { Fx, starPath } from '@/lib/games/slime/fx'
-import { SLIME_STAGES } from '@/lib/games/slime/stages'
+import { planForDay } from '@/lib/games/slime/plan'
+import { todayLocal } from '@/lib/dailyDate'
 import { capInk, dist, dropClose, playerLine, polyLength, segmentHitsSpawnBan } from '@/lib/games/slime/strokePipeline'
-import { BOARD_H, BOARD_W, CONST, DEFAULT_PHYSICS, type Outcome, type Pt } from '@/lib/games/slime/types'
+import { BOARD_H, BOARD_W, CONST, DEFAULT_PHYSICS, type Outcome, type Pt, type Stage } from '@/lib/games/slime/types'
 
 type Phase = 'draw' | 'run' | 'done'
 interface Rec {
@@ -37,6 +38,8 @@ export interface SlimeBoardProps {
   text?: SlimeText
   /** 측정 슬러그. 시험판은 'slime-proto', 정식은 'slime-slide'. */
   slug?: string
+  /** 그날 판(#382 — `planForDay(day)`). 정식 게임은 일일 날짜의 판을 넘긴다. 없으면 오늘(현지) 판(시험판). */
+  plan?: Stage[]
   /** 일일처럼 한 스테이지만 플레이(스테이지 버튼·자동 다음 없음). */
   fixedStage?: number
   /** true면 더 그릴 수 없다(일일 시도 소진). */
@@ -56,7 +59,7 @@ export interface SlimeBoardProps {
 }
 
 /** 그리기 → 시뮬 재생 → 결과. 시험판(/tools/slime-proto)과 정식 게임이 같이 쓴다. */
-export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps = {}) {
+export function SlimeProto({ text: tx = KO, slug = 'slime-proto', plan: planProp, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps = {}) {
   const SLUG = slug
   const onRunEndRef = useRef(onRunEnd)
   useEffect(() => {
@@ -66,8 +69,10 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   useEffect(() => {
     onAttemptRef.current = onAttempt
   }, [onAttempt])
+  const [todayPlan] = useState(() => (planProp ? null : planForDay(todayLocal()))) // 시험판만(정식은 plan을 넘긴다)
+  const plan = planProp ?? todayPlan!
   const [si, setSi] = useState(fixedStage ?? 0)
-  const stage = SLIME_STAGES[si]
+  const stage = plan[si]
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [w, setW] = useState(360)
@@ -128,7 +133,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const failPtInit = useRef(false)
   if (!failPtInit.current) {
     failPtInit.current = true
-    const st0 = SLIME_STAGES[fixedStage ?? 0]
+    const st0 = plan[fixedStage ?? 0]
     if (initialFailStreak > 0 && lastFailLine && st0) failPt.current = failPointOf(st0, lastFailLine.map(([x, y]) => ({ x: x / 2, y: y / 2 })))
   }
   const landed = useRef<{ stars: number; total: number } | null>(null) // 판 안 성공 말풍선(착지 뒤)
@@ -767,13 +772,13 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
   const cardSpot = titleCardSpot(stage)
   // 도착하면 축하를 보여 준 뒤 3.2초 후 자동으로 다음 스테이지(버튼으로 바로 넘길 수도 있다). 마지막 스테이지는 넘기지 않는다
   useEffect(() => {
-    if (fixedStage !== undefined || !success || si + 1 >= SLIME_STAGES.length) return
+    if (fixedStage !== undefined || !success || si + 1 >= plan.length) return
     const id = window.setTimeout(() => {
       sendHit(SLUG, 'sl_auto_next')
       reset(si + 1)
     }, 3200)
     return () => window.clearTimeout(id)
-  }, [success, si, reset, fixedStage, SLUG])
+  }, [success, si, reset, fixedStage, SLUG, plan.length])
   return (
     <div ref={wrap} className="mx-auto w-full max-w-[480px]">
       {inApp && (
@@ -783,7 +788,7 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       )}
       <div className="mb-2 flex items-center justify-between text-sm">
         <span className="flex items-center gap-1.5" role="group" aria-label={tx.stageGroup} hidden={fixedStage !== undefined}>
-          {SLIME_STAGES.map((st, i) => (
+          {plan.map((st, i) => (
             <button
               key={st.id}
               type="button"
@@ -856,11 +861,11 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', fixedStage, at
       </div>
       <p role="status" aria-live="polite" className="mt-6 min-h-6 text-center text-sm font-semibold">{msg || (phase === 'draw' ? (tx.stageStatus[stage.id] ?? tx.startStatus) : phase === 'run' ? tx.running : '')}</p>
       <div className="mt-2 flex items-center justify-center gap-2 text-sm empty:hidden">
-        {fixedStage === undefined && success && si + 1 < SLIME_STAGES.length && <button type="button" className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-black" onClick={() => {
+        {fixedStage === undefined && success && si + 1 < plan.length && <button type="button" className="min-h-11 rounded-lg bg-accent px-4 py-2 font-semibold text-black" onClick={() => {
             sendHit(SLUG, 'sl_next')
             reset(si + 1)
           }}>{tx.next}</button>}
-        {fixedStage === undefined && success && si + 1 === SLIME_STAGES.length && <span className="font-semibold">{tx.allClear}</span>}
+        {fixedStage === undefined && success && si + 1 === plan.length && <span className="font-semibold">{tx.allClear}</span>}
       </div>
       {devTools && (
         <div className="mt-5 text-center text-xs text-fg-muted">
