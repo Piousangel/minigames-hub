@@ -277,9 +277,9 @@ const RAW: Array<{ name: string; grid: string[] }> = [
   { name: 'Clover Row', grid: ['..A.BC', '..ADBC', '.XXDB.', '..EDFF', 'GGE..H', '.....H'] }, // 37번 par 6 · seed 396488
   { name: 'Fern Gap', grid: ['..ABBC', 'DDAEFC', '.XXEF.', 'GH..IJ', 'GHKKIJ', '.H....'] }, // 38번 par 7 · seed 395323
   { name: 'Rain Barrel', grid: ['AABBB.', '......', '.XXCDE', '..FCDE', 'GGF.DE', '..FHH.'] }, // 39번 par 8 · seed 395441
-  { name: 'Potting Shed', grid: ['..ABBC', '..A.DC', 'EXX.DC', 'EFFFGG', '..HH..', '.III..'] }, // 40번 par 10 · seed 395259
+  { name: 'Tool Shed', grid: ['..ABBC', '..A.DC', 'EXX.DC', 'EFFFGG', '..HH..', '.III..'] }, // 40번 par 10 · seed 395259
   { name: 'Hollyhock', grid: ['.AAABC', '.DD.BC', 'XXE.BF', 'GHEIIF', 'GH..JJ', 'GHKKLL'] }, // 41번 par 20 · seed 411653
-  { name: 'Wild Orchard', grid: ['ABB.CD', 'AE..CD', 'FEXXCD', 'F..GG.', 'F.HIJJ', 'KKHILL'] }, // 42번 par 21 · seed 416755
+  { name: 'Orchard', grid: ['ABB.CD', 'AE..CD', 'FEXXCD', 'F..GG.', 'F.HIJJ', 'KKHILL'] }, // 42번 par 21 · seed 416755
 ]
 
 /** The parsed, immutable level bank in play order. */
