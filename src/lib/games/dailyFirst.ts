@@ -11,7 +11,8 @@ export { FIRST_SLOT_HOLD }
  * - acorn-hop · plop-landing: `garden:done:<UTC>:<slug>`(daily/result.ts readDone).
  *   plop은 처음 온 사람에게 연습 판부터 열리므로(`plop:played` 없음) 그때는 후보에서 뺀다 — '오늘 판' 약속을 지킬 수 있을 때만.
  * - 말랑 미끄럼길: 재채점 4.8(D-1202-14) — 12-14 판 교체 뒤 재채점 통과 전까지 첫 칸 제외(FIRST_SLOT_HOLD).
- * - 꽃담 정원: 데일리(#333)가 아직 main에 없다. 머지되면 그 완료 키로 한 줄 추가한다.
+ * - fence-garden(#333·#439): `best:fence-garden:daily` = { date, turns } — 날짜가 오늘이면 끝냄(읽기만). 12-14(D-1203-14) 전에는 후보 밖.
+ *   `?daily=1`이면 처음 온 사람도 시범 뒤 오늘 판으로 착지하므로 opensDaily 없음.
  * - sprout-sums(#388): `sprout-sums:daily:v1` = { date, …, done } — 날짜가 오늘이고 done이면 끝냄(읽기만). dailySince(12-05, 공개 12-03 + 2) 전에는 후보 밖.
  */
 
@@ -74,12 +75,13 @@ export const DAILY_FIRST: readonly DailyFirstEntry[] = [
   { slug: 'acorn-hop', label: 'Today’s sky', done: gardenDone('acorn-hop') },
   { slug: 'plop-landing', label: 'Today’s landing', done: gardenDone('plop-landing'), opensDaily: (s) => get(s, 'plop:played') === '1' },
   { slug: 'sprout-sums', label: 'Today’s flower bed', done: finishedToday('sprout-sums:daily:v1'), from: '2026-12-05' },
+  { slug: 'fence-garden', label: 'Today’s garden', done: datedToday('best:fence-garden:daily'), from: '2026-12-14' },
 ]
 
-/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake가 읽는다. */
+/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake·Fence Garden이 읽는다. */
 export const dailyHref = (slug: string): string => `/${slug}?ref=next&daily=1`
 
-/** Play next 오늘 판 링크로 들어왔나(`?daily=1`). Unblock·Snake가 첫 화면을 Daily로 연다. 저장과 무관. */
+/** Play next 오늘 판 링크로 들어왔나(`?daily=1`). Unblock·Snake·Fence Garden(#439)이 첫 화면을 Daily로 연다. 저장과 무관. */
 export function wantsDailyFromUrl(search: string): boolean {
   try {
     return new URLSearchParams(search).get('daily') === '1'

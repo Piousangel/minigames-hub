@@ -3,6 +3,7 @@ import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { doneKey } from '@/lib/daily/result'
 import { DAILY_KEY_SUFFIX as UNBLOCK_SUFFIX } from '@/lib/games/unblock/daily'
+import { dailyKey } from '@/lib/games/fencegarden/daily'
 import { NEXT_EVENTS, pickNextGames } from './nextGame'
 import { withNewFirst } from './nextNew'
 import { DAILY_FIRST, FIRST_SLOT_HOLD, dailyHref, pickDailyFirst } from './dailyFirst'
@@ -117,5 +118,25 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
     // 공개 경로가 데일리 링크를 그대로 연다(?daily=1은 무시돼도 오늘 판)
     expect(dailyHref('sprout-sums')).toBe('/sprout-sums?ref=next&daily=1')
     expect(gameMeta['sprout-sums']?.dailySince).toBe('2026-12-05')
+  })
+
+  it('#439 꽃담 정원: 12-14 전에는 후보 밖, 12-14부터 앞 데일리를 다 했을 때 첫 칸(Today’s garden) · best:fence-garden:daily 날짜가 오늘이면 빠진다 · 읽기만', () => {
+    const sproutDone = (day: string) => ({ 'sprout-sums:daily:v1': JSON.stringify({ date: day, found: [], tries: [], done: true, won: true, startMs: 1, endMs: 2 }) })
+    const before = store({ ...doneAll('2026-12-13'), ...sproutDone('2026-12-13') })
+    expect(pickDailyFirst({ current: '2048', storage: before.s, today: '2026-12-13', all })).toBeNull()
+    const day = '2026-12-14'
+    const on = store({ ...doneAll(day), ...sproutDone(day) })
+    expect(pickDailyFirst({ current: '2048', storage: on.s, today: day, all })).toEqual({ slug: 'fence-garden', reason: 'Today’s garden', original: expect.any(Boolean) })
+    // 꽃담 안에서는 자기 자신을 첫 칸에 두지 않는다
+    expect(pickDailyFirst({ current: 'fence-garden', storage: on.s, today: day, all })).toBeNull()
+    const yesterday = store({ ...doneAll(day), ...sproutDone(day), 'best:fence-garden:daily': JSON.stringify({ date: '2026-12-13', turns: 3 }) })
+    expect(pickDailyFirst({ current: '2048', storage: yesterday.s, today: day, all })?.slug).toBe('fence-garden')
+    const done = store({ ...doneAll(day), ...sproutDone(day), 'best:fence-garden:daily': JSON.stringify({ date: day, turns: 4 }) })
+    expect(pickDailyFirst({ current: '2048', storage: done.s, today: day, all })).toBeNull()
+    for (const x of [before, on, yesterday, done]) expect(x.writes).toEqual([])
+    // 읽는 키 = 게임이 쓰는 키(storageKey best:fence-garden + 접미 daily), 링크는 ?daily=1(게임이 읽음)
+    expect(dailyKey('best:fence-garden')).toBe('best:fence-garden:daily')
+    expect(DAILY_FIRST.find((d) => d.slug === 'fence-garden')).toMatchObject({ label: 'Today’s garden', from: '2026-12-14' })
+    expect(dailyHref('fence-garden')).toBe('/fence-garden?ref=next&daily=1')
   })
 })
