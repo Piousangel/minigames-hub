@@ -95,6 +95,7 @@ export function AccountPanel() {
   // 이 페이지에서 로그인한 계정의 표지(새로고침하면 없음 — 그때 보류 표지 = 지금 계정: 보류는 로그아웃·삭제·다른 로그인에서 풀린다)
   const [sessionTag, setSessionTag] = useState<string | null>(null)
   const btn = useRef<HTMLDivElement>(null)
+  const holdFirst = useRef<HTMLButtonElement>(null)
 
   const refresh = useCallback(async () => {
     const m = await getMe().catch(() => ({ signedIn: false }) as Me)
@@ -262,6 +263,11 @@ export function AccountPanel() {
     if (me.signedIn) await runSync(me.csrf)
   }
 
+  // 확인 상자가 나타나면 첫 버튼으로 포커스(GIS 팝업이 닫힌 뒤 화면이 바뀐 것을 키보드·스크린리더가 놓치지 않게, #436 리뷰 ②-L-2)
+  useEffect(() => {
+    if (hold) holdFirst.current?.focus()
+  }, [hold])
+
   const btnCls = 'min-h-11 rounded-full border border-garden-ink/30 px-4 font-semibold text-garden-ink disabled:opacity-50'
 
   return (
@@ -292,13 +298,13 @@ export function AccountPanel() {
             {me.sync ? `Last backup: ${new Date(me.sync.updatedAt).toLocaleString()}.` : 'No backup yet.'}
           </p>
           {hold && (
-            <div className="space-y-2" data-testid="account-hold">
-              <p>
-                This device has records from a different account. Merge them into the account you just signed in with? Your best
-                result for each game would be kept in this account&apos;s backup.
+            <div className="space-y-2" data-testid="account-hold" role="region" aria-labelledby="account-hold-q">
+              <p id="account-hold-q" role="alert">
+                This device has records from a different account. Merge them into the account you&apos;re signed in with? Your best
+                result for each game would be kept in this account&apos;s backup. Syncing is off on this device until you choose.
               </p>
               <div className="flex flex-wrap gap-3">
-                <button type="button" className={btnCls} disabled={busy} onClick={doMergeAccount}>
+                <button ref={holdFirst} type="button" className={btnCls} disabled={busy} onClick={doMergeAccount}>
                   Merge into this account
                 </button>
                 <button type="button" className={btnCls} disabled={busy} onClick={doKeepLocal}>
@@ -321,9 +327,11 @@ export function AccountPanel() {
             </div>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className={btnCls} disabled={busy || paused} onClick={() => runSync(me.csrf)}>
-              {busy ? 'Syncing…' : 'Sync now'}
-            </button>
+            {!hold && (
+              <button type="button" className={btnCls} disabled={busy || paused} onClick={() => runSync(me.csrf)}>
+                {busy ? 'Syncing…' : 'Sync now'}
+              </button>
+            )}
             {hasBackup && !hold && (
               <button type="button" className={btnCls} onClick={doUndo}>
                 Undo last merge

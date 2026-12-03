@@ -52,6 +52,7 @@ describe('M5 로그인 순간', () => {
       if (path === '/api/me') return j(signedIn ? { signedIn: true, csrf: 'c', sync: null } : { signedIn: false })
       if (path === '/api/auth/nonce') return j({ nonce: 'n' })
       if (path === '/api/auth/google') return (signedIn = true), j({ ok: true, csrf: 'c' })
+      if (path === '/api/auth/logout') return (signedIn = false), j({ ok: true })
       if (path === '/api/sync' && (init.method ?? 'GET') === 'GET') return j({ version: 1, data: { v: 1, items: { 'best:snake': '90' } } })
       if (path === '/api/sync') return j({ ok: true, version: 2 })
       return new Response('{}', { status: 404 })
@@ -90,6 +91,30 @@ describe('M5 로그인 순간', () => {
     expect(r.queryByTestId('account-hold')).toBeNull()
     expect(localStorage.getItem('sync:paused')).toBeNull()
     expect(localStorage.getItem('sync:account')).toBe(tagA)
+  })
+
+  it("리뷰② M-1: A 표지 기기 → B 로그인 'Keep on this device' → 로그아웃 → A 재로그인: 보류 없음·상자 없음·동기화됨·표지 A", async () => {
+    const tagOf = async (sub: string) => (await import('@/lib/auth/syncClient')).accountTag(['x', Buffer.from(JSON.stringify({ sub })).toString('base64url'), 's'].join('.'))
+    const tagA = (await tagOf('sub-A'))!
+    localStorage.setItem('best:snake', '5')
+    localStorage.setItem('sync:account', tagA)
+    localStorage.setItem('sync:last', '{"at":1,"version":1}')
+    const b = await signInAs('sub-B')
+    await b.findByTestId('account-hold')
+    expect(b.queryByText('Sync now')).toBeNull() // 리뷰② L-1: 보류 중엔 이유 없는 회색 버튼 대신 숨김
+    expect(document.activeElement?.textContent).toBe('Merge into this account') // 리뷰② L-2
+    fireEvent.click(b.getByText('Keep them on this device only'))
+    await b.findByText(/Nothing was merged/)
+    fireEvent.click(b.getByText('Sign out'))
+    await b.findByText(/Signed out/)
+    b.unmount()
+    calls.length = 0
+    const a = await signInAs('sub-A')
+    await waitFor(() => expect(localStorage.getItem('best:snake')).toBe('90'))
+    expect(a.queryByTestId('account-hold')).toBeNull()
+    expect(localStorage.getItem('sync:paused')).toBeNull()
+    expect(localStorage.getItem('sync:account')).toBe(tagA)
+    expect(calls).toContain('GET /api/sync')
   })
 
   it('처음 로그인하는 기기 → 묻지 않고 바로 합치고 표지를 남긴다', async () => {
