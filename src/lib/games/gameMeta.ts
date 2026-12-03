@@ -47,6 +47,13 @@ export interface GameMeta {
   dailySince?: string
   /** 추가된 날짜 'YYYY-MM-DD'(UTC). 최근이면 홈 'New games' 행 + NEW 뱃지(자동 만료). */
   addedDate?: string
+  /**
+   * 홈 히어로 'New' 슬롯 노출 시작일 'YYYY-MM-DD'(UTC, #413 리뷰 ②). 같은 날 공개한 두 게임이 슬롯을 하루씩 나누도록
+   * 나중 게임에만 단다 — 이 날짜 전에는 슬롯 후보에서 빠진다. addedDate(NEW 뱃지·창)의 뜻은 바꾸지 않는다.
+   */
+  heroFrom?: string
+  /** Play next 'NEW 새 게임 우선'(nextNew.ts withNewFirst) 후보가 되는 날짜 'YYYY-MM-DD'(UTC, #413 리뷰 ②). 그 전에는 원래 순서 그대로. */
+  nextFrom?: string
   /** 홈 최상단 '최신 출시' 카드용 커버(16:9, public/ 아래 경로). 없으면 아이콘 그라데이션 카드. 새 게임은 Gemini로 만들어 넣는다(docs/team/GEMINI.md). */
   cover?: string
   /** 엄선(Featured) — 잘 만든/찾는 게임. 홈 최상단 Featured 레일 + 추천 가중. 첫인상=체류. */
@@ -178,7 +185,8 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', controls: ['tap', 'drag'] },
 'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', controls: ['tap', 'drag'] },
 // Sprout Sums(#388): 공개 PR-B 머지 12-03(오너 '오늘 오후 공개') → dailySince = 머지일 + 2(12-05). 머지가 늦어지면 함께 미룬다.
-'sprout-sums': { icon: '🪴', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-03', daily: true, dailySince: '2026-12-05', controls: ['tap', 'drag'] },
+// 같은 날 공개한 Garden Turf와 히어로 'New'를 하루씩(12-03 Turf, 12-04부터 Sprout), Play next 새 게임 우선은 12-05부터(#413 리뷰 ②).
+'sprout-sums': { icon: '🪴', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-03', heroFrom: '2026-12-04', nextFrom: '2026-12-05', daily: true, dailySince: '2026-12-05', controls: ['tap', 'drag'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

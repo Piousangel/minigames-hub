@@ -157,7 +157,7 @@ export const GARDEN_BATCHES = {
   g: ['fence-garden'],
   // 12-03(#294, #331 조건 충족 뒤 오너 12-02 지시로 공개): Garden Turf — 꽃담 정원과 같은 종이 정원 판(2인 영역 대전, SVG).
   h: ['garden-turf'],
-  // 12-05(#388): Sprout Sums — 처음부터 크림 종이·ink로 그린 판(스프라이트 화분)이라 종이 판.
+  // 12-03(#388, 오너 12-03 '오늘 오후 공개'): Sprout Sums — 처음부터 크림 종이·ink로 그린 판(스프라이트 화분)이라 종이 판.
   i: ['sprout-sums'],
 } as const satisfies Record<string, readonly string[]>
 

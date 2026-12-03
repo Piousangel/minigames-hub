@@ -50,7 +50,8 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     }
     const input = { current: slug, all: gamePages.map((g) => g.slug), exclude: [...played, ...recent], run }
     // 세션 첫 추천은 같은 장르의 NEW 오리지널을 먼저(#326) — run ≥ 2·NEW 창 밖은 원래 규칙 그대로
-    const base = withNewFirst(pickNextGames(input), input, newSlugs(Date.now()))
+    const now = Date.now()
+    const base = withNewFirst(pickNextGames(input), input, newSlugs(now), now)
     // #392 첫 칸 = 아직 안 한 데일리의 오늘 판(저장은 읽기만). 없으면(다 했거나 저장소 막힘) 기존 추천 그대로.
     let today: NextPick | null = null
     try {
@@ -62,7 +63,7 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     let picks: NextPicks = base
     if (today) {
       const rest = { ...input, all: input.all.filter((s) => s !== today!.slug) }
-      const other = base.same?.slug === today.slug || base.diff?.slug === today.slug ? withNewFirst(pickNextGames(rest), rest, newSlugs(Date.now())) : base
+      const other = base.same?.slug === today.slug || base.diff?.slug === today.slug ? withNewFirst(pickNextGames(rest), rest, newSlugs(now), now) : base
       picks = { ...other, today }
     }
     const nextSlug = today?.slug ?? picks.same?.slug ?? picks.diff?.slug ?? null

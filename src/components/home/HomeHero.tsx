@@ -5,7 +5,7 @@ import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
 import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
-import { isNew, latestSlug } from '@/lib/newGames'
+import { heroNewSlug, isNew, latestSlug } from '@/lib/newGames'
 
 /** 키아트 크기(파일 실제 픽셀). width·height 속성으로 자리를 먼저 잡아 CLS 0. */
 export const HERO_ART = {
@@ -35,15 +35,20 @@ const ticketGames: TicketGame[] = gamePages.map((g) => ({ slug: g.slug, title: g
 const dailyCount = gamePages.filter((g) => gameMeta[g.slug]?.daily).length
 // 마스트헤드 'New' 슬롯(#326): addedDate가 가장 늦은 게임. 새 게임을 등록하면 손대지 않아도 이 자리가 바뀐다.
 // registry에 없는 meta(비공개 게임)는 빼고 고른다(gameMeta 선언 순서는 유지 — 동률 규칙이 그 순서를 본다).
+// #413 리뷰 ②: heroFrom(노출 시작일)이 아직 안 온 게임은 그날까지 빠진다(같은 날 공개 두 게임이 하루씩). 정적 HTML은 빌드 시각,
+// 아직 안 온 게임은 upcoming으로 넘겨 클라이언트 시계가 그날이 되면 바꾼다(재배포 없이).
 const registered = new Set(gamePages.map((g) => g.slug))
-const newest = latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([slug]) => registered.has(slug))))
-const newGame: HeroNewGame | null = (() => {
-  const page = newest ? gamePages.find((g) => g.slug === newest) : undefined
-  const addedDate = newest ? gameMeta[newest]?.addedDate : undefined
-  return page && addedDate ? { slug: page.slug, title: page.h1, addedDate } : null
-})()
+const registeredMeta = Object.fromEntries(Object.entries(gameMeta).filter(([slug]) => registered.has(slug)))
+function heroGame(slug: string | null): HeroNewGame | null {
+  const page = slug ? gamePages.find((g) => g.slug === slug) : undefined
+  const addedDate = slug ? gameMeta[slug]?.addedDate : undefined
+  return page && addedDate ? { slug: page.slug, title: page.h1, addedDate, heroFrom: gameMeta[slug!]?.heroFrom } : null
+}
 
 export function HomeHero() {
+  const newGame = heroGame(heroNewSlug(Date.now(), registeredMeta))
+  const latest = latestSlug(registeredMeta)
+  const upcoming = latest && latest !== newGame?.slug ? heroGame(latest) : null
   const games: TodayCardGame[] = GARDEN_SLUGS.map((slug) => ({
     slug,
     title: gamePages.find((g) => g.slug === slug)?.h1 ?? slug,
@@ -52,7 +57,7 @@ export function HomeHero() {
     <section className="home-hero" data-testid="home-hero" aria-labelledby="home-h1">
       <div className="home-hero__inner">
         <div className="home-hero__copy font-ui">
-          <HeroMasthead>{newGame && <HeroNewLink game={newGame} freshAtBuild={isNew(newGame.addedDate, Date.now())} />}</HeroMasthead>
+          <HeroMasthead>{newGame && <HeroNewLink game={newGame} upcoming={upcoming} freshAtBuild={isNew(newGame.addedDate, Date.now())} />}</HeroMasthead>
           <h1 id="home-h1" className="mt-4 text-garden-ink lg:mt-7">
             <span className="block text-[18px] leading-6 font-semibold text-garden-ink-deep">Free online mini games</span>{' '}
             <span className="font-display mt-1 block text-[36px] leading-10 font-semibold tracking-[-0.02em] lg:mt-2 lg:text-[56px] lg:leading-[60px] lg:tracking-[-0.025em]">

@@ -120,8 +120,6 @@ function writeStorage(key: string, value: string) {
   }
 }
 
-/** 열리기 전(EPOCH 이전) /tools에서 써 볼 날짜 — K=4·2·3 판을 고루(D-1202-19 3). */
-const TEST_DAYS = [2, 4, 6].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시 슬롯(0·1번)은 열지 않는다 — 토 K=4 · 월 K=2 · 수 K=3
 
 /**
  * allowDayOverride: /tools 비공개 경로만 true — `?day=YYYY-MM-DD`(그날 판)·`?trial`(풀 밖 시범 판).
@@ -428,11 +426,6 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
                 Internal test page only
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {TEST_DAYS.map((d) => (
-                  <a key={d} className={PILL} href={`?day=${d}`}>
-                    {d.slice(5)} · {dailyDifficulty(d)}
-                  </a>
-                ))}
                 <a className={PILL} href="?trial">
                   Trial garden
                 </a>

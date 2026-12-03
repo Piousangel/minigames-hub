@@ -141,7 +141,7 @@ describe('SproutSums 화면', () => {
     expect(hits).toEqual([])
   })
 
-  it('열리기 전(UTC 12-02): 공개 경로는 닫힘, /tools는 시험 날짜 링크', () => {
+  it('열리기 전(UTC 12-02): 공개 경로는 닫힘, /tools는 시범 판 링크만', () => {
     vi.setSystemTime(new Date('2026-12-02T22:07:00Z'))
     const r = mount()
     expect(screen.getByTestId('sprout-closed')).toBeInTheDocument()
@@ -149,11 +149,9 @@ describe('SproutSums 화면', () => {
     r.unmount()
     mount('', true)
     expect(screen.getByTestId('sprout-test-days')).toBeInTheDocument()
-    // 리뷰 ① 지적 4: 내부 테스트 링크가 출시일 #1 판을 열지 않는다
+    // #413 리뷰 ① 낮음 ③: /tools는 지난 날짜만 연다(pastDaysOnly) — 미래 날짜 링크는 죽은 링크라 두지 않고 시범 판만
     const hrefs = [...screen.getByTestId('sprout-test-days').querySelectorAll('a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).not.toContain('?day=2026-12-03')
-    expect(hrefs).not.toContain('?day=2026-12-04')
-    expect(hrefs).toContain('?day=2026-12-05')
+    expect(hrefs).toEqual(['?trial'])
   })
 
   it('튜토리얼: 예시 판에서 정답 3칸을 눌러야 Next, 다른 칸은 안내만, 오답 3칸 뒤 요약', () => {

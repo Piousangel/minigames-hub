@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isNew, latestSlug, latestSlugs, NEW_WINDOW_DAYS } from './newGames'
+import { heroNewSlug, isNew, latestSlug, latestSlugs, NEW_WINDOW_DAYS } from './newGames'
 
 const now = Date.parse('2026-07-20T12:00:00Z')
 
@@ -52,5 +52,18 @@ describe('latestSlugs', () => {
     expect(l.length).toBeGreaterThan(0)
     expect(l.length).toBeLessThanOrEqual(3)
     expect(new Set(l).size).toBe(l.length)
+  })
+})
+
+describe('heroNewSlug(#413 리뷰 ②)', () => {
+  const meta = { a: { addedDate: '2026-12-01' }, b: { addedDate: '2026-12-03' }, c: { addedDate: '2026-12-03', heroFrom: '2026-12-04' } }
+  it('heroFrom 전날까지는 그 게임을 빼고 latestSlug 규칙, 그날부터는 원래 latestSlug', () => {
+    expect(heroNewSlug(Date.parse('2026-12-03T23:59:59Z'), meta)).toBe('b')
+    expect(heroNewSlug(Date.parse('2026-12-04T00:00:00Z'), meta)).toBe('c')
+    expect(heroNewSlug(Date.parse('2026-12-04T00:00:00Z'), meta)).toBe(latestSlug(meta))
+  })
+  it('heroFrom 없는 meta에서는 latestSlug와 같다', () => {
+    const plain = { a: { addedDate: '2026-12-01' }, b: { addedDate: '2026-12-03' } }
+    expect(heroNewSlug(0, plain)).toBe(latestSlug(plain))
   })
 })

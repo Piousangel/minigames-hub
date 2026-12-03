@@ -251,7 +251,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'plop-landing',
       'acorn-hop',
       'fence-garden', // #326 정원 오리지널 넷째(12-01 공개)
-      'sprout-sums', // #388 정원 오리지널 다섯째(12-05 공개, 데일리)
+      'sprout-sums', // #388 정원 오리지널 다섯째(12-03 공개, 데일리)
       'ricochet',
       'splice',
       'quarry',

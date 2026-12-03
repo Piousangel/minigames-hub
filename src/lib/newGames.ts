@@ -39,6 +39,15 @@ export function latestSlugs(n = 3, meta: Record<string, { addedDate?: string }> 
     .map((x) => x.slug)
 }
 
+/**
+ * 홈 히어로 'New' 슬롯 게임(#413 리뷰 ②): latestSlug 규칙 그대로, 다만 heroFrom(노출 시작일)이 nowMs의 UTC 날짜보다 늦은 게임은 뺀다.
+ * 같은 날 공개한 두 게임이 슬롯을 하루씩 나누게 하는 장치 — addedDate는 건드리지 않는다.
+ */
+export function heroNewSlug(nowMs: number, meta: Record<string, { addedDate?: string; heroFrom?: string }> = gameMeta): string | null {
+  const today = new Date(nowMs).toISOString().slice(0, 10)
+  return latestSlug(Object.fromEntries(Object.entries(meta).filter(([, m]) => !m.heroFrom || m.heroFrom <= today)))
+}
+
 /** 가장 최근에 추가된 게임 하나(latestSlugs의 첫 항목). */
 export function latestSlug(meta: Record<string, { addedDate?: string }> = gameMeta): string | null {
   return latestSlugs(1, meta)[0] ?? null

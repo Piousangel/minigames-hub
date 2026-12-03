@@ -8,7 +8,8 @@ vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
+import { heroNewSlug, latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
+import { HeroNewLink } from './HeroNewLink'
 import { GARDEN_DONE_EVENT, doneKey } from '@/lib/daily/result'
 import { HomeHero } from './HomeHero'
 import { SiteHeader } from '@/components/site-chrome/SiteHeader'
@@ -184,10 +185,10 @@ describe('데스크톱 히어로 티켓 줄(R5, R4 이월)', () => {
 })
 
 describe('마스트헤드 New 슬롯(#326 — 새 게임이 390 첫 화면 안에)', () => {
-  // 슬롯 게임 = registry에 있는 게임 중 addedDate가 가장 늦은 것(동률이면 gameMeta에서 나중 선언)
+  // 슬롯 게임 = registry에 있는 게임 중 addedDate가 가장 늦은 것(동률이면 gameMeta에서 나중 선언), heroFrom이 아직 안 온 게임은 제외(#413)
   const expected = () => {
     const reg = new Set(gamePages.map((g) => g.slug))
-    return latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([s]) => reg.has(s))))!
+    return heroNewSlug(Date.now(), Object.fromEntries(Object.entries(gameMeta).filter(([s]) => reg.has(s))))!
   }
 
   it('정적 HTML에 최신 게임 링크(?ref=hero-new)가 마스트헤드 줄 안에 있다 — 호수 글자(testid)와 분리', () => {
@@ -211,6 +212,34 @@ describe('마스트헤드 New 슬롯(#326 — 새 게임이 390 첫 화면 안�
     vi.setSystemTime(new Date(Date.parse(`${added}T12:00:00Z`) + (NEW_WINDOW_DAYS + 1) * 86_400_000))
     render(<HomeHero />)
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('Latest')
+  })
+
+  // #413 리뷰 ②: 같은 날(12-03) 공개 두 게임이 하루씩 — 12-03 UTC는 먼저 공개한 Garden Turf, 12-04 UTC부터 Sprout Sums
+  it('같은 날 공개 동률: 12-03은 Garden Turf, 12-04부터 Sprout Sums(정적 HTML 기준)', () => {
+    expect(gameMeta['garden-turf'].addedDate).toBe(gameMeta['sprout-sums'].addedDate)
+    for (const [at, slug] of [
+      ['2026-12-03T00:00:00Z', 'garden-turf'],
+      ['2026-12-03T23:59:00Z', 'garden-turf'],
+      ['2026-12-04T00:00:00Z', 'sprout-sums'],
+      ['2026-12-10T12:00:00Z', 'sprout-sums'],
+    ] as const) {
+      vi.setSystemTime(new Date(at))
+      expect(renderToStaticMarkup(<HomeHero />), at).toContain(`href="/${slug}?ref=hero-new"`)
+    }
+  })
+
+  it('12-03 빌드 HTML(Turf)도 클라이언트 시계가 12-04가 되면 Sprout Sums로 바뀐다 — 재배포 없이', () => {
+    const turf = { slug: 'garden-turf', title: 'Garden Turf', addedDate: '2026-12-03' }
+    const sprout = { slug: 'sprout-sums', title: 'Sprout Sums', addedDate: '2026-12-03', heroFrom: '2026-12-04' }
+    vi.setSystemTime(new Date('2026-12-03T20:00:00Z'))
+    const a = render(<HeroNewLink game={turf} upcoming={sprout} freshAtBuild />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'garden-turf')
+    a.unmount()
+    vi.setSystemTime(new Date('2026-12-04T00:05:00Z'))
+    render(<HeroNewLink game={turf} upcoming={sprout} freshAtBuild />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'sprout-sums')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/sprout-sums?ref=hero-new')
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
   })
 
   it('새 게임이 들어오면 자동으로 바뀐다(latestSlug 규칙) — fence-garden(12-01)보다 늦은 날짜가 이긴다', () => {

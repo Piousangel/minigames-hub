@@ -1,6 +1,6 @@
 /**
  * Sprout Sums 오늘의 화단 364판 풀(#383) — 자동 생성 데이터, 손으로 고치지 않는다(scripts/sprout-pool.mts).
- * 판 = '시작 수|꼬리표 10개(연산+숫자, 읽기 순서)|목표'. i번 판 = 2026-12-05 + i일(UTC).
+ * 판 = '시작 수|꼬리표 10개(연산+숫자, 읽기 순서)|목표'. i번 판 = DAILY_EPOCH(2026-12-03) + i일(UTC).
  * gate.test.ts가 판마다 덩굴 40개를 전수로 다시 계산해 K·관문을 확인하고, 앞 판들을 날짜 시드로 다시 만들어 맞춘다.
  */
 export const DAILY_POOL: readonly string[] = [
