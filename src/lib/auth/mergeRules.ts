@@ -101,6 +101,7 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
   [/^best:ticker:stats$/, 'local'], // streak(현재 연속) 섞임
   [/^best:overload:boards$/, 'local'], // best 높을수록 + fewestTaps 낮을수록(센티널)
   [/^best:fence-garden:set$/, 'local'], // cur = 열린 판 포인터
+  [/^best:fence-garden:daily$/, 'local'], // { date, turns } 그날 가장 적은 턴(#333) — 필드 이름이 dailyMovesMin(moves)과 달라 로컬 유지. 연속은 best:*:streak
   // 접두사 밖 기록 키(#431-L1). 형식: GameKakuro loadTimes · GameJigsaw solvedKey · Game2048 tileKey
   [/^kakuro:times$/, 'fieldsMin'], // { <퍼즐 id>: 초 } — 퍼즐별 최단 시간, 0 = 없음
   [/^jigsaw:solved$/, 'max'], // 푼 퍼즐 수(평문 정수, 누적 카운터 — 합산 금지라 max)
