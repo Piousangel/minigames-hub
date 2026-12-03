@@ -616,9 +616,11 @@ export default {
         const ref = (b.ref != null ? String(b.ref) : request.headers.get('referer') ?? '').slice(0, 200)
         const vid = String(b.vid ?? '').slice(0, 64)
         const tag = String(b.tag ?? '').slice(0, 20)
+        // 내부 점검 표시(#391, src/lib/hit.ts isInternal): AE에는 남기되 구분하고, 오늘 방문자에서는 뺀다.
+        const internal = b.internal === 1
         // 오늘 방문자: 모든 페이지가 보내는 'pageview'(RecordPageView, 사람이 연 페이지의 JS 비콘)만 센다.
         // 같은 날 같은 IP는 한 번(IP 원문 미저장, src/lib/visitors.ts). 응답 뒤에 돌려 204를 늦추지 않는다.
-        if (event === 'pageview' && env.DB) {
+        if (event === 'pageview' && !internal && env.DB) {
           defer(
             recordVisit(env.DB, {
               ip: request.headers.get('CF-Connecting-IP'),
@@ -634,12 +636,12 @@ export default {
           // blobs: event, country, referrer, 익명 방문자 id(vid), 유입 태그(?ref=, 예: share).
           // vid로 재방문·방문당 플레이 계산.
           // 로그인 여부(0/1)는 AUTH_ENABLED일 때만 6번째 칸에 붙인다 — 계정 id·sub는 넣지 않는다(#418, 처리방침).
+          // 내부 점검이면 7번째 칸 'internal'(D-1203-12: blob7 고정, 로그인 꺼짐이면 6번째는 빈 칸). 집계는 blob7 != 'internal'.
           const loggedIn = loggedInFlag(env, request.headers.get('cookie'))
-          env.ANALYTICS?.writeDataPoint({
-            indexes: [slug],
-            blobs: loggedIn == null ? [event, country, ref, vid, tag] : [event, country, ref, vid, tag, loggedIn],
-            doubles: [dwell],
-          })
+          const blobs: string[] = [event, country, ref, vid, tag]
+          if (loggedIn != null || internal) blobs.push(loggedIn ?? '')
+          if (internal) blobs.push('internal')
+          env.ANALYTICS?.writeDataPoint({ indexes: [slug], blobs, doubles: [dwell] })
         }
       } catch {
         // 잘못된 비콘은 조용히 무시

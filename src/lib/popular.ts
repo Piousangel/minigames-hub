@@ -37,6 +37,8 @@ export function buildPopularSql(
   return (
     'SELECT index1 AS slug, COUNT(DISTINCT blob4) AS players FROM mg_events ' +
     `WHERE blob1 = 'dwell' AND double1 >= ${s} AND blob4 != '' AND blob4 != 'anon' ` +
+    // 내부 점검(#391, worker가 blob7='internal')은 인기 순위를 밀어 올리지 않는다
+    "AND blob7 != 'internal' " +
     `AND timestamp > NOW() - INTERVAL '${d}' DAY ` +
     `GROUP BY slug ORDER BY players DESC LIMIT ${l} FORMAT JSON`
   )

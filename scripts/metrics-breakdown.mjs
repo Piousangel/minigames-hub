@@ -16,6 +16,29 @@ export const SELF_HOSTS = ['quickminigames.site', 'www.quickminigames.site']
 /** 교차표 열. next_*(next_diff·next_same·next_ovl·next_seen·next_show)는 'next' 한 칸. */
 export const RESULT_EVENTS = ['view', 'win', 'lose', 'finish', 'result_sheet', 'lb_submit']
 
+/**
+ * 내부 점검 제외(#391, D-1202-22·D-1203-14 6). worker가 내부 표시 방문을 blob7='internal'로 남긴다 — 모든 AE 쿼리에 붙인다.
+ * 옛 행(표시 전)은 blob7이 빈 값이라 그대로 남는다.
+ */
+export const INTERNAL_FILTER = "blob7 != 'internal'"
+/** 라이브 점검 태그(D-1203-07 4: 점검은 `?ref=qa`). */
+export const QA_TAG = 'qa'
+
+/**
+ * tag=qa를 한 번이라도 가진 vid(행: tag, vid). 빈 vid와 'anon'(저장소 막힌 브라우저 공용 값, hit.ts visitorId)은 넣지 않는다 —
+ * anon을 넣으면 저장소 막힌 실방문자 전부가 7일간 빠진다. 그런 점검 행은 blob7='internal'로 이미 빠진다.
+ */
+export function qaVids(rows) {
+  const s = new Set()
+  for (const r of rows) if (r.tag === QA_TAG && r.vid && r.vid !== 'anon') s.add(String(r.vid))
+  return s
+}
+
+/** 그 vid의 모든 행을 뺀다 — 점검 vid의 태그 없는 win·next_seen까지(표시 전 데이터·표시 못 단 점검 대비). */
+export function excludeVids(rows, vids) {
+  return vids.size ? rows.filter((r) => !(r.vid && vids.has(String(r.vid)))) : rows
+}
+
 const num = (v) => Number(v) || 0
 
 /** 'YYYY-MM-DD HH:MM:SS'·ISO 둘 다 → 'YYYY-MM-DD HH'. */
@@ -144,5 +167,5 @@ export function formatBreakdown({ hourly, tags, refs, cross }) {
 export const BREAKDOWN_LIMITS = [
   '- 한계 ① 날짜·시각은 모두 UTC다(KST = UTC+9).',
   '- 한계 ② AE는 표본을 쓴다: 이벤트 수는 SUM(_sample_interval) 근사, 사람 수는 표본에 남은 vid만 센 근사(하한)다.',
-  '- 한계 ③ 봇·내부 점검(라이브 캡처, #391 전)·vid 위조가 섞일 수 있다. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.',
+  "- 한계 ③ 내부 점검은 blob7='internal' 행과 tag=qa vid를 뺀다(#391). 표시를 못 단 점검(#391 배포 전·`?ref=qa` 없이 연 실브라우저)·봇·vid 위조는 섞일 수 있다. 게시 전 태그 vid 제외는 #410. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.",
 ]
