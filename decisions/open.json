@@ -16,7 +16,7 @@
       "highRisk": false,
       "reason": "D-1202-18 날짜 때문에 기준을 낮추지 않음 — 비공개 머지 +48h가 12-05 저녁이라 오늘 통과해야 함(#406, #388)",
       "status": "defaulted",
-      "answer": 1,
+      "answer": null,
       "slackTs": "1796242239.344779"
     }
   ]
