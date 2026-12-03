@@ -7,10 +7,12 @@
  * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
+ * 진행 이벤트(#403): fg_daily_start·fg_daily_done·fg_return_*·fg_set_clear_<n> — 규칙은 events.ts. storageKey가 있고(공개) 데일리는 열린 날짜일 때만.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { sendHit } from '@/lib/hit'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
@@ -43,6 +45,7 @@ import {
   type HopPress,
   type Side,
 } from '@/lib/games/fencegarden/garden'
+import { setClearEvent, trackDaily, type FgDailyTrigger } from '@/lib/games/fencegarden/events'
 import { clearGarden, emptyProgress, isOpen, openGarden, parseProgress, progressKey, serializeProgress, type GardenProgress } from '@/lib/games/fencegarden/progress'
 import { B, C, F, GardenBoard, N, cellCx, cellCy, sideMid, type BoardView } from './GardenBoard'
 
@@ -150,7 +153,10 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onSolved = (turns: number): ClearInfo => {
     const r = clearGarden(prog, i, turns)
     commit(r.next)
-    if (storageKey) recordResult(SLUG, { won: true, bucket: Math.min(2, turns - garden.min) })
+    if (storageKey) {
+      recordResult(SLUG, { won: true, bucket: Math.min(2, turns - garden.min) })
+      if (r.prevBest === null) sendHit(SLUG, setClearEvent(garden.no)) // 이 기기에서 처음 깬 판만(판 번호만)
+    }
     return { newBest: r.newBest, prevBest: r.prevBest }
   }
   const onFailed = () => {
@@ -170,6 +176,20 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
   const dailyOpen = isDailyOpen(today)
+  /** 데일리 진행 이벤트 — 판 날짜로 1회(events.ts). 열리기 전 날짜·/tools는 0. */
+  const dailyHit = (date: string, trigger: FgDailyTrigger) => {
+    if (!storageKey || !isDailyOpen(date)) return
+    let events: string[] = []
+    try {
+      events = trackDaily(localStorage, storageKey, date, trigger)
+    } catch {
+      // 저장소 접근 불가 — 중복 방지가 안 되므로 이벤트 0
+    }
+    for (const e of events) sendHit(SLUG, e)
+  }
+  const onDailyStart = () => {
+    if (dailyDate) dailyHit(dailyDate, 'start')
+  }
   const openDaily = () => {
     const date = todayUTC()
     if (!isDailyOpen(date)) return // EPOCH 전 — 다른 판이 #1로 보이지 않게(#333 리뷰 ①·②)
@@ -196,6 +216,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
         saveStreak(streakKey(storageKey), st)
       }
       recordResult(SLUG, { won: true, bucket: Math.min(2, turns - dailyGarden(date).min) })
+      dailyHit(date, 'done')
       return { newBest: prevBest === null || turns < prevBest, prevBest, streak: currentStreak(st, now) }
     }
     return { newBest: prevBest === null || turns < prevBest, prevBest }
@@ -242,6 +263,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           onDone={toPlay}
           onSolved={onDailySolved}
           onFailed={onDailyFailed}
+          onFirstMove={onDailyStart}
           onOver={onDailyOver}
         />
       )}
@@ -414,6 +436,8 @@ type PlayProps = {
   /** 목표에 닿은 수 직후 1번(쓴 턴 수) — 저장하고 '이전 최고'를 돌려준다. */
   onSolved?: (turns: number) => ClearInfo
   onFailed?: () => void
+  /** 이 판의 첫 수(울타리까지 친 1턴) — Restart·Practice again 뒤 첫 수에도 다시 불린다(중복은 events.ts가 막음). */
+  onFirstMove?: () => void
   onPick?: (i: number) => void
   /** 진행 띠 오른쪽(세트 판의 'Today' 버튼). */
   extra?: React.ReactNode
@@ -423,7 +447,7 @@ type PlayProps = {
   onOver?: (over: boolean) => void
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onFirstMove, onPick, extra, daily, onOver }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -542,6 +566,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     const turns = hist.length
     setHist([...hist, next])
     setPending(null)
+    if (turns === 1) onFirstMove?.()
     if (hopGoal(p, next)) setClear(onSolved?.(turns) ?? null)
     else if (turns >= p.turns || legalMoves(p, next).length === 0) onFailed?.()
   }
