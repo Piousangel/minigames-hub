@@ -408,7 +408,7 @@ async function slimeSubmit(request: Request, env: Env, defer: Defer, origin: str
 }
 
 export default {
-  // 하루 1회 cron(트리거는 wrangler.jsonc triggers.crons — 오너 cron 한도 확인 뒤 별도 PR, #431-⑥): 로그인 만료 세션·nonce·미접속 계정 정리. 로그인이 꺼져 있으면 아무것도 하지 않는다.
+  // 하루 1회 cron(wrangler.jsonc triggers.crons, #431-⑥): 로그인 만료 세션·nonce·미접속 계정 정리. 로그인이 꺼져 있으면 아무것도 하지 않는다.
   async scheduled(_controller: unknown, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
     const job = scheduledPrune(env, Date.now())
     if (ctx) ctx.waitUntil(job)

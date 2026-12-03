@@ -484,4 +484,9 @@ describe('cron 정리(#431-⑥)', () => {
     expect(logs.some((l) => /tables missing/.test(l))).toBe(true)
   })
 
+
+  it('wrangler.jsonc에 하루 1회 cron이 있다', () => {
+    const cfg = readFileSync(new URL('../../../wrangler.jsonc', import.meta.url), 'utf8')
+    expect(cfg).toMatch(/"triggers":\s*\{\s*"crons":\s*\["23 18 \* \* \*"\]\s*\}/)
+  })
 })
