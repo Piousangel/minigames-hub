@@ -13,6 +13,8 @@
 //   node scripts/auction-g1-model.mjs --pay winner       → 낙찰자만 지불(봉인 1등가) 대조 — 봇 식은 그대로(all-pay용)
 //   node scripts/auction-g1-model.mjs --config allpay    → v1 A안(all-pay, 7라운드, 친구마다 좋아하는 봉투 ≥1)
 //   node scripts/auction-g1-model.mjs --config winner    → v1 B안(낙찰자만 지불, 6라운드, 시간 70틱 = 35초, 봇 ×1.2)
+//   node scripts/auction-g1-model.mjs --config v4        → v4 현행안(D-1203-18: 봉투 {2,3,3,4,4,4}, 잡음 ±25%, u 0.85, R4·R5 정답 봉투 띠만) — 문서 0~12장. 축 kinds(꽃 종류 수)·bandOnly·bandMid
+//   import { CONFIGS, makeDay, botBid, resolve, marker, ... } — 손 테스트 HTML용(직접 실행할 때만 보고)
 //   node scripts/auction-g1-model.mjs --config v3        → v3 현행안(hold·1틱 0.5초, 6라운드, 마지막 라운드 숨김, 눈금 오차 공개) — 문서 0~11장
 //   축 lastMode('allin'|'hidden'|'timeBonus')·lastLo·finalBonus·bonusW·markerReserve·markerMult·tie('wilt'|'carry'|'underdog')
 //   node scripts/auction-g1-model.mjs --config v2        → v2(A 고정, 6라운드·눈금·1틱 0.25초) — 기본 경로 관례 = 동점 뺀 경로(--path cheap = v0·v1 관례)
@@ -32,19 +34,19 @@
 // - 전략 단독 1위율: Normal 봇 3명 상대, 364일 전수(무작위·사람형은 날마다 고정 시드 20판 = 7,280판).
 
 const SLUG = 'hold-bid'
-const START = process.argv.includes('--start') ? process.argv[process.argv.indexOf('--start') + 1] : '2026-12-21' // 출시 칸부터 364일(--start로 다른 연도 구간)
-const argv = process.argv.slice(2)
+const START = typeof process !== 'undefined' && process.argv && process.argv.includes('--start') ? process.argv[process.argv.indexOf('--start') + 1] : '2026-12-21' // 출시 칸부터 364일(--start로 다른 연도 구간)
+const argv = typeof process !== 'undefined' && process.argv ? process.argv.slice(2) : [] // 브라우저 import(손 테스트 HTML)에서도 동작
 const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d }
 const DAYS = +arg('--days', 364)
 
 export function hashSeed(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) } return h >>> 0 }
 export function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
-const dayStr = (i) => new Date(Date.parse(START + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10)
+export const dayStr = (i) => new Date(Date.parse(START + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10)
 
 // ── 설정 ────────────────────────────────────────────────────────────────
 // prizes: 그날 섞을 상품 다중집합(꽃잎 수). 조건: 최대 < (합 − 최대)/3 → '첫 판 올인'으로 최대 상품을 가져도 남은 꽃잎을
 // 봇 셋이 나누면 누군가 더 많다(동점 소멸이 없을 때. 소멸까지 포함한 실제 값은 '첫 판 올인' 전략 측정으로 확인).
-const CONFIGS = {
+export const CONFIGS = {
   toy: { R: 9, T: 120, prizes: [1, 2, 3, 4, 5, 6, 7, 8, 9], mult: [1.0, 1.15, 1.3], noise: 0, reserve: 0.25, late: 3, taste: 1, chase: 'vsHuman' }, // 회의 모형 식: 사람보다 뒤면 +1틱
   // 채택안 v0(문서 3·7장): 8라운드·꽃잎 2,2,3,3,4,4,5,5·친구마다 좋아하는 꽃(taste 1000 = 사실상 그 꽃에만 시간을 씀)·추격 끔·잡음 ±2틱 + 입찰의 ±20%
   // v1 두 안(문서 7장 비교표): 같은 봇 골격(취향 ×1000·친구마다 좋아하는 봉투 ≥1·비례 잡음 ±20%)
@@ -52,13 +54,15 @@ const CONFIGS = {
   // v2 채택(문서 14장): A(all-pay) 고정, 6라운드 {2,3,4,5,6,6}, 성격 1.15/1.30/1.45, 해시계 눈금, 1틱 0.25초·탭 시작/탭 멈춤
   // v3(문서 0~11장 현행안): 결정(D-1203-13 ②)대로 hold·1틱 0.5초. v2 + 마지막 라운드 숨김(친구 = 쓸 수 있는 시간 × 0.7~1.0). 눈금은 예비·성격 미반영 + 오차 띠 공개
   v3: { R: 6, T: 120, prizes: [2, 3, 4, 5, 6, 6], mult: [1.15, 1.3, 1.45], noise: 2, noiseFrac: 0.2, reserve: 0.25, late: 3, taste: 1000, chase: 0, favMin1: true, pay: 'all', tickSec: 0.5, lastMode: 'hidden', lastLo: 0.7 },
+  // v4(D-1203-18): v3 + 비례 잡음 ±25%·마지막 라운드 u 0.85~1.0·R4·R5 '정답 눈금'은 띠만·봉투 {2,3,3,4,4,4}(합 20, 4 < 5.33 ✓, 1,768개 분포 탐색에서 엄격 정의 중앙 3·3구간 통과)
+  v4: { R: 6, T: 120, prizes: [2, 3, 3, 4, 4, 4], mult: [1.15, 1.3, 1.45], noise: 2, noiseFrac: 0.25, reserve: 0.25, late: 3, taste: 1000, chase: 0, favMin1: true, pay: 'all', tickSec: 0.5, lastMode: 'hidden', lastLo: 0.85, bandOnly: true },
   v2: { R: 6, T: 120, prizes: [2, 3, 4, 5, 6, 6], mult: [1.15, 1.3, 1.45], noise: 2, noiseFrac: 0.2, reserve: 0.25, late: 3, taste: 1000, chase: 0, favMin1: true, pay: 'all', tickSec: 0.25 },
   allpay: { R: 7, T: 120, prizes: [2, 3, 3, 4, 5, 5, 6], mult: [1.0, 1.15, 1.3], noise: 2, noiseFrac: 0.2, reserve: 0.25, late: 3, taste: 1000, chase: 0, favMin1: true, pay: 'all' },
   winner: { R: 6, T: 70, prizes: [2, 3, 4, 5, 6, 6], mult: [1.0, 1.15, 1.3], noise: 2, noiseFrac: 0.2, reserve: 0.25, late: 3, taste: 1000, chase: 0, favMin1: true, pay: 'winner', boost: 1.2 },
   v0: { R: 8, T: 120, prizes: [2, 2, 3, 3, 4, 4, 5, 5], mult: [1.0, 1.15, 1.3], noise: 2, noiseFrac: 0.2, reserve: 0.25, late: 3, taste: 1000, chase: 0 },
 }
 
-function makeDay(cfg, d) {
+export function makeDay(cfg, d) {
   const date = dayStr(d)
   const g = mulberry32(hashSeed(`${date}:${SLUG}`))
   const vals = cfg.prizes.slice()
@@ -69,16 +73,17 @@ function makeDay(cfg, d) {
   const unoise = [...Array(cfg.R)].map(() => [0, 1, 2].map(() => 2 * g() - 1))
   // 꽃 종류(0·1·2): 라운드마다 날짜 시드로. 봇 k는 종류 k를 좋아한다(공개 성격) — taste배로 쳐 준다.
   const F = cfg.friends || 3
-  let kinds = vals.map(() => Math.floor(g() * F))
+  const K = cfg.kinds || F // 꽃 종류 수(kinds 4 = 아무 친구도 좋아하지 않는 꽃 1종)
+  let kinds = vals.map(() => Math.floor(g() * K))
   // favMin1: 친구마다 좋아하는 봉투 ≥1개가 될 때까지 같은 시드 흐름에서 다시 뽑는다(열린 질문 4)
-  for (let tries = 0; cfg.favMin1 && tries < 100 && [...Array(F).keys()].some((k) => !kinds.includes(k)); tries++) kinds = vals.map(() => Math.floor(g() * F))
+  for (let tries = 0; cfg.favMin1 && tries < 100 && [...Array(F).keys()].some((k) => !kinds.includes(k)); tries++) kinds = vals.map(() => Math.floor(g() * K))
   // lastMode 'hidden': 마지막 라운드 친구 입찰 = 쓸 수 있는 시간 × u, u ∈ [lastLo, 1] (날짜 시드) — 마지막 봉투에도 숨은 정보를 남긴다
   const lastU = [0, 1, 2].map(() => (cfg.lastLo ?? 0.6) + (1 - (cfg.lastLo ?? 0.6)) * g())
   return { date, vals, noise, unoise, kinds, lastU }
 }
 
 // 봇 k의 봉인 입찰. 입력 = 라운드 r·자기 남은 틱 t·상품 목록·공개 점수 sc[0..3](sc[0] = 사람) + 잡음. 사람 진행 상태 읽기 0.
-function botBid(cfg, day, k, r, t, sc, useNoise = true) {
+export function botBid(cfg, day, k, r, t, sc, useNoise = true) {
   const { R, T } = cfg
   if (k >= (cfg.friends || 3)) return 0 // friends 2: 셋째 자리는 비어 있음(입찰 0)
   const reserve = r < R - cfg.late ? Math.ceil(T * cfg.reserve) : 0 // 마지막 late 라운드용 예비 ≥25%
@@ -103,10 +108,10 @@ let TIE = arg('--tie', 'wilt')
 const PATH = arg('--path', 'notie') // v2부터 기본 = 동점 뺀 경로(v0·v1 문서 수치는 --path cheap)
 const ARG_PAY = arg('--pay', 'all'); let PAY = ARG_PAY
 const ARG_TIE = TIE
-const applyPay = (cfg) => { PAY = cfg.pay || ARG_PAY; TIE = cfg.tie || ARG_TIE } // 설정별 지불 규칙(cfg.pay가 있으면 우선) // all = all-pay(채택) · winner = 낙찰자만 지불(버린 안 D 대조)
+export const applyPay = (cfg) => { PAY = cfg.pay || ARG_PAY; TIE = cfg.tie || ARG_TIE } // 설정별 지불 규칙(cfg.pay가 있으면 우선) // all = all-pay(채택) · winner = 낙찰자만 지불(버린 안 D 대조)
 // 지불액: all-pay면 낸 만큼, winner면 단독 1위만 낸다
 const paid = (bids, i) => { if (PAY === 'all') return bids[i]; const mx = Math.max(...bids); const ws = bids.filter((x) => x === mx).length; return ws === 1 && bids[i] === mx && mx > 0 ? bids[i] : 0 }
-function resolve(bids, v, sc, last = false) {
+export function resolve(bids, v, sc, last = false) {
   const mx = Math.max(...bids); let ws = bids.flatMap((x, i) => (x === mx ? [i] : []))
   // tie 'underdog': 최고 동점이면 꽃잎이 가장 적은 쪽이 가져감(그것도 같으면 시듦) — 상한(cap)과 함께 쓰는 동점 깨기
   if (TIE === 'underdog' && ws.length > 1 && mx > 0) { const lo = Math.min(...ws.map((i) => sc[i])); ws = ws.filter((i) => sc[i] === lo) }
@@ -114,9 +119,9 @@ function resolve(bids, v, sc, last = false) {
   if (ws.length === 1 && mx > 0) { ns[ws[0]] += pot; ns[4] = 0 } else ns[4] = TIE === 'carry' && !last ? pot : 0
   return { ns, winner: ws.length === 1 && mx > 0 ? ws[0] : -1 }
 }
-const soleFirst = (sc) => sc[0] > Math.max(sc[1], sc[2], sc[3])
+export const soleFirst = (sc) => sc[0] > Math.max(sc[1], sc[2], sc[3])
 // 끝 점수: 꽃잎 + (bank>0이면) 남은 틱 bank개마다 꽃잎 1 — '남은 햇빛도 꽃이 된다'
-const finalSc = (cfg, sc, me, bt) => {
+export const finalSc = (cfg, sc, me, bt) => {
   let out = cfg.bank ? [me, ...bt].map((t, i) => sc[i] + Math.floor(t / cfg.bank)) : sc.slice()
   // lastMode 'timeBonus': 마지막 경매 뒤 '해 질 녘 봉투'(finalBonus 꽃잎)를 남은 시간이 단독 1등인 사람이 가져감(동점이면 시듦) — 기다림 없는 꽃잎 정산
   if (cfg.lastMode === 'timeBonus') { const ts = [me, ...bt]; const mx = Math.max(...ts); if (ts.filter((x) => x === mx).length === 1) { out = out.slice(); out[ts.indexOf(mx)] += cfg.finalBonus } }
@@ -139,7 +144,7 @@ function ceilingDay(cfg, day, fullActions = false) {
   }
   let st = [cfg.hT || cfg.T, [cfg.T, cfg.T, cfg.T], [0, 0, 0, 0, 0]]
   if (!best(0, ...st)) return { winnable: false, states: memo.size }
-  const cls = { forced: 0, any: 0, decisive: 0, partial: 0, any2: 0, dec2: 0 }
+  const cls = { forced: 0, any: 0, decisive: 0, partial: 0, any2: 0, dec2: 0, dec2s: 0 }
   for (let r = 0; r < cfg.R; r++) {
     const { bb, as } = acts(r, ...st)
     const good = as.filter((b) => best(r + 1, ...step(r, ...st, b, bb)))
@@ -149,7 +154,7 @@ function ceilingDay(cfg, day, fullActions = false) {
     else cls.partial++
     // 플레이어 정의(동점 행동 뺌): {쉬기, 이길 만큼} 둘 다 낼 수 있고 둘 다 이기면 any2, 하나만 이기면 dec2
     const top = Math.max(...bb); const pa = [0, top + 1].filter((x) => x <= st[0] && x <= Math.min(cap, capOf(cfg, st[0])))
-    if (pa.length === 2) { const pg = pa.filter((b) => good.includes(b)).length; if (pg === 2) cls.any2++; else if (pg === 1) cls.dec2++ }
+    if (pa.length === 2) { const pg = pa.filter((b) => good.includes(b)).length; if (pg === 2) cls.any2++; else if (pg === 1) { cls.dec2++; if (r < cfg.R - 1) cls.dec2s++ } } // dec2s = 엄격 정의(마지막 라운드 = 지배된 '전부 누르기' 제외, D-1203-18 3)
     // 최선 경로 관례: 기본 = 가장 싼 이기는 행동(동점 포함), --path notie = 동점을 뺀 가장 싼 이기는 행동(사람은 봉인 입찰이라 동점을 노릴 수 없음)
     const pick = PATH === 'notie' ? (good.filter((b) => b !== top || b === 0)[0] ?? good[0]) : good[0]
     st = step(r, ...st, pick, bb)
@@ -175,12 +180,15 @@ function playDay(cfg, day, policy, rng) {
 }
 
 // 눈금: 노리는 친구가 낼 법한 길이 = (그 친구 남은 시간 − 공개된 예비 규칙) × 꽃잎 ÷ 그 친구 남은 좋아하는 꽃잎 (markerReserve면 예비 반영, 끝 정산 봉투가 있으면 그 몫도 뺌)
-const marker = (c) => {
+export const marker = (c) => {
   const { r, day, bt, cfg } = c; const k = day.kinds[r]
   let favLeft = day.vals.slice(r).filter((_, j) => day.kinds[r + j] === k).reduce((a, b) => a + b, 0)
   if (cfg.lastMode === 'timeBonus' && cfg.markerReserve) favLeft += cfg.finalBonus * (cfg.bonusW ?? 1)
   const res = cfg.markerReserve && r < cfg.R - cfg.late ? Math.ceil(cfg.T * cfg.reserve) : 0
   const m = Math.ceil(((Math.max(0, bt[k] - res) * day.vals[r]) / favLeft) * (cfg.markerMult ? cfg.mult[k] : 1)) // markerMult: 공개 성격(느긋·보통·급함) 배수도 반영
+  // bandOnly(D-1203-18 5): R4·R5(예비 없는 라운드, 마지막 라운드 제외)에서 이 봉투가 친구의 마지막 좋아하는 봉투면 눈금 = 친구 남은 시간 전부 = 정답 → 실선을 빼고 띠만 그림. 띠만 보는 사람은 띠 가운데(bandMid)를 본다
+  const lastFav = !day.kinds.slice(r + 1).includes(k)
+  if (cfg.bandOnly && r >= cfg.R - cfg.late && r < cfg.R - 1 && lastFav) return Math.ceil(m * (cfg.bandMid ?? 0.75))
   return cfg.lastMode === 'hidden' && r === cfg.R - 1 ? Math.ceil(m * (1 + (cfg.lastLo ?? 0.6)) / 2) : m // 숨은 마지막 라운드는 기대값(구간 가운데)
 }
 const leftVals = (c) => c.day.vals.slice(c.r).reduce((a, b) => a + b, 0)
@@ -268,16 +276,16 @@ const q = (xs, p) => { const s = xs.slice().sort((a, b) => a - b); return s[Math
 
 function choiceMetrics(cfg, days) {
   const t0 = Date.now(); let win = 0, rounds = 0, states = 0
-  const cls = { forced: 0, any: 0, decisive: 0, partial: 0, any2: 0, dec2: 0 }; const crit = []; const crit2 = []; const anyPerDay = []
+  const cls = { forced: 0, any: 0, decisive: 0, partial: 0, any2: 0, dec2: 0 }; const crit = []; const crit2 = []; const crit2s = []; const anyPerDay = []
   for (let d = 0; d < days; d++) {
     const res = ceilingDay(cfg, makeDay(cfg, d)); states += res.states
     if (!res.winnable) continue
     win++; rounds += cfg.R
     for (const k in cls) cls[k] += res.cls[k]
-    crit.push(res.cls.decisive); crit2.push(res.cls.dec2); anyPerDay.push(res.cls.any)
+    crit.push(res.cls.decisive); crit2.push(res.cls.dec2); crit2s.push(res.cls.dec2s); anyPerDay.push(res.cls.any)
   }
   const hist = {}; for (const x of crit) hist[x] = (hist[x] || 0) + 1
-  return { winnableDays: `${win}/${days}`, anyRate: pct(cls.any, rounds), anyRatePlayer: pct(cls.any2, rounds), decisivePlayerPerDay: { median: q(crit2, 0.5), in3to5: pct(crit2.filter((x) => x >= 3 && x <= 5).length, crit2.length) }, decisiveRate: pct(cls.decisive, rounds), forcedRate: pct(cls.forced, rounds), partialRate: pct(cls.partial, rounds),
+  return { winnableDays: `${win}/${days}`, anyRate: pct(cls.any, rounds), anyRatePlayer: pct(cls.any2, rounds), decisivePlayerPerDay: { median: q(crit2, 0.5), in3to5: pct(crit2.filter((x) => x >= 3 && x <= 5).length, crit2.length) }, decisiveStrictPerDay: { median: q(crit2s, 0.5), in3to5: pct(crit2s.filter((x) => x >= 3 && x <= 5).length, crit2s.length) }, decisiveRate: pct(cls.decisive, rounds), forcedRate: pct(cls.forced, rounds), partialRate: pct(cls.partial, rounds),
     decisivePerDay: { p10: q(crit, 0.1), median: q(crit, 0.5), p90: q(crit, 0.9), min: q(crit, 0), max: q(crit, 1), in3to5: pct(crit.filter((x) => x >= 3 && x <= 5).length, crit.length) }, decisiveHist: hist,
     anyPerDayMedian: q(anyPerDay, 0.5), dpStates: states, ms: Date.now() - t0 }
 }
@@ -305,21 +313,21 @@ function strategyRates(cfg, days) {
 
 function seedDistribution(cfg, days) {
   applyPay(cfg)
-  const mErr = [...Array(cfg.R)].map(() => []); const maxPos = Array(cfg.R).fill(0); const botBotTies = []; const uniqOrders = new Set(); const kindCount = [[], [], []]
+  const mErr = [...Array(cfg.R)].map(() => []); const bandOnlyN = Array(cfg.R).fill(0); const maxPos = Array(cfg.R).fill(0); const botBotTies = []; const uniqOrders = new Set(); const kindCount = [[], [], []]
   for (let d = 0; d < days; d++) {
     const day = makeDay(cfg, d); uniqOrders.add(day.vals.join(',') + '|' + day.kinds.join(''))
     const mxv = Math.max(...day.vals); day.vals.forEach((v, i) => { if (v === mxv) maxPos[i]++ })
     for (let k = 0; k < 3; k++) kindCount[k].push(day.kinds.filter((x) => x === k).length)
     // 사람이 매번 쉬는 판에서 봇끼리 최고 동점이 난 라운드 수(상품 시듦 빈도의 하한 감각)
     let bt = [cfg.T, cfg.T, cfg.T], sc = [0, 0, 0, 0, 0], t = 0
-    for (let r = 0; r < cfg.R; r++) { const bb = [0, 1, 2].map((k) => botBid(cfg, day, k, r, bt[k], sc)); { const m = marker({ r, day, bt, cfg }); if (m > 0) mErr[r].push(bb[day.kinds[r]] / m) } const mx = Math.max(...bb); if (mx > 0 && bb.filter((x) => x === mx).length > 1) t++; const all = [0, ...bb]; sc = resolve(all, day.vals[r], sc, r === cfg.R - 1).ns; bt = bt.map((x, k) => x - paid(all, k + 1)) }
+    for (let r = 0; r < cfg.R; r++) { const bb = [0, 1, 2].map((k) => botBid(cfg, day, k, r, bt[k], sc)); { const m = marker({ r, day, bt, cfg }); if (m > 0) mErr[r].push(bb[day.kinds[r]] / m); const k = day.kinds[r]; if (k < 3 && r >= cfg.R - cfg.late && r < cfg.R - 1 && !day.kinds.slice(r + 1).includes(k)) bandOnlyN[r]++ } const mx = Math.max(...bb); if (mx > 0 && bb.filter((x) => x === mx).length > 1) t++; const all = [0, ...bb]; sc = resolve(all, day.vals[r], sc, r === cfg.R - 1).ns; bt = bt.map((x, k) => x - paid(all, k + 1)) }
     botBotTies.push(t)
   }
   const tieHist = {}; for (const x of botBotTies) tieHist[x] = (tieHist[x] || 0) + 1
   const favHist = {}; for (const xs of kindCount) for (const x of xs) favHist[x] = (favHist[x] || 0) + 1
   // 눈금 오차: 사람이 쉬는 판에서 '노리는 친구 실제 입찰 ÷ 눈금'의 라운드별 p10/중앙/p90
   const markerErr = mErr.map((xs) => [q(xs, 0.1), q(xs, 0.5), q(xs, 0.9)].map((x) => Math.round(x * 100) / 100))
-  return { markerErr, days, firstDate: dayStr(0), lastDate: dayStr(days - 1), distinctDays: uniqOrders.size, maxPrizeRoundHist: maxPos, favPacketsPerFriendHist: favHist, botBotTieRoundsPerDayHist: tieHist }
+  return { markerErr, bandOnlyDays: bandOnlyN, days, firstDate: dayStr(0), lastDate: dayStr(days - 1), distinctDays: uniqOrders.size, maxPrizeRoundHist: maxPos, favPacketsPerFriendHist: favHist, botBotTieRoundsPerDayHist: tieHist }
 }
 
 function guard(cfg) {
@@ -327,7 +335,9 @@ function guard(cfg) {
   return { sum, max: mx, allInBound: `${mx} < ${((sum - mx) / 3).toFixed(2)}`, ok: mx < (sum - mx) / 3 }
 }
 
-if (argv.includes('--verify3')) {
+// node로 직접 실행할 때만 보고를 돈다(손 테스트 HTML이 import할 때는 함수만 씀)
+const IS_MAIN = typeof process !== 'undefined' && process.argv && process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())
+if (!IS_MAIN) { /* import 전용 */ } else if (argv.includes('--verify3')) {
   // 3행동 축소 대조: 전 행동(0..남은 틱) DP와 3행동 DP의 '이길 수 있나'가 날마다 같은가
   // --over '{"hT":70}'처럼 사람 시간을 줄이면 못 이기는 날이 섞여 대조가 의미 있어진다
   const cfg = { ...CONFIGS[arg('--config', 'v0')], ...JSON.parse(arg('--over', '{}')) }; const n = +arg('--verify3', 30); let same = 0, wins = 0; const t0 = Date.now()
@@ -342,7 +352,7 @@ if (argv.includes('--verify3')) {
     const cfg = { ...CONFIGS[arg('--config', 'v0')], ...over }; cfg.R = cfg.prizes.length
     const m = choiceMetrics(cfg, DAYS)
     const st = argv.includes('--full') ? Object.fromEntries(Object.entries(strategyRates(cfg, DAYS)).filter(([k]) => k !== 'ms').flatMap(([k, x]) => [[k, x.soleFirst], ...(x.longestTicks ? [[k + '_lt', x.longestTicks.p90]] : [])])) : undefined
-    console.log(JSON.stringify({ ...over, tie: TIE, st, guard: guard(cfg).ok, winnable: m.winnableDays, anyRate: m.anyRate, anyP: m.anyRatePlayer, decP: m.decisivePlayerPerDay.median, decP35: m.decisivePlayerPerDay.in3to5, decisiveMedian: m.decisivePerDay.median, decisiveP10P90: [m.decisivePerDay.p10, m.decisivePerDay.p90], in3to5: m.decisivePerDay.in3to5, ms: m.ms }))
+    console.log(JSON.stringify({ ...over, tie: TIE, st, guard: guard(cfg).ok, winnable: m.winnableDays, anyRate: m.anyRate, anyP: m.anyRatePlayer, decP: m.decisivePlayerPerDay.median, decP35: m.decisivePlayerPerDay.in3to5, decS: m.decisiveStrictPerDay.median, decS35: m.decisiveStrictPerDay.in3to5, decisiveMedian: m.decisivePerDay.median, decisiveP10P90: [m.decisivePerDay.p10, m.decisivePerDay.p90], in3to5: m.decisivePerDay.in3to5, ms: m.ms }))
   }
 } else {
   const name = arg('--config', 'v0'); const cfg = { ...CONFIGS[name], ...JSON.parse(arg('--over', '{}')) } // --over로 축 하나를 바꿔 전체 보고
