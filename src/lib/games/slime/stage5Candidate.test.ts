@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bouncyAsNormal, deltaL, hintWorks, humanBotRate, iou, pathRaster, playRaw, randomRate, solverSolutions, withoutTerrain } from './measure'
+import { bouncyAsNormal, deltaL, hintWorks, humanBotRate, iou, pathRaster, physics9, playRaw, randomRate, solverSolutions, withoutTerrain } from './measure'
+import { C4_HINT, C4_STEPS } from './stage4Candidate'
 import { waypointsToRaw } from './solver'
 import { C5_BOUNCY_INDEX, C5_HINT, C5_ISLE, STAGE_COLORS } from './stage5Candidate'
 import { J6_HOLLOW, SLIME_STAGES, STAGE_HINTS } from './stages'
@@ -49,14 +50,22 @@ describe('5단계 후보 b-isle — 측정 관문(D-1203-15)', () => {
   it('사람형 봇 σ12·200판 ≥30%(5단계 기준)', () => {
     expect(humanBotRate(st, C5_HINT)).toBeGreaterThanOrEqual(0.3)
   })
-  it('무작위 선 N=6000: 95% 상한 ≤ 현 4단계(s-wall-b) 점추정', () => {
-    const cur4 = randomRate(SLIME_STAGES[3])
-    const c5 = randomRate(st)
-    expect(c5.upper).toBeLessThanOrEqual(cur4.p)
+  it('물리 9조합(g × μ): 모든 조합에서 σ0 성공, 사람형 최소 ≥30%, 변동 ≤15%p(2차 강건화)', () => {
+    const r = physics9(st, C5_HINT)
+    expect(r.sigma0All).toBe(true)
+    expect(r.min).toBeGreaterThanOrEqual(0.3)
+    expect(r.max - r.min).toBeLessThanOrEqual(0.15)
   }, 60_000)
-  it('실루엣 IoU ≤0.3: 3단계(g-wall)·현 4단계(s-wall-b)·6단계(j-hollow)와', () => {
+  it('무작위 선 N=6000: 95% 상한 ≤ 바로 앞 단계(새 4단계 후보 s-steps) 점추정, 그리고 현 4단계(s-wall-b) 점추정', () => {
+    const c5 = randomRate(st)
+    expect(c5.upper).toBeLessThanOrEqual(randomRate(C4_STEPS).p)
+    expect(c5.upper).toBeLessThanOrEqual(randomRate(SLIME_STAGES[3]).p)
+  }, 60_000)
+  it('실루엣 IoU ≤0.3: 3단계(g-wall)·새 4단계 후보·현 4단계(s-wall-b)·6단계(j-hollow)와', () => {
     const me = pathRaster(st, C5_HINT)
-    for (const other of [SLIME_STAGES[2], SLIME_STAGES[3], J6_HOLLOW]) expect(iou(me, pathRaster(other, STAGE_HINTS[other.id])), other.id).toBeLessThanOrEqual(0.3)
+    for (const [stg, h] of [[SLIME_STAGES[2], STAGE_HINTS['g-wall']], [C4_STEPS, C4_HINT], [SLIME_STAGES[3], STAGE_HINTS['s-wall-b']], [J6_HOLLOW, STAGE_HINTS['j-hollow']]] as const) {
+      expect(iou(me, pathRaster(stg, h)), stg.id).toBeLessThanOrEqual(0.3)
+    }
   })
   // 대조 관문: 솔버(CEM) 시드마다 한 it(CI 15초 한도). 표 스크립트는 시드 8개 × pop 600을 돈다
   it.each([1, 2, 3, 4])('튕김판을 일반 지형으로 바꾼 판·지운 판: 솔버 해 0 (시드 %i, pop 600)', (seed) => {
