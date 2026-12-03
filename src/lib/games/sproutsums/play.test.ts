@@ -154,6 +154,10 @@ describe('/tools 날짜 지정(D-1202-19 3)', () => {
     expect(resolveDay('?day=2026-02-31', '2026-12-03', true).date).toBe('2026-12-03')
     expect(resolveDay('?day=2026-12-03', '2026-12-03', true).override).toBe(false)
   })
+  it('공개 뒤 /tools(pastOnly): 미래 날짜 ?day는 무시, 지난 날짜만', () => {
+    expect(resolveDay('?day=2026-12-09', '2026-12-08', true, true)).toEqual({ date: '2026-12-08', override: false, trial: false })
+    expect(resolveDay('?day=2026-12-06', '2026-12-08', true, true)).toEqual({ date: '2026-12-06', override: true, trial: false })
+  })
   it('저장 키는 v1 이름 그대로', () => {
     expect(DAILY_KEY).toBe('sprout-sums:daily:v1')
   })
