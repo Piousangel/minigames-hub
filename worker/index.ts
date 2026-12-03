@@ -27,7 +27,7 @@ import {
 import { isValidGameSlug } from '../src/lib/slug'
 import { RATE_LIMIT_PRUNE_BATCH, rateLimitPruneCutoff, shouldPruneRateLimits } from '../src/lib/rateLimitPrune'
 import { buildPopularSql, createTtlCache, parsePopularRows, type PopularResponse } from '../src/lib/popular'
-import { SUBMIT_MAX_BYTES, dayAcceptable, verifyDay } from '../src/lib/games/slime/verify'
+import { SUBMIT_MAX_BYTES, dayAcceptable, planForSubmit, verifyDay } from '../src/lib/games/slime/verify'
 import { isSameSite, readVisitors, recordVisit, type VisitorsPayload } from '../src/lib/visitors'
 import { handleAuth, loggedInFlag, scheduledPrune } from '../src/lib/auth/handlers'
 import { createJwksCache, fetchGoogleJwks } from '../src/lib/auth/googleToken'
@@ -321,7 +321,8 @@ const SLIME_SLUG = 'slime-slide'
 
 /**
  * POST /api/slime/submit — 말랑 미끄럼길 하루 진행을 서버가 재생해 검증하고(클라 점수 무시) 주간 보드에 (day, player)당 1행으로 올린다.
- * 본문: { v: 2, day: 'YYYY-MM-DD'(현지 날짜), vid?, name, stages: [[{ lines: [[[x2,y2],...]] }, ...], ...] }
+ * 본문: { v: 3, day: 'YYYY-MM-DD'(현지 날짜), vid?, name, ids: [칸별 스테이지 id], stages: [[{ lines: [[[x2,y2],...]] }, ...], ...] }
+ * - v:3 = 날짜 분기 틀(#382) 번들: ids가 그날 판(planForDay)과 다르면 400. v:2 = 그 이전 번들: 기존 풀로 재생해 그대로 받는다(planForSubmit).
  * - day는 UTC−12~+14 어딘가의 오늘(+30분 유예). 주 보드는 제출 시각이 아니라 day의 ISO 주(일요일 밤 제출이 월요일로 새지 않게).
  * - 같은 (day, player)의 재제출은 점수가 오를 때만 기존 scores 행을 갱신(보드 도배 방지). player = vid 해시, 없으면 IP 해시.
  * - slime_daily 표가 아직 없으면(원격 마이그레이션 전) 검증된 점수만 scores에 추가한다(기존 /api/score와 같은 동작, 경고 로그).
@@ -336,8 +337,10 @@ async function slimeSubmit(request: Request, env: Env, defer: Defer, origin: str
     return json({ error: 'bad json' }, 400)
   }
   const day = String(body.day ?? '')
-  if (body.v !== 2 || !dayAcceptable(day, Date.now())) return json({ error: 'bad day' }, 400)
-  const v = verifyDay(day, body.stages)
+  if ((body.v !== 2 && body.v !== 3) || !dayAcceptable(day, Date.now())) return json({ error: 'bad day' }, 400)
+  const pick = planForSubmit(body.v, day, body.ids, body.stages)
+  if (!pick.ok) return json({ error: pick.error }, 400)
+  const v = verifyDay(day, body.stages, pick.plan)
   if (!v.ok) return json({ error: v.error }, 400)
   if (v.total <= 0) return json({ error: 'no score' }, 400)
   const name = safeDisplayName(body.name)

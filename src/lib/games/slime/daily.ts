@@ -1,4 +1,5 @@
 /** 말랑 미끄럼길 일일 구조(순수 로직). 하루 1스테이지, 시도 3회, 최고점 제출, 결과 공유 문구. */
+import { planIds } from './plan'
 import type { Outcome } from './types'
 
 export const DAILY_ATTEMPTS = 3
@@ -151,8 +152,9 @@ export function progressShareText(iso: string, p: DailyProgress, url = ''): stri
 /**
  * 서버 재생 검증 제출 본문(/api/slime/submit). 시도마다 그은 선을 그린 순서대로 보내고, 서버가 다시 시뮬해 점수를 낸다.
  * 선이 없는 옛 시도가 섞여 있으면 null(증거를 못 만든다).
+ * v:3(#382): 보낸 칸 수만큼 그날 판의 스테이지 id(`ids`)를 싣는다 — 서버는 자기 `planForDay(day)`와 다르면 거부한다. 기본값은 같은 함수의 결과.
  */
-export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid: string): Record<string, unknown> | null {
+export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid: string, ids: string[] = planIds(day)): Record<string, unknown> | null {
   let last = -1
   p.forEach((list, i) => {
     if (list.length) last = i
@@ -160,5 +162,5 @@ export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid
   if (last < 0) return null
   const stages = p.slice(0, last + 1).map((list) => list.map((a) => (a.line ? { lines: [a.line] } : null)))
   if (stages.some((l) => l.some((a) => a === null))) return null
-  return { v: 2, day, vid, name, stages }
+  return { v: 3, day, vid, name, ids: ids.slice(0, stages.length), stages }
 }

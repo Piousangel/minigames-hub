@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { OverlayScoreSubmit } from '@/components/game-shell/OverlayScoreSubmit'
 import { ShareButtons } from '@/components/ShareButtons'
 import { SlimeProto } from '@/components/SlimeProto'
@@ -24,7 +24,7 @@ import {
   type Attempt,
   type DailyProgress,
 } from '@/lib/games/slime/daily'
-import { SLIME_STAGES } from '@/lib/games/slime/stages'
+import { PLAN_SIZE, planForDay } from '@/lib/games/slime/plan'
 import { slotName } from '@/lib/games/slime/theme'
 import { SlimeJourney } from '@/components/games/SlimeJourney'
 import { EN } from '@/lib/games/slime/strings'
@@ -33,7 +33,7 @@ import { DailyResultSheet } from '@/components/daily/DailyResultSheet'
 import { recordDoneInBrowser, type DailyResult } from '@/lib/daily/result'
 
 const SLUG = 'slime-slide'
-const TOTAL = SLIME_STAGES.length
+const TOTAL = PLAN_SIZE // 칸 수는 날짜와 무관(plan.ts: 칸 단위 교체만). 그날 어떤 판인지는 planForDay(day)
 type Mode = 'daily' | 'practice'
 const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어가기까지
 /** 하루를 끝낸 착지 뒤 결과 시트까지(#380): SlimeProto 도착 연출(꽃 빛 1.6초·말랑이 통통)을 다 본 뒤에 올린다. */
@@ -108,6 +108,8 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   const [practiceIdx, setPracticeIdx] = useState(0) // 연습 = 해금된 스테이지 중 하나(점수 반영 없음)
   const [daily, setDaily] = useState<DailyResult | null>(null) // 오늘 끝냈으면 결과(시트·완료 기록)
   const [sheetOpen, setSheetOpen] = useState(false)
+  // 그날 판(#382): 서버 검증과 같은 planForDay(day). 날짜가 바뀌면(탭을 연 채 자정) 판도 같이 바뀐다
+  const plan = useMemo(() => planForDay(day ?? ''), [day])
   const finishedNow = useRef(false) // 이번 방문에 마지막 시도로 하루를 끝냈다(그때만 시트를 자동으로 올린다)
 
   useEffect(() => {
@@ -211,7 +213,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
     score: total,
     key: `${SLUG}:${day}`,
     request: (name: string) => {
-      const body = slimeSubmitBody(day, progress, name, visitorId())
+      const body = slimeSubmitBody(day, progress, name, visitorId(), plan.map((s) => s.id))
       return body ? { url: '/api/slime/submit', body } : null
     },
   }
@@ -255,12 +257,13 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         )}
       </div>
 
-      {mode === 'daily' && <SlimeJourney states={SLIME_STAGES.map((_, i) => stageState(seen, i))} current={view} names={SLIME_STAGES.map((_, i) => slotName(i))} />}
+      {mode === 'daily' && <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((_, i) => slotName(i))} />}
 
       <SlimeProto
-        key={mode === 'daily' ? `daily-${view}` : `practice-${practiceIdx}`}
+        key={mode === 'daily' ? `daily-${day}-${view}` : `practice-${day}-${practiceIdx}`}
         text={EN}
         slug={SLUG}
+        plan={plan}
         fixedStage={mode === 'daily' ? view : practiceIdx}
         attemptsLocked={locked}
         onAttempt={onAttempt}
