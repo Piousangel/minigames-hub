@@ -164,6 +164,19 @@ describe('내부 점검 제외 (#391)', () => {
     expect(excludeVids([{ vid: 'v-1', n: 1 }], qa)).toHaveLength(1)
   })
 
+  it("저장소 막힌 브라우저의 공용 vid 'anon'은 qa로 와도 빼지 않는다 — 실방문자 anon 전부가 7일간 빠지면 안 된다", () => {
+    const qa = qaVids([
+      { tag: 'qa', vid: 'anon', n: 1 },
+      { tag: 'qa', vid: 'v-qa', n: 1 },
+    ])
+    expect([...qa]).toEqual(['v-qa'])
+    const cross = [
+      { slug: 'snake', event: 'win', vid: 'anon', n: 4 },
+      { slug: 'snake', event: 'win', vid: 'v-qa', n: 2 },
+    ]
+    expect(crossTab(excludeVids(cross, qa))[0]).toMatchObject({ slug: 'snake', win: 4 })
+  })
+
   it("SQL 조건은 blob7='internal'만 뺀다(옛 행의 빈 blob7은 남김)", () => {
     expect(INTERNAL_FILTER).toBe("blob7 != 'internal'")
   })

@@ -24,10 +24,13 @@ export const INTERNAL_FILTER = "blob7 != 'internal'"
 /** 라이브 점검 태그(D-1203-07 4: 점검은 `?ref=qa`). */
 export const QA_TAG = 'qa'
 
-/** tag=qa를 한 번이라도 가진 vid(행: tag, vid). 빈 vid는 넣지 않는다. */
+/**
+ * tag=qa를 한 번이라도 가진 vid(행: tag, vid). 빈 vid와 'anon'(저장소 막힌 브라우저 공용 값, hit.ts visitorId)은 넣지 않는다 —
+ * anon을 넣으면 저장소 막힌 실방문자 전부가 7일간 빠진다. 그런 점검 행은 blob7='internal'로 이미 빠진다.
+ */
 export function qaVids(rows) {
   const s = new Set()
-  for (const r of rows) if (r.tag === QA_TAG && r.vid) s.add(String(r.vid))
+  for (const r of rows) if (r.tag === QA_TAG && r.vid && r.vid !== 'anon') s.add(String(r.vid))
   return s
 }
 
