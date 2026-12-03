@@ -1,5 +1,5 @@
 /** 말랑 미끄럼길 일일 구조(순수 로직). 하루 1스테이지, 시도 3회, 최고점 제출, 결과 공유 문구. */
-import { planIds } from './plan'
+import { LEGACY_V2_PLAN, planIds } from './plan'
 import type { Outcome } from './types'
 
 export const DAILY_ATTEMPTS = 3
@@ -20,6 +20,8 @@ export interface Attempt {
   hint: boolean // 추천 길을 본 뒤의 시도인가(공유·순위에서 구분)
   /** 그은 선(좌표×2 정수 [x2,y2][]). 다음 스테이지의 고스트와 서버 재생 입력에 쓴다. 구 데이터에는 없다. */
   line?: number[][]
+  /** 이 시도를 한 판의 스테이지 id(#382). 분기 틀 이전 번들이 쓴 시도에는 없다 = 기존 판(`LEGACY_V2_PLAN`) 그 칸. */
+  sid?: string
 }
 
 /** 점수 = 별 × 100 + 남긴 잉크 %(0~100). 도착하지 못하면 0. */
@@ -82,10 +84,12 @@ function storedCells(raw: string | null): Attempt[][] | null {
  * - **긴 배열은 앞 total칸만** 읽는다(#298 — 풀에서 끝 단계만 빼는 부분 되돌리기에도 앞 단계 기록이 남는다).
  * 풀은 끝에만 늘거나 줄므로 앞 칸의 의미는 바뀌지 않는다. 깨진 값·빈 배열·배열 아닌 값은 빈 진행. 칸마다 시도는 DAILY_ATTEMPTS개까지.
  */
-export function parseProgress(raw: string | null, total: number): DailyProgress {
+export function parseProgress(raw: string | null, total: number, ids?: string[]): DailyProgress {
   const v = storedCells(raw)
   if (!v) return emptyProgress(total)
-  const p = v.slice(0, total).map((l) => l.slice(0, DAILY_ATTEMPTS))
+  // 판 id를 주면(#382): 그 칸의 판과 다른 판에서 한 시도는 버린다. sid 없는 시도 = 기존 판 칸(옛 탭이 교체일에 남긴 값). 교체 칸이 없으면 아무것도 안 버린다
+  const sameStage = (a: Attempt, i: number) => !ids || ids[i] === undefined || (a.sid ?? LEGACY_V2_PLAN[i]?.id) === ids[i]
+  const p = v.slice(0, total).map((l, i) => l.filter((a) => sameStage(a, i)).slice(0, DAILY_ATTEMPTS))
   while (p.length < total) p.push([])
   return p
 }

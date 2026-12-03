@@ -100,9 +100,17 @@ describe('planForSubmit — 서버가 어느 판으로 재생하는가', () => {
     expect(planForSubmit(1, '2026-12-14', ['fake-1'], st, dayPlan)).toEqual({ ok: false, error: 'bad version' })
     expect(planForSubmit('3', '2026-12-14', ['fake-1'], st, dayPlan)).toEqual({ ok: false, error: 'bad version' })
   })
-  it('v:2 — 옛 번들은 교체일에도 기존 판으로 재생한다(정직한 옛 선이 실패로 바뀌지 않게)', () => {
-    const r = planForSubmit(2, '2026-12-14', undefined, [[]], dayPlan)
-    expect(r.ok && r.plan).toBe(LEGACY_V2_PLAN)
+  it('v:2 — 그날 판이 기존 판과 같을 때(교체 전날)만 기존 판으로 받고, 교체일에는 거부(v:2로 낮춰 ids 검사를 우회하지 못하게, 리뷰 ①)', () => {
+    const before = planForSubmit(2, '2026-12-13', undefined, [[]], dayPlan)
+    expect(before.ok && before.plan).toBe(LEGACY_V2_PLAN)
+    expect(planForSubmit(2, '2026-12-14', undefined, [[]], dayPlan)).toEqual({ ok: false, error: 'stale client' })
+    expect(planForSubmit(2, '2026-12-14', ['fake-1'], [[]], dayPlan)).toEqual({ ok: false, error: 'stale client' }) // ids를 같이 보내도 같다
+    // 되돌린 뒤(END 이후)는 다시 기존 판이라 받는다
+    const ended: Cutover[] = [{ start: '2026-12-14', end: '2026-12-20', swaps: [{ slot: 0, stage: FAKE1 }] }]
+    const back = planForSubmit(2, '2026-12-20', undefined, [[]], (d) => planWith(d, SLIME_STAGES, ended))
+    expect(back.ok).toBe(true)
+    // 지금 실제 표(교체 칸 없음)에서는 어느 날이든 v:2를 받는다
+    expect(planForSubmit(2, '2026-12-14', undefined, [[]]).ok).toBe(true)
   })
   it('UTC±14 경계: 같은 순간에 +14는 교체 당일, −12는 전날 — 둘 다 받고 각자 자기 판으로 재생', () => {
     const now1 = Date.parse('2026-12-13T10:30:00Z') // UTC+14에서는 12-14 00:30
@@ -148,6 +156,30 @@ describe('저장 호환(#382): 교체 전날·당일 — 키·칸 수 그대로,
     const ids = (d: string) => planWith(d, SLIME_STAGES, t).map((s) => s.id)
     expect(slimeSubmitBody('2026-12-13', p, 'n', 'v', ids('2026-12-13'))!.ids).toEqual(['g-slide', 'c-meadow', 'g-wall', 's-wall-b'])
     expect(slimeSubmitBody('2026-12-14', p, 'n', 'v', ids('2026-12-14'))!.ids).toEqual(['g-slide', 'c-meadow', 'g-wall', 'fake-4'])
+  })
+})
+
+describe('저장값 칸 해석(#382 리뷰 ① 권장): 옛 탭이 교체일에 기존 판으로 남긴 칸은 새 판 칸으로 읽지 않는다', () => {
+  const t = fakeTable(null)
+  const ids = (d: string) => planWith(d, SLIME_STAGES, t).map((s) => s.id)
+  const win = { outcome: 'nest' as const, stars: 3, score: 300, hint: false }
+  const fell = { outcome: 'fell' as const, stars: 0, score: 0, hint: false }
+  // 옛 번들(sid 없음)이 12-14에 1~4칸을 쓴 값: 4칸(slot 3)은 기존 s-wall-b에서 한 시도
+  const OLD_TAB = JSON.stringify([[win], [win], [win], [fell, fell], []])
+  it('sid 없는 시도 = 기존 판 칸. 교체일에는 바뀐 칸(3)만 비우고 나머지는 그대로', () => {
+    const p = parseProgress(OLD_TAB, PLAN_SIZE, ids('2026-12-14'))
+    expect(p.slice(0, 3)).toEqual([[win], [win], [win]])
+    expect(p[3]).toEqual([])
+    expect(p).toHaveLength(6)
+  })
+  it('교체 전날·판 id를 안 넘기면 예전과 같은 값(바이트 같음)', () => {
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, ids('2026-12-13'))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE))
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds('2026-12-14'))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE)) // 지금 실제 표
+  })
+  it('새 번들이 쓴 시도(sid = 그 칸의 판 id)는 그 판일 때만 읽는다', () => {
+    const NEW_TAB = JSON.stringify([[{ ...win, sid: 'g-slide' }], [{ ...win, sid: 'c-meadow' }], [{ ...win, sid: 'g-wall' }], [{ ...fell, sid: 'fake-4' }]])
+    expect(parseProgress(NEW_TAB, PLAN_SIZE, ids('2026-12-14'))[3]).toEqual([{ ...fell, sid: 'fake-4' }])
+    expect(parseProgress(NEW_TAB, PLAN_SIZE, ids('2026-12-13'))[3]).toEqual([])
   })
 })
 

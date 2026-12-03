@@ -47,7 +47,7 @@ function loadProgress(iso: string): DailyProgress {
   } catch {
     /* 저장소를 못 쓰면 새로 시작 */
   }
-  return parseProgress(raw, TOTAL) // 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
+  return parseProgress(raw, TOTAL, planForDay(iso).map((s) => s.id)) // 다른 판에서 한 칸 시도는 버린다(#382, 옛 탭이 교체일에 남긴 값). 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
 }
 function saveProgress(iso: string, p: DailyProgress) {
   try {
@@ -144,7 +144,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
       if (mode !== 'daily' || !day) return
       setSettled(false)
       setProgress((prev) => {
-        const next = recordAttempt(prev, view, { outcome: a.outcome, stars: a.stars, score: a.score, hint: a.hint, line: a.line })
+        const next = recordAttempt(prev, view, { outcome: a.outcome, stars: a.stars, score: a.score, hint: a.hint, line: a.line, sid: plan[view]?.id }) // sid = 이 칸의 그날 판 id(#382)
         if (next !== prev) {
           saveProgress(day, next)
           fireVisit(day, 'start')
@@ -156,7 +156,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         return next
       })
     },
-    [mode, day, view],
+    [mode, day, view, plan],
   )
 
   // 깨면 3.2초 뒤 열린 다음 스테이지로 자동 이동

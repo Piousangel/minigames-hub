@@ -53,11 +53,16 @@ export { planForDay }
 /**
  * 제출 본문이 어느 판을 보고 그었는가(#382).
  * - v:3: `ids`(제출한 칸 수만큼의 스테이지 id)가 그날 판 앞부분과 하나라도 다르면 거부('stale plan') — 교체일 전후에 연 탭이 다른 판의 선을 보내는 경우.
- * - v:2: 분기 틀 이전 번들. 그 번들은 항상 기존 풀을 그렸으므로 `LEGACY_V2_PLAN`으로 재생한다(교체일에도 수용, 날짜 구간과 무관).
+ * - v:2: 분기 틀 이전 번들(항상 기존 풀을 그렸다). 그날 판이 기존 판과 같을 때만 `LEGACY_V2_PLAN`으로 재생하고, 교체 칸이 있는 날은 거부('stale client').
  * - 그 밖의 v: 거부. `dayPlan`은 테스트가 가짜 교체 표를 넣는 자리.
  */
 export function planForSubmit(v: unknown, day: string, ids: unknown, stagesRaw: unknown, dayPlan: (day: string) => Stage[] = planForDay): { ok: true; plan: Stage[] } | { ok: false; error: string } {
-  if (v === 2) return { ok: true, plan: LEGACY_V2_PLAN }
+  if (v === 2) {
+    // 옛 번들은 기존 판만 그린다 → 그날 판이 기존 판과 같을 때만 받는다. 교체 칸이 있는 날 v:2로 낮춰 ids 검사를 우회하지 못하게(#442 리뷰 ①).
+    // 비용: 교체 전 번들을 새로고침 없이 교체일까지 열어 둔 탭의 제출만 400(새로고침하면 회복).
+    const p = dayPlan(day)
+    return p.length === LEGACY_V2_PLAN.length && p.every((s, i) => s.id === LEGACY_V2_PLAN[i].id) ? { ok: true, plan: LEGACY_V2_PLAN } : { ok: false, error: 'stale client' }
+  }
   if (v !== 3) return { ok: false, error: 'bad version' }
   const plan = dayPlan(day)
   const n = Array.isArray(stagesRaw) ? stagesRaw.length : -1

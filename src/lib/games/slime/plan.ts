@@ -58,7 +58,7 @@ export const planForDay = (day: string): Stage[] => planWith(day, SLIME_STAGES, 
 export const planIds = (day: string): string[] => planForDay(day).map((s) => s.id)
 
 /**
- * 제출 v:2(분기 틀 이전 번들)가 본 판. 옛 번들은 `planForDay`를 모르고 항상 `SLIME_STAGES`를 그렸으므로, 교체일에도 그 판으로 재생한다
- * (선이 그 판에서 그어졌으니 다른 판으로 재생하면 정직한 기록이 실패로 바뀐다). 옛 탭은 새로고침하면 새 번들로 바뀐다.
+ * 분기 틀 이전 번들이 본 판(항상 `SLIME_STAGES`). 제출 v:2는 그날 판이 이것과 같을 때만 이 판으로 재생한다(verify.ts planForSubmit).
+ * 저장값의 `sid` 없는 시도도 이 판의 칸으로 본다(daily.ts parseProgress).
  */
 export const LEGACY_V2_PLAN: Stage[] = SLIME_STAGES
