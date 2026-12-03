@@ -104,6 +104,9 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const [best, setBest] = useState(0)
   // 출시 게이트(dailyAccess): 클라이언트에서만 정해 SSR·출시 전 화면엔 Daily 흔적이 없다.
   const [showToggle, setShowToggle] = useState(false)
+  // 출시 전 미리보기(?daily=preview)는 체험 판: 기록·이벤트·공유·#번호 0(리뷰 ① 지적 1). 출시일부터 true.
+  const [canRecord, setCanRecord] = useState(false)
+  const canRecordRef = useRef(false)
   const [mode, setMode] = useState<Mode>('classic')
   const modeRef = useRef<Mode>('classic')
   // 이 판 전용 rng(엔진 호출에만 넘긴다 — 효과음·연출과 나눠 쓰지 않는다). Classic은 Math.random.
@@ -187,6 +190,8 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     const access = dailyAccess(window.location.search, todayUTC())
     setShowToggle(access.toggle)
+    canRecordRef.current = access.record
+    setCanRecord(access.record)
     if (access.startDaily) {
       modeRef.current = 'daily'
       setMode('daily')
@@ -264,7 +269,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (running && state && modeRef.current === 'daily' && !dailyStartedRef.current) {
       dailyStartedRef.current = true
-      sendHit(DAILY_SLUG, DAILY_EVENTS.start)
+      if (canRecordRef.current) sendHit(DAILY_SLUG, DAILY_EVENTS.start)
     }
   }, [running, state])
 
@@ -273,6 +278,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
     const s = stateRef.current
     if (!over || !s || modeRef.current !== 'daily' || dailyDoneRef.current || !dailyDateRef.current) return
     dailyDoneRef.current = true
+    if (!canRecordRef.current) return // 출시 전 미리보기: garden: 키·이벤트·결과 시트 0
     setDaily(
       recordDoneInBrowser({
         slug: DAILY_SLUG,
@@ -373,7 +379,8 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   )
   const dailyLine = (
     <span data-testid="tetris-daily-line">
-      <span className="font-semibold text-fg">{DAILY_LABEL}</span> · Daily #{dailyNumber(dailyDay)} · same pieces for everyone
+      <span className="font-semibold text-fg">{DAILY_LABEL}</span> ·{' '}
+      {canRecord ? `Daily #${dailyNumber(dailyDay)} · same pieces for everyone` : 'Preview · not saved'}
     </span>
   )
 
@@ -381,7 +388,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   // 좁은 폰에서 헤더가 2~4줄로 접혀 조작 버튼이 첫 화면 밖으로 밀리고, 자릿수가 늘 때마다 판이 내려갔다(#253).
   const stats = [{ label: 'Score', value: state?.score ?? 0, testId: 'score', float: true }]
   const sideStats = [
-    isDaily ? { label: 'Daily #', value: dailyNumber(dailyDay) } : { label: 'Best', value: best },
+    isDaily && canRecord ? { label: 'Daily #', value: dailyNumber(dailyDay) } : isDaily ? { label: 'Preview', value: '–' } : { label: 'Best', value: best },
     { label: 'Lines', value: state?.lines ?? 0 },
     { label: 'Level', value: level },
   ]
@@ -514,7 +521,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
               <GameOverlay
                 show={state.over}
                 variant={isDaily ? 'win' : newBest ? 'win' : 'lose'}
-                title={isDaily ? `Daily #${dailyNumber(dailyDay)} done` : newBest ? 'New best!' : 'Game over'}
+                title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : newBest ? 'New best!' : 'Game over'}
                 testId="game-over"
                 compact
               >
@@ -561,7 +568,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
         <div className="flex w-20 shrink-0 flex-col gap-2">
           <div className="tetris-side rounded-lg p-1.5">
             <p className="mb-1 text-center text-xs font-bold">Next</p>
-            <div className="isolate grid grid-cols-4 gap-px" style={{ width: 64 }} data-testid="tetris-next">
+            <div className="isolate grid grid-cols-4 gap-px" style={{ width: 64 }} data-testid="tetris-next" data-piece={state.next}>
               {preview.map((v, i) => (
                 <div
                   key={i}

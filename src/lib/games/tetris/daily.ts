@@ -87,14 +87,21 @@ export function dailyShareText(date: string, lines: number, score: number, strea
  * - 출시일 이후: 토글 보임, `?daily=1`(Play next 링크)이면 Daily로 연다.
  * - `?daily=preview`(내부 미리보기: e2e·써 보기): 날짜와 무관하게 토글 보이고 Daily로 연다.
  */
-export function dailyAccess(search: string, today: string): { toggle: boolean; startDaily: boolean } {
+export type DailyAccess = {
+  toggle: boolean
+  startDaily: boolean
+  /** 기록·이벤트·공유를 남겨도 되나 = 출시일(UTC)이 지났나. 출시 전 미리보기는 체험 판(garden: 키 0·sendHit 0·#번호 0). */
+  record: boolean
+}
+
+export function dailyAccess(search: string, today: string): DailyAccess {
   let q = ''
   try {
     q = new URLSearchParams(search).get('daily') ?? ''
   } catch {
     q = ''
   }
-  if (q === 'preview') return { toggle: true, startDaily: true }
   const open = dailyOpen(today)
-  return { toggle: open, startDaily: open && q === '1' }
+  if (q === 'preview') return { toggle: true, startDaily: true, record: open }
+  return { toggle: open, startDaily: open && q === '1', record: open }
 }

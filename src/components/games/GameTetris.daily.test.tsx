@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { GameTetris } from './GameTetris'
+import { sendHit } from '@/lib/hit'
 
 // #422 Falling Blocks Daily — 오답 검사: 출시 전엔 Daily 흔적 0, 미리보기 링크만 예외,
 // Daily 판은 best:tetris를 읽지도 쓰지도 않고(Classic 최고점 불변) 공용 완료 키만 남긴다. 같은 날짜면 같은 판.
@@ -84,5 +85,48 @@ describe('Falling Blocks Daily(#422)', () => {
       return out
     }
     expect(run()).toBe(run())
+  })
+
+  it('오답 검사(리뷰 ① 지적 1): 출시 전 ?daily=preview는 체험 판 — 끝까지 해도 garden: 키 0·sendHit 0·#번호 0', () => {
+    at('2026-12-01', '?daily=preview')
+    vi.mocked(sendHit).mockClear()
+    render(<GameTetris storageKey="best:tetris" />)
+    expect(screen.getByTestId('tetris-daily-line').textContent).toContain('Preview')
+    expect(document.body.textContent).not.toMatch(/Daily #\d/)
+    playToEnd()
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    act(() => void vi.advanceTimersByTime(2000))
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('garden:'))).toEqual([])
+    expect(sendHit).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('open-result-sheet')).toBeNull()
+  })
+
+  it('오답 검사(리뷰 ① 지적 2): 같은 날, 회전·좌우 입력을 섞어도 컴포넌트가 받는 조각 순서가 같다', () => {
+    /** 판을 하드 드롭으로 진행하며 Next 미리보기 조각을 모은다. messy면 드롭 전마다 회전·좌우를 섞는다. */
+    const order = (messy: boolean) => {
+      at('2026-12-20', '?daily=preview')
+      const r = render(<GameTetris storageKey="best:tetris" />)
+      const seq: string[] = []
+      const read = () => screen.getByTestId('tetris-next').getAttribute('data-piece') ?? ''
+      key(' ')
+      seq.push(read())
+      for (let i = 0; i < 30 && !screen.queryByTestId('game-over'); i++) {
+        if (messy) {
+          act(() => void key('ArrowUp'))
+          act(() => void key(i % 2 ? 'ArrowLeft' : 'ArrowRight'))
+          act(() => void key('ArrowUp'))
+          act(() => void key('ArrowDown'))
+        }
+        act(() => void key(' '))
+        seq.push(read())
+      }
+      r.unmount()
+      return seq
+    }
+    const a = order(false)
+    const b = order(true)
+    const n = Math.min(a.length, b.length)
+    expect(n).toBeGreaterThanOrEqual(8)
+    expect(b.slice(0, n)).toEqual(a.slice(0, n))
   })
 })
