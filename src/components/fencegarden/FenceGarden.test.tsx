@@ -334,6 +334,56 @@ describe('FenceGarden 오늘의 정원', () => {
   })
 })
 
+// #333 리뷰 ①·②: EPOCH(UTC 12-10) 이전에는 데일리가 열리지 않는다 — Sprout Sums isDailyOpen과 같은 규칙.
+describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
+  const EPOCH = '2026-12-10'
+  const returning = () => localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  it('오답 검사: 2026-12-09T15:07Z(= 12-10 00:07 KST) — Today를 눌러도 판이 열리지 않고(다른 판이 Daily garden #1로 안 보임) 기록·연속·승수 0, UTC 자정 뒤 진짜 #1', () => {
+    vi.setSystemTime(new Date('2026-12-09T15:07:00Z'))
+    returning()
+    const before = { ...localStorage }
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    expect(screen.queryByTestId('fg-daily')).toBeNull()
+    expect(screen.queryByText(/Daily garden #/)).toBeNull()
+    const chip = screen.getByTestId('fg-today')
+    expect(chip.getAttribute('data-open')).toBe('false')
+    expect(chip.textContent).toBe('Opens in 8h 53m')
+    expect(chip.getAttribute('aria-label')).toBe('Daily garden opens Dec 10 at 00:00 UTC — in 8h 53m.')
+    expect(localStorage.getItem(dailyKey(KEY))).toBeNull()
+    expect(localStorage.getItem(streakKey(KEY))).toBeNull()
+    expect({ ...localStorage }).toEqual(before) // 승수(stats:fence-garden) 포함 저장 0
+    // UTC 12-10 00:00이 지나면 열리고, 판은 EPOCH 판 = #1
+    act(() => {
+      vi.advanceTimersByTime(9 * 3_600_000)
+    })
+    expect(screen.getByTestId('fg-today').getAttribute('data-open')).toBe('true')
+    fireEvent.click(screen.getByTestId('fg-today'))
+    const p = dailyPuzzle(EPOCH)
+    const board = screen.getByRole('img', { name: 'Daily garden #1 board' })
+    expect(Number(board.querySelector('[data-mallang]')!.getAttribute('data-mallang'))).toBe(p.start)
+    expect(nums(board, 'data-flower')).toEqual(p.flowers)
+  })
+
+  it('더 이른 날(12-03)은 여는 날만(Opens Dec 10)', () => {
+    vi.setSystemTime(new Date('2026-12-03T12:00:00Z'))
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-daily')).toBeNull()
+    expect(screen.getByTestId('fg-today').textContent).toBe('Opens Dec 10')
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+  })
+})
+
 // #439(D-1203-14): 홍보 링크 `?daily=1` 착지 — 처음 온 사람도 튜토리얼 뒤 오늘의 정원, 재방문자는 바로. EPOCH 전·쿼리 없음·/tools는 그대로 세트.
 describe('FenceGarden ?daily=1 착지 (#439)', () => {
   const at = (iso: string, search: string) => {

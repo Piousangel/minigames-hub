@@ -40,6 +40,16 @@ export function daysSinceEpoch(date: string): number {
   return d === null ? 0 : d - dayNumber(DAILY_EPOCH)!
 }
 
+/**
+ * EPOCH 이전 가드(#333 리뷰 ①·②, Sprout Sums `isDailyOpen`과 같은 규칙): 슬롯은 ANCHOR(12-07)부터 세므로 EPOCH 전 날짜도 판이 있고,
+ * 번호는 1로 묶여 12-09 이전에 열면 다른 판이 'Daily garden #1'로 보이고 연속이 출시 전 날짜로 쌓인다. 날짜는 UTC라 12-10 09:17 KST 머지 전에도
+ * 한국 12-10 00:00~08:59는 아직 UTC 12-09다. 그래서 EPOCH 이전(과 잘못된 날짜)은 '아직 안 열림' — 화면은 데일리 진입을 막고(여는 날·남은 시간),
+ * 기록·연속·승수를 쓰지 않는다. 번호는 EPOCH = #1 그대로.
+ */
+export function isDailyOpen(date: string): boolean {
+  return dayNumber(date) !== null && daysSinceEpoch(date) >= 0
+}
+
 /** 그날의 풀 슬롯(0..363) = DAILY_ANCHOR부터 지난 일수 mod 364. 음수 일수도 양의 나머지로. 잘못된 날짜는 EPOCH의 슬롯. */
 export function dailyIndex(date: string): number {
   const n = DAILY_SEEDS.length
@@ -69,8 +79,9 @@ export function dailyPuzzle(date: string): HopPuzzle {
 
 export const DAILY_KEY_SUFFIX = 'daily'
 export const STREAK_KEY_SUFFIX = 'streak'
-export const dailyKey = (storageKey: string) => `${storageKey}:${DAILY_KEY_SUFFIX}`
-export const streakKey = (storageKey: string) => `${storageKey}:${STREAK_KEY_SUFFIX}`
+// 접미사를 글자 그대로 적는다 — 동기화 규칙표 검사(mergeRules.test, #418)가 소스의 키 템플릿을 읽어 등록 여부를 본다(값은 위 상수와 같음).
+export const dailyKey = (storageKey: string) => `${storageKey}:daily`
+export const streakKey = (storageKey: string) => `${storageKey}:streak`
 
 export interface DailyRecord {
   date: string
