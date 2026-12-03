@@ -60,3 +60,27 @@ CREATE TABLE IF NOT EXISTS visit_seen (
   h TEXT NOT NULL,
   PRIMARY KEY (day, h)
 );
+
+-- 구글 로그인 계정·세션·동기화 — db/migrations/0003_accounts.sql과 같다(#418).
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  sub TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_users_last_seen ON users (last_seen_at);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions (expires_at);
+CREATE TABLE IF NOT EXISTS sync_docs (
+  user_id TEXT PRIMARY KEY,
+  version INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
