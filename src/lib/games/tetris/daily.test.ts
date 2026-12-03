@@ -112,6 +112,32 @@ function place(s: TetrisState, rot: number, targetCol: number, rng: Rng): Placem
   return { s: hardDrop(t, rng), landRow: p.row + p.matrix.length }
 }
 
+/**
+ * 회전 r번 뒤 좌우로 갈 수 있는 열(-2..9)과 그 상태를 열 오름차순으로. place(s, r, col)과 같은 결과다 — place는 스폰 열에서
+ * 목표 열까지 한 칸씩 같은 방향으로 밀고 막히면 null이므로, 스폰에서 왼쪽·오른쪽으로 막힐 때까지 한 번씩 훑으면 같은 상태를
+ * 같은 경로로 얻는다. 열마다 회전·이동을 처음부터 다시 하던 비용(회전당 이동 최대 ~70번 → ~12번)만 줄인다(공정성 검사 속도, 판정 불변).
+ */
+function reachable(s: TetrisState, rot: number): { col: number; t: TetrisState }[] {
+  let t0 = s
+  for (let i = 0; i < rot; i++) t0 = rotate(t0, 1)
+  if (!t0.active) return []
+  const out: { col: number; t: TetrisState }[] = []
+  const c0 = t0.active.col
+  if (c0 >= -2 && c0 < 10) out.push({ col: c0, t: t0 })
+  for (const step of [-1, 1]) {
+    let t = t0
+    for (;;) {
+      const m = moveHorizontal(t, step)
+      if (m.active!.col === t.active!.col) break
+      t = m
+      const col = t.active!.col
+      if (col < -2 || col >= 10) break
+      out.push({ col, t })
+    }
+  }
+  return out.sort((a, b) => a.col - b.col)
+}
+
 /** 탐색용 rng — 판 rng를 건드리지 않는다(후보 평가 때 가방이 비어도 판 순서가 밀리지 않게). */
 const probeRng: Rng = () => 0
 
@@ -147,11 +173,10 @@ function greedyRun(date: string, maxPieces: number): { lines: number; seq: Piece
   for (let n = 0; n < maxPieces && !s.over; n++) {
     let pick: { rot: number; col: number; key: number } | null = null
     for (let rot = 0; rot < 4; rot++) {
-      for (let col = -2; col < 10; col++) {
-        const probe = place(s, rot, col, probeRng)
-        if (!probe) continue
-        const f = features(probe.s.board)
-        const key = 0.76 * (probe.s.lines - s.lines) - 0.51 * f.height - 0.36 * f.holes - 0.18 * f.bump
+      for (const { col, t } of reachable(s, rot)) {
+        const probe = hardDrop(t, probeRng)
+        const f = features(probe.board)
+        const key = 0.76 * (probe.lines - s.lines) - 0.51 * f.height - 0.36 * f.holes - 0.18 * f.bump
         if (!pick || key > pick.key) pick = { rot, col, key }
       }
     }

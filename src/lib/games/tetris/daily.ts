@@ -13,7 +13,7 @@
  */
 import type { Rng } from './engine'
 
-/** #1 날짜 = 출시 칸(12-17 목, D-1203-11). 이 날짜(UTC) 전에는 Daily를 열지 않는다(미리보기 링크 제외). */
+/** #1 날짜 = 출시 칸(12-17 목, D-1203-11). 이 날짜(UTC) 전에는 공개 경로에서 Daily를 열지 않는다(미리보기는 /tools·비운영 빌드만, 기록 0). */
 export const DAILY_EPOCH = '2026-12-17'
 export const DAILY_SLUG = 'tetris'
 /** Play next 첫 칸·게임 안 토글에 쓰는 이름(Sprout Sums 'Today’s flower bed'와 겹치지 않게). */
@@ -82,26 +82,35 @@ export function dailyShareText(date: string, lines: number, score: number, strea
 
 
 /**
- * 출시 게이트(순수) — Daily 토글을 보일지, 첫 화면을 Daily로 열지.
- * - 출시일(UTC) 전: 둘 다 false(화면에 Daily 흔적 0). `?daily=1`도 무시한다.
- * - 출시일 이후: 토글 보임, `?daily=1`(Play next 링크)이면 Daily로 연다.
- * - `?daily=preview`(내부 미리보기: e2e·써 보기): 날짜와 무관하게 토글 보이고 Daily로 연다.
+ * 출시 게이트(순수) — Daily 토글을 보일지, 첫 화면을 Daily로 열지, 기록·이벤트·공유를 남길지.
+ * - 공개 경로(운영 빌드): 출시일(UTC) 전엔 셋 다 false(화면·기록에 Daily 흔적 0). `?daily=1`·`?daily=preview` 모두 무시 → Classic.
+ *   출시일부터 토글 보임, `?daily=1`(Play next 링크)이면 Daily로 연다, 기록 O.
+ * - 미리보기(리뷰 ① 지적 1): 내부 경로 `/tools/tetris-daily`(internal)이거나 비운영 빌드(dev)의 `?daily=preview`만.
+ *   날짜와 무관하게 Daily로 열지만 **체험 판** — 기록·이벤트·공유·#번호 0(Sprout Sums /tools와 같은 원칙).
  */
 export type DailyAccess = {
   toggle: boolean
   startDaily: boolean
-  /** 기록·이벤트·공유를 남겨도 되나 = 출시일(UTC)이 지났나. 출시 전 미리보기는 체험 판(garden: 키 0·sendHit 0·#번호 0). */
+  /** 기록·이벤트·공유를 남겨도 되나 = 공개 경로이고 출시일(UTC)이 지났고 미리보기가 아님. */
   record: boolean
 }
 
-export function dailyAccess(search: string, today: string): DailyAccess {
+export type DailyAccessCtx = {
+  /** /tools/* 내부 경로에서 렌더됨. */
+  internal?: boolean
+  /** 비운영 빌드(process.env.NODE_ENV !== 'production'). 호출부가 넘긴다(이 모듈은 순수). */
+  dev?: boolean
+}
+
+export function dailyAccess(search: string, today: string, ctx: DailyAccessCtx = {}): DailyAccess {
   let q = ''
   try {
     q = new URLSearchParams(search).get('daily') ?? ''
   } catch {
     q = ''
   }
+  if (ctx.internal) return { toggle: true, startDaily: true, record: false }
+  if (q === 'preview' && ctx.dev) return { toggle: true, startDaily: true, record: false }
   const open = dailyOpen(today)
-  if (q === 'preview') return { toggle: true, startDaily: true, record: open }
   return { toggle: open, startDaily: open && q === '1', record: open }
 }

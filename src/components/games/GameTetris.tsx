@@ -98,13 +98,18 @@ function previewCells(type: TetrisState['next']): number[] {
 // 쓰지도 않고 새 저장 키도 없다 — 끝나면 공용 garden:done:<UTC>:tetris(recordDoneInBrowser)만 남긴다.
 type Mode = 'classic' | 'daily'
 
-export function GameTetris({ storageKey }: { storageKey: string }) {
+/**
+ * internal: /tools/tetris-daily 내부 미리보기만 true — 날짜와 무관하게 Daily 체험 판으로 열고, Classic으로 바꿔도
+ * best:tetris·stats·garden:·sendHit 어떤 기록도 남기지 않는다(Sprout Sums /tools와 같은 원칙, 리뷰 ① 지적 1).
+ */
+export function GameTetris({ storageKey, internal = false }: { storageKey: string; internal?: boolean }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
   const [state, setState] = useState<TetrisState | null>(null)
   const [best, setBest] = useState(0)
   // 출시 게이트(dailyAccess): 클라이언트에서만 정해 SSR·출시 전 화면엔 Daily 흔적이 없다.
   const [showToggle, setShowToggle] = useState(false)
-  // 출시 전 미리보기(?daily=preview)는 체험 판: 기록·이벤트·공유·#번호 0(리뷰 ① 지적 1). 출시일부터 true.
+  // 미리보기(/tools 내부 경로 · 비운영 빌드의 ?daily=preview)는 체험 판: 기록·이벤트·공유·#번호 0(리뷰 ① 지적 1).
+  // 운영 빌드 공개 경로는 출시일(UTC)부터 true, 그 전엔 Daily 자체가 닫혀 있다.
   const [canRecord, setCanRecord] = useState(false)
   const canRecordRef = useRef(false)
   const [mode, setMode] = useState<Mode>('classic')
@@ -188,7 +193,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   }, [storageKey])
 
   useEffect(() => {
-    const access = dailyAccess(window.location.search, todayUTC())
+    const access = dailyAccess(window.location.search, todayUTC(), { internal, dev: process.env.NODE_ENV !== 'production' })
     setShowToggle(access.toggle)
     canRecordRef.current = access.record
     setCanRecord(access.record)
@@ -198,7 +203,7 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
     }
     fresh()
     if (!access.startDaily) loadBest() // Daily로 열면 best:tetris는 읽지 않는다
-  }, [fresh, loadBest])
+  }, [fresh, loadBest, internal])
 
   /** Classic ↔ Daily. 진행 중인 판은 버리고 새 판(시작 게이트부터). */
   const switchMode = useCallback(() => {
@@ -226,10 +231,10 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (state && modeRef.current === 'classic' && state.score > best) {
       setBest(state.score)
-      localStorage.setItem(storageKey, String(state.score))
+      if (!internal) localStorage.setItem(storageKey, String(state.score)) // /tools 미리보기는 저장 0
       newBestRef.current = true
     }
-  }, [state, best, storageKey])
+  }, [state, best, storageKey, internal])
 
   // 사운드 + 라인 클리어 연출을 상태 전이에서 구동.
   const prevOver = useRef(false)
@@ -258,12 +263,12 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
       } else {
         setNewBest(newBestRef.current)
         play(newBestRef.current ? 'win' : 'lose')
-        recordFinish(storageKey.replace(/^best:/, ''))
+        if (!internal) recordFinish(storageKey.replace(/^best:/, ''))
       }
     }
     prevOver.current = state.over
     prevBoardRef.current = state.board
-  }, [state, play, storageKey])
+  }, [state, play, storageKey, internal])
 
   // Daily 시작 이벤트: 판마다 첫 'running'에서 한 번(로드만 한 화면은 세지 않는다).
   useEffect(() => {
