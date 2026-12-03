@@ -45,5 +45,7 @@ PR-1 #426(처리방침), PR-2 #429(서버), PR-3(클라이언트)이 머지된 �
 
 ## 4. 정리 작업
 - 만료 세션·만료 nonce·미접속 계정(`ACCOUNT_POLICY.inactiveDeleteMonths`, 한 달 = 31일) 정리는 **로그인 요청의 약 2%가 응답 뒤에 실행**합니다. 한 번에 사용자 100명·세션 500개를 지웁니다.
-- 로그인이 드물면 정리가 늦어질 수 있습니다. 이 경우 지금은 처리방침이 약속한 시점보다 **늦게** 지워지는 방향으로만 틀립니다. 다만 약속한 기간을 지키려면 켠 뒤 Worker cron 트리거(하루 1회 `pruneStatements`)를 별도 PR로 붙이는 것이 다음 할 일입니다(wrangler `triggers.crons` — high-risk).
+- 그와 별개로 **하루 1회 cron**(`wrangler.jsonc` `triggers.crons` `23 18 * * *` = KST 03:23, worker `scheduled` → `scheduledPrune`, #431)이 같은 정리를 돌립니다. 로그인이 드물어도 약속한 파기 시점을 지킵니다. `AUTH_ENABLED`가 꺼져 있으면 D1을 건드리지 않고 끝납니다(0003 표가 없어도 오류 0).
+- cron 확인: Cloudflare 대시보드 Worker → Triggers → Cron Triggers(Past events). 해제: `triggers` 블록을 지우고 배포.
+- `/account`에는 켜진 빌드에서만 CSP 헤더가 붙습니다(`scripts/auth-headers.mjs`가 `out/_headers`에 추가). 켠 뒤 `curl -sI https://quickminigames.site/account | grep -i content-security`로 확인합니다.
 - 수동 실행이 필요하면 오너 터미널에서 `pruneStatements`의 SQL 4개를 같은 순서로 실행합니다.

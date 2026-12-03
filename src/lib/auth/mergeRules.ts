@@ -101,6 +101,28 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
   [/^best:ticker:stats$/, 'local'], // streak(현재 연속) 섞임
   [/^best:overload:boards$/, 'local'], // best 높을수록 + fewestTaps 낮을수록(센티널)
   [/^best:fence-garden:set$/, 'local'], // cur = 열린 판 포인터
+  // 접두사 밖 기록 키(#431-L1). 형식: GameKakuro loadTimes · GameJigsaw solvedKey · Game2048 tileKey
+  [/^kakuro:times$/, 'fieldsMin'], // { <퍼즐 id>: 초 } — 퍼즐별 최단 시간, 0 = 없음
+  [/^jigsaw:solved$/, 'max'], // 푼 퍼즐 수(평문 정수, 누적 카운터 — 합산 금지라 max)
+  [/^bestTile:[a-z0-9-]+$/, 'max'], // 2048 테마판 평생 최고 타일(평문 정수, 도감)
+]
+
+/**
+ * 화이트리스트 밖이라 동기화하지 않는 게임 저장 키 — 일부러 뺀 것을 이유와 함께 적는다(#431-L1).
+ * `mergeRules.test.ts`가 소스의 '<slug>:…' 키 리터럴을 훑어, 화이트리스트에 등록되지도 여기 적히지도 않은 키가 있으면 CI를 깨뜨린다.
+ */
+export const NOT_SYNCED_KEYS: readonly (readonly [RegExp, string])[] = [
+  [/^flow:level$/, '지금 열린 레벨 포인터 — 기록은 best:flow(도달 레벨 max)'],
+  [/^unblock:progress$/, '{ best, cur } 열린 판 포인터 섞임 — 기록은 best:unblock'],
+  [/^(bearing|strata):daily-done$/, '오늘 판 끝냄 표시 — 다른 기기로 옮기면 그 기기의 오늘 판을 막는다'],
+  [/^recoil:daily-tried$/, '오늘 판 시도 시드 — 기기별 진행'],
+  [/^sprout-sums:daily:v1$/, '오늘 판 진행(실수·시도 순서) — 새로고침 꼼수 방지용 기기별 상태'],
+  [/^slime:daily2:\d{4}-\d{2}-\d{2}$/, '하루 판 진행 — 결과는 garden:done'],
+  [/^(handful:scoring|grasp:scoreVersion|interlock:scoreVersion)$/, '점수 체계 버전 짝 키 — best:<slug>와 함께 never'],
+  [/^(plop:played|sprout-sums:tutorial:v1)$/, '처음 안내(온보딩) 표시 — 기기별 UI'],
+  [/^slime:visit$/, '방문 이벤트 중복 방지 — 기기별'],
+  [/^save:reactor$/, '진행 중 판 저장'],
+  [/^(slime|minigames):muted$/, '소리 설정 — 기기별 UI'],
 ]
 
 /** 등록된 규칙. 표에 없으면 undefined — 호출부는 'never'로 다룬다(모르는 키는 보내지도 받지도 않는다, #430 리뷰 ①-M1). */

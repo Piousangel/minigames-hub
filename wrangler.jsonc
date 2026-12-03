@@ -24,5 +24,8 @@
   // AUTH_ENABLED: 구글 로그인 서버 스위치(#418). 'true' 커밋은 오너 승인 뒤에만. 꺼져 있으면 /api/auth/*·/api/me·/api/sync·/api/account/*는 404.
   // GOOGLE_CLIENT_ID: OAuth 클라이언트 ID(공개값, 비밀 아님) — 오너가 Google Cloud에서 만들어 전달하면 채운다. 비면 로그인 503.
   "vars": { "CF_ACCOUNT_ID": "f9ca01fb346f810310bfb49234926972", "AUTH_ENABLED": "false", "GOOGLE_CLIENT_ID": "" },
-  "routes": [{ "pattern": "quickminigames.site", "custom_domain": true }]
+  "routes": [{ "pattern": "quickminigames.site", "custom_domain": true }],
+  // 하루 1회(UTC 18:23 = KST 03:23) 로그인 정리 cron(#431). worker scheduled() → scheduledPrune: AUTH_ENABLED가 'true'가 아니면
+  // D1을 건드리지 않고 끝난다(꺼진 지금 = 하루 1번 빈 호출). 되돌리기: 이 블록을 지우고 배포하면 트리거가 해제된다.
+  "triggers": { "crons": ["23 18 * * *"] }
 }
