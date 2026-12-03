@@ -94,7 +94,7 @@
 - **CSP**: 지금 없음. 도입 시 `script-src https://accounts.google.com/gsi/client`, `frame-src`·`connect-src https://accounts.google.com/gsi/`, `style-src https://accounts.google.com/gsi/style`.
 - **엔드포인트**: `POST /api/auth/google` · `POST /api/auth/logout` · `GET /api/me` · `GET/PUT /api/sync`(`{baseVersion, data}`, 버전 불일치 409 + 서버본 → 클라 병합 후 재전송) · `GET /api/account/export` · `POST /api/account/delete`(`{confirm:"DELETE"}`).
 - **D1 `0003_accounts.sql`(추가 전용·`IF NOT EXISTS`, 되돌리기 DROP 3개를 PR 본문에)**: `users(id PK, sub UNIQUE, display_name, created_at, last_seen_at)` · `sessions(token_hash PK, user_id, created_at, expires_at)` · `sync_docs(user_id PK, version, data, bytes, updated_at)`. JSON blob 64KB 앱 상한(D1 행 2MB 한도), 서버가 화이트리스트 키만 받음.
-- **레이트리밋**: 기존 `passCooldown` 재사용 — auth IP당 10초, PUT sync user당 10초, export 1분.
+- **레이트리밋**: 기존 `passCooldown` 재사용 — auth IP당 10초(**실패한 시도만** 센다 — 성공한 로그인은 쿨다운 제외, #429), nonce 발급 IP당 1초, PUT sync user당 10초(낡은 base는 쿨다운 전에 409), export 1분.
 - **삭제·내보내기**: delete = sessions·sync_docs·users batch 즉시 삭제. 리더보드 행은 원래 익명 닉네임 행이라 남김(처리방침 명시). 로컬은 그대로("Records on this device are not touched"). Google 연결 해제 안내(선택 `google.accounts.id.revoke`).
 - **두 사이트**: 도메인이 달라 쿠키 공유 불가 → Google Cloud 프로젝트·OAuth 클라이언트·D1 **사이트별 분리**(동의 화면 브랜딩도 프로젝트 단위). 같은 Google 계정의 `sub`는 같으므로 나중에 연결 가능. 공용 D1은 장애 범위·고위험 경로가 두 배.
 - **샌드랩 creatorId 위험(반론에서 발견)**: `creator_id`가 `/api/scenes`·`/api/creators/top`으로 공개돼 있어 '클라가 보낸 creatorId를 계정에 연결'하면 남의 작품을 가로챌 수 있다. 대안: `user_creators(creator_id PK, user_id)` 선점 + 그 기기 localStorage의 id만 허용 + 공개 표시·권한에는 쓰지 않음 + 로그인 뒤 새 작품은 서버가 계정에 바로 묶음. 설계 확정 전까지 보류.
