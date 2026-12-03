@@ -61,6 +61,8 @@ describe('규칙표 등록', () => {
 
   // #431-L1: 'kakuro:times'·'jigsaw:solved'처럼 best:·stats: 접두사 밖에 기록을 두는 게임 키. 위 검사는 화이트리스트 안만 보므로
   // '<slug>:…'·'${slug}:…' 모양 키는 화이트리스트+규칙표에 등록됐거나 NOT_SYNCED_KEYS에 이유와 함께 적혀 있어야 한다.
+  // 한계(#436 리뷰 ①-I1): 접두사가 slug가 아닌 템플릿(`bestPiece:${slug}`)·문자열 이어 붙이기(slug + ':wins')는 스캔이 못 본다.
+  // bestTile:은 아래 결정 테스트로만 고정. 그런 키를 새로 만들면 여기 결정 테스트에 직접 추가한다.
   it('접두사 밖 게임 키는 등록됐거나 never로 명시돼 있다', () => {
     const slugs = new Set(gamePages.map((g) => g.slug))
     const OUTSIDE = /(['"`])((?:[a-z0-9-]+|\$\{slug\}):[A-Za-z0-9${}._:-]+)\1/g

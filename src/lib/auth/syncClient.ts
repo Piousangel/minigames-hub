@@ -160,12 +160,24 @@ export function markAccount(store: Pick<Storage, 'setItem'>, tag: string): void 
 }
 
 /**
- * '합치기'를 골랐다: 표지를 새 계정으로 바꾸고 멈춤을 푼다. 앞 계정과의 병합 사본은 버린다 —
- * 남겨 두면 Undo가 새 계정 병합을 넘어 앞 계정 병합 전까지 되돌린다. 성공하면 true.
+ * 계정 확인 보류를 푼다(Undo로 멈춘 것은 그대로). 로그아웃·계정 삭제·묻지 않는 로그인·세션 없음에서 부른다 —
+ * 보류는 '지금 로그인한 계정'에만 유효하다(#436 리뷰 ①-M1: B 보류가 남아 A 재로그인 뒤 B 표지로 합쳐지던 문제).
  */
-export function confirmAccountMerge(store: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage): boolean {
+export function clearAccountHold(store: Pick<Storage, 'getItem' | 'removeItem'> = localStorage): void {
+  try {
+    if (accountHold(store) != null) store.removeItem(PAUSED_KEY)
+  } catch {
+    // 무시
+  }
+}
+
+/**
+ * '합치기'를 골랐다: currentTag = 지금 로그인한 계정 표지. 보류 표지와 같을 때만 표지를 바꾸고 멈춤을 푼다(다르면 낡은 보류 — false).
+ * 앞 계정과의 병합 사본은 버린다 — 남겨 두면 Undo가 새 계정 병합을 넘어 앞 계정 병합 전까지 되돌린다. 성공하면 true.
+ */
+export function confirmAccountMerge(store: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, currentTag: string): boolean {
   const tag = accountHold(store)
-  if (!tag) return false
+  if (!tag || tag !== currentTag) return false
   try {
     store.setItem(ACCOUNT_KEY, tag)
     store.removeItem(BACKUP_KEY)

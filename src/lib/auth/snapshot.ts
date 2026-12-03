@@ -94,7 +94,16 @@ export function applyMerged(store: Store, before: Items, merged: Items, nowMs: n
   const previous: Items = { ...(keep?.previous ?? {}) }
   const added = new Set(keep?.added ?? [])
   const wrote: Items = { ...(keep?.wrote ?? {}) }
+  const today = new Date(nowMs).toISOString().slice(0, 10)
   for (const k of changed) {
+    const prevWrote = keep?.wrote?.[k]
+    if (prevWrote !== undefined && k in before && before[k] !== prevWrote) {
+      // 창 안 앞선 병합 뒤 이 기기에서 바뀐 키(새 기록) — Undo 기준값을 그 값까지 올린다(#436 리뷰 ①-M2)
+      if (added.has(k)) {
+        added.delete(k)
+        previous[k] = before[k]
+      } else if (k in previous) previous[k] = mergeItems({ [k]: previous[k] }, { [k]: before[k] }, today)[k] ?? before[k]
+    }
     wrote[k] = merged[k]
     if (k in previous || added.has(k)) continue // 창 안의 앞선 병합이 이미 처음 값을 기록함
     if (k in before) previous[k] = before[k]

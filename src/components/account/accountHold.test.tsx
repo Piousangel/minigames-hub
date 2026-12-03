@@ -80,6 +80,18 @@ describe('M5 로그인 순간', () => {
     expect(localStorage.getItem('best:snake')).toBe('5')
   })
 
+  it('리뷰① M1: 다른 계정(B)의 보류가 남은 채 원래 계정(A)으로 로그인 → 보류가 풀리고 동기화, 표지는 A', async () => {
+    const tagA = await (await import('@/lib/auth/syncClient')).accountTag(['x', Buffer.from(JSON.stringify({ sub: 'sub-A' })).toString('base64url'), 's'].join('.'))
+    localStorage.setItem('best:snake', '5')
+    localStorage.setItem('sync:account', tagA!)
+    localStorage.setItem('sync:paused', 'account:tag-of-B')
+    const r = await signInAs('sub-A')
+    await waitFor(() => expect(localStorage.getItem('best:snake')).toBe('90'))
+    expect(r.queryByTestId('account-hold')).toBeNull()
+    expect(localStorage.getItem('sync:paused')).toBeNull()
+    expect(localStorage.getItem('sync:account')).toBe(tagA)
+  })
+
   it('처음 로그인하는 기기 → 묻지 않고 바로 합치고 표지를 남긴다', async () => {
     localStorage.setItem('best:snake', '5')
     const r = await signInAs('sub-B')
@@ -95,5 +107,23 @@ describe('④ Undo 문구', () => {
     expect(undoMessage(2, 1)).toContain('1 record you set after the merge was kept.')
     expect(undoMessage(0, 3)).toContain('3 records you set after the merge were kept.')
     expect(undoMessage(0, 0)).toBe('Nothing to undo.')
+  })
+})
+
+describe('리뷰① M1 /account에서 보류 해제', () => {
+  it('B 보류 중 로그아웃하면 보류가 풀린다(표지는 A 그대로)', async () => {
+    localStorage.setItem('best:snake', '5')
+    localStorage.setItem('sync:account', 'A')
+    localStorage.setItem('sync:paused', 'account:B')
+    const r = render(<AccountPanel />)
+    await r.findByTestId('account-hold')
+    vi.stubGlobal('fetch', async (path: string) => {
+      calls.push(path)
+      return new Response(JSON.stringify(path === '/api/me' ? { signedIn: false } : { ok: true }), { status: 200 })
+    })
+    fireEvent.click(r.getByText('Sign out'))
+    await r.findByText(/Signed out/)
+    expect(localStorage.getItem('sync:paused')).toBeNull()
+    expect(localStorage.getItem('sync:account')).toBe('A')
   })
 })

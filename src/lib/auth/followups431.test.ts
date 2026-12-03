@@ -170,7 +170,7 @@ describe('M5 다른 계정의 기록이 있는 기기', () => {
     undoLastMerge(store, TODAY)
     expect(accountHold(store)).toBe('B')
     store.setItem(BACKUP_KEY, JSON.stringify({ at: 1, previous: { 'best:snake': '1' }, added: [] }))
-    expect(confirmAccountMerge(store)).toBe(true)
+    expect(confirmAccountMerge(store, 'B')).toBe(true)
     expect(store.getItem(ACCOUNT_KEY)).toBe('B')
     expect(store.getItem(BACKUP_KEY)).toBeNull()
     expect(accountHold(store)).toBeNull()
@@ -178,5 +178,55 @@ describe('M5 다른 계정의 기록이 있는 기기', () => {
     expect(store.getItem('best:snake')).toBe('90')
     markAccount(store, 'B')
     expect(needsAccountConfirm(store, 'B', TODAY)).toBe(false)
+  })
+})
+
+// #436 리뷰 ① 재현(수정 전 실패 확인)
+describe('리뷰① M1 계정 확인 보류는 지금 로그인한 계정 것만', () => {
+  it('B 보류가 남은 채 로그아웃 → A로 다시 로그인: 보류가 풀려 A 동기화가 돌고, 이후 B 로그인은 다시 묻는다', async () => {
+    const { clearAccountHold } = await import('./syncClient')
+    const s = server({ version: 1, items: { 'best:2048': '100' } })
+    const store = mem({ [ACCOUNT_KEY]: 'tagA', [LAST_SYNC_KEY]: '{"at":1,"version":1}', 'best:2048': '100' })
+    // 1. B로 로그인 → 묻는 중
+    expect(needsAccountConfirm(store, 'tagB', TODAY)).toBe(true)
+    holdForAccount(store, 'tagB')
+    // 2. 로그아웃(보류 해제) → A로 다시 로그인: 묻지 않는 경로
+    clearAccountHold(store)
+    expect(needsAccountConfirm(store, 'tagA', TODAY)).toBe(false)
+    markAccount(store, 'tagA')
+    expect(accountHold(store)).toBeNull()
+    expect((await syncNow('c', store, NOW)).ok).toBe(true)
+    expect(s.doc.version).toBeGreaterThanOrEqual(1)
+    // 3. 표지는 A 그대로 → 다음 B 로그인은 다시 묻는다
+    expect(store.getItem(ACCOUNT_KEY)).toBe('tagA')
+    expect(needsAccountConfirm(store, 'tagB', TODAY)).toBe(true)
+  })
+
+  it('confirmAccountMerge는 지금 로그인한 계정 표지를 받고, 보류 표지와 다르면 합치지 않는다', () => {
+    const store = mem({ [ACCOUNT_KEY]: 'tagA', 'best:2048': '100', [PAUSED_KEY]: 'account:tagB' })
+    expect(confirmAccountMerge(store, 'tagA')).toBe(false)
+    expect(store.getItem(ACCOUNT_KEY)).toBe('tagA')
+    expect(confirmAccountMerge(store, 'tagB')).toBe(true)
+    expect(store.getItem(ACCOUNT_KEY)).toBe('tagB')
+  })
+})
+
+describe('리뷰① M2 24시간 창 안 병합 두 번 사이에 세운 기록', () => {
+  it('10 → 병합1(50) → 기기 60 → 병합2(70) → Undo = 60', () => {
+    const s = mem({ 'best:2048': '10' })
+    applyMerged(s, { 'best:2048': '10' }, { 'best:2048': '50' }, 1_000)
+    s.setItem('best:2048', '60')
+    applyMerged(s, { 'best:2048': '60' }, { 'best:2048': '70' }, 2_000)
+    expect(undoMerge(s, TODAY)).toEqual({ restored: 1, kept: 0 })
+    expect(s.getItem('best:2048')).toBe('60')
+  })
+
+  it('병합이 새로 넣은 키도: 없음 → 병합1(50) → 기기 60 → 병합2(70) → Undo = 60(지우지 않음)', () => {
+    const s = mem({})
+    applyMerged(s, {}, { 'best:tetris': '50' }, 1_000)
+    s.setItem('best:tetris', '60')
+    applyMerged(s, { 'best:tetris': '60' }, { 'best:tetris': '70' }, 2_000)
+    undoMerge(s, TODAY)
+    expect(s.getItem('best:tetris')).toBe('60')
   })
 })

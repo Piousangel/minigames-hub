@@ -14,6 +14,7 @@ import {
   EXPORT_URL,
   accountHold,
   accountTag,
+  clearAccountHold,
   confirmAccountMerge,
   holdForAccount,
   markAccount,
@@ -91,6 +92,8 @@ export function AccountPanel() {
   const [hasBackup, setHasBackup] = useState(false)
   const [paused, setPaused] = useState(false)
   const [hold, setHold] = useState(false)
+  // 이 페이지에서 로그인한 계정의 표지(새로고침하면 없음 — 그때 보류 표지 = 지금 계정: 보류는 로그아웃·삭제·다른 로그인에서 풀린다)
+  const [sessionTag, setSessionTag] = useState<string | null>(null)
   const btn = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(async () => {
@@ -148,12 +151,15 @@ export function AccountPanel() {
             setBusy(false)
             if (res?.status === 200 && res.body.csrf) {
               setView('signedIn')
+              setSessionTag(tag)
               if (tag && needsAccountConfirm(localStorage, tag)) {
                 // 다른 계정의 기록 — 묻기 전엔 합치지도 올리지도 않는다
                 holdForAccount(localStorage, tag)
                 await refresh()
                 return
               }
+              // 묻지 않는 로그인: 앞서 다른 계정이 남긴 보류는 지금 계정 것이 아니다(#436 리뷰 ①-M1)
+              clearAccountHold()
               if (tag) markAccount(localStorage, tag)
               await runSync(res.body.csrf)
             } else {
@@ -188,6 +194,8 @@ export function AccountPanel() {
       return
     }
     window.google?.accounts?.id?.disableAutoSelect()
+    clearAccountHold() // 보류는 로그인한 계정에만 유효(#436 리뷰 ①-M1)
+    setSessionTag(null)
     setMsg('Signed out. Your records stay on this device.')
     setView('signedOut')
     await refresh()
@@ -199,6 +207,8 @@ export function AccountPanel() {
     const r = await deleteAccount(me.csrf).catch(() => null)
     setConfirmDelete(0)
     if (r?.status === 200) {
+      clearAccountHold()
+      setSessionTag(null)
       setMsg('Your account and its backup were deleted. Records on this device were not touched.')
       setView('signedOut')
       await refresh()
@@ -227,7 +237,14 @@ export function AccountPanel() {
 
   const doMergeAccount = async () => {
     if (!me.signedIn) return
-    confirmAccountMerge()
+    const current = sessionTag ?? accountHold()
+    if (!current || !confirmAccountMerge(localStorage, current)) {
+      // 낡은 보류(다른 계정 것) — 합치지 않고 풀어 둔다. 다음 로그인 때 다시 판단한다
+      clearAccountHold()
+      setMsg('Please sign in again to choose how to combine your records.')
+      await refresh()
+      return
+    }
     setHold(false)
     setPaused(isPaused())
     await runSync(me.csrf)
