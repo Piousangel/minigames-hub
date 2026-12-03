@@ -13,8 +13,14 @@ import {
   tick,
   WIDTH,
   type Piece,
+  type Rng,
   type TetrisState,
 } from '@/lib/games/tetris/engine'
+import { DAILY_EVENTS, DAILY_LABEL, DAILY_SLUG, dailyAccess, dailyNumber, dailyRng, dailyShareText } from '@/lib/games/tetris/daily'
+import { todayUTC } from '@/lib/dailyDate'
+import { sendHit } from '@/lib/hit'
+import { DailyResultSheet } from '@/components/daily/DailyResultSheet'
+import { recordDoneInBrowser, type DailyResult } from '@/lib/daily/result'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -88,10 +94,26 @@ function previewCells(type: TetrisState['next']): number[] {
   return grid
 }
 
+// #422 오늘의 블록: Classic(Math.random, best:tetris)과 Daily(날짜로 정해진 조각 순서). Daily는 best:tetris를 읽지도
+// 쓰지도 않고 새 저장 키도 없다 — 끝나면 공용 garden:done:<UTC>:tetris(recordDoneInBrowser)만 남긴다.
+type Mode = 'classic' | 'daily'
+
 export function GameTetris({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
   const [state, setState] = useState<TetrisState | null>(null)
   const [best, setBest] = useState(0)
+  // 출시 게이트(dailyAccess): 클라이언트에서만 정해 SSR·출시 전 화면엔 Daily 흔적이 없다.
+  const [showToggle, setShowToggle] = useState(false)
+  const [mode, setMode] = useState<Mode>('classic')
+  const modeRef = useRef<Mode>('classic')
+  // 이 판 전용 rng(엔진 호출에만 넘긴다 — 효과음·연출과 나눠 쓰지 않는다). Classic은 Math.random.
+  const rngRef = useRef<Rng>(Math.random)
+  const dailyDateRef = useRef('') // 자정을 넘겨도 판이 끝날 때까지 그 날짜
+  const dailyDoneRef = useRef(false)
+  const dailyStartedRef = useRef(false)
+  const [daily, setDaily] = useState<DailyResult | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [dailyDay, setDailyDay] = useState('')
   const newBestRef = useRef(false)
   const [newBest, setNewBest] = useState(false)
   // 줄 지우기 꽃 피움(#358): 지운 행 자리(고정 전 좌표)에 꽃 한 줄이 피어오른다. key로 연출을 다시 튼다.
@@ -114,17 +136,30 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const gate = useGameGate({ canPause: () => !stateRef.current?.over })
   const gatePhaseRef = gate.phaseRef
 
+  // updater를 setState 안에서 돌리면 StrictMode가 두 번 불러 Daily rng가 두 번 소비된다 — stateRef 기준으로 한 번만 계산한다.
   const commit = useCallback((updater: (s: TetrisState) => TetrisState) => {
-    setState((s) => {
-      if (!s) return s
-      const next = updater(s)
-      stateRef.current = next
-      return next
-    })
+    const s = stateRef.current
+    if (!s) return
+    const next = updater(s)
+    if (next === s) return
+    stateRef.current = next
+    setState(next)
   }, [])
 
   const fresh = useCallback(() => {
-    const s = newGame(Math.random)
+    if (modeRef.current === 'daily') {
+      const d = todayUTC()
+      dailyDateRef.current = d
+      setDailyDay(d)
+      rngRef.current = dailyRng(d)
+    } else {
+      rngRef.current = Math.random
+    }
+    dailyDoneRef.current = false
+    dailyStartedRef.current = false
+    setDaily(null)
+    setSheetOpen(false)
+    const s = newGame(rngRef.current)
     stateRef.current = s
     setState(s)
     newBestRef.current = false
@@ -144,11 +179,31 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   }, [fresh, gate])
 
   // 마운트: 판만 만들고 ready에서 기다린다.
-  useEffect(() => {
-    fresh()
+  const loadBest = useCallback(() => {
     const stored = Number(localStorage.getItem(storageKey))
     setBest(Number.isFinite(stored) ? stored : 0)
-  }, [fresh, storageKey])
+  }, [storageKey])
+
+  useEffect(() => {
+    const access = dailyAccess(window.location.search, todayUTC())
+    setShowToggle(access.toggle)
+    if (access.startDaily) {
+      modeRef.current = 'daily'
+      setMode('daily')
+    }
+    fresh()
+    if (!access.startDaily) loadBest() // Daily로 열면 best:tetris는 읽지 않는다
+  }, [fresh, loadBest])
+
+  /** Classic ↔ Daily. 진행 중인 판은 버리고 새 판(시작 게이트부터). */
+  const switchMode = useCallback(() => {
+    const next: Mode = modeRef.current === 'daily' ? 'classic' : 'daily'
+    modeRef.current = next
+    setMode(next)
+    if (next === 'classic') loadBest()
+    fresh()
+    gate.reset('ready')
+  }, [fresh, loadBest, gate])
 
   const over = state?.over ?? false
   const level = state?.level ?? 1
@@ -157,14 +212,14 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const running = gate.phase === 'running'
   useEffect(() => {
     if (!running || over) return
-    const id = setInterval(() => commit((s) => (s.over ? s : tick(s, Math.random))), gravityMs(level))
+    const id = setInterval(() => commit((s) => (s.over ? s : tick(s, rngRef.current))), gravityMs(level))
     return () => clearInterval(id)
   }, [running, over, level, commit])
 
   // Best 저장. 죽는 순간에 score와 best를 비교하면 안 된다 — 그땐 이미 같아져 있다.
   // 경신이 실제로 일어나는 이 지점에서 플래그를 세운다(GameTowerStack과 같은 방식).
   useEffect(() => {
-    if (state && state.score > best) {
+    if (state && modeRef.current === 'classic' && state.score > best) {
       setBest(state.score)
       localStorage.setItem(storageKey, String(state.score))
       newBestRef.current = true
@@ -193,13 +248,43 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
     }
     if (state.over && !prevOver.current) {
       // 이 effect는 위의 best 갱신 effect보다 뒤에 선언돼 있어 플래그가 이미 서 있다.
-      setNewBest(newBestRef.current)
-      play(newBestRef.current ? 'win' : 'lose')
-      recordFinish(storageKey.replace(/^best:/, ''))
+      if (modeRef.current === 'daily') {
+        play('win') // Daily는 Classic 기록(newBest·플레이 통계)을 건드리지 않는다
+      } else {
+        setNewBest(newBestRef.current)
+        play(newBestRef.current ? 'win' : 'lose')
+        recordFinish(storageKey.replace(/^best:/, ''))
+      }
     }
     prevOver.current = state.over
     prevBoardRef.current = state.board
   }, [state, play, storageKey])
+
+  // Daily 시작 이벤트: 판마다 첫 'running'에서 한 번(로드만 한 화면은 세지 않는다).
+  useEffect(() => {
+    if (running && state && modeRef.current === 'daily' && !dailyStartedRef.current) {
+      dailyStartedRef.current = true
+      sendHit(DAILY_SLUG, DAILY_EVENTS.start)
+    }
+  }, [running, state])
+
+  // Daily 한 판이 끝남 = 오늘의 정원 완료. 날짜 = 그 판을 시작한 UTC 날짜. 연타 중 끝나도 마지막 입력이 시트 버튼을 누르지 않게 잠깐 있다 연다.
+  useEffect(() => {
+    const s = stateRef.current
+    if (!over || !s || modeRef.current !== 'daily' || dailyDoneRef.current || !dailyDateRef.current) return
+    dailyDoneRef.current = true
+    setDaily(
+      recordDoneInBrowser({
+        slug: DAILY_SLUG,
+        day: dailyDateRef.current,
+        primary: { label: 'lines', value: s.lines },
+        secondary: { label: 'points', value: String(s.score) },
+      }),
+    )
+    sendHit(DAILY_SLUG, DAILY_EVENTS.done)
+    const t = setTimeout(() => setSheetOpen(true), 800)
+    return () => clearTimeout(t)
+  }, [over])
 
   // --- 액션(사운드 즉시 반응) ---
   const act = useCallback(
@@ -222,8 +307,8 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   const doMoveLeft = useCallback(() => act((s) => moveHorizontal(s, -1), true), [act])
   const doMoveRight = useCallback(() => act((s) => moveHorizontal(s, 1), true), [act])
   const doRotate = useCallback(() => act((s) => rotate(s), true), [act])
-  const doSoftDrop = useCallback(() => act((s) => softDrop(s, Math.random)), [act])
-  const doHardDrop = useCallback(() => act((s) => hardDrop(s, Math.random)), [act])
+  const doSoftDrop = useCallback(() => act((s) => softDrop(s, rngRef.current)), [act])
+  const doHardDrop = useCallback(() => act((s) => hardDrop(s, rngRef.current)), [act])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -265,13 +350,38 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
   }, [doMoveLeft, doMoveRight, doRotate, doSoftDrop, doHardDrop, gate, gatePhaseRef])
 
   const hint = 'Arrow keys move/rotate, Down soft-drops, Space hard-drops, P pauses. Use the buttons on mobile.'
-  const pauseBtn = <PauseButton phase={gate.phase} show={!over} onPause={() => gate.pause('manual')} />
+  const isDaily = mode === 'daily'
+  const pauseBtn = (
+    <>
+      {showToggle && (
+        <button
+          type="button"
+          onClick={switchMode}
+          aria-pressed={isDaily}
+          aria-label={isDaily ? 'Daily mode on — tap for classic Falling Blocks' : `Play ${DAILY_LABEL}`}
+          title={isDaily ? 'Back to classic' : DAILY_LABEL}
+          data-testid="daily-toggle"
+          className={`btn-press min-h-11 shrink-0 rounded-lg border-2 border-[#3a2410] px-2 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            isDaily ? 'bg-[#f3d9aa] text-[#3a2410] shadow-[inset_0_2px_0_rgb(58_36_16/0.35)]' : 'bg-[#fff3dc] text-[#3a2410]'
+          }`}
+        >
+          {isDaily ? 'Daily ✓' : 'Daily'}
+        </button>
+      )}
+      <PauseButton phase={gate.phase} show={!over} onPause={() => gate.pause('manual')} />
+    </>
+  )
+  const dailyLine = (
+    <span data-testid="tetris-daily-line">
+      <span className="font-semibold text-fg">{DAILY_LABEL}</span> · Daily #{dailyNumber(dailyDay)} · same pieces for everyone
+    </span>
+  )
 
   // 헤더에는 Score만(compactHeader 한 줄·고정 높이). Best·Lines·Level은 판 옆 고정 폭 칸으로 — 4칸이 헤더에 있으면
   // 좁은 폰에서 헤더가 2~4줄로 접혀 조작 버튼이 첫 화면 밖으로 밀리고, 자릿수가 늘 때마다 판이 내려갔다(#253).
   const stats = [{ label: 'Score', value: state?.score ?? 0, testId: 'score', float: true }]
   const sideStats = [
-    { label: 'Best', value: best },
+    isDaily ? { label: 'Daily #', value: dailyNumber(dailyDay) } : { label: 'Best', value: best },
     { label: 'Lines', value: state?.lines ?? 0 },
     { label: 'Level', value: level },
   ]
@@ -319,6 +429,8 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
             <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
             Bloom ×{bloom.n}
           </span>
+        ) : isDaily ? (
+          dailyLine
         ) : (
           hint
         )
@@ -401,21 +513,45 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
             <div className="absolute inset-x-0 bottom-0 top-[40%]" data-testid="tetris-result-seat">
               <GameOverlay
                 show={state.over}
-                variant={newBest ? 'win' : 'lose'}
-                title={newBest ? 'New best!' : 'Game over'}
+                variant={isDaily ? 'win' : newBest ? 'win' : 'lose'}
+                title={isDaily ? `Daily #${dailyNumber(dailyDay)} done` : newBest ? 'New best!' : 'Game over'}
                 testId="game-over"
                 compact
               >
-                <p className="text-fg-muted">
-                  Score: {state.score} · Best: {best}
-                </p>
-                <TetrisHarvest lines={state.lines} longest={bloom.longest} />
-                <p data-testid="tetris-next-goal" className="text-sm font-bold tabular-nums text-accent">
-                  {nextGoal({ score: state.score, best, lines: state.lines, newBest })}
-                </p>
-                <GameButton onClick={restart} className="px-4 py-2">
-                  Play again
-                </GameButton>
+                {isDaily ? (
+                  <>
+                    <p className="text-fg-muted">
+                      {state.lines} {state.lines === 1 ? 'line' : 'lines'} · {state.score} pts
+                    </p>
+                    <TetrisHarvest lines={state.lines} longest={bloom.longest} />
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {daily && (
+                        <GameButton onClick={() => setSheetOpen(true)} className="px-3 py-2" data-testid="open-result-sheet">
+                          Today’s result
+                        </GameButton>
+                      )}
+                      <GameButton onClick={restart} className="px-3 py-2">
+                        Play again
+                      </GameButton>
+                      <GameButton onClick={switchMode} className="px-3 py-2" data-testid="play-classic">
+                        Play classic
+                      </GameButton>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-fg-muted">
+                      Score: {state.score} · Best: {best}
+                    </p>
+                    <TetrisHarvest lines={state.lines} longest={bloom.longest} />
+                    <p data-testid="tetris-next-goal" className="text-sm font-bold tabular-nums text-accent">
+                      {nextGoal({ score: state.score, best, lines: state.lines, newBest })}
+                    </p>
+                    <GameButton onClick={restart} className="px-4 py-2">
+                      Play again
+                    </GameButton>
+                  </>
+                )}
               </GameOverlay>
             </div>
           )}
@@ -453,6 +589,17 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
         <TouchButton phase={gate.phase} label="▼" aria="Soft drop" onPress={doSoftDrop} repeat />
         <TouchButton phase={gate.phase} label="⤓" aria="Hard drop" onPress={doHardDrop} />
       </div>
+
+      {daily && (
+        <DailyResultSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          slug={DAILY_SLUG}
+          gameTitle="Falling Blocks"
+          result={daily}
+          shareText={dailyShareText(dailyDateRef.current, state.lines, state.score, daily.streak)}
+        />
+      )}
     </GameShell>
   )
 }

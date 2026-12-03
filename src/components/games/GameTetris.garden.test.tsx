@@ -42,6 +42,7 @@ vi.mock('@/lib/games/tetris/engine', async (importOriginal) => {
   }
 })
 
+vi.mock('@/app/roundFont', () => ({ roundFont: { className: 'font-round' } })) // DailyResultSheet가 쓰는 next/font/local은 빌드 때만
 vi.mock('@/lib/sound/useGameSound', () => ({
   useGameSound: () => ({
     play: sound.play,
