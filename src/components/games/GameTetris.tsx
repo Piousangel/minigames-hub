@@ -531,17 +531,15 @@ export function GameTetris({ storageKey }: { storageKey: string }) {
                       {state.lines} {state.lines === 1 ? 'line' : 'lines'} · {state.score} pts
                     </p>
                     <TetrisHarvest lines={state.lines} longest={bloom.longest} />
-                    <div className="flex flex-wrap items-center justify-center gap-2">
+                    {/* 판 폭(218~234px)에 한 줄 2개·44px — Classic 전환은 헤더 Daily 칩이 맡는다(리뷰 ② 지적 1·2: 3줄로 쌓여 덮개가 길어짐) */}
+                    <div className="flex flex-nowrap items-center justify-center gap-2">
                       {daily && (
-                        <GameButton onClick={() => setSheetOpen(true)} className="px-3 py-2" data-testid="open-result-sheet">
-                          Today’s result
+                        <GameButton onClick={() => setSheetOpen(true)} className="min-h-11 px-3 py-2" data-testid="open-result-sheet" aria-label="Today’s result">
+                          Result
                         </GameButton>
                       )}
-                      <GameButton onClick={restart} className="px-3 py-2">
+                      <GameButton onClick={restart} className="min-h-11 px-3 py-2">
                         Play again
-                      </GameButton>
-                      <GameButton onClick={switchMode} className="px-3 py-2" data-testid="play-classic">
-                        Play classic
                       </GameButton>
                     </div>
                   </>
