@@ -25,15 +25,19 @@ export default function PrivacyPage() {
       <p>Last updated: December 3, 2026</p>
       <p>
         This page describes, in plain language, what {siteConfig.name} stores and sends when you use
-        it. Signing in is optional; everything works without it, and the site has no contact forms,
-        so the list is short.
+        it.{' '}
+        {AUTH_ENABLED
+          ? 'Signing in is optional; everything works without it.'
+          : 'There is no sign-in yet; an optional one is being prepared, and everything will keep working without it.'}{' '}
+        The site has no contact forms, so the list is short.
       </p>
 
       <h2>Data stored in your browser</h2>
       <p>
         Your game data is kept in your own browser&apos;s local storage (localStorage, plus
-        sessionStorage for a few per-tab counters). It is not sent to us unless you choose to sign in
-        (see &quot;Optional sign-in with Google&quot; below). Depending on which games you play, this
+        sessionStorage for a few per-tab counters). {AUTH_ENABLED
+          ? 'It is not sent to us unless you choose to sign in (see "Optional sign-in with Google" below).'
+          : 'It is not sent to us.'} Depending on which games you play, this
         includes:
       </p>
       <ul>
@@ -47,8 +51,8 @@ export default function PrivacyPage() {
       </ul>
       <p>
         You can remove all of this at any time by clearing this site&apos;s data in your browser
-        settings. Doing so resets your scores and streaks, because there is no server copy unless you
-        have signed in.
+        settings. Doing so resets your scores and streaks, because there is no server copy
+        {AUTH_ENABLED ? ' unless you have signed in' : ''}.
       </p>
 
       <h2>Anonymous usage statistics</h2>
@@ -58,9 +62,9 @@ export default function PrivacyPage() {
         example a view, a win or a loss), how long you stayed when you leave, the referring page if your browser provides one, and the random
         visitor ID mentioned above. Cloudflare adds the country your request came from. These events
         are written to Cloudflare Workers Analytics Engine and are used only to see which games are
-        played and whether people come back. No name, email address or account ID is attached; once
-        sign-in is available, an event records only whether the visitor is signed in (yes or no). No
-        third-party analytics script is loaded.
+        played and whether people come back. No name, email address or account ID is attached. Once
+        sign-in is available, the only account-related detail an event carries is whether the visitor
+        is signed in (yes or no). No third-party analytics script is loaded.
       </p>
 
       <h2>Leaderboards</h2>
@@ -110,11 +114,12 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Your Google account&apos;s unique account ID.</strong> When you sign in, Google
-          sends the site a short-lived sign-in token. The server checks that it really comes from
-          Google and was issued for this site, keeps only the unique account ID that Google assigns
-          (a string of digits), and throws the rest of the token away. We do not store your name,
-          email address or profile picture, and we never ask Google for access to your contacts,
-          files or any other data.
+          sends the site a short-lived sign-in token. Besides the unique account ID that Google
+          assigns (a string of digits), that token also contains your name, email address and a link
+          to your profile picture. The server reads the token only while checking that it really
+          comes from Google and was issued for this site, keeps the account ID, and throws the rest
+          away: we do not store or log your name, email address or profile picture, and we never ask
+          Google for access to your contacts, files or any other data.
         </li>
         <li>
           <strong>A session cookie.</strong> One cookie named <code>__Host-sid</code> keeps you
@@ -125,8 +130,9 @@ export default function PrivacyPage() {
           <strong>Your synced records.</strong> A copy of the records worth keeping from the list
           above: best scores and per-game statistics, daily-puzzle results and streaks, the dates you
           played, garden progress and the list of games you have played. Favourites, recently played
-          games, sound settings, your leaderboard nickname and the visitor ID stay on your device and
-          are never synced. The copy is limited to 64 KB.
+          games, sound settings, your leaderboard nickname and the visitor ID are not part of the
+          account backup (the nickname and visitor ID are still used only as described in the other
+          sections of this page). The copy is limited to 64 KB.
         </li>
         <li>When your account was created and when it was last used.</li>
       </ul>
@@ -152,13 +158,53 @@ export default function PrivacyPage() {
         Account page, ask us through the contact details below.
       </p>
       <p>
-        <strong>Service providers and international transfer.</strong> Accounts and synced records
-        are stored with Cloudflare, which hosts the site, and may be processed on Cloudflare&apos;s
-        network outside your country (including the United States). The records are sent over an
-        encrypted connection when you sign in and each time they sync. Sign-in itself is handled by
-        Google under{' '}
-        <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a>. The Google
-        sign-in script is loaded only on the Account page, and it may set its own cookies there.
+        <strong>Your rights.</strong> You can ask to see (access), correct, delete, or stop the
+        processing of your account data. Access is the download above. The synced records are copied
+        from your own device, so they are corrected by playing on, or by deleting the account and
+        signing in again; signing out stops all syncing from that device, and deleting the account
+        stops processing entirely. A parent or legal guardian, or someone you have authorised, can
+        make these requests on your behalf through the contact details below; we may ask for
+        reasonable proof of that authority. We answer requests without undue delay.
+      </p>
+      <p>
+        <strong>Leaderboards and comments are separate.</strong> Leaderboard entries and comments are
+        not linked to your account, so deleting your account does not remove them. To have one
+        removed, contact us as described in the comments section above.
+      </p>
+      <p>
+        <strong>Service providers and international transfer.</strong> If you sign in, your data is
+        processed by these companies, which may store it outside your country:
+      </p>
+      <ul>
+        <li>
+          <strong>Cloudflare, Inc.</strong> (United States; contact details in{' '}
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare&apos;s privacy policy</a>)
+          hosts the site and its database. It receives the Google account ID, the session hash, the
+          synced records and the account dates, to store and serve them for the backup service. It
+          keeps them until you delete your account (plus the recovery log of at most 30 days
+          described above). The data is sent over an encrypted connection when you sign in and
+          each time your records sync, and may be processed on Cloudflare&apos;s network in the
+          United States and other countries.
+        </li>
+        <li>
+          <strong>Google LLC</strong> (United States; contact details in{' '}
+          <a href="https://policies.google.com/privacy">Google&apos;s privacy policy</a>) runs the
+          sign-in itself, in your browser on the Account page, under its own privacy policy. We do
+          not send your records to Google. The Google sign-in script is loaded only on the Account
+          page, and it may set its own cookies there.
+        </li>
+      </ul>
+      <p>
+        These transfers happen only because you chose to sign in, and are needed to provide the
+        backup you asked for. You can refuse them simply by not signing in, or stop them by deleting
+        your account; every game, daily puzzle and leaderboard keeps working without an account.
+      </p>
+      <p>
+        <strong>How we protect it.</strong> We keep as little as possible (no name, email address,
+        picture or password). Session cookies are random and our database stores only a hashed copy,
+        so a database leak would not let anyone sign in as you. All traffic uses HTTPS, the server
+        checks every sign-in token&apos;s signature and every change request&apos;s origin, and
+        access to the database is limited to the site operator.
       </p>
       <p>
         <strong>Children.</strong> Sign-in is not intended for children under {P.minAge}. If you are
@@ -179,6 +225,12 @@ export default function PrivacyPage() {
             <Link href="/contact">contact page</Link>.
           </>
         )}
+      </p>
+      <p>
+        <strong>If you are not satisfied.</strong> You can also contact your local data protection
+        authority. In Korea, you can seek help from the Personal Information Infringement Report
+        Center (privacy.kisa.or.kr, call 118) or the Personal Information Dispute Mediation Committee
+        (kopico.go.kr, 1833-6972).
       </p>
 
       <h2>Cookies and advertising</h2>

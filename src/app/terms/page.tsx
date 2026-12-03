@@ -62,9 +62,11 @@ export default function TermsPage() {
       <p>
         You can sign out, download your data or delete your account at any time on the Account page.
         Deleting your account removes it and its synced records from our server immediately and
-        cannot be undone; the records on your device are not touched. We may delete an account that
-        has not been used for {ACCOUNT_POLICY.inactiveDeleteMonths} months, or one used to abuse the
-        site (for example to flood the server with automated requests). What an account stores is
+        cannot be undone; the records on your device are not touched. An account that has not been
+        used for {ACCOUNT_POLICY.inactiveDeleteMonths} months is deleted automatically, as the privacy
+        policy says. We may also delete an account used to abuse the site (for example to flood the
+        server with automated requests). Leaderboard entries and comments are not linked to
+        accounts, so deleting an account does not remove them. What an account stores is
         described in the <Link href="/privacy">privacy policy</Link>.
       </p>
 

@@ -32,8 +32,9 @@ export const ACCOUNT_POLICY: AccountPolicy = {
 /** 로그인을 켜기 전에 오너가 채워야 할 칸. 빈 배열이면 준비 끝. */
 export function policyMissing(p: AccountPolicy = ACCOUNT_POLICY): string[] {
   const out: string[] = []
-  if (!p.privacyOfficer) out.push('privacyOfficer(개인정보 보호책임자)')
-  if (!p.privacyContactEmail) out.push('privacyContactEmail(개인정보 문의처)')
+  // 공백만 있는 값·형식이 틀린 이메일도 '비어 있음'으로 본다(리뷰 ①-11)
+  if (!p.privacyOfficer?.trim()) out.push('privacyOfficer(개인정보 보호책임자)')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.privacyContactEmail?.trim() ?? '')) out.push('privacyContactEmail(개인정보 문의처, 이메일 형식)')
   if (!p.inactiveDeleteConfirmed) out.push(`inactiveDeleteConfirmed(미접속 파기 ${p.inactiveDeleteMonths}개월 초안 확인)`)
   if (!p.legalReviewed) out.push('legalReviewed(한국 개인정보보호법 원문 대조)')
   return out
