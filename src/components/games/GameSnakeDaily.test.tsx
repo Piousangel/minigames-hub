@@ -133,3 +133,21 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
     expect(first).toBeGreaterThan(0)
   })
 })
+
+describe('Play next 오늘 판 링크(?daily=1, #392)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('?daily=1로 들어오면 Daily(오늘의 사과)로 열리고, 저장은 건드리지 않는다', () => {
+    window.history.replaceState(null, '', '/snake?ref=next&daily=1')
+    render(<GameSnake storageKey={KEY} />)
+    expect(screen.getByTestId('daily-toggle').getAttribute('aria-pressed')).toBe('true')
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('파라미터가 없으면 Classic 그대로', () => {
+    window.history.replaceState(null, '', '/snake?ref=next')
+    render(<GameSnake storageKey={KEY} />)
+    expect(screen.getByTestId('daily-toggle').getAttribute('aria-pressed')).toBe('false')
+  })
+})

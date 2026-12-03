@@ -464,3 +464,37 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
     expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('8')
   })
 })
+
+describe('Play next 오늘 판 링크(?daily=1, #392)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('?daily=1로 들어오면 오늘의 정원 판으로 바로 열리고, 저장은 건드리지 않는다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next&daily=1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('?daily=1 진입 → Levels를 누르면 저장된 손 레벨(cur)로 돌아가고 진행 저장의 cur·best는 그대로(리뷰 ①)', () => {
+    const saved = JSON.stringify({ best: { 0: 2, 1: 3, 2: 4 }, cur: 3 })
+    localStorage.setItem(PROGRESS, saved)
+    localStorage.setItem(KEY, '3')
+    window.history.replaceState(null, '', '/unblock?ref=next&daily=1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(localStorage.getItem(PROGRESS)).toBe(saved) // 진입만으로는 쓰지 않는다
+    fireEvent.click(screen.getByRole('button', { name: /^Levels$/ }))
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('levels')
+    expect(screen.getByTestId('unblock-board').getAttribute('aria-label')).toMatch(/^Unblock level 4:/)
+    const p = JSON.parse(localStorage.getItem(PROGRESS)!)
+    expect(p.cur).toBe(3)
+    expect(p.best).toEqual({ 0: 2, 1: 3, 2: 4 })
+  })
+
+  it('파라미터가 없으면 예전처럼 손 레벨로 연다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('levels')
+  })
+})

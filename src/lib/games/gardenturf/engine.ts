@@ -7,7 +7,8 @@
  *  - 세로 V(r,c): (r,c)와 (r,c+1) 사이 → id = n*(n-1) + r*(n-1) + c (c ∈ [0,n-2])
  *
  * 한 턴 = 내 말 하나를 0~2칸 곧게(상하좌우 한 방향) 옮김(울타리·말 통과 불가) → 그 말이 선 칸의 네 변 중 빈 안쪽 변 하나에 울타리.
- * 종료 = 어느 영역에도 두 편의 말이 함께 있지 않을 때. 점수 = 내 말이 있는 영역 넓이 합.
+ * 종료 = 어느 영역에도 두 편의 말이 함께 있지 않을 때.
+ * 점수(정원 고유 규칙, #331) = 내 말이 있는 영역 안 **꽃** 수. 동점이면 그 영역들의 넓이 합, 그것도 같으면 무승부.
  */
 
 export type Player = 0 | 1
@@ -21,6 +22,14 @@ export const BOARD_N = 7
 export const PIECE_OWNER: readonly Player[] = [0, 0, 1, 1]
 /** 시작 칸(7×7): 말랑이 (1,1)·(5,5), 토리 (1,5)·(5,1) — 대각 대칭. */
 export const START_PIECES: readonly Cell[] = [1 * 7 + 1, 5 * 7 + 5, 1 * 7 + 5, 5 * 7 + 1]
+/**
+ * 꽃 칸 9개(7×7): 가운데 열 3(1·3·5행), 가운데 행 양끝 쪽 2((3,1)·(3,5)), 네 모서리 4. 좌우·상하 대칭이라 두 편 시작이 같은 조건.
+ * 다른 크기 판(테스트용)에는 꽃이 없다 — 그때는 넓이로만 가른다.
+ */
+export const FLOWERS: ReadonlySet<Cell> = new Set([0, 6, 10, 22, 24, 26, 38, 42, 48])
+export function isFlower(n: number, c: Cell): boolean {
+  return n === BOARD_N && FLOWERS.has(c)
+}
 /** 한 번에 옮길 수 있는 최대 칸 수. */
 export const MAX_STEP = 2
 
@@ -176,6 +185,8 @@ export type Territory = {
   region: Int32Array
   owner: RegionOwner[]
   size: number[]
+  /** 영역별 꽃 수. */
+  flowers: number[]
 }
 
 export function territory(s: TurfState): Territory {
@@ -184,13 +195,17 @@ export function territory(s: TurfState): Territory {
   for (const r of region) count = Math.max(count, r + 1)
   const owner: RegionOwner[] = Array(count).fill(-1)
   const size: number[] = Array(count).fill(0)
-  for (const r of region) size[r]++
+  const flowers: number[] = Array(count).fill(0)
+  region.forEach((r, c) => {
+    size[r]++
+    if (isFlower(s.n, c)) flowers[r]++
+  })
   s.pieces.forEach((cell, i) => {
     const r = region[cell]
     const p = PIECE_OWNER[i]
     owner[r] = owner[r] === -1 ? p : owner[r] === p ? p : 2
   })
-  return { region, owner, size }
+  return { region, owner, size, flowers }
 }
 
 /** 끝났나: 두 편 말이 함께 있는 영역이 하나도 없다. */
@@ -199,10 +214,10 @@ export function isOver(s: TurfState): boolean {
 }
 
 export type TurfResult = {
-  /** 편별 넓이 합(내 말이 있는 영역, 섞인 영역은 어느 편도 아님). */
+  /** 편별 점수 = 내 말이 있는 영역 안 꽃 수(섞인 영역은 어느 편도 아님). */
   score: [number, number]
-  /** 편별 가장 넓은 한 영역(동점 가르기). */
-  largest: [number, number]
+  /** 편별 넓이 합(동점 가르기). */
+  tiles: [number, number]
   /** 승자. null = 무승부. 진행 중이면 null. */
   winner: Player | null
   over: boolean
@@ -211,18 +226,18 @@ export type TurfResult = {
 export function result(s: TurfState): TurfResult {
   const t = territory(s)
   const score: [number, number] = [0, 0]
-  const largest: [number, number] = [0, 0]
+  const tiles: [number, number] = [0, 0]
   t.owner.forEach((o, r) => {
     if (o === 0 || o === 1) {
-      score[o] += t.size[r]
-      largest[o] = Math.max(largest[o], t.size[r])
+      score[o] += t.flowers[r]
+      tiles[o] += t.size[r]
     }
   })
   const over = !t.owner.includes(2)
   let winner: Player | null = null
   if (over) {
     if (score[0] !== score[1]) winner = score[0] > score[1] ? 0 : 1
-    else if (largest[0] !== largest[1]) winner = largest[0] > largest[1] ? 0 : 1
+    else if (tiles[0] !== tiles[1]) winner = tiles[0] > tiles[1] ? 0 : 1
   }
-  return { score, largest, winner, over }
+  return { score, tiles, winner, over }
 }
