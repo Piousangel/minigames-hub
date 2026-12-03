@@ -15,6 +15,7 @@ import {
   dailyNumber,
   dailyPuzzle,
   dailyShareLine,
+  isDailyOpen,
   nextDailyLeft,
   mergeDailyBest,
   parseDailyRecord,
@@ -101,6 +102,16 @@ describe('날짜 → 판', () => {
     expect(dailyIndex('2026-12-06')).toBe(363)
     expect(dailyIndex('garbage')).toBe(3)
     expect(dailyNumber('garbage')).toBe(1)
+  })
+
+  it('#333 리뷰 ①·②: EPOCH 이전·망가진 날짜는 열리지 않는다(isDailyOpen) — EPOCH 12-10부터 열림, 번호는 EPOCH = #1', () => {
+    expect(isDailyOpen('2026-12-03')).toBe(false)
+    expect(isDailyOpen('2026-12-09')).toBe(false)
+    expect(isDailyOpen('garbage')).toBe(false)
+    expect(isDailyOpen(DAILY_EPOCH)).toBe(true)
+    expect(isDailyOpen('2026-12-11')).toBe(true)
+    expect(isDailyOpen('2027-12-31')).toBe(true)
+    expect(dailyNumber(DAILY_EPOCH)).toBe(1)
   })
 })
 

@@ -175,7 +175,8 @@ siteswap: { icon: '🤹', accent: 'lime', category: 'Skill', addedDate: '2026-10
 shadowfit: { icon: '🧊', accent: 'cyan', category: 'Puzzle', addedDate: '2026-10-10', cover: '/art/shadowfit-cover.webp', endless: true, controls: ['arrows', 'tap', 'drag'] },
 slosh: { icon: '🥛', accent: 'blue', category: 'Skill', addedDate: '2026-10-10', cover: '/art/slosh-cover.webp', controls: ['arrows', 'tap'] },
 polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '2026-10-10', cover: '/art/polarity-cover.webp', controls: ['tap'], endless: true },
-'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', daily: true, dailySince: '2027-01-01', controls: ['tap', 'drag'] },
+// 꽃담 정원 오늘의 정원(#333): EPOCH 12-10, 스포트라이트 편입 dailySince 12-16(허브 회의 5회차 — 머지 12-10 + 2 이상, 12-15까지 선정 변화 0).
+'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', daily: true, dailySince: '2026-12-16', controls: ['tap', 'drag'] },
 'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', controls: ['tap', 'drag'] },
 // Sprout Sums(#388): 공개 PR-B 머지 12-03(오너 '오늘 오후 공개') → dailySince = 머지일 + 2(12-05). 머지가 늦어지면 함께 미룬다.
 'sprout-sums': { icon: '🪴', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-03', daily: true, dailySince: '2026-12-05', controls: ['tap', 'drag'] },

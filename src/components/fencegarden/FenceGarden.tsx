@@ -6,6 +6,7 @@
  * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
  * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
+ *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
@@ -13,7 +14,7 @@ import { recordResult } from '@/lib/gameStats'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
-import { bestOn, dailyGarden, dailyKey, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
+import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -155,6 +156,9 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onFailed = () => {
     if (storageKey) recordResult(SLUG, { won: false })
   }
+  const onDailyFailed = () => {
+    if (dailyDate && isDailyOpen(dailyDate)) onFailed()
+  }
   const pick = (j: number) => commit(openGarden(prog, j))
 
   // 오늘의 정원 — storageKey가 있을 때만(비공개 /tools는 세트만)
@@ -165,14 +169,18 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const now = useMinuteClock()
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
+  const dailyOpen = isDailyOpen(today)
   const openDaily = () => {
-    setDailyDate(todayUTC())
+    const date = todayUTC()
+    if (!isDailyOpen(date)) return // EPOCH 전 — 다른 판이 #1로 보이지 않게(#333 리뷰 ①·②)
+    setDailyDate(date)
     setPlayOpened(true)
     setScreen('daily')
   }
   const onDailySolved = (turns: number): ClearInfo => {
     const date = dailyDate ?? todayUTC()
     const now = todayUTC()
+    if (!isDailyOpen(date)) return { newBest: false, prevBest: null } // 열리기 전 날짜는 기록·연속·승수 0(openDaily가 막아 오지 않지만 한 번 더)
     // 풀 때 저장소를 다시 읽는다 — 다른 탭이 그사이 더 좋은 기록·더 늦은 연속을 저장했을 수 있다(#302 선례, #333 리뷰 ②).
     const freshRec = storageKey ? loadDaily(storageKey) : dailyRec
     const freshStreak = storageKey ? loadStreak(streakKey(storageKey)) : streak
@@ -198,7 +206,9 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onDailyOver = useCallback((over: boolean) => setOverIn((o) => (o.daily === over ? o : { ...o, daily: over })), [])
   const wide = (screen === 'play' && overIn.play) || (screen === 'daily' && overIn.daily)
   const streakDays = storageKey ? currentStreak(streak, today) : 0
-  const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} onClick={openDaily} /> : undefined
+  // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
+  const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
+  const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
   return (
     <div className={`mx-auto w-full max-w-[440px] text-garden-ink ${wide ? WIDE_ROOT : ''}`} data-testid="fence-garden">
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
@@ -231,7 +241,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           onHelp={showHelp}
           onDone={toPlay}
           onSolved={onDailySolved}
-          onFailed={onFailed}
+          onFailed={onDailyFailed}
           onOver={onDailyOver}
         />
       )}
@@ -772,7 +782,22 @@ function GardenStrip({ prog, cur, extra }: { prog: GardenProgress; cur: number; 
  * 오늘의 정원 버튼('Today' — 사이트 머리의 'Daily puzzles'와 이름을 나눔): 안 깼으면 해바라기 칩 + 점, 깼으면 'Today ✓ · 9h 37m'(다음 판까지).
  * 연속이 2일 이상이면 칩 앞에 '☀3d'(D-1202-12 ⑥ — 진입 화면의 연속 한 곳, 결과 띠와 합쳐 최대 2곳).
  */
-function TodayChip({ done, next, streak, onClick }: { done: boolean; next: string; streak: number; onClick: () => void }) {
+function TodayChip({ done, next, streak, opens, onClick }: { done: boolean; next: string; streak: number; opens?: string; onClick: () => void }) {
+  if (opens !== undefined) {
+    // EPOCH 전: 누를 수 없는 안내 칩(여는 날·남은 시간). 연속·완료 표시 없음.
+    return (
+      <button
+        type="button"
+        disabled
+        data-testid="fg-today"
+        data-open="false"
+        aria-label={`Daily garden opens ${shortDate(DAILY_EPOCH)} at 00:00 UTC${opens.startsWith('in ') ? ` — ${opens}` : ''}.`}
+        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-dashed border-garden-ink/60 bg-garden-cream px-3 text-[13px] font-extrabold tabular-nums text-garden-ink/80"
+      >
+        Opens {opens}
+      </button>
+    )
+  }
   const showStreak = streak >= 2
   const streakText = showStreak ? ` ${streak}-day streak${done ? '' : ' — play today to keep it'}.` : ''
   return (
@@ -781,6 +806,7 @@ function TodayChip({ done, next, streak, onClick }: { done: boolean; next: strin
       onClick={onClick}
       data-testid="fg-today"
       data-done={done ? 'true' : 'false'}
+      data-open="true"
       aria-label={(done ? `Today’s garden solved — next garden in ${next}. Play again.` : 'Today’s garden — new.') + streakText}
       className={`relative inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-2 border-garden-ink px-3 text-[13px] font-extrabold tabular-nums text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${done ? 'bg-garden-clover' : 'bg-garden-sun'}`}
     >
