@@ -6,6 +6,8 @@
  * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
  * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
+ * 홍보·Play next 링크 `?daily=1`(#439, D-1203-14): 오늘의 정원으로 착지 — 처음 온 사람은 시범·Try it을 마치거나 Skip하면 세트 판 대신 데일리, 재방문자는 바로.
+ *   EPOCH(출시일) 전·storageKey 없음(/tools)·쿼리 없음이면 무시(지금 동작 그대로). 읽기만, 저장 쓰기 0(Unblock·Snake #405와 같은 wantsDailyFromUrl).
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
@@ -13,7 +15,8 @@ import { recordResult } from '@/lib/gameStats'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
-import { bestOn, dailyGarden, dailyKey, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
+import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
+import { DAILY_EPOCH, bestOn, dailyGarden, dailyKey, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -127,11 +130,18 @@ function useMinuteClock(): number {
 /** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'(오늘의 정원이면 연속 일수도). */
 export type ClearInfo = { newBest: boolean; prevBest: number | null; streak?: number }
 
+/** 오늘의 정원이 열린 날인가(UTC 오늘 ≥ EPOCH) — `?daily=1` 착지만 이 가드를 따른다(#439). */
+const dailyOpen = () => todayUTC() >= DAILY_EPOCH
+
 export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
   /** 한 번이라도 깬 판이 있으면 돌아온 사람 — 시범 없이 저장된 판부터. */
   const returning = prog.best.some((b) => b !== null)
-  const [screen, setScreen] = useState<Screen>(returning ? 'play' : 'demo1')
+  /** `?daily=1` 착지(#439) — 마운트 때 한 번 읽는다(ssr:false라 window 있음). 데일리가 열린 날(EPOCH 이후)만. */
+  const [urlDaily] = useState(() => !!storageKey && wantsDailyFromUrl(window.location.search) && dailyOpen())
+  /** 처음 온 사람이 `?daily=1`로 왔으면 시범 뒤 한 번 데일리로 — 재방문자는 바로 데일리라 쓸 일 없음. */
+  const [landDaily, setLandDaily] = useState(urlDaily && !returning)
+  const [screen, setScreen] = useState<Screen>(returning ? (urlDaily ? 'daily' : 'play') : 'demo1')
   /** 판을 한 번이라도 열었는지 — '?'로 시범을 다시 봐도 판 진행은 그대로 둔다. */
   const [playOpened, setPlayOpened] = useState(returning)
   const i = prog.cur
@@ -146,6 +156,13 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     setScreen('play')
   }
   const showHelp = () => setScreen('demo1')
+  /** 시범·Try it을 마치거나 Skip — `?daily=1`로 처음 왔으면 한 번만 데일리로(그 뒤 '?' 시범은 지금처럼 세트로). */
+  const afterTutorial = () => {
+    if (landDaily && dailyOpen()) {
+      setLandDaily(false)
+      openDaily()
+    } else toPlay()
+  }
   const onSolved = (turns: number): ClearInfo => {
     const r = clearGarden(prog, i, turns)
     commit(r.next)
@@ -161,7 +178,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [dailyRec, setDailyRec] = useState<DailyRecord | null>(() => loadDaily(storageKey))
   const [streak, setStreak] = useState<DailyStreak | undefined>(() => (storageKey ? loadStreak(streakKey(storageKey)) : undefined))
   /** 연 판의 날짜 — 자정을 넘겨 끝내도 받은 날 판으로 기록한다(공용 가장자리 규칙). */
-  const [dailyDate, setDailyDate] = useState<string | null>(null)
+  const [dailyDate, setDailyDate] = useState<string | null>(() => (returning && urlDaily ? todayUTC() : null))
   const now = useMinuteClock()
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
@@ -201,9 +218,9 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} onClick={openDaily} /> : undefined
   return (
     <div className={`mx-auto w-full max-w-[440px] text-garden-ink ${wide ? WIDE_ROOT : ''}`} data-testid="fence-garden">
-      {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
-      {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
-      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} />}
+      {screen === 'demo1' && <DemoHop onSkip={afterTutorial} onNext={() => setScreen('demo2')} />}
+      {screen === 'demo2' && <DemoFence onSkip={afterTutorial} onNext={() => setScreen('trial')} />}
+      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={afterTutorial} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
           <GardenPlay

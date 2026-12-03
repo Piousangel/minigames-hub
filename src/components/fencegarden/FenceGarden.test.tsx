@@ -333,3 +333,102 @@ describe('FenceGarden 오늘의 정원', () => {
     expect(screen.queryByTestId('fg-today')).toBeNull()
   })
 })
+
+// #439(D-1203-14): 홍보 링크 `?daily=1` 착지 — 처음 온 사람도 튜토리얼 뒤 오늘의 정원, 재방문자는 바로. EPOCH 전·쿼리 없음·/tools는 그대로 세트.
+describe('FenceGarden ?daily=1 착지 (#439)', () => {
+  const at = (iso: string, search: string) => {
+    vi.setSystemTime(new Date(iso))
+    window.history.replaceState(null, '', `/fence-garden${search}`)
+  }
+  const snapshot = () => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))
+  const setRaw = JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] })
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    window.history.replaceState(null, '', '/')
+    localStorage.clear()
+  })
+
+  it('오답 검사 ①: 첫 방문 ?daily=1 — 튜토리얼은 그대로 보이고, Skip하면 세트 1번 판이 아니라 그날 데일리 판(12-11 = #2)', () => {
+    at('2026-12-11T09:00:00Z', '?ref=threads&daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByTestId('fg-demo1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    const p = dailyPuzzle('2026-12-11')
+    const board = screen.getByRole('img', { name: 'Daily garden #2 board' })
+    expect(nums(board, 'data-flower')).toEqual(p.flowers)
+    expect(screen.queryByRole('img', { name: 'Fence Garden #1 board' })).toBeNull()
+    // 데일리에서 12판으로 나가면 세트 1번 판(그 뒤 흐름은 #333 그대로)
+    fireEvent.click(screen.getByRole('button', { name: '← 12 gardens' }))
+    expect(screen.getByRole('button', { name: /Garden 1 of 12/ })).toBeTruthy()
+  })
+
+  it('첫 방문 ?daily=1 — 시범 2/2까지 보고 Skip해도 데일리, 한 번 착지한 뒤 ?로 시범을 다시 보고 Skip하면 기존대로 세트', () => {
+    at('2026-12-10T12:00:00Z', '?daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Next: fence →' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('img', { name: 'Daily garden #1 board' })).toBeTruthy()
+    fireEvent.click(within(screen.getByTestId('fg-daily')).getByRole('button', { name: 'How to play' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('button', { name: /Garden 1 of 12/ })).toBeTruthy()
+  })
+
+  it('오답 검사 ②: 재방문 ?daily=1 — 시범 없이 바로 데일리 판', () => {
+    at('2026-12-14T03:00:00Z', '?ref=bsky&daily=1')
+    localStorage.setItem(progressKey(KEY), setRaw)
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-demo1')).toBeNull()
+    expect(screen.getByRole('img', { name: `Daily garden #${dailyGarden('2026-12-14').no} board` })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '← 12 gardens' }))
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+  })
+
+  it('오답 검사 ③: EPOCH(12-10 UTC) 이전에는 ?daily=1이어도 데일리를 열지 않는다 — 첫 방문은 Skip 뒤 세트, 재방문은 세트', () => {
+    at('2026-12-09T23:59:00Z', '?daily=1')
+    const first = render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('button', { name: /Garden 1 of 12/ })).toBeTruthy()
+    expect(screen.queryByTestId('fg-daily')).toBeNull()
+    first.unmount()
+    localStorage.setItem(progressKey(KEY), setRaw)
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+    expect(screen.queryByTestId('fg-daily')).toBeNull()
+  })
+
+  it('회귀: 쿼리 없음·daily=0이면 지금 동작 그대로(첫 방문 Skip → 세트 1번 판), /tools(storageKey 없음)는 daily=1도 무시', () => {
+    for (const search of ['', '?ref=threads', '?daily=0']) {
+      at('2026-12-11T09:00:00Z', search)
+      const r = render(<FenceGarden storageKey={KEY} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+      expect(screen.getByRole('img', { name: 'Fence Garden #1 board' })).toBeTruthy()
+      expect(screen.queryByTestId('fg-daily')).toBeNull()
+      r.unmount()
+    }
+    at('2026-12-11T09:00:00Z', '?daily=1')
+    render(<FenceGarden />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('img', { name: 'Fence Garden #1 board' })).toBeTruthy()
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('오답 검사 ④: 착지만으로는 저장 쓰기 0 — 첫 방문·재방문 모두 저장소 바이트 그대로', () => {
+    at('2026-12-11T09:00:00Z', '?daily=1')
+    const first = render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByTestId('fg-daily')).toBeTruthy()
+    expect(snapshot()).toEqual({})
+    first.unmount()
+    localStorage.setItem(progressKey(KEY), setRaw)
+    localStorage.setItem(dailyKey(KEY), JSON.stringify({ date: '2026-12-10', turns: 3 }))
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-10', streak: 1, maxStreak: 1 }))
+    const before = snapshot()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByTestId('fg-daily')).toBeTruthy()
+    expect(snapshot()).toEqual(before)
+  })
+})
