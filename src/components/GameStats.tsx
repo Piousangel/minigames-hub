@@ -5,6 +5,8 @@ import { loadStats, winRate, type GameStats as Stats } from '@/lib/gameStats'
 import { currentStreak, loadStreak } from '@/lib/dailyStreak'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { LEADERBOARD_GAMES, WINS_JSON_GAMES } from '@/lib/leaderboard'
+import { AUTH_ENABLED } from '@/lib/auth/flag'
+import { LazyAccountTextLink } from '@/components/account/lazy'
 
 /** best:<slug>가 plain number가 아니라 {wins,...} JSON 블롭인 게임의 승수만 읽는다. */
 function readWinsFromJsonBlob(slug: string, raw: string | null): number {
@@ -88,6 +90,12 @@ export function GameStats({ slug }: { slug: string }) {
           <Stat key={c.label} label={c.label} value={c.value} />
         ))}
       </div>
+      {/* 구글 로그인(#418) 텍스트 링크 — 한 판 이상 했을 때만, 꺼진 빌드에는 없다 */}
+      {AUTH_ENABLED && stats.plays > 0 && (
+        <p className="mt-2 text-xs text-fg-muted">
+          <LazyAccountTextLink />
+        </p>
+      )}
     </section>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AUTH_ENABLED } from '@/lib/auth/flag'
+import { LazyAccountTextLink } from '@/components/account/lazy'
 import { SpotlightTeaser } from '@/components/SpotlightTeaser'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import {
@@ -77,6 +79,8 @@ export function DailyDock() {
               {freezes}
             </span>
           )}
+          {/* 구글 로그인(#418) 텍스트 링크 — 연속 3일 이상, 꺼진 빌드에는 없다 */}
+          {AUTH_ENABLED && streak >= 3 && <LazyAccountTextLink text="Keep your streak" className="self-center text-xs text-neon-cyan" />}
         </div>
 
         {/* 오늘 퀘스트 진행 */}

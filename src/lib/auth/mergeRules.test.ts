@@ -1,0 +1,66 @@
+// 규칙표 등록 검사(#418, 코디네이터 지시): 코드가 쓰는 best:*·stats:*·*:daily·garden:*·quest·played·site 키가 전부 규칙표에 있어야 한다.
+// 새 게임이 키를 추가하고 표에 안 넣으면 여기서 실패한다 — '표에 없음 = 로컬 유지'로 조용히 빠지는 것을 막는다.
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { gamePages } from '@/lib/games/registry'
+import { BEST_SLUG_RULES, registeredRule } from './mergeRules'
+import { isSyncKey } from './syncSchema'
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+/** 저장 키가 아닌 같은 모양의 문자열(이벤트 이름·접두사 조각). */
+const NOT_STORAGE_KEYS = new Set(['garden:done', 'best:slug']) // 이벤트 이름, Leaderboard.tsx 주석의 표기
+
+const LITERAL = /(['"`])((?:best|stats|garden|quest|played|site):[^'"`\s]*|[a-z0-9-]+:daily)\1/g
+const SAMPLES = ['1', '2026-12-03', 'snake']
+
+function expand(tpl: string): string[] {
+  const holes = tpl.match(/\$\{[^}]*\}/g) ?? []
+  if (!holes.length) return [tpl]
+  let outs = [tpl]
+  for (const h of holes) outs = outs.flatMap((o) => SAMPLES.map((s) => o.replace(h, s)))
+  return outs
+}
+
+describe('규칙표 등록', () => {
+  it('레지스트리의 모든 slug가 best:<slug> 규칙을 가진다', () => {
+    const missing = gamePages.map((g) => g.slug).filter((s) => !(s in BEST_SLUG_RULES))
+    expect(missing).toEqual([])
+  })
+
+  it('소스의 모든 동기화 대상 키 리터럴·템플릿이 규칙표에 등록돼 있다', () => {
+    const missing: string[] = []
+    let seen = 0
+    for (const file of walk(join(process.cwd(), 'src'))) {
+      const text = readFileSync(file, 'utf8')
+      for (const m of text.matchAll(LITERAL)) {
+        const key = m[2]
+        if (/[<>]/.test(key) || key.endsWith(':') || NOT_STORAGE_KEYS.has(key)) continue
+        if (/^best:\$\{[^}]*\}$/.test(key)) continue // best:${slug} — 위 테스트가 slug 전부를 본다
+        const candidates = expand(key).filter((k) => isSyncKey(k))
+        if (!candidates.length) continue // 화이트리스트 밖(동기화 안 함)
+        seen++
+        if (!candidates.some((k) => registeredRule(k) !== undefined)) missing.push(`${key}  (${file.replace(process.cwd() + '/', '')})`)
+      }
+    }
+    expect(seen).toBeGreaterThan(30) // 스캔이 실제로 키를 찾는지(정규식이 망가지면 0)
+    expect(missing).toEqual([])
+  })
+
+  it('감사에서 찾은 위험 키는 max가 아니다', () => {
+    for (const k of ['best:memory-game', 'best:reaction-time', 'best:minesweeper:time', 'best:sokoban:lvl3', 'best:maze:easy:bestMs', 'best:duplex:daily:2026-12-01']) {
+      expect([k, registeredRule(k)]).toEqual([k, 'minPositive'])
+    }
+    for (const k of ['best:reactor', 'best:grasp', 'best:word-guess:daily', 'best:splice:mode']) expect([k, registeredRule(k)]).toEqual([k, 'never'])
+    expect(registeredRule('best:sudoku')).toBe('fieldsMin')
+    expect(registeredRule('best:hangman')).toBe('local')
+  })
+})
