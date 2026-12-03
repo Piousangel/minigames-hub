@@ -189,7 +189,7 @@ export function pruneStatements(db: AuthDb, now: number): AuthStmt[] {
 }
 
 /**
- * 하루 1회 cron 정리(#431-⑥, wrangler triggers.crons). 로그인 요청 2% 확률 정리만으로는 로그인이 드물 때 처리방침이 약속한
+ * 하루 1회 cron 정리(#431-⑥, 트리거는 wrangler triggers.crons — 별도 PR에서 등록). 로그인 요청 2% 확률 정리만으로는 로그인이 드물 때 처리방침이 약속한
  * 미접속 파기 시점을 넘길 수 있다. 꺼져 있으면(AUTH_ENABLED≠true 또는 처리방침 칸 빔) D1을 한 번도 건드리지 않는다 —
  * 운영 D1에 0003 표가 없어도 오류 0. 돌렸으면 true. 실패는 분류만 로그(쿼리 값 0)하고 false.
  */
