@@ -13,7 +13,7 @@
  *
  * 저장: Google `sub` + 내부 id + 시각 + 스냅샷. 이메일·이름·사진 0. 로그·에러 본문에 토큰·sub·세션 값 0.
  */
-import { ACCOUNT_POLICY } from './policy'
+import { ACCOUNT_POLICY, policyMissing } from './policy'
 import { verifyGoogleIdToken, type KeyLookup } from './googleToken'
 import {
   CSRF_COOKIE,
@@ -82,8 +82,12 @@ const LOGIN_MAX_BODY = 8 * 1024
 const SYNC_MAX_BODY = 80 * 1024
 const PRUNE_BATCH = 100
 
+/**
+ * 서버 스위치. wrangler var만 켜고 처리방침 칸(오너 자리표시자)이 비어 있으면 꺼진 것으로 본다 —
+ * 처리방침이 '준비 중'인데 서버만 로그인을 받는 상태를 막는다(#426 리뷰 ①-10). 클라이언트 빌드 가드와 같은 조건.
+ */
 export function authEnabled(env: { AUTH_ENABLED?: string }): boolean {
-  return env.AUTH_ENABLED === 'true'
+  return env.AUTH_ENABLED === 'true' && policyMissing(ACCOUNT_POLICY).length === 0
 }
 
 function json(data: unknown, status = 200, cookies: string[] = [], extra: Record<string, string> = {}): Response {

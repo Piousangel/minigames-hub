@@ -6,6 +6,12 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import worker from '../../../worker/index'
+
+// 서버 스위치는 처리방침 칸이 채워져야 켜진다(authEnabled) — 이 파일은 '채워진' 상태로 본다. 빈 칸 → 404는 authGate.test.ts.
+vi.mock('./policy', async (orig) => {
+  const m = (await orig()) as typeof import('./policy')
+  return { ...m, ACCOUNT_POLICY: { ...m.ACCOUNT_POLICY, privacyOfficer: 'Officer', privacyContactEmail: 'privacy@example.com', inactiveDeleteConfirmed: true, legalReviewed: true } }
+})
 import { AUTH_PATHS, INACTIVE_MS, pruneStatements, type AuthDb } from './handlers'
 import { SYNC_MAX_BYTES } from './syncSchema'
 import { TEST_CLIENT_ID, TEST_SUB, claims, makeKey, signJwt, type TestKey } from './testJwt'
