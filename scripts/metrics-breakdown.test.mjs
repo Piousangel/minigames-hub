@@ -8,7 +8,10 @@ import {
   byTag,
   countryShare,
   crossTab,
+  excludeVids,
   externalHosts,
+  INTERNAL_FILTER,
+  qaVids,
   formatBreakdown,
   refHost,
 } from './metrics-breakdown.mjs'
@@ -130,5 +133,38 @@ describe('출력 — 개인정보: vid 원값이 지표 파일에 남지 않는�
     expect(md).not.toMatch(/v-aaaaaaaa|v-bbbbbbbb|v-cccccccc/)
     expect(md).toContain('KR')
     expect(md).toContain('www.threads.net')
+  })
+})
+
+// #391·D-1203-14 6: 라이브 점검(?ref=qa) vid는 태그 없는 win·next_seen도 같은 vid로 보낸다 — 그 vid의 모든 행을 뺀다.
+describe('내부 점검 제외 (#391)', () => {
+  it('tag=qa를 한 번이라도 가진 vid는 다른 태그·태그 없는 이벤트까지 모든 표에서 빠진다', () => {
+    const tags = [
+      { tag: 'qa', vid: 'v-qa', n: 3 },
+      { tag: 'threads-fence', vid: 'v-qa', n: 1 }, // 점검이 게시 전 태그 URL도 열었다
+      { tag: 'threads-fence', vid: 'v-human', n: 1 },
+    ]
+    const qa = qaVids(tags)
+    expect([...qa]).toEqual(['v-qa'])
+    expect(byTag(excludeVids(tags, qa))).toEqual([{ key: 'threads-fence', vids: 1, events: 1 }])
+    const cross = [
+      { slug: 'fence-garden', event: 'win', vid: 'v-qa', n: 5 },
+      { slug: 'fence-garden', event: 'view', vid: 'v-qa', n: 2 },
+      { slug: 'fence-garden', event: 'view', vid: 'v-human', n: 1 },
+    ]
+    expect(crossTab(excludeVids(cross, qa))[0]).toMatchObject({ slug: 'fence-garden', view: 1, win: 0 })
+  })
+
+  it('qa 태그가 아니면(qa-x·빈 vid) 빼지 않는다', () => {
+    const qa = qaVids([
+      { tag: 'qa-fence', vid: 'v-1', n: 1 },
+      { tag: 'qa', vid: '', n: 1 },
+    ])
+    expect(qa.size).toBe(0)
+    expect(excludeVids([{ vid: 'v-1', n: 1 }], qa)).toHaveLength(1)
+  })
+
+  it("SQL 조건은 blob7='internal'만 뺀다(옛 행의 빈 blob7은 남김)", () => {
+    expect(INTERNAL_FILTER).toBe("blob7 != 'internal'")
   })
 })
