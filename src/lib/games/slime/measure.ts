@@ -92,6 +92,15 @@ export function solverSolutions(stage: Stage, seeds: number[], pop = 600): numbe
   return n
 }
 
+/** 물리 9조합(g 700·900·1100 × μ 0.04·0.08·0.12, e 0.1) — 기존 scripts/slime-physics.ts와 같은 계수. */
+export const PHYSICS9: Physics[] = [700, 900, 1100].flatMap((g) => [0.04, 0.08, 0.12].map((mu) => ({ g, e: 0.1, mu })))
+
+/** 물리 9조합 강건성: 조합마다 σ0 성공 여부와 사람형 성공률(정의 1, 같은 시드), 최소·최대. 기준 변동 ≤15%p. */
+export function physics9(stage: Stage, hint: Pt[], runs = HUMAN_RUNS, seed = HUMAN_SEED): { sigma0All: boolean; rates: number[]; min: number; max: number } {
+  const rates = PHYSICS9.map((ph) => humanBotRate(stage, hint, HUMAN_SIGMA, runs, seed, false, ph))
+  return { sigma0All: PHYSICS9.every((ph) => hintWorks(stage, hint, ph)), rates, min: Math.min(...rates), max: Math.max(...rates) }
+}
+
 /** 출발→꽃 직선 거리. */
 export const spawnToNest = (st: Stage): number => Math.sqrt((st.nest.x - st.spawn.x) ** 2 + (st.nest.y - st.spawn.y) ** 2)
 
