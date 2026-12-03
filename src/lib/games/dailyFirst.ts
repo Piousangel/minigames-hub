@@ -12,7 +12,7 @@ export { FIRST_SLOT_HOLD }
  *   plop은 처음 온 사람에게 연습 판부터 열리므로(`plop:played` 없음) 그때는 후보에서 뺀다 — '오늘 판' 약속을 지킬 수 있을 때만.
  * - 말랑 미끄럼길: 재채점 4.8(D-1202-14) — 12-14 판 교체 뒤 재채점 통과 전까지 첫 칸 제외(FIRST_SLOT_HOLD).
  * - 꽃담 정원: 데일리(#333)가 아직 main에 없다. 머지되면 그 완료 키로 한 줄 추가한다.
- * - sprout-sums(#388): `sprout-sums:daily:v1` = { date, …, done } — 날짜가 오늘이고 done이면 끝냄(읽기만). dailySince(12-07) 전에는 후보 밖.
+ * - sprout-sums(#388): `sprout-sums:daily:v1` = { date, …, done } — 날짜가 오늘이고 done이면 끝냄(읽기만). dailySince(12-05, 공개 12-03 + 2) 전에는 후보 밖.
  */
 
 type Storage1 = Pick<Storage, 'getItem'>
@@ -73,7 +73,7 @@ export const DAILY_FIRST: readonly DailyFirstEntry[] = [
   { slug: 'snake', label: 'Today’s apples', done: datedToday('best:snake:daily') },
   { slug: 'acorn-hop', label: 'Today’s sky', done: gardenDone('acorn-hop') },
   { slug: 'plop-landing', label: 'Today’s landing', done: gardenDone('plop-landing'), opensDaily: (s) => get(s, 'plop:played') === '1' },
-  { slug: 'sprout-sums', label: 'Today’s flower bed', done: finishedToday('sprout-sums:daily:v1'), from: '2026-12-07' },
+  { slug: 'sprout-sums', label: 'Today’s flower bed', done: finishedToday('sprout-sums:daily:v1'), from: '2026-12-05' },
 ]
 
 /** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake가 읽는다. */

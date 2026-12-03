@@ -10,16 +10,18 @@ const DEC2 = Date.parse('2026-12-02T12:00:00Z')
 const pick = (input: PickInput, now = DEC2) => withNewFirst(pickNextGames(input), input, newSlugs(now))
 
 describe('Play next 새 게임 우선(#326)', () => {
-  it('퍼즐 게임 세션 첫 추천(run 1) same = Fence Garden(같은 장르 NEW 오리지널 중 최신)', () => {
+  // #388: Sprout Sums(Puzzle 오리지널, addedDate 12-03 — 12-02 정오 기준 '하루 앞 NEW' 허용)가 최신 NEW 퍼즐 오리지널이 됐다.
+  it('퍼즐 게임 세션 첫 추천(run 1) same = Sprout Sums(같은 장르 NEW 오리지널 중 최신)', () => {
     for (const current of ['sudoku', 'unblock', 'minesweeper', 'flow', 'overfold']) {
-      expect(pick({ current, all, exclude: [], run: 1 }).same, current).toEqual({ slug: 'fence-garden', reason: 'More Puzzle', original: true })
+      expect(pick({ current, all, exclude: [], run: 1 }).same, current).toEqual({ slug: 'sprout-sums', reason: 'More Puzzle', original: true })
     }
   })
 
   it('Fence Garden 자신에서는 다음 NEW 퍼즐 오리지널(Slime Slide), 최근에 한 게임은 건너뛴다 — 첫 칸 보류가 없을 때', () => {
     const none = new Set<string>()
-    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1, hold: none }).same?.slug).toBe('slime-slide')
-    expect(pick({ current: 'sudoku', all, exclude: ['fence-garden'], run: 1, hold: none }).same?.slug).toBe('slime-slide')
+    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1, hold: none }).same?.slug).toBe('sprout-sums')
+    expect(pick({ current: 'fence-garden', all, exclude: ['sprout-sums'], run: 1, hold: none }).same?.slug).toBe('slime-slide')
+    expect(pick({ current: 'sudoku', all, exclude: ['sprout-sums', 'fence-garden'], run: 1, hold: none }).same?.slug).toBe('slime-slide')
   })
 
   it('#392 관문 미달(말랑, FIRST_SLOT_HOLD)은 NEW여도 첫 칸에 오지 않는다', () => {

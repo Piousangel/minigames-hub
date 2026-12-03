@@ -46,8 +46,10 @@ describe('출시 슬롯 0·1 상향(D-1202-19 8-(a))', () => {
       expect(jumpSolutions(boards[i])).toBeLessThanOrEqual(LAUNCH_SLOTS.jumpMax)
     }
   })
-  it('나머지 362판은 #387 풀과 바이트 단위로 같다(지문 고정)', () => {
-    expect(dailySeed(DAILY_POOL.slice(LAUNCH_SLOTS.count).join('\n')).toString(16)).toBe('d12620d2')
+  // EPOCH 12-05 → 12-03(오너 12-03 '오늘 오후 공개'): 판은 날짜 시드라 같은 날짜의 판은 대부분 그대로(347/362) — 바뀐 15일은
+  // 출시 슬롯 해제(12-05)와 13주 탐욕 밴드 주기가 이틀 밀린 날(2027년 2·5·8·11월 각 4일)뿐. 지문은 새 풀 기준으로 다시 고정.
+  it('나머지 362판 지문 고정(EPOCH 12-03 풀)', () => {
+    expect(dailySeed(DAILY_POOL.slice(LAUNCH_SLOTS.count).join('\n')).toString(16)).toBe('860967b5')
   })
 })
 
@@ -109,31 +111,32 @@ describe('풀 관문', () => {
 })
 
 describe('날짜', () => {
-  it('출시일 12-05(토) = #1 · 0번 판 · K=4, 12-07(월) K=2', () => {
-    expect(dailyIndex('2026-12-05')).toBe(0)
-    expect(dailyNumber('2026-12-05')).toBe(1)
+  it('출시일 12-03(목) = #1 · 0번 판 · K=3, 12-05(토) K=4, 12-07(월) K=2', () => {
+    expect(dailyIndex('2026-12-03')).toBe(0)
+    expect(dailyNumber('2026-12-03')).toBe(1)
+    expect(dailyK('2026-12-03')).toBe(3)
     expect(dailyK('2026-12-05')).toBe(4)
     expect(dailyK('2026-12-07')).toBe(2)
     expect(dailyK('2026-12-09')).toBe(3)
-    expect(dateAt(363)).toBe('2027-12-03')
-    expect(dailyIndex('2027-12-04')).toBe(0)
-    expect(dailyBoard('2027-12-04')).toEqual(boards[0])
+    expect(dateAt(363)).toBe('2027-12-01')
+    expect(dailyIndex('2027-12-02')).toBe(0)
+    expect(dailyBoard('2027-12-02')).toEqual(boards[0])
   })
   it('잘못된 날짜도 던지지 않고 열리지 않은 날로 본다', () => {
     expect(dailyIndex('nope')).toBe(0)
     expect(isDailyOpen('nope')).toBe(false)
     expect(dailyNumber('2026-11-01')).toBe(1)
   })
-  it('오답 검사(결함 ①): 12-05 07:07 KST(= UTC 12-04 22:07) — 데일리는 아직 닫혀 있고 363번 판으로 감기지 않는다', () => {
+  it('오답 검사(결함 ①): 12-03 07:07 KST(= UTC 12-02 22:07) — 데일리는 아직 닫혀 있고 363번 판으로 감기지 않는다', () => {
     vi.useFakeTimers()
     try {
-      vi.setSystemTime(new Date('2026-12-04T22:07:00Z'))
+      vi.setSystemTime(new Date('2026-12-02T22:07:00Z'))
       const today = todayUTC()
-      expect(today).toBe('2026-12-04')
+      expect(today).toBe('2026-12-02')
       expect(isDailyOpen(today)).toBe(false)
       expect(dailyIndex(today)).toBe(0)
       expect(dailyBoard(today)).toEqual(boards[0])
-      vi.setSystemTime(new Date('2026-12-05T00:00:00Z'))
+      vi.setSystemTime(new Date('2026-12-03T00:00:00Z'))
       expect(isDailyOpen(todayUTC())).toBe(true)
       expect(dailyIndex(todayUTC())).toBe(0)
     } finally {

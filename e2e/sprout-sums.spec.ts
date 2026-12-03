@@ -24,8 +24,8 @@ test.describe('sprout-sums', () => {
       await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/sprout-sums$/)
       await page.getByTestId('sprout-tutorial-skip').click()
-      // 공개 경로는 ?day를 무시하고 오늘(12-07, #3) 판을 연다
-      await expect(page.getByTestId('sprout-label')).toHaveText('Sprout Sums · #3 · Mon')
+      // 공개 경로는 ?day를 무시하고 오늘(12-07, #5) 판을 연다
+      await expect(page.getByTestId('sprout-label')).toHaveText('Sprout Sums · #5 · Mon')
       const bed = (await page.getByTestId('sprout-bed').boundingBox())!
       expect(bed.y + bed.height).toBeLessThanOrEqual(vp.height)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)

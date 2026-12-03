@@ -121,7 +121,7 @@ function writeStorage(key: string, value: string) {
 }
 
 /** 열리기 전(EPOCH 이전) /tools에서 써 볼 날짜 — K=4·2·3 판을 고루(D-1202-19 3). */
-const TEST_DAYS = [7, 2, 4].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시일 #1 판(0번)은 열지 않는다 — K=4 표본은 다음 토요일(7번)
+const TEST_DAYS = [2, 4, 6].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시 슬롯(0·1번)은 열지 않는다 — 토 K=4 · 월 K=2 · 수 K=3
 
 /**
  * allowDayOverride: /tools 비공개 경로만 true — `?day=YYYY-MM-DD`(그날 판)·`?trial`(풀 밖 시범 판).
@@ -417,7 +417,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           <p className="text-2xl font-black">Sprout Sums</p>
           <p className="text-lg font-black">The first garden opens soon</p>
           <p className="text-sm font-bold" style={{ color: INK_SOFT }}>
-            Opens Dec 5 · 00:00 UTC ({new Date(EPOCH_MS).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })} your time)
+            Opens {new Date(EPOCH_MS).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} · 00:00 UTC ({new Date(EPOCH_MS).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })} your time)
           </p>
           <p className="text-3xl font-black tabular-nums" data-testid="sprout-opens-in">
             {clock}
@@ -1166,7 +1166,7 @@ function ResultSheet(p: {
         </p>
         {p.mode === 'trial' && (
           <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }}>
-            Practice gardens don’t count.{p.beforeEpoch ? ' Daily gardens start Dec 5 — one a day, with streaks and sharing.' : ' Today’s daily garden is the one that counts.'}
+            Practice gardens don’t count.{p.beforeEpoch ? ` Daily gardens start ${new Date(EPOCH_MS).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} — one a day, with streaks and sharing.` : ' Today’s daily garden is the one that counts.'}
           </p>
         )}
         <p className="mt-2 rounded-full px-3 py-1 text-[14px] font-extrabold" style={{ background: BED, color: INK }} data-testid="sprout-tomorrow">

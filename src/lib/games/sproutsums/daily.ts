@@ -16,8 +16,8 @@ import { DAILY_POOL } from './sproutPool'
 
 export { DAILY_POOL }
 
-/** 풀 0번 판 날짜 = 출시일(토, D-1202-15 → 오너 12-02 당김). */
-export const DAILY_EPOCH = '2026-12-05'
+/** 풀 0번 판 날짜 = 출시일. D-1202-15(12-17) → 오너 12-02 당김(12-05 토) → 오너 12-03 '오늘 오후 공개'로 12-03(목). */
+export const DAILY_EPOCH = '2026-12-03'
 export const POOL_SIZE = 364
 const DAY_MS = 86_400_000
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -79,7 +79,7 @@ export function greedyBandAt(index: number): readonly [number, number] {
 }
 
 /**
- * 출시 슬롯(0 = 12-05 #1, 1 = 12-06 #2) 상향 조건(D-1202-19 8-(a)): 첫 화면 혼동을 줄이려고 탐욕 검사 ≤ 24, 점프 정답 ≤ 1.
+ * 출시 슬롯(0 = 12-03 #1 목, 1 = 12-04 #2 금) 상향 조건(D-1202-19 8-(a)): 첫 화면 혼동을 줄이려고 탐욕 검사 ≤ 24, 점프 정답 ≤ 1.
  * 같은 날짜 시드로 이어 뽑아 처음 맞는 판을 쓴다 — 나머지 슬롯(2..363)의 판은 바뀌지 않는다(gate.test가 지문으로 고정).
  */
 export const LAUNCH_SLOTS = { count: 2, greedyMax: 24, jumpMax: 1 } as const
