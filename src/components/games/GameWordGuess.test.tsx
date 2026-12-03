@@ -182,6 +182,9 @@ describe('GameWordGuess daily integrity', () => {
   })
 
   it('practice keeps unlimited New Game', () => {
+    // 연습 판 정답은 Math.random — wrongWords(6)(ANSWERS 앞 6개)와 겹치면(≈1%) 지지 않고 이겨 버린다(CI #428 03:41 재현).
+    // 마지막 정답으로 고정해 '틀린 6개'가 정말 틀리게 한다.
+    vi.spyOn(Math, 'random').mockReturnValue(0.999999)
     render(<GameWordGuess storageKey={STORAGE_KEY} />)
     fireEvent.click(screen.getByRole('button', { name: 'practice' }))
     for (const w of wrongWords(6)) type(w)

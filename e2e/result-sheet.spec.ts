@@ -42,13 +42,29 @@ test.describe('결과 시트(R5)', () => {
     await expect(sheet.getByTestId('sheet-streak')).toHaveText('1')
     const next = sheet.getByTestId('sheet-next-game')
     await expect(next).toBeVisible()
+    // #392 데일리를 안 한 첫 방문자: Next = Unblock 오늘 판(첫 칸과 같은 픽), 들어가면 Daily로 열린다
+    await expect(next).toHaveAttribute('href', '/unblock?ref=next&daily=1')
     await next.click()
-    await expect(page).toHaveURL(/\?ref=next$/)
+    await expect(page).toHaveURL(/\/unblock\?ref=next&daily=1$/)
+    await expect(page.getByTestId('unblock-board')).toHaveAttribute('data-mode', 'daily')
     // 시트 history 칸을 바꿔 끼웠다: 뒤로 가기 한 번이면 도토리로(두 번 눌러야 하는 빈 칸 없음)
     await page.goBack()
     await expect(page).toHaveURL(/\/acorn-hop$/)
     await page.goBack()
     await expect(page).not.toHaveURL(/\/acorn-hop$/)
+  })
+
+  test('도토리: 데일리 4종 오늘 판을 다 한 사람은 Next가 예전 그대로(?ref=next, 오늘 판 아님) (#392)', async ({ page }) => {
+    await page.addInitScript(() => {
+      const d = new Date().toISOString().slice(0, 10)
+      localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
+      localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
+      localStorage.setItem(`garden:done:${d}:plop-landing`, JSON.stringify({ slug: 'plop-landing', day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
+    })
+    await finishAcorn(page)
+    const next = page.getByTestId('daily-result-sheet').getByTestId('sheet-next-game')
+    await expect(next).toHaveAttribute('href', /^\/[a-z0-9-]+\?ref=next$/)
+    await expect(next).not.toContainText('Today’s')
   })
 
   test('뿅 착지: Daily 한 판 끝 → 시트, Esc·뒤로 가기로 닫히고 다시 열린다', async ({ page }) => {

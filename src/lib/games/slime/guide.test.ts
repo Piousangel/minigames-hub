@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { attemptScore, HINT_STAR_CAP } from './daily'
 import { simulate } from './engine'
-import { bubbleRect, cardRect, demoGesture, guideView, hintCapsStars, hintLevel, keepClear, rectsOverlap, shownHintLine, titleCardSpot } from './guide'
+import { bubbleRect, cardRect, demoGesture, failReason, guideView, hintCapsStars, hintLevel, inkSpent, keepClear, rectsOverlap, shownHintLine, shownStars, titleCardSpot } from './guide'
+import { runLine, waypointsToRaw } from './solver'
 import { J6_HOLLOW, SLIME_STAGES, STAGE_HINTS } from './stages'
 import { EN, KO } from './strings'
 import { polyLength } from './strokePipeline'
@@ -126,5 +127,58 @@ describe('#319 단계별 한 줄 안내', () => {
   it('6단계 상태줄은 말풍선(짧은 받침)과 반대되는 "꽃까지 긋기"를 말하지 않는다', () => {
     expect(EN.stageStatus['j-hollow']).not.toMatch(/to the flower/i)
     expect(KO.stageStatus['j-hollow']).not.toMatch(/꽃까지/)
+  })
+})
+
+describe('#380 실패 이유 한 줄 — Stuck 한 단어 대신 무엇에 막혔는지', () => {
+  const run = (stageIndex: number, wp: number[][]) => {
+    const st = SLIME_STAGES[stageIndex]
+    const line = runLine(st, waypointsToRaw(wp.map(([x, y]) => ({ x, y }))))!.line
+    const tr: Pt[] = []
+    const r = simulate(st, [line], DEFAULT_PHYSICS, tr)
+    return { outcome: r.outcome, why: failReason(st, r.outcome, tr, line), st, line }
+  }
+  it('선에 닿지도 않고 떨어지면 missed(말랑이는 곧장 아래로 떨어진다)', () => {
+    expect(run(0, [[200, 150], [360, 200]])).toMatchObject({ outcome: 'fell', why: 'missed' })
+  })
+  it('선을 타다 끝에서 미끄러져 나가면 fell', () => {
+    expect(run(0, [[60, 160], [180, 250], [260, 240]])).toMatchObject({ outcome: 'fell', why: 'fell' })
+  })
+  it('3단계 기둥 옆에서 멈추거나 떨면 wall', () => {
+    expect(run(2, [[60, 130], [190, 300]])).toMatchObject({ outcome: 'stalled', why: 'wall' })
+    expect(run(2, [[60, 130], [195, 420]])).toMatchObject({ outcome: 'timeout', why: 'wall' })
+  })
+  it('오르막에서 멈추면 flat', () => {
+    expect(run(0, [[60, 160], [150, 250], [250, 200]])).toMatchObject({ outcome: 'stalled', why: 'flat' })
+  })
+  it('독꽃은 poison', () => {
+    expect(run(1, [[60, 150], [130, 210]])).toMatchObject({ outcome: 'spiked', why: 'poison' })
+  })
+  it('6단계: 잉크를 다 쓴(0%) 긴 선은 ink — 선이 끊긴 곳에서 떨어졌다', () => {
+    const r = run(5, [[40, 160], [100, 300], [150, 420]])
+    expect(inkSpent(r.st, r.line)).toBe(true)
+    expect(r.why).toBe('ink')
+  })
+  it('도착이면 이유 없음 / 모든 이유에 영어·한국어 한 줄과 말풍선이 있다', () => {
+    const st = SLIME_STAGES[0]
+    const line = shownHintLine(st)!
+    const tr: Pt[] = []
+    expect(failReason(st, simulate(st, [line], DEFAULT_PHYSICS, tr).outcome, tr, line)).toBeNull()
+    for (const k of ['poison', 'time', 'ink', 'missed', 'fell', 'wall', 'flat'] as const)
+      for (const t of [EN, KO]) {
+        expect(t.failLine[k].length).toBeGreaterThan(20)
+        expect(t.failLine[k]).not.toMatch(/^Stuck$/)
+        expect(t.failBubble[k].length).toBeGreaterThan(0)
+      }
+  })
+})
+
+describe('#380 판 위 별 표기 = 상한', () => {
+  it('힌트 시도는 3개를 먹어도 2개로 보이고, 표시 별 점수 = attemptScore의 별 점수', () => {
+    expect(shownStars(3, true, HINT_STAR_CAP)).toBe(2)
+    expect(shownStars(1, true, HINT_STAR_CAP)).toBe(1)
+    expect(shownStars(3, false, HINT_STAR_CAP)).toBe(3)
+    for (const capped of [true, false])
+      for (let a = 0; a <= 3; a++) expect(shownStars(a, capped, HINT_STAR_CAP) * 100 + 40).toBe(attemptScore('nest', a, 60, 100, capped))
   })
 })

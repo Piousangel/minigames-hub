@@ -42,6 +42,8 @@ export default defineConfig({
       { test: { name: 'hooks', include: ['scripts/hooks/**/*.test.mjs'], environment: 'node', testTimeout, hookTimeout: testTimeout } },
       // 운영안 v2 결정적 검사(필독 세트 크기·모델명·decisions/open.json·PR 가드 판정). docs/team/SHIFT.md.
       { test: { name: 'checks', include: ['scripts/checks/**/*.test.mjs'], environment: 'node', testTimeout, hookTimeout: testTimeout } },
+      // 운영 스크립트의 순수 집계 함수(지표 분해 등 — #390). scripts/ 바로 아래 *.test.mjs.
+      { test: { name: 'scripts', include: ['scripts/*.test.mjs'], environment: 'node', testTimeout, hookTimeout: testTimeout } },
     ],
   },
 })

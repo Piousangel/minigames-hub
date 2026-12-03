@@ -141,7 +141,7 @@ export function GameOverlay({
         )}
         {nav.nextSlug && nav.nextTitle && (
           <Link
-            href={`/${nav.nextSlug}?ref=next`}
+            href={nav.nextHref ?? `/${nav.nextSlug}?ref=next`}
             onClick={() => sendHit(nav.slug, 'next_ovl')}
             data-testid="overlay-next-game"
             className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm ${compact ? 'py-1.5' : 'mt-1 py-2'} font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${cozy ? 'border-2 border-[#5b3a1e] bg-[#fff8e8] text-[#5b3a1e] hover:bg-white focus-visible:ring-[#a0561b]' : 'border border-neon-lime/50 bg-surface text-neon-lime hover:bg-neon-lime/10 focus-visible:ring-neon-lime focus-visible:ring-offset-bg'}`}

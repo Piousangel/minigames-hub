@@ -78,7 +78,7 @@ export const OBJECTIVES: Record<string, string> = {
   'yukon-solitaire': 'Move all cards to the four foundations.',
   gomoku: 'Get five of your stones in a row to win.',
   flow: 'Connect every pair of coloured dots and fill the whole grid.',
-  unblock: 'Slide the blocks aside to free the ladybug.',
+  unblock: 'Slide the blocks aside to free Bomi the bee.',
   yahtzee: 'Fill all 13 scoring boxes for the highest total.',
   mancala: 'Collect more stones in your store than your opponent.',
   battleship: "Sink the enemy's entire fleet before yours goes down.",

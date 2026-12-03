@@ -1,9 +1,17 @@
+import type { FailReason } from './guide'
 import type { Outcome } from './types'
 
 /** 화면 문구 테이블. 정식 출시는 영어(사이트가 영어 전용), 시험판은 한국어. 나중에 언어를 늘릴 때 여기만 추가한다. */
 export interface SlimeText {
   outcome: Record<Outcome, string>
-  failBubble: Record<Outcome, string>
+  /** 판 위 실패 말풍선(2.4초) — 실패 이유 + 다음 행동을 짧게(#380, guide.failReason). 폰에선 판 아래 상태줄이 첫 화면 밖이라 판 위에서 말한다 */
+  failBubble: Record<FailReason, string>
+  /** 젤리 잉크 단계(6단계)의 잉크 0% 말풍선 */
+  failBubbleJellyInk: string
+  /** 판 아래 상태줄의 실패 이유 한 줄(#380). 'Stuck' 한 단어 대신 무엇에 막혔고 어떻게 하면 되는지 */
+  failLine: Record<FailReason, string>
+  /** 젤리 잉크 단계(6단계)에서 잉크 0%로 끊긴 실패 한 줄 */
+  failLineJellyInk: string
   win: string
   perfect: string
   scoreLine: (stars: number, starPts: number, ink: number, total: number) => string
@@ -20,6 +28,8 @@ export interface SlimeText {
   stageStatus: Record<string, string>
   /** 힌트 1차(1번 실패): 실패 지점 ✕ + 추천 시작점 고리 */
   hint1Bubble: string
+  /** 실패 화면(Redraw 버튼 옆)에 쓰는 짧은 1차 힌트 말풍선(#380) */
+  hint1BubbleShort: string
   /** 힌트 1차 시작점 고리 옆 글자 */
   hintStartLabel: string
   /** 판 안 성공 말풍선(착지 뒤): 별·점수 */
@@ -48,7 +58,18 @@ export interface SlimeText {
 
 export const KO: SlimeText = {
   outcome: { nest: '도착!', spiked: '독꽃에 닿았어요', fell: '떨어졌어요', stalled: '멈췄어요', timeout: '시간이 다 됐어요' },
-  failBubble: { nest: '', spiked: '앗, 독꽃!', fell: '떨어졌어요', stalled: '멈췄어요', timeout: '멈췄어요' },
+  failBubble: { poison: '독꽃! 보라 꽃을 비켜 가요', time: '시간 초과: 계속 굴러가게', ink: '잉크 0%: 더 짧게 그어요', missed: '선을 놓침: 말랑이 바로 아래부터', fell: '미끄러짐: 꽃까지 이어요', wall: '벽에 막힘: 벽 위로 넘겨요', flat: '경사 없음: 계속 내리막으로' },
+  failBubbleJellyInk: '잉크 0%: 짧은 받침만 놓아요',
+  failLine: {
+    poison: '독꽃에 닿았어요. 보라 독꽃을 비켜 가게 그어요',
+    time: '시간이 다 됐어요. 말랑이가 꽃 쪽으로 계속 움직이게 그어요',
+    ink: '잉크가 떨어져(0%) 선이 거기서 끝났어요. 더 짧은 길로 그어요',
+    missed: '말랑이가 선에 닿지 않았어요. 말랑이는 곧장 아래로 떨어져요 — 바로 아래나 조금 뒤에서 시작해요',
+    fell: '선 끝에서 미끄러져 떨어졌어요. 선을 꽃까지 이어요',
+    wall: '벽에 막혀 멈췄어요. 말랑이는 벽을 못 올라가요 — 선을 벽 위로 넘겨요',
+    flat: '평평하거나 오르막인 곳에서 멈췄어요. 꽃까지 계속 내리막이 되게 그어요',
+  },
+  failLineJellyInk: '잉크가 떨어져(0%) 선이 끊겼어요. 젤리 잉크는 짧아요 — 긴 미끄럼틀 말고 떨어지는 말랑이 아래에 짧은 받침만 놓아요',
   win: '도착!',
   perfect: '완벽해요!',
   scoreLine: (stars, starPts, ink, total) => `도착! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} 별 ${starPts} + 잉크 ${ink} = ${total}점`,
@@ -74,6 +95,7 @@ export const KO: SlimeText = {
     'j-hollow': '잉크가 짧아요. 떨어지는 말랑이 아래 골 위에 짧은 받침을 놓아 턱 위로 튕겨요',
   },
   hint1Bubble: '힌트: 고리에서 선을 시작해 봐요 (✕ = 실패한 곳)',
+  hint1BubbleShort: '힌트: 고리에서 시작해요',
   hintStartLabel: '여기서',
   landedBubble: (stars, total) => `별 ${stars}/3 · ${total}점`,
   running: '미끄러지는 중…',
@@ -100,7 +122,18 @@ export const KO: SlimeText = {
 
 export const EN: SlimeText = {
   outcome: { nest: 'Landed!', spiked: 'Touched a poison flower', fell: 'Fell off', stalled: 'Got stuck', timeout: 'Out of time' },
-  failBubble: { nest: '', spiked: 'Oops, poison!', fell: 'Fell off', stalled: 'Stuck', timeout: 'Stuck' },
+  failBubble: { poison: 'Poison! Steer around purple', time: 'Too slow: keep it moving', ink: 'Out of ink: draw shorter', missed: 'Missed: start under Mallang', fell: 'Slid off: reach the flower', wall: 'Wall! Draw over the top', flat: 'No slope: keep it downhill' },
+  failBubbleJellyInk: 'Out of ink: just a short pad',
+  failLine: {
+    poison: 'Touched a poison flower. Steer your line around the purple ones',
+    time: 'Out of time. Keep Mallang moving toward the flower',
+    ink: 'Out of ink (0%), so the line ended there. Try a shorter path',
+    missed: 'Missed the line. Mallang drops straight down, so start just under or behind it',
+    fell: 'Slid off the end of the line. Carry it all the way to the flower',
+    wall: 'Blocked by a wall. Mallang can’t climb, so lead the line over the top',
+    flat: 'Stopped on a flat or uphill bit. Keep the slide sloping down to the flower',
+  },
+  failLineJellyInk: 'Out of ink (0%), so the line ended there. Jelly ink is short: skip the long slide and put a small pad under Mallang’s fall',
   win: 'Landed!',
   perfect: 'Perfect!',
   scoreLine: (stars, starPts, ink, total) => `Landed! ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} stars ${starPts} + ink ${ink} = ${total} pts`,
@@ -126,6 +159,7 @@ export const EN: SlimeText = {
     'j-hollow': 'Short on ink. Put a small pad over the hollow, under Mallang’s fall, to bounce it up onto the ledge',
   },
   hint1Bubble: 'Hint: start your line at the ring (✕ = where the try ended)',
+  hint1BubbleShort: 'Hint: start at the ring',
   hintStartLabel: 'Start',
   landedBubble: (stars, total) => `${stars}/3 stars · ${total} pts`,
   running: 'Sliding…',

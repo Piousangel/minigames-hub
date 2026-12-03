@@ -10,6 +10,8 @@
  * 실행: node scripts/daily-metrics.mjs
  */
 
+import { BREAKDOWN_LIMITS, formatBreakdown } from './metrics-breakdown.mjs'
+
 const DB = 'minigames-leaderboard'
 const ZONE = 'quickminigames.site'
 const AE_DATASET = 'mg_events' // blobs: [event, country, ref, vid, tag], indexes: [slug]
@@ -148,6 +150,56 @@ try {
   }
 } catch (e) {
   console.log(`\nAE: 실패 (${one(e.message)})`)
+}
+
+// AE 분해(#390, D-1202-22): 누가(distinct vid)·언제·어디서·무엇을. 블록마다 따로 실패한다.
+// vid는 GROUP BY로 받아 JS(metrics-breakdown.mjs)에서 세고, 출력에는 개수만 남긴다(원값·IP 미출력).
+const AE_ROW_CAP = 10000
+const BREAKDOWN = [
+  [
+    'hourly',
+    '시간×국가 사람 수',
+    `SELECT toStartOfInterval(timestamp, INTERVAL '1' HOUR) AS hour, blob2 AS country, blob4 AS vid, SUM(_sample_interval) AS n
+     FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '2' DAY AND blob1 = 'pageview'
+     GROUP BY hour, country, vid LIMIT ${AE_ROW_CAP}`,
+  ],
+  [
+    'tags',
+    '태그별 사람',
+    `SELECT blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
+     FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY AND blob1 IN ('pageview', 'view') AND blob5 != ''
+     GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
+  ],
+  [
+    'refs',
+    '외부 referrer 호스트',
+    // 사이트 안 주소(worker가 ref 없는 이벤트를 referer 헤더로 채운 값)는 SQL에서 먼저 줄이고, 호스트 판정은 refHost가 한다.
+    `SELECT blob3 AS ref, blob4 AS vid, SUM(_sample_interval) AS n
+     FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY AND blob1 IN ('pageview', 'view')
+       AND blob3 != '' AND blob3 NOT LIKE 'https://quickminigames.site/%'
+     GROUP BY ref, vid LIMIT ${AE_ROW_CAP}`,
+  ],
+  [
+    'cross',
+    '게임×결과',
+    `SELECT index1 AS slug, blob1 AS event, SUM(_sample_interval) AS n
+     FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY
+       AND (blob1 IN ('view', 'win', 'lose', 'finish', 'result_sheet', 'lb_submit') OR blob1 LIKE 'next%')
+     GROUP BY slug, event LIMIT ${AE_ROW_CAP}`,
+  ],
+]
+if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
+  console.log('\n## 방문 분해 (AE, #390)\n')
+  console.log(BREAKDOWN_LIMITS.join('\n'))
+  for (const [key, label, sql] of BREAKDOWN) {
+    try {
+      const rows = await ae(sql)
+      console.log(formatBreakdown({ [key]: rows }))
+      if (rows.length >= AE_ROW_CAP) console.log(`_(${label}: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
+    } catch (e) {
+      console.log(`\n${label}: 실패 (${one(e.message)})`)
+    }
+  }
 }
 
 try {

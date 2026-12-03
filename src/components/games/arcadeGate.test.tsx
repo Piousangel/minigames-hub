@@ -11,6 +11,8 @@ import { GameTetris } from './GameTetris'
 import { GameFlappy } from './GameFlappy'
 import { statsKey } from '@/lib/gameStats'
 
+vi.mock('@/app/roundFont', () => ({ roundFont: { className: 'font-round' } })) // GameTetris→DailyResultSheet의 next/font/local은 빌드 때만
+
 let queue: FrameRequestCallback[] = []
 let now = 0
 let nextId = 1

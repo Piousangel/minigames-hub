@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/ensure-git-history.mjs && next build && node scripts/og-compress.mjs",
+    "build": "node scripts/ensure-git-history.mjs && next build && node scripts/og-compress.mjs && node scripts/auth-headers.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "check:docs": "node scripts/checks/docs-budget.mjs && node scripts/checks/decisions.mjs",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && node scripts/checks/auth-off.mjs",
     "deploy": "pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && wrangler deploy"
   },
   "dependencies": {

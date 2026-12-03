@@ -9,6 +9,8 @@ interface GamePageBase {
   howToPlay: string[]
   strategy: string[]
   faq: Array<{ q: string; a: string }>
+  /** JSON-LD VideoGame playMode. 없으면 SinglePlayer(기존 게임 그대로). */
+  playMode?: 'SinglePlayer' | 'MultiPlayer' | ['SinglePlayer', 'MultiPlayer']
 }
 
 export type GamePage = GamePageBase &
@@ -126,6 +128,8 @@ export type GamePage = GamePageBase &
     | { game: 'plop-landing' }
     | { game: 'slime-slide' }
     | { game: 'fence-garden' }
+    | { game: 'garden-turf' }
+    | { game: 'sprout-sums' }
   )
 
 export const gamePages: GamePage[] = [
@@ -2335,26 +2339,26 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide logs, hedges and crates aside to guide the red ladybug out the garden gate. 27 hand-made levels plus a new daily puzzle. No download, no sign-up.',
-    shortDescription: 'Slide the blocks, free the ladybug.',
+      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 35 levels plus a new daily puzzle. No download, no sign-up.',
+    shortDescription: 'Slide the blocks, free the bee.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
       'Blocks stop against the walls and against each other; they cannot turn or jump.',
-      'Clear a path so the red ladybug can walk out through the garden gate on the right edge.',
+      'Clear a path so Bomi the bee can fly out through the garden gate on the right edge.',
       'Solve each level in as few moves as you can — every level has a known best.',
       'Tap Daily for today’s garden: one new puzzle for everyone each day — solve it on consecutive days to grow your streak.',
     ],
     strategy: [
-      'Work backwards from the gate: find what is directly blocking the ladybug, then what blocks that.',
-      'A vertical block only helps when it slides fully clear of the ladybug’s row — half-way is still in the way.',
+      'Work backwards from the gate: find what is directly blocking Bomi, then what blocks that.',
+      'A vertical block only helps when it slides fully clear of Bomi’s row — half-way is still in the way.',
       'Do not shuffle blindly; each move should open a specific block’s path, not just rearrange the jam.',
       'Corner and edge blocks have the least freedom — plan their one useful move early.',
       'If you are stuck, Undo back a few moves and try freeing a different blocker first.',
     ],
     faq: [
-      { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until the red ladybug has a clear path, then slide it out through the garden gate on the right edge.' },
+      { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until Bomi the bee has a clear path, then slide Bomi out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
-      { q: 'How many levels are there?', a: 'There are 27 hand-made levels, verified solvable, from 2-move warm-ups up to a 25-move expert. Your best move count per level is saved locally.' },
+      { q: 'How many levels are there?', a: 'There are 35 levels, each checked by a solver: 27 hand-made boards plus 8 harder ones added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
       { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
@@ -3290,6 +3294,65 @@ export const gamePages: GamePage[] = [
       { q: 'Is my progress saved?', a: 'Yes, in your browser only. The next garden you have opened and your best turn count for each garden are kept on this device, with no account needed. Clearing your browser data resets them.' },
       { q: 'Is there a daily Fence Garden puzzle?', a: 'Yes. Every day there is one Daily garden — the same board for everyone, picked by date from 364 solver-checked gardens. Solve it on consecutive days to build a streak; it changes at midnight UTC.' },
       { q: 'How is it different from other enclosure puzzles?', a: 'In most fence puzzles you can place a wall anywhere. Here a fence can only go right beside Mallang, and it also blocks Mallang’s own hops, so the answer is an order of moves, not just a set of walls.' },
+    ],
+  },
+  {
+    slug: 'garden-turf',
+    game: 'garden-turf',
+    title: 'Garden Turf — 2 Player Fence & Flower Board Game, Free',
+    h1: 'Garden Turf',
+    metaDescription:
+      'Play Garden Turf free: a 2 player garden board game on one device or vs the computer. Move a piece up to two tiles, fence one side of the tile it lands on, and wall more of the 9 flowers into your patches than your rival.',
+    shortDescription: 'Move, fence, and wall more flowers into your side of the garden than your rival — with a friend on one device or against the computer.',
+    playMode: ['SinglePlayer', 'MultiPlayer'],
+    howToPlay: [
+      'Pick a mode first: 2 players on one device (pass it back and forth) or against the computer on Easy or Normal. Mallang always moves first; against the computer you are Mallang.',
+      'Each side has two pieces on a 7×7 garden with 9 flowers on it. On your turn, tap one of your pieces, then tap a blue tile to move it up to two tiles in a straight line. Tapping the same piece again keeps it where it is.',
+      'Then build one fence on a side of the tile your piece is standing on: tap the dot on that side, or press anywhere on the board and drag toward the side and let go. Slide back to where you pressed to cancel. Every turn ends with exactly one fence.',
+      'Pieces cannot jump fences or other pieces. When fences have split the garden so that no patch holds pieces from both sides, the game ends.',
+      'Each side scores one point for every flower inside a patch its pieces are in. A patch with no piece belongs to nobody, flowers and all. Most flowers wins; on a tie, the side with more tiles wins, and if that is equal too it is a draw.',
+    ],
+    strategy: [
+      'Play for the flowers, not the floor. Three flowers sit on the middle column, two on the middle row and four in the corners; a small patch with two flowers beats a big empty one.',
+      'The corners are nearly yours from the start, because each side begins next to two of them. The middle five flowers decide most games.',
+      'Watch the empty patches. A flower in a patch with no piece scores for nobody, so walk a piece in before your rival closes the door, or close it on them first.',
+      'Count before the last few fences. The flower number at the top only counts flowers already fenced in; the small "+N likely (ringed)" line counts the open flowers your pieces are closer to, and those flowers wear a dashed ring in your colour.',
+      'Normal computer looks two moves ahead. To beat it, set up a split that needs two fences, so one fence it blocks still leaves you the other.',
+    ],
+    faq: [
+      { q: 'What kind of game is Garden Turf?', a: 'It is a free two-player garden board game. Each turn you move one of your two pieces up to two tiles in a straight line, then fence one side of the tile it lands on. When fences have split the two sides apart, the side that has fenced more of the garden\u2019s 9 flowers into its patches wins.' },
+      { q: 'What are the rules in three lines?', a: '1. Move one of your 2 pieces up to 2 tiles in a straight line, or stay. 2. Build one fence on a side of the tile it stands on — every turn. 3. When no patch holds both sides, count the flowers in patches with your pieces — most flowers wins.' },
+      { q: 'What happens on a tie?', a: 'If both sides hold the same number of flowers, the side whose patches cover more tiles wins. If that is equal too, the game is a draw.' },
+      { q: 'Can I play with a friend on one phone?', a: 'Yes. Choose 2 players on one device and pass the phone or tablet between turns. Mallang uses round bases and striped turf, Tori uses diamond bases and dotted turf, so the sides are easy to tell apart.' },
+      { q: 'How strong is the computer?', a: 'Easy mixes random moves with simple greedy ones. Normal looks two moves ahead; in 100 test games against Easy it won 98. Against the computer you play Mallang and move first.' },
+      { q: 'Is anything saved?', a: 'No. Garden Turf keeps no record in your browser and needs no account. Each game starts fresh.' },
+    ],
+  },
+  {
+    slug: 'sprout-sums',
+    game: 'sprout-sums',
+    title: 'Sprout Sums — Daily Number Puzzle in a Flower Bed',
+    h1: 'Sprout Sums',
+    metaDescription:
+      'Play Sprout Sums free online: a daily number puzzle in a honeycomb flower bed. Join 3 touching pots, water flows from the start number through their tags, and find every vine that makes today’s bloom number.',
+    shortDescription: 'Join 3 touching pots so the water makes today’s number. Find every vine before your 3 leaves wilt.',
+    howToPlay: [
+      'The flower bed has 10 pots in a 3-4-3 honeycomb, and every pot carries a tag such as +4, ×3, −2 or ÷2. The watering can shows today’s Start number and the flower shows today’s Bloom number.',
+      'Tap 3 pots that touch each other — a straight line, a bend or a little triangle — or drag through them. Whatever order you tap them in, the water runs from the Start number through the three tags from top to bottom and left to right, one tag at a time, with no times-first rule. The numbered badges show that order.',
+      'If the water lands exactly on the Bloom number, the vine sprouts. Today’s garden has 2, 3 or 4 such vines, and vines may share pots. A vine that misses wilts one of your 3 leaves; pots that do not touch, or a vine you already found, never cost a leaf.',
+      'Find every vine to bring the garden into full bloom. Lose all three leaves and the garden rests until tomorrow: the vines you missed are shown on the bed, one at a time, with their sums.',
+    ],
+    strategy: [
+      'Start from the Bloom number and work backwards. A target like 24 almost always needs a × tag somewhere in the vine, while a small target near the Start number often comes from + and − tags.',
+      'Check ÷ tags early. A ÷ only works when the running total divides evenly, so many vines through a ÷ pot fail on the spot, and the ones that survive are easy to spot.',
+      'Read the board in water order. The top row is always applied first, so scanning vines from the top row down keeps your mental arithmetic in the same order the game uses.',
+      'Remember that vines can share pots. When you find one vine, look at the pots around it again rather than crossing them off.',
+    ],
+    faq: [
+      { q: 'Is there a new Sprout Sums garden every day?', a: 'Yes. Everyone gets the same garden each day, changing at midnight UTC. Mondays and Tuesdays hide 2 vines, Wednesday to Friday 3, and weekends 4.' },
+      { q: 'Why does the order I tap the pots not matter?', a: 'The water always flows top to bottom and left to right through the three pots, so each set of three touching pots has exactly one sum. That keeps every vine unambiguous and makes the numbered badges the same for everyone.' },
+      { q: 'Can I solve it by tapping at random?', a: 'Practically no. Each garden has only 40 possible vines and three leaves, so random tapping finds every vine on fewer than 1 in 130 Monday gardens and far fewer on harder days.' },
+      { q: 'Is my progress saved?', a: 'Yes, in your browser only. Today’s found vines and wilted leaves are kept, so reloading does not reset the garden, and your days-in-a-row streak counts each day you finish.' },
     ],
   },
 ]

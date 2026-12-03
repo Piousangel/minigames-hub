@@ -1080,6 +1080,27 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // garden-turf — 울타리로 갈린 정원: 왼쪽 땅(빗금)엔 둥근 말, 오른쪽 땅엔 마름모 말
+  'garden-turf': (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
+      <rect x="3.5" y="3.5" width="8.5" height="17" rx="2.5" {...softer} stroke="none" />
+      <path d="M12 3.5v6.5M12 14v6.5" strokeWidth={2.6} />
+      <circle cx="7.6" cy="9" r="2.3" {...soft} />
+      <path d="M16.4 13.2l2.3 2.3-2.3 2.3-2.3-2.3z" {...soft} />
+    </>
+  ),
+
+  // sprout-sums — 새싹이 난 화분 하나와 물방울
+  'sprout-sums': (
+    <>
+      <path d="M6 13h12l-1.6 8H7.6z" />
+      <path d="M5 13h14" />
+      <path d="M12 13V8M12 10c-1.6-.2-3-1.4-3.2-3.2 1.8.1 3 1.3 3.2 3.2zM12 9c1.4-.2 2.6-1.3 2.8-2.8-1.6.1-2.6 1.1-2.8 2.8z" {...soft} />
+      <path d="M19 4.5c-.8 1-1.2 1.7-1.2 2.3a1.2 1.2 0 0 0 2.4 0c0-.6-.4-1.3-1.2-2.3z" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

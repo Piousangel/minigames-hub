@@ -36,6 +36,8 @@ const SLUG = 'slime-slide'
 const TOTAL = SLIME_STAGES.length
 type Mode = 'daily' | 'practice'
 const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어가기까지
+/** 하루를 끝낸 착지 뒤 결과 시트까지(#380): SlimeProto 도착 연출(꽃 빛 1.6초·말랑이 통통)을 다 본 뒤에 올린다. */
+const SHEET_DELAY_MS = 1800
 
 const dayKey = slimeDayKey
 function loadProgress(iso: string): DailyProgress {
@@ -175,14 +177,28 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   }, [settled, progress])
   const seen = settled ? progress : shown // settled로 바뀐 첫 렌더에서 한 프레임 늦지 않게
 
-  // 하루를 끝낸 마지막 시도의 재생이 끝나면(settled): 완료 기록(R5) + 결과 시트
+  // 하루를 끝낸 마지막 시도의 재생이 끝나면(settled): 완료 기록(R5)은 바로, 결과 시트는 착지 연출(꽃 빛·통통 튀기 1.6초)을 본 뒤(#380 —
+  // 예전엔 착지하는 순간 시트가 6단계 도착 장면을 덮었다)
+  const [sheetDue, setSheetDue] = useState(false)
   useEffect(() => {
     if (mode !== 'daily') finishedNow.current = false // 재생 중 연습으로 바꿨다가 돌아와도 시트가 갑자기 뜨지 않게(버튼으로 연다)
     if (mode !== 'daily' || !day || !over || !settled || !finishedNow.current) return
     finishedNow.current = false
     setDaily(recordDoneInBrowser(doneInput(day, progress)))
-    setSheetOpen(true)
+    setSheetDue(true)
   }, [mode, day, over, settled, progress])
+  useEffect(() => {
+    if (!sheetDue) return
+    if (mode !== 'daily') {
+      setSheetDue(false)
+      return
+    }
+    const id = window.setTimeout(() => {
+      setSheetDue(false)
+      setSheetOpen(true)
+    }, SHEET_DELAY_MS)
+    return () => window.clearTimeout(id)
+  }, [sheetDue, mode])
   const state = stageState(progress, view)
   const locked = mode === 'daily' && state !== 'open'
   const total = dailyTotal(progress)

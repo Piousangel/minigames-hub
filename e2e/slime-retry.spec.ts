@@ -51,7 +51,7 @@ for (const vp of VPS) {
     for (const el of hud) expect((await el.boundingBox())!.y, 'HUD가 고정 헤더 아래').toBeGreaterThanOrEqual(hb - 1)
 
     await drag(page, FAIL)
-    await expect(page.getByText('Fell off', { exact: true })).toBeVisible({ timeout: 8000 })
+    await expect(page.getByText(/^Missed the line\. Mallang drops straight down/)).toBeVisible({ timeout: 8000 }) // 실패 이유 한 줄(#380)
     await expect(page.getByText('2 tries left')).toBeVisible()
     // 첫 실패 직후, 스크롤 없이: Redraw가 화면 안(헤더 아래 ~ 뷰포트 바닥), HUD는 여전히 헤더 아래
     const redraw = (await page.getByRole('button', { name: 'Redraw' }).boundingBox())!

@@ -17,6 +17,7 @@ import { sendHit } from '@/lib/hit'
 import { editionFor, type Edition } from '@/lib/home/edition'
 import { FIRST_GARDEN, bloomedCount, readGarden, type Garden } from '@/lib/home/garden'
 import { tagShareUrl } from '@/lib/share'
+import { LazyAccountNudge } from '@/components/account/lazy'
 import { siteConfig } from '@/lib/siteConfig'
 
 export const SHEET_TEST_ID = 'daily-result-sheet'
@@ -191,7 +192,7 @@ export function DailyResultSheet({
     setChannels(true) // 채널 줄(Threads·Facebook·카카오톡…)을 펼친다 — 예전 결과 화면의 공유 줄
   }
 
-  const nextHref = nav.nextSlug ? `/${nav.nextSlug}?ref=next` : ''
+  const nextHref = nav.nextHref ?? (nav.nextSlug ? `/${nav.nextSlug}?ref=next` : '')
   const onNext = (e: ReactMouseEvent<HTMLAnchorElement>, sheet: SheetApi) => {
     sendHit(nav.slug, 'next_ovl')
     // 시트 history 칸 위에 새 페이지를 쌓지 않고 그 칸을 바꿔 끼운다(뒤로 가기 한 번 = 게임 페이지)
@@ -342,6 +343,8 @@ export function DailyResultSheet({
             </span>
           </p>
         </div>
+        {/* 구글 로그인(#418) 보조 텍스트 링크 — 시트 맨 아래, 연속 3일 이상, Not now면 30일 숨김. 꺼진 빌드에는 없다 */}
+        {process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' && <LazyAccountNudge streak={result.streak} />}
       </div>
       )}
     </BottomSheet>

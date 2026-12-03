@@ -44,6 +44,11 @@ export const CATEGORY_MASCOT: Record<GameCategory, 'mallang' | 'tori' | 'haessi'
   Skill: 'bomi',
 }
 
+/** 두 편 캐릭터가 맞붙는 2인 게임 — 공유 카드 양쪽에 두 마리(왼쪽 = 선공). 카테고리 마스코트 대신. */
+export const DUO_MASCOTS: Record<string, readonly ['mallang' | 'tori' | 'haessi' | 'bomi', 'mallang' | 'tori' | 'haessi' | 'bomi']> = {
+  'garden-turf': ['mallang', 'tori'],
+}
+
 /** 표지 그림(gameMeta.cover)이 있는 게임 — assets/cover-<slug>.jpg 사본이 있어야 한다(테스트가 대조). */
 export const COVER_SLUGS = ['acorn-hop', 'slime-slide', 'plop-landing', 'shadowfit', 'slosh', 'polarity'] as const
 
@@ -252,9 +257,17 @@ export function GameCard(input: GameCardInput & { icon: React.ReactNode }) {
       >
         <BrandMark />
       </div>
-      {/* 카테고리 마스코트 한 마리(D5·D6) — 바닥 띠에 걸터앉게. 정사각 크롭에선 잘려도 되는 장식 */}
-      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img src={assetDataUrl(`${mascot}.png`)} width={180} height={180} style={{ position: 'absolute', right: 56, bottom: 30 }} />
+      {/* 카테고리 마스코트 한 마리(D5·D6) — 바닥 띠에 걸터앉게. 정사각 크롭에선 잘려도 되는 장식.
+          2인 대전 게임(DUO_MASCOTS)은 두 편 캐릭터를 양쪽에 — 왼쪽이 선공. */}
+      {DUO_MASCOTS[input.slug] ? (
+        DUO_MASCOTS[input.slug].map((m, i) => (
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+          <img key={m} src={assetDataUrl(`${m}.png`)} width={180} height={180} style={{ position: 'absolute', bottom: 30, ...(i === 0 ? { left: 56 } : { right: 56 }) }} />
+        ))
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+        <img src={assetDataUrl(`${mascot}.png`)} width={180} height={180} style={{ position: 'absolute', right: 56, bottom: 30 }} />
+      )}
     </div>
   )
 }
