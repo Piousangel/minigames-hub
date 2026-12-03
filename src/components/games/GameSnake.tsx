@@ -28,6 +28,7 @@ import { sendHit } from '@/lib/hit'
 import { siteConfig } from '@/lib/siteConfig'
 import { FlowerIcon } from '@/components/site-chrome/GardenIcons'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
+import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowLeft: 'left',
@@ -164,7 +165,14 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     setNewBest(false)
   }, [syncDaily])
 
+  const urlDailyRef = useRef(false)
   useEffect(() => {
+    // #392 Play next '오늘 판' 링크(?daily=1)면 Daily(오늘의 사과)로 연다 — 첫 마운트만, 저장과 무관
+    if (!urlDailyRef.current && wantsDailyFromUrl(window.location.search)) {
+      urlDailyRef.current = true
+      modeRef.current = 'daily'
+      setMode('daily')
+    }
     restart()
     const stored = Number(localStorage.getItem(storageKey))
     setBest(Number.isFinite(stored) ? stored : 0)

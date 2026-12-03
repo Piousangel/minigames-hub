@@ -11,7 +11,7 @@ import { LEADERBOARD_GAMES } from '@/lib/leaderboard'
 export const metadata: Metadata = {
   title: 'About',
   alternates: { canonical: '/about' },
-  description: 'Who makes Quick MiniGames: one indie developer, 100+ free browser games written for the site, daily puzzles and weekly leaderboards — no accounts, no downloads.',
+  description: 'Who makes Quick MiniGames: one indie developer, 100+ free browser games written for the site, daily puzzles and weekly leaderboards — no account needed, no downloads.',
   // 페이지 openGraph는 layout 것을 덮는다 → siteName을 다시 준다(og:site_name 누락 방지)
   openGraph: { url: '/about', type: 'website', siteName: siteConfig.name, images: ogImage() },
 }
@@ -40,7 +40,7 @@ export default function AboutPage() {
         Most free game sites are hard to enjoy. Pages are slow, the game is buried under pop-ups, and
         you are asked to install an app or create an account before you can play for two minutes.
         I wanted the opposite: open a page, play straight away, and close it again without having
-        handed over anything. That goal shapes almost every decision here — no accounts, no
+        handed over anything. That goal shapes almost every decision here — no account needed, no
         downloads, and a short written guide on
         every game page explaining the rules, a few strategy ideas and the questions players
         actually ask.

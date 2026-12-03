@@ -45,7 +45,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
     name: page.h1,
     url: `${siteConfig.url}/${page.slug}`,
     description: page.metaDescription,
-    playMode: 'SinglePlayer',
+    playMode: page.playMode ?? 'SinglePlayer',
     applicationCategory: 'Game',
     gamePlatform: 'Web browser',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

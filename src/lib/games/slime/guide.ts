@@ -1,7 +1,7 @@
 import { simulate } from './engine'
 import { runLine, waypointsToRaw } from './solver'
 import { STAGE_HINTS } from './stages'
-import { BOARD_H, BOARD_W, DEFAULT_PHYSICS, type Pt, type Rect, type Stage } from './types'
+import { BOARD_H, BOARD_W, CONST, DEFAULT_PHYSICS, type Outcome, type Pt, type Rect, type Stage } from './types'
 
 /**
  * 판 위 안내(#319): 손가락 시연·힌트 2단·말풍선·STAGE 카드 자리를 한곳에서 정한다(화면 전용 — 엔진·점수·서버 검증과 무관).
@@ -134,3 +134,58 @@ export function guideView({ stageIndex, stage, tried, failStreak, failAt }: Guid
   if (lv >= 1) return { demo: null, path: null, start: hintStart(stage), failMark: failAt, bubble: 'hint1' }
   return { demo: showsDemo(stageIndex, tried) ? demoGesture(stage) : null, path: null, start: null, failMark: null, bubble: tried ? null : 'intro' }
 }
+
+// ── 실패 이유 한 줄 · 별 표기(#380, D-1202-14) ─────────────────────────────
+/**
+ * 실패 이유(화면 문구 전용 — 엔진 결과 `Outcome`은 그대로, 점수·저장·서버와 무관).
+ * - poison: 독꽃 / time: 시간 초과
+ * - ink: 잉크를 다 써서(0%) 선이 끝난 자리에서 떨어지거나 멈춤(6단계 젤리 잉크에서 자주)
+ * - missed: 말랑이가 선에 한 번도 닿지 않고 떨어짐(말랑이는 곧장 아래로 떨어진다)
+ * - fell: 선을 타다가 판 밖으로 미끄러져 나감
+ * - wall: 가파른 지형(기둥·벽) 옆에서 멈춤
+ * - flat: 평평하거나 오르막인 곳에서 멈춤
+ */
+export type FailReason = 'poison' | 'time' | 'ink' | 'missed' | 'fell' | 'wall' | 'flat'
+
+function segDist(p: Pt, a: Pt, b: Pt): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+const lineDist = (p: Pt, line: Pt[]): number => {
+  let best = Infinity
+  for (let i = 1; i < line.length; i++) best = Math.min(best, segDist(p, line[i - 1], line[i]))
+  return best
+}
+/** 잉크를 다 쓴 선인가(잉크 막대 0% — SlimeProto의 반올림과 같다). */
+export const inkSpent = (stage: Stage, line: Pt[]): boolean => {
+  let used = 0
+  for (let i = 1; i < line.length; i++) used += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+  return Math.round(100 * (1 - used / stage.ink)) <= 0
+}
+const TOUCH = CONST.D0 + 4 // 중심이 선에서 이만큼 안이면 선을 탄 것
+
+/** 실패한 시도의 이유. trace = 재생 궤적(엔진 시뮬 그대로), line = 시뮬에 쓴 선. */
+export function failReason(stage: Stage, outcome: Outcome, trace: Pt[], line: Pt[]): FailReason | null {
+  if (outcome === 'nest') return null
+  if (outcome === 'spiked') return 'poison'
+  const touched = line.length > 1 ? trace.filter((p) => lineDist(p, line) <= TOUCH) : []
+  const lastTouch = touched[touched.length - 1] ?? null
+  const end = trace[trace.length - 1] ?? stage.spawn
+  // 잉크 0%: 말랑이가 선을 떠난 곳(마지막으로 선에 닿은 곳)이 선 끝 근처 = 잉크가 모자라 선이 거기서 끊겼다
+  if (line.length > 1 && inkSpent(stage, line) && lastTouch) {
+    const ends = [line[0], line[line.length - 1]]
+    if (Math.min(...ends.map((q) => Math.hypot(q.x - lastTouch.x, q.y - lastTouch.y))) <= 40) return 'ink'
+  }
+  if (outcome === 'fell') return lastTouch ? 'fell' : 'missed'
+  // 멈춤·시간 초과: 옆에 가파른 지형(기울기 > 45°)이 붙어 있으면 기둥·벽에 걸린 것(벽에 기대 떨면 시간 초과로 끝나기도 한다)
+  const steep = stage.terrain.some((s) => Math.abs(s.b.y - s.a.y) > Math.abs(s.b.x - s.a.x) && segDist(end, s.a, s.b) <= WALL_NEAR)
+  if (steep) return 'wall'
+  return outcome === 'timeout' ? 'time' : 'flat'
+}
+const WALL_NEAR = CONST.D0 + 8
+
+/** 판 위에 보여 줄 별 개수: 힌트(전체 추천 길)를 본 시도는 점수와 같게 상한(HINT_STAR_CAP)까지만. */
+export const shownStars = (acorns: number, capped: boolean, cap: number): number => (capped ? Math.min(acorns, cap) : acorns)

@@ -1,0 +1,113 @@
+/**
+ * Sprout Sums 고정 캡처 세트(D-1203-02 1) — 390×844·1366×768 뷰포트(fullPage 아님), 같은 장 수·같은 순서.
+ * 장마다 '플레이어가 한 일' 한 줄을 captions.txt에 남긴다. 실패 장면 포함. 판 = 풀 밖 연습 판 1(쉬운 판).
+ * 마지막에 '배지 ∩ 꼬리표 숫자 = 0'을 확인한다.
+ */
+import { expect, test, type Page } from '@playwright/test'
+import { appendFileSync, writeFileSync } from 'node:fs'
+import { VINES, evalVine, isJumpVine, parseBoard, solve } from '../h2-sprout/src/lib/games/sproutsums/engine'
+import { TRIAL_BOARDS } from '../h2-sprout/src/lib/games/sproutsums/play'
+const OUT = process.env.CAP_OUT ?? '/tmp/cap'
+const PATH = '/tools/sprout-sums?trial'
+const board = parseBoard(TRIAL_BOARDS[0].board)
+const SOL = solve(board).map((v) => [...VINES[v]])
+const WRONG = VINES.map((v, i) => ({ v, i, e: evalVine(board.start, board.tags, v) }))
+  .filter((x) => !solve(board).includes(x.i) && !isJumpVine(x.v) && x.e.value !== null && !x.v.some((c) => VINES[solve(board)[0]].includes(c)))
+  .sort((a, b) => Math.abs((a.e.value as number) - board.target) - Math.abs((b.e.value as number) - board.target))
+  .map((x) => [...x.v])
+const hideDev = (page: Page) => page.addStyleTag({ content: 'nextjs-portal{display:none!important}' })
+const down = (page: Page, c: number) => page.getByTestId(`sprout-pot-${c}`).dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true })
+async function vine(page: Page, cells: number[], wait = 1300) {
+  for (const c of cells) await down(page, c)
+  await page.waitForTimeout(wait)
+}
+async function noOverlap(page: Page) {
+  const r = await page.evaluate(() => {
+    const tags = [...document.querySelectorAll('[data-testid="sprout-bed"] [data-tag]')].map((e) => e.getBoundingClientRect())
+    const badges = [...document.querySelectorAll('[data-testid="sprout-bed"] [data-badge]')].map((e) => e.getBoundingClientRect())
+    let hits = 0
+    for (const b of badges) for (const t of tags) if (b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top) hits++
+    return { hits, badges: badges.length }
+  })
+  return r
+}
+for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+  test(`set ${vp.width}`, async ({ page }) => {
+    test.setTimeout(240_000)
+    const cap = `${OUT}/captions-${vp.width}.txt`
+    writeFileSync(cap, '')
+    let n = 0
+    const shot = async (what: string) => {
+      n++
+      const name = `${vp.width}-${String(n).padStart(2, '0')}.png`
+      await page.waitForTimeout(250)
+      await page.screenshot({ path: `${OUT}/${name}` })
+      appendFileSync(cap, `${name} — ${what}\n`)
+    }
+    const overlaps: number[] = []
+    await page.clock.setFixedTime(new Date('2026-12-03T03:00:00Z'))
+    await page.setViewportSize(vp)
+    await page.goto(PATH)
+    await expect(page.getByTestId('sprout-tutorial')).toBeVisible({ timeout: 90_000 })
+    await hideDev(page)
+    await shot('First visit: the how-to-play card opens with a small example garden.')
+    for (const c of [0, 4, 7]) await page.getByTestId(`sprout-tut-pot-${c}`).click()
+    await shot('Tapped the 3 glowing example pots — it shows the sum and that it makes the target.')
+    await page.getByTestId('sprout-tutorial-next').click()
+    for (const c of [2, 6]) await page.getByTestId(`sprout-tut-pot-${c}`).click()
+    await shot('Step 2: tapped 2 of the 3 pots of a wrong example — numbers show the water order.')
+    await page.getByTestId('sprout-tut-pot-9').click()
+    await page.getByTestId('sprout-tutorial-next').click()
+    await shot('Step 3: short rules summary, then "Start planting".')
+    await page.getByTestId('sprout-tutorial-ok').click()
+    await shot('The practice garden (not today’s daily) before any tap.')
+    // 6조 버그: 잎 HUD가 카드 안에 들어가야 한다
+    const hud = (await page.getByTestId('sprout-wilts').boundingBox())!
+    const card = (await page.getByTestId('sprout-sums').boundingBox())!
+    expect(hud.x + hud.width).toBeLessThanOrEqual(card.x + card.width - 8)
+    await down(page, SOL[0][0]); await down(page, SOL[0][1])
+    overlaps.push((await noOverlap(page)).hits)
+    await shot('Tapped 2 touching pots — touching neighbours stay bright, others fade.')
+    await down(page, SOL[0][2])
+    await page.waitForTimeout(200)
+    await shot('Tapped a 3rd pot — this vine makes the target (found).')
+    await page.waitForTimeout(1000)
+    for (const c of WRONG[0]) await down(page, c)
+    await page.waitForTimeout(200)
+    overlaps.push((await noOverlap(page)).hits)
+    await shot('Tried a wrong vine — it lands near the target and a leaf wilts.')
+    await page.waitForTimeout(1100)
+    await vine(page, SOL[1]); await vine(page, SOL[2], 2500)
+    await expect(page.getByTestId('sprout-result')).toBeVisible()
+    await shot('Found every vine (with 1 miss) — result card.')
+    await page.getByTestId('sprout-replay').click()
+    await expect(page.getByTestId('sprout-label')).toContainText('practice 2')
+    await page.waitForTimeout(400)
+    for (const w of WRONG.slice(0, 0)) await vine(page, w)
+    // 진 판: 다음 연습 판에서 실수 3
+    const b2 = parseBoard(TRIAL_BOARDS[1].board)
+    const w2 = VINES.map((v, i) => ({ v, i })).filter((x) => !solve(b2).includes(x.i) && !isJumpVine(x.v)).map((x) => [...x.v])
+    await vine(page, w2[0]); await vine(page, w2[3]); await vine(page, w2[6], 1800)
+    await page.getByRole('button', { name: 'Back to the garden' }).click()
+    await page.waitForTimeout(400)
+    overlaps.push((await noOverlap(page)).hits)
+    await shot('Next practice garden: 3 wrong vines in a row — out of leaves; missed vine A is shown on the bed.')
+    await page.getByTestId('sprout-missed').locator('button').nth(1).click()
+    await page.waitForTimeout(300)
+    overlaps.push((await noOverlap(page)).hits)
+    await shot('Tapped "B" in the list — the bed now shows missed vine B.')
+    await page.getByTestId('sprout-show-result').click()
+    await page.waitForTimeout(500)
+    await shot('Opened the result after losing.')
+    expect(overlaps).toEqual([0, 0, 0, 0])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+test('closed before epoch', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-04T22:07:00Z'))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tools/sprout-sums')
+  await expect(page.getByTestId('sprout-closed')).toBeVisible({ timeout: 90_000 })
+  await hideDev(page)
+  await page.screenshot({ path: `${OUT}/390-00-closed.png` })
+})

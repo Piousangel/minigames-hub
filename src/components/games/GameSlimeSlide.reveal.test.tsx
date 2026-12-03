@@ -18,7 +18,7 @@ vi.mock('@/components/SlimeProto', () => ({
 }))
 vi.mock('@/components/ShareButtons', () => ({ ShareButtons: () => null }))
 vi.mock('@/components/game-shell/OverlayScoreSubmit', () => ({ OverlayScoreSubmit: () => null }))
-vi.mock('@/components/daily/DailyResultSheet', () => ({ DailyResultSheet: () => null }))
+vi.mock('@/components/daily/DailyResultSheet', () => ({ DailyResultSheet: ({ open }: { open: boolean }) => (open ? <div data-testid="result-sheet" /> : null) }))
 vi.mock('@/lib/hit', () => ({ sendHit: () => {}, visitorId: () => 'v' }))
 
 const win = { outcome: 'nest', stars: 3, score: 350, hint: false, line: [[0, 0], [10, 10]] }
@@ -92,6 +92,31 @@ describe('GameSlimeSlide — 깬 단계는 남은 시도 수 대신 "cleared"(#3
       expect(screen.getByText('Stage 1 cleared ✓')).toBeInTheDocument()
       act(() => vi.advanceTimersByTime(3300))
       expect(screen.getByText('3 tries left')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('GameSlimeSlide — 6단계 결과 시트는 착지 연출 뒤에(#380: 시트가 도착 장면을 덮던 문제)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    board.props = null
+  })
+  it('마지막 단계 착지(onRunEnd) 직후엔 시트가 없고, 1.8초 뒤에 올라온다. 완료 문구·점수는 착지 즉시', () => {
+    vi.useFakeTimers()
+    try {
+      const day = todayLocal()
+      localStorage.setItem(slimeDayKey(day), JSON.stringify([...Array.from({ length: 5 }, () => [win]), [fail, fail]]))
+      render(<GameSlimeSlide />)
+      act(() => board.props!.onAttempt!({ stageId: 's6', ...win }))
+      act(() => board.props!.onRunEnd!())
+      expect(screen.getByText('All stages cleared!')).toBeInTheDocument()
+      expect(screen.queryByTestId('result-sheet')).toBeNull()
+      act(() => vi.advanceTimersByTime(1500))
+      expect(screen.queryByTestId('result-sheet'), '착지 연출(1.6초) 중에는 덮지 않는다').toBeNull()
+      act(() => vi.advanceTimersByTime(400))
+      expect(screen.getByTestId('result-sheet')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }

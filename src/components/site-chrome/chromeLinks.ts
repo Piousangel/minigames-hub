@@ -52,6 +52,9 @@ export const FOOTER_GROUPS: { id: string; title: string; links: ChromeLink[]; in
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
       { href: '/contact', label: 'Contact' },
+      // 구글 로그인(#418) 텍스트 링크 — 꺼진 빌드에는 없다
+      // 조건을 그 자리에 그대로 써야 꺼진 빌드에서 상수로 접혀 '/account' 문자열이 번들에 남지 않는다(lazy.tsx 주석)
+      ...(process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' ? [{ href: '/account', label: 'Account' }] : []),
     ],
   },
 ]

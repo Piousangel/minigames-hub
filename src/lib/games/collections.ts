@@ -209,7 +209,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'Play free brain games online — puzzles and brain teasers that stretch memory, focus and reasoning. Flow, Unblock, Sudoku, memory, mastermind and more, in your browser, no download or sign-up.',
     intro:
       'Brain games are the ones you play to feel a little sharper afterwards — small puzzles that make you hold a plan in your head, spot a pattern, or reason your way to the only answer that fits. This collection pulls together the site’s best brain teasers into one place, mixing pure logic with memory and focus. Trace pipes to connect every pair and fill the grid in Flow, slide the jammed traffic aside to free the trapped block in Unblock, fill a Sudoku without a contradiction, hold a growing pattern in your head in the memory games, crack a hidden code in mastermind, or fence a jelly in with every flower and no burr in Fence Garden, where each fence must go right beside you. What they share is that they reward thinking over reflexes: there is no luck to blame and no timer forcing a rushed move unless you want the challenge. Every one is free, loads instantly in your browser with nothing to install, and saves your progress and best scores locally so you can build a daily habit. They work just as well on a phone during a commute as on a desktop, so pick a puzzle below and give your brain a proper workout.',
-    games: ['flow', 'unblock', 'sudoku', 'kakuro', 'memory-game', 'mahjong', 'mastermind', 'number-memory', 'nonogram', 'minesweeper', 'fence-garden'],
+    games: ['flow', 'unblock', 'sudoku', 'kakuro', 'memory-game', 'mahjong', 'mastermind', 'number-memory', 'nonogram', 'minesweeper', 'fence-garden', 'sprout-sums'],
     faq: [
       { q: 'Do brain games actually help?', a: 'They are a fun, low-stakes way to practise focus, working memory and logical reasoning. Treat them as enjoyable mental exercise rather than a medical claim.' },
       { q: 'Which one should I start with?', a: 'Flow and Unblock are the most approachable — clear rules and instant feedback. Sudoku and mastermind reward deeper, slower thinking.' },
@@ -251,6 +251,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'plop-landing',
       'acorn-hop',
       'fence-garden', // #326 정원 오리지널 넷째(12-01 공개)
+      'sprout-sums', // #388 정원 오리지널 다섯째(12-05 공개, 데일리)
       'ricochet',
       'splice',
       'quarry',

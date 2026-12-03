@@ -7,6 +7,16 @@ import { NextRail } from '@/components/NextRail'
 const sendHit = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/hit', async (orig) => ({ ...(await orig<typeof import('@/lib/hit')>()), sendHit }))
 
+/** 데일리 4종 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
+function doneAllDailies() {
+  const d = new Date().toISOString().slice(0, 10)
+  localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
+  localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
+  for (const slug of ['acorn-hop', 'plop-landing']) {
+    localStorage.setItem(`garden:done:${d}:${slug}`, JSON.stringify({ slug, day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
+  }
+}
+
 function setup(show = true) {
   const ui = (s: boolean) => (
     <GameNavProvider slug="snake">
@@ -22,6 +32,7 @@ describe('NextRail + 오버레이 next 연결', () => {
   beforeEach(() => {
     sessionStorage.clear()
     localStorage.clear()
+    doneAllDailies()
     sendHit.mockClear()
   })
 
@@ -65,6 +76,7 @@ describe('NextRail — next_seen·빈 추천', () => {
   beforeEach(() => {
     sessionStorage.clear()
     localStorage.clear()
+    doneAllDailies()
     sendHit.mockClear()
   })
 
@@ -106,5 +118,69 @@ describe('NextRail — next_seen·빈 추천', () => {
     render(<GameNavProvider slug="snake"><NextRail /></GameNavProvider>)
     const label = screen.getByTestId('next-rail-diff').getAttribute('aria-label')!
     expect(label).toMatch(/instead of arrow keys$/)
+  })
+})
+
+describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
+  const doneEverything = doneAllDailies
+  const ui = () => (
+    <GameNavProvider slug="2048">
+      <GameOverlay show variant="lose" title="Game over" testId="game-over" />
+      <NextRail />
+    </GameNavProvider>
+  )
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+    sendHit.mockClear()
+  })
+
+  it('데일리를 안 한 첫 방문자: 레일 첫 칸이 Unblock 오늘 판, 클릭은 next_daily, 오버레이 Next도 같은 곳', () => {
+    render(ui())
+    const cards = screen.getByTestId('next-rail').querySelectorAll('a')
+    expect(cards[0].getAttribute('data-testid')).toBe('next-rail-today')
+    expect(cards[0].getAttribute('href')).toBe('/unblock?ref=next&daily=1')
+    expect(cards[0].textContent).toMatch(/Today/)
+    expect(cards[0].textContent).not.toMatch(/\p{Extended_Pictographic}|★/u)
+    expect(cards[0].querySelector('svg, img')).not.toBeNull() // 72px 칸: 썸네일 없으면 게임 선 아이콘
+    expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/unblock?ref=next&daily=1')
+    expect(screen.getByTestId('overlay-next-game').textContent).toBe('Next: Today’s Unblock')
+    fireEvent.click(cards[0])
+    expect(sendHit).toHaveBeenCalledWith('2048', 'next_daily')
+    expect(sendHit).not.toHaveBeenCalledWith('2048', 'next_same')
+  })
+
+  it('오늘 데일리를 다 한 사람: 첫 칸 오늘 판 없음, 기존 2장(same·diff) 그대로', () => {
+    doneEverything()
+    render(ui())
+    expect(screen.queryByTestId('next-rail-today')).toBeNull()
+    const cards = screen.getByTestId('next-rail').querySelectorAll('a')
+    expect([...cards].map((a) => a.getAttribute('data-testid'))).toEqual(['next-rail-same', 'next-rail-diff'])
+    expect(cards[0].getAttribute('href')).toMatch(/^\/[a-z0-9-]+\?ref=next$/)
+  })
+
+  it('저장 키는 읽기만: localStorage 내용이 렌더 전후 바이트 그대로, setItem 0회', () => {
+    doneEverything()
+    localStorage.removeItem('best:snake:daily')
+    const before = JSON.stringify(Object.entries({ ...localStorage }).sort())
+    const set = vi.spyOn(Storage.prototype, 'setItem')
+    render(ui())
+    const localWrites = set.mock.contexts.filter((c) => c === localStorage)
+    set.mockRestore()
+    expect(localWrites).toHaveLength(0)
+    expect(JSON.stringify(Object.entries({ ...localStorage }).sort())).toBe(before)
+    expect(screen.getByTestId('next-rail-today').getAttribute('href')).toBe('/snake?ref=next&daily=1')
+  })
+
+  it('오늘 판 카드와 둘째 카드는 다른 게임 — Tetris에서 Acorn Hop이 오늘 판이면 same은 다음 후보(리뷰 ②)', () => {
+    const d = new Date().toISOString().slice(0, 10)
+    localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
+    localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
+    render(<GameNavProvider slug="tetris"><NextRail /></GameNavProvider>)
+    const cards = [...screen.getByTestId('next-rail').querySelectorAll('a')]
+    expect(cards[0].getAttribute('href')).toBe('/acorn-hop?ref=next&daily=1')
+    expect(cards).toHaveLength(2)
+    const slugs = cards.map((a) => a.getAttribute('href')!.split('?')[0])
+    expect(new Set(slugs).size).toBe(2)
   })
 })

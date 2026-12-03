@@ -2,30 +2,32 @@ import type { GameGuide } from '../types'
 
 export const guide: GameGuide = {
   slug: 'unblock',
-  title: 'Unblock Guide: Par, Opening Moves and the Shape of All 27 Levels',
-  seoTitle: 'Unblock Guide: Par, Openings and All 27 Levels',
+  title: 'Unblock Guide: Par, Opening Moves and the Shape of All 35 Levels',
+  seoTitle: 'Unblock Guide: Par, Openings and All 35 Levels',
   description:
-    'I mapped every reachable position in all 27 Unblock levels. See how many opening moves keep par, where levels hide traps, and how to hit par.',
-  updated: '2026-10-09',
+    'I mapped every reachable position in all 35 Unblock levels and measured which ones random shuffling can solve. See the recommended path, the traps and how to hit par.',
+  updated: '2026-12-02',
   sections: [
     {
       heading: 'What counts as a move, and what par means here',
       paragraphs: [
         "In this version of Unblock, one move means sliding one block in one direction by any distance. Dragging a car across four empty squares counts as one move, the same as nudging it by a single square. Tapping a block and then tapping a destination counts the same way. This is the classic Rush Hour rule, and it is the rule the game's par numbers use. In practice, a slide that stops halfway is often a wasted move, because carrying on to the far end of the same lane would have cost nothing extra.",
-        "The board is 6x6. Blocks are 2 or 3 squares long, and the red ladybug (the target block) is always two squares long on the third row. You win the moment its right end touches the right wall, so the final slide into the exit is part of the count. Par is not a designer's estimate. Each level's par is the exact minimum found by an exhaustive breadth-first search in the engine, and the game counts you as beating par when your total is at or below it.",
+        "The board is 6x6. Blocks are 2 or 3 squares long, and Bomi the bee (the target block) is always two squares long on the third row. You win the moment its right end touches the right wall, so the final slide into the exit is part of the count. Par is not a designer's estimate. Each level's par is the exact minimum found by an exhaustive breadth-first search in the engine, and the game counts you as beating par when your total is at or below it.",
       ],
     },
     {
       heading: 'The level set in numbers',
       paragraphs: [
-        "There are 27 levels, and their pars run 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25 and 25. Together that is 264 moves at par for the whole set, and the median level has a par of 8. The difficulty climbs steadily, with one big jump at the end: the last two levels, The Vault and Last Stand, each need 25 moves, six more than Endgame before them.",
-        "To go beyond the par list, I wrote a script that uses the game's own slide function to explore every position each level can reach. Across the 27 levels that came to 459,397 distinct positions. Level size has almost nothing to do with difficulty. Deadlock, with a par of 12, has the largest space at 75,508 positions. Last Stand, with a par of 25, has only 521, and Tangle, with a par of 8, has just 297. Small spaces are tight: you have few legal moves at each step, but the one you need is usually not the one that looks productive.",
+        "There are 35 levels. The original 27 have pars of 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25 and 25. Eight harder levels were added in December 2026 as levels 28–35, with pars of 11, 9, 20, 20, 13, 16, 22 and 5. Together that is 380 moves at par for the whole set, and the median level has a par of 10. The longest levels are still The Vault and Last Stand at 25 moves each, and the longest new one, Overgrown, needs 22.",
+        "I also measured how much thinking each level really needs. A script made random moves (any block, any distance) for up to 200 moves, 300 times per level. Nine of the original levels fell to that random shuffling 25–92% of the time: 3, 4, 5, 7, 8, 12, 14, 16 and 17. The Next button now follows a recommended path of 26 levels that skips those nine, puts the new levels where their par fits, and ends at Last Stand. From the fourth level on that path, random shuffling solves no level more than 21% of the time, and from Deadlock onward no more than 4%. The skipped levels stay in the level menu, along with your records for them.",
+        "To go beyond the par list, I wrote a script that uses the game's own slide function to explore every position each level can reach. Across the 35 levels that came to 531,218 distinct positions. Level size has almost nothing to do with difficulty. Deadlock, with a par of 12, has the largest space at 75,508 positions. Last Stand, with a par of 25, has only 521, and Tangle, with a par of 8, has just 297. Small spaces are tight: you have few legal moves at each step, but the one you need is usually not the one that looks productive.",
       ],
       list: [
         'Warm-up and easy tier (levels 1–8): par 2–4.',
         'Medium (levels 9–14): par 6–8.',
         'Hard (levels 15–20): par 10–12.',
         'Brutal (levels 21–27): par 14–25.',
+        'Added in December 2026 (levels 28–35): par 5–22, each placed on the recommended path next to levels with a similar par.',
       ],
     },
     {
@@ -43,16 +45,16 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'The ladybug moves less than you expect',
+      heading: 'The bee moves less than you expect',
       paragraphs: [
-        "On the optimal solutions my solver found, the ladybug itself moved exactly once in 13 of the first 14 levels: a single final slide out. Tangle was the exception, with two ladybug moves. From level 18 onward it moved two to four times, because the solution parks it part-way along its row to make room for vertical blocks to pass behind it.",
-        "Bottleneck is the clearest example. Moving the ladybug forward is one of the four openings that keep par there, which runs against the usual advice to leave the target alone until the path is clear. On the late levels, when a vertical block needs the squares the ladybug is sitting on, sliding it forward or back can be the move that unlocks everything.",
+        "On the optimal solutions my solver found, the bee itself moved exactly once in 13 of the first 14 levels: a single final slide out. Tangle was the exception, with two bee moves. From level 18 onward it moved two to four times, because the solution parks it part-way along its row to make room for vertical blocks to pass behind it.",
+        "Bottleneck is the clearest example. Moving the bee forward is one of the four openings that keep par there, which runs against the usual advice to leave the target alone until the path is clear. On the late levels, when a vertical block needs the squares the bee is sitting on, sliding it forward or back can be the move that unlocks everything.",
       ],
     },
     {
       heading: 'A working method for hitting par',
       paragraphs: [
-        "Reading the board backwards still works best, but count as you go. List the blocks that sit on the exit row to the right of the ladybug. For each one, ask which way it must slide to leave that row and what stands in its way. A vertical length-3 block that crosses the exit row can only clear it by moving down into the bottom three rows, because there are only two rows above the exit row. That makes it a fixed target, so plan around it first.",
+        "Reading the board backwards still works best, but count as you go. List the blocks that sit on the exit row to the right of the bee. For each one, ask which way it must slide to leave that row and what stands in its way. A vertical length-3 block that crosses the exit row can only clear it by moving down into the bottom three rows, because there are only two rows above the exit row. That makes it a fixed target, so plan around it first.",
         "Next, look for the move that serves two purposes. On levels with few optimal openings, prefer moves that help two blocks at once, such as freeing a second blocker or clearing a lane a later block will need. If a candidate move helps only one block, check whether another move would help that block and a second one too.",
       ],
       list: [
@@ -65,7 +67,7 @@ export const guide: GameGuide = {
     {
       heading: 'Progress and what gets saved',
       paragraphs: [
-        "All 27 levels can be chosen from the level menu from the start. Each entry shows its par and a tick once you have solved it, so you can skip ahead to a tier that suits you. For each level the game keeps your fewest moves in your browser. The leaderboard number counts how many different levels you have solved, not your total moves, so a cleaner replay of an old level improves your personal best but not your rank.",
+        "All 35 levels can be chosen from the level menu from the start. Each entry shows a tick once you have solved it (the par is shown just above the board), so you can skip ahead to a tier that suits you. The Next button follows the recommended path; when you finish Last Stand, the path ends with a finale screen that points you to the daily garden instead of looping back to level 1. For each level the game keeps your fewest moves in your browser. The leaderboard number counts how many different levels you have solved, not your total moves, so a cleaner replay of an old level improves your personal best but not your rank.",
         "If you are going for par across the whole set, a sensible order is to clear everything once, then return to the levels where you went over. Each one has a single exact target, so you always know how far off you are.",
       ],
     },

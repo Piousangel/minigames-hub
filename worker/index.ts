@@ -29,6 +29,8 @@ import { RATE_LIMIT_PRUNE_BATCH, rateLimitPruneCutoff, shouldPruneRateLimits } f
 import { buildPopularSql, createTtlCache, parsePopularRows, type PopularResponse } from '../src/lib/popular'
 import { SUBMIT_MAX_BYTES, dayAcceptable, verifyDay } from '../src/lib/games/slime/verify'
 import { isSameSite, readVisitors, recordVisit, type VisitorsPayload } from '../src/lib/visitors'
+import { handleAuth, loggedInFlag, scheduledPrune } from '../src/lib/auth/handlers'
+import { createJwksCache, fetchGoogleJwks } from '../src/lib/auth/googleToken'
 
 // 최소 타입(CF 타입 의존 없이) — 번들은 wrangler(esbuild)가 처리.
 interface D1Stmt {
@@ -53,7 +55,14 @@ interface Env {
   CF_ACCOUNT_ID?: string
   /** 레이트리밋 키 해시용 선택 시크릿(없으면 salt 없이 해시). */
   RATE_SALT?: string
+  /** 구글 로그인 스위치(#418, wrangler var). 'true'일 때만 /api/auth/*·/api/me·/api/sync·/api/account/*가 응답한다. 그 밖엔 404. */
+  AUTH_ENABLED?: string
+  /** Google OAuth Client ID(공개값, wrangler var). 비면 로그인은 503. */
+  GOOGLE_CLIENT_ID?: string
 }
+
+// Google JWKS(isolate 메모리 캐시, Cache-Control TTL, kid 미스 60초에 1회 재조회) — src/lib/auth/googleToken.ts
+const googleKeys = createJwksCache({ fetchJwks: fetchGoogleJwks, now: () => Date.now() })
 
 // Workers Cache API 최소 타입(caches.default). 로컬/테스트 런타임엔 없을 수 있어 optional 취급.
 interface EdgeCache {
@@ -399,9 +408,26 @@ async function slimeSubmit(request: Request, env: Env, defer: Defer, origin: str
 }
 
 export default {
+  // 하루 1회 cron(트리거는 wrangler.jsonc triggers.crons — 오너 cron 한도 확인 뒤 별도 PR, #431-⑥): 로그인 만료 세션·nonce·미접속 계정 정리. 로그인이 꺼져 있으면 아무것도 하지 않는다.
+  async scheduled(_controller: unknown, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    const job = scheduledPrune(env, Date.now())
+    if (ctx) ctx.waitUntil(job)
+    await job
+  },
+
   async fetch(request: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const defer: Defer = (p) => (ctx ? ctx.waitUntil(p) : void p)
     const url = new URL(request.url)
+
+    // 구글 로그인·동기화(#418). 꺼져 있으면 이 경로들은 전부 404. 로그인 경로가 아니면 null → 아래 라우트.
+    const authRes = await handleAuth(request, env, {
+      keys: googleKeys,
+      now: () => Date.now(),
+      cooldown: (key, ms) => passCooldown(env, key, ms, defer),
+      clientKey: () => clientKey(request, env),
+      defer,
+    })
+    if (authRes) return authRes
 
     if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
       const game = url.searchParams.get('game') ?? ''
@@ -604,9 +630,11 @@ export default {
         if (slug) {
           // blobs: event, country, referrer, 익명 방문자 id(vid), 유입 태그(?ref=, 예: share).
           // vid로 재방문·방문당 플레이 계산.
+          // 로그인 여부(0/1)는 AUTH_ENABLED일 때만 6번째 칸에 붙인다 — 계정 id·sub는 넣지 않는다(#418, 처리방침).
+          const loggedIn = loggedInFlag(env, request.headers.get('cookie'))
           env.ANALYTICS?.writeDataPoint({
             indexes: [slug],
-            blobs: [event, country, ref, vid, tag],
+            blobs: loggedIn == null ? [event, country, ref, vid, tag] : [event, country, ref, vid, tag, loggedIn],
             doubles: [dwell],
           })
         }

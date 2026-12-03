@@ -49,6 +49,8 @@ for (const dir of ['src/content/guides', 'src/content/articles']) {
     hubs.push(`guides/${m[1]}`)
   }
 }
+// 구글 로그인 켠 빌드(#418): privacy·terms·푸터가 /account로 링크하므로 페이지가 있어야 한다(꺼진 빌드는 auth-off.mjs가 '없음'을 본다)
+if (process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true') hubs.push('account')
 for (const h of hubs) if (!has(h)) missing.push(h)
 // 정적 텍스트 산출물(llms.txt·robots.txt) — 비어 있지 않아야 한다.
 for (const f of ['llms.txt', 'robots.txt']) {

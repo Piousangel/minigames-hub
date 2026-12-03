@@ -155,6 +155,10 @@ export const GARDEN_BATCHES = {
   ],
   // 12-01(#289): 꽃담 정원 — 정원 틀 바깥은 그대로, 게임판은 밤 정원 대신 종이 정원(GARDEN_PAPER_BOARD).
   g: ['fence-garden'],
+  // 12-03(#294, #331 조건 충족 뒤 오너 12-02 지시로 공개): Garden Turf — 꽃담 정원과 같은 종이 정원 판(2인 영역 대전, SVG).
+  h: ['garden-turf'],
+  // 12-05(#388): Sprout Sums — 처음부터 크림 종이·ink로 그린 판(스프라이트 화분)이라 종이 판.
+  i: ['sprout-sums'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -162,7 +166,8 @@ export const GARDEN_BATCHES = {
  * 그린 게임이라 남보라 판 위에 올리면 글자가 묻힌다. GamePageLayout이 `data-garden-board="paper"`로 그리고 globals.css가
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden'])
+// 12-02(#360): Unblock도 처음부터 garden 토큰(ink·크림·정원 조각)으로 그린 판이라 종이 판으로(#289 규칙).
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums'])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [

@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { GameUnblock } from './GameUnblock'
-import { type Block, type State, slide, solvePath } from '@/lib/games/unblock/engine'
+import { type Block, type State, LEVELS, fromLevel, slide, solvePath } from '@/lib/games/unblock/engine'
 import { DAILY_PAR, dailyLevel } from '@/lib/games/unblock/daily'
 
 const KEY = 'best:unblock'
@@ -38,11 +38,11 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     expect(screen.getByTestId('solved').textContent).toBe('2')
     expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('1')
     const plots = screen.getByTestId('garden-map').querySelectorAll('[data-plot]')
-    expect(plots).toHaveLength(27)
+    expect(plots).toHaveLength(35)
     expect(plots[0].getAttribute('data-bloom')).toBe('3')
     expect(plots[1].getAttribute('data-bloom')).toBe('1')
     expect(plots[2].getAttribute('data-bloom')).toBe('0')
-    expect(screen.getByTestId('garden-map').textContent).toContain('2 of 27')
+    expect(screen.getByTestId('garden-map').textContent).toContain('2 of 35')
   })
 
   it('한 판 깨면 저장 형식·키는 그대로, 결과에 꽃 3송이', () => {
@@ -59,7 +59,7 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     expect(keys.sort()).toEqual([KEY, PROGRESS, 'stats:unblock'].sort())
   })
 
-  it('네온·글리프·이모지 0: ► ▶ ◀ 🎉 🏆 없음, 무당벌레·정원 문 SVG', () => {
+  it('네온·글리프·이모지 0: ► ▶ ◀ 🎉 🏆 없음, 보미·정원 문 SVG', () => {
     const { container } = render(<GameUnblock storageKey={KEY} />)
     const glyphs = ['►', '▶', '◀', '🎉', '🏆']
     // 플레이 중: 게임이 그리는 전부
@@ -71,7 +71,8 @@ describe('GameUnblock 정원 길 트기 (#287)', () => {
     // 결과: 게임 몫(꽃 평가·Next level·안내 줄). 덮개 아래 'Next: <게임>'·Daily 안내는 공용 GameOverlay 문구라 범위 밖.
     const own = [screen.getByTestId('bloom-rating').parentElement!, screen.getByTestId('next-level'), screen.getByTestId('unblock-hint')]
     for (const el of own) for (const g of glyphs) expect(el.textContent).not.toContain(g)
-    expect(document.querySelector('[data-art="ladybug"]')).toBeTruthy()
+    // #360 주인공 = 보미. data-art는 캐릭터와 무관한 중립 이름 'hero'
+    expect(document.querySelector('[data-testid="target-block"] [data-art="hero"]')).toBeTruthy()
     expect(document.querySelector('[data-art="gate"]')).toBeTruthy()
     expect(document.body.innerHTML).not.toMatch(/#22d3ee|#ff4d6d|#b06bff/i)
   })
@@ -357,5 +358,143 @@ describe('GameUnblock 오늘의 정원 (#299)', () => {
     fireEvent.click(screen.getByText('Reset'))
     expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
     expect(screen.getByTestId('daily-chip').textContent).toContain('Tue · Medium')
+  })
+})
+
+// #361 (D-1202-09) 난도 1단계: Next = 추천 경로, 경로 끝 = 엔딩, 저장 형식 그대로.
+function solveHandLevel(index: number) {
+  let st: State = fromLevel(index)
+  for (const step of solvePath(LEVELS[index])!) {
+    tapStep(st.blocks, step.id, step.delta)
+    st = slide(st, step.id, step.delta)
+  }
+  act(() => {
+    vi.advanceTimersByTime(1000)
+  })
+}
+
+describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-02T12:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  // 오답 검사: 옛 저장값이 다른 판의 꽃·✓로 옮겨 붙거나, 열기만 했는데 저장 바이트가 바뀌면 실패.
+  it('옛 저장값 {"best":{"0":2,"8":6},"cur":8} → 같은 판의 꽃·✓·Solved 2, 저장 바이트 그대로', () => {
+    const raw = '{"best":{"0":2,"8":6},"cur":8}'
+    localStorage.setItem(PROGRESS, raw)
+    localStorage.setItem(KEY, '2')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('solved').textContent).toBe('2')
+    const select = screen.getByTestId('level-select') as HTMLSelectElement
+    expect(select.value).toBe('8')
+    const ticked = [...select.options].filter((o) => o.textContent!.includes('✓')).map((o) => o.value)
+    expect(ticked).toEqual(['0', '8'])
+    const plots = [...screen.getByTestId('garden-map').querySelectorAll('[data-plot]')].map((p) => p.getAttribute('data-bloom'))
+    expect(plots).toHaveLength(35)
+    expect(plots.filter((b) => b !== '0')).toEqual(['3', '3'])
+    expect([plots[0], plots[8]]).toEqual(['3', '3'])
+    expect(localStorage.getItem(PROGRESS)).toBe(raw)
+    expect(localStorage.getItem(KEY)).toBe('2')
+  })
+
+  // 오답 검사: 6번(Nudge)에서 Next가 7번(Detour, 흔들기 92%)으로 가면 실패 — 경로상 다음은 35번.
+  it('Next·N 키는 추천 경로를 따른다: 6번 → 35번 → 9번, 곁길 7번 → 35번', () => {
+    localStorage.setItem(PROGRESS, '{"best":{},"cur":5}')
+    render(<GameUnblock storageKey={KEY} />)
+    const select = () => (screen.getByTestId('level-select') as HTMLSelectElement).value
+    fireEvent.click(screen.getByTestId('next'))
+    expect(select()).toBe('34')
+    fireEvent.keyDown(screen.getByTestId('unblock-board'), { key: 'n' })
+    expect(select()).toBe('8')
+    fireEvent.click(screen.getByTestId('prev'))
+    expect(select()).toBe('34')
+    fireEvent.change(screen.getByTestId('level-select'), { target: { value: '6' } })
+    fireEvent.click(screen.getByTestId('next'))
+    expect(select()).toBe('34')
+    // 드롭다운에는 35판 모두
+    expect((screen.getByTestId('level-select') as HTMLSelectElement).options).toHaveLength(35)
+  })
+
+  // 오답 검사: 27번(경로 끝)을 깬 뒤 Next level이 보이거나 1판으로 돌아가면 실패.
+  it('경로 끝 27번을 깨면 엔딩(오늘의 정원 버튼 + 카운트다운), Next 없음·1판 순환 없음, 저장 형식 그대로', () => {
+    localStorage.setItem(PROGRESS, '{"best":{"0":2},"cur":26}')
+    localStorage.setItem(KEY, '1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect((screen.getByTestId('next') as HTMLButtonElement).disabled).toBe(true)
+    expect(document.querySelector('[data-gate-arrow]')).toBeTruthy()
+    solveHandLevel(26)
+    // 경로 26판 중 2판(1·27번)만 깼으면 'End of the path!' + 경로 기준 2 of 26(혹평 1차: '4 of 35'와 All cleared 모순)
+    expect(screen.getByTestId('game-over').textContent).toContain('End of the path!')
+    expect(screen.getByTestId('path-progress').textContent).toBe('Garden path: 2 of 26 levels solved')
+    // 혹평 2차: 엔딩 위에 '더 있다'는 출구 화살표가 남지 않는다(문 그림은 그대로)
+    expect(document.querySelector('[data-art="gate"]')).toBeTruthy()
+    expect(document.querySelector('[data-gate-arrow]')).toBeNull()
+    expect(screen.queryByTestId('next-level')).toBeNull()
+    expect(screen.getByTestId('ending-countdown').textContent).toMatch(/^\d{2}:\d{2}:\d{2}$/)
+    fireEvent.keyDown(screen.getByTestId('unblock-board'), { key: 'n' })
+    expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('26')
+    expect(JSON.parse(localStorage.getItem(PROGRESS)!)).toEqual({ best: { 0: 2, 26: 25 }, cur: 26 })
+    expect(Object.keys(JSON.parse(localStorage.getItem(PROGRESS)!)).sort()).toEqual(['best', 'cur'])
+    expect(localStorage.getItem(KEY)).toBe('2')
+    fireEvent.click(screen.getByTestId('ending-daily'))
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+  })
+
+  it('경로 25판을 깬 기록으로 27번을 깨면 All cleared!(경로 26 of 26)', () => {
+    const best: Record<number, number> = {}
+    for (const i of [0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25]) best[i] = 99
+    localStorage.setItem(PROGRESS, JSON.stringify({ best, cur: 26 }))
+    render(<GameUnblock storageKey={KEY} />)
+    solveHandLevel(26)
+    expect(screen.getByTestId('game-over').textContent).toContain('All cleared!')
+    expect(screen.getByTestId('path-progress').textContent).toBe('Garden path: 26 of 26 levels solved')
+  })
+
+  it('새 판(35번)을 깨면 index 34에 기록되고 Next는 9번', () => {
+    localStorage.setItem(PROGRESS, '{"best":{},"cur":34}')
+    render(<GameUnblock storageKey={KEY} />)
+    solveHandLevel(34)
+    expect(JSON.parse(localStorage.getItem(PROGRESS)!)).toEqual({ best: { 34: 5 }, cur: 34 })
+    fireEvent.click(screen.getByTestId('next-level'))
+    expect((screen.getByTestId('level-select') as HTMLSelectElement).value).toBe('8')
+  })
+})
+
+describe('Play next 오늘 판 링크(?daily=1, #392)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('?daily=1로 들어오면 오늘의 정원 판으로 바로 열리고, 저장은 건드리지 않는다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next&daily=1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('?daily=1 진입 → Levels를 누르면 저장된 손 레벨(cur)로 돌아가고 진행 저장의 cur·best는 그대로(리뷰 ①)', () => {
+    const saved = JSON.stringify({ best: { 0: 2, 1: 3, 2: 4 }, cur: 3 })
+    localStorage.setItem(PROGRESS, saved)
+    localStorage.setItem(KEY, '3')
+    window.history.replaceState(null, '', '/unblock?ref=next&daily=1')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(localStorage.getItem(PROGRESS)).toBe(saved) // 진입만으로는 쓰지 않는다
+    fireEvent.click(screen.getByRole('button', { name: /^Levels$/ }))
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('levels')
+    expect(screen.getByTestId('unblock-board').getAttribute('aria-label')).toMatch(/^Unblock level 4:/)
+    const p = JSON.parse(localStorage.getItem(PROGRESS)!)
+    expect(p.cur).toBe(3)
+    expect(p.best).toEqual({ 0: 2, 1: 3, 2: 4 })
+  })
+
+  it('파라미터가 없으면 예전처럼 손 레벨로 연다', () => {
+    window.history.replaceState(null, '', '/unblock?ref=next')
+    render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('levels')
   })
 })
