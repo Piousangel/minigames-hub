@@ -137,12 +137,13 @@ export type DayChoice = { date: string; override: boolean; trial: boolean }
  * 오늘 판 날짜 고르기. `allow`(= /tools 비공개 경로)일 때만 `?day=YYYY-MM-DD`(다른 날 판)와 `?trial`(풀 밖 시범 판)을 받는다.
  * 공개 경로(allow=false)에서는 쿼리를 무시한다. 날짜 지정·시범 판은 저장·연속·분석을 하지 않는다(써 보기가 실제 기록에 섞이지 않게).
  */
-export function resolveDay(search: string, today: string, allow: boolean): DayChoice {
+/** pastOnly(공개 뒤 /tools — 리뷰 ① 지적 5): `?day`는 오늘 이전 날짜만 받는다(미래 판 미리 보기 차단). */
+export function resolveDay(search: string, today: string, allow: boolean, pastOnly = false): DayChoice {
   if (!allow) return { date: today, override: false, trial: false }
   const q = new URLSearchParams(search)
   if (q.has('trial')) return { date: today, override: true, trial: true }
   const d = q.get('day')
-  if (d && isRealDate(d) && d !== today) return { date: d, override: true, trial: false }
+  if (d && isRealDate(d) && d !== today && (!pastOnly || d < today)) return { date: d, override: true, trial: false }
   return { date: today, override: false, trial: false }
 }
 

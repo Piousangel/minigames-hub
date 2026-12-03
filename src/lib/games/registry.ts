@@ -129,6 +129,7 @@ export type GamePage = GamePageBase &
     | { game: 'slime-slide' }
     | { game: 'fence-garden' }
     | { game: 'garden-turf' }
+    | { game: 'sprout-sums' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3323,6 +3324,33 @@ export const gamePages: GamePage[] = [
       { q: 'Can I play with a friend on one phone?', a: 'Yes. Choose 2 players on one device and pass the phone or tablet between turns. Mallang uses round bases and striped turf, Tori uses diamond bases and dotted turf, so the sides are easy to tell apart.' },
       { q: 'How strong is the computer?', a: 'Easy mixes random moves with simple greedy ones. Normal looks two moves ahead; in 100 test games against Easy it won 98. Against the computer you play Mallang and move first.' },
       { q: 'Is anything saved?', a: 'No. Garden Turf keeps no record in your browser and needs no account. Each game starts fresh.' },
+    ],
+  },
+  {
+    slug: 'sprout-sums',
+    game: 'sprout-sums',
+    title: 'Sprout Sums — Daily Number Puzzle in a Flower Bed',
+    h1: 'Sprout Sums',
+    metaDescription:
+      'Play Sprout Sums free online: a daily number puzzle in a honeycomb flower bed. Join 3 touching pots, water flows from the start number through their tags, and find every vine that makes today’s bloom number.',
+    shortDescription: 'Join 3 touching pots so the water makes today’s number. Find every vine before your 3 leaves wilt.',
+    howToPlay: [
+      'The flower bed has 10 pots in a 3-4-3 honeycomb, and every pot carries a tag such as +4, ×3, −2 or ÷2. The watering can shows today’s Start number and the flower shows today’s Bloom number.',
+      'Tap 3 pots that touch each other — a straight line, a bend or a little triangle — or drag through them. Whatever order you tap them in, the water runs from the Start number through the three tags from top to bottom and left to right, one tag at a time, with no times-first rule. The numbered badges show that order.',
+      'If the water lands exactly on the Bloom number, the vine sprouts. Today’s garden has 2, 3 or 4 such vines, and vines may share pots. A vine that misses wilts one of your 3 leaves; pots that do not touch, or a vine you already found, never cost a leaf.',
+      'Find every vine to bring the garden into full bloom. Lose all three leaves and the garden rests until tomorrow: the vines you missed are shown on the bed, one at a time, with their sums.',
+    ],
+    strategy: [
+      'Start from the Bloom number and work backwards. A target like 24 almost always needs a × tag somewhere in the vine, while a small target near the Start number often comes from + and − tags.',
+      'Check ÷ tags early. A ÷ only works when the running total divides evenly, so many vines through a ÷ pot fail on the spot, and the ones that survive are easy to spot.',
+      'Read the board in water order. The top row is always applied first, so scanning vines from the top row down keeps your mental arithmetic in the same order the game uses.',
+      'Remember that vines can share pots. When you find one vine, look at the pots around it again rather than crossing them off.',
+    ],
+    faq: [
+      { q: 'Is there a new Sprout Sums garden every day?', a: 'Yes. Everyone gets the same garden each day, changing at midnight UTC. Mondays and Tuesdays hide 2 vines, Wednesday to Friday 3, and weekends 4.' },
+      { q: 'Why does the order I tap the pots not matter?', a: 'The water always flows top to bottom and left to right through the three pots, so each set of three touching pots has exactly one sum. That keeps every vine unambiguous and makes the numbered badges the same for everyone.' },
+      { q: 'Can I solve it by tapping at random?', a: 'Practically no. Each garden has only 40 possible vines and three leaves, so random tapping finds every vine on fewer than 1 in 130 Monday gardens and far fewer on harder days.' },
+      { q: 'Is my progress saved?', a: 'Yes, in your browser only. Today’s found vines and wilted leaves are kept, so reloading does not reset the garden, and your days-in-a-row streak counts each day you finish.' },
     ],
   },
 ]

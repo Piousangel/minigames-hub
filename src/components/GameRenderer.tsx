@@ -81,6 +81,7 @@ const GameMorseRelay = dynamic(() => import('@/components/games/GameMorseRelay')
 const GameLagline = dynamic(() => import('@/components/games/GameLagline').then((m) => m.GameLagline), { ssr: false, loading: Loading })
 const GameGardenTurf = dynamic(() => import('@/components/gardenturf/GardenTurf').then((m) => m.GardenTurf), { ssr: false, loading: Loading })
 const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGarden').then((m) => m.FenceGarden), { ssr: false, loading: Loading })
+const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -340,6 +341,8 @@ export function GameRenderer({ page }: { page: GamePage }) {
     // garden-turf: 저장 없음(전적 저장 = 새 저장 키는 별도 카드, #294 범위 밖). case와 return 사이에 주석을 두면 sitemap lastmod 파서(parseRendererCases)가 못 읽는다
     case 'garden-turf':
       return <GameGardenTurf />
+    case 'sprout-sums':
+      return <GameSproutSums />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

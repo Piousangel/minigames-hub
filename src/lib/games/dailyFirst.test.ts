@@ -102,4 +102,20 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
   it('계측: next_daily가 next_* 이벤트 목록 안(20자 이하)', () => {
     expect(NEXT_EVENTS).toContain('next_daily')
   })
+
+  it('#388 Sprout Sums: dailySince(12-05) 전에는 후보 밖, 그 뒤엔 앞 데일리를 다 했을 때 첫 칸 · 끝낸 날(done)만 빠진다', () => {
+    const before = store(doneAll('2026-12-04'))
+    expect(pickDailyFirst({ current: '2048', storage: before.s, today: '2026-12-04', all })).toBeNull()
+    const day = '2026-12-05'
+    const on = store(doneAll(day))
+    expect(pickDailyFirst({ current: '2048', storage: on.s, today: day, all })?.slug).toBe('sprout-sums')
+    const playing = store({ ...doneAll(day), 'sprout-sums:daily:v1': JSON.stringify({ date: day, found: [], tries: ['w'], done: false, won: false, startMs: 1, endMs: null }) })
+    expect(pickDailyFirst({ current: '2048', storage: playing.s, today: day, all })?.slug).toBe('sprout-sums')
+    const finished = store({ ...doneAll(day), 'sprout-sums:daily:v1': JSON.stringify({ date: day, found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }) })
+    expect(pickDailyFirst({ current: '2048', storage: finished.s, today: day, all })).toBeNull()
+    for (const x of [before, on, playing, finished]) expect(x.writes).toEqual([])
+    // 공개 경로가 데일리 링크를 그대로 연다(?daily=1은 무시돼도 오늘 판)
+    expect(dailyHref('sprout-sums')).toBe('/sprout-sums?ref=next&daily=1')
+    expect(gameMeta['sprout-sums']?.dailySince).toBe('2026-12-05')
+  })
 })

@@ -8,7 +8,7 @@ import { SproutSums, missedHint, partialSteps } from './SproutSums'
 const hits: string[] = []
 vi.mock('@/lib/hit', () => ({ sendHit: (_s: string, e: string) => hits.push(e), visitorId: () => 'v' }))
 
-const DATE = '2026-12-05'
+const DATE = '2026-12-03' // EPOCH(#1, 목 K=3)
 const board = dailyBoard(DATE)
 const sols = solve(board)
 const wrong = VINES.map((_, i) => i).filter((i) => !sols.includes(i))
@@ -55,16 +55,16 @@ describe('SproutSums 화면', () => {
     })
     expect(JSON.parse(localStorage.getItem(STREAK_KEY)!).streak).toBe(1)
     expect(screen.getByTestId('sprout-result-title').textContent).toBe('Full bloom!')
-    expect(screen.getByLabelText('4 of 4 vines found')).toBeInTheDocument()
+    expect(screen.getByLabelText('3 of 3 vines found')).toBeInTheDocument()
     expect(screen.getByTestId('sprout-result-streak').textContent).toBe('1')
-    expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Hard · find 4')
+    expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Medium · find 3')
     expect(hits).toContain('result_sheet')
     const write = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve())
     Object.assign(navigator, { clipboard: { writeText: write } })
     await act(async () => {
       fireEvent.click(screen.getByTestId('sprout-share'))
     })
-    expect(write.mock.calls[0][0]).toMatch(/^Sprout Sums #1 🌼\n🌸🌸🌸🌸 · 0 wilts .*\nhttps:\/\/.*\/sprout-sums\?ref=share-native$/s)
+    expect(write.mock.calls[0][0]).toMatch(/^Sprout Sums #1 🌼\n🌸🌸🌸 · 0 wilts .*\nhttps:\/\/.*\/sprout-sums\?ref=share-native$/s)
   })
 
   it('시범 판(/tools ?trial): 결과에 연속·공유 없이 다른 연습 판으로', () => {
@@ -127,12 +127,12 @@ describe('SproutSums 화면', () => {
 
   it('공개 경로는 ?day=를 무시한다(오늘 판·저장 그대로)', () => {
     mount('?day=2026-12-07')
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #1 · Sat')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #1 · Thu')
   })
 
   it('/tools ?day=: 그날 판을 하되 저장·연속·이벤트를 하지 않는다', () => {
     mount('?day=2026-12-07', true)
-    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #3 · Mon · test day')
+    expect(screen.getByTestId('sprout-label').textContent).toBe('Sprout Sums · #5 · Mon · test day')
     expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Easy · find 2')
     const b = dailyBoard('2026-12-07')
     const w = VINES.map((_, i) => i).filter((i) => !solve(b).includes(i))
@@ -141,8 +141,8 @@ describe('SproutSums 화면', () => {
     expect(hits).toEqual([])
   })
 
-  it('열리기 전(UTC 12-04): 공개 경로는 닫힘, /tools는 시험 날짜 링크', () => {
-    vi.setSystemTime(new Date('2026-12-04T22:07:00Z'))
+  it('열리기 전(UTC 12-02): 공개 경로는 닫힘, /tools는 시험 날짜 링크', () => {
+    vi.setSystemTime(new Date('2026-12-02T22:07:00Z'))
     const r = mount()
     expect(screen.getByTestId('sprout-closed')).toBeInTheDocument()
     expect(screen.queryByTestId('sprout-test-days')).toBeNull()
@@ -151,8 +151,9 @@ describe('SproutSums 화면', () => {
     expect(screen.getByTestId('sprout-test-days')).toBeInTheDocument()
     // 리뷰 ① 지적 4: 내부 테스트 링크가 출시일 #1 판을 열지 않는다
     const hrefs = [...screen.getByTestId('sprout-test-days').querySelectorAll('a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).not.toContain('?day=2026-12-05')
-    expect(hrefs).toContain('?day=2026-12-12')
+    expect(hrefs).not.toContain('?day=2026-12-03')
+    expect(hrefs).not.toContain('?day=2026-12-04')
+    expect(hrefs).toContain('?day=2026-12-05')
   })
 
   it('튜토리얼: 예시 판에서 정답 3칸을 눌러야 Next, 다른 칸은 안내만, 오답 3칸 뒤 요약', () => {
@@ -194,7 +195,7 @@ describe('SproutSums 화면', () => {
   })
 
   it('리뷰 ① 지적 2: 어제 날짜 기록은 오늘 판에 복원되지 않는다', () => {
-    localStorage.setItem(DAILY_KEY, JSON.stringify({ date: '2026-12-04', found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ date: '2026-12-02', found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
     mount()
     expect(screen.getByTestId('sprout-wilts')).toHaveAccessibleName('0 of 3 leaves wilted')
     expect(screen.queryByTestId('sprout-result')).toBeNull()
@@ -266,7 +267,7 @@ describe('SproutSums 화면', () => {
     })
     expect(screen.queryByTestId('sprout-new-day')).toBeNull()
     act(() => {
-      vi.setSystemTime(new Date('2026-12-06T00:00:05Z'))
+      vi.setSystemTime(new Date('2026-12-04T00:00:05Z'))
       vi.advanceTimersByTime(1500)
     })
     expect(screen.getByTestId('sprout-new-day').textContent).toMatch(/new garden is ready/i)
@@ -275,5 +276,17 @@ describe('SproutSums 화면', () => {
   it('리뷰 ② 지적 6: 첫 연습 판(쉬운 판)은 Easy로 보인다', () => {
     mount('?trial', true)
     expect(screen.getByTestId('sprout-difficulty').textContent).toBe('Easy · find 3')
+  })
+
+  it('D-1203-04 ①: /tools 경로는 ?day 없이 오늘 판을 끝내도 실제 기록(오늘 진행·연속·통계·정원)을 남기지 않는다', () => {
+    mount('', true)
+    for (const v of sols) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.getByTestId('sprout-result')).toBeInTheDocument()
+    const keys = Object.keys(localStorage).filter((k) => k !== TUTORIAL_KEY)
+    expect(keys).toEqual([])
+    expect(hits).toEqual([])
   })
 })

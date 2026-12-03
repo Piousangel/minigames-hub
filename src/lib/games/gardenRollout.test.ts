@@ -73,6 +73,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'fence-garden': '../fencegarden/FenceGarden',
       // 배치 h(#294): components/gardenturf/ 아래(판 그림 TurfBoard는 SVG, 캔버스 0)
       'garden-turf': '../gardenturf/GardenTurf',
+      // 배치 i(#388): components/sproutsums/ 아래(DOM·SVG, 캔버스 0)
+      'sprout-sums': '../sproutsums/SproutSums',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)
