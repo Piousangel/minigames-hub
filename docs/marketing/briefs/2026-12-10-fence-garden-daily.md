@@ -19,9 +19,9 @@
 ## 채널·게시 일정 (하루 1채널, 같은 경로·채널 14일 중복 0, 같은 채널 이틀 연속 0 — 계획 D-1202-06 2주차 칸)
 | 날짜·시각(KST) | 채널 | 언어 | 방식 | URL(태그 포함) | 조건 |
 |---|---|---|---|---|---|
-| 12-11 금 10:00 | GeekNews Show GN | 한국어 | 수동(오너) | `https://quickminigames.site/fence-garden?ref=gn-fence` | #333(새 풀) 라이브 + 오너가 그날 질문에 답할 수 있음. 아니면 12-18 이후 |
-| 12-12 토 08:00 | Bluesky | 영어 | 큐 PR | `https://quickminigames.site/fence-garden?ref=bluesky-fence` | #333 라이브. 아니면 12-19 이후 |
-| 12-13 일 12:30 | Threads | 한국어 | 큐 PR | `https://quickminigames.site/fence-garden?ref=threads-fence` | #333 라이브. 아니면 12-21 이후(옛 세트 대체본 쓰지 않음 — 옛 세트엔 상자 꼼수가 남음) |
+| 12-11 금 10:00 | GeekNews Show GN | 한국어 | 수동(오너) | `https://quickminigames.site/fence-garden?daily=1&ref=gn-fence` | #333(새 풀) 라이브 + `?daily=1` 착지(#439) 머지 + 오너가 그날 질문에 답할 수 있음(확인 마감 12-10 18:00). 아니면 12-18 이후 |
+| ~~12-12 토~~ → 12-14 월 08:00(권고, 오너 결정 대기 — 12-10 Bluesky Sprout과 같은 주 2건 해소, D-1203-14) | Bluesky | 영어 | 큐 PR | `https://quickminigames.site/fence-garden?daily=1&ref=bluesky-fence` | #333 라이브 + #439. 대안 12-17 |
+| 12-13 일 12:30 | Threads | 한국어 | 큐 PR | `https://quickminigames.site/fence-garden?daily=1&ref=threads-fence` | #333 라이브. 아니면 12-21 이후(옛 세트 대체본 쓰지 않음 — 옛 세트엔 상자 꼼수가 남음) |
 | 12-05 → 12-19 이후 | Reddit r/WebGames | 영어 | 수동(오너) | `https://quickminigames.site/fence-garden?ref=reddit-fence` | #372(새 12판) 라이브 + 계정 관문. `docs/marketing/2026-12-05.md`의 숫자 문장은 #372 값으로 다시 씀 |
 - draft #368(연재, 오너 승인 대기)의 꽃담 3건(12-07 Threads `threads-fence`, 12-10 Bluesky `bluesky-fence`, 12-13 Bluesky `bluesky-fguide`)은 위 일정과 같은 경로·채널 14일 안에 겹치고 옛 수치를 쓰므로 승인하지 않는다(오너 지원 요청). 공략 글(`bluesky-fguide`)은 #372 공략 개정 뒤 3주차로.
 
@@ -45,3 +45,11 @@
 - 미출시 홍보: #333 라이브 확인 전 큐 PR 머지 금지(조건 칸).
 - 스팸: 같은 날 2채널 0, 경로·채널 14일 0, 댓글은 오너만. 말랑 미끄럼길 0(`slime`·`미끄럼` grep 0).
 - 계정·토큰: Reddit 계정 관문 미확인, Threads 토큰 시크릿 교체 필요 가능성(12-02 지표).
+
+## 12-03 회의 5회차 보강 (D-1203-14)
+- **착지**: 쿼리 없는 `/fence-garden`은 튜토리얼 → 옛 세트 1번 판(1칸 상자로 최소 턴에 풀림)으로 간다. 모든 게시 URL은 `?daily=1&ref=<태그>`이고, #439(첫 방문자도 튜토리얼 뒤 데일리)가 머지되기 전에는 게시하지 않는다(그 채널을 미룬다).
+- **숫자 칸**: #333이 '3턴 104 · 4턴 260, 한 수 앞 봇 최대 24.9%'로 채운다. 12-03 회의에서 364판 전부 재측정해 같은 값 확인(최대 slot 42·seed 11922 — 옛 풀 값과 같은 것은 우연).
+- **난도 문구**: 12-11~13 판은 4턴, 한 수 앞 봇 8.0·1.0·0.0%로 그 주 가장 어렵다. '쉽다·금방' 약속 금지(한도 min+2·Undo로 깰 수 있음은 보장).
+- **GN 본문**: 연습 12판은 12-15 교체(#372)라고 밝히고 공략 링크 0.
+- **장면**: #333 머지 뒤 라이브(EPOCH 뒤, `?ref=qa`·`/api/**` 차단)에서 12-10 18:00까지. 4:5는 리본부터 판 아래 +16px를 clip해 1080×1350 크림 여백에 얹는다(이미지 생성 0, 화면 내용 편집 0). alt는 찍은 판에 맞춰 다시 쓴다.
+- **측정**: 태그 `bluesky-fence 5`·`threads-fence 5`·`reddit-fence 7`명이 게시 전에 이미 잡혔다(12-04 지표). 게시 시각 이후, `tag=qa` vid와 게시 전 같은 태그 vid를 뺀 distinct vid로만 판정(#410). #403이 늦으면 D1·공유율 판정은 #403 머지일 +7부터.
