@@ -130,7 +130,8 @@ export async function verifyGoogleIdToken(token: unknown, opts: VerifyOptions): 
 
   const nowSec = Math.floor(opts.nowMs / 1000)
   if (typeof payload.exp !== 'number' || nowSec > payload.exp + CLOCK_SKEW_SEC) return { ok: false, error: 'expired' }
-  if (typeof payload.iat === 'number' && payload.iat > nowSec + CLOCK_SKEW_SEC) return { ok: false, error: 'not-yet-valid' }
+  // iat 필수(Google 토큰엔 늘 있다, #429 리뷰 ①-3)
+  if (typeof payload.iat !== 'number' || payload.iat > nowSec + CLOCK_SKEW_SEC) return { ok: false, error: 'not-yet-valid' }
 
   if (!opts.nonce || typeof payload.nonce !== 'string' || !timingSafeEqual(payload.nonce, opts.nonce)) {
     return { ok: false, error: 'bad-nonce' }

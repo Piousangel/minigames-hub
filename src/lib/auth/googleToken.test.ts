@@ -53,9 +53,10 @@ describe('verifyGoogleIdToken', () => {
     expect(await verify(t3)).toEqual({ ok: false, error: 'expired' })
   })
 
-  it('iat가 미래(60초 넘게) → not-yet-valid', async () => {
+  it('iat가 미래(60초 넘게)거나 없으면 → not-yet-valid', async () => {
     const t = await signJwt(good, claims(NOW, NONCE, { iat: Math.floor(NOW / 1000) + 120 }))
     expect(await verify(t)).toEqual({ ok: false, error: 'not-yet-valid' })
+    expect(await verify(await signJwt(good, claims(NOW, NONCE, { iat: undefined })))).toEqual({ ok: false, error: 'not-yet-valid' })
   })
 
   it('aud 불일치(다른 앱용 Google 토큰) → bad-audience, azp 불일치도', async () => {

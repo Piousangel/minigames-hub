@@ -5,7 +5,8 @@
  * - CSRF(이중 확인): `__Host-csrf` 쿠키(JS가 읽는다) = SHA-256('csrf|'+sid). 상태를 바꾸는 요청은
  *   ① Origin이 정확히 우리 출처 ② Content-Type: application/json ③ 헤더 X-CSRF-Token = csrf 쿠키 = sid에서 다시 계산한 값.
  *   다른 사이트는 우리 쿠키를 읽지 못하므로 헤더를 맞출 수 없고, sid에 묶여 있어 쿠키 주입으로 맞춰 넣을 수도 없다.
- * - nonce: 로그인 직전 `__Host-nonce`(HttpOnly·SameSite=Strict·10분)로 내주고, ID 토큰의 nonce와 같아야 한다(재사용 방지).
+ * - nonce: 로그인 직전 서버가 발급해 D1(auth_nonces)에 해시·만료를 남기고 `__Host-nonce`(HttpOnly·Strict·10분)로도 준다.
+ *   로그인은 토큰 nonce = 쿠키 nonce(같은 브라우저, 로그인 CSRF 방지) + D1에서 DELETE…RETURNING 1행(1회용, 재전송 방지)일 때만.
  */
 import { bytesToBase64Url, timingSafeEqual } from './googleToken'
 

@@ -52,10 +52,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function setup(vars: Record<string, string> = { AUTH_ENABLED: 'true', GOOGLE_CLIENT_ID: TEST_CLIENT_ID }) {
+function setup(vars: Record<string, string> = { AUTH_ENABLED: 'true', GOOGLE_CLIENT_ID: TEST_CLIENT_ID }, opts: { accounts?: boolean } = {}) {
   const raw = new DatabaseSync(':memory:')
-  raw.exec(readFileSync(new URL('../../../db/schema.sql', import.meta.url), 'utf8'))
-  raw.exec(readFileSync(new URL('../../../db/migrations/0003_accounts.sql', import.meta.url), 'utf8'))
+  // 0003 이전 운영 상태를 재현하려면 schema.sql에서 0003 부분을 빼고 만든다
+  const schema = readFileSync(new URL('../../../db/schema.sql', import.meta.url), 'utf8')
+  raw.exec(opts.accounts === false ? schema.split('-- 구글 로그인 계정·세션·동기화')[0] : schema)
+  if (opts.accounts !== false) raw.exec(readFileSync(new URL('../../../db/migrations/0003_accounts.sql', import.meta.url), 'utf8'))
   const stmt = (q: string, vals: unknown[] = []) => ({
     q,
     vals,
@@ -226,6 +228,56 @@ describe('로그인', () => {
     expect(me).toEqual({ signedIn: false })
   })
 
+  it('재전송: 정상 로그인에 쓴 토큰+nonce를 공격자가 쿠키를 직접 붙여 다시 보내면 401(서버 nonce 1회용)', async () => {
+    const env = setup()
+    const first = await login(env)
+    expect(first.res.status).toBe(200)
+    const nonce = JSON.parse(Buffer.from(first.token.split('.')[1], 'base64url').toString()).nonce as string
+    const replay = await env.call('/api/auth/google', { method: 'POST', cookie: `__Host-nonce=${nonce}`, body: JSON.stringify({ credential: first.token }) })
+    expect(replay.status).toBe(401)
+    expect(env.rows('SELECT * FROM sessions')).toHaveLength(1)
+  })
+
+  it('서버가 발급하지 않은 nonce(쿠키·토큰을 공격자가 맞춰 만든 값) → 401', async () => {
+    const env = setup()
+    const n = 'q'.repeat(43)
+    const token = await signJwt(key, claims(Date.now(), n))
+    const r = await env.call('/api/auth/google', { method: 'POST', cookie: `__Host-nonce=${n}`, body: JSON.stringify({ credential: token }) })
+    expect(r.status).toBe(401)
+  })
+
+  it('만료된 nonce(10분 넘음) → 401', async () => {
+    const env = setup()
+    const r = await login(env, {
+      token: async (nonce) => {
+        vi.setSystemTime(Date.now() + 11 * 60_000)
+        return signJwt(key, claims(Date.now(), nonce))
+      },
+    })
+    expect(r.res.status).toBe(401)
+  })
+
+  it('성공한 로그인은 쿨다운을 쓰지 않는다(같은 IP 연속 로그인 200·200), 실패 뒤 10초는 429', async () => {
+    const env = setup()
+    const go = async (credential: (n: string) => Promise<string>) => {
+      vi.setSystemTime(Date.now() + 1_100) // nonce 발급 IP당 1초
+      const n = await worker.fetch(new Request(`${ORIGIN}/api/auth/nonce`, { headers: { 'cf-connecting-ip': '198.51.100.7' } }), envOf(env) as never)
+      const nonce = cookieValue(n, '__Host-nonce')!
+      const headers = { 'cf-connecting-ip': '198.51.100.7', origin: ORIGIN, 'content-type': 'application/json', cookie: `__Host-nonce=${nonce}` }
+      return worker.fetch(new Request(`${ORIGIN}/api/auth/google`, { method: 'POST', headers, body: JSON.stringify({ credential: await credential(nonce) }) }), envOf(env) as never)
+    }
+    expect((await go((n) => signJwt(key, claims(Date.now(), n)))).status).toBe(200)
+    expect((await go((n) => signJwt(key, claims(Date.now(), n)))).status).toBe(200)
+    expect((await go((n) => signJwt(attacker, claims(Date.now(), n)))).status).toBe(401)
+    expect((await go((n) => signJwt(key, claims(Date.now(), n)))).status).toBe(429)
+  })
+
+  it('본문 크기: content-length가 크면 읽기 전에 413', async () => {
+    const env = setup()
+    const r = await env.call('/api/auth/google', { method: 'POST', cookie: `__Host-nonce=${'n'.repeat(43)}`, headers: { 'content-length': String(10_000_000) }, body: '{}' })
+    expect(r.status).toBe(413)
+  })
+
   it('IP당 10초 쿨다운(RATE_SALT 해시 키) → 429', async () => {
     const env = setup()
     const n = await env.call('/api/auth/nonce')
@@ -273,9 +325,9 @@ describe('동기화 API', () => {
   async function signedIn() {
     const env = setup()
     const s = await login(env)
-    // 쓰기 쿨다운(5초)을 넘기도록 PUT마다 시계를 6초 민다
+    // 쓰기 쿨다운(10초)을 넘기도록 PUT마다 시계를 11초 민다
     const put = (baseVersion: number, items: Record<string, string>, advance = true) =>
-      (advance && vi.setSystemTime(Date.now() + 6_000),
+      (advance && vi.setSystemTime(Date.now() + 11_000),
       env.call('/api/sync', { method: 'PUT', cookie: s.cookie, csrf: s.csrf, body: JSON.stringify({ baseVersion, data: { v: 1, items } }) }))
     return { env, s, put }
   }
@@ -292,13 +344,13 @@ describe('동기화 API', () => {
     expect(got).toMatchObject({ version: 2, data: { items: { 'best:snake': '11' } } })
   })
 
-  it('같은 사용자의 연속 쓰기는 5초 쿨다운 → 429(Retry-After), 낡은 base는 쿨다운 없이 409', async () => {
+  it('같은 사용자의 연속 쓰기는 10초 쿨다운 → 429(Retry-After), 낡은 base는 쿨다운 없이 409', async () => {
     const { put } = await signedIn()
     expect((await put(0, { 'best:snake': '1' })).status).toBe(200)
     expect((await put(0, { 'best:snake': '2' }, false)).status).toBe(409)
     const fast = await put(1, { 'best:snake': '2' }, false)
     expect(fast.status).toBe(429)
-    expect(fast.headers.get('retry-after')).toBe('5')
+    expect(fast.headers.get('retry-after')).toBe('10')
   })
 
   it('화이트리스트 밖 키(favorites·lb:name·vid·recent:games·snake:muted) → 400', async () => {
@@ -370,6 +422,26 @@ describe('동기화 API', () => {
     await env.call('/api/hit', { method: 'POST', body: JSON.stringify({ slug: 'snake', event: 'view', vid: 'v' }) })
     expect(env.hits.map((h) => h.blobs?.[5])).toEqual(['1', '0'])
     expect(JSON.stringify(env.hits)).not.toContain(TEST_SUB)
+  })
+})
+
+describe('표가 없을 때(0003 미적용인데 켬)', () => {
+  it('로그인·me·sync가 500 대신 503 JSON, 로그는 분류만(토큰·sub 0), 기존 라우트는 그대로', async () => {
+    const env = setup(undefined, { accounts: false })
+    expect((await env.call('/api/auth/nonce')).status).toBe(503)
+    const n = 'n'.repeat(43)
+    const token = await signJwt(key, claims(Date.now(), n))
+    const res = await env.call('/api/auth/google', { method: 'POST', cookie: `__Host-nonce=${n}`, body: JSON.stringify({ credential: token }) })
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: 'unavailable' })
+    const r = { token }
+    expect((await env.call('/api/me', { cookie: `__Host-sid=${'a'.repeat(43)}` })).status).toBe(503)
+    expect(logs.some((l) => /tables missing/.test(l))).toBe(true)
+    for (const l of logs) {
+      expect(l).not.toContain(TEST_SUB)
+      expect(l).not.toContain(r.token.split('.')[1])
+    }
+    expect((await env.call('/api/hit', { method: 'POST', body: JSON.stringify({ slug: 'snake', event: 'view' }) })).status).toBe(204)
   })
 })
 

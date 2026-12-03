@@ -2,7 +2,7 @@
  * 로그인·동기화 API(#418, D-1203-09) — worker/index.ts가 /api 라우팅 맨 앞에서 부른다.
  * `AUTH_ENABLED`(wrangler var)가 'true'가 아니면 아래 경로는 메서드와 무관하게 전부 404(존재를 드러내지 않는다).
  *
- *   GET  /api/auth/nonce       로그인 1회용 nonce + __Host-nonce 쿠키(10분)
+ *   GET  /api/auth/nonce       로그인 1회용 nonce(D1 auth_nonces에 해시, 10분) + __Host-nonce 쿠키 — 로그인 때 DELETE…RETURNING으로 한 번만 소비
  *   POST /api/auth/google      { credential } → ID 토큰 검증 → users upsert → 새 세션(고정 방지: 들고 온 세션은 지운다)
  *   POST /api/auth/logout      세션 삭제 + 쿠키 지움(로컬 기록은 그대로)
  *   GET  /api/me               { signedIn, csrf?, sync? }
@@ -32,6 +32,7 @@ import {
   sessionCookies,
   sessionHash,
   setCookie,
+  sha256B64,
 } from './session'
 import { validateSnapshot } from './syncSchema'
 
@@ -76,7 +77,8 @@ export const SESSION_MAX_AGE_SEC = ACCOUNT_POLICY.sessionDays * 86_400
 /** 미접속 파기: 약속한 개월 수보다 일찍 지우지 않게 한 달을 31일로 센다. */
 export const INACTIVE_MS = ACCOUNT_POLICY.inactiveDeleteMonths * 31 * DAY_MS
 export const AUTH_RATE_MS = 10_000
-export const SYNC_PUT_RATE_MS = 5_000
+export const SYNC_PUT_RATE_MS = 10_000
+export const NONCE_RATE_MS = 1_000
 export const EXPORT_RATE_MS = 60_000
 const LOGIN_MAX_BODY = 8 * 1024
 const SYNC_MAX_BODY = 80 * 1024
@@ -96,9 +98,36 @@ function json(data: unknown, status = 200, cookies: string[] = [], extra: Record
   return new Response(JSON.stringify(data), { status, headers })
 }
 
+/** 본문을 max바이트까지만 읽는다 — content-length를 먼저 보고, 없거나 거짓이면 스트림을 max에서 끊는다(#429 리뷰 ①-2). */
+async function readLimited(request: Request, max: number): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length') ?? NaN)
+  if (Number.isFinite(declared) && declared > max) return null
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel().catch(() => undefined)
+      return null
+    }
+    chunks.push(value)
+  }
+  const all = new Uint8Array(size)
+  let off = 0
+  for (const c of chunks) {
+    all.set(c, off)
+    off += c.byteLength
+  }
+  return new TextDecoder().decode(all)
+}
+
 async function readBody(request: Request, max: number): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; res: Response }> {
-  const text = await request.text().catch(() => '')
-  if (text.length > max) return { ok: false, res: json({ error: 'too-large' }, 413) }
+  const text = await readLimited(request, max).catch(() => '')
+  if (text === null) return { ok: false, res: json({ error: 'too-large' }, 413) }
   try {
     const o = JSON.parse(text) as unknown
     if (o && typeof o === 'object' && !Array.isArray(o)) return { ok: true, body: o as Record<string, unknown> }
@@ -152,14 +181,26 @@ export function pruneStatements(db: AuthDb, now: number): AuthStmt[] {
   const pick = 'SELECT id FROM users WHERE last_seen_at<? ORDER BY last_seen_at, id LIMIT ?'
   return [
     db.prepare(`DELETE FROM sessions WHERE rowid IN (SELECT rowid FROM sessions WHERE expires_at<=? LIMIT ?)`).bind(now, PRUNE_BATCH * 5),
+    db.prepare(`DELETE FROM auth_nonces WHERE rowid IN (SELECT rowid FROM auth_nonces WHERE expires_at<=? LIMIT ?)`).bind(now, PRUNE_BATCH * 10),
     db.prepare(`DELETE FROM sync_docs WHERE user_id IN (${pick})`).bind(cutoff, PRUNE_BATCH),
     db.prepare(`DELETE FROM sessions WHERE user_id IN (${pick})`).bind(cutoff, PRUNE_BATCH),
     db.prepare(`DELETE FROM users WHERE id IN (${pick})`).bind(cutoff, PRUNE_BATCH),
   ]
 }
 
-async function nonce(): Promise<Response> {
+export function nonceHash(n: string): Promise<string> {
+  return sha256B64(`nonce|${n}`)
+}
+
+/** 서버가 발급한 nonce만 로그인에 쓸 수 있다(D1에 해시·만료). 쿠키는 같은 브라우저 확인용(로그인 CSRF). */
+async function nonce(env: AuthEnv, deps: AuthDeps): Promise<Response> {
+  if (!(await deps.cooldown(`nonce:${await deps.clientKey()}`, NONCE_RATE_MS))) {
+    return json({ error: 'slow-down' }, 429, [], { 'retry-after': '1' })
+  }
   const n = randomToken()
+  await env.DB.prepare('INSERT INTO auth_nonces (hash, expires_at) VALUES (?,?)')
+    .bind(await nonceHash(n), deps.now() + NONCE_MAX_AGE_SEC * 1000)
+    .run()
   return json({ nonce: n }, 200, [setCookie(NONCE_COOKIE, n, { maxAgeSec: NONCE_MAX_AGE_SEC, httpOnly: true, sameSite: 'Strict' })])
 }
 
@@ -170,19 +211,28 @@ async function login(request: Request, env: AuthEnv, deps: AuthDeps): Promise<Re
   const cookies = parseCookies(request.headers.get('cookie'))
   const expectedNonce = cookies[NONCE_COOKIE]
   if (!isTokenShape(expectedNonce)) return json({ error: 'no-nonce' }, 400)
-  if (!(await deps.cooldown(`auth:${await deps.clientKey()}`, AUTH_RATE_MS))) {
-    return json({ error: 'slow-down' }, 429, [], { 'retry-after': String(AUTH_RATE_MS / 1000) })
-  }
   const parsed = await readBody(request, LOGIN_MAX_BODY)
   if (!parsed.ok) return parsed.res
   const now = deps.now()
-  const v = await verifyGoogleIdToken(parsed.body.credential, { clientId: env.GOOGLE_CLIENT_ID, nonce: expectedNonce, nowMs: now, keys: deps.keys })
-  // nonce는 성공·실패와 무관하게 1회용 — 지운다
+  // 쿨다운은 '실패한 시도'만 센다(#429 리뷰 ①-4): 최근 실패가 10초 안이면 429, 성공은 기록하지 않는다.
+  const rateKey = `auth:${await deps.clientKey()}`
+  const { results: recent } = await env.DB.prepare('SELECT last_at FROM comment_rate_limits WHERE ip=?').bind(rateKey).all<{ last_at: number }>()
+  if (recent[0] && now - Number(recent[0].last_at) < AUTH_RATE_MS) {
+    return json({ error: 'slow-down' }, 429, [], { 'retry-after': String(AUTH_RATE_MS / 1000) })
+  }
   const clearNonce = setCookie(NONCE_COOKIE, '', { maxAgeSec: 0, httpOnly: true, sameSite: 'Strict' })
-  if (!v.ok) {
-    console.warn('auth: token rejected', v.error) // 이유 코드만(토큰·sub 없음)
+  const reject = async (code: string) => {
+    console.warn('auth: token rejected', code) // 이유 코드만(토큰·sub 없음)
+    await deps.cooldown(rateKey, AUTH_RATE_MS)
     return json({ error: 'invalid-token' }, 401, [clearNonce])
   }
+  const v = await verifyGoogleIdToken(parsed.body.credential, { clientId: env.GOOGLE_CLIENT_ID, nonce: expectedNonce, nowMs: now, keys: deps.keys })
+  if (!v.ok) return reject(v.error)
+  // nonce 1회용(#429 리뷰 ①-1): 서버가 발급했고 만료 전인 것을 원자적으로 한 번만 소비한다. 재전송은 여기서 0행 → 401.
+  const { results: used } = await env.DB.prepare('DELETE FROM auth_nonces WHERE hash=? AND expires_at>? RETURNING hash')
+    .bind(await nonceHash(expectedNonce), now)
+    .all<{ hash: string }>()
+  if (used.length !== 1) return reject('nonce-replayed-or-unknown')
   const { results } = await env.DB.prepare(
     'INSERT INTO users (id, sub, created_at, last_seen_at) VALUES (?,?,?,?) ' +
       'ON CONFLICT(sub) DO UPDATE SET last_seen_at=excluded.last_seen_at RETURNING id',
@@ -334,8 +384,19 @@ export async function handleAuth(request: Request, env: AuthEnv, deps: AuthDeps)
   const path = new URL(request.url).pathname
   if (!(AUTH_PATHS as readonly string[]).includes(path)) return null
   if (!authEnabled(env)) return json({ error: 'not found' }, 404)
+  try {
+    return await route(path, request, env, deps)
+  } catch (e) {
+    // 표가 없거나(0003 미적용) D1 장애 — 500/1101 대신 503 JSON. 로그는 분류만(토큰·sub·쿠키 값 0).
+    const msg = String((e as Error)?.message ?? e)
+    console.warn(/no such table/i.test(msg) ? 'auth: tables missing — apply db/migrations/0003_accounts.sql' : 'auth: server error', path)
+    return json({ error: 'unavailable' }, 503, [], { 'retry-after': '60' })
+  }
+}
+
+async function route(path: string, request: Request, env: AuthEnv, deps: AuthDeps): Promise<Response> {
   const m = request.method
-  if (path === '/api/auth/nonce' && m === 'GET') return nonce()
+  if (path === '/api/auth/nonce' && m === 'GET') return nonce(env, deps)
   if (path === '/api/auth/google' && m === 'POST') return login(request, env, deps)
   if (path === '/api/auth/logout' && m === 'POST') return logout(request, env, deps)
   if (path === '/api/me' && m === 'GET') return me(request, env, deps)
