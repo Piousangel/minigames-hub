@@ -156,6 +156,42 @@ describe('오답 검사: 2048 Animals 화면은 리마스터 전과 같다', () 
   })
 })
 
+// #461 오답 검사: Animals 정원 리마스터는 classic /2048 마크업을 한 글자도 바꾸지 않는다(스냅숏은 main 8481e93 코드로 뜬 것).
+describe('오답 검사: classic /2048 화면은 #461 전과 같다', () => {
+  it('첫 화면 마크업 스냅숏', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    opening.board = [
+      [2, 4, 8, 16],
+      [32, 64, 128, 256],
+      [512, 1024, 0, 0],
+      [0, 0, 0, 0],
+    ]
+    const { container } = render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    expect(container.innerHTML).toMatchSnapshot()
+  })
+  it('결과 덮개 마크업 스냅숏', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    opening.board = LAST_MOVE_512
+    render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    const over = await screen.findByTestId('game-over')
+    expect(over.innerHTML).toMatchSnapshot()
+  })
+  it('이어 합치기 칩·음 그대로(두 개 합치면 ×2)', async () => {
+    stubReducedMotion(true)
+    opening.board = DOUBLE
+    const { container } = render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    await screen.findByTestId('garden-chain')
+    expect(container.innerHTML).toMatchSnapshot()
+  })
+})
+
 describe('정원 2048(classic) — 씨앗→새싹→꽃 타일', () => {
   it('타일마다 정원 단계 장식이 붙고 숫자는 그대로 읽힌다', async () => {
     stubReducedMotion(true)
