@@ -14,6 +14,7 @@
 //   node scripts/auction-g1-model.mjs --config allpay    → v1 A안(all-pay, 7라운드, 친구마다 좋아하는 봉투 ≥1)
 //   node scripts/auction-g1-model.mjs --config winner    → v1 B안(낙찰자만 지불, 6라운드, 시간 70틱 = 35초, 봇 ×1.2)
 //   node scripts/auction-g1-model.mjs --config v4        → v4 현행안(D-1203-18: 봉투 {2,3,3,4,4,4}, 잡음 ±25%, u 0.85, R4·R5 정답 봉투 띠만) — 문서 0~12장. 축 kinds(꽃 종류 수)·bandOnly·bandMid
+//   축 noiseRound('round' 기본 | 'floor') — 엔진 반올림 흔들기(D-1204-01)
 //   import { CONFIGS, makeDay, botBid, resolve, marker, ... } — 손 테스트 HTML용(직접 실행할 때만 보고)
 //   node scripts/auction-g1-model.mjs --config v3        → v3 현행안(hold·1틱 0.5초, 6라운드, 마지막 라운드 숨김, 눈금 오차 공개) — 문서 0~11장
 //   축 lastMode('allin'|'hidden'|'timeBonus')·lastLo·finalBonus·bonusW·markerReserve·markerMult·tie('wilt'|'carry'|'underdog')
@@ -97,7 +98,7 @@ export function botBid(cfg, day, k, r, t, sc, useNoise = true) {
   const base = Math.floor((spend * (w(r) + sc[4]) / left) * cfg.mult[k] * (cfg.boost || 1)) + chase // boost: 낙찰자만 지불일 때 지는 입찰은 공짜라 더 세게
   // useNoise=false(봇 식을 아는 계획자·공식 학습자)는 숨긴 u를 모르고 기대값(구간 가운데)만 안다 — v3 리뷰 [중] 5 누출 수정
   if (cfg.lastMode === 'hidden' && r === R - 1) { const u = useNoise ? day.lastU[k] : (1 + (cfg.lastLo ?? 0.6)) / 2; return Math.max(0, Math.min(t, spend, Math.floor(spend * u))) }
-  let b = base + (useNoise ? day.noise[r][k] + Math.round(base * (cfg.noiseFrac || 0) * day.unoise[r][k]) : 0)
+  let b = base + (useNoise ? day.noise[r][k] + (cfg.noiseRound === 'floor' ? Math.floor : Math.round)(base * (cfg.noiseFrac || 0) * day.unoise[r][k]) : 0)
   return Math.max(0, Math.min(t, spend, cfg.cap || Infinity, capOf(cfg, t), b))
 }
 // capFrac: 한 번에 낼 수 있는 최대 = 자기 남은 시간 × capFrac(올림) — 사람·친구 같은 규칙, 남은 시간이 달라 상한 동점이 드묾
@@ -285,7 +286,7 @@ function choiceMetrics(cfg, days) {
     crit.push(res.cls.decisive); crit2.push(res.cls.dec2); crit2s.push(res.cls.dec2s); anyPerDay.push(res.cls.any)
   }
   const hist = {}; for (const x of crit) hist[x] = (hist[x] || 0) + 1
-  return { winnableDays: `${win}/${days}`, anyRate: pct(cls.any, rounds), anyRatePlayer: pct(cls.any2, rounds), decisivePlayerPerDay: { median: q(crit2, 0.5), in3to5: pct(crit2.filter((x) => x >= 3 && x <= 5).length, crit2.length) }, decisiveStrictPerDay: { median: q(crit2s, 0.5), in3to5: pct(crit2s.filter((x) => x >= 3 && x <= 5).length, crit2s.length) }, decisiveRate: pct(cls.decisive, rounds), forcedRate: pct(cls.forced, rounds), partialRate: pct(cls.partial, rounds),
+  return { winnableDays: `${win}/${days}`, anyRate: pct(cls.any, rounds), anyRatePlayer: pct(cls.any2, rounds), decisivePlayerPerDay: { median: q(crit2, 0.5), in3to5: pct(crit2.filter((x) => x >= 3 && x <= 5).length, crit2.length) }, decisiveStrictPerDay: { median: q(crit2s, 0.5), in3to5: pct(crit2s.filter((x) => x >= 3 && x <= 5).length, crit2s.length) }, ...(argv.includes('--perday') ? { strictCounts: crit2s } : {}), // --perday: 날짜별 엄격 결정 라운드 수(52일 창 경보 분석용) decisiveRate: pct(cls.decisive, rounds), forcedRate: pct(cls.forced, rounds), partialRate: pct(cls.partial, rounds),
     decisivePerDay: { p10: q(crit, 0.1), median: q(crit, 0.5), p90: q(crit, 0.9), min: q(crit, 0), max: q(crit, 1), in3to5: pct(crit.filter((x) => x >= 3 && x <= 5).length, crit.length) }, decisiveHist: hist,
     anyPerDayMedian: q(anyPerDay, 0.5), dpStates: states, ms: Date.now() - t0 }
 }
