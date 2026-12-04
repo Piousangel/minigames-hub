@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "I wrote up how to beat Fence Garden: work backwards from the last fence. A solver checked all 341 opening moves across the 12 gardens and only 45 keep the fewest turns, so the first move matters more than it looks. #puzzle #gamedev",
+      "url": "https://quickminigames.site/guides/fence-garden?ref=bluesky-fguide",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/fence-garden-guide.jpg",
+          "alt": "Top of the Fence Garden strategy guide: Solve It Backwards From the Last Fence, with a Play Fence Garden button"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-13(일) 08:00",
+    "series": "꽃담 정원(제작 노트)"
+  }
+}

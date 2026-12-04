@@ -1,0 +1,19 @@
+{
+  "posts": [
+    {
+      "channel": "threads",
+      "text": "스네이크에 '오늘의 사과' 넣었어 🍎\n오늘 사과 나오는 자리가 모두한테 똑같아. 그래서 친구랑 같은 판으로 붙을 수 있어\n사과 8개, 16개, 25개마다 꽃이 하나씩 피고, 매일 하면 연속 기록이 쌓여\n주말에 한 판 하고 몇 개 먹었는지 알려줘~\n#미니게임",
+      "url": "https://quickminigames.site/snake?ref=threads-snake",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/snake-daily-play.jpg",
+          "alt": "스네이크 오늘의 사과 플레이 화면, 점수 5, 사과를 먹은 자리마다 작은 꽃이 피어 있다"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "when_kst": "12-12(토) 21:00",
+    "series": "오늘의 정원 주간 판"
+  }
+}
