@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { collectionOf, friendMeet, LADDER } from './friends'
+import { collectionOf, friendMeet, FRIEND_STORIES, HI_AGAIN_MIN, LADDER, shouldAnnounce, STORY_MAX, storyOf } from './friends'
 
 describe('friendMeet', () => {
   it('no banner when the merge does not beat this game\'s best tile', () => {
@@ -31,5 +31,40 @@ describe('collectionOf', () => {
   it('no record → nothing met; 4096+ → all met', () => {
     expect(collectionOf(0).some((x) => x.met)).toBe(false)
     expect(collectionOf(4096).every((x) => x.met)).toBe(true)
+  })
+})
+
+describe('#461 shouldAnnounce — Hi again은 64(Dog) 이상만', () => {
+  it('32에서는 Hi again이 안 뜨고 64에서 뜬다', () => {
+    expect(shouldAnnounce(friendMeet(16, 32, 2048))).toBe(false)
+    expect(shouldAnnounce(friendMeet(32, 64, 2048))).toBe(true)
+    expect(HI_AGAIN_MIN).toBe(64)
+  })
+  it('평생 첫 만남은 단계와 상관없이 New friend!(2 Mouse 포함)', () => {
+    const m = friendMeet(0, 2, 0)
+    expect(m).toEqual({ value: 2, kind: 'lifetime' })
+    expect(shouldAnnounce(m)).toBe(true)
+    expect(shouldAnnounce(friendMeet(4, 8, 4))).toBe(true)
+  })
+  it('만남이 없으면 띄우지 않는다', () => {
+    expect(shouldAnnounce(null)).toBe(false)
+  })
+})
+
+describe('#461 FRIEND_STORIES — 친구 11마리 한 줄 이야기', () => {
+  it('사다리 11단계마다 하나씩, 비지 않고 60자 이하, 서로 다르다', () => {
+    const lines = LADDER.map((v) => FRIEND_STORIES[v])
+    expect(lines).toHaveLength(11)
+    for (const l of lines) {
+      expect(l.trim().length).toBeGreaterThan(10)
+      expect(l.length).toBeLessThanOrEqual(STORY_MAX)
+      expect(l).toMatch(/^[\x20-\x7e]+$/) // 영어 ASCII 한 줄
+    }
+    expect(new Set(lines).size).toBe(11)
+    expect(Object.keys(FRIEND_STORIES).map(Number).sort((a, b) => a - b)).toEqual([...LADDER])
+  })
+  it('storyOf: 사다리 밖 4096+는 용 이야기', () => {
+    expect(storyOf(64)).toBe(FRIEND_STORIES[64])
+    expect(storyOf(4096)).toBe(FRIEND_STORIES[2048])
   })
 })
