@@ -7,10 +7,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { todayUTC } from '@/lib/dailyDate'
 import { VINES, judge, parseBoard, solve, valueMap, vineIndex, type SproutBoard } from './engine'
-import { DAILY_K, DAILY_POOL, POOL_SIZE, LAUNCH_SLOTS, dailyBoard, dailyIndex, isDailyOpen, jumpSolutions, dailyK, dailyNumber, dateAt, generateSlot, greedyBandAt, kAt, weekdayAt } from './daily'
+import { DAILY_K, DAILY_POOL, POOL_SIZE, LAUNCH_SLOTS, REVISED_FROM, REVISED_SLOTS, dailyBoard, dailyIndex, isDailyOpen, jumpSolutions, dailyK, dailyNumber, dateAt, generateSlot, greedyBandAt, kAt, weekdayAt } from './daily'
 import { formatBoard } from './engine'
 import { dailySeed } from '@/lib/games/equate/engine'
-import { GATE, blindTapClears, comb, gradeBoard, greedyChecks, lastGap, randomClearProb, subsetBotClears, TOP_DOWN } from './generator'
+import { GATE, blindTapClears, comb, drawOrders, evalInOrder, gradeBoard, greedyChecks, lastGap, maxSharedPots, orderDependentSolutions, pinchVines, randomClearProb, subsetBotClears, TOP_DOWN } from './generator'
 import { groupReport, percentile } from './report'
 
 const boards = DAILY_POOL.map(parseBoard)
@@ -48,8 +48,68 @@ describe('출시 슬롯 0·1 상향(D-1202-19 8-(a))', () => {
   })
   // EPOCH 12-05 → 12-03(오너 12-03 '오늘 오후 공개'): 판은 날짜 시드라 같은 날짜의 판은 대부분 그대로(347/362) — 바뀐 15일은
   // 출시 슬롯 해제(12-05)와 13주 탐욕 밴드 주기가 이틀 밀린 날(2027년 2·5·8·11월 각 4일)뿐. 지문은 새 풀 기준으로 다시 고정.
-  it('나머지 362판 지문 고정(EPOCH 12-03 풀)', () => {
-    expect(dailySeed(DAILY_POOL.slice(LAUNCH_SLOTS.count).join('\n')).toString(16)).toBe('860967b5')
+})
+
+/** 풀 한 구간의 품질 묶음: 함께 쓰는 화분 2(판 수·K별)·끼임(판·덩굴)·순서 의존 정답. */
+function quality(pool: readonly string[], from: number, to: number) {
+  const sharedByK: Record<number, number> = {}
+  let shared = 0
+  let pinchBoards = 0
+  let pinchVineCount = 0
+  let orderDep = 0
+  let solutions = 0
+  const perSlot: string[] = []
+  for (let i = from; i < to; i++) {
+    const b = parseBoard(pool[i])
+    const s = solve(b)
+    const sh = maxSharedPots(s)
+    const pv = pinchVines(b, s).length
+    if (sh >= 2) {
+      shared++
+      sharedByK[kAt(i)] = (sharedByK[kAt(i)] ?? 0) + 1
+    }
+    if (pv) pinchBoards++
+    pinchVineCount += pv
+    orderDep += orderDependentSolutions(b, s).length
+    solutions += s.length
+    perSlot.push(`${dateAt(i)} 공유${sh}·끼임${pv}`)
+  }
+  return { shared, sharedByK, pinchBoards, pinchVineCount, orderDep, solutions, perSlot }
+}
+
+describe('#411 미래 슬롯 교체(D-1203-04 5) — 함께 쓰는 화분 ≤1 · 끼임 0', () => {
+  it('오답 검사: 오늘·내일·판정 창(슬롯 0..REVISED_FROM-1)은 한 바이트도 안 바뀐다 — 지문 세 구간', () => {
+    expect(REVISED_FROM).toBeGreaterThanOrEqual(9) // 12-12 = 머지(12-10 UTC) +2. 머지가 늦으면 올린다
+    expect(dateAt(REVISED_FROM)).toBe('2026-12-12')
+    expect(dailySeed(DAILY_POOL.slice(0, LAUNCH_SLOTS.count).join('\n')).toString(16)).toBe('5384e29e')
+    expect(dailySeed(DAILY_POOL.slice(LAUNCH_SLOTS.count, REVISED_FROM).join('\n')).toString(16)).toBe('bbb93c2b')
+    expect(dailySeed(DAILY_POOL.slice(REVISED_FROM).join('\n')).toString(16)).toBe('9d2a4802')
+  })
+  it('재현: #411 전 규칙(legacy)으로 다시 뽑은 364판 — 공유 125(K3 48·K4 77)·끼임 116판/141덩굴·순서 의존 정답 457/1092', () => {
+    const legacy = Array.from({ length: POOL_SIZE }, (_, i) => formatBoard(generateSlot(i, { legacy: true }) as SproutBoard))
+    expect(legacy.slice(0, REVISED_FROM)).toEqual(DAILY_POOL.slice(0, REVISED_FROM))
+    const q = quality(legacy, 0, POOL_SIZE)
+    expect({ shared: q.shared, byK: q.sharedByK, pinchBoards: q.pinchBoards, pinchVines: q.pinchVineCount, orderDep: q.orderDep, solutions: q.solutions }).toEqual({
+      shared: 125, byK: { 3: 48, 4: 77 }, pinchBoards: 116, pinchVines: 141, orderDep: 457, solutions: 1092,
+    })
+  })
+  it('바꾸지 않는 앞 슬롯의 품질 기록(EPOCH 12-03) — 12-10까지는 그대로 둔다', () => {
+    expect(quality(DAILY_POOL, 0, REVISED_FROM).perSlot).toEqual([
+      '2026-12-03 공유2·끼임0', '2026-12-04 공유1·끼임1', '2026-12-05 공유2·끼임1', '2026-12-06 공유2·끼임0',
+      '2026-12-07 공유0·끼임0', '2026-12-08 공유0·끼임0', '2026-12-09 공유2·끼임1', '2026-12-10 공유2·끼임0', '2026-12-11 공유1·끼임0',
+    ])
+  })
+  it('REVISED_FROM 이후 355판: 함께 쓰는 화분 ≤1 · 끼임 0(판마다)', () => {
+    for (let i = REVISED_FROM; i < POOL_SIZE; i++) {
+      const b = boards[i]
+      expect([dateAt(i), maxSharedPots(sols[i]), pinchVines(b, sols[i]).length]).toEqual([dateAt(i), Math.min(maxSharedPots(sols[i]), REVISED_SLOTS.sharedMax), 0])
+    }
+  })
+  it('그을 수 있는 순서: 일자·꺾임 2 · 삼각 6 · 점프 2, 그은 순서 계산은 엔진과 읽기 순서에서 같다', () => {
+    const counts = VINES.map((v) => drawOrders(v).length)
+    expect(counts.every((n) => n === 2 || n === 6)).toBe(true)
+    const b = boards[0]
+    VINES.forEach((v) => expect(evalInOrder(b.start, b.tags, [...v])).toBe(judge(b, [...v]).kind === 'not-vine' ? null : (judge(b, [...v]) as { eval: { value: number | null } }).eval.value))
   })
 })
 
