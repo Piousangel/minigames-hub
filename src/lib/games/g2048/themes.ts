@@ -7,6 +7,14 @@ export interface Theme2048 {
   ladder?: boolean
   /** 선택: 정원 2048(#309) — 씨앗→새싹→꽃 타일 장식·흙 화단 판·이어 합치기 음·결과 성장 사다리. classic만. animals는 화면 불변. */
   garden?: boolean
+  /** 선택: 흙 화단 판·흙 구멍만(#461 Animals 정원). 타일 팔레트·이모지는 그대로. garden이면 자동으로 켜진다. */
+  bed?: boolean
+  /** 선택: 이어 합치기 음(chainPitch)·사슬 칩·합친 타일 꽃잎 고리(#461). garden이면 자동으로 켜진다. */
+  chain?: boolean
+  /** 선택: 사슬 칩 이름(기본 'Bloom chain'). */
+  chainLabel?: string
+  /** 선택: 친구 한 줄 이야기(friends.ts FRIEND_STORIES)를 도감·'New friend!' 이름표에 보인다(#461). names 테마만. */
+  stories?: boolean
 }
 
 export const themes2048: Record<string, Theme2048> = {
@@ -32,5 +40,9 @@ export const themes2048: Record<string, Theme2048> = {
       2048: 'Dragon',
     },
     ladder: true,
+    bed: true,
+    chain: true,
+    chainLabel: 'Friend chain',
+    stories: true,
   },
 }

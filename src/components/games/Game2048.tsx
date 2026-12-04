@@ -4,7 +4,7 @@ import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { applyMove, move, newGame, type Direction, type GameState } from '@/lib/games/g2048/engine'
 import type { Theme2048 } from '@/lib/games/g2048/themes'
-import { LADDER, collectionOf, friendMeet, type FriendMeet } from '@/lib/games/g2048/friends'
+import { LADDER, collectionOf, friendMeet, shouldAnnounce, storyOf, type FriendMeet } from '@/lib/games/g2048/friends'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -68,6 +68,7 @@ function faceAnimClass(animKey: string): string {
 
 // 진화 사다리(theme.ladder): 타일 단계 11칸(LADDER, friends.ts). 이번 판 최고 타일까지 '도달', 바로 다음 한 칸 '다음'.
 const FRIEND_MS = 800 // 새 친구 등장 연출 길이 — 입력은 막지 않는다
+const FRIEND_STORY_MS = 2200 // 이야기 한 줄이 붙는 'New friend!'는 읽을 시간만큼 길게(#461) — 여전히 입력은 막지 않는다
 
 function maxTileOf(board: number[][]): number {
   let m = 0
@@ -127,6 +128,7 @@ function EvolutionLadder({ theme, max }: { theme: Theme2048; max: number }) {
 function FriendBanner({ theme, meet, reduced }: { theme: Theme2048; meet: FriendMeet; reduced: boolean }) {
   const { emoji, name } = stepOf(theme, meet.value)
   const lifetime = meet.kind === 'lifetime'
+  const story = lifetime && theme.stories ? storyOf(meet.value) : null
   return (
     <div
       data-testid="friend-banner"
@@ -147,6 +149,11 @@ function FriendBanner({ theme, meet, reduced }: { theme: Theme2048; meet: Friend
             {lifetime ? 'New friend!' : 'Hi again'}
           </span>
           <span className="font-display text-xl font-bold text-garden-ink">{name}</span>
+          {story && (
+            <span data-testid="friend-banner-story" className="max-w-[15rem] text-balance font-ui text-xs font-semibold text-garden-ink">
+              {story}
+            </span>
+          )}
         </span>
       </div>
     </div>
@@ -157,6 +164,11 @@ function FriendBanner({ theme, meet, reduced }: { theme: Theme2048; meet: Friend
 function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; lifetimeBest: number; before: number }) {
   const items = collectionOf(lifetimeBest)
   const met = items.filter((x) => x.met).length
+  // #461 이야기: 고른 칸(없으면 가장 높이 만난 친구)의 한 줄. 고른 칸은 화면 상태일 뿐 저장하지 않는다.
+  const [picked, setPicked] = useState<number | null>(null)
+  const topMet = items.filter((x) => x.met).pop()?.value ?? null
+  const shown = picked !== null && picked <= lifetimeBest ? picked : topMet
+  const stories = theme.stories === true
   return (
     <section
       data-testid="friend-collection"
@@ -174,6 +186,49 @@ function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; l
         {items.map(({ value, met: isMet }) => {
           const { emoji, name } = stepOf(theme, value)
           const fresh = isMet && value > before
+          const face = (
+            <>
+              <span
+                aria-hidden="true"
+                className={`text-[20px] leading-6 ${isMet ? '' : 'opacity-25 brightness-0'}`}
+              >
+                {emoji}
+              </span>
+              <span
+                className={`w-full truncate text-center font-ui text-[10px] font-bold leading-3 ${
+                  isMet ? 'text-garden-ink' : 'text-garden-ink-soft'
+                }`}
+              >
+                {isMet ? name : '?'}
+              </span>
+            </>
+          )
+          if (stories) {
+            const selected = isMet && value === shown
+            return (
+              <li key={value} data-friend={value} data-met={isMet ? 'yes' : 'no'} className="min-w-0">
+                {isMet ? (
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`${name}: ${storyOf(value)}`}
+                    onClick={() => setPicked(value)}
+                    className={`flex w-full min-w-0 flex-col items-center rounded-md py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink ${
+                      selected
+                        ? 'bg-[#fff8ea] shadow-[0_0_0_2px_var(--garden-ink)]'
+                        : fresh
+                          ? 'bg-[#ffe8bd] shadow-[0_0_0_2px_var(--garden-sunflower)]'
+                          : ''
+                    }`}
+                  >
+                    {face}
+                  </button>
+                ) : (
+                  <span className="flex w-full min-w-0 flex-col items-center rounded-md py-0.5">{face}</span>
+                )}
+              </li>
+            )
+          }
           return (
             <li
               key={value}
@@ -200,6 +255,26 @@ function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; l
           )
         })}
       </ul>
+      {stories && (
+        <p
+          data-testid="friend-story"
+          aria-live="polite"
+          className="mt-1.5 flex min-h-[2.5rem] items-center gap-1.5 border-t-2 border-dashed border-garden-ink/20 pt-1.5 font-ui text-[13px] font-semibold leading-snug text-garden-ink"
+        >
+          {shown !== null ? (
+            <>
+              <span aria-hidden="true" className="text-lg leading-none">
+                {stepOf(theme, shown).emoji}
+              </span>
+              <span className="min-w-0">
+                <span className="font-bold">{stepOf(theme, shown).name}</span> — {storyOf(shown)}
+              </span>
+            </>
+          ) : (
+            <span className="text-garden-ink-soft">Merge tiles to meet the garden friends.</span>
+          )}
+        </p>
+      )}
     </section>
   )
 }
@@ -270,6 +345,8 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   const friendSeqRef = useRef(0)
   // 정원 2048(#309): 이어 합치기 사슬. bloomFrom = 이번 이동의 합치기 타일만 꽃이 피게 하는 animKey 하한.
   const garden = theme.garden === true
+  const bed = garden || theme.bed === true // 흙 화단 판(#461 Animals도)
+  const chainOn = garden || theme.chain === true // 이어 합치기 음·칩·꽃잎 고리(#461 Animals도)
   const chainRef = useRef(0)
   const [chain, setChain] = useState({ n: 0, bloomFrom: 0 })
 
@@ -385,9 +462,10 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   // 등장 연출은 FRIEND_MS 뒤 스스로 사라진다(새 친구가 이어 오면 seq가 바뀌어 타이머가 다시 시작).
   useEffect(() => {
     if (!friend) return
-    const t = window.setTimeout(() => setFriend(null), FRIEND_MS)
+    const ms = friend.kind === 'lifetime' && theme.stories ? FRIEND_STORY_MS : FRIEND_MS
+    const t = window.setTimeout(() => setFriend(null), ms)
     return () => window.clearTimeout(t)
-  }, [friend])
+  }, [friend, theme.stories])
 
   // Measure the tile layer so tiles can be positioned with px transforms.
   useLayoutEffect(() => {
@@ -433,7 +511,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         // 기록 갱신을 동기적으로 latch — 아래 사운드가 이 값을 바로 읽는다.
         if (newEngine.score > bestRef.current) newBestRef.current = true
 
-        if (garden) {
+        if (chainOn) {
           // 끊기면 0, 이어지면 합친 수만큼(한 번에 2개면 2) — 음 높이는 chainPitch가 상한에서 멈춘다
           chainRef.current = nextChain(chainRef.current, plan.merges.length)
           setChain({ n: chainRef.current, bloomFrom })
@@ -442,8 +520,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
           // 이번 판 첫 만남 / 평생 첫 만남(기존 bestTile 기록을 읽기만 — 저장은 위 이펙트 그대로).
           // 연출 렌더는 names 테마에서만(아래 FriendBanner 조건) — 원조 2048은 상태만 잠깐 바뀌고 화면 변화 0.
           const meet = friendMeet(maxTileOf(s.board), Math.max(...plan.merges.map((m) => m.newValue)), bestTileRef.current)
-          if (meet) setFriend({ ...meet, seq: ++friendSeqRef.current })
-          if (garden) play('merge', { pitch: chainPitch(chainRef.current) })
+          // #461 'Hi again'은 64 이상만(낮은 단계 반복 소음), 'New friend!'는 그대로 — 기록·저장과 무관한 화면 판정
+          if (shouldAnnounce(meet)) setFriend({ ...meet, seq: ++friendSeqRef.current })
+          if (chainOn) play('merge', { pitch: chainPitch(chainRef.current) })
           else play('merge')
           if (!mutedRef.current) vibrateMerge(Math.max(...plan.merges.map((m) => m.newValue)))
         }
@@ -494,7 +573,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       slideTimerRef.current = window.setTimeout(settle, SLIDE_MS)
       return true
     },
-    [commitState, commitTiles, garden, nextId, play, reducedRef, storageKey],
+    [chainOn, commitState, commitTiles, nextId, play, reducedRef, storageKey],
   )
 
   const doMove = useCallback(
@@ -548,7 +627,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   }
 
   const hint = 'Arrow keys or swipe to move the tiles.'
-  const boardSkin = garden ? 'garden2048-bed' : 'bg-garden-cream-2' // classic(정원)만 흙 화단 — Animals 클래스 문자열은 그대로
+  const boardSkin = bed ? 'garden2048-bed' : 'bg-garden-cream-2' // 흙 화단: classic(#309) + Animals(#461)
 
   if (!state) {
     return (
@@ -608,14 +687,14 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       muted={muted}
       onToggleMute={toggleMuted}
       hint={
-        garden && chain.n >= 2 ? (
+        chainOn && chain.n >= 2 ? (
           <span
             key={chain.n}
             data-testid="garden-chain"
             className={`garden2048-chain inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
           >
             <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
-            Bloom chain ×{chain.n}
+            {theme.chainLabel ?? 'Bloom chain'} ×{chain.n}
           </span>
         ) : (
           hint
@@ -636,7 +715,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
             <div
               key={i}
               data-testid="cell"
-              className={`rounded-lg ${garden ? 'garden2048-hole' : 'bg-garden-cream-shade shadow-[inset_0_2px_0_rgba(58,36,16,0.14)]'}`}
+              className={`rounded-lg ${bed ? 'garden2048-hole' : 'bg-garden-cream-shade shadow-[inset_0_2px_0_rgba(58,36,16,0.14)]'}`}
             />
           ))}
         </div>
@@ -650,7 +729,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               : (TILE_STYLES[tile.value] ?? TILE_STYLES[2048])
             // 이번 이동의 합치기 타일 + 이어 합치기 2 이상일 때만 꽃잎 고리(reduced-motion이면 그리지 않음)
             const bloom =
-              garden && !reduced && chain.n >= 2 && tile.animKey.startsWith('m') && Number(tile.animKey.slice(1)) > chain.bloomFrom
+              chainOn && !reduced && chain.n >= 2 && tile.animKey.startsWith('m') && Number(tile.animKey.slice(1)) > chain.bloomFrom
             const depth = tileDepth(tile.value)
             const emoji = theme.ladder === true
             return (
@@ -687,6 +766,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
                         />
                       )}
                       <span className="relative drop-shadow-[0_1px_1px_rgba(58,36,16,0.45)]">{label}</span>
+                      {bloom && <span aria-hidden="true" className="anim-garden-bloom" />}
                       {/* 단계 값 — 기기마다 이모지 생김이 달라도 몇 단계인지 확정 */}
                       <span
                         data-testid="tile-value"

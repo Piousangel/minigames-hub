@@ -313,8 +313,10 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner).toHaveTextContent('New friend!')
     expect(banner).toHaveTextContent('Wolf')
     expect(banner).toHaveAttribute('data-kind', 'lifetime')
-    // 연출은 0.8초 안에 스스로 사라진다
-    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 1500 })
+    // #461 평생 첫 만남 이름표에는 그 친구의 한 줄 이야기
+    expect(within(banner).getByTestId('friend-banner-story')).toHaveTextContent('fireflies')
+    // 연출은 이야기를 읽을 만큼(2.2초) 뒤 스스로 사라진다
+    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 3500 })
     fireEvent.keyDown(window, { key: 'ArrowUp' }) // column 0: 64+64 → a second 128 this game
     await waitFor(() => expect(screen.getByTestId('score')).toHaveTextContent('256'))
     await new Promise((r) => setTimeout(r, 200))
@@ -333,6 +335,38 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner).not.toHaveTextContent('New friend!')
     // 배너는 입력을 막지 않는다
     expect(banner.className).toContain('pointer-events-none')
+  })
+
+  it('#461 Hi again은 64 이상만: 32(Cat)를 다시 만나도 이름표가 없다', async () => {
+    localStorage.setItem('bestTile:2048-animals', '2048')
+    opening.board = [
+      [16, 16, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' }) // 16+16 → 32, 이번 판 첫 32지만 평생 이미 만남
+    await waitFor(() => expect(screen.getByTestId('score')).toHaveTextContent('32'))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByTestId('friend-banner')).toBeNull()
+  })
+
+  it('#461 도감 이야기: 기본은 가장 높이 만난 친구, 만난 칸을 누르면 그 친구 이야기(못 만난 칸은 버튼 아님)', async () => {
+    localStorage.setItem('bestTile:2048-animals', '64')
+    opening.board = FRIEND_64
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    const story = await screen.findByTestId('friend-story')
+    await waitFor(() => expect(story).toHaveTextContent('Dog'))
+    expect(story).toHaveTextContent('tulip bulbs')
+    const col = screen.getByTestId('friend-collection')
+    fireEvent.click(within(col).getByRole('button', { name: /^Fox:/ }))
+    expect(story).toHaveTextContent('Fox')
+    expect(story).toHaveTextContent('bean poles')
+    expect(within(col).getByRole('button', { name: /^Fox:/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(col).queryByRole('button', { name: /^Wolf:/ })).toBeNull()
+    expect(col.querySelector('[data-friend="128"]')).toHaveTextContent('?')
   })
 
   it('lifetime collection shows met animals and silhouettes "?" for the rest', async () => {

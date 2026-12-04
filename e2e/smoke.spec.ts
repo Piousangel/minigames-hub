@@ -130,24 +130,45 @@ for (const vp of [
   })
 }
 
-test('2048-animals 390×844: 정원 장식 없음, 사다리·도감·결과 동물 줄 그대로, 가로 넘침 0 (#309 회귀)', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
-  const page = await ctx.newPage()
-  await page.addInitScript(g2048Init)
-  await page.goto('/2048-animals')
-  const board = page.getByTestId('board')
-  await expect(board.getByTestId('tile').first()).toBeVisible()
-  await expect(board.locator('svg[data-garden-stage]')).toHaveCount(0)
-  await expect(page.getByTestId('evolution-ladder')).toBeVisible()
-  await expect(page.getByTestId('friend-collection')).toBeVisible()
-  await play2048ToEnd(page)
-  await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
-  await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
-  await expect(page.getByTestId('garden-chain')).toHaveCount(0)
-  expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await ctx.close()
-})
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+]) {
+  test(`2048-animals ${vp.width}×${vp.height}: 첫 화면에 흙 화단 판 전체 + 점수, 이모지 타일 그대로, 도감 이야기, 결과가 떠도 가로 넘침 0 (#461)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await page.addInitScript(g2048Init)
+    await page.goto('/2048-animals')
+    const board = page.getByTestId('board')
+    await expect(board.getByTestId('tile').first()).toBeVisible()
+    await expect(page.getByTestId('game-shell-stats')).toContainText('2400') // 기존 best:2048-animals 그대로 읽음
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const b = (await board.boundingBox())!
+    const sc = (await page.getByTestId('score').boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(0)
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height)
+    expect(sc.y + sc.height).toBeLessThanOrEqual(vp.height)
+    expect(b.width).toBe(vp.width - 32)
+    await expect(board).toHaveClass(/garden2048-bed/)
+    await expect(board.locator('svg[data-garden-stage]')).toHaveCount(0) // classic 씨앗 그림은 안 씀 — 동물 그대로
+    await expect(board.getByTestId('tile-value').first()).toBeVisible()
+    await expect(page.getByTestId('evolution-ladder')).toBeVisible()
+    await expect(page.getByTestId('friend-story')).toContainText('Mouse') // 첫 방문: 가장 높이 만난 친구 = Mouse
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await play2048ToEnd(page)
+    await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
+    await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
+    expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('2048')).sort())).toEqual([
+      'best:2048',
+      'best:2048-animals',
+      'bestTile:2048-animals',
+      'stats:2048-animals',
+    ]) // 새 저장 키 0(best:2048은 init이 심은 것)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
 
 test('게임 페이지에 SEO 텍스트 섹션이 있다', async ({ page }) => {
   await page.goto('/2048')
