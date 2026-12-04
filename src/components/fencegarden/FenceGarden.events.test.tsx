@@ -200,3 +200,75 @@ describe('D-1203-17 안쪽 가드 — 판을 연 뒤 isDailyOpen이 false가 되
     expect(hits()).toEqual([])
   })
 })
+
+describe('D-1204-02 데일리 Copy — share_copy / share_copy_fail', () => {
+  const clip = (ok: boolean) =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn(() => (ok ? Promise.resolve() : Promise.reject(new Error('denied')))) },
+    })
+  afterEach(() => {
+    delete (navigator as { clipboard?: unknown }).clipboard
+  })
+  const share = () => hits().filter((e) => e.startsWith('share_'))
+  const press = async (name: RegExp) => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name }))
+    })
+  }
+
+  it('오답 검사: 데일리 결과 Copy 성공 → share_copy 1회(같은 결과에서 다시 눌러도 1회), Copied ✓', async () => {
+    clip(true)
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    solveDaily()
+    await press(/Copy result/)
+    expect(screen.getByRole('button', { name: 'Copied ✓' })).toBeTruthy()
+    await press(/Copied/)
+    expect(share()).toEqual(['share_copy'])
+    expect(vi.mocked(sendHit).mock.calls.find((c) => c[1] === 'share_copy')![0]).toBe('fence-garden')
+  })
+
+  it("복사 실패 → share_copy_fail 1회 + \"Couldn't copy — press and hold the text above\", 공유 글은 한 번에 선택(select-all)", async () => {
+    clip(false)
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    solveDaily()
+    await press(/Copy result/)
+    await press(/Copy result/)
+    expect(share()).toEqual(['share_copy_fail'])
+    expect(screen.getByTestId('fg-copy-fail').textContent).toBe("Couldn't copy — press and hold the text above")
+    expect(screen.getByTestId('fg-share').closest('.select-all')).toBeTruthy()
+  })
+
+  it('세트 판 Copy는 hit 0(성공해도)', async () => {
+    clip(true)
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    playLine('Fence Garden #1 board', solveHop(gardenPuzzleAt(0), 4).line!)
+    await press(/^Copy$/)
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
+    expect(share()).toEqual([])
+  })
+
+  it('/tools(storageKey 없음) 세트 Copy·데일리가 닫힌 날(판을 연 뒤 isDailyOpen false) Copy는 hit 0', async () => {
+    clip(true)
+    const { unmount } = render(<FenceGarden />)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    playLine('Fence Garden #1 board', solveHop(gardenPuzzleAt(0), 4).line!)
+    await press(/^Copy$/)
+    expect(hits()).toEqual([])
+    unmount()
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    gate.open = true
+    fireEvent.click(screen.getByTestId('fg-today'))
+    gate.open = false
+    solveDaily()
+    await press(/Copy result/)
+    expect(screen.getByRole('button', { name: 'Copied ✓' })).toBeTruthy()
+    expect(hits()).toEqual([])
+  })
+})
