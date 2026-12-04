@@ -337,6 +337,18 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner.className).toContain('pointer-events-none')
   })
 
+  it('#461 리뷰 ②: 이야기 붙은 New friend! 이름표는 다음 수에서 바로 접힌다', async () => {
+    localStorage.setItem('bestTile:2048-animals', '64')
+    opening.board = FRIEND_128
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' }) // 64+64 → 128 New friend!
+    await screen.findByTestId('friend-banner')
+    await new Promise((r) => setTimeout(r, 250))
+    fireEvent.keyDown(window, { key: 'ArrowDown' }) // 합치기 있는 다음 수(64+64 → 128, 이번 판 이미 만남)
+    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 400 })
+  })
+
   it('#461 Hi again은 64 이상만: 32(Cat)를 다시 만나도 이름표가 없다', async () => {
     localStorage.setItem('bestTile:2048-animals', '2048')
     opening.board = [

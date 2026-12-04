@@ -485,6 +485,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       const { board: slid, moved } = applyMove(s.board, dir)
       if (!moved) return false
       play('move')
+      setFriend(null) // #461 리뷰 ②: 이름표는 다음 수에서 바로 접힌다 — 빠르게 두는 사람의 판을 가리지 않게(새 만남이면 아래에서 다시 뜬다)
 
       const plan = planMove(tilesRef.current, dir)
       const newEngine = move(s, dir, Math.random)
