@@ -174,6 +174,10 @@ describe('#461 2048 Animals 정원 판 — 흙 화단·이모지 타일 그대�
     await waitFor(() => expect(sound.calls.filter(([n]) => n === 'merge')).toHaveLength(1))
     expect(sound.calls.find(([n]) => n === 'merge')).toEqual(['merge', { pitch: chainPitch(2) }])
     expect(screen.getByTestId('garden-chain')).toHaveTextContent('Friend chain ×2')
+    // #477 리뷰 ②: Animals 칩은 판 가장자리에 얹혀 플레이 중에 보인다(아래 hint 줄은 조작 안내 그대로) — 입력은 막지 않음
+    const chip = within(screen.getByTestId('board')).getByTestId('garden-chain')
+    expect(chip.closest('.pointer-events-none')).not.toBeNull()
+    expect(screen.getByText('Arrow keys or swipe to move the tiles.')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     await waitFor(() => expect(screen.queryByTestId('garden-chain')).toBeNull())
   })

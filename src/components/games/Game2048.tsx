@@ -67,8 +67,7 @@ function faceAnimClass(animKey: string): string {
 }
 
 // 진화 사다리(theme.ladder): 타일 단계 11칸(LADDER, friends.ts). 이번 판 최고 타일까지 '도달', 바로 다음 한 칸 '다음'.
-const FRIEND_MS = 800 // 새 친구 등장 연출 길이 — 입력은 막지 않는다
-const FRIEND_STORY_MS = 2200 // 이야기 한 줄이 붙는 'New friend!'는 읽을 시간만큼 길게(#461) — 여전히 입력은 막지 않는다
+const FRIEND_MS = 800 // 새 친구 등장 연출 길이 — 입력은 막지 않고, 다음 입력이 오면 바로 접힌다(#477)
 
 function maxTileOf(board: number[][]): number {
   let m = 0
@@ -124,37 +123,30 @@ function EvolutionLadder({ theme, max }: { theme: Theme2048; max: number }) {
   )
 }
 
-/** 새 친구 등장 연출(#263): 판 위에 잠깐 뜨는 이름표. pointer-events-none — 스와이프·키 입력을 막지 않는다. */
+/** 새 친구 등장 연출(#263): 판 윗변에 걸친 한 줄 이름표(#477 — 이름만, 이야기는 도감 이야기 줄에).
+ * 판 테두리·안쪽 여백 위에 얹혀 타일을 거의 가리지 않고, pointer-events-none — 스와이프·키 입력을 막지 않는다. */
 function FriendBanner({ theme, meet, reduced }: { theme: Theme2048; meet: FriendMeet; reduced: boolean }) {
   const { emoji, name } = stepOf(theme, meet.value)
   const lifetime = meet.kind === 'lifetime'
-  const story = lifetime && theme.stories ? storyOf(meet.value) : null
   return (
     <div
       data-testid="friend-banner"
       data-kind={meet.kind}
       role="status"
-      className="pointer-events-none absolute inset-x-0 top-[14%] z-10 flex justify-center px-3"
+      className="pointer-events-none absolute inset-x-0 -top-[3px] z-10 flex -translate-y-1/2 justify-center px-3"
     >
       <div
-        className={`flex items-center gap-2.5 rounded-2xl border-[3px] border-garden-ink px-4 py-2 shadow-garden-island ${
+        className={`flex h-[22px] max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-garden-ink px-2.5 shadow-garden-button ${
           lifetime ? 'bg-garden-sunflower' : 'bg-[#fff8ea]'
         } ${reduced ? '' : 'anim-friend'}`}
       >
-        <span aria-hidden="true" className="text-[40px] leading-none drop-shadow-[0_1px_1px_rgba(58,36,16,0.45)]">
+        <span aria-hidden="true" className="text-base leading-none">
           {emoji}
         </span>
-        <span className="flex flex-col items-start leading-tight">
-          <span className="font-ui text-[11px] font-extrabold uppercase tracking-wider text-[#8f2d26]">
-            {lifetime ? 'New friend!' : 'Hi again'}
-          </span>
-          <span className="font-display text-xl font-bold text-garden-ink">{name}</span>
-          {story && (
-            <span data-testid="friend-banner-story" className="max-w-[15rem] text-balance font-ui text-xs font-semibold text-garden-ink">
-              {story}
-            </span>
-          )}
+        <span className="font-ui text-[10px] font-extrabold uppercase leading-none tracking-wider text-[#8f2d26]">
+          {lifetime ? 'New friend!' : 'Hi again'}
         </span>
+        <span className="font-display text-sm font-bold leading-none text-garden-ink">{name}</span>
       </div>
     </div>
   )
@@ -174,9 +166,9 @@ function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; l
       data-testid="friend-collection"
       data-met={met}
       aria-label={`Animal collection: ${met} of ${items.length} met`}
-      className="mt-3 w-full rounded-xl border-2 border-garden-ink/30 bg-garden-cream-2 px-2.5 pb-2 pt-1.5"
+      className="mt-2 w-full rounded-xl border-2 border-garden-ink/30 bg-garden-cream-2 px-2.5 pb-2 pt-1"
     >
-      <div className="mb-1 flex items-baseline justify-between font-ui text-xs font-bold text-garden-ink">
+      <div className="mb-0.5 flex items-baseline justify-between font-ui text-xs font-bold text-garden-ink">
         <span>Animal collection</span>
         <span className="tabular-nums text-garden-ink-soft">
           {met} / {items.length} met
@@ -259,14 +251,14 @@ function FriendCollection({ theme, lifetimeBest, before }: { theme: Theme2048; l
         <p
           data-testid="friend-story"
           aria-live="polite"
-          className="mt-1.5 flex min-h-[2.5rem] items-center gap-1.5 border-t-2 border-dashed border-garden-ink/20 pt-1.5 font-ui text-[13px] font-semibold leading-snug text-garden-ink"
+          className="mt-1 flex h-[2.375rem] items-center gap-1.5 border-t-2 border-dashed border-garden-ink/20 pt-1 font-ui text-xs font-semibold leading-4 text-garden-ink"
         >
           {shown !== null ? (
             <>
               <span aria-hidden="true" className="text-lg leading-none">
                 {stepOf(theme, shown).emoji}
               </span>
-              <span className="min-w-0">
+              <span className="line-clamp-2 min-w-0">
                 <span className="font-bold">{stepOf(theme, shown).name}</span> — {storyOf(shown)}
               </span>
             </>
@@ -462,10 +454,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   // 등장 연출은 FRIEND_MS 뒤 스스로 사라진다(새 친구가 이어 오면 seq가 바뀌어 타이머가 다시 시작).
   useEffect(() => {
     if (!friend) return
-    const ms = friend.kind === 'lifetime' && theme.stories ? FRIEND_STORY_MS : FRIEND_MS
-    const t = window.setTimeout(() => setFriend(null), ms)
+    const t = window.setTimeout(() => setFriend(null), FRIEND_MS)
     return () => window.clearTimeout(t)
-  }, [friend, theme.stories])
+  }, [friend])
 
   // Measure the tile layer so tiles can be positioned with px transforms.
   useLayoutEffect(() => {
@@ -485,7 +476,6 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       const { board: slid, moved } = applyMove(s.board, dir)
       if (!moved) return false
       play('move')
-      setFriend(null) // #461 리뷰 ②: 이름표는 다음 수에서 바로 접힌다 — 빠르게 두는 사람의 판을 가리지 않게(새 만남이면 아래에서 다시 뜬다)
 
       const plan = planMove(tilesRef.current, dir)
       const newEngine = move(s, dir, Math.random)
@@ -582,6 +572,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       const s = stateRef.current
       if (!s || s.over) return
       if (s.won && !wonSeenRef.current) return // win overlay is blocking input
+      setFriend(null) // #461·#477 리뷰 ②: 이름표는 다음 입력(막힌 방향 포함)에서 바로 접힌다 — 이번 이동이 새 친구를 만나면 다시 뜬다
       if (animatingRef.current) {
         // 빠른 연타: 입력을 FIFO에 넣고 진행 중 슬라이드를 즉시 확정 → 다음 이동이 바로 시작된다.
         if (queueRef.current.length < MAX_QUEUE) queueRef.current.push(dir)
@@ -628,6 +619,19 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   }
 
   const hint = 'Arrow keys or swipe to move the tiles.'
+  // #477 Animals 사슬 칩은 판 아랫변에 걸쳐(높이 0) 플레이 중 첫 화면에 보인다. classic은 hint 줄 그대로.
+  const chainInBoard = chainOn && !garden
+  const chainChip =
+    chainOn && chain.n >= 2 ? (
+      <span
+        key={chain.n}
+        data-testid="garden-chain"
+        className={`garden2048-chain inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
+      >
+        <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
+        {theme.chainLabel ?? 'Bloom chain'} ×{chain.n}
+      </span>
+    ) : null
   const boardSkin = bed ? 'garden2048-bed' : 'bg-garden-cream-2' // 흙 화단: classic(#309) + Animals(#461)
 
   if (!state) {
@@ -687,20 +691,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={
-        chainOn && chain.n >= 2 ? (
-          <span
-            key={chain.n}
-            data-testid="garden-chain"
-            className={`garden2048-chain inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
-          >
-            <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
-            {theme.chainLabel ?? 'Bloom chain'} ×{chain.n}
-          </span>
-        ) : (
-          hint
-        )
-      }
+      hint={!chainInBoard && chainChip ? chainChip : hint}
       compactHeader
     >
       <div
@@ -796,6 +787,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         </div>
 
         {friend && theme.names && <FriendBanner key={friend.seq} theme={theme} meet={friend} reduced={reduced} />}
+        {chainInBoard && chainChip && (
+          <div className="pointer-events-none absolute inset-x-0 -bottom-[3px] z-10 flex translate-y-1/2 justify-center">{chainChip}</div>
+        )}
 
         <GameOverlay
           show={state.over}

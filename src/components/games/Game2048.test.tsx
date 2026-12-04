@@ -313,11 +313,13 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner).toHaveTextContent('New friend!')
     expect(banner).toHaveTextContent('Wolf')
     expect(banner).toHaveAttribute('data-kind', 'lifetime')
-    // #461 평생 첫 만남 이름표에는 그 친구의 한 줄 이야기
-    expect(within(banner).getByTestId('friend-banner-story')).toHaveTextContent('fireflies')
-    // 연출은 이야기를 읽을 만큼(2.2초) 뒤 스스로 사라진다
-    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 3500 })
+    // #477 리뷰 ②: 이름표는 이름만(판을 덜 가리게) — 이야기 문장은 도감 아래 이야기 줄에만
+    expect(within(banner).queryByTestId('friend-banner-story')).toBeNull()
+    expect(banner).not.toHaveTextContent('fireflies')
+    await waitFor(() => expect(screen.getByTestId('friend-story')).toHaveTextContent('fireflies'))
+    // 다음 입력이 오면 시간을 기다리지 않고 바로 접힌다
     fireEvent.keyDown(window, { key: 'ArrowUp' }) // column 0: 64+64 → a second 128 this game
+    expect(screen.queryByTestId('friend-banner')).toBeNull()
     await waitFor(() => expect(screen.getByTestId('score')).toHaveTextContent('256'))
     await new Promise((r) => setTimeout(r, 200))
     expect(screen.queryByTestId('friend-banner')).toBeNull()

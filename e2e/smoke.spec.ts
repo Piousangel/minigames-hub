@@ -170,6 +170,77 @@ for (const vp of [
   })
 }
 
+// #477 리뷰 ②: 'Friend chain ×N' 칩과 'New friend!' 이름표가 플레이 중 첫 화면 안에서 보이고, 이름표는 한 줄·다음 입력에 접혀 판을 덜 가린다.
+for (const vp of [
+  { width: 360, height: 740, mobile: true },
+  { width: 390, height: 844, mobile: true },
+  { width: 1440, height: 900, mobile: false },
+]) {
+  test(`2048-animals ${vp.width}×${vp.height}: 사슬 칩은 첫 화면 안, 'New friend!' 이름표는 한 줄·다음 입력에 접힘, 가로 넘침 0 (#477)`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      isMobile: vp.mobile,
+      hasTouch: vp.mobile,
+      reducedMotion: 'reduce',
+    })
+    const page = await ctx.newPage()
+    await page.addInitScript(g2048Init)
+    await page.goto('/2048-animals')
+    const board = page.getByTestId('board')
+    await expect(board.getByTestId('tile').first()).toBeVisible()
+    const inView = async (testId: string) => {
+      const r = (await page.getByTestId(testId).first().boundingBox())!
+      expect(r.y, `${testId} top`).toBeGreaterThanOrEqual(0)
+      expect(r.y + r.height, `${testId} bottom`).toBeLessThanOrEqual(vp.height)
+      expect(r.x).toBeGreaterThanOrEqual(0)
+      expect(r.x + r.width).toBeLessThanOrEqual(vp.width)
+    }
+    await inView('board')
+    await inView('score')
+    // 도감 이야기 줄(높이 고정 2줄)이 390·1440 첫 화면 끝에서 잘리지 않는다 — 360은 판이 첫 화면을 채워 원래 아래
+    if (vp.width !== 360) await inView('friend-story')
+    const b0 = (await board.boundingBox())!
+    // 타일이 놓이는 안쪽(테두리 3px + 안쪽 여백 8px 밖)
+    const tileArea = { x: b0.x + 11, y: b0.y + 11, w: b0.width - 22, h: b0.height - 22 }
+    const overlap = (r: { x: number; y: number; width: number; height: number }) =>
+      Math.max(0, Math.min(r.x + r.width, tileArea.x + tileArea.w) - Math.max(r.x, tileArea.x)) *
+      Math.max(0, Math.min(r.y + r.height, tileArea.y + tileArea.h) - Math.max(r.y, tileArea.y))
+    const cellArea = ((tileArea.w - 24) / 4) ** 2
+    let sawChip = false
+    let sawFriend = false
+    for (let i = 0; i < 400 && !(sawChip && sawFriend); i++) {
+      await page.keyboard.press(G2048_KEYS[(i * 7 + (i >> 2)) % 4])
+      const chip = page.getByTestId('garden-chain')
+      if (!sawChip && (await chip.count())) {
+        sawChip = true
+        const r = (await chip.boundingBox())!
+        expect.soft(r.y + r.height, 'chain chip bottom').toBeLessThanOrEqual(vp.height)
+        expect.soft(r.y).toBeGreaterThanOrEqual(0)
+        expect.soft(overlap(r), 'chain chip over tiles').toBeLessThanOrEqual(cellArea * 0.05)
+      }
+      const banner = page.locator('[data-testid="friend-banner"][data-kind="lifetime"]')
+      if (!sawFriend && (await banner.count())) {
+        sawFriend = true
+        const text = (await banner.textContent())!
+        const tag = (await banner.locator('div').first().boundingBox())!
+        expect.soft(tag.height, 'name tag height').toBeLessThanOrEqual(32) // 한 줄
+        expect.soft(overlap(tag), 'name tag over tiles').toBeLessThanOrEqual(cellArea * 0.05) // 판 타일을 거의 안 가림
+        expect.soft(await banner.getByTestId('friend-banner-story').count(), 'story in name tag').toBe(0) // 이야기는 도감 이야기 줄에만
+        await page.keyboard.press(G2048_KEYS[((i + 1) * 7 + ((i + 1) >> 2)) % 4])
+        i++
+        await expect.soft(page.getByTestId('friend-banner').filter({ hasText: text }), 'collapses on next input').toHaveCount(0, { timeout: 300 })
+      }
+    }
+    expect(sawChip).toBe(true)
+    expect(sawFriend).toBe(true)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    await inView('board')
+    await inView('score')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
+    await ctx.close()
+  })
+}
+
 test('게임 페이지에 SEO 텍스트 섹션이 있다', async ({ page }) => {
   await page.goto('/2048')
   await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible()
