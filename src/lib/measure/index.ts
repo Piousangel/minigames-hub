@@ -12,6 +12,11 @@ import { measureReversi } from './reversi'
 import { measurePlop } from './plop'
 import { measureFenceGarden } from './fencegarden'
 import { measureSproutSums } from './sproutsums'
+import { measureFleet } from './battleship'
+import { measureWordGuess } from './wordguess'
+import { measureSudoku } from './sudoku'
+import { measureFlow } from './flow'
+import { measureMahjong } from './mahjong'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -24,4 +29,9 @@ export const MEASURES: Record<string, () => unknown> = {
   'plop-landing': measurePlop,
   'fence-garden': measureFenceGarden,
   'sprout-sums': measureSproutSums,
+  battleship: measureFleet,
+  'word-guess': measureWordGuess,
+  sudoku: measureSudoku,
+  flow: measureFlow,
+  mahjong: measureMahjong,
 }

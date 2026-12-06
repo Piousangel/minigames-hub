@@ -39,6 +39,11 @@ const vReversi = S['reversi'].values
 const vPlop = S['plop-landing'].values
 const vFence = S['fence-garden'].values
 const vSprout = S['sprout-sums'].values
+const vFleet = S['battleship'].values
+const vWord = S['word-guess'].values
+const vSudoku = S['sudoku'].values
+const vFlow = S['flow'].values
+const vMahjong = S['mahjong'].values
 
 const n = (x: number) => x.toLocaleString('en-US')
 
@@ -149,6 +154,61 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     script: 'scripts/measure/sprout-sums.mts',
     guide: { href: '/guides/sprout-sums', label: 'Guide to finding every vine without guessing' },
     values: vSprout,
+  },
+  battleship: {
+    title: 'Where ships sit and how long the computer takes to find them',
+    body: [
+      `We let the computer clear ${vFleet.games} seeded random fleets at each setting, using this page's own placement and targeting code, with nobody shooting back. On Normal it needed ${vFleet.byLevel.normal.mean} shots on average (median ${vFleet.byLevel.normal.median}) to sink all ${vFleet.fleetCells} ship squares on the 100-square grid, and on Hard it needed ${vFleet.byLevel.hard.mean} (median ${vFleet.byLevel.hard.median}, one game in ten above ${vFleet.byLevel.hard.p90}). Random placement does not spread ships evenly: a centre square held part of a ship ${vFleet.occupancyPct.centre}% of the time, the ring just inside the edge ${vFleet.occupancyPct.ring2}%, an edge square ${vFleet.occupancyPct.edge}% and a corner only ${vFleet.occupancyPct.corner}%.`,
+      `Placement style changes how long Hard takes. Against random fleets it averaged ${vFleet.strongestVsRandom.mean} shots. Fleets placed entirely on the outer rim held out longest, at ${vFleet.strongestVsRim.mean} shots (median ${vFleet.strongestVsRim.median}), while fleets with no two ships touching fell slightly faster, at ${vFleet.strongestVsApart.mean}. When you place your own ships, the rim buys a few extra turns; when you hunt, start near the centre, where ships sit most often.`,
+    ],
+    method: `npx tsx scripts/measure/battleship.mts: ${vFleet.games} seeded fleets per setting and per placement style (reduced from 2,000 to keep the check fast).`,
+    script: 'scripts/measure/battleship.mts',
+    guide: { href: '/guides/battleship', label: 'Guide to placement and search patterns' },
+    values: vFleet,
+  },
+  'word-guess': {
+    title: `Every accepted opener scored against all ${vWord.answers} answers`,
+    body: [
+      `We scored all ${n(vWord.accepted)} words this game accepts as a first guess against all ${vWord.answers} words on its answer list, using its own colour rules. The strongest opener by this measure is ${vWord.best.word.toUpperCase()}: after it, ${vWord.best.expLeft} possible answers remain on average, and never more than ${vWord.best.worst}. SLATE ranks ${vWord.slate.rank} (${vWord.slate.expLeft} left on average) and CRANE ranks ${vWord.crane.rank} (${vWord.crane.expLeft}). AUDIO, a popular vowel-heavy opener, ranks ${vWord.audio.rank} of ${n(vWord.accepted)}, leaving ${vWord.audio.expLeft} answers on average and up to ${vWord.audio.worst}.`,
+      `We then played every answer to the end. A casual player who always guesses some word that fits every clue so far won ${vWord.casualSlate.winPct}% of ${n(vWord.casualSlate.games)} games in ${vWord.casualSlate.avg} guesses on average when opening with SLATE, and ${vWord.casualAudio.winPct}% in ${vWord.casualAudio.avg} when opening with AUDIO. A careful player who picks, among fitting words, the one that splits the remaining answers best won ${vWord.plannerBest.winPct}% in ${vWord.plannerBest.avg} guesses after opening with ${vWord.best.word.toUpperCase()}. Vowels alone are not enough; common consonants such as R, T, S and L narrow the list faster.`,
+    ],
+    method: `npx tsx scripts/measure/word-guess.mts: every accepted opener scored exactly, full games over every answer, casual player seeds 777 to 796.`,
+    script: 'scripts/measure/word-guess.mts',
+    guide: { href: '/guides/word-guess-best-opening-words', label: 'Full write-up on the best opening words' },
+    values: vWord,
+  },
+  sudoku: {
+    title: `${vSudoku.puzzlesPerLevel} puzzles per level, solved the way a person would`,
+    body: [
+      `We generated ${vSudoku.puzzlesPerLevel} seeded puzzles at each level with this page's own generator and solved each one with a step-by-step solver that applies human techniques in order of difficulty, recording the hardest step each puzzle needed. Easy puzzles start with ${vSudoku.easy.givens} clues, Medium with ${vSudoku.medium.givens} and Hard with ${vSudoku.hard.givens}. On Easy, ${vSudoku.easy.nakedSinglesOnlyPct}% of puzzles fell to naked singles alone, where a square has only one possible digit left. On Medium that figure was ${vSudoku.medium.nakedSinglesOnlyPct}%, and ${vSudoku.medium.hiddenSinglePct}% needed at least one hidden single, where a digit fits only one square in a row, column or box.`,
+      `Hard is a different puzzle. Only ${vSudoku.hard.nakedSinglesOnlyPct}% could be finished with naked singles, ${vSudoku.hard.hiddenSinglePct}% had hidden singles as their hardest step (${vSudoku.hard.meanHiddenSingles} of them per puzzle on average), and ${vSudoku.hard.needsMorePct}% could not be finished with any technique up to naked triples. If you stall on Hard, scan each box for a digit that fits only one square before you start filling in pencil marks.`,
+    ],
+    method: `npx tsx scripts/measure/sudoku.mts: ${vSudoku.puzzlesPerLevel} seeded puzzles per level from the game's generator, rated by a human-technique solver.`,
+    script: 'scripts/measure/sudoku.mts',
+    guide: { href: '/guides/sudoku', label: 'Guide to the techniques each level needs' },
+    values: vSudoku,
+  },
+  flow: {
+    title: `All ${vFlow.levels} levels searched: how many answers each one has`,
+    body: [
+      `We searched every one of the ${vFlow.levels} levels in this game exhaustively, using its own level data, and counted every way to link all pairs while filling every square. The bank has ${vFlow.bySize['5x5']} levels at 5×5, ${vFlow.bySize['6x6']} at 6×6 and ${vFlow.bySize['7x7']} at 7×7. ${vFlow.uniqueSolutionLevels === 0 ? 'No level has' : `${vFlow.uniqueSolutionLevels} levels have`} a single unique answer: the counts run from ${vFlow.minSolutions} to ${vFlow.maxSolutions} complete solutions, with a median of ${vFlow.medianSolutions}, so a full board with every pair linked is correct even when it differs from someone else's.`,
+      `Endpoints sit on the outer border ${vFlow.borderEndpointPct}% of the time, which is why working inward from the walls pays off: a dot on the edge has fewer directions to go, so its pipe is easier to pin down. In ${vFlow.levelsWithTouchingPair} of the ${vFlow.levels} levels at least one colour's two dots touch each other directly; that pair needs no path at all, and linking it first takes two squares out of the puzzle. Start there, trace the pipes that hug the walls and corners next, and leave the open middle for last.`,
+    ],
+    method: `npx tsx scripts/measure/flow.mts: exhaustive search of all ${vFlow.levels} levels, solutions counted up to 10,000, no randomness.`,
+    script: 'scripts/measure/flow.mts',
+    guide: { href: '/guides/flow', label: 'Guide to solving from the edges in' },
+    values: vFlow,
+  },
+  mahjong: {
+    title: `${vMahjong.deals} deals, three habits: what actually clears the board`,
+    body: [
+      `We dealt ${vMahjong.deals} seeded layouts of ${vMahjong.tiles} tiles with this page's own generator, which only deals layouts that can be cleared, and played each to the end with three habits. At the start, ${vMahjong.openingFreeTiles} tiles are free and ${vMahjong.openingPairs} matching pairs are available on average. Taking any available pair cleared ${vMahjong.random.noShuffle.clearedPct}% of deals without shuffling, and always taking the first pair the hint shows cleared only ${vMahjong.hint.noShuffle.clearedPct}%. A planned habit (clear a face when all its remaining copies are free, otherwise take the pair that frees the most new tiles, then prefer higher layers) cleared ${vMahjong.planned.noShuffle.clearedPct}%.`,
+      `The three rescue shuffles mattered more than any habit: with them, the same three players cleared ${vMahjong.random.shuffles.clearedPct}%, ${vMahjong.hint.shuffles.clearedPct}% and ${vMahjong.planned.shuffles.clearedPct}% of deals, and planned boards that still got stuck had ${vMahjong.planned.shuffles.tilesLeftWhenStuck} tiles left on average instead of ${vMahjong.planned.noShuffle.tilesLeftWhenStuck}. Every deal can be cleared, so a stuck board comes from earlier choices. Before taking a pair, check whether it frees anything new, and keep your shuffles for when no pair is left.`,
+    ],
+    method: `npx tsx scripts/measure/mahjong.mts: ${vMahjong.deals} seeded deals per habit, with and without shuffles (reduced from 500 to keep the check fast).`,
+    script: 'scripts/measure/mahjong.mts',
+    guide: { href: '/guides/mahjong', label: 'Guide to safe pairs and shuffles' },
+    values: vMahjong,
   },
 }
 

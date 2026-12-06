@@ -234,5 +234,187 @@
     "jumpSolutionPct": "18.8"
    }
   }
+ },
+ "battleship": {
+  "script": "scripts/measure/battleship.mts",
+  "sha256": "b5f52fd6886b11e4e78a83c13b429c9d2c665c890f5f1cf88651e2a6eddddc8f",
+  "values": {
+   "games": 300,
+   "fleetCells": 17,
+   "byLevel": {
+    "easy": {
+     "n": 247,
+     "mean": "95.6",
+     "median": 97,
+     "p90": 100
+    },
+    "normal": {
+     "n": 300,
+     "mean": "52.5",
+     "median": 53,
+     "p90": 62
+    },
+    "hard": {
+     "n": 300,
+     "mean": "46.4",
+     "median": 46,
+     "p90": 58
+    }
+   },
+   "occupancyPct": {
+    "corner": "7.2",
+    "edge": "13.4",
+    "ring2": "17.3",
+    "centre": "21.1"
+   },
+   "strongestVsRandom": {
+    "n": 300,
+    "mean": "46.6",
+    "median": 47,
+    "p90": 58
+   },
+   "strongestVsRim": {
+    "n": 300,
+    "mean": "54.0",
+    "median": 56,
+    "p90": 60
+   },
+   "strongestVsApart": {
+    "n": 300,
+    "mean": "44.7",
+    "median": 45,
+    "p90": 55
+   }
+  }
+ },
+ "word-guess": {
+  "script": "scripts/measure/word-guess.mts",
+  "sha256": "349fe8f9ae961d761ed780683ef04310dc058b993eaa5e6b7f0d4fc5f66452d4",
+  "values": {
+   "answers": 615,
+   "accepted": 1605,
+   "best": {
+    "word": "irate",
+    "rank": 1,
+    "expLeft": "12.7",
+    "worst": 27
+   },
+   "slate": {
+    "rank": 7,
+    "expLeft": "15.2",
+    "worst": 39
+   },
+   "crane": {
+    "rank": 18,
+    "expLeft": "17.4",
+    "worst": 46
+   },
+   "audio": {
+    "rank": 978,
+    "expLeft": "53.9",
+    "worst": 121
+   },
+   "casualSlate": {
+    "winPct": "99.9",
+    "avg": "3.17",
+    "games": 12300
+   },
+   "casualAudio": {
+    "winPct": "99.4",
+    "avg": "3.50",
+    "games": 12300
+   },
+   "plannerBest": {
+    "winPct": "100.0",
+    "avg": "3.04",
+    "games": 615
+   }
+  }
+ },
+ "sudoku": {
+  "script": "scripts/measure/sudoku.mts",
+  "sha256": "e36113d3f0789aa2f718a7357cd55f3aeb9472f9b5bbb40855390abf691ea342",
+  "values": {
+   "puzzlesPerLevel": 300,
+   "easy": {
+    "givens": 43,
+    "nakedSinglesOnlyPct": "99.3",
+    "hiddenSinglePct": "0.7",
+    "needsMorePct": "0.0",
+    "meanHiddenSingles": "0.0"
+   },
+   "medium": {
+    "givens": 34,
+    "nakedSinglesOnlyPct": "73.3",
+    "hiddenSinglePct": "25.0",
+    "needsMorePct": "1.0",
+    "meanHiddenSingles": "1.6"
+   },
+   "hard": {
+    "givens": 28,
+    "nakedSinglesOnlyPct": "12.7",
+    "hiddenSinglePct": "58.3",
+    "needsMorePct": "22.7",
+    "meanHiddenSingles": "9.3"
+   }
+  }
+ },
+ "flow": {
+  "script": "scripts/measure/flow.mts",
+  "sha256": "a54370fc598b50e5156a9a3f252ede804d6ea54cb0581ada8a82db71da4e2450",
+  "values": {
+   "levels": 26,
+   "bySize": {
+    "5x5": 9,
+    "6x6": 9,
+    "7x7": 8
+   },
+   "uniqueSolutionLevels": 0,
+   "minSolutions": 2,
+   "medianSolutions": 24,
+   "maxSolutions": 352,
+   "borderEndpointPct": "57.6",
+   "levelsWithTouchingPair": 19
+  }
+ },
+ "mahjong": {
+  "script": "scripts/measure/mahjong.mts",
+  "sha256": "8cd92fffc99eb134b64216aca08911255f4dc0501d8865d844dd615ccdba60ab",
+  "values": {
+   "deals": 120,
+   "tiles": 144,
+   "openingFreeTiles": "28.0",
+   "openingPairs": "12.9",
+   "random": {
+    "noShuffle": {
+     "clearedPct": "21.7",
+     "tilesLeftWhenStuck": "52.6"
+    },
+    "shuffles": {
+     "clearedPct": "56.7",
+     "tilesLeftWhenStuck": "21.6"
+    }
+   },
+   "hint": {
+    "noShuffle": {
+     "clearedPct": "12.5",
+     "tilesLeftWhenStuck": "57.1"
+    },
+    "shuffles": {
+     "clearedPct": "42.5",
+     "tilesLeftWhenStuck": "23.1"
+    }
+   },
+   "planned": {
+    "noShuffle": {
+     "clearedPct": "33.3",
+     "tilesLeftWhenStuck": "49.2"
+    },
+    "shuffles": {
+     "clearedPct": "64.2",
+     "tilesLeftWhenStuck": "20.1"
+    }
+   }
+  }
  }
 }
