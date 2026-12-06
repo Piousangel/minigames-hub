@@ -74,6 +74,8 @@ jobs:
       - run: node scripts/check-seo.mjs
       # 구글 로그인 꺼진 빌드 = /account·로그인 스크립트·로그인 API 흔적 0(#418)
       - run: node scripts/checks/auth-off.mjs
+      # 게임 페이지 서버 HTML에 'Loading…'·'coming soon'·TODO 0(#489, D-1206-01 ④)
+      - run: node scripts/checks/no-placeholder.mjs
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4
