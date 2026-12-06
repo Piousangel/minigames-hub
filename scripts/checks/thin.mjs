@@ -278,7 +278,7 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
   const strictFailures = gates.filter((g) => !g.ok).map((g) => `${g.id} ${g.name} ${g.value} (기준 ${g.limit}${g.note ? `, ${g.note}` : ''})`)
   if (noEditorial.length) strictFailures.push(`편집 본문 section 없는 게임 ${noEditorial.length}쪽`)
 
-  const clean = rows.map(({ _mainSh, _edSh, _sent, ...r }) => r)
+  const clean = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith('_'))))
   return {
     rows: clean,
     stats: { editorial: ed, main, templateMain: tm, templateEditorial: te, uniqueSentences: uniq, jaccardMain: jMain, jaccardEditorial: jEd, measuredGames, top20: top20Rows },
