@@ -22,6 +22,11 @@ import { measureBisect } from './bisect'
 import { measureQuarry } from './quarry'
 import { measureBeatline } from './beatline'
 import { measureMorseRelay } from './morserelay'
+import { measureReactor } from './reactor'
+import { measureTicTacToe } from './tictactoe'
+import { measureLightsOut } from './lightsout'
+import { measureMemory } from './memory'
+import { measureHangman } from './hangman'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -44,4 +49,9 @@ export const MEASURES: Record<string, () => unknown> = {
   quarry: measureQuarry,
   beatline: measureBeatline,
   'morse-relay': measureMorseRelay,
+  reactor: measureReactor,
+  'tic-tac-toe': measureTicTacToe,
+  'lights-out': measureLightsOut,
+  'memory-game': measureMemory,
+  hangman: measureHangman,
 }
