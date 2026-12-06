@@ -1,10 +1,14 @@
 /**
  * 게임 페이지 측정 블록(`<section data-measured>`, #493 · D-1206-01 조건 ②).
- * 수치는 그 게임 엔진을 실제로 돌린 결정적 측정 스크립트(scripts/measure/<slug>.mts → src/lib/measure/*)의 출력을
- * `values`에 그대로 옮긴 것이고, 본문은 그 값만 끼워 쓴다. measured.test.ts가 스크립트를 다시 돌려 `values`와 같은지 고정한다
- * — 엔진이 바뀌어 수치가 달라지면 테스트가 깨지니 스크립트를 다시 돌려 `values`를 갱신한다.
+ * 수치는 그 게임 엔진을 실제로 돌린 결정적 측정(src/lib/measure/*, 래퍼 scripts/measure/<slug>.mts)의 출력을
+ * 스냅숏(measured.snapshot.json, 값 + sha256)으로 저장한 것이고, 본문은 그 값만 끼워 쓴다.
+ * - 갱신: `pnpm measure:write [slug…]`(스크립트로만, 손편집 금지 — 해시가 잡는다)
+ * - 빠른 대조(pnpm test): measured.test.ts — 본문 values = 스냅숏, 해시 일치
+ * - 재측정 대조(pnpm measure:check, CI 별도 잡): src/lib/measure/snapshot.measure.ts — 측정 함수 재실행 = 스냅숏
  * 규약: 본문 120~200단어 영어, 원작명·상표명 0, 과장 0. 렌더는 GamePageLayout의 About section 안.
  */
+
+import snapshot from './measured.snapshot.json'
 
 export interface MeasuredBlock {
   /** 블록 소제목(h3) */
@@ -23,64 +27,18 @@ export interface MeasuredBlock {
 
 const REPO_BLOB = 'https://github.com/Piousangel/minigames-hub/blob/main/'
 
-const v2048 = {
-  games: 1000,
-  random: { meanScore: 1084, medianScore: 1040, meanMoves: 118, reach256: '7.4', reach512: '0.0', reach1024: '0.0', reach2048: '0.0' },
-  corner: { meanScore: 2560, medianScore: 2444, meanMoves: 226, reach256: '50.3', reach512: '5.1', reach1024: '0.0', reach2048: '0.0' },
-  snake: { meanScore: 3551, medianScore: 3208, meanMoves: 281, reach256: '67.2', reach512: '23.6', reach1024: '0.9', reach2048: '0.0' },
-}
-
-const vTetris = {
-  spawns: 70000,
-  meanIGap: '6.00',
-  maxIGap: 12,
-  maxSZRun: 4,
-  fallSecLevel1: '15.2',
-  fallSecLevel5: '10.3',
-  fallSecLevel10: '4.1',
-  singleL1: 40,
-  fourLineL1: 1200,
-}
-
-const vUnblock = {
-  levels: 35,
-  parMatchesPinned: 35,
-  parMin: 2,
-  parMedian: 10,
-  parMax: 25,
-  totalPositions: 531218,
-  maxPositions: 75508,
-  openingMoves: 334,
-  optimalOpeningMoves: 102,
-  optimalOpeningPct: '30.5',
-  singleOptimalOpeningLevels: 5,
-  worstDistance: 35,
-}
-
-const vMines = {
-  boardsPerStart: 3000,
-  size: 9,
-  mines: 10,
-  corner: { firstClickOpensPct: '66.5', noGuessPct: '53.3', winPct: '90.1', winWhenGuessPct: '78.8' },
-  center: { firstClickOpensPct: '31.4', noGuessPct: '28.5', winPct: '85.0', winWhenGuessPct: '79.0' },
-}
-
-const vYacht = {
-  games: 20000,
-  oneRoll: { mean: '111.0', median: 109, over200Pct: '0.1', upperBonusPct: '0.0', fiveKindPct: '0.9' },
-  chaseKind: { mean: '159.0', median: 144, over200Pct: '16.3', upperBonusPct: '2.7', fiveKindPct: '45.6' },
-  situational: { mean: '217.0', median: 205, over200Pct: '55.4', upperBonusPct: '6.6', fiveKindPct: '39.8' },
-}
-
-const vSnake = {chaseGames: 300, spaceGames: 40, grid: 20, chase: {meanScore: '33.1', medianScore: 32, maxScore: 72, over50Pct: '12.7', meanTicks: 520, capped: 0}, space: {meanScore: '96.6', medianScore: 101, maxScore: 136, over50Pct: '100.0', meanTicks: 2540, capped: 0}}
-
-const vReversi = {mixedGames: 60, hardWinPct: '98.3', hardDrawPct: '0.0', hardMeanMargin: '21.6', hardMeanCorners: '3.93', easyGames: 1000, easyDarkWinPct: '44.6', easyTiePct: '4.6', easyMeanMoves: '60.0', cornerLeadWinPct: '79.4'}
-
-const vPlop = {games: 300, jitter20: {medianIslands: 48, p10: 32, p90: 80, reach5Pct: '100.0', perfectPct: '64.8', medianSec: 89}, jitter40: {medianIslands: 27, p10: 20, p90: 34, reach5Pct: '100.0', perfectPct: '66.5', medianSec: 52}, jitter80: {medianIslands: 16, p10: 12, p90: 21, reach5Pct: '100.0', perfectPct: '62.4', medianSec: 32}}
-
-const vFence = {gardens: 12, trials: 400, minTurnsLow: 3, minTurnsHigh: 4, pinnedMinMatches: 12, randomMeanPct: '1.5', randomMaxPct: '3.8', greedyMeanPct: '4.3', greedyMaxPct: '23.3', gardensRandomUnder5: 12}
-
-const vSprout = {poolSize: 364, vines: 40, k2: {boards: 104, randomClearPct: '0.769', greedyMedianChecks: 24, greedyP90Checks: 29, blindTapPct: '0.0', jumpSolutionPct: '12.5'}, k3: {boards: 156, randomClearPct: '0.101', greedyMedianChecks: 26, greedyP90Checks: 30, blindTapPct: '0.0', jumpSolutionPct: '19.2'}, k4: {boards: 104, randomClearPct: '0.016', greedyMedianChecks: 27, greedyP90Checks: 30, blindTapPct: '0.0', jumpSolutionPct: '18.8'}}
+// 수치는 스냅숏에서만 읽는다 — 스냅숏은 `pnpm measure:write`(측정 스크립트)로만 쓰고 `pnpm measure:check`가 재측정으로 대조한다.
+const S = snapshot
+const v2048 = S['2048'].values
+const vTetris = S['tetris'].values
+const vUnblock = S['unblock'].values
+const vMines = S['minesweeper'].values
+const vYacht = S['yahtzee'].values
+const vSnake = S['snake'].values
+const vReversi = S['reversi'].values
+const vPlop = S['plop-landing'].values
+const vFence = S['fence-garden'].values
+const vSprout = S['sprout-sums'].values
 
 const n = (x: number) => x.toLocaleString('en-US')
 

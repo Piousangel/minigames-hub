@@ -1,0 +1,238 @@
+{
+ "2048": {
+  "script": "scripts/measure/2048.mts",
+  "sha256": "8e910959b28b497439d7615066f3e09bf306de34c2fa3f36018938a326e5da34",
+  "values": {
+   "games": 1000,
+   "random": {
+    "meanScore": 1084,
+    "medianScore": 1040,
+    "meanMoves": 118,
+    "reach256": "7.4",
+    "reach512": "0.0",
+    "reach1024": "0.0",
+    "reach2048": "0.0"
+   },
+   "corner": {
+    "meanScore": 2560,
+    "medianScore": 2444,
+    "meanMoves": 226,
+    "reach256": "50.3",
+    "reach512": "5.1",
+    "reach1024": "0.0",
+    "reach2048": "0.0"
+   },
+   "snake": {
+    "meanScore": 3551,
+    "medianScore": 3208,
+    "meanMoves": 281,
+    "reach256": "67.2",
+    "reach512": "23.6",
+    "reach1024": "0.9",
+    "reach2048": "0.0"
+   }
+  }
+ },
+ "tetris": {
+  "script": "scripts/measure/tetris.mts",
+  "sha256": "b9a4233f8ff5233fa540baa4caae39fede63930b95342277324912d4df0aa92a",
+  "values": {
+   "spawns": 70000,
+   "meanIGap": "6.00",
+   "maxIGap": 12,
+   "maxSZRun": 4,
+   "fallSecLevel1": "15.2",
+   "fallSecLevel5": "10.3",
+   "fallSecLevel10": "4.1",
+   "singleL1": 40,
+   "fourLineL1": 1200
+  }
+ },
+ "unblock": {
+  "script": "scripts/measure/unblock.mts",
+  "sha256": "10b9f0174aaac6cd02862769450c022a7661661f7a1d92119e1bf25acda45feb",
+  "values": {
+   "levels": 35,
+   "parMatchesPinned": 35,
+   "parMin": 2,
+   "parMedian": 10,
+   "parMax": 25,
+   "totalPositions": 531218,
+   "maxPositions": 75508,
+   "openingMoves": 334,
+   "optimalOpeningMoves": 102,
+   "optimalOpeningPct": "30.5",
+   "singleOptimalOpeningLevels": 5,
+   "worstDistance": 35
+  }
+ },
+ "minesweeper": {
+  "script": "scripts/measure/minesweeper.mts",
+  "sha256": "33c0aac337772bd5b5b71a977b625f872a4a14b811096acabd2aaf16ad9d9f23",
+  "values": {
+   "boardsPerStart": 3000,
+   "size": 9,
+   "mines": 10,
+   "corner": {
+    "firstClickOpensPct": "66.5",
+    "noGuessPct": "53.3",
+    "winPct": "90.1",
+    "winWhenGuessPct": "78.8"
+   },
+   "center": {
+    "firstClickOpensPct": "31.4",
+    "noGuessPct": "28.5",
+    "winPct": "85.0",
+    "winWhenGuessPct": "79.0"
+   }
+  }
+ },
+ "yahtzee": {
+  "script": "scripts/measure/yahtzee.mts",
+  "sha256": "1a70630156aafc5c2a35ea3cd6671d43c62a87297eaf590ba78764c0a8a7763a",
+  "values": {
+   "games": 20000,
+   "oneRoll": {
+    "mean": "111.0",
+    "median": 109,
+    "over200Pct": "0.1",
+    "upperBonusPct": "0.0",
+    "fiveKindPct": "0.9"
+   },
+   "chaseKind": {
+    "mean": "159.0",
+    "median": 144,
+    "over200Pct": "16.3",
+    "upperBonusPct": "2.7",
+    "fiveKindPct": "45.6"
+   },
+   "situational": {
+    "mean": "217.0",
+    "median": 205,
+    "over200Pct": "55.4",
+    "upperBonusPct": "6.6",
+    "fiveKindPct": "39.8"
+   }
+  }
+ },
+ "snake": {
+  "script": "scripts/measure/snake.mts",
+  "sha256": "41d67898d18c6fd5e5a664113ac20b6fe87cb116bd1b06f8b32cd46561c81b0b",
+  "values": {
+   "chaseGames": 300,
+   "spaceGames": 40,
+   "grid": 20,
+   "chase": {
+    "meanScore": "33.1",
+    "medianScore": 32,
+    "maxScore": 72,
+    "over50Pct": "12.7",
+    "meanTicks": 520,
+    "capped": 0
+   },
+   "space": {
+    "meanScore": "96.6",
+    "medianScore": 101,
+    "maxScore": 136,
+    "over50Pct": "100.0",
+    "meanTicks": 2540,
+    "capped": 0
+   }
+  }
+ },
+ "reversi": {
+  "script": "scripts/measure/reversi.mts",
+  "sha256": "b78af493face7ec25c639853f13a7343f95eee49d8aad8fac6774ff0a0859f6b",
+  "values": {
+   "mixedGames": 60,
+   "hardWinPct": "98.3",
+   "hardDrawPct": "0.0",
+   "hardMeanMargin": "21.6",
+   "hardMeanCorners": "3.93",
+   "easyGames": 1000,
+   "easyDarkWinPct": "44.6",
+   "easyTiePct": "4.6",
+   "easyMeanMoves": "60.0",
+   "cornerLeadWinPct": "79.4"
+  }
+ },
+ "plop-landing": {
+  "script": "scripts/measure/plop-landing.mts",
+  "sha256": "4ce461e36a1e6cf8131cd25694ef9fe51708e88c03945f2f36604ed04b696079",
+  "values": {
+   "games": 300,
+   "jitter20": {
+    "medianIslands": 48,
+    "p10": 32,
+    "p90": 80,
+    "reach5Pct": "100.0",
+    "perfectPct": "64.8",
+    "medianSec": 89
+   },
+   "jitter40": {
+    "medianIslands": 27,
+    "p10": 20,
+    "p90": 34,
+    "reach5Pct": "100.0",
+    "perfectPct": "66.5",
+    "medianSec": 52
+   },
+   "jitter80": {
+    "medianIslands": 16,
+    "p10": 12,
+    "p90": 21,
+    "reach5Pct": "100.0",
+    "perfectPct": "62.4",
+    "medianSec": 32
+   }
+  }
+ },
+ "fence-garden": {
+  "script": "scripts/measure/fence-garden.mts",
+  "sha256": "03902cdf976db824002d59be31404ce9a7b6ddb776ab6def542197a2fc89744b",
+  "values": {
+   "gardens": 12,
+   "trials": 400,
+   "minTurnsLow": 3,
+   "minTurnsHigh": 4,
+   "pinnedMinMatches": 12,
+   "randomMeanPct": "1.5",
+   "randomMaxPct": "3.8",
+   "greedyMeanPct": "4.3",
+   "greedyMaxPct": "23.3",
+   "gardensRandomUnder5": 12
+  }
+ },
+ "sprout-sums": {
+  "script": "scripts/measure/sprout-sums.mts",
+  "sha256": "c4d69aa284cb46c3bd9a1645e5ab5c8f64ba10fd0f0e20b7c86a53ef6318dac7",
+  "values": {
+   "poolSize": 364,
+   "vines": 40,
+   "k2": {
+    "boards": 104,
+    "randomClearPct": "0.769",
+    "greedyMedianChecks": 24,
+    "greedyP90Checks": 29,
+    "blindTapPct": "0.0",
+    "jumpSolutionPct": "12.5"
+   },
+   "k3": {
+    "boards": 156,
+    "randomClearPct": "0.101",
+    "greedyMedianChecks": 26,
+    "greedyP90Checks": 30,
+    "blindTapPct": "0.0",
+    "jumpSolutionPct": "19.2"
+   },
+   "k4": {
+    "boards": 104,
+    "randomClearPct": "0.016",
+    "greedyMedianChecks": 27,
+    "greedyP90Checks": 30,
+    "blindTapPct": "0.0",
+    "jumpSolutionPct": "18.8"
+   }
+  }
+ }
+}

@@ -1,47 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { gamePages } from './registry'
 import { MEASURED } from './measured'
-import { measure2048 } from '@/lib/measure/g2048'
-import { measureTetris } from '@/lib/measure/tetris'
-import { measureUnblock } from '@/lib/measure/unblock'
-import { measureMinesweeper } from '@/lib/measure/minesweeper'
-import { measureYacht } from '@/lib/measure/yacht'
-import { measureSnake } from '@/lib/measure/snake'
-import { measureReversi } from '@/lib/measure/reversi'
-import { measurePlop } from '@/lib/measure/plop'
-import { measureFenceGarden } from '@/lib/measure/fencegarden'
-import { measureSproutSums } from '@/lib/measure/sproutsums'
+import snapshot from './measured.snapshot.json'
+import { MEASURES } from '@/lib/measure/index'
+import { measuredHash } from '@/lib/measure/hash'
 
-// 측정 블록 수치 = 측정 스크립트 출력(#493 오답 검사: 재현 명령을 다시 돌린 값이 본문 수치와 다르면 실패)
-const MEASURE: Record<string, () => unknown> = {
-  '2048': measure2048,
-  tetris: measureTetris,
-  unblock: measureUnblock,
-  minesweeper: measureMinesweeper,
-  yahtzee: measureYacht,
-  snake: measureSnake,
-  reversi: measureReversi,
-  'plop-landing': measurePlop,
-  'fence-garden': measureFenceGarden,
-  'sprout-sums': measureSproutSums,
-}
+// 빠른 대조(#493 오답 검사 1/2): 본문 수치 = 스냅숏 값, 스냅숏 해시 일치(손편집 금지).
+// 2/2 — 스냅숏 = 측정 스크립트 재실행 출력 — 은 긴 시뮬이라 `pnpm measure:check`(src/lib/measure/snapshot.measure.ts, CI measure-check 잡).
+const snap = snapshot as Record<string, { script: string; sha256: string; values: unknown }>
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 // 원작명·상표명(블록 본문 금지)
 const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|hasbro|nintendo|microsoft)\b/i
 
 describe('MEASURED 측정 블록', () => {
-  it('모든 블록에 측정 함수가 있고 레지스트리 slug다', () => {
+  it('블록·스냅숏·측정 레지스트리 slug가 같고 레지스트리 게임이다', () => {
     const slugs = new Set(gamePages.map((g) => g.slug))
-    for (const slug of Object.keys(MEASURED)) {
-      expect(slugs.has(slug), slug).toBe(true)
-      expect(MEASURE[slug], slug).toBeTypeOf('function')
-    }
+    const keys = Object.keys(MEASURED).sort()
+    expect(Object.keys(snap).sort()).toEqual(keys)
+    expect(Object.keys(MEASURES).sort()).toEqual(keys)
+    for (const slug of keys) expect(slugs.has(slug), slug).toBe(true)
   })
 
-  for (const slug of Object.keys(MEASURE)) {
-    it(`${slug}: values = scripts/measure/${slug}.mts 출력`, { timeout: 180_000 }, () => {
-      expect(MEASURE[slug]()).toEqual(MEASURED[slug].values)
+  for (const slug of Object.keys(MEASURED)) {
+    it(`${slug}: 본문 values = 스냅숏 · sha256 일치`, () => {
+      expect(MEASURED[slug].values).toEqual(snap[slug].values)
+      expect(measuredHash(snap[slug].values), '스냅숏은 pnpm measure:write로만 갱신').toBe(snap[slug].sha256)
+      expect(snap[slug].script).toBe(MEASURED[slug].script)
     })
   }
 

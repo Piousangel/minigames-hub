@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "check:thin": "node scripts/checks/thin.mjs",
+    "measure:check": "MEASURE_FULL=1 vitest run --project measure",
+    "measure:write": "npx --yes tsx scripts/measure/snapshot.mts",
     "check:consistency": "node scripts/checks/consistency.mjs",
     "check:docs": "node scripts/checks/docs-budget.mjs && node scripts/checks/decisions.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && node scripts/checks/auth-off.mjs && node scripts/checks/no-placeholder.mjs && node scripts/checks/thin.mjs",

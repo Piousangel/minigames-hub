@@ -44,6 +44,11 @@ export default defineConfig({
       { test: { name: 'checks', include: ['scripts/checks/**/*.test.mjs'], environment: 'node', testTimeout, hookTimeout: testTimeout } },
       // 운영 스크립트의 순수 집계 함수(지표 분해 등 — #390). scripts/ 바로 아래 *.test.mjs.
       { test: { name: 'scripts', include: ['scripts/*.test.mjs'], environment: 'node', testTimeout, hookTimeout: testTimeout } },
+      // 측정 블록 재측정 대조(#493) — 긴 동기 시뮬이 워커 RPC(onTaskUpdate)를 막아 기본 실행에서 뺀다.
+      // `pnpm measure:check`(MEASURE_FULL=1)일 때만 프로젝트를 만든다. 빠른 대조(본문 = 스냅숏)는 engine 프로젝트의 measured.test.ts.
+      ...(process.env.MEASURE_FULL === '1'
+        ? [{ resolve: { alias }, esbuild, test: { name: 'measure', include: ['src/**/*.measure.ts'], environment: 'node' as const, testTimeout: 300_000, hookTimeout: 300_000 } }]
+        : []),
     ],
   },
 })
