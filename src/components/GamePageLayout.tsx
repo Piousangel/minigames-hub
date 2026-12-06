@@ -3,6 +3,7 @@ import { accentVar, DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GARDEN_PAPER_BOARD, gameWorld } from '@/lib/games/gardenRollout'
 import { roundFont } from '@/app/roundFont'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
+import { MEASURED, measuredScriptUrl, type MeasuredBlock } from '@/lib/games/measured'
 import { hasLeaderboard } from '@/lib/leaderboard'
 import type { GamePage } from '@/lib/games/registry'
 import { AdSlot } from '@/components/ads/AdSlot'
@@ -50,6 +51,34 @@ function SectionHeading({ children, garden }: { children: React.ReactNode; garde
         style={{ background: `linear-gradient(to right, ${ROOM_GOLD}55, transparent)` }}
       />
     </div>
+  )
+}
+
+/** 측정 블록(#493, D-1206-01 ②) — About 안. check:thin 판정: 숫자 + `[data-method]` 한 줄 + 출처 `<a href>` */
+function MeasuredSection({ m }: { m: MeasuredBlock }) {
+  return (
+    <section data-measured className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4">
+      <h3 className="mb-2 font-semibold text-fg">{m.title}</h3>
+      <div className="space-y-3 leading-relaxed text-fg-muted">
+        {m.body.map((para) => (
+          <p key={para.slice(0, 32)}>{para}</p>
+        ))}
+      </div>
+      <p data-method className="mt-3 text-sm text-fg-muted">
+        <span className="font-semibold text-fg">How we measured: </span>
+        <span className="break-words">{m.method}</span>
+      </p>
+      <p className="mt-1 text-sm">
+        <span className="text-fg-muted">Source: </span>
+        <a href={measuredScriptUrl(m)} className="text-accent hover:underline" rel="noopener">
+          measurement script
+        </a>
+        <span className="text-fg-muted"> · </span>
+        <Link href={m.guide.href} className="text-accent hover:underline">
+          {m.guide.label}
+        </Link>
+      </p>
+    </section>
   )
 }
 
@@ -132,6 +161,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
                 <p key={para.slice(0, 32)}>{para}</p>
               ))}
             </div>
+            {MEASURED[page.slug] && <MeasuredSection m={MEASURED[page.slug]} />}
           </section>
         </Reveal>
       )}
