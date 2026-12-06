@@ -44,6 +44,15 @@ const vWord = S['word-guess'].values
 const vSudoku = S['sudoku'].values
 const vFlow = S['flow'].values
 const vMahjong = S['mahjong'].values
+const vClusters = S['clusters'].values
+const vBisect = S['bisect'].values
+const vQuarry = S['quarry'].values
+const vBeat = S['beatline'].values
+const vMorse = S['morse-relay'].values
+const cellName = (rc: string) => {
+  const [r, c] = rc.split(',').map(Number)
+  return `row ${r + 1}, column ${c + 1}`
+}
 
 const n = (x: number) => x.toLocaleString('en-US')
 
@@ -209,6 +218,61 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     script: 'scripts/measure/mahjong.mts',
     guide: { href: '/guides/mahjong', label: 'Guide to safe pairs and shuffles' },
     values: vMahjong,
+  },
+  clusters: {
+    title: `The bank, ${vClusters.days} daily boards and all ${n(vClusters.firstGuesses)} first guesses`,
+    body: [
+      `We checked this game's whole puzzle bank and its board generator directly. The bank holds ${vClusters.groups} groups, ${vClusters.perTier[0]} at each of four difficulty tiers, and across ${n(vClusters.boards)} seeded boards ${vClusters.onePerTierPct}% drew exactly one group from each tier, so every board has the same spread from plain to tricky. That allows ${n(vClusters.combos)} different combinations of four groups. Over ${vClusters.days} consecutive daily boards, all ${vClusters.groupsUsed} groups appeared, each between ${vClusters.appearMin} and ${vClusters.appearMax} times (median ${vClusters.appearMedian}).`,
+      `Repeats are common at short range: ${vClusters.repeatYesterdayPct}% of days shared at least one group with the day before, and ${vClusters.repeatWeekPct}% shared one with the previous seven days, so a group you met recently is a fair first suspect. Guessing blindly is hopeless. Of all ${n(vClusters.firstGuesses)} ways to pick four of the sixteen tiles, only ${vClusters.firstCorrect} are a complete group, and ${vClusters.firstOneAwayPct}% are one tile away. Look for the four tiles that can only belong together before spending a life on a broad category.`,
+    ],
+    method: `npx tsx scripts/measure/clusters.mts: ${n(vClusters.boards)} seeded boards (reduced from 100,000), ${vClusters.days} daily boards from 2026-10-09, every first guess scored.`,
+    script: 'scripts/measure/clusters.mts',
+    guide: { href: '/guides/clusters', label: 'Guide to reading the four tiers' },
+    values: vClusters,
+  },
+  bisect: {
+    title: 'What a fixed tap rhythm is worth, graded exactly',
+    body: [
+      `Each round's interval is drawn evenly from ${vBisect.intervals} possible lengths between ${vBisect.minSec} and ${vBisect.maxSec} seconds, so we graded every tap delay against every length with this game's own scoring code. A player who ignores the round and always taps at the same delay earns the most at ${vBisect.bestPtsSec} seconds after the start flash, ${vBisect.bestPts} base points per round on average, and avoids a miss most often at ${vBisect.bestHitSec} seconds (${vBisect.bestHitPct}% of rounds). Tapping at half a second avoids a miss in only ${vBisect.halfSecondHitPct}% of rounds.`,
+      `We then played ${n(vBisect.runs)} seeded three-life runs through the real round logic. Tapping exactly ${vBisect.bestPtsSec} seconds after every start flash averaged ${vBisect.steadyAtBest.meanScore} points over ${vBisect.steadyAtBest.meanRounds} rounds, and adding a 10% timing wobble cost little, at ${vBisect.noisy10AtBest.meanScore} points over ${vBisect.noisy10AtBest.meanRounds} rounds. The same wobble around a half-second habit averaged only ${vBisect.noisy10AtHalfSecond.meanScore} points over ${vBisect.noisy10AtHalfSecond.meanRounds} rounds. When an interval is hard to read, a steady tap near one second is the safer fallback.`,
+    ],
+    method: `npx tsx scripts/measure/bisect.mts: every tap delay graded against every interval, plus ${n(vBisect.runs)} seeded runs per rhythm (reduced from 20,000).`,
+    script: 'scripts/measure/bisect.mts',
+    guide: { href: '/guides/bisect', label: 'Guide to timing the halfway tap' },
+    values: vBisect,
+  },
+  quarry: {
+    title: 'Every starting cell played out: which probes catch it fastest',
+    body: [
+      `Each probe's result is fixed once the quarry's starting cell is known, so we played every possible starting cell with this game's own probe and flee rules instead of sampling. On the ${vQuarry.level1.size}×${vQuarry.level1.size} board, opening in the centre leaves ${vQuarry.level1.centreLeft} possible cells on average, while the best opening probe, at ${cellName(vQuarry.level1.bestOpening)}, leaves only ${vQuarry.level1.bestOpeningLeft}. A simple player who probes the centre and then the first remaining candidate needed ${vQuarry.level1.naive.meanProbes} probes on average and earned three stars from ${vQuarry.level1.naive.threeStarPct}% of starts.`,
+      `A player who always picks the probe that splits the remaining candidates most evenly needed ${vQuarry.level1.greedy.meanProbes} probes against a best possible average of ${vQuarry.level1.optimal.meanProbes}, and earned three stars from ${vQuarry.level1.greedy.threeStarPct}% of starts. On the ${vQuarry.level3.size}×${vQuarry.level3.size} board the simple player needed ${vQuarry.level3.naive.meanProbes} probes against ${vQuarry.level3.greedy.meanProbes} for the splitter, and the best opening at ${cellName(vQuarry.level3.bestOpening)} leaves ${vQuarry.level3.bestOpeningLeft} candidates against ${vQuarry.level3.centreLeft} from the centre. Probe near a wall early: a quarry pinned against it has fewer places to run.`,
+    ],
+    method: 'npx tsx scripts/measure/quarry.mts: every starting cell on both board sizes, three strategies, no randomness.',
+    script: 'scripts/measure/quarry.mts',
+    guide: { href: '/guides/quarry', label: 'Guide to openings and wall pins' },
+    values: vQuarry,
+  },
+  beatline: {
+    title: 'How much timing spread a full run can absorb',
+    body: [
+      `We drove this game's own chart generator and hit judgement with simulated players. A run has ${vBeat.stages} stages rising from ${vBeat.firstBpm} to ${vBeat.lastBpm} beats per minute, with ${vBeat.notes} notes on the seeded chart we checked. A hit within ${vBeat.perfectMs} milliseconds of the line is Perfect and within ${vBeat.goodMs} is Good. Hitting every note Perfect scores ${n(vBeat.allPerfectScore)}, hitting every note Good, just outside the Perfect window, scores only ${n(vBeat.allGoodScore)}, and skipping a single note in the middle of the run costs ${n(vBeat.skipMidCost)} points because it resets the combo.`,
+      `Over ${vBeat.runs} seeded runs each, a player whose timing wanders by about 35 milliseconds finished ${vBeat.sigma35.winPct}% of runs, with ${vBeat.sigma35.perfectSharePct}% of hits Perfect. At 50 milliseconds the finish rate fell to ${vBeat.sigma50.winPct}%, and at 65 milliseconds to ${vBeat.sigma65.winPct}%, with runs ending around stage ${vBeat.sigma65.avgStage} on average. A few milliseconds of consistency decide whether a run survives, so practise holding a steady pulse instead of reacting late to each note.`,
+    ],
+    method: `npx tsx scripts/measure/beatline.mts: ${vBeat.runs} seeded runs per timing spread (reduced from 1,000), spread as one standard deviation in ms.`,
+    script: 'scripts/measure/beatline.mts',
+    guide: { href: '/guides/beatline', label: 'Guide to windows, combos and lives' },
+    values: vBeat,
+  },
+  'morse-relay': {
+    title: 'How steady your keying has to be at each level',
+    body: [
+      `We fed a modelled keyer into this game's own scoring code: every press and gap has its ideal length times a random spread, on a 100-millisecond base unit. At level 1, with a timing tolerance of ${vMorse.level1Tolerance}, a keyer with 10% spread keyed ${vMorse.level1.s10.cleanWordsPct}% of ${vMorse.words} words with no mistakes, a 20% spread managed ${vMorse.level1.s20.cleanWordsPct}%, and a 30% spread only ${vMorse.level1.s30.cleanWordsPct}%. At level 4 the tolerance tightens to ${vMorse.level4Tolerance}, and the same three keyers managed ${vMorse.level4.s10.cleanWordsPct}%, ${vMorse.level4.s20.cleanWordsPct}% and ${vMorse.level4.s30.cleanWordsPct}%, losing ${vMorse.level4.s30.livesLostPerWord} lives per word at the widest spread.`,
+      `The first press of each word sets the speed for the rest, so we also tested a keyer with perfect timing except for that first press. At level 1 every word in the level's list still went through cleanly when the first press was anywhere from ${vMorse.firstPressLevel1.low} to ${vMorse.firstPressLevel1.high} times its ideal length; at level 6 that range narrowed to ${vMorse.firstPressLevel6.low} to ${vMorse.firstPressLevel6.high}. Get the opening dot or dash right, then hold the whole word at that same speed.`,
+    ],
+    method: `npx tsx scripts/measure/morse-relay.mts: ${vMorse.words} seeded words per level and spread (reduced from 2,000), plus an exact first-press sweep.`,
+    script: 'scripts/measure/morse-relay.mts',
+    guide: { href: '/guides/morse-relay', label: 'Guide to keying speed and gaps' },
+    values: vMorse,
   },
 }
 

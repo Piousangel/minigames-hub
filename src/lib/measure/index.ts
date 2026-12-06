@@ -17,6 +17,11 @@ import { measureWordGuess } from './wordguess'
 import { measureSudoku } from './sudoku'
 import { measureFlow } from './flow'
 import { measureMahjong } from './mahjong'
+import { measureClusters } from './clusters'
+import { measureBisect } from './bisect'
+import { measureQuarry } from './quarry'
+import { measureBeatline } from './beatline'
+import { measureMorseRelay } from './morserelay'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -34,4 +39,9 @@ export const MEASURES: Record<string, () => unknown> = {
   sudoku: measureSudoku,
   flow: measureFlow,
   mahjong: measureMahjong,
+  clusters: measureClusters,
+  bisect: measureBisect,
+  quarry: measureQuarry,
+  beatline: measureBeatline,
+  'morse-relay': measureMorseRelay,
 }
