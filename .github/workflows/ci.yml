@@ -76,6 +76,9 @@ jobs:
       - run: node scripts/checks/auth-off.mjs
       # 게임 페이지 서버 HTML에 'Loading…'·'coming soon'·TODO 0(#489, D-1206-01 ④)
       - run: node scripts/checks/no-placeholder.mjs
+      # 얇은 콘텐츠(#490, D-1206-01 ①②③④): 편집 본문 단어·틀 5-gram·data-measured·placeholder. 미달 관문은 보고(exit 0),
+      # 조건 충족한 날 --strict를 붙여 관문으로 전환(1줄 PR, 기준값 변경 금지). placeholder·게임 0쪽은 지금도 FAIL.
+      - run: node scripts/checks/thin.mjs
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4
