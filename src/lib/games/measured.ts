@@ -4,7 +4,7 @@
  * 스냅숏(measured.snapshot.json, 값 + sha256)으로 저장한 것이고, 본문은 그 값만 끼워 쓴다.
  * - 갱신: `pnpm measure:write [slug…]`(스크립트로만, 손편집 금지 — 해시가 잡는다)
  * - 빠른 대조(pnpm test): measured.test.ts — 본문 values = 스냅숏, 해시 일치
- * - 재측정 대조(pnpm measure:check, CI 별도 잡): src/lib/measure/snapshot.measure.ts — 측정 함수 재실행 = 스냅숏
+ * - 재측정 대조(pnpm measure:check, CI 별도 잡): scripts/measure/check.mts — 측정 함수 재실행 = 스냅숏, 다르면 exit 1
  * 규약: 본문 120~200단어 영어, 원작명·상표명 0, 과장 0. 렌더는 GamePageLayout의 About section 안.
  */
 

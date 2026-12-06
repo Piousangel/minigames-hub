@@ -6,7 +6,7 @@ import { MEASURES } from '@/lib/measure/index'
 import { measuredHash } from '@/lib/measure/hash'
 
 // 빠른 대조(#493 오답 검사 1/2): 본문 수치 = 스냅숏 값, 스냅숏 해시 일치(손편집 금지).
-// 2/2 — 스냅숏 = 측정 스크립트 재실행 출력 — 은 긴 시뮬이라 `pnpm measure:check`(src/lib/measure/snapshot.measure.ts, CI measure-check 잡).
+// 2/2 — 스냅숏 = 측정 스크립트 재실행 출력 — 은 긴 시뮬이라 `pnpm measure:check`(scripts/measure/check.mts 순수 node, CI measure-check 잡).
 const snap = snapshot as Record<string, { script: string; sha256: string; values: unknown }>
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length

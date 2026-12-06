@@ -50,7 +50,8 @@ jobs:
       - run: pnpm test
 
   measure:
-    # 측정 블록 재측정 대조(#493): 측정 함수를 다시 돌려 measured.snapshot.json과 값·해시가 같은지(긴 동기 시뮬이라 vitest 잡과 분리).
+    # 측정 블록 재측정 대조(#493): 측정 함수를 다시 돌려 measured.snapshot.json과 값·해시가 같은지. 긴 동기 시뮬이라 vitest가 아닌
+    # 순수 node 스크립트(scripts/measure/check.mts — vitest 워커 RPC onTaskUpdate 타임아웃 회피).
     name: measure-check
     runs-on: ubuntu-latest
     timeout-minutes: 15
