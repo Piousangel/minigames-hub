@@ -73,10 +73,14 @@ function MeasuredSection({ m }: { m: MeasuredBlock }) {
         <a href={measuredScriptUrl(m)} className="text-accent hover:underline" rel="noopener">
           measurement script
         </a>
-        <span className="text-fg-muted"> · </span>
-        <Link href={m.guide.href} className="text-accent hover:underline">
-          {m.guide.label}
-        </Link>
+        {m.guide && (
+          <>
+            <span className="text-fg-muted"> · </span>
+            <Link href={m.guide.href} className="text-accent hover:underline">
+              {m.guide.label}
+            </Link>
+          </>
+        )}
       </p>
     </section>
   )
