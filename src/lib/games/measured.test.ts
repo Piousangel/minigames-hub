@@ -11,7 +11,7 @@ const snap = snapshot as Record<string, { script: string; sha256: string; values
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 // 원작명·상표명(블록 본문 금지)
-const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|hasbro|nintendo|microsoft)\b/i
+const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|lights out|hasbro|nintendo|microsoft)\b/i
 
 describe('MEASURED 측정 블록', () => {
   it('블록·스냅숏·측정 레지스트리 slug가 같고 레지스트리 게임이다', () => {

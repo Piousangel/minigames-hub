@@ -49,6 +49,11 @@ const vBisect = S['bisect'].values
 const vQuarry = S['quarry'].values
 const vBeat = S['beatline'].values
 const vMorse = S['morse-relay'].values
+const vReactor = S['reactor'].values
+const vTtt = S['tic-tac-toe'].values
+const vLights = S['lights-out'].values
+const vMem = S['memory-game'].values
+const vHang = S['hangman'].values
 const cellName = (rc: string) => {
   const [r, c] = rc.split(',').map(Number)
   return `row ${r + 1}, column ${c + 1}`
@@ -273,6 +278,57 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     script: 'scripts/measure/morse-relay.mts',
     guide: { href: '/guides/morse-relay', label: 'Guide to keying speed and gaps' },
     values: vMorse,
+  },
+  reactor: {
+    title: `Time to the first Reboot under three buying habits`,
+    body: [
+      `We ran this game's own production, tapping and purchase code in 100-millisecond steps, with no randomness, to see how long a fresh save takes to earn the ${n(vReactor.threshold)} lifetime charge that unlocks the first Reboot. Tapping three times a second throughout, buying whichever module is cheapest took ${vReactor.cheapestMin} minutes. Buying the module with the lowest price per unit of output, and waiting for it, took ${vReactor.paybackMin} minutes and ended at ${vReactor.paybackEndRate} charge per second against ${vReactor.cheapestEndRate}. Buying only the first module took ${(vReactor.capOnlyMin / 60).toFixed(1)} hours.`,
+      `Buying well matters more than tapping: with the price-per-output habit, tapping only until the first purchase and then leaving the game idle still reached the threshold in ${vReactor.paybackIdleMin} minutes. After one Reboot, the cheapest-first and price-per-output habits needed ${vReactor.secondRunCheapestMin} and ${vReactor.secondRunPaybackMin} minutes to earn another ${n(vReactor.threshold)}. At base output, the first level of each of the ${vReactor.modules} modules pays for itself in ${vReactor.firstLevelPaybackSec[0]} to ${vReactor.firstLevelPaybackSec[vReactor.firstLevelPaybackSec.length - 1]} seconds. Before each purchase, compare price divided by output rather than price alone.`,
+    ],
+    method: 'npx tsx scripts/measure/reactor.mts: the game engine stepped every 100 ms per buying habit and tap rate, no randomness.',
+    script: 'scripts/measure/reactor.mts',
+    guide: { href: '/guides/reactor', label: 'Guide to module payback and Reboots' },
+    values: vReactor,
+  },
+  'tic-tac-toe': {
+    title: `All ${n(vTtt.allGames)} possible games, and how each computer level plays`,
+    body: [
+      `We enumerated every possible game on this board with the page's own move rules: ${n(vTtt.allGames)} distinct games, of which X wins ${n(vTtt.xWins)}, O wins ${n(vTtt.oWins)} and ${n(vTtt.draws)} end in a draw. That count only shows that X has more ways to complete a line; it does not mean the first player wins with good play. We then played ${n(vTtt.randomVsEasy.games)} seeded games as X against each computer level. Moving at random, X beat Easy in ${vTtt.randomVsEasy.winPct}% of games, lost ${vTtt.randomVsEasy.lossPct}% and drew ${vTtt.randomVsEasy.drawPct}%.`,
+      `Against Hard the same random X won ${vTtt.randomVsHard.winPct}% of games, losing ${vTtt.randomVsHard.lossPct}% and drawing ${vTtt.randomVsHard.drawPct}%. Playing the best move every turn, X beat Easy in ${vTtt.bestVsEasy.winPct}% of games and drew ${vTtt.bestVsEasy.drawPct}%, while against Hard the game was a draw, because Hard also plays the best move. A loss against Hard therefore always comes from a mistake on your side, and the realistic goal there is a draw. Against Easy, take the centre or a corner and look for a move that creates two threats at once.`,
+    ],
+    method: `npx tsx scripts/measure/tic-tac-toe.mts: every game enumerated, plus ${n(vTtt.randomVsEasy.games)} seeded games per matchup through the game engine (best play against Hard is fixed, so one game).`,
+    script: 'scripts/measure/tic-tac-toe.mts',
+    values: vTtt,
+  },
+  'lights-out': {
+    title: `${n(vLights.boards)} boards solved exactly: how short the answer really is`,
+    body: [
+      `Each new board is made by pressing ${vLights.scramblePresses} random squares on a dark 5×5 grid, so every board can be solved. We generated ${n(vLights.boards)} seeded boards with this game's own code and found every solution by trying all 32 top-row patterns and then chasing lights downward, which is exact on this size. Each board had exactly ${vLights.solutionsPerBoard} solutions. Boards start with ${vLights.meanLit} lights on average, and the shortest solution took ${vLights.meanMinPresses} presses on average, ${vLights.commonMinPresses} most often and never more than ${vLights.maxMinPresses}.`,
+      `Because pressing a square twice cancels out, ${vLights.underScramblePct}% of boards could be cleared in fewer presses than were used to scramble them. Chasing alone is not enough: pressing the square below every lit square, row by row from the top, cleared only ${vLights.chaseAlonePct}% of boards outright. On the rest, the pattern left in the bottom row tells you which top-row squares to press before chasing again. If a board is taking more than ${vLights.maxMinPresses} presses, a shorter route exists.`,
+    ],
+    method: `npx tsx scripts/measure/lights-out.mts: ${n(vLights.boards)} seeded boards from the game's generator, every solution found exactly.`,
+    script: 'scripts/measure/lights-out.mts',
+    values: vLights,
+  },
+  'memory-game': {
+    title: 'Three players, three memories: what it costs to forget',
+    body: [
+      `We dealt ${n(vMem.games)} seeded games of this ${vMem.perfectMoves * 2}-card grid with the page's own shuffle and matching code, played by three automatic players that differ only in memory. A perfect game takes ${vMem.perfectMoves} moves. A player who remembers every card it has seen, and always turns over an unseen card first, finished in ${vMem.perfect.mean} moves on average (median ${vMem.perfect.median}, never worse than ${vMem.perfect.worst}), and ${vMem.perfect.under14Pct}% of its games came in under 14 moves.`,
+      `A player who remembers only the last four cards it saw needed ${vMem.recent4.mean} moves on average and got under 14 in just ${vMem.recent4.under14Pct}% of games. With no memory at all, turning over two unseen cards at a time without recalling anything, the average rose to ${vMem.none.mean} moves and the worst game took ${vMem.none.worst}. Most of the gap comes from remembering positions rather than from luck, so name each card and its place as it is shown, and reveal an unseen card before guessing at a half-remembered one.`,
+    ],
+    method: `npx tsx scripts/measure/memory-game.mts: ${n(vMem.games)} seeded deals per player through the game engine.`,
+    script: 'scripts/measure/memory-game.mts',
+    values: vMem,
+  },
+  hangman: {
+    title: `Every word in the list played out: ${vHang.words} games, three guessers`,
+    body: [
+      `We played every one of the ${vHang.words} words in this game's list to the end with its own guessing rules and ${vHang.maxMisses} allowed misses, so these figures are exact. Words run from ${vHang.minLen} to ${vHang.maxLen} letters across ${vHang.categories} categories. Calling letters in a fixed order of common English usage (E, T, A, O, I, N and so on) solved only ${vHang.frequency.winPct}% of words and averaged ${vHang.frequency.meanMisses} misses, because that order ignores everything the board has already revealed.`,
+      `Using the board changes everything. A player who keeps track of which listed words still fit the revealed letters and the misses so far, and calls the letter found in the most of them, solved ${vHang.candidates.winPct}% of words with ${vHang.candidates.meanMisses} misses on average. Narrowing the list by the category hint as well cut that to ${vHang.category.meanMisses} misses per word. Read the hint and the word length first, think of words that fit both, and call the letter most of them share.`,
+    ],
+    method: 'npx tsx scripts/measure/hangman.mts: every word in the list played to the end by three guessers, no randomness.',
+    script: 'scripts/measure/hangman.mts',
+    values: vHang,
   },
 }
 
