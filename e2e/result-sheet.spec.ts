@@ -55,11 +55,14 @@ test.describe('결과 시트(R5)', () => {
   })
 
   test('도토리: 데일리 4종 오늘 판을 다 한 사람은 Next가 예전 그대로(?ref=next, 오늘 판 아님) (#392)', async ({ page }) => {
+    // 고정 시계(E2E_NOW로 바꿀 수 있음): 12-05부터 Sprout Sums도 후보라 '다 한 사람'에 Sprout 완료 기록을 넣는다.
+    await page.clock.setFixedTime(new Date(process.env.E2E_NOW ?? '2026-12-07T12:00:00Z'))
     await page.addInitScript(() => {
       const d = new Date().toISOString().slice(0, 10)
       localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
       localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
       localStorage.setItem(`garden:done:${d}:plop-landing`, JSON.stringify({ slug: 'plop-landing', day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
+      localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
     })
     await finishAcorn(page)
     const next = page.getByTestId('daily-result-sheet').getByTestId('sheet-next-game')
