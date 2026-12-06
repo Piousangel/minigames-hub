@@ -416,5 +416,186 @@
     }
    }
   }
+ },
+ "clusters": {
+  "script": "scripts/measure/clusters.mts",
+  "sha256": "12d29154b3cfbc010116508b432cc5be887b01c2f31c61848d8f601de539a3bd",
+  "values": {
+   "groups": 44,
+   "perTier": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "combos": 14641,
+   "boards": 20000,
+   "onePerTierPct": "100.00",
+   "days": 365,
+   "repeatYesterdayPct": "34.6",
+   "repeatWeekPct": "96.1",
+   "groupsUsed": 44,
+   "appearMin": 19,
+   "appearMedian": 33,
+   "appearMax": 45,
+   "firstGuesses": 1820,
+   "firstCorrect": 4,
+   "firstOneAwayPct": "10.5"
+  }
+ },
+ "bisect": {
+  "script": "scripts/measure/bisect.mts",
+  "sha256": "23eed5f69b60e621fd5a0e3cf1a8a34e0d984a8b821bcc4aebc5c299d22c4cc3",
+  "values": {
+   "intervals": 151,
+   "minSec": "0.5",
+   "maxSec": "3.0",
+   "bestHitSec": "0.90",
+   "bestHitPct": "68.2",
+   "bestPtsSec": "1.05",
+   "bestPts": "30.2",
+   "halfSecondHitPct": "38.4",
+   "runs": 2000,
+   "steadyAtBest": {
+    "meanScore": 298,
+    "meanRounds": "7.54"
+   },
+   "noisy10AtBest": {
+    "meanScore": 286,
+    "meanRounds": "7.40"
+   },
+   "noisy10AtHalfSecond": {
+    "meanScore": 93,
+    "meanRounds": "4.84"
+   }
+  }
+ },
+ "quarry": {
+  "script": "scripts/measure/quarry.mts",
+  "sha256": "9990f44122f724a0cc65b35d0361c7b5cffeb784cfbb910e64ece7bbd4325655",
+  "values": {
+   "level1": {
+    "size": 5,
+    "par": 5,
+    "budget": 8,
+    "naive": {
+     "lost": 0,
+     "meanProbes": "3.56",
+     "threeStarPct": "44.0"
+    },
+    "greedy": {
+     "lost": 0,
+     "meanProbes": "2.96",
+     "threeStarPct": "80.0"
+    },
+    "optimal": {
+     "lost": 0,
+     "meanProbes": "2.96",
+     "threeStarPct": "80.0"
+    },
+    "centreLeft": "12.80",
+    "bestOpening": "0,1",
+    "bestOpeningLeft": "6.00"
+   },
+   "level3": {
+    "size": 7,
+    "par": 7,
+    "budget": 10,
+    "naive": {
+     "lost": 0,
+     "meanProbes": "3.61",
+     "threeStarPct": "100.0"
+    },
+    "greedy": {
+     "lost": 0,
+     "meanProbes": "3.04",
+     "threeStarPct": "100.0"
+    },
+    "optimal": {
+     "lost": 0,
+     "meanProbes": "3.02",
+     "threeStarPct": "100.0"
+    },
+    "centreLeft": "18.29",
+    "bestOpening": "0,2",
+    "bestOpeningLeft": "8.29"
+   }
+  }
+ },
+ "beatline": {
+  "script": "scripts/measure/beatline.mts",
+  "sha256": "4b63ac52419666eb846c8da059dc517ace872f8b19bad8b1f8542de734b71f99",
+  "values": {
+   "perfectMs": 50,
+   "goodMs": 120,
+   "stages": 5,
+   "firstBpm": 96,
+   "lastBpm": 144,
+   "notes": 140,
+   "allPerfectScore": 188000,
+   "allGoodScore": 68000,
+   "skipMidCost": 32000,
+   "runs": 300,
+   "sigma35": {
+    "winPct": "99.7",
+    "avgStage": "4.99",
+    "perfectSharePct": "88.8"
+   },
+   "sigma50": {
+    "winPct": "54.0",
+    "avgStage": "4.30",
+    "perfectSharePct": "73.9"
+   },
+   "sigma65": {
+    "winPct": "0.0",
+    "avgStage": "2.24",
+    "perfectSharePct": "63.5"
+   }
+  }
+ },
+ "morse-relay": {
+  "script": "scripts/measure/morse-relay.mts",
+  "sha256": "6f9dd891d6f3b131c3e8ae1f9552aa0abc297096d461884c07105ac06b6ed6b9",
+  "values": {
+   "words": 500,
+   "level1Tolerance": "0.55",
+   "level4Tolerance": "0.31",
+   "level1": {
+    "s10": {
+     "cleanWordsPct": "99.6",
+     "livesLostPerWord": "0.00"
+    },
+    "s20": {
+     "cleanWordsPct": "63.2",
+     "livesLostPerWord": "0.35"
+    },
+    "s30": {
+     "cleanWordsPct": "33.6",
+     "livesLostPerWord": "0.73"
+    }
+   },
+   "level4": {
+    "s10": {
+     "cleanWordsPct": "95.8",
+     "livesLostPerWord": "0.02"
+    },
+    "s20": {
+     "cleanWordsPct": "31.0",
+     "livesLostPerWord": "0.97"
+    },
+    "s30": {
+     "cleanWordsPct": "4.8",
+     "livesLostPerWord": "2.40"
+    }
+   },
+   "firstPressLevel1": {
+    "low": "0.65",
+    "high": "1.49"
+   },
+   "firstPressLevel6": {
+    "low": "0.87",
+    "high": "1.17"
+   }
+  }
  }
 }
