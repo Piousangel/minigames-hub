@@ -1105,7 +1105,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Space Shooter Online — Free Arcade Shooter',
     h1: 'Space Shooter',
     metaDescription:
-      'Play Space Shooter online for free — a Space Invaders-style arcade game. Blast waves of descending aliens, dodge their fire, and chase a high score. No download, on mobile.',
+      'Play Space Shooter online for free — a classic fixed-screen alien shooter. Blast waves of descending aliens, dodge their fire, and chase a high score. No download, on mobile.',
     shortDescription: 'Blast the alien waves.',
     howToPlay: [
       'Move your ship with the arrow keys or by dragging with the mouse or your finger.',
@@ -1149,7 +1149,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do I score?', a: 'Every successful drop adds one to your height. The higher your tower, the better your score.' },
-      { q: 'What is a perfect drop?', a: 'Dropping a block almost exactly over the one below keeps its full width (and can even regain a little), plus a combo bonus.' },
+      { q: 'What is a perfect drop?', a: 'Dropping a block almost exactly over the one below keeps its full width (and can even regain a little), and back-to-back perfect drops show a PERFECT ×N streak tag.' },
       { q: 'What happens if I miss the tower completely?', a: "The run ends immediately — dropping a block with zero overlap on the tower below doesn't slice it, it ends the game." },
     ],
   },
