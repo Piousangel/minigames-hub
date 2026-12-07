@@ -10,7 +10,8 @@ import { canonLines, decodeLine } from './canon'
 import { DAILY_ATTEMPTS, attemptScore } from './daily'
 import { simulate } from './engine'
 import { ZONE_SLACK, maxLinesOf, minLinesOf, segmentInServerZone } from './multiline'
-import { SLIME_STAGES, STAGE_HINTS } from './stages'
+import { LEGACY_V2_PLAN, planForDay } from './plan'
+import { STAGE_HINTS } from './stages'
 import { polyLength } from './strokePipeline'
 import { BOARD_H, BOARD_W, CONST, type Outcome, type Pt, type Stage } from './types'
 
@@ -46,8 +47,29 @@ export function dayAcceptable(day: string, nowMs: number, graceMs = 30 * 60_000)
   return nowMs >= start - 14 * H && nowMs < start + 24 * H + 12 * H + graceMs
 }
 
-/** 그날의 스테이지 순서. 지금은 고정 풀(일일 = 전 스테이지 순차 해금). v3 슬롯제가 오면 날짜로 계산한다(클라와 같은 함수). */
-export const planForDay = (_day: string): Stage[] => SLIME_STAGES
+/** 그날의 스테이지 순서 — 날짜 분기 틀은 plan.ts(#382). 예전 import 경로를 위해 다시 내보낸다. */
+export { planForDay }
+
+/**
+ * 제출 본문이 어느 판을 보고 그었는가(#382).
+ * - v:3: `ids`(제출한 칸 수만큼의 스테이지 id)가 그날 판 앞부분과 하나라도 다르면 거부('stale plan') — 교체일 전후에 연 탭이 다른 판의 선을 보내는 경우.
+ * - v:2: 분기 틀 이전 번들(항상 기존 풀을 그렸다). 그날 판이 기존 판과 같을 때만 `LEGACY_V2_PLAN`으로 재생하고, 교체 칸이 있는 날은 거부('stale client').
+ * - 그 밖의 v: 거부. `dayPlan`은 테스트가 가짜 교체 표를 넣는 자리.
+ */
+export function planForSubmit(v: unknown, day: string, ids: unknown, stagesRaw: unknown, dayPlan: (day: string) => Stage[] = planForDay): { ok: true; plan: Stage[] } | { ok: false; error: string } {
+  if (v === 2) {
+    // 옛 번들은 기존 판만 그린다 → 그날 판이 기존 판과 같을 때만 받는다. 교체 칸이 있는 날 v:2로 낮춰 ids 검사를 우회하지 못하게(#442 리뷰 ①).
+    // 비용: 교체 전 번들을 새로고침 없이 교체일까지 열어 둔 탭의 제출만 400(새로고침하면 회복).
+    const p = dayPlan(day)
+    return p.length === LEGACY_V2_PLAN.length && p.every((s, i) => s.id === LEGACY_V2_PLAN[i].id) ? { ok: true, plan: LEGACY_V2_PLAN } : { ok: false, error: 'stale client' }
+  }
+  if (v !== 3) return { ok: false, error: 'bad version' }
+  const plan = dayPlan(day)
+  const n = Array.isArray(stagesRaw) ? stagesRaw.length : -1
+  if (!Array.isArray(ids) || ids.length !== n || n > plan.length) return { ok: false, error: 'bad ids' }
+  for (let i = 0; i < n; i++) if (ids[i] !== plan[i].id) return { ok: false, error: `stale plan @${i + 1}` }
+  return { ok: true, plan }
+}
 
 function segDist2(a: Pt, b: Pt, c: Pt): number {
   const dx = b.x - a.x
@@ -86,8 +108,7 @@ const hintShown = (prev: VerifiedAttempt[], stage: Stage): boolean =>
  * 하루 제출 검증. `stages[i]` = i번째 스테이지의 시도 목록(그린 순서). 클라가 보낸 점수·별·hint 플래그는 쓰지 않는다
  * (hint는 앞 시도 결과로 서버가 계산한다 — 플래그를 거짓으로 보내 별 상한을 피하는 것 방지).
  */
-export function verifyDay(day: string, stagesRaw: unknown): VerifyResult {
-  const plan = planForDay(day)
+export function verifyDay(day: string, stagesRaw: unknown, plan: Stage[] = planForDay(day)): VerifyResult {
   if (!Array.isArray(stagesRaw) || stagesRaw.length > plan.length) return { ok: false, error: 'bad stages' }
   const out: VerifiedAttempt[][] = []
   let total = 0

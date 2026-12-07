@@ -1,0 +1,335 @@
+/**
+ * 게임 페이지 측정 블록(`<section data-measured>`, #493 · D-1206-01 조건 ②).
+ * 수치는 그 게임 엔진을 실제로 돌린 결정적 측정(src/lib/measure/*, 래퍼 scripts/measure/<slug>.mts)의 출력을
+ * 스냅숏(measured.snapshot.json, 값 + sha256)으로 저장한 것이고, 본문은 그 값만 끼워 쓴다.
+ * - 갱신: `pnpm measure:write [slug…]`(스크립트로만, 손편집 금지 — 해시가 잡는다)
+ * - 빠른 대조(pnpm test): measured.test.ts — 본문 values = 스냅숏, 해시 일치
+ * - 재측정 대조(pnpm measure:check, CI 별도 잡): scripts/measure/check.mts — 측정 함수 재실행 = 스냅숏, 다르면 exit 1
+ * 규약: 본문 120~200단어 영어, 원작명·상표명 0, 과장 0. 렌더는 GamePageLayout의 About section 안.
+ */
+
+import snapshot from './measured.snapshot.json'
+
+export interface MeasuredBlock {
+  /** 블록 소제목(h3) */
+  title: string
+  /** 측정 결과 문단(영어) */
+  body: string[]
+  /** 측정 방법 한 줄 — `[data-method]`로 렌더, 재현 명령을 담는다 */
+  method: string
+  /** 측정 스크립트 경로(저장소 기준) */
+  script: string
+  /** 같은 수치를 다룬 공략(있을 때) */
+  guide?: { href: string; label: string }
+  /** 측정 스크립트 출력 그대로(테스트가 대조) */
+  values: unknown
+}
+
+const REPO_BLOB = 'https://github.com/Piousangel/minigames-hub/blob/main/'
+
+// 수치는 스냅숏에서만 읽는다 — 스냅숏은 `pnpm measure:write`(측정 스크립트)로만 쓰고 `pnpm measure:check`가 재측정으로 대조한다.
+const S = snapshot
+const v2048 = S['2048'].values
+const vTetris = S['tetris'].values
+const vUnblock = S['unblock'].values
+const vMines = S['minesweeper'].values
+const vYacht = S['yahtzee'].values
+const vSnake = S['snake'].values
+const vReversi = S['reversi'].values
+const vPlop = S['plop-landing'].values
+const vFence = S['fence-garden'].values
+const vSprout = S['sprout-sums'].values
+const vFleet = S['battleship'].values
+const vWord = S['word-guess'].values
+const vSudoku = S['sudoku'].values
+const vFlow = S['flow'].values
+const vMahjong = S['mahjong'].values
+const vClusters = S['clusters'].values
+const vBisect = S['bisect'].values
+const vQuarry = S['quarry'].values
+const vBeat = S['beatline'].values
+const vMorse = S['morse-relay'].values
+const vReactor = S['reactor'].values
+const vTtt = S['tic-tac-toe'].values
+const vLights = S['lights-out'].values
+const vMem = S['memory-game'].values
+const vHang = S['hangman'].values
+const cellName = (rc: string) => {
+  const [r, c] = rc.split(',').map(Number)
+  return `row ${r + 1}, column ${c + 1}`
+}
+
+const n = (x: number) => x.toLocaleString('en-US')
+
+export const MEASURED: Record<string, MeasuredBlock> = {
+  '2048': {
+    title: `What ${n(v2048.games)} simulated games per strategy show`,
+    body: [
+      `We ran ${n(v2048.games)} seeded games of this exact board for each of three fixed move rules, using the same tile-spawn code the page runs. Pressing a legal direction at random averaged ${n(v2048.random.meanScore)} points over ${v2048.random.meanMoves} moves, and only ${v2048.random.reach256}% of those games ever built a 256 tile. A strict corner rule (down first, then left, then right, and up only when nothing else moves) more than doubled that to ${n(v2048.corner.meanScore)} points, with ${v2048.corner.reach256}% of games reaching 256 and ${v2048.corner.reach512}% reaching 512.`,
+      `Adding one move of lookahead, which scores each resulting board by a snake-shaped weighting toward the bottom-left corner plus a bonus for empty squares, lifted the average to ${n(v2048.snake.meanScore)} points (median ${n(v2048.snake.medianScore)}) and the 512 rate to ${v2048.snake.reach512}%. Even so, only ${v2048.snake.reach1024}% of those games touched 1024, and ${v2048.snake.reach2048}% reached the 2048 tile. Corner discipline is the cheapest large gain, but the title tile needs deeper planning than any single-step rule provides.`,
+    ],
+    method: `npx tsx scripts/measure/2048.mts: ${n(v2048.games)} games per rule, seeds 1000 to 1999, real game engine.`,
+    script: 'scripts/measure/2048.mts',
+    guide: { href: '/guides/2048', label: 'Strategy guide with deeper lookahead tests' },
+    values: v2048,
+  },
+  tetris: {
+    title: 'Measured from the engine: piece order, speed and scoring',
+    body: [
+      `We measured the piece sequence and speed curve straight from this game's engine. Over ${n(vTetris.spawns)} pieces dropped in one seeded session, the long four-cell bar never stayed away for more than ${vTetris.maxIGap} pieces in a row, and on average ${vTetris.meanIGap} other pieces fell between two bars. That ceiling comes from how the engine deals shapes: all seven appear once per shuffled set, so a long wait is always followed by a bar soon after. The S and Z shapes never arrived more than ${vTetris.maxSZRun} times in a row.`,
+      `Speed changes the game more than luck does. A piece takes ${vTetris.fallSecLevel1} seconds to fall 19 rows at level 1, ${vTetris.fallSecLevel5} seconds at level 5 and ${vTetris.fallSecLevel10} seconds at level 10. Scoring rewards patience: at level 1 a single line pays ${vTetris.singleL1} points, while four lines at once pay ${n(vTetris.fourLineL1)}, which is ${vTetris.fourLineL1 / (4 * vTetris.singleL1)} times as much as four separate singles. Keeping one column open for the bar is worth it early, while the stack is low and the fall is slow.`,
+    ],
+    method: `npx tsx scripts/measure/tetris.mts: ${n(vTetris.spawns)} spawns from seed 20261009, plus speed and score read from the engine.`,
+    script: 'scripts/measure/tetris.mts',
+    guide: { href: '/guides/tetris', label: 'Guide to the piece order, speed curve and scoring' },
+    values: vTetris,
+  },
+  unblock: {
+    title: `Every reachable position in all ${vUnblock.levels} levels, counted`,
+    body: [
+      `We solved each of the ${vUnblock.levels} levels in this game by exploring every position its board can reach, using the same slide rules as the page, where one move means one block pushed any distance. Together the levels hold ${n(vUnblock.totalPositions)} distinct reachable positions, and the largest single level has ${n(vUnblock.maxPositions)}. Shortest solutions run from ${vUnblock.parMin} moves to ${vUnblock.parMax}, with a median of ${vUnblock.parMedian}, and ${vUnblock.parMatchesPinned} of ${vUnblock.levels} match the par shown in the game.`,
+      `Opening choices are narrower than they look. Across all levels there are ${vUnblock.openingMoves} legal first moves, but only ${vUnblock.optimalOpeningMoves} of them (${vUnblock.optimalOpeningPct}%) keep a shortest solution available, and on ${vUnblock.singleOptimalOpeningLevels} levels exactly one first move does. Wandering is costly too: the farthest reachable position sits ${vUnblock.worstDistance} moves from a solved board, so a scrambled position can need more work than the level's par. When a level stalls, ask which blocks actually cross the bee's row before sliding pieces just to see what opens up.`,
+    ],
+    method: `npx tsx scripts/measure/unblock.mts: full search of all ${vUnblock.levels} levels with the game's own slide rules, no randomness.`,
+    script: 'scripts/measure/unblock.mts',
+    guide: { href: '/guides/unblock', label: 'Guide to par, openings and all 35 levels' },
+    values: vUnblock,
+  },
+  minesweeper: {
+    title: `How often logic alone clears this board: ${n(vMines.boardsPerStart)} boards per start`,
+    body: [
+      `We played ${n(vMines.boardsPerStart)} seeded boards per opening square on this exact ${vMines.size}×${vMines.size} grid with ${vMines.mines} mines. Our test player works out the exact mine probability of every hidden square from the visible numbers and the total mine count, opens only squares that are certainly safe, and guesses the lowest-risk square only when nothing is certain. Opening in a corner, the first click uncovered an open area ${vMines.corner.firstClickOpensPct}% of the time, and ${vMines.corner.noGuessPct}% of boards were cleared without a single guess.`,
+      `Opening in the centre, those figures fell to ${vMines.center.firstClickOpensPct}% and ${vMines.center.noGuessPct}%, because a centre square has eight neighbours that must all be clear before the board opens up. Even with exact logic the win rate was ${vMines.corner.winPct}% from the corner and ${vMines.center.winPct}% from the centre, and when a guess could not be avoided the player still won ${vMines.corner.winWhenGuessPct}% of those boards from the corner. Start in a corner, and when you are stuck, compare probabilities instead of picking the square that merely feels safe.`,
+    ],
+    method: `npx tsx scripts/measure/minesweeper.mts: ${n(vMines.boardsPerStart)} seeded boards from the corner and from the centre, real game engine.`,
+    script: 'scripts/measure/minesweeper.mts',
+    guide: { href: '/guides/minesweeper', label: 'Guide to first clicks and forced guesses' },
+    values: vMines,
+  },
+  yahtzee: {
+    title: `Three bots, ${n(vYacht.games)} games each: where the points come from`,
+    body: [
+      `We played ${n(vYacht.games)} seeded games of this exact scorecard with three fixed bots, each using the same dice code as the page. A bot that rolls once and takes whichever box scores most averaged ${vYacht.oneRoll.mean} points and earned the upper-section bonus in ${vYacht.oneRoll.upperBonusPct}% of games. Spending every reroll on the most common face raised the average to ${vYacht.chaseKind.mean} and filled the five-of-a-kind box in ${vYacht.chaseKind.fiveKindPct}% of games, yet only ${vYacht.chaseKind.over200Pct}% of those games reached 200.`,
+      `A situational bot, which chases straights while those boxes are open and compares each box against a typical value before scoring it, averaged ${vYacht.situational.mean} with a median of ${vYacht.situational.median}, and ${vYacht.situational.over200Pct}% of its games reached 200 or more. It scored five of a kind less often than the chaser (${vYacht.situational.fiveKindPct}%), so that box is not where most points come from. The upper bonus stayed rare for all three bots, ${vYacht.situational.upperBonusPct}% at most, which leaves room for a player who plans the top section on purpose.`,
+    ],
+    method: `npx tsx scripts/measure/yahtzee.mts: ${n(vYacht.games)} games per bot, engine seeds 20261009 upward, real game engine.`,
+    script: 'scripts/measure/yahtzee.mts',
+    guide: { href: '/guides/yahtzee-300000-games-three-strategies', label: 'Full write-up of the three-bot experiment' },
+    values: vYacht,
+  },
+  snake: {
+    title: 'Two autopilots, one extra check: what keeps a snake alive',
+    body: [
+      `We let two simple autopilots play this exact ${vSnake.grid}×${vSnake.grid} board, using the page's own movement and food code. The first chases the food along the shortest route and only refuses a square that would end the game on the spot. Over ${vSnake.chaseGames} seeded games it averaged ${vSnake.chase.meanScore} points (median ${vSnake.chase.medianScore}, best ${vSnake.chase.maxScore}) and passed 50 in ${vSnake.chase.over50Pct}% of games.`,
+      `The second autopilot is identical except for one check: before each turn it counts the empty squares it could still reach from the new head and rejects any turn that leaves fewer squares than the snake is long. Over ${vSnake.spaceGames} seeded games that single check lifted the average to ${vSnake.space.meanScore} points (median ${vSnake.space.medianScore}, best ${vSnake.space.maxScore}), and ${vSnake.space.over50Pct}% of its games passed 50. Its runs lasted ${n(vSnake.space.meanTicks)} moves on average against ${vSnake.chase.meanTicks} for the plain chaser. Before turning toward the food, look at how much open space you are leaving behind; in these runs that habit was worth about three times the score.`,
+    ],
+    method: `npx tsx scripts/measure/snake.mts: ${vSnake.chaseGames} games for the chaser and ${vSnake.spaceGames} for the space check (fewer, because its games run long), seeds from 1.`,
+    script: 'scripts/measure/snake.mts',
+    values: vSnake,
+  },
+  reversi: {
+    title: 'The computer against itself: corners decide most games',
+    body: [
+      `We set the computer's two levels against each other through this page's own move code. Across ${vReversi.mixedGames} games with colours alternated, the stronger level, which searches three moves ahead and weights corners heavily, won ${vReversi.hardWinPct}% and finished ahead by ${vReversi.hardMeanMargin} discs on average, holding ${vReversi.hardMeanCorners} of the four corners per game.`,
+      `We then played ${n(vReversi.easyGames)} games of the lighter level, which picks any legal move, against itself. The side that moves first won ${vReversi.easyDarkWinPct}% of those games and ${vReversi.easyTiePct}% ended level, so moving first gives no clear edge. Games averaged ${vReversi.easyMeanMoves} moves before neither side could play. Corners stood out: when one side ended with more corners than the other, that side won ${vReversi.cornerLeadWinPct}% of the time. A corner disc can never be flipped, so it anchors whole edges. Against either level, accept a smaller disc count early if it keeps the squares next to an empty corner free, and take a corner whenever one is offered.`,
+    ],
+    method: `npx tsx scripts/measure/reversi.mts: ${vReversi.mixedGames} games between the two levels (a small sample, since the stronger level searches every move) and ${n(vReversi.easyGames)} games of the lighter level, seeds from 7.`,
+    script: 'scripts/measure/reversi.mts',
+    values: vReversi,
+  },
+  'plop-landing': {
+    title: 'How far a steady hand gets you: three simulated players',
+    body: [
+      `We ran ${vPlop.games} seeded games per bot through this game's own jump, wind and island code. Each bot knows the right moment to release the gauge but misses it by a steady timing error. With an error of about 20 milliseconds, close to a very practised player, the median run reached ${vPlop.jitter20.medianIslands} islands, one run in ten stopped by island ${vPlop.jitter20.p10}, and a median run lasted ${vPlop.jitter20.medianSec} seconds.`,
+      `Doubling the error to 40 milliseconds, roughly an average player, cut the median to ${vPlop.jitter40.medianIslands} islands. An 80-millisecond error, closer to a casual first try, cut it to ${vPlop.jitter80.medianIslands}, with a median run of ${vPlop.jitter80.medianSec} seconds. Perfect landings next to the flower stayed between ${vPlop.jitter80.perfectPct}% and ${vPlop.jitter40.perfectPct}% of all landings for every bot, so a larger timing error showed up as more missed jumps rather than fewer flower landings. All three bots passed the first five islands in ${vPlop.jitter80.reach5Pct}% of runs. Practise one steady release rhythm: consistency moved the result far more than any single lucky landing.`,
+    ],
+    method: `npx tsx scripts/measure/plop-landing.mts: ${vPlop.games} games per bot with 20, 40 and 80 ms timing error, runs capped at 80 islands.`,
+    script: 'scripts/measure/plop-landing.mts',
+    values: vPlop,
+  },
+  'fence-garden': {
+    title: `All ${vFence.gardens} gardens, solved and tested by two automatic players`,
+    body: [
+      `We checked all ${vFence.gardens} gardens in this set with the game's own solver and two automatic players. The solver confirms that every garden needs ${vFence.minTurnsLow} or ${vFence.minTurnsHigh} turns at minimum, matching the turn counts shown in the game for ${vFence.pinnedMinMatches} of ${vFence.gardens}, and each garden allows two spare turns beyond that.`,
+      `A player that hops and fences at random, while never cutting a flower off from Mallang, fenced a garden in only ${vFence.randomMeanPct}% of ${vFence.trials} tries on average, never above ${vFence.randomMaxPct}% on any garden, and stayed under 5% on ${vFence.gardensRandomUnder5} of ${vFence.gardens}. A greedier player that looks one move ahead and closes the most open sides around burrs in Mallang's patch did better, at ${vFence.greedyMeanPct}% on average, but even its best garden came in at ${vFence.greedyMaxPct}%. Closing the nearest gap is not a plan here. Before you hop, trace the path each burr could take into Mallang's patch, then decide which side has to close last and work backwards from it.`,
+    ],
+    method: `npx tsx scripts/measure/fence-garden.mts: solver on all ${vFence.gardens} gardens, ${vFence.trials} tries per garden for each automatic player, seeds from 11.`,
+    script: 'scripts/measure/fence-garden.mts',
+    guide: { href: '/guides/fence-garden', label: 'Guide to solving from the last fence' },
+    values: vFence,
+  },
+  'sprout-sums': {
+    title: `Every board in the ${vSprout.poolSize}-day pool, worked out exactly`,
+    body: [
+      `We worked through all ${vSprout.poolSize} boards in this game's daily pool with its own solver, so these figures are exact rather than sampled. Each bed has ${vSprout.vines} possible vines of three touching pots. Guessing blindly with three leaves to spare, the chance of finding every vine is ${vSprout.k2.randomClearPct}% on a two-vine day, ${vSprout.k3.randomClearPct}% on a three-vine day and ${vSprout.k4.randomClearPct}% on a four-vine day.`,
+      `Tapping vines in a fixed order without doing the sums cleared ${vSprout.k2.blindTapPct}% of boards on every day type, so the leaves do their job. Working the sums one vine at a time in reading order always succeeds, but slowly: the median is ${vSprout.k2.greedyMedianChecks}, ${vSprout.k3.greedyMedianChecks} and ${vSprout.k4.greedyMedianChecks} vines checked for two, three and four-vine days, and one four-vine board in ten needs ${vSprout.k4.greedyP90Checks} of the ${vSprout.vines}. Jump vines, where the water hops between two pots that do not touch, made up ${vSprout.k2.jumpSolutionPct}% to ${vSprout.k3.jumpSolutionPct}% of the answers, so do not skip them. Start from pots whose tags move the Start number toward the Bloom number, and you will check far fewer vines.`,
+    ],
+    method: `npx tsx scripts/measure/sprout-sums.mts: exact count over all ${vSprout.poolSize} daily boards with the game's solver, no sampling.`,
+    script: 'scripts/measure/sprout-sums.mts',
+    guide: { href: '/guides/sprout-sums', label: 'Guide to finding every vine without guessing' },
+    values: vSprout,
+  },
+  battleship: {
+    title: 'Where ships sit and how long the computer takes to find them',
+    body: [
+      `We let the computer clear ${vFleet.games} seeded random fleets at each setting, using this page's own placement and targeting code, with nobody shooting back. On Normal it needed ${vFleet.byLevel.normal.mean} shots on average (median ${vFleet.byLevel.normal.median}) to sink all ${vFleet.fleetCells} ship squares on the 100-square grid, and on Hard it needed ${vFleet.byLevel.hard.mean} (median ${vFleet.byLevel.hard.median}, one game in ten above ${vFleet.byLevel.hard.p90}). Random placement does not spread ships evenly: a centre square held part of a ship ${vFleet.occupancyPct.centre}% of the time, the ring just inside the edge ${vFleet.occupancyPct.ring2}%, an edge square ${vFleet.occupancyPct.edge}% and a corner only ${vFleet.occupancyPct.corner}%.`,
+      `Placement style changes how long Hard takes. Against random fleets it averaged ${vFleet.strongestVsRandom.mean} shots. Fleets placed entirely on the outer rim held out longest, at ${vFleet.strongestVsRim.mean} shots (median ${vFleet.strongestVsRim.median}), while fleets with no two ships touching fell slightly faster, at ${vFleet.strongestVsApart.mean}. When you place your own ships, the rim buys a few extra turns; when you hunt, start near the centre, where ships sit most often.`,
+    ],
+    method: `npx tsx scripts/measure/battleship.mts: ${vFleet.games} seeded fleets per setting and per placement style (reduced from 2,000 to keep the check fast).`,
+    script: 'scripts/measure/battleship.mts',
+    guide: { href: '/guides/battleship', label: 'Guide to placement and search patterns' },
+    values: vFleet,
+  },
+  'word-guess': {
+    title: `Every accepted opener scored against all ${vWord.answers} answers`,
+    body: [
+      `We scored all ${n(vWord.accepted)} words this game accepts as a first guess against all ${vWord.answers} words on its answer list, using its own colour rules. The strongest opener by this measure is ${vWord.best.word.toUpperCase()}: after it, ${vWord.best.expLeft} possible answers remain on average, and never more than ${vWord.best.worst}. SLATE ranks ${vWord.slate.rank} (${vWord.slate.expLeft} left on average) and CRANE ranks ${vWord.crane.rank} (${vWord.crane.expLeft}). AUDIO, a popular vowel-heavy opener, ranks ${vWord.audio.rank} of ${n(vWord.accepted)}, leaving ${vWord.audio.expLeft} answers on average and up to ${vWord.audio.worst}.`,
+      `We then played every answer to the end. A casual player who always guesses some word that fits every clue so far won ${vWord.casualSlate.winPct}% of ${n(vWord.casualSlate.games)} games in ${vWord.casualSlate.avg} guesses on average when opening with SLATE, and ${vWord.casualAudio.winPct}% in ${vWord.casualAudio.avg} when opening with AUDIO. A careful player who picks, among fitting words, the one that splits the remaining answers best won ${vWord.plannerBest.winPct}% in ${vWord.plannerBest.avg} guesses after opening with ${vWord.best.word.toUpperCase()}. Vowels alone are not enough; common consonants such as R, T, S and L narrow the list faster.`,
+    ],
+    method: `npx tsx scripts/measure/word-guess.mts: every accepted opener scored exactly, full games over every answer, casual player seeds 777 to 796.`,
+    script: 'scripts/measure/word-guess.mts',
+    guide: { href: '/guides/word-guess-best-opening-words', label: 'Full write-up on the best opening words' },
+    values: vWord,
+  },
+  sudoku: {
+    title: `${vSudoku.puzzlesPerLevel} puzzles per level, solved the way a person would`,
+    body: [
+      `We generated ${vSudoku.puzzlesPerLevel} seeded puzzles at each level with this page's own generator and solved each one with a step-by-step solver that applies human techniques in order of difficulty, recording the hardest step each puzzle needed. Easy puzzles start with ${vSudoku.easy.givens} clues, Medium with ${vSudoku.medium.givens} and Hard with ${vSudoku.hard.givens}. On Easy, ${vSudoku.easy.nakedSinglesOnlyPct}% of puzzles fell to naked singles alone, where a square has only one possible digit left. On Medium that figure was ${vSudoku.medium.nakedSinglesOnlyPct}%, and ${vSudoku.medium.hiddenSinglePct}% needed at least one hidden single, where a digit fits only one square in a row, column or box.`,
+      `Hard is a different puzzle. Only ${vSudoku.hard.nakedSinglesOnlyPct}% could be finished with naked singles, ${vSudoku.hard.hiddenSinglePct}% had hidden singles as their hardest step (${vSudoku.hard.meanHiddenSingles} of them per puzzle on average), and ${vSudoku.hard.needsMorePct}% could not be finished with any technique up to naked triples. If you stall on Hard, scan each box for a digit that fits only one square before you start filling in pencil marks.`,
+    ],
+    method: `npx tsx scripts/measure/sudoku.mts: ${vSudoku.puzzlesPerLevel} seeded puzzles per level from the game's generator, rated by a human-technique solver.`,
+    script: 'scripts/measure/sudoku.mts',
+    guide: { href: '/guides/sudoku', label: 'Guide to the techniques each level needs' },
+    values: vSudoku,
+  },
+  flow: {
+    title: `All ${vFlow.levels} levels searched: how many answers each one has`,
+    body: [
+      `We searched every one of the ${vFlow.levels} levels in this game exhaustively, using its own level data, and counted every way to link all pairs while filling every square. The bank has ${vFlow.bySize['5x5']} levels at 5×5, ${vFlow.bySize['6x6']} at 6×6 and ${vFlow.bySize['7x7']} at 7×7. ${vFlow.uniqueSolutionLevels === 0 ? 'No level has' : `${vFlow.uniqueSolutionLevels} levels have`} a single unique answer: the counts run from ${vFlow.minSolutions} to ${vFlow.maxSolutions} complete solutions, with a median of ${vFlow.medianSolutions}, so a full board with every pair linked is correct even when it differs from someone else's.`,
+      `Endpoints sit on the outer border ${vFlow.borderEndpointPct}% of the time, which is why working inward from the walls pays off: a dot on the edge has fewer directions to go, so its pipe is easier to pin down. In ${vFlow.levelsWithTouchingPair} of the ${vFlow.levels} levels at least one colour's two dots touch each other directly; that pair needs no path at all, and linking it first takes two squares out of the puzzle. Start there, trace the pipes that hug the walls and corners next, and leave the open middle for last.`,
+    ],
+    method: `npx tsx scripts/measure/flow.mts: exhaustive search of all ${vFlow.levels} levels, solutions counted up to 10,000, no randomness.`,
+    script: 'scripts/measure/flow.mts',
+    guide: { href: '/guides/flow', label: 'Guide to solving from the edges in' },
+    values: vFlow,
+  },
+  mahjong: {
+    title: `${vMahjong.deals} deals, three habits: what actually clears the board`,
+    body: [
+      `We dealt ${vMahjong.deals} seeded layouts of ${vMahjong.tiles} tiles with this page's own generator, which only deals layouts that can be cleared, and played each to the end with three habits. At the start, ${vMahjong.openingFreeTiles} tiles are free and ${vMahjong.openingPairs} matching pairs are available on average. Taking any available pair cleared ${vMahjong.random.noShuffle.clearedPct}% of deals without shuffling, and always taking the first pair the hint shows cleared only ${vMahjong.hint.noShuffle.clearedPct}%. A planned habit (clear a face when all its remaining copies are free, otherwise take the pair that frees the most new tiles, then prefer higher layers) cleared ${vMahjong.planned.noShuffle.clearedPct}%.`,
+      `The three rescue shuffles mattered more than any habit: with them, the same three players cleared ${vMahjong.random.shuffles.clearedPct}%, ${vMahjong.hint.shuffles.clearedPct}% and ${vMahjong.planned.shuffles.clearedPct}% of deals, and planned boards that still got stuck had ${vMahjong.planned.shuffles.tilesLeftWhenStuck} tiles left on average instead of ${vMahjong.planned.noShuffle.tilesLeftWhenStuck}. Every deal can be cleared, so a stuck board comes from earlier choices. Before taking a pair, check whether it frees anything new, and keep your shuffles for when no pair is left.`,
+    ],
+    method: `npx tsx scripts/measure/mahjong.mts: ${vMahjong.deals} seeded deals per habit, with and without shuffles (reduced from 500 to keep the check fast).`,
+    script: 'scripts/measure/mahjong.mts',
+    guide: { href: '/guides/mahjong', label: 'Guide to safe pairs and shuffles' },
+    values: vMahjong,
+  },
+  clusters: {
+    title: `The bank, ${vClusters.days} daily boards and all ${n(vClusters.firstGuesses)} first guesses`,
+    body: [
+      `We checked this game's whole puzzle bank and its board generator directly. The bank holds ${vClusters.groups} groups, ${vClusters.perTier[0]} at each of four difficulty tiers, and across ${n(vClusters.boards)} seeded boards ${vClusters.onePerTierPct}% drew exactly one group from each tier, so every board has the same spread from plain to tricky. That allows ${n(vClusters.combos)} different combinations of four groups. Over ${vClusters.days} consecutive daily boards, all ${vClusters.groupsUsed} groups appeared, each between ${vClusters.appearMin} and ${vClusters.appearMax} times (median ${vClusters.appearMedian}).`,
+      `Repeats are common at short range: ${vClusters.repeatYesterdayPct}% of days shared at least one group with the day before, and ${vClusters.repeatWeekPct}% shared one with the previous seven days, so a group you met recently is a fair first suspect. Guessing blindly is hopeless. Of all ${n(vClusters.firstGuesses)} ways to pick four of the sixteen tiles, only ${vClusters.firstCorrect} are a complete group, and ${vClusters.firstOneAwayPct}% are one tile away. Look for the four tiles that can only belong together before spending a life on a broad category.`,
+    ],
+    method: `npx tsx scripts/measure/clusters.mts: ${n(vClusters.boards)} seeded boards (reduced from 100,000), ${vClusters.days} daily boards from 2026-10-09, every first guess scored.`,
+    script: 'scripts/measure/clusters.mts',
+    guide: { href: '/guides/clusters', label: 'Guide to reading the four tiers' },
+    values: vClusters,
+  },
+  bisect: {
+    title: 'What a fixed tap rhythm is worth, graded exactly',
+    body: [
+      `Each round's interval is drawn evenly from ${vBisect.intervals} possible lengths between ${vBisect.minSec} and ${vBisect.maxSec} seconds, so we graded every tap delay against every length with this game's own scoring code. A player who ignores the round and always taps at the same delay earns the most at ${vBisect.bestPtsSec} seconds after the start flash, ${vBisect.bestPts} base points per round on average, and avoids a miss most often at ${vBisect.bestHitSec} seconds (${vBisect.bestHitPct}% of rounds). Tapping at half a second avoids a miss in only ${vBisect.halfSecondHitPct}% of rounds.`,
+      `We then played ${n(vBisect.runs)} seeded three-life runs through the real round logic. Tapping exactly ${vBisect.bestPtsSec} seconds after every start flash averaged ${vBisect.steadyAtBest.meanScore} points over ${vBisect.steadyAtBest.meanRounds} rounds, and adding a 10% timing wobble cost little, at ${vBisect.noisy10AtBest.meanScore} points over ${vBisect.noisy10AtBest.meanRounds} rounds. The same wobble around a half-second habit averaged only ${vBisect.noisy10AtHalfSecond.meanScore} points over ${vBisect.noisy10AtHalfSecond.meanRounds} rounds. When an interval is hard to read, a steady tap near one second is the safer fallback.`,
+    ],
+    method: `npx tsx scripts/measure/bisect.mts: every tap delay graded against every interval, plus ${n(vBisect.runs)} seeded runs per rhythm (reduced from 20,000).`,
+    script: 'scripts/measure/bisect.mts',
+    guide: { href: '/guides/bisect', label: 'Guide to timing the halfway tap' },
+    values: vBisect,
+  },
+  quarry: {
+    title: 'Every starting cell played out: which probes catch it fastest',
+    body: [
+      `Each probe's result is fixed once the quarry's starting cell is known, so we played every possible starting cell with this game's own probe and flee rules instead of sampling. On the ${vQuarry.level1.size}×${vQuarry.level1.size} board, opening in the centre leaves ${vQuarry.level1.centreLeft} possible cells on average, while the best opening probe, at ${cellName(vQuarry.level1.bestOpening)}, leaves only ${vQuarry.level1.bestOpeningLeft}. A simple player who probes the centre and then the first remaining candidate needed ${vQuarry.level1.naive.meanProbes} probes on average and earned three stars from ${vQuarry.level1.naive.threeStarPct}% of starts.`,
+      `A player who always picks the probe that splits the remaining candidates most evenly needed ${vQuarry.level1.greedy.meanProbes} probes against a best possible average of ${vQuarry.level1.optimal.meanProbes}, and earned three stars from ${vQuarry.level1.greedy.threeStarPct}% of starts. On the ${vQuarry.level3.size}×${vQuarry.level3.size} board the simple player needed ${vQuarry.level3.naive.meanProbes} probes against ${vQuarry.level3.greedy.meanProbes} for the splitter, and the best opening at ${cellName(vQuarry.level3.bestOpening)} leaves ${vQuarry.level3.bestOpeningLeft} candidates against ${vQuarry.level3.centreLeft} from the centre. Probe near a wall early: a quarry pinned against it has fewer places to run.`,
+    ],
+    method: 'npx tsx scripts/measure/quarry.mts: every starting cell on both board sizes, three strategies, no randomness.',
+    script: 'scripts/measure/quarry.mts',
+    guide: { href: '/guides/quarry', label: 'Guide to openings and wall pins' },
+    values: vQuarry,
+  },
+  beatline: {
+    title: 'How much timing spread a full run can absorb',
+    body: [
+      `We drove this game's own chart generator and hit judgement with simulated players. A run has ${vBeat.stages} stages rising from ${vBeat.firstBpm} to ${vBeat.lastBpm} beats per minute, with ${vBeat.notes} notes on the seeded chart we checked. A hit within ${vBeat.perfectMs} milliseconds of the line is Perfect and within ${vBeat.goodMs} is Good. Hitting every note Perfect scores ${n(vBeat.allPerfectScore)}, hitting every note Good, just outside the Perfect window, scores only ${n(vBeat.allGoodScore)}, and skipping a single note in the middle of the run costs ${n(vBeat.skipMidCost)} points because it resets the combo.`,
+      `Over ${vBeat.runs} seeded runs each, a player whose timing wanders by about 35 milliseconds finished ${vBeat.sigma35.winPct}% of runs, with ${vBeat.sigma35.perfectSharePct}% of hits Perfect. At 50 milliseconds the finish rate fell to ${vBeat.sigma50.winPct}%, and at 65 milliseconds to ${vBeat.sigma65.winPct}%, with runs ending around stage ${vBeat.sigma65.avgStage} on average. A few milliseconds of consistency decide whether a run survives, so practise holding a steady pulse instead of reacting late to each note.`,
+    ],
+    method: `npx tsx scripts/measure/beatline.mts: ${vBeat.runs} seeded runs per timing spread (reduced from 1,000), spread as one standard deviation in ms.`,
+    script: 'scripts/measure/beatline.mts',
+    guide: { href: '/guides/beatline', label: 'Guide to windows, combos and lives' },
+    values: vBeat,
+  },
+  'morse-relay': {
+    title: 'How steady your keying has to be at each level',
+    body: [
+      `We fed a modelled keyer into this game's own scoring code: every press and gap has its ideal length times a random spread, on a 100-millisecond base unit. At level 1, with a timing tolerance of ${vMorse.level1Tolerance}, a keyer with 10% spread keyed ${vMorse.level1.s10.cleanWordsPct}% of ${vMorse.words} words with no mistakes, a 20% spread managed ${vMorse.level1.s20.cleanWordsPct}%, and a 30% spread only ${vMorse.level1.s30.cleanWordsPct}%. At level 4 the tolerance tightens to ${vMorse.level4Tolerance}, and the same three keyers managed ${vMorse.level4.s10.cleanWordsPct}%, ${vMorse.level4.s20.cleanWordsPct}% and ${vMorse.level4.s30.cleanWordsPct}%, losing ${vMorse.level4.s30.livesLostPerWord} lives per word at the widest spread.`,
+      `The first press of each word sets the speed for the rest, so we also tested a keyer with perfect timing except for that first press. At level 1 every word in the level's list still went through cleanly when the first press was anywhere from ${vMorse.firstPressLevel1.low} to ${vMorse.firstPressLevel1.high} times its ideal length; at level 6 that range narrowed to ${vMorse.firstPressLevel6.low} to ${vMorse.firstPressLevel6.high}. Get the opening dot or dash right, then hold the whole word at that same speed.`,
+    ],
+    method: `npx tsx scripts/measure/morse-relay.mts: ${vMorse.words} seeded words per level and spread (reduced from 2,000), plus an exact first-press sweep.`,
+    script: 'scripts/measure/morse-relay.mts',
+    guide: { href: '/guides/morse-relay', label: 'Guide to keying speed and gaps' },
+    values: vMorse,
+  },
+  reactor: {
+    title: `Time to the first Reboot under three buying habits`,
+    body: [
+      `We ran this game's own production, tapping and purchase code in 100-millisecond steps, with no randomness, to see how long a fresh save takes to earn the ${n(vReactor.threshold)} lifetime charge that unlocks the first Reboot. Tapping three times a second throughout, buying whichever module is cheapest took ${vReactor.cheapestMin} minutes. Buying the module with the lowest price per unit of output, and waiting for it, took ${vReactor.paybackMin} minutes and ended at ${vReactor.paybackEndRate} charge per second against ${vReactor.cheapestEndRate}. Buying only the first module took ${(vReactor.capOnlyMin / 60).toFixed(1)} hours.`,
+      `Buying well matters more than tapping: with the price-per-output habit, tapping only until the first purchase and then leaving the game idle still reached the threshold in ${vReactor.paybackIdleMin} minutes. After one Reboot, the cheapest-first and price-per-output habits needed ${vReactor.secondRunCheapestMin} and ${vReactor.secondRunPaybackMin} minutes to earn another ${n(vReactor.threshold)}. At base output, the first level of each of the ${vReactor.modules} modules pays for itself in ${vReactor.firstLevelPaybackSec[0]} to ${vReactor.firstLevelPaybackSec[vReactor.firstLevelPaybackSec.length - 1]} seconds. Before each purchase, compare price divided by output rather than price alone.`,
+    ],
+    method: 'npx tsx scripts/measure/reactor.mts: the game engine stepped every 100 ms per buying habit and tap rate, no randomness.',
+    script: 'scripts/measure/reactor.mts',
+    guide: { href: '/guides/reactor', label: 'Guide to module payback and Reboots' },
+    values: vReactor,
+  },
+  'tic-tac-toe': {
+    title: `All ${n(vTtt.allGames)} possible games, and how each computer level plays`,
+    body: [
+      `We enumerated every possible game on this board with the page's own move rules: ${n(vTtt.allGames)} distinct games, of which X wins ${n(vTtt.xWins)}, O wins ${n(vTtt.oWins)} and ${n(vTtt.draws)} end in a draw. That count only shows that X has more ways to complete a line; it does not mean the first player wins with good play. We then played ${n(vTtt.randomVsEasy.games)} seeded games as X against each computer level. Moving at random, X beat Easy in ${vTtt.randomVsEasy.winPct}% of games, lost ${vTtt.randomVsEasy.lossPct}% and drew ${vTtt.randomVsEasy.drawPct}%.`,
+      `Against Hard the same random X won ${vTtt.randomVsHard.winPct}% of games, losing ${vTtt.randomVsHard.lossPct}% and drawing ${vTtt.randomVsHard.drawPct}%. Playing the best move every turn, X beat Easy in ${vTtt.bestVsEasy.winPct}% of games and drew ${vTtt.bestVsEasy.drawPct}%, while against Hard the game was a draw, because Hard also plays the best move. A loss against Hard therefore always comes from a mistake on your side, and the realistic goal there is a draw. Against Easy, take the centre or a corner and look for a move that creates two threats at once.`,
+    ],
+    method: `npx tsx scripts/measure/tic-tac-toe.mts: every game enumerated, plus ${n(vTtt.randomVsEasy.games)} seeded games per matchup through the game engine (best play against Hard is fixed, so one game).`,
+    script: 'scripts/measure/tic-tac-toe.mts',
+    values: vTtt,
+  },
+  'lights-out': {
+    title: `${n(vLights.boards)} boards solved exactly: how short the answer really is`,
+    body: [
+      `Each new board is made by pressing ${vLights.scramblePresses} random squares on a dark 5×5 grid, so every board can be solved. We generated ${n(vLights.boards)} seeded boards with this game's own code and found every solution by trying all 32 top-row patterns and then chasing lights downward, which is exact on this size. Each board had exactly ${vLights.solutionsPerBoard} solutions. Boards start with ${vLights.meanLit} lights on average, and the shortest solution took ${vLights.meanMinPresses} presses on average, ${vLights.commonMinPresses} most often and never more than ${vLights.maxMinPresses}.`,
+      `Because pressing a square twice cancels out, ${vLights.underScramblePct}% of boards could be cleared in fewer presses than were used to scramble them. Chasing alone is not enough: pressing the square below every lit square, row by row from the top, cleared only ${vLights.chaseAlonePct}% of boards outright. On the rest, the pattern left in the bottom row tells you which top-row squares to press before chasing again. If a board is taking more than ${vLights.maxMinPresses} presses, a shorter route exists.`,
+    ],
+    method: `npx tsx scripts/measure/lights-out.mts: ${n(vLights.boards)} seeded boards from the game's generator, every solution found exactly.`,
+    script: 'scripts/measure/lights-out.mts',
+    values: vLights,
+  },
+  'memory-game': {
+    title: 'Three players, three memories: what it costs to forget',
+    body: [
+      `We dealt ${n(vMem.games)} seeded games of this ${vMem.perfectMoves * 2}-card grid with the page's own shuffle and matching code, played by three automatic players that differ only in memory. A perfect game takes ${vMem.perfectMoves} moves. A player who remembers every card it has seen, and always turns over an unseen card first, finished in ${vMem.perfect.mean} moves on average (median ${vMem.perfect.median}, never worse than ${vMem.perfect.worst}), and ${vMem.perfect.under14Pct}% of its games came in under 14 moves.`,
+      `A player who remembers only the last four cards it saw needed ${vMem.recent4.mean} moves on average and got under 14 in just ${vMem.recent4.under14Pct}% of games. With no memory at all, turning over two unseen cards at a time without recalling anything, the average rose to ${vMem.none.mean} moves and the worst game took ${vMem.none.worst}. Most of the gap comes from remembering positions rather than from luck, so name each card and its place as it is shown, and reveal an unseen card before guessing at a half-remembered one.`,
+    ],
+    method: `npx tsx scripts/measure/memory-game.mts: ${n(vMem.games)} seeded deals per player through the game engine.`,
+    script: 'scripts/measure/memory-game.mts',
+    values: vMem,
+  },
+  hangman: {
+    title: `Every word in the list played out: ${vHang.words} games, three guessers`,
+    body: [
+      `We played every one of the ${vHang.words} words in this game's list to the end with its own guessing rules and ${vHang.maxMisses} allowed misses, so these figures are exact. Words run from ${vHang.minLen} to ${vHang.maxLen} letters across ${vHang.categories} categories. Calling letters in a fixed order of common English usage (E, T, A, O, I, N and so on) solved only ${vHang.frequency.winPct}% of words and averaged ${vHang.frequency.meanMisses} misses, because that order ignores everything the board has already revealed.`,
+      `Using the board changes everything. A player who keeps track of which listed words still fit the revealed letters and the misses so far, and calls the letter found in the most of them, solved ${vHang.candidates.winPct}% of words with ${vHang.candidates.meanMisses} misses on average. Narrowing the list by the category hint as well cut that to ${vHang.category.meanMisses} misses per word. Read the hint and the word length first, think of words that fit both, and call the letter most of them share.`,
+    ],
+    method: 'npx tsx scripts/measure/hangman.mts: every word in the list played to the end by three guessers, no randomness.',
+    script: 'scripts/measure/hangman.mts',
+    values: vHang,
+  },
+}
+
+export const measuredScriptUrl = (m: MeasuredBlock) => REPO_BLOB + m.script

@@ -49,6 +49,24 @@ jobs:
       # 전체 vitest(제외 없음). 만성 실패 0 기준선(11-20) — 새 실패는 이 PR이 만든 것이다.
       - run: pnpm test
 
+  measure:
+    # 측정 블록 재측정 대조(#493): 측정 함수를 다시 돌려 measured.snapshot.json과 값·해시가 같은지. 긴 동기 시뮬이라 vitest가 아닌
+    # 순수 node 스크립트(scripts/measure/check.mts — vitest 워커 RPC onTaskUpdate 타임아웃 회피).
+    name: measure-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm measure:check
+
   build-e2e:
     name: build · check-routes · e2e smoke
     runs-on: ubuntu-latest
@@ -72,6 +90,13 @@ jobs:
       - run: pnpm build
       - run: node scripts/check-routes.mjs
       - run: node scripts/check-seo.mjs
+      # 구글 로그인 꺼진 빌드 = /account·로그인 스크립트·로그인 API 흔적 0(#418)
+      - run: node scripts/checks/auth-off.mjs
+      # 게임 페이지 서버 HTML에 'Loading…'·'coming soon'·TODO 0(#489, D-1206-01 ④)
+      - run: node scripts/checks/no-placeholder.mjs
+      # 얇은 콘텐츠(#490, D-1206-01 ①②③④): 편집 본문 단어·틀 5-gram·data-measured·placeholder. 미달 관문은 보고(exit 0),
+      # 조건 충족한 날 --strict를 붙여 관문으로 전환(1줄 PR, 기준값 변경 금지). placeholder·게임 0쪽은 지금도 FAIL.
+      - run: node scripts/checks/thin.mjs
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4
@@ -82,10 +107,10 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
-      # PR 스모크: 정원 틀(R7)·게임 밖 정원 페이지(R9 garden-hub)·결과 시트(R5)·홈(smoke·mascots 제목에 '홈')·꽃담 터치 시험판(fence-proto)·꽃담 slice 프로토(fence-garden)·Garden Turf 공개·내부 페이지(garden-turf)·모바일 가로 넘침(mobile-width, 사이트맵 전 페이지 360·390)·Unblock 첫 화면 배치·드롭다운·GOAL 띠(unblock-header, #359)·결과 덮개 정원 글리프(overlay-garden, #291) — 두 파일은 테스트 제목이 모두 '가로 넘침'을 담아 grep에 걸린다. 새 핵심 화면 e2e는 파일·grep에 추가할 것. 전체 e2e(smoke.spec 게임별 158건 등)는 기존대로 루틴·로컬에서 돈다.
+      # PR 스모크: 정원 틀(R7)·게임 밖 정원 페이지(R9 garden-hub)·결과 시트(R5)·홈(smoke·mascots 제목에 '홈')·꽃담 터치 시험판(fence-proto)·꽃담 slice 프로토(fence-garden)·Garden Turf 공개·내부 페이지(garden-turf)·Sprout Sums 공개 경로(sprout-sums, #388)·모바일 가로 넘침(mobile-width, 사이트맵 전 페이지 360·390)·Unblock 첫 화면 배치·드롭다운·GOAL 띠(unblock-header, #359)·결과 덮개 정원 글리프(overlay-garden, #291)·말랑 판을 눌러 다시 그릴 때 힌트(slime-hint-redraw, #386·#407, 제목 'Slime Slide #380')·내부 점검 표시 비콘(internal-mark, #391, 제목 '내부 점검 표시') — 두 파일은 테스트 제목이 모두 '가로 넘침'을 담아 grep에 걸린다. 새 핵심 화면 e2e는 파일·grep에 추가할 것. 전체 e2e(smoke.spec 게임별 158건 등)는 기존대로 루틴·로컬에서 돈다.
       # PW_SKIP_BUILD: 위에서 만든 out/을 그대로 서빙(두 번 빌드하지 않음).
       - name: e2e smoke
-        run: pnpm exec playwright test e2e/garden-frame.spec.ts e2e/result-sheet.spec.ts e2e/smoke.spec.ts e2e/mascots.spec.ts e2e/fence-proto.spec.ts e2e/fence-garden.spec.ts e2e/garden-turf.spec.ts e2e/garden-hub.spec.ts e2e/mobile-width.spec.ts e2e/unblock-header.spec.ts e2e/overlay-garden.spec.ts --grep "garden-frame|garden-hub|result-sheet|홈|fence-proto|fence-garden|garden-turf|가로 넘침" --reporter=line
+        run: pnpm exec playwright test e2e/garden-frame.spec.ts e2e/result-sheet.spec.ts e2e/smoke.spec.ts e2e/mascots.spec.ts e2e/fence-proto.spec.ts e2e/fence-garden.spec.ts e2e/garden-turf.spec.ts e2e/sprout-sums.spec.ts e2e/garden-hub.spec.ts e2e/mobile-width.spec.ts e2e/unblock-header.spec.ts e2e/overlay-garden.spec.ts e2e/slime-hint-redraw.spec.ts e2e/internal-mark.spec.ts --grep "garden-frame|garden-hub|result-sheet|홈|fence-proto|fence-garden|garden-turf|sprout-sums|Slime Slide.#380|가로 넘침|내부 점검 표시" --reporter=line
         env:
           CI: '1'
           PW_SKIP_BUILD: '1'

@@ -7,6 +7,8 @@ const base = process.argv[2] ?? 'http://localhost:3100'
 const pages = process.argv.length > 3 ? process.argv.slice(3) : ['/', '/daily', '/leaderboards', '/slime-slide', '/plop-landing', '/acorn-hop', '/2048', '/snake', '/unblock', '/polarity', '/beatline', '/solitaire', '/chess']
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })
+// base가 운영 사이트여도 분석에 섞이지 않게(#391)
+await ctx.route('**/api/hit**', (r) => r.abort())
 const out = {}
 for (const p of pages) {
   const page = await ctx.newPage()

@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { gamePages } from './registry'
+import { MEASURED } from './measured'
+import snapshot from './measured.snapshot.json'
+import { MEASURES } from '@/lib/measure/index'
+import { measuredHash } from '@/lib/measure/hash'
+
+// 빠른 대조(#493 오답 검사 1/2): 본문 수치 = 스냅숏 값, 스냅숏 해시 일치(손편집 금지).
+// 2/2 — 스냅숏 = 측정 스크립트 재실행 출력 — 은 긴 시뮬이라 `pnpm measure:check`(scripts/measure/check.mts 순수 node, CI measure-check 잡).
+const snap = snapshot as Record<string, { script: string; sha256: string; values: unknown }>
+
+const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
+// 원작명·상표명(블록 본문 금지)
+const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|lights out|hasbro|nintendo|microsoft)\b/i
+
+describe('MEASURED 측정 블록', () => {
+  it('블록·스냅숏·측정 레지스트리 slug가 같고 레지스트리 게임이다', () => {
+    const slugs = new Set(gamePages.map((g) => g.slug))
+    const keys = Object.keys(MEASURED).sort()
+    expect(Object.keys(snap).sort()).toEqual(keys)
+    expect(Object.keys(MEASURES).sort()).toEqual(keys)
+    for (const slug of keys) expect(slugs.has(slug), slug).toBe(true)
+  })
+
+  for (const slug of Object.keys(MEASURED)) {
+    it(`${slug}: 본문 values = 스냅숏 · sha256 일치`, () => {
+      expect(MEASURED[slug].values).toEqual(snap[slug].values)
+      expect(measuredHash(snap[slug].values), '스냅숏은 pnpm measure:write로만 갱신').toBe(snap[slug].sha256)
+      expect(snap[slug].script).toBe(MEASURED[slug].script)
+    })
+  }
+
+  it('본문 120~200단어 · 상표명 0 · 방법에 재현 명령 · 공략 링크', () => {
+    for (const [slug, m] of Object.entries(MEASURED)) {
+      const body = m.body.join(' ')
+      const w = wordCount(body)
+      expect(w, `${slug} ${w}단어`).toBeGreaterThanOrEqual(120)
+      expect(w, `${slug} ${w}단어`).toBeLessThanOrEqual(200)
+      expect(`${m.title} ${body} ${m.guide?.label ?? ''}`, slug).not.toMatch(BANNED) // 방법 줄은 파일 경로(slug)라 뺀다
+      expect(m.method, slug).toContain(`npx tsx ${m.script}`)
+      expect(m.script, slug).toBe(`scripts/measure/${slug}.mts`)
+      if (m.guide) expect(m.guide.href, slug).toMatch(/^\/guides\/[a-z0-9-]+$/)
+    }
+  })
+})

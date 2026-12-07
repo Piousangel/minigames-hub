@@ -21,6 +21,8 @@
   "analytics_engine_datasets": [{ "binding": "ANALYTICS", "dataset": "mg_events" }],
   // /api/popular(홈 Featured 레일 인기순)가 AE SQL API를 읽을 때 쓰는 계정 id(비밀 아님).
   // 토큰은 시크릿: `pnpm exec wrangler secret put CF_ANALYTICS_TOKEN` — 없으면 레일은 큐레이션 순서 유지.
-  "vars": { "CF_ACCOUNT_ID": "f9ca01fb346f810310bfb49234926972" },
+  // AUTH_ENABLED: 구글 로그인 서버 스위치(#418). 'true' 커밋은 오너 승인 뒤에만. 꺼져 있으면 /api/auth/*·/api/me·/api/sync·/api/account/*는 404.
+  // GOOGLE_CLIENT_ID: OAuth 클라이언트 ID(공개값, 비밀 아님) — 오너가 Google Cloud에서 만들어 전달하면 채운다. 비면 로그인 503.
+  "vars": { "CF_ACCOUNT_ID": "f9ca01fb346f810310bfb49234926972", "AUTH_ENABLED": "false", "GOOGLE_CLIENT_ID": "" },
   "routes": [{ "pattern": "quickminigames.site", "custom_domain": true }]
 }

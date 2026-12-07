@@ -3,15 +3,19 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/ensure-git-history.mjs && next build && node scripts/og-compress.mjs",
+    "build": "node scripts/ensure-git-history.mjs && next build && node scripts/og-compress.mjs && node scripts/auth-headers.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
+    "check:thin": "node scripts/checks/thin.mjs",
+    "measure:check": "npx --yes tsx@4.23.15 scripts/measure/check.mts",
+    "measure:write": "npx --yes tsx@4.23.15 scripts/measure/snapshot.mts",
+    "check:consistency": "node scripts/checks/consistency.mjs",
     "check:docs": "node scripts/checks/docs-budget.mjs && node scripts/checks/decisions.mjs",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && node scripts/checks/auth-off.mjs && node scripts/checks/no-placeholder.mjs && node scripts/checks/thin.mjs",
     "deploy": "pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && wrangler deploy"
   },
   "dependencies": {

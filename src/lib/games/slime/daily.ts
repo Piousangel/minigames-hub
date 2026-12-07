@@ -1,4 +1,5 @@
 /** 말랑 미끄럼길 일일 구조(순수 로직). 하루 1스테이지, 시도 3회, 최고점 제출, 결과 공유 문구. */
+import { LEGACY_V2_PLAN, planIds } from './plan'
 import type { Outcome } from './types'
 
 export const DAILY_ATTEMPTS = 3
@@ -19,6 +20,8 @@ export interface Attempt {
   hint: boolean // 추천 길을 본 뒤의 시도인가(공유·순위에서 구분)
   /** 그은 선(좌표×2 정수 [x2,y2][]). 다음 스테이지의 고스트와 서버 재생 입력에 쓴다. 구 데이터에는 없다. */
   line?: number[][]
+  /** 이 시도를 한 판의 스테이지 id(#382). 분기 틀 이전 번들이 쓴 시도에는 없다 = 기존 판(`LEGACY_V2_PLAN`) 그 칸. */
+  sid?: string
 }
 
 /** 점수 = 별 × 100 + 남긴 잉크 %(0~100). 도착하지 못하면 0. */
@@ -81,12 +84,39 @@ function storedCells(raw: string | null): Attempt[][] | null {
  * - **긴 배열은 앞 total칸만** 읽는다(#298 — 풀에서 끝 단계만 빼는 부분 되돌리기에도 앞 단계 기록이 남는다).
  * 풀은 끝에만 늘거나 줄므로 앞 칸의 의미는 바뀌지 않는다. 깨진 값·빈 배열·배열 아닌 값은 빈 진행. 칸마다 시도는 DAILY_ATTEMPTS개까지.
  */
-export function parseProgress(raw: string | null, total: number): DailyProgress {
+export function parseProgress(raw: string | null, total: number, ids?: string[]): DailyProgress {
+  return readProgress(raw, total, ids).progress
+}
+
+/**
+ * 판이 바뀌어 저장된 시도를 버린 첫 칸(0부터). 버린 시도가 없으면 null — 화면의 중립 안내 한 줄("Stage N부터 다시")에 쓴다(#456 ②).
+ * 지금(`CUTOVER_SWAPS = []`)은 항상 null.
+ */
+export const planResetSlot = (raw: string | null, total: number, ids?: string[]): number | null => readProgress(raw, total, ids).resetFrom
+
+function readProgress(raw: string | null, total: number, ids?: string[]): { progress: DailyProgress; resetFrom: number | null } {
   const v = storedCells(raw)
-  if (!v) return emptyProgress(total)
-  const p = v.slice(0, total).map((l) => l.slice(0, DAILY_ATTEMPTS))
+  if (!v) return { progress: emptyProgress(total), resetFrom: null }
+  // 판 id를 주면(#382): 그 칸의 판과 다른 판에서 한 시도는 버린다. sid 없는 시도 = 기존 판 칸(옛 탭이 교체일에 남긴 값). 교체 칸이 없으면 아무것도 안 버린다
+  const sameStage = (a: Attempt, i: number) => !ids || ids[i] === undefined || (a.sid ?? LEGACY_V2_PLAN[i]?.id) === ids[i]
+  let resetFrom: number | null = null
+  const p = v.slice(0, total).map((l, i) => {
+    const kept = l.filter((a) => sameStage(a, i))
+    if (kept.length < l.length && resetFrom === null) resetFrom = i
+    return kept.slice(0, DAILY_ATTEMPTS)
+  })
   while (p.length < total) p.push([])
-  return p
+  // 시도를 버렸으면(#456 ②) 불변식 '열린 칸 앞은 모두 통과'를 되살린다: 지나가지 못한 칸 뒤의 시도는 모두 비운다.
+  // 안 비우면 잠긴 칸 점수가 dailyTotal·공유 문구에 들어가고 제출 본문을 서버가 locked로 거절한다(선례 progressForSave #305 ②).
+  // 버린 시도가 없으면(지금 — 교체 칸 없음) 예전과 같은 값을 돌려준다
+  if (resetFrom !== null) {
+    let open = true
+    for (let i = 0; i < p.length; i++) {
+      if (!open) p[i] = []
+      else open = passedAt(p, i)
+    }
+  }
+  return { progress: p, resetFrom }
 }
 
 /**
@@ -151,8 +181,9 @@ export function progressShareText(iso: string, p: DailyProgress, url = ''): stri
 /**
  * 서버 재생 검증 제출 본문(/api/slime/submit). 시도마다 그은 선을 그린 순서대로 보내고, 서버가 다시 시뮬해 점수를 낸다.
  * 선이 없는 옛 시도가 섞여 있으면 null(증거를 못 만든다).
+ * v:3(#382): 보낸 칸 수만큼 그날 판의 스테이지 id(`ids`)를 싣는다 — 서버는 자기 `planForDay(day)`와 다르면 거부한다. 기본값은 같은 함수의 결과.
  */
-export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid: string): Record<string, unknown> | null {
+export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid: string, ids: string[] = planIds(day)): Record<string, unknown> | null {
   let last = -1
   p.forEach((list, i) => {
     if (list.length) last = i
@@ -160,5 +191,5 @@ export function slimeSubmitBody(day: string, p: DailyProgress, name: string, vid
   if (last < 0) return null
   const stages = p.slice(0, last + 1).map((list) => list.map((a) => (a.line ? { lines: [a.line] } : null)))
   if (stages.some((l) => l.some((a) => a === null))) return null
-  return { v: 2, day, vid, name, stages }
+  return { v: 3, day, vid, name, ids: ids.slice(0, stages.length), stages }
 }

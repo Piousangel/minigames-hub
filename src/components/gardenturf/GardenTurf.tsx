@@ -3,6 +3,7 @@
 /**
  * Garden Turf(정원 땅따먹기) — 공개 /garden-turf(#294) + 내부 확인용 /tools/garden-turf(internal). 스펙: docs/team/specs/2026-12-01-garden-turf.md
  * 모드: 한 기기 2인 / vs 컴퓨터(쉬움·보통, 사람 = 말랑이 선공). 저장 없음(새 저장 키를 만들지 않는다).
+ * 이벤트(#343): 첫 수 turf_start, 끝 win/lose/draw·finish + 보조, Copy share_copy — 판마다 1회, sendHit 직접(recordResult 안 씀). internal은 0.
  * 입력: ① 내 말 탭 → 하늘색 칸 탭(떼는 순간 확정, 끌면 취소) ② 손잡이 점 탭 또는 누른 채 끌어 변 고르기 → 떼면 울타리.
  * 배치: 폰은 한 줄(점수 → 안내 → 판 → 버튼), lg(1024+)는 판 왼쪽 + 오른쪽 칸(점수·안내·버튼·결과).
  * 결과는 판 아래(옆) 제자리 패널 — 고정 시트를 쓰지 않아 사이트 푸터가 겹치지 않는다(혹평 #2).
@@ -28,6 +29,7 @@ import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
 import { flowerLean, nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
 import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
+import { useTurfEvents } from './useTurfEvents'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
 export const RULES = [
@@ -68,7 +70,7 @@ export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
           }}
         />
       ) : (
-        <Play key={game} mode={mode} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
+        <Play key={game} mode={mode} track={!internal} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
       )}
     </div>
   )
@@ -196,7 +198,7 @@ function hintTile(s: TurfState, piece: number): Cell {
 type Entry = { s: TurfState; m: TurfMove | null; from: Cell | null }
 type Press = { kind: 'tap'; id: number; x0: number; y0: number; cell: Cell; cancelled: boolean } | { kind: 'fence'; id: number; x0: number; y0: number; st: FencePress }
 
-function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAgain: () => void }) {
+function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; onMenu: () => void; onAgain: () => void }) {
   const [hist, setHist] = useState<Entry[]>(() => [{ s: initialState(), m: null, from: null }])
   const [selected, setSelected] = useState<number | null>(null)
   const [pending, setPending] = useState<{ piece: number; to: Cell } | null>(null)
@@ -214,6 +216,9 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
   const cpuTurn = cpu && s.turn === 1 && !over
   const humanTurn = !over && !cpuTurn
   const names: [string, string] = cpu ? ['You', 'Tori'] : [SIDES[0].name, SIDES[1].name]
+
+  // 분석 이벤트(#343): 판마다 시작·결과·Copy 1회 — useTurfEvents
+  const copied = useTurfEvents({ track, mode, ply: s.ply, over, winner: res.winner })
 
   // 컴퓨터 차례: '생각 중'을 먼저 그린 뒤 계산(수 ms) → 둔다.
   useEffect(() => {
@@ -459,7 +464,7 @@ function Play({ mode, onMenu, onAgain }: { mode: Mode; onMenu: () => void; onAga
       <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_1fr]`}>
         <ResultHead names={names} res={res} />
         <div className={`mt-2 lg:mt-0 ${LEFT}`}>{board}</div>
-        <ResultFoot res={res} mode={mode} onAgain={onAgain} onMenu={onMenu} />
+        <ResultFoot res={res} mode={mode} onCopied={copied} onAgain={onAgain} onMenu={onMenu} />
       </section>
     )
   }
@@ -560,7 +565,8 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
       {/* 폰: 머리 줄은 숨김(360×740에서 Restart가 첫 화면 밖으로 밀림) — 걸음 알약이 곧 안내 */}
       <p className="hidden text-[12.5px] font-black text-[#5a34a8] lg:block">{cpu ? 'Your first move' : 'First move — Mallang starts'}</p>
       {/* 폰: 지금 걸음 하나만 온전한 문장으로(칩 셋은 잘렸다 — 혹평 r3 #5). lg: 세 걸음 목록 */}
-      <p className="rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
+      {/* rounded-2xl: 폰에서 알약이 3~4줄로 접히면 rounded-full의 둥근 끝이 첫 글자('1/3'의 1)·줄 끝 글자를 깎았다(#433) */}
+      <p className="rounded-2xl border-2 border-garden-ink bg-garden-sun px-2.5 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
         {at + 1}/3 · {steps[Math.max(0, at)][1]}
         {at < 2 && <span className="block text-[11px] font-bold text-garden-ink-soft">next: {steps[at + 1][1].toLowerCase()}</span>}
       </p>
@@ -618,17 +624,24 @@ function ScoreBar({ names, score, near, ply, turn, thinking, cpuLevel }: { names
             className={`relative flex min-w-0 flex-1 items-center gap-1.5 rounded-2xl border-garden-ink px-2 py-1 ${on ? 'border-[3px] shadow-garden-button' : 'border-2 bg-garden-paper opacity-75'}`}
             style={on ? { background: `color-mix(in srgb, ${SIDES[p].land} 45%, #fff3dc)` } : undefined}
           >
+            {/* 배지는 카드 위 테두리에 걸친 탭 — 아래 끝이 이름 줄 위에서 멈춘다(예전 -top-2.5는 'You'를 덮음, #433). 자리 차지 0이라 판·버튼 위치 불변 */}
             {on && (
-              <span className="absolute -top-2.5 left-2 rounded-full border-2 border-garden-ink bg-garden-sun px-1.5 text-[10.5px] font-black uppercase leading-4 tracking-wide" data-testid="gt-turn-tag">
+              <span className="absolute -top-[15px] left-2 rounded-full border-2 border-garden-ink bg-garden-sun px-1.5 text-[10.5px] font-black uppercase leading-[14px] tracking-wide" data-testid="gt-turn-tag">
                 {thinking ? 'thinking…' : names[p] === 'You' ? 'your turn' : 'to move'}
               </span>
             )}
             <Face p={p} face={p === 1 && thinking ? 'think' : 'idle'} size={34} />
             <div className="min-w-0 leading-tight">
-              <p className="flex items-center gap-1 truncate text-[13px] font-black">
+              {/* 1366 오른쪽 칸은 카드 폭이 좁아 'Tori · Normal'이 잘렸다(#433) — 잘라 숨기지 말고 난이도를 다음 줄로(lg는 늘 둘째 줄, 가운뎃점 없이) */}
+              <p className="flex flex-wrap items-center gap-x-1 text-[13px] font-black">
                 <ShapeBadge p={p} size={14} />
                 {names[p]}
-                {p === 1 && cpuLevel && <span className="text-[11px] font-bold text-garden-ink-soft">· {cpuLevel === 'easy' ? 'Easy' : 'Normal'}</span>}
+                {p === 1 && cpuLevel && (
+                  <span className="whitespace-nowrap text-[11px] font-bold text-garden-ink-soft lg:w-full">
+                    <span className="lg:hidden">· </span>
+                    {cpuLevel === 'easy' ? 'Easy' : 'Normal'}
+                  </span>
+                )}
               </p>
               <p className="flex items-center gap-1 text-[12px] font-bold text-garden-ink-soft" title="Flowers already fenced into this side's patches">
                 <FlowerIcon size={15} />
@@ -710,7 +723,7 @@ function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<t
 }
 
 /** 결과 발(판 아래 / lg 오른쪽 칸): 범례 + 공유 문구 + Copy·Again·Change mode. */
-function ResultFoot({ res, mode, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onAgain: () => void; onMenu: () => void }) {
+function ResultFoot({ res, mode, onCopied, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onCopied: () => void; onAgain: () => void; onMenu: () => void }) {
   const [copied, setCopied] = useState(false)
   const share = shareLine(res.score, mode)
   return (
@@ -736,7 +749,10 @@ function ResultFoot({ res, mode, onAgain, onMenu }: { res: ReturnType<typeof res
           className={`${BTN} px-2`}
           onClick={() => {
             void navigator.clipboard?.writeText(share).then(
-              () => setCopied(true),
+              () => {
+                setCopied(true)
+                onCopied() // share_copy: 복사 성공만, 판마다 1회
+              },
               () => setCopied(false),
             )
           }}

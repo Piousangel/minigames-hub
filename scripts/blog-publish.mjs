@@ -45,6 +45,8 @@ async function captureShots() {
       const out = join(ROOT, d, s.file)
       if (existsSync(out)) continue
       const page = await browser.newPage({ viewport: { width: s.width ?? 1280, height: s.height ?? 800 }, deviceScaleFactor: 2 })
+      // 운영 사이트 캡처가 분석(/api/hit → AE·오늘 방문자)에 섞이지 않게 막는다(#391, e2e/leaderboards.spec.ts 선례).
+      await page.route('**/api/hit**', (r) => r.abort())
       try {
         await page.goto(s.url, { waitUntil: 'networkidle', timeout: 45_000 })
         await page.waitForTimeout(s.waitMs ?? 1500)
