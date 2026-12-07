@@ -60,6 +60,10 @@ const vAcorn = S['acorn-hop'].values
 const vOver = S['overload'].values
 const vRico = S['ricochet'].values
 const vCount = S['countcircle'].values
+const vAnimals = S['2048-animals'].values
+const vBubble = S['bubble-shooter'].values
+const vChess = S['chess'].values
+const vSlime = S['slime-slide'].values
 const cellName = (rc: string) => {
   const [r, c] = rc.split(',').map(Number)
   return `row ${r + 1}, column ${c + 1}`
@@ -411,6 +415,55 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     method: `npx tsx scripts/measure/countcircle.mts: ${n(vCount.games)} seeded games per player through the game engine, no other randomness.`,
     script: 'scripts/measure/countcircle.mts',
     values: vCount,
+  },
+  '2048-animals': {
+    title: 'The Friend chain and the animal collection, measured',
+    body: [
+      `This board runs on the same sliding and merging code as the number version, so instead of repeating those results we measured what belongs to this game alone: the Friend chain and the animal collection. We played ${vAnimals.players} simulated players through ${vAnimals.gamesEach} seeded games each, all using a snake-shaped corner strategy that looks one move ahead. The Friend chain grows by one for every merge on consecutive moves, or by two when one slide merges two pairs, and it breaks on the first move without a merge. On ${vAnimals.chainedMovePct}% of moves the chain was already longer than one, the median game's longest chain was ${vAnimals.medianLongestChain}, and the best reached ${vAnimals.maxLongestChain}.`,
+      `The collection fills quickly and then slows down. ${vAnimals.lionPlayersPct}% of players met the Lion within ${vAnimals.gamesEach} games, most of them in their very first game, and the Tiger arrived after a median of ${vAnimals.medianGamesToTiger} games (${vAnimals.tigerPlayersPct}% of players). The Bear is the real wall: only ${vAnimals.bearPlayersPct}% of players met it in ${vAnimals.gamesEach} games, and ${vAnimals.dragonPlayersPct}% reached the Dragon.`,
+    ],
+    detail: [
+      `Each player saw ${vAnimals.newFriendsPerPlayer} New friend moments on average across those games, one for every animal met for the first time; after that the collection only grows when a game beats your best animal so far, which is why progress feels fast early and slow later. Reaching the Bear means merging two Tigers, so you need two strong animals side by side in the bottom row while the smaller ones are built up behind them. Long Friend chains come from the same habit: when the board stays sorted, one merge tends to set up the next, and the chain keeps climbing without special effort. Chasing a long chain for its own sake is risky, because the move that extends it is not always the move that keeps your strongest animal in its corner. Treat a growing chain as a sign that your rows are in order, and let the Bear and the Dragon come from patient corner play rather than from a lucky streak. The median longest chain of ${vAnimals.medianLongestChain} also gives a simple check while you play: if your chains keep breaking after two or three merges, the board is scattered and it is time to rebuild a corner.`,
+    ],
+    method: `npx tsx scripts/measure/2048-animals.mts: ${vAnimals.players} simulated players × ${vAnimals.gamesEach} seeded games on the game engine, seeds separate from the number version's test.`,
+    script: 'scripts/measure/2048-animals.mts',
+    values: vAnimals,
+  },
+  'bubble-shooter': {
+    title: `${vBubble.games} boards, two aiming styles: what clears the ceiling`,
+    body: [
+      `We dealt ${vBubble.games} seeded boards with this game's own grid, colour picker and shot physics. Each starts with ${vBubble.startBubbles} bubbles in ${vBubble.colors} colours, and a group of ${vBubble.minMatch} or more of one colour pops. Two aiming bots played every board to the end. Firing at a random angle within the launcher's range lost ${vBubble.random.overPct}% of games after ${vBubble.random.meanShots} shots on average, and only ${vBubble.random.scoringShotPct}% of its shots popped anything. A bot that tests ${vBubble.angles} angles before each shot and fires where the most bubbles would pop or fall lasted ${vBubble.greedy.meanShots} shots on average, popped something on ${vBubble.greedy.scoringShotPct}% of them, and cleared the board in ${vBubble.greedy.clearPct}% of games.`,
+      `Average scores were ${vBubble.random.meanScore} for random aiming and ${n(vBubble.greedy.meanScore)} for the aiming bot. Bubbles that fall because the bubbles holding them up were popped made up ${vBubble.greedy.dropSharePct}% of the aiming bot's points, even though a popped cluster is only the trigger for them.`,
+    ],
+    detail: [
+      `Even the aiming bot lost ${vBubble.greedy.overPct}% of its games, so looking only one shot ahead is not enough on this board. Roughly two thirds of its shots popped nothing: they added a bubble somewhere and waited, and those waiting shots are where games are won or lost. Every unmatched bubble lowers the stack, and the game ends as soon as a bubble reaches the bottom line, so a shot that cannot pop should at least go where it builds toward a group instead of starting a new island of colour. A fallen bubble scores twice as much as a popped one, which makes small groups sitting under a larger hanging mass the most valuable targets: popping a few bubbles at the neck can bring down many more. The launcher only offers colours that are still on the board, so clearing a whole colour early makes the remaining ones arrive more often and planning easier. Use the side walls too, since a banked shot reaches pockets a straight shot cannot, and the guide line shows where the bubble will stop. Random aiming lasted only ${vBubble.random.meanShots} shots because most of its bubbles landed far from a matching colour, while the aiming bot survived about ${Math.round(Number(vBubble.greedy.meanShots) / Number(vBubble.random.meanShots))} times as many shots simply by matching more often. A shot that matches is worth far more than a hopeful one.`,
+    ],
+    method: `npx tsx scripts/measure/bubble-shooter.mts: ${vBubble.games} seeded boards per bot (reduced, since the aiming bot test-fires ${vBubble.angles} angles per shot), game engine throughout.`,
+    script: 'scripts/measure/bubble-shooter.mts',
+    values: vBubble,
+  },
+  chess: {
+    title: 'The move generator and all three computer levels, tested',
+    body: [
+      `We checked this game's move generator and its three computer levels directly. Counting every legal position from the starting setup gives ${vChess.perft1} after one move, ${vChess.perft2} after two and ${n(vChess.perft3)} after three, the standard reference counts, which confirms that the rules are generated correctly to that depth. Those totals include every capture and check reachable in three moves, so a missing or extra rule would show up as a wrong number. The levels search one, two and three moves ahead. Easy beat a player making random legal moves in ${vChess.easyVsRandom.winPct}% of ${vChess.easyVsRandom.games} games without losing any, Medium beat Easy in ${vChess.mediumVsEasy.winPct}% of ${vChess.mediumVsEasy.games}, and Hard beat Medium in ${vChess.hardVsMedium.winPct}% of ${vChess.hardVsMedium.games}; the rest were draws or reached our limit of 200 half-moves.`,
+      `Checkmate came after ${vChess.easyVsRandom.meanMovesToMate} moves on average when Easy beat the random player, ${vChess.mediumVsEasy.meanMovesToMate} when Medium beat Easy, and ${vChess.hardVsMedium.meanMovesToMate} when Hard beat Medium.`,
+    ],
+    detail: [
+      `Two things stand out. Each level is clearly stronger than the one below it, and the lower level did not win a single game in any of these matches, so moving up a level is a real step rather than a cosmetic one. Easy also chooses among several moves that are nearly as good as its best, which is why it sometimes leaves a piece loose that a careful player can take advantage of. Games against stronger opposition also ended sooner: Medium mated Easy in fewer moves than Easy needed against random play, because a side that looks further ahead converts an advantage into a forced finish more quickly. Against Easy, develop your pieces, castle early and look for undefended targets. Against Hard, which sees three moves ahead, check every capture and every check your opponent could make before you commit to a move, since a single unprotected piece is usually found and won. In our ${vChess.hardVsMedium.games} games against Medium, Hard never lost, so even a draw against it is a sign of steady play. Easy, by contrast, needed ${vChess.easyVsRandom.meanMovesToMate} moves on average to finish off random play, which leaves a newer player plenty of time to practise endgames.`,
+    ],
+    method: `npx tsx scripts/measure/chess.mts: perft to depth 3, plus ${vChess.easyVsRandom.games}, ${vChess.mediumVsEasy.games} and ${vChess.hardVsMedium.games} seeded games per pairing (fewer at higher levels, which search deeper).`,
+    script: 'scripts/measure/chess.mts',
+    values: vChess,
+  },
+  'slime-slide': {
+    title: 'Random lines against the recommended route, on all six stages',
+    body: [
+      `We ran today's ${vSlime.stagesCount} stages through this game's own drawing pipeline and physics with two kinds of simulated players. The first draws random lines anywhere on the board, three to five points each, processed exactly as the game would process a real stroke. Out of ${n(vSlime.randomLines)} random lines per stage, only ${vSlime.stages[0].randomPct}% reached the flower on stage 1, and ${vSlime.stages[1].randomPct}%, ${vSlime.stages[2].randomPct}%, ${vSlime.stages[3].randomPct}%, ${vSlime.stages[4].randomPct}% and ${vSlime.stages[5].randomPct}% on stages 2 to 6. Guessing does not work here.`,
+      `The second follows the recommended route the game shows after two failed tries, with a hand that wobbles by a set number of pixels at every point. With a 6-pixel wobble it reached the flower in ${vSlime.stages[0].steady6Pct}% of ${vSlime.humanRuns} tries on stage 1 and ${vSlime.stages[4].steady6Pct}% on stage 5, the bouncing-wall stage. With a 20-pixel wobble those figures were ${vSlime.stages[0].wobbly20Pct}% and ${vSlime.stages[4].wobbly20Pct}%. Stage 5 stays tough even with the right idea, so draw that bounce slowly; on the other stages, knowing the shape of the route matters far more than drawing it perfectly.`,
+    ],
+    method: `npx tsx scripts/measure/slime-slide.mts: ${n(vSlime.randomLines)} seeded random lines (reduced from 6,000) and ${vSlime.humanRuns} seeded wobbly tracings per stage, game engine throughout.`,
+    script: 'scripts/measure/slime-slide.mts',
+    values: vSlime,
   },
 }
 
