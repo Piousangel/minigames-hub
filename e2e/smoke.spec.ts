@@ -1227,7 +1227,7 @@ for (const vp of [
     expect(await sel.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px')
     expect((await sel.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     const map = page.getByTestId('garden-map')
-    await expect(map.locator('[data-plot]')).toHaveCount(35)
+    await expect(map.locator('[data-plot]')).toHaveCount(42)
     await expect(map.locator('[data-plot="1"]')).toHaveAttribute('data-bloom', '3')
     await expect(map.locator('[data-plot="2"]')).toHaveAttribute('data-bloom', '1')
     await unblockSolveFirst(page)
