@@ -60,7 +60,7 @@ function MeasuredSection({ m }: { m: MeasuredBlock }) {
     <section data-measured className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4">
       <h3 className="mb-2 font-semibold text-fg">{m.title}</h3>
       <div className="space-y-3 leading-relaxed text-fg-muted">
-        {m.body.map((para) => (
+        {[...m.body, ...(m.detail ?? [])].map((para) => (
           <p key={para.slice(0, 32)}>{para}</p>
         ))}
       </div>

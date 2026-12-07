@@ -23,7 +23,8 @@
  * ② 판정: section 안에 숫자 ≥1 + 측정 방법 한 줄(`[data-method]` 요소에 글 ≥3단어) + 출처 링크(`<a href>`) ≥1.
  *
  * 실행: pnpm build && pnpm check:thin [outDir] [--json] [--strict] [--top20 <slug 배열 JSON 파일>]
- *   상위 20 목록 기본 경로: scripts/checks/thin-top20.json(["slug", …], 트래픽 순). 없으면 그 항목은 '목록 없음'.
+ *   상위 20 목록 기본 경로: scripts/checks/thin-top20.json — ["slug", …] 또는 { games: [{ slug, basis }] }(트래픽 순, 근거 포함, #493).
+ *   없으면 그 항목은 '목록 없음'. 표 아래에 상위 20 줄(800 미만 게임·measured 여부)을 보고한다(관문 아님).
  * 기준을 충족한 날 CI 줄에 `--strict`를 붙여 관문으로 바꾼다(1줄 PR, 기준값 변경 금지 — D-1206-01 선택 6).
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -248,7 +249,7 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
   let top20Rows = null
   if (top20) {
     const bySlug = new Map(rows.map((r) => [r.slug, r]))
-    top20Rows = top20.slice(0, 20).map((slug) => ({ slug, editorialWords: bySlug.get(slug)?.editorialWords ?? null }))
+    top20Rows = top20.slice(0, 20).map((slug) => ({ slug, editorialWords: bySlug.get(slug)?.editorialWords ?? null, measured: bySlug.get(slug)?.measuredPass ?? false }))
   }
 
   const pct = (v) => `${(v * 100).toFixed(1)}%`
@@ -289,6 +290,13 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
   }
 }
 
+/** 상위 20 목록 파일 → slug 배열. 배열(slug 문자열) 또는 { games: [{ slug }] } 둘 다 받는다 */
+export function top20Slugs(raw) {
+  const list = Array.isArray(raw) ? raw : raw?.games
+  if (!Array.isArray(list)) throw new Error('thin-top20: slug 배열 또는 { games: [{ slug }] }가 아님')
+  return list.map((x) => (typeof x === 'string' ? x : x.slug))
+}
+
 export function loadGamePages(outDir) {
   if (!existsSync(outDir)) throw new Error(`${outDir} 없음 — 먼저 pnpm build`)
   return readdirSync(outDir)
@@ -313,6 +321,13 @@ export function formatTable(r, limits = LIMITS) {
     lines.push('')
     const thin = [...r.rows].sort((a, b) => a.editorialWords - b.editorialWords).slice(0, 10)
     lines.push(`편집 본문 하위 10: ${thin.map((x) => `${x.slug} ${x.editorialWords}`).join(' · ')}`)
+    const top = r.stats?.top20
+    if (top) {
+      const under = top.filter((x) => (x.editorialWords ?? 0) < limits.top20Min)
+      lines.push(
+        `상위 20 (≥${limits.top20Min} ${top.length - under.length}/${top.length}, 측정 블록 ${top.filter((x) => x.measured).length}/${top.length}) — ${limits.top20Min} 미만: ${under.map((x) => `${x.slug} ${x.editorialWords ?? '없음'}`).join(' · ') || '없음'}`,
+      )
+    }
     const tm = [...r.rows].sort((a, b) => b.templateMain - a.templateMain).filter((x) => x.templateMain > limits.templateMax)
     lines.push(`틀 5-gram >${limits.templateMax * 100}% (${tm.length}쪽): ${tm.slice(0, 10).map((x) => `${x.slug} ${(x.templateMain * 100).toFixed(1)}%`).join(' · ') || '없음'}${tm.length > 10 ? ' …' : ''}`)
   }
@@ -325,7 +340,7 @@ function main() {
   const ti = args.indexOf('--top20')
   const top20Path = ti >= 0 ? args[ti + 1] : path.join(path.dirname(fileURLToPath(import.meta.url)), 'thin-top20.json')
   const outDir = args.find((a, i) => !a.startsWith('--') && !(ti >= 0 && i === ti + 1)) ?? 'out'
-  const top20 = existsSync(top20Path) ? JSON.parse(readFileSync(top20Path, 'utf8')) : null
+  const top20 = existsSync(top20Path) ? top20Slugs(JSON.parse(readFileSync(top20Path, 'utf8'))) : null
   const r = analyze(loadGamePages(outDir), { top20 })
   const strict = flag('--strict')
   if (flag('--json')) {

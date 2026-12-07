@@ -53,19 +53,35 @@ function play(policy: Policy, seed: number) {
   const prng = mulberry32(seed ^ 0x9e3779b9)
   let s = newGame(rng)
   let moves = 0
+  let ups = 0
+  let spawns = 0
+  let fours = 0
   while (!s.over && moves < 100000) {
-    const n = move(s, policy(s, prng), rng)
+    const d = policy(s, prng)
+    const slid = applyMove(s.board, d).board
+    const n = move(s, d, rng)
     if (n === s) break
+    // 이번 수에 새로 생긴 타일(밀린 판에서 0이던 칸) — 엔진 spawnTile이 둔 값
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++)
+        if (slid[i][j] === 0 && n.board[i][j] !== 0) {
+          spawns++
+          if (n.board[i][j] === 4) fours++
+        }
+    if (d === 'up') ups++
     s = n
     moves++
   }
-  return { score: s.score, maxTile: Math.max(...s.board.flat()), moves }
+  return { score: s.score, maxTile: Math.max(...s.board.flat()), moves, ups, spawns, fours }
 }
 
 function run(policy: Policy) {
   const rs = Array.from({ length: N_2048 }, (_, i) => play(policy, SEED_2048 + i))
   const scores = rs.map((r) => r.score).sort((a, b) => a - b)
   const reach = (t: number) => pct(rs.filter((r) => r.maxTile >= t).length, N_2048)
+  const tiles = new Map<number, number>()
+  for (const r of rs) tiles.set(r.maxTile, (tiles.get(r.maxTile) ?? 0) + 1)
+  const [modeTile, modeN] = [...tiles].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]
   return {
     meanScore: Math.round(scores.reduce((a, b) => a + b, 0) / N_2048),
     medianScore: scores[Math.floor(N_2048 / 2)],
@@ -74,6 +90,10 @@ function run(policy: Policy) {
     reach512: reach(512),
     reach1024: reach(1024),
     reach2048: reach(2048),
+    upPerGame: (rs.reduce((a, r) => a + r.ups, 0) / N_2048).toFixed(1),
+    endTileMode: modeTile,
+    endTileModePct: pct(modeN, N_2048),
+    fourSpawnPct: pct(rs.reduce((a, r) => a + r.fours, 0), rs.reduce((a, r) => a + r.spawns, 0)),
   }
 }
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { analyze, measuredPass, measurePage, percentile } from './thin.mjs'
+import { analyze, formatTable, measuredPass, measurePage, percentile, top20Slugs } from './thin.mjs'
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'thin.mjs')
 const LD = '<script type="application/ld+json">{"@type":"VideoGame"}</script>'
@@ -98,5 +98,23 @@ describe('check:thin', () => {
   it('percentile은 선형 보간(numpy 기본)', () => {
     expect(percentile([1, 2, 3, 4, 5], 0.25)).toBe(2)
     expect(percentile([10, 20], 0.25)).toBe(12.5)
+  })
+
+  it('상위 20 목록: slug 배열·{ games:[{slug,basis}] } 둘 다 읽고, 800 미만 게임을 보고 줄에 적는다(#493)', () => {
+    expect(top20Slugs(['a', 'b'])).toEqual(['a', 'b'])
+    expect(top20Slugs({ games: [{ slug: 'a', basis: 'view 3' }, { slug: 'b', basis: 'view 1' }] })).toEqual(['a', 'b'])
+    expect(() => top20Slugs({ list: [] })).toThrow()
+    const r = analyze([], { top20: ['a'] })
+    expect(r.failures.length).toBe(1)
+  })
+
+  it('실제 목록 파일(scripts/checks/thin-top20.json)은 20개·중복 없음·근거 있음', async () => {
+    const { readFileSync } = await import('node:fs')
+    const raw = JSON.parse(readFileSync(path.join(path.dirname(SCRIPT), 'thin-top20.json'), 'utf8'))
+    const slugs = top20Slugs(raw)
+    expect(slugs.length).toBe(20)
+    expect(new Set(slugs).size).toBe(20)
+    for (const g of raw.games) expect(g.basis, g.slug).toMatch(/\d/)
+    expect(typeof formatTable).toBe('function')
   })
 })

@@ -49,8 +49,11 @@ function analyseLevel(i: number) {
   const optimalOpens = opens.filter((m) => dist.get(key(m.next)) === par - 1).length
   let worst = 0
   for (const d of dist.values()) worst = Math.max(worst, d)
-  return { par, positions: states.size, opens: opens.length, optimalOpens, worst, parMatches: par === LEVEL_PAR[i] }
+  return { par, positions: states.size, opens: opens.length, optimalOpens, worst, parMatches: par === LEVEL_PAR[i], blocks: start.blocks.length }
 }
+
+/** #395 대체 판 7개(index 35~41 = 36~42번) */
+const NEWEST_FROM = 35
 
 export function measureUnblock() {
   const rows = LEVELS.map((_, i) => analyseLevel(i))
@@ -58,6 +61,7 @@ export function measureUnblock() {
   const opens = rows.reduce((a, r) => a + r.opens, 0)
   const optimal = rows.reduce((a, r) => a + r.optimalOpens, 0)
   const positions = rows.map((r) => r.positions)
+  const newest = rows.slice(NEWEST_FROM)
   return {
     levels: rows.length,
     parMatchesPinned: rows.filter((r) => r.parMatches).length,
@@ -71,5 +75,12 @@ export function measureUnblock() {
     optimalOpeningPct: ((100 * optimal) / opens).toFixed(1),
     singleOptimalOpeningLevels: rows.filter((r) => r.optimalOpens === 1).length,
     worstDistance: Math.max(...rows.map((r) => r.worst)),
+    worstOverTwicePar: rows.filter((r) => r.worst >= 2 * r.par).length,
+    newestFrom: NEWEST_FROM + 1,
+    newestPositions: newest.reduce((a, r) => a + r.positions, 0),
+    newestOptimalOpeningPct: ((100 * newest.reduce((a, r) => a + r.optimalOpens, 0)) / newest.reduce((a, r) => a + r.opens, 0)).toFixed(1),
+    newestWorstMax: Math.max(...newest.map((r) => r.worst)),
+    newestBlocksMin: Math.min(...newest.map((r) => r.blocks)),
+    newestBlocksMax: Math.max(...newest.map((r) => r.blocks)),
   }
 }
