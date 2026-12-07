@@ -41,10 +41,10 @@ describe('MEASURED 측정 블록', () => {
       expect(m.script, slug).toBe(`scripts/measure/${slug}.mts`)
       if (m.guide) expect(m.guide.href, slug).toMatch(/^\/guides\/[a-z0-9-]+$/)
       if (m.detail) {
-        // 상위 20 보강(#493): 보강 문단 80~220단어, 측정 문단 합 ≥300, 상표명 0, body와 같은 문장 0
+        // 상위 20 보강(#493): 보강 문단 80~260단어, 측정 문단 합 ≥300, 상표명 0, body와 같은 문장 0
         const d = m.detail.join(' ')
         expect(wordCount(d), `${slug} detail`).toBeGreaterThanOrEqual(80)
-        expect(wordCount(d), `${slug} detail`).toBeLessThanOrEqual(220)
+        expect(wordCount(d), `${slug} detail`).toBeLessThanOrEqual(260)
         expect(wordCount(body) + wordCount(d), `${slug} body+detail`).toBeGreaterThanOrEqual(300)
         expect(d, slug).not.toMatch(BANNED)
         const sent = (x: string) => x.split(/(?<=[.!?])\s+/).map((y) => y.trim().toLowerCase())

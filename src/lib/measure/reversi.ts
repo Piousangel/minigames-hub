@@ -9,20 +9,30 @@ export const N_REVERSI_MIXED = 60
 export const N_REVERSI_EASY = 1000
 export const SEED_REVERSI = 7
 
+/** 중반 판정 시점(둔 수 기준) */
+const MID_PLY = 30
+
 const CORNERS: [number, number][] = [[0, 0], [0, 7], [7, 0], [7, 7]]
 
 function play(dark: Difficulty, light: Difficulty, seed: number) {
   const rng = mulberry32(seed)
   let s = newGame()
   let plies = 0
+  let passes = 0
+  let midLead: Color | null = null
   while (!isGameOver(s.board)) {
     const m = aiMove(s, s.turn === 'D' ? dark : light, rng)
     s = m ? applyMove(s, m) : pass(s)
     if (m) plies++
+    else passes++
+    if (m && plies === MID_PLY) {
+      const c = counts(s.board)
+      midLead = c.D > c.L ? 'D' : c.L > c.D ? 'L' : null
+    }
   }
   const c = counts(s.board)
   const corners = (col: Color) => CORNERS.filter(([r, q]) => s.board[r][q] === col).length
-  return { d: c.D, l: c.L, plies, cornersD: corners('D'), cornersL: corners('L') }
+  return { d: c.D, l: c.L, plies, passes, midLead, cornersD: corners('D'), cornersL: corners('L') }
 }
 
 export function measureReversi() {
@@ -47,9 +57,22 @@ export function measureReversi() {
   let cornerLeadGames = 0
   let cornerLeadWins = 0
   let plies = 0
+  let passGames = 0
+  let earlyEnd = 0
+  let midLeadGames = 0
+  let midLeadLost = 0
+  let winnerDiscs = 0
   for (let i = 0; i < N_REVERSI_EASY; i++) {
     const r = play('easy', 'easy', SEED_REVERSI + 100_000 + i)
     plies += r.plies
+    if (r.passes > 0) passGames++
+    if (r.d + r.l < 64) earlyEnd++
+    winnerDiscs += Math.max(r.d, r.l)
+    if (r.midLead) {
+      midLeadGames++
+      const winner = r.d > r.l ? 'D' : r.l > r.d ? 'L' : null
+      if (winner !== r.midLead) midLeadLost++
+    }
     if (r.d > r.l) darkWins++
     else if (r.d === r.l) ties++
     if (r.cornersD !== r.cornersL) {
@@ -69,5 +92,10 @@ export function measureReversi() {
     easyTiePct: pct(ties, N_REVERSI_EASY),
     easyMeanMoves: (plies / N_REVERSI_EASY).toFixed(1),
     cornerLeadWinPct: pct(cornerLeadWins, cornerLeadGames),
+    midPly: MID_PLY,
+    midLeaderNotWinPct: pct(midLeadLost, midLeadGames),
+    passGamesPct: pct(passGames, N_REVERSI_EASY),
+    earlyEndPct: pct(earlyEnd, N_REVERSI_EASY),
+    meanWinnerDiscs: (winnerDiscs / N_REVERSI_EASY).toFixed(1),
   }
 }
