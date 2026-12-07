@@ -1851,7 +1851,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do beads move between the rings?', a: 'Only through the two shared crossing beads. Rotating one ring shifts those shared beads into the other ring, which is what lets you sort them.' },
-      { q: 'Is this like a Rubik style puzzle?', a: 'It shares DNA with Hungarian Rings — two interlocked loops you rotate to sort. It is pure logic, no luck.' },
+      { q: 'Is this like other twisty puzzles?', a: 'It belongs to the same family of rotation puzzles — two interlocked loops you rotate to sort. It is pure logic, no luck.' },
       { q: 'Can I undo a rotation?', a: 'Yes. Undo lets you back out of a line that is not working, though a solved-in-fewer-moves run scores best.' },
     ],
   },
