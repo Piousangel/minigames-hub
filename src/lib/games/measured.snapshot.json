@@ -1,7 +1,7 @@
 {
  "2048": {
   "script": "scripts/measure/2048.mts",
-  "sha256": "8e910959b28b497439d7615066f3e09bf306de34c2fa3f36018938a326e5da34",
+  "sha256": "a355548d91103cccf238e01138f4bb38513ad04ca2934b8dd08f0399d79c5124",
   "values": {
    "games": 1000,
    "random": {
@@ -11,7 +11,11 @@
     "reach256": "7.4",
     "reach512": "0.0",
     "reach1024": "0.0",
-    "reach2048": "0.0"
+    "reach2048": "0.0",
+    "upPerGame": "29.5",
+    "endTileMode": 128,
+    "endTileModePct": "46.8",
+    "fourSpawnPct": "10.1"
    },
    "corner": {
     "meanScore": 2560,
@@ -20,7 +24,11 @@
     "reach256": "50.3",
     "reach512": "5.1",
     "reach1024": "0.0",
-    "reach2048": "0.0"
+    "reach2048": "0.0",
+    "upPerGame": "0.1",
+    "endTileMode": 256,
+    "endTileModePct": "45.2",
+    "fourSpawnPct": "10.1"
    },
    "snake": {
     "meanScore": 3551,
@@ -29,13 +37,17 @@
     "reach256": "67.2",
     "reach512": "23.6",
     "reach1024": "0.9",
-    "reach2048": "0.0"
+    "reach2048": "0.0",
+    "upPerGame": "0.3",
+    "endTileMode": 256,
+    "endTileModePct": "43.6",
+    "fourSpawnPct": "10.1"
    }
   }
  },
  "tetris": {
   "script": "scripts/measure/tetris.mts",
-  "sha256": "b9a4233f8ff5233fa540baa4caae39fede63930b95342277324912d4df0aa92a",
+  "sha256": "65c74a2011e55803e1ad4fa4f961669183e423926e0517d3fc4f16bcc7a4f09c",
   "values": {
    "spawns": 70000,
    "meanIGap": "6.00",
@@ -45,12 +57,21 @@
    "fallSecLevel5": "10.3",
    "fallSecLevel10": "4.1",
    "singleL1": 40,
-   "fourLineL1": 1200
+   "doubleL1": 100,
+   "tripleL1": 300,
+   "fourLineL1": 1200,
+   "fourLineL5": 6000,
+   "singleL5": 200,
+   "floorLevel": 13,
+   "floorMs": 80,
+   "fallSecFloor": "1.5",
+   "pieceCountMin": 10000,
+   "pieceCountMax": 10000
   }
  },
  "unblock": {
   "script": "scripts/measure/unblock.mts",
-  "sha256": "b5fad26c1f88932c078cfb73a2e2060b63f7c65bcddb3e089684d6b37e816b83",
+  "sha256": "ef5edc90f10ca8c3cce0fda7175e519c78c311eaf3b59ee3bbc210ccc8b403c9",
   "values": {
    "levels": 42,
    "parMatchesPinned": 42,
@@ -63,7 +84,14 @@
    "optimalOpeningMoves": 116,
    "optimalOpeningPct": "29.6",
    "singleOptimalOpeningLevels": 7,
-   "worstDistance": 35
+   "worstDistance": 35,
+   "worstOverTwicePar": 9,
+   "newestFrom": 36,
+   "newestPositions": 49007,
+   "newestOptimalOpeningPct": "24.1",
+   "newestWorstMax": 33,
+   "newestBlocksMin": 9,
+   "newestBlocksMax": 13
   }
  },
  "minesweeper": {

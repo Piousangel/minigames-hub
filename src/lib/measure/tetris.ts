@@ -51,6 +51,27 @@ function clearScore(n: number, level: number): number {
   return lockPiece(st, mulberry32(2)).score
 }
 
+/** 낙하 간격이 더 줄지 않는 첫 레벨 */
+function floorLevel() {
+  let L = 1
+  while (gravityMs(L + 1) < gravityMs(L)) L++
+  return L
+}
+
+/** 같은 시드 수열에서 조각별 등장 수의 최소·최대(7종 고르게 나오나) */
+function seqCounts() {
+  const r = mulberry32(SEED_TETRIS)
+  let st = newGame(r)
+  const c = new Map<string, number>()
+  for (let i = 0; i < SPAWNS_TETRIS; i++) {
+    const t = st.active!.type
+    c.set(t, (c.get(t) ?? 0) + 1)
+    st = { ...hardDrop(st, r), board: emptyBoard() }
+  }
+  const v = [...c.values()]
+  return { min: Math.min(...v), max: Math.max(...v) }
+}
+
 export function measureTetris() {
   const fall = (L: number) => ((gravityMs(L) * (HEIGHT - 1)) / 1000).toFixed(1)
   return {
@@ -60,6 +81,15 @@ export function measureTetris() {
     fallSecLevel5: fall(5),
     fallSecLevel10: fall(10),
     singleL1: clearScore(1, 1),
+    doubleL1: clearScore(2, 1),
+    tripleL1: clearScore(3, 1),
     fourLineL1: clearScore(4, 1),
+    fourLineL5: clearScore(4, 5),
+    singleL5: clearScore(1, 5),
+    floorLevel: floorLevel(),
+    floorMs: gravityMs(floorLevel()),
+    fallSecFloor: fall(floorLevel()),
+    pieceCountMin: seqCounts().min,
+    pieceCountMax: seqCounts().max,
   }
 }
