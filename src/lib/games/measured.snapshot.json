@@ -117,7 +117,7 @@
  },
  "yahtzee": {
   "script": "scripts/measure/yahtzee.mts",
-  "sha256": "1a70630156aafc5c2a35ea3cd6671d43c62a87297eaf590ba78764c0a8a7763a",
+  "sha256": "79adceaf1703233179fe0e4fa96d7d4e573fef11432f5fb9c4dc5f93db1f066c",
   "values": {
    "games": 20000,
    "oneRoll": {
@@ -125,27 +125,39 @@
     "median": 109,
     "over200Pct": "0.1",
     "upperBonusPct": "0.0",
-    "fiveKindPct": "0.9"
+    "fiveKindPct": "0.9",
+    "largeStraightPct": "31.1",
+    "fullHousePct": "34.3",
+    "zeroBoxes": "4.12",
+    "upperAvg": "31.6"
    },
    "chaseKind": {
     "mean": "159.0",
     "median": 144,
     "over200Pct": "16.3",
     "upperBonusPct": "2.7",
-    "fiveKindPct": "45.6"
+    "fiveKindPct": "45.6",
+    "largeStraightPct": "0.2",
+    "fullHousePct": "65.4",
+    "zeroBoxes": "3.66",
+    "upperAvg": "41.9"
    },
    "situational": {
     "mean": "217.0",
     "median": 205,
     "over200Pct": "55.4",
     "upperBonusPct": "6.6",
-    "fiveKindPct": "39.8"
+    "fiveKindPct": "39.8",
+    "largeStraightPct": "83.8",
+    "fullHousePct": "70.0",
+    "zeroBoxes": "2.37",
+    "upperAvg": "42.8"
    }
   }
  },
  "snake": {
   "script": "scripts/measure/snake.mts",
-  "sha256": "41d67898d18c6fd5e5a664113ac20b6fe87cb116bd1b06f8b32cd46561c81b0b",
+  "sha256": "260fa7c68059becdc0a02a04aee6f1807c9212a327777d0f199920762de88104",
   "values": {
    "chaseGames": 300,
    "spaceGames": 40,
@@ -156,7 +168,10 @@
     "maxScore": 72,
     "over50Pct": "12.7",
     "meanTicks": 520,
-    "capped": 0
+    "capped": 0,
+    "wallDeathPct": "6.0",
+    "movesPerFood": "15.7",
+    "maxFillPct": "18.8"
    },
    "space": {
     "meanScore": "96.6",
@@ -164,13 +179,16 @@
     "maxScore": 136,
     "over50Pct": "100.0",
     "meanTicks": 2540,
-    "capped": 0
+    "capped": 0,
+    "wallDeathPct": "55.0",
+    "movesPerFood": "26.3",
+    "maxFillPct": "34.8"
    }
   }
  },
  "reversi": {
   "script": "scripts/measure/reversi.mts",
-  "sha256": "b78af493face7ec25c639853f13a7343f95eee49d8aad8fac6774ff0a0859f6b",
+  "sha256": "2a932c9def549ded5735eb20faf5b6cf74c4b4d2fc3789d49d552c14e3eefa67",
   "values": {
    "mixedGames": 60,
    "hardWinPct": "98.3",
@@ -181,7 +199,12 @@
    "easyDarkWinPct": "44.6",
    "easyTiePct": "4.6",
    "easyMeanMoves": "60.0",
-   "cornerLeadWinPct": "79.4"
+   "cornerLeadWinPct": "79.4",
+   "midPly": 30,
+   "midLeaderNotWinPct": "50.6",
+   "passGamesPct": "36.5",
+   "earlyEndPct": "1.2",
+   "meanWinnerDiscs": "39.3"
   }
  },
  "plop-landing": {

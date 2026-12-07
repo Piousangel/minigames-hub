@@ -138,12 +138,20 @@ function run(strat: Strategy) {
   const totals: number[] = []
   let bonus = 0
   let fiveKind = 0
+  let lgStraight = 0
+  let fullHouse = 0
+  let zeros = 0
+  let upperSum = 0
   for (let i = 0; i < N_YACHT; i++) {
     let s = createGame(SEED_YACHT + i)
     while (s.status === 'playing') s = strat.play(s)
     totals.push(grandTotal(s))
     if (upperBonus(s) > 0) bonus++
     if (s.scores.yahtzee === 50) fiveKind++
+    if ((s.scores.largeStraight ?? 0) > 0) lgStraight++
+    if ((s.scores.fullHouse ?? 0) > 0) fullHouse++
+    zeros += ALL_CATEGORIES.filter((c) => s.scores[c] === 0).length
+    upperSum += upperTotal(s)
   }
   totals.sort((a, b) => a - b)
   return {
@@ -152,6 +160,10 @@ function run(strat: Strategy) {
     over200Pct: pct(totals.filter((x) => x >= 200).length, N_YACHT),
     upperBonusPct: pct(bonus, N_YACHT),
     fiveKindPct: pct(fiveKind, N_YACHT),
+    largeStraightPct: pct(lgStraight, N_YACHT),
+    fullHousePct: pct(fullHouse, N_YACHT),
+    zeroBoxes: (zeros / N_YACHT).toFixed(2),
+    upperAvg: (upperSum / N_YACHT).toFixed(1),
   }
 }
 

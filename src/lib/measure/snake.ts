@@ -72,12 +72,19 @@ function play(space: boolean, seed: number) {
   const rng = mulberry32(seed)
   let s = newSnakeGame(rng)
   let t = 0
+  let wall = false
   while (!s.over && t < MAX_TICKS) {
-    s = tick(changeDir(s, choose(s, space)), rng)
+    const next = tick(changeDir(s, choose(s, space)), rng)
+    if (next.over) {
+      // 끝난 수: 머리가 다음 칸으로 가지 못한 이유(벽 밖이면 벽, 아니면 몸)
+      const h = s.snake[0]
+      const n = { x: h.x + D[next.dir].x, y: h.y + D[next.dir].y }
+      wall = !inside(n)
+    }
+    s = next
     t++
   }
-  const h = s.snake[0]
-  return { score: s.score, ticks: t, capped: !s.over, ticksPerFood: s.score ? t / s.score : 0, wall: s.over && (h.x === 0 || h.y === 0 || h.x === GRID - 1 || h.y === GRID - 1) }
+  return { score: s.score, ticks: t, capped: !s.over, wall, length: s.snake.length }
 }
 
 function run(space: boolean, N: number) {
@@ -90,6 +97,9 @@ function run(space: boolean, N: number) {
     over50Pct: pct(sc.filter((x) => x >= 50).length, N),
     meanTicks: Math.round(rs.reduce((a, r) => a + r.ticks, 0) / N),
     capped: rs.filter((r) => r.capped).length,
+    wallDeathPct: pct(rs.filter((r) => r.wall).length, N),
+    movesPerFood: (rs.reduce((a, r) => a + r.ticks, 0) / Math.max(1, rs.reduce((a, r) => a + r.score, 0))).toFixed(1),
+    maxFillPct: pct(Math.max(...rs.map((r) => r.length)), GRID * GRID),
   }
 }
 
