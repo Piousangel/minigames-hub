@@ -288,7 +288,7 @@
  },
  "battleship": {
   "script": "scripts/measure/battleship.mts",
-  "sha256": "b5f52fd6886b11e4e78a83c13b429c9d2c665c890f5f1cf88651e2a6eddddc8f",
+  "sha256": "aa99e5f81187e188a46a0a84069e6192d2469042d54a72d844fa512114d99c0f",
   "values": {
    "games": 300,
    "fleetCells": 17,
@@ -335,7 +335,14 @@
     "mean": "44.7",
     "median": 45,
     "p90": 55
-   }
+   },
+   "strongestVsTouching": {
+    "n": 300,
+    "mean": "46.5",
+    "median": 48,
+    "p90": 59
+   },
+   "hardFirstMoverWinPct": "55.3"
   }
  },
  "word-guess": {
@@ -575,7 +582,7 @@
  },
  "beatline": {
   "script": "scripts/measure/beatline.mts",
-  "sha256": "4b63ac52419666eb846c8da059dc517ace872f8b19bad8b1f8542de734b71f99",
+  "sha256": "f86b4f92a5cead60ac884cf9caefcba1c71f132a8f3e2879d77a8a1de990ff0a",
   "values": {
    "perfectMs": 50,
    "goodMs": 120,
@@ -601,7 +608,30 @@
     "winPct": "0.0",
     "avgStage": "2.24",
     "perfectSharePct": "63.5"
-   }
+   },
+   "sigma20": {
+    "winPct": "100.0",
+    "avgStage": "5.00",
+    "perfectSharePct": "99.4"
+   },
+   "sigma80": {
+    "winPct": "0.0",
+    "avgStage": "1.39",
+    "perfectSharePct": "57.6"
+   },
+   "stage1": {
+    "bpm": 96,
+    "notes": "20.0",
+    "tightestMs": 320,
+    "sameLanePct": "24.5"
+   },
+   "stage5": {
+    "bpm": 144,
+    "notes": "36.0",
+    "tightestMs": 140,
+    "sameLanePct": "12.9"
+   },
+   "earlyPressLivesLost": 2
   }
  },
  "morse-relay": {
@@ -771,6 +801,49 @@
    "category": {
     "winPct": "100.0",
     "meanMisses": "0.44"
+   }
+  }
+ },
+ "acorn-hop": {
+  "script": "scripts/measure/acorn-hop.mts",
+  "sha256": "811f715b3b09b6c91daedb6d360233800a0ddcc74b3dbe58b958b5f388b106a0",
+  "values": {
+   "runs": 300,
+   "centre": {
+    "medianHeight": 60,
+    "p90Height": 120,
+    "meanScore": 93,
+    "fellPct": "27.0",
+    "brambledPct": "48.7",
+    "stormedPct": "24.3",
+    "cappedPct": "0.0",
+    "firstRestPct": "47.3",
+    "meanAcorns": "1.3",
+    "medianSec": 5
+   },
+   "collector": {
+    "medianHeight": 84,
+    "p90Height": 141,
+    "meanScore": 104,
+    "fellPct": "16.3",
+    "brambledPct": "54.3",
+    "stormedPct": "29.3",
+    "cappedPct": "0.0",
+    "firstRestPct": "58.7",
+    "meanAcorns": "1.8",
+    "medianSec": 6
+   },
+   "careful": {
+    "medianHeight": 110,
+    "p90Height": 205,
+    "meanScore": 151,
+    "fellPct": "32.3",
+    "brambledPct": "37.0",
+    "stormedPct": "30.7",
+    "cappedPct": "0.0",
+    "firstRestPct": "77.3",
+    "meanAcorns": "2.8",
+    "medianSec": 8
    }
   }
  }

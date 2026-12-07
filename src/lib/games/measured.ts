@@ -56,6 +56,7 @@ const vTtt = S['tic-tac-toe'].values
 const vLights = S['lights-out'].values
 const vMem = S['memory-game'].values
 const vHang = S['hangman'].values
+const vAcorn = S['acorn-hop'].values
 const cellName = (rc: string) => {
   const [r, c] = rc.split(',').map(Number)
   return `row ${r + 1}, column ${c + 1}`
@@ -195,6 +196,9 @@ export const MEASURED: Record<string, MeasuredBlock> = {
       `We let the computer clear ${vFleet.games} seeded random fleets at each setting, using this page's own placement and targeting code, with nobody shooting back. On Normal it needed ${vFleet.byLevel.normal.mean} shots on average (median ${vFleet.byLevel.normal.median}) to sink all ${vFleet.fleetCells} ship squares on the 100-square grid, and on Hard it needed ${vFleet.byLevel.hard.mean} (median ${vFleet.byLevel.hard.median}, one game in ten above ${vFleet.byLevel.hard.p90}). Random placement does not spread ships evenly: a centre square held part of a ship ${vFleet.occupancyPct.centre}% of the time, the ring just inside the edge ${vFleet.occupancyPct.ring2}%, an edge square ${vFleet.occupancyPct.edge}% and a corner only ${vFleet.occupancyPct.corner}%.`,
       `Placement style changes how long Hard takes. Against random fleets it averaged ${vFleet.strongestVsRandom.mean} shots. Fleets placed entirely on the outer rim held out longest, at ${vFleet.strongestVsRim.mean} shots (median ${vFleet.strongestVsRim.median}), while fleets with no two ships touching fell slightly faster, at ${vFleet.strongestVsApart.mean}. When you place your own ships, the rim buys a few extra turns; when you hunt, start near the centre, where ships sit most often.`,
     ],
+    detail: [
+      `Two more measurements fill in the picture. Fleets built so that every ship touches another took Hard ${vFleet.strongestVsTouching.mean} shots on average, almost exactly what random fleets took (${vFleet.strongestVsRandom.mean}), so clustering your ships neither helps nor hurts against it. Normal needed ${vFleet.byLevel.normal.p90} shots or more in one game out of ten, against ${vFleet.byLevel.hard.p90} for Hard. Hard's slowest games also differed by placement: one game in ten passed ${vFleet.strongestVsApart.p90} shots against fleets kept apart and ${vFleet.strongestVsRim.p90} against fleets on the rim. When Hard played Hard over ${vFleet.games} seeded games, the side that fired first won ${vFleet.hardFirstMoverWinPct}% of the time, a modest edge for an otherwise even contest. Ships cover ${vFleet.fleetCells} of the 100 squares, so most shots in any game are misses. Once you hit a ship, finish it before you return to searching, because the centre-heavy odds above only describe squares you know nothing about yet.`,
+    ],
     method: `npx tsx scripts/measure/battleship.mts: ${vFleet.games} seeded fleets per setting and per placement style (reduced from 2,000 to keep the check fast).`,
     script: 'scripts/measure/battleship.mts',
     guide: { href: '/guides/battleship', label: 'Guide to placement and search patterns' },
@@ -283,6 +287,9 @@ export const MEASURED: Record<string, MeasuredBlock> = {
       `We drove this game's own chart generator and hit judgement with simulated players. A run has ${vBeat.stages} stages rising from ${vBeat.firstBpm} to ${vBeat.lastBpm} beats per minute, with ${vBeat.notes} notes on the seeded chart we checked. A hit within ${vBeat.perfectMs} milliseconds of the line is Perfect and within ${vBeat.goodMs} is Good. Hitting every note Perfect scores ${n(vBeat.allPerfectScore)}, hitting every note Good, just outside the Perfect window, scores only ${n(vBeat.allGoodScore)}, and skipping a single note in the middle of the run costs ${n(vBeat.skipMidCost)} points because it resets the combo.`,
       `Over ${vBeat.runs} seeded runs each, a player whose timing wanders by about 35 milliseconds finished ${vBeat.sigma35.winPct}% of runs, with ${vBeat.sigma35.perfectSharePct}% of hits Perfect. At 50 milliseconds the finish rate fell to ${vBeat.sigma50.winPct}%, and at 65 milliseconds to ${vBeat.sigma65.winPct}%, with runs ending around stage ${vBeat.sigma65.avgStage} on average. A few milliseconds of consistency decide whether a run survives, so practise holding a steady pulse instead of reacting late to each note.`,
     ],
+    detail: [
+      `The charts change shape as the run goes on. Stage 1 averages ${vBeat.stage1.notes} notes at ${vBeat.stage1.bpm} beats per minute, never closer than ${vBeat.stage1.tightestMs} milliseconds apart, and ${vBeat.stage1.sameLanePct}% of notes repeat the previous lane. Stage 5 packs ${vBeat.stage5.notes} notes at ${vBeat.stage5.bpm} beats per minute, as close as ${vBeat.stage5.tightestMs} milliseconds apart, and only ${vBeat.stage5.sameLanePct}% repeat a lane, so the final stage asks for quick changes between lanes more than quick repeats. It also carries ${(Number(vBeat.stage5.notes) / Number(vBeat.stage1.notes)).toFixed(1)} times as many notes as stage 1, so any weakness in your timing is tested far more often by the end of a run. A tight 20-millisecond player finished ${vBeat.sigma20.winPct}% of runs with ${vBeat.sigma20.perfectSharePct}% of hits Perfect; at 80 milliseconds no run finished and runs ended at stage ${vBeat.sigma80.avgStage} on average. Pressing far too early hurts as well: a single press 150 milliseconds ahead of a note cost ${vBeat.earlyPressLivesLost} lives in our test.`,
+    ],
     method: `npx tsx scripts/measure/beatline.mts: ${vBeat.runs} seeded runs per timing spread (reduced from 1,000), spread as one standard deviation in ms.`,
     script: 'scripts/measure/beatline.mts',
     guide: { href: '/guides/beatline', label: 'Guide to windows, combos and lives' },
@@ -349,6 +356,19 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     method: 'npx tsx scripts/measure/hangman.mts: every word in the list played to the end by three guessers, no randomness.',
     script: 'scripts/measure/hangman.mts',
     values: vHang,
+  },
+  'acorn-hop': {
+    title: `Three autopilots, ${vAcorn.runs} runs each: how high a plan gets you`,
+    body: [
+      `We let three simple autopilots play ${vAcorn.runs} seeded runs each through this game's own physics and world code, which builds every course from its seed alone. The first only reacts to gravity: whenever Tori starts to fall, it fires and kicks back toward the middle of the sky. Its median run reached ${vAcorn.centre.medianHeight} metres, and ${vAcorn.centre.firstRestPct}% of runs got as far as the first mossy rest island. The second does the same until the pouch drops to four acorns, then steers toward the nearest floating acorn above. That lifted the median to ${vAcorn.collector.medianHeight} metres and the rest-island rate to ${vAcorn.collector.firstRestPct}%.`,
+      `The third adds one more check before each shot: it traces the next half-second of flight on both sides and avoids the side whose path would clip a bramble or a storm cloud. Its median run climbed to ${vAcorn.careful.medianHeight} metres, one run in ten passed ${vAcorn.careful.p90Height}, and ${vAcorn.careful.firstRestPct}% reached the first rest island. Planning the arc, not tapping faster, made the difference.`,
+    ],
+    detail: [
+      `How the runs ended explains most of that gap. For the gravity-only player, ${vAcorn.centre.brambledPct}% of runs ended in a bramble, ${vAcorn.centre.stormedPct}% in a storm cloud and ${vAcorn.centre.fellPct}% by falling off the bottom. Looking ahead cut bramble endings to ${vAcorn.careful.brambledPct}%, storm endings stayed about the same at ${vAcorn.careful.stormedPct}%, and a larger share of careful runs ended by falling (${vAcorn.careful.fellPct}%). Acorn pickups rose from ${vAcorn.centre.meanAcorns} to ${vAcorn.careful.meanAcorns} per run, and the median run lasted ${vAcorn.careful.medianSec} seconds against ${vAcorn.centre.medianSec}. Scores followed: the careful autopilot averaged ${vAcorn.careful.meanScore} points against ${vAcorn.collector.meanScore} for the acorn collector and ${vAcorn.centre.meanScore} for the gravity-only player, since every metre climbed and every star collected along the way adds to the total. Before each tap, glance along the arc Tori is about to fly, not only at the next acorn, and keep enough acorns in the pouch to recover from a dodge.`,
+    ],
+    method: `npx tsx scripts/measure/acorn-hop.mts: ${vAcorn.runs} seeded runs per autopilot through the game engine, no other randomness.`,
+    script: 'scripts/measure/acorn-hop.mts',
+    values: vAcorn,
   },
 }
 

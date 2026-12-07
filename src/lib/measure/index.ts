@@ -27,6 +27,7 @@ import { measureTicTacToe } from './tictactoe'
 import { measureLightsOut } from './lightsout'
 import { measureMemory } from './memory'
 import { measureHangman } from './hangman'
+import { measureAcornHop } from './acornhop'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -54,4 +55,5 @@ export const MEASURES: Record<string, () => unknown> = {
   'lights-out': measureLightsOut,
   'memory-game': measureMemory,
   hangman: measureHangman,
+  'acorn-hop': measureAcornHop,
 }
