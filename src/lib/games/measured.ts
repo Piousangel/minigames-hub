@@ -92,7 +92,7 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     ],
     method: `npx tsx scripts/measure/unblock.mts: full search of all ${vUnblock.levels} levels with the game's own slide rules, no randomness.`,
     script: 'scripts/measure/unblock.mts',
-    guide: { href: '/guides/unblock', label: 'Guide to par, openings and all 35 levels' },
+    guide: { href: '/guides/unblock', label: `Guide to par, openings and all ${vUnblock.levels} levels` },
     values: vUnblock,
   },
   minesweeper: {
