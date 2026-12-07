@@ -14,6 +14,7 @@ import {
   emptyBoard,
   fire,
   mulberry32,
+  randomBoard,
   randomFleet,
   type Board,
   type Difficulty,
@@ -118,6 +119,22 @@ function shotsStats(make: (rng: Rng) => Ship[], diff: Difficulty, seed: number) 
   return { n: xs.length, mean: mean1(xs), median: q(xs, 0.5), p90: q(xs, 0.9) }
 }
 
+/** 가장 강한 단계끼리(Hard vs Hard) — 먼저 쏘는 쪽(player 자리) 승률 */
+function firstMover() {
+  const rng = mulberry32(4242)
+  let wins = 0
+  for (let i = 0; i < N_FLEET; i++) {
+    let state = createGame(randomBoard(rng), rng)
+    while (state.winner === null) {
+      const cell = state.turn === 'cpu' ? aiMove(state, 'hard', rng) : aiMove({ ...state, playerBoard: state.cpuBoard }, 'hard', rng)
+      if (!cell) break
+      state = fire(state, cell)
+    }
+    if (state.winner === 'player') wins++
+  }
+  return ((100 * wins) / N_FLEET).toFixed(1)
+}
+
 export function measureFleet() {
   const byLevel = Object.fromEntries(
     (['easy', 'normal', 'hard'] as Difficulty[]).map((d) => [d, shotsStats((r) => randomFleet(r), d, 1000 + d.length)]),
@@ -144,5 +161,7 @@ export function measureFleet() {
     strongestVsRandom: shotsStats(styles['random'], 'hard', 99),
     strongestVsRim: shotsStats(styles['all on the rim'], 'hard', 99),
     strongestVsApart: shotsStats(styles['no two ships touching'], 'hard', 99),
+    strongestVsTouching: shotsStats(styles['ships touching'], 'hard', 99),
+    hardFirstMoverWinPct: firstMover(),
   }
 }

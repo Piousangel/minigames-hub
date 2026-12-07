@@ -45,12 +45,31 @@ function gauss(rng: () => number) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
 }
 
+/** 단계 i 차트 모양(시드 1~N_BEAT): 노트 수 평균·가장 촘촘한 간격(ms)·같은 줄 연속 비율 */
+function chartShape(i: number) {
+  let notes = 0
+  let minGap = Infinity
+  let same = 0
+  let pairs = 0
+  for (let seed = 1; seed <= N_BEAT; seed++) {
+    const chart = createGame(DEFAULT_CONFIG, seed).stageCharts[i]
+    notes += chart.length
+    for (let k = 1; k < chart.length; k++) {
+      minGap = Math.min(minGap, chart[k].tick - chart[k - 1].tick)
+      pairs++
+      if (chart[k].lane === chart[k - 1].lane) same++
+    }
+  }
+  return { bpm: DEFAULT_CONFIG.stages[i].bpm, notes: (notes / N_BEAT).toFixed(1), tightestMs: minGap * TICK_MS, sameLanePct: ((100 * same) / pairs).toFixed(1) }
+}
+
 export function measureBeatline() {
   const stages = DEFAULT_CONFIG.stages
   const perfect = runPlayer(1, () => 0)
   const good = runPlayer(1, () => PERFECT_WINDOW_TICKS + 1)
   const mid = Math.floor(perfect.perfects / 2)
   const skipMid = runPlayer(1, (i) => (i === mid ? null : 0))
+  const early = runPlayer(1, (i) => (i === 5 ? -(GOOD_WINDOW_TICKS + 3) : 0))
   const bySigma = (sigmaMs: number) => {
     let wins = 0
     let stageSum = 0
@@ -79,5 +98,10 @@ export function measureBeatline() {
     sigma35: bySigma(35),
     sigma50: bySigma(50),
     sigma65: bySigma(65),
+    sigma20: bySigma(20),
+    sigma80: bySigma(80),
+    stage1: chartShape(0),
+    stage5: chartShape(stages.length - 1),
+    earlyPressLivesLost: perfect.lives - early.lives,
   }
 }
