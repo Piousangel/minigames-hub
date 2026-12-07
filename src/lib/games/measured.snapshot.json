@@ -50,19 +50,19 @@
  },
  "unblock": {
   "script": "scripts/measure/unblock.mts",
-  "sha256": "10b9f0174aaac6cd02862769450c022a7661661f7a1d92119e1bf25acda45feb",
+  "sha256": "b5fad26c1f88932c078cfb73a2e2060b63f7c65bcddb3e089684d6b37e816b83",
   "values": {
-   "levels": 35,
-   "parMatchesPinned": 35,
+   "levels": 42,
+   "parMatchesPinned": 42,
    "parMin": 2,
    "parMedian": 10,
    "parMax": 25,
-   "totalPositions": 531218,
+   "totalPositions": 580225,
    "maxPositions": 75508,
-   "openingMoves": 334,
-   "optimalOpeningMoves": 102,
-   "optimalOpeningPct": "30.5",
-   "singleOptimalOpeningLevels": 5,
+   "openingMoves": 392,
+   "optimalOpeningMoves": 116,
+   "optimalOpeningPct": "29.6",
+   "singleOptimalOpeningLevels": 7,
    "worstDistance": 35
   }
  },
