@@ -930,5 +930,134 @@
    "windowMin": 7,
    "windowMinAfter": 36
   }
+ },
+ "2048-animals": {
+  "script": "scripts/measure/2048-animals.mts",
+  "sha256": "4dfc473b675967acacf3756982902a5941f723acda3f6ef0b415a7057a6e2e57",
+  "values": {
+   "players": 50,
+   "gamesEach": 20,
+   "animals": 11,
+   "medianLongestChain": 16,
+   "maxLongestChain": 37,
+   "chainedMovePct": "58.8",
+   "medianGamesToLion": 1,
+   "lionPlayersPct": "100.0",
+   "medianGamesToTiger": 3,
+   "tigerPlayersPct": "100.0",
+   "bearPlayersPct": "38.0",
+   "dragonPlayersPct": "0.0",
+   "newFriendsPerPlayer": "8.2"
+  }
+ },
+ "bubble-shooter": {
+  "script": "scripts/measure/bubble-shooter.mts",
+  "sha256": "e01f626633f85f3bfc124b9218b932658060e04b83099a4301e4a42fb6810459",
+  "values": {
+   "games": 60,
+   "angles": 21,
+   "colors": 5,
+   "minMatch": 3,
+   "startBubbles": 30,
+   "random": {
+    "clearPct": "0.0",
+    "overPct": "100.0",
+    "meanShots": "12.9",
+    "scoringShotPct": "8.3",
+    "dropSharePct": "19.0",
+    "meanScore": 47
+   },
+   "greedy": {
+    "clearPct": "8.3",
+    "overPct": "81.7",
+    "meanShots": "68.5",
+    "scoringShotPct": "31.2",
+    "dropSharePct": "21.9",
+    "meanScore": 882
+   }
+  }
+ },
+ "chess": {
+  "script": "scripts/measure/chess.mts",
+  "sha256": "d1d469a29de9c9cf008d71e1963edb6f74ac452cc8ae6fda7a15dce3767d24b9",
+  "values": {
+   "perft1": 20,
+   "perft2": 400,
+   "perft3": 8902,
+   "easyVsRandom": {
+    "games": 100,
+    "winPct": "93.0",
+    "lossPct": "0.0",
+    "drawPct": "7.0",
+    "meanMovesToMate": "37.7"
+   },
+   "mediumVsEasy": {
+    "games": 30,
+    "winPct": "96.7",
+    "lossPct": "0.0",
+    "drawPct": "3.3",
+    "meanMovesToMate": "23.3"
+   },
+   "hardVsMedium": {
+    "games": 8,
+    "winPct": "87.5",
+    "lossPct": "0.0",
+    "drawPct": "12.5",
+    "meanMovesToMate": "28.7"
+   }
+  }
+ },
+ "slime-slide": {
+  "script": "scripts/measure/slime-slide.mts",
+  "sha256": "c5185bb1c27ffeee1bfdc376134415cd9b607c7c9d447916275c705e5d68e371",
+  "values": {
+   "stagesCount": 6,
+   "randomLines": 3000,
+   "humanRuns": 200,
+   "stages": [
+    {
+     "randomPct": "2.8",
+     "hintWorks": true,
+     "steady6Pct": "100.0",
+     "shaky12Pct": "100.0",
+     "wobbly20Pct": "99.0"
+    },
+    {
+     "randomPct": "1.1",
+     "hintWorks": true,
+     "steady6Pct": "100.0",
+     "shaky12Pct": "95.5",
+     "wobbly20Pct": "87.5"
+    },
+    {
+     "randomPct": "0.5",
+     "hintWorks": true,
+     "steady6Pct": "94.0",
+     "shaky12Pct": "81.0",
+     "wobbly20Pct": "63.5"
+    },
+    {
+     "randomPct": "0.4",
+     "hintWorks": true,
+     "steady6Pct": "82.5",
+     "shaky12Pct": "71.0",
+     "wobbly20Pct": "51.5"
+    },
+    {
+     "randomPct": "0.3",
+     "hintWorks": true,
+     "steady6Pct": "36.5",
+     "shaky12Pct": "33.5",
+     "wobbly20Pct": "24.5"
+    },
+    {
+     "randomPct": "1.4",
+     "hintWorks": true,
+     "steady6Pct": "66.5",
+     "shaky12Pct": "52.5",
+     "wobbly20Pct": "42.0"
+    }
+   ]
+  }
  }
 }

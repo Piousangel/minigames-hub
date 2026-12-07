@@ -31,6 +31,10 @@ import { measureAcornHop } from './acornhop'
 import { measureOverload } from './overload'
 import { measureRicochet } from './ricochet'
 import { measureCountcircle } from './countcircle'
+import { measureAnimals } from './animals'
+import { measureBubbleShooter } from './bubbleshooter'
+import { measureChess } from './chess'
+import { measureSlime } from './slime'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -62,4 +66,8 @@ export const MEASURES: Record<string, () => unknown> = {
   overload: measureOverload,
   ricochet: measureRicochet,
   countcircle: measureCountcircle,
+  '2048-animals': measureAnimals,
+  'bubble-shooter': measureBubbleShooter,
+  chess: measureChess,
+  'slime-slide': measureSlime,
 }

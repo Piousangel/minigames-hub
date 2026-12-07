@@ -8,7 +8,7 @@ import { mulberry32, pct } from './rng'
 export const N_2048 = 1000
 export const SEED_2048 = 1000
 
-type Policy = (s: GameState, rng: () => number) => Direction
+export type Policy = (s: GameState, rng: () => number) => Direction
 const DIRS: Direction[] = ['left', 'right', 'up', 'down']
 
 const randomPolicy: Policy = (s, rng) => {
@@ -16,7 +16,7 @@ const randomPolicy: Policy = (s, rng) => {
   return legal[Math.floor(rng() * legal.length)]
 }
 /** 구석 고정: down > left > right, up은 막혔을 때만 */
-const cornerPolicy: Policy = (s) => {
+export const cornerPolicy: Policy = (s) => {
   for (const d of ['down', 'left', 'right', 'up'] as Direction[]) if (applyMove(s.board, d).moved) return d
   return 'up'
 }
@@ -33,7 +33,7 @@ const evalBoard = (b: Board) => {
   return w + empties(b) * 4000
 }
 /** 뱀 가중치 1수 앞보기(왼쪽 아래 구석), up은 막혔을 때만 */
-const snakePolicy: Policy = (s) => {
+export const snakePolicy: Policy = (s) => {
   let best: Direction | null = null
   let bestVal = -Infinity
   for (const d of ['down', 'left', 'right'] as Direction[]) {
