@@ -28,6 +28,9 @@ import { measureLightsOut } from './lightsout'
 import { measureMemory } from './memory'
 import { measureHangman } from './hangman'
 import { measureAcornHop } from './acornhop'
+import { measureOverload } from './overload'
+import { measureRicochet } from './ricochet'
+import { measureCountcircle } from './countcircle'
 
 export const MEASURES: Record<string, () => unknown> = {
   '2048': measure2048,
@@ -56,4 +59,7 @@ export const MEASURES: Record<string, () => unknown> = {
   'memory-game': measureMemory,
   hangman: measureHangman,
   'acorn-hop': measureAcornHop,
+  overload: measureOverload,
+  ricochet: measureRicochet,
+  countcircle: measureCountcircle,
 }

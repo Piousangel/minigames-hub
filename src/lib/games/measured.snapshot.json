@@ -846,5 +846,89 @@
     "medianSec": 8
    }
   }
+ },
+ "overload": {
+  "script": "scripts/measure/overload.mts",
+  "sha256": "b1b48700c707a194e461321137a8e5b9fd02456f6accd3e37ea174e03990124a",
+  "values": {
+   "boards": 400,
+   "level1": {
+    "target": 36,
+    "taps": 9,
+    "meanCritical": "19.2",
+    "oneTapStormPct": "24.0",
+    "randomClearPct": "39.0",
+    "greedyClearPct": "70.5",
+    "greedyTapsWhenCleared": "4.7",
+    "firstTapMeanChain": "19.2",
+    "firstTapBestChain": "49.8"
+   },
+   "level4": {
+    "target": 63,
+    "taps": 8,
+    "meanCritical": "18.3",
+    "oneTapStormPct": "5.5",
+    "randomClearPct": "21.5",
+    "greedyClearPct": "51.8",
+    "greedyTapsWhenCleared": "5.2",
+    "firstTapMeanChain": "14.5",
+    "firstTapBestChain": "37.3"
+   },
+   "level7": {
+    "target": 90,
+    "taps": 7,
+    "meanCritical": "17.1",
+    "oneTapStormPct": "0.5",
+    "randomClearPct": "7.3",
+    "greedyClearPct": "28.0",
+    "greedyTapsWhenCleared": "5.2",
+    "firstTapMeanChain": "6.5",
+    "firstTapBestChain": "21.3"
+   }
+  }
+ },
+ "ricochet": {
+  "script": "scripts/measure/ricochet.mts",
+  "sha256": "adba59e6176c38b216bf5881bd12811a5e0a8763e2a45bd2fb03e8e64e7a7cb2",
+  "values": {
+   "boards": 2000,
+   "meanChain": "2.08",
+   "singleHopPct": "18.7",
+   "offboardPct": "77.5",
+   "meanBestChain": "6.8",
+   "best6Pct": "69.5",
+   "lateMeanChain": "1.44",
+   "lateMeanBestChain": "5.4",
+   "runs": 500,
+   "runTaps": 20,
+   "longest": {
+    "meanScore": 263,
+    "meanLongest": "8.0"
+   },
+   "random": {
+    "meanScore": 99,
+    "meanLongest": "6.9"
+   }
+  }
+ },
+ "countcircle": {
+  "script": "scripts/measure/countcircle.mts",
+  "sha256": "ff8b408e17858a47232ff64651fc3b0a16c4e1470088d47b55f6dc52c03c4dc5",
+  "values": {
+   "games": 2000,
+   "startSeats": 8,
+   "stillMedianSurvived": 3,
+   "stillMeanSurvived": "3.9",
+   "stillClearRound1Pct": "11.3",
+   "escapeRounds": 10,
+   "escapeDiedPct": "0.0",
+   "escapeDangerPct": "13.6",
+   "escapeDangerRound1Pct": "27.7",
+   "seatsRound10": 35,
+   "escapeMeanScore": 3469,
+   "windowStart": 16,
+   "windowMin": 7,
+   "windowMinAfter": 36
+  }
  }
 }

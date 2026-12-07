@@ -57,6 +57,9 @@ const vLights = S['lights-out'].values
 const vMem = S['memory-game'].values
 const vHang = S['hangman'].values
 const vAcorn = S['acorn-hop'].values
+const vOver = S['overload'].values
+const vRico = S['ricochet'].values
+const vCount = S['countcircle'].values
 const cellName = (rc: string) => {
   const [r, c] = rc.split(',').map(Number)
   return `row ${r + 1}, column ${c + 1}`
@@ -369,6 +372,45 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     method: `npx tsx scripts/measure/acorn-hop.mts: ${vAcorn.runs} seeded runs per autopilot through the game engine, no other randomness.`,
     script: 'scripts/measure/acorn-hop.mts',
     values: vAcorn,
+  },
+  overload: {
+    title: `Every opening tap tried on ${vOver.boards} boards per level`,
+    body: [
+      `We generated ${vOver.boards} seeded boards at three points in the puzzle sequence with this game's own board builder and cascade code, then tried every one of the 36 cells as an opening tap. On board 1 a fresh grid holds ${vOver.level1.meanCritical} cells one charge away from overloading, an average tap sets off a chain of ${vOver.level1.firstTapMeanChain} overloads, and the best tap reaches ${vOver.level1.firstTapBestChain}. A single tap is enough for a Perfect Storm (${vOver.level1.target} overloads) on ${vOver.level1.oneTapStormPct}% of those boards. By board 7 the target rises to ${vOver.level7.target}, the budget falls to ${vOver.level7.taps} taps, the best opening chain averages only ${vOver.level7.firstTapBestChain}, and a one-tap storm exists on ${vOver.level7.oneTapStormPct}% of boards.`,
+      `We then played every board to the end twice. Tapping cells at random cleared ${vOver.level1.randomClearPct}% of board-1 grids, ${vOver.level4.randomClearPct}% at board 4 and ${vOver.level7.randomClearPct}% at board 7. Always tapping the cell with the longest immediate chain cleared ${vOver.level1.greedyClearPct}%, ${vOver.level4.greedyClearPct}% and ${vOver.level7.greedyClearPct}%.`,
+    ],
+    detail: [
+      `Those results say two things about how to play. The longest chain right now is a strong habit but not a complete plan: even the greedy player failed on ${(100 - Number(vOver.level7.greedyClearPct)).toFixed(1)}% of board-7 grids. When it did clear a board it needed ${vOver.level1.greedyTapsWhenCleared} taps on board 1 and ${vOver.level7.greedyTapsWhenCleared} on board 7, which leaves only one or two spare taps on later boards. The gap between an average tap and the best tap is also large everywhere: ${vOver.level1.firstTapMeanChain} against ${vOver.level1.firstTapBestChain} overloads on board 1, ${vOver.level4.firstTapMeanChain} against ${vOver.level4.firstTapBestChain} on board 4, and ${vOver.level7.firstTapMeanChain} against ${vOver.level7.firstTapBestChain} on board 7. Taps add charge while a cascade only moves it around, so every tap that falls short of a storm leaves the grid fuller for the next one. Look first for corners and edges sitting one charge short, since they tip with fewer neighbours, and use early taps to build a block of nearly full cells side by side instead of firing the first chain you see. Save the tap that sets the block off for when the chain can plausibly reach the target. The share of boards with a one-tap storm drops from ${vOver.level1.oneTapStormPct}% on board 1 to ${vOver.level4.oneTapStormPct}% by board 4, so a quick scan for an instant storm is worth it early and rarely pays off later.`,
+    ],
+    method: `npx tsx scripts/measure/overload.mts: ${vOver.boards} seeded boards each at boards 1, 4 and 7, every opening tap and two full playthroughs per board.`,
+    script: 'scripts/measure/overload.mts',
+    values: vOver,
+  },
+  ricochet: {
+    title: `All 49 opening shots on ${n(vRico.boards)} boards, and what greed is worth`,
+    body: [
+      `We built ${n(vRico.boards)} seeded starting boards with this game's own tile generator and fired every one of the 49 tiles on each as an opening shot. An average tap clears ${vRico.meanChain} tiles, ${vRico.singleHopPct}% of taps clear exactly one, and ${vRico.offboardPct}% of chains end with the bolt flying off the edge rather than landing on an empty cell. The best tap on a fresh board clears ${vRico.meanBestChain} tiles on average, and ${vRico.best6Pct}% of boards hold at least one chain of six or more.`,
+      `Because a chain of n tiles scores 1 + 2 + … + n points, length matters far more than count. Over ${vRico.runs} seeded sessions of ${vRico.runTaps} taps, always firing the tile with the longest chain averaged ${vRico.longest.meanScore} points, against ${vRico.random.meanScore} for tapping at random, with longest single chains of ${vRico.longest.meanLongest} and ${vRico.random.meanLongest} tiles. Every cleared tile is replaced from above, so a long chain also reshapes a large part of the board for the next shot.`,
+    ],
+    detail: [
+      `Later boards are harder to read. After 40 refills the tile generator favours threes and fours over ones and twos, and on boards built at that stage an average tap clears only ${vRico.lateMeanChain} tiles while the best tap averages ${vRico.lateMeanBestChain}, down from ${vRico.meanChain} and ${vRico.meanBestChain} on a fresh board. Bigger numbers send the bolt farther, so it leaves the 7×7 grid sooner. That makes the opening taps of a session the best moment for long chains, and it makes edges worth watching: a tile near an edge with its arrow pointing outward ends almost any chain that reaches it. Before you tap, follow the arrows two or three hops ahead and prefer a start whose path stays in the middle of the board. A chain of eight is worth 36 points, more than a dozen single-tile taps put together, so a little tracing before each shot pays for itself many times over. In our sessions the longest-chain player's best single chain was only about one tile longer than the random tapper's, yet it scored ${(vRico.longest.meanScore / vRico.random.meanScore).toFixed(1)} times as much, because it found a decent chain on almost every tap instead of relying on one lucky shot.`,
+    ],
+    method: `npx tsx scripts/measure/ricochet.mts: ${n(vRico.boards)} seeded boards with every opening shot, plus ${vRico.runs} seeded ${vRico.runTaps}-tap sessions per player.`,
+    script: 'scripts/measure/ricochet.mts',
+    values: vRico,
+  },
+  countcircle: {
+    title: 'Standing still against sliding away: the count, measured',
+    body: [
+      `We played ${n(vCount.games)} seeded games with this game's own counting code, which draws every jump size from the seed at the start and nothing else. A player who never moves survived a median of ${vCount.stillMedianSurvived} eliminations (mean ${vCount.stillMeanSurvived}) before the count landed on them, and only ${vCount.stillClearRound1Pct}% of those games got through the first circle of ${vCount.startSeats} seats. Standing still is a losing plan almost from the start.`,
+      `A player who slides one seat to the left whenever the pulsing ring lands on them lost ${vCount.escapeDiedPct}% of ${n(vCount.games)} games over ${vCount.escapeRounds} full circles and averaged ${n(vCount.escapeMeanScore)} points. The danger is real but intermittent: across those circles the ring targeted that player at the start of ${vCount.escapeDangerPct}% of countdowns, and in the first, smallest circle at ${vCount.escapeDangerRound1Pct}%.`,
+    ],
+    detail: [
+      `What changes over a run is the pace. The countdown window starts at ${vCount.windowStart} ticks and loses a tick every four eliminations until it bottoms out at ${vCount.windowMin} ticks after ${vCount.windowMinAfter} eliminations, so the same one-seat slide has to happen in less than half the time. Circles also grow by three seats each round, reaching ${vCount.seatsRound10} seats by the tenth, which is why the share of countdowns aimed at you falls as the run goes on: more seats spread the risk. An escape made after being targeted earns a clutch bonus on top of the regular points, so the best runs come from reacting cleanly every time rather than moving early. Keep your eyes on the ring rather than on the count, and move only when it is actually on your seat, because a needless slide can carry you straight into the seat that is about to be eliminated. The still player's numbers show how quickly a small circle closes in: a median of ${vCount.stillMedianSurvived} eliminations is all it takes before the count reaches someone who never moves, while the sliding player faced the ring at the start of roughly one countdown in ${Math.round(100 / Number(vCount.escapeDangerPct))} across the whole run.`,
+    ],
+    method: `npx tsx scripts/measure/countcircle.mts: ${n(vCount.games)} seeded games per player through the game engine, no other randomness.`,
+    script: 'scripts/measure/countcircle.mts',
+    values: vCount,
   },
 }
 
