@@ -483,6 +483,53 @@ describe('GameUnblock 추천 경로·엔딩 (#361)', () => {
     expect(localStorage.getItem(PROGRESS)).toBe(old)
     expect(localStorage.getItem(KEY)).toBe('7')
   })
+
+  // #470 오답 검사: 옛 경로(#361) 완주자가 경로에서 빠진 판(15번 = index 14)에서 Next를 누르면 이미 깬 35번(index 34)으로
+  // 되돌아가면 실패 — 경로에서 아직 안 깬 첫 판 36번(index 35)으로 간다. 저장 바이트는 그대로.
+  const OLD_PATH = [0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25, 26]
+  const oldFinisher = (cur: number) => {
+    const best: Record<number, number> = {}
+    for (const i of OLD_PATH) best[i] = 99
+    best[8] = 6
+    best[14] = 10
+    return JSON.stringify({ best, cur })
+  }
+
+  it('#470 옛 경로 완주자: 빠진 판 15번에서 Next·N → 경로의 첫 미해결 판 36번(index 35), 저장 바이트 그대로', () => {
+    const raw = oldFinisher(14)
+    localStorage.setItem(PROGRESS, raw)
+    localStorage.setItem(KEY, '26')
+    render(<GameUnblock storageKey={KEY} />)
+    const select = () => (screen.getByTestId('level-select') as HTMLSelectElement).value
+    expect(select()).toBe('14')
+    fireEvent.click(screen.getByTestId('next'))
+    expect(select()).toBe('35')
+    // 경로 판(이미 깬 6번 = index 5)에서도 같은 규칙 — 깬 35번을 건너뛰고 36번
+    fireEvent.change(screen.getByTestId('level-select'), { target: { value: '5' } })
+    fireEvent.keyDown(screen.getByTestId('unblock-board'), { key: 'n' })
+    expect(select()).toBe('35')
+    expect(localStorage.getItem(KEY)).toBe('26')
+    expect(Object.keys(JSON.parse(localStorage.getItem(PROGRESS)!).best)).toHaveLength(26)
+  })
+
+  it('#470 옛 경로 완주자가 27번을 다시 깨면 숫자는 정직하게 19 of 26, 새 판 7개가 경로에 더해졌다는 문구', () => {
+    localStorage.setItem(PROGRESS, oldFinisher(26))
+    localStorage.setItem(KEY, '26')
+    render(<GameUnblock storageKey={KEY} />)
+    solveHandLevel(26)
+    expect(screen.getByTestId('game-over').textContent).toContain('End of the path!')
+    expect(screen.getByTestId('path-progress').textContent).toBe('Garden path: 19 of 26 levels solved')
+    expect(screen.getByTestId('path-added').textContent).toBe('7 new levels were added to the path — not solved yet.')
+    expect(localStorage.getItem(KEY)).toBe('26')
+  })
+
+  it('#470 처음 방문자(빠진 판 기록 없음)의 엔딩에는 새 판 문구가 없다', () => {
+    localStorage.setItem(PROGRESS, '{"best":{"0":2},"cur":26}')
+    render(<GameUnblock storageKey={KEY} />)
+    solveHandLevel(26)
+    expect(screen.getByTestId('path-progress').textContent).toBe('Garden path: 2 of 26 levels solved')
+    expect(screen.queryByTestId('path-added')).toBeNull()
+  })
 })
 
 describe('Play next 오늘 판 링크(?daily=1, #392)', () => {
