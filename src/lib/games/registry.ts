@@ -1739,7 +1739,7 @@ export const gamePages: GamePage[] = [
       'Bank early and often. Unbanked treasure is worth nothing until it touches the surface.',
       'Before you take a tempting step down, count whether you can still afford the climb home.',
       'A greedy run that drowns scores zero for that dive. A modest run you actually surface scores real points.',
-      'Grab 60 or more in one dive for a jackpot, but only if you can make it back.',
+      'A single find worth 60 or more is a jackpot, but it only counts if you can make it back.',
     ],
     faq: [
       { q: 'What happens if I run out of air?', a: 'If you cannot move to any affordable cell below the surface, you drown and lose all the treasure you were carrying. Your banked score stays.' },
