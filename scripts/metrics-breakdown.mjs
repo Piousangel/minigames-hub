@@ -13,8 +13,55 @@
 /** 자기 사이트 호스트. worker/index.ts가 ref 없는 이벤트를 referer 헤더(=지금 페이지 주소)로 채우므로 외부 유입에서 뺀다. */
 export const SELF_HOSTS = ['quickminigames.site', 'www.quickminigames.site']
 
-/** 교차표 열. next_*(next_diff·next_same·next_ovl·next_seen·next_show)는 'next' 한 칸. */
-export const RESULT_EVENTS = ['view', 'win', 'lose', 'finish', 'result_sheet', 'lb_submit']
+/** 교차표 열. next_*(next_diff·next_same·next_ovl·next_seen·next_show)는 'next' 한 칸. draw는 Garden Turf 컴퓨터전 무승부(#343·#410). */
+export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_sheet', 'lb_submit']
+
+/**
+ * 감시 게임(#410, D-1203-04·12): 상위 10과 무관하게 항상 출력하고 vid 퍼널·D1을 따로 센다.
+ * - start: 판 시작 이벤트(D1 분모). cols: 퍼널 표 열(distinct vid). publicAt: 실제 공개 시각(D-1203-12 — 이전 이벤트는 퍼널 밖).
+ * - Sprout 01:22 UTC = #413 배포, Turf 23:54 UTC = #300 머지(D-1203-12 확인한 사실).
+ */
+export const WATCH_SLUGS = [
+  {
+    slug: 'sprout-sums',
+    start: 'sprout_start',
+    publicAt: '2026-12-03T01:22:00Z',
+    cols: ['sprout_start', 'sprout_found', 'sprout_wilt', 'result_sheet', 'win', 'lose', 'draw', 'share_native', 'share_copy'],
+  },
+  {
+    slug: 'garden-turf',
+    start: 'turf_start',
+    publicAt: '2026-12-02T23:54:00Z',
+    cols: ['turf_start', 'result_sheet', 'win', 'lose', 'draw', 'finish', 'share_native', 'share_copy'],
+  },
+]
+/** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
+export const END_EVENTS = ['win', 'lose', 'draw', 'finish']
+/** 비율 지표 표본 기준(D-1203-16 'n<30 비율 지표'). 분모가 이보다 작으면 '표본 부족'. */
+export const MIN_SAMPLE = 30
+
+/**
+ * 내부 점검 제외(#391, D-1202-22·D-1203-14 6). worker가 내부 표시 방문을 blob7='internal'로 남긴다 — 모든 AE 쿼리에 붙인다.
+ * 옛 행(표시 전)은 blob7이 빈 값이라 그대로 남는다.
+ */
+export const INTERNAL_FILTER = "blob7 != 'internal'"
+/** 라이브 점검 태그(D-1203-07 4: 점검은 `?ref=qa`). */
+export const QA_TAG = 'qa'
+
+/**
+ * tag=qa를 한 번이라도 가진 vid(행: tag, vid). 빈 vid와 'anon'(저장소 막힌 브라우저 공용 값, hit.ts visitorId)은 넣지 않는다 —
+ * anon을 넣으면 저장소 막힌 실방문자 전부가 7일간 빠진다. 그런 점검 행은 blob7='internal'로 이미 빠진다.
+ */
+export function qaVids(rows) {
+  const s = new Set()
+  for (const r of rows) if (r.tag === QA_TAG && r.vid && r.vid !== 'anon') s.add(String(r.vid))
+  return s
+}
+
+/** 그 vid의 모든 행을 뺀다 — 점검 vid의 태그 없는 win·next_seen까지(표시 전 데이터·표시 못 단 점검 대비). */
+export function excludeVids(rows, vids) {
+  return vids.size ? rows.filter((r) => !(r.vid && vids.has(String(r.vid)))) : rows
+}
 
 const num = (v) => Number(v) || 0
 
@@ -92,8 +139,18 @@ export function externalHosts(rows, limit = 10) {
   return groupCount(rows, (r) => refHost(r.ref)).sort(byVidsDesc).slice(0, limit)
 }
 
-/** slug×결과 교차표(행: slug, event, n) → view 많은 순 상위 limit, 같으면 합계 많은 순. */
-export function crossTab(rows, limit = 10) {
+/** 상위 limit 뒤에 거기 없는 감시 slug 항목을 붙인다(목록에 아예 없으면 붙이지 않는다 — 0행 보장은 crossTab이 한다). */
+export function withWatched(list, limit, keyOf, watch = WATCH_SLUGS.map((w) => w.slug)) {
+  const top = list.slice(0, limit)
+  const seen = new Set(top.map(keyOf))
+  return [...top, ...list.slice(limit).filter((x) => watch.includes(keyOf(x)) && !seen.has(keyOf(x)))]
+}
+
+/**
+ * slug×결과 교차표(행: slug, event, n) → view 많은 순 상위 limit, 같으면 합계 많은 순.
+ * 감시 slug(watch)는 상위 밖이어도 뒤에 붙고, 행이 없으면 0으로 남는다(D-1203-12 ①).
+ */
+export function crossTab(rows, limit = 10, watch = WATCH_SLUGS.map((w) => w.slug)) {
   const m = new Map()
   for (const r of rows) {
     const ev = String(r.event ?? '')
@@ -103,10 +160,9 @@ export function crossTab(rows, limit = 10) {
     m.get(r.slug)[col] += num(r.n)
   }
   const total = (c) => Object.values(c).reduce((a, b) => a + b, 0)
-  return [...m]
-    .sort(([a, x], [b, y]) => y.view - x.view || total(y) - total(x) || a.localeCompare(b))
-    .slice(0, limit)
-    .map(([slug, c]) => ({ slug, ...c }))
+  for (const w of watch) if (!m.has(w)) m.set(w, Object.fromEntries([...RESULT_EVENTS, 'next'].map((c) => [c, 0])))
+  const sorted = [...m].sort(([a, x], [b, y]) => y.view - x.view || total(y) - total(x) || a.localeCompare(b))
+  return withWatched(sorted, limit, ([slug]) => slug, watch).map(([slug, c]) => ({ slug, ...c }))
 }
 
 const list = (gs) => gs.map((g) => `${g.key}=${g.vids}명/${g.events}`).join(' · ') || '없음'
@@ -131,7 +187,7 @@ export function formatBreakdown({ hourly, tags, refs, cross }) {
   if (refs) out.push(`외부 referrer 호스트 상위(진입 이벤트, 자기 호스트 제외, 7일, 사람/이벤트): ${list(externalHosts(refs, 10))}`)
   if (cross) {
     const cols = [...RESULT_EVENTS, 'next']
-    out.push(`\n### 게임×결과 이벤트 (7일, view 상위 10, next=next_* 합)\n`)
+    out.push(`\n### 게임×결과 이벤트 (7일, view 상위 10 + 감시 ${WATCH_SLUGS.map((w) => w.slug).join('·')}, next=next_* 합)\n`)
     out.push(`| 게임 | ${cols.join(' | ')} |\n|---|${cols.map(() => '---:').join('|')}|`)
     const t = crossTab(cross, 10)
     for (const r of t) out.push(`| ${r.slug} | ${cols.map((c) => r[c]).join(' | ')} |`)
@@ -144,5 +200,207 @@ export function formatBreakdown({ hourly, tags, refs, cross }) {
 export const BREAKDOWN_LIMITS = [
   '- 한계 ① 날짜·시각은 모두 UTC다(KST = UTC+9).',
   '- 한계 ② AE는 표본을 쓴다: 이벤트 수는 SUM(_sample_interval) 근사, 사람 수는 표본에 남은 vid만 센 근사(하한)다.',
-  '- 한계 ③ 봇·내부 점검(라이브 캡처, #391 전)·vid 위조가 섞일 수 있다. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.',
+  "- 한계 ③ 내부 점검은 blob7='internal' 행과 tag=qa vid를 뺀다(#391). 게시 채널 태그를 게시 시각(posted.json `at`) 전에 연 vid도 모든 표에서 뺀다(#410, 8일 창 안에서만 보임). 표시를 못 단 점검(#391 배포 전·`?ref=qa` 없이 연 실브라우저)·봇·vid 위조는 섞일 수 있다. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.",
 ]
+
+// ───────────────────────── #410 감시 게임 퍼널·D1·게시 시각 기준선 ─────────────────────────
+
+/** AE 시각('YYYY-MM-DD HH:MM:SS' UTC·ISO·epoch ms) → epoch ms. 못 읽으면 NaN. */
+export function toMs(v) {
+  if (typeof v === 'number') return v
+  const s = String(v ?? '').trim().replace(' ', 'T')
+  return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`)
+}
+const dayOf = (v) => hourKey(v).slice(0, 10)
+const nextDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+const inter = (a, b) => {
+  let k = 0
+  for (const v of a) if (b.has(v)) k++
+  return k
+}
+const ratio = (num, den) => ({ num, den })
+
+/**
+ * 감시 게임 slug별 퍼널(행: minute, slug, event, vid, n — 분 단위 시각). 사람 수는 distinct vid(빈 vid 제외).
+ * - 공개 시각(publicAt) 전 분 칸의 행은 퍼널 밖(beforePublic에 사람·이벤트 수만). 분 칸 시작 ≥ publicAt이면 공개 뒤.
+ * - 완주 = 같은 날 start vid ∩ (win ∪ lose ∪ draw ∪ finish) vid ÷ start vid, 보조(sheet) = start ∩ result_sheet.
+ * - D1 = d일 start vid 중 d+1일 start vid(주), d+1일 사이트 아무 이벤트(보조, active 행: day, vid). d+1이 asOf의 UTC 오늘
+ *   이후(아직 안 끝남)면 null.
+ * - fromDay 앞 날(조회 창 시작에서 잘린 날)은 표·주 합계에서 뺀다.
+ * - week: 열은 표에 나온 날 전체 distinct vid, 비율은 날별 분자·분모 합(vid×날 기준) — 관측된 날이 없으면 null.
+ * 반환값에 vid 원값은 없다(개수만).
+ */
+export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '', watch = WATCH_SLUGS } = {}) {
+  const today = new Date(asOf).toISOString().slice(0, 10)
+  const activeBy = new Map()
+  for (const r of active) {
+    if (!r.vid) continue
+    const d = dayOf(r.day)
+    if (!activeBy.has(d)) activeBy.set(d, new Set())
+    activeBy.get(d).add(String(r.vid))
+  }
+  return watch.map((w) => {
+    const pub = toMs(w.publicAt)
+    const before = { vids: new Set(), events: 0 }
+    const days = new Map() // day → Map(event → Set(vid))
+    for (const r of rows) {
+      if (r.slug !== w.slug || !r.vid) continue
+      const t = toMs(r.minute)
+      if (t < pub) {
+        before.vids.add(String(r.vid))
+        before.events += num(r.n)
+        continue
+      }
+      const d = dayOf(r.minute)
+      if (!days.has(d)) days.set(d, new Map())
+      const evs = days.get(d)
+      const ev = String(r.event)
+      if (!evs.has(ev)) evs.set(ev, new Set())
+      evs.get(ev).add(String(r.vid))
+    }
+    const get = (d, ev) => days.get(d)?.get(ev) ?? new Set()
+    const shown = [...days.keys()].filter((d) => d >= fromDay).sort()
+    const out = shown.map((day) => {
+      const start = get(day, w.start)
+      const ended = new Set(END_EVENTS.flatMap((e) => [...get(day, e)]))
+      const nd = nextDay(day)
+      const observed = nd < today
+      return {
+        day,
+        counts: Object.fromEntries(w.cols.map((c) => [c, get(day, c).size])),
+        done: ratio(inter(start, ended), start.size),
+        sheet: ratio(inter(start, get(day, 'result_sheet')), start.size),
+        d1: observed ? ratio(inter(start, get(nd, w.start)), start.size) : null,
+        d1any: observed ? ratio(inter(start, activeBy.get(nd) ?? new Set()), start.size) : null,
+      }
+    })
+    const sum = (k) => {
+      const xs = out.map((x) => x[k]).filter(Boolean)
+      if (!xs.length) return null // 관측된 날이 없다(D1: 모든 d+1이 아직 안 끝남)
+      return ratio(xs.reduce((a, x) => a + x.num, 0), xs.reduce((a, x) => a + x.den, 0))
+    }
+    const weekCounts = Object.fromEntries(
+      w.cols.map((c) => [c, new Set(shown.flatMap((d) => [...get(d, c)])).size]),
+    )
+    return {
+      slug: w.slug,
+      publicAt: w.publicAt,
+      cols: w.cols,
+      beforePublic: { vids: before.vids.size, events: before.events },
+      days: out,
+      week: { counts: weekCounts, done: sum('done'), sheet: sum('sheet'), d1: sum('d1'), d1any: sum('d1any') },
+    }
+  })
+}
+
+/** Garden Turf 컴퓨터전 모드별 판 수(행: minute, slug, event, n; 공개 뒤만). 승률 = win ÷ (win+lose+draw). */
+export function turfModes(rows, watch = WATCH_SLUGS) {
+  const w = watch.find((x) => x.slug === 'garden-turf')
+  const pub = toMs(w?.publicAt)
+  const out = {}
+  for (const r of rows) {
+    if (r.slug !== 'garden-turf' || toMs(r.minute) < pub) continue
+    const m = /^turf_cpu_([a-z]+)_(win|lose|draw)$/.exec(String(r.event))
+    if (!m) continue
+    out[m[1]] ??= { win: 0, lose: 0, draw: 0 }
+    out[m[1]][m[2]] += num(r.n)
+  }
+  return out
+}
+
+/** 비율 칸: '분자/분모 (xx%)', 분모 <30이면 ', 표본 부족', null이면 관측 전. */
+export function rateCell(r) {
+  if (!r) return '— (관측 전)'
+  if (!r.den) return '0/0'
+  return `${r.num}/${r.den} (${Math.round((r.num / r.den) * 100)}%${r.den < MIN_SAMPLE ? ', 표본 부족' : ''})`
+}
+
+/** 퍼널 마크다운(감시 게임마다 표 하나 — 행이 없어도 출력). */
+export function formatFunnel(funnels, { asOf = Date.now() } = {}) {
+  const out = [
+    `\n### 감시 게임 vid 퍼널 (#410, UTC 일별, distinct vid — ${new Date(asOf).toISOString().slice(0, 16).replace('T', ' ')} UTC 기준)\n`,
+    `- 완주 = 같은 날 start ∩ (${END_EVENTS.join('∪')}) ÷ start · 완주(시트) = start ∩ result_sheet ÷ start · D1 = d일 start 중 d+1일 start(주)·d+1일 사이트 아무 이벤트(보조), d+1이 안 끝났으면 관측 전 · 분모 <${MIN_SAMPLE}이면 표본 부족 · '주' 행: 열은 기간 distinct vid, 비율은 날별 분자·분모 합(vid×날)`,
+  ]
+  for (const f of funnels) {
+    const head = [...f.cols, '완주', '완주(시트)', 'D1', 'D1(아무 이벤트)']
+    out.push(`\n**${f.slug}** — 공개 ${f.publicAt.slice(0, 16).replace('T', ' ')} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
+    out.push(`| 날짜(UTC) | ${head.join(' | ')} |\n|---|${head.map(() => '---:').join('|')}|`)
+    const line = (label, x) =>
+      `| ${label} | ${f.cols.map((c) => x.counts[c]).join(' | ')} | ${[x.done, x.sheet, x.d1, x.d1any].map(rateCell).join(' | ')} |`
+    for (const d of f.days) out.push(line(d.day, d))
+    if (!f.days.length) out.push(`| 없음 | ${head.map(() => '0').join(' | ')} |`)
+    else out.push(line('주', f.week))
+  }
+  return out.join('\n')
+}
+
+/** 게시 채널(태그 '<채널>-<글>'의 앞부분). posted.json channel 값도 더한다. */
+export const POST_CHANNELS = ['threads', 'bluesky', 'reddit', 'x']
+
+/** posted.json → 게시 태그별 가장 이른 게시 시각(ms). status='posted'이고 url에 ?ref=가 있는 항목만. */
+export function postTimes(posted) {
+  const m = new Map()
+  for (const p of posted ?? []) {
+    if (p?.status !== 'posted' || !p.url || !p.at) continue
+    let tag
+    try {
+      tag = new URL(String(p.url)).searchParams.get('ref')
+    } catch {
+      continue
+    }
+    const at = toMs(p.at)
+    if (!tag || Number.isNaN(at)) continue
+    if (!m.has(tag) || at < m.get(tag)) m.set(tag, at)
+  }
+  return m
+}
+
+/**
+ * 게시 태그 vid를 게시 시각 전/뒤로 가른다(행: minute, tag, vid, n — 분 단위 시각, D-1203-14 ⑤).
+ * - 게시 태그 = 앞부분이 게시 채널인 태그. 원장에 게시가 없으면(at=null) 그 태그 vid는 전부 게시 전.
+ * - 게시 전 = 분 칸 시작 < at(게시 분과 같은 분 칸도 게시 전 — 늦게 빼는 쪽보다 일찍 빼는 쪽이 안전).
+ * - prePost = 어느 게시 태그든 게시 전에 연 vid('anon'·빈 vid 제외) — qa vid처럼 모든 표에서 뺀다.
+ * - rows: 태그별 all(전체 vid) · pre(게시 전 vid) · post(게시 뒤에 왔고 prePost가 아닌 vid).
+ */
+export function postTagSplit(tagRows, posted, { channels = POST_CHANNELS } = {}) {
+  const times = postTimes(posted)
+  const chans = new Set([...channels, ...(posted ?? []).map((p) => p?.channel).filter(Boolean)])
+  const isPostTag = (t) => chans.has(String(t).split('-')[0]) && String(t).includes('-')
+  const per = new Map()
+  const prePost = new Set()
+  for (const r of tagRows) {
+    if (!r.tag || !isPostTag(r.tag) || !r.vid || r.vid === 'anon') continue
+    const tag = String(r.tag)
+    const vid = String(r.vid)
+    if (!per.has(tag)) per.set(tag, { all: new Set(), pre: new Set(), after: new Set() })
+    const g = per.get(tag)
+    g.all.add(vid)
+    const at = times.get(tag)
+    if (at === undefined || toMs(r.minute) < at) {
+      g.pre.add(vid)
+      prePost.add(vid)
+    } else g.after.add(vid)
+  }
+  const rows = [...per]
+    .map(([tag, g]) => ({
+      tag,
+      at: times.get(tag) ?? null,
+      all: g.all.size,
+      pre: g.pre.size,
+      post: [...g.after].filter((v) => !prePost.has(v)).length,
+    }))
+    .sort((a, b) => b.all - a.all || a.tag.localeCompare(b.tag))
+  return { prePost, rows }
+}
+
+/** 게시 태그 기준선 표(제외 전 전체 · 게시 전 · 게시 뒤). */
+export function formatPostTags(rows) {
+  const out = [
+    `\n### 게시 태그 기준선 (#410, posted.json at 조인, 8일, distinct vid)\n`,
+    '| 태그 | 게시(UTC) | 전체 | 게시 전(제외) | 게시 뒤 |\n|---|---|---:|---:|---:|',
+  ]
+  for (const r of rows)
+    out.push(`| ${r.tag} | ${r.at == null ? '게시 없음' : new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')} | ${r.all} | ${r.pre} | ${r.post} |`)
+  if (!rows.length) out.push('| 없음 | | 0 | 0 | 0 |')
+  return out.join('\n')
+}

@@ -36,6 +36,59 @@ export function entryTag(search: string): string {
   }
 }
 
+const INTERNAL_KEY = 'internal'
+
+/**
+ * 내부 점검 표시(#391, D-1202-22) — 팀의 라이브 점검·캡처·오너 기기가 분석을 부풀리지 않게 /api/hit에 `internal: 1`을 싣는다.
+ * - `?ref=qa`(D-1203-07 점검 규칙): 그 탭 세션(sessionStorage) 동안. 사이트 안 이동·태그 없는 win까지 같은 표시.
+ * - `?internal=1`: 이 기기에 남긴다(localStorage, 오너 폰 등). `?internal=0`이 둘 다 끈다. 이 파라미터는 저장 뒤 URL에서
+ *   지운다(밖으로 새는 링크 방지, Next 라우터 상태는 history.state 그대로).
+ * - 저장소가 막혀도 그 URL의 표시는 지킨다. 누구나 켤 수 있지만 방문자를 줄이는 쪽으로만 틀린다(부풀림 0).
+ * IP 허용 목록은 쓰지 않는다(visitors.ts 'IP 원문 미저장').
+ */
+export function isInternal(): boolean {
+  let search = ''
+  try {
+    search = typeof location !== 'undefined' ? location.search : ''
+  } catch {
+    // 위치를 못 읽으면 저장된 표시만 본다
+  }
+  const q = new URLSearchParams(search)
+  const flag = q.get('internal')
+  const qa = entryTag(search) === 'qa'
+  let on = flag === '1' || qa
+  const tryStore = (f: () => void) => {
+    try {
+      f()
+    } catch {
+      // 사생활 모드·차단된 저장소: 이번 URL의 표시만 쓴다
+    }
+  }
+  if (flag === '1') tryStore(() => localStorage.setItem(INTERNAL_KEY, '1'))
+  if (flag === '0') {
+    tryStore(() => localStorage.removeItem(INTERNAL_KEY))
+    tryStore(() => sessionStorage.removeItem(INTERNAL_KEY))
+  }
+  if (qa) tryStore(() => sessionStorage.setItem(INTERNAL_KEY, '1'))
+  if (flag != null) {
+    tryStore(() => {
+      q.delete('internal')
+      const rest = q.toString()
+      const u = new URL(location.href)
+      history.replaceState(history.state, '', `${u.pathname}${rest ? `?${rest}` : ''}${u.hash}`)
+    })
+  }
+  if (flag !== '0' && !on) {
+    tryStore(() => {
+      on = localStorage.getItem(INTERNAL_KEY) === '1'
+    })
+    if (!on) tryStore(() => {
+      on = sessionStorage.getItem(INTERNAL_KEY) === '1'
+    })
+  }
+  return on
+}
+
 /**
  * 1st-party 분석 비콘 — 같은 오리진 /api/hit로 게임별 조회·체류를 논블로킹 전송.
  * 외부 스크립트/CSP/토큰 불필요(DOMAIN §7 Workers Analytics Engine). 실패는 조용히 무시.
@@ -44,6 +97,7 @@ export function sendHit(slug: string, event: string, dwell?: number): void {
   try {
     const payload: Record<string, unknown> = { slug, event, vid: visitorId() }
     if (dwell != null) payload.dwell = Math.round(dwell)
+    if (isInternal()) payload.internal = 1
     // referrer는 진입 이벤트에만 의미가 있다. 'pageview'(비게임 페이지)도 진입이므로
     // 포함해야 외부 유입 캠페인(커뮤니티 배포 등)의 referrer를 실제로 잡을 수 있다.
     if ((event === 'view' || event === 'pageview') && typeof document !== 'undefined') {

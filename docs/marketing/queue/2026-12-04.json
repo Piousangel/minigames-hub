@@ -1,0 +1,16 @@
+{
+  "posts": [
+    {
+      "channel": "bluesky",
+      "lang": "en",
+      "text": "I made a two-player garden game where the bigger turf can lose: you score flowers fenced into your side, not tiles. Here Mallang held 22 tiles to Tori's 14 and still lost, 3 flowers to 4. #boardgame #webgames",
+      "url": "https://quickminigames.site/garden-turf?ref=bluesky-turf",
+      "images": [
+        {
+          "path": "docs/marketing/images/2026-12/garden-turf-result-2p.jpg",
+          "alt": "A finished two-player Garden Turf board: Mallang's wide blue turf holds 3 flowers, while Tori's narrow orange strips hold 4, so Tori wins 4 to 3"
+        }
+      ]
+    }
+  ]
+}

@@ -119,8 +119,8 @@ const DOUBLE: Board = [
   [0, 0, 0, 0],
 ]
 
-describe('오답 검사: 2048 Animals 화면은 리마스터 전과 같다', () => {
-  it('첫 화면 마크업(판·타일·사다리·도감) 스냅숏이 리마스터 전과 같다', async () => {
+describe('#461 2048 Animals 정원 판 — 흙 화단·이모지 타일 그대로·이어 합치기 음', () => {
+  it('첫 화면 마크업(흙 화단 판·이모지 타일·사다리·도감·이야기) 스냅숏', async () => {
     stubReducedMotion(true)
     vi.spyOn(Math, 'random').mockReturnValue(0)
     localStorage.setItem('bestTile:2048-animals', '64')
@@ -135,7 +135,7 @@ describe('오답 검사: 2048 Animals 화면은 리마스터 전과 같다', () 
     await waitFor(() => expect(screen.getByTestId('friend-collection')).toHaveAttribute('data-met', '10'))
     expect(container.innerHTML).toMatchSnapshot()
   })
-  it('결과 덮개(You reached·next·Score) 마크업이 리마스터 전과 같다', async () => {
+  it('결과 덮개(You reached·next·Score) 마크업은 #461 전과 같다', async () => {
     stubReducedMotion(true)
     vi.spyOn(Math, 'random').mockReturnValue(0)
     opening.board = LAST_MOVE_512
@@ -145,14 +145,94 @@ describe('오답 검사: 2048 Animals 화면은 리마스터 전과 같다', () 
     const over = await screen.findByTestId('game-over')
     expect(over.innerHTML).toMatchSnapshot()
   })
-  it('Animals 합치기 음은 예전 그대로(pitch 없음)', async () => {
+  it('판은 흙 화단·흙 구멍, 타일은 이모지·대비 원판·단계 값 그대로(정원 단계 그림 없음)', async () => {
     stubReducedMotion(true)
+    opening.board = [
+      [2, 4, 8, 16],
+      [32, 64, 128, 256],
+      [512, 1024, 2048, 0],
+      [0, 0, 0, 0],
+    ]
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    const board = await screen.findByTestId('board')
+    expect(board.className).toContain('garden2048-bed')
+    expect(screen.getAllByTestId('cell').every((c) => c.className.includes('garden2048-hole'))).toBe(true)
+    const tiles = screen.getAllByTestId('tile')
+    expect(tiles.map((t) => t.querySelector('[data-testid="tile-value"]')?.textContent)).toEqual(
+      ['2', '4', '8', '16', '32', '64', '128', '256', '512', '1024', '2048'],
+    )
+    expect(tiles.map((t) => t.textContent?.replace(/\d/g, ''))).toEqual(['🐭', '🐹', '🐰', '🦊', '🐱', '🐶', '🐺', '🦁', '🐯', '🐻', '🐉'])
+    expect(document.querySelectorAll('[data-testid="board"] [data-garden-stage]')).toHaveLength(0)
+  })
+  it('이어 합치기: 한 번에 2개 합치면 한 단계 오른 음 + Friend chain ×2, 끊기면 칩이 사라진다', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
     opening.board = DOUBLE
     render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
     await screen.findByTestId('board')
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
-    await waitFor(() => expect(sound.calls.some(([n]) => n === 'merge')).toBe(true))
-    expect(sound.calls.filter(([n]) => n === 'merge')).toEqual([['merge', undefined]])
+    await waitFor(() => expect(sound.calls.filter(([n]) => n === 'merge')).toHaveLength(1))
+    expect(sound.calls.find(([n]) => n === 'merge')).toEqual(['merge', { pitch: chainPitch(2) }])
+    expect(screen.getByTestId('garden-chain')).toHaveTextContent('Friend chain ×2')
+    // #477 리뷰 ②: Animals 칩은 판 가장자리에 얹혀 플레이 중에 보인다(아래 hint 줄은 조작 안내 그대로) — 입력은 막지 않음
+    const chip = within(screen.getByTestId('board')).getByTestId('garden-chain')
+    expect(chip.closest('.pointer-events-none')).not.toBeNull()
+    expect(screen.getByText('Arrow keys or swipe to move the tiles.')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    await waitFor(() => expect(screen.queryByTestId('garden-chain')).toBeNull())
+  })
+  it('reduced-motion이면 사슬 칩·꽃잎 고리에 움직임이 없고, 허용이면 합친 동물 타일에 꽃잎 고리', async () => {
+    stubReducedMotion(true)
+    opening.board = DOUBLE
+    const { unmount } = render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    const chip = await screen.findByTestId('garden-chain')
+    expect(chip.className).not.toMatch(/anim-/)
+    expect(document.querySelectorAll('[data-testid="board"] [class*="anim-garden"]')).toHaveLength(0)
+    unmount()
+    stubReducedMotion(false)
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    await waitFor(() => expect(document.querySelectorAll('[data-testid="board"] .anim-garden-bloom').length).toBeGreaterThan(0))
+  })
+})
+
+// #461 오답 검사: Animals 정원 리마스터는 classic /2048 마크업을 한 글자도 바꾸지 않는다(스냅숏은 main 8481e93 코드로 뜬 것).
+describe('오답 검사: classic /2048 화면은 #461 전과 같다', () => {
+  it('첫 화면 마크업 스냅숏', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    opening.board = [
+      [2, 4, 8, 16],
+      [32, 64, 128, 256],
+      [512, 1024, 0, 0],
+      [0, 0, 0, 0],
+    ]
+    const { container } = render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    expect(container.innerHTML).toMatchSnapshot()
+  })
+  it('결과 덮개 마크업 스냅숏', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    opening.board = LAST_MOVE_512
+    render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    const over = await screen.findByTestId('game-over')
+    expect(over.innerHTML).toMatchSnapshot()
+  })
+  it('이어 합치기 칩·음 그대로(두 개 합치면 ×2)', async () => {
+    stubReducedMotion(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    opening.board = DOUBLE
+    const { container } = render(<Game2048 theme={classic} storageKey="best:2048" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    await screen.findByTestId('garden-chain')
+    expect(container.innerHTML).toMatchSnapshot()
   })
 })
 

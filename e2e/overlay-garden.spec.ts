@@ -4,13 +4,17 @@ import { test, expect, type Page } from '@playwright/test'
 // 실제로 끝까지 해서 ① 덮개 글자에 이모지·▶ 글리프 0 ② 아이콘은 aria-hidden SVG ③ Next 링크 이름·?ref=next·44px
 // ④ 덮개가 뜬 뒤에도 가로 넘침 0을 본다.
 // #392: 두 상태를 모두 본다 — 'fresh'(데일리 안 한 첫 방문자: Next = 다른 게임의 오늘 판 `?ref=next&daily=1`, 'Next: Today’s …' 한 줄)
-// 와 'done'(데일리 4종 오늘 판을 다 끝냄: 예전 그대로 `?ref=next`).
+// 와 'done'(데일리 5종 오늘 판을 다 끝냄 — 12-05부터 Sprout Sums 포함: 예전 그대로 `?ref=next`).
+// 고정 시계: 첫 칸 '오늘 판' 후보는 날짜로 바뀐다(Sprout Sums는 dailyFirst `from` 12-05부터). 실제 시계로는 12-05부터 깨졌다.
+// E2E_NOW로 다른 날짜를 넣어 다시 볼 수 있다. setFixedTime은 Date만 고정하고 타이머는 그대로 돈다.
+const NOW = new Date(process.env.E2E_NOW ?? '2026-12-07T12:00:00Z')
 const SEED_DONE = () => {
   const d = new Date().toISOString().slice(0, 10)
   localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
   localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
   for (const slug of ['acorn-hop', 'plop-landing'])
     localStorage.setItem(`garden:done:${d}:${slug}`, JSON.stringify({ slug, day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
+  localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
 }
 /** 지금 게임에서 첫 방문자에게 갈 오늘 판(dailyFirst 순서: unblock → snake …, 지금 게임 제외). */
 const TODAY_NEXT: Record<string, string> = { snake: 'unblock', unblock: 'snake', '2048': 'unblock' }
@@ -57,6 +61,7 @@ for (const vp of [
       const touch = vp.width < 500
       const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch })
       const page = await ctx.newPage()
+      await page.clock.setFixedTime(NOW)
       if (g.init) await page.addInitScript(g.init)
       if (state === 'done') await page.addInitScript(SEED_DONE)
       await page.goto(`/${slug}`)

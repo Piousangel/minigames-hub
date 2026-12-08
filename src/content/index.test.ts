@@ -66,3 +66,30 @@ describe('fence-garden 공략 표 = 실제 엔진(#326 — 글의 수치가 게�
     })
   }, 60_000)
 })
+
+// #494(D-1208-02 R3): 트래픽 상위 20 중 공략이 없던 5게임. 수치는 측정 스냅숏에서만 읽고(파일이 snapshot을 import),
+// 본문 ≥800단어·재현 명령·표 열 수·공략 FAQ가 게임 페이지 FAQ와 겹치지 않는지 본다.
+describe('#494 새 공략 6편', () => {
+  const NEW = ['slime-slide', 'reversi', 'snake', 'plop-landing', 'overload', 'ricochet']
+  const words = (xs: string[]) => xs.join(' ').split(/\s+/).filter(Boolean).length
+  for (const slug of NEW) {
+    it(`${slug}: 등록·본문 ≥800단어·재현 명령·표·FAQ·HowTo`, () => {
+      const g = guideForGame(slug)!
+      expect(g, slug).toBeDefined()
+      const body = g.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.list ?? [])])
+      expect(words(body), slug).toBeGreaterThanOrEqual(800)
+      expect(body.join(' '), slug).toContain(`npx tsx scripts/measure/${slug}.mts`)
+      for (const t of g.tables!) expect(t.rows.every((r) => r.length === t.columns.length), slug).toBe(true)
+      expect(g.faq!.length).toBeGreaterThanOrEqual(3)
+      expect(g.howTo!.steps.length).toBeGreaterThanOrEqual(3)
+      expect((g.seoTitle ?? g.title).length).toBeLessThanOrEqual(47)
+      const gameQs = new Set(gamePages.find((p) => p.slug === slug)!.faq.map((f) => f.q))
+      for (const f of g.faq!) expect(gameQs.has(f.q), f.q).toBe(false)
+    })
+  }
+
+  // 래칫(D-1208-02 R3 /guides ≥30 충족): 하한을 30으로 올린다. 줄이면 실패.
+  it('공략·기사 합계 ≥30(24 → +6, R3)', () => {
+    expect(GUIDES.length + ARTICLES.length).toBeGreaterThanOrEqual(30)
+  })
+})

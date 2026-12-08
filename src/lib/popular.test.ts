@@ -13,6 +13,7 @@ describe('buildPopularSql', () => {
     expect(sql).toContain("INTERVAL '14' DAY")
     expect(sql).toContain("blob4 != ''")
     expect(sql).toContain("blob4 != 'anon'")
+    expect(sql).toContain("blob7 != 'internal'") // #391 내부 점검 제외
     expect(sql).toContain('GROUP BY slug')
     expect(sql).toContain('LIMIT 200')
     expect(sql).toMatch(/FORMAT JSON$/)

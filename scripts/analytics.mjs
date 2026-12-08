@@ -25,7 +25,8 @@ if (!TOKEN) {
 
 const ENDPOINT = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/analytics_engine/sql`
 // AE는 표본을 쓰므로 정확한 카운트는 SUM(_sample_interval). 기간 필터는 INTERVAL.
-const SINCE = `timestamp > NOW() - INTERVAL '${DAYS}' DAY`
+// 모든 쿼리가 SINCE를 붙인다 — 내부 점검 행(blob7='internal', #391)도 여기서 함께 뺀다.
+const SINCE = `timestamp > NOW() - INTERVAL '${DAYS}' DAY AND blob7 != 'internal'`
 
 async function q(sql) {
   const res = await fetch(ENDPOINT, {
