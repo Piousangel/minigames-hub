@@ -16,6 +16,7 @@ export type Rule =
   | 'streak' // DailyStreak 모양(날짜 이력 없음) — 같은 날 max, 다르면 늦은 쪽 + maxStreak max
   | 'dailyScoreMax' // { date, score } — 늦은 날짜, 같은 날은 score 높은 쪽(snake)
   | 'dailyMovesMin' // { date, moves } — 늦은 날짜, 같은 날은 moves 적은 쪽(unblock)
+  | 'dailyTurnsMin' // { date, turns } — 늦은 날짜, 같은 날은 turns 적은 쪽(fence-garden, #447). 형식이 틀리면 로컬
   | 'gardenDone' // garden:done — 같은 키는 primary.value 높은 쪽
   | 'gardenStreak' // garden:streak — { last, n }: 두 기기 연속 구간을 이어 붙인다(mergeRuns)
   | 'local' // 형식이 복합(현재 연속·포인터 섞임) — 로컬 유지, 없으면 서버 값
@@ -101,7 +102,7 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
   [/^best:ticker:stats$/, 'local'], // streak(현재 연속) 섞임
   [/^best:overload:boards$/, 'local'], // best 높을수록 + fewestTaps 낮을수록(센티널)
   [/^best:fence-garden:set$/, 'local'], // cur = 열린 판 포인터
-  [/^best:fence-garden:daily$/, 'local'], // { date, turns } 그날 가장 적은 턴(#333) — 필드 이름이 dailyMovesMin(moves)과 달라 로컬 유지. 연속은 best:*:streak
+  [/^best:fence-garden:daily$/, 'dailyTurnsMin'], // { date, turns } 그날 가장 적은 턴(#333 → #447 정식 규칙). 연속은 best:*:streak
   [/^best:fence-garden:visit$/, 'never'], // { lastDay, fired } 진행 이벤트 중복 방지·재방문 간격(#403) — vid와 같은 기기별 측정 상태라 옮기지 않는다
   // 접두사 밖 기록 키(#431-L1). 형식: GameKakuro loadTimes · GameJigsaw solvedKey · Game2048 tileKey
   [/^kakuro:times$/, 'fieldsMin'], // { <퍼즐 id>: 초 } — 퍼즐별 최단 시간, 0 = 없음
