@@ -425,7 +425,7 @@ export const gamePages: GamePage[] = [
       'Aim to punch a channel up one side so the ball bounces along the top, clearing rows on its own.',
       'Higher rows are worth more points, so prioritise digging up to them.',
       'Keep the paddle roughly under the ball and make small adjustments — big last-second swings cause misses.',
-      'When the ball speeds up, watch its angle rather than chasing its position.',
+      'On steep, fast-looking rallies, watch the ball’s angle rather than chasing its position — its speed never changes.',
     ],
     faq: [
       { q: 'Are all bricks worth the same?', a: 'No. Bricks are scored by row: the top row is worth 60 points and each row below is worth 10 less, down to 10 for the bottom row.' },
