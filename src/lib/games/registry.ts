@@ -409,10 +409,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'breakout',
     game: 'breakout',
-    title: 'Play Breakout Online — Free Brick Breaker Game',
-    h1: 'Breakout',
+    title: 'Play Brick Breaker Online — Free Classic Arcade Game',
+    h1: 'Brick Breaker',
     metaDescription:
-      'Play Breakout (brick breaker) online for free. Bounce the ball off your paddle to smash every brick without dropping the ball. No download, works on mobile.',
+      'Play Brick Breaker online for free. Bounce the ball off your paddle to smash every brick without dropping the ball. No download, works on mobile.',
     shortDescription: 'Bounce the ball, break every brick.',
     howToPlay: [
       'Move your paddle with the mouse, your finger, or the arrow keys.',
@@ -517,10 +517,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'connect-four',
     game: 'connect-four',
-    title: 'Play Connect Four Online — Free vs Computer',
-    h1: 'Connect Four',
+    title: 'Play Four in a Row Online — Free vs Computer',
+    h1: 'Four in a Row',
     metaDescription:
-      'Play Connect Four online for free against the computer. Drop discs and line up four in a row. Easy and Hard AI. No download, works on desktop and mobile.',
+      'Play Four in a Row online for free against the computer. Drop discs and line up four in a row. Easy and Hard AI. No download, works on desktop and mobile.',
     shortDescription: 'Line up four discs to win.',
     howToPlay: [
       'You drop red discs; the computer drops yellow ones.',
@@ -574,10 +574,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'simon',
     game: 'simon',
-    title: 'Play Simon Online — Free Memory Sequence Game',
-    h1: 'Simon',
+    title: 'Play Color Sequence Online — Free Memory Sequence Game',
+    h1: 'Color Sequence',
     metaDescription:
-      'Play Simon online for free — the classic light and sound memory game. Watch the sequence, repeat it, and see how long a pattern you can remember. No download, on mobile.',
+      'Play Color Sequence online for free — the classic light and sound memory game. Watch the sequence, repeat it, and see how long a pattern you can remember. No download, on mobile.',
     shortDescription: 'Repeat the growing colour sequence.',
     howToPlay: [
       'Press Start and watch the four colour pads flash a sequence with sound.',
@@ -716,10 +716,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'pong',
     game: 'pong',
-    title: 'Play Pong Online — Free Classic Paddle Game',
-    h1: 'Pong',
+    title: 'Play Paddle Ball Online — Free Classic Paddle Game',
+    h1: 'Paddle Ball',
     metaDescription:
-      'Play Pong online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI. No download, works on mobile.',
+      'Play Paddle Ball online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI. No download, works on mobile.',
     shortDescription: 'Classic paddle tennis vs the computer.',
     howToPlay: [
       'Move your paddle with the mouse, your finger, or the up and down arrow keys.',
@@ -774,10 +774,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mastermind',
     game: 'mastermind',
-    title: 'Play Mastermind Online — Free Code Breaking Game',
-    h1: 'Mastermind',
+    title: 'Play Code Breaker Online — Free Code Breaking Game',
+    h1: 'Code Breaker',
     metaDescription:
-      'Play Mastermind online for free. Crack the hidden 4-colour code in ten guesses using black and white peg clues. A classic logic puzzle. No download, on mobile.',
+      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using black and white peg clues. A classic logic puzzle. No download, on mobile.',
     shortDescription: 'Crack the hidden colour code.',
     howToPlay: [
       'A secret code of four colours (from six, repeats allowed) is hidden.',
@@ -2422,10 +2422,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'battleship',
     game: 'battleship',
-    title: 'Play Battleship Online — Free Naval Strategy Game vs Computer',
-    h1: 'Battleship',
+    title: 'Play Sea Battle Online — Free Naval Strategy Game vs Computer',
+    h1: 'Sea Battle',
     metaDescription:
-      'Play Battleship free online — place your fleet, then fire on a 10×10 grid to hunt and sink the computer’s ships before it sinks yours. Smart hunting AI at three levels. No download, no sign-up.',
+      'Play Sea Battle free online — place your fleet, then fire on a 10×10 grid to hunt and sink the computer’s ships before it sinks yours. Smart hunting AI at three levels. No download, no sign-up.',
     shortDescription: 'Hunt and sink the enemy fleet.',
     howToPlay: [
       'Place your five ships on your grid, or tap Auto-place to set the whole fleet at once.',
@@ -2441,8 +2441,8 @@ export const gamePages: GamePage[] = [
       'Placing ships flush against the edges makes them a little harder for a probability-based opponent to find.',
     ],
     faq: [
-      { q: 'How do you win at Battleship?', a: 'Be the first to sink your opponent’s entire fleet — all five ships — by hitting every cell each ship occupies.' },
-      { q: 'How big is the fleet?', a: 'Five ships: a Carrier (5 cells), a Battleship (4), a Cruiser (3), a Submarine (3) and a Destroyer (2), placed on a 10×10 grid.' },
+      { q: 'How do you win at Sea Battle?', a: 'Be the first to sink your opponent’s entire fleet — all five ships — by hitting every cell each ship occupies.' },
+      { q: 'How big is the fleet?', a: 'Five ships: a carrier (5 cells), a battleship (4), a cruiser (3), a submarine (3) and a destroyer (2), placed on a 10×10 grid.' },
       { q: 'Does the computer play a real strategy?', a: 'Yes. On Normal and Hard it hunts with a parity pattern and, once it lands a hit, targets the surrounding cells and follows the ship’s line until it sinks — it does not fire at random.' },
       { q: 'Do I have to place my own ships?', a: 'Only if you want to. Tap Auto-place to drop the whole fleet legally in one go, or place and rotate each ship yourself.' },
     ],
