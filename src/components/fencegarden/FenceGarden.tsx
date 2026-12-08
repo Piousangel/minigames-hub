@@ -7,10 +7,12 @@
  * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
+ * 진행 이벤트(#403): fg_daily_start·fg_daily_done·fg_return_*·fg_set_clear_<n> — 규칙은 events.ts. storageKey가 있고(공개) 데일리는 열린 날짜일 때만.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { sendHit } from '@/lib/hit'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
@@ -43,6 +45,7 @@ import {
   type HopPress,
   type Side,
 } from '@/lib/games/fencegarden/garden'
+import { setClearEvent, trackDaily, type FgDailyTrigger } from '@/lib/games/fencegarden/events'
 import { clearGarden, emptyProgress, isOpen, openGarden, parseProgress, progressKey, serializeProgress, type GardenProgress } from '@/lib/games/fencegarden/progress'
 import { B, C, F, GardenBoard, N, cellCx, cellCy, sideMid, type BoardView } from './GardenBoard'
 
@@ -150,7 +153,10 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onSolved = (turns: number): ClearInfo => {
     const r = clearGarden(prog, i, turns)
     commit(r.next)
-    if (storageKey) recordResult(SLUG, { won: true, bucket: Math.min(2, turns - garden.min) })
+    if (storageKey) {
+      recordResult(SLUG, { won: true, bucket: Math.min(2, turns - garden.min) })
+      if (r.prevBest === null) sendHit(SLUG, setClearEvent(garden.no)) // 이 기기에서 처음 깬 판만(판 번호만)
+    }
     return { newBest: r.newBest, prevBest: r.prevBest }
   }
   const onFailed = () => {
@@ -170,6 +176,24 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
   const dailyOpen = isDailyOpen(today)
+  /** 데일리 진행 이벤트 — 판 날짜로 1회(events.ts). 열리기 전 날짜·/tools는 0. */
+  const dailyHit = (date: string, trigger: FgDailyTrigger) => {
+    if (!storageKey || !isDailyOpen(date)) return
+    let events: string[] = []
+    try {
+      events = trackDaily(localStorage, storageKey, date, trigger)
+    } catch {
+      // 저장소 접근 불가 — 중복 방지가 안 되므로 이벤트 0
+    }
+    for (const e of events) sendHit(SLUG, e)
+  }
+  const onDailyStart = () => {
+    if (dailyDate) dailyHit(dailyDate, 'start')
+  }
+  /** 데일리 결과 Copy(D-1204-02) — 공개·열린 날만. 결과마다 1회는 DailyResult가 막는다. 세트 Copy는 hit 0. */
+  const onDailyCopy = (ok: boolean) => {
+    if (storageKey && dailyDate && isDailyOpen(dailyDate)) sendHit(SLUG, ok ? 'share_copy' : 'share_copy_fail')
+  }
   const openDaily = () => {
     const date = todayUTC()
     if (!isDailyOpen(date)) return // EPOCH 전 — 다른 판이 #1로 보이지 않게(#333 리뷰 ①·②)
@@ -196,6 +220,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
         saveStreak(streakKey(storageKey), st)
       }
       recordResult(SLUG, { won: true, bucket: Math.min(2, turns - dailyGarden(date).min) })
+      dailyHit(date, 'done')
       return { newBest: prevBest === null || turns < prevBest, prevBest, streak: currentStreak(st, now) }
     }
     return { newBest: prevBest === null || turns < prevBest, prevBest }
@@ -242,6 +267,8 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           onDone={toPlay}
           onSolved={onDailySolved}
           onFailed={onDailyFailed}
+          onFirstMove={onDailyStart}
+          onCopy={onDailyCopy}
           onOver={onDailyOver}
         />
       )}
@@ -414,6 +441,10 @@ type PlayProps = {
   /** 목표에 닿은 수 직후 1번(쓴 턴 수) — 저장하고 '이전 최고'를 돌려준다. */
   onSolved?: (turns: number) => ClearInfo
   onFailed?: () => void
+  /** 이 판의 첫 수(울타리까지 친 1턴) — Restart·Practice again 뒤 첫 수에도 다시 불린다(중복은 events.ts가 막음). */
+  onFirstMove?: () => void
+  /** 데일리 결과 Copy 결과(성공 여부) — 이벤트는 FenceGarden이 조건을 보고 보낸다. */
+  onCopy?: (ok: boolean) => void
   onPick?: (i: number) => void
   /** 진행 띠 오른쪽(세트 판의 'Today' 버튼). */
   extra?: React.ReactNode
@@ -423,7 +454,7 @@ type PlayProps = {
   onOver?: (over: boolean) => void
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onFirstMove, onCopy, onPick, extra, daily, onOver }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -542,6 +573,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     const turns = hist.length
     setHist([...hist, next])
     setPending(null)
+    if (turns === 1) onFirstMove?.()
     if (hopGoal(p, next)) setClear(onSolved?.(turns) ?? null)
     else if (turns >= p.turns || legalMoves(p, next).length === 0) onFailed?.()
   }
@@ -660,7 +692,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
               </div>
             </>
           ) : mode === 'daily' ? (
-            <DailyResult no={no ?? 1} date={daily?.date ?? ''} used={used} min={min} clear={clear} share={share} onAgain={reset} onBack={onDone} />
+            <DailyResult no={no ?? 1} date={daily?.date ?? ''} used={used} min={min} clear={clear} share={share} onAgain={reset} onBack={onDone} onCopy={onCopy} />
           ) : (
             <>
               <div className="flex items-end justify-between gap-2">
@@ -856,8 +888,24 @@ function DailyStrip({ date, best, onBack }: { date: string; best: number | null;
 /** 공유 글 둘째 줄 — 게임 주소(기존 공유 URL 그대로, 쿼리 없음). */
 const SHARE_URL = `${siteConfig.url}/${SLUG}`
 
-function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { no: number; date: string; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void }) {
-  const [copied, setCopied] = useState(false)
+function DailyResult({ no, date, used, min, clear, share, onAgain, onBack, onCopy }: { no: number; date: string; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void; onCopy?: (ok: boolean) => void }) {
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle')
+  /** 이 결과에서 이미 알린 결과(성공·실패 각 1회 — 여러 번 눌러도 이벤트는 판마다 1회). */
+  const told = useRef(new Set<boolean>())
+  const copy = async () => {
+    let ok = false
+    try {
+      await navigator.clipboard.writeText(`${share}\n${SHARE_URL}`)
+      ok = true
+    } catch {
+      ok = false // 권한 거부·인앱 브라우저·clipboard 없음
+    }
+    setCopied(ok ? 'ok' : 'fail')
+    if (!told.current.has(ok)) {
+      told.current.add(ok)
+      onCopy?.(ok)
+    }
+  }
   const now = useMinuteClock()
   const rolled = new Date(now).toISOString().slice(0, 10) !== date
   const next = rolled ? 'New garden ready' : `next garden in ${nextDailyLeft(now)}`
@@ -886,7 +934,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
           <span className="ml-auto text-[13px] font-bold tabular-nums text-garden-ink-soft" data-testid="fg-next">{next}</span>
         </p>
       )}
-      <div className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug">
+      <div className="my-3 select-all rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug">
         <p data-testid="fg-share">{share}</p>
         <p className="text-[13px] font-bold text-garden-ink-soft">{SHARE_URL.replace(/^https:\/\//, '')}</p>
       </div>
@@ -894,16 +942,19 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
         <button
           type="button"
           className={`${BTN_MAIN} flex-[1.6] px-2`}
-          onClick={() => {
-            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(() => setCopied(true), () => setCopied(false))
-          }}
+          onClick={() => void copy()}
         >
-          {copied ? 'Copied ✓' : 'Copy result'}
+          {copied === 'ok' ? 'Copied ✓' : 'Copy result'}
         </button>
         <button type="button" className={`${BTN} flex-1 px-2`} onClick={onBack}>
           12 gardens
         </button>
       </div>
+      {copied === 'fail' && (
+        <p role="status" className="mt-2 text-center text-[13px] font-bold text-garden-coral-text" data-testid="fg-copy-fail">
+          {"Couldn't copy — press and hold the text above"}
+        </p>
+      )}
       <button type="button" className="mt-2 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
         Practice again (today’s best stays)
       </button>
