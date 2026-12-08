@@ -11,7 +11,8 @@ const snap = snapshot as Record<string, { script: string; sha256: string; values
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 // 원작명·상표명(블록 본문 금지)
-const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|lights out|hasbro|nintendo|microsoft)\b/i
+// #524(D-1208-04): connect four·mastermind·pong 추가(ping-pong은 일반어라 제외). simon·breakout은 trademarkNames.test.ts가 대소문자 구분으로 본다.
+const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|lights out|hasbro|nintendo|microsoft|connect four|mastermind)\b|(?<!ping[- ])\bpong\b/i
 
 describe('MEASURED 측정 블록', () => {
   it('블록·스냅숏·측정 레지스트리 slug가 같고 레지스트리 게임이다', () => {
