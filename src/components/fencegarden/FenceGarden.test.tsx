@@ -427,6 +427,21 @@ describe('FenceGarden ?daily=1 착지 (#439)', () => {
     expect(screen.getByRole('button', { name: /Garden 1 of 12/ })).toBeTruthy()
   })
 
+  it('오답 검사 ⑤(D-1204-03 5): 첫 방문 ?daily=1 — 시범 1/2 → 2/2 → Try it을 실제로 풀고 To the gardens →면 세트 1번 판이 아니라 그날 데일리 판(12-11 = #2)', () => {
+    at('2026-12-11T09:00:00Z', '?ref=threads&daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Next: fence →' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try it (1 turn)' }))
+    playLine('Try-it garden', solveHop(HOP_PROTO_PUZZLES[0], 1).line!)
+    expect(screen.getByRole('heading', { name: "That's the whole game" })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'To the gardens →' }))
+    const p = dailyPuzzle('2026-12-11')
+    const board = screen.getByRole('img', { name: 'Daily garden #2 board' })
+    expect(nums(board, 'data-flower')).toEqual(p.flowers)
+    expect(screen.queryByRole('img', { name: 'Fence Garden #1 board' })).toBeNull()
+    expect(screen.queryByTestId('fg-trial')).toBeNull()
+  })
+
   it('오답 검사 ②: 재방문 ?daily=1 — 시범 없이 바로 데일리 판', () => {
     at('2026-12-14T03:00:00Z', '?ref=bsky&daily=1')
     localStorage.setItem(progressKey(KEY), setRaw)
