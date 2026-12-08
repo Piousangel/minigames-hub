@@ -16,7 +16,8 @@ import {
   isPathEnd,
   isSolved,
   maxSlide,
-  nextOnPath,
+  nextUnsolvedOnPath,
+  pathAddedUnsolved,
   pieceKind,
   prevOnPath,
   slide,
@@ -352,12 +353,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     else if (cur) openLevel(cur.levelIndex)
   }, [openDaily, openLevel])
 
-  /** 손 레벨: 추천 경로의 다음 판(#361 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
+  /** 손 레벨: 추천 경로에서 아직 안 깬 다음 판(#361·#470 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
   const nextLevel = useCallback(() => {
     const cur = stateRef.current
     if (modeRef.current === 'daily') openLevel(cur?.levelIndex ?? 0)
     else {
-      const next = nextOnPath(cur?.levelIndex ?? 0)
+      const next = nextUnsolvedOnPath(cur?.levelIndex ?? 0, bestRef.current)
       if (next != null) openLevel(next)
     }
   }, [openLevel])
@@ -580,7 +581,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const pathSolved = RECOMMENDED_PATH.filter((i) => best[i] != null).length
   const pathDone = pathSolved === RECOMMENDED_PATH.length
   const prevIdx = isDaily ? null : prevOnPath(idx)
-  const nextIdx = isDaily ? null : nextOnPath(idx)
+  const nextIdx = isDaily ? null : nextUnsolvedOnPath(idx, best)
+  const pathAdded = pathAddedUnsolved(best)
   const beatPar = won && state.moves <= par
   const rating = won ? bloomRating(state.moves, par) : 0
   const map = gardenMap(best)
@@ -885,6 +887,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 <p className="text-[#3a2410]" data-testid="path-progress">
                   Garden path: <span className="font-bold">{pathSolved}</span> of {RECOMMENDED_PATH.length} levels solved
                 </p>
+                {pathAdded > 0 && (
+                  // #470: 옛 경로 완주자 — 숫자는 그대로 두고 줄어든 이유를 보인다(#395 대체 판).
+                  <p className="text-[#7a5230]" data-testid="path-added">
+                    {pathAdded === 1 ? '1 new level was' : `${pathAdded} new levels were`} added to the path — not solved yet.
+                  </p>
+                )}
                 <p className="text-[#7a5230]">
                   {pathDone ? 'Every level on the path is done — new garden daily.' : 'Pick any unsolved level from the menu, or try today’s garden.'}
                 </p>

@@ -328,6 +328,29 @@ export function nextOnPath(index: number): number | null {
   return RECOMMENDED_PATH[0]
 }
 
+// #470(D-1204-03 7): #395가 경로에서 뺀 판과 그 자리에 넣은 대체 판(index). 옛 경로 완주자 문구에만 쓴다.
+const PATH_DROPPED_395: readonly number[] = [8, 9, 10, 12, 14, 29, 30]
+const PATH_ADDED_395: readonly number[] = [35, 36, 37, 38, 39, 40, 41]
+
+/**
+ * 진행 기록을 본 Next(#470). nextOnPath가 가리키는 경로 칸부터 앞으로 '아직 안 깬 판'(지금 판 제외)을 찾고,
+ * 없으면 경로 처음부터 찾는다. 모두 깼으면 nextOnPath 그대로, 경로 끝(27번)은 null(엔딩).
+ * 경로를 차례로 깨는 처음 방문자는 nextOnPath와 같은 순서 — 옛 경로 완주자만 이미 깬 판을 건너뛴다.
+ */
+export function nextUnsolvedOnPath(index: number, best: Readonly<Record<number, number>>): number | null {
+  const base = nextOnPath(index)
+  if (base == null) return null
+  const open = (i: number) => i !== index && best[i] == null
+  const from = RECOMMENDED_PATH.indexOf(base)
+  return RECOMMENDED_PATH.slice(from).find(open) ?? RECOMMENDED_PATH.slice(0, from).find(open) ?? base
+}
+
+/** 옛 경로 완주자 문구(#470)의 수: #395가 뺀 판 기록이 있을 때만, 아직 안 깬 대체 판 수. 아니면 0. */
+export function pathAddedUnsolved(best: Readonly<Record<number, number>>): number {
+  if (!PATH_DROPPED_395.some((i) => best[i] != null)) return 0
+  return PATH_ADDED_395.filter((i) => best[i] == null).length
+}
+
 /** Prev가 열 판: 경로 위 판은 경로의 앞 판(1번은 null), 곁길 판은 그 앞 번호의 가장 가까운 경로 판. */
 export function prevOnPath(index: number): number | null {
   const at = RECOMMENDED_PATH.indexOf(index)

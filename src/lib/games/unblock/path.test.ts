@@ -1,6 +1,18 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { LEVELS, LEVEL_PAR, RECOMMENDED_PATH, isPathEnd, nextOnPath, parseGrid, prevOnPath, solveBFS, type Level } from './engine'
+import {
+  LEVELS,
+  LEVEL_PAR,
+  RECOMMENDED_PATH,
+  isPathEnd,
+  nextOnPath,
+  nextUnsolvedOnPath,
+  parseGrid,
+  pathAddedUnsolved,
+  prevOnPath,
+  solveBFS,
+  type Level,
+} from './engine'
 import { exitBlockers, greedySolveRate, optimalOpeningShare, shakeSolveRate, solutionShape } from './difficulty'
 
 // #361 (D-1202-09) 난도 1단계 오답 검사. 번호는 화면 번호(1부터), index = 번호 - 1.
@@ -215,5 +227,53 @@ describe('#395 대체 판 7개(index 35~41 = 36~42번)', () => {
     // 측정이 맞는지: 바꾼 30번 Bramble은 같은 기준에서 떨어진다(방향 전환 7 > 6, 복귀 7 > 2, 최다 4 > 3).
     const old = solutionShape(LEVELS[29])!
     expect(old.reversals > 6 && old.returns > 2 && old.maxPerBlock > 3).toBe(true)
+  })
+})
+
+// #470(D-1204-03 7): #395가 경로에서 뺀 판(index 8·9·10·12·14·29·30)의 옛 기록을 가진 재방문자.
+describe('#470 Next = 경로에서 아직 안 깬 첫 판', () => {
+  const OLD_PATH = [0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25, 26]
+  const oldBest = () => Object.fromEntries(OLD_PATH.map((i) => [i, 99])) as Record<number, number>
+
+  // 오답 검사: #419 main의 nextOnPath(14) = 34(이미 깬 Side Gate)로 되돌아가면 실패.
+  it('옛 저장값 {"best":{"8":6,"14":10,…},"cur":14} → 36번(index 35)', () => {
+    const best = { ...oldBest(), 8: 6, 14: 10 }
+    expect(nextOnPath(14)).toBe(34)
+    expect(nextUnsolvedOnPath(14, best)).toBe(35)
+    for (const side of [8, 9, 10, 12, 14]) expect(nextUnsolvedOnPath(side, best), `index ${side}`).toBe(35)
+    // 뒤쪽 빠진 판(30·31번)은 앞 번호 경로 판(29번)의 다음 칸부터 앞으로: 첫 미해결 40번(index 39)
+    expect(nextUnsolvedOnPath(29, best)).toBe(39)
+    expect(nextUnsolvedOnPath(30, best)).toBe(39)
+    // 앞쪽 미해결이 모두 끝나면 뒤에서 남은 판으로
+    const allButTail = { ...best, 35: 9, 36: 9, 37: 9, 38: 9, 39: 9 }
+    expect(nextUnsolvedOnPath(14, allButTail)).toBe(40)
+    expect(nextUnsolvedOnPath(33, { ...best, 40: 9, 41: 9 })).toBe(35) // 경로 뒤가 다 깨졌으면 앞의 미해결로
+  })
+
+  it('처음 방문자: 경로를 차례로 깨면 Next 순서는 nextOnPath와 같다(diff 0), 경로 끝은 null', () => {
+    const best: Record<number, number> = {}
+    for (let k = 0; k < RECOMMENDED_PATH.length; k++) {
+      const at = RECOMMENDED_PATH[k]
+      expect(nextUnsolvedOnPath(at, best), `풀기 전 ${at}`).toBe(nextOnPath(at))
+      best[at] = 9
+      expect(nextUnsolvedOnPath(at, best), `푼 뒤 ${at}`).toBe(nextOnPath(at))
+    }
+    expect(nextUnsolvedOnPath(26, {})).toBeNull()
+    // 기록이 없으면 곁길 판도 기존 규칙 그대로
+    for (let i = 0; i < LEVELS.length; i++) expect(nextUnsolvedOnPath(i, {}), `index ${i}`).toBe(nextOnPath(i))
+  })
+
+  it('건너뛰기(안 깬 판에서 Next)는 앞으로 — 뒤로 튕기지 않는다', () => {
+    expect(nextUnsolvedOnPath(0, {})).toBe(1)
+    expect(nextUnsolvedOnPath(1, {})).toBe(5)
+    expect(nextUnsolvedOnPath(5, { 0: 2 })).toBe(34)
+  })
+
+  it('새 판 문구 수: 빠진 판 기록이 있을 때만, 아직 안 깬 #395 대체 판 수', () => {
+    expect(pathAddedUnsolved({})).toBe(0)
+    expect(pathAddedUnsolved({ 0: 2, 26: 25 })).toBe(0)
+    expect(pathAddedUnsolved(oldBest())).toBe(7)
+    expect(pathAddedUnsolved({ ...oldBest(), 35: 9, 40: 9 })).toBe(5)
+    expect(pathAddedUnsolved({ 8: 6, 35: 9, 36: 9, 37: 9, 38: 9, 39: 9, 40: 9, 41: 9 })).toBe(0)
   })
 })
