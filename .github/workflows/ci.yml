@@ -56,6 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # 예산 경보(D-1208-03)용 잡 시작 시각. measure:check가 잡 벽시계 >300초 또는 게임별 >30초면 job summary·경고 주석을 남긴다(실패 아님).
+      - run: echo "MEASURE_JOB_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
@@ -94,9 +96,10 @@ jobs:
       - run: node scripts/checks/auth-off.mjs
       # 게임 페이지 서버 HTML에 'Loading…'·'coming soon'·TODO 0(#489, D-1206-01 ④)
       - run: node scripts/checks/no-placeholder.mjs
-      # 얇은 콘텐츠(#490, D-1206-01 ①②③④): 편집 본문 단어·틀 5-gram·data-measured·placeholder. 미달 관문은 보고(exit 0),
-      # 조건 충족한 날 --strict를 붙여 관문으로 전환(1줄 PR, 기준값 변경 금지). placeholder·게임 0쪽은 지금도 FAIL.
-      - run: node scripts/checks/thin.mjs
+      # 얇은 콘텐츠(#490, D-1206-01 ①②③④): 편집 본문 단어·틀 5-gram·data-measured·placeholder.
+      # 관문별 래칫(#513, D-1208-02): --strict=에 든 관문만 미달 시 FAIL, 나머지는 보고. 12-08 ①②③④ 모두 충족 → 전부 게이트.
+      # 번호를 빼는 변경은 thin.test.mjs가 막는다(래칫은 되돌리지 않음). 기준값은 thinLimits.test.mjs가 D-1206-01과 대조.
+      - run: node scripts/checks/thin.mjs --strict=①②③④
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4
