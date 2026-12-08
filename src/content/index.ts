@@ -23,6 +23,11 @@ import { guide as guidePrismbox } from './guides/prismbox'
 import { guide as guideTetris } from './guides/tetris'
 import { guide as guideFenceGarden } from './guides/fence-garden'
 import { guide as guideSproutSums } from './guides/sprout-sums'
+import { guide as guideSlimeSlide } from './guides/slime-slide'
+import { guide as guideReversi } from './guides/reversi'
+import { guide as guideSnake } from './guides/snake'
+import { guide as guidePlopLanding } from './guides/plop-landing'
+import { guide as guideOverload } from './guides/overload'
 
 // 새 공략/기사는 여기에 등록해야 /guides·sitemap·게임 페이지 링크에 나타난다.
 export const GUIDES: GameGuide[] = [
@@ -44,6 +49,12 @@ export const GUIDES: GameGuide[] = [
   guideBattleship,
   guideFenceGarden,
   guideSproutSums,
+  // #494(D-1208-02 R3): 트래픽 상위 20 중 공략 없는 게임, 수치는 측정 스냅숏에서만
+  guideSlimeSlide,
+  guideReversi,
+  guideSnake,
+  guidePlopLanding,
+  guideOverload,
 ]
 
 export const ARTICLES: Article[] = [
