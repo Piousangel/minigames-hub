@@ -67,22 +67,22 @@ describe('오늘의 정원 풀', () => {
 })
 
 describe('날짜 → 판', () => {
-  it('EPOCH = 출시일(실제 머지일) 12-10 = Daily #1, 다음 날 = #2, 같은 날짜는 언제나 같은 판', () => {
-    expect(DAILY_EPOCH).toBe('2026-12-10')
+  it('EPOCH = 출시일(실제 머지일) 12-14 = Daily #1, 다음 날 = #2, 같은 날짜는 언제나 같은 판', () => {
+    expect(DAILY_EPOCH).toBe('2026-12-14')
     expect(dailyNumber(DAILY_EPOCH)).toBe(1)
-    expect(dailyNumber('2026-12-11')).toBe(2)
-    expect(dailyGarden('2026-12-09')).toEqual(dailyGarden('2026-12-09'))
-    expect(dailyGarden('2026-12-09').seed).not.toBe(dailyGarden('2026-12-10').seed)
+    expect(dailyNumber('2026-12-15')).toBe(2)
+    expect(dailyGarden('2026-12-13')).toEqual(dailyGarden('2026-12-13'))
+    expect(dailyGarden('2026-12-13').seed).not.toBe(dailyGarden('2026-12-14').seed)
   })
 
-  it('슬롯은 월요일 ANCHOR부터 — 12-07(월) = 0번, EPOCH 12-10(목) = 3번, 364일 뒤 같은 슬롯·같은 요일, 월말·연말 경계', () => {
+  it('슬롯은 월요일 ANCHOR부터 — 12-07(월) = 0번, EPOCH 12-14(월) = 7번, 364일 뒤 같은 슬롯·같은 요일, 월말·연말 경계', () => {
     expect(DAILY_ANCHOR).toBe('2026-12-07')
     expect(new Date(`${DAILY_ANCHOR}T00:00:00Z`).getUTCDay()).toBe(1)
     expect(dailyIndex('2026-12-07')).toBe(0)
-    expect(dailyIndex(DAILY_EPOCH)).toBe(3)
-    expect(dailyIndex('2026-12-11')).toBe(4)
-    expect(dailyIndex('2027-12-09')).toBe(3)
-    expect(dailyNumber('2027-12-09')).toBe(365)
+    expect(dailyIndex(DAILY_EPOCH)).toBe(7)
+    expect(dailyIndex('2026-12-15')).toBe(8)
+    expect(dailyIndex('2027-12-13')).toBe(7)
+    expect(dailyNumber('2027-12-13')).toBe(365)
     expect(dailyIndex('2026-12-31')).toBe(24)
     expect(dailyIndex('2027-01-01')).toBe(25)
   })
@@ -98,18 +98,19 @@ describe('날짜 → 판', () => {
   })
 
   it('EPOCH 이전·망가진 날짜는 던지지 않는다(번호 1, 슬롯은 0..363)', () => {
-    expect(dailyNumber('2026-12-09')).toBe(1)
+    expect(dailyNumber('2026-12-13')).toBe(1)
     expect(dailyIndex('2026-12-06')).toBe(363)
-    expect(dailyIndex('garbage')).toBe(3)
+    expect(dailyIndex('garbage')).toBe(7)
     expect(dailyNumber('garbage')).toBe(1)
   })
 
-  it('#333 리뷰 ①·②: EPOCH 이전·망가진 날짜는 열리지 않는다(isDailyOpen) — EPOCH 12-10부터 열림, 번호는 EPOCH = #1', () => {
+  it('#333 리뷰 ①·②: EPOCH 이전·망가진 날짜는 열리지 않는다(isDailyOpen) — EPOCH 12-14부터 열림, 번호는 EPOCH = #1', () => {
     expect(isDailyOpen('2026-12-03')).toBe(false)
     expect(isDailyOpen('2026-12-09')).toBe(false)
+    expect(isDailyOpen('2026-12-13')).toBe(false)
     expect(isDailyOpen('garbage')).toBe(false)
     expect(isDailyOpen(DAILY_EPOCH)).toBe(true)
-    expect(isDailyOpen('2026-12-11')).toBe(true)
+    expect(isDailyOpen('2026-12-15')).toBe(true)
     expect(isDailyOpen('2027-12-31')).toBe(true)
     expect(dailyNumber(DAILY_EPOCH)).toBe(1)
   })

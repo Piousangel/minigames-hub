@@ -19,10 +19,10 @@ import { DAILY_BAND_MIN, DAILY_MINS, DAILY_SEEDS } from './dailyPool'
 export { DAILY_BAND_MIN, DAILY_MINS, DAILY_SEEDS }
 
 /**
- * Daily garden #1 = 출시일 = 실제 머지일(D-1202-12 ②, 목표 12-10 목). 머지가 밀리면 머지하는 쪽이 이 값과 daily.test.ts의 EPOCH 줄만 바꾼다
+ * Daily garden #1 = 출시일 = 실제 머지일(D-1202-12 ②, 목표 12-10 목 → 12-14 월 대체 칸, D-1203-14 2). 머지가 밀리면 머지하는 쪽이 이 값과 daily.test.ts의 EPOCH 줄만 바꾼다
  * (판은 DAILY_ANCHOR로 날짜에 묶여 그대로). 머지 뒤에는 바꾸지 않는다(번호가 밀린다).
  */
-export const DAILY_EPOCH = '2026-12-10'
+export const DAILY_EPOCH = '2026-12-14'
 /** 풀 슬롯 0번 날짜(월요일). 슬롯 = 이 날부터 지난 일수 mod 364 → 슬롯 % 7 = 요일(0 = 월). 바꾸면 모든 날의 판이 바뀐다. */
 export const DAILY_ANCHOR = '2026-12-07'
 const DAY_MS = 86_400_000

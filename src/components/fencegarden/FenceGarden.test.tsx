@@ -174,7 +174,7 @@ function playLine(label: string, line: { to: number; fence: number }[]) {
 }
 
 describe('FenceGarden 오늘의 정원', () => {
-  const DAY = '2026-12-10'
+  const DAY = '2026-12-14'
   beforeEach(() => {
     localStorage.clear()
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
@@ -229,7 +229,7 @@ describe('FenceGarden 오늘의 정원', () => {
 
   it('D-1202-12 ⑥: 연속은 진입 칩(2일 이상 ☀nd)과 결과 띠 두 곳만 — 데일리 판 머리·공유 줄에는 없다(어제 4일 → 오늘 5일)', () => {
     returning()
-    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-09', streak: 4 }))
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-13', streak: 4 }))
     const { unmount } = render(<FenceGarden storageKey={KEY} />)
     expect(screen.getByTestId('fg-chip-streak').textContent).toBe('☀4d')
     expect(screen.getByTestId('fg-today').textContent).toBe('☀4dToday')
@@ -250,11 +250,11 @@ describe('FenceGarden 오늘의 정원', () => {
 
   it('D-1202-12 ⑥: 연속 1일·끊긴 연속(그제)은 진입 칩에 숫자를 달지 않는다', () => {
     returning()
-    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-09', streak: 1 }))
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-13', streak: 1 }))
     const { unmount } = render(<FenceGarden storageKey={KEY} />)
     expect(screen.queryByTestId('fg-chip-streak')).toBeNull()
     unmount()
-    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-08', streak: 9 }))
+    localStorage.setItem(streakKey(KEY), JSON.stringify({ lastDate: '2026-12-12', streak: 9 }))
     render(<FenceGarden storageKey={KEY} />)
     expect(screen.queryByTestId('fg-chip-streak')).toBeNull()
     expect(screen.getByTestId('fg-today').textContent).toBe('Today')
@@ -317,12 +317,12 @@ describe('FenceGarden 오늘의 정원', () => {
     expect(screen.getByTestId('fg-next').textContent).toBe('New garden ready')
   })
 
-  it('D-1202-04 ⑥: 데일리 판에만 리본(Daily · Dec 10), 세트 판에는 없다', () => {
+  it('D-1202-04 ⑥: 데일리 판에만 리본(Daily · Dec 14), 세트 판에는 없다', () => {
     returning()
     render(<FenceGarden storageKey={KEY} />)
     expect(screen.queryByTestId('fg-daily-ribbon')).toBeNull()
     fireEvent.click(screen.getByTestId('fg-today'))
-    expect(screen.getByTestId('fg-daily-ribbon').textContent).toBe('Daily · Dec 10')
+    expect(screen.getByTestId('fg-daily-ribbon').textContent).toBe('Daily · Dec 14')
     fireEvent.click(screen.getByRole('button', { name: '← 12 gardens' }))
     expect(screen.queryByTestId('fg-daily-ribbon')).toBeNull()
   })
@@ -334,9 +334,9 @@ describe('FenceGarden 오늘의 정원', () => {
   })
 })
 
-// #333 리뷰 ①·②: EPOCH(UTC 12-10) 이전에는 데일리가 열리지 않는다 — Sprout Sums isDailyOpen과 같은 규칙.
+// #333 리뷰 ①·②: EPOCH(UTC 12-14) 이전에는 데일리가 열리지 않는다 — Sprout Sums isDailyOpen과 같은 규칙.
 describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
-  const EPOCH = '2026-12-10'
+  const EPOCH = '2026-12-14'
   const returning = () => localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
   beforeEach(() => {
     localStorage.clear()
@@ -347,8 +347,8 @@ describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
     localStorage.clear()
   })
 
-  it('오답 검사: 2026-12-09T15:07Z(= 12-10 00:07 KST) — Today를 눌러도 판이 열리지 않고(다른 판이 Daily garden #1로 안 보임) 기록·연속·승수 0, UTC 자정 뒤 진짜 #1', () => {
-    vi.setSystemTime(new Date('2026-12-09T15:07:00Z'))
+  it('오답 검사: 2026-12-13T15:07Z(= 12-14 00:07 KST) — Today를 눌러도 판이 열리지 않고(다른 판이 Daily garden #1로 안 보임) 기록·연속·승수 0, UTC 자정 뒤 진짜 #1', () => {
+    vi.setSystemTime(new Date('2026-12-13T15:07:00Z'))
     returning()
     const before = { ...localStorage }
     render(<FenceGarden storageKey={KEY} />)
@@ -358,11 +358,11 @@ describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
     const chip = screen.getByTestId('fg-today')
     expect(chip.getAttribute('data-open')).toBe('false')
     expect(chip.textContent).toBe('Opens in 8h 53m')
-    expect(chip.getAttribute('aria-label')).toBe('Daily garden opens Dec 10 at 00:00 UTC — in 8h 53m.')
+    expect(chip.getAttribute('aria-label')).toBe('Daily garden opens Dec 14 at 00:00 UTC — in 8h 53m.')
     expect(localStorage.getItem(dailyKey(KEY))).toBeNull()
     expect(localStorage.getItem(streakKey(KEY))).toBeNull()
     expect({ ...localStorage }).toEqual(before) // 승수(stats:fence-garden) 포함 저장 0
-    // UTC 12-10 00:00이 지나면 열리고, 판은 EPOCH 판 = #1
+    // UTC 12-14 00:00이 지나면 열리고, 판은 EPOCH 판 = #1
     act(() => {
       vi.advanceTimersByTime(9 * 3_600_000)
     })
@@ -374,12 +374,12 @@ describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
     expect(nums(board, 'data-flower')).toEqual(p.flowers)
   })
 
-  it('더 이른 날(12-03)은 여는 날만(Opens Dec 10)', () => {
+  it('더 이른 날(12-03)은 여는 날만(Opens Dec 14)', () => {
     vi.setSystemTime(new Date('2026-12-03T12:00:00Z'))
     returning()
     render(<FenceGarden storageKey={KEY} />)
     expect(screen.queryByTestId('fg-daily')).toBeNull()
-    expect(screen.getByTestId('fg-today').textContent).toBe('Opens Dec 10')
+    expect(screen.getByTestId('fg-today').textContent).toBe('Opens Dec 14')
     expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
   })
 })

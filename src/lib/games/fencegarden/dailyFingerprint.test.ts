@@ -94,7 +94,7 @@ describe('오늘의 정원 364판 지문(#336)', () => {
   })
 
   it('EPOCH·ANCHOR가 바뀌면 실패한다(번호·슬롯이 밀린다)', () => {
-    expect({ DAILY_EPOCH, DAILY_ANCHOR }, WHY).toEqual({ DAILY_EPOCH: '2026-12-10', DAILY_ANCHOR: '2026-12-07' })
+    expect({ DAILY_EPOCH, DAILY_ANCHOR }, WHY).toEqual({ DAILY_EPOCH: '2026-12-14', DAILY_ANCHOR: '2026-12-07' })
   })
 
   it('판끼리 중복 0, 세트 12판과 같은 판 0(턴 한도·최소를 빼고 칸·울타리만 비교)', () => {
