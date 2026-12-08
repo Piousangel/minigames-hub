@@ -229,19 +229,19 @@ export function renderMarkdown(rows) {
   const lines = [
     '# 편집 본문 ↔ 엔진 모순 점검표 (116쪽)',
     '',
-    '> 생성: `pnpm build && node scripts/checks/consistency.mjs --write` (#492, D-1206-01 조건 ⑤). 손으로 고치지 말고 재생성한다 — 단 **판정** 칸은 사람이 채운다(재생성 전 옮겨 둘 것).',
+    '> 생성: `pnpm build && node scripts/checks/consistency.mjs --write` (#492, D-1206-01 조건 ⑤). 손으로 고치지 말고 재생성한다. 표본 판정은 이 파일이 아니라 `consistency-sample.md`에 적는다(재생성에 지워지지 않게, D-1209-02).',
     '> 주장 = 편집 본문 4종(About·How to play·Strategy & tips·FAQ) 문장 중 수치·난이도·조작·상대 모델·저장 범주에 걸린 문장 수. 대조 = 규칙 C1~C6 중 적용된 검사 수.',
-    '> 규칙과 코드 범위는 `scripts/checks/consistency.mjs` 머리 주석. 규칙이 못 잡는 모순(문장 뜻)은 사람 표본 20쪽에서 판정 칸으로 잡는다.',
+    '> 규칙과 코드 범위는 `scripts/checks/consistency.mjs` 머리 주석. 규칙이 못 잡는 모순(문장 뜻)은 독립 표본 20쪽 판정(`consistency-sample.md`)으로 잡는다.',
     '',
     `요약: 게임 페이지 ${rows.length}쪽 · 주장 ${rows.reduce((a, r) => a + r.claims, 0)}건 · 대조 ${rows.reduce((a, r) => a + r.checks, 0)}건 · 모순 게임 ${bad.length}쪽(${bad.reduce((a, r) => a + r.contradictions.length, 0)}건) · 코드 미연결 ${rows.filter((r) => r.noCode).length}쪽`,
     '',
-    '| # | slug | 주장 수 | 엔진 대조 | 모순 목록 | 판정 |',
-    '|---|---|---|---|---|---|',
+    '| # | slug | 주장 수 | 엔진 대조 | 모순 목록 |',
+    '|---|---|---|---|---|',
   ]
   rows.forEach((r, i) => {
     const result = r.noCode ? `코드 미연결 (C1만 ${r.checks})` : `${r.checks}건 · 코드 ${r.files}파일`
     const list = r.contradictions.length ? r.contradictions.map((c) => `${c.rule}: ${esc(c.claim)} ⟂ ${esc(c.code)}`).join('<br>') : '0'
-    lines.push(`| ${i + 1} | ${r.slug} | ${r.claims} | ${result} | ${list} |  |`)
+    lines.push(`| ${i + 1} | ${r.slug} | ${r.claims} | ${result} | ${list} |`)
   })
   lines.push('', '## 수정 기록 (본문을 엔진에 맞춤 — 엔진·판·점수·저장 키 불변)', '', '| slug | 위치 | 규칙 | 수정 전 | 수정 후 | 코드 근거 |', '|---|---|---|---|---|---|')
   for (const f of FIX_LOG) lines.push(`| ${f.slug} | ${esc(f.where)} | ${f.rules} | ${esc(f.before)} | ${esc(f.after)} | ${esc(f.evidence)} |`)
