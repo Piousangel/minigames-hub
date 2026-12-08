@@ -28,6 +28,7 @@ import { guide as guideReversi } from './guides/reversi'
 import { guide as guideSnake } from './guides/snake'
 import { guide as guidePlopLanding } from './guides/plop-landing'
 import { guide as guideOverload } from './guides/overload'
+import { guide as guideRicochet } from './guides/ricochet'
 
 // 새 공략/기사는 여기에 등록해야 /guides·sitemap·게임 페이지 링크에 나타난다.
 export const GUIDES: GameGuide[] = [
@@ -55,6 +56,7 @@ export const GUIDES: GameGuide[] = [
   guideSnake,
   guidePlopLanding,
   guideOverload,
+  guideRicochet,
 ]
 
 export const ARTICLES: Article[] = [

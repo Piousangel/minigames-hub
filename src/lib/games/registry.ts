@@ -1067,7 +1067,7 @@ export const gamePages: GamePage[] = [
       'Late game, count carefully — a single move can flip a whole row and swing the majority.',
     ],
     faq: [
-      { q: 'Is Reversi the same as Othello?', a: 'Yes. Reversi and Othello are the same disc-flipping strategy game on an 8x8 board.' },
+      { q: 'Does this use the standard disc-flipping rules?', a: 'Yes. It is the classic 8x8 game: four discs start in the centre, every move must flank and flip at least one line, and whoever owns more discs when neither side can move wins.' },
       { q: 'How do I win?', a: 'Own the most discs when neither player can make a legal move. Trapping and flipping lines is how you take the lead.' },
       { q: 'Why did my turn get skipped?', a: 'If you have no legal move that flips at least one disc, your turn is skipped automatically and play passes back to the computer.' },
     ],

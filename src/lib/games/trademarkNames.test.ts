@@ -17,7 +17,8 @@ const SIX: Record<string, string> = {
   breakout: 'Brick Breaker',
   pong: 'Paddle Ball',
 }
-const ORIGINAL = /\b(Connect Four|Connect 4|Battleship|Mastermind|Simon|Breakout|Pong|Hasbro|Atari)\b/
+// #494 후속: reversi 쪽 상표명(Othello)도 같은 선으로 막는다. clusters 단어 목록(셰익스피어 희곡)은 엔진 데이터라 검사 대상 밖.
+const ORIGINAL = /\b(Connect Four|Connect 4|Battleship|Mastermind|Simon|Breakout|Pong|Hasbro|Atari|Othello)\b/
 // 소문자 산문 지칭(카테고리·컬렉션 문구의 'connect four' 등)도 막는다. ping-pong은 일반어.
 const ORIGINAL_ANY_CASE = /\b(connect four|mastermind|breakout)\b|(?<!ping[- ])\bpong\b/i
 
@@ -70,6 +71,12 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
         expect(s, f).not.toMatch(ORIGINAL_ANY_CASE)
       }
     }
+  })
+
+  it('#494 후속: reversi 게임 페이지(registry·소개)와 공략에 상표명 0(대소문자 무관)', () => {
+    const g = gamePages.find((p) => p.slug === 'reversi')!
+    const guide = GUIDES.find((x) => x.slug === 'reversi')
+    for (const t of [...texts(g), GAME_INTROS.reversi, ...texts(guide)]) expect(t).not.toMatch(/othello/i)
   })
 
   it('Prismbox 공략은 원작 퍼즐 이름 대신 일반어', () => {
