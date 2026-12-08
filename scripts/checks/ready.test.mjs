@@ -163,3 +163,17 @@ describe('check:ready 시간대', () => {
     expect(greenStreak(prs, '2026-12-09T00:00:00+09:00').streak).toBe(0) // = 15:00Z, 머지가 앞
   })
 })
+
+describe('check:ready R2 ← check:live 연속일(#491)', () => {
+  it('liveStreak 결과 그대로: 7일이면 READY, 6일이면 NOT, 근거에 끊긴 날', () => {
+    const f = structuredClone(allGood())
+    f.live = { streak: 7, from: '2026-01-13', to: '2026-01-19', pendingToday: true, brokenAt: '2026-01-12', brokenReason: 'schedule run 없음' }
+    const r = judge(f, TODAY).rows.find((x) => x.id === 'R2')
+    expect(r.verdict).toBe('READY')
+    expect(r.evidence).toMatch(/KST 연속 7\/7일\(2026-01-13~2026-01-19\) · 오늘 run 전 · 끊긴 날 2026-01-12/)
+    f.live = { ...f.live, streak: 6 }
+    expect(judge(f, TODAY).rows.find((x) => x.id === 'R2').verdict).toBe('NOT')
+    f.live = { streak: null, note: 'gh 조회 실패' }
+    expect(judge(f, TODAY).rows.find((x) => x.id === 'R2').verdict).toBe('NOT')
+  })
+})
