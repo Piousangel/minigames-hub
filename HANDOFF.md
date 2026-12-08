@@ -24,7 +24,7 @@
 2. [H0] 말랑 서버 제출 라이브 확인: deploy 로그 'D1 additive migrations' 성공 여부, AE `sl_submit_verified` 1건, Workers CPU p99(11-19 22시 인계, `shift/22-replay-verify`).
 3. [H0] 실험 판정 기록: E1(11-24)·E2(11-25), 12-04 `?ref=threads·bluesky` 유입 전후(n<30 보류).
 4. [H3] 말랑: bugs.md Q1[중] 꽃(도착점)이 폰 첫 화면 밖 — 디자인 결정(보드 top 실측 / 게임 페이지 2행 내비 / scrollIntoView) → PR-6 다중 선 UI(`/tools/slime-proto`) → PR-7 빌더·validator·2선 솔버·CB-3~5. 풀 교체 CUTOVER(c-meadow → c-meadow-2)는 리드 결정. `slimeSubmitBody`를 `lines`로(4~8단계 전).
-5. [H1] 다음 후보(장부 20점: 2048 #309 → tetris·2048-animals, 그다음 minesweeper 21) → R1 `useGameGate` 재사용 P1 나머지(beatline·offbeat·gridlock·zero-hour·whack-a-mole·morse-relay) → 축 C R2(solitaire 점수·표시 정직화). 2048 Animals 'Hi again'은 64 이상만(QA-1 권함).
+5. [H1] 다음 후보(nonogram·Battleship 탭 크기 · 장부 20점: 2048 #309 → tetris·2048-animals, 그다음 minesweeper 21) → R1 `useGameGate` 재사용 P1 나머지(beatline·offbeat·gridlock·zero-hour·whack-a-mole·morse-relay) → 축 C R2(solitaire 점수·표시 정직화). 2048 Animals 'Hi again'은 64 이상만(QA-1 권함).
 6. [H1] 장부 대기 항목은 D-1208-06(오너 위임 12-08)으로 정리: memory-game·snake 현행 유지, minesweeper 첫 클릭 3×3은 재신청 뒤 기본 규칙(측정·공략 같은 PR). 뿅 착지 v1.1 요소 다양화(`specs/2026-11-17-plop-variety.md`, 독립 리뷰 후 수정본) 오너 확인 대기.
 6-1. [H0] 리더보드 S0~S3(`specs/2026-11-18-leaderboard-direction.md`, `specs/2026-11-19-leaderboard-s2.md`): S0 남은 것(이름 링크·욕설 필터, 게임별 점수 상한, SCORE_SCALE chess/go), S2c 착수 전 독립 리뷰 + 보드 노출 측정.
 7. [H2] Turf 7일 재채점 12-10(#331) · 노을 새총 촉감 프로토 #421 · 경매 G1 #420.
