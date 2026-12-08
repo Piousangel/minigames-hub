@@ -2,16 +2,16 @@ import type { GameGuide } from '../types'
 
 export const guide: GameGuide = {
   slug: 'battleship',
-  title: 'Battleship Strategy: Where to Hide Your Fleet and How the Hard CPU Hunts',
-  seoTitle: 'Battleship Strategy: Hide Your Fleet vs the CPU',
+  title: 'Sea Battle Strategy: Where to Hide Your Fleet and How the Hard CPU Hunts',
+  seoTitle: 'Sea Battle Strategy: Hide Your Fleet vs the CPU',
   description:
-    'I ran this site’s real Battleship engine thousands of times. How many shots each CPU level needs, which placements slow Hard down, and a hunt routine that matches it.',
+    'I ran this site’s real Sea Battle engine thousands of times. How many shots each CPU level needs, which placements slow Hard down, and a hunt routine that matches it.',
   updated: '2026-11-13',
   sections: [
     {
       heading: 'What this guide is based on',
       paragraphs: [
-        "The Battleship here is the classic format: two 10x10 grids, a fleet of five ships (Carrier 5, Battleship 4, Cruiser 3, Submarine 3, Destroyer 2, so 17 ship squares in all), one shot per turn, and you fire first. Ships may touch side by side or corner to corner but cannot overlap.",
+        "The Sea Battle here is the classic format: two 10x10 grids, a fleet of five ships (carrier 5, battleship 4, cruiser 3, submarine 3, destroyer 2, so 17 ship squares in all), one shot per turn, and you fire first. Ships may touch side by side or corner to corner but cannot overlap.",
         "Every number below comes from running the game's actual engine and its three CPU opponents with a seeded random generator, 2,000 fleets per setting unless noted. The CPU only ever sees what a real opponent would: which of its shots missed, hit or sank something. The simulation code lives in the repository at scripts/content-sims/battleship.ts, so the figures can be reproduced.",
       ],
     },
