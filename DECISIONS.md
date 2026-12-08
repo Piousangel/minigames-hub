@@ -1638,18 +1638,18 @@
 - 맥락: measure-check는 별도 병렬 잡이다. 합계는 142초다(chess 21.5·unblock 28.5초). 12-07 10:36 run의 2분12초에서 15:09 run의 3분0초로 늘었다. 같은 run의 build·e2e 잡은 600~765초라 임계 경로가 아니다(5/5 동의). 측정 게임이 40개가 되면 약 300초로 예상한다.
 - 선택: #513에 경보만 넣는다. 경보가 2회 연속 뜨거나 잡이 build·e2e 잡보다 길어지면 그때 샤딩 카드를 연다.
 
-## 2026-12-08 D-1208-04 상표 보류 6개 = 표시명 교체(Four in a Row·Sea Battle·Code Breaker·Color Sequence·Brick Breaker·Paddle Ball) · slug·URL·저장/리더보드 키 diff 0 · 원작명은 소개 첫 문단 1회만 · #512 4쪽 보류 해제 (팀 결정 회의 12-08 2회차, 오너 위임(12-08), 11-16 상표 결정의 보류분)
+## 2026-12-08 D-1208-04 상표 보류 6개 = 표시명 교체(Four in a Row·Sea Battle·Code Breaker·Color Sequence·Brick Breaker·Paddle Ball) · slug·URL·저장/리더보드 키 diff 0 · 원작명 노출 0 · #512 4쪽 보류 해제 (팀 결정 회의 12-08 2회차, 오너 위임(12-08), 11-16 상표 결정의 보류분)
 - 맥락: 11-16에 Tetris·Yahtzee는 표기를 바꾸고 Hasbro·Atari 계열 6개는 '검색 유입 손실 vs 위험'으로 오너 결정에 남겼다(이 파일 11-16 항목, docs/adsense/2026-11-16-readiness.md:50-51). D-1208-02 R5와 D-1206-01 ⑩이 이 결정 기록을 요구하고, #512는 connect-four(378)·mastermind(381) 등 4쪽을 이 결정 뒤로 미뤘다. 12-08 오너가 '팀 결정으로 다 진행'을 위임했다.
 - 확인한 사실: 6개 중 지표에 나오는 것은 battleship(반응 누적 2 — docs/daily/metrics/2026-12-08.md:14, 12-03 view 4)뿐이다. 7일 게임별 이벤트 상위에 6개 없음. 11-16에 Falling Blocks로 바꾼 tetris는 지금도 게임별 이벤트 5위(152)다 — slug를 유지한 교체가 쪽을 죽이지 않았다. BANNED(`measured.test.ts:14`)는 battleship을 막는데 H1은 'Battleship'(registry.ts:2426)이라 기준이 앞뒤가 달랐다. 카드·OG·리더보드·스위처는 registry `h1`을 읽고, e2e는 slug·testId만 쓴다. pr-guard는 `slug:` 줄 삭제·저장 키 줄만 high-risk로 본다.
 - 선택(반론 뒤 5/5 교체):
   1. 표시명: connect-four → **Four in a Row**, battleship → **Sea Battle**, mastermind → **Code Breaker**, simon → **Color Sequence**, breakout → **Brick Breaker**(4:1), pong → **Paddle Ball**. 바뀌는 것은 title·H1·meta·shortDescription·본문·공략/기사 제목·사용자 노출 aria-label뿐이다.
   2. diff 0: slug·공유 URL·저장 키·리더보드 `game`·ref 태그·`OG_VERSION`·엔진 상태값(함선 'Battleship(4)'은 함종 일반어)·공용 틀 컴포넌트(R7).
-  3. 원작명 지칭: `gameIntros.ts` 소개 첫 문단 안 **쪽당 1회, 첫 문장 금지**, 짧은 고지 "(a trademark of its owner)" 포함(3:2), 제조사명 금지. title·H1·meta·카드·OG·FAQ·공략/기사 제목·aria·측정 블록은 0회.
-  4. 테스트: BANNED에 `connect four|mastermind|pong(ping-pong 제외)` 추가. simon·breakout은 일반어·인명 오탐 때문에 정규식 대신 대소문자 구분 vitest(registry 제목류 0·소개 ≤1·measured.ts 0).
+  3. 원작명: 6개 게임 모두 **노출 0**(title·H1·meta·카드·OG·소개·방법·전략·FAQ·공략/기사·aria·게임 안 문구·측정 블록 전부). 고지 문구도 넣지 않는다. 상시 운영 규칙 '원작명 금지'(#516~#521에서 원작명을 계속 일반어화)와 같은 선이다. 제조사명도 금지.
+  4. 테스트: BANNED에 `connect four|mastermind|pong(ping-pong 제외)` 추가. simon·breakout은 일반어·인명 오탐 때문에 정규식 대신 대소문자 구분 vitest(6개 게임의 registry 전 문구·gameIntros·measured.ts에 원작명 0).
   5. 실행: 카드 #524(H4, 12-10 PR → 12-11 머지). 텍스트·데이터만이라 R7·리마스터 상한에 걸리지 않는다(#493·D-1208-01 ③ 선례). 머지 뒤 #512의 connect-four·mastermind는 12-14 묶음, simon·breakout은 12-21 묶음에서 새 표시명으로 쓴다.
   6. 이 기록으로 R5·⑩의 '상표 보류 6개 결정 기록'을 채운다(R5는 '오너 결정 기록'이었으나 12-08 위임으로 팀 결정 기록이 대신한다).
 - 버린 안: 유지(대형 포털도 쓰는 이름) — 잃을 유입이 측정상 0에 가깝고 '같은 틀의 고전 클론'으로 반려된 직후라 Falling Blocks 옆에 원작명이 남는 비일관이 더 비싸다. 쪽당 2회 지칭(PM 1라운드, 반론에서 철회). simon·breakout·pong을 모두 본문 정규식으로 막기(엔지 1·2라운드 — 'Simon says'·'ping-pong' 오탐).
-- 반대 의견 기록: 아트는 Brick Breaker 대신 Brick Smash를 원했다(BlackBerry 게임명 사용 이력, PX 1라운드 제기 뒤 PX는 철회). 진행자는 장르 일반어이고 저장소 안 근거가 없어 4명 안을 택했다. 등록상표 근거가 확인되면 Brick Smash로 문자열 S PR. PM·엔지는 고지 문구에 반대했다(상표 부각·6쪽 공통 5-gram). 진행자는 공통 5단어 1개가 게임별 ③ ≤10%에 주는 영향이 쪽당 수백 단어 중 1개라 무시할 만하고, 독립 버전임을 밝히는 이득이 크다고 봤다. 법률 판단이 아니라 위험 회피 판단이다.
+- 반대 의견 기록: 아트는 Brick Breaker 대신 Brick Smash를 원했다(BlackBerry 게임명 사용 이력, PX 1라운드 제기 뒤 PX는 철회). 진행자는 장르 일반어이고 저장소 안 근거가 없어 4명 안을 택했다. 등록상표 근거가 확인되면 Brick Smash로 문자열 S PR. 회의는 '소개 첫 문단 쪽당 1회 + 고지 "(a trademark of its owner)"'(5/5 위치, 고지 3:2 — 게임 디자인·아트·PX)를 냈으나, **쪽당 1회 안(3:2)은 상시 규칙 '원작명 금지'와 충돌해 메인 세션이 기각**했다(12-08 정정 커밋). PM·엔지는 고지 문구에 처음부터 반대했다(상표 부각·6쪽 공통 5-gram). 법률 판단이 아니라 위험 회피 판단이다.
 - 회의: PM·게임 디자인·아트/UI·PX/성장·엔지니어링 5명 1라운드 + 반론 1라운드. Slack 커넥터 404라 회의록은 진행자 작업 폴더 `minutes.md`.
 
 ## 2026-12-08 D-1208-05 Solitaire 계열 승리 점수 유지(7200 고정 그대로) · 후속은 재신청 뒤 새 키 보조 기록(최단 시간·최소 수) · Pyramid 승리 점수는 가변으로 정정 (팀 결정 회의 12-08 2회차, 오너 위임(12-08), D-1204-05 '오너 몫' 해소)
