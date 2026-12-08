@@ -34,10 +34,12 @@ function sproutToday(done: boolean) {
   localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done, won: false, startMs: 1, endMs: done ? 2 : null }))
 }
 
-/** 데일리 5종(12-05부터 Sprout Sums 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
+/** 데일리 6종(12-05부터 Sprout Sums, 12-14부터 꽃담 정원 #439 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
 function doneAllDailies() {
   doneFourDailies()
   sproutToday(true)
+  const d = new Date().toISOString().slice(0, 10)
+  localStorage.setItem('best:fence-garden:daily', JSON.stringify({ date: d, turns: 4 }))
 }
 
 function setup(show = true) {
