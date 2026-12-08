@@ -2015,7 +2015,7 @@ export const gamePages: GamePage[] = [
       'Keep free cells empty when you can; each free card doubles how big a run you can move.',
       'Emptying a whole column is powerful — it lets you move even longer sequences.',
       'Get the low cards to the foundations early, but keep a few mid cards back to shuffle runs around.',
-      'Use undo freely to test a line; a solve in fewer moves scores higher.',
+      'Use undo freely to test a line; the win screen shows your moves and time, so you can chase a tighter solve.',
     ],
     faq: [
       { q: 'How is FreeCell different from Klondike solitaire?', a: 'Every card is face-up from the start and there is no stock pile — you win through planning, not luck. Four free cells let you temporarily hold cards while you rearrange the columns.' },
@@ -2394,10 +2394,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mancala',
     game: 'mancala',
-    title: 'Play Mancala Online — Free Kalah Board Game vs Computer',
+    title: 'Play Mancala Online — Free Stone-Sowing Board Game vs Computer',
     h1: 'Mancala',
     metaDescription:
-      'Play Mancala (Kalah) free online — sow the stones around the board, land in your store to go again, and capture to build the biggest pile. Versus the computer at three levels or two players. No download, no sign-up.',
+      'Play Mancala free online — sow the stones around the board, land in your store to go again, and capture to build the biggest pile. Versus the computer at three levels or two players. No download, no sign-up.',
     shortDescription: 'Sow the stones, fill your store.',
     howToPlay: [
       'On your turn, pick one of your own pits and sow its stones one by one counter-clockwise.',
@@ -2712,7 +2712,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do you play Prismbox?', a: 'Fire a beam of light from any edge port (click, tap, or arrow keys + Enter) and use how it exits — hit, pass-through, reflection, or refraction — to deduce where the hidden atoms are.' },
-      { q: 'What is this game based on?', a: 'Prismbox is inspired by the classic deduction game Black Box, reimagined with a light-beam theme and daily seeded puzzles.' },
+      { q: 'What is this game based on?', a: 'Prismbox follows the classic hidden-atom deduction format, reimagined with a light-beam theme and daily seeded puzzles.' },
       { q: 'What does a refracted beam mean?', a: 'A refraction means your beam bent around an atom without directly hitting it — the atom sits next to the bend point, not on the straight path.' },
     ],
   },
