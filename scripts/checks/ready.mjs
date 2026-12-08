@@ -5,7 +5,7 @@
  * 전부 READY인 날 운영 리드가 오너에게 결정 요청만 올린다(버튼·광고 설정은 오너 몫).
  *
  * 판정 출처(입력 칸):
- *   자동   — R1 check:thin(out/)·ci.yml 게이트·LIMITS 대조 테스트·main 머지 PR의 CI 연속 초록(gh) · R2 check:live 존재 · R3 out/guides
+ *   자동   — R1 check:thin(out/)·ci.yml 게이트·LIMITS 대조 테스트·main 머지 PR의 CI 연속 초록(gh) · R2 check:live 연속일(gh run list, live.mjs liveStreak — schedule만·KST 날짜) · R3 out/guides
  *            · R7 공용 틀 파일 마지막 커밋(git log) · R8의 `adsenseEnabled`(siteConfig.ts)
  *   문서   — R4 docs/team/quality/consistency-116.md(자동 모순 수 + 사람 '판정' 칸) · R5 rejection 진행표 + DECISIONS.md D-1208-04
  *   MANUAL — R6·R8의 오너 입력. docs/adsense/owner-inputs.md에서 읽는다. 비었으면 그 줄은 NOT(MANUAL 입력 없음).
@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GATE_IDS, analyze, ciThinGates, loadGamePages, top20Slugs } from './thin.mjs'
+import { streakFromGh } from './live.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const REPO = 'Piousangel/minigames-hub'
@@ -127,7 +128,11 @@ export function judge(f, today) {
   // R2
   {
     const ok = f.live?.streak >= R.liveDays
-    const ev = !f.live ? 'check:live 없음(#491 미구현) — KST 연속일 0' : f.live.streak == null ? `check:live 있음, 연속일 기록 없음(${f.live.note})` : `KST 연속 ${f.live.streak}/${R.liveDays}일`
+    const ev = !f.live
+      ? 'check:live 없음(#491 미구현) — KST 연속일 0'
+      : f.live.streak == null
+        ? `check:live 있음, 연속일 못 셈(${f.live.note})`
+        : `KST 연속 ${f.live.streak}/${R.liveDays}일${f.live.from ? `(${f.live.from}~${f.live.to})` : ''}${f.live.pendingToday ? ' · 오늘 run 전' : ''}${f.live.brokenAt ? ` · 끊긴 날 ${f.live.brokenAt}(${f.live.brokenReason})` : ''}`
     rows.push(row('R2', `check:live KST ${R.liveDays}일 연속(⑧)`, ok, '자동', ev))
   }
   // R3
@@ -275,7 +280,15 @@ export function collectFacts({ outDir = path.join(ROOT, 'out'), gh = true, test 
       f.ciStreakError = `gh 조회 실패(${String(e.message).split('\n')[0]})`
     }
   }
-  f.live = existsSync(path.join(ROOT, 'scripts/checks/live.mjs')) ? { streak: null, note: '연속일 출력 연결 필요' } : null
+  if (!existsSync(path.join(ROOT, 'scripts/checks/live.mjs'))) f.live = null
+  else if (!gh) f.live = { streak: null, note: '생략(--no-gh)' }
+  else {
+    try {
+      f.live = streakFromGh(kstDate())
+    } catch (e) {
+      f.live = { streak: null, note: `gh 조회 실패 — check-live.yml run 없음?(${String(e.message).split('\n')[0].slice(0, 80)})` }
+    }
+  }
   f.guides = guidesFacts(outDir)
   const cons = readIf('docs/team/quality/consistency-116.md')
   f.consistency = cons ? parseConsistency(cons) : null
