@@ -255,3 +255,30 @@ test.describe('fence-garden 오늘의 정원', () => {
     })
   }
 })
+
+// #439(D-1203-14): 홍보 링크 `?daily=1` 착지 — 처음 온 사람(저장 0)도 시범 Skip 뒤 오늘의 정원, EPOCH 전에는 세트, 착지만으로 저장 0.
+test.describe('fence-garden ?daily=1 착지', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+  test('390: 첫 방문 ?ref=…&daily=1 → 시범 → Skip → Daily garden #2(12-11), 판·Restart 첫 화면 안, 저장 0', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await page.clock.setFixedTime(new Date('2026-12-11T09:00:00Z'))
+    await page.goto('/fence-garden?ref=threads&daily=1')
+    await expect(page.getByTestId('fg-demo1')).toBeVisible()
+    await skip(page)
+    await expect(page.getByRole('heading', { name: 'Daily garden #2' })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Fence Garden #1 board' })).toHaveCount(0)
+    const restart = (await page.getByTestId('fg-daily').getByRole('button', { name: '↺ Restart' }).boundingBox())!
+    expect(restart.y + restart.height).toBeLessThanOrEqual(844)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('fence-garden')))).toEqual([])
+    expect(errors).toEqual([])
+  })
+  test('390: EPOCH 전(12-09)에는 ?daily=1이어도 Skip 뒤 세트 1번 판', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T12:00:00Z'))
+    await page.goto('/fence-garden?daily=1')
+    await skip(page)
+    await expect(page.getByRole('img', { name: BOARD })).toBeVisible()
+    await expect(page.getByTestId('fg-daily')).toHaveCount(0)
+  })
+})
