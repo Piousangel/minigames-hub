@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { MEASURES } from '../../src/lib/measure/index'
 import { measuredHash } from '../../src/lib/measure/hash'
+// 예산 경보(#513, D-1208-03): 잡 >300초 또는 게임별 >30초면 경고·job summary(실패 아님)
+import { reportBudget } from '../checks/measure-budget.mjs'
 
 const file = new URL('../../src/lib/games/measured.snapshot.json', import.meta.url)
 const snap: Record<string, { sha256: string; values: unknown }> = JSON.parse(readFileSync(file, 'utf8'))
@@ -14,11 +16,13 @@ const fails: string[] = []
 const extra = Object.keys(snap).filter((s) => !(s in MEASURES))
 if (extra.length) fails.push(`스냅숏에만 있는 slug: ${extra.join(', ')}`)
 const t00 = Date.now()
+const timings: { slug: string; ms: number }[] = []
 for (const slug of Object.keys(MEASURES)) {
   if (only.length && !only.includes(slug)) continue
   const t0 = Date.now()
   const values = MEASURES[slug]()
   const ms = Date.now() - t0
+  timings.push({ slug, ms })
   const s = snap[slug]
   let verdict = 'OK'
   if (!s) verdict = 'FAIL 스냅숏 없음'
@@ -27,7 +31,9 @@ for (const slug of Object.keys(MEASURES)) {
   if (verdict !== 'OK') fails.push(`${slug}: ${verdict}`)
   console.log(`${slug.padEnd(14)} ${String(ms).padStart(6)}ms  ${verdict}`)
 }
-console.log(`합계 ${Date.now() - t00}ms`)
+const totalMs = Date.now() - t00
+console.log(`합계 ${totalMs}ms`)
+reportBudget(timings, totalMs)
 if (fails.length) {
   console.error(`measure:check FAIL (${fails.length})\n` + fails.map((f) => '  - ' + f).join('\n'))
   process.exit(1)

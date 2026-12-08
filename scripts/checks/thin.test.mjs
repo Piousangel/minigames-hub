@@ -118,3 +118,82 @@ describe('check:thin', () => {
     expect(typeof formatTable).toBe('function')
   })
 })
+
+// 관문별 래칫(#513, D-1208-02): 고른 관문만 exit 1, 나머지 미달은 보고. 오답 검사 = 게이트 관문을 일부러 깨면 FAIL.
+describe('check:thin 관문별 래칫(#513)', () => {
+  const measuredBlock = (seed) =>
+    `<section data-measured><h3>Data</h3><p>Win rate ${seed}%</p><p data-method>${uniqueText(seed + 500, 6)}</p><a href="/guides/g${seed}">source</a></section>`
+  /** n쪽 전부 측정 블록 통과(② ≥25 충족용) */
+  const measuredOut = (n, extra = {}) =>
+    fakeOut({
+      ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`g${i}.html`, game({ seed: i + 1, words: 640, extra: measuredBlock(i + 1) })])),
+      ...extra,
+    })
+
+  it('parseStrict: 번호(①~④·1~4·쉼표) → 관문 배열, 값 없는 --strict는 #490 정의(①③④), 모르는 번호는 throw', async () => {
+    const { parseStrict, LEGACY_STRICT, GATE_IDS } = await import('./thin.mjs')
+    expect(parseStrict([])).toEqual([])
+    expect(parseStrict(['--json'])).toEqual([])
+    expect(parseStrict(['--strict=②④'])).toEqual(['②', '④'])
+    expect(parseStrict(['--strict=2,4'])).toEqual(['②', '④'])
+    expect(parseStrict(['--strict=4,1'])).toEqual(['①', '④'])
+    expect(parseStrict(['--strict=①②③④'])).toEqual(GATE_IDS)
+    expect(parseStrict(['--strict'])).toEqual(LEGACY_STRICT)
+    expect(() => parseStrict(['--strict=5'])).toThrow(/모름/)
+    expect(() => parseStrict(['--strict=x'])).toThrow(/모름/)
+    expect(() => parseStrict(['--strict='])).toThrow(/비었음/)
+  })
+
+  it('모르는 관문 번호는 exit 2(오타로 게이트가 조용히 꺼지지 않게)', () => {
+    expect(run(fakeOut(healthy()), '--strict=9').code).toBe(2)
+  })
+
+  it('측정 블록 26쪽 픽스처는 --strict=①②③④ 통과', () => {
+    const r = run(measuredOut(26), '--strict=①②③④')
+    expect(r.code, r.out).toBe(0)
+    expect(r.out).toMatch(/OK — 관문 전부 충족/)
+  })
+
+  it('오답: ② 회귀(측정 통과 24쪽 < 25) → --strict=②는 FAIL, 게이트 밖(--strict=①)이면 보고 exit 0', () => {
+    const dir = measuredOut(24, { 'x1.html': game({ seed: 90, words: 640 }), 'x2.html': game({ seed: 91, words: 640 }) })
+    const s = run(dir, '--strict=②')
+    expect(s.code).toBe(1)
+    expect(s.out).toMatch(/② data-measured 통과 게임 24 \(기준 ≥25\)/)
+    const r = run(dir, '--strict=①')
+    expect(r.code, r.out).toBe(0)
+    expect(r.out).toMatch(/보고 모드/)
+  })
+
+  it('오답: ① 미달(얇은 쪽) → --strict=②④면 보고(exit 0), --strict=①이면 FAIL', () => {
+    const dir = measuredOut(26, { 'thin.html': game({ seed: 99, words: 300 }) })
+    expect(run(dir, '--strict=②④').code).toBe(0)
+    const s = run(dir, '--strict=①')
+    expect(s.code).toBe(1)
+    expect(s.out).toMatch(/① 편집 본문 최소 308/)
+  })
+
+  it('오답: ③ 미달(공통 문단) → --strict=③ FAIL', () => {
+    const boiler = uniqueText(999, 120)
+    const files = Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`g${i}.html`, game({ seed: i + 1, words: 640, shared: boiler, extra: measuredBlock(i + 1) })]))
+    const s = run(fakeOut(files), '--strict=③')
+    expect(s.code).toBe(1)
+    expect(s.out).toMatch(/③ 틀 5-gram/)
+  })
+
+  it('오답: ④ 서버 HTML "Loading…" 1개 → 어떤 --strict 조합에서도 FAIL', () => {
+    const dir = measuredOut(26, { 'p.html': game({ seed: 77, words: 640, widgetExtra: 'Loading…', extra: measuredBlock(77) }) })
+    expect(run(dir).code).toBe(1)
+    expect(run(dir, '--strict=②').code).toBe(1)
+    expect(run(dir, '--strict=④').code).toBe(1)
+  })
+
+  it('CI(ci.yml)의 check:thin 줄은 지금 충족한 관문 ①②③④를 전부 게이트로 켠다 — 래칫은 되돌리지 않는다', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { ciThinGates } = await import('./thin.mjs')
+    const yml = readFileSync(path.join(path.dirname(SCRIPT), '../../.github/workflows/ci.yml'), 'utf8')
+    expect(ciThinGates(yml)).toEqual(['①', '②', '③', '④'])
+    expect(ciThinGates('steps:\n  - run: node scripts/checks/thin.mjs\n')).toEqual([])
+    expect(ciThinGates('steps:\n  - run: node scripts/checks/thin.mjs --strict=②④\n')).toEqual(['②', '④'])
+    expect(ciThinGates('steps:\n  - run: pnpm test\n')).toBe(null)
+  })
+})

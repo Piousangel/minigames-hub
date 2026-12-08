@@ -14,25 +14,27 @@
  *   (공백 토큰 전부, `<main>` 466·529·573)보다 3~4% 작다. 같은 빌드를 공백 토큰으로 세면 466·532·577로 ±1% 안). p25·중앙 = 선형 보간 백분위(numpy 기본과 같음).
  *
  * 관문(D-1206-01 기준값 그대로, 완화 금지) — 기본은 '보고'(exit 0), `--strict`에서 미달이면 exit 1:
- *   ① 편집 본문 최소 ≥500 · p25 ≥550
+ *   ① 편집 본문 최소 ≥500 · p25 ≥550 · 편집 본문 section 없는 게임 0
+ *   ② `<section data-measured>` 통과 게임 ≥25
  *   ③ 틀 5-gram 비율 게임별 ≤10% — 틀 5-gram = 게임 30% 이상의 `<main>`에 나오는 5-gram, 비율 = 그 게임 `<main>`
  *      5-gram(집합) 중 틀 5-gram 몫. 12-06 기준값(최대 18%)과 같은 `<main>` 범위로 잰다(편집 본문 범위 값도 보고).
  * 항상 FAIL(이미 충족한 조건): 게임 페이지 0쪽(검사 무효) · ④ placeholder('Loading…'·'coming soon'·TODO·lorem) 1건 이상.
- * 보고(관문 아님): ② `<section data-measured>` 통과 게임 수(목표 25) · 상위 20 편집 본문 ≥800(목록 파일 있을 때) ·
- *   게임 간 Jaccard 최대 · 고유 문장 비율 · About 앞 위젯 단어 수 · `<main>` 단어 수(12-06 진행자 실측 대조용).
+ * 보고(관문 아님): 상위 20 편집 본문 ≥800(목록 파일 있을 때, '데이터 근거 문단 ≥300'은 기계 판정 불가라 보고) · 게임 간 Jaccard 최대 · 고유 문장 비율 · About 앞 위젯 단어 수 · `<main>` 단어 수(12-06 진행자 실측 대조용).
  * ② 판정: section 안에 숫자 ≥1 + 측정 방법 한 줄(`[data-method]` 요소에 글 ≥3단어) + 출처 링크(`<a href>`) ≥1.
  *
  * 실행: pnpm build && pnpm check:thin [outDir] [--json] [--strict] [--top20 <slug 배열 JSON 파일>]
  *   상위 20 목록 기본 경로: scripts/checks/thin-top20.json — ["slug", …] 또는 { games: [{ slug, basis }] }(트래픽 순, 근거 포함, #493).
  *   없으면 그 항목은 '목록 없음'. 표 아래에 상위 20 줄(800 미만 게임·measured 여부)을 보고한다(관문 아님).
- * 기준을 충족한 날 CI 줄에 `--strict`를 붙여 관문으로 바꾼다(1줄 PR, 기준값 변경 금지 — D-1206-01 선택 6).
+ * 관문별 래칫(#513, D-1208-02): `--strict=②④`·`--strict=2,4`처럼 고르면 그 관문만 exit 1, 나머지 미달은 '보고'로 찍는다.
+ *   값 없는 `--strict`는 하위 호환으로 #490 정의(①③④ — ②는 그때 보고였다)다. CI는 번호를 명시한다(ci.yml). 관문을 충족한 날 CI 줄에 그 번호를 더한다(1줄 PR, 기준값 변경 금지 — D-1206-01 선택 6).
+ *   LIMITS는 thinLimits.test.mjs가 D-1206-01 값과 대조한다(값을 바꾸면 CI 빨강).
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PLACEHOLDERS, isGamePage } from './no-placeholder.mjs'
 
-export const LIMITS = {
+export const LIMITS = Object.freeze({
   editorialMin: 500,
   editorialP25: 550,
   top20Min: 800,
@@ -40,6 +42,36 @@ export const LIMITS = {
   templateDf: 0.3,
   measuredGoal: 25,
   shingle: 5,
+})
+
+/** 관문 번호(D-1206-01 ①~④) */
+export const GATE_IDS = ['①', '②', '③', '④']
+/** 값 없는 `--strict`(#490 정의 — ②는 보고였다). 하위 호환용, 새 게이트는 번호로 켠다 */
+export const LEGACY_STRICT = ['①', '③', '④']
+const ASCII_GATE = { 1: '①', 2: '②', 3: '③', 4: '④' }
+
+/**
+ * `--strict` 인자 → 게이트로 켤 관문 번호 배열. 없으면 [], 값 없는 `--strict`는 LEGACY_STRICT.
+ * `--strict=②④` · `--strict=2,4` · `--strict=①,③` 모두 받는다. 모르는 번호는 throw(오타로 게이트가 조용히 꺼지지 않게).
+ */
+export function parseStrict(args) {
+  const found = args.filter((a) => a === '--strict' || a.startsWith('--strict='))
+  if (found.length === 0) return []
+  const set = new Set()
+  for (const a of found) {
+    if (a === '--strict') LEGACY_STRICT.forEach((g) => set.add(g))
+    else {
+      const spec = a.slice('--strict='.length)
+      const toks = [...spec.replace(/[\s,]+/g, '')]
+      if (toks.length === 0) throw new Error(`--strict= 값이 비었음 (예: --strict=②④ 또는 --strict=2,4)`)
+      for (const t of toks) {
+        const g = ASCII_GATE[t] ?? (GATE_IDS.includes(t) ? t : null)
+        if (!g) throw new Error(`--strict 관문 번호를 모름: '${t}' (①②③④ 또는 1~4)`)
+        set.add(g)
+      }
+    }
+  }
+  return GATE_IDS.filter((g) => set.has(g))
 }
 
 export const THIN_PLACEHOLDERS = [...PLACEHOLDERS, { what: 'lorem', re: /\blorem\b/i }]
@@ -210,7 +242,7 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
   if (rows.length === 0) failures.push('게임 페이지(VideoGame JSON-LD)를 하나도 못 찾음 — 검사 무효')
   const ph = rows.filter((r) => r.placeholders.length)
   if (ph.length) failures.push(`④ placeholder ${ph.length}쪽: ${ph.slice(0, 10).map((r) => `${r.slug}(${r.placeholders.join('·')})`).join(', ')}`)
-  if (rows.length === 0) return { rows: [], stats: null, gates: [], reports: [], failures, strictFailures: [] }
+  if (rows.length === 0) return { rows: [], stats: null, gates: [], reports: [], failures, gateFailures: [], strictFailures: [] }
 
   const tMain = templateRatios(rows.map((r) => r._mainSh), limits.templateDf)
   const tEd = templateRatios(rows.map((r) => r._edSh), limits.templateDf)
@@ -256,6 +288,8 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
   const gates = [
     { id: '①', name: '편집 본문 최소', limit: `≥${limits.editorialMin}`, value: ed.min, ok: ed.min >= limits.editorialMin },
     { id: '①', name: '편집 본문 p25', limit: `≥${limits.editorialP25}`, value: Math.round(ed.p25), ok: ed.p25 >= limits.editorialP25 },
+    { id: '①', name: '편집 본문 section 없는 게임', limit: '0', value: noEditorial.length, ok: noEditorial.length === 0 },
+    { id: '②', name: 'data-measured 통과 게임', limit: `≥${limits.measuredGoal}`, value: measuredGames.length, ok: measuredGames.length >= limits.measuredGoal },
     { id: '③', name: '틀 5-gram 비율 게임별 최대(<main>)', limit: `≤${pct(limits.templateMax)}`, value: pct(tm.max), ok: overTemplate.length === 0, note: `초과 ${overTemplate.length}쪽` },
     { id: '④', name: 'placeholder 쪽 수', limit: '0', value: ph.length, ok: ph.length === 0 },
   ]
@@ -266,7 +300,6 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
       name: `상위 20 편집 본문 ≥${limits.top20Min}`,
       value: top20Rows ? `${top20Rows.filter((r) => (r.editorialWords ?? 0) >= limits.top20Min).length}/${top20Rows.length}` : '목록 파일 없음',
     },
-    { id: '②', name: `data-measured 통과 게임(목표 ${limits.measuredGoal})`, value: measuredGames.length },
     { id: '③', name: '틀 5-gram 중앙(<main>)', value: pct(tm.median) },
     { id: '③', name: '틀 5-gram 최대·중앙(편집 본문)', value: `${pct(te.max)} · ${pct(te.median)}` },
     { id: '-', name: '게임 간 Jaccard 최대(<main>)', value: `${jMain.j.toFixed(3)} (${jMain.a} ↔ ${jMain.b})` },
@@ -274,10 +307,10 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
     { id: '-', name: '고유 문장 비율 최소·중앙', value: `${pct(uniq.min)} · ${pct(uniq.median)}` },
     { id: '-', name: 'About 앞 위젯 단어 중앙', value: wb.length ? Math.round(percentile(wb, 0.5)) : '-' },
     { id: '-', name: '<main> 단어 최소·p25·중앙', value: `${main.min} · ${Math.round(main.p25)} · ${Math.round(main.median)}` },
-    { id: '-', name: '편집 본문 section 없는 게임', value: noEditorial.length ? noEditorial.join(', ') : 0 },
   ]
-  const strictFailures = gates.filter((g) => !g.ok).map((g) => `${g.id} ${g.name} ${g.value} (기준 ${g.limit}${g.note ? `, ${g.note}` : ''})`)
-  if (noEditorial.length) strictFailures.push(`편집 본문 section 없는 게임 ${noEditorial.length}쪽`)
+  if (noEditorial.length) reports.push({ id: '①', name: '편집 본문 section 없는 게임 목록', value: noEditorial.join(', ') })
+  const gateFailures = gates.filter((g) => !g.ok).map((g) => ({ id: g.id, msg: `${g.id} ${g.name} ${g.value} (기준 ${g.limit}${g.note ? `, ${g.note}` : ''})` }))
+  const strictFailures = gateFailures.map((f) => f.msg)
 
   const clean = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith('_'))))
   return {
@@ -286,7 +319,23 @@ export function analyze(pages, { top20 = null, limits = LIMITS } = {}) {
     gates,
     reports,
     failures,
+    gateFailures,
     strictFailures,
+  }
+}
+
+/** ci.yml 글 → check:thin 줄이 게이트로 켠 관문 번호(없으면 []). 줄이 없으면 null */
+export function ciThinGates(yml) {
+  const line = yml.split('\n').find((l) => /^\s*-?\s*run:\s*node scripts\/checks\/thin\.mjs\b/.test(l))
+  if (!line) return null
+  return parseStrict(line.trim().split(/\s+/))
+}
+
+/** 관문별 래칫: gated(관문 번호 배열)에 든 미달만 exit 1 대상, 나머지 미달은 보고 */
+export function splitByGate(gateFailures, gated) {
+  return {
+    blocking: gateFailures.filter((f) => gated.includes(f.id)).map((f) => f.msg),
+    reportOnly: gateFailures.filter((f) => !gated.includes(f.id)).map((f) => f.msg),
   }
 }
 
@@ -306,13 +355,16 @@ export function loadGamePages(outDir) {
     .filter(({ html }) => isGamePage(html))
 }
 
-export function formatTable(r, limits = LIMITS) {
+export function formatTable(r, limits = LIMITS, gated = null) {
   const lines = []
-  lines.push(`check:thin — 게임 페이지 ${r.rows.length}쪽 (D-1206-01)`)
+  lines.push(`check:thin — 게임 페이지 ${r.rows.length}쪽 (D-1206-01)${gated ? ` · 게이트 ${gated.length ? gated.join('') : '없음(보고 모드)'}` : ''}`)
   lines.push('')
-  lines.push('| # | 관문 | 기준 | 현재 | 판정 |')
-  lines.push('|---|---|---|---|---|')
-  for (const g of r.gates) lines.push(`| ${g.id} | ${g.name} | ${g.limit} | ${g.value}${g.note ? ` (${g.note})` : ''} | ${g.ok ? '충족' : '미달'} |`)
+  lines.push(`| # | 관문 | 기준 | 현재 | 판정 |${gated ? ' 모드 |' : ''}`)
+  lines.push(`|---|---|---|---|---|${gated ? '---|' : ''}`)
+  for (const g of r.gates)
+    lines.push(
+      `| ${g.id} | ${g.name} | ${g.limit} | ${g.value}${g.note ? ` (${g.note})` : ''} | ${g.ok ? '충족' : '미달'} |${gated ? ` ${gated.includes(g.id) ? '게이트' : '보고'} |` : ''}`,
+    )
   lines.push('')
   lines.push('| # | 보고 항목 | 현재 |')
   lines.push('|---|---|---|')
@@ -342,21 +394,33 @@ function main() {
   const outDir = args.find((a, i) => !a.startsWith('--') && !(ti >= 0 && i === ti + 1)) ?? 'out'
   const top20 = existsSync(top20Path) ? top20Slugs(JSON.parse(readFileSync(top20Path, 'utf8'))) : null
   const r = analyze(loadGamePages(outDir), { top20 })
-  const strict = flag('--strict')
+  let gated
+  try {
+    gated = parseStrict(args)
+  } catch (e) {
+    console.error(`check:thin: ${e.message}`)
+    process.exit(2)
+  }
+  const strict = gated.length > 0
+  const { blocking, reportOnly } = splitByGate(r.gateFailures, gated)
   if (flag('--json')) {
-    console.log(JSON.stringify({ strict, gates: r.gates, reports: r.reports, stats: r.stats, rows: r.rows, failures: r.failures, strictFailures: r.strictFailures }, null, 1))
+    console.log(JSON.stringify({ strict, gated, gates: r.gates, reports: r.reports, stats: r.stats, rows: r.rows, failures: r.failures, strictFailures: r.strictFailures, blocking }, null, 1))
   } else {
-    console.log(formatTable(r))
+    console.log(formatTable(r, LIMITS, gated))
   }
   if (r.failures.length) {
     console.error(`FAIL (${r.failures.length})\n` + r.failures.map((f) => '  - ' + f).join('\n'))
     process.exit(1)
   }
-  if (r.strictFailures.length) {
-    const head = strict ? 'FAIL --strict' : '보고 모드(관문 미달, exit 0 — 충족한 날 --strict로 전환)'
-    ;(strict || flag('--json') ? console.error : console.log)(`${head} (${r.strictFailures.length})\n` + r.strictFailures.map((f) => '  - ' + f).join('\n'))
-    if (strict) process.exit(1)
-  } else if (!flag('--json')) console.log('OK — 관문 전부 충족')
+  if (reportOnly.length) {
+    const head = `보고 모드(게이트 밖 관문 미달, exit 0 — 충족한 날 --strict=${gated.join('') || ''}… 에 번호를 더한다)`
+    ;(flag('--json') ? console.error : console.log)(`${head} (${reportOnly.length})\n` + reportOnly.map((f) => '  - ' + f).join('\n'))
+  }
+  if (blocking.length) {
+    console.error(`FAIL --strict=${gated.join('')} (${blocking.length})\n` + blocking.map((f) => '  - ' + f).join('\n'))
+    process.exit(1)
+  }
+  if (!flag('--json')) console.log(r.gateFailures.length ? `OK — 게이트 ${gated.join('') || '없음'} 충족(보고 관문 미달 ${reportOnly.length})` : 'OK — 관문 전부 충족')
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()
