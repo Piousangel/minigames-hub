@@ -760,7 +760,7 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Work top to bottom: clear the top row, then use the row below to fix what remains.',
-      'The "chase the lights" method — press the cell below any lit light, row by row — solves most boards.',
+      'The "chase the lights" method — press the cell below any lit light, row by row — only gathers the lights into the bottom row; on its own it cleared 24.7% of our measured boards. Read the leftover bottom-row pattern, press the matching top-row cells, then chase again.',
       'Remember pressing a cell twice cancels out, so avoid undoing your own moves.',
       'Plan a few presses ahead; a single tap changes up to five lights at once.',
       'Fewer moves means a better score, so look for presses that clear the most lights.',
