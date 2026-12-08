@@ -8,6 +8,8 @@
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
  * 진행 이벤트(#403): fg_daily_start·fg_daily_done·fg_return_*·fg_set_clear_<n> — 규칙은 events.ts. storageKey가 있고(공개) 데일리는 열린 날짜일 때만.
+ * 홍보·Play next 링크 `?daily=1`(#439, D-1203-14): 오늘의 정원으로 착지 — 처음 온 사람은 시범·Try it을 마치거나 Skip하면 세트 판 대신 데일리, 재방문자는 바로.
+ *   EPOCH(출시일) 전(isDailyOpen)·storageKey 없음(/tools)·쿼리 없음이면 무시(지금 동작 그대로). 읽기만, 저장 쓰기 0(Unblock·Snake #405와 같은 wantsDailyFromUrl).
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
@@ -16,6 +18,7 @@ import { sendHit } from '@/lib/hit'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
+import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
 import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
 import {
   HOP_PROTO_PUZZLES,
@@ -135,7 +138,11 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
   /** 한 번이라도 깬 판이 있으면 돌아온 사람 — 시범 없이 저장된 판부터. */
   const returning = prog.best.some((b) => b !== null)
-  const [screen, setScreen] = useState<Screen>(returning ? 'play' : 'demo1')
+  /** `?daily=1` 착지(#439) — 마운트 때 한 번 읽는다(ssr:false라 window 있음). 데일리가 열린 날(EPOCH 이후)만. */
+  const [urlDaily] = useState(() => !!storageKey && wantsDailyFromUrl(window.location.search) && isDailyOpen(todayUTC()))
+  /** 처음 온 사람이 `?daily=1`로 왔으면 시범 뒤 한 번 데일리로 — 재방문자는 바로 데일리라 쓸 일 없음. */
+  const [landDaily, setLandDaily] = useState(urlDaily && !returning)
+  const [screen, setScreen] = useState<Screen>(returning ? (urlDaily ? 'daily' : 'play') : 'demo1')
   /** 판을 한 번이라도 열었는지 — '?'로 시범을 다시 봐도 판 진행은 그대로 둔다. */
   const [playOpened, setPlayOpened] = useState(returning)
   const i = prog.cur
@@ -150,6 +157,13 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     setScreen('play')
   }
   const showHelp = () => setScreen('demo1')
+  /** 시범·Try it을 마치거나 Skip — `?daily=1`로 처음 왔으면 한 번만 데일리로(그 뒤 '?' 시범은 지금처럼 세트로). */
+  const afterTutorial = () => {
+    if (landDaily && isDailyOpen(todayUTC())) {
+      setLandDaily(false)
+      openDaily()
+    } else toPlay()
+  }
   const onSolved = (turns: number): ClearInfo => {
     const r = clearGarden(prog, i, turns)
     commit(r.next)
@@ -171,7 +185,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [dailyRec, setDailyRec] = useState<DailyRecord | null>(() => loadDaily(storageKey))
   const [streak, setStreak] = useState<DailyStreak | undefined>(() => (storageKey ? loadStreak(streakKey(storageKey)) : undefined))
   /** 연 판의 날짜 — 자정을 넘겨 끝내도 받은 날 판으로 기록한다(공용 가장자리 규칙). */
-  const [dailyDate, setDailyDate] = useState<string | null>(null)
+  const [dailyDate, setDailyDate] = useState<string | null>(() => (returning && urlDaily ? todayUTC() : null))
   const now = useMinuteClock()
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
@@ -236,9 +250,9 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
   return (
     <div className={`mx-auto w-full max-w-[440px] text-garden-ink ${wide ? WIDE_ROOT : ''}`} data-testid="fence-garden">
-      {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
-      {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
-      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} />}
+      {screen === 'demo1' && <DemoHop onSkip={afterTutorial} onNext={() => setScreen('demo2')} />}
+      {screen === 'demo2' && <DemoFence onSkip={afterTutorial} onNext={() => setScreen('trial')} />}
+      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={afterTutorial} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
           <GardenPlay
