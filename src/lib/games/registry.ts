@@ -847,7 +847,7 @@ export const gamePages: GamePage[] = [
       'Work from the clues you are certain about outward; never guess when a deduction exists.',
     ],
     faq: [
-      { q: 'What is a Nonogram?', a: 'A logic puzzle (also called Picross or Griddlers) where number clues on each row and column tell you which cells to fill to reveal a hidden picture.' },
+      { q: 'What is a Nonogram?', a: 'A logic puzzle (also called paint by numbers) where number clues on each row and column tell you which cells to fill to reveal a hidden picture.' },
       { q: 'How do I mark empty cells?', a: 'Switch to Mark mode and tap a cell to place an X, which flags it as empty without filling it.' },
       { q: 'Does it track my time?', a: 'Yes. A timer runs while you solve, and your best time per size is saved in your browser.' },
     ],
@@ -1521,14 +1521,14 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Rewind is a resource, not a free undo — spent meter is never refunded, so save it for gaps you genuinely cannot read.',
       'Scrub back just far enough to reach the fork you needed, then release. Over-rewinding burns meter and distance.',
-      'Surviving without rewinding builds your clutch multiplier, so clean stretches are worth far more than scrappy ones.',
+      'Start a rewind just before a block reaches you to build your clutch multiplier; it slips back a step after four seconds without another clutch.',
       'Commit to a lane early. Late lane changes at high speed are what fill the block wall in front of you.',
       'The world speeds up with distance — start planning two rows ahead before you need to.',
     ],
     faq: [
       { q: 'How does rewinding work?', a: 'Hold Space and the entire world runs backward — obstacles retreat and your distance unwinds. Release and play resumes forward from that earlier instant, so you can take a different lane.' },
       { q: 'Does a crash end my run?', a: 'Only when the rewind meter is empty. Otherwise a safety net rewinds you automatically so you can fork to a different lane.' },
-      { q: 'What is the clutch multiplier?', a: 'It grows while you survive without rewinding and boosts your score. It resets when you scrub back.' },
+      { q: 'What is the clutch multiplier?', a: 'It rises by one, up to ×5, each time you start a rewind with a block less than about 0.4 seconds from hitting you. It multiplies the distance you score and drops a step after four seconds without another clutch.' },
     ],
   },
   {
