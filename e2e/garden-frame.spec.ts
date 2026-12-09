@@ -125,16 +125,51 @@ async function contrastFailures(page: Page, rootSel = 'main[data-game-page]'): P
   }, rootSel)
 }
 
-/** Reveal(스크롤 등장)까지 다 보이게 끝까지 한 번 내렸다가 올린다. */
+/**
+ * Reveal(스크롤 등장)까지 다 보이게 끝까지 한 번 내렸다가 올리고, 등장 페이드가 **끝난 뒤** 돌아온다(#554).
+ * 예전엔 고정 400ms만 기다려 두 가지로 흔들렸다:
+ * ① 등장이 늦게 시작되면(마지막 스크롤 단계·지연 50~250ms + 페이드 320ms > 400ms) 반쯤 투명한 카드를 쟀다
+ *    — 조상 opacity 0.7이면 #875300/#fff3dc 5.85 → 3.1(run 48218316146).
+ * ② 스크롤이 하이드레이션보다 빠르면 관찰자가 붙기 전에 지나가 섹션이 opacity 0으로 남았다(검사 0개).
+ * 그래서 보이는 [data-reveal]이 전부 data-shown이 될 때까지 그 자리로 다시 스크롤하고, 진행 중인 CSS transition이
+ * 모두 끝나기를 기다린다. 대비 기준·단언은 그대로다 — 측정 시점만 '멈춘 화면'으로 고정한다.
+ */
 async function settle(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
       scrollTo(0, y)
       await new Promise((r) => setTimeout(r, 40))
     }
-    scrollTo(0, 0)
   })
-  await page.waitForTimeout(400)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const hidden = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-shown="true"])')].filter(
+            (el) => el.getClientRects().length > 0,
+          )
+          for (const el of hidden) {
+            el.scrollIntoView({ block: 'center' })
+            await new Promise((r) => setTimeout(r, 60))
+          }
+          return hidden.length
+        }),
+      { message: '스크롤 등장(Reveal)이 모두 보임', timeout: 15_000, intervals: [100, 250, 500] },
+    )
+    .toBe(0)
+  await page.evaluate(async () => {
+    scrollTo(0, 0)
+    // data-shown 변경 → 스타일 계산 → transition 생성까지 두 프레임
+    for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r))
+    // CSS transition은 유한하다(무한 반복 CSS animation과 달리) — 지연(transition-delay) 포함 끝까지 기다린다
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => undefined)),
+    )
+  })
+  await page.waitForTimeout(100)
 }
 
 async function adGap(page: Page): Promise<number> {
