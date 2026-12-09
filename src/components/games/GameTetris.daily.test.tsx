@@ -130,6 +130,19 @@ describe('Falling Blocks Daily(#422)', () => {
     expect(b.slice(0, n)).toEqual(a.slice(0, n))
   })
 
+  it('B1 오답 검사(D-1209-06 ②(a)): 가짜 시계 12-17 이후 Daily 판 끝 → 결과 시트는 Falling Blocks 전용 문구(정원 3칸·"of 3 bloomed" 0)', () => {
+    at('2026-12-19', '?daily=1')
+    render(<GameTetris storageKey="best:tetris" />)
+    playToEnd()
+    act(() => void vi.advanceTimersByTime(1000))
+    const sheet = screen.getByTestId('daily-result-sheet')
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Today’s blocks are planted.')
+    expect(sheet.textContent).toContain('Falling Blocks · Daily #3')
+    expect(screen.getByTestId('sheet-blocks').textContent).toMatch(/^\d+ lines? cleared · Longest bloom ×\d+$/)
+    expect(screen.queryByTestId('sheet-garden')).toBeNull()
+    expect(sheet.textContent).not.toMatch(/of 3 bloomed|garden \d\/3|Today’s garden/)
+  })
+
   describe('오답 검사(리뷰 ① 지적 1 재반영): 운영 빌드', () => {
     beforeEach(() => void vi.stubEnv('NODE_ENV', 'production'))
     afterEach(() => void vi.unstubAllEnvs())
