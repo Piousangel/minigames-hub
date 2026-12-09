@@ -7,10 +7,12 @@
  * - 내부 점검 제외(#391·#410 규칙 그대로): blob7='internal' 행 + tag=qa vid + 게시 전 태그 vid(posted.json at)의 모든 행.
  * - 판정: 1위와 2위 차이 ≤2명이면 '동률 → connect-four(Four in a Row)', 아니면 1위 slug. 1위 n<30이면 '표본 부족'(판정은 그대로).
  *
- * daily-metrics.mjs·metrics-breakdown.mjs는 바꾸지 않는다(#248·#574와 파일 겹침 0) — 내부 점검 제외 함수만 가져다 쓴다.
- * 쿼리·권한 오류면 '측정 없음(오류 코드)' 1줄만 내고 exit 0(지표 파일의 다른 절에 영향 0). vid 원값·자격 증명은 출력하지 않는다.
+ * metrics-breakdown.mjs의 내부 점검 제외 함수만 가져다 쓴다.
+ * 쿼리·권한 오류면 '측정 없음(오류 코드)' 1줄만 낸다(지표 파일의 다른 절에 영향 0). vid 원값·자격 증명은 출력하지 않는다.
  *
- * 실행: CF_ACCOUNT_ID·CF_API_TOKEN이 있을 때 node scripts/metrics-unscored-rank.mjs (metrics.yml '지표 수집' 단계의 daily-metrics.mjs 다음 줄에서 부른다 — 호출 1줄은 #582 PR 본문)
+ * 연결: daily-metrics.mjs 맨 끝에서 unscoredRankSection()을 import해 부른다(#574 크롤·유입 절 다음 = 마지막 절).
+ *   #591과 같은 방식이라 metrics.yml 변경 0(#586 때 시도한 워크플로 1줄 추가는 필요 없음).
+ * 단독 실행: CF_ACCOUNT_ID·CF_API_TOKEN이 있을 때 node scripts/metrics-unscored-rank.mjs
  */
 
 import { readFile } from 'node:fs/promises'
@@ -137,17 +139,16 @@ export function formatUnavailable(code) {
   return `${HEAD}\n측정 없음(${code})`
 }
 
-// ── 실행부(직접 실행할 때만) ───────────────────────────────────────────────────────────────
+// ── 실행부 ──────────────────────────────────────────────────────────────────────────────────
 const AE_DATASET = 'mg_events' // blobs: [event, country, ref, vid, tag, loggedIn?, 'internal'?], indexes: [slug]
 const AE_ROW_CAP = 10000
 
 class CodeError extends Error {}
 
-async function ae(sql) {
-  const { CF_ACCOUNT_ID: id, CF_API_TOKEN: token } = process.env
+async function ae(fetchImpl, accountId, token, sql) {
   let res
   try {
-    res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${id}/analytics_engine/sql`, {
+    res = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${accountId}/analytics_engine/sql`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}` },
       body: sql,
@@ -161,46 +162,54 @@ async function ae(sql) {
   return j.data
 }
 
-async function main() {
-  if (!process.env.CF_ACCOUNT_ID || !process.env.CF_API_TOKEN) return formatUnavailable('CF_ACCOUNT_ID·CF_API_TOKEN 없음')
-  const asOf = Date.now()
-  const ledger = await readFile(new URL('../docs/team/quality/ledger.md', import.meta.url), 'utf8').catch(() => null)
-  if (ledger == null) return formatUnavailable('장부 읽기 실패')
-  const targets = targetSlugs(ledger)
-  const W = `timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND ${INTERNAL_FILTER}`
-  const qa = qaVids(
-    await ae(
-      `SELECT blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-       WHERE timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND blob5 = '${QA_TAG}' AND blob4 != '' GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
-    ),
-  )
-  const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8').catch(() => '[]'))
-  const tagRows = await ae(
-    `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-     FROM ${AE_DATASET} WHERE ${W} AND blob5 != '' AND blob4 != ''
-     GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
-  )
-  const drop = new Set([...qa, ...postTagSplit(excludeVids(tagRows, qa), posted).prePost])
-  const slugs = targets.map((s) => `'${s.replace(/'/g, '')}'`).join(', ')
-  const rows = targets.length
-    ? await ae(
-        `SELECT index1 AS slug, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-         WHERE ${W} AND blob1 = 'view' AND index1 IN (${slugs})
-         GROUP BY slug, vid LIMIT ${AE_ROW_CAP}`,
-      )
-    : []
-  return formatUnscoredRank({
-    ranked: rankBySlug(excludeVids(rows, drop), targets),
-    asOf,
-    excludedVids: drop.size,
-    capHit: rows.length >= AE_ROW_CAP || tagRows.length >= AE_ROW_CAP,
-  })
+const readRepo = (rel) => readFile(new URL(rel, import.meta.url), 'utf8')
+
+/**
+ * 절 전체(문자열). 절대 throw하지 않는다 — 실패는 절 머리 + '측정 없음(코드)' 1줄(코드만, 응답 본문·자격 증명 미포함).
+ * daily-metrics.mjs 맨 끝(#574 크롤·유입 절 다음)에서 부른다. 워크플로 변경 0.
+ * opts: { accountId, token, now = Date.now(), fetchImpl = fetch, ledgerText?, postedText? } — 텍스트를 안 주면 저장소 파일을 읽는다.
+ */
+export async function unscoredRankSection({ accountId, token, now = Date.now(), fetchImpl = globalThis.fetch, ledgerText, postedText } = {}) {
+  if (!accountId || !token) return formatUnavailable('CF_ACCOUNT_ID·CF_API_TOKEN 없음')
+  try {
+    const q = (sql) => ae(fetchImpl, accountId, token, sql)
+    const ledger = ledgerText ?? (await readRepo('../docs/team/quality/ledger.md').catch(() => null))
+    if (ledger == null) return formatUnavailable('장부 읽기 실패')
+    const targets = targetSlugs(ledger)
+    const W = `timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND ${INTERNAL_FILTER}`
+    const qa = qaVids(
+      await q(
+        `SELECT blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
+         WHERE timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND blob5 = '${QA_TAG}' AND blob4 != '' GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
+      ),
+    )
+    const posted = JSON.parse(postedText ?? (await readRepo('../docs/marketing/posted.json').catch(() => '[]')))
+    const tagRows = await q(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
+       FROM ${AE_DATASET} WHERE ${W} AND blob5 != '' AND blob4 != ''
+       GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
+    )
+    const drop = new Set([...qa, ...postTagSplit(excludeVids(tagRows, qa), posted).prePost])
+    const slugs = targets.map((s) => `'${s.replace(/'/g, '')}'`).join(', ')
+    const rows = targets.length
+      ? await q(
+          `SELECT index1 AS slug, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
+           WHERE ${W} AND blob1 = 'view' AND index1 IN (${slugs})
+           GROUP BY slug, vid LIMIT ${AE_ROW_CAP}`,
+        )
+      : []
+    return formatUnscoredRank({
+      ranked: rankBySlug(excludeVids(rows, drop), targets),
+      asOf: now,
+      excludedVids: drop.size,
+      capHit: rows.length >= AE_ROW_CAP || tagRows.length >= AE_ROW_CAP,
+    })
+  } catch (e) {
+    return formatUnavailable(e instanceof CodeError ? e.message : (e?.name ?? 'Error'))
+  }
 }
 
+// 단독 실행(수동 점검용). 매일 지표에서는 daily-metrics.mjs가 unscoredRankSection()을 부른다.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    console.log(await main())
-  } catch (e) {
-    console.log(formatUnavailable(e instanceof CodeError ? e.message : (e?.name ?? 'Error')))
-  }
+  console.log(await unscoredRankSection({ accountId: process.env.CF_ACCOUNT_ID, token: process.env.CF_API_TOKEN }))
 }

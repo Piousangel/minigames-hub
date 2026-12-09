@@ -7,6 +7,11 @@
  *   - 존 트래픽(선택, Zone Read + Zone Analytics Read): 일별 고유 방문자·페이지뷰(봇 포함).
  *   - 최근 댓글 본문(사용자 피드백). 사용자 입력이라 '데이터'로만 읽는다.
  *   - 크롤·유입(존, 7일, #574): 같은 CF_API_TOKEN으로 Googlebot(UA∧ASN)·Google 계열·Bing·AI 봇 요청, 판정 문턱(metrics-crawl.mjs).
+ *   - 미점검 게임 14일 사람 수 순위(#582, D-1210-01 ①): 같은 CF_ACCOUNT_ID·CF_API_TOKEN으로 AE view distinct vid(metrics-unscored-rank.mjs).
+ *
+ * 절 순서(뒤 두 절은 앞 절 출력을 바꾸지 않게 맨 끝에 덧붙인다 — 자기 실패는 '측정 없음' 1줄):
+ *   표(D1) → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410) → 존 트래픽
+ *   → 크롤·유입(#574) → 미점검 게임 14일 사람 수 순위(#582, 마지막).
  *
  * 실행: node scripts/daily-metrics.mjs
  */
@@ -28,6 +33,7 @@ import {
   withWatched,
 } from './metrics-breakdown.mjs'
 import { crawlSection } from './metrics-crawl.mjs'
+import { formatUnavailable as unscoredRankUnavailable, unscoredRankSection } from './metrics-unscored-rank.mjs'
 
 const DB = 'minigames-leaderboard'
 const ZONE = 'quickminigames.site'
@@ -298,5 +304,13 @@ try {
   console.log(`\n존 트래픽: 실패 (${e.message})`)
 }
 
-// 크롤·유입(존, 7일) — #574, D-1210-02. 맨 끝 절이고 자기 실패를 '측정 없음' 1줄로 끝낸다(위 출력 영향 0, throw 0).
+// 크롤·유입(존, 7일) — #574, D-1210-02. 맨 끝에 덧붙인 절이고(다음은 #582 순위 절) 자기 실패를 '측정 없음' 1줄로 끝낸다(위 출력 영향 0, throw 0).
 console.log(await crawlSection({ token: process.env.CF_API_TOKEN, zone: ZONE, now }))
+
+// 미점검 게임 14일 사람 수 순위 — #582, D-1210-01 ①. 크롤·유입 절 다음 = 마지막 절. 함수가 자기 실패를 '측정 없음(코드)' 1줄로 끝내고,
+// 혹시 throw해도 여기서 같은 1줄로 막는다(위 출력 영향 0).
+try {
+  console.log(await unscoredRankSection({ accountId: process.env.CF_ACCOUNT_ID, token: process.env.CF_API_TOKEN, now }))
+} catch (e) {
+  console.log(unscoredRankUnavailable(e?.name ?? 'Error'))
+}
