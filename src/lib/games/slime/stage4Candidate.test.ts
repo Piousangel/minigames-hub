@@ -9,9 +9,9 @@ import { J6_HOLLOW, SLIME_STAGES, STAGE_HINTS } from './stages'
 const st = C4_STEPS
 
 describe('4단계 후보 s-steps — 판 규칙', () => {
-  it('풀·분기에 들어가 있지 않다(데이터 S PR 전)', () => {
+  it('기존 풀(SLIME_STAGES)에는 없고, 추천 길은 이 힌트 그대로(#473 — 12-14부터 분기 칸 3)', () => {
     expect(SLIME_STAGES.map((s) => s.id)).not.toContain(st.id)
-    expect(STAGE_HINTS[st.id]).toBeUndefined()
+    expect(STAGE_HINTS[st.id]).toEqual(C4_HINT)
   })
   it('잉크 ≤ 출발→꽃 직선 거리의 60%', () => {
     expect(st.ink).toBeLessThanOrEqual(0.6 * spawnToNest(st))
