@@ -256,7 +256,7 @@
  },
  "sprout-sums": {
   "script": "scripts/measure/sprout-sums.mts",
-  "sha256": "c4d69aa284cb46c3bd9a1645e5ab5c8f64ba10fd0f0e20b7c86a53ef6318dac7",
+  "sha256": "e055b5a6fc0af7ff81dc8556a169be4f4878696217ac9aa622c0e63d2b38041a",
   "values": {
    "poolSize": 364,
    "vines": 40,
@@ -266,7 +266,7 @@
     "greedyMedianChecks": 24,
     "greedyP90Checks": 29,
     "blindTapPct": "0.0",
-    "jumpSolutionPct": "12.5"
+    "jumpSolutionPct": "14.9"
    },
    "k3": {
     "boards": 156,
@@ -274,15 +274,15 @@
     "greedyMedianChecks": 26,
     "greedyP90Checks": 30,
     "blindTapPct": "0.0",
-    "jumpSolutionPct": "19.2"
+    "jumpSolutionPct": "20.1"
    },
    "k4": {
     "boards": 104,
     "randomClearPct": "0.016",
-    "greedyMedianChecks": 27,
+    "greedyMedianChecks": 28,
     "greedyP90Checks": 30,
     "blindTapPct": "0.0",
-    "jumpSolutionPct": "18.8"
+    "jumpSolutionPct": "18.0"
    }
   }
  },
