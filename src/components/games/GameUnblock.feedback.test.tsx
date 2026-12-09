@@ -110,6 +110,30 @@ describe('GameUnblock 막힘 피드백 (#364)', () => {
     expect(off(block('X'))).toBe('0px')
   })
 
+  it('bump 직후(120ms 안) 판을 다시 놓아도 오프셋이 남지 않는다 — Reset·레벨 바꾸기 (#552 리뷰)', () => {
+    render(<GameUnblock storageKey={KEY} />)
+    tap('X', 3, 3)
+    tap('X', 3, 6) // bump +4px
+    expect(off(block('X'))).toBe('4px')
+    act(() => {
+      vi.advanceTimersByTime(30)
+    })
+    fireEvent.click(screen.getByText('Reset')) // clearTimers → 복귀 타이머가 지워져도
+    act(() => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(off(block('X')) || '0px').toBe('0px')
+    expect(moves()).toBe('0')
+    // 레벨 바꾸기도 같은 경로(openLevel) — 같은 글자 조각 DOM이 재사용돼도 0
+    tap('X', 3, 3)
+    tap('X', 3, 6)
+    fireEvent.change(screen.getByTestId('level-select'), { target: { value: '1' } })
+    act(() => {
+      vi.advanceTimersByTime(400)
+    })
+    for (const el of document.querySelectorAll<HTMLElement>('[data-block]')) expect(off(el) || '0px').toBe('0px')
+  })
+
   it('움직임 줄이기면 bump 0(transition none)', () => {
     const mm = window.matchMedia
     window.matchMedia = ((q: string) => ({ ...mm(q), matches: true })) as typeof window.matchMedia

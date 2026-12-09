@@ -177,8 +177,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
   useEffect(() => () => clearTimers(), [clearTimers])
 
-  /** 끌기 흔적 지우기(판을 새로 놓을 때): 오프셋 0, 끄는 표시 해제. */
+  /** 끌기·bump 흔적 지우기(판을 새로 놓을 때): 모든 조각 오프셋 0, 끄는 표시 해제.
+   * 끄는 조각만이 아니라 전부 — bump 복귀 타이머는 clearTimers에 함께 지워지고, 조각 DOM(key=글자)은 판 사이에 재사용된다(#552 리뷰). */
   const endDragVisual = useCallback(() => {
+    boardRef.current?.querySelectorAll<HTMLElement>('[data-block]').forEach((el) => setOff(el, 0))
     setOff(dragRef.current?.el, 0)
     dragRef.current = null
     setDragId(null)
