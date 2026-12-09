@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LIMITS, checkBudget, findModelNames, run } from './docs-budget.mjs'
 import { parseOwnerReply, validateOpenDecisions } from './decisions.mjs'
-import { classifyHighRisk, findOverlaps, gateDecision, overlapComment, OVERLAP_MARKER } from './pr-guard.mjs'
+import { classifyHighRisk, findOverlaps, gateDecision, overlapSummary } from './pr-guard.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -156,6 +156,8 @@ describe('pr-guard: 고위험 분류·관문·겹침', () => {
       'src/lib/spill/levels/w1/index.ts — 레벨 id 목록(기존 id 변경·삭제)',
     ])
     expect(classifyHighRisk([{ filename: 'scripts/checks/pr-guard.mjs' }, { filename: '.github/workflows/pr-guard.yml' }])).toHaveLength(2)
+    // 가드 워크플로를 여러 파일로 나눠도(overlap 분리) 전부 머지 관문 자체로 센다
+    expect(classifyHighRisk([{ filename: '.github/workflows/pr-guard-overlap.yml' }])).toHaveLength(1)
     expect(classifyHighRisk([{ filename: 'docs/x.md', previous_filename: '.claude/team/charter.md' }])[0]).toMatch(/^\.claude\/team\/charter\.md/)
   })
 
@@ -186,9 +188,12 @@ describe('pr-guard: 고위험 분류·관문·겹침', () => {
     ])
     expect(o).toEqual([{ number: 7, title: 'B', files: ['src/a.ts'] }])
     expect(findOverlaps(['HANDOFF.md'], [{ number: 3, title: 'A', files: ['HANDOFF.md'] }], { excludeDocs: false })).toHaveLength(1)
-    expect(overlapComment(o)).toContain(OVERLAP_MARKER)
-    expect(overlapComment(o)).toContain('#7 B: `src/a.ts`')
-    expect(overlapComment([])).toContain('✓')
+    // 겹침은 정보 표기(체크 요약) — 같은 정보를 남기되 ⚠️ 경고 표시는 없다
+    expect(overlapSummary(o)).toContain('#7 B: `src/a.ts`')
+    expect(overlapSummary(o)).toContain('열린 PR 1개')
+    expect(overlapSummary(o)).not.toMatch(/⚠|경고/)
+    expect(overlapSummary([])).toContain('같은 코드 파일을 바꾸지 않는다')
+    expect(overlapSummary([])).not.toMatch(/⚠|경고/)
   })
 })
 
