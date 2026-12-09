@@ -1,0 +1,193 @@
+// #582 미점검 순위 절을 daily-metrics.mjs에 연결(#591 크롤 절과 같은 방식 — metrics.yml 변경 0) 오답 검사.
+// 오답 검사: 연결을 지우면 '순위 절이 마지막에 나온다'가 빨강 · 순위 쿼리가 500·네트워크 실패여도 앞 절들이 글자 그대로
+// · 실패는 절 머리 + '측정 없음(코드)' 1줄 · 토큰 값 0.
+// daily-metrics.mjs는 import하는 순간 실행되는 스크립트라 자식 프로세스로 돌리고, --import 미리 읽기로 전역 fetch·Date.now를 가짜로 바꾼다.
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { unscoredRankSection } from './metrics-unscored-rank.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const SCRIPT = path.join(HERE, 'daily-metrics.mjs')
+const TOKEN = 'tok-SECRET-should-never-print'
+const NOW = Date.UTC(2026, 11, 12, 0, 30)
+const HEAD = '## 미점검 게임 14일 사람 수 순위 (#582, D-1210-01 ①)'
+
+// 순위 쿼리(14일 창)는 FAKE_RANK에 따라 성공·500·네트워크 실패·형식 오류. 나머지(D1·AE 7/8/2일·존·크롤)는 늘 같은 가짜 응답.
+const PRELOAD = `
+const mode = process.env.FAKE_RANK
+const NOW = Number(process.env.FAKE_NOW)
+Date.now = () => NOW
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+const ROW = { n: 3, k: 'minesweeper', day: '2026-12-11', visitors: 5, slug: 'minesweeper', text: 'hi', created_at: NOW - 3600000 }
+const VIEW = [
+  ...['v1', 'v2', 'v3', 'v4'].map((vid) => ({ slug: 'connect-four', vid, n: 1 })),
+  { slug: 'nonogram', vid: 'v5', n: 2 },
+]
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url)
+  const body = typeof init.body === 'string' ? init.body : ''
+  if (u.includes('/d1/database/')) return json({ success: true, result: [{ results: [ROW] }] })
+  if (u.includes('/analytics_engine/sql')) {
+    if (body.includes("INTERVAL '14' DAY")) {
+      if (mode === 'throw') throw new TypeError('fetch failed')
+      if (mode === '500') return new Response('internal error ${TOKEN}', { status: 500 })
+      if (mode === 'badjson') return new Response('not json', { status: 200 })
+      return json({ data: body.includes("blob1 = 'view'") ? VIEW : [] })
+    }
+    return json({ data: [{ event: 'view', slug: 'minesweeper', ref: 'x', tag: 't', n: 2 }] })
+  }
+  if (u.includes('/zones?name=')) return json({ success: true, errors: [], result: [{ id: 'zone-x' }] })
+  if (u.endsWith('/graphql'))
+    return json({
+      data: { viewer: { zones: [{
+        httpRequests1dGroups: [{ dimensions: { date: '2026-12-11' }, sum: { requests: 10, pageViews: 7 }, uniq: { uniques: 4 } }],
+        settings: { httpRequestsAdaptiveGroups: { enabled: false } },
+      }] } },
+    })
+  throw new Error('예상 밖 fetch ' + u)
+}
+`
+
+let dir
+let preloadUrl
+const tmpScripts = []
+
+beforeAll(() => {
+  dir = mkdtempSync(path.join(tmpdir(), 'dm-wire-'))
+  const p = path.join(dir, 'preload.mjs')
+  writeFileSync(p, PRELOAD)
+  preloadUrl = pathToFileURL(p).href
+})
+
+afterAll(() => {
+  for (const f of tmpScripts) rmSync(f, { force: true })
+  if (dir) rmSync(dir, { recursive: true, force: true })
+})
+
+function run(mode, script = SCRIPT) {
+  const r = spawnSync(process.execPath, ['--import', preloadUrl, script], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, CF_ACCOUNT_ID: 'acct-x', CF_API_TOKEN: TOKEN, FAKE_RANK: mode, FAKE_NOW: String(NOW) },
+    timeout: 30_000,
+  })
+  return { status: r.status, out: r.stdout, err: r.stderr }
+}
+
+/** 순위 절 머리 앞까지(= 기존 절들) / 머리부터. 머리가 없으면 rank = null. */
+function split(out) {
+  const i = out.indexOf(`\n${HEAD}`)
+  return i < 0 ? { before: out, rank: null } : { before: out.slice(0, i), rank: out.slice(i) }
+}
+
+/** 연결 2곳(import 줄·맨 끝 호출 블록)을 지운 daily-metrics.mjs — 연결 전 출력의 기준선. scripts/ 안에 둬야 상대 import가 맞다. */
+function writeUnwired() {
+  const src = readFileSync(SCRIPT, 'utf8')
+  const importLine = /^import \{[^}]*unscoredRankSection[^}]*\} from '\.\/metrics-unscored-rank\.mjs'\n/m
+  const callAt = src.indexOf('\n// 미점검 게임 14일 사람 수 순위 — #582')
+  expect(src).toMatch(importLine)
+  expect(callAt).toBeGreaterThan(0)
+  const unwired = src.slice(0, callAt).replace(importLine, '') + '\n'
+  expect(unwired).not.toContain('unscoredRank')
+  const f = path.join(HERE, `.daily-metrics-unwired-${process.pid}.tmp.mjs`)
+  writeFileSync(f, unwired)
+  tmpScripts.push(f)
+  return f
+}
+
+describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
+  it('순위 절이 크롤·유입 절 다음, 마지막 절로 나온다(가짜 view 행 → 1위 connect-four 4명)', () => {
+    const { status, out, err } = run('ok')
+    expect(status).toBe(0)
+    expect(err).toBe('')
+    const { before, rank } = split(out)
+    expect(rank).not.toBeNull()
+    // 기존 절 순서(문서화한 순서 그대로) 뒤에 순위 절.
+    const marks = ['# Quick MiniGames 지표', '방문자(UTC', '## 사용자 댓글', 'AE 이벤트 (7일)', '## 방문 분해 (AE, #390)', '존 트래픽 quickminigames.site', '크롤·유입(존, 7일, #574)']
+    const at = marks.map((m) => before.indexOf(m))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(rank).toContain('| 1 | connect-four | 4 | 4 |')
+    expect(rank).toContain('| 2 | nonogram | 1 | 2 |')
+    expect(rank).toContain('판정: 1위 connect-four — 1위 connect-four 4명 · 2위 nonogram 1명, 차이 3 > 2')
+    expect(rank).not.toContain('크롤·유입') // 크롤 절과 섞이지 않음
+    expect(out).not.toContain(TOKEN)
+  })
+
+  it('기존 출력 불변: 연결을 지운 스크립트의 출력 + 순위 절 = 연결한 스크립트의 출력', () => {
+    const base = run('ok', writeUnwired())
+    expect(base.status).toBe(0)
+    expect(base.out).not.toContain(HEAD)
+    const wired = run('ok')
+    const { before, rank } = split(wired.out)
+    expect(rank).not.toBeNull()
+    expect(before).toBe(base.out)
+    expect(wired.out).toBe(base.out + rank)
+  })
+
+  for (const [mode, code] of [
+    ['500', 'AE 500'],
+    ['throw', 'AE 네트워크'],
+    ['badjson', 'AE 응답 형식'],
+  ]) {
+    it(`순위 쿼리 실패(${mode}) → 앞 절 글자 그대로, 순위 절은 '측정 없음(${code})' 1줄, exit 0, 토큰 0`, () => {
+      const ok = run('ok')
+      const bad = run(mode)
+      expect(bad.status).toBe(0)
+      const a = split(ok.out)
+      const b = split(bad.out)
+      expect(b.before).toBe(a.before)
+      expect(b.rank.trim().split('\n').filter(Boolean)).toEqual([HEAD, `측정 없음(${code})`])
+      expect(bad.out).not.toContain(TOKEN)
+    })
+  }
+})
+
+describe('unscoredRankSection(가짜 fetch) — throw 0, 실패는 1줄', () => {
+  const LEDGER = `| slug | 상태 |\n|---|---|\n| connect-four | 미점검 |\n| nonogram | 미점검 |\n| minesweeper | 21 |\n`
+  const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
+  const fake = (handler) => {
+    const calls = []
+    const fn = async (url, init) => {
+      calls.push({ url, sql: init?.body ?? '', auth: init?.headers?.authorization })
+      return handler(init?.body ?? '')
+    }
+    fn.calls = calls
+    return fn
+  }
+  const base = { accountId: 'acct-x', token: TOKEN, now: NOW, ledgerText: LEDGER, postedText: '[]' }
+
+  it('성공: 절 머리·판정·순위표, 쿼리는 14일 창·대상 slug만, 토큰은 헤더에만', async () => {
+    const f = fake((sql) => res(200, { data: sql.includes("blob1 = 'view'") ? [{ slug: 'nonogram', vid: 'a', n: 1 }] : [] }))
+    const out = await unscoredRankSection({ ...base, fetchImpl: f })
+    expect(out).toContain(HEAD)
+    expect(out).toContain('| 1 | nonogram | 1 | 1 |')
+    expect(out).toContain('| 2 | connect-four | 0 | 0 |')
+    expect(out).not.toContain('minesweeper')
+    expect(out).not.toContain(TOKEN)
+    expect(f.calls).toHaveLength(3)
+    expect(f.calls.every((c) => c.sql.includes("INTERVAL '14' DAY"))).toBe(true)
+    expect(f.calls[2].sql).toContain("index1 IN ('connect-four', 'nonogram')")
+    expect(f.calls.every((c) => c.auth === `Bearer ${TOKEN}` && c.url.includes('/accounts/acct-x/analytics_engine/sql'))).toBe(true)
+  })
+
+  it('자격 증명 없음 → 쿼리 0, 1줄', async () => {
+    const f = fake(() => res(200, { data: [] }))
+    const out = await unscoredRankSection({ ...base, token: '', fetchImpl: f })
+    expect(out.trim().split('\n').filter(Boolean)).toEqual([HEAD, '측정 없음(CF_ACCOUNT_ID·CF_API_TOKEN 없음)'])
+    expect(f.calls).toHaveLength(0)
+  })
+
+  it('403 → 측정 없음(AE 403), 응답 본문·토큰 미출력', async () => {
+    const out = await unscoredRankSection({ ...base, fetchImpl: fake(() => res(403, { errors: [{ message: `bad ${TOKEN}` }] })) })
+    expect(out.trim().split('\n').filter(Boolean)).toEqual([HEAD, '측정 없음(AE 403)'])
+  })
+
+  it('예상 밖 예외(posted.json 깨짐)도 throw 대신 1줄', async () => {
+    const out = await unscoredRankSection({ ...base, postedText: '{깨짐', fetchImpl: fake(() => res(200, { data: [] })) })
+    expect(out.trim().split('\n').filter(Boolean)).toEqual([HEAD, '측정 없음(SyntaxError)'])
+  })
+})
