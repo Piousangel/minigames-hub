@@ -6,6 +6,7 @@
  *   - Analytics Engine mg_events(선택, CF_ACCOUNT_ID+CF_API_TOKEN): 이벤트별·게임별·유입 경로.
  *   - 존 트래픽(선택, Zone Read + Zone Analytics Read): 일별 고유 방문자·페이지뷰(봇 포함).
  *   - 최근 댓글 본문(사용자 피드백). 사용자 입력이라 '데이터'로만 읽는다.
+ *   - 크롤·유입(존, 7일, #574): 같은 CF_API_TOKEN으로 Googlebot(UA∧ASN)·Google 계열·Bing·AI 봇 요청, 판정 문턱(metrics-crawl.mjs).
  *
  * 실행: node scripts/daily-metrics.mjs
  */
@@ -26,6 +27,7 @@ import {
   turfModes,
   withWatched,
 } from './metrics-breakdown.mjs'
+import { crawlSection } from './metrics-crawl.mjs'
 
 const DB = 'minigames-leaderboard'
 const ZONE = 'quickminigames.site'
@@ -295,3 +297,6 @@ try {
 } catch (e) {
   console.log(`\n존 트래픽: 실패 (${e.message})`)
 }
+
+// 크롤·유입(존, 7일) — #574, D-1210-02. 맨 끝 절이고 자기 실패를 '측정 없음' 1줄로 끝낸다(위 출력 영향 0, throw 0).
+console.log(await crawlSection({ token: process.env.CF_API_TOKEN, zone: ZONE, now }))
