@@ -1,0 +1,52 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`공용 결과 시트 — 다른 데일리 출력 diff 0(스냅숏) > acorn-hop: 시트 글·정원 칸·공유 글이 그대로 1`] = `
+{
+  "copy": {
+    "full": false,
+    "kicker": "Acorn Hop · Bloomed",
+    "meta": "0 of 3 bloomed",
+    "shareLine": "Acorn Hop · garden 0/3",
+    "titleLead": "Today’s garden",
+    "titleTail": "is growing.",
+  },
+  "garden": "Today's garden: 1 of 3 bloomed",
+  "share": "Acorn Hop · 120 m · ★3 · 450 pts
+Today's garden 0/3 · No. 153",
+  "text": "Acorn Hop · BloomedToday’s garden is growing.1 of 3 bloomedpoints58islands7days in a row2Quick MiniGames · No. 153Acorn Hop · garden 1/3Share today’s gardenNext game: Today’s UnblockBack to gameNext edition in 21:00:00",
+}
+`;
+
+exports[`공용 결과 시트 — 다른 데일리 출력 diff 0(스냅숏) > plop-landing: 시트 글·정원 칸·공유 글이 그대로 1`] = `
+{
+  "copy": {
+    "full": false,
+    "kicker": "Plop Landing · Bloomed",
+    "meta": "0 of 3 bloomed",
+    "shareLine": "Plop Landing · garden 0/3",
+    "titleLead": "Today’s garden",
+    "titleTail": "is growing.",
+  },
+  "garden": "Today's garden: 1 of 3 bloomed",
+  "share": "Plop Landing #3 ✅7 🌸2
+Today's garden 0/3 · No. 153",
+  "text": "Plop Landing · BloomedToday’s garden is growing.1 of 3 bloomedpoints58islands7days in a row2Quick MiniGames · No. 153Plop Landing · garden 1/3Share today’s gardenNext game: Today’s UnblockBack to gameNext edition in 21:00:00",
+}
+`;
+
+exports[`공용 결과 시트 — 다른 데일리 출력 diff 0(스냅숏) > slime-slide: 시트 글·정원 칸·공유 글이 그대로 1`] = `
+{
+  "copy": {
+    "full": false,
+    "kicker": "Slime Slide · Bloomed",
+    "meta": "0 of 3 bloomed",
+    "shareLine": "Slime Slide · garden 0/3",
+    "titleLead": "Today’s garden",
+    "titleTail": "is growing.",
+  },
+  "garden": "Today's garden: 1 of 3 bloomed",
+  "share": "Slime Slide #29 · 8/8 · 🌸🌸🌸
+Today's garden 0/3 · No. 153",
+  "text": "Slime Slide · BloomedToday’s garden is growing.1 of 3 bloomedpoints58islands7days in a row2Quick MiniGames · No. 153Slime Slide · garden 1/3Share today’s gardenNext game: Today’s UnblockBack to gameNext edition in 21:00:00",
+}
+`;

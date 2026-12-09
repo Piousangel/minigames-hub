@@ -64,6 +64,36 @@ describe('GameOverlay — leaderboard discovery nudge', () => {
   })
 })
 
+describe('GameOverlay — noBoard (opt-in, #422 B1)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('hides only the leaderboard submit and link; the goal nudge stays', () => {
+    localStorage.setItem('best:snake', '500') // 기본이면 제출 칸이 뜨는 상태
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Daily done" testId="game-over" noBoard />
+      </GameNavProvider>,
+    )
+    expect(screen.queryByTestId('overlay-leaderboard')).not.toBeInTheDocument()
+    expect(screen.queryByText(/put it on the board/)).not.toBeInTheDocument()
+    expect(screen.getByTestId('overlay-goal-hint')).toHaveTextContent('Daily Three')
+  })
+
+  it('default (no noBoard) still shows the submit row and link', () => {
+    localStorage.setItem('best:snake', '500')
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Daily done" testId="game-over" />
+      </GameNavProvider>,
+    )
+    expect(screen.getByTestId('overlay-leaderboard')).toBeInTheDocument()
+    expect(screen.getByText(/put it on the board/)).toBeInTheDocument()
+  })
+})
+
 describe('GameOverlay — compact (opt-in)', () => {
   const panel = () => screen.getByText('Game over').parentElement!
 
