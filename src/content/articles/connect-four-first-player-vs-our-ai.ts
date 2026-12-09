@@ -2,10 +2,10 @@ import type { Article } from '../types'
 
 export const article: Article = {
   slug: 'connect-four-first-player-vs-our-ai',
-  title: 'Does Going First Win at Connect Four? 114,000 Bot Games Against My AI',
-  seoTitle: 'Connect Four: Does Going First Win? 114K Games',
+  title: 'Does Going First Win at Four in a Row? 114,000 Bot Games Against My AI',
+  seoTitle: 'Four in a Row: Does Going First Win? 114K Games',
   description:
-    'I pitted four bots against my Connect Four AI. Random play never won in 2,000 games; one safety rule raised it to 13.9%. And the AI does better going second.',
+    'I pitted four bots against my Four in a Row AI. Random play never won in 2,000 games; one safety rule raised it to 13.9%. And the AI does better going second.',
   published: '2026-10-09',
   kind: 'data',
   relatedGames: ['connect-four'],
@@ -13,7 +13,7 @@ export const article: Article = {
     {
       heading: 'The question',
       paragraphs: [
-        'Connect Four is one of the few popular games that has been solved: with perfect play, the player who moves first and starts in the centre column can always force a win. That is a statement about perfect players, though. On the Connect Four page here you always move first, as Red, against a computer opponent playing Yellow. So the more useful question is: how much does going first actually help against the AI you will really face, and what kind of play is needed to beat it?',
+        'Four in a Row on the standard 7-by-6 grid is one of the few popular games that has been solved: with perfect play, the player who moves first and starts in the centre column can always force a win. That is a statement about perfect players, though. On the Four in a Row page here you always move first, as Red, against a computer opponent playing Yellow. So the more useful question is: how much does going first actually help against the AI you will really face, and what kind of play is needed to beat it?',
         'To find out, I ran bots against the exact move-selection code that powers my game, through the same board engine, for a total of 114,000 games.',
       ],
     },
@@ -55,7 +55,7 @@ export const article: Article = {
       paragraphs: [
         'I then flipped the seats and let the Hard AI move first. Against random play it won all 2,000 games, in just 10.2 discs on average. Against the safe-center bot it won 60.3%, drew 22.3% and lost 17.4%. Put the two seatings side by side and the safe-center bot actually did better as the second player (17.4% wins, 22.3% draws) than as the first player (13.9% wins, 6.2% draws).',
         'The strongest evidence comes from the AI playing itself. In 2,000 games of Hard against Hard, the first player won only 1.8%, the second player won 93.2%, and 5.0% were draws. The games were long (37.2 discs out of a possible 42) and the AI\'s tie-breaks produced 449 distinct games, so this is not one quirky line repeated; it is a consistent pattern.',
-        'My best explanation, which I have not proven, is that the theoretical first-move advantage in Connect Four depends on long-term planning about which row each threat will land on, and a five-move search does not plan that far. When both sides only look five moves ahead, the board tends to fill up evenly, and the late, forced moves near the top of the board seem to favour the player who moves second. Whatever the cause, the practical lesson is clear: going first against my AI is not, by itself, an advantage you can rely on.',
+        'My best explanation, which I have not proven, is that the theoretical first-move advantage in Four in a Row depends on long-term planning about which row each threat will land on, and a five-move search does not plan that far. When both sides only look five moves ahead, the board tends to fill up evenly, and the late, forced moves near the top of the board seem to favour the player who moves second. Whatever the cause, the practical lesson is clear: going first against my AI is not, by itself, an advantage you can rely on.',
       ],
     },
     {
@@ -71,7 +71,7 @@ export const article: Article = {
     {
       heading: 'Limitations',
       paragraphs: [
-        'These results describe my AI as it is implemented today, with the bots described above; they are not a statement about Connect Four under perfect play. Each matchup against the Hard AI used 2,000 games, because each Hard move runs a search and the full experiment takes several minutes; the random-versus-random baseline used 100,000. Some matchups produced few distinct games because both sides are largely deterministic, and I report those counts so the percentages are not over-read. A human who mixes up their play and looks further ahead than one move should do better than my safe-center bot.',
+        'These results describe my AI as it is implemented today, with the bots described above; they are not a statement about Four in a Row under perfect play. Each matchup against the Hard AI used 2,000 games, because each Hard move runs a search and the full experiment takes several minutes; the random-versus-random baseline used 100,000. Some matchups produced few distinct games because both sides are largely deterministic, and I report those counts so the percentages are not over-read. A human who mixes up their play and looks further ahead than one move should do better than my safe-center bot.',
       ],
     },
   ],

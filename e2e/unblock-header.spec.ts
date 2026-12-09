@@ -61,25 +61,25 @@ for (const vp of [
   })
 }
 
-// #359 레벨 드롭다운: 35판(#361) 이름이 고른 칸 안에 다 보인다(예전엔 '· par N'이 붙어 20판이 잘렸다 — PAR 칩에 이미 있음).
+// #359 레벨 드롭다운: 42판(#361·#395) 이름이 고른 칸 안에 다 보인다(예전엔 '· par N'이 붙어 20판이 잘렸다 — PAR 칩에 이미 있음).
 // 고른 글자 폭(같은 글꼴로 잰 값) ≤ 칸 안쪽 폭(clientWidth − 좌우 여백 − 펼침 화살표 20px). 모두 푼 상태(✓ 붙음)로 잰다.
 for (const vp of [
   { width: 360, height: 740, mobile: true },
   { width: 390, height: 844, mobile: true },
   { width: 1366, height: 768, mobile: false },
 ]) {
-  test(`unblock ${vp.width}: 레벨 드롭다운 35판 모두 잘림 0·가로 넘침 0 (#359)`, async ({ browser }) => {
+  test(`unblock ${vp.width}: 레벨 드롭다운 42판 모두 잘림 0·가로 넘침 0 (#359)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
     const page = await ctx.newPage()
     await page.addInitScript(() => {
       const best: Record<number, number> = {}
-      for (let i = 0; i < 35; i++) best[i] = 40
+      for (let i = 0; i < 42; i++) best[i] = 40
       localStorage.setItem('unblock:progress', JSON.stringify({ best, cur: 0 }))
     })
     await page.goto('/unblock')
     const select = page.getByTestId('level-select')
     await expect(select).toBeVisible()
-    await expect(select.locator('option')).toHaveCount(35)
+    await expect(select.locator('option')).toHaveCount(42)
     // 웹 글꼴이 실제로 쓰였는지(시스템 글꼴 폴백이면 OS마다 폭이 달라 판정이 흔들린다 — CI 리눅스에서 15% 넓어 잘렸다)
     await page.evaluate(() => document.fonts.ready)
     expect(

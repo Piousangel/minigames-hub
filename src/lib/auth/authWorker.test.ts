@@ -423,6 +423,16 @@ describe('동기화 API', () => {
     expect(env.hits.map((h) => h.blobs?.[5])).toEqual(['1', '0'])
     expect(JSON.stringify(env.hits)).not.toContain(TEST_SUB)
   })
+
+  it("AE /api/hit: 로그인 켜짐 + 내부 점검(#391)이면 blob6 로그인 0/1 그대로, blob7='internal'", async () => {
+    const { env, s } = await signedIn()
+    await env.call('/api/hit', { method: 'POST', body: JSON.stringify({ slug: 'snake', event: 'view', vid: 'v', internal: 1 }), cookie: s.cookie })
+    await env.call('/api/hit', { method: 'POST', body: JSON.stringify({ slug: 'snake', event: 'view', vid: 'v', internal: 1 }) })
+    expect(env.hits.map((h) => h.blobs?.slice(5))).toEqual([
+      ['1', 'internal'],
+      ['0', 'internal'],
+    ])
+  })
 })
 
 describe('표가 없을 때(0003 미적용인데 켬)', () => {

@@ -1,0 +1,52 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { todayLocal } from '@/lib/dailyDate'
+import { slimeDayKey } from '@/lib/games/slime/daily'
+import { GameSlimeSlide } from './GameSlimeSlide'
+
+/**
+ * #456 ②: 교체 칸(가짜 표 — 4단계 칸만 새 id)에서 옛 판 시도를 버리면 그 뒤 칸도 비우고, ✗ 대신 중립 안내 한 줄을 띄운다.
+ * 실제 CUTOVER_SWAPS는 비어 있으므로 planForDay만 가짜 표로 바꾼다(판 데이터는 건드리지 않는다).
+ */
+const fake = vi.hoisted(() => ({ on: true }))
+vi.mock('@/lib/games/slime/plan', async (orig) => {
+  const m = await orig<typeof import('@/lib/games/slime/plan')>()
+  const { SLIME_STAGES } = await import('@/lib/games/slime/stages')
+  const table = [{ start: '2000-01-01', end: null, swaps: [{ slot: 3, stage: { ...SLIME_STAGES[3], id: 'fake-4' } }] }]
+  return { ...m, planForDay: (d: string) => (fake.on ? m.planWith(d, SLIME_STAGES, table) : m.planForDay(d)) }
+})
+vi.mock('@/components/SlimeProto', () => ({ SlimeProto: () => <div data-testid="fake-board" /> }))
+vi.mock('@/components/ShareButtons', () => ({ ShareButtons: ({ text }: { text: string }) => <pre data-testid="share">{text}</pre> }))
+vi.mock('@/components/game-shell/OverlayScoreSubmit', () => ({ OverlayScoreSubmit: () => null }))
+vi.mock('@/components/daily/DailyResultSheet', () => ({ DailyResultSheet: () => null }))
+vi.mock('@/lib/hit', () => ({ sendHit: () => {}, visitorId: () => 'v' }))
+
+const win = (score: number) => ({ outcome: 'nest', stars: 3, score, hint: false, line: [[0, 0], [10, 10]] })
+const fell = { outcome: 'fell', stars: 0, score: 0, hint: false, line: [[0, 0], [10, 10]] }
+// 옛 번들(sid 없음)이 기존 판으로 5단계까지 해 둔 값
+const OLD_TAB = [[win(300)], [win(301)], [win(302)], [fell, fell, fell], [win(350)], []]
+const NOTICE = /Today’s Stage 4 changed — continue from Stage 4/
+
+describe('GameSlimeSlide — 교체 칸 저장 정리(#456 ②)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    fake.on = true
+  })
+
+  it('교체 칸 시도를 버리면 뒤 칸도 비우고(합계·공유에 5단계 점수 없음), 중립 안내 한 줄', () => {
+    localStorage.setItem(slimeDayKey(todayLocal()), JSON.stringify(OLD_TAB))
+    render(<GameSlimeSlide />)
+    expect(screen.getByText('3/6 stages · 903 pts')).toBeInTheDocument()
+    expect(screen.getByTestId('share').textContent).toContain('🌟🌟🌟⬜⬜⬜')
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Stage 4, /).getAttribute('aria-label')).toMatch(/open$/)
+    expect(screen.getByLabelText(/^Stage 5, /).getAttribute('aria-label')).toMatch(/locked$/)
+  })
+  it('버린 시도가 없으면(지금 실제 표) 안내 없음·화면 그대로', () => {
+    fake.on = false
+    localStorage.setItem(slimeDayKey(todayLocal()), JSON.stringify(OLD_TAB))
+    render(<GameSlimeSlide />)
+    expect(screen.getByText('4/6 stages · 1253 pts')).toBeInTheDocument()
+    expect(screen.queryByText(NOTICE)).toBeNull()
+  })
+})

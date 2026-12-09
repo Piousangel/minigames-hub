@@ -16,7 +16,8 @@ import {
   isPathEnd,
   isSolved,
   maxSlide,
-  nextOnPath,
+  nextUnsolvedOnPath,
+  pathAddedUnsolved,
   pieceKind,
   prevOnPath,
   slide,
@@ -352,12 +353,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     else if (cur) openLevel(cur.levelIndex)
   }, [openDaily, openLevel])
 
-  /** 손 레벨: 추천 경로의 다음 판(#361 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
+  /** 손 레벨: 추천 경로에서 아직 안 깬 다음 판(#361·#470 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
   const nextLevel = useCallback(() => {
     const cur = stateRef.current
     if (modeRef.current === 'daily') openLevel(cur?.levelIndex ?? 0)
     else {
-      const next = nextOnPath(cur?.levelIndex ?? 0)
+      const next = nextUnsolvedOnPath(cur?.levelIndex ?? 0, bestRef.current)
       if (next != null) openLevel(next)
     }
   }, [openLevel])
@@ -580,7 +581,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const pathSolved = RECOMMENDED_PATH.filter((i) => best[i] != null).length
   const pathDone = pathSolved === RECOMMENDED_PATH.length
   const prevIdx = isDaily ? null : prevOnPath(idx)
-  const nextIdx = isDaily ? null : nextOnPath(idx)
+  const nextIdx = isDaily ? null : nextUnsolvedOnPath(idx, best)
+  const pathAdded = pathAddedUnsolved(best)
   const beatPar = won && state.moves <= par
   const rating = won ? bloomRating(state.moves, par) : 0
   const map = gardenMap(best)
@@ -657,7 +659,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           onChange={(e) => openLevel(Number(e.target.value))}
           data-testid="level-select"
           // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한.
-          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 35판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
+          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 42판 모두 잘림 0(e2e unblock-header, #395). xl 왼쪽 칸(14rem)에선 칸 폭까지.
           // 판 고르기 줄은 사이트 웹 글꼴(font-ui)로 — 시스템 글꼴이면 리눅스(CI·안드로이드 일부)에서 글 폭이 15% 넓어져 다시 잘렸다.
           // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
           // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
@@ -665,7 +667,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         >
           {LEVELS.map((lv, i) => (
             <option key={lv.id} value={i}>
-              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 35판 모두 칸 안에 다 보인다 */}
+              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 42판 모두 칸 안에 다 보인다 */}
               {i + 1}. {lv.name}
               {best[i] != null ? ' ✓' : ''}
             </option>
@@ -885,6 +887,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 <p className="text-[#3a2410]" data-testid="path-progress">
                   Garden path: <span className="font-bold">{pathSolved}</span> of {RECOMMENDED_PATH.length} levels solved
                 </p>
+                {pathAdded > 0 && (
+                  // #470: 옛 경로 완주자 — 숫자는 그대로 두고 줄어든 이유를 보인다(#395 대체 판).
+                  <p className="text-[#7a5230]" data-testid="path-added">
+                    {pathAdded === 1 ? '1 new level was' : `${pathAdded} new levels were`} added to the path — not solved yet.
+                  </p>
+                )}
                 <p className="text-[#7a5230]">
                   {pathDone ? 'Every level on the path is done — new garden daily.' : 'Pick any unsolved level from the menu, or try today’s garden.'}
                 </p>
@@ -983,7 +991,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </section>
       )}
 
-      {/* #361: 판은 35개(새 판 8개가 index 27~34). 칸 배치는 9열 그대로(4줄째 8칸) — 경로 순 재배치는 #366 */}
+      {/* #361·#395: 판은 42개(새 판 8개 index 27~34 + 대체 판 7개 35~41). 칸 배치는 9열 그대로(5줄째 6칸) — 경로 순 재배치는 #366 */}
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
       {!isDaily && (
       <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-4" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>

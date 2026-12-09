@@ -4,6 +4,8 @@
  *   병렬: 시드 구간을 나눠 `… 2000 <시작> gen > chunkN.log` 여러 개 + 파생 판 `… 0` 한 번 →
  *   `pnpm dlx tsx scripts/unblock-levels-gen.mts merge chunk*.log` (판마다 원본 난수 판이 겹치지 않게 고른다).
  *   12-02 실행(#361): 파생 `… 0`, 조각 `… 500 361000|361500|362000|362500|363000|363500 gen`(6개 병렬, 약 10분), 그 뒤 merge.
+ *   #395(D-1202-26) 대체 판 7개: 환경 변수 `UNBLOCK_SET=395`를 붙여 같은 명령(TARGETS_395 — index 35~41 = 36~42번).
+ *   그때만 탐욕 봇 0% 필터, par 20·21 판의 최소 해 모양 필터(solutionShape), 중복 비교 대상 = 기존 35판 전부.
  *
  * 방식(데일리 생성기와 같은 계열): 시드 고정 난수 판 → 판 상태 그래프 전체 BFS(풀린 상태들로부터 거리) →
  * 목표 par와 거리가 같은 위치 중 필터를 통과한 것. 파생 판 3개(Logjam′·Tangle′·Standstill′)는 기존 판의 블록 그대로
@@ -15,11 +17,12 @@
 import { readFileSync } from 'node:fs'
 import { LEVELS, GRID, EXIT_ROW, parseGrid, solvePath, type Level } from '../src/lib/games/unblock/engine'
 import { DAILY_POOL } from '../src/lib/games/unblock/dailyPool'
-import { exitBlockers, greedySolveRate, shakeSolveRate } from '../src/lib/games/unblock/difficulty'
+import { exitBlockers, greedySolveRate, shakeSolveRate, solutionShape } from '../src/lib/games/unblock/difficulty'
 
-type Target = { no: number; par: number; cap: number; lo: number; from?: number }
-// no = 화면 번호(1부터). from = 파생 원본 index.
-const TARGETS: Target[] = [
+type Target = { no: number; par: number; cap: number; lo: number; from?: number; greedyMax?: number; shape?: boolean }
+// no = 화면 번호(1부터). from = 파생 원본 index. greedyMax = 탐욕 봇 해결률 상한, shape = 최소 해 모양 필터(#395).
+const SET = process.env.UNBLOCK_SET ?? '361'
+const TARGETS_361: Target[] = [
   { no: 35, par: 5, cap: 35, lo: 5 },
   { no: 29, par: 9, cap: 12, lo: 0 },
   { no: 28, par: 11, cap: 8, lo: 1 },
@@ -29,6 +32,26 @@ const TARGETS: Target[] = [
   { no: 31, par: 20, cap: 3, lo: 0, from: 16 },
   { no: 34, par: 22, cap: 0, lo: 0 },
 ]
+// #395(D-1202-26): 퇴화 판 9·10·11·13·15번(경로 위치 5·6·7·8·10) 자리 = 36~40번, 30·31번(위치 22·23) 자리 = 41·42번.
+// 흔들기 [lo, cap]은 경로 상한(4~8 ≤ 25, 9~12 ≤ 8, 13~ ≤ 4) 안에서 위치가 뒤일수록 낮게(35번 21% → 19·16·12·10 → 29번 6%).
+const TARGETS_395: Target[] = [
+  { no: 36, par: 6, cap: 23, lo: 15, greedyMax: 0 },
+  { no: 37, par: 6, cap: 20, lo: 12, greedyMax: 0 },
+  { no: 38, par: 7, cap: 16, lo: 8, greedyMax: 0 },
+  { no: 39, par: 8, cap: 14, lo: 6, greedyMax: 0 },
+  { no: 40, par: 10, cap: 8, lo: 3, greedyMax: 0 },
+  { no: 41, par: 20, cap: 3, lo: 0, greedyMax: 0, shape: true },
+  { no: 42, par: 21, cap: 3, lo: 0, greedyMax: 0, shape: true },
+]
+// UNBLOCK_ONLY=41,42 처럼 번호를 주면 그 판만 찾는다(드문 par 20·21 판을 블록 12개 이상 난수 판에서만 따로 찾을 때).
+const ONLY = process.env.UNBLOCK_ONLY?.split(',').map(Number)
+const TARGETS = (SET === '395' ? TARGETS_395 : TARGETS_361).filter((t) => !ONLY || ONLY.includes(t.no))
+
+/** #395 30·31 대체 판 기준(D-1202-26): 방향 전환 ≤ par 30%, 제자리 복귀 ≤ par 10%, 한 블록 최다 이동 ≤ 3, 움직이는 블록 ≥ 12. */
+function shapeOk(par: number, rows: string[]): boolean {
+  const sh = solutionShape(parseGrid(0, 'shape', rows))
+  return !!sh && sh.reversals <= Math.floor(par * 0.3) && sh.returns <= Math.floor(par * 0.1) && sh.maxPerBlock <= 3 && sh.movedBlocks >= 12
+}
 
 /** 최소 해(solvePath)에서 같은 블록이 직전 자기 이동과 반대 방향으로 움직인 수. */
 function reversals(rows: string[]): number {
@@ -181,7 +204,8 @@ function shapeOfGrid(rows: string[]): string {
   return rows.join('').split('').map((ch) => (ch === '.' || ch === 'X' ? ch : (names.get(ch) ?? (names.set(ch, String.fromCharCode(97 + names.size)), names.get(ch)!)))).join('')
 }
 const used = new Set<string>([
-  ...LEVELS.slice(0, 27).map((lv) => shapeOfGrid(specGrid(lv))), // 기존 27판(새 판을 붙인 뒤 다시 돌려도 같은 결과)
+  // 기존 27판(#361 — 새 판을 붙인 뒤 다시 돌려도 같은 결과) / #395는 기존 35판(index 0~34) 전부
+  ...LEVELS.slice(0, SET === '395' ? 35 : 27).map((lv) => shapeOfGrid(specGrid(lv))),
   ...DAILY_POOL.map((g) => shapeOfGrid([0, 1, 2, 3, 4, 5].map((r) => g.slice(r * 6, r * 6 + 6)))),
 ])
 function specGrid(lv: Level): string[] {
@@ -208,6 +232,7 @@ function cheap(t: Target, s: Spec, pos: number[], dist: Map<number, number>): { 
   if (exitBlockers(lv) < 2 || lv.blocks.length > 13) return null
   const shake = shakeSolveRate(lv)
   if (t.from == null && (shake > t.cap || shake < t.lo)) return null
+  if (t.shape && !shapeOk(t.par, rows)) return null
   return { rows, shake, opt }
 }
 
@@ -216,7 +241,9 @@ function full(t: Target, c: { rows: string[]; shake: number; opt: number }, src:
   const lv = parseGrid(0, 'cand', c.rows)
   const robust = robustRate(lv)
   if (t.from == null && (robust > t.cap || robust < t.lo)) return null
-  return { ...c, robust, greedy: greedySolveRate(lv), exitBl: exitBlockers(lv), blocks: lv.blocks.length, src }
+  const greedy = greedySolveRate(lv)
+  if (t.greedyMax != null && greedy > t.greedyMax) return null
+  return { ...c, robust, greedy, exitBl: exitBlockers(lv), blocks: lv.blocks.length, src }
 }
 
 function evaluate(t: Target, s: Spec, pos: number[], dist: Map<number, number>, src: string): Cand | null {
@@ -285,16 +312,19 @@ for (let b = 0; b < nBoards; b++) {
   const rnd = lcg(seed0 + b)
   const rb = randomBoard(rnd)
   if (!rb) continue
+  if (gen.every((t) => t.shape) && rb.spec.len.length < 12) continue
   const dist = distances(rb.spec, rb.pos)
   if (!dist) continue
   const far = maxOf(dist)
   for (const t of gen) {
     if (far < t.par) continue
+    // 모양 필터 판(#395)은 움직이는 블록 ≥ 12라 블록 12개 미만 판은 건너뛰고, 드문 만큼 위치를 더 많이 본다.
+    if (t.shape && rb.spec.len.length < 12) continue
     let n = 0
     let got = 0
     for (const [k, d] of dist) {
       if (d !== t.par) continue
-      if (n++ > 40 || got >= 3) break
+      if (n++ > (t.shape ? 400 : 40) || got >= 3) break
       const c = cheap(t, rb.spec, unkey(k, rb.pos.length), dist)
       if (c) {
         pool.get(t.no)!.push({ ...c, src: `seed ${seed0 + b}` })
@@ -306,7 +336,7 @@ for (let b = 0; b < nBoards; b++) {
 }
 for (const t of gen) {
   const mid = (t.lo + t.cap) / 2
-  const list = pool.get(t.no)!.sort((a, b) => Math.abs(a.shake - mid) - Math.abs(b.shake - mid)).slice(0, 30)
+  const list = pool.get(t.no)!.sort((a, b) => Math.abs(a.shake - mid) - Math.abs(b.shake - mid)).slice(0, SET === '395' ? 80 : 30)
   for (const c of list) {
     const f = full(t, c, c.src)
     if (!f) continue
