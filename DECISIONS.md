@@ -1802,3 +1802,72 @@
 - 선택: aba0a16에 `git merge origin/main`(일반 커밋, 충돌 0, remerge-diff 0줄) → head 17b1b96, ci run 48216219907 초록. D-1204-06대로 team-2review를 떼고 독립 재리뷰 ①엔지·②PM 모두 머지 가능 → 라벨 복구. 12-10 09:17 머지는 `--match-head-commit 17b1b96`.
 - 버린 안: 하루 연기(원인이 날짜라 해소되지 않음) · R1에서 #333 예외 처리(기준 완화).
 - 영향: 체인 PR #464·#441·#465는 D-1209-05 ②(머지 직전 base=main 갱신 CI 초록) 그대로. #441은 NextRail 헬퍼 1줄 필수.
+
+## 2026-12-09 D-1209-06 #422 Falling Blocks 오늘의 화단 = 12-17 공개 유지 · PR을 B1(문구·덮개, 12-16 18:00 전 머지)·B2(gameMeta·dailyFirst 2줄, 12-17 09:00 뒤)로 나눔 · B1 미머지면 DAILY_EPOCH 12-24 1줄 · GARDEN·홈 노출 0, dailyFirst 맨 끝 12-19~ · H1 리마스터 큐 = Reversi(12-12 채점·12-15 수정) → Yacht Dice(12-19 채점) → 12-20 지표 미점검 14일 view 1위 · 관문에 저장 줄 diff 0 (팀 결정 회의 12-09 5회차, D-1204-05·D-1209-04 보강)
+- 맥락:
+  - main에 `DAILY_EPOCH = '2026-12-17'`(src/lib/games/tetris/daily.ts:17)이 이미 있다. `dailyAccess`(daily.ts:105-116)는 12-17 00:00 UTC(09:00 KST)에 PR-B 없이도 Daily 토글을 연다. 반면 gameMeta `daily:true`는 날짜 제한 없이 홈 Daily 필터에 바로 뜬다(gameMeta.ts:39, 엔지).
+  - 결과 시트 문구는 정원 3칸에 묶여 있다. `${n} of 3 bloomed`와 `Today's garden n/3`(DailyResultSheet.tsx:36·43, shareCard.ts:194)이다. GARDEN_SLUGS(home/garden.ts:17)는 slime-slide·plop-landing·acorn-hop이라 Falling Blocks를 끝내도 늘 0/3이 뜬다.
+  - 미리보기 `/tools/tetris-daily?ref=qa` 실측(아트): 결과 덮개가 360에서 조작 버튼 줄을 95px, 1366에서 58px 덮는다. 공개 빌드는 Result 버튼이 더해져 더 길어진다. 덮개 자리는 tetris 전용 코드(GameTetris.tsx:525 `top-[40%]`)다.
+  - 같은 날 재도전 횟수에 제한이 없다(result.ts:105-111은 더 높은 값만 남김). 조각 순서는 날짜로 고정이다(daily.ts:62). 그래서 공유 숫자가 순서를 외운 결과일 수 있다(게임 디자인).
+  - 'Daily Three'는 '오늘 서로 다른 게임 3개' 업적이다(achievements.ts:84-85). 미리보기는 기록을 남기지 않아서 세지 않았을 뿐이다. 1라운드의 '데일리가 진행에 안 잡힘' 해석은 PX가 정정했다.
+  - H1 큐(D-1204-05): 12-09 H1 칸은 #479 Minesweeper가 썼다. #480 Yacht Dice 기준 채점은 `ready` 없이 밀렸다. 남은 빈 H1 칸은 12-12·12-15·12-19다. #422가 12-11·13·16, #365가 12-18, #366이 12-20, #544가 12-22~를 쓴다.
+  - 지표(docs/daily/metrics/2026-12-10.md, 7일):
+    - reversi는 이벤트 105, 유입 `/reversi` 58, view 16·win 3·lose 10이다. 12-04에는 view 6이었다.
+    - yahtzee는 view 7, 결과 이벤트 0이다. 계측은 있다(GameYahtzee.tsx:279 recordFinish).
+    - PX가 라이브 Reversi를 기본 Hard로 쳤더니 41초에 25–39로 졌다. 결과에 누적 기록이 없다.
+- 회의: PM·게임 디자인·아트/UI·PX/성장·엔지니어링 5명 1라운드(입장 + 근거 3 + 반박) + 반론 1라운드. 라이브는 `?ref=qa`·`/api/**` 차단으로 캡처했다(아트·PX). 회의록은 #minigame-hub 12-09 스탠드업 스레드에 있다.
+- 선택:
+  1. **#422 공개일 12-17 유지, dailySince `'2026-12-19'`(5/5).** GARDEN_SLUGS에 넣지 않는다. 홈 New 칸·히어로 변경도 0이다(5/5). 3칸 체계·HeroTickets·TodayPill이 바뀌면 R7 감시 범위가 넓어지고, 꽃담 첫 주·#549 12-17 복귀와 겹친다.
+  2. **PR 형태 = B1 + B2(반론 뒤 5/5).**
+     - **B1**(H1 12-11·12-13 작업 → 12-13 칸 끝 PR → 12-16 18:00 KST 전 머지)
+       - (a) Falling Blocks 전용 결과·공유 꼬리를 opt-in prop으로 넣는다(공용 기본 문구 그대로).
+         - 시트: '0 of 3 bloomed'와 정원 3칸 블록을 빼고, 줄 수·Bloom 문구를 쓴다.
+         - 공유 꼬리: `Today's garden 0/3`을 빼고 `Today's blocks · No. N` 계열로 바꾼다.
+         - 다른 데일리(unblock·snake·acorn-hop·plop-landing·sprout-sums)의 출력 diff 0을 스냅숏으로 확인한다.
+       - (b) **덮개 관문(3:2)**: 360·390·1366에서 덮개 아래 끝이 조작 버튼 줄 위에 있어야 한다. Play again·Share는 첫 화면 안, 가로 넘침 0이다. 모두 e2e 수치로 잰다. tetris 전용 코드 안에서 고친다.
+       - (c) `tetris-daily` e2e를 CI 스모크에 넣는다. 실제 데일리 판을 끝내면 Daily Three 카운트가 1 줄어드는지도 단언한다.
+       - (d) 공유 글에 'First try / Replay' 표시를 넣는다(4:1). 조건은 새 저장 키 0, 저장 줄 diff 0이다. 판을 시작할 때 readDone만 읽는다. pr-guard가 high-risk를 붙이면 이 항목만 빼고 12-24 뒤로 미룬다. 12-17 일정이 우선이다.
+       - (e) 390/360/1366 캡처와 장부 tetris 재채점.
+     - **B2**(2줄, 12-17 09:00 KST 뒤 리뷰 루틴이 머지): gameMeta `daily:true`·`dailySince:'2026-12-19'`, dailyFirst DAILIES **맨 끝**에 `{slug:'tetris', from:'2026-12-19'}`(5/5). #441 머지 뒤 rebase한다.
+     - **안전판(5/5)**: B1이 12-16 18:00 KST까지 머지되지 않으면, 같은 날 `DAILY_EPOCH`를 `'2026-12-24'`로 옮기는 1줄 PR을 머지한다. 이 줄은 R7 밖이고 저장 줄이 없다. 시드 #1도 함께 밀려서 364일 공정성 테스트는 그대로 유효하다. 연기 PR이어도 관문은 낮추지 않는다.
+     - 가이드·sitemap·llms 문구는 /tetris 기존 쪽만 고치는 문서 PR로 분리한다. 새 URL은 0이다.
+  3. **뺄 것**: 4:5 공유 장면은 12-24 판독 뒤, 7일 share_copy ≥1명일 때만 한다(반론 뒤 5/5, #424에 이관). 'n of 3 flowers' 표시는 하지 않는다(4:1). 3칸 언어가 겹친다. 'Daily Three' 문구는 그대로 둔다(3:2). 공용 업적이고, B1 스모크로 실제 카운트를 확인한다. 데일리 리더보드·꽃 문턱 5/15/30 조정·공용 GameOverlay 제목도 하지 않는다.
+  4. **측정**: `WATCH_SLUGS`에 tetris를 넣는다(start=`blocks_daily_start`, 끝=`blocks_daily_done`, publicAt=12-17T00:00Z). 열은 start·done·result_sheet·share_copy, distinct vid 단위다. experiments.md에 12-16까지 사전 등록하고 12-24에 7일 첫 판독을 한다. 지표는 done/start와 D1 start이고 가드는 classic finish·lb_submit 비감소다. n<30이면 '표본 부족'과 방향만 적는다. 12-17~20 숫자는 E3 판정 재료로 쓰지 않는다(D-1209-05 ④ 그대로).
+  5. **H1 리마스터 큐(D-1204-05 갱신)**
+     | 날짜(H1 11:07) | 무엇 | 카드 |
+     |---|---|---|
+     | 12-11·12-13 | #422 B1 작업 → 12-13 PR | #422 |
+     | 12-12(토) | Reversi 기준 채점(prepro) | #481 |
+     | 12-15(화) | Reversi 수정 PR | #481 다음 단계 |
+     | 12-16(수) | #422 B1 리뷰 반영·B2 PR(draft, 12-17 09:00 뒤 머지) | #422 |
+     | 12-18·12-20 | #365·#366 그대로 | — |
+     | 12-19(토) | Yacht Dice 기준 채점(prepro) | #480 |
+     | #544 뒤 첫 빈 칸 | Yacht Dice 수정 PR → 세 번째 대상 기준 채점 | #480 다음 단계 · 새 카드 |
+     - 대상 순서: Reversi → Yacht Dice(5/5). Reversi를 앞당긴 근거는 미점검 게임 중 유입·이벤트가 가장 크고 늘고 있다는 것이다. Yacht Dice는 결과 이벤트가 0이라 지금 고쳐도 효과를 잴 수 없다.
+     - **세 번째(3:2)**: 12-20 지표에서 미점검 게임 중 14일 view 1위를 고른다. 동률이면 Four in a Row(`connect-four`)로 한다. 22점 군(2048·snake·tetris) 재리마스터는 이번 큐에서 뺀다. 남은 감점이 공용 결과 덮개(R7)나 규칙·속도 안에 있고, tetris는 #422와 같은 파일이다.
+     - Reversi 수정 PR(12-15) 고칠 것 후보(채점 뒤 3개 확정):
+       - 무승부를 draw로 표시(GameReversi.tsx:453)
+       - 결과에 누적 기록 w/l/d와 디스크 차이
+       - 정원 판(emerald·rgba 하드코딩 0)
+       - 중간 난이도는 선택지로만
+       - Easy/Hard 칩 28px → 44px
+       - 난이도 선택 이벤트
+       - 패배 결과에 'Easy로 한 판' 제안
+     - **Reversi 기본 난이도 `'hard'` 유지(5/5).** 10/13 패배는 이벤트 수(사람 수 아님)이고 무승부 오표시가 섞여 있다. 12-24에 lose→Easy 전환 사람 수·중간 선택률·패배 뒤 이탈을 보고 다음 회의에서 다룬다.
+  6. **관문 보강(5/5)**: D-1204-05 ③에 '`storageKey`·`localStorage`가 있는 줄 diff 0(pr-guard high-risk 회피)'을 더한다. 기준을 낮추는 것이 아니라 확인 항목을 하나 더하는 것이다. 관문 ①~⑤는 그대로다.
+  7. **#554 e2e 흔들림을 12-15 전에 고친다(5/5).** Reversi 수정 PR과 B1의 대비·덮개 관문 판정이 garden-frame e2e에 기댄다. 방법은 측정 전에 전환이 끝나기를 기다리는 것이다. 기준 4.5와 단언은 그대로다.
+  8. 기준값·`<main>` 범위·광고 설정·slug·재심사 버튼 변경 0.
+- 버린 안:
+  - 단일 PR-B를 12-16 PR → 12-17 리뷰 머지(D-1204-05 원안). 머지가 09:00을 넘기면 어긋난 시트가 라이브에 나가고, 12-16에 머지하면 Daily 필터가 하루 먼저 노출된다.
+  - #422 12-24 연기. EPOCH PR이 어차피 필요하고, 재신청 전 사람이 볼 수 있는 유일한 신규 칸이다.
+  - GARDEN 4칸 편입.
+  - 'n of 3 flowers'(엔지 반론). 공유 글 `flowersFor`와는 맞지만 정원 3칸과 숫자 언어가 겹친다.
+  - 4:5 장면 12-18(엔지 1차)·12-13 조건부(PM 1차).
+  - 세 번째 Battleship(게임 디자인 1차, 반응 2뿐)·2048(엔지).
+  - Reversi 기본값 지금 변경.
+- 반대 의견 기록:
+  - 엔지·PX는 덮개를 '기록만 + Play again 첫 화면 안' 관문으로 하자고 했다(판이 끝나면 조작 버튼을 안 씀, 공용 덮개). 진행자는 덮개 자리가 tetris 전용 코드라는 아트 확인과 '연타하던 손이 시트를 누른다'는 게임 디자인 근거로 3명 안을 택했다. 못 맞추면 안전판으로 간다.
+  - 엔지는 First try/Replay가 새 키 없이 안 된다고 봤다. 진행자는 readDone 읽기만으로 된다는 4명의 근거를 택하되, 새 키나 high-risk가 생기면 빼는 조건을 붙였다.
+  - PM·게임 디자인은 Falling Blocks 결과에서 'Daily Three' 줄을 숨기자고 했다. 공용 업적이라 3명 안(그대로 + 스모크 단언)을 택했다.
+  - 엔지는 세 번째로 2048을, 게임 디자인은 Four in a Row를 원했다. Four in a Row는 동률일 때 쓰는 기준으로 남겼다.
+- 실행: 새 카드 #555(H0 Falling Blocks 데일리 측정·사전 등록, 12-16, `ready`). B1·B2·안전판·덮개 관문은 #422 코멘트로 처리한다. 세 번째 대상 선정(12-20)은 #480 코멘트로 처리한다. Reversi 수정 PR의 다음 단계 카드는 12-12 채점이 머지된 뒤 계획 루틴이 만든다(D-1204-05 관례). 코멘트: #422·#480·#481·#554·#484·#424.
