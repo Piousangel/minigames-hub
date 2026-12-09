@@ -85,13 +85,38 @@ function storedCells(raw: string | null): Attempt[][] | null {
  * 풀은 끝에만 늘거나 줄므로 앞 칸의 의미는 바뀌지 않는다. 깨진 값·빈 배열·배열 아닌 값은 빈 진행. 칸마다 시도는 DAILY_ATTEMPTS개까지.
  */
 export function parseProgress(raw: string | null, total: number, ids?: string[]): DailyProgress {
+  return readProgress(raw, total, ids).progress
+}
+
+/**
+ * 판이 바뀌어 저장된 시도를 버린 첫 칸(0부터). 버린 시도가 없으면 null — 화면의 중립 안내 한 줄("Stage N부터 다시")에 쓴다(#456 ②).
+ * 지금(`CUTOVER_SWAPS = []`)은 항상 null.
+ */
+export const planResetSlot = (raw: string | null, total: number, ids?: string[]): number | null => readProgress(raw, total, ids).resetFrom
+
+function readProgress(raw: string | null, total: number, ids?: string[]): { progress: DailyProgress; resetFrom: number | null } {
   const v = storedCells(raw)
-  if (!v) return emptyProgress(total)
+  if (!v) return { progress: emptyProgress(total), resetFrom: null }
   // 판 id를 주면(#382): 그 칸의 판과 다른 판에서 한 시도는 버린다. sid 없는 시도 = 기존 판 칸(옛 탭이 교체일에 남긴 값). 교체 칸이 없으면 아무것도 안 버린다
   const sameStage = (a: Attempt, i: number) => !ids || ids[i] === undefined || (a.sid ?? LEGACY_V2_PLAN[i]?.id) === ids[i]
-  const p = v.slice(0, total).map((l, i) => l.filter((a) => sameStage(a, i)).slice(0, DAILY_ATTEMPTS))
+  let resetFrom: number | null = null
+  const p = v.slice(0, total).map((l, i) => {
+    const kept = l.filter((a) => sameStage(a, i))
+    if (kept.length < l.length && resetFrom === null) resetFrom = i
+    return kept.slice(0, DAILY_ATTEMPTS)
+  })
   while (p.length < total) p.push([])
-  return p
+  // 시도를 버렸으면(#456 ②) 불변식 '열린 칸 앞은 모두 통과'를 되살린다: 지나가지 못한 칸 뒤의 시도는 모두 비운다.
+  // 안 비우면 잠긴 칸 점수가 dailyTotal·공유 문구에 들어가고 제출 본문을 서버가 locked로 거절한다(선례 progressForSave #305 ②).
+  // 버린 시도가 없으면(지금 — 교체 칸 없음) 예전과 같은 값을 돌려준다
+  if (resetFrom !== null) {
+    let open = true
+    for (let i = 0; i < p.length; i++) {
+      if (!open) p[i] = []
+      else open = passedAt(p, i)
+    }
+  }
+  return { progress: p, resetFrom }
 }
 
 /**

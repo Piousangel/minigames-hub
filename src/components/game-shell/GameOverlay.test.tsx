@@ -160,3 +160,36 @@ describe('GameOverlay — 짧은 판에서 상자가 판 밖으로 넘치지 않
     }
   })
 })
+
+describe('GameOverlay — quietNext (#364)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  const renderNext = (quietNext?: boolean) =>
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Done" testId="game-over" tone="cozy" quietNext={quietNext} />
+      </GameNavProvider>,
+    )
+
+  it('기본은 예전 그대로 버튼 모양(테두리·text-sm)', async () => {
+    renderNext()
+    const next = await screen.findByTestId('overlay-next-game')
+    expect(next.className).toContain('border-2')
+    expect(next.className).toContain('text-sm')
+    expect(next).not.toHaveAttribute('data-quiet')
+  })
+
+  it('quietNext면 글 링크 크기(text-xs·밑줄, 테두리 없음) — href·이름 그대로', async () => {
+    renderNext(true)
+    const next = await screen.findByTestId('overlay-next-game')
+    expect(next.className).toContain('text-xs')
+    expect(next.className).toContain('underline')
+    expect(next.className).not.toContain('border-2')
+    expect(next).toHaveAttribute('data-quiet')
+    expect(next.getAttribute('href')).toMatch(/\?ref=next/)
+    expect(next.textContent).toMatch(/^Next: /)
+  })
+})

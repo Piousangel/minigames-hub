@@ -364,7 +364,7 @@ export function GameBreakout({ storageKey }: { storageKey: string }) {
           data-testid="breakout-board"
           className="block h-full w-full cursor-pointer"
           style={{ touchAction: 'pan-y' }}
-          aria-label="Breakout game board"
+          aria-label="Brick Breaker game board"
         />
         {/* 조작 구역: 위 12%는 페이지 스크롤 띠(패들·기체는 아래쪽이라 아래 띠는 두지 않는다). 핸들러는 여기서 받고 좌표는 canvasRef rect로 계산한다. */}
         <PlayZone top={0.12} bottom={0} className="cursor-pointer"

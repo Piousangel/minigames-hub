@@ -278,6 +278,82 @@ test.describe('garden-turf 공개 페이지', () => {
     await expect(play).toHaveAttribute('data-ply', '0')
   })
 
+  // #433(D-1203-12·16): 'YOUR TURN' 배지가 내 이름 글자를 덮고, 1366 상대 카드가 'Tori · Nor'로 잘리고,
+  // 390 첫 수 안내 알약(rounded-full이 3~4줄로 접힘)의 둥근 모서리가 '1/3'의 1·'move'의 m을 깎았다.
+  // 판정은 글자 상자 기하로: 배지∩이름 글자 = 0, 이름 줄 scrollWidth ≤ clientWidth, 알약 글자 상자 네 귀퉁이가 안쪽 둥근 사각형 안.
+  const turfHud = (page: Page) =>
+    page.evaluate(() => {
+      const tag = document.querySelector('[data-testid="gt-turn-tag"]')!
+      const name = tag.closest('[data-side]')!.querySelector('p')!
+      const rg = document.createRange()
+      rg.selectNodeContents(name)
+      const a = tag.getBoundingClientRect()
+      const b = rg.getBoundingClientRect()
+      const badgeOverName = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      const clippedNames = [...document.querySelectorAll('[data-testid="gt-score"] [data-side] p:first-of-type')]
+        .filter((p) => p.scrollWidth > p.clientWidth)
+        .map((p) => p.textContent)
+      const step = document.querySelector<HTMLElement>('[data-testid="gt-coach-step"]')
+      const cut: string[] = []
+      if (step?.offsetParent) {
+        const r = step.getBoundingClientRect()
+        const cs = getComputedStyle(step)
+        const bw = parseFloat(cs.borderLeftWidth)
+        const ir = Math.max(0, Math.min(parseFloat(cs.borderTopLeftRadius), r.width / 2, r.height / 2) - bw)
+        const [x0, y0, x1, y1] = [r.left + bw, r.top + bw, r.right - bw, r.bottom - bw]
+        const inside = (x: number, y: number) => {
+          if (x < x0 - 0.5 || x > x1 + 0.5 || y < y0 - 0.5 || y > y1 + 0.5) return false
+          const cx = Math.min(Math.max(x, x0 + ir), x1 - ir)
+          const cy = Math.min(Math.max(y, y0 + ir), y1 - ir)
+          return Math.hypot(x - cx, y - cy) <= ir + 0.5
+        }
+        const walk = document.createTreeWalker(step, NodeFilter.SHOW_TEXT)
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const t = n.textContent ?? ''
+          for (let i = 0; i < t.length; i++) {
+            if (!t[i].trim()) continue
+            const c = document.createRange()
+            c.setStart(n, i)
+            c.setEnd(n, i + 1)
+            for (const q of c.getClientRects()) {
+              const k = q.height * 0.2 // 위아래 반행간은 빼고 글자 몸통만
+              if (![[q.left, q.top + k], [q.right, q.top + k], [q.left, q.bottom - k], [q.right, q.bottom - k]].every(([x, y]) => inside(x, y))) cut.push(t[i])
+            }
+          }
+        }
+      }
+      return { badgeOverName, clippedNames, cut: cut.join(''), coach: !!step?.offsetParent }
+    })
+  for (const vp of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height} 컴퓨터(보통): 차례 배지가 이름을 가리지 않고, 상대 이름 전체, 첫 수 안내 알약 글자 안 잘림 (#433)`, async ({ page }) => {
+      await page.setViewportSize(vp)
+      await page.goto('/garden-turf')
+      await page.getByRole('radio', { name: 'Normal' }).click()
+      await page.getByRole('button', { name: 'Play the computer' }).click()
+      const play = page.getByTestId('gt-play')
+      await expect(page.getByTestId('gt-turn-tag')).toHaveText('your turn')
+      const first = await turfHud(page)
+      expect(first.coach).toBe(vp.width < 1024) // 폰만 알약(lg:hidden)
+      expect(first).toMatchObject({ badgeOverName: 0, clippedNames: [], cut: '' })
+      // 알약이 가장 길어지는 둘째 걸음(말을 고른 뒤)과 컴퓨터 응답 뒤
+      const s = initialState()
+      const m: TurfMove = { piece: 0, to: s.pieces[0] + N, fence: cellSides(N, s.pieces[0] + N)[2]! }
+      await tap(page, await cellPt(page, s.pieces[0]))
+      await expect(play).toHaveAttribute('data-phase', 'move')
+      expect(await turfHud(page)).toMatchObject({ badgeOverName: 0, clippedNames: [], cut: '' })
+      await tap(page, await cellPt(page, m.to))
+      await tap(page, await sidePt(page, m.to, cellSides(N, m.to).indexOf(m.fence)))
+      await expect(play).toHaveAttribute('data-ply', '2', { timeout: 2000 })
+      await expect(page.getByTestId('gt-turn-tag')).toHaveText('your turn')
+      expect(await turfHud(page)).toMatchObject({ badgeOverName: 0, clippedNames: [] })
+      await noOverflow(page)
+    })
+  }
+
   test('색인: sitemap·llms.txt·홈에 /garden-turf, /tools/garden-turf는 noindex + robots 차단', async ({ page, request }) => {
     // sitemap.xml은 색인(index) — 게임 URL은 sitemap-games.xml에 있다(#355 분할). 색인이 games 사이트맵을 가리키는지도 본다
     const index = await (await request.get('/sitemap.xml')).text()

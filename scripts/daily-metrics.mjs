@@ -10,7 +10,22 @@
  * 실행: node scripts/daily-metrics.mjs
  */
 
-import { BREAKDOWN_LIMITS, INTERNAL_FILTER, QA_TAG, excludeVids, formatBreakdown, qaVids } from './metrics-breakdown.mjs'
+import { readFile } from 'node:fs/promises'
+import {
+  BREAKDOWN_LIMITS,
+  INTERNAL_FILTER,
+  QA_TAG,
+  WATCH_SLUGS,
+  excludeVids,
+  formatBreakdown,
+  formatFunnel,
+  formatPostTags,
+  funnelBySlug,
+  postTagSplit,
+  qaVids,
+  turfModes,
+  withWatched,
+} from './metrics-breakdown.mjs'
 
 const DB = 'minigames-leaderboard'
 const ZONE = 'quickminigames.site'
@@ -135,9 +150,10 @@ try {
     console.log(`\nAE 이벤트 (7일): ${events.map((r) => `${r.event}=${r.n}`).join(' · ') || '없음'}`)
     const games = await ae(
       `SELECT index1 AS slug, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} GROUP BY slug ORDER BY n DESC LIMIT 10`,
+       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} GROUP BY slug ORDER BY n DESC LIMIT 500`,
     )
-    console.log(`게임별 이벤트 상위: ${games.map((r) => `${r.slug}=${r.n}`).join(' · ') || '없음'}`)
+    // 상위 10 + 그 밖의 감시 게임(D-1203-12 ①, #410).
+    console.log(`게임별 이벤트 상위: ${withWatched(games, 10, (r) => r.slug).map((r) => `${r.slug}=${r.n}`).join(' · ') || '없음'}`)
     const refs = await ae(
       `SELECT blob3 AS ref, SUM(_sample_interval) AS n FROM ${AE_DATASET}
        WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob3 != '' GROUP BY ref ORDER BY n DESC LIMIT 5`,
@@ -187,7 +203,7 @@ const BREAKDOWN = [
     // vid까지 묶는다 — tag=qa vid의 태그 없는 win·next_seen을 JS에서 빼려고(D-1203-14 6). 출력은 합계만.
     `SELECT index1 AS slug, blob1 AS event, blob4 AS vid, SUM(_sample_interval) AS n
      FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI}
-       AND (blob1 IN ('view', 'win', 'lose', 'finish', 'result_sheet', 'lb_submit') OR blob1 LIKE 'next%')
+       AND (blob1 IN ('view', 'win', 'lose', 'draw', 'finish', 'result_sheet', 'lb_submit') OR blob1 LIKE 'next%')
      GROUP BY slug, event, vid LIMIT ${AE_ROW_CAP}`,
   ],
 ]
@@ -207,14 +223,59 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   } catch (e) {
     console.log(`- 내부 점검 제외: tag=${QA_TAG} vid 조회 실패 — blob7='internal'만 뺐다 (${one(e.message)})`)
   }
+  // 게시 전 태그 vid(#410, D-1203-14 ⑤): 게시 채널 태그를 posted.json `at` 전에 연 vid — qa처럼 그 vid의 모든 행을 뺀다.
+  // 분 단위 칸으로 받아 JS에서 조인한다(vid 원값은 메모리에서만). 실패하면 빼지 않고 그렇게 적는다.
+  let postSplit = null
+  try {
+    const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
+    const tagRows = await ae(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob5 != '' AND blob4 != ''
+       GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
+    )
+    postSplit = postTagSplit(excludeVids(tagRows, qa), posted)
+    console.log(`- 게시 전 태그 제외: 게시 채널 태그를 게시 시각(posted.json at) 전에 연 vid ${postSplit.prePost.size}명(그 vid의 모든 이벤트, 8일 창)`)
+    if (tagRows.length >= AE_ROW_CAP) console.log(`_(게시 태그 조인: 행 상한 ${AE_ROW_CAP} 도달 — 과소 제외)_`)
+  } catch (e) {
+    console.log(`- 게시 전 태그 제외: 조인 실패 — 빼지 않았다 (${one(e.message)})`)
+  }
+  const drop = new Set([...qa, ...(postSplit?.prePost ?? [])])
   for (const [key, label, sql] of BREAKDOWN) {
     try {
       const rows = await ae(sql)
-      console.log(formatBreakdown({ [key]: excludeVids(rows, qa) }))
+      console.log(formatBreakdown({ [key]: excludeVids(rows, drop) }))
       if (rows.length >= AE_ROW_CAP) console.log(`_(${label}: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
     } catch (e) {
       console.log(`\n${label}: 실패 (${one(e.message)})`)
     }
+  }
+  if (postSplit) console.log(formatPostTags(postSplit.rows))
+
+  // 감시 게임 vid 퍼널·D1(#410, D-1203-04·16): 분 단위 칸(공개 시각 판정)으로 받고, 8일 창의 첫 날(잘린 날)은 표에서 뺀다.
+  try {
+    const slugs = WATCH_SLUGS.map((w) => `'${w.slug}'`).join(', ')
+    const rows = await ae(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, index1 AS slug, blob1 AS event, blob4 AS vid, SUM(_sample_interval) AS n
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND index1 IN (${slugs}) AND blob4 != ''
+       GROUP BY minute, slug, event, vid LIMIT ${AE_ROW_CAP}`,
+    )
+    const active = await ae(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, blob4 AS vid, SUM(_sample_interval) AS n
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob4 != ''
+       GROUP BY day, vid LIMIT ${AE_ROW_CAP}`,
+    )
+    const kept = excludeVids(rows, drop)
+    const fromDay = new Date(now - 7 * DAY).toISOString().slice(0, 10)
+    console.log(formatFunnel(funnelBySlug(kept, { active: excludeVids(active, drop), asOf: now, fromDay }), { asOf: now }))
+    const modes = Object.entries(turfModes(kept))
+    console.log(
+      `\nGarden Turf 컴퓨터전 모드별 판(공개 뒤 8일, 승률 = 승÷(승+패+무)): ${
+        modes.map(([m, c]) => `${m} 승${c.win}·패${c.lose}·무${c.draw} (${Math.round((c.win / (c.win + c.lose + c.draw || 1)) * 100)}%)`).join(' · ') || '없음'
+      }`,
+    )
+    if (rows.length >= AE_ROW_CAP || active.length >= AE_ROW_CAP) console.log(`_(감시 게임 퍼널: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
+  } catch (e) {
+    console.log(`\n감시 게임 퍼널: 실패 (${one(e.message)})`)
   }
 }
 

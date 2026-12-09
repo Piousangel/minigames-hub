@@ -49,6 +49,26 @@ jobs:
       # 전체 vitest(제외 없음). 만성 실패 0 기준선(11-20) — 새 실패는 이 PR이 만든 것이다.
       - run: pnpm test
 
+  measure:
+    # 측정 블록 재측정 대조(#493): 측정 함수를 다시 돌려 measured.snapshot.json과 값·해시가 같은지. 긴 동기 시뮬이라 vitest가 아닌
+    # 순수 node 스크립트(scripts/measure/check.mts — vitest 워커 RPC onTaskUpdate 타임아웃 회피).
+    name: measure-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 예산 경보(D-1208-03)용 잡 시작 시각. measure:check가 잡 벽시계 >300초 또는 게임별 >30초면 job summary·경고 주석을 남긴다(실패 아님).
+      - run: echo "MEASURE_JOB_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm measure:check
+
   build-e2e:
     name: build · check-routes · e2e smoke
     runs-on: ubuntu-latest
@@ -74,6 +94,12 @@ jobs:
       - run: node scripts/check-seo.mjs
       # 구글 로그인 꺼진 빌드 = /account·로그인 스크립트·로그인 API 흔적 0(#418)
       - run: node scripts/checks/auth-off.mjs
+      # 게임 페이지 서버 HTML에 'Loading…'·'coming soon'·TODO 0(#489, D-1206-01 ④)
+      - run: node scripts/checks/no-placeholder.mjs
+      # 얇은 콘텐츠(#490, D-1206-01 ①②③④): 편집 본문 단어·틀 5-gram·data-measured·placeholder.
+      # 관문별 래칫(#513, D-1208-02): --strict=에 든 관문만 미달 시 FAIL, 나머지는 보고. 12-08 ①②③④ 모두 충족 → 전부 게이트.
+      # 번호를 빼는 변경은 thin.test.mjs가 막는다(래칫은 되돌리지 않음). 기준값은 thinLimits.test.mjs가 D-1206-01과 대조.
+      - run: node scripts/checks/thin.mjs --strict=①②③④
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4

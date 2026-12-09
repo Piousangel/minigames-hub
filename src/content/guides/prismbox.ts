@@ -11,7 +11,7 @@ export const guide: GameGuide = {
     {
       heading: 'How this guide was put together',
       paragraphs: [
-        'Prismbox is inspired by the classic Black Box, but its beam rules are its own, and some of the advice that works in Black Box does not apply here. Everything below was taken from this site\'s game code and checked with my internal simulation script, which imports the real engine and uses fixed random seeds. The simulation enumerates every atom layout the generator can produce, fires every port, and plays thousands of boards with deduction bots that see only what you see on screen.',
+        'Prismbox is inspired by the classic hidden-atom beam puzzle, but its beam rules are its own, and some of the advice that works in that older puzzle does not apply here. Everything below was taken from this site\'s game code and checked with my internal simulation script, which imports the real engine and uses fixed random seeds. The simulation enumerates every atom layout the generator can produce, fires every port, and plays thousands of boards with deduction bots that see only what you see on screen.',
         'One clarification first, because it changes how you play: there is no way to place a guess or a marker. An atom counts as found only when one of your beams runs straight into it. Your goal is to work out where an atom is and then hit it.',
       ],
     },
@@ -43,7 +43,7 @@ export const guide: GameGuide = {
     {
       heading: 'Three deductions that do most of the work',
       paragraphs: [
-        'A bend pins an atom exactly. Because the beam turns away from an atom that sits right beside it, the atom is always one cell from the glowing bend cell, on the side opposite the direction the beam left in. If a beam travelling down turns right (east), the atom is directly west of the bend. Every bend on a refracted path is a confirmed atom position, not a hint. This is the biggest difference from Black Box, where deflections only narrow things down.',
+        'A bend pins an atom exactly. Because the beam turns away from an atom that sits right beside it, the atom is always one cell from the glowing bend cell, on the side opposite the direction the beam left in. If a beam travelling down turns right (east), the atom is directly west of the bend. Every bend on a refracted path is a confirmed atom position, not a hint. This is the biggest difference from the classic hidden-atom puzzle, where deflections only narrow things down.',
         'A pass-through clears three lanes, not one. A beam checks both of its side neighbours at every step, so a straight shot proves that its own lane and both lanes beside it are empty along its whole length. On an 8x8 board a single pass-through can rule out up to 24 cells.',
         'A reflection is never at the entry. The edge cell\'s side neighbours are also edge cells, and atoms are never placed there, so a reflection always happens somewhere inside the grid, at a cell with an atom on each side, two apart with one gap between. The game does not draw a reflected path, so a reflection is the vaguest clue you can get; the other two outcomes are far more valuable.',
       ],

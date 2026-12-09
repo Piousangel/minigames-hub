@@ -438,7 +438,8 @@ body {
   animation: juice-match var(--dur-med) var(--ease-pop);
 }
 
-/* 2048 정원(#309): 흙 화단 판 · 씨앗 구멍 · 이어 합치기 칩 · 합치기 꽃잎 고리 · 결과 성장 사다리 — 색은 여기 한 곳. 2048 Animals는 안 씀 */
+/* 2048 정원(#309): 흙 화단 판 · 씨앗 구멍 · 이어 합치기 칩 · 합치기 꽃잎 고리 · 결과 성장 사다리 — 색은 여기 한 곳.
+   2048 Animals(#461)도 판·구멍·칩·꽃잎 고리를 같이 쓴다(theme.bed·chain). 성장 사다리(rung·next-goal)는 classic만. */
 .garden2048-bed {
   background: linear-gradient(180deg, #b88552 0%, #9c6a3d 100%);
 }

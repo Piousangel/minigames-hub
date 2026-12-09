@@ -14,6 +14,14 @@ import {
   qaVids,
   formatBreakdown,
   refHost,
+  RESULT_EVENTS,
+  formatFunnel,
+  formatPostTags,
+  funnelBySlug,
+  postTagSplit,
+  postTimes,
+  turfModes,
+  withWatched,
 } from './metrics-breakdown.mjs'
 
 // AE 응답과 같은 모양(GROUP BY …, vid 뒤 SUM(_sample_interval) AS n). vid는 가짜 값이다.
@@ -116,9 +124,9 @@ describe('slug×결과 교차표', () => {
       { slug: 'unblock', event: 'view', n: 5 },
       { slug: 'unblock', event: 'win', n: 4 },
     ]
-    const t = crossTab(rows, 2)
+    const t = crossTab(rows, 2, [])
     expect(t.map((r) => r.slug)).toEqual(['2048', 'snake'])
-    expect(t[1]).toEqual({ slug: 'snake', view: 10, win: 0, lose: 7, finish: 0, result_sheet: 0, lb_submit: 0, next: 3 })
+    expect(t[1]).toEqual({ slug: 'snake', view: 10, win: 0, lose: 7, draw: 0, finish: 0, result_sheet: 0, lb_submit: 0, next: 3 })
   })
 })
 
@@ -179,5 +187,188 @@ describe('내부 점검 제외 (#391)', () => {
 
   it("SQL 조건은 blob7='internal'만 뺀다(옛 행의 빈 blob7은 남김)", () => {
     expect(INTERNAL_FILTER).toBe("blob7 != 'internal'")
+  })
+})
+
+// #410 (D-1203-04·12·14 ⑤·16): 감시 게임 vid 퍼널·D1·draw·게시 시각 기준선.
+// 오답 검사: 한 vid가 result_sheet를 3번 보내도 완주 분자는 1 · 게시 전 시각의 ref 행이 '게시 뒤' 열에 들어가면 실패.
+describe('#410 감시 게임 퍼널 (distinct vid, UTC 일별)', () => {
+  const AS_OF = Date.parse('2026-12-06T12:00:00Z') // 오늘 12-06 → 12-04의 D1(12-05)까지 관측 완료
+  const S = (minute, slug, event, vid, n = 1) => ({ minute, slug, event, vid, n })
+
+  it('한 vid가 result_sheet를 3번 보내도 완주(보조) 분자는 1, start 중복도 1명', () => {
+    const rows = [
+      S('2026-12-04 02:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+      S('2026-12-04 02:01:00', 'sprout-sums', 'sprout_start', 'v-a'),
+      S('2026-12-04 02:05:00', 'sprout-sums', 'result_sheet', 'v-a'),
+      S('2026-12-04 02:06:00', 'sprout-sums', 'result_sheet', 'v-a'),
+      S('2026-12-04 02:07:00', 'sprout-sums', 'result_sheet', 'v-a', 3),
+      S('2026-12-04 03:00:00', 'sprout-sums', 'sprout_start', 'v-b'),
+      // start 없이 result_sheet만 — 분모 밖이라 분자에도 안 들어간다
+      S('2026-12-04 03:00:00', 'sprout-sums', 'result_sheet', 'v-c'),
+    ]
+    const [sp] = funnelBySlug(rows, { asOf: AS_OF })
+    expect(sp.slug).toBe('sprout-sums')
+    const d = sp.days.find((x) => x.day === '2026-12-04')
+    expect(d.counts.sprout_start).toBe(2)
+    expect(d.counts.result_sheet).toBe(2)
+    expect(d.sheet).toEqual({ num: 1, den: 2 })
+    expect(d.done).toEqual({ num: 0, den: 2 })
+  })
+
+  it('완주 = 같은 날 start ∩ (win ∪ lose ∪ draw ∪ finish) — Turf 2인전 finish·컴퓨터전 draw도 완주', () => {
+    const rows = [
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_start', 'v-1'),
+      S('2026-12-04 01:10:00', 'garden-turf', 'draw', 'v-1'),
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_start', 'v-2'),
+      S('2026-12-04 01:10:00', 'garden-turf', 'finish', 'v-2'),
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_start', 'v-3'),
+      // 다음 날 결과는 그날(12-04) 완주가 아니다
+      S('2026-12-05 00:10:00', 'garden-turf', 'win', 'v-3'),
+    ]
+    const turf = funnelBySlug(rows, { asOf: AS_OF }).find((x) => x.slug === 'garden-turf')
+    const d = turf.days.find((x) => x.day === '2026-12-04')
+    expect(d.done).toEqual({ num: 2, den: 3 })
+    expect(d.counts.draw).toBe(1)
+    expect(d.counts.finish).toBe(1)
+  })
+
+  it('D1 = d일 start vid 중 d+1일 start vid(주) · d+1일 아무 이벤트(보조) · d+1이 끝나지 않았으면 null', () => {
+    const rows = [
+      S('2026-12-04 01:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+      S('2026-12-04 01:00:00', 'sprout-sums', 'sprout_start', 'v-b'),
+      S('2026-12-04 01:00:00', 'sprout-sums', 'sprout_start', 'v-c'),
+      S('2026-12-05 09:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+      S('2026-12-05 09:00:00', 'sprout-sums', 'sprout_start', 'v-z'), // d일에 없던 사람은 분자 밖
+      S('2026-12-06 09:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+    ]
+    const active = [
+      { day: '2026-12-05 00:00:00', vid: 'v-a', n: 1 },
+      { day: '2026-12-05 00:00:00', vid: 'v-b', n: 4 }, // 다른 게임만 함 — 보조에만
+    ]
+    const [sp] = funnelBySlug(rows, { active, asOf: AS_OF })
+    const d4 = sp.days.find((x) => x.day === '2026-12-04')
+    expect(d4.d1).toEqual({ num: 1, den: 3 })
+    expect(d4.d1any).toEqual({ num: 2, den: 3 })
+    const d5 = sp.days.find((x) => x.day === '2026-12-05')
+    expect(d5.d1).toBeNull() // 12-06은 아직 진행 중
+    expect(sp.week.d1).toEqual({ num: 1, den: 3 })
+    // 관측된 d+1이 하나도 없으면 주 합계도 관측 전
+    const [late] = funnelBySlug(rows.slice(4), { asOf: AS_OF, fromDay: '2026-12-05' })
+    expect(late.week.d1).toBeNull()
+  })
+
+  it('공개 시각 전 이벤트는 퍼널에서 빼고 따로 센다(Sprout 12-03 01:22 UTC — 같은 분 칸은 공개 뒤)', () => {
+    const rows = [
+      S('2026-12-03 01:00:00', 'sprout-sums', 'sprout_start', 'v-tools', 2),
+      S('2026-12-03 01:22:00', 'sprout-sums', 'sprout_start', 'v-real'),
+    ]
+    const [sp] = funnelBySlug(rows, { asOf: AS_OF })
+    expect(sp.beforePublic).toEqual({ vids: 1, events: 2 })
+    expect(sp.days.find((x) => x.day === '2026-12-03').counts.sprout_start).toBe(1)
+  })
+
+  it('fromDay 앞 날(창 시작의 잘린 날)은 표에 없지만 그 전날 D1 계산에는 쓰지 않는다', () => {
+    const rows = [
+      S('2026-12-03 23:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+      S('2026-12-04 01:00:00', 'sprout-sums', 'sprout_start', 'v-a'),
+    ]
+    const [sp] = funnelBySlug(rows, { asOf: AS_OF, fromDay: '2026-12-04' })
+    expect(sp.days.map((x) => x.day)).toEqual(['2026-12-04'])
+  })
+
+  it('감시 게임은 행이 0이어도 출력하고, 분모 <30이면 표본 부족, vid 원값은 남지 않는다', () => {
+    const rows = [
+      S('2026-12-04 01:00:00', 'sprout-sums', 'sprout_start', 'v-secret-1'),
+      S('2026-12-04 01:05:00', 'sprout-sums', 'win', 'v-secret-1'),
+      S('2026-12-04 01:05:00', 'sprout-sums', 'share_copy', 'v-secret-1'),
+    ]
+    const md = formatFunnel(funnelBySlug(rows, { asOf: AS_OF }), { asOf: AS_OF })
+    expect(md).toContain('sprout-sums')
+    expect(md).toContain('garden-turf')
+    expect(md).toContain('1/1 (100%, 표본 부족)')
+    expect(md).not.toMatch(/v-secret/)
+  })
+
+  it('Turf 컴퓨터전 모드별 승률은 turf_cpu_<mode>_<결과> 판 수로', () => {
+    const rows = [
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_cpu_easy_win', 'v-1', 3),
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_cpu_easy_lose', 'v-1', 1),
+      S('2026-12-04 01:00:00', 'garden-turf', 'turf_cpu_normal_draw', 'v-2', 2),
+      S('2026-12-02 01:00:00', 'garden-turf', 'turf_cpu_normal_win', 'v-2', 9), // 공개 전
+    ]
+    expect(turfModes(rows)).toEqual({
+      easy: { win: 3, lose: 1, draw: 0 },
+      normal: { win: 0, lose: 0, draw: 2 },
+    })
+  })
+})
+
+describe('#410 게시 시각 기준선 — posted.json at 조인 (D-1203-14 ⑤)', () => {
+  const POSTED = [
+    { channel: 'threads', at: '2026-12-03T03:29:36.649Z', url: 'https://quickminigames.site/garden-turf?ref=threads-turf', status: 'posted' },
+    // 게시 실패·건너뜀은 게시가 아니다
+    { channel: 'bluesky', at: '2026-12-03T03:00:00.000Z', url: 'https://quickminigames.site/garden-turf?ref=bluesky-turf', status: 'failed' },
+    { channel: 'x', at: '2026-12-01T00:00:00.000Z', url: 'https://quickminigames.site/snake', status: 'posted' },
+  ]
+  const T = (minute, tag, vid, n = 1) => ({ minute, tag, vid, n })
+
+  it('postTimes: status=posted이고 url에 ?ref=가 있는 항목만, 같은 태그는 가장 이른 at', () => {
+    const m = postTimes([...POSTED, { channel: 'threads', at: '2026-12-04T00:00:00Z', url: 'https://quickminigames.site/x?ref=threads-turf', status: 'posted' }])
+    expect([...m]).toEqual([['threads-turf', Date.parse('2026-12-03T03:29:36.649Z')]])
+  })
+
+  it("게시 전 시각의 ref 행은 '게시 뒤' 열에 들어가지 않는다(같은 분 칸도 게시 전), 게시 안 된 채널 태그는 전부 게시 전", () => {
+    const rows = [
+      T('2026-12-03 02:10:00', 'threads-turf', 'v-team'), // 게시 전에 연 vid
+      T('2026-12-03 05:00:00', 'threads-turf', 'v-team'), // 같은 vid가 게시 뒤에도 — 게시 전 vid라 빠진다
+      T('2026-12-03 03:29:00', 'threads-turf', 'v-edge'), // 게시 분(03:29:36)과 같은 분 칸 — 게시 전으로 본다
+      T('2026-12-03 03:30:00', 'threads-turf', 'v-real'),
+      T('2026-12-03 04:00:00', 'bluesky-turf', 'v-b'), // failed 게시 → 게시 전
+      T('2026-12-03 04:00:00', 'reddit-fence', 'v-r'), // 원장에 없음 → 게시 전
+      T('2026-12-03 04:00:00', 'home-continue', 'v-h'), // 채널 태그 아님 → 판정 밖
+      T('2026-12-03 04:00:00', 'reddit-fence', 'anon'), // 공용 anon은 빼지 않는다
+    ]
+    const { prePost, rows: split } = postTagSplit(rows, POSTED)
+    expect([...prePost].sort()).toEqual(['v-b', 'v-edge', 'v-r', 'v-team'])
+    expect(split.find((r) => r.tag === 'threads-turf')).toEqual({ tag: 'threads-turf', at: Date.parse('2026-12-03T03:29:36.649Z'), all: 3, pre: 2, post: 1 })
+    expect(split.find((r) => r.tag === 'reddit-fence')).toMatchObject({ at: null, all: 1, pre: 1, post: 0 }) // anon은 판정 밖(전체에도 안 셈)
+    expect(split.find((r) => r.tag === 'home-continue')).toBeUndefined()
+  })
+
+  it('게시 전 vid는 qa vid처럼 모든 표에서 그 vid 행 전부가 빠진다(태그 없는 win 포함)', () => {
+    const { prePost } = postTagSplit([T('2026-12-03 02:00:00', 'threads-turf', 'v-team')], POSTED)
+    const cross = [
+      { slug: 'garden-turf', event: 'win', vid: 'v-team', n: 4 },
+      { slug: 'garden-turf', event: 'view', vid: 'v-real', n: 1 },
+    ]
+    expect(crossTab(excludeVids(cross, prePost))[0]).toMatchObject({ slug: 'garden-turf', view: 1, win: 0 })
+  })
+
+  it('formatPostTags: 태그별 제외 전/게시 전/게시 뒤가 함께 나오고 vid 원값은 없다', () => {
+    const md = formatPostTags(postTagSplit([T('2026-12-03 02:00:00', 'threads-turf', 'v-team'), T('2026-12-03 04:00:00', 'threads-turf', 'v-real')], POSTED).rows)
+    expect(md).toContain('| threads-turf | 2026-12-03 03:29 | 2 | 1 | 1 |')
+    expect(md).not.toMatch(/v-team|v-real/)
+  })
+})
+
+describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)', () => {
+  it('draw가 결과 열에 있고, view 상위 밖 감시 게임도 행으로 남는다', () => {
+    expect(RESULT_EVENTS).toContain('draw')
+    const rows = [
+      { slug: 'snake', event: 'view', n: 10 },
+      { slug: '2048', event: 'view', n: 9 },
+      { slug: 'garden-turf', event: 'draw', n: 2 },
+    ]
+    const t = crossTab(rows, 1)
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'sprout-sums'])
+    expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
+    expect(t[2]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+  })
+
+  it('withWatched: 상위 N 목록 뒤에 빠진 감시 slug를 붙인다(이미 있으면 그대로)', () => {
+    const games = [{ slug: 'a', n: 9 }, { slug: 'b', n: 5 }, { slug: 'sprout-sums', n: 1 }]
+    expect(withWatched(games, 1, (g) => g.slug).map((g) => g.slug)).toEqual(['a', 'sprout-sums'])
+    expect(withWatched(games, 3, (g) => g.slug)).toHaveLength(3)
   })
 })

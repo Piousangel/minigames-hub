@@ -16,7 +16,8 @@ import {
   isPathEnd,
   isSolved,
   maxSlide,
-  nextOnPath,
+  nextUnsolvedOnPath,
+  pathAddedUnsolved,
   pieceKind,
   prevOnPath,
   slide,
@@ -50,6 +51,8 @@ import { BloomFlower, Chevron, GardenBed, Bomi, GardenGate, GardenPiece, INK, Ma
 const BLOOM_PITCH = [1, 1.26, 1.5]
 
 const pct = (n: number) => `${(n / GRID) * 100}%`
+/** #364 고른 조각 링(크림) — 바깥 잉크선과 함께 잔디(#9ccf72) 위에서 읽힌다 */
+export const SEL_RING = '#fff3dc'
 
 // Progress persisted alongside the leaderboard number.
 interface Progress {
@@ -76,19 +79,35 @@ function loadProgress(slug: string): Progress {
 }
 
 // Drag bookkeeping (component-local; never in the pure engine).
+// #364: 끄는 동안의 값은 ref에만 두고 화면은 CSS 변수(--ub-off)로 옮긴다 — pointermove마다 React 재렌더 0.
 interface Drag {
   id: string
+  el: HTMLElement // 끄는 조각(--ub-off를 쓰는 곳)
   axis: 'h' | 'v'
   startX: number
   startY: number
   cellPx: number
   minPx: number // most-negative legal pixel offset (left/up)
   maxPx: number // most-positive legal pixel offset (right/down)
-  offPx: number // current clamped pixel offset along the axis
+  legalPx: number // current clamped pixel offset along the axis (commit 기준)
   moved: boolean // crossed the tap→drag threshold
 }
 
 const TAP_SLOP = 6 // px of movement below which a press counts as a tap
+/** #364 막힘 피드백: 한계를 넘어 끈 거리의 0.3배만 따라가고 최대 10px(고무줄), 놓으면 120ms에 제자리. 탭 목적지가 막히면 4px bump. */
+export const RUBBER = 0.3
+export const RUBBER_MAX_PX = 10
+export const SETTLE_MS = 120
+export const BUMP_PX = 4
+
+/** 끈 거리(raw) → 화면 오프셋: 합법 범위 안은 그대로, 밖은 고무줄(0.3배, 최대 10px). 순수 함수(테스트). */
+export function rubberOffset(raw: number, minPx: number, maxPx: number): number {
+  if (raw > maxPx) return maxPx + Math.min(RUBBER_MAX_PX, (raw - maxPx) * RUBBER)
+  if (raw < minPx) return minPx - Math.min(RUBBER_MAX_PX, (minPx - raw) * RUBBER)
+  return raw
+}
+
+const setOff = (el: HTMLElement | null | undefined, px: number) => el?.style.setProperty('--ub-off', `${px}px`)
 
 // #299 오늘의 정원: 손 레벨(levels)과 날짜로 정해지는 하루 한 판(daily). daily는 기존 저장(best:unblock·
 // unblock:progress)을 건드리지 않고 새 키 두 개(<storageKey>:daily · <storageKey>:streak)만 쓴다.
@@ -126,7 +145,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const [sel, setSel] = useState<string | null>(null)
   const [best, setBest] = useState<Record<number, number>>({})
   const [solvedCount, setSolvedCount] = useState(0)
-  const [drag, setDrag] = useState<Drag | null>(null)
+  // 끄는 조각 id만 state(시작·끝 두 번 렌더 — 들어 올린 그림자·grabbing 커서). 오프셋은 dragRef + CSS 변수.
+  const [dragId, setDragId] = useState<string | null>(null)
+  const dragRef = useRef<Drag | null>(null)
   const [escaping, setEscaping] = useState(false)
   const [overlayShown, setOverlayShown] = useState(false)
   // A just-dropped block is already under the finger — commit WITHOUT a slide
@@ -155,6 +176,15 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   }, [])
 
   useEffect(() => () => clearTimers(), [clearTimers])
+
+  /** 끌기·bump 흔적 지우기(판을 새로 놓을 때): 모든 조각 오프셋 0, 끄는 표시 해제.
+   * 끄는 조각만이 아니라 전부 — bump 복귀 타이머는 clearTimers에 함께 지워지고, 조각 DOM(key=글자)은 판 사이에 재사용된다(#552 리뷰). */
+  const endDragVisual = useCallback(() => {
+    boardRef.current?.querySelectorAll<HTMLElement>('[data-block]').forEach((el) => setOff(el, 0))
+    setOff(dragRef.current?.el, 0)
+    dragRef.current = null
+    setDragId(null)
+  }, [])
 
   const commit = useCallback((next: State) => {
     stateRef.current = next
@@ -194,13 +224,13 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setOverlayShown(false)
       setHistory([])
       setSel(null)
-      setDrag(null)
+      endDragVisual()
       modeRef.current = 'levels'
       setMode('levels')
       commit(fromLevel(idx))
       persist(bestRef.current, idx)
     },
-    [clearTimers, commit, persist, syncDailyCell],
+    [clearTimers, commit, endDragVisual, persist, syncDailyCell],
   )
 
   /** 오늘의 정원 열기. date를 주면 그 날 판(Reset이 자정을 넘겨도 같은 판을 다시 놓게). 진행 저장은 건드리지 않는다. */
@@ -214,7 +244,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setOverlayShown(false)
       setHistory([])
       setSel(null)
-      setDrag(null)
+      endDragVisual()
       modeRef.current = 'daily'
       dailyDateRef.current = d
       setMode('daily')
@@ -228,7 +258,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         levelIndex: stateRef.current?.levelIndex ?? 0, // 돌아갈 손 레벨 자리
       })
     },
-    [clearTimers, commit, dailyKey, streakKey],
+    [clearTimers, commit, dailyKey, endDragVisual, streakKey],
   )
 
   // Bootstrap.
@@ -352,12 +382,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     else if (cur) openLevel(cur.levelIndex)
   }, [openDaily, openLevel])
 
-  /** 손 레벨: 추천 경로의 다음 판(#361 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
+  /** 손 레벨: 추천 경로에서 아직 안 깬 다음 판(#361·#470 — 경로 끝이면 아무것도 안 함, 엔딩이 뜬다). 오늘의 정원: 하던 손 레벨로 돌아간다. */
   const nextLevel = useCallback(() => {
     const cur = stateRef.current
     if (modeRef.current === 'daily') openLevel(cur?.levelIndex ?? 0)
     else {
-      const next = nextOnPath(cur?.levelIndex ?? 0)
+      const next = nextUnsolvedOnPath(cur?.levelIndex ?? 0, bestRef.current)
       if (next != null) openLevel(next)
     }
   }, [openLevel])
@@ -388,50 +418,60 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       const maxPos = maxSlide(cur, b.id, 1)
       const maxNeg = maxSlide(cur, b.id, -1)
       setSel(b.id)
-      setDrag({
+      setDragId(b.id)
+      dragRef.current = {
         id: b.id,
+        el: e.currentTarget,
         axis: b.dir,
         startX: e.clientX,
         startY: e.clientY,
         cellPx,
         minPx: -maxNeg * cellPx,
         maxPx: maxPos * cellPx,
-        offPx: 0,
+        legalPx: 0,
         moved: false,
-      })
+      }
     },
     [],
   )
 
+  // 재렌더 없이 CSS 변수만 — 4배 CPU 감속에서도 long task 0(#364, e2e unblock-feedback).
   const onBlockPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    setDrag((d) => {
-      if (!d) return d
-      const raw = d.axis === 'h' ? e.clientX - d.startX : e.clientY - d.startY
-      const offPx = Math.max(d.minPx, Math.min(d.maxPx, raw))
-      const moved = d.moved || Math.abs(raw) > TAP_SLOP
-      return { ...d, offPx, moved }
-    })
+    const d = dragRef.current
+    if (!d) return
+    const raw = d.axis === 'h' ? e.clientX - d.startX : e.clientY - d.startY
+    d.legalPx = Math.max(d.minPx, Math.min(d.maxPx, raw))
+    if (Math.abs(raw) > TAP_SLOP) d.moved = true
+    setOff(d.el, rubberOffset(raw, d.minPx, d.maxPx))
   }, [])
 
-  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 슬라이드를 확정하지 않고 취소한다.
-  const cancelDrag = useCallback(() => setDrag(null), [])
+  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 슬라이드를 확정하지 않고 제자리로(수 증가 0).
+  const cancelDrag = useCallback(() => {
+    const d = dragRef.current
+    if (!d) return
+    dragRef.current = null
+    setOff(d.el, 0)
+    setDragId(null)
+  }, [])
 
+  // 효과(applySlide·소리)는 state 업데이터 밖에서 — 업데이터는 StrictMode에서 두 번 돌 수 있다(#364).
   const endDrag = useCallback(() => {
-    setDrag((d) => {
-      if (!d) return null
-      if (d.moved) {
-        const cells = Math.round(d.offPx / d.cellPx)
-        if (cells !== 0) {
-          setJustDragged(d.id) // suppress the slide tween for the dropped block
-          timers.current.push(window.setTimeout(() => setJustDragged(null), 40))
-          applySlide(d.id, cells)
-        } else {
-          play('flip') // dragged but couldn't advance — a soft wall/neighbour bump
-        }
-      }
-      // A tap (not moved) leaves the block selected for tap-to-destination.
-      return null
-    })
+    const d = dragRef.current
+    if (!d) return
+    dragRef.current = null
+    // 놓으면 오프셋 0: 합법 이동이면 새 칸(left/top)과 같은 프레임에 붙고(justDragged = 트윈 없음),
+    // 아니면 transform 트윈(120ms)으로 고무줄처럼 제자리에 돌아온다.
+    setOff(d.el, 0)
+    setDragId(null)
+    if (!d.moved) return // A tap leaves the block selected for tap-to-destination.
+    const cells = Math.round(d.legalPx / d.cellPx)
+    if (cells !== 0) {
+      setJustDragged(d.id) // suppress the slide tween for the dropped block
+      timers.current.push(window.setTimeout(() => setJustDragged(null), 40))
+      applySlide(d.id, cells)
+    } else {
+      play('flip') // dragged but couldn't advance — a soft wall/neighbour bump
+    }
   }, [applySlide, play])
 
   // -- tap a destination cell (fallback for the selected block) --------------
@@ -459,11 +499,17 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       const clamped = Math.max(-maxSlide(cur, sel, -1), Math.min(maxSlide(cur, sel, 1), delta))
       if (clamped === 0 || Math.sign(clamped) !== sign) {
         play('error') // an on-track move that's fully blocked — invalid
+        // #364: 막힌 쪽으로 4px 밀렸다 돌아오는 bump(움직임 줄이기면 0 — 소리만)
+        if (!reducedRef.current) {
+          const el = boardRef.current?.querySelector<HTMLElement>(`[data-block="${sel}"]`)
+          setOff(el, BUMP_PX * sign)
+          timers.current.push(window.setTimeout(() => setOff(el, 0), SETTLE_MS))
+        }
         return
       }
       applySlide(sel, clamped)
     },
-    [applySlide, play, sel],
+    [applySlide, play, reducedRef, sel],
   )
 
   // Keyboard: arrows nudge the selected block along its axis; U/R/N shortcuts.
@@ -580,7 +626,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const pathSolved = RECOMMENDED_PATH.filter((i) => best[i] != null).length
   const pathDone = pathSolved === RECOMMENDED_PATH.length
   const prevIdx = isDaily ? null : prevOnPath(idx)
-  const nextIdx = isDaily ? null : nextOnPath(idx)
+  const nextIdx = isDaily ? null : nextUnsolvedOnPath(idx, best)
+  const pathAdded = pathAddedUnsolved(best)
   const beatPar = won && state.moves <= par
   const rating = won ? bloomRating(state.moves, par) : 0
   const map = gardenMap(best)
@@ -588,6 +635,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const fullBloom = map.filter((n) => n === 3).length
 
   const slideTrans = reduced ? 'none' : 'left .14s cubic-bezier(.2,.8,.3,1), top .14s cubic-bezier(.2,.8,.3,1)'
+  // #364: 놓은 뒤 고무줄 복귀·bump는 transform 트윈 120ms(움직임 줄이기면 none)
+  const settleTrans = reduced ? 'none' : `${slideTrans}, transform ${SETTLE_MS}ms ease-out`
 
   const hint = (
     <span data-testid="unblock-hint">
@@ -657,7 +706,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           onChange={(e) => openLevel(Number(e.target.value))}
           data-testid="level-select"
           // 가장 긴 레벨 이름만큼 넓어지면 폰(360, 리눅스 글꼴)에서 줄이 화면을 넘는다 → 폭 상한.
-          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 35판 모두 잘림 0(e2e unblock-header). xl 왼쪽 칸(14rem)에선 칸 폭까지.
+          // #359: 상한 184px(360 머리 줄에 남는 25px 안) + 'par N' 뺌 → 42판 모두 잘림 0(e2e unblock-header, #395). xl 왼쪽 칸(14rem)에선 칸 폭까지.
           // 판 고르기 줄은 사이트 웹 글꼴(font-ui)로 — 시스템 글꼴이면 리눅스(CI·안드로이드 일부)에서 글 폭이 15% 넓어져 다시 잘렸다.
           // 터치 기기: 글자 16px(iOS 포커스 확대 방지)·누르는 높이 44px — 장부 UX 항목(#287).
           // 마우스 기기(pointer-fine)는 예전 크기 그대로 — 1366×768에서 판이 아래로 밀려 첫 화면을 넘지 않게.
@@ -665,7 +714,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         >
           {LEVELS.map((lv, i) => (
             <option key={lv.id} value={i}>
-              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 35판 모두 칸 안에 다 보인다 */}
+              {/* #359: '· par N'은 빼고(바로 위 PAR 칸에 있다) 이름만 — 42판 모두 칸 안에 다 보인다 */}
               {i + 1}. {lv.name}
               {best[i] != null ? ' ✓' : ''}
             </option>
@@ -761,13 +810,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           {/* Blocks — 손그림 정원 조각, 목표는 우편 꿀벌 보미(#360) */}
           {state.blocks.map((b) => {
             const isSel = sel === b.id
-            const isDragging = drag?.id === b.id
-            const dragT =
-              isDragging && drag
-                ? drag.axis === 'h'
-                  ? `translateX(${drag.offPx}px)`
-                  : `translateY(${drag.offPx}px)`
-                : undefined
+            const isDragging = dragId === b.id
+            // 끌기·bump 오프셋은 CSS 변수(--ub-off)로만 움직인다 — React가 쓰는 transform 문자열은 고정(#364).
+            const dragT = b.dir === 'h' ? 'translateX(var(--ub-off, 0px))' : 'translateY(var(--ub-off, 0px))'
             // The target's celebratory escape: slide out the gate and fade.
             const escapeT = b.target && escaping && !reduced ? 'translateX(150%)' : undefined
             return (
@@ -786,7 +831,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                   width: pct(b.dir === 'h' ? b.len : 1),
                   height: pct(b.dir === 'v' ? b.len : 1),
                   padding: 3,
-                  cursor: won ? 'default' : 'grab',
+                  cursor: won ? 'default' : isDragging ? 'grabbing' : 'grab',
                   // 블록 축 방향 제스처만 게임이 받고 수직 방향은 페이지 스크롤로 넘긴다.
                   touchAction: b.dir === 'h' ? 'pan-y' : 'pan-x',
                   zIndex: isDragging ? 30 : isSel ? 20 : 10,
@@ -797,18 +842,18 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                       ? 'none'
                       : b.target && escaping && !reduced
                         ? 'transform .4s cubic-bezier(.4,0,.9,.4), opacity .4s ease .12s'
-                        : slideTrans,
+                        : settleTrans,
                 }}
               >
                 <span
-                  className="block h-full w-full"
+                  className="block h-full w-full rounded-lg"
+                  data-selected={isSel ? '' : undefined}
                   style={{
-                    // 고른 조각 = 크림빛 테두리 빛, 끄는 중 = 들어 올린 그림자
+                    // 끄는 중 = 들어 올린 그림자. #364 고른 조각 = 3px 크림 링 + 2px 잉크 바깥선(예전 크림 글로우는 잔디 위 1.6:1)
                     filter: isDragging
                       ? 'drop-shadow(0 6px 3px rgba(58,36,16,.45)) drop-shadow(0 0 4px #fff3b0)'
-                      : isSel
-                        ? 'drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 6px #fff3b0)'
-                        : 'drop-shadow(0 3px 0 rgba(58,36,16,.35))',
+                      : 'drop-shadow(0 3px 0 rgba(58,36,16,.35))',
+                    boxShadow: isSel ? `0 0 0 3px ${SEL_RING}, 0 0 0 5px ${INK}` : undefined,
                   }}
                 >
                   {b.target ? <Bomi /> : <GardenPiece kind={pieceKind(b.id)} len={b.len} dir={b.dir} />}
@@ -824,6 +869,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             testId="game-over"
             tone="cozy"
             compact
+            quietNext={!isDaily}
           >
             <div className="flex flex-col items-center gap-1 text-sm">
               <div data-testid="bloom-rating" data-rating={rating} role="img" aria-label={`${rating} of 3 flowers`} className="flex items-end gap-1">
@@ -885,6 +931,12 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 <p className="text-[#3a2410]" data-testid="path-progress">
                   Garden path: <span className="font-bold">{pathSolved}</span> of {RECOMMENDED_PATH.length} levels solved
                 </p>
+                {pathAdded > 0 && (
+                  // #470: 옛 경로 완주자 — 숫자는 그대로 두고 줄어든 이유를 보인다(#395 대체 판).
+                  <p className="text-[#7a5230]" data-testid="path-added">
+                    {pathAdded === 1 ? '1 new level was' : `${pathAdded} new levels were`} added to the path — not solved yet.
+                  </p>
+                )}
                 <p className="text-[#7a5230]">
                   {pathDone ? 'Every level on the path is done — new garden daily.' : 'Pick any unsolved level from the menu, or try today’s garden.'}
                 </p>
@@ -901,11 +953,27 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 </p>
               </div>
             ) : (
-              <GameButton onClick={nextLevel} data-testid="next-level">
-                <span className="inline-flex items-center gap-1.5">
-                  Next level <Chevron dir="right" />
-                </span>
-              </GameButton>
+              // #364 손 레벨 결과 위계: 채움색 주 CTA = Next level 하나. 꽃 <3이면 'Try for 3 flowers'(ghost),
+              // 3판 이상 깼고 오늘 정원을 아직 안 했으면 보조 'Today’s garden'(ghost). 다른 게임 링크는 덮개가 글 링크로(quietNext).
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <GameButton onClick={nextLevel} data-testid="next-level">
+                    <span className="inline-flex items-center gap-1.5">
+                      Next level <Chevron dir="right" />
+                    </span>
+                  </GameButton>
+                  {rating < 3 && (
+                    <GameButton variant="ghost" onClick={resetLevel} data-testid="level-retry">
+                      Try for 3 flowers
+                    </GameButton>
+                  )}
+                </div>
+                {solvedCount >= 3 && dailyBest == null && (
+                  <GameButton variant="ghost" onClick={() => openDaily()} data-testid="level-daily">
+                    Today’s garden
+                  </GameButton>
+                )}
+              </div>
             )}
           </GameOverlay>
         </div>
@@ -983,7 +1051,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         </section>
       )}
 
-      {/* #361: 판은 35개(새 판 8개가 index 27~34). 칸 배치는 9열 그대로(4줄째 8칸) — 경로 순 재배치는 #366 */}
+      {/* #361·#395: 판은 42개(새 판 8개 index 27~34 + 대체 판 7개 35~41). 칸 배치는 9열 그대로(5줄째 6칸) — 경로 순 재배치는 #366 */}
       {/* 정원 지도 — 27레벨, 칸마다 그 레벨 최고 기록의 꽃 수(기존 unblock:progress를 읽기만) */}
       {!isDaily && (
       <section data-testid="garden-map" aria-label="Garden map" className="mt-4 rounded-xl border-2 px-3 py-2.5 xl:col-start-2 xl:row-start-4" style={{ borderColor: INK, background: '#fff3dc', color: INK }}>

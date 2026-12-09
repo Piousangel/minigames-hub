@@ -38,7 +38,7 @@ export interface SlimeBoardProps {
   text?: SlimeText
   /** 측정 슬러그. 시험판은 'slime-proto', 정식은 'slime-slide'. */
   slug?: string
-  /** 그날 판(#382 — `planForDay(day)`). 정식 게임은 일일 날짜의 판을 넘긴다. 없으면 오늘(현지) 판(시험판). */
+  /** 그날 판(#382 — `planForDay(day)`). 정식 게임은 일일 날짜의 판을 넘긴다. 없으면 오늘(현지) 판(시험판 — 마운트 뒤에 고른다, #456 ①). */
   plan?: Stage[]
   /** 일일처럼 한 스테이지만 플레이(스테이지 버튼·자동 다음 없음). */
   fixedStage?: number
@@ -58,8 +58,25 @@ export interface SlimeBoardProps {
   lastFailLine?: number[][] | null
 }
 
-/** 그리기 → 시뮬 재생 → 결과. 시험판(/tools/slime-proto)과 정식 게임이 같이 쓴다. */
-export function SlimeProto({ text: tx = KO, slug = 'slime-proto', plan: planProp, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps = {}) {
+/**
+ * 그리기 → 시뮬 재생 → 결과. 시험판(/tools/slime-proto)과 정식 게임이 같이 쓴다.
+ * 정식은 그날 판(`plan`)을 넘긴다. 시험판(plan 없음)은 정적 내보내기라 서버 렌더 HTML이 빌드한 날 구워지므로, 서버 렌더에서는 자리만 두고
+ * 마운트 뒤에 오늘(현지) 판을 고른다(#456 ① — 빌드일 ≠ 방문일 하이드레이션 어긋남 방지, GameSlimeSlide의 day=null과 같은 방식).
+ */
+export function SlimeProto(props: SlimeBoardProps = {}) {
+  return props.plan ? <SlimeBoard {...props} plan={props.plan} /> : <SlimeProtoToday {...props} />
+}
+
+function SlimeProtoToday(props: SlimeBoardProps) {
+  const [plan, setPlan] = useState<Stage[] | null>(null)
+  useEffect(() => {
+    setPlan(planForDay(todayLocal()))
+  }, [])
+  if (!plan) return <div className="mx-auto h-[560px] w-full max-w-[480px]" aria-busy="true" />
+  return <SlimeBoard {...props} plan={plan} />
+}
+
+function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps & { plan: Stage[] }) {
   const SLUG = slug
   const onRunEndRef = useRef(onRunEnd)
   useEffect(() => {
@@ -69,8 +86,6 @@ export function SlimeProto({ text: tx = KO, slug = 'slime-proto', plan: planProp
   useEffect(() => {
     onAttemptRef.current = onAttempt
   }, [onAttempt])
-  const [todayPlan] = useState(() => (planProp ? null : planForDay(todayLocal()))) // 시험판만(정식은 plan을 넘긴다)
-  const plan = planProp ?? todayPlan!
   const [si, setSi] = useState(fixedStage ?? 0)
   const stage = plan[si]
   const wrap = useRef<HTMLDivElement>(null)

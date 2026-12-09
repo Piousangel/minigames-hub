@@ -50,7 +50,7 @@ export const DUO_MASCOTS: Record<string, readonly ['mallang' | 'tori' | 'haessi'
 }
 
 /** 표지 그림(gameMeta.cover)이 있는 게임 — assets/cover-<slug>.jpg 사본이 있어야 한다(테스트가 대조). */
-export const COVER_SLUGS = ['acorn-hop', 'slime-slide', 'plop-landing', 'shadowfit', 'slosh', 'polarity'] as const
+export const COVER_SLUGS = ['acorn-hop', 'slime-slide', 'plop-landing', 'shadowfit', 'slosh', 'polarity', 'garden-turf', 'tetris', 'snake'] as const
 
 const ASSETS = path.join(process.cwd(), 'src/lib/og/assets')
 const cache = new Map<string, Buffer>()
