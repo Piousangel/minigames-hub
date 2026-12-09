@@ -64,11 +64,11 @@ export interface GameMeta {
 export const gameMeta: Record<string, GameMeta> = {
   '2048': { icon: '🔢', accent: 'amber', category: 'Puzzle', featured: true, controls: ['arrows'] },
   '2048-animals': { icon: '🐾', accent: 'lime', category: 'Puzzle', controls: ['arrows'] },
-  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, daily: true, controls: ['arrows'], endless: true },
+  snake: { icon: '🐍', accent: 'green', category: 'Arcade', featured: true, daily: true, cover: '/art/snake-cover.webp', controls: ['arrows'], endless: true },
   minesweeper: { icon: '💣', accent: 'red', category: 'Puzzle', featured: true, controls: ['tap'] },
   'memory-game': { icon: '🧠', accent: 'purple', category: 'Skill', controls: ['tap'] },
   'typing-test': { icon: '⌨️', accent: 'cyan', category: 'Skill', controls: ['type'], endless: true },
-  tetris: { icon: '🧱', accent: 'blue', category: 'Arcade', featured: true, controls: ['arrows'], endless: true },
+  tetris: { icon: '🧱', accent: 'blue', category: 'Arcade', featured: true, cover: '/art/tetris-cover.webp', controls: ['arrows'], endless: true },
   'sliding-puzzle': { icon: '🔀', accent: 'cyan', category: 'Puzzle', controls: ['tap', 'arrows'] },
   breakout: { icon: '🧱', accent: 'magenta', category: 'Arcade', controls: ['point', 'arrows'] },
   'word-guess': { icon: '🔤', accent: 'lime', category: 'Puzzle', daily: true, controls: ['type'] },
@@ -176,7 +176,7 @@ shadowfit: { icon: '🧊', accent: 'cyan', category: 'Puzzle', addedDate: '2026-
 slosh: { icon: '🥛', accent: 'blue', category: 'Skill', addedDate: '2026-10-10', cover: '/art/slosh-cover.webp', controls: ['arrows', 'tap'] },
 polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '2026-10-10', cover: '/art/polarity-cover.webp', controls: ['tap'], endless: true },
 'fence-garden': { icon: '🌷', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-01', controls: ['tap', 'drag'] },
-'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', controls: ['tap', 'drag'] },
+'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', cover: '/art/garden-turf-cover.webp', controls: ['tap', 'drag'] },
 // Sprout Sums(#388): 공개 PR-B 머지 12-03(오너 '오늘 오후 공개') → dailySince = 머지일 + 2(12-05). 머지가 늦어지면 함께 미룬다.
 'sprout-sums': { icon: '🪴', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-03', daily: true, dailySince: '2026-12-05', controls: ['tap', 'drag'] },
 }
