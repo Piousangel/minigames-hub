@@ -5,12 +5,13 @@
  * 규칙
  * - 판은 칸(slot) 단위로만 바꾼다. 칸 수는 늘거나 줄지 않는다 → 저장값(`slime:daily2:<날짜>` 위치 배열)의 칸 의미가 날짜 안에서 고정.
  * - 교체 구간은 [CUTOVER_START, CUTOVER_END) — 현지 날짜 'YYYY-MM-DD' 문자열 비교(사전순 = 날짜순). 구간 밖 날짜는 `SLIME_STAGES` 그대로.
- * - **지금은 교체 칸이 없다(`CUTOVER_SWAPS = []`)** → 모든 날짜가 기존 판이고 엔진 골든은 diff 0. 판 데이터는 12-14 데이터 S PR(#381 판)이
- *   `CUTOVER_SWAPS`에 `{ slot: 3, stage: 새 4단계 }`·`{ slot: 4, stage: 새 5단계 }`처럼 칸 단위로 넣는다(한 판만 통과하면 그 칸만).
+ * - 교체 칸(#473): 12-14부터 4단계 칸 = s-steps, 5단계 칸 = b-isle(#381 판). 12-13 이전 날짜는 기존 판이고 엔진 골든은 diff 0.
  *
  * 되돌리기(1줄): `CUTOVER_END`를 **내일 이후** 날짜로 바꿔 머지한다. 그날부터 기존 판으로 돌아가고, 이미 지난 교체 날짜의 판(저장·공유·제출)은
  * 그대로다. 오늘 날짜를 넣으면 오늘 하던 사람의 저장 칸이 다른 판으로 바뀌므로 넣지 않는다(테스트가 START < END를 지킨다).
  */
+import { C4_STEPS } from './stage4Candidate'
+import { C5_ISLE } from './stage5Candidate'
 import { SLIME_STAGES } from './stages'
 import type { Stage } from './types'
 
@@ -30,8 +31,8 @@ export interface Cutover {
 export const CUTOVER_START = '2026-12-14'
 /** 되돌리기 1줄: null = 계속 교체 판. 'YYYY-MM-DD'(내일 이후) = 그날부터 기존 판. */
 export const CUTOVER_END: string | null = null
-/** 교체할 칸. 비어 있으면 교체 없음(지금). 12-14 데이터 S PR이 채운다. */
-export const CUTOVER_SWAPS: SlotSwap[] = []
+/** 교체할 칸(#473, 12-08 판정 통과 칸): 4단계 칸 = s-steps, 5단계 칸 = b-isle. 비우면 교체 없음. */
+export const CUTOVER_SWAPS: SlotSwap[] = [{ slot: 3, stage: C4_STEPS }, { slot: 4, stage: C5_ISLE }]
 
 export const CUTOVERS: Cutover[] = [{ start: CUTOVER_START, end: CUTOVER_END, swaps: CUTOVER_SWAPS }]
 

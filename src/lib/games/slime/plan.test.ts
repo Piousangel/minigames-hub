@@ -8,8 +8,10 @@ import { dist, processStroke } from './strokePipeline'
 import type { Pt, Stage } from './types'
 import { dayAcceptable, planForSubmit, verifyDay } from './verify'
 
-/** 출시 판 id(칸 순서). 분기 틀만 들어간 지금은 모든 날짜가 이 판이다. */
+/** 출시 판 id(칸 순서). 교체 시작일(12-14) 전 날짜는 이 판이다. */
 const BASE_IDS = ['g-slide', 'c-meadow', 'g-wall', 's-wall-b', 's-bounce', 'j-hollow']
+/** #473 교체 판 id: 12-14부터 4단계 칸 s-steps · 5단계 칸 b-isle. */
+const SWAP_IDS = ['g-slide', 'c-meadow', 'g-wall', 's-steps', 'b-isle', 'j-hollow']
 
 const addDays = (iso: string, n: number): string => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
 
@@ -18,14 +20,15 @@ const FAKE4: Stage = { ...SLIME_STAGES[3], id: 'fake-4' }
 const FAKE5: Stage = { ...SLIME_STAGES[4], id: 'fake-5' }
 const fakeTable = (end: string | null): Cutover[] => [{ start: '2026-12-14', end, swaps: [{ slot: 3, stage: FAKE4 }, { slot: 4, stage: FAKE5 }] }]
 
-describe('planForDay — 지금은 모든 날짜가 기존 판(#382 분기 틀, 판 교체 없음)', () => {
-  it('출시일 ~ 2027-12-31 매일, 그리고 형식이 틀린 날짜도 기존 6칸 id 그대로', () => {
+describe('planForDay — 12-13까지 기존 판, 12-14부터 4·5단계 칸 교체(#382 분기 틀 + #473 데이터)', () => {
+  it('출시일 ~ 12-13 매일 기존 6칸 id, 12-14 ~ 2027-12-31 매일 교체 판 id, 빈 날짜(마운트 전)는 기존 판', () => {
     expect(SLIME_STAGES.map((s) => s.id)).toEqual(BASE_IDS)
-    for (let d = '2026-11-20'; d <= '2027-12-31'; d = addDays(d, 1)) expect(planIds(d), d).toEqual(BASE_IDS)
-    for (const bad of ['', 'x', '2026-13-40', '9999-99-99']) expect(planIds(bad), bad).toEqual(BASE_IDS)
+    for (let d = '2026-11-20'; d <= '2027-12-31'; d = addDays(d, 1)) expect(planIds(d), d).toEqual(d < '2026-12-14' ? BASE_IDS : SWAP_IDS)
+    expect(planIds('')).toEqual(BASE_IDS)
+    // 형식이 틀린 비어 있지 않은 문자열은 사전순 비교라 구간 안으로 들어갈 수 있다 — 서버는 dayAcceptable이 먼저 거부하고, 클라는 todayLocal()·''만 넘긴다
   })
-  it('교체 칸이 비어 있고, 되돌리기 줄은 시작일 뒤(또는 null)다', () => {
-    expect(CUTOVER_SWAPS).toEqual([])
+  it('교체 칸 = 칸 3·4, 되돌리기 줄은 시작일 뒤(또는 null)다', () => {
+    expect(CUTOVER_SWAPS.map((s) => [s.slot, s.stage.id])).toEqual([[3, 's-steps'], [4, 'b-isle']])
     expect(CUTOVER_START).toBe('2026-12-14')
     expect(CUTOVER_END === null || CUTOVER_END > CUTOVER_START).toBe(true)
     expect(PLAN_SIZE).toBe(6)
@@ -109,8 +112,9 @@ describe('planForSubmit — 서버가 어느 판으로 재생하는가', () => {
     const ended: Cutover[] = [{ start: '2026-12-14', end: '2026-12-20', swaps: [{ slot: 0, stage: FAKE1 }] }]
     const back = planForSubmit(2, '2026-12-20', undefined, [[]], (d) => planWith(d, SLIME_STAGES, ended))
     expect(back.ok).toBe(true)
-    // 지금 실제 표(교체 칸 없음)에서는 어느 날이든 v:2를 받는다
-    expect(planForSubmit(2, '2026-12-14', undefined, [[]]).ok).toBe(true)
+    // 실제 표(#473): 교체 전날은 v:2를 받고, 교체일부터는 거부
+    expect(planForSubmit(2, '2026-12-13', undefined, [[]]).ok).toBe(true)
+    expect(planForSubmit(2, '2026-12-14', undefined, [[]])).toEqual({ ok: false, error: 'stale client' })
   })
   it('UTC±14 경계: 같은 순간에 +14는 교체 당일, −12는 전날 — 둘 다 받고 각자 자기 판으로 재생', () => {
     const now1 = Date.parse('2026-12-13T10:30:00Z') // UTC+14에서는 12-14 00:30
@@ -174,7 +178,7 @@ describe('저장값 칸 해석(#382 리뷰 ① 권장): 옛 탭이 교체일에 
   })
   it('교체 전날·판 id를 안 넘기면 예전과 같은 값(바이트 같음)', () => {
     expect(parseProgress(OLD_TAB, PLAN_SIZE, ids('2026-12-13'))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE))
-    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds('2026-12-14'))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE)) // 지금 실제 표
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds('2026-12-13'))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE)) // 실제 표, 교체 전날
   })
   it('새 번들이 쓴 시도(sid = 그 칸의 판 id)는 그 판일 때만 읽는다', () => {
     const NEW_TAB = JSON.stringify([[{ ...win, sid: 'g-slide' }], [{ ...win, sid: 'c-meadow' }], [{ ...win, sid: 'g-wall' }], [{ ...fell, sid: 'fake-4' }]])
@@ -229,15 +233,16 @@ describe('교체 칸 시도를 버리면 그 뒤 칸도 비운다(#456 ②③ �
     expect(dailyTotal(p)).toBe(BASE_TOTAL)
     expect(slimeSubmitBody(DAY, p, 'n', 'v', ids(DAY))!.stages).toHaveLength(3)
   })
-  it('버린 시도가 없으면 아무것도 비우지 않는다 — 교체 전날·판 id 없음·지금 실제 표(CUTOVER_SWAPS 빔)', () => {
+  it('버린 시도가 없으면 아무것도 비우지 않는다 — 교체 전날·판 id 없음·실제 표의 교체 전날', () => {
     expect(planResetSlot(OLD_TAB, PLAN_SIZE, ids('2026-12-13'))).toBeNull()
     expect(planResetSlot(OLD_TAB, PLAN_SIZE)).toBeNull()
-    expect(planResetSlot(OLD_TAB, PLAN_SIZE, planIds(DAY))).toBeNull()
-    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(DAY))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE))
-    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(DAY))[4]).toEqual([winAt(4)])
+    const PREV = '2026-12-13'
+    expect(planResetSlot(OLD_TAB, PLAN_SIZE, planIds(PREV))).toBeNull()
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(PREV))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE))
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(PREV))[4]).toEqual([winAt(4)])
     // 잠긴 칸에 시도가 있는 저장값이라도(교체와 무관) 지금처럼 읽는다 — 이 PR은 교체로 버린 경우만 정리한다
     const odd = JSON.stringify([[fellAt(0)], [winAt(1)], [], [], [], []])
-    expect(parseProgress(odd, PLAN_SIZE, planIds(DAY))).toEqual(parseProgress(odd, PLAN_SIZE))
+    expect(parseProgress(odd, PLAN_SIZE, planIds(PREV))).toEqual(parseProgress(odd, PLAN_SIZE))
     expect(planResetSlot(null, PLAN_SIZE, ids(DAY))).toBeNull()
   })
 })

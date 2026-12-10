@@ -1,4 +1,6 @@
 import { BOARD_W, type Pt, type Stage } from './types'
+import { C4_HINT } from './stage4Candidate'
+import { C5_HINT } from './stage5Candidate'
 
 /**
  * G2 게이트용 시험 스테이지 3개(tier1·2·3 하나씩). 합격선 판정 기계를 검증하는 용도이고,
@@ -241,4 +243,6 @@ const BASE_HINTS: Record<string, Pt[]> = {
 export const STAGE_HINTS: Record<string, Pt[]> = {
   ...BASE_HINTS,
   ...Object.fromEntries(Object.entries(BASE_HINTS).map(([id, wp]) => [`${id}-m`, wp.map(mx)])),
+  's-steps': C4_HINT, // #473: 12-14 교체 4단계(#381 설계자 힌트 4점 — 사람형 봇 정의와 같음, 반전본 없음)
+  'b-isle': C5_HINT, // #473: 12-14 교체 5단계
 }

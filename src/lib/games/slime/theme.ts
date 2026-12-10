@@ -32,6 +32,8 @@ export const THEME_BY_STAGE: Record<string, Theme> = {
   's-wall-b': 'sunset',
   's-bounce': 'dusk',
   'j-hollow': 'night',
+  's-steps': 'sunset', // #473: 12-14부터 4단계 칸(s-wall-b 자리)
+  'b-isle': 'dusk', // #473: 12-14부터 5단계 칸(s-bounce 자리)
   // 반전본(풀 제외, 골든 전용)
   'g-slide-m': 'morning',
   's-spike-m': 'afternoon',
