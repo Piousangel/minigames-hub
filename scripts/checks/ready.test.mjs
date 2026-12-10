@@ -302,9 +302,16 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       const intros = "export const GAME_INTROS = {\n  '2048':\n    'x',\n  snake:\n    'y',\n}"
       expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['snake'])
     })
-    it('실제 표본 파일(consistency-sample.md)은 형식 안내만 있고 판정 0 → R4 NOT', () => {
+    it('실제 표본 파일(consistency-sample.md) = #533 R 15쪽 판정(판정 SHA 기준 결과 고정) → L 0이라 R4 NOT', () => {
       const rows = m.parseSample(readFileSync(path.join(ROOT, 'docs/team/quality/consistency-sample.md'), 'utf8'))
-      expect(rows).toEqual([])
+      expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector'])
+      // 판정 뒤 본문 변경(SHA 무효화)은 git 상태에 달려 있어 check:ready가 본다. 여기서는 판정 SHA 시점 결과만 고정한다.
+      // 판정 SHA는 추출 시드 48f6b5c 하나만 유효(그 밖 SHA = 무효) — git 없이 고정 대응표로 본다. 재판정 PR은 이 SHA·단언값을 함께 바꾼다.
+      const e = m.evaluateSample(rows, { changedSince: (sha) => (sha === '48f6b5c' ? new Set() : null), bottom10: new Set() })
+      expect(e).toEqual({ judged: 15, judgedBad: ['lights-out', 'nonogram'], R: 15, L: 0, invalid: [], stale: [], pending: [], lOutside: [] })
+      const f = structuredClone(allGood())
+      Object.assign(f.consistency, e, { sample: true })
+      expect(judge(f, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe('NOT')
     })
     it.skipIf(!built)('consistency.mjs --write 뒤에도 표본 판정 파일은 그대로(별도 파일)', () => {
       const p = path.join(ROOT, 'docs/team/quality/consistency-sample.md')
@@ -375,6 +382,144 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       expect(Date.parse(last.at)).toBe(Date.parse('2026-12-05T00:00:00Z'))
       commit(reg(['a', 'c'], 'Alpha'), 'remove slug b', '2026-12-09T00:00:00Z')
       expect(m.lastSlugChange(run).subject).toBe('remove slug b')
+    })
+  })
+})
+
+// ── D-1210-08 정정(#611) — R1 게이트 뒤 전체 이력 · R6·R7 KST 날짜 ──
+describe('check:ready 정정 D-1210-08(#611)', async () => {
+  const m = await import('./ready.mjs')
+  const SINCE = '2026-12-08T14:00:00.000Z'
+  const at = (base, minutes) => new Date(Date.parse(base) + minutes * 60_000).toISOString()
+
+  /**
+   * gh 대역: `pr list`는 gh 기본처럼 생성 순(번호 큰 것 먼저)으로 정렬한 뒤 --search merged:>=D(UTC 날짜)와 --limit을 적용한다.
+   * `run list`는 최신 먼저, --commit·--created >=D·--limit을 적용한다. 받은 인자는 calls에 남는다.
+   */
+  function fakeGh({ prs, runs }) {
+    const calls = []
+    const run = (cmd, args) => {
+      calls.push([cmd, ...args])
+      const opt = (k) => {
+        const i = args.indexOf(k)
+        return i >= 0 ? args[i + 1] : undefined
+      }
+      if (cmd !== 'gh') throw new Error(`gh 아님: ${cmd}`)
+      if (args[0] === 'pr' && args[1] === 'list') {
+        let list = [...prs].sort((a, b) => b.number - a.number)
+        const d = opt('--search')?.match(/merged:>=(\d{4}-\d{2}-\d{2})/)?.[1]
+        if (d) list = list.filter((p) => p.mergedAt.slice(0, 10) >= d)
+        return JSON.stringify(list.slice(0, Number(opt('--limit') ?? 30)).map(({ number, mergedAt, headRefOid }) => ({ number, mergedAt, headRefOid })))
+      }
+      if (args[0] === 'run' && args[1] === 'list') {
+        let list = [...runs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        if (opt('--commit')) list = list.filter((r) => r.headSha === opt('--commit'))
+        const c = opt('--created')?.match(/^>=(\d{4}-\d{2}-\d{2})$/)?.[1]
+        if (c) list = list.filter((r) => r.createdAt.slice(0, 10) >= c)
+        return JSON.stringify(list.slice(0, Number(opt('--limit') ?? 20)).map((r) => ({ ...r, status: r.status ?? 'completed' })))
+      }
+      throw new Error(`예상 밖 gh 호출: ${args.join(' ')}`)
+    }
+    return { run, calls }
+  }
+  /** PR 하나 + 그 head의 ci.yml run 하나. ciAt 기본 = 머지 10분 전 */
+  const pr = (number, mergedAt, ci = 'success', ciAt = at(mergedAt, -10)) => ({ number, mergedAt, headRefOid: `sha${number}`, ci, ciAt })
+  const world = (list) => fakeGh({ prs: list, runs: list.map((p) => ({ headSha: p.headRefOid, conclusion: p.ci, createdAt: p.ciAt })) })
+  /** 새 번호 n건: #500부터 번호·머지 순이 같다(1시간 간격) */
+  const fresh = (n, start, from = 500) => Array.from({ length: n }, (_, i) => pr(from + i, at(start, i * 60)))
+
+  describe('R1 = 게이트 뒤 전체 이력(생성 순 20건 창 아님)', () => {
+    it('오답: 옛 번호가 창 밖에서 가장 늦게 빨강으로 머지되면 연속이 끊긴다(#333 꼴, 이력 23건)', () => {
+      const list = [...fresh(22, '2026-12-09T00:00:00Z'), pr(333, '2026-12-10T05:00:00Z', 'failure')]
+      const s = m.greenStreak(m.mergedPrCi(SINCE, world(list).run), SINCE)
+      expect(s.considered).toBe(23)
+      expect(s.streak).toBe(0)
+      expect(s.firstReadyAt).toBeNull()
+      expect(s.prs).toEqual(['#333:failure'])
+    })
+
+    it('오답: 옛 번호의 CI가 게이트 전 run이면(pre-gate) 늦게 머지돼도 연속이 끊긴다', () => {
+      const list = [...fresh(22, '2026-12-09T00:00:00Z'), pr(451, '2026-12-10T05:00:00Z', 'success', '2026-12-03T05:00:00Z')]
+      const s = m.greenStreak(m.mergedPrCi(SINCE, world(list).run), SINCE)
+      expect(s.streak).toBe(0)
+      expect(s.prs).toEqual(['#451:pre-gate'])
+    })
+
+    it('첫 충족 = 게이트 뒤 전체 이력의 세 번째 초록 — 옛 번호 3건이 먼저 머지되고 새 번호 21건이 뒤따라도 그대로', () => {
+      const old = [pr(331, '2026-12-08T15:00:00Z'), pr(332, '2026-12-08T15:30:00Z'), pr(334, '2026-12-08T15:46:00Z')]
+      const list = [...old, ...fresh(21, '2026-12-09T00:00:00Z')]
+      const s = m.greenStreak(m.mergedPrCi(SINCE, world(list).run), SINCE)
+      expect(s.considered).toBe(24)
+      expect(s.streak).toBe(24)
+      expect(s.firstReadyAt).toBe('2026-12-08T15:46:00Z')
+    })
+
+    it('초록 20건을 더 붙여도 첫 충족 시각은 밀리지 않는다', () => {
+      const old = [pr(331, '2026-12-08T15:00:00Z'), pr(332, '2026-12-08T15:30:00Z'), pr(334, '2026-12-08T15:46:00Z')]
+      const before = m.greenStreak(m.mergedPrCi(SINCE, world([...old, ...fresh(5, '2026-12-09T00:00:00Z')]).run), SINCE)
+      const after = m.greenStreak(m.mergedPrCi(SINCE, world([...old, ...fresh(25, '2026-12-09T00:00:00Z')]).run), SINCE)
+      expect(before.firstReadyAt).toBe('2026-12-08T15:46:00Z')
+      expect(after.firstReadyAt).toBe(before.firstReadyAt)
+      expect(after.streak).toBe(28)
+    })
+
+    it('게이트 전 머지는 이력에 넣지 않고, 게이트 날짜 앞 UTC 하루까지 넓혀 조회한다(시간대 경계에서 빠짐 0)', () => {
+      const list = [pr(100, '2026-12-08T13:59:00Z'), pr(101, '2026-12-08T14:00:00Z'), ...fresh(3, '2026-12-09T00:00:00Z')]
+      const g = world(list)
+      const got = m.mergedPrCi(SINCE, g.run)
+      expect(got.map((p) => p.number).sort((a, b) => a - b)).toEqual([101, 500, 501, 502])
+      const prCall = g.calls.find((c) => c[1] === 'pr')
+      expect(prCall[prCall.indexOf('--search') + 1]).toMatch(/^merged:>=2026-12-0[1-7]$/)
+    })
+
+    it('오답: 조회 상한에 닿으면(잘림 가능) 조용히 세지 않고 실패한다', () => {
+      const list = fresh(1000, '2026-12-09T00:00:00Z', 2000)
+      expect(() => m.mergedPrCi(SINCE, world(list).run)).toThrow(/잘림/)
+    })
+
+    it('CI run은 한 번에 받아 head SHA로 잇고, 거기 없는 head만 따로 조회한다(같은 결론)', () => {
+      const list = fresh(4, '2026-12-09T00:00:00Z')
+      const runs = list.map((p) => ({ headSha: p.headRefOid, conclusion: 'success', createdAt: p.ciAt }))
+      runs.push({ headSha: 'sha501', conclusion: 'failure', createdAt: at(list[1].ciAt, 5) }) // 같은 head 재실행 — 최신이 이긴다
+      runs[3] = { headSha: 'sha503', conclusion: 'success', createdAt: '2026-10-01T00:00:00Z' } // 일괄 창(게이트 -30일) 밖
+      const g = fakeGh({ prs: list, runs })
+      const got = Object.fromEntries(m.mergedPrCi(SINCE, g.run).map((p) => [p.number, p.ci]))
+      expect(got).toEqual({ 500: 'success', 501: 'failure', 502: 'success', 503: 'success' })
+      const perCommit = g.calls.filter((c) => c.includes('--commit')).map((c) => c[c.indexOf('--commit') + 1])
+      expect(perCommit).toEqual(['sha503'])
+    })
+  })
+
+  describe('R6·R7 날짜 = KST', () => {
+    const v = (f, today = TODAY) => judge(f, today).rows
+    it('오답: R6 기준일은 R1 첫 충족의 KST 날짜(15:46Z = KST 다음 날) → +10일 전 측정은 NOT', () => {
+      const f = structuredClone(allGood())
+      f.ciStreak.firstReadyAt = '2025-12-20T15:46:00Z' // KST 12-21 00:46
+      f.owner.fields['측정일'] = '2025-12-30' // UTC로 자르면 12-20+10 = 12-30 → 통과(틀림)
+      expect(v(f).find((r) => r.id === 'R6').verdict).toBe('NOT')
+      expect(v(f).find((r) => r.id === 'R6').evidence).toMatch(/R1 2025-12-21\+10일 = 2025-12-31/)
+      f.owner.fields['측정일'] = '2025-12-31'
+      expect(v(f).find((r) => r.id === 'R6').verdict).toBe('READY')
+    })
+    it('R6 경계: KST 23:59(14:59Z)는 같은 날', () => {
+      const f = structuredClone(allGood())
+      f.ciStreak.firstReadyAt = '2025-12-20T14:59:00Z'
+      f.owner.fields['측정일'] = '2025-12-30'
+      expect(v(f).find((r) => r.id === 'R6').verdict).toBe('READY')
+    })
+    it('오답: R7 마지막 커밋은 커밋한 사람 시간대가 아니라 KST 날짜로 센다(c9e0184 꼴 -08:00)', () => {
+      const f = structuredClone(allGood())
+      f.frameLastCommit = '2026-01-13T08:15:00-08:00' // KST 01-14 01:15 → 01-20까지 6일
+      const r = v(f).find((x) => x.id === 'R7')
+      expect(r.verdict).toBe('NOT')
+      expect(r.evidence).toMatch(/마지막 2026-01-14\(6일 전/)
+    })
+    it('오답: R7 UTC 15:00 = KST 다음 날 00:00', () => {
+      const f = structuredClone(allGood())
+      f.frameLastCommit = '2026-01-13T15:00:00Z'
+      expect(v(f).find((x) => x.id === 'R7').verdict).toBe('NOT')
+      f.frameLastCommit = '2026-01-13T23:59:00+09:00'
+      expect(v(f).find((x) => x.id === 'R7').verdict).toBe('READY')
     })
   })
 })

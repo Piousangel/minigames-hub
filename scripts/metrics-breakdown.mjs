@@ -18,8 +18,13 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
 
 /**
  * 감시 게임(#410, D-1203-04·12): 상위 10과 무관하게 항상 출력하고 vid 퍼널·D1을 따로 센다.
- * - start: 판 시작 이벤트(D1 분모). cols: 퍼널 표 열(distinct vid). publicAt: 실제 공개 시각(D-1203-12 — 이전 이벤트는 퍼널 밖).
+ * - start: 판 시작 이벤트(D1 분모). cols: 퍼널 표 열(distinct vid, 끝이 '*'면 그 접두 이벤트 합). publicAt: 실제 공개 시각
+ *   (D-1203-12 — 이전 이벤트는 퍼널 밖). end: 완주 분자 이벤트(없으면 END_EVENTS). measureFrom: 머리를 '측정 시작 …(근거)'로 쓰고,
+ *   공개 UTC일(잘린 날)을 기준선으로 표기해 '주' 합계에서 뺀다.
  * - Sprout 01:22 UTC = #413 배포, Turf 23:54 UTC = #300 머지(D-1203-12 확인한 사실).
+ * - 꽃담 정원(#467, D-1204-02·D-1210-06): publicAt = #464(fg_daily_*)를 포함한 main deploy 성공 시각 T(UTC). 추정값을 미리 넣지 않고
+ *   비워 둔다(null → 블록은 '측정 없음(계측 미배포)' 1줄, 꽃담 행은 전부 퍼널 밖). 꽃담 `win`은 세트·연습 판에서도 나와
+ *   (`recordResult` → `sendHit('win')`) 데일리 완주가 아니므로 end = fg_daily_done.
  */
 export const WATCH_SLUGS = [
   {
@@ -33,6 +38,14 @@ export const WATCH_SLUGS = [
     start: 'turf_start',
     publicAt: '2026-12-02T23:54:00Z',
     cols: ['turf_start', 'result_sheet', 'win', 'lose', 'draw', 'finish', 'share_native', 'share_copy'],
+  },
+  {
+    slug: 'fence-garden',
+    start: 'fg_daily_start',
+    end: ['fg_daily_done'],
+    publicAt: null, // #464 deploy success 시각(UTC, 'YYYY-MM-DDTHH:MM:00Z') — 배포 뒤 이 1줄만 고쳐 머지(추정값 금지)
+    measureFrom: '#464 배포',
+    cols: ['fg_daily_start', 'fg_daily_done', 'fg_return_d1', 'fg_return_d2_7', 'fg_set_clear_*', 'share_copy', 'share_copy_fail'],
   },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
@@ -228,6 +241,8 @@ const ratio = (num, den) => ({ num, den })
  *   이후(아직 안 끝남)면 null.
  * - fromDay 앞 날(조회 창 시작에서 잘린 날)은 표·주 합계에서 뺀다.
  * - week: 열은 표에 나온 날 전체 distinct vid, 비율은 날별 분자·분모 합(vid×날 기준) — 관측된 날이 없으면 null.
+ * - end가 있는 항목(꽃담)은 완주 분자를 그 이벤트로만 센다. publicAt이 비면(미배포) 행은 전부 beforePublic, days = [], pending = true.
+ * - measureFrom 항목은 공개 UTC일(잘린 날)을 표에 남기되(baseline) week 합계에서 뺀다(판정 창은 다음 UTC일부터).
  * 반환값에 vid 원값은 없다(개수만).
  */
 export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '', watch = WATCH_SLUGS } = {}) {
@@ -240,7 +255,9 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
     activeBy.get(d).add(String(r.vid))
   }
   return watch.map((w) => {
-    const pub = toMs(w.publicAt)
+    const pending = w.publicAt == null || w.publicAt === ''
+    const pub = pending ? Infinity : toMs(w.publicAt)
+    const ends = w.end ?? END_EVENTS
     const before = { vids: new Set(), events: 0 }
     const days = new Map() // day → Map(event → Set(vid))
     for (const r of rows) {
@@ -258,15 +275,23 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
       if (!evs.has(ev)) evs.set(ev, new Set())
       evs.get(ev).add(String(r.vid))
     }
-    const get = (d, ev) => days.get(d)?.get(ev) ?? new Set()
+    const get = (d, ev) => {
+      const evs = days.get(d)
+      if (!evs) return new Set()
+      if (!ev.endsWith('*')) return evs.get(ev) ?? new Set()
+      const pre = ev.slice(0, -1)
+      return new Set([...evs].filter(([e]) => e.startsWith(pre) && e.length > pre.length).flatMap(([, s]) => [...s]))
+    }
     const shown = [...days.keys()].filter((d) => d >= fromDay).sort()
+    const baseDay = w.measureFrom && !pending ? new Date(pub).toISOString().slice(0, 10) : null
     const out = shown.map((day) => {
       const start = get(day, w.start)
-      const ended = new Set(END_EVENTS.flatMap((e) => [...get(day, e)]))
+      const ended = new Set(ends.flatMap((e) => [...get(day, e)]))
       const nd = nextDay(day)
       const observed = nd < today
       return {
         day,
+        ...(day === baseDay ? { baseline: true } : {}),
         counts: Object.fromEntries(w.cols.map((c) => [c, get(day, c).size])),
         done: ratio(inter(start, ended), start.size),
         sheet: ratio(inter(start, get(day, 'result_sheet')), start.size),
@@ -274,17 +299,21 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
         d1any: observed ? ratio(inter(start, activeBy.get(nd) ?? new Set()), start.size) : null,
       }
     })
+    const weekDays = out.filter((x) => !x.baseline)
     const sum = (k) => {
-      const xs = out.map((x) => x[k]).filter(Boolean)
+      const xs = weekDays.map((x) => x[k]).filter(Boolean)
       if (!xs.length) return null // 관측된 날이 없다(D1: 모든 d+1이 아직 안 끝남)
       return ratio(xs.reduce((a, x) => a + x.num, 0), xs.reduce((a, x) => a + x.den, 0))
     }
     const weekCounts = Object.fromEntries(
-      w.cols.map((c) => [c, new Set(shown.flatMap((d) => [...get(d, c)])).size]),
+      w.cols.map((c) => [c, new Set(weekDays.flatMap((x) => [...get(x.day, c)])).size]),
     )
     return {
       slug: w.slug,
-      publicAt: w.publicAt,
+      publicAt: pending ? null : w.publicAt,
+      ...(pending ? { pending: true } : {}),
+      ...(w.end ? { end: w.end } : {}),
+      ...(w.measureFrom ? { measureFrom: w.measureFrom, start: w.start, baseDay } : {}),
       cols: w.cols,
       beforePublic: { vids: before.vids.size, events: before.events },
       days: out,
@@ -321,15 +350,28 @@ export function formatFunnel(funnels, { asOf = Date.now() } = {}) {
     `\n### 감시 게임 vid 퍼널 (#410, UTC 일별, distinct vid — ${new Date(asOf).toISOString().slice(0, 16).replace('T', ' ')} UTC 기준)\n`,
     `- 완주 = 같은 날 start ∩ (${END_EVENTS.join('∪')}) ÷ start · 완주(시트) = start ∩ result_sheet ÷ start · D1 = d일 start 중 d+1일 start(주)·d+1일 사이트 아무 이벤트(보조), d+1이 안 끝났으면 관측 전 · 분모 <${MIN_SAMPLE}이면 표본 부족 · '주' 행: 열은 기간 distinct vid, 비율은 날별 분자·분모 합(vid×날)`,
   ]
+  const hm = (iso) => iso.slice(0, 16).replace('T', ' ')
   for (const f of funnels) {
     const head = [...f.cols, '완주', '완주(시트)', 'D1', 'D1(아무 이벤트)']
-    out.push(`\n**${f.slug}** — 공개 ${f.publicAt.slice(0, 16).replace('T', ' ')} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
+    if (f.pending) {
+      // 미배포(#467 publicAt 비움): 표 대신 1줄. 이 slug의 이벤트(세트·연습 판 win 등)는 퍼널에 넣지 않는다(D-1210-06 ⑥).
+      out.push(
+        `\n**${f.slug}** — 측정 없음(계측 미배포 — publicAt 미기입, ${f.measureFrom ?? '공개'} 전) · 퍼널 밖 ${f.beforePublic.vids}명/${f.beforePublic.events}`,
+      )
+      continue
+    }
+    if (f.measureFrom) {
+      out.push(`\n**${f.slug}** — 측정 시작 ${hm(f.publicAt)} UTC(${f.measureFrom}), 측정 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
+      out.push(
+        `- 완주 = 같은 날 ${f.start} ∩ ${(f.end ?? END_EVENTS).join('∪')} ÷ ${f.start} · ${f.baseDay} UTC는 잘린 날·기준선, 판정 창은 ${nextDay(f.baseDay)} UTC부터('주' 합계에서 뺌) · 판정 D1 = d일 fg_return_d1 vid ÷ d−1일 fg_daily_done vid(D-1202-24), 아래 D1 열은 퍼널 보조(start → 다음 날 start)\n`,
+      )
+    } else out.push(`\n**${f.slug}** — 공개 ${hm(f.publicAt)} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
     out.push(`| 날짜(UTC) | ${head.join(' | ')} |\n|---|${head.map(() => '---:').join('|')}|`)
     const line = (label, x) =>
       `| ${label} | ${f.cols.map((c) => x.counts[c]).join(' | ')} | ${[x.done, x.sheet, x.d1, x.d1any].map(rateCell).join(' | ')} |`
-    for (const d of f.days) out.push(line(d.day, d))
+    for (const d of f.days) out.push(line(d.baseline ? `${d.day} (잘린 날·기준선)` : d.day, d))
     if (!f.days.length) out.push(`| 없음 | ${head.map(() => '0').join(' | ')} |`)
-    else out.push(line('주', f.week))
+    else out.push(line(f.measureFrom ? '주(기준선 제외)' : '주', f.week))
   }
   return out.join('\n')
 }

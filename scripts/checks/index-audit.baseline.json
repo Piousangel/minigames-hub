@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-09 20:51",
+  "base": "https://quickminigames.site",
+  "pages": 153,
+  "metrics": {
+    "non200": 0,
+    "noindex": 0,
+    "canonicalMismatch": 0,
+    "jsonldParseFail": 0,
+    "jsonldMissing": 5,
+    "jsonldNoImage": 153,
+    "ogMissing": 0,
+    "ogImageBad": 0,
+    "ogAltDupMax": 116,
+    "titleOver60": 27,
+    "descOver160": 104
+  },
+  "hosts": {
+    "http": 200,
+    "trailingSlash": 307,
+    "indexHtml": 307
+  },
+  "topAlt": {
+    "text": "Play this free mini game online at Quick MiniGames — no download, no sign-up",
+    "pages": 116
+  }
+}

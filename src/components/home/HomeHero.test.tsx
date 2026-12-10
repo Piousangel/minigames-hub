@@ -11,6 +11,7 @@ import { gameMeta } from '@/lib/games/gameMeta'
 import { latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
 import { GARDEN_DONE_EVENT, doneKey } from '@/lib/daily/result'
 import { HomeHero } from './HomeHero'
+import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
 import { SiteHeader } from '@/components/site-chrome/SiteHeader'
 
 // 시계를 2026-11-19 12:00 UTC로 고정(호수 No.125). toFake는 Date만 — 타이머는 진짜로 둔다.
@@ -217,6 +218,55 @@ describe('마스트헤드 New 슬롯(#326 — 새 게임이 390 첫 화면 안�
     const meta = { ...Object.fromEntries(Object.entries(gameMeta)), zz: { addedDate: '2099-01-01' } }
     expect(latestSlug(meta)).toBe('zz')
     expect(latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([s]) => s !== 'zz')))).not.toBe('zz')
+  })
+})
+
+// #549(D-1209-05 ⑤): 가짜 시계 KST 4시점 — 기간 안 fence-garden, 밖은 기존 latestSlug 결과. 링크 태그는 hero-new 그대로.
+describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
+  const latest = () => {
+    const reg = new Set(gamePages.map((g) => g.slug))
+    return latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([s]) => reg.has(s))))!
+  }
+  const cases: [string, string, boolean][] = [
+    ['12-09 23:59', '2026-12-09T23:59:00+09:00', false],
+    ['12-10 00:00', '2026-12-10T00:00:00+09:00', true],
+    ['12-16 23:59', '2026-12-16T23:59:00+09:00', true],
+    ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
+  ]
+  for (const [label, iso, inside] of cases) {
+    it(`${label} KST → ${inside ? 'fence-garden' : '기존 latestSlug(sprout-sums)'}`, () => {
+      vi.setSystemTime(new Date(iso))
+      const slug = inside ? 'fence-garden' : latest()
+      if (!inside) expect(slug).toBe('sprout-sums')
+      const html = renderToStaticMarkup(<HomeHero />)
+      expect(html).toContain(`href="/${slug}?ref=hero-new"`)
+      render(<HomeHero />)
+      const link = screen.getByTestId('hero-new')
+      expect(link).toHaveAttribute('data-slug', slug)
+      expect(link).toHaveAttribute('href', `/${slug}?ref=hero-new`)
+      expect(link).toHaveTextContent(gamePages.find((g) => g.slug === slug)!.h1)
+    })
+  }
+
+  // 정적 export라 HTML은 빌드 시각 기준 — 마운트 뒤 클라이언트 시계로 다시 고른다(12-17 되돌림 배포·커밋 0).
+  const game = (slug: string): HeroNewGame => ({ slug, title: gamePages.find((g) => g.slug === slug)!.h1, addedDate: gameMeta[slug]!.addedDate! })
+
+  it('빌드가 기간 안(12-16 23:59)이어도 12-17 00:00 KST 방문이면 마운트 뒤 기존 규칙으로 돌아간다', () => {
+    const builtAt = Date.parse('2026-12-16T23:59:00+09:00')
+    const props = { latest: game(latest()), override: game('fence-garden'), builtAt }
+    expect(renderToStaticMarkup(<HeroNewLink {...props} />)).toContain('href="/fence-garden?ref=hero-new"')
+    vi.setSystemTime(new Date('2026-12-17T00:00:00+09:00'))
+    render(<HeroNewLink {...props} />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', latest())
+  })
+
+  it('빌드가 기간 전(12-09 23:59)이어도 12-10 00:00 KST 방문이면 마운트 뒤 꽃담을 가리킨다', () => {
+    const builtAt = Date.parse('2026-12-09T23:59:00+09:00')
+    const props = { latest: game(latest()), override: game('fence-garden'), builtAt }
+    expect(renderToStaticMarkup(<HeroNewLink {...props} />)).toContain(`href="/${latest()}?ref=hero-new"`)
+    vi.setSystemTime(new Date('2026-12-10T00:00:00+09:00'))
+    render(<HeroNewLink {...props} />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'fence-garden')
   })
 })
 

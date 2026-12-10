@@ -21,6 +21,7 @@ import {
   postTagSplit,
   postTimes,
   turfModes,
+  WATCH_SLUGS,
   withWatched,
 } from './metrics-breakdown.mjs'
 
@@ -361,14 +362,157 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'sprout-sums'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
-    expect(t[2]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
   })
 
   it('withWatched: 상위 N 목록 뒤에 빠진 감시 slug를 붙인다(이미 있으면 그대로)', () => {
     const games = [{ slug: 'a', n: 9 }, { slug: 'b', n: 5 }, { slug: 'sprout-sums', n: 1 }]
     expect(withWatched(games, 1, (g) => g.slug).map((g) => g.slug)).toEqual(['a', 'sprout-sums'])
     expect(withWatched(games, 3, (g) => g.slug)).toHaveLength(3)
+  })
+})
+
+describe('#467 감시 퍼널 꽃담 정원 — 끝 이벤트 fg_daily_done · publicAt = #464 배포 (D-1204-02·D-1210-03 ⑥·D-1210-06)', () => {
+  const AS_OF = Date.parse('2026-12-13T12:00:00Z') // 오늘 12-13 → 12-11의 D1(12-12)까지 관측 완료
+  const S = (minute, event, vid, n = 1, slug = 'fence-garden') => ({ minute, slug, event, vid, n })
+  const FG = WATCH_SLUGS.find((w) => w.slug === 'fence-garden')
+  // 배포 시각은 가짜 값(A 경우 예시 12-11 07:00 KST). 저장소 값은 비워 둔다(추정값 금지, 카드 #467 일정).
+  const PUB = '2026-12-10T22:00:00Z'
+  const ST = WATCH_SLUGS.filter((w) => w.slug !== 'fence-garden')
+  const watchFg = (publicAt = PUB) => [...ST, { ...FG, publicAt }]
+  const fgOf = (rows, publicAt = PUB, asOf = AS_OF) =>
+    funnelBySlug(rows, { asOf, watch: watchFg(publicAt) }).find((x) => x.slug === 'fence-garden')
+
+  it('항목: start fg_daily_start · end [fg_daily_done] · 열 7개(D-1210-03 ⑥ fg_set_clear_*·fg_return_d2_7 포함) · publicAt은 비었거나 ISO', () => {
+    expect(FG).toBeDefined()
+    expect(FG.start).toBe('fg_daily_start')
+    expect(FG.end).toEqual(['fg_daily_done'])
+    expect(FG.cols).toEqual(['fg_daily_start', 'fg_daily_done', 'fg_return_d1', 'fg_return_d2_7', 'fg_set_clear_*', 'share_copy', 'share_copy_fail'])
+    expect(FG.publicAt === null || /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(FG.publicAt)).toBe(true)
+    // Sprout·Turf 항목에는 end가 없다(기존 END_EVENTS 그대로)
+    for (const w of ST) expect(w.end).toBeUndefined()
+  })
+
+  it('세트 win만 있는 vid는 완주 분자 0, fg_daily_done이 있는 vid만 완주 1 (꽃담 win은 세트·연습 판에서도 나온다)', () => {
+    const rows = [
+      S('2026-12-11 01:00:00', 'fg_daily_start', 'v-set'),
+      S('2026-12-11 01:09:00', 'win', 'v-set', 3), // 세트 판·연습 판 win — 데일리 완주 아님
+      S('2026-12-11 01:00:00', 'fg_daily_start', 'v-daily'),
+      S('2026-12-11 01:07:00', 'fg_daily_done', 'v-daily'),
+      S('2026-12-11 01:08:00', 'win', 'v-daily'), // 데일리 완료도 같은 win을 보낸다 — 분자는 done으로만
+    ]
+    const d = fgOf(rows).days.find((x) => x.day === '2026-12-11')
+    expect(d.counts.fg_daily_start).toBe(2)
+    expect(d.counts.fg_daily_done).toBe(1)
+    expect(d.done).toEqual({ num: 1, den: 2 })
+    // win만 있는 하루(데일리 done 0)는 완주 0/분모
+    const only = fgOf([S('2026-12-11 01:00:00', 'fg_daily_start', 'v-set'), S('2026-12-11 01:09:00', 'win', 'v-set')])
+    expect(only.days[0].done).toEqual({ num: 0, den: 1 })
+  })
+
+  it('Sprout·Turf는 그대로 END_EVENTS(win ∪ lose ∪ draw ∪ finish)로 완주를 센다', () => {
+    const rows = [
+      S('2026-12-11 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-11 01:05:00', 'win', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-11 01:00:00', 'turf_start', 'v-t', 1, 'garden-turf'),
+      S('2026-12-11 01:05:00', 'finish', 'v-t', 1, 'garden-turf'),
+    ]
+    const all = funnelBySlug(rows, { asOf: AS_OF, watch: watchFg() })
+    expect(all.find((x) => x.slug === 'sprout-sums').days[0].done).toEqual({ num: 1, den: 1 })
+    expect(all.find((x) => x.slug === 'garden-turf').days[0].done).toEqual({ num: 1, den: 1 })
+  })
+
+  it('publicAt 경계: 배포 분 칸은 공개 뒤, 1분 앞은 퍼널 밖(공개 전 제외로만 센다)', () => {
+    const rows = [
+      S('2026-12-10 21:59:00', 'fg_daily_start', 'v-early'),
+      S('2026-12-10 22:00:00', 'fg_daily_start', 'v-edge'),
+    ]
+    const fg = fgOf(rows)
+    expect(fg.beforePublic).toEqual({ vids: 1, events: 1 })
+    expect(fg.days.find((x) => x.day === '2026-12-10').counts.fg_daily_start).toBe(1)
+  })
+
+  it("fg_set_clear_*는 접두 합 distinct vid — 한 사람이 여러 판을 깨도 1명, 'fg_set_clear' 자체·다른 접두는 안 센다", () => {
+    const rows = [
+      S('2026-12-11 02:00:00', 'fg_set_clear_1', 'v-a'),
+      S('2026-12-11 02:10:00', 'fg_set_clear_7', 'v-a'),
+      S('2026-12-11 02:20:00', 'fg_set_clear_12', 'v-b'),
+      S('2026-12-11 02:30:00', 'fg_set_clearx', 'v-c'),
+      S('2026-12-11 02:35:00', 'fg_set_clear_', 'v-e'), // 판 번호 없는 접두 자체 — 안 센다
+      S('2026-12-11 02:40:00', 'fg_return_d2_7', 'v-d'),
+      S('2026-12-12 02:00:00', 'fg_set_clear_2', 'v-a'),
+    ]
+    const fg = fgOf(rows)
+    expect(fg.days.find((x) => x.day === '2026-12-11').counts['fg_set_clear_*']).toBe(2)
+    expect(fg.days.find((x) => x.day === '2026-12-11').counts.fg_return_d2_7).toBe(1)
+    expect(fg.week.counts['fg_set_clear_*']).toBe(2) // 기간 distinct vid(v-a·v-b)
+  })
+
+  it("publicAt이 비면(#464 미배포) 꽃담 행은 전부 퍼널 밖이고 블록은 '측정 없음' 1줄", () => {
+    const rows = [
+      S('2026-12-11 01:00:00', 'fg_daily_start', 'v-a'),
+      S('2026-12-11 01:05:00', 'win', 'v-a', 2),
+      S('2026-12-11 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+    ]
+    const funnels = funnelBySlug(rows, { asOf: AS_OF, watch: watchFg(null) })
+    const fg = funnels.find((x) => x.slug === 'fence-garden')
+    expect(fg.days).toEqual([])
+    expect(fg.beforePublic).toEqual({ vids: 1, events: 3 })
+    const md = formatFunnel(funnels, { asOf: AS_OF })
+    const block = md.slice(md.indexOf('**fence-garden**'))
+    expect(block.split('\n').filter(Boolean)).toHaveLength(1)
+    expect(block).toContain('측정 없음(계측 미배포')
+    expect(md).not.toMatch(/v-a|v-s/)
+  })
+
+  it('publicAt이 있고 행이 0이어도 블록(머리·표)을 출력한다 — 경보①(view ≥1·start 0)을 숨기지 않게', () => {
+    const md = formatFunnel(funnelBySlug([], { asOf: AS_OF, watch: watchFg() }), { asOf: AS_OF })
+    const block = md.slice(md.indexOf('**fence-garden**'))
+    expect(block).toContain('측정 시작 2026-12-10 22:00 UTC(#464 배포)')
+    expect(block).toContain('| 없음 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |')
+  })
+
+  it('꽃담 머리: 완주 정의(fg_daily_done)·잘린 날 기준선·판정 D1 정의, 배포 UTC일 행은 기준선 표기이고 주 합계에서 뺀다', () => {
+    const rows = [
+      S('2026-12-10 22:10:00', 'fg_daily_start', 'v-base'), // 배포 UTC일 = 잘린 날
+      S('2026-12-10 22:20:00', 'fg_daily_done', 'v-base'),
+      S('2026-12-11 01:00:00', 'fg_daily_start', 'v-a'),
+      S('2026-12-11 01:05:00', 'fg_daily_done', 'v-a'),
+      S('2026-12-12 01:00:00', 'fg_daily_start', 'v-a'),
+      S('2026-12-12 01:00:00', 'fg_return_d1', 'v-a'),
+    ]
+    const funnels = funnelBySlug(rows, { asOf: AS_OF, watch: watchFg() })
+    const fg = funnels.find((x) => x.slug === 'fence-garden')
+    expect(fg.days.map((d) => d.day)).toEqual(['2026-12-10', '2026-12-11', '2026-12-12'])
+    expect(fg.week.counts.fg_daily_start).toBe(1) // v-base(12-10)는 주에서 빠진다
+    expect(fg.week.done).toEqual({ num: 1, den: 2 })
+    const md = formatFunnel(funnels, { asOf: AS_OF })
+    const block = md.slice(md.indexOf('**fence-garden**'))
+    expect(block).toContain('완주 = 같은 날 fg_daily_start ∩ fg_daily_done ÷ fg_daily_start')
+    expect(block).toContain('2026-12-10 UTC는 잘린 날·기준선, 판정 창은 2026-12-11 UTC부터')
+    expect(block).toContain('판정 D1 = d일 fg_return_d1 vid ÷ d−1일 fg_daily_done vid(D-1202-24)')
+    expect(block).toContain('| 2026-12-10 (잘린 날·기준선) | 1 | 1 |')
+    expect(block).toContain('| 주(기준선 제외) | 1 |')
+  })
+
+  it('Sprout·Turf 블록 출력은 꽃담 항목을 더해도 글자 그대로(꽃담 블록이 뒤에 붙을 뿐)', () => {
+    const rows = [
+      S('2026-12-11 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-11 01:05:00', 'win', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-11 01:06:00', 'share_copy', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-12 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+      S('2026-12-11 01:00:00', 'turf_start', 'v-t', 1, 'garden-turf'),
+      S('2026-12-11 01:05:00', 'draw', 'v-t', 1, 'garden-turf'),
+      S('2026-12-11 01:00:00', 'fg_daily_start', 'v-f'),
+    ]
+    for (const pub of [PUB, null]) {
+      const st = formatFunnel(funnelBySlug(rows, { asOf: AS_OF, watch: ST }), { asOf: AS_OF })
+      const all = formatFunnel(funnelBySlug(rows, { asOf: AS_OF, watch: watchFg(pub) }), { asOf: AS_OF })
+      expect(all.startsWith(st)).toBe(true)
+      expect(all.slice(st.length)).toMatch(/^\n+\*\*fence-garden\*\*/)
+    }
   })
 })

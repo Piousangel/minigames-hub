@@ -43,3 +43,23 @@ export function latestSlugs(n = 3, meta: Record<string, { addedDate?: string }> 
 export function latestSlug(meta: Record<string, { addedDate?: string }> = gameMeta): string | null {
   return latestSlugs(1, meta)[0] ?? null
 }
+
+/**
+ * 홈 히어로 'New' 칸 기간 한정 덮어쓰기(D-1209-05 ⑤, #549): 꽃담 '오늘의 정원' 첫 주(12-10 00:00 ~ 12-16 23:59 KST)에만
+ * 이 칸이 꽃담을 가리킨다. addedDate는 그대로(사실과 다른 표시 금지) — 날짜 비교로 12-17 00:00 KST에 latestSlug 규칙으로 자동 복귀.
+ */
+export const HERO_NEW_OVERRIDE = {
+  slug: 'fence-garden',
+  from: Date.parse('2026-12-10T00:00:00+09:00'),
+  until: Date.parse('2026-12-17T00:00:00+09:00'), // 이 순간부터 기간 밖
+} as const
+
+/** nowMs가 덮어쓰기 기간 [from, until) 안이면 true. */
+export function heroNewInWindow(nowMs: number): boolean {
+  return nowMs >= HERO_NEW_OVERRIDE.from && nowMs < HERO_NEW_OVERRIDE.until
+}
+
+/** 홈 히어로 'New' 칸 게임: 기간 안이고 meta에 있으면 꽃담, 아니면 latestSlug(meta). */
+export function heroNewSlug(meta: Record<string, { addedDate?: string }>, nowMs: number): string | null {
+  return heroNewInWindow(nowMs) && meta[HERO_NEW_OVERRIDE.slug] ? HERO_NEW_OVERRIDE.slug : latestSlug(meta)
+}
