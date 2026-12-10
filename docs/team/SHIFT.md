@@ -9,6 +9,7 @@
 3. **리뷰 루틴**(PR opened·ready_for_review 이벤트 + 줍기, draft 제외): 작성 세션과 다른 세션이 증거 먼저 보고 위험 비례로 리뷰(4장) → CI 초록이면 squash 머지 → main 머지 시 Actions가 배포 → 라이브 확인.
 4. **품질 루틴**(03시): 그날 머지 diff + 라이브 회귀. **운영 루틴**(20시): [OPS.md](OPS.md).
 - 카드를 `ready`로 되돌릴 때는 언제나 assignee·`in-progress`·`review`를 함께 뗀다(같은 계정이라 assignee가 잠금이다). 상태 라벨: `ready` → `in-progress` → `review` → (머지로 닫힘) / `blocked`.
+- **PR 보류**(허브 D-1210-10) = draft + 코멘트 `⏸ 보류 ~MM-DD HH:MM · 해제 <주체>`. 풀 때는 그 주체만 `▶ 해제` 코멘트 뒤 ready. 마지막 표식이 `⏸`인 draft는 카드 상태와 관계없이 이어받지 않고 ready로 바꾸지 않는다. `blocked`는 카드 라벨만 — PR에 붙이지 않는다.
 - **열린 PR 브랜치 커밋 주체는 한 시점에 하나**(D-1204-06): 카드 `in-progress` = 집은 작업 루틴, `review` = 리뷰 루틴(review.md 8번 작은 수정만), 코디네이터 = 결정문 내용 diff 0 갱신만. 메인 세션 작업 에이전트·다른 클라우드 루틴은 카드 집기(assign + `in-progress` + `♥ 시작`) 뒤에만, 그 전엔 PR 코멘트 제안만(잠금 7장).
 
 ## 2. 교대표 (KST, 루틴 시각은 :07·:37 — 정각 몰림 회피)

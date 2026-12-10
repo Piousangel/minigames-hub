@@ -9,7 +9,7 @@ CLAUDE.md · docs/team/SHIFT.md · docs/team/NORTH-STAR.md · HANDOFF.md · 집�
 1. 팀마다 따로: `gh issue list --label ready --label "team:<팀>" --limit 10`(두 라벨은 AND) 에서 위에서부터. 팀이 둘이면(예: H1·H0) 앞 팀부터.
 2. `in-progress`·`review`면 건너뛴다. 하나도 없으면 인계 '다음 할 일'에서 우리 팀 항목 1개로 카드를 직접 만들어(카드 템플릿, high-risk·오너 결정·돈·계정이 걸리면 제외) 이어서 진행한다. 그것도 없을 때만 "카드 없음"(D-1126-01 속도).
 3. 내 카드: `gh issue edit <n> --add-assignee @me --add-label in-progress --remove-label ready` → 하트비트 `♥ HH:MM 시작 — 다음: <한 줄>`.
-4. 이어받기가 새 카드보다 먼저: 우리 팀 draft PR 중 연결 카드가 `ready`인 것만 그 브랜치에서 계속(카드 `review` = 보류, 카드 없는 draft는 이어받지 않음, D-1210-09)(`card/<n>-<주제>`, `♥ 종료 — 이어받기`나 리뷰 지적부터, 첫 커밋 전 잠금 — 아래 '작업'). 다 고치면 **반드시** `gh pr ready <p>` + `review` 라벨 + 카드 `review` — draft로 두면 리뷰 대상에서 빠져 멈춘다(11-26 #107·#116).
+4. 이어받기가 새 카드보다 먼저: 우리 팀 draft PR 중 연결 카드가 `ready`인 것만 그 브랜치에서 계속(카드 `review` = 보류, 카드 없는 draft는 이어받지 않음, D-1210-09). 마지막 `^(⏸ 보류|▶ 해제)` 코멘트가 `⏸`인 draft는 카드 상태와 관계없이 이어받지 않는다(D-1210-10, `gh pr view <p> --json comments`)(`card/<n>-<주제>`, `♥ 종료 — 이어받기`나 리뷰 지적부터, 첫 커밋 전 잠금 — 아래 '작업'). 다 고치면 **반드시** `gh pr ready <p>` + `review` 라벨 + 카드 `review` — draft로 두면 리뷰 대상에서 빠져 멈춘다(11-26 #107·#116).
 
 ## 작업
 - 브랜치 `card/<n>-<주제>`. 같은 **코드** 파일을 바꾸는 열린 PR이 있으면(인계·log·DECISIONS 같은 기록 파일은 제외) 멈추고 카드를 `ready`로 되돌리고(assignee 해제) 이유 코멘트. 오너 결정이 필요하면 `blocked` + `결정 요청: <제목> / 기본안 / 선택지 ≤3` 코멘트.
