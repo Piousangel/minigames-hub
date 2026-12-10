@@ -770,7 +770,7 @@ function GardenStrip({ prog, cur, extra }: { prog: GardenProgress; cur: number; 
     </span>
   )
   return (
-    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+    <div className="mt-1.5 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
       {bars}
       {extra}
     </div>
@@ -791,7 +791,7 @@ function TodayChip({ done, next, streak, opens, onClick }: { done: boolean; next
         data-testid="fg-today"
         data-open="false"
         aria-label={`Daily garden opens ${shortDate(DAILY_EPOCH)} at 00:00 UTC${opens.startsWith('in ') ? ` — ${opens}` : ''}.`}
-        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-dashed border-garden-ink/60 bg-garden-cream px-3 text-[13px] font-extrabold tabular-nums text-garden-ink/80"
+        className="inline-flex min-h-11 md:min-h-9 shrink-0 items-center rounded-full border-2 border-dashed border-garden-ink/60 bg-garden-cream px-3 text-[13px] font-extrabold tabular-nums text-garden-ink/80"
       >
         Opens {opens}
       </button>
@@ -807,7 +807,7 @@ function TodayChip({ done, next, streak, opens, onClick }: { done: boolean; next
       data-done={done ? 'true' : 'false'}
       data-open="true"
       aria-label={(done ? `Today’s garden solved — next garden in ${next}. Play again.` : 'Today’s garden — new.') + streakText}
-      className={`relative inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-2 border-garden-ink px-3 text-[13px] font-extrabold tabular-nums text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${done ? 'bg-garden-clover' : 'bg-garden-sun'}`}
+      className={`relative inline-flex min-h-11 md:min-h-9 shrink-0 items-center gap-1 rounded-full border-2 border-garden-ink px-3 text-[13px] font-extrabold tabular-nums text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${done ? 'bg-garden-clover' : 'bg-garden-sun'}`}
     >
       {showStreak && (
         <span data-testid="fg-chip-streak" className="-ml-1 rounded-full bg-garden-cream/80 px-1.5">
@@ -830,7 +830,7 @@ function shortDate(date: string): string {
 /** 오늘의 정원 머리 띠(D-1202-04 ⑥): 'Daily · Dec 3' 리본으로 세트 판과 구분 + 세트로 돌아가기. 연속은 여기 두지 않는다(①). */
 function DailyStrip({ date, best, onBack }: { date: string; best: number | null; onBack: () => void }) {
   return (
-    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+    <div className="mt-1.5 flex min-h-11 md:min-h-9 items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2 text-[13px] font-extrabold">
         <span
           data-testid="fg-daily-ribbon"
@@ -843,7 +843,7 @@ function DailyStrip({ date, best, onBack }: { date: string; best: number | null;
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-[13px] font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
+        className="inline-flex min-h-11 md:min-h-9 shrink-0 items-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-[13px] font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
       >
         ← 12 gardens
       </button>
