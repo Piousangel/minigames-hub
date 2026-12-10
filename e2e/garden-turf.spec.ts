@@ -104,7 +104,7 @@ test.describe('garden-turf', () => {
     let s = initialState()
     let i = 0
     while (!isOver(s)) {
-      const m = chooseMove(s, 'normal', { rng, budgetMs: 1e9 })!
+      const m = chooseMove(s, 'normal', { rng })!
       await playMove(page, s, m, i % 3 === 2)
       s = applyMove(s, m)
       i++
@@ -169,7 +169,7 @@ async function playDuoGame(page: Page, seed: number) {
   let s = initialState()
   let i = 0
   while (!isOver(s)) {
-    const m = chooseMove(s, 'normal', { rng, budgetMs: 1e9 })!
+    const m = chooseMove(s, 'normal', { rng })!
     await playMove(page, s, m, i % 3 === 2)
     s = applyMove(s, m)
     i++
