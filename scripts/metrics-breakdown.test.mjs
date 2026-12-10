@@ -1,6 +1,8 @@
 // #390 AE 분해 집계(scripts/metrics-breakdown.mjs) 오답 검사. 고정 표본 행 → 기대 집계값.
 // '그럴듯하지만 틀린 결과' 두 가지를 떨어뜨린다: 같은 vid를 여러 번 세기, 자기 사이트 주소를 외부 유입으로 세기.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { DAILY_EPOCH, DAILY_EVENTS, DAILY_SLUG } from '../src/lib/games/tetris/daily'
 import {
   SELF_HOSTS,
   byDay,
@@ -362,7 +364,7 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'tetris'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
     expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
@@ -381,7 +383,7 @@ describe('#467 감시 퍼널 꽃담 정원 — 끝 이벤트 fg_daily_done · pu
   const FG = WATCH_SLUGS.find((w) => w.slug === 'fence-garden')
   // 배포 시각은 가짜 값(A 경우 예시 12-11 07:00 KST). 저장소 값은 비워 둔다(추정값 금지, 카드 #467 일정).
   const PUB = '2026-12-10T22:00:00Z'
-  const ST = WATCH_SLUGS.filter((w) => w.slug !== 'fence-garden')
+  const ST = WATCH_SLUGS.filter((w) => w.slug === 'sprout-sums' || w.slug === 'garden-turf') // Sprout·Turf만(tetris #555는 아래 블록)
   const watchFg = (publicAt = PUB) => [...ST, { ...FG, publicAt }]
   const fgOf = (rows, publicAt = PUB, asOf = AS_OF) =>
     funnelBySlug(rows, { asOf, watch: watchFg(publicAt) }).find((x) => x.slug === 'fence-garden')
@@ -514,5 +516,121 @@ describe('#467 감시 퍼널 꽃담 정원 — 끝 이벤트 fg_daily_done · pu
       expect(all.startsWith(st)).toBe(true)
       expect(all.slice(st.length)).toMatch(/^\n+\*\*fence-garden\*\*/)
     }
+  })
+})
+
+describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_start → blocks_daily_done · publicAt = DAILY_EPOCH 00:00Z (D-1209-06 ④)', () => {
+  const AS_OF = Date.parse('2026-12-20T12:00:00Z') // 오늘 12-20 → 12-18의 D1(12-19)까지 관측 완료
+  const B = (minute, event, vid, n = 1, slug = 'tetris') => ({ minute, slug, event, vid, n })
+  const FB = WATCH_SLUGS.find((w) => w.slug === 'tetris')
+  const OLD = WATCH_SLUGS.filter((w) => w.slug !== 'tetris')
+  const fbOf = (rows, asOf = AS_OF) => funnelBySlug(rows, { asOf }).find((x) => x.slug === 'tetris')
+
+  it('항목: slug·start·end가 게임 코드 상수와 같고, 열 4개(start·done·result_sheet·share_copy), publicAt = DAILY_EPOCH 00:00Z', () => {
+    expect(FB).toBeDefined()
+    expect(FB.slug).toBe(DAILY_SLUG)
+    expect(FB.start).toBe(DAILY_EVENTS.start)
+    expect(FB.end).toEqual([DAILY_EVENTS.done])
+    expect(FB.cols).toEqual([DAILY_EVENTS.start, DAILY_EVENTS.done, 'result_sheet', 'share_copy'])
+    // 안전판(D-1209-06 ②: B1 미머지면 DAILY_EPOCH 12-24)으로 공개일이 밀리면 publicAt도 같은 PR에서 옮겨야 한다.
+    expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
+    // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
+    expect(FB.measureFrom).toBeUndefined()
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris'])
+  })
+
+  it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
+    const game = readFileSync(new URL('../src/components/games/GameTetris.tsx', import.meta.url), 'utf8')
+    expect(game).toContain('sendHit(DAILY_SLUG, DAILY_EVENTS.start)')
+    expect(game).toContain('sendHit(DAILY_SLUG, DAILY_EVENTS.done)')
+    expect(game).toMatch(/<DailyResultSheet[\s\S]*?slug=\{DAILY_SLUG\}/)
+    const sheet = readFileSync(new URL('../src/components/daily/DailyResultSheet.tsx', import.meta.url), 'utf8')
+    expect(sheet).toContain("sendHit(slug, 'result_sheet')")
+    expect(sheet).toContain("sendHit(slug, ok ? 'share_copy' : 'share_copy_fail')")
+    // AE blob 규칙(20자 이하, daily.ts 주석)
+    for (const e of Object.values(DAILY_EVENTS)) expect(e.length).toBeLessThanOrEqual(20)
+  })
+
+  it('완주 분자는 blocks_daily_done만 — Classic finish·win·lose는 데일리 완주가 아니다', () => {
+    const rows = [
+      B('2026-12-17 01:00:00', 'blocks_daily_start', 'v-daily'),
+      B('2026-12-17 01:04:00', 'blocks_daily_done', 'v-daily'),
+      B('2026-12-17 01:00:00', 'blocks_daily_start', 'v-quit'),
+      B('2026-12-17 01:10:00', 'finish', 'v-quit', 2), // 같은 사람이 Classic을 끝낸 것 — 분자 아님
+      B('2026-12-17 01:11:00', 'lose', 'v-quit'),
+    ]
+    const d = fbOf(rows).days.find((x) => x.day === '2026-12-17')
+    expect(d.counts).toEqual({ blocks_daily_start: 2, blocks_daily_done: 1, result_sheet: 0, share_copy: 0 })
+    expect(d.done).toEqual({ num: 1, den: 2 })
+  })
+
+  it('publicAt 경계: 12-16 23:59 UTC 행(Classic·미리보기)은 퍼널 밖, 12-17 00:00 분 칸부터 공개 뒤', () => {
+    const rows = [
+      B('2026-12-16 23:59:00', 'finish', 'v-classic', 3),
+      B('2026-12-16 23:59:00', 'blocks_daily_start', 'v-early'),
+      B('2026-12-17 00:00:00', 'blocks_daily_start', 'v-edge'),
+    ]
+    const fb = fbOf(rows)
+    expect(fb.beforePublic).toEqual({ vids: 2, events: 4 })
+    expect(fb.days.map((x) => x.day)).toEqual(['2026-12-17'])
+    expect(fb.days[0].counts.blocks_daily_start).toBe(1)
+  })
+
+  it('D1 start = d일 start vid 중 d+1일 start vid · 열은 distinct vid(한 사람이 여러 번 보내도 1명)', () => {
+    const rows = [
+      B('2026-12-17 01:00:00', 'blocks_daily_start', 'v-a', 3),
+      B('2026-12-17 01:05:00', 'blocks_daily_done', 'v-a', 3),
+      B('2026-12-17 01:06:00', 'result_sheet', 'v-a', 3),
+      B('2026-12-17 01:07:00', 'share_copy', 'v-a', 2),
+      B('2026-12-17 02:00:00', 'blocks_daily_start', 'v-b'),
+      B('2026-12-18 01:00:00', 'blocks_daily_start', 'v-a'),
+    ]
+    const fb = fbOf(rows)
+    const d17 = fb.days.find((x) => x.day === '2026-12-17')
+    expect(d17.counts).toEqual({ blocks_daily_start: 2, blocks_daily_done: 1, result_sheet: 1, share_copy: 1 })
+    expect(d17.d1).toEqual({ num: 1, den: 2 })
+    expect(fb.week.counts.blocks_daily_start).toBe(2)
+  })
+
+  it("블록 머리: 공개 시각·완주 정의(blocks_daily_done) 1줄, 분모 <30이면 '표본 부족', vid 원값 0", () => {
+    const rows = [B('2026-12-17 01:00:00', 'blocks_daily_start', 'v-a'), B('2026-12-17 01:05:00', 'blocks_daily_done', 'v-a')]
+    const md = formatFunnel(funnelBySlug(rows, { asOf: AS_OF }), { asOf: AS_OF })
+    const block = md.slice(md.indexOf('**tetris**'))
+    expect(block).toContain('**tetris** — 공개 2026-12-17 00:00 UTC, 공개 전 제외 0명/0')
+    expect(block).toContain('- 완주 = 같은 날 blocks_daily_start ∩ blocks_daily_done ÷ blocks_daily_start')
+    expect(block).toContain('| blocks_daily_start | blocks_daily_done | result_sheet | share_copy | 완주 |')
+    expect(block).toContain('1/1 (100%, 표본 부족)')
+    expect(md).not.toMatch(/v-a/)
+  })
+
+  it('오답 검사: 기존 sprout-sums·garden-turf·fence-garden 퍼널·교차표 출력은 tetris를 더해도 글자 그대로(뒤에 붙을 뿐)', () => {
+    const FG = OLD.find((w) => w.slug === 'fence-garden')
+    const rows = [
+      B('2026-12-17 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+      B('2026-12-17 01:05:00', 'win', 'v-s', 1, 'sprout-sums'),
+      B('2026-12-17 01:06:00', 'share_copy', 'v-s', 1, 'sprout-sums'),
+      B('2026-12-18 01:00:00', 'sprout_start', 'v-s', 1, 'sprout-sums'),
+      B('2026-12-17 01:00:00', 'turf_start', 'v-t', 1, 'garden-turf'),
+      B('2026-12-17 01:05:00', 'draw', 'v-t', 1, 'garden-turf'),
+      B('2026-12-17 01:00:00', 'fg_daily_start', 'v-f', 1, 'fence-garden'),
+      B('2026-12-17 01:09:00', 'fg_daily_done', 'v-f', 1, 'fence-garden'),
+      B('2026-12-17 01:00:00', 'blocks_daily_start', 'v-b'),
+      B('2026-12-17 01:04:00', 'blocks_daily_done', 'v-b'),
+      B('2026-12-17 01:05:00', 'share_copy', 'v-b'),
+    ]
+    for (const pub of [null, '2026-12-10T22:00:00Z']) {
+      const old = OLD.map((w) => (w === FG ? { ...FG, publicAt: pub } : w))
+      const cur = [...old, FB]
+      const a = formatFunnel(funnelBySlug(rows, { asOf: AS_OF, watch: old }), { asOf: AS_OF })
+      const b = formatFunnel(funnelBySlug(rows, { asOf: AS_OF, watch: cur }), { asOf: AS_OF })
+      expect(b.startsWith(a)).toBe(true)
+      expect(b.slice(a.length)).toMatch(/^\n+\*\*tetris\*\*/)
+      expect(funnelBySlug(rows, { asOf: AS_OF, watch: cur }).slice(0, old.length)).toEqual(funnelBySlug(rows, { asOf: AS_OF, watch: old }))
+    }
+    const cross = rows.map(({ slug, event, n }) => ({ slug, event, n }))
+    const oldT = crossTab(cross, 10, OLD.map((w) => w.slug))
+    const curT = crossTab(cross, 10)
+    expect(curT.filter((r) => r.slug !== 'tetris')).toEqual(oldT.filter((r) => r.slug !== 'tetris'))
+    expect(curT.at(-1)).toMatchObject({ slug: 'tetris', view: 0, finish: 0, lb_submit: 0 }) // 감시 slug라 행이 없어도 0으로 남는다
   })
 })

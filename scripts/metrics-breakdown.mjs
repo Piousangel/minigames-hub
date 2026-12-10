@@ -25,6 +25,9 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  * - 꽃담 정원(#467, D-1204-02·D-1210-06): publicAt = #464(fg_daily_*)를 포함한 main deploy 성공 시각 T(UTC). 추정값을 미리 넣지 않고
  *   비워 둔다(null → 블록은 '측정 없음(계측 미배포)' 1줄, 꽃담 행은 전부 퍼널 밖). 꽃담 `win`은 세트·연습 판에서도 나와
  *   (`recordResult` → `sendHit('win')`) 데일리 완주가 아니므로 end = fg_daily_done.
+ * - Falling Blocks 오늘의 화단(#555, D-1209-06 ④): slug·start·end는 `src/lib/games/tetris/daily.ts` DAILY_SLUG·DAILY_EVENTS와 같다
+ *   (테스트가 대조). publicAt = DAILY_EPOCH 00:00Z — UTC 자정 공개라 잘린 날이 없어 measureFrom 없음. Classic `finish`는 데일리
+ *   완주가 아니므로 end = blocks_daily_done. 안전판(D-1209-06 ②)으로 DAILY_EPOCH가 바뀌면 publicAt도 같은 PR에서 바꾼다(테스트가 강제).
  */
 export const WATCH_SLUGS = [
   {
@@ -46,6 +49,13 @@ export const WATCH_SLUGS = [
     publicAt: null, // #464 deploy success 시각(UTC, 'YYYY-MM-DDTHH:MM:00Z') — 배포 뒤 이 1줄만 고쳐 머지(추정값 금지)
     measureFrom: '#464 배포',
     cols: ['fg_daily_start', 'fg_daily_done', 'fg_return_d1', 'fg_return_d2_7', 'fg_set_clear_*', 'share_copy', 'share_copy_fail'],
+  },
+  {
+    slug: 'tetris',
+    start: 'blocks_daily_start',
+    end: ['blocks_daily_done'],
+    publicAt: '2026-12-17T00:00:00Z', // = DAILY_EPOCH 00:00Z(daily.ts)
+    cols: ['blocks_daily_start', 'blocks_daily_done', 'result_sheet', 'share_copy'],
   },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
@@ -312,7 +322,7 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
       slug: w.slug,
       publicAt: pending ? null : w.publicAt,
       ...(pending ? { pending: true } : {}),
-      ...(w.end ? { end: w.end } : {}),
+      ...(w.end ? { end: w.end, start: w.start } : {}),
       ...(w.measureFrom ? { measureFrom: w.measureFrom, start: w.start, baseDay } : {}),
       cols: w.cols,
       beforePublic: { vids: before.vids.size, events: before.events },
@@ -365,7 +375,11 @@ export function formatFunnel(funnels, { asOf = Date.now() } = {}) {
       out.push(
         `- 완주 = 같은 날 ${f.start} ∩ ${(f.end ?? END_EVENTS).join('∪')} ÷ ${f.start} · ${f.baseDay} UTC는 잘린 날·기준선, 판정 창은 ${nextDay(f.baseDay)} UTC부터('주' 합계에서 뺌) · 판정 D1 = d일 fg_return_d1 vid ÷ d−1일 fg_daily_done vid(D-1202-24), 아래 D1 열은 퍼널 보조(start → 다음 날 start)\n`,
       )
-    } else out.push(`\n**${f.slug}** — 공개 ${hm(f.publicAt)} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
+    } else {
+      out.push(`\n**${f.slug}** — 공개 ${hm(f.publicAt)} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
+      // 끝 이벤트가 따로 있는 항목(#555 tetris)은 위 공통 머리의 완주 정의가 맞지 않아 1줄로 바로잡는다. Sprout·Turf(end 없음)는 출력 그대로.
+      if (f.end) out.push(`- 완주 = 같은 날 ${f.start} ∩ ${f.end.join('∪')} ÷ ${f.start}\n`)
+    }
     out.push(`| 날짜(UTC) | ${head.join(' | ')} |\n|---|${head.map(() => '---:').join('|')}|`)
     const line = (label, x) =>
       `| ${label} | ${f.cols.map((c) => x.counts[c]).join(' | ')} | ${[x.done, x.sheet, x.d1, x.d1any].map(rateCell).join(' | ')} |`
