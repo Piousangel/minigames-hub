@@ -40,7 +40,8 @@ import {
 } from '@/lib/games/fencegarden/engine'
 import {
   GARDEN_SET,
-  cutEdges,
+  cutReport,
+  failCopy,
   fencePressMove,
   fencePressStart,
   gardenPuzzleAt,
@@ -687,8 +688,10 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   }
 
   // 실패 화면: 목표까지 더 필요한 울타리(최소 절단)·새는 길
-  const cut = useMemo(() => (lost ? cutEdges(p, s) : null), [lost, p, s])
+  const report = useMemo(() => (lost ? cutReport(p, s) : null), [lost, p, s])
+  const cut = report?.cut ?? null
   const leaks = useMemo(() => (lost ? leakPaths(p, s) : []), [lost, p, s])
+  const fail = report ? failCopy(report, stuck, leaks.length) : null
   const mine = useMemo(() => {
     if (!won) return []
     const reg = regions(p.n, s.fences)
@@ -733,10 +736,14 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     ? fewest
       ? `Fewest possible — ${used} ${used === 1 ? 'turn' : 'turns'}!`
       : `Fenced in ${used} turns · fewest is ${min}`
-    : cut === null // 실패 시트 제목(failTitle)과 같은 갈래 — 상태 줄과 시트가 다른 까닭을 말하지 않게
+    : cut === null // 실패 시트 제목(failCopy)과 같은 갈래 — 상태 줄과 시트가 다른 까닭을 말하지 않게(카드 621)
       ? stuck
         ? 'Mallang is boxed in — no hop left'
-        : 'A flower is fenced off'
+        : report?.reason === 'overCap'
+          ? leaks.length > 1
+            ? 'Burrs still reach Mallang'
+            : 'A burr still reaches Mallang'
+          : 'A flower is fenced off'
       : cut.length === 1
         ? 'So close — a burr gets through'
         : `${cut.length} fences short — burrs get through`
@@ -884,12 +891,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
       )}
       {lost && showSheet && (
         <Sheet label="Out of turns" board={svgRef} calm={reduced}>
-          <h3 className="text-2xl font-black">{failTitle(cut, stuck)}</h3>
-          <p className="mt-1 text-[15px] font-bold">
-            {cut && cut.length > 0
-              ? `The red dash${cut.length > 1 ? 'es' : ''} would have closed it — ${leaks.length > 1 ? 'the burrs still reach' : 'a burr still reaches'} Mallang along the red path.`
-              : 'A flower is fenced away from Mallang — undo or try again.'}
-          </p>
+          <h3 className="text-2xl font-black">{fail?.title}</h3>
+          <p className="mt-1 text-[15px] font-bold">{fail?.body}</p>
           <p className="mb-3 mt-1 text-sm font-bold text-garden-ink-soft">Fewest here: {min} turns.</p>
           <div className="flex gap-2.5">
             {hist.length > 1 && (
@@ -1120,12 +1123,6 @@ function GardenPicker({ prog, cur, onClose, onPick }: { prog: GardenProgress; cu
       </ol>
     </Sheet>
   )
-}
-
-function failTitle(cut: readonly number[] | null, stuck: boolean): string {
-  if (cut === null) return stuck ? 'Mallang is boxed in' : 'A flower got cut off'
-  if (cut.length === 1) return 'One fence short'
-  return `${cut.length} fences short`
 }
 
 /** 사이트 머리(폰 56px) + 여유 — 시트를 피해 판을 올릴 때 판 위가 이 밑으로 들어가지 않게. */

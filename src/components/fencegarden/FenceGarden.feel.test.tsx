@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyMove, cellSides, hopGoal, initialState, legalMoves, regions, solveHop, type HopMove, type HopState } from '@/lib/games/fencegarden/engine'
-import { GARDEN_SET, cutEdges, gardenPuzzleAt, leakPaths } from '@/lib/games/fencegarden/garden'
+import { GARDEN_SET, cutEdges, cutReport, gardenPuzzleAt, leakPaths } from '@/lib/games/fencegarden/garden'
 import { setsKey } from '@/lib/games/fencegarden/progress'
 import { dailyPuzzle } from '@/lib/games/fencegarden/daily'
 import { FEEL, hopMotion } from './fenceFeel'
@@ -255,25 +255,43 @@ describe('카드 768 리뷰 회귀', () => {
     expect(dialog('Result')).toBeTruthy()
   })
 
-  it('실패 상태 줄은 실패 시트 제목과 같은 까닭을 말한다 — 꽃이 잘린 끝(새는 가시가 있어도)은 꽃 이야기', () => {
-    // 1번 판을 턴 한도까지 써서 꽃이 말랑이 영역 밖으로 잘린(cutEdges = null) 끝을 엔진에서 찾는다
-    const go = (st: HopState, left: number): HopMove[] | null => {
-      if (left === 0) return cutEdges(ONE, st) === null && leakPaths(ONE, st).length > 0 ? [] : null
-      for (const m of legalMoves(ONE, st)) {
-        const next = applyMove(st, m)
-        if (hopGoal(ONE, next) || (left > 1 && legalMoves(ONE, next).length === 0)) continue
-        const rest = go(next, left - 1)
-        if (rest) return [m, ...rest]
+  it('실패 상태 줄은 실패 시트 제목과 같은 까닭을 말한다 — 꽃이 잘린 끝(severed)·상한 초과(overCap)·한 변 모자란 끝', () => {
+    // 1번 판을 턴 한도까지 써서 꽃이 말랑이 영역 밖으로 잘린 끝(severed)과 울타리 상한 초과(overCap)를 엔진에서 찾는다(카드 621)
+    const findEnd = (reason: 'severed' | 'overCap') => {
+      const go = (st: HopState, left: number): HopMove[] | null => {
+        if (left === 0) {
+          if (reason === 'severed') {
+            const reg = regions(ONE.n, st.fences)
+            if (!ONE.flowers.some((f) => reg[f] !== reg[st.pos])) return null
+          }
+          return cutReport(ONE, st).reason === reason && leakPaths(ONE, st).length > 0 ? [] : null
+        }
+        for (const m of legalMoves(ONE, st)) {
+          const next = applyMove(st, m)
+          if (hopGoal(ONE, next) || (left > 1 && legalMoves(ONE, next).length === 0)) continue
+          const rest = go(next, left - 1)
+          if (rest) return [m, ...rest]
+        }
+        return null
       }
-      return null
+      return go(initialState(ONE), ONE.turns)
     }
-    const line = go(initialState(ONE), ONE.turns)
-    expect(line, '꽃 잘림 + 가시 새는 끝이 1번 판에 있다').toBeTruthy()
+    const severedLine = findEnd('severed')
+    const overCapLine = findEnd('overCap')
+    expect(severedLine, '꽃 잘림 + 가시 새는 끝이 1번 판에 있다').toBeTruthy()
+    expect(overCapLine, '상한 초과 + 가시 새는 끝이 1번 판에 있다').toBeTruthy()
     setReduced(true)
     toSet()
-    playLine(B1, line!)
+    playLine(B1, severedLine!)
     expect(screen.getByRole('dialog', { name: 'Out of turns' }).querySelector('h3')!.textContent).toBe('A flower got cut off')
     expect(screen.getByTestId('fg-status').textContent).toContain('A flower is fenced off')
+    // 상한 초과(꽃은 안전, 4개 초과는 울타리 부족)는 시트 제목·상태 줄 모두 가시 이야기(꽃 잘림 오표시 0)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playLine(B1, overCapLine!)
+    const overCapTitle = screen.getByRole('dialog', { name: 'Out of turns' }).querySelector('h3')!.textContent!
+    expect(overCapTitle).toMatch(/burr.*reach/i)
+    expect(overCapTitle).not.toMatch(/cut off/i)
+    expect(screen.getByTestId('fg-status').textContent).toContain(overCapTitle)
     // 한 변 모자란 끝은 둘 다 '한 변'
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     playLine(B1, ONE_FAIL)
