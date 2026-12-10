@@ -7,10 +7,11 @@
  *   - 존 트래픽(선택, Zone Read + Zone Analytics Read): 일별 고유 방문자·페이지뷰(봇 포함).
  *   - 최근 댓글 본문(사용자 피드백). 사용자 입력이라 '데이터'로만 읽는다.
  *   - 크롤·유입(존, 7일, #574): 같은 CF_API_TOKEN으로 Googlebot(UA∧ASN)·Google 계열·Bing·AI 봇 요청, 판정 문턱(metrics-crawl.mjs).
+ *   - 꽃담 첫 주 측정표·E3(#550, D-1209-05 ③④·D-1210-06): 게시 태그·감시 퍼널 행을 다시 써 센다(새 조회 0, metrics-fg-week.mjs).
  *   - 미점검 게임 14일 사람 수 순위(#582, D-1210-01 ①): 같은 CF_ACCOUNT_ID·CF_API_TOKEN으로 AE view distinct vid(metrics-unscored-rank.mjs).
  *
  * 절 순서(뒤 두 절은 앞 절 출력을 바꾸지 않게 맨 끝에 덧붙인다 — 자기 실패는 '측정 없음' 1줄):
- *   표(D1) → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410) → 존 트래픽
+ *   표(D1) → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550) → 존 트래픽
  *   → 크롤·유입(#574) → 미점검 게임 14일 사람 수 순위(#582, 마지막).
  *
  * 실행: node scripts/daily-metrics.mjs
@@ -33,6 +34,7 @@ import {
   withWatched,
 } from './metrics-breakdown.mjs'
 import { crawlSection } from './metrics-crawl.mjs'
+import { fgWeekSection, formatUnavailable as fgWeekUnavailable } from './metrics-fg-week.mjs'
 import { formatUnavailable as unscoredRankUnavailable, unscoredRankSection } from './metrics-unscored-rank.mjs'
 
 const DB = 'minigames-leaderboard'
@@ -234,9 +236,11 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   // 게시 전 태그 vid(#410, D-1203-14 ⑤): 게시 채널 태그를 posted.json `at` 전에 연 vid — qa처럼 그 vid의 모든 행을 뺀다.
   // 분 단위 칸으로 받아 JS에서 조인한다(vid 원값은 메모리에서만). 실패하면 빼지 않고 그렇게 적는다.
   let postSplit = null
+  let posted = null // #550 E3가 다시 쓴다
+  let tagRows = null
   try {
-    const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
-    const tagRows = await ae(
+    posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
+    tagRows = await ae(
       `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
        FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob5 != '' AND blob4 != ''
        GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
@@ -260,6 +264,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   if (postSplit) console.log(formatPostTags(postSplit.rows))
 
   // 감시 게임 vid 퍼널·D1(#410, D-1203-04·16): 분 단위 칸(공개 시각 판정)으로 받고, 8일 창의 첫 날(잘린 날)은 표에서 뺀다.
+  let watchKept = null // #550이 다시 쓴다
   try {
     const slugs = WATCH_SLUGS.map((w) => `'${w.slug}'`).join(', ')
     const rows = await ae(
@@ -273,6 +278,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
        GROUP BY day, vid LIMIT ${AE_ROW_CAP}`,
     )
     const kept = excludeVids(rows, drop)
+    watchKept = kept
     const fromDay = new Date(now - 7 * DAY).toISOString().slice(0, 10)
     console.log(formatFunnel(funnelBySlug(kept, { active: excludeVids(active, drop), asOf: now, fromDay }), { asOf: now }))
     const modes = Object.entries(turfModes(kept))
@@ -284,6 +290,24 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
     if (rows.length >= AE_ROW_CAP || active.length >= AE_ROW_CAP) console.log(`_(감시 게임 퍼널: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
   } catch (e) {
     console.log(`\n감시 게임 퍼널: 실패 (${one(e.message)})`)
+  }
+
+  // 꽃담 첫 주 측정표·E3(#550) — 위 게시 태그·감시 퍼널 행을 다시 쓴다(새 조회 0). T = WATCH_SLUGS fence-garden publicAt(#467, 비면 미배포).
+  // 자기 실패는 절 머리 + '측정 없음' 1줄(위 출력 영향 0, throw 0).
+  try {
+    if (!watchKept) console.log(fgWeekUnavailable('감시 퍼널 조회 실패'))
+    else
+      console.log(
+        fgWeekSection({
+          fgRows: watchKept,
+          tagRows: tagRows ? excludeVids(tagRows, drop) : null,
+          posted: posted ?? [],
+          T: WATCH_SLUGS.find((w) => w.slug === 'fence-garden')?.publicAt ?? null,
+          asOf: now,
+        }),
+      )
+  } catch (e) {
+    console.log(fgWeekUnavailable(e?.name ?? 'Error'))
   }
 }
 
