@@ -3,7 +3,7 @@
  * 예전엔 렌더 중에 AI로 바로 계산했다(끝난 판 수십 수 ≈ 데스크톱 183ms, 저사양 폰 ~1초 멈춤). 시드가 고정이라 결과가 결정적이므로
  * 상수로 박고, demoBoards.test.ts가 '상수 = 지금 AI로 다시 둔 결과'를 대조한다 — AI·엔진이 바뀌면 테스트가 실패하고
  * 상수를 다시 뽑는다: `pnpm exec vitest run src/lib/games/gardenturf/demoBoards.test.ts` 실패 메시지의 기대값을 그대로 붙인다.
- * 계산은 가짜 시계(now = 0)로 한다 — 실제 시계면 느린 기기에서 예산(budgetMs)에 걸려 다른 판이 나올 수 있다.
+ * 보통 AI는 시계 대신 노드 수 상한이라(#423) 어느 기기에서 다시 둬도 같은 판이 나온다.
  */
 import { applyMove, initialState, isOver, type TurfState } from './engine'
 import { chooseMove, mulberry32 } from './ai'
@@ -20,14 +20,12 @@ export function decodeBoard(b: BoardCode): TurfState {
   return { ...initialState(), pieces: [...b.pieces], fences, turn: b.turn, ply: b.ply }
 }
 
-const FROZEN = () => 0
-
 /** 보통 대 보통, 시드 seed로 plies수(또는 끝날 때까지) 둔 판. */
 export function computeDemo(seed: number, plies: number): TurfState {
   const rng = mulberry32(seed)
   let s = initialState()
   for (let i = 0; i < plies && !isOver(s); i++) {
-    const m = chooseMove(s, 'normal', { rng, now: FROZEN })
+    const m = chooseMove(s, 'normal', { rng })
     if (!m) break
     s = applyMove(s, m)
   }
