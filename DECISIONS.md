@@ -2085,3 +2085,8 @@
 - 버린 안: B(#577 ready 전환 = 이벤트 경로 조기 머지 위험, 빨강은 필수 체크 0이라 차단 아님), draft+`blocked` 이중 표시.
 - 반대 의견: 아트·PX — 보류는 PR 라벨이 화면·쿼리에서 보인다. GD·엔지 — 보류 draft도 커밋은 허용, ready만 금지.
 - 오너 지원 요청: main 필수 체크(ci·pr-guard) 기존 그대로.
+
+## 2026-12-09 PR 가드 체크 정리: 취소됨·건너뜀·⚠️ 댓글 0 (오너 지시 "PR 경고 제거", 판정 그대로)
+- 맥락: `gh pr create --label review`가 opened+labeled를 동시에 보내 job 단위 `cancel-in-progress: true`가 앞 high-risk를 취소했고, overlap은 라벨 이벤트에서 `if:`로 건너뛰어 회색 체크가 남았다. overlap 겹침은 ⚠️ 코멘트였다. 리뷰 루틴 머지 조건 "겹침 없음"은 이제 `pr-guard.mjs overlap <p>` 출력(=체크 요약)으로 확인한다(review.md 6번).
+- 선택: pr-guard는 workflow 단위 concurrency·`cancel-in-progress: false`(차례로 돌고 마지막 실행이 최신 판정). overlap은 `pr-guard-overlap.yml`로 분리(파일이 바뀌는 이벤트만 트리거), 겹침은 체크 요약에 정보로 적고 예전 봇 경고 코멘트는 지운다. 가드 워크플로 경로 규칙을 `pr-guard*`로 넓혀 새 파일도 high-risk. 체크 이름은 그대로.
+- 버린 안: job `if:`로 라벨 거르기(건너뜀이 남는다), 무관 이벤트를 성공으로 끝내기(최신 판정이 아닌 초록이 남을 수 있다), concurrency 제거(늦게 끝난 옛 판정이 최신을 덮을 수 있다).
