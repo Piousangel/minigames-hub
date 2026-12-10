@@ -313,9 +313,13 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner).toHaveTextContent('New friend!')
     expect(banner).toHaveTextContent('Wolf')
     expect(banner).toHaveAttribute('data-kind', 'lifetime')
-    // 연출은 0.8초 안에 스스로 사라진다
-    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 1500 })
+    // #477 리뷰 ②: 이름표는 이름만(판을 덜 가리게) — 이야기 문장은 도감 아래 이야기 줄에만
+    expect(within(banner).queryByTestId('friend-banner-story')).toBeNull()
+    expect(banner).not.toHaveTextContent('fireflies')
+    await waitFor(() => expect(screen.getByTestId('friend-story')).toHaveTextContent('fireflies'))
+    // 다음 입력이 오면 시간을 기다리지 않고 바로 접힌다
     fireEvent.keyDown(window, { key: 'ArrowUp' }) // column 0: 64+64 → a second 128 this game
+    expect(screen.queryByTestId('friend-banner')).toBeNull()
     await waitFor(() => expect(screen.getByTestId('score')).toHaveTextContent('256'))
     await new Promise((r) => setTimeout(r, 200))
     expect(screen.queryByTestId('friend-banner')).toBeNull()
@@ -333,6 +337,50 @@ describe('Game2048 animals new-friend banner and lifetime collection', () => {
     expect(banner).not.toHaveTextContent('New friend!')
     // 배너는 입력을 막지 않는다
     expect(banner.className).toContain('pointer-events-none')
+  })
+
+  it('#461 리뷰 ②: 이야기 붙은 New friend! 이름표는 다음 수에서 바로 접힌다', async () => {
+    localStorage.setItem('bestTile:2048-animals', '64')
+    opening.board = FRIEND_128
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' }) // 64+64 → 128 New friend!
+    await screen.findByTestId('friend-banner')
+    await new Promise((r) => setTimeout(r, 250))
+    fireEvent.keyDown(window, { key: 'ArrowDown' }) // 합치기 있는 다음 수(64+64 → 128, 이번 판 이미 만남)
+    await waitFor(() => expect(screen.queryByTestId('friend-banner')).toBeNull(), { timeout: 400 })
+  })
+
+  it('#461 Hi again은 64 이상만: 32(Cat)를 다시 만나도 이름표가 없다', async () => {
+    localStorage.setItem('bestTile:2048-animals', '2048')
+    opening.board = [
+      [16, 16, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    await screen.findByTestId('board')
+    fireEvent.keyDown(window, { key: 'ArrowLeft' }) // 16+16 → 32, 이번 판 첫 32지만 평생 이미 만남
+    await waitFor(() => expect(screen.getByTestId('score')).toHaveTextContent('32'))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByTestId('friend-banner')).toBeNull()
+  })
+
+  it('#461 도감 이야기: 기본은 가장 높이 만난 친구, 만난 칸을 누르면 그 친구 이야기(못 만난 칸은 버튼 아님)', async () => {
+    localStorage.setItem('bestTile:2048-animals', '64')
+    opening.board = FRIEND_64
+    render(<Game2048 theme={animals} storageKey="best:2048-animals" />)
+    const story = await screen.findByTestId('friend-story')
+    await waitFor(() => expect(story).toHaveTextContent('Dog'))
+    expect(story).toHaveTextContent('tulip bulbs')
+    const col = screen.getByTestId('friend-collection')
+    fireEvent.click(within(col).getByRole('button', { name: /^Fox:/ }))
+    expect(story).toHaveTextContent('Fox')
+    expect(story).toHaveTextContent('bean poles')
+    expect(within(col).getByRole('button', { name: /^Fox:/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(col).queryByRole('button', { name: /^Wolf:/ })).toBeNull()
+    expect(col.querySelector('[data-friend="128"]')).toHaveTextContent('?')
   })
 
   it('lifetime collection shows met animals and silhouettes "?" for the rest', async () => {

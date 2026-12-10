@@ -565,7 +565,8 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
       {/* 폰: 머리 줄은 숨김(360×740에서 Restart가 첫 화면 밖으로 밀림) — 걸음 알약이 곧 안내 */}
       <p className="hidden text-[12.5px] font-black text-[#5a34a8] lg:block">{cpu ? 'Your first move' : 'First move — Mallang starts'}</p>
       {/* 폰: 지금 걸음 하나만 온전한 문장으로(칩 셋은 잘렸다 — 혹평 r3 #5). lg: 세 걸음 목록 */}
-      <p className="rounded-full border-2 border-garden-ink bg-garden-sun px-2 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
+      {/* rounded-2xl: 폰에서 알약이 3~4줄로 접히면 rounded-full의 둥근 끝이 첫 글자('1/3'의 1)·줄 끝 글자를 깎았다(#433) */}
+      <p className="rounded-2xl border-2 border-garden-ink bg-garden-sun px-2.5 py-0.5 text-[13px] font-black leading-tight lg:hidden" data-testid="gt-coach-step">
         {at + 1}/3 · {steps[Math.max(0, at)][1]}
         {at < 2 && <span className="block text-[11px] font-bold text-garden-ink-soft">next: {steps[at + 1][1].toLowerCase()}</span>}
       </p>
@@ -623,17 +624,24 @@ function ScoreBar({ names, score, near, ply, turn, thinking, cpuLevel }: { names
             className={`relative flex min-w-0 flex-1 items-center gap-1.5 rounded-2xl border-garden-ink px-2 py-1 ${on ? 'border-[3px] shadow-garden-button' : 'border-2 bg-garden-paper opacity-75'}`}
             style={on ? { background: `color-mix(in srgb, ${SIDES[p].land} 45%, #fff3dc)` } : undefined}
           >
+            {/* 배지는 카드 위 테두리에 걸친 탭 — 아래 끝이 이름 줄 위에서 멈춘다(예전 -top-2.5는 'You'를 덮음, #433). 자리 차지 0이라 판·버튼 위치 불변 */}
             {on && (
-              <span className="absolute -top-2.5 left-2 rounded-full border-2 border-garden-ink bg-garden-sun px-1.5 text-[10.5px] font-black uppercase leading-4 tracking-wide" data-testid="gt-turn-tag">
+              <span className="absolute -top-[15px] left-2 rounded-full border-2 border-garden-ink bg-garden-sun px-1.5 text-[10.5px] font-black uppercase leading-[14px] tracking-wide" data-testid="gt-turn-tag">
                 {thinking ? 'thinking…' : names[p] === 'You' ? 'your turn' : 'to move'}
               </span>
             )}
             <Face p={p} face={p === 1 && thinking ? 'think' : 'idle'} size={34} />
             <div className="min-w-0 leading-tight">
-              <p className="flex items-center gap-1 truncate text-[13px] font-black">
+              {/* 1366 오른쪽 칸은 카드 폭이 좁아 'Tori · Normal'이 잘렸다(#433) — 잘라 숨기지 말고 난이도를 다음 줄로(lg는 늘 둘째 줄, 가운뎃점 없이) */}
+              <p className="flex flex-wrap items-center gap-x-1 text-[13px] font-black">
                 <ShapeBadge p={p} size={14} />
                 {names[p]}
-                {p === 1 && cpuLevel && <span className="text-[11px] font-bold text-garden-ink-soft">· {cpuLevel === 'easy' ? 'Easy' : 'Normal'}</span>}
+                {p === 1 && cpuLevel && (
+                  <span className="whitespace-nowrap text-[11px] font-bold text-garden-ink-soft lg:w-full">
+                    <span className="lg:hidden">· </span>
+                    {cpuLevel === 'easy' ? 'Easy' : 'Normal'}
+                  </span>
+                )}
               </p>
               <p className="flex items-center gap-1 text-[12px] font-bold text-garden-ink-soft" title="Flowers already fenced into this side's patches">
                 <FlowerIcon size={15} />

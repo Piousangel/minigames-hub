@@ -4,7 +4,7 @@
  * (목록에 있는데 파일이 없거나, 파일이 있는데 목록에 없으면 실패).
  * 노을 정원 3종은 오너가 그린 아트(11-19), fence-garden은 게임 실제 화면 캡처(#326, 이미지 생성 API 아님).
  */
-export const THUMB_SLUGS: ReadonlySet<string> = new Set(['slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden'])
+export const THUMB_SLUGS: ReadonlySet<string> = new Set(['slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden', 'garden-turf', 'tetris', 'snake'])
 
 export function hasThumb(slug: string): boolean {
   return THUMB_SLUGS.has(slug)

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { GameOverlay } from './GameOverlay'
 import { GameNavProvider } from '@/components/GameNav'
@@ -53,15 +53,22 @@ describe('GardenGlyph 세트', () => {
 
 describe('결과 덮개 — 이모지 0·접근성 이름 유지 (#291)', () => {
   beforeEach(() => {
+    // 고정 시계: 첫 칸 '오늘 판' 후보가 날짜로 바뀐다(Sprout Sums는 12-05부터). 실제 시계로는 12-05부터 깨졌다.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-07T12:00:00Z'))
     sessionStorage.clear()
     localStorage.clear()
-    // 기존 2장 레일·Next 링크를 본다: 데일리 4종 오늘 판을 끝낸 상태(#392 첫 칸 '오늘 판'은 NextRail.test에서)
+    // 기존 2장 레일·Next 링크를 본다: 데일리 5종(12-05부터 Sprout Sums 포함) 오늘 판을 끝낸 상태(#392 첫 칸 '오늘 판'은 NextRail.test에서)
     const d = todayUTC()
     localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
     localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
     for (const slug of ['acorn-hop', 'plop-landing']) {
       localStorage.setItem(`garden:done:${d}:${slug}`, JSON.stringify({ slug, day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
     }
+    localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done: true, won: false, startMs: 1, endMs: 2 }))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('Daily Three 넛지 + Next + 리더보드 + 점수 칸: 글자에 이모지·글리프 0, 아이콘은 정원 SVG', async () => {

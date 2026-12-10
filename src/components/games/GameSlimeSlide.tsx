@@ -15,6 +15,7 @@ import {
   dailyTotal,
   emptyProgress,
   parseProgress,
+  planResetSlot,
   progressForSave,
   progressShareText,
   recordAttempt,
@@ -40,14 +41,16 @@ const NEXT_DELAY_MS = 3200 // 깬 뒤 다음 스테이지로 자동으로 넘어
 const SHEET_DELAY_MS = 1800
 
 const dayKey = slimeDayKey
-function loadProgress(iso: string): DailyProgress {
+function loadProgress(iso: string): { p: DailyProgress; resetFrom: number | null } {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(dayKey(iso))
   } catch {
     /* 저장소를 못 쓰면 새로 시작 */
   }
-  return parseProgress(raw, TOTAL, planForDay(iso).map((s) => s.id)) // 다른 판에서 한 칸 시도는 버린다(#382, 옛 탭이 교체일에 남긴 값). 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
+  const ids = planForDay(iso).map((s) => s.id)
+  // 다른 판에서 한 칸 시도는 버리고 그 뒤 칸도 비운다(#382·#456, 옛 탭이 교체일에 남긴 값). 짧은 저장값(6단계 이전 5칸)은 이어 읽고, 긴 값은 앞 TOTAL칸만 읽는다(daily.ts)
+  return { p: parseProgress(raw, TOTAL, ids), resetFrom: planResetSlot(raw, TOTAL, ids) }
 }
 function saveProgress(iso: string, p: DailyProgress) {
   try {
@@ -111,12 +114,14 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   // 그날 판(#382): 서버 검증과 같은 planForDay(day). 날짜가 바뀌면(탭을 연 채 자정) 판도 같이 바뀐다
   const plan = useMemo(() => planForDay(day ?? ''), [day])
   const finishedNow = useRef(false) // 이번 방문에 마지막 시도로 하루를 끝냈다(그때만 시트를 자동으로 올린다)
+  const [resetFrom, setResetFrom] = useState<number | null>(null) // 판이 바뀌어 저장 시도를 버린 첫 칸(#456 ② — 중립 안내 한 줄)
 
   useEffect(() => {
     const d = todayLocal()
-    const p = loadProgress(d)
+    const { p, resetFrom: rf } = loadProgress(d)
     setDay(d)
     setProgress(p)
+    setResetFrom(rf)
     setView(currentStage(p) ?? 0)
     // 이미 끝낸 날(배포 전에 끝냈거나 다시 연 경우): 완료 기록을 채우고 결과만 준비한다(시트는 자동으로 올리지 않는다)
     if (dailyOver(p)) setDaily(recordDoneInBrowser(doneInput(d, p)))
@@ -127,8 +132,9 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
       const now = todayLocal()
       setDay((prev) => {
         if (prev === null || prev === now) return prev
-        const np = loadProgress(now)
+        const { p: np, resetFrom: nrf } = loadProgress(now)
         setProgress(np)
+        setResetFrom(nrf)
         setView(currentStage(np) ?? 0)
         setDaily(dailyOver(np) ? recordDoneInBrowser(doneInput(now, np)) : null)
         setSheetOpen(false)
@@ -257,6 +263,12 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         )}
       </div>
 
+      {mode === 'daily' && resetFrom !== null && (
+        // ✗가 아니라 중립 안내(#456 ②): 판이 바뀐 칸의 옛 시도는 세지 않는다
+        <p className="mb-2 text-center text-xs text-fg-muted" role="note" data-testid="slime-plan-reset">
+          Today’s Stage {resetFrom + 1} changed — continue from Stage {resetFrom + 1}.
+        </p>
+      )}
       {mode === 'daily' && <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((_, i) => slotName(i))} />}
 
       <SlimeProto

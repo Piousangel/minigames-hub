@@ -409,10 +409,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'breakout',
     game: 'breakout',
-    title: 'Play Breakout Online — Free Brick Breaker Game',
-    h1: 'Breakout',
+    title: 'Play Brick Breaker Online — Free Classic Arcade Game',
+    h1: 'Brick Breaker',
     metaDescription:
-      'Play Breakout (brick breaker) online for free. Bounce the ball off your paddle to smash every brick without dropping the ball. No download, works on mobile.',
+      'Play Brick Breaker online for free. Bounce the ball off your paddle to smash every brick without dropping the ball. No download, works on mobile.',
     shortDescription: 'Bounce the ball, break every brick.',
     howToPlay: [
       'Move your paddle with the mouse, your finger, or the arrow keys.',
@@ -425,7 +425,7 @@ export const gamePages: GamePage[] = [
       'Aim to punch a channel up one side so the ball bounces along the top, clearing rows on its own.',
       'Higher rows are worth more points, so prioritise digging up to them.',
       'Keep the paddle roughly under the ball and make small adjustments — big last-second swings cause misses.',
-      'When the ball speeds up, watch its angle rather than chasing its position.',
+      'On steep, fast-looking rallies, watch the ball’s angle rather than chasing its position — its speed never changes.',
     ],
     faq: [
       { q: 'Are all bricks worth the same?', a: 'No. Bricks are scored by row: the top row is worth 60 points and each row below is worth 10 less, down to 10 for the bottom row.' },
@@ -517,10 +517,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'connect-four',
     game: 'connect-four',
-    title: 'Play Connect Four Online — Free vs Computer',
-    h1: 'Connect Four',
+    title: 'Play Four in a Row Online — Free vs Computer',
+    h1: 'Four in a Row',
     metaDescription:
-      'Play Connect Four online for free against the computer. Drop discs and line up four in a row. Easy and Hard AI. No download, works on desktop and mobile.',
+      'Play Four in a Row online for free against the computer. Drop discs and line up four in a row. Easy and Hard AI. No download, works on desktop and mobile.',
     shortDescription: 'Line up four discs to win.',
     howToPlay: [
       'You drop red discs; the computer drops yellow ones.',
@@ -574,10 +574,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'simon',
     game: 'simon',
-    title: 'Play Simon Online — Free Memory Sequence Game',
-    h1: 'Simon',
+    title: 'Play Color Sequence Online — Free Memory Sequence Game',
+    h1: 'Color Sequence',
     metaDescription:
-      'Play Simon online for free — the classic light and sound memory game. Watch the sequence, repeat it, and see how long a pattern you can remember. No download, on mobile.',
+      'Play Color Sequence online for free — the classic light and sound memory game. Watch the sequence, repeat it, and see how long a pattern you can remember. No download, on mobile.',
     shortDescription: 'Repeat the growing colour sequence.',
     howToPlay: [
       'Press Start and watch the four colour pads flash a sequence with sound.',
@@ -716,10 +716,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'pong',
     game: 'pong',
-    title: 'Play Pong Online — Free Classic Paddle Game',
-    h1: 'Pong',
+    title: 'Play Paddle Ball Online — Free Classic Paddle Game',
+    h1: 'Paddle Ball',
     metaDescription:
-      'Play Pong online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI. No download, works on mobile.',
+      'Play Paddle Ball online for free against the computer. Move your paddle, rally the ball, and be first to seven points. Easy and Hard AI. No download, works on mobile.',
     shortDescription: 'Classic paddle tennis vs the computer.',
     howToPlay: [
       'Move your paddle with the mouse, your finger, or the up and down arrow keys.',
@@ -760,7 +760,7 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Work top to bottom: clear the top row, then use the row below to fix what remains.',
-      'The "chase the lights" method — press the cell below any lit light, row by row — solves most boards.',
+      'The "chase the lights" method — press the cell below any lit light, row by row — only gathers the lights into the bottom row; on its own it cleared 24.7% of our measured boards. Read the leftover bottom-row pattern, press the matching top-row cells, then chase again.',
       'Remember pressing a cell twice cancels out, so avoid undoing your own moves.',
       'Plan a few presses ahead; a single tap changes up to five lights at once.',
       'Fewer moves means a better score, so look for presses that clear the most lights.',
@@ -774,10 +774,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mastermind',
     game: 'mastermind',
-    title: 'Play Mastermind Online — Free Code Breaking Game',
-    h1: 'Mastermind',
+    title: 'Play Code Breaker Online — Free Code Breaking Game',
+    h1: 'Code Breaker',
     metaDescription:
-      'Play Mastermind online for free. Crack the hidden 4-colour code in ten guesses using black and white peg clues. A classic logic puzzle. No download, on mobile.',
+      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using black and white peg clues. A classic logic puzzle. No download, on mobile.',
     shortDescription: 'Crack the hidden colour code.',
     howToPlay: [
       'A secret code of four colours (from six, repeats allowed) is hidden.',
@@ -847,7 +847,7 @@ export const gamePages: GamePage[] = [
       'Work from the clues you are certain about outward; never guess when a deduction exists.',
     ],
     faq: [
-      { q: 'What is a Nonogram?', a: 'A logic puzzle (also called Picross or Griddlers) where number clues on each row and column tell you which cells to fill to reveal a hidden picture.' },
+      { q: 'What is a Nonogram?', a: 'A logic puzzle (also called paint by numbers) where number clues on each row and column tell you which cells to fill to reveal a hidden picture.' },
       { q: 'How do I mark empty cells?', a: 'Switch to Mark mode and tap a cell to place an X, which flags it as empty without filling it.' },
       { q: 'Does it track my time?', a: 'Yes. A timer runs while you solve, and your best time per size is saved in your browser.' },
     ],
@@ -1067,7 +1067,7 @@ export const gamePages: GamePage[] = [
       'Late game, count carefully — a single move can flip a whole row and swing the majority.',
     ],
     faq: [
-      { q: 'Is Reversi the same as Othello?', a: 'Yes. Reversi and Othello are the same disc-flipping strategy game on an 8x8 board.' },
+      { q: 'Does this use the standard disc-flipping rules?', a: 'Yes. It is the classic 8x8 game: four discs start in the centre, every move must flank and flip at least one line, and whoever owns more discs when neither side can move wins.' },
       { q: 'How do I win?', a: 'Own the most discs when neither player can make a legal move. Trapping and flipping lines is how you take the lead.' },
       { q: 'Why did my turn get skipped?', a: 'If you have no legal move that flips at least one disc, your turn is skipped automatically and play passes back to the computer.' },
     ],
@@ -1105,7 +1105,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Space Shooter Online — Free Arcade Shooter',
     h1: 'Space Shooter',
     metaDescription:
-      'Play Space Shooter online for free — a Space Invaders-style arcade game. Blast waves of descending aliens, dodge their fire, and chase a high score. No download, on mobile.',
+      'Play Space Shooter online for free — a classic fixed-screen alien shooter. Blast waves of descending aliens, dodge their fire, and chase a high score. No download, on mobile.',
     shortDescription: 'Blast the alien waves.',
     howToPlay: [
       'Move your ship with the arrow keys or by dragging with the mouse or your finger.',
@@ -1149,7 +1149,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do I score?', a: 'Every successful drop adds one to your height. The higher your tower, the better your score.' },
-      { q: 'What is a perfect drop?', a: 'Dropping a block almost exactly over the one below keeps its full width (and can even regain a little), plus a combo bonus.' },
+      { q: 'What is a perfect drop?', a: 'Dropping a block almost exactly over the one below keeps its full width (and can even regain a little), and back-to-back perfect drops show a PERFECT ×N streak tag.' },
       { q: 'What happens if I miss the tower completely?', a: "The run ends immediately — dropping a block with zero overlap on the tower below doesn't slice it, it ends the game." },
     ],
   },
@@ -1521,14 +1521,14 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Rewind is a resource, not a free undo — spent meter is never refunded, so save it for gaps you genuinely cannot read.',
       'Scrub back just far enough to reach the fork you needed, then release. Over-rewinding burns meter and distance.',
-      'Surviving without rewinding builds your clutch multiplier, so clean stretches are worth far more than scrappy ones.',
+      'Start a rewind just before a block reaches you to build your clutch multiplier; it slips back a step after four seconds without another clutch.',
       'Commit to a lane early. Late lane changes at high speed are what fill the block wall in front of you.',
       'The world speeds up with distance — start planning two rows ahead before you need to.',
     ],
     faq: [
       { q: 'How does rewinding work?', a: 'Hold Space and the entire world runs backward — obstacles retreat and your distance unwinds. Release and play resumes forward from that earlier instant, so you can take a different lane.' },
       { q: 'Does a crash end my run?', a: 'Only when the rewind meter is empty. Otherwise a safety net rewinds you automatically so you can fork to a different lane.' },
-      { q: 'What is the clutch multiplier?', a: 'It grows while you survive without rewinding and boosts your score. It resets when you scrub back.' },
+      { q: 'What is the clutch multiplier?', a: 'It rises by one, up to ×5, each time you start a rewind with a block less than about 0.4 seconds from hitting you. It multiplies the distance you score and drops a step after four seconds without another clutch.' },
     ],
   },
   {
@@ -1739,7 +1739,7 @@ export const gamePages: GamePage[] = [
       'Bank early and often. Unbanked treasure is worth nothing until it touches the surface.',
       'Before you take a tempting step down, count whether you can still afford the climb home.',
       'A greedy run that drowns scores zero for that dive. A modest run you actually surface scores real points.',
-      'Grab 60 or more in one dive for a jackpot, but only if you can make it back.',
+      'A single find worth 60 or more is a jackpot, but it only counts if you can make it back.',
     ],
     faq: [
       { q: 'What happens if I run out of air?', a: 'If you cannot move to any affordable cell below the surface, you drown and lose all the treasure you were carrying. Your banked score stays.' },
@@ -1851,7 +1851,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do beads move between the rings?', a: 'Only through the two shared crossing beads. Rotating one ring shifts those shared beads into the other ring, which is what lets you sort them.' },
-      { q: 'Is this like a Rubik style puzzle?', a: 'It shares DNA with Hungarian Rings — two interlocked loops you rotate to sort. It is pure logic, no luck.' },
+      { q: 'Is this like other twisty puzzles?', a: 'It belongs to the same family of rotation puzzles — two interlocked loops you rotate to sort. It is pure logic, no luck.' },
       { q: 'Can I undo a rotation?', a: 'Yes. Undo lets you back out of a line that is not working, though a solved-in-fewer-moves run scores best.' },
     ],
   },
@@ -2015,7 +2015,7 @@ export const gamePages: GamePage[] = [
       'Keep free cells empty when you can; each free card doubles how big a run you can move.',
       'Emptying a whole column is powerful — it lets you move even longer sequences.',
       'Get the low cards to the foundations early, but keep a few mid cards back to shuffle runs around.',
-      'Use undo freely to test a line; a solve in fewer moves scores higher.',
+      'Use undo freely to test a line; the win screen shows your moves and time, so you can chase a tighter solve.',
     ],
     faq: [
       { q: 'How is FreeCell different from Klondike solitaire?', a: 'Every card is face-up from the start and there is no stock pile — you win through planning, not luck. Four free cells let you temporarily hold cards while you rearrange the columns.' },
@@ -2339,7 +2339,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Unblock Online — Free Sliding Block Escape Puzzle',
     h1: 'Unblock',
     metaDescription:
-      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 35 levels plus a new daily puzzle. No download, no sign-up.',
+      'Play Unblock free online — slide logs, hedges and crates aside to help Bomi the bee out the garden gate. 42 levels plus a new daily puzzle. No download, no sign-up.',
     shortDescription: 'Slide the blocks, free the bee.',
     howToPlay: [
       'Drag a block along its own axis — horizontal blocks move left/right, vertical blocks move up/down.',
@@ -2358,7 +2358,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until Bomi the bee has a clear path, then slide Bomi out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
-      { q: 'How many levels are there?', a: 'There are 35 levels, each checked by a solver: 27 hand-made boards plus 8 harder ones added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
+      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling or greedy play can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
       { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
@@ -2394,10 +2394,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'mancala',
     game: 'mancala',
-    title: 'Play Mancala Online — Free Kalah Board Game vs Computer',
+    title: 'Play Mancala Online — Free Stone-Sowing Board Game vs Computer',
     h1: 'Mancala',
     metaDescription:
-      'Play Mancala (Kalah) free online — sow the stones around the board, land in your store to go again, and capture to build the biggest pile. Versus the computer at three levels or two players. No download, no sign-up.',
+      'Play Mancala free online — sow the stones around the board, land in your store to go again, and capture to build the biggest pile. Versus the computer at three levels or two players. No download, no sign-up.',
     shortDescription: 'Sow the stones, fill your store.',
     howToPlay: [
       'On your turn, pick one of your own pits and sow its stones one by one counter-clockwise.',
@@ -2422,10 +2422,10 @@ export const gamePages: GamePage[] = [
   {
     slug: 'battleship',
     game: 'battleship',
-    title: 'Play Battleship Online — Free Naval Strategy Game vs Computer',
-    h1: 'Battleship',
+    title: 'Play Sea Battle Online — Free Naval Strategy Game vs Computer',
+    h1: 'Sea Battle',
     metaDescription:
-      'Play Battleship free online — place your fleet, then fire on a 10×10 grid to hunt and sink the computer’s ships before it sinks yours. Smart hunting AI at three levels. No download, no sign-up.',
+      'Play Sea Battle free online — place your fleet, then fire on a 10×10 grid to hunt and sink the computer’s ships before it sinks yours. Smart hunting AI at three levels. No download, no sign-up.',
     shortDescription: 'Hunt and sink the enemy fleet.',
     howToPlay: [
       'Place your five ships on your grid, or tap Auto-place to set the whole fleet at once.',
@@ -2441,8 +2441,8 @@ export const gamePages: GamePage[] = [
       'Placing ships flush against the edges makes them a little harder for a probability-based opponent to find.',
     ],
     faq: [
-      { q: 'How do you win at Battleship?', a: 'Be the first to sink your opponent’s entire fleet — all five ships — by hitting every cell each ship occupies.' },
-      { q: 'How big is the fleet?', a: 'Five ships: a Carrier (5 cells), a Battleship (4), a Cruiser (3), a Submarine (3) and a Destroyer (2), placed on a 10×10 grid.' },
+      { q: 'How do you win at Sea Battle?', a: 'Be the first to sink your opponent’s entire fleet — all five ships — by hitting every cell each ship occupies.' },
+      { q: 'How big is the fleet?', a: 'Five ships: a carrier (5 cells), a battleship (4), a cruiser (3), a submarine (3) and a destroyer (2), placed on a 10×10 grid.' },
       { q: 'Does the computer play a real strategy?', a: 'Yes. On Normal and Hard it hunts with a parity pattern and, once it lands a hit, targets the surrounding cells and follows the ship’s line until it sinks — it does not fire at random.' },
       { q: 'Do I have to place my own ships?', a: 'Only if you want to. Tap Auto-place to drop the whole fleet legally in one go, or place and rotate each ship yourself.' },
     ],
@@ -2712,7 +2712,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do you play Prismbox?', a: 'Fire a beam of light from any edge port (click, tap, or arrow keys + Enter) and use how it exits — hit, pass-through, reflection, or refraction — to deduce where the hidden atoms are.' },
-      { q: 'What is this game based on?', a: 'Prismbox is inspired by the classic deduction game Black Box, reimagined with a light-beam theme and daily seeded puzzles.' },
+      { q: 'What is this game based on?', a: 'Prismbox follows the classic hidden-atom deduction format, reimagined with a light-beam theme and daily seeded puzzles.' },
       { q: 'What does a refracted beam mean?', a: 'A refraction means your beam bent around an atom without directly hitting it — the atom sits next to the bend point, not on the straight path.' },
     ],
   },
@@ -3278,6 +3278,7 @@ export const gamePages: GamePage[] = [
       'A garden is fenced when the patch Mallang is in holds every flower and no burr. The dots under the title count your turns: each garden can be done in its fewest number of turns, with two spare turns after that.',
       'Undo takes back one step at a time and Restart starts the garden over. If you run out of turns, the board shows the red path a burr still uses to reach Mallang and the red dashed side that would have closed it.',
       'Solve a garden to open the next one. Your progress and your best turn count for each garden stay in this browser, and the garden list lets you replay any garden you have opened.',
+      'Press Today, next to the garden bars, for the Daily garden: one new garden every day at midnight UTC, the same board for everyone, with two or three flowers set far apart. Solving it on consecutive days builds a day streak, and you can replay it to match the fewest turns.',
     ],
     strategy: [
       'Plan the last fence first. Find the gap that finally separates the flowers from the burrs, then work out which tile Mallang must stand on to build it and whether that tile will still be reachable.',
@@ -3291,6 +3292,7 @@ export const gamePages: GamePage[] = [
       { q: 'How many gardens are there?', a: 'There are 12 gardens, played in order from easiest to hardest. Gardens 1 to 6 can be solved in 3 turns and gardens 7 to 12 in 4 turns. Every garden allows two extra turns beyond its fewest.' },
       { q: 'Is every garden actually solvable?', a: 'Yes. Every garden was checked by a solver that tries every possible sequence of hops and fences, and the fewest number of turns shown in the game is the number that solver found.' },
       { q: 'Is my progress saved?', a: 'Yes, in your browser only. The next garden you have opened and your best turn count for each garden are kept on this device, with no account needed. Clearing your browser data resets them.' },
+      { q: 'Is there a daily Fence Garden puzzle?', a: 'Yes. Every day there is one Daily garden — the same board for everyone, picked by date from 364 solver-checked gardens. Solve it on consecutive days to build a streak; it changes at midnight UTC.' },
       { q: 'How is it different from other enclosure puzzles?', a: 'In most fence puzzles you can place a wall anywhere. Here a fence can only go right beside Mallang, and it also blocks Mallang’s own hops, so the answer is an order of moves, not just a set of walls.' },
     ],
   },

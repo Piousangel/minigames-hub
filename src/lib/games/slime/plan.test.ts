@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { encodeLine } from './canon'
-import { parseProgress, slimeDayKey, slimeSubmitBody, type DailyProgress } from './daily'
+import { currentStage, dailyTotal, parseProgress, planResetSlot, progressShareText, slimeDayKey, slimeSubmitBody, stageState, type DailyProgress } from './daily'
 import { CUTOVER_END, CUTOVER_START, CUTOVER_SWAPS, LEGACY_V2_PLAN, PLAN_SIZE, planIds, planWith, type Cutover } from './plan'
 import { SLIME_STAGES, STAGE_HINTS, T1_SPIKE } from './stages'
 import { dist, processStroke } from './strokePipeline'
@@ -180,6 +180,65 @@ describe('저장값 칸 해석(#382 리뷰 ① 권장): 옛 탭이 교체일에 
     const NEW_TAB = JSON.stringify([[{ ...win, sid: 'g-slide' }], [{ ...win, sid: 'c-meadow' }], [{ ...win, sid: 'g-wall' }], [{ ...fell, sid: 'fake-4' }]])
     expect(parseProgress(NEW_TAB, PLAN_SIZE, ids('2026-12-14'))[3]).toEqual([{ ...fell, sid: 'fake-4' }])
     expect(parseProgress(NEW_TAB, PLAN_SIZE, ids('2026-12-13'))[3]).toEqual([])
+  })
+})
+
+describe('교체 칸 시도를 버리면 그 뒤 칸도 비운다(#456 ②③ — 불변식: 열린 칸 앞은 모두 통과)', () => {
+  // 4단계 칸(3)만 바꾼 가짜 표: 5·6단계 칸(4·5)은 기존 판이라 sid 없는 옛 시도도 '같은 판'으로 읽힌다
+  const t: Cutover[] = [{ start: '2026-12-14', end: null, swaps: [{ slot: 3, stage: FAKE4 }] }]
+  const DAY = '2026-12-14'
+  const ids = (d: string) => planWith(d, SLIME_STAGES, t).map((s) => s.id)
+  const dayPlan = (d: string) => planWith(d, SLIME_STAGES, t)
+  const winAt = (i: number) => ({ outcome: 'nest' as const, stars: 3, score: 300 + i, hint: false, line: hintLine(SLIME_STAGES[i]) })
+  const fellAt = (i: number) => ({ outcome: 'fell' as const, stars: 0, score: 0, hint: false, line: hintLine(SLIME_STAGES[i]) })
+  // 옛 번들(sid 없음)이 교체일에 기존 판으로 1~5단계를 다 해 둔 값: 4단계(s-wall-b)는 3번 실패로 지나가고, 5단계(s-bounce)를 깼다
+  const OLD_TAB = JSON.stringify([[winAt(0)], [winAt(1)], [winAt(2)], [fellAt(3), fellAt(3), fellAt(3)], [winAt(4)], []])
+  const BASE_TOTAL = 300 + 301 + 302
+
+  it('가운데 칸(4단계)이 비면 뒤 칸(5·6단계)도 빈다 — 잠긴 칸에 시도가 남지 않는다', () => {
+    const p = parseProgress(OLD_TAB, PLAN_SIZE, ids(DAY))
+    expect(p.slice(0, 3)).toEqual([[winAt(0)], [winAt(1)], [winAt(2)]])
+    expect(p.slice(3)).toEqual([[], [], []])
+    expect(currentStage(p)).toBe(3)
+    for (let i = 0; i < PLAN_SIZE; i++) if (stageState(p, i) === 'locked') expect(p[i], `칸 ${i}`).toEqual([])
+    expect(planResetSlot(OLD_TAB, PLAN_SIZE, ids(DAY))).toBe(3)
+  })
+  it('합계·공유 문구에 잠긴 칸 점수가 안 들어간다', () => {
+    const p = parseProgress(OLD_TAB, PLAN_SIZE, ids(DAY))
+    expect(dailyTotal(p)).toBe(BASE_TOTAL)
+    const share = progressShareText(DAY, p)
+    expect(share).toContain(`3/6 stages · ${BASE_TOTAL} pts`)
+    expect(share.split('\n')[1]).toBe('🌟🌟🌟⬜⬜⬜')
+  })
+  it('제출 본문은 열린 칸 앞까지만 싣고, 서버(가짜 표 판)가 locked 없이 받는다', () => {
+    const p = parseProgress(OLD_TAB, PLAN_SIZE, ids(DAY))
+    const body = slimeSubmitBody(DAY, p, 'n', 'v', ids(DAY))!
+    expect(body.ids).toEqual(['g-slide', 'c-meadow', 'g-wall'])
+    expect(body.stages).toHaveLength(3)
+    const plan = planForSubmit(3, DAY, body.ids, body.stages, dayPlan)
+    expect(plan.ok).toBe(true)
+    if (!plan.ok) return
+    const r = verifyDay(DAY, body.stages, plan.plan)
+    expect(r).toMatchObject({ ok: true, cleared: 3 })
+  })
+  it('교체 칸 뒤가 이미 비어 있으면(가운데 칸만 빔) 앞 칸 그대로, 비움 표시는 그 칸', () => {
+    const MID = JSON.stringify([[winAt(0)], [winAt(1)], [winAt(2)], [fellAt(3)], [], []])
+    const p = parseProgress(MID, PLAN_SIZE, ids(DAY))
+    expect(p).toEqual([[winAt(0)], [winAt(1)], [winAt(2)], [], [], []])
+    expect(planResetSlot(MID, PLAN_SIZE, ids(DAY))).toBe(3)
+    expect(dailyTotal(p)).toBe(BASE_TOTAL)
+    expect(slimeSubmitBody(DAY, p, 'n', 'v', ids(DAY))!.stages).toHaveLength(3)
+  })
+  it('버린 시도가 없으면 아무것도 비우지 않는다 — 교체 전날·판 id 없음·지금 실제 표(CUTOVER_SWAPS 빔)', () => {
+    expect(planResetSlot(OLD_TAB, PLAN_SIZE, ids('2026-12-13'))).toBeNull()
+    expect(planResetSlot(OLD_TAB, PLAN_SIZE)).toBeNull()
+    expect(planResetSlot(OLD_TAB, PLAN_SIZE, planIds(DAY))).toBeNull()
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(DAY))).toEqual(parseProgress(OLD_TAB, PLAN_SIZE))
+    expect(parseProgress(OLD_TAB, PLAN_SIZE, planIds(DAY))[4]).toEqual([winAt(4)])
+    // 잠긴 칸에 시도가 있는 저장값이라도(교체와 무관) 지금처럼 읽는다 — 이 PR은 교체로 버린 경우만 정리한다
+    const odd = JSON.stringify([[fellAt(0)], [winAt(1)], [], [], [], []])
+    expect(parseProgress(odd, PLAN_SIZE, planIds(DAY))).toEqual(parseProgress(odd, PLAN_SIZE))
+    expect(planResetSlot(null, PLAN_SIZE, ids(DAY))).toBeNull()
   })
 })
 

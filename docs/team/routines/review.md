@@ -11,17 +11,17 @@ CLAUDE.md · docs/team/SHIFT.md(4장 위험 비례 리뷰) · 대상 PR과 연�
 3. diff: `gh pr diff <p> | head -n 400`(길면 파일별로). 카드 수락 기준과 하나씩 대조.
 4. 등급(SHIFT 4장):
    - 문서: 가벼운 리뷰 1회.
-   - 제품: 독립 리뷰 1회 — 이 루틴이 그 1회다. 필요하면 `.claude/agents/reviewer`에 브리프 ≤2k로 두 번째 눈(동시 ≤2).
-   - `high-risk` 라벨: 팀 내부 2중 리뷰(D-1124-02) + 재현. ① 이 루틴의 리뷰 ② 작성 세션과 다른 `reviewer` 서브에이전트(Agent 도구로 띄움, 브리프 ≤2k, 관점을 다르게: 데이터·되돌리기 / 화면·성능 등). 이 루틴이 각각 `gh pr comment`로 남기고(첫 줄에 관점 표식, 둘째 줄에 리뷰한 head SHA), 둘 다 `머지 가능` + CI 초록이면 이 루틴이 `gh pr edit <p> --add-label team-2review` 후 6번 `gh pr merge <p> --squash --delete-branch --match-head-commit <리뷰한 SHA>`로 머지한다. 한쪽이라도 `고친 뒤 머지`·`막음`이면 라벨 없이 8번. 리뷰 뒤 새 커밋이 오면 라벨을 떼고 다시 리뷰한다. 이 루틴이 작성한 PR(작성자 세션=리뷰 세션)에는 붙이지 않고 `blocked` + 결정 요청. 작업 루틴은 `owner-ok`·`team-2review`를 붙이지 않는다. 오너가 `owner-ok`를 붙인 PR도 머지 가능. `deploy*.yml`·`wrangler.jsonc`·`db/`·`migrations/`·`schema.sql` 변경 PR도 이 루틴이 머지한다(D-1125-01): ② 리뷰 관점 중 하나는 '운영 데이터·되돌리기', 마이그레이션은 추가 전용·멱등, PR 본문에 되돌리는 SQL·명령이 없으면 `고친 뒤 머지`. 머지 후 배포 Actions 로그와 라이브를 확인하고 실패면 즉시 되돌림 PR. 이 루틴이 직접 하지 않는 것: 운영 D1 쓰기 실행·배포 설정·시크릿 설정·외부 게시·AdSense 재심사·결제는 PR이 있어도 이 루틴이 실행하지 않는다(SHIFT 9장).
+   - 제품: 독립 리뷰 1회 — 이 루틴이 그 1회다. 리뷰 뒤 새 커밋이 오면 `<리뷰 SHA>..<새 head>` 변경분을 다시 본다(문서·장부만이면 한 줄 확인). 필요하면 `.claude/agents/reviewer`에 브리프 ≤2k로 두 번째 눈(동시 ≤2).
+   - `high-risk` 라벨: 팀 내부 2중 리뷰(D-1124-02) + 재현. ① 이 루틴의 리뷰 ② 작성 세션과 다른 `reviewer` 서브에이전트(Agent 도구로 띄움, 브리프 ≤2k, 관점을 다르게: 데이터·되돌리기 / 화면·성능 등). 이 루틴이 각각 `gh pr comment`로 남기고(첫 줄에 관점 표식, 둘째 줄에 리뷰한 head SHA), 둘 다 `머지 가능` + CI 초록이면 이 루틴이 `gh pr edit <p> --add-label team-2review` 후 6번 `gh pr merge <p> --squash --delete-branch --match-head-commit <리뷰한 SHA>`로 머지한다. 한쪽이라도 `고친 뒤 머지`·`막음`이면 라벨 없이 8번. 리뷰 뒤 새 커밋이 오면(D-1204-06) 커밋한 쪽이 라벨을 떼야 한다 — 남아 있으면 이 루틴이 떼고, ①·② **둘 다** `<리뷰 SHA>..<새 head>` 변경분을 다시 본다(코멘트 둘째 줄 SHA = 새 head, 머지는 `--match-head-commit <그 SHA>`). 이 루틴이 작성한 PR(작성자 세션=리뷰 세션)에는 붙이지 않고 `blocked` + 결정 요청. `team-2review`는 이 루틴만 붙인다 — 작업 루틴·메인 세션·작성 세션은 붙이지 않고, `owner-ok`는 오너만. 오너가 `owner-ok`를 붙인 PR도 머지 가능. `deploy*.yml`·`wrangler.jsonc`·`db/`·`migrations/`·`schema.sql` 변경 PR도 이 루틴이 머지한다(D-1125-01): ② 리뷰 관점 중 하나는 '운영 데이터·되돌리기', 마이그레이션은 추가 전용·멱등, PR 본문에 되돌리는 SQL·명령이 없으면 `고친 뒤 머지`. 머지 후 배포 Actions 로그와 라이브를 확인하고 실패면 즉시 되돌림 PR. 이 루틴이 직접 하지 않는 것: 운영 D1 쓰기 실행·배포 설정·시크릿 설정·외부 게시·AdSense 재심사·결제는 PR이 있어도 이 루틴이 실행하지 않는다(SHIFT 9장).
 4-1. 출시 브리프(D-1202-07, [LAUNCH-BRIEF](../../marketing/LAUNCH-BRIEF.md)): 신규 slug·데일리·새 모드 출시 PR은 본문에 `출시 브리프: <경로> (확정)`이 없으면 `고친 뒤 머지`(직접 고치지 않는다 — 회의가 필요). 링크·확정 표시만 보고 홍보 내용은 판단하지 않는다. 큐 PR(`docs/marketing/queue/`)은 오너 게시 승인 대상이라 머지하지 않는다.
 5. 리뷰 코멘트(`gh pr comment`): 놓침 / 부족 / 과함 + 판정 `머지 가능` | `고친 뒤 머지` | `막음`.
 6. `머지 가능` + CI 초록 + 겹침 경고 없음 → `gh pr merge <p> --squash --delete-branch`(관리자 우회 금지). 카드는 `Closes`로 닫힌다.
 7. 머지 뒤: `gh run list --workflow deploy.yml --limit 1` 성공 확인 → 라이브 URL 200(프록시 403이면 그렇게 적는다).
-8. `고친 뒤 머지`인데 지적이 작으면(main 충돌, 오타·문구, 사실 1~3곳, 테스트·검사 몇 줄) **이 루틴이 그 브랜치에서 직접 고치고** CI 초록이면 같은 run에서 머지한다(코멘트에 고친 것 나열, high-risk는 고친 뒤 ② 리뷰 다시). 지적이 클 때만 아래로 — 지적을 카드 코멘트로 → `gh issue edit <n> --remove-assignee @me --remove-label review --add-label ready`, PR은 `gh pr ready <p> --undo`(draft로, 다음 작업 루틴이 이어받음).
+8. `고친 뒤 머지`인데 지적이 작으면(main 충돌, 오타·문구, 사실 1~3곳, 테스트·검사 몇 줄) **이 루틴이 그 브랜치에서 직접 고치고** CI 초록이면 같은 run에서 머지한다(코멘트에 고친 것 나열, high-risk는 고친 뒤 ①·② 둘 다 변경분 다시). 카드가 `review`일 때만 이 루틴이 커밋 주체다(SHIFT 1장): 첫 커밋 전 PR 코멘트 `🔒 잠금 <이름표> base <sha7> ~HH:MM`(최대 90분, 다시 달면 연장), 끝나면 `🔓 해제 head <sha7>`, 살아 있는 남의 잠금이 있으면 커밋하지 않는다. 푸시 직전 `git ls-remote origin refs/heads/<브랜치>`가 base와 다르면 rebase·force 없이 멈추고 PR 코멘트. 지적이 클 때만 아래로 — 지적을 카드 코멘트로 → `gh issue edit <n> --remove-assignee @me --remove-label review --add-label ready`, PR은 `gh pr ready <p> --undo`(draft로, 다음 작업 루틴이 이어받음).
 
 ## 규칙
 - 리뷰가 보고한 버그는 재현된 것만 고치라고 한다. 미재현은 '미재현'.
-- 코드를 직접 고치지 않는다(작성자≠검토자). 사소한 오타도 지적으로.
+- 8번 범위 밖의 코드는 직접 고치지 않는다(작성자≠검토자) — 지적으로 남긴다.
 - 긴 출력은 `| tail -n 80`. 금지: SHIFT 9장.
 - 되돌림·핫픽스가 필요하면 revert PR을 만들고 20시 요약에 집계되도록 `revert` 단어를 제목에.
 

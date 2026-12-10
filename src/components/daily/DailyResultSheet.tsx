@@ -25,8 +25,26 @@ const HISTORY_MARK = '__dailySheet'
 
 type ShareState = 'idle' | 'busy' | 'shared' | 'copied' | 'failed'
 
+/**
+ * 정원 3칸 밖 게임의 전용 문구(opt-in, #422 B1 · D-1209-06 ②(a)). 넘기면 정원 3칸·'n of 3 bloomed'·'Today's garden n/3' 대신 이 문구를 쓰고,
+ * 터치 기기 공유 카드 PNG(정원 3칸 그림)는 만들지 않는다(문구만 공유). 넘기지 않으면 시트는 예전 그대로.
+ */
+export type SheetOwn = {
+  kicker: string
+  titleLead: string
+  titleTail: string
+  /** 정원 3칸 줄 자리에 쓰는 한 줄. */
+  meta: string
+  /** 공유 카드 미리보기 둘째 줄. */
+  shareLine: string
+  /** 공유 글 꼬리(뒤에 ` · No. <오늘 호>`가 붙는다). */
+  shareTail: string
+  shareLabel: string
+}
+
 /** 시트 문구(테스트가 같은 함수를 본다). */
-export function sheetCopy(g: Garden, gameTitle: string) {
+export function sheetCopy(g: Garden, gameTitle: string, own?: SheetOwn) {
+  if (own) return { kicker: own.kicker, full: false, titleLead: own.titleLead, titleTail: own.titleTail, meta: own.meta, shareLine: own.shareLine }
   const n = bloomedCount(g)
   return {
     kicker: `${gameTitle} · Bloomed`, // 호수(No. N)는 공유 카드에만(계획서 0장: 마스트헤드·공유 카드 2곳)
@@ -39,8 +57,9 @@ export function sheetCopy(g: Garden, gameTitle: string) {
 }
 
 /** 공유 문구(링크 제외): 게임의 원래 결과 문구 + 오늘 호·정원. 개인 정보 없음. */
-export function sheetShareText(gameText: string, g: Garden, edition: Edition): string {
-  return [gameText.trim(), `Today's garden ${bloomedCount(g)}/3 · No. ${edition.no}`].filter(Boolean).join('\n')
+export function sheetShareText(gameText: string, g: Garden, edition: Edition, own?: SheetOwn): string {
+  const tail = own ? own.shareTail : `Today's garden ${bloomedCount(g)}/3`
+  return [gameText.trim(), `${tail} · No. ${edition.no}`].filter(Boolean).join('\n')
 }
 
 function readNow(): { edition: Edition; garden: Garden } {
@@ -71,6 +90,7 @@ export function DailyResultSheet({
   shareText,
   closeLabel = 'Back to game',
   leaderboard = false,
+  own,
   children,
 }: {
   open: boolean
@@ -83,6 +103,8 @@ export function DailyResultSheet({
   closeLabel?: string
   /** 페이지 아래 리더보드(#leaderboard)로 가는 링크(옛 오버레이의 'See this week's leaderboard'). */
   leaderboard?: boolean
+  /** 정원 3칸 밖 게임의 전용 문구(opt-in). 없으면 공용 정원 문구. */
+  own?: SheetOwn
   children?: ReactNode
 }) {
   const [mounted, setMounted] = useState(false)
@@ -126,6 +148,7 @@ export function DailyResultSheet({
   // 터치 기기 + Web Share: 공유 카드 PNG를 미리 만들어 둔다(정원 칸이 바뀌면 다시)
   useEffect(() => {
     card.current = null
+    if (own) return // 전용 문구 게임: 정원 3칸 카드 그림 없이 문구만 공유
     if (!open || !now || typeof navigator.share !== 'function' || !window.matchMedia?.('(pointer: coarse)').matches) return
     let alive = true
     const { edition, garden } = now
@@ -149,13 +172,13 @@ export function DailyResultSheet({
     return () => {
       alive = false
     }
-  }, [open, now, gameTitle])
+  }, [open, now, gameTitle, own])
 
   if (!open || !mounted) return null
 
   const { edition, garden } = now ?? readNow()
-  const copy = sheetCopy(garden, gameTitle)
-  const text = sheetShareText(shareText, garden, edition)
+  const copy = sheetCopy(garden, gameTitle, own)
+  const text = sheetShareText(shareText, garden, edition, own)
   const url = tagShareUrl(`${siteConfig.url}/${slug}`, 'native') // 예전 시스템 공유와 같은 URL(?ref=share-native)
 
   const onShare = async () => {
@@ -230,6 +253,11 @@ export function DailyResultSheet({
           {copy.titleLead} <em className="font-display-italic italic">{copy.titleTail}</em>
         </h2>
 
+        {own ? (
+          <p className="mt-3 flex h-10 items-center text-[13px] leading-[18px] font-medium text-garden-ink-soft" data-testid="sheet-blocks">
+            {own.meta}
+          </p>
+        ) : (
         <div className="mt-3 flex h-10 items-center" role="img" aria-label={`Today's garden: ${copy.meta}`} data-testid="sheet-garden">
           {flowers.map((b, i) => (
             <Fragment key={i}>
@@ -250,6 +278,7 @@ export function DailyResultSheet({
           ))}
           <span className="ml-3 text-[13px] leading-[18px] font-medium text-garden-ink-soft">{copy.meta}</span>
         </div>
+        )}
 
         <dl className="mt-3 grid grid-cols-3 border-t border-b border-t-garden-ink border-b-[#c4a27c]" data-testid="sheet-stats">
           <div className="flex min-w-0 flex-col-reverse py-3">
@@ -293,7 +322,7 @@ export function DailyResultSheet({
           className="garden-jelly mt-4 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border-[3px] border-garden-ink bg-garden-sun text-[17px] leading-none font-bold text-garden-ink shadow-garden-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-garden-cream"
         >
           <ShareGlyph />
-          {share === 'busy' ? 'Making your card…' : 'Share today’s garden'}
+          {own ? own.shareLabel : share === 'busy' ? 'Making your card…' : 'Share today’s garden'}
         </button>
         <p id={`${titleId}-share`} aria-live="polite" className="min-h-4 pt-1 text-center text-[12px] leading-4 text-garden-ink-soft">
           {share === 'copied' ? 'Copied — paste it anywhere.' : share === 'failed' ? 'Copy was blocked — pick an app below.' : share === 'shared' ? 'Shared. See you tomorrow!' : ''}
