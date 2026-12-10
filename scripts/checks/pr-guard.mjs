@@ -2,11 +2,12 @@
 // PR 가드(운영안 v2, docs/team/SHIFT.md 4장·5장) — .github/workflows/pr-guard.yml이 부른다.
 //   node scripts/checks/pr-guard.mjs high-risk <PR번호>  → 고위험 경로면 `high-risk` 라벨을 붙이고,
 //        `high-risk`인데 `owner-ok`·`team-2review` 라벨도 승인 리뷰 2개도 없으면 exit 1(머지 차단 표시. 필수 체크 지정은 오너 몫)
-//   node scripts/checks/pr-guard.mjs overlap <PR번호>    → 다른 열린 PR과 같은 파일을 바꾸면 경고 코멘트(exit 0)
+//   node scripts/checks/pr-guard.mjs overlap <PR번호>    → 다른 열린 PR과 같은 파일을 바꾸면 체크 요약(job summary)에 적는다(exit 0, 코멘트 없음)
 // 판정 로직은 순수 함수(classifyHighRisk·gateDecision·findOverlaps)로 두고 테스트한다. gh CLI와 GH_TOKEN·GITHUB_REPOSITORY가 필요하다.
 // 같은 파일이 minigames-hub·sandlab 두 저장소에 있다(규칙은 두 저장소의 경로 합집합).
 
 import { execFileSync } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,6 +15,7 @@ export const HIGH_RISK_LABEL = 'high-risk'
 export const OWNER_OK_LABEL = 'owner-ok'
 /** 팀 내부 2중 리뷰(D-1124-02): 리뷰 루틴이 서로 다른 리뷰 2회를 PR 코멘트로 남긴 뒤 붙인다. owner-ok와 같은 효력. */
 export const TEAM_2REVIEW_LABEL = 'team-2review'
+/** 예전 overlap 경고 코멘트 표식. 지금은 코멘트를 달지 않고, 이 표식이 있는 옛 코멘트는 지운다. */
 export const OVERLAP_MARKER = '<!-- pr-guard:overlap -->'
 
 /** 경로만 보고 고위험인 것. [정규식, 이유] */
@@ -25,7 +27,7 @@ const PATH_RULES = [
   [/^(db\/|migrations\/)/, 'D1 schema·migrations'],
   [/^schema\.sql$/, 'D1 schema'],
   [/^scripts\/checks\/pr-guard\.mjs$/, 'PR 가드 판정 로직(머지 관문 자체)'],
-  [/^\.github\/workflows\/pr-guard\.ya?ml$/, 'PR 가드 워크플로(머지 관문 자체)'],
+  [/^\.github\/workflows\/pr-guard[^/]*\.ya?ml$/, 'PR 가드 워크플로(머지 관문 자체)'],
 ]
 
 const TEST_RE = /(\.test\.|\.spec\.|^e2e\/|__tests__\/)/
@@ -94,10 +96,11 @@ export function findOverlaps(mine, others, { excludeDocs = true } = {}) {
     .sort((a, b) => a.number - b.number)
 }
 
-export function overlapComment(overlaps) {
-  if (!overlaps.length) return `${OVERLAP_MARKER}\n✓ 지금은 다른 열린 PR과 같은 코드 파일을 바꾸지 않는다(문서 제외).`
+/** 체크 요약(GITHUB_STEP_SUMMARY)용 정보 표기. 겹침은 실패도 경고도 아니다 — 같은 정보를 체크 상세에만 남긴다. */
+export function overlapSummary(overlaps) {
+  if (!overlaps.length) return '### overlap\n지금은 다른 열린 PR과 같은 코드 파일을 바꾸지 않는다(문서 제외).'
   const lines = overlaps.map((o) => `- #${o.number} ${o.title}: ${o.files.map((f) => `\`${f}\``).join(', ')}`)
-  return `${OVERLAP_MARKER}\n⚠️ **열린 PR과 같은 파일을 바꾼다**(문서 제외) — 이어받거나, 먼저 머지될 PR을 기다리거나, 다른 카드를 고른다(SHIFT 5장).\n${lines.join('\n')}`
+  return `### overlap\n참고: 열린 PR ${overlaps.length}개와 같은 코드 파일을 바꾼다(문서 제외) — 이어받거나, 먼저 머지될 PR을 기다리거나, 다른 카드를 고른다(SHIFT 5장).\n${lines.join('\n')}`
 }
 
 // ---------------------------------------------------------------- gh 호출(Actions)
@@ -144,17 +147,21 @@ function cmdOverlap(n) {
     .filter((p) => p.number !== n)
     .map((p) => ({ ...p, files: gh(['pr', 'view', String(p.number), '-R', repo(), '--json', 'files']).files.map((f) => f.path) }))
   const overlaps = findOverlaps(mine, others)
-  const body = overlapComment(overlaps)
-  console.log(body)
-  const comments = gh(['api', '--paginate', `repos/${repo()}/issues/${n}/comments`, '--jq', '.[] | {id, body} | @json'], { json: false })
+  const summary = overlapSummary(overlaps)
+  console.log(summary)
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
+  // 이 가드가 예전에 단 ⚠️ 경고 코멘트(봇 작성 + 표식)가 남아 있으면 지운다(정보는 체크 요약으로 옮겼다). 동시 실행이 먼저 지웠으면(404) 넘어간다.
+  const comments = gh(['api', '--paginate', `repos/${repo()}/issues/${n}/comments`, '--jq', '.[] | {id, body, user: .user.login} | @json'], { json: false })
     .split('\n').filter(Boolean).map((l) => JSON.parse(l))
-  const prev = comments.find((c) => c.body.includes(OVERLAP_MARKER))
-  if (prev) {
-    if (prev.body !== body) gh(['api', '-X', 'PATCH', `repos/${repo()}/issues/comments/${prev.id}`, '-f', `body=${body}`])
-  } else if (overlaps.length) {
-    gh(['api', '-X', 'POST', `repos/${repo()}/issues/${n}/comments`, '-f', `body=${body}`])
+  for (const c of comments.filter((c) => c.user === 'github-actions[bot]' && c.body.includes(OVERLAP_MARKER))) {
+    try {
+      gh(['api', '-X', 'DELETE', `repos/${repo()}/issues/comments/${c.id}`], { json: false })
+      console.log(`예전 overlap 코멘트 ${c.id}를 지웠다`)
+    } catch (e) {
+      if (!/HTTP 404|Not Found/.test(`${e.stderr ?? ''}${e.message ?? ''}`)) throw e
+    }
   }
-  if (overlaps.length) console.log(`::warning::열린 PR ${overlaps.map((o) => `#${o.number}`).join(' ')}과 같은 파일을 바꾼다`)
+  if (overlaps.length) console.log(`::notice title=pr-guard overlap::열린 PR ${overlaps.map((o) => `#${o.number}`).join(' ')}과 같은 파일을 바꾼다(정보, 체크 요약 참고)`)
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)

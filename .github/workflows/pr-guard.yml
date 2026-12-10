@@ -1,7 +1,10 @@
 # PR 가드(운영안 v2, docs/team/SHIFT.md 4장·5장). 판정 로직은 scripts/checks/pr-guard.mjs(테스트: scripts/checks/checks.test.mjs).
 # - high-risk: 고위험 경로(저장 형식·D1·wrangler·slug/레벨 id·.claude·hooks·deploy.yml)면 `high-risk` 라벨을 붙이고,
 #   `owner-ok` 라벨 또는 승인 리뷰 2개가 없으면 실패한다. 지금은 표시만 — main 필수 체크 지정은 오너 몫.
-# - overlap: 다른 열린 PR과 같은 코드 파일을 바꾸면 경고 코멘트 1개(갱신). 실패시키지 않는다. 문서(*.md·docs/·decisions/)는 제외.
+# - overlap은 pr-guard-overlap.yml로 분리했다(라벨·리뷰 이벤트에서 job `if:`로 건너뛰면 체크 목록에 '건너뜀'이 남아서).
+# 동시 실행: workflow 단위 concurrency, cancel-in-progress: false — 이벤트가 몰려도 앞 실행을 취소하지 않고 차례로 돈다
+#   (취소하면 체크 목록에 '취소됨'이 남는다). 각 실행은 그때의 라벨·리뷰를 API로 다시 읽으므로 마지막 실행이 최신 판정이다.
+#   job 단위가 아니라 workflow 단위로 거는 이유: 대기 중에 밀려난 실행이 job 체크런을 남기지 않게(job 단위면 '취소됨' job이 남는다).
 # GITHUB_TOKEN으로 붙인 라벨은 새 워크플로를 깨우지 않는다(무한 반복 없음). 오너가 owner-ok를 붙이면 labeled로 다시 돈다.
 name: pr-guard
 on:
@@ -10,6 +13,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   pull_request_review:
     types: [submitted, dismissed]
+concurrency:
+  group: pr-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 permissions:
   contents: read
   pull-requests: write
@@ -19,31 +25,11 @@ jobs:
     name: high-risk
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency:
-      group: pr-guard-hr-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node scripts/checks/pr-guard.mjs high-risk ${{ github.event.pull_request.number }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  overlap:
-    name: overlap
-    if: github.event_name == 'pull_request' && github.event.action != 'labeled' && github.event.action != 'unlabeled'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    concurrency:
-      group: pr-guard-ov-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node scripts/checks/pr-guard.mjs overlap ${{ github.event.pull_request.number }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
