@@ -5,16 +5,19 @@
 name: check-live
 on:
   schedule:
-    # GitHub 예약 실행은 몇 시간 늦을 수 있다(샌드랩 실측 5~8시간). 07:23 KST + 백업 11:23 KST — 둘 다 같은 KST 날짜 안에 든다.
-    # 날짜로 세므로 백업 cron은 완화가 아니다(D-1206-02).
+    # GitHub 예약 실행은 몇 시간 늦을 수 있다(샌드랩 실측 5~8시간, 허브 실측 8h27m·12h44m). 07:23 KST + 백업 11:23 KST + 00:23 KST(D-1210-08 ②, #612).
+    # 11:23 백업이 12시간+ 밀리면 다음 KST 날짜로 넘어간다(12-09 백업 run = KST 12-10 00:07) → 그날 첫머리 00:23 예약을 더해 날마다 run이 서게 한다.
+    # 날짜로 세므로 백업 cron은 완화가 아니다(D-1206-02). 판정 코드(live.mjs liveStreak)는 그대로, 수동 실행은 계속 세지 않는다.
     - cron: '23 22 * * *'
     - cron: '23 2 * * *'
+    - cron: '23 15 * * *'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
+# 그룹당 대기 run은 1개만 남고 앞 대기 run은 취소된다 — 취소는 그날 '전부 success'를 깬다(live.mjs liveStreak). 예약(cron)마다 그룹을 나눈다(D-1210-08 ②).
 concurrency:
-  group: check-live
+  group: check-live-${{ github.event.schedule || 'manual' }}
   cancel-in-progress: false
 jobs:
   check-live:
