@@ -117,6 +117,18 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
     expect(out).not.toContain(TOKEN)
   })
 
+  it('#550 꽃담 첫 주 절: 감시 퍼널 다음·존 트래픽 앞, T 미기입이면 머리 + 측정 없음 1줄(새 AE 조회 0)', () => {
+    const { status, out } = run('ok')
+    expect(status).toBe(0)
+    const head = '## 꽃담 첫 주 측정표·E3 (#550'
+    const at = out.indexOf(head)
+    expect(at).toBeGreaterThan(out.indexOf('### 감시 게임 vid 퍼널'))
+    expect(at).toBeLessThan(out.indexOf('존 트래픽 quickminigames.site'))
+    const sec = out.slice(at, out.indexOf('존 트래픽 quickminigames.site')).trim().split('\n').filter(Boolean)
+    expect(sec).toHaveLength(2)
+    expect(sec[1]).toMatch(/^측정 없음\(계측 미배포 — T 미기입/)
+  })
+
   it('기존 출력 불변: 연결을 지운 스크립트의 출력 + 순위 절 = 연결한 스크립트의 출력', () => {
     const base = run('ok', writeUnwired())
     expect(base.status).toBe(0)
