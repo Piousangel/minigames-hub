@@ -324,7 +324,7 @@ export function judge(f, today) {
       `ci.yml 게이트 ${f.ciGates ? f.ciGates.join('') || '없음' : 'check:thin 줄 없음'}${gatedAll ? '' : ' (①②③④ 전부 필요)'}`,
       f.thin ? `check:thin ${f.thin.unmet.length ? `미달 ${f.thin.unmet.join(', ')}` : '①②③④ 충족'}${f.thin.failures ? ` · FAIL ${f.thin.failures}` : ''}` : `check:thin 못 돌림(${f.thinError ?? 'out/ 없음'})`,
       `LIMITS 대조 ${f.limitsTest}`,
-      s ? `전부 게이트 ${f.gatedSince ? f.gatedSince.slice(0, 10) : '전'} 이후 머지 CI 연속 초록 ${s.streak}/${R.ciGreenStreak}${s.prs.length ? ` (${s.prs.join(' ')})` : ''}` : `CI 연속 ${f.ciStreakError ?? '조회 안 함'}`,
+      s ? `전부 게이트 ${f.gatedSince ? f.gatedSince.slice(0, 10) : '전'} 이후 머지 CI 연속 초록 ${s.streak}/${R.ciGreenStreak}${s.considered != null ? `(게이트 뒤 머지 ${s.considered}건)` : ''}${s.firstReadyAt ? ` · 첫 충족 ${s.firstReadyAt}` : ''}${s.prs.length ? ` (${s.prs.join(' ')})` : ''}` : `CI 연속 ${f.ciStreakError ?? '조회 안 함'}`,
     ]
     rows.push(row('R1', 'check:thin ①②③④ 게이트 + main CI 3연속 초록 + LIMITS 대조', ok, '자동', ev.join(' · ')))
   }
@@ -392,7 +392,7 @@ export function judge(f, today) {
     const rate = parseFloat(o['색인율(%)'])
     const cni = parseInt(o['크롤링됨-색인 안 됨(개)'], 10)
     const measured = o['측정일']
-    const r1 = f.ciStreak?.firstReadyAt?.slice(0, 10) ?? null
+    const r1 = f.ciStreak?.firstReadyAt ? kstDate(Date.parse(f.ciStreak.firstReadyAt)) : null // KST 날짜(D-1210-08 ①) — UTC로 자르면 15:00Z~ 머지가 하루 이르게 잡힌다
     const ins = (f.owner?.inspections ?? []).filter((x) => isDate(x.merged) && isDate(x.crawled))
     const insOk = ins.filter((x) => x.crawled >= x.merged)
     const missing = !f.owner ? ['owner-inputs.md 없음'] : [Number.isNaN(rate) && '색인율', Number.isNaN(cni) && '크롤링됨-색인 안 됨', !isDate(measured) && '측정일', ins.length < R.urlInspections && `URL 검사 ${ins.length}/${R.urlInspections}`].filter(Boolean)
@@ -405,10 +405,11 @@ export function judge(f, today) {
   // R7
   {
     const last = f.frameLastCommit
-    const age = last ? daysBetween(last.slice(0, 10), today) : null
+    const lastDay = last ? kstDate(Date.parse(last)) : null // KST 날짜(D-1210-08 ①) — %cI 앞 10자는 커밋한 사람 시간대
+    const age = last ? daysBetween(lastDay, today) : null
     const ok = last && age >= R.freezeDays
     rows.push(
-      row('R7', `공용 틀 커밋 0 — 직전 ${R.freezeDays}일`, ok, '자동', last ? `마지막 ${last.slice(0, 10)}(${age}일 전, ${f.frameLastSubject ?? ''})${f.frameFileCount ? ` · 감시 ${f.frameFileCount}파일 + registry slug 추가·삭제` : ''}` : 'git log 없음'),
+      row('R7', `공용 틀 커밋 0 — 직전 ${R.freezeDays}일`, ok, '자동', last ? `마지막 ${lastDay}(${age}일 전, ${f.frameLastSubject ?? ''})${f.frameFileCount ? ` · 감시 ${f.frameFileCount}파일 + registry slug 추가·삭제` : ''}` : 'git log 없음'),
     )
   }
   // R8
@@ -453,15 +454,26 @@ function gatedSinceFromGit() {
   return null
 }
 
-function mergedPrCi(since) {
-  const prs = JSON.parse(sh('gh', ['pr', 'list', '-R', REPO, '--state', 'merged', '--base', 'main', '--limit', '20', '--json', 'number,mergedAt,headRefOid']))
-  return prs
-    .filter((p) => Date.parse(p.mergedAt) >= Date.parse(since))
-    .map((p) => {
-      const runs = JSON.parse(sh('gh', ['run', 'list', '-R', REPO, '--workflow', 'ci.yml', '--commit', p.headRefOid, '--limit', '5', '--json', 'conclusion,status,createdAt']))
-      const done = runs.find((r) => r.status === 'completed')
-      return { number: p.number, mergedAt: p.mergedAt, ci: done?.conclusion ?? null, ciAt: done?.createdAt ?? null }
-    })
+/**
+ * R1: 게이트 시각 뒤 main에 머지된 PR **전부**(D-1210-08 ①, #611) + 각 head의 ci.yml 결론.
+ * `gh pr list --limit 20`은 생성 순 상위 20건이라 늦게 머지된 옛 번호(#333·#451·#557)가 빠지고 첫 충족 시각이 매일 밀렸다.
+ * 머지 날짜로 검색(게이트 UTC 날짜 하루 앞부터 넓게 받고 시각으로 다시 거름)하고, 상한에 닿으면 잘림이라 throw한다.
+ * CI run은 한 번에 받아 head SHA로 잇고(같은 head 재실행은 최신), 거기 없는 head만 따로 조회한다. 게이트 전 run은 greenStreak가 pre-gate로 본다.
+ */
+export const MERGED_PR_LIMIT = 1000
+export function mergedPrCi(since, run = sh) {
+  const day = new Date(since).toISOString().slice(0, 10)
+  const prs = JSON.parse(run('gh', ['pr', 'list', '-R', REPO, '--state', 'merged', '--base', 'main', '--search', `merged:>=${addDays(day, -1)}`, '--limit', String(MERGED_PR_LIMIT), '--json', 'number,mergedAt,headRefOid']))
+  if (prs.length >= MERGED_PR_LIMIT) throw new Error(`머지 PR ${prs.length}건 — 조회 상한 ${MERGED_PR_LIMIT}에 닿음(잘림 가능)`)
+  const after = prs.filter((p) => Date.parse(p.mergedAt) >= Date.parse(since))
+  const runs = JSON.parse(run('gh', ['run', 'list', '-R', REPO, '--workflow', 'ci.yml', '--created', `>=${addDays(day, -30)}`, '--limit', String(MERGED_PR_LIMIT * 5), '--json', 'headSha,conclusion,status,createdAt']))
+  const bySha = new Map()
+  for (const r of [...runs].sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt))) if (r.status === 'completed' && !bySha.has(r.headSha)) bySha.set(r.headSha, r)
+  const oneHead = (sha) => JSON.parse(run('gh', ['run', 'list', '-R', REPO, '--workflow', 'ci.yml', '--commit', sha, '--limit', '5', '--json', 'conclusion,status,createdAt'])).find((r) => r.status === 'completed')
+  return after.map((p) => {
+    const done = bySha.get(p.headRefOid) ?? oneHead(p.headRefOid)
+    return { number: p.number, mergedAt: p.mergedAt, ci: done?.conclusion ?? null, ciAt: done?.createdAt ?? null }
+  })
 }
 
 /** R3: out/guides/*.html → 본문 텍스트(태그·script 제거 — ContentBody는 명령을 `<p>` 산문으로 렌더한다) */
