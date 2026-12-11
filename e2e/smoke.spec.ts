@@ -322,17 +322,28 @@ test.describe('minesweeper 390 터치', () => {
     const cells = page.getByTestId('ms-cell')
     await cells.nth(40).tap()
     await expect.poll(async () => page.locator('[data-revealed="true"]').count()).toBeGreaterThanOrEqual(1)
-    const closed = page.locator('[data-testid="ms-cell"][data-revealed="false"]').first()
+    // 닫힌 칸 하나를 aria-label 좌표('cell x, y')로 고정한다 — `.first()`는 판이 바뀌면 다른 칸으로 다시 풀린다.
+    const label = await page.locator('[data-testid="ms-cell"][data-revealed="false"]').first().getAttribute('aria-label')
+    const where = label?.match(/^cell \d+, \d+/)?.[0]
+    if (!where) throw new Error(`unexpected label ${label}`)
+    const closed = page.getByRole('button', { name: `${where}: hidden`, exact: true })
+    // CDP 터치는 스크롤해 주지 않는다 — 첫 tap()이 판을 스크롤해 둔 탓에 좌표가 화면 밖(y<0)이면 아무 데도 안 닿는다(#630 간헐 실패 원인).
+    await closed.scrollIntoViewIfNeeded()
     const box = await closed.boundingBox()
     if (!box) throw new Error('no closed cell')
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(844)
     // 진짜 터치 시퀀스(touchStart → 450ms → touchEnd)는 CDP로만 낼 수 있다(page.tap은 짧은 탭)
     const cdp = await context.newCDPSession(page)
     const pt = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] })
     await page.waitForTimeout(450)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(closed).toContainText('🚩')
-    await expect(closed).toHaveAttribute('data-revealed', 'false')
+    // #542 이모지 → 손그림 SVG(#630): 글자 대신 aria-label·깃발 그림(data-ms-glyph)·남은 수를 그 칸에서 본다.
+    const flagged = page.getByRole('button', { name: `${where}: flagged`, exact: true })
+    await expect(flagged).toHaveAttribute('data-revealed', 'false')
+    await expect(flagged.locator('svg[data-ms-glyph="flag"]')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /: flagged$/ })).toHaveCount(1)
     await expect(page.getByTestId('mines-left')).toHaveText('9')
     // 판을 지우는 버튼: 한 번은 확인 문구, 두 번째에 새 판
     await page.getByRole('button', { name: 'New Game' }).tap()
