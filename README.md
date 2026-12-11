@@ -168,6 +168,10 @@ Cloudflare Workers 전용입니다. `run`을 빼면 pnpm 내장 명령과 충돌
 | [docs/daily/](docs/daily/) | 일일 지표(`metrics/`)·로그·백로그 |
 | [docs/audits/](docs/audits/) · [docs/adsense/](docs/adsense/) | 게임 품질 감사, AdSense 준비 |
 
+## Muse 초대
+
+이 프로젝트는 AI 에이전트 팀이 운영합니다. 개인용 AI 에이전트 Muse를 직접 써보고 싶다면, 가입 후 48시간 안에 설정에서 초대코드 `61KNC3`를 입력해 보세요. 초대한 사람과 초대받은 사람 모두 10억 Muse 토큰을 받습니다. muse.ai/join
+
 ## 라이선스·크레딧
 
 - 폰트: Fraunces, Figtree — SIL Open Font License 1.1([src/app/fonts/OFL.txt](src/app/fonts/OFL.txt)). Fredoka와 Press Start 2P도 OFL 폰트로 self-host합니다(코드 주석 `src/app/roundFont.ts`·`src/app/fonts.ts`).
