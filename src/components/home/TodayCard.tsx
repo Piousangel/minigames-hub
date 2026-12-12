@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { sendHit } from '@/lib/hit'
 import { HeroPlayButton } from '@/components/HeroPlayButton'
 import { BudIcon, FlowerIcon, PlayIcon } from '@/components/site-chrome/GardenIcons'
-import { LEAD_SLUG, bloomedCount, cardPick, type CardSlug, type Garden } from '@/lib/home/garden'
-import { useTodayGarden } from '@/lib/home/useTodayGarden'
+import { bloomedCount, type Garden } from '@/lib/home/garden'
+import { LEAD_SLUG, cardPick, type CardSlug } from '@/lib/home/lead'
+import { useTodayLead } from '@/lib/home/useTodayLead'
 
 export type TodayCardGame = { slug: CardSlug; title: string }
 
@@ -35,6 +36,8 @@ type View = {
 /**
  * 상태 → 카드 문구. 모든 상태가 같은 칸(높이 고정)을 채운다. 테스트도 이 함수의 결과를 본다.
  * 권하는 게임은 cardPick(#643): 꽃담 오늘의 정원 → (끝냈으면) 정원 다음 칸 → (다 피었으면) /daily.
+ * 머리글(kicker)은 옆의 꽃 수와 어긋나지 않게(리뷰 #648): 꽃담인데 세 송이 다 = 'Bonus puzzle', 정원 첫 칸(0송이) = 'Start today’s garden',
+ * 한 송이 이상 = 'Next in today’s garden'.
  */
 export function todayCardView(g: Garden, leadDone: boolean, games: TodayCardGame[]): View {
   const title = (slug: CardSlug) => games.find((x) => x.slug === slug)?.title ?? slug
@@ -52,9 +55,10 @@ export function todayCardView(g: Garden, leadDone: boolean, games: TodayCardGame
   }
   const lead = slug === LEAD_SLUG
   const { tagline, minutes } = COPY[slug]
+  const head = lead ? (g.state === 'complete' ? 'Bonus puzzle' : 'Today’s puzzle') : g.state === 'first' ? 'Start today’s garden' : 'Next in today’s garden'
   return {
     pick: slug,
-    kicker: lead ? `Today’s puzzle · ${minutes} min` : `Next in today’s garden · ${minutes} min`,
+    kicker: `${head} · ${minutes} min`,
     kickerWide: lead && g.state === 'first' ? ' · no sign-up' : undefined,
     title: title(slug),
     tagline,
@@ -71,7 +75,7 @@ export function todayCardView(g: Garden, leadDone: boolean, games: TodayCardGame
  * 상태가 바뀌어도 카드 높이는 그대로(CLS 0). 노란색(sun)은 이 카드의 Play 버튼 하나만 쓴다.
  */
 export function TodayCard({ games }: { games: TodayCardGame[] }) {
-  const { garden, leadDone } = useTodayGarden()
+  const { garden, leadDone } = useTodayLead()
   const v = todayCardView(garden, leadDone, games)
   const n = bloomedCount(garden)
   return (

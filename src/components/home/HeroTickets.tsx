@@ -6,8 +6,9 @@ import { GameIcon } from '@/components/icons/GameIcon'
 import { RECENT_KEY } from '@/components/RecordPlay'
 import { BudIcon, FlowerIcon } from '@/components/site-chrome/GardenIcons'
 import { sendHit } from '@/lib/hit'
-import { GARDEN_SLUGS, cardPick, type CardSlug, type Garden, type GardenSlot, type GardenSlug } from '@/lib/home/garden'
-import { useTodayGarden } from '@/lib/home/useTodayGarden'
+import { GARDEN_SLUGS, type Garden, type GardenSlot, type GardenSlug } from '@/lib/home/garden'
+import { cardPick, type CardSlug } from '@/lib/home/lead'
+import { useTodayLead } from '@/lib/home/useTodayLead'
 import { hasThumb, thumbBase } from '@/lib/home/thumbs'
 
 export type TicketGame = { slug: string; title: string }
@@ -65,7 +66,7 @@ function status(slot: GardenSlot): string {
  * 칸 3개·크기 고정 — 상태가 바뀌어도 높이가 같아 CLS 0. 정적 HTML = first 모양.
  */
 export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyCount: number }) {
-  const { garden, leadDone } = useTodayGarden()
+  const { garden, leadDone } = useTodayLead()
   const [recent, setRecent] = useState<string[]>([])
   useEffect(() => {
     try {

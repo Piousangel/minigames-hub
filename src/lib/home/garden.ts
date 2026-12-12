@@ -46,33 +46,3 @@ export const bloomedCount = (g: Garden): number => g.slots.filter((s) => s.statu
 
 /** 다음에 권할 칸: 순서(말랑 → 뿅 → 도토리)대로 아직 안 핀 첫 게임. 다 피었으면 null. */
 export const nextSlot = (g: Garden): GardenSlug | null => g.slots.find((s) => s.status === 'unplayed')?.slug ?? null
-
-// -- 오늘 호 카드 첫 권유(#643, D-1212-01) -------------------------------------------------------
-
-/**
- * 홈 '오늘의 퍼즐' 카드가 먼저 권하는 게임 = 꽃담 정원 오늘의 정원. 정원 3칸(GARDEN_SLUGS)과는 별개라
- * 꽃 수·헤더 pill·티켓 줄의 정원 칸은 그대로다(말랑은 정원 첫 칸·'Also in today's edition'에 남는다).
- */
-export const LEAD_SLUG = 'fence-garden'
-export type CardSlug = typeof LEAD_SLUG | GardenSlug
-/** 카드가 권할 수 있는 게임 전부(권하는 순서). */
-export const CARD_SLUGS: readonly CardSlug[] = [LEAD_SLUG, ...GARDEN_SLUGS]
-
-/** 꽃담이 남기는 오늘의 정원 기록 `{ date(UTC), turns }`(fencegarden/daily.ts). 홈은 읽기만 한다 — 게임 파일 diff 0. */
-export const LEAD_DONE_KEY = 'best:fence-garden:daily'
-
-/**
- * 꽃담 오늘 판을 끝냈나 = 기록의 날짜가 오늘 호(UTC)이고 턴이 양의 정수. 깨진 값·막힌 저장소는 '안 끝냄'(던지지 않는다).
- * 게임의 parseDailyRecord(턴 = 그날 최소~최소+2)는 판 풀·생성기를 끌고 와 홈 번들에 싣지 않는다 — 손댄 값은 자기 카드만 바꾼다.
- */
-export function readLeadDone(storage: Pick<Storage, 'getItem'>, today: Edition): boolean {
-  try {
-    const o = JSON.parse(storage.getItem(LEAD_DONE_KEY) ?? 'null') as { date?: unknown; turns?: unknown } | null
-    return !!o && typeof o === 'object' && o.date === today.dateUTC && Number.isInteger(o.turns) && (o.turns as number) >= 1
-  } catch {
-    return false
-  }
-}
-
-/** 카드가 가리키는 곳: 꽃담 오늘 판 → (끝냈으면) 정원 다음 칸 → (다 피었으면) null = /daily. */
-export const cardPick = (g: Garden, leadDone: boolean): CardSlug | null => (leadDone ? nextSlot(g) : LEAD_SLUG)

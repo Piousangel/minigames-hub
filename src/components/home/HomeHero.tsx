@@ -1,6 +1,6 @@
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { CARD_SLUGS } from '@/lib/home/garden'
+import { CARD_SLUGS, LEAD_SLUG } from '@/lib/home/lead'
 import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
@@ -44,7 +44,9 @@ const heroGame = (slug: string | null): HeroNewGame | null => {
 }
 const newGame = heroGame(newest)
 // #549(D-1209-05 ⑤): 12-10~16 KST에만 이 칸을 꽃담으로 덮어쓴다. 고르기는 HeroNewLink가 빌드 시각·클라이언트 시계로 한다(12-17 자동 복귀).
-const overrideGame = heroGame(HERO_NEW_OVERRIDE.slug)
+// #643: 오늘 호 카드가 꽃담을 첫 권유로 맡으므로, 카드와 같은 게임을 가리키는 덮어쓰기는 히어로에 넘기지 않는다 — New 칸은 latestSlug 규칙,
+// 한 화면에서 같은 게임 링크가 두 번 나오지 않는다(#648 리뷰). 덮어쓰기 표·HeroNewLink 기간 로직은 그대로.
+const overrideGame = HERO_NEW_OVERRIDE.slug === LEAD_SLUG ? null : heroGame(HERO_NEW_OVERRIDE.slug)
 
 export function HomeHero() {
   // 카드가 권할 수 있는 게임: 꽃담 오늘의 정원(첫 권유, #643) + 정원 3종

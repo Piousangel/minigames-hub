@@ -11,6 +11,7 @@ import { HomeHero } from '@/components/home/HomeHero'
 import { CloudEdge } from '@/components/home/CloudEdge'
 import { ContinueRow, type ContinueItem } from '@/components/home/ContinueRow'
 import { OriginalsToc, type TocGame } from '@/components/home/OriginalsToc'
+import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { ShelfIndex } from '@/components/home/ShelfIndex'
 import { HomeAbout } from '@/components/home/HomeAbout'
 import { GardenSignboard } from '@/components/home/GardenSignboard'
@@ -59,7 +60,7 @@ const curated: ContinueItem[] = POPULAR_CURATED.flatMap((s) => {
   const it = bySlug.get(s)
   return it ? [{ slug: it.slug, title: it.title, category: it.category, description: '' }] : []
 })
-const tocGames: TocGame[] = (['plop-landing', 'acorn-hop'] as const).map((slug) => ({ slug, title: bySlug.get(slug)?.title ?? slug }))
+const tocGames: TocGame[] = GARDEN_SLUGS.map((slug) => ({ slug, title: bySlug.get(slug)?.title ?? slug }))
 
 const kicker = 'text-[12px] leading-4 font-semibold text-garden-coral-text'
 const h2 = 'font-display mt-1 text-[24px] leading-[30px] font-semibold tracking-[-0.015em]'
