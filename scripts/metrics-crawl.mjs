@@ -12,7 +12,6 @@
  * - 권한·플랜 오류면 '측정 없음(권한 · 코드)' 1줄만 낸다. 오류 본문·토큰 값은 출력하지 않는다(코드만).
  *
  * 순수 함수(분류·집계·판정·서식)는 export해 scripts/metrics-crawl.test.mjs가 검사한다. crawlSection()만 네트워크를 쓴다.
- * 연결: 꺼짐(D-1212-01 새 측정 동결, #645) — daily-metrics.mjs가 더는 부르지 않는다(파일·테스트 보관). 다시 켜려면 오너 또는 결정 회의 승인 뒤.
  */
 
 import { readFile } from 'node:fs/promises'

@@ -1,16 +1,20 @@
 // check:ready 판정 함수: 기준값 하드코딩 대조 + 오답 검사.
-// 재신청 판정 = G1~G3(D-1212-01 ③, #645) — 하나라도 모자라면 NOT READY, 오너 입력 없으면 그 관문 NOT.
-// R1~R8(#513, D-1208-02)은 계산 그대로 참고 표에 남는다. R1~R4·R7·R8은 보고용 — 판정 칸 '비활성 — D-1212-01', 계산값은 computed.
+// 재신청 판정 = G1~G3(D-1212-01 ③, #645) + R8(폐기 오너 승인 대기, D-1212-02) — 하나라도 모자라면 NOT READY, 오너 입력 없으면 그 관문 NOT.
+// R1~R7(#513, D-1208-02)은 계산 그대로 참고 표에 남는다. R1~R4·R7은 보고용 — 판정 칸 '비활성 — D-1212-01', 계산값은 computed.
 // 오답 검사: 비활성 줄을 일부러 깨도 READY가 그대로여야 하고(막지 않음), 계산값은 여전히 NOT이어야 한다(검사 코드가 살아 있음).
+//   G1·G2 입력 오류(오늘 뒤 날짜·칸 빠짐·색인 > sitemap·노출 모순)와 G3 확인일 기한, --today 형식 오류는 READY가 되면 안 된다.
+import { spawnSync } from 'node:child_process'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { gscLatest } from '../metrics-breakdown.mjs'
+import { gscRows } from '../metrics-breakdown.mjs'
 import {
   DISABLED_ROWS,
   DISABLED_VERDICT,
   FRAME_PATHS,
+  PENDING_LABEL,
+  PENDING_ROWS,
   READY_RULES,
   REAPPLY_RULES,
   SAMPLE_KEYS,
@@ -26,6 +30,7 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const TODAY = '2026-01-20'
+const GSC_HEAD = '| 입력일(KST) | 색인 | sitemap URL | 노출(7일) | 노출>0 일수(7일) | 클릭(7일) | 메모 |\n|---|---:|---:|---:|---:|---:|---|\n'
 
 /** 전부 충족한 사실 묶음 — 오답 검사는 여기서 한 칸씩 깬다 */
 function allGood() {
@@ -53,12 +58,13 @@ function allGood() {
         '- 자동 광고 꺼짐: 예',
         `- ${SAMPLE_KEYS.pages}: 20`,
         `- ${SAMPLE_KEYS.defects}: 0`,
+        `- ${SAMPLE_KEYS.date}: 2026-01-10`,
       ].join('\n'),
     ),
     frameLastCommit: '2026-01-10T00:00:00Z',
     adsenseEnabled: false,
-    // gsc.md 맨 늦은 줄(gscLatest 꼴) — 색인 100/153(65%) · 노출>0 7/7일, 오늘(01-20) 기준 1일 전 입력
-    gsc: { date: '2026-01-19', index: 100, sitemap: 153, impressions: 420, impressionDays: 7, clicks: 9 },
+    // gsc.md 줄(gscRows 꼴) — 색인 100/153(65%) · 노출>0 7/7일, 오늘(01-20) 기준 1일 전 입력
+    gscRows: gscRows(`${GSC_HEAD}| 2026-01-19 | 100 | 153 | 420 | 7 | 9 | |\n`),
   }
 }
 const verdicts = (f, today = TODAY) => Object.fromEntries(judge(f, today).rows.map((r) => [r.id, r.verdict]))
@@ -68,6 +74,8 @@ const computedOf = (f, id, today = TODAY) => {
   return r.computed ?? r.verdict
 }
 const gate = (f, id, today = TODAY) => judge(f, today).gates.find((g) => g.id === id)
+/** gsc.md 줄 글 → facts.gscRows */
+const gscOf = (...lines) => gscRows(GSC_HEAD + lines.join('\n') + '\n')
 
 describe('check:ready 기준값 = D-1208-02(#513)', () => {
   it('READY_RULES는 D-1208-02 값과 정확히 같고 얼어 있다', () => {
@@ -94,61 +102,65 @@ describe('check:ready 기준값 = D-1208-02(#513)', () => {
     for (const p of FRAME_PATHS) expect(existsSync(path.join(ROOT, p)), p).toBe(true)
   })
 
-  it('REAPPLY_RULES는 D-1212-01 ③ 값과 정확히 같고 얼어 있다 · 비활성 줄은 R1~R4·R7·R8 정확히', () => {
-    expect({ ...REAPPLY_RULES }).toStrictEqual({ indexShareMin: 0.5, impressionDays: 7, sampleMin: 20, sampleDefectsMax: 0 })
+  it('REAPPLY_RULES는 D-1212-01 ③ 값과 정확히 같고 얼어 있다 · 비활성 줄은 R1~R4·R7, 오너 승인 대기 줄은 R8 정확히', () => {
+    expect({ ...REAPPLY_RULES }).toStrictEqual({ indexShareMin: 0.5, impressionDays: 7, sampleMin: 20, sampleDefectsMax: 0, sampleMaxAgeDays: 14 })
     expect(Object.isFrozen(REAPPLY_RULES)).toBe(true)
-    expect([...DISABLED_ROWS]).toEqual(['R1', 'R2', 'R3', 'R4', 'R7', 'R8'])
+    expect([...DISABLED_ROWS]).toEqual(['R1', 'R2', 'R3', 'R4', 'R7'])
     expect(Object.isFrozen(DISABLED_ROWS)).toBe(true)
     expect(DISABLED_VERDICT).toBe('비활성 — D-1212-01')
+    expect([...PENDING_ROWS]).toEqual(['R8'])
+    expect(Object.isFrozen(PENDING_ROWS)).toBe(true)
+    expect(PENDING_LABEL).toMatch(/^오너 승인 대기/)
   })
 
-  it('오너 입력 템플릿(docs/adsense/owner-inputs.md)은 키를 다 갖고 값은 비어 있다 → G3·R6 NOT, R8 계산 NOT(비활성)', () => {
+  it('오너 입력 템플릿(docs/adsense/owner-inputs.md)은 키를 다 갖고 값은 비어 있다 → G3·R6·R8 NOT', () => {
     const o = parseOwnerInputs(readFileSync(path.join(ROOT, 'docs/adsense/owner-inputs.md'), 'utf8'))
-    for (const k of ['측정일', '색인율(%)', '크롤링됨-색인 안 됨(개)', '샌드랩 신청일', '재심사 버튼 활성', '자동 광고 꺼짐', SAMPLE_KEYS.pages, SAMPLE_KEYS.defects]) expect(o.fields[k], k).toBe('')
+    for (const k of ['측정일', '색인율(%)', '크롤링됨-색인 안 됨(개)', '샌드랩 신청일', '재심사 버튼 활성', '자동 광고 꺼짐', SAMPLE_KEYS.pages, SAMPLE_KEYS.defects, SAMPLE_KEYS.date]) expect(o.fields[k], k).toBe('')
     expect(o.inspections).toEqual([])
     const f = { ...allGood(), owner: o }
     const v = verdicts(f)
     expect(v.R6).toBe('NOT')
-    expect(v.R8).toBe(DISABLED_VERDICT)
-    expect(computedOf(f, 'R8')).toBe('NOT')
+    expect(v.R8).toBe('NOT')
+    expect(gate(f, 'R8').verdict).toBe('NOT')
     expect(gate(f, 'G3').verdict).toBe('NOT')
-    expect(gate(f, 'G3').evidence).toMatch(/^오너 입력 없음: 사람 표본 쪽 수·결함 수 — 카드 #644 검수 표/)
-    expect(judge(f, TODAY).ready).toBe(false)
+    expect(gate(f, 'G3').evidence).toMatch(/^오너 입력 없음: 사람 표본 쪽 수·결함 수·확인일 — 카드 #644 검수 표/)
+    expect(formatReady(judge(f, TODAY), TODAY)).toMatch(/^NOT READY — 2\/4 충족, 남은 관문 G3 R8$/m)
   })
 
   it("실제 GSC 입력표(docs/daily/seo/gsc.md)가 비어 있으면 G1·G2 '오너 입력 없음' → NOT READY", () => {
-    const f = { ...allGood(), gsc: gscLatest(readFileSync(path.join(ROOT, 'docs/daily/seo/gsc.md'), 'utf8')) }
-    expect(f.gsc).toBe(null)
+    const f = { ...allGood(), gscRows: gscRows(readFileSync(path.join(ROOT, 'docs/daily/seo/gsc.md'), 'utf8')) }
+    expect(f.gscRows).toEqual([])
     for (const id of ['G1', 'G2']) {
       expect(gate(f, id).verdict, id).toBe('NOT')
       expect(gate(f, id).evidence, id).toBe('오너 입력 없음 — docs/daily/seo/gsc.md에 한 줄')
     }
-    expect(formatReady(judge(f, TODAY), TODAY)).toMatch(/^NOT READY — 1\/3 충족, 남은 관문 G1 G2$/m)
+    expect(formatReady(judge(f, TODAY), TODAY)).toMatch(/^NOT READY — 2\/4 충족, 남은 관문 G1 G2$/m)
   })
 })
 
-describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
-  it('전부 충족이면 READY — G1~G3 READY, 비활성 줄은 판정 칸 비활성·계산 READY, R5·R6 READY', () => {
+describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3 + R8 오너 승인 대기, #645)', () => {
+  it('전부 충족이면 READY — G1~G3·R8 READY, 비활성 줄은 판정 칸 비활성·계산 READY, R5·R6 READY', () => {
     const res = judge(allGood(), TODAY)
-    expect(res.gates.map((g) => [g.id, g.verdict])).toEqual([['G1', 'READY'], ['G2', 'READY'], ['G3', 'READY']])
+    expect(res.gates.map((g) => [g.id, g.verdict])).toEqual([['G1', 'READY'], ['G2', 'READY'], ['G3', 'READY'], ['R8', 'READY']])
+    expect(res.gates.find((g) => g.id === 'R8').pending).toBe(PENDING_LABEL)
     expect(res.rows.map((r) => r.verdict)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'].map((id) => (DISABLED_ROWS.includes(id) ? DISABLED_VERDICT : 'READY')))
-    expect(res.rows.filter((r) => r.computed).map((r) => r.computed)).toEqual(Array(6).fill('READY'))
+    expect(res.rows.filter((r) => r.computed).map((r) => r.computed)).toEqual(Array(5).fill('READY'))
     expect(judgeLegacy(allGood(), TODAY).rows.map((r) => r.verdict)).toEqual(Array(8).fill('READY'))
     expect(res.ready).toBe(true)
     const out = formatReady(res, TODAY)
-    expect(out).toMatch(/^READY — G1~G3 전부 충족/m)
+    expect(out).toMatch(/^READY — G1·G2·G3·R8 전부 충족/m)
     expect(out).toMatch(/^\| G1 \| GSC 색인 ≥ sitemap URL 50% \| READY \| MANUAL \| 색인 100\/153 sitemap URL = 65\.4%\/≥50% — 2026-01-19 입력 \|$/m)
+    expect(out).toMatch(/^\| R8 \| .* — 오너 승인 대기 — 폐기 제안\(D-1212-01\), 승인 전 판정 유지 \| READY \| MANUAL \| /m)
     expect(out).toMatch(/^\| R1 \| .* \| 비활성 — D-1212-01 \| 자동 \| 계산 READY · /m)
   })
 
-  it('오답(막지 않음): R1~R4·R7·R8을 한꺼번에 깨도 재신청 판정은 READY, 각 줄은 비활성·계산 NOT으로 보인다', () => {
+  it('오답(막지 않음): R1~R4·R7을 한꺼번에 깨도 재신청 판정은 READY, 각 줄은 비활성·계산 NOT으로 보인다', () => {
     const f = structuredClone(allGood())
     f.ciGates = ['①', '②', '④']
     f.live = { streak: 0 }
     f.guides = { total: 29, newSlugs: [], missing: [] }
     f.consistency.judged = 3
     f.frameLastCommit = '2026-01-19T00:00:00Z'
-    f.adsenseEnabled = true
     const res = judge(f, TODAY)
     expect(res.ready).toBe(true)
     for (const id of DISABLED_ROWS) {
@@ -158,7 +170,7 @@ describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
     }
     expect(judgeLegacy(f, TODAY).ready).toBe(false) // 옛 판정이었다면 막았다
     const out = formatReady(res, TODAY)
-    expect(out).toMatch(/^READY — G1~G3 전부 충족/m)
+    expect(out).toMatch(/^READY — G1·G2·G3·R8 전부 충족/m)
     for (const id of DISABLED_ROWS) expect(out).toMatch(new RegExp(`^\\| ${id} \\| .* \\| 비활성 — D-1212-01 \\| [^|]+ \\| 계산 NOT · `, 'm'))
   })
 
@@ -181,11 +193,8 @@ describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
     ['R6', '측정일이 R1+10일 전', (f) => (f.owner.fields['측정일'] = '2025-12-29')],
     ['R6', 'URL 검사 크롤이 보강 전', (f) => (f.owner.inspections[0].crawled = '2025-12-01')],
     ['R7', '공용 틀 6일 전 커밋', (f) => (f.frameLastCommit = '2026-01-14T09:00:00Z')],
-    ['R8', '샌드랩 신청 주 +1주(오늘 01-20 주 < 01-12 주 +2주)', (f) => (f.owner.fields['샌드랩 신청일'] = '2026-01-12')],
-    ['R8', '버튼 비활성', (f) => (f.owner.fields['재심사 버튼 활성'] = '아니오')],
-    ['R8', 'adsenseEnabled true', (f) => (f.adsenseEnabled = true)],
   ]
-  // 끈 관문(R1~R4·R7·R8)은 계산 NOT + 판정 칸 비활성 + 재신청 판정 READY 그대로. R5·R6은 참고 줄이라 NOT으로 보이지만 판정 밖.
+  // 끈 관문(R1~R4·R7)은 계산 NOT + 판정 칸 비활성 + 재신청 판정 READY 그대로. R5·R6은 참고 줄이라 NOT으로 보이지만 판정 밖.
   for (const [id, what, breakIt] of broken)
     it(`오답: ${what} → ${id} 계산 NOT${DISABLED_ROWS.includes(id) ? '(비활성)' : '(참고)'}, 재신청 판정은 READY 그대로`, () => {
       const f = structuredClone(allGood())
@@ -196,32 +205,54 @@ describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
       expect(r.verdict).toBe(DISABLED_ROWS.includes(id) ? DISABLED_VERDICT : 'NOT')
       expect(judgeLegacy(f, TODAY).ready).toBe(false)
       expect(res.ready).toBe(true)
-      expect(formatReady(res, TODAY)).toMatch(/^READY — G1~G3 전부 충족/m)
+      expect(formatReady(res, TODAY)).toMatch(/^READY — G1·G2·G3·R8 전부 충족/m)
     })
 
-  it('오답: 오너 입력 파일 없음 → R6 NOT·R8 계산 NOT, G3 오너 입력 없음 → NOT READY', () => {
+  // R8은 폐기가 오너 승인 대기라 판정에 그대로(D-1212-02) — 시점·버튼·자동 광고·adsenseEnabled 어느 하나라도 NOT이면 NOT READY.
+  const brokenR8 = [
+    ['샌드랩 신청 주 +1주(오늘 01-20 주 < 01-12 주 +2주)', (f) => (f.owner.fields['샌드랩 신청일'] = '2026-01-12')],
+    ['재심사 버튼 비활성', (f) => (f.owner.fields['재심사 버튼 활성'] = '아니오')],
+    ['자동 광고 꺼짐 아니오', (f) => (f.owner.fields['자동 광고 꺼짐'] = '아니오')],
+    ['adsenseEnabled true', (f) => (f.adsenseEnabled = true)],
+  ]
+  for (const [what, breakIt] of brokenR8)
+    it(`오답: ${what} → R8 NOT(오너 승인 대기), 재신청 NOT READY`, () => {
+      const f = structuredClone(allGood())
+      breakIt(f)
+      const res = judge(f, TODAY)
+      expect(res.gates.find((g) => g.id === 'R8')).toMatchObject({ verdict: 'NOT', pending: PENDING_LABEL })
+      expect(res.rows.find((r) => r.id === 'R8').verdict).toBe('NOT')
+      expect(res.ready).toBe(false)
+      expect(formatReady(res, TODAY)).toMatch(/^NOT READY — 3\/4 충족, 남은 관문 R8$/m)
+    })
+
+  it('오답: 오너 입력 파일 없음 → R6·R8 NOT, G3 오너 입력 없음 → NOT READY', () => {
     const f = structuredClone(allGood())
     f.owner = null
     const res = judge(f, TODAY)
     expect(computedOf(f, 'R6')).toBe('NOT')
-    expect(computedOf(f, 'R8')).toBe('NOT')
+    expect(gate(f, 'R8').verdict).toBe('NOT')
     expect(gate(f, 'G3').evidence).toMatch(/^오너 입력 없음: 사람 표본 owner-inputs\.md 없음/)
     expect(res.ready).toBe(false)
-    expect(formatReady(res, TODAY)).toMatch(/^NOT READY — 2\/3 충족, 남은 관문 G3$/m)
+    expect(formatReady(res, TODAY)).toMatch(/^NOT READY — 2\/4 충족, 남은 관문 G3 R8$/m)
   })
 
   const brokenGates = [
-    ['G1', '색인 76/153 = 49.7%', (f) => (f.gsc.index = 76), /색인 76\/153 sitemap URL = 49\.7%\/≥50%/],
-    ['G1', 'sitemap URL 칸 모름(-)', (f) => (f.gsc.sitemap = null), /^오너 입력 없음: 색인·sitemap URL 칸\(2026-01-19 줄\)/],
-    ['G1', 'GSC 입력 없음', (f) => (f.gsc = null), /^오너 입력 없음 — docs\/daily\/seo\/gsc\.md에 한 줄$/],
-    ['G1', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gsc.date = '2026-01-12'), /^색인 100\/153 .* — 오너 입력 없음\(이번 주\) · 마지막 2026-01-12 입력$/],
-    ['G2', '노출>0 6/7일', (f) => (f.gsc.impressionDays = 6), /^노출>0 6\/7일 · 노출\(7일\) 420/],
-    ['G2', '노출>0 일수 칸 모름', (f) => (f.gsc.impressionDays = null), /^오너 입력 없음: 노출>0 일수 칸/],
-    ['G2', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gsc.date = '2026-01-12'), /오너 입력 없음\(이번 주\)/],
+    ['G1', '색인 76/153 = 49.7%', (f) => (f.gscRows[0].index = 76), /색인 76\/153 sitemap URL = 49\.7%\/≥50%/],
+    ['G1', 'sitemap URL 칸 모름(-)', (f) => (f.gscRows = gscOf('| 2026-01-19 | 100 | - | 420 | 7 | 9 | |')), /^오너 입력 없음: 색인·sitemap URL 칸\(2026-01-19 줄\)/],
+    ['G1', 'GSC 입력 없음', (f) => (f.gscRows = []), /^오너 입력 없음 — docs\/daily\/seo\/gsc\.md에 한 줄$/],
+    ['G1', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gscRows[0].date = '2026-01-12'), /^색인 100\/153 .* — 오너 입력 없음\(이번 주\) · 마지막 2026-01-12 입력$/],
+    ['G2', '노출>0 6/7일', (f) => (f.gscRows[0].impressionDays = 6), /^노출>0 6\/7일 · 노출\(7일\) 420/],
+    ['G2', '노출>0 일수 칸 모름', (f) => (f.gscRows = gscOf('| 2026-01-19 | 100 | 153 | 420 | - | 9 | |')), /^오너 입력 없음: 노출>0 일수 칸/],
+    ['G2', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gscRows[0].date = '2026-01-12'), /오너 입력 없음\(이번 주\)/],
     ['G3', '결함 1', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = '1'), /^사람 표본 20\/≥20쪽 · 결함 1\/≤0/],
     ['G3', '표본 19쪽', (f) => (f.owner.fields[SAMPLE_KEYS.pages] = '19'), /^사람 표본 19\/≥20쪽/],
     ['G3', '결함 수 칸 빔', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = ''), /^오너 입력 없음: 사람 표본 결함 수/],
     ['G3', '결함 수가 숫자 아님(\'0개\')', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = '0개'), /^오너 입력 없음: 사람 표본 결함 수/],
+    ['G3', '확인일 빔', (f) => (f.owner.fields[SAMPLE_KEYS.date] = ''), /^오너 입력 없음: 사람 표본 확인일/],
+    ['G3', '확인일 형식 틀림(2026/01/10)', (f) => (f.owner.fields[SAMPLE_KEYS.date] = '2026/01/10'), /^입력 오류: 확인일 '2026\/01\/10' 형식\(YYYY-MM-DD\) 아님/],
+    ['G3', '확인일 오늘 뒤(연도 오타 2027-01-10)', (f) => (f.owner.fields[SAMPLE_KEYS.date] = '2027-01-10'), /^입력 오류: 확인일 2027-01-10 오늘 뒤 날짜/],
+    ['G3', '확인일 15일 전(기한 14일)', (f) => (f.owner.fields[SAMPLE_KEYS.date] = '2026-01-05'), /확인일 2026-01-05\(15일 전\/≤14일 — 다시 확인\)/],
   ]
   for (const [id, what, breakIt, ev] of brokenGates)
     it(`오답: ${what} → ${id} NOT, 재신청 NOT READY`, () => {
@@ -235,19 +266,82 @@ describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
       expect(formatReady(res, TODAY)).toMatch(new RegExp(`^NOT READY — .*${id}`, 'm'))
     })
 
-  it('경계: 색인 정확히 50%(76/152)·입력 7일 전은 READY, 노출>0 7/7일은 READY', () => {
+  // 리뷰 ②(#652) 재현 입력 — gsc.md 글 그대로 gscRows로 읽어 판정한다. 어느 줄도 READY를 만들면 안 된다.
+  describe("G1·G2 '입력 오류' 줄은 READY가 되지 않는다(#652 리뷰 ②)", () => {
+    const both = (f) => ['G1', 'G2'].map((id) => gate(f, id))
+    it('오답: 미래 날짜 줄(연도 오타)이 맨 늦은 줄이어도 실제 최신 줄을 가리지 않는다 — 실제 줄 기준 NOT, 미래 줄은 입력 오류로 근거에', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2027-01-15 | 80 | 152 | 30 | 7 | 1 | 연도 오타 |', '| 2026-01-19 | 10 | 152 | 0 | 0 | 0 | |') }
+      for (const g of both(f)) {
+        expect(g.verdict, g.id).toBe('NOT')
+        expect(g.evidence, g.id).toMatch(/2026-01-19 입력 · 입력 오류\(건너뜀\): 2027-01-15 줄 오늘 뒤 날짜$/)
+      }
+      expect(gate(f, 'G1').evidence).toMatch(/^색인 10\/152 sitemap URL = 6\.6%/)
+      expect(judge(f, TODAY).ready).toBe(false)
+    })
+    it('미래 날짜 줄은 건너뛰고 실제 최신 줄이 충족이면 READY(가리지도, 막지도 않음)', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 420 | 7 | 9 | |', '| 2027-01-15 | 10 | 152 | 0 | 0 | 0 | 연도 오타 |') }
+      for (const g of both(f)) expect(g.verdict, g.id).toBe('READY')
+      expect(gate(f, 'G1').evidence).toMatch(/입력 오류\(건너뜀\): 2027-01-15 줄 오늘 뒤 날짜$/)
+    })
+    it('오답: 미래 날짜 줄만 있으면 입력 오류로 NOT', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2027-01-15 | 80 | 152 | 30 | 7 | 1 | |') }
+      for (const g of both(f)) expect(g.evidence, g.id).toMatch(/^입력 오류: 오늘 뒤 날짜 줄만 있음 — docs\/daily\/seo\/gsc\.md에 한 줄/)
+      for (const g of both(f)) expect(g.verdict, g.id).toBe('NOT')
+    })
+    it('오답: 색인 > sitemap URL(400/152 = 263%) → 입력 오류로 G1·G2 NOT', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 400 | 152 | 30 | 7 | 1 | |') }
+      for (const g of both(f)) {
+        expect(g.verdict, g.id).toBe('NOT')
+        expect(g.evidence, g.id).toBe('입력 오류: 색인 400 > sitemap URL 152(2026-01-19 줄) — 고친 줄을 더한다')
+      }
+    })
+    it('오답: 칸이 빠진 줄(sitemap 칸 누락 → 80/30 = 266.7%로 읽힘) → 입력 오류로 G1·G2 NOT', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 80 | 30 | 7 | 1 | |') }
+      expect(f.gscRows[0].cells).toBe(5)
+      for (const g of both(f)) {
+        expect(g.verdict, g.id).toBe('NOT')
+        expect(g.evidence, g.id).toMatch(/^입력 오류: 칸 수 5\/6 · 색인 80 > sitemap URL 30\(2026-01-19 줄\)/)
+      }
+    })
+    it('오답: 메모 칸을 통째로 뺀 줄도 칸 수 오류(어느 칸이 빠졌는지 모름)', () => {
+      const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 420 | 7 | 9 |') }
+      for (const g of both(f)) expect(g.evidence, g.id).toMatch(/^입력 오류: 칸 수 5\/6/)
+    })
+    it('오답: 노출(7일) 0인데 노출>0 일수 7(모순) · 노출>0 일수 8 → 입력 오류로 NOT', () => {
+      const a = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 0 | 7 | 0 | |') }
+      for (const g of both(a)) expect(g.evidence, g.id).toMatch(/^입력 오류: 노출 0 < 노출>0 일수 7/)
+      const b = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 420 | 8 | 9 | |') }
+      for (const g of both(b)) expect(g.evidence, g.id).toMatch(/^입력 오류: 노출>0 일수 8 > 7/)
+      expect(judge(a, TODAY).ready).toBe(false)
+      expect(judge(b, TODAY).ready).toBe(false)
+    })
+  })
+
+  it('경계: 색인 정확히 50%(76/152)·GSC 입력 7일 전·사람 확인 14일 전은 READY, 노출>0 7/7일은 READY', () => {
     const f = structuredClone(allGood())
-    f.gsc = { ...f.gsc, index: 76, sitemap: 152, date: '2026-01-13' }
+    f.gscRows = gscOf('| 2026-01-13 | 76 | 152 | 420 | 7 | 9 | |')
+    f.owner.fields[SAMPLE_KEYS.date] = '2026-01-06'
     expect(gate(f, 'G1').verdict).toBe('READY')
     expect(gate(f, 'G2').verdict).toBe('READY')
+    expect(gate(f, 'G3').evidence).toMatch(/확인일 2026-01-06\(14일 전\/≤14일\)/)
     expect(judge(f, TODAY).ready).toBe(true)
+    f.owner.fields[SAMPLE_KEYS.date] = TODAY // 오늘 확인 = 0일 전
+    expect(gate(f, 'G3').verdict).toBe('READY')
   })
 
   it('R6·R8·G1~G3은 입력 칸이 MANUAL로 표시된다', () => {
     const res = judge(allGood(), TODAY)
     expect(res.rows.find((r) => r.id === 'R6').input).toBe('MANUAL')
     expect(res.rows.find((r) => r.id === 'R8').input).toBe('MANUAL')
-    expect(res.gates.map((g) => g.input)).toEqual(['MANUAL', 'MANUAL', 'MANUAL'])
+    expect(res.gates.map((g) => g.input)).toEqual(['MANUAL', 'MANUAL', 'MANUAL', 'MANUAL'])
+  })
+
+  it("오답: today 형식이 틀리면(2026/01/20) 판정하지 않는다 — judge는 throw, CLI --today는 exit 2", () => {
+    for (const bad of ['2026/01/20', '2026-1-20', '', '2026-13-01']) expect(() => judge(allGood(), bad), bad).toThrow(/today 형식/)
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/checks/ready.mjs'), '--today=2026/12/20', '--no-gh', '--no-test'], { encoding: 'utf8', timeout: 30_000 })
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/--today 형식이 YYYY-MM-DD가 아님: '2026\/12\/20'/)
+    expect(r.stdout).toBe('')
   })
 })
 

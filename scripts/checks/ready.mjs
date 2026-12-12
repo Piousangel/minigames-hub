@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
  * check:ready — AdSense 재신청 판정(D-1212-01 ③, #645) + 옛 '준비 완료' 집계(#513, D-1208-02 R1~R8). 읽기 전용: 파일·git·gh를 읽기만 하고 아무것도 바꾸지 않는다.
- * 재신청 판정 = G1~G3이 모두 READY일 때만 'READY'(REAPPLY_RULES):
- *   G1 GSC 색인 ≥ sitemap URL 50% · G2 GSC 노출 7일 연속 >0 — 오너 입력 docs/daily/seo/gsc.md 맨 늦은 줄(#642, 7일 넘으면 '오너 입력 없음(이번 주)')
- *   G3 사람 표본 20쪽 결함 0 — 카드 #644 검수 표를 사람이 확인한 값(docs/adsense/owner-inputs.md). 비었으면 '오너 입력 없음'.
- * R1~R8은 계산·출력 그대로 '참고' 표로 남는다. R1~R4·R7·R8은 보고용(DISABLED_ROWS — 판정 칸 '비활성 — D-1212-01', 계산값은 근거 앞),
+ * 재신청 판정 = G1~G3 + R8이 모두 READY일 때만 'READY'(REAPPLY_RULES):
+ *   G1 GSC 색인 ≥ sitemap URL 50% · G2 GSC 노출 7일 연속 >0 — 오너 입력 docs/daily/seo/gsc.md에서 오늘(KST) 이전 맨 늦은 줄(#642, 7일 넘으면
+ *     '오너 입력 없음(이번 주)'). 오늘 뒤 날짜 줄은 '입력 오류'로 적고 건너뛴다(뒤 입력을 가리지 않게). 고른 줄이 칸 수·색인 > sitemap·
+ *     노출 < 노출>0 일수 등 입력 오류면 NOT.
+ *   G3 사람 표본 20쪽 결함 0 — 카드 #644 검수 표를 사람이 확인한 값 + 확인일(docs/adsense/owner-inputs.md), 확인일 14일 안. 비었으면 '오너 입력 없음'.
+ *   R8 — 폐기는 오너 승인 대기(D-1212-01 제안)라 승인 전까지 판정에 그대로 둔다(PENDING_ROWS, 표시 '오너 승인 대기').
+ * R1~R7은 계산·출력 그대로 '참고' 표로 남는다. R1~R4·R7은 보고용(DISABLED_ROWS — 판정 칸 '비활성 — D-1212-01', 계산값은 근거 앞),
  *   R5·R6은 참고(재신청 판정 밖). 비활성 줄을 다시 판정에 넣는 변경은 오너 또는 결정 회의 승인 뒤(SHIFT 10장, D-1212-02).
  * 전부 READY인 날 운영 리드가 오너에게 결정 요청만 올린다(버튼·광고 설정은 오너 몫).
  *
@@ -17,6 +20,7 @@
  *   문서   — R4 consistency-116.md(자동 모순 수·쪽 수) + consistency-sample.md(독립 2인 판정 칸 — 형식·SHA 무효화·R/L 표식, D-1209-02)
  *            · R5 rejection 진행표(⑩ 상태가 '충족'으로 시작) + DECISIONS.md D-1208-04
  *   MANUAL — G1·G2는 docs/daily/seo/gsc.md, G3·R6·R8은 docs/adsense/owner-inputs.md의 오너 입력. 비었으면 그 줄은 NOT(오너 입력 없음).
+ *   `--today` 형식(YYYY-MM-DD)이 틀리면 exit 2 — 날짜 계산이 NaN이 되어 기한 판정이 꺼지지 않게.
  *
  * 실행: pnpm build && pnpm check:ready [--json] [--strict] [--today=YYYY-MM-DD] [--no-gh] [--no-test]
  *   --strict: G1~G3 NOT READY면 exit 1(기본은 보고, exit 0). --no-gh: gh 조회 생략(R1 CI 연속 = NOT). --no-test: LIMITS 대조 vitest 생략(R1 = NOT).
@@ -27,7 +31,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GATE_IDS, analyze, ciThinGates, loadGamePages, textOf, top20Slugs } from './thin.mjs'
 import { streakFromGh } from './live.mjs'
-import { GSC_INPUT, GSC_STALE_DAYS, gscLatest } from '../metrics-breakdown.mjs'
+import { GSC_CELLS, GSC_INPUT, GSC_STALE_DAYS, gscRows } from '../metrics-breakdown.mjs'
 
 const isFile = (p) => {
   try {
@@ -62,12 +66,16 @@ export const REAPPLY_RULES = Object.freeze({
   impressionDays: 7, // G2 노출 7일 연속 >0(gsc.md '노출>0 일수(7일)' = 7)
   sampleMin: 20, // G3 사람 표본 20쪽
   sampleDefectsMax: 0, // G3 결함 0
+  sampleMaxAgeDays: 14, // G3 사람 확인일이 오늘부터 14일 안
 })
 /** 보고용으로 내린 줄(D-1212-01 ②, #645) — 계산·근거 출력은 그대로, 재신청 판정에서 뺀다 */
-export const DISABLED_ROWS = Object.freeze(['R1', 'R2', 'R3', 'R4', 'R7', 'R8'])
+export const DISABLED_ROWS = Object.freeze(['R1', 'R2', 'R3', 'R4', 'R7'])
 export const DISABLED_VERDICT = '비활성 — D-1212-01'
+/** 폐기 제안이 오너 승인 대기인 줄 — 승인 전까지 재신청 판정에 그대로 둔다(버튼 활성·자동 광고 꺼짐·adsenseEnabled false 포함, D-1212-02) */
+export const PENDING_ROWS = Object.freeze(['R8'])
+export const PENDING_LABEL = '오너 승인 대기 — 폐기 제안(D-1212-01), 승인 전 판정 유지'
 /** G3 오너 입력 키(docs/adsense/owner-inputs.md)와 출처 */
-export const SAMPLE_KEYS = Object.freeze({ pages: '사람 표본 쪽 수(#644)', defects: '사람 표본 결함 수(#644)' })
+export const SAMPLE_KEYS = Object.freeze({ pages: '사람 표본 쪽 수(#644)', defects: '사람 표본 결함 수(#644)', date: '사람 표본 확인일(#644)' })
 export const SAMPLE_SOURCE = '카드 #644 검수 표(PR #651 본문 \'사람 확인\' 칸)'
 
 /**
@@ -472,28 +480,48 @@ export function judgeLegacy(f, today) {
   return { rows, ready: rows.every((r) => r.verdict === 'READY') }
 }
 
-/** G1~G3 재신청 관문(D-1212-01 ③). f.gsc = gscLatest(gsc.md) 결과 또는 null, f.owner = parseOwnerInputs 결과 또는 null */
+/** gsc.md 한 줄의 입력 오류 목록(빈 배열 = 정상). 오늘 뒤 날짜·칸 수·색인 > sitemap·노출>0 일수 > 7·노출 < 노출>0 일수 */
+export function gscRowErrors(r, today) {
+  const e = []
+  if (r.date > today) e.push('오늘 뒤 날짜')
+  if (r.cells !== GSC_CELLS) e.push(`칸 수 ${r.cells}/${GSC_CELLS}`)
+  if (r.index != null && r.sitemap != null && r.index > r.sitemap) e.push(`색인 ${r.index} > sitemap URL ${r.sitemap}`)
+  if (r.impressionDays != null && r.impressionDays > 7) e.push(`노출>0 일수 ${r.impressionDays} > 7`)
+  if (r.impressions != null && r.impressionDays != null && r.impressions < r.impressionDays) e.push(`노출 ${r.impressions} < 노출>0 일수 ${r.impressionDays}`)
+  return e
+}
+
+/**
+ * G1~G3 재신청 관문(D-1212-01 ③). f.gscRows = gscRows(gsc.md) 결과(없으면 [] 또는 null), f.owner = parseOwnerInputs 결과 또는 null.
+ * G1·G2: 오늘(KST) 이전 맨 늦은 줄을 쓴다. 오늘 뒤 날짜 줄은 '입력 오류'로 근거에 적고 건너뛴다. 고른 줄에 입력 오류가 있으면 NOT.
+ */
 export function reapplyGates(f, today) {
+  if (!isDate(today)) throw new Error(`today 형식이 YYYY-MM-DD가 아님: '${today}'`)
   const R = REAPPLY_RULES
   const gates = []
-  const g = f.gsc ?? null
+  const all = f.gscRows ?? []
+  const future = all.filter((r) => r.date > today)
+  const g = all.filter((r) => r.date <= today).at(-1) ?? null
+  const errors = g ? gscRowErrors(g, today) : []
   const age = g ? daysBetween(g.date, today) : null
   const stale = g != null && age > GSC_STALE_DAYS
-  const when = g ? `${stale ? `오너 입력 없음(이번 주) · 마지막 ` : ''}${g.date} 입력` : ''
-  const none = `오너 입력 없음 — ${GSC_INPUT}에 한 줄`
+  const skipped = future.length ? ` · 입력 오류(건너뜀): ${future.map((r) => `${r.date} 줄 오늘 뒤 날짜`).join(', ')}` : ''
+  const when = g ? `${stale ? `오너 입력 없음(이번 주) · 마지막 ` : ''}${g.date} 입력${skipped}` : ''
+  const none = `${future.length ? '입력 오류: 오늘 뒤 날짜 줄만 있음' : '오너 입력 없음'} — ${GSC_INPUT}에 한 줄${skipped}`
+  const bad = g && errors.length ? `입력 오류: ${errors.join(' · ')}(${g.date} 줄) — 고친 줄을 더한다${skipped}` : null
   // G1
   {
     const has = g && g.index != null && g.sitemap > 0
     const share = has ? g.index / g.sitemap : null
-    const ok = has && !stale && share >= R.indexShareMin
-    const ev = !g ? none : !has ? `오너 입력 없음: 색인·sitemap URL 칸(${g.date} 줄)` : `색인 ${g.index}/${g.sitemap} sitemap URL = ${(share * 100).toFixed(1)}%/≥${R.indexShareMin * 100}% — ${when}`
+    const ok = has && !bad && !stale && share >= R.indexShareMin
+    const ev = !g ? none : bad ? bad : !has ? `오너 입력 없음: 색인·sitemap URL 칸(${g.date} 줄)${skipped}` : `색인 ${g.index}/${g.sitemap} sitemap URL = ${(share * 100).toFixed(1)}%/≥${R.indexShareMin * 100}% — ${when}`
     gates.push(row('G1', `GSC 색인 ≥ sitemap URL ${R.indexShareMin * 100}%`, ok, 'MANUAL', ev))
   }
   // G2
   {
     const d = g?.impressionDays ?? null
-    const ok = d != null && !stale && d >= R.impressionDays
-    const ev = !g ? none : d == null ? `오너 입력 없음: 노출>0 일수 칸(${g.date} 줄)` : `노출>0 ${d}/${R.impressionDays}일 · 노출(7일) ${g.impressions ?? '—'} — ${when}`
+    const ok = d != null && !bad && !stale && d >= R.impressionDays
+    const ev = !g ? none : bad ? bad : d == null ? `오너 입력 없음: 노출>0 일수 칸(${g.date} 줄)${skipped}` : `노출>0 ${d}/${R.impressionDays}일 · 노출(7일) ${g.impressions ?? '—'} — ${when}`
     gates.push(row('G2', `GSC 노출 ${R.impressionDays}일 연속 >0`, ok, 'MANUAL', ev))
   }
   // G3
@@ -502,32 +530,43 @@ export function reapplyGates(f, today) {
     const num = (v) => (/^\d+$/.test(String(v ?? '').trim()) ? Number(String(v).trim()) : null)
     const pages = num(o[SAMPLE_KEYS.pages])
     const defects = num(o[SAMPLE_KEYS.defects])
-    const missing = !f.owner ? ['owner-inputs.md 없음'] : [pages == null && '쪽 수', defects == null && '결함 수'].filter(Boolean)
-    const ok = missing.length === 0 && pages >= R.sampleMin && defects <= R.sampleDefectsMax
-    const ev = missing.length ? `오너 입력 없음: 사람 표본 ${missing.join('·')} — ${SAMPLE_SOURCE}를 사람이 확인해 docs/adsense/owner-inputs.md에` : `사람 표본 ${pages}/≥${R.sampleMin}쪽 · 결함 ${defects}/≤${R.sampleDefectsMax} — ${SAMPLE_SOURCE}`
-    gates.push(row('G3', `사람 표본 ${R.sampleMin}쪽 결함 ${R.sampleDefectsMax}`, ok, 'MANUAL', ev))
+    const date = String(o[SAMPLE_KEYS.date] ?? '').trim()
+    const missing = !f.owner ? ['owner-inputs.md 없음'] : [pages == null && '쪽 수', defects == null && '결함 수', date === '' && '확인일'].filter(Boolean)
+    const dateErr = date === '' ? null : !isDate(date) ? `확인일 '${date.slice(0, 20)}' 형식(YYYY-MM-DD) 아님` : date > today ? `확인일 ${date} 오늘 뒤 날짜` : null
+    const sAge = date && !dateErr ? daysBetween(date, today) : null
+    const ok = missing.length === 0 && !dateErr && sAge <= R.sampleMaxAgeDays && pages >= R.sampleMin && defects <= R.sampleDefectsMax
+    const ev = missing.length
+      ? `오너 입력 없음: 사람 표본 ${missing.join('·')} — ${SAMPLE_SOURCE}를 사람이 확인해 docs/adsense/owner-inputs.md에`
+      : dateErr
+        ? `입력 오류: ${dateErr} — docs/adsense/owner-inputs.md`
+        : `사람 표본 ${pages}/≥${R.sampleMin}쪽 · 결함 ${defects}/≤${R.sampleDefectsMax} · 확인일 ${date}(${sAge}일 전/≤${R.sampleMaxAgeDays}일${sAge > R.sampleMaxAgeDays ? ' — 다시 확인' : ''}) — ${SAMPLE_SOURCE}`
+    gates.push(row('G3', `사람 표본 ${R.sampleMin}쪽 결함 ${R.sampleDefectsMax}(확인 ${R.sampleMaxAgeDays}일 안)`, ok, 'MANUAL', ev))
   }
   return gates
 }
 
 /**
- * facts → { gates: G1~G3, rows: R1~R8(참고), ready }. 재신청 판정(ready)은 G1~G3만 본다(D-1212-01 ③).
+ * facts → { gates: G1~G3 + R8(오너 승인 대기), rows: R1~R8(참고 표), ready }. 재신청 판정(ready)은 gates만 본다(D-1212-01 ③, D-1212-02).
  * DISABLED_ROWS 줄은 판정 칸이 '비활성 — D-1212-01'이고 계산값(READY/NOT)은 computed에 남는다 — 실패해도 ready를 막지 않는다.
+ * PENDING_ROWS(R8)는 계산값 그대로 gates에 들어가 판정을 막는다(폐기 오너 승인 전).
  */
 export function judge(f, today) {
-  const rows = judgeLegacy(f, today).rows.map((r) => (DISABLED_ROWS.includes(r.id) ? { ...r, verdict: DISABLED_VERDICT, computed: r.verdict } : r))
-  const gates = reapplyGates(f, today)
+  if (!isDate(today)) throw new Error(`today 형식이 YYYY-MM-DD가 아님: '${today}'`)
+  const legacy = judgeLegacy(f, today).rows
+  const rows = legacy.map((r) => (DISABLED_ROWS.includes(r.id) ? { ...r, verdict: DISABLED_VERDICT, computed: r.verdict } : PENDING_ROWS.includes(r.id) ? { ...r, pending: PENDING_LABEL } : r))
+  const gates = [...reapplyGates(f, today), ...rows.filter((r) => r.pending)]
   return { gates, rows, ready: gates.every((g) => g.verdict === 'READY') }
 }
 
 export function formatReady(res, today) {
   const cell = (s) => s.replace(/\|/g, '/')
-  const lines = [`check:ready — AdSense 재신청 판정(D-1212-01 ③ G1~G3) · ${today} KST`, '', '| 관문 | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|']
-  for (const g of res.gates) lines.push(`| ${g.id} | ${g.name} | ${g.verdict} | ${g.input} | ${cell(g.evidence)} |`)
+  const lines = [`check:ready — AdSense 재신청 판정(D-1212-01 ③ G1~G3 + R8 오너 승인 대기) · ${today} KST`, '', '| 관문 | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|']
+  for (const g of res.gates) lines.push(`| ${g.id} | ${g.name}${g.pending ? ` — ${g.pending}` : ''} | ${g.verdict} | ${g.input} | ${cell(g.evidence)} |`)
   const notReady = res.gates.filter((g) => g.verdict !== 'READY').map((g) => g.id)
-  lines.push('', res.ready ? 'READY — G1~G3 전부 충족. 운영 리드가 오너에게 결정 요청(SHIFT 8장). 버튼·광고 설정은 오너 몫.' : `NOT READY — ${res.gates.length - notReady.length}/${res.gates.length} 충족, 남은 관문 ${notReady.join(' ')}`)
-  lines.push('', `참고 — D-1208-02 R1~R8(재신청 판정 밖). ${DISABLED_ROWS.join('·')} = 보고용(${DISABLED_VERDICT}, 근거 앞 '계산'이 지금 값), R5·R6 = 참고.`, '', '| R | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|')
-  for (const r of res.rows) lines.push(`| ${r.id} | ${r.name} | ${r.verdict} | ${r.input} | ${r.computed ? `계산 ${r.computed} · ` : ''}${cell(r.evidence)} |`)
+  lines.push('', res.ready ? `READY — ${res.gates.map((g) => g.id).join('·')} 전부 충족. 운영 리드가 오너에게 결정 요청(SHIFT 8장). 버튼·광고 설정은 오너 몫.` : `NOT READY — ${res.gates.length - notReady.length}/${res.gates.length} 충족, 남은 관문 ${notReady.join(' ')}`)
+  const ref = res.rows.filter((r) => !r.pending)
+  lines.push('', `참고 — D-1208-02 ${ref.map((r) => r.id).join('·')}(재신청 판정 밖). ${DISABLED_ROWS.join('·')} = 보고용(${DISABLED_VERDICT}, 근거 앞 '계산'이 지금 값), R5·R6 = 참고. R8은 위 판정 표(오너 승인 대기).`, '', '| R | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|')
+  for (const r of ref) lines.push(`| ${r.id} | ${r.name} | ${r.verdict} | ${r.input} | ${r.computed ? `계산 ${r.computed} · ` : ''}${cell(r.evidence)} |`)
   return lines.join('\n')
 }
 
@@ -683,7 +722,7 @@ export function collectFacts({ outDir = path.join(ROOT, 'out'), gh = true, test 
   f.trademarkDecision = /^## [0-9-]+ D-1208-04 /m.test(readIf('DECISIONS.md') ?? '')
   const owner = readIf('docs/adsense/owner-inputs.md')
   f.owner = owner ? parseOwnerInputs(owner) : null
-  f.gsc = gscLatest(readIf(GSC_INPUT))
+  f.gscRows = gscRows(readIf(GSC_INPUT))
   try {
     const files = [...new Set([...FRAME_PATHS, ...frameFiles((p) => readIf(p) ?? '', (p) => existsSync(path.join(ROOT, p)))])]
     f.frameFileCount = files.length
@@ -706,6 +745,10 @@ function main() {
   const args = process.argv.slice(2)
   const t = args.find((a) => a.startsWith('--today='))
   const today = t ? t.slice(8) : kstDate()
+  if (!isDate(today)) {
+    console.error(`check:ready: --today 형식이 YYYY-MM-DD가 아님: '${today}' — 기한 판정이 꺼지지 않게 멈춘다`)
+    process.exit(2)
+  }
   const outArg = args.find((a) => !a.startsWith('--'))
   const facts = collectFacts({ outDir: outArg ? path.resolve(outArg) : undefined, gh: !args.includes('--no-gh'), test: !args.includes('--no-test') })
   const res = judge(facts, today)
