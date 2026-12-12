@@ -197,6 +197,9 @@ test.describe('fence-garden 공개 페이지', () => {
       await page.reload()
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
+      // #372 저장 v2: 기록·지금 판은 :sets에 시드로, v1 키(:set)는 쓰지 않는다
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBeNull()
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:sets')))!)).toMatchObject({ v: 2, cur: 6391, best: { 6211: 3 } })
       expect(errors).toEqual([])
     })
   }
