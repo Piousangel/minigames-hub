@@ -373,7 +373,7 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'tetris'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
     expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
@@ -532,7 +532,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
   const AS_OF = Date.parse('2026-12-20T12:00:00Z') // 오늘 12-20 → 12-18의 D1(12-19)까지 관측 완료
   const B = (minute, event, vid, n = 1, slug = 'tetris') => ({ minute, slug, event, vid, n })
   const FB = WATCH_SLUGS.find((w) => w.slug === 'tetris')
-  const OLD = WATCH_SLUGS.filter((w) => w.slug !== 'tetris')
+  const OLD = WATCH_SLUGS.slice(0, WATCH_SLUGS.indexOf(FB)) // tetris 앞 항목(뒤에 붙은 #654 항목은 아래 블록)
   const fbOf = (rows, asOf = AS_OF) => funnelBySlug(rows, { asOf }).find((x) => x.slug === 'tetris')
 
   it('항목: slug·start·end가 게임 코드 상수와 같고, 열 4개(start·done·result_sheet·share_copy), publicAt = DAILY_EPOCH 00:00Z', () => {
@@ -545,7 +545,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -638,9 +638,35 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     }
     const cross = rows.map(({ slug, event, n }) => ({ slug, event, n }))
     const oldT = crossTab(cross, 10, OLD.map((w) => w.slug))
-    const curT = crossTab(cross, 10)
+    const curT = crossTab(cross, 10, [...OLD, FB].map((w) => w.slug))
     expect(curT.filter((r) => r.slug !== 'tetris')).toEqual(oldT.filter((r) => r.slug !== 'tetris'))
     expect(curT.at(-1)).toMatchObject({ slug: 'tetris', view: 0, finish: 0, lb_submit: 0 }) // 감시 slug라 행이 없어도 0으로 남는다
+  })
+})
+
+// #654(D-1212-03): 노을 새총 시제품 사람 테스트 집계 — 비공개 /tools 페이지라 RecordPageView의 pageview·dwell만 온다.
+// 오답 검사(카드): D0에 연 탭을 그대로 둔 사람은 다음 날 dwell만 오고 pageview가 없다 → D1(또 함 근사)에 세지 않는다.
+describe('#654 감시 퍼널 노을 새총 시제품 — start pageview (D-1212-03)', () => {
+  it('pageview vid가 UTC 일별로 집계되고, D1 = 다음 UTC일 pageview(같은 탭 dwell만은 아님) · 배포 전 행은 퍼널 밖', () => {
+    const P = (minute, event, vid, n = 1) => ({ minute, slug: 'tools/dusk-sling-proto', event, vid, n })
+    const rows = [
+      P('2026-12-08 17:21:00', 'pageview', 'v-early'), // #539 배포 전 분 칸
+      P('2026-12-14 03:00:00', 'pageview', 'v-a'),
+      P('2026-12-14 03:02:00', 'dwell', 'v-a'),
+      P('2026-12-14 04:00:00', 'pageview', 'v-b', 2),
+      P('2026-12-14 04:09:00', 'dwell', 'v-b'),
+      P('2026-12-15 02:00:00', 'pageview', 'v-a'), // 다음 UTC일 링크를 다시 열었다
+      P('2026-12-15 05:00:00', 'dwell', 'v-b'), // D0 탭을 그대로 둔 채 다음 날 숨김 — pageview 없음
+    ]
+    const asOf = Date.parse('2026-12-16T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === 'tools/dusk-sling-proto')
+    expect(f.beforePublic).toEqual({ vids: 1, events: 1 })
+    const d0 = f.days.find((x) => x.day === '2026-12-14')
+    expect(d0.counts).toEqual({ pageview: 2, dwell: 2 })
+    expect(d0.d1).toEqual({ num: 1, den: 2 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**tools/dusk-sling-proto** — 공개 2026-12-08 17:22 UTC, 공개 전 제외 1명/1')
+    expect(md).not.toMatch(/v-a|v-b|v-early/)
   })
 })
 
