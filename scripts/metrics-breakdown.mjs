@@ -28,6 +28,8 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  * - Falling Blocks 오늘의 화단(#555, D-1209-06 ④): slug·start·end는 `src/lib/games/tetris/daily.ts` DAILY_SLUG·DAILY_EVENTS와 같다
  *   (테스트가 대조). publicAt = DAILY_EPOCH 00:00Z — UTC 자정 공개라 잘린 날이 없어 measureFrom 없음. Classic `finish`는 데일리
  *   완주가 아니므로 end = blocks_daily_done. 안전판(D-1209-06 ②)으로 DAILY_EPOCH가 바뀌면 publicAt도 같은 PR에서 바꾼다(테스트가 강제).
+ * - 노을 새총 시제품(#654, D-1212-03): 비공개 /tools 페이지라 게임 이벤트가 없고 RecordPageView의 pageview·dwell만 온다(slug = pageKey).
+ *   publicAt = #539 deploy 성공 시각(공개 아님). D1 열 = pageview → 다음 UTC일 pageview(태그·dwell 문턱 없음 — 사람 테스트 판정은 #421 코멘트).
  */
 export const WATCH_SLUGS = [
   {
@@ -57,6 +59,7 @@ export const WATCH_SLUGS = [
     publicAt: '2026-12-17T00:00:00Z', // = DAILY_EPOCH 00:00Z(daily.ts)
     cols: ['blocks_daily_start', 'blocks_daily_done', 'result_sheet', 'share_copy'],
   },
+  { slug: 'tools/dusk-sling-proto', start: 'pageview', publicAt: '2026-12-08T17:22:00Z', cols: ['pageview', 'dwell'] },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
 export const END_EVENTS = ['win', 'lose', 'draw', 'finish']
