@@ -29,6 +29,17 @@ class NoopResizeObserver {
   disconnect() {}
 }
 
+// garden 테스트와 같은 시드 난수. Math.random을 고정해 스폰 위치·값을 결정론으로 만든다.
+function mulberry32(a: number) {
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 const theme = Object.values(themes2048)[0]
 
 async function playLastMove() {
@@ -98,10 +109,14 @@ describe('Game2048 rapid input queue', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.stubGlobal('ResizeObserver', NoopResizeObserver)
+    // 스폰 난수를 고정하지 않으면 합치기가 두 번 일어나 타일이 2개로 줄어
+    // 아래 "타일 3개 이상" 단언이 간헐적으로 깨진다(CI 플레이키, 약 0.4%).
+    vi.spyOn(Math, 'random').mockImplementation(mulberry32(309))
     opening.moves = 0
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     opening.board = null
   })
 
