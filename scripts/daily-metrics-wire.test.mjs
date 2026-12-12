@@ -27,10 +27,25 @@ const VIEW = [
   ...['v1', 'v2', 'v3', 'v4'].map((vid) => ({ slug: 'connect-four', vid, n: 1 })),
   { slug: 'nonogram', vid: 'v5', n: 2 },
 ]
+// #642 외부 사람: 표식 vid(90일) v-int · 15일 시간×vid×이벤트 행(사람 2 + 표식 1 + 1이벤트 1). FAKE_EXT=500이면 15일 조회 실패.
+const EXT = [
+  { hour: '2026-12-11 20:00:00', vid: 'v-h1', event: 'pageview', n: 1, dwell: 0 },
+  { hour: '2026-12-11 20:00:00', vid: 'v-h1', event: 'win', n: 1, dwell: 0 },
+  { hour: '2026-12-11 22:00:00', vid: 'v-h2', event: 'pageview', n: 1, dwell: 0 },
+  { hour: '2026-12-11 22:00:00', vid: 'v-h2', event: 'dwell', n: 1, dwell: 42 },
+  { hour: '2026-12-11 21:00:00', vid: 'v-int', event: 'pageview', n: 1, dwell: 0 },
+  { hour: '2026-12-11 21:00:00', vid: 'v-int', event: 'win', n: 3, dwell: 0 },
+  { hour: '2026-12-11 23:00:00', vid: 'v-one', event: 'pageview', n: 1, dwell: 0 },
+]
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url)
   const body = typeof init.body === 'string' ? init.body : ''
   if (u.includes('/d1/database/')) return json({ success: true, result: [{ results: [ROW] }] })
+  if (u.includes('/analytics_engine/sql') && body.includes("INTERVAL '90' DAY")) return json({ data: [{ vid: 'v-int', n: 4 }] })
+  if (u.includes('/analytics_engine/sql') && body.includes("INTERVAL '15' DAY")) {
+    if (process.env.FAKE_EXT === '500') return new Response('internal error ${TOKEN}', { status: 500 })
+    return json({ data: body.includes('MAX(double1)') ? EXT : [] })
+  }
   if (u.includes('/analytics_engine/sql')) {
     if (body.includes("INTERVAL '14' DAY")) {
       if (mode === 'throw') throw new TypeError('fetch failed')
@@ -68,10 +83,10 @@ afterAll(() => {
   if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
-function run(mode, script = SCRIPT) {
+function run(mode, script = SCRIPT, extra = {}) {
   const r = spawnSync(process.execPath, ['--import', preloadUrl, script], {
     encoding: 'utf8',
-    env: { PATH: process.env.PATH, CF_ACCOUNT_ID: 'acct-x', CF_API_TOKEN: TOKEN, FAKE_RANK: mode, FAKE_NOW: String(NOW) },
+    env: { PATH: process.env.PATH, CF_ACCOUNT_ID: 'acct-x', CF_API_TOKEN: TOKEN, FAKE_RANK: mode, FAKE_NOW: String(NOW), ...extra },
     timeout: 30_000,
   })
   return { status: r.status, out: r.stdout, err: r.stderr }
@@ -156,6 +171,36 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
       expect(bad.out).not.toContain(TOKEN)
     })
   }
+})
+
+// #642 오답 검사: 외부 사람 줄이 맨 위 표 첫 줄에 있고 표식 vid(v-int)·1이벤트 vid(v-one)는 빠진다(2명). 조회가 실패해도 D1 줄·뒤 절은 그대로.
+describe('daily-metrics.mjs 외부 사람·GSC 줄(#642)', () => {
+  const TABLE = '| 지표 | 24h | 7일 |\n|---|---:|---:|\n'
+  it('맨 위 표 첫 줄 = 외부 사람 2·2, 아래 주간·일별·GSC 줄, 방문 분해도 같은 표식 vid 1명을 뺀다, vid 원값·토큰 0', () => {
+    const { status, out, err } = run('ok')
+    expect(status).toBe(0)
+    expect(err).toBe('')
+    expect(out).toContain(`${TABLE}| 외부 사람(#642) | 2 | 2 |\n| 점수 등록 | 3 | 3 |`)
+    expect(out).toContain('주간 외부 사람(최근 7일 distinct, #642): 2명 · 직전 7일 0명 · 그중 2일 이상 온 사람 0명(재방문 보조, #236)')
+    expect(out).toContain('12-11=2 · 오늘 12-12(진행 중)=0')
+    expect(out).toContain('GSC 색인·노출(오너 입력, 주 1회): 오너 입력 없음 — docs/daily/seo/gsc.md에 한 줄')
+    expect(out).toContain('- 7일 걸러진 vid: 전체 4명 → 표식(내부·qa·봇·게시 전 태그) −1 · 1이벤트뿐 −1 · 수동만(상호작용·dwell 문턱 없음) −0 → 외부 2명')
+    expect(out.indexOf('GSC 색인·노출')).toBeLessThan(out.indexOf('방문자(UTC'))
+    expect(out).toContain("- 내부 점검 제외: blob7='internal' 행 전부 + 90일 안 내부 표식·tag=qa·봇 UA vid 1명(그 vid의 모든 이벤트, #642)")
+    expect(out).not.toMatch(/v-(h1|h2|int|one)/)
+    expect(out).not.toContain(TOKEN)
+  })
+
+  it('15일 조회 실패 → 외부 사람 줄은 실패, D1 줄·방문자 절은 그대로, exit 0, 토큰 0', () => {
+    const ok = run('ok')
+    const bad = run('ok', SCRIPT, { FAKE_EXT: '500' })
+    expect(bad.status).toBe(0)
+    expect(bad.out).toMatch(/\| 외부 사람\(#642\) \| 실패 \| AE 500/)
+    expect(bad.out).toContain('주간 외부 사람(#642): 측정 없음(AE 500')
+    expect(bad.out).toContain('| 점수 등록 | 3 | 3 |')
+    expect(bad.out.slice(bad.out.indexOf('방문자(UTC'))).toBe(ok.out.slice(ok.out.indexOf('방문자(UTC')))
+    expect(bad.out).not.toContain(TOKEN)
+  })
 })
 
 describe('unscoredRankSection(가짜 fetch) — throw 0, 실패는 1줄', () => {

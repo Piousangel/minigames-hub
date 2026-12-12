@@ -223,7 +223,7 @@ export function formatBreakdown({ hourly, tags, refs, cross }) {
 export const BREAKDOWN_LIMITS = [
   '- 한계 ① 날짜·시각은 모두 UTC다(KST = UTC+9).',
   '- 한계 ② AE는 표본을 쓴다: 이벤트 수는 SUM(_sample_interval) 근사, 사람 수는 표본에 남은 vid만 센 근사(하한)다.',
-  "- 한계 ③ 내부 점검은 blob7='internal' 행과 tag=qa vid를 뺀다(#391). 게시 채널 태그를 게시 시각(posted.json `at`) 전에 연 vid도 모든 표에서 뺀다(#410, 8일 창 안에서만 보임). 표시를 못 단 점검(#391 배포 전·`?ref=qa` 없이 연 실브라우저)·봇·vid 위조는 섞일 수 있다. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.",
+  "- 한계 ③ 내부 점검은 blob7='internal' 행과, 90일 안 한 번이라도 내부 표식·tag=qa·봇 UA(blob8='bot')가 붙은 vid의 모든 행을 뺀다(#391·#642). 게시 채널 태그를 게시 시각(posted.json `at`) 전에 연 vid도 모든 표에서 뺀다(#410, 8일 창 안에서만 보임). 표시를 못 단 점검(`?internal=1`·`?ref=qa` 없이 연 실브라우저)·UA를 숨긴 봇·vid 위조는 섞일 수 있다. vid는 브라우저 저장소 값이라 기기·브라우저가 바뀌면 다른 사람으로 센다.",
 ]
 
 // ───────────────────────── #410 감시 게임 퍼널·D1·게시 시각 기준선 ─────────────────────────
@@ -459,4 +459,171 @@ export function formatPostTags(rows) {
     out.push(`| ${r.tag} | ${r.at == null ? '게시 없음' : new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')} | ${r.all} | ${r.pre} | ${r.post} |`)
   if (!rows.length) out.push('| 없음 | | 0 | 0 | 0 |')
   return out.join('\n')
+}
+
+// ───────────────────────── #642 외부 사람·GSC 오너 입력 (D-1212-01 북극성 후보 '주간 외부 사람 + Google 노출') ─────────────────────────
+
+/**
+ * 기기 단위 표식 창(일, AE 보존 약 3개월 안). 이 창 안에서 한 번이라도 내부 표식(blob7='internal' — `?internal=1` 기기·`?ref=qa` 탭),
+ * tag=qa, 봇 UA(blob8='bot', worker isBotUA)가 붙은 vid는 표식 전·뒤 모든 이벤트를 '외부 사람'과 방문 분해에서 뺀다.
+ */
+export const MARK_LOOKBACK_DAYS = 90
+/** 행 단위 제외(SQL). 표식이 없던 옛 행은 blob7·blob8이 빈 값이라 남는다. */
+export const EXTERNAL_ROW_FILTER = "blob7 != 'internal' AND blob8 != 'bot'"
+
+/** 표식 vid 집합(행: vid). 빈 vid·'anon'(저장소 막힌 브라우저 공용 값)은 넣지 않는다 — qaVids와 같은 이유. */
+export function markedVids(rows) {
+  const s = new Set()
+  for (const r of rows ?? []) if (r.vid && r.vid !== 'anon') s.add(String(r.vid))
+  return s
+}
+
+/** 사람 손 없이 로드·노출·체류만으로 나가는 이벤트. 이 밖의 이벤트(클릭·판 시작·결과·공유·반응 등)는 상호작용이다. */
+export const PASSIVE_EVENTS = ['pageview', 'view', 'dwell']
+/** 노출류 이름(sl_view·lb_board_view·next_seen·next_show·lb_rank_shown·sl_hint_seen_s2 …)도 수동으로 본다. */
+const PASSIVE_RE = /(^|_)(view|seen|show|shown)(_|$)/
+export function isInteraction(event) {
+  const e = String(event ?? '')
+  return e !== '' && !PASSIVE_EVENTS.includes(e) && !PASSIVE_RE.test(e)
+}
+/** 체류 문턱(초, dwell 이벤트 한 건의 최댓값). */
+export const DWELL_MIN = 10
+/** 하루 이벤트 하한 — 1이벤트 세션(매시간 US 1명/1이벤트 같은 자동화) 제외. */
+export const MIN_DAY_EVENTS = 2
+
+/**
+ * 외부 사람(#642): 행(hour, vid, event, n, dwell — 시간 칸 × vid × 이벤트) 중 시간 칸 시작이 [from, to)인 것만 UTC 일별로 묶어,
+ * 그날 ① drop(표식 vid·게시 전 태그 vid)·빈 vid·'anon'이 아니고 ② 이벤트 합(n) ≥ MIN_DAY_EVENTS이고
+ * ③ 상호작용 이벤트 1건 이상 또는 dwell 최댓값 ≥ DWELL_MIN초인 vid. 반환 Map(UTC 날짜 → Set(vid)) — 출력에는 개수만 쓴다.
+ */
+export function externalByDay(rows, { drop = new Set(), from = -Infinity, to = Infinity } = {}) {
+  const out = new Map()
+  for (const [day, vids] of dayStats(rows, { from, to }))
+    out.set(day, new Set([...vids].filter(([v, g]) => !drop.has(v) && qualifies(g)).map(([v]) => v)))
+  return out
+}
+
+const qualifies = (g) => g.n >= MIN_DAY_EVENTS && (g.act || g.dwell >= DWELL_MIN)
+
+/** UTC 날짜 → vid → {n, act, dwell}([from, to) 시간 칸, 빈 vid·'anon' 제외, 날짜 오름차순). */
+function dayStats(rows, { from = -Infinity, to = Infinity } = {}) {
+  const per = new Map()
+  for (const r of rows ?? []) {
+    const vid = r.vid ? String(r.vid) : ''
+    if (!vid || vid === 'anon') continue
+    const t = toMs(r.hour)
+    if (!(t >= from && t < to)) continue
+    const day = dayOf(r.hour)
+    if (!per.has(day)) per.set(day, new Map())
+    const vids = per.get(day)
+    if (!vids.has(vid)) vids.set(vid, { n: 0, act: false, dwell: 0 })
+    const g = vids.get(vid)
+    g.n += num(r.n)
+    if (isInteraction(r.event)) g.act = true
+    if (String(r.event) === 'dwell') g.dwell = Math.max(g.dwell, num(r.dwell))
+  }
+  return new Map([...per].sort(([a], [b]) => a.localeCompare(b)))
+}
+
+/**
+ * 걸러진 내역([from, to)): 전체 vid → 표식(drop) → 1이벤트뿐(모든 날 이벤트 < MIN_DAY_EVENTS) → 수동만(상호작용·체류 문턱 없음) → 외부.
+ * 한 vid는 한 칸에만 들어간다(앞 칸 우선). all = marked + oneEvent + passive + external.
+ */
+export function externalFunnel(rows, { drop = new Set(), from = -Infinity, to = Infinity } = {}) {
+  const by = new Map() // vid → {maxN, ok}
+  for (const vids of dayStats(rows, { from, to }).values())
+    for (const [v, g] of vids) {
+      const x = by.get(v) ?? { maxN: 0, ok: false }
+      x.maxN = Math.max(x.maxN, g.n)
+      x.ok ||= qualifies(g)
+      by.set(v, x)
+    }
+  const f = { all: by.size, marked: 0, oneEvent: 0, passive: 0, external: 0 }
+  for (const [v, x] of by) {
+    if (drop.has(v)) f.marked++
+    else if (x.ok) f.external++
+    else if (x.maxN < MIN_DAY_EVENTS) f.oneEvent++
+    else f.passive++
+  }
+  return f
+}
+
+const unionOf = (byDayMap) => new Set([...byDayMap.values()].flatMap((s) => [...s]))
+
+/**
+ * 외부 사람 요약: 24h·7일(시간 칸 시작 기준 롤링, 그 안에서 UTC일마다 판정한 vid의 합집합) · 직전 7일 · 재방문(7일 안 2일 이상 외부 사람, #236 보조)
+ * · 완결 UTC일 14일 일별 + 오늘(진행 중). rows는 15일 창이어야 14일 일별이 다 찬다.
+ */
+export function externalSummary(rows, { drop = new Set(), asOf = Date.now(), days = 14 } = {}) {
+  const DAY = 86_400_000
+  const d7 = externalByDay(rows, { drop, from: asOf - 7 * DAY })
+  const perDay = externalByDay(rows, { drop })
+  const today = new Date(asOf).toISOString().slice(0, 10)
+  const series = []
+  for (let i = days; i >= 1; i--) {
+    const d = new Date(Date.parse(`${today}T00:00:00Z`) - i * DAY).toISOString().slice(0, 10)
+    series.push({ day: d, n: perDay.get(d)?.size ?? 0 })
+  }
+  const seen = new Map()
+  for (const s of d7.values()) for (const v of s) seen.set(v, (seen.get(v) ?? 0) + 1)
+  return {
+    funnel7: externalFunnel(rows, { drop, from: asOf - 7 * DAY }),
+    h24: unionOf(externalByDay(rows, { drop, from: asOf - DAY })).size,
+    d7: unionOf(d7).size,
+    prev7: unionOf(externalByDay(rows, { drop, from: asOf - 14 * DAY, to: asOf - 7 * DAY })).size,
+    revisit: [...seen.values()].filter((k) => k >= 2).length,
+    days: series,
+    today: { day: today, n: perDay.get(today)?.size ?? 0 },
+  }
+}
+
+/** 외부 사람 표 줄(맨 위 표 첫 줄) + 아래 줄들(주간·일별·정의). */
+export function formatExternal(s) {
+  const diff = s.prev7 ? ` (${s.d7 >= s.prev7 ? '+' : ''}${Math.round(((s.d7 - s.prev7) / s.prev7) * 100)}%)` : ''
+  return {
+    row: `| 외부 사람(#642) | ${s.h24} | ${s.d7} |`,
+    lines: [
+      `주간 외부 사람(최근 7일 distinct, #642): ${s.d7}명 · 직전 7일 ${s.prev7}명${diff} · 그중 2일 이상 온 사람 ${s.revisit}명(재방문 보조, #236)`,
+      `외부 사람 일별(UTC, 완결 ${s.days.length}일): ${s.days.map((d) => `${d.day.slice(5)}=${d.n}`).join(' · ')} · 오늘 ${s.today.day.slice(5)}(진행 중)=${s.today.n}`,
+      EXTERNAL_DEFINITION,
+      ...(s.funnel7
+        ? [`- 7일 걸러진 vid: 전체 ${s.funnel7.all}명 → 표식(내부·qa·봇·게시 전 태그) −${s.funnel7.marked} · 1이벤트뿐 −${s.funnel7.oneEvent} · 수동만(상호작용·dwell 문턱 없음) −${s.funnel7.passive} → 외부 ${s.funnel7.external}명`]
+        : []),
+    ],
+  }
+}
+
+/** 지표 파일에 매번 남기는 정의 1줄. */
+export const EXTERNAL_DEFINITION = `- 외부 사람 = 표식 vid(${MARK_LOOKBACK_DAYS}일 안 한 번이라도 blob7='internal'·?ref=qa·봇 UA → 그 vid의 모든 이벤트)·게시 전 태그 vid·'anon'을 뺀 vid 중, 같은 UTC일에 이벤트 ≥${MIN_DAY_EVENTS}건 + (상호작용 ≥1건 또는 dwell ≥${DWELL_MIN}초). 24h·7일은 시간 칸 시작 기준 롤링, AE 표본 근사(하한).`
+
+/** GSC 주간 값 오너 입력 파일(저장소 루트 기준). 맨 아래 줄이 최신. */
+export const GSC_INPUT = 'docs/daily/seo/gsc.md'
+const GSC_LABEL = 'GSC 색인·노출(오너 입력, 주 1회)'
+/** 입력이 이 날수보다 오래되면 이번 주 입력 없음으로 본다. */
+export const GSC_STALE_DAYS = 7
+
+/**
+ * GSC 오너 입력 1줄. text = gsc.md 본문(없으면 null). 표 줄 `| YYYY-MM-DD | 색인 | sitemap URL | 노출(7일) | 노출>0 일수 | 클릭(7일) | 메모 |`
+ * 중 날짜가 가장 늦은 줄을 쓴다. 숫자 칸만 옮기고 메모 등 글자는 옮기지 않는다(사용자 입력은 데이터).
+ */
+export function gscLine(text, { asOf = Date.now() } = {}) {
+  const rows = String(text ?? '')
+    .split('\n')
+    .map((l) => /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|(.*)$/.exec(l.trim()))
+    .filter(Boolean)
+    .map((m) => ({ date: m[1], cells: m[2].split('|').map((c) => c.trim()) }))
+    .filter((r) => !Number.isNaN(Date.parse(`${r.date}T00:00:00Z`)))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  if (!rows.length) return `${GSC_LABEL}: 오너 입력 없음 — ${GSC_INPUT}에 한 줄`
+  const last = rows[rows.length - 1]
+  const n = (i) => {
+    const v = (last.cells[i] ?? '').replace(/,/g, '')
+    return /^\d+$/.test(v) ? Number(v) : null
+  }
+  const [idx, sm, imp, impDays, clk] = [0, 1, 2, 3, 4].map(n)
+  const show = (v) => (v == null ? '—' : String(v))
+  const ratio = idx != null && sm ? ` (${Math.round((idx / sm) * 100)}%)` : ''
+  const value = `색인 ${show(idx)}/${show(sm)} sitemap URL${ratio} · 노출(7일) ${show(imp)} · 노출>0 ${show(impDays)}/7일 · 클릭(7일) ${show(clk)} — ${last.date} 입력`
+  const age = Math.floor((asOf - Date.parse(`${last.date}T00:00:00Z`)) / 86_400_000)
+  return age > GSC_STALE_DAYS ? `${GSC_LABEL}: 오너 입력 없음(이번 주) · 마지막 ${value}` : `${GSC_LABEL}: ${value}`
 }
