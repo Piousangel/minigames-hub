@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GARDEN_SET, gardenPuzzleAt } from '@/lib/games/fencegarden/garden'
-import { progressKey } from '@/lib/games/fencegarden/progress'
+import { NEW_SET_NOTE, progressKey, setsKey } from '@/lib/games/fencegarden/progress'
 import { HOP_PROTO_PUZZLES, cellSides, initialState, reachable, solveHop } from '@/lib/games/fencegarden/engine'
 import { dailyGarden, dailyKey, dailyPuzzle, streakKey } from '@/lib/games/fencegarden/daily'
-import { generateHop, gradeHop } from '@/lib/games/fencegarden/generator'
+import { R3_OPTS, generateHop, gradeHop } from '@/lib/games/fencegarden/generator'
 import { FenceGarden, GOAL_LINE } from './FenceGarden'
 
 const nums = (root: Element, attr: string) =>
@@ -30,10 +30,11 @@ describe('FenceGarden 비공개 프로토', () => {
     expect(trial.querySelector('[data-mallang]')!.getAttribute('data-mallang')).toBe('12')
   })
 
-  it('오답 검사: Skip 뒤 1번 판 = gradeHop(generateHop(141)).puzzle (시작·꽃·잡초·고정 울타리·턴 한도), 하늘색 칸 = reachable', () => {
+  it('오답 검사: Skip 뒤 1번 판 = gradeHop(generateHop(6211, R3_OPTS)).puzzle (시작·꽃·잡초·고정 울타리·턴 한도), 하늘색 칸 = reachable', () => {
     render(<FenceGarden />)
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-    const p = gradeHop(generateHop(141), { botTrials: 10, botSeed: 7 }).puzzle
+    expect(GARDEN_SET[0].seed).toBe(6211)
+    const p = gradeHop(generateHop(GARDEN_SET[0].seed, R3_OPTS), { botTrials: 10, botSeed: 7 }).puzzle
     const board = screen.getByRole('img', { name: 'Fence Garden #1 board' })
     expect(Number(board.querySelector('[data-mallang]')!.getAttribute('data-mallang'))).toBe(p.start)
     expect(nums(board, 'data-flower')).toEqual(p.flowers)
@@ -56,30 +57,20 @@ describe('FenceGarden 비공개 프로토', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 공개(#289): 12판 세트 진행 저장·복원 — 저장 키 `best:fence-garden:set`
+// 공개(#289·#372): 12판 세트 진행 저장·복원 — 저장 키 `best:fence-garden:sets`(v2), 옛 `:set`(v1)은 읽기만
 // ---------------------------------------------------------------------------
 
 const KEY = 'best:fence-garden'
+const S = GARDEN_SET.map((g) => g.seed)
+/** v2 저장 값(시드에 묶인 기록). */
+const v2 = (cur: number, best: Record<number, number>, extra: object = {}) => JSON.stringify({ v: 2, cur, best, open: [], legacy: null, notice: false, ...extra })
+const v1Raw = JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] })
 
-/** 1번 판 최소 해 3수(→10 오른·→15 오른·→20 오른)를 포인터로 둔다. jsdom은 레이아웃이 없어 SVG 좌표를 직접 흉내 낸다. */
+/** 1번 판 최소 해(솔버 — 판 수순을 박지 않는다, #372)를 포인터로 둔다. jsdom은 레이아웃이 없어 SVG 좌표를 직접 흉내 낸다(playLine). */
 function solveGardenOne() {
-  const board = screen.getByRole('img', { name: 'Fence Garden #1 board' }) as unknown as SVGSVGElement
-  board.getBoundingClientRect = () => ({ left: 0, top: 0, width: 368, height: 368, right: 368, bottom: 368, x: 0, y: 0, toJSON: () => ({}) })
-  const at = (cell: number) => ({ clientX: 14 + (cell % 5) * 68 + 34, clientY: 14 + Math.floor(cell / 5) * 68 + 34, pointerId: 1 })
-  const tap = (cell: number) => {
-    fireEvent.pointerDown(board, at(cell))
-    fireEvent.pointerUp(board, at(cell))
-  }
-  const dragRight = (cell: number) => {
-    const p = at(cell)
-    fireEvent.pointerDown(board, p)
-    fireEvent.pointerMove(board, { ...p, clientX: p.clientX + 60 })
-    fireEvent.pointerUp(board, { ...p, clientX: p.clientX + 60 })
-  }
-  for (const [hop, from] of [[10, 21], [15, 22], [20, 23]]) {
-    act(() => tap(hop))
-    act(() => dragRight(from))
-  }
+  const line = solveHop(gardenPuzzleAt(0), 4).line!
+  expect(line).toHaveLength(GARDEN_SET[0].min)
+  playLine('Fence Garden #1 board', line)
 }
 
 describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
@@ -94,19 +85,22 @@ describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
     const dots = screen.getByTestId('fg-strip').querySelectorAll('[data-garden-dot]')
     expect(dots).toHaveLength(12)
     expect([...dots].map((d) => d.getAttribute('data-state'))).toEqual(['current', ...Array(11).fill('locked')])
+    expect(screen.getByTestId('fg-goal').textContent).toBe(GOAL_LINE) // 처음 온 사람: '새 정원 12판' 안내 0
     expect(localStorage.getItem(progressKey(KEY))).toBeNull()
+    expect(localStorage.getItem(setsKey(KEY))).toBeNull()
   })
 
-  it('오답 검사: 1번 판을 3턴에 풀면 최고 3이 저장되고, Next garden → 2번 판(시드 88), 새로 그려도(새로고침) 2번 판에서 시작', () => {
+  it('오답 검사: 1번 판을 3턴에 풀면 최고 3이 :sets에 시드로 저장되고(v1 키 쓰기 0), Next garden → 2번 판(시드 6391), 새로 그려도(새로고침) 2번 판에서 시작', () => {
     const { unmount } = render(<FenceGarden storageKey={KEY} />)
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     solveGardenOne()
     expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
     expect(screen.getByTestId('fg-share').textContent).toBe('Fence Garden #1 — 3 turns (fewest: 3)')
-    expect(JSON.parse(localStorage.getItem(progressKey(KEY))!)).toEqual({ v: 1, cur: 0, best: [3, ...Array(11).fill(null)] })
+    expect(JSON.parse(localStorage.getItem(setsKey(KEY))!)).toEqual({ v: 2, cur: S[0], best: { [S[0]]: 3 }, open: [], legacy: null, notice: false })
+    expect(localStorage.getItem(progressKey(KEY))).toBeNull()
     expect(JSON.parse(localStorage.getItem('stats:fence-garden')!)).toMatchObject({ plays: 1, wins: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Next garden' }))
-    expect(JSON.parse(localStorage.getItem(progressKey(KEY))!).cur).toBe(1)
+    expect(JSON.parse(localStorage.getItem(setsKey(KEY))!).cur).toBe(S[1])
     const p2 = gardenPuzzleAt(1)
     const board2 = () => screen.getByRole('img', { name: 'Fence Garden #2 board' })
     expect(Number(board2().querySelector('[data-mallang]')!.getAttribute('data-mallang'))).toBe(p2.start)
@@ -123,7 +117,7 @@ describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
   })
 
   it('판 고르기: 깬 판으로 돌아가 다시 풀면 최고는 그대로(Your best), 잠긴 판은 누를 수 없다', () => {
-    localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
+    localStorage.setItem(setsKey(KEY), v2(S[1], { [S[0]]: 3 }))
     render(<FenceGarden storageKey={KEY} />)
     fireEvent.click(screen.getByRole('button', { name: /Garden 2 of 12/ }))
     expect((screen.getByRole('button', { name: 'Garden 3, locked' }) as HTMLButtonElement).disabled).toBe(true)
@@ -131,11 +125,12 @@ describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
     expect(screen.getByRole('button', { name: /Garden 1 of 12/ })).toBeTruthy()
     solveGardenOne()
     expect(screen.getByTestId('fg-best').textContent).toBe('Your best: 3 turns')
-    expect(JSON.parse(localStorage.getItem(progressKey(KEY))!).best[0]).toBe(3)
+    expect(JSON.parse(localStorage.getItem(setsKey(KEY))!).best[S[0]]).toBe(3)
   })
 
   it('손상된 저장 값이면 첫 방문처럼 시작하고 던지지 않는다, storageKey 없으면(내부 /tools) 아무것도 저장하지 않는다', () => {
     localStorage.setItem(progressKey(KEY), '{broken')
+    localStorage.setItem(setsKey(KEY), '{broken')
     const { unmount } = render(<FenceGarden storageKey={KEY} />)
     expect(screen.getByTestId('fg-demo1')).toBeTruthy()
     unmount()
@@ -145,6 +140,58 @@ describe('FenceGarden 공개 — 12판 진행 저장·복원', () => {
     solveGardenOne()
     expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
     expect(localStorage.length).toBe(0)
+  })
+
+  // #372 이관(D-1202-24 ②): v1 보유자는 열린 판 수를 그대로 이어 가고, 옛 판 턴은 새 판 기록으로 옮기지 않는다.
+  it("v1 보유자(옛 세트 1판 깸): 시범 없이 세트 2번 판 · 1번 판은 열렸지만 기록 0 · 머리 부제 자리에 '새 정원 12판' 안내 1회 · 새로고침 뒤 0회 · v1 키 바이트 그대로", () => {
+    localStorage.setItem(progressKey(KEY), v1Raw)
+    const first = render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-demo1')).toBeNull()
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+    expect(screen.getByTestId('fg-goal').textContent).toBe(NEW_SET_NOTE)
+    expect(screen.getAllByText(NEW_SET_NOTE)).toHaveLength(1)
+    const states = [...screen.getByTestId('fg-strip').querySelectorAll('[data-garden-dot]')].map((d) => d.getAttribute('data-state'))
+    expect(states.slice(0, 3)).toEqual(['open', 'current', 'locked'])
+    // 안내를 보인 순간 v2 값 안에 닫음 표시(새 키 0), v1 키는 그대로
+    expect(JSON.parse(localStorage.getItem(setsKey(KEY))!)).toMatchObject({ v: 2, cur: S[1], best: {}, notice: false, legacy: { cur: 1, best: [3, ...Array(11).fill(null)] } })
+    expect(localStorage.getItem(progressKey(KEY))).toBe(v1Raw)
+    expect(Object.keys(localStorage).filter((k) => k.startsWith(KEY)).sort()).toEqual([progressKey(KEY), setsKey(KEY)])
+    first.unmount()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
+    expect(screen.getByTestId('fg-goal').textContent).toBe(GOAL_LINE)
+    expect(screen.queryByText(NEW_SET_NOTE)).toBeNull()
+    expect(localStorage.getItem(progressKey(KEY))).toBe(v1Raw)
+  })
+
+  it('v1 보유자: 1번 판을 새로 깨면 New best(옛 기록 3과 비교하지 않음), 기록은 :sets에만', () => {
+    localStorage.setItem(progressKey(KEY), v1Raw)
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: /Garden 2 of 12/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Garden 1' })) // 열림·기록 없음(옛 3턴을 옮기지 않음)
+    solveGardenOne()
+    expect(screen.queryByTestId('fg-best')).toBeNull() // 이전 최고 없음 = 첫 기록
+    expect(JSON.parse(localStorage.getItem(setsKey(KEY))!).best).toEqual({ [S[0]]: GARDEN_SET[0].min })
+    expect(localStorage.getItem(progressKey(KEY))).toBe(v1Raw)
+  })
+
+  it("v1 보유자가 ?daily=1로 오면 시범 없이 오늘의 정원(#649 returning = frontier) — 데일리 화면엔 안내 0, 안내는 세트 화면에서 처음 볼 때까지 남는다", () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date('2026-12-12T12:00:00Z'))
+    window.history.replaceState(null, '', '/fence-garden?daily=1')
+    try {
+      localStorage.setItem(progressKey(KEY), v1Raw)
+      render(<FenceGarden storageKey={KEY} />)
+      expect(screen.queryByTestId('fg-demo1')).toBeNull()
+      const daily = screen.getByTestId('fg-daily')
+      expect(within(daily).getByTestId('fg-goal').textContent).toBe(GOAL_LINE)
+      expect(screen.queryByText(NEW_SET_NOTE)).toBeNull()
+      expect(localStorage.getItem(setsKey(KEY))).toBeNull() // 안 봤으니 닫음 표시도 없다
+      expect(localStorage.getItem(progressKey(KEY))).toBe(v1Raw)
+    } finally {
+      window.history.replaceState(null, '', '/')
+      vi.useRealTimers()
+    }
   })
 })
 

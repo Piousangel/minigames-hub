@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DAILY_ANCHOR, DAILY_EPOCH, dailyIndex, dailyPuzzle } from './daily'
 import type { HopPuzzle } from './engine'
-import { FENCE_SET_SEEDS, generateHop } from './generator'
+import { FENCE_SET_SEEDS, R3_OPTS, generateHop } from './generator'
 
 /**
  * #336(D-1202-04): 오늘의 정원 364판 지문 스냅숏. 판은 generateHop(seed, R3_OPTS)·DAILY_SEEDS·DAILY_ANCHOR에 묶여 있어
@@ -101,7 +101,7 @@ describe('오늘의 정원 364판 지문(#336)', () => {
     const shape = (p: HopPuzzle) => boardFingerprint({ ...p, turns: 0, min: undefined })
     const daily = Array.from({ length: 364 }, (_, k) => shape(dailyPuzzle(slotDate(k))))
     expect(new Set(daily).size).toBe(364)
-    const set = FENCE_SET_SEEDS.map((s) => shape(generateHop(s)))
+    const set = FENCE_SET_SEEDS.map((s) => shape(generateHop(s, R3_OPTS))) // 세트 판도 R3(#372)
     expect(daily.filter((f) => set.includes(f))).toEqual([])
   })
 })
