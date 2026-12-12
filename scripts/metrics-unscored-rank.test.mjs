@@ -24,7 +24,7 @@ const MINI = `# 장부
 | minesweeper | 3 | 23 (전 21) · #479 | 2026-12-09 |
 | connect-four | - | 미점검 | |
 | nonogram | - | 미점검 | |
-| reversi | - | 미점검 | |
+| reversi | 2 | 12 · #481 기준 채점 | 2026-12-12 |
 | yahtzee | - | 미점검 | |
 | plop-landing | - | 미점검 | |
 | acorn-hop | - | 미점검 | |
@@ -39,19 +39,19 @@ const MINI = `# 장부
 
 const v = (slug, vid, n = 1) => ({ slug, vid, n })
 
-describe('대상 = 장부 미점검 − reversi·yahtzee·plop-landing·acorn-hop', () => {
+describe('대상 = 장부 미점검 − yahtzee·plop-landing·acorn-hop', () => {
   it('작은 장부: 상태가 정확히 미점검인 행만, 다른 표는 안 읽는다', () => {
-    expect(unscoredSlugs(MINI)).toEqual(['connect-four', 'nonogram', 'reversi', 'yahtzee', 'plop-landing', 'acorn-hop', 'gridlock'])
+    expect(unscoredSlugs(MINI)).toEqual(['connect-four', 'nonogram', 'yahtzee', 'plop-landing', 'acorn-hop', 'gridlock'])
     expect(targetSlugs(MINI)).toEqual(['connect-four', 'nonogram', 'gridlock'])
   })
 
-  it('실제 장부: 제외 4개·점수 있는 게임·장부 밖 slug가 대상에 없다', () => {
+  it('실제 장부: 제외 3개·점수 있는 게임·장부 밖 slug가 대상에 없다', () => {
     const t = targetSlugs(LEDGER)
     for (const s of EXCLUDED_SLUGS) expect(t).not.toContain(s)
-    for (const s of ['minesweeper', '2048', 'snake', 'tetris', 'memory-game']) expect(t).not.toContain(s)
+    for (const s of ['minesweeper', '2048', 'snake', 'tetris', 'memory-game', 'reversi']) expect(t).not.toContain(s)
     for (const s of ['fence-garden', 'sprout-sums', 'garden-turf', 'slug']) expect(t).not.toContain(s)
     for (const s of ['connect-four', 'nonogram', 'gridlock', 'battleship']) expect(t).toContain(s)
-    // 제외 4개는 실제로 장부 미점검이다(목록이 헛돌지 않음).
+    // 제외 3개는 실제로 장부 미점검이다(목록이 헛돌지 않음).
     for (const s of EXCLUDED_SLUGS) expect(unscoredSlugs(LEDGER)).toContain(s)
     expect(new Set(t).size).toBe(t.length)
   })
