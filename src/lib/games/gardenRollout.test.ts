@@ -75,6 +75,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'garden-turf': '../gardenturf/GardenTurf',
       // 배치 i(#388): components/sproutsums/ 아래(DOM·SVG, 캔버스 0)
       'sprout-sums': '../sproutsums/SproutSums',
+      // 배치 j(#655): components/sunflowerdrop/ 아래(노을 하늘 판은 SVG, 캔버스 0 — 판 색은 theme.ts)
+      'sunflower-drop': '../sunflowerdrop/SunflowerDrop',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

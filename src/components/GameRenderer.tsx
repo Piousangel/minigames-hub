@@ -82,6 +82,7 @@ const GameLagline = dynamic(() => import('@/components/games/GameLagline').then(
 const GameGardenTurf = dynamic(() => import('@/components/gardenturf/GardenTurf').then((m) => m.GardenTurf), { ssr: false, loading: Loading })
 const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGarden').then((m) => m.FenceGarden), { ssr: false, loading: Loading })
 const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
+const GameSunflowerDrop = dynamic(() => import('@/components/sunflowerdrop/SunflowerDrop').then((m) => m.SunflowerDrop), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
 const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
@@ -343,6 +344,9 @@ export function GameRenderer({ page }: { page: GamePage }) {
       return <GameGardenTurf />
     case 'sprout-sums':
       return <GameSproutSums />
+    // sunflower-drop: 저장 없음(새 저장 키 0, #655) — 이벤트는 sendHit만. case와 return 사이 주석 0(sitemap lastmod 파서)
+    case 'sunflower-drop':
+      return <GameSunflowerDrop />
     case 'acorn-hop':
       return <GameAcornHop storageKey={`best:${page.slug}`} />
     case 'recoil':

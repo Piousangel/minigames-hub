@@ -61,13 +61,15 @@ describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
   const kst = (s: string) => Date.parse(`${s}+09:00`)
   const latest = latestSlug(gameMeta)
 
-  it('전제: 기간 밖 기존 규칙은 Sprout Sums(12-03)를 고른다 — 꽃담(12-01)이 아니다', () => {
-    expect(latest).toBe('sprout-sums')
+  // #655: Sunflower Drop(addedDate = 공개일 자리표시 12-17)이 들어와 기간 밖 기존 규칙의 결과가 Sprout Sums → Sunflower Drop.
+  it('전제: 기간 밖 기존 규칙은 addedDate가 가장 늦은 Sunflower Drop을 고른다 — 꽃담(12-01)이 아니다', () => {
+    expect(latest).toBe('sunflower-drop')
+    expect(latest).not.toBe('fence-garden')
     expect(gameMeta['fence-garden']?.addedDate).toBe('2026-12-01') // addedDate는 바꾸지 않는다
   })
   it('12-09 23:59 KST(기간 직전) = 기존 latestSlug', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:00'))).toBe(latest)
-    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:59.999'))).toBe('sprout-sums')
+    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:59.999'))).toBe('sunflower-drop')
   })
   it('12-10 00:00 KST(기간 첫 순간) = fence-garden', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-10T00:00:00'))).toBe('fence-garden')
@@ -78,11 +80,11 @@ describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
   })
   it('12-17 00:00 KST(기간 끝) = 기존 latestSlug로 자동 복귀', () => {
     expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe(latest)
-    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe('sprout-sums')
+    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe('sunflower-drop')
   })
-  it('꽃담 addedDate 주(12-01·12-02 KST)는 기간 밖 = Sprout Sums — 기간 상수가 addedDate 쪽으로 어긋나면 여기서 잡힌다', () => {
-    expect(heroNewSlug(gameMeta, kst('2026-12-01T12:00:00'))).toBe('sprout-sums')
-    expect(heroNewSlug(gameMeta, kst('2026-12-02T23:59:00'))).toBe('sprout-sums')
+  it('꽃담 addedDate 주(12-01·12-02 KST)는 기간 밖 = 기존 규칙(Sunflower Drop) — 기간 상수가 addedDate 쪽으로 어긋나면 여기서 잡힌다', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-01T12:00:00'))).toBe('sunflower-drop')
+    expect(heroNewSlug(gameMeta, kst('2026-12-02T23:59:00'))).toBe('sunflower-drop')
   })
   it('기간 안이어도 meta에 꽃담이 없으면(비공개) 기존 규칙', () => {
     const meta = Object.fromEntries(Object.entries(gameMeta).filter(([s]) => s !== 'fence-garden'))
