@@ -187,13 +187,39 @@ describe('check:thin 관문별 래칫(#513)', () => {
     expect(run(dir, '--strict=④').code).toBe(1)
   })
 
-  it('CI(ci.yml)의 check:thin 줄은 지금 충족한 관문 ①②③④를 전부 게이트로 켠다 — 래칫은 되돌리지 않는다', async () => {
+  // D-1212-01·#645: CI·verify의 check:thin은 보고용(게이트 0). 다시 켜는 변경(번호 추가)은 오너 또는 결정 회의 승인 뒤 — 이 단언과 함께 바꾼다.
+  it('CI(ci.yml)·pnpm verify의 check:thin 줄은 보고용 — 게이트 관문 0(D-1212-01), 줄 자체는 남아 표를 찍는다', async () => {
     const { readFileSync } = await import('node:fs')
     const { ciThinGates } = await import('./thin.mjs')
     const yml = readFileSync(path.join(path.dirname(SCRIPT), '../../.github/workflows/ci.yml'), 'utf8')
-    expect(ciThinGates(yml)).toEqual(['①', '②', '③', '④'])
+    expect(ciThinGates(yml)).toEqual([])
+    expect(yml).toMatch(/^\s+run: node scripts\/checks\/thin\.mjs \| tee -a "\$GITHUB_STEP_SUMMARY"$/m)
+    const verify = JSON.parse(readFileSync(path.join(path.dirname(SCRIPT), '../../package.json'), 'utf8')).scripts.verify
+    expect(verify).toMatch(/&& node scripts\/checks\/thin\.mjs$/)
+    expect(ciThinGates(`steps:\n  - run: ${verify.split(' && ').at(-1)}\n`)).toEqual([])
     expect(ciThinGates('steps:\n  - run: node scripts/checks/thin.mjs\n')).toEqual([])
     expect(ciThinGates('steps:\n  - run: node scripts/checks/thin.mjs --strict=②④\n')).toEqual(['②', '④'])
     expect(ciThinGates('steps:\n  - run: pnpm test\n')).toBe(null)
+  })
+
+  it('오답(막지 않음): ①②③ 모두 미달인 out/에 CI 줄 인자 그대로 돌리면 exit 0 + 표에 미달·보고, placeholder는 여전히 FAIL', async () => {
+    const { readFileSync } = await import('node:fs')
+    const yml = readFileSync(path.join(path.dirname(SCRIPT), '../../.github/workflows/ci.yml'), 'utf8')
+    const line = yml.split('\n').find((l) => /^\s*-?\s*run:\s*node scripts\/checks\/thin\.mjs\b/.test(l))
+    const ciArgs = line.split('|')[0].trim().split(/\s+/).slice(3) // 'run: node scripts/checks/thin.mjs' 뒤 인자
+    expect(ciArgs).toEqual([])
+    // ① 얇은 쪽(300단어) · ② 측정 블록 0쪽 · ③ 전 쪽 공통 문단 — 세 관문 모두 미달
+    const boiler = uniqueText(999, 120)
+    const files = { ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`g${i}.html`, game({ seed: i + 1, words: 640, shared: boiler })])), 'thin.html': game({ seed: 99, words: 300, shared: boiler }) }
+    const dir = fakeOut(files)
+    const r = run(dir, ...ciArgs)
+    expect(r.code, r.out).toBe(0)
+    expect(r.out).toMatch(/게이트 없음\(보고 모드\)/)
+    for (const id of ['①', '②', '③']) expect(r.out).toMatch(new RegExp(`\\| ${id} \\| [^\\n]* \\| 미달 \\| 보고 \\|`))
+    expect(r.out).toMatch(/보고 모드\(게이트 밖 관문 미달, exit 0/)
+    // 래칫 코드는 살아 있다: 같은 out/에 --strict=①②③④면 FAIL
+    expect(run(dir, '--strict=①②③④').code).toBe(1)
+    // 검사 무효·placeholder는 보고용 전환과 무관하게 FAIL(no-placeholder.mjs와 같은 조건)
+    expect(run(fakeOut({ ...files, 'p.html': game({ seed: 77, words: 640, widgetExtra: 'Loading…' }) }), ...ciArgs).code).toBe(1)
   })
 })
