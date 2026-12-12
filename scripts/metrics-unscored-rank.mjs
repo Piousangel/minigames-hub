@@ -10,8 +10,7 @@
  * metrics-breakdown.mjs의 내부 점검 제외 함수만 가져다 쓴다.
  * 쿼리·권한 오류면 '측정 없음(오류 코드)' 1줄만 낸다(지표 파일의 다른 절에 영향 0). vid 원값·자격 증명은 출력하지 않는다.
  *
- * 연결: daily-metrics.mjs 맨 끝에서 unscoredRankSection()을 import해 부른다(#574 크롤·유입 절 다음 = 마지막 절).
- *   #591과 같은 방식이라 metrics.yml 변경 0(#586 때 시도한 워크플로 1줄 추가는 필요 없음).
+ * 연결: 꺼짐(D-1212-01 새 측정 동결, #645) — daily-metrics.mjs가 더는 부르지 않는다(파일·테스트 보관). 다시 켜려면 오너 또는 결정 회의 승인 뒤.
  * 단독 실행: CF_ACCOUNT_ID·CF_API_TOKEN이 있을 때 node scripts/metrics-unscored-rank.mjs
  */
 

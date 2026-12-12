@@ -1,0 +1,33 @@
+# 측정 블록 재측정 대조(#493) — 야간 1회(D-1212-01·#645에서 PR CI(ci.yml)의 measure-check 잡을 그대로 옮김, 잡 내용 diff 0).
+# PR 머지를 막지 않는다. 빨강이면 그날 main의 측정 스냅숏(measured.snapshot.json)이 측정 함수와 어긋난 것 — 품질 루틴이 카드로 올린다.
+# 시크릿 없음·읽기 전용. GitHub 예약 실행은 몇 시간 늦을 수 있다(하루 안이면 충분).
+name: measure-nightly
+on:
+  schedule:
+    - cron: '47 17 * * *' # 02:47 KST
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: measure-nightly
+  cancel-in-progress: false
+jobs:
+  measure:
+    # 측정 블록 재측정 대조(#493): 측정 함수를 다시 돌려 measured.snapshot.json과 값·해시가 같은지. 긴 동기 시뮬이라 vitest가 아닌
+    # 순수 node 스크립트(scripts/measure/check.mts — vitest 워커 RPC onTaskUpdate 타임아웃 회피).
+    name: measure-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 예산 경보(D-1208-03)용 잡 시작 시각. measure:check가 잡 벽시계 >300초 또는 게임별 >30초면 job summary·경고 주석을 남긴다(실패 아님).
+      - run: echo "MEASURE_JOB_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm measure:check

@@ -1,23 +1,17 @@
-# 라이브 매일 점검(#491, D-1206-01 ⑧ · D-1208-02 R2). 읽기 전용 — 사이트·저장소에 아무것도 쓰지 않는다(파일 커밋 없음, 결과는 job summary).
-# 연속 판정(D-1206-02와 같은 규칙): KST 날짜 7일 연속. 그 날짜에 schedule run ≥1이고 실패 0, run 없는 날은 0부터, 수동 실행은 세지 않는다.
-#   집계는 `pnpm check:live --streak` 또는 `pnpm check:ready` R2(gh run list -w check-live.yml).
+# 라이브 매일 스모크(#491, D-1206-01 ⑧). 읽기 전용 — 사이트·저장소에 아무것도 쓰지 않는다(파일 커밋 없음, 결과는 job summary).
+# 하루 1회 스모크만(D-1212-01·#645): 예약 cron 3개 → 1개, '연속일' 판정 단계 제거. 연속일 코드(live.mjs liveStreak·--streak)는 남겨
+#   수동 `pnpm check:live --streak`으로 볼 수 있다. check:ready R2는 비활성(보고용).
 # 요청 규칙(scripts/checks/live.mjs): GET만·같은 origin·/api/** 0·?ref=qa·동시 ≤4·지연·재시도 1회·일반 봇 UA. 시크릿 없음.
 name: check-live
 on:
   schedule:
-    # GitHub 예약 실행은 몇 시간 늦을 수 있다(샌드랩 실측 5~8시간, 허브 실측 8h27m·12h44m). 07:23 KST + 백업 11:23 KST + 00:23 KST(D-1210-08 ②, #612).
-    # 11:23 백업이 12시간+ 밀리면 다음 KST 날짜로 넘어간다(12-09 백업 run = KST 12-10 00:07) → 그날 첫머리 00:23 예약을 더해 날마다 run이 서게 한다.
-    # 날짜로 세므로 백업 cron은 완화가 아니다(D-1206-02). 판정 코드(live.mjs liveStreak)는 그대로, 수동 실행은 계속 세지 않는다.
-    - cron: '23 22 * * *'
-    - cron: '23 2 * * *'
-    - cron: '23 15 * * *'
+    # GitHub 예약 실행은 몇 시간 늦을 수 있다(허브 실측 8h27m·12h44m). 하루 1회면 충분하다.
+    - cron: '23 22 * * *' # 07:23 KST
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
-# 그룹당 대기 run은 1개만 남고 앞 대기 run은 취소된다 — 취소는 그날 '전부 success'를 깬다(live.mjs liveStreak). 예약(cron)마다 그룹을 나눈다(D-1210-08 ②).
 concurrency:
-  group: check-live-${{ github.event.schedule || 'manual' }}
+  group: check-live
   cancel-in-progress: false
 jobs:
   check-live:
@@ -33,9 +27,3 @@ jobs:
       # 의존성 없이 node 내장만 쓴다(설치 생략).
       - name: check:live(라이브 quickminigames.site)
         run: node scripts/checks/live.mjs --summary "$GITHUB_STEP_SUMMARY"
-      - name: 연속일(이 run 이전 기준, 참고)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/checks/live.mjs --streak --summary "$GITHUB_STEP_SUMMARY"

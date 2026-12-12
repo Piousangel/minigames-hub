@@ -1,9 +1,9 @@
-// #582 미점검 순위 절을 daily-metrics.mjs에 연결(#591 크롤 절과 같은 방식 — metrics.yml 변경 0) 오답 검사.
-// 오답 검사: 연결을 지우면 '순위 절이 마지막에 나온다'가 빨강 · 순위 쿼리가 500·네트워크 실패여도 앞 절들이 글자 그대로
-// · 실패는 절 머리 + '측정 없음(코드)' 1줄 · 토큰 값 0.
+// daily-metrics.mjs 연결 오답 검사. #582 순위·#574 크롤 절은 D-1212-01 새 측정 동결(#645)로 호출을 뺐다(파일·단위 테스트는 보관).
+// 오답 검사: 다시 연결하면 '꺼진 절' 단언(절 머리 0·순위/크롤 조회 0·마지막 줄 = 꺼진 절 안내)이 빨강 · 순위 조회가 500·네트워크
+// 실패하는 가짜여도 출력이 글자 그대로(조회 자체가 없음) · 토큰 값 0.
 // daily-metrics.mjs는 import하는 순간 실행되는 스크립트라 자식 프로세스로 돌리고, --import 미리 읽기로 전역 fetch·Date.now를 가짜로 바꾼다.
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -15,6 +15,8 @@ const SCRIPT = path.join(HERE, 'daily-metrics.mjs')
 const TOKEN = 'tok-SECRET-should-never-print'
 const NOW = Date.UTC(2026, 11, 12, 0, 30)
 const HEAD = '## 미점검 게임 14일 사람 수 순위 (#582, D-1210-01 ①)'
+const CRAWL_HEAD = '크롤·유입(존, 7일, #574)'
+const DISABLED_LINE = '_꺼진 절: 크롤·유입(#574)·미점검 게임 14일 순위(#582) — 비활성, D-1212-01 새 측정 동결(파일 보관)_'
 
 // 순위 쿼리(14일 창)는 FAKE_RANK에 따라 성공·500·네트워크 실패·형식 오류. 나머지(D1·AE 7/8/2일·존·크롤)는 늘 같은 가짜 응답.
 const PRELOAD = `
@@ -48,6 +50,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.includes('/analytics_engine/sql')) {
     if (body.includes("INTERVAL '14' DAY")) {
+      process.stderr.write('UNEXPECTED #582 순위 조회\\n') // 꺼진 절(#645) — 부르면 stderr가 비지 않는다
       if (mode === 'throw') throw new TypeError('fetch failed')
       if (mode === '500') return new Response('internal error ${TOKEN}', { status: 500 })
       if (mode === 'badjson') return new Response('not json', { status: 200 })
@@ -56,6 +59,7 @@ globalThis.fetch = async (url, init = {}) => {
     return json({ data: [{ event: 'view', slug: 'minesweeper', ref: 'x', tag: 't', n: 2 }] })
   }
   if (u.includes('/zones?name=')) return json({ success: true, errors: [], result: [{ id: 'zone-x' }] })
+  if (u.endsWith('/graphql') && body.includes('httpRequestsAdaptiveGroups')) process.stderr.write('UNEXPECTED #574 크롤 조회\\n') // 꺼진 절(#645)
   if (u.endsWith('/graphql'))
     return json({
       data: { viewer: { zones: [{
@@ -69,7 +73,6 @@ globalThis.fetch = async (url, init = {}) => {
 
 let dir
 let preloadUrl
-const tmpScripts = []
 
 beforeAll(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'dm-wire-'))
@@ -79,7 +82,6 @@ beforeAll(() => {
 })
 
 afterAll(() => {
-  for (const f of tmpScripts) rmSync(f, { force: true })
   if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
@@ -92,43 +94,20 @@ function run(mode, script = SCRIPT, extra = {}) {
   return { status: r.status, out: r.stdout, err: r.stderr }
 }
 
-/** 순위 절 머리 앞까지(= 기존 절들) / 머리부터. 머리가 없으면 rank = null. */
-function split(out) {
-  const i = out.indexOf(`\n${HEAD}`)
-  return i < 0 ? { before: out, rank: null } : { before: out.slice(0, i), rank: out.slice(i) }
-}
-
-/** 연결 2곳(import 줄·맨 끝 호출 블록)을 지운 daily-metrics.mjs — 연결 전 출력의 기준선. scripts/ 안에 둬야 상대 import가 맞다. */
-function writeUnwired() {
-  const src = readFileSync(SCRIPT, 'utf8')
-  const importLine = /^import \{[^}]*unscoredRankSection[^}]*\} from '\.\/metrics-unscored-rank\.mjs'\n/m
-  const callAt = src.indexOf('\n// 미점검 게임 14일 사람 수 순위 — #582')
-  expect(src).toMatch(importLine)
-  expect(callAt).toBeGreaterThan(0)
-  const unwired = src.slice(0, callAt).replace(importLine, '') + '\n'
-  expect(unwired).not.toContain('unscoredRank')
-  const f = path.join(HERE, `.daily-metrics-unwired-${process.pid}.tmp.mjs`)
-  writeFileSync(f, unwired)
-  tmpScripts.push(f)
-  return f
-}
-
 describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
-  it('순위 절이 크롤·유입 절 다음, 마지막 절로 나온다(가짜 view 행 → 1위 connect-four 4명)', () => {
+  it('꺼진 절(#645): 순위·크롤 절 머리 0, 조회 0(stderr 빈), 마지막 줄 = 꺼진 절 안내, 앞 절 순서 그대로', () => {
     const { status, out, err } = run('ok')
     expect(status).toBe(0)
     expect(err).toBe('')
-    const { before, rank } = split(out)
-    expect(rank).not.toBeNull()
-    // 기존 절 순서(문서화한 순서 그대로) 뒤에 순위 절.
-    const marks = ['# Quick MiniGames 지표', '방문자(UTC', '## 사용자 댓글', 'AE 이벤트 (7일)', '## 방문 분해 (AE, #390)', '존 트래픽 quickminigames.site', '크롤·유입(존, 7일, #574)']
-    const at = marks.map((m) => before.indexOf(m))
+    expect(out).not.toContain(HEAD)
+    expect(out).not.toContain(CRAWL_HEAD)
+    // 기존 절 순서(문서화한 순서 그대로) — 존 트래픽이 마지막 측정 절, 그 뒤 꺼진 절 안내 1줄로 끝난다.
+    const marks = ['# Quick MiniGames 지표', '방문자(UTC', '## 사용자 댓글', 'AE 이벤트 (7일)', '## 방문 분해 (AE, #390)', '존 트래픽 quickminigames.site', DISABLED_LINE]
+    const at = marks.map((m) => out.indexOf(m))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    expect(rank).toContain('| 1 | connect-four | 4 | 4 |')
-    expect(rank).toContain('| 2 | nonogram | 1 | 2 |')
-    expect(rank).toContain('판정: 1위 connect-four — 1위 connect-four 4명 · 2위 nonogram 1명, 차이 3 > 2')
-    expect(rank).not.toContain('크롤·유입') // 크롤 절과 섞이지 않음
+    expect(out.trimEnd().split('\n').at(-1)).toBe(DISABLED_LINE)
+    expect(out.slice(out.indexOf('존 트래픽 quickminigames.site')).trimEnd().split('\n').slice(-3)).toEqual(['| 2026-12-11 | 4 | 7 | 10 |', '', DISABLED_LINE])
     expect(out).not.toContain(TOKEN)
   })
 
@@ -144,39 +123,17 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
     expect(sec[1]).toMatch(/^측정 없음\(계측 미배포 — T 미기입/)
   })
 
-  it('기존 출력 불변: 연결을 지운 스크립트의 출력 + 순위 절 = 연결한 스크립트의 출력', () => {
-    const unwired = writeUnwired()
-    const base = run('ok', unwired)
-    // 임시 파일은 scripts/ 안에 있어 같은 폴더를 읽는 live-capture-guard 테스트와 겹칠 수 있다 — 쓰자마자 지운다(afterAll은 예비)
-    rmSync(unwired, { force: true })
-    expect(base.status).toBe(0)
-    expect(base.out).not.toContain(HEAD)
-    const wired = run('ok')
-    const { before, rank } = split(wired.out)
-    expect(rank).not.toBeNull()
-    expect(before).toBe(base.out)
-    expect(wired.out).toBe(base.out + rank)
-  })
-
-  for (const [mode, code] of [
-    ['500', 'AE 500'],
-    ['throw', 'AE 네트워크'],
-    ['badjson', 'AE 응답 형식'],
-  ]) {
-    it(`순위 쿼리 실패(${mode}) → 앞 절 글자 그대로, 순위 절은 '측정 없음(${code})' 1줄, exit 0, 토큰 0`, () => {
+  for (const mode of ['500', 'throw', 'badjson'])
+    it(`순위 조회가 실패하는 가짜(${mode})여도 출력 글자 그대로 — 꺼진 절은 조회하지 않는다, exit 0, 토큰 0`, () => {
       const ok = run('ok')
       const bad = run(mode)
       expect(bad.status).toBe(0)
-      const a = split(ok.out)
-      const b = split(bad.out)
-      expect(b.before).toBe(a.before)
-      expect(b.rank.trim().split('\n').filter(Boolean)).toEqual([HEAD, `측정 없음(${code})`])
+      expect(bad.err).toBe('')
+      expect(bad.out).toBe(ok.out)
       expect(bad.out).not.toContain(TOKEN)
     })
-  }
 })
 
-// #642 오답 검사: 외부 사람 줄이 맨 위 표 첫 줄에 있고 표식 vid(v-int)·1이벤트 vid(v-one)는 빠진다(2명). 조회가 실패해도 D1 줄·뒤 절은 그대로.
 describe('daily-metrics.mjs 외부 사람·GSC 줄(#642)', () => {
   const TABLE = '| 지표 | 24h | 7일 |\n|---|---:|---:|\n'
   it('맨 위 표 첫 줄 = 외부 사람 2·2, 아래 주간·일별·GSC 줄, 방문 분해도 같은 표식 vid 1명을 뺀다, vid 원값·토큰 0', () => {

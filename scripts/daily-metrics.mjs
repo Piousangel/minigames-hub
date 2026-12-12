@@ -6,15 +6,14 @@
  *   - Analytics Engine mg_events(선택, CF_ACCOUNT_ID+CF_API_TOKEN): 이벤트별·게임별·유입 경로.
  *   - 존 트래픽(선택, Zone Read + Zone Analytics Read): 일별 고유 방문자·페이지뷰(봇 포함).
  *   - 최근 댓글 본문(사용자 피드백). 사용자 입력이라 '데이터'로만 읽는다.
- *   - 크롤·유입(존, 7일, #574): 같은 CF_API_TOKEN으로 Googlebot(UA∧ASN)·Google 계열·Bing·AI 봇 요청, 판정 문턱(metrics-crawl.mjs).
  *   - 꽃담 첫 주 측정표·E3(#550, D-1209-05 ③④·D-1210-06): 게시 태그·감시 퍼널 행을 다시 써 센다(새 조회 0, metrics-fg-week.mjs).
- *   - 미점검 게임 14일 사람 수 순위(#582, D-1210-01 ①): 같은 CF_ACCOUNT_ID·CF_API_TOKEN으로 AE view distinct vid(metrics-unscored-rank.mjs).
  *   - 외부 사람(#642, D-1212-01): AE 표식 vid(90일)·15일 시간×vid×이벤트 행 → 맨 위 표 첫 줄 + 주간·일별 줄(metrics-breakdown.mjs
  *     externalSummary). GSC 색인·노출은 오너가 docs/daily/seo/gsc.md에 주 1회 적은 마지막 줄(없으면 '오너 입력 없음').
  *
- * 절 순서(뒤 두 절은 앞 절 출력을 바꾸지 않게 맨 끝에 덧붙인다 — 자기 실패는 '측정 없음' 1줄):
- *   표(외부 사람 + D1) → 외부 사람 주간·일별·GSC → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550) → 존 트래픽
- *   → 크롤·유입(#574) → 미점검 게임 14일 사람 수 순위(#582, 마지막).
+ * 절 순서: 표(외부 사람 + D1) → 외부 사람 주간·일별·GSC → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550)
+ *   → 존 트래픽 → 꺼진 절 1줄(마지막).
+ * 꺼진 절(D-1212-01 새 측정 동결, #645): 크롤·유입(#574, metrics-crawl.mjs)·미점검 게임 14일 순위(#582, metrics-unscored-rank.mjs)는
+ *   호출만 뺐다(파일·테스트 보관, 순위는 `node scripts/metrics-unscored-rank.mjs`로 단독 실행 가능). 다시 켜려면 오너 또는 결정 회의 승인 뒤(SHIFT 10장).
  *
  * 실행: node scripts/daily-metrics.mjs
  */
@@ -40,11 +39,11 @@ import {
   turfModes,
   withWatched,
 } from './metrics-breakdown.mjs'
-import { crawlSection } from './metrics-crawl.mjs'
 import { fgWeekSection, formatUnavailable as fgWeekUnavailable } from './metrics-fg-week.mjs'
-import { formatUnavailable as unscoredRankUnavailable, unscoredRankSection } from './metrics-unscored-rank.mjs'
 
 const DB = 'minigames-leaderboard'
+/** 꺼진 절 안내 1줄(맨 끝). 다시 켜면 이 줄과 daily-metrics-wire.test.mjs의 '꺼진 절' 단언을 함께 바꾼다 */
+const DISABLED_SECTIONS_LINE = '_꺼진 절: 크롤·유입(#574)·미점검 게임 14일 순위(#582) — 비활성, D-1212-01 새 측정 동결(파일 보관)_'
 const ZONE = 'quickminigames.site'
 const AE_DATASET = 'mg_events' // blobs: [event, country, ref, vid, tag, loggedIn?, 'internal'?, 'bot'?], indexes: [slug], doubles: [dwell]
 // AE 쿼리는 모두 내부 점검 행(blob7='internal', #391)을 뺀다.
@@ -390,13 +389,5 @@ try {
   console.log(`\n존 트래픽: 실패 (${e.message})`)
 }
 
-// 크롤·유입(존, 7일) — #574, D-1210-02. 맨 끝에 덧붙인 절이고(다음은 #582 순위 절) 자기 실패를 '측정 없음' 1줄로 끝낸다(위 출력 영향 0, throw 0).
-console.log(await crawlSection({ token: process.env.CF_API_TOKEN, zone: ZONE, now }))
-
-// 미점검 게임 14일 사람 수 순위 — #582, D-1210-01 ①. 크롤·유입 절 다음 = 마지막 절. 함수가 자기 실패를 '측정 없음(코드)' 1줄로 끝내고,
-// 혹시 throw해도 여기서 같은 1줄로 막는다(위 출력 영향 0).
-try {
-  console.log(await unscoredRankSection({ accountId: process.env.CF_ACCOUNT_ID, token: process.env.CF_API_TOKEN, now }))
-} catch (e) {
-  console.log(unscoredRankUnavailable(e?.name ?? 'Error'))
-}
+// 꺼진 절(D-1212-01 새 측정 동결, #645) — 호출 0, 사라진 이유만 1줄. 파일(metrics-crawl.mjs·metrics-unscored-rank.mjs)은 남는다.
+console.log(`\n${DISABLED_SECTIONS_LINE}`)

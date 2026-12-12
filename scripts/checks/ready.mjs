@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 /**
- * check:ready — AdSense 재심사 '준비 완료' 집계(#513, D-1208-02 R1~R8). 읽기 전용: 파일·git·gh를 읽기만 하고 아무것도 바꾸지 않는다.
- * 모든 줄이 READY일 때만 'READY'. 계획 루틴이 이 표를 #488·docs/adsense/2026-12-06-rejection.md 진행표에 옮긴다.
+ * check:ready — AdSense 재신청 판정(D-1212-01 ③, #645) + 옛 '준비 완료' 집계(#513, D-1208-02 R1~R8). 읽기 전용: 파일·git·gh를 읽기만 하고 아무것도 바꾸지 않는다.
+ * 재신청 판정 = G1~G3이 모두 READY일 때만 'READY'(REAPPLY_RULES):
+ *   G1 GSC 색인 ≥ sitemap URL 50% · G2 GSC 노출 7일 연속 >0 — 오너 입력 docs/daily/seo/gsc.md 맨 늦은 줄(#642, 7일 넘으면 '오너 입력 없음(이번 주)')
+ *   G3 사람 표본 20쪽 결함 0 — 카드 #644 검수 표를 사람이 확인한 값(docs/adsense/owner-inputs.md). 비었으면 '오너 입력 없음'.
+ * R1~R8은 계산·출력 그대로 '참고' 표로 남는다. R1~R4·R7·R8은 보고용(DISABLED_ROWS — 판정 칸 '비활성 — D-1212-01', 계산값은 근거 앞),
+ *   R5·R6은 참고(재신청 판정 밖). 비활성 줄을 다시 판정에 넣는 변경은 오너 또는 결정 회의 승인 뒤(SHIFT 10장, D-1212-02).
  * 전부 READY인 날 운영 리드가 오너에게 결정 요청만 올린다(버튼·광고 설정은 오너 몫).
  *
  * 판정 출처(입력 칸):
  *   자동   — R1 check:thin(out/)·ci.yml 게이트·LIMITS 대조 테스트·main 머지 PR의 CI 연속 초록(gh, 게이트 전 run 제외) · R2 check:live 연속일
- *            (gh run list, live.mjs liveStreak — schedule만·KST 날짜) · R3 out/guides 새 글 각각의 산문 속 재현 명령 + 그 scripts/ 경로 존재
+ *            (gh run list, live.mjs liveStreak — schedule만·KST 날짜) · R3 out/guides 새 글 각각: 독자 본문 셸 명령 0 + 재현 명령은
+ *            측정 스크립트(scripts/measure/<slug>.mts) 머리 주석에(#644·#651 뒤 기준, D-1212-02)
  *            · R7 공용 틀(GamePageLayout이 import하는 src/components/** 전체·globals.css·relatedGames.ts) 마지막 커밋 + registry slug 추가·삭제
  *            · R8의 `adsenseEnabled`(siteConfig.ts)
  *   문서   — R4 consistency-116.md(자동 모순 수·쪽 수) + consistency-sample.md(독립 2인 판정 칸 — 형식·SHA 무효화·R/L 표식, D-1209-02)
  *            · R5 rejection 진행표(⑩ 상태가 '충족'으로 시작) + DECISIONS.md D-1208-04
- *   MANUAL — R6·R8의 오너 입력. docs/adsense/owner-inputs.md에서 읽는다. 비었으면 그 줄은 NOT(MANUAL 입력 없음).
+ *   MANUAL — G1·G2는 docs/daily/seo/gsc.md, G3·R6·R8은 docs/adsense/owner-inputs.md의 오너 입력. 비었으면 그 줄은 NOT(오너 입력 없음).
  *
  * 실행: pnpm build && pnpm check:ready [--json] [--strict] [--today=YYYY-MM-DD] [--no-gh] [--no-test]
- *   --strict: NOT READY면 exit 1(기본은 보고, exit 0). --no-gh: gh 조회 생략(R1 CI 연속 = NOT). --no-test: LIMITS 대조 vitest 생략(R1 = NOT).
+ *   --strict: G1~G3 NOT READY면 exit 1(기본은 보고, exit 0). --no-gh: gh 조회 생략(R1 CI 연속 = NOT). --no-test: LIMITS 대조 vitest 생략(R1 = NOT).
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -22,6 +27,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GATE_IDS, analyze, ciThinGates, loadGamePages, textOf, top20Slugs } from './thin.mjs'
 import { streakFromGh } from './live.mjs'
+import { GSC_INPUT, GSC_STALE_DAYS, gscLatest } from '../metrics-breakdown.mjs'
 
 const isFile = (p) => {
   try {
@@ -38,7 +44,7 @@ export const READY_RULES = Object.freeze({
   ciGreenStreak: 3, // R1 모두 게이트가 된 뒤 main CI 3연속 초록
   liveDays: 7, // R2 check:live KST 7일 연속
   guidesMin: 30, // R3 /guides ≥30
-  guidesBaseline: 24, // R3 12-06 기존 편수(재현 명령 요구는 그 뒤 새 글, #494 수락 기준)
+  guidesBaseline: 24, // R3 12-06 기존 편수(새 글 확인은 그 뒤 글만, #494 수락 기준)
   sampleMin: 20, // R4 독립 표본 20쪽(D-1209-02 2)
   sampleRandom: 15, // R4 무작위(R) ≥15
   sampleLow: 5, // R4 하위(L) ≥5 — check:thin 편집 본문 하위 10 안
@@ -50,6 +56,20 @@ export const READY_RULES = Object.freeze({
   sandlabPlusWeeks: 2, // R8 샌드랩 신청 주 + 2주
 })
 
+/** D-1212-01 ③ AdSense 재신청 관문(#645). 완화 금지 — 값을 바꾸면 ready.test.mjs가 빨강 */
+export const REAPPLY_RULES = Object.freeze({
+  indexShareMin: 0.5, // G1 GSC 색인 ≥ sitemap URL 50%
+  impressionDays: 7, // G2 노출 7일 연속 >0(gsc.md '노출>0 일수(7일)' = 7)
+  sampleMin: 20, // G3 사람 표본 20쪽
+  sampleDefectsMax: 0, // G3 결함 0
+})
+/** 보고용으로 내린 줄(D-1212-01 ②, #645) — 계산·근거 출력은 그대로, 재신청 판정에서 뺀다 */
+export const DISABLED_ROWS = Object.freeze(['R1', 'R2', 'R3', 'R4', 'R7', 'R8'])
+export const DISABLED_VERDICT = '비활성 — D-1212-01'
+/** G3 오너 입력 키(docs/adsense/owner-inputs.md)와 출처 */
+export const SAMPLE_KEYS = Object.freeze({ pages: '사람 표본 쪽 수(#644)', defects: '사람 표본 결함 수(#644)' })
+export const SAMPLE_SOURCE = '카드 #644 검수 표(PR #651 본문 \'사람 확인\' 칸)'
+
 /**
  * R7 게임 페이지 공용 틀의 뿌리(D-1209-02 4). 실제 감시 범위 = 이것 + GamePageLayout이 (전이로) import하는 src/components/** 전부
  * (frameFiles) + registry `slug:` 추가·삭제(새 게임 = RelatedGames 순환 변경). 데이터 문구(gameIntros·measured·registry 문구)는 제외.
@@ -57,13 +77,13 @@ export const READY_RULES = Object.freeze({
 export const FRAME_PATHS = ['src/components/GamePageLayout.tsx', 'src/components/RelatedGames.tsx', 'src/lib/games/relatedGames.ts', 'src/app/globals.css']
 export const REGISTRY_PATH = 'src/lib/games/registry.ts'
 
-/** R3 12-06 기존 24편(D-1206-01 ⑦ '24') — 재현 명령 요구는 이 목록 밖 새 글 각각(D-1209-02 1). 고정 목록, 늘리지 않는다 */
+/** R3 12-06 기존 24편(D-1206-01 ⑦ '24') — 새 글 확인은 이 목록 밖 새 글 각각(D-1209-02 1). 고정 목록, 늘리지 않는다 */
 export const GUIDES_1206 = Object.freeze([
   '2048', 'battleship', 'beatline', 'bisect', 'clusters', 'connect-four-first-player-vs-our-ai', 'designing-morse-relay', 'designing-pinwheel',
   'designing-polytap', 'fence-garden', 'flow', 'mahjong', 'minesweeper', 'morse-relay', 'overfold', 'prismbox', 'quarry', 'reactor',
   'sprout-sums', 'sudoku', 'tetris', 'unblock', 'word-guess-best-opening-words', 'yahtzee-300000-games-three-strategies',
 ])
-/** R3 재현 명령: `npx tsx scripts/…`(npx --yes·tsx@버전 포함) · `pnpm …scripts/…` · `node scripts/…` */
+/** R3 재현 명령: `npx tsx scripts/…`(npx --yes·tsx@버전 포함) · `pnpm …scripts/…` · `node scripts/…` — 독자 본문에서는 0이어야, 스크립트 머리 주석에서는 있어야 한다 */
 export const REPRO_CMD = /(?:npx(?: --yes)? tsx(?:@[\w.]+)?|pnpm(?: exec)?(?: tsx)?|node) (scripts\/[^\s,;:)'"`]*[^\s,;:)'"`.])/g
 
 const DAY = 86_400_000
@@ -104,22 +124,43 @@ export function parseConsistency(md) {
   return { rows: rows.length, contradictions: sum ? Number(sum[1]) : null, judged: judged.length, judgedBad: bad.map((c) => c[1]) }
 }
 
-/** R3: 새 글 하나의 본문 텍스트 → 재현 명령 [{ cmd, path, exists }] */
+/** R3: 글 하나 → 재현 명령 [{ cmd, path, exists }] */
 export function reproCommands(text, exists) {
   return [...text.matchAll(REPRO_CMD)].map((m) => ({ cmd: m[0], path: m[1], exists: exists(m[1]) }))
 }
 
+/** R3: 새 글 slug → 재현 명령이 있어야 할 측정 스크립트(#651이 측정 블록·공략의 명령을 이 파일 머리 주석으로 옮겼다) */
+export const guideScript = (slug) => `scripts/measure/${slug}.mts`
+
+/** 파일 글 → 머리 주석(맨 앞 연속 주석 줄 `//`·`/*`·` *`·`#!`, 첫 코드 줄 전까지) */
+export function headerComment(text) {
+  const out = []
+  for (const line of String(text ?? '').split('\n')) {
+    const t = line.trim()
+    if (t === '' && out.length === 0) continue
+    if (!/^(\/\/|\/\*|\*|#!)/.test(t)) break
+    out.push(line)
+  }
+  return out.join('\n')
+}
+
 /**
- * R3: 공략·기사 [{ slug, text }] → { total, newSlugs, missing: [{ slug, why }] }.
- * 새 글 = GUIDES_1206 밖. 새 글 각각이 재현 명령 ≥1이고 그 명령의 scripts/ 경로가 하나 이상 실제로 있어야 한다.
+ * R3(#644·#651 뒤 기준, D-1212-02): 공략·기사 [{ slug, text }] → { total, newSlugs, missing: [{ slug, why, reasons }] }.
+ * 새 글 = GUIDES_1206 밖. 새 글 각각: 독자 본문(text)에 재현 명령 0(독자에게 개발자 명령을 보이지 않는다) + 측정 스크립트
+ * guideScript(slug)가 있고 그 머리 주석에 `… <그 경로>` 재현 명령이 있어야 한다. readScript(경로) → 파일 글 또는 null(없음).
  */
-export function guidesVerdict(pages, exists) {
+export function guidesVerdict(pages, readScript) {
   const newer = pages.filter((p) => !GUIDES_1206.includes(p.slug))
   const missing = []
   for (const p of newer) {
-    const cmds = reproCommands(p.text, exists)
-    if (cmds.length === 0) missing.push({ slug: p.slug, why: '재현 명령 없음' })
-    else if (!cmds.some((c) => c.exists)) missing.push({ slug: p.slug, why: `경로 없음 ${cmds.map((c) => c.path).join(',')}` })
+    const reasons = []
+    const inBody = reproCommands(p.text, () => true)
+    if (inBody.length) reasons.push(`독자 본문 셸 명령 ${inBody.length}(${inBody[0].cmd})`)
+    const script = guideScript(p.slug)
+    const src = readScript(script)
+    if (src == null) reasons.push(`스크립트 없음 ${script}`)
+    else if (!reproCommands(headerComment(src), () => true).some((c) => c.path === script)) reasons.push(`머리 주석 재현 명령 없음 ${script}`)
+    if (reasons.length) missing.push({ slug: p.slug, why: reasons.join(' · '), reasons })
   }
   return { total: pages.length, newSlugs: newer.map((p) => p.slug), missing }
 }
@@ -309,8 +350,8 @@ export function greenStreak(prs, since) {
 
 const row = (id, name, ok, input, evidence) => ({ id, name, verdict: ok ? 'READY' : 'NOT', input, evidence })
 
-/** facts(수집 결과) → R1~R8 줄. 순수 함수(테스트 대상) */
-export function judge(f, today) {
+/** facts(수집 결과) → R1~R8 계산 줄(READY/NOT, D-1208-02 그대로). 순수 함수 — judge가 보고용 표시를 덧씌운다 */
+export function judgeLegacy(f, today) {
   const R = READY_RULES
   const rows = []
 
@@ -346,8 +387,8 @@ export function judge(f, today) {
       ? 'out/guides 없음 — pnpm build'
       : !Array.isArray(g.missing)
         ? `${g.total}/${R.guidesMin}편 · 새 글 판정 없음`
-        : `${g.total}/${R.guidesMin}편 · 새 글 ${g.newSlugs.length}편(12-06 ${R.guidesBaseline}편 밖) 중 재현 명령·경로 확인 ${g.newSlugs.length - g.missing.length}편${g.missing.length ? ` · 빠짐 ${g.missing.map((x) => `${x.slug}(${x.why})`).join(', ')}` : ''}`
-    rows.push(row('R3', `/guides ≥${R.guidesMin} + 새 글 각각 재현 명령(⑦)`, ok, '자동', ev))
+        : `${g.total}/${R.guidesMin}편 · 새 글 ${g.newSlugs.length}편(12-06 ${R.guidesBaseline}편 밖) 중 본문 명령 0·머리 주석 재현 명령 확인 ${g.newSlugs.length - g.missing.length}편${g.missing.length ? ` · 빠짐 ${g.missing.map((x) => `${x.slug}(${x.why})`).join(', ')}` : ''}`
+    rows.push(row('R3', `/guides ≥${R.guidesMin} + 새 글 각각 본문 셸 명령 0·재현 명령은 스크립트 머리 주석(⑦, #644)`, ok, '자동', ev))
   }
   // R4
   {
@@ -431,11 +472,62 @@ export function judge(f, today) {
   return { rows, ready: rows.every((r) => r.verdict === 'READY') }
 }
 
+/** G1~G3 재신청 관문(D-1212-01 ③). f.gsc = gscLatest(gsc.md) 결과 또는 null, f.owner = parseOwnerInputs 결과 또는 null */
+export function reapplyGates(f, today) {
+  const R = REAPPLY_RULES
+  const gates = []
+  const g = f.gsc ?? null
+  const age = g ? daysBetween(g.date, today) : null
+  const stale = g != null && age > GSC_STALE_DAYS
+  const when = g ? `${stale ? `오너 입력 없음(이번 주) · 마지막 ` : ''}${g.date} 입력` : ''
+  const none = `오너 입력 없음 — ${GSC_INPUT}에 한 줄`
+  // G1
+  {
+    const has = g && g.index != null && g.sitemap > 0
+    const share = has ? g.index / g.sitemap : null
+    const ok = has && !stale && share >= R.indexShareMin
+    const ev = !g ? none : !has ? `오너 입력 없음: 색인·sitemap URL 칸(${g.date} 줄)` : `색인 ${g.index}/${g.sitemap} sitemap URL = ${(share * 100).toFixed(1)}%/≥${R.indexShareMin * 100}% — ${when}`
+    gates.push(row('G1', `GSC 색인 ≥ sitemap URL ${R.indexShareMin * 100}%`, ok, 'MANUAL', ev))
+  }
+  // G2
+  {
+    const d = g?.impressionDays ?? null
+    const ok = d != null && !stale && d >= R.impressionDays
+    const ev = !g ? none : d == null ? `오너 입력 없음: 노출>0 일수 칸(${g.date} 줄)` : `노출>0 ${d}/${R.impressionDays}일 · 노출(7일) ${g.impressions ?? '—'} — ${when}`
+    gates.push(row('G2', `GSC 노출 ${R.impressionDays}일 연속 >0`, ok, 'MANUAL', ev))
+  }
+  // G3
+  {
+    const o = f.owner?.fields ?? {}
+    const num = (v) => (/^\d+$/.test(String(v ?? '').trim()) ? Number(String(v).trim()) : null)
+    const pages = num(o[SAMPLE_KEYS.pages])
+    const defects = num(o[SAMPLE_KEYS.defects])
+    const missing = !f.owner ? ['owner-inputs.md 없음'] : [pages == null && '쪽 수', defects == null && '결함 수'].filter(Boolean)
+    const ok = missing.length === 0 && pages >= R.sampleMin && defects <= R.sampleDefectsMax
+    const ev = missing.length ? `오너 입력 없음: 사람 표본 ${missing.join('·')} — ${SAMPLE_SOURCE}를 사람이 확인해 docs/adsense/owner-inputs.md에` : `사람 표본 ${pages}/≥${R.sampleMin}쪽 · 결함 ${defects}/≤${R.sampleDefectsMax} — ${SAMPLE_SOURCE}`
+    gates.push(row('G3', `사람 표본 ${R.sampleMin}쪽 결함 ${R.sampleDefectsMax}`, ok, 'MANUAL', ev))
+  }
+  return gates
+}
+
+/**
+ * facts → { gates: G1~G3, rows: R1~R8(참고), ready }. 재신청 판정(ready)은 G1~G3만 본다(D-1212-01 ③).
+ * DISABLED_ROWS 줄은 판정 칸이 '비활성 — D-1212-01'이고 계산값(READY/NOT)은 computed에 남는다 — 실패해도 ready를 막지 않는다.
+ */
+export function judge(f, today) {
+  const rows = judgeLegacy(f, today).rows.map((r) => (DISABLED_ROWS.includes(r.id) ? { ...r, verdict: DISABLED_VERDICT, computed: r.verdict } : r))
+  const gates = reapplyGates(f, today)
+  return { gates, rows, ready: gates.every((g) => g.verdict === 'READY') }
+}
+
 export function formatReady(res, today) {
-  const lines = [`check:ready — AdSense 재심사 준비(D-1208-02 R1~R8) · ${today} KST`, '', '| R | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|']
-  for (const r of res.rows) lines.push(`| ${r.id} | ${r.name} | ${r.verdict} | ${r.input} | ${r.evidence.replace(/\|/g, '/')} |`)
-  const notReady = res.rows.filter((r) => r.verdict !== 'READY').map((r) => r.id)
-  lines.push('', res.ready ? 'READY — R1~R8 전부 충족. 운영 리드가 오너에게 결정 요청(SHIFT 8장). 버튼·광고 설정은 오너 몫.' : `NOT READY — ${res.rows.length - notReady.length}/${res.rows.length} 충족, 남은 줄 ${notReady.join(' ')}`)
+  const cell = (s) => s.replace(/\|/g, '/')
+  const lines = [`check:ready — AdSense 재신청 판정(D-1212-01 ③ G1~G3) · ${today} KST`, '', '| 관문 | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|']
+  for (const g of res.gates) lines.push(`| ${g.id} | ${g.name} | ${g.verdict} | ${g.input} | ${cell(g.evidence)} |`)
+  const notReady = res.gates.filter((g) => g.verdict !== 'READY').map((g) => g.id)
+  lines.push('', res.ready ? 'READY — G1~G3 전부 충족. 운영 리드가 오너에게 결정 요청(SHIFT 8장). 버튼·광고 설정은 오너 몫.' : `NOT READY — ${res.gates.length - notReady.length}/${res.gates.length} 충족, 남은 관문 ${notReady.join(' ')}`)
+  lines.push('', `참고 — D-1208-02 R1~R8(재신청 판정 밖). ${DISABLED_ROWS.join('·')} = 보고용(${DISABLED_VERDICT}, 근거 앞 '계산'이 지금 값), R5·R6 = 참고.`, '', '| R | 조건 | 판정 | 입력 | 근거 |', '|---|---|---|---|---|')
+  for (const r of res.rows) lines.push(`| ${r.id} | ${r.name} | ${r.verdict} | ${r.input} | ${r.computed ? `계산 ${r.computed} · ` : ''}${cell(r.evidence)} |`)
   return lines.join('\n')
 }
 
@@ -476,14 +568,14 @@ export function mergedPrCi(since, run = sh) {
   })
 }
 
-/** R3: out/guides/*.html → 본문 텍스트(태그·script 제거 — ContentBody는 명령을 `<p>` 산문으로 렌더한다) */
+/** R3: out/guides/*.html → 본문 텍스트(태그·script 제거 — ContentBody는 글을 `<p>` 산문으로 렌더한다) + root의 측정 스크립트 */
 export function guidesFacts(outDir, root = ROOT) {
   const dir = path.join(outDir, 'guides')
   if (!existsSync(dir)) return null
   const pages = readdirSync(dir)
     .filter((n) => n.endsWith('.html'))
     .map((n) => ({ slug: n.slice(0, -5), text: textOf(readFileSync(path.join(dir, n), 'utf8')) }))
-  return guidesVerdict(pages, (p) => isFile(path.join(root, p)))
+  return guidesVerdict(pages, (p) => (isFile(path.join(root, p)) ? readFileSync(path.join(root, p), 'utf8') : null))
 }
 
 /** R4: 판정 SHA 뒤 편집 본문이 바뀐 slug 집합(SHA가 저장소에 없으면 null) */
@@ -591,6 +683,7 @@ export function collectFacts({ outDir = path.join(ROOT, 'out'), gh = true, test 
   f.trademarkDecision = /^## [0-9-]+ D-1208-04 /m.test(readIf('DECISIONS.md') ?? '')
   const owner = readIf('docs/adsense/owner-inputs.md')
   f.owner = owner ? parseOwnerInputs(owner) : null
+  f.gsc = gscLatest(readIf(GSC_INPUT))
   try {
     const files = [...new Set([...FRAME_PATHS, ...frameFiles((p) => readIf(p) ?? '', (p) => existsSync(path.join(ROOT, p)))])]
     f.frameFileCount = files.length

@@ -54,3 +54,17 @@ describe('measure:check 예산 경보(D-1208-03)', () => {
     expect(budgetSummary([], 1_000, BUDGET, [])).toContain('경보 없음')
   })
 })
+
+// D-1212-01·#645: measure-check는 PR CI(ci.yml)에서 빠지고 야간 measure-nightly.yml로 옮겼다(잡 내용 그대로 — 예산 경보 시작 시각 포함).
+describe('measure-check 잡 위치(#645)', () => {
+  it('ci.yml에 measure:check 0 · measure-nightly.yml은 schedule + 시작 시각 + pnpm measure:check', async () => {
+    const { readFileSync } = await import('node:fs')
+    const wf = (f) => readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8')
+    expect(wf('ci.yml')).not.toMatch(/run: pnpm measure:check/)
+    const nightly = wf('measure-nightly.yml')
+    expect(nightly).toMatch(/^on:\n {2}schedule:\n {4}- cron: /m)
+    expect(nightly).not.toMatch(/pull_request/)
+    expect(nightly).toMatch(/MEASURE_JOB_STARTED_AT=/)
+    expect(nightly).toMatch(/^\s+- run: pnpm measure:check$/m)
+  })
+})

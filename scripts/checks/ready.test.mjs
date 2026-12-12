@@ -1,9 +1,28 @@
-// check:ready(#513, D-1208-02 R1~R8) 판정 함수: 기준값 하드코딩 대조 + 오답 검사(한 줄이라도 모자라면 NOT READY, 오너 입력 없으면 그 줄 NOT).
+// check:ready 판정 함수: 기준값 하드코딩 대조 + 오답 검사.
+// 재신청 판정 = G1~G3(D-1212-01 ③, #645) — 하나라도 모자라면 NOT READY, 오너 입력 없으면 그 관문 NOT.
+// R1~R8(#513, D-1208-02)은 계산 그대로 참고 표에 남는다. R1~R4·R7·R8은 보고용 — 판정 칸 '비활성 — D-1212-01', 계산값은 computed.
+// 오답 검사: 비활성 줄을 일부러 깨도 READY가 그대로여야 하고(막지 않음), 계산값은 여전히 NOT이어야 한다(검사 코드가 살아 있음).
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { FRAME_PATHS, READY_RULES, formatReady, greenStreak, judge, parseConsistency, parseOwnerInputs, parseProgressTable, weekStart } from './ready.mjs'
+import { gscLatest } from '../metrics-breakdown.mjs'
+import {
+  DISABLED_ROWS,
+  DISABLED_VERDICT,
+  FRAME_PATHS,
+  READY_RULES,
+  REAPPLY_RULES,
+  SAMPLE_KEYS,
+  formatReady,
+  greenStreak,
+  judge,
+  judgeLegacy,
+  parseConsistency,
+  parseOwnerInputs,
+  parseProgressTable,
+  weekStart,
+} from './ready.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const TODAY = '2026-01-20'
@@ -32,13 +51,23 @@ function allGood() {
         '- 샌드랩 신청일: 2025-12-29',
         '- 재심사 버튼 활성: 예',
         '- 자동 광고 꺼짐: 예',
+        `- ${SAMPLE_KEYS.pages}: 20`,
+        `- ${SAMPLE_KEYS.defects}: 0`,
       ].join('\n'),
     ),
     frameLastCommit: '2026-01-10T00:00:00Z',
     adsenseEnabled: false,
+    // gsc.md 맨 늦은 줄(gscLatest 꼴) — 색인 100/153(65%) · 노출>0 7/7일, 오늘(01-20) 기준 1일 전 입력
+    gsc: { date: '2026-01-19', index: 100, sitemap: 153, impressions: 420, impressionDays: 7, clicks: 9 },
   }
 }
 const verdicts = (f, today = TODAY) => Object.fromEntries(judge(f, today).rows.map((r) => [r.id, r.verdict]))
+/** 줄의 계산값 — 비활성 줄은 computed, 나머지는 verdict */
+const computedOf = (f, id, today = TODAY) => {
+  const r = judge(f, today).rows.find((x) => x.id === id)
+  return r.computed ?? r.verdict
+}
+const gate = (f, id, today = TODAY) => judge(f, today).gates.find((g) => g.id === id)
 
 describe('check:ready 기준값 = D-1208-02(#513)', () => {
   it('READY_RULES는 D-1208-02 값과 정확히 같고 얼어 있다', () => {
@@ -65,22 +94,72 @@ describe('check:ready 기준값 = D-1208-02(#513)', () => {
     for (const p of FRAME_PATHS) expect(existsSync(path.join(ROOT, p)), p).toBe(true)
   })
 
-  it('오너 입력 템플릿(docs/adsense/owner-inputs.md)은 키를 다 갖고 값은 비어 있다 → R6·R8 NOT', () => {
+  it('REAPPLY_RULES는 D-1212-01 ③ 값과 정확히 같고 얼어 있다 · 비활성 줄은 R1~R4·R7·R8 정확히', () => {
+    expect({ ...REAPPLY_RULES }).toStrictEqual({ indexShareMin: 0.5, impressionDays: 7, sampleMin: 20, sampleDefectsMax: 0 })
+    expect(Object.isFrozen(REAPPLY_RULES)).toBe(true)
+    expect([...DISABLED_ROWS]).toEqual(['R1', 'R2', 'R3', 'R4', 'R7', 'R8'])
+    expect(Object.isFrozen(DISABLED_ROWS)).toBe(true)
+    expect(DISABLED_VERDICT).toBe('비활성 — D-1212-01')
+  })
+
+  it('오너 입력 템플릿(docs/adsense/owner-inputs.md)은 키를 다 갖고 값은 비어 있다 → G3·R6 NOT, R8 계산 NOT(비활성)', () => {
     const o = parseOwnerInputs(readFileSync(path.join(ROOT, 'docs/adsense/owner-inputs.md'), 'utf8'))
-    for (const k of ['측정일', '색인율(%)', '크롤링됨-색인 안 됨(개)', '샌드랩 신청일', '재심사 버튼 활성', '자동 광고 꺼짐']) expect(o.fields[k], k).toBe('')
+    for (const k of ['측정일', '색인율(%)', '크롤링됨-색인 안 됨(개)', '샌드랩 신청일', '재심사 버튼 활성', '자동 광고 꺼짐', SAMPLE_KEYS.pages, SAMPLE_KEYS.defects]) expect(o.fields[k], k).toBe('')
     expect(o.inspections).toEqual([])
-    const v = verdicts({ ...allGood(), owner: o })
+    const f = { ...allGood(), owner: o }
+    const v = verdicts(f)
     expect(v.R6).toBe('NOT')
-    expect(v.R8).toBe('NOT')
+    expect(v.R8).toBe(DISABLED_VERDICT)
+    expect(computedOf(f, 'R8')).toBe('NOT')
+    expect(gate(f, 'G3').verdict).toBe('NOT')
+    expect(gate(f, 'G3').evidence).toMatch(/^오너 입력 없음: 사람 표본 쪽 수·결함 수 — 카드 #644 검수 표/)
+    expect(judge(f, TODAY).ready).toBe(false)
+  })
+
+  it("실제 GSC 입력표(docs/daily/seo/gsc.md)가 비어 있으면 G1·G2 '오너 입력 없음' → NOT READY", () => {
+    const f = { ...allGood(), gsc: gscLatest(readFileSync(path.join(ROOT, 'docs/daily/seo/gsc.md'), 'utf8')) }
+    expect(f.gsc).toBe(null)
+    for (const id of ['G1', 'G2']) {
+      expect(gate(f, id).verdict, id).toBe('NOT')
+      expect(gate(f, id).evidence, id).toBe('오너 입력 없음 — docs/daily/seo/gsc.md에 한 줄')
+    }
+    expect(formatReady(judge(f, TODAY), TODAY)).toMatch(/^NOT READY — 1\/3 충족, 남은 관문 G1 G2$/m)
   })
 })
 
-describe('check:ready 판정(#513)', () => {
-  it('전부 충족이면 READY', () => {
+describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3, #645)', () => {
+  it('전부 충족이면 READY — G1~G3 READY, 비활성 줄은 판정 칸 비활성·계산 READY, R5·R6 READY', () => {
     const res = judge(allGood(), TODAY)
-    expect(res.rows.map((r) => r.verdict)).toEqual(Array(8).fill('READY'))
+    expect(res.gates.map((g) => [g.id, g.verdict])).toEqual([['G1', 'READY'], ['G2', 'READY'], ['G3', 'READY']])
+    expect(res.rows.map((r) => r.verdict)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'].map((id) => (DISABLED_ROWS.includes(id) ? DISABLED_VERDICT : 'READY')))
+    expect(res.rows.filter((r) => r.computed).map((r) => r.computed)).toEqual(Array(6).fill('READY'))
+    expect(judgeLegacy(allGood(), TODAY).rows.map((r) => r.verdict)).toEqual(Array(8).fill('READY'))
     expect(res.ready).toBe(true)
-    expect(formatReady(res, TODAY)).toMatch(/^READY — R1~R8 전부 충족/m)
+    const out = formatReady(res, TODAY)
+    expect(out).toMatch(/^READY — G1~G3 전부 충족/m)
+    expect(out).toMatch(/^\| G1 \| GSC 색인 ≥ sitemap URL 50% \| READY \| MANUAL \| 색인 100\/153 sitemap URL = 65\.4%\/≥50% — 2026-01-19 입력 \|$/m)
+    expect(out).toMatch(/^\| R1 \| .* \| 비활성 — D-1212-01 \| 자동 \| 계산 READY · /m)
+  })
+
+  it('오답(막지 않음): R1~R4·R7·R8을 한꺼번에 깨도 재신청 판정은 READY, 각 줄은 비활성·계산 NOT으로 보인다', () => {
+    const f = structuredClone(allGood())
+    f.ciGates = ['①', '②', '④']
+    f.live = { streak: 0 }
+    f.guides = { total: 29, newSlugs: [], missing: [] }
+    f.consistency.judged = 3
+    f.frameLastCommit = '2026-01-19T00:00:00Z'
+    f.adsenseEnabled = true
+    const res = judge(f, TODAY)
+    expect(res.ready).toBe(true)
+    for (const id of DISABLED_ROWS) {
+      const r = res.rows.find((x) => x.id === id)
+      expect(r.verdict, id).toBe(DISABLED_VERDICT)
+      expect(r.computed, id).toBe('NOT')
+    }
+    expect(judgeLegacy(f, TODAY).ready).toBe(false) // 옛 판정이었다면 막았다
+    const out = formatReady(res, TODAY)
+    expect(out).toMatch(/^READY — G1~G3 전부 충족/m)
+    for (const id of DISABLED_ROWS) expect(out).toMatch(new RegExp(`^\\| ${id} \\| .* \\| 비활성 — D-1212-01 \\| [^|]+ \\| 계산 NOT · `, 'm'))
   })
 
   const broken = [
@@ -105,22 +184,70 @@ describe('check:ready 판정(#513)', () => {
     ['R8', '샌드랩 신청 주 +1주(오늘 01-20 주 < 01-12 주 +2주)', (f) => (f.owner.fields['샌드랩 신청일'] = '2026-01-12')],
     ['R8', '버튼 비활성', (f) => (f.owner.fields['재심사 버튼 활성'] = '아니오')],
     ['R8', 'adsenseEnabled true', (f) => (f.adsenseEnabled = true)],
-    ['R6', '오너 입력 파일 없음', (f) => (f.owner = null)],
   ]
+  // 끈 관문(R1~R4·R7·R8)은 계산 NOT + 판정 칸 비활성 + 재신청 판정 READY 그대로. R5·R6은 참고 줄이라 NOT으로 보이지만 판정 밖.
   for (const [id, what, breakIt] of broken)
-    it(`오답: ${what} → ${id} NOT, 전체 NOT READY`, () => {
+    it(`오답: ${what} → ${id} 계산 NOT${DISABLED_ROWS.includes(id) ? '(비활성)' : '(참고)'}, 재신청 판정은 READY 그대로`, () => {
       const f = structuredClone(allGood())
       breakIt(f)
       const res = judge(f, TODAY)
-      expect(res.rows.find((r) => r.id === id).verdict).toBe('NOT')
-      expect(res.ready).toBe(false)
-      expect(formatReady(res, TODAY)).toMatch(new RegExp(`NOT READY — .*${id}`))
+      const r = res.rows.find((x) => x.id === id)
+      expect(r.computed ?? r.verdict).toBe('NOT')
+      expect(r.verdict).toBe(DISABLED_ROWS.includes(id) ? DISABLED_VERDICT : 'NOT')
+      expect(judgeLegacy(f, TODAY).ready).toBe(false)
+      expect(res.ready).toBe(true)
+      expect(formatReady(res, TODAY)).toMatch(/^READY — G1~G3 전부 충족/m)
     })
 
-  it('R6·R8은 입력 칸이 MANUAL로 표시된다', () => {
-    const rows = judge(allGood(), TODAY).rows
-    expect(rows.find((r) => r.id === 'R6').input).toBe('MANUAL')
-    expect(rows.find((r) => r.id === 'R8').input).toBe('MANUAL')
+  it('오답: 오너 입력 파일 없음 → R6 NOT·R8 계산 NOT, G3 오너 입력 없음 → NOT READY', () => {
+    const f = structuredClone(allGood())
+    f.owner = null
+    const res = judge(f, TODAY)
+    expect(computedOf(f, 'R6')).toBe('NOT')
+    expect(computedOf(f, 'R8')).toBe('NOT')
+    expect(gate(f, 'G3').evidence).toMatch(/^오너 입력 없음: 사람 표본 owner-inputs\.md 없음/)
+    expect(res.ready).toBe(false)
+    expect(formatReady(res, TODAY)).toMatch(/^NOT READY — 2\/3 충족, 남은 관문 G3$/m)
+  })
+
+  const brokenGates = [
+    ['G1', '색인 76/153 = 49.7%', (f) => (f.gsc.index = 76), /색인 76\/153 sitemap URL = 49\.7%\/≥50%/],
+    ['G1', 'sitemap URL 칸 모름(-)', (f) => (f.gsc.sitemap = null), /^오너 입력 없음: 색인·sitemap URL 칸\(2026-01-19 줄\)/],
+    ['G1', 'GSC 입력 없음', (f) => (f.gsc = null), /^오너 입력 없음 — docs\/daily\/seo\/gsc\.md에 한 줄$/],
+    ['G1', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gsc.date = '2026-01-12'), /^색인 100\/153 .* — 오너 입력 없음\(이번 주\) · 마지막 2026-01-12 입력$/],
+    ['G2', '노출>0 6/7일', (f) => (f.gsc.impressionDays = 6), /^노출>0 6\/7일 · 노출\(7일\) 420/],
+    ['G2', '노출>0 일수 칸 모름', (f) => (f.gsc.impressionDays = null), /^오너 입력 없음: 노출>0 일수 칸/],
+    ['G2', '입력 8일 전(이번 주 입력 없음)', (f) => (f.gsc.date = '2026-01-12'), /오너 입력 없음\(이번 주\)/],
+    ['G3', '결함 1', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = '1'), /^사람 표본 20\/≥20쪽 · 결함 1\/≤0/],
+    ['G3', '표본 19쪽', (f) => (f.owner.fields[SAMPLE_KEYS.pages] = '19'), /^사람 표본 19\/≥20쪽/],
+    ['G3', '결함 수 칸 빔', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = ''), /^오너 입력 없음: 사람 표본 결함 수/],
+    ['G3', '결함 수가 숫자 아님(\'0개\')', (f) => (f.owner.fields[SAMPLE_KEYS.defects] = '0개'), /^오너 입력 없음: 사람 표본 결함 수/],
+  ]
+  for (const [id, what, breakIt, ev] of brokenGates)
+    it(`오답: ${what} → ${id} NOT, 재신청 NOT READY`, () => {
+      const f = structuredClone(allGood())
+      breakIt(f)
+      const res = judge(f, TODAY)
+      const g = res.gates.find((x) => x.id === id)
+      expect(g.verdict).toBe('NOT')
+      expect(g.evidence).toMatch(ev)
+      expect(res.ready).toBe(false)
+      expect(formatReady(res, TODAY)).toMatch(new RegExp(`^NOT READY — .*${id}`, 'm'))
+    })
+
+  it('경계: 색인 정확히 50%(76/152)·입력 7일 전은 READY, 노출>0 7/7일은 READY', () => {
+    const f = structuredClone(allGood())
+    f.gsc = { ...f.gsc, index: 76, sitemap: 152, date: '2026-01-13' }
+    expect(gate(f, 'G1').verdict).toBe('READY')
+    expect(gate(f, 'G2').verdict).toBe('READY')
+    expect(judge(f, TODAY).ready).toBe(true)
+  })
+
+  it('R6·R8·G1~G3은 입력 칸이 MANUAL로 표시된다', () => {
+    const res = judge(allGood(), TODAY)
+    expect(res.rows.find((r) => r.id === 'R6').input).toBe('MANUAL')
+    expect(res.rows.find((r) => r.id === 'R8').input).toBe('MANUAL')
+    expect(res.gates.map((g) => g.input)).toEqual(['MANUAL', 'MANUAL', 'MANUAL'])
   })
 })
 
@@ -167,16 +294,18 @@ describe('check:ready 시간대', () => {
 })
 
 describe('check:ready R2 ← check:live 연속일(#491)', () => {
-  it('liveStreak 결과 그대로: 7일이면 READY, 6일이면 NOT, 근거에 끊긴 날', () => {
+  it('liveStreak 결과 그대로(계산값, 판정 칸은 비활성): 7일이면 READY, 6일이면 NOT, 근거에 끊긴 날', () => {
     const f = structuredClone(allGood())
     f.live = { streak: 7, from: '2026-01-13', to: '2026-01-19', pendingToday: true, brokenAt: '2026-01-12', brokenReason: 'schedule run 없음' }
     const r = judge(f, TODAY).rows.find((x) => x.id === 'R2')
-    expect(r.verdict).toBe('READY')
+    expect(r.verdict).toBe(DISABLED_VERDICT)
+    expect(r.computed).toBe('READY')
     expect(r.evidence).toMatch(/KST 연속 7\/7일\(2026-01-13~2026-01-19\) · 오늘 run 전 · 끊긴 날 2026-01-12/)
     f.live = { ...f.live, streak: 6 }
-    expect(judge(f, TODAY).rows.find((x) => x.id === 'R2').verdict).toBe('NOT')
+    expect(computedOf(f, 'R2')).toBe('NOT')
     f.live = { streak: null, note: 'gh 조회 실패' }
-    expect(judge(f, TODAY).rows.find((x) => x.id === 'R2').verdict).toBe('NOT')
+    expect(computedOf(f, 'R2')).toBe('NOT')
+    expect(judge(f, TODAY).ready).toBe(true)
   })
 })
 
@@ -189,7 +318,9 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
   const OUT = path.join(ROOT, 'out')
   const built = existsSync(path.join(OUT, 'guides', 'snake.html'))
 
-  describe('R3 = 새 글 각각의 산문 속 재현 명령 + 경로 존재', () => {
+  // R3 기준(#644·#651 뒤, D-1212-02): 독자 본문에 셸 명령 0이 정상, 재현 명령은 측정 스크립트 머리 주석. 옛 단언(본문 명령·경로 존재)은
+  // '머리 주석 명령·경로 존재'로 옮기고, '명령 없음 → NOT'은 '본문에 명령 → NOT'으로 뒤집었다. 판정 칸은 비활성(보고용).
+  describe('R3 = 새 글 각각 독자 본문 셸 명령 0 + 재현 명령은 스크립트 머리 주석', () => {
     const exists = (p) => {
       try {
         return statSync(path.join(ROOT, p)).isFile()
@@ -197,6 +328,7 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
         return false
       }
     }
+    const readReal = (p) => (exists(p) ? readFileSync(path.join(ROOT, p), 'utf8') : null)
     it('12-06 고정 목록은 24편·중복 없음', () => {
       expect(m.GUIDES_1206).toHaveLength(24)
       expect(new Set(m.GUIDES_1206).size).toBe(24)
@@ -206,35 +338,70 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       expect(c.map((x) => x.path)).toEqual(['scripts/measure/snake.mts', 'scripts/measure/check.mts', 'scripts/checks/thin.mjs'])
       expect(c.every((x) => x.exists)).toBe(true)
     })
-    it('오답: 새 글 1편의 명령이 없거나 없는 파일이면 그 slug가 근거에 나오고 NOT', () => {
-      const old = m.GUIDES_1206.slice(0, 24).map((slug) => ({ slug, text: 'old guide without command' }))
-      const fresh = ['a', 'b', 'c', 'd', 'e'].map((slug) => ({ slug, text: `Run npx tsx scripts/measure/snake.mts to reproduce.` }))
-      const ok = m.guidesVerdict([...old, ...fresh, { slug: 'f', text: 'npx tsx scripts/measure/reversi.mts' }], exists)
+    it('headerComment: 맨 앞 연속 주석 줄만(첫 코드 줄 뒤 주석은 머리 주석 아님)', () => {
+      expect(m.headerComment('// a 실행: npx tsx scripts/measure/a.mts\n// b\nimport x from "y"\n// 뒤 주석')).toBe('// a 실행: npx tsx scripts/measure/a.mts\n// b')
+      expect(m.headerComment('\n/**\n * 실행: x\n */\nconst a = 1')).toBe('/**\n * 실행: x\n */')
+      expect(m.headerComment('const a = 1 // npx tsx scripts/measure/a.mts')).toBe('')
+    })
+    it('오답: 새 글 1편의 본문에 명령이 있거나, 스크립트가 없거나, 머리 주석에 그 경로 명령이 없으면 그 slug가 근거에 나오고 계산 NOT', () => {
+      const old = m.GUIDES_1206.slice(0, 24).map((slug) => ({ slug, text: 'old guide npx tsx scripts/measure/old.mts' })) // 12-06 글은 보지 않는다
+      const fresh = ['a', 'b', 'c', 'd', 'e', 'f'].map((slug) => ({ slug, text: 'We played 1,000 seeded games and counted the wins.' }))
+      const head = (slug) => `// ${slug} 측정 블록 수치. 실행: npx tsx scripts/measure/${slug}.mts — 대조는 measure:check.\nimport x from 'y'\n`
+      const scripts = Object.fromEntries(fresh.map((p) => [m.guideScript(p.slug), head(p.slug)]))
+      const read = (over = {}) => (p) => ({ ...scripts, ...over })[p] ?? null
+      expect(m.guideScript('snake')).toBe('scripts/measure/snake.mts')
+      const ok = m.guidesVerdict([...old, ...fresh], read())
       expect(ok.missing).toEqual([])
-      const noCmd = m.guidesVerdict([...old, ...fresh, { slug: 'f', text: 'no command here' }], exists)
-      expect(noCmd.missing).toEqual([{ slug: 'f', why: '재현 명령 없음' }])
-      const ghost = m.guidesVerdict([...old, ...fresh, { slug: 'f', text: 'npx tsx scripts/measure/없는파일.mts' }], exists)
+      expect(ok.newSlugs).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
+      const inBody = m.guidesVerdict([...old, ...fresh.slice(0, 5), { slug: 'f', text: 'Run npx tsx scripts/measure/f.mts to reproduce.' }], read())
+      expect(inBody.missing).toEqual([{ slug: 'f', why: '독자 본문 셸 명령 1(npx tsx scripts/measure/f.mts)', reasons: ['독자 본문 셸 명령 1(npx tsx scripts/measure/f.mts)'] }])
+      const noScript = m.guidesVerdict([...old, ...fresh], read({ 'scripts/measure/f.mts': null }))
+      expect(noScript.missing.map((x) => x.why)).toEqual(['스크립트 없음 scripts/measure/f.mts'])
+      const afterCode = m.guidesVerdict([...old, ...fresh], read({ 'scripts/measure/f.mts': "import x from 'y'\n// 실행: npx tsx scripts/measure/f.mts\n" }))
+      expect(afterCode.missing.map((x) => x.why)).toEqual(['머리 주석 재현 명령 없음 scripts/measure/f.mts'])
+      const ghost = m.guidesVerdict([...old, ...fresh], read({ 'scripts/measure/f.mts': head('없는파일') }))
       expect(ghost.missing[0].slug).toBe('f')
+      expect(ghost.missing[0].why).toBe('머리 주석 재현 명령 없음 scripts/measure/f.mts')
       const f = structuredClone(allGood())
       f.guides = ghost
       const r = judge(f, TODAY).rows.find((x) => x.id === 'R3')
-      expect(r.verdict).toBe('NOT')
-      expect(r.evidence).toMatch(/빠짐 f\(경로 없음/)
+      expect(r.computed).toBe('NOT')
+      expect(r.verdict).toBe(DISABLED_VERDICT)
+      expect(r.evidence).toMatch(/빠짐 f\(머리 주석 재현 명령 없음/)
+      expect(judge(f, TODAY).ready).toBe(true)
     })
-    it.skipIf(!built)('실제 빌드: 30편·새 글 6편 전부 명령·경로 확인 → READY, 사본에서 명령 문장 1개 지우면 그 slug가 NOT', () => {
+    it('실제 저장소: #494 새 공략 6편의 측정 스크립트 머리 주석에 그 경로 재현 명령이 있다(#651 머지 전후 모두 참)', () => {
+      for (const slug of ['slime-slide', 'reversi', 'snake', 'plop-landing', 'overload', 'ricochet']) {
+        const src = readReal(m.guideScript(slug))
+        expect(src, slug).not.toBe(null)
+        expect(m.reproCommands(m.headerComment(src), exists).filter((c) => c.path === m.guideScript(slug) && c.exists), slug).toHaveLength(1)
+      }
+    })
+    // #651 머지 전 빌드(본문에 명령 있음)와 뒤 빌드(명령 0) 모두에서 같은 단언이 서도록, 본문 판정은 사본으로 상태를 만들어 본다.
+    it.skipIf(!built)('실제 빌드: 30편·새 글 6편 머리 주석 확인, 본문 명령을 지운 사본(= #651 뒤) → 빠짐 0, 사본에 명령 1개를 넣거나 머리 주석을 빼면 그 slug가 계산 NOT', async () => {
       const real = m.guidesFacts(OUT)
       expect(real.total).toBeGreaterThanOrEqual(30)
       expect(real.newSlugs.length).toBeGreaterThanOrEqual(6)
-      expect(real.missing).toEqual([])
+      expect(real.missing.flatMap((x) => x.reasons.filter((why) => !why.startsWith('독자 본문 셸 명령')))).toEqual([])
+      // 사본 = 본문 글(textOf — React 텍스트 사이 `<!-- -->`도 걷힌 글)에서 명령만 뺀 것. HTML에서 바로 지우면 `<!-- -->`로 끊긴 명령이 남는다.
+      const { textOf } = await import('./thin.mjs')
+      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
       const dir = mkdtempSync(path.join(tmpdir(), 'ready-r3-'))
       mkdirSync(path.join(dir, 'guides'))
-      for (const n of readdirSync(path.join(OUT, 'guides')).filter((x) => x.endsWith('.html'))) copyFileSync(path.join(OUT, 'guides', n), path.join(dir, 'guides', n))
+      for (const n of readdirSync(path.join(OUT, 'guides')).filter((x) => x.endsWith('.html')))
+        writeFileSync(path.join(dir, 'guides', n), `<html><body><p>${esc(textOf(readFileSync(path.join(OUT, 'guides', n), 'utf8')).replace(m.REPRO_CMD, ''))}</p></body></html>`)
+      expect(m.guidesFacts(dir).missing).toEqual([])
       const snake = readFileSync(path.join(dir, 'guides', 'snake.html'), 'utf8')
-      expect(snake).toMatch(/npx tsx scripts\/measure\/snake\.mts/)
-      writeFileSync(path.join(dir, 'guides', 'snake.html'), snake.replace(/npx tsx scripts\/measure\/snake\.mts/g, ''))
+      writeFileSync(path.join(dir, 'guides', 'snake.html'), snake.replace('</body>', '<p>Type npx tsx scripts/measure/snake.mts in the project folder.</p></body>'))
       expect(m.guidesFacts(dir).missing.map((x) => x.slug)).toEqual(['snake'])
-      writeFileSync(path.join(dir, 'guides', 'snake.html'), snake.replace(/scripts\/measure\/snake\.mts/g, 'scripts/measure/없는파일.mts'))
-      expect(m.guidesFacts(dir).missing[0]).toMatchObject({ slug: 'snake' })
+      writeFileSync(path.join(dir, 'guides', 'snake.html'), snake)
+      const root = mkdtempSync(path.join(tmpdir(), 'ready-r3-root-'))
+      mkdirSync(path.join(root, 'scripts/measure'), { recursive: true })
+      for (const slug of real.newSlugs) {
+        const src = readReal(m.guideScript(slug)) ?? ''
+        writeFileSync(path.join(root, m.guideScript(slug)), slug === 'snake' ? src.split('\n').filter((l) => !l.includes('npx tsx')).join('\n') : src)
+      }
+      expect(m.guidesFacts(dir, root).missing).toMatchObject([{ slug: 'snake', why: '머리 주석 재현 명령 없음 scripts/measure/snake.mts' }])
     })
   })
 
@@ -268,17 +435,17 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       const f = structuredClone(allGood())
       Object.assign(f.consistency, m.evaluateSample(rows, ctx()))
       expect(f.consistency.judged).toBe(0)
-      expect(judge(f, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe('NOT')
+      expect(computedOf(f, 'R4')).toBe('NOT')
     })
     it('오답: R 14개면 NOT, L이 하위 10 밖이면 NOT', () => {
       const f = structuredClone(allGood())
       Object.assign(f.consistency, m.evaluateSample(sample(14, 6, {}), ctx(new Set(), new Set(['l1', 'l2', 'l3', 'l4', 'l5', 'l6']))))
       expect(f.consistency.R).toBe(14)
-      expect(judge(f, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe('NOT')
+      expect(computedOf(f, 'R4')).toBe('NOT')
       const g = structuredClone(allGood())
       Object.assign(g.consistency, m.evaluateSample(sample(15, 5), ctx(new Set(), new Set(['l1', 'l2', 'l3', 'l4']))))
       expect(g.consistency.lOutside).toEqual(['l5'])
-      expect(judge(g, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe('NOT')
+      expect(computedOf(g, 'R4')).toBe('NOT')
     })
     it('오답: 판정 SHA 뒤 본문이 바뀐 쪽은 미판정(그 쪽만), 없는 SHA는 무효', () => {
       const e = m.evaluateSample(sample(), ctx(new Set(['r3'])))
@@ -302,7 +469,7 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       const intros = "export const GAME_INTROS = {\n  '2048':\n    'x',\n  snake:\n    'y',\n}"
       expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['snake'])
     })
-    it('실제 표본 파일(consistency-sample.md) = #533 R 15쪽 판정(판정 SHA 기준 결과 고정) → L 0이라 R4 NOT', () => {
+    it('실제 표본 파일(consistency-sample.md) = #533 R 15쪽 판정(판정 SHA 기준 결과 고정) → L 0이라 R4 계산 NOT(비활성)', () => {
       const rows = m.parseSample(readFileSync(path.join(ROOT, 'docs/team/quality/consistency-sample.md'), 'utf8'))
       expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector'])
       // 판정 뒤 본문 변경(SHA 무효화)은 git 상태에 달려 있어 check:ready가 본다. 여기서는 판정 SHA 시점 결과만 고정한다.
@@ -311,7 +478,8 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       expect(e).toEqual({ judged: 15, judgedBad: ['lights-out', 'nonogram'], R: 15, L: 0, invalid: [], stale: [], pending: [], lOutside: [] })
       const f = structuredClone(allGood())
       Object.assign(f.consistency, e, { sample: true })
-      expect(judge(f, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe('NOT')
+      expect(computedOf(f, 'R4')).toBe('NOT')
+      expect(judge(f, TODAY).rows.find((x) => x.id === 'R4').verdict).toBe(DISABLED_VERDICT)
     })
     it.skipIf(!built)('consistency.mjs --write 뒤에도 표본 판정 파일은 그대로(별도 파일)', () => {
       const p = path.join(ROOT, 'docs/team/quality/consistency-sample.md')
@@ -511,15 +679,16 @@ describe('check:ready 정정 D-1210-08(#611)', async () => {
       const f = structuredClone(allGood())
       f.frameLastCommit = '2026-01-13T08:15:00-08:00' // KST 01-14 01:15 → 01-20까지 6일
       const r = v(f).find((x) => x.id === 'R7')
-      expect(r.verdict).toBe('NOT')
+      expect(r.computed).toBe('NOT')
+      expect(r.verdict).toBe(DISABLED_VERDICT)
       expect(r.evidence).toMatch(/마지막 2026-01-14\(6일 전/)
     })
     it('오답: R7 UTC 15:00 = KST 다음 날 00:00', () => {
       const f = structuredClone(allGood())
       f.frameLastCommit = '2026-01-13T15:00:00Z'
-      expect(v(f).find((x) => x.id === 'R7').verdict).toBe('NOT')
+      expect(computedOf(f, 'R7')).toBe('NOT')
       f.frameLastCommit = '2026-01-13T23:59:00+09:00'
-      expect(v(f).find((x) => x.id === 'R7').verdict).toBe('READY')
+      expect(computedOf(f, 'R7')).toBe('READY')
     })
   })
 })
