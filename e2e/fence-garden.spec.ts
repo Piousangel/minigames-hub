@@ -254,4 +254,32 @@ test.describe('fence-garden 오늘의 정원', () => {
       expect(errors).toEqual([])
     })
   }
+  // #643: 홈 '오늘의 퍼즐' 링크(?ref=hero-today&daily=1)로 처음 온 사람 — 시범 Skip 한 번이면 세트 1번 판이 아니라 오늘의 정원, 한 판 끝까지.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height}: 처음 온 사람 ?daily=1 → 시범 Skip → 오늘의 정원 첫 화면 안 → 최소 해 → 결과·기록`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden?ref=hero-today&daily=1')
+      await expect(page.getByTestId('fg-demo1')).toBeVisible()
+      await skip(page)
+      await expect(page.getByRole('heading', { name: 'Daily garden #1' })).toBeVisible()
+      const restart = (await page.getByTestId('fg-daily').getByRole('button', { name: '↺ Restart' }).boundingBox())!
+      expect(restart.y + restart.height).toBeLessThanOrEqual(vp.height)
+      for (const [cell, side] of LINE) {
+        const p = await cellPt(page, DAILY, cell)
+        await tap(page, p)
+        await expect(page.getByTestId('fg-daily').getByTestId('fg-guide')).toContainText('Drag toward a side')
+        await drag(page, p, DIRS[side])
+      }
+      await expect(page.getByRole('dialog', { name: 'Result' })).toBeVisible()
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:daily')))!)).toEqual({ date: '2026-12-10', turns: DAILY_MIN })
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBeNull() // 세트 진행은 건드리지 않는다
+      expect(errors).toEqual([])
+    })
+  }
 })
