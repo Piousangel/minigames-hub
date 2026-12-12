@@ -3,7 +3,7 @@
  * 실행: pnpm dlx tsx scripts/fence-r3-gate.mts <모드> [개수=200] [시드 시작=5000] [봇 시도=1000] [봇 시드=7]
  *   모드 r3      — generateHop(seed, R3_OPTS) (분산을 생성기 안에서 다시 뽑음, #333·#372가 쓸 경로)
  *        filter  — generateHop(seed, { flowers: [2, 3] })에서 분산 ≥3인 시드만 후보(12-02 회의 측정 재현용)
- *        set     — 현 12판 FENCE_SET_SEEDS(개수·시작 무시)
+ *        set     — 현 12판 FENCE_SET_SEEDS(개수·시작 무시). #372부터 세트도 R3 판이라 generateHop(seed, R3_OPTS)
  * 출력: 통과 판 표(시드·최소 턴·집합·봇 3종·S·상자 봇·최소해 최소 정원 넓이·한도 안 판을 잃는 첫 수·★3 첫 수 함정)와 요약.
  * 병렬로 나눠 돌린 뒤 합치려면 끝의 `ROWS <json>` 줄을 모아 `merge <파일…>` 모드로 넘긴다.
  * 같은 인자면 같은 숫자(전부 시드 고정).
@@ -161,7 +161,7 @@ if (mode === 'merge') {
   const seeds = mode === 'set' ? FENCE_SET_SEEDS : Array.from({ length: count }, (_, i) => seed0 + i)
   for (const seed of seeds) {
     let p: HopPuzzle
-    if (mode === 'set') p = generateHop(seed)
+    if (mode === 'set') p = generateHop(seed, R3_OPTS)
     else if (mode === 'r3') p = generateHop(seed, R3_OPTS)
     else if (mode === 'filter') {
       p = generateHop(seed, { flowers: [2, 3] })

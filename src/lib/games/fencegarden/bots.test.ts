@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { HOP_PROTO_PUZZLES, applyMove, hopGoal, initialState, legalMoves, mulberry32 } from './engine'
 import { botRate, runBot, weedPressure, type BotKind } from './bots'
-import { FENCE_SET_SEEDS, MAX_GREEDY, SET_SIZE, difficultyOrder, generateHop, gradeHop, orderIssues, passesGate, pickSet, type SetRow } from './generator'
+import { FENCE_SET_SEEDS, MAX_GREEDY, R3_OPTS, SET_SIZE, difficultyOrder, generateHop, gradeBoxGate, gradeHop, orderIssues, passesGate, pickSet, type SetRow } from './generator'
 
 const KINDS: BotKind[] = ['random', 'greedy']
 
@@ -68,14 +68,15 @@ describe('꽃담 G3-1 12판 세트', () => {
     expect(orderIssues(set)).toEqual([])
   })
 
-  it('저장된 세트는 시드 12개뿐이고, 각 시드는 지금 생성기로도 G2 관문을 통과하고 한 수 앞 봇 < MAX_GREEDY이며 최소 턴 순서에 역전이 없다', () => {
+  it('저장된 세트는 시드 12개뿐이고, 각 시드는 지금 생성기(R3)로도 G2 관문·#371 관문(상자 봇 0)을 통과하고 한 수 앞 봇 < MAX_GREEDY이며 최소 턴 순서에 역전이 없다', () => {
     expect(FENCE_SET_SEEDS).toHaveLength(SET_SIZE)
     expect(new Set(FENCE_SET_SEEDS).size).toBe(SET_SIZE)
     const mins: { min: number }[] = []
     for (const seed of FENCE_SET_SEEDS) {
       // 관문의 최소 턴·집합은 솔버(결정적). 봇 값은 시드 7·1,000회 측정값과 같은 경로라 시도 수를 줄이지 않는다.
-      const g = gradeHop(generateHop(seed), { botTrials: 1000, botSeed: 7 })
+      const g = gradeHop(generateHop(seed, R3_OPTS), { botTrials: 1000, botSeed: 7 })
       expect(passesGate(g), `seed ${seed}`).toBe(true)
+      expect(gradeBoxGate(generateHop(seed, R3_OPTS), { botTrials: 1000, botSeed: 7 }).pass, `seed ${seed} #371`).toBe(true)
       // QA-1 11-26(#281 수락 기준): 봇을 손봐도 세트 판이 '보이는 대로 막으면 풀리는 판'이 되지 않게 고정
       expect(botRate(g.puzzle, 'greedy', 1000, 7), `seed ${seed} greedy`).toBeLessThan(MAX_GREEDY)
       mins.push({ min: g.min! })

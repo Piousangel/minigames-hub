@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { applyMove, edgeCount, hopGoal, initialState, legalMoves, mulberry32, reachable, regions, type EdgeId, type HopMove, type HopPuzzle, type HopState } from './engine'
-import { generateHop, gradeHop } from './generator'
+import { applyMove, edgeCount, hopGoal, initialState, legalMoves, mulberry32, reachable, regions, solveHop, type EdgeId, type HopMove, type HopPuzzle, type HopState } from './engine'
+import { R3_OPTS, generateHop, gradeHop } from './generator'
 import {
   DRAG_PX,
   GARDEN_ONE,
@@ -18,7 +18,17 @@ import {
   resultLine,
 } from './garden'
 
-// 시안 실패판(스펙 13장 G3-2): 6→11 아래 · →15 오른 · →21 위 · →22 오른 · →20 오른 (엔진 id로)
+/**
+ * 스펙 13장 시안 판 = 옛 1번 판(시드 141, #289~#371 세트). 하늘색 칸·실패 숫자·새는 길의 손 계산 값은 이 판 기준이라 #372(세트 교체) 뒤에도
+ * 고정 픽스처로 둔다 — 지금 함수로 다시 계산해 넣으면 같은 함수로 같은 함수를 검사하게 된다. 지금 1번 판은 아래 '1번 판' 묶음이 솔버 재생으로 본다.
+ */
+const SPEC: HopPuzzle = { ...generateHop(141), turns: 5, min: 3 }
+const SPEC_LINE: HopMove[] = [
+  { to: 10, fence: 28 },
+  { to: 15, fence: 32 },
+  { to: 20, fence: 36 },
+]
+// 시안 실패판(스펙 13장 G3-2, 시안 판 SPEC): 6→11 아래 · →15 오른 · →21 위 · →22 오른 · →20 오른 (엔진 id로)
 const FAIL_LINE: HopMove[] = [
   { to: 11, fence: 11 },
   { to: 15, fence: 32 },
@@ -53,24 +63,46 @@ function bruteNeeded(p: HopPuzzle, s: HopState, cap: number): number | null {
   return null
 }
 
-describe('꽃담 slice — 1번 판은 엔진 판 그대로', () => {
-  it('오답 검사: 1번 판 = gradeHop(generateHop(141)).puzzle (시작·꽃·잡초·고정 울타리·턴 한도 5·최소 3)', () => {
-    const g = gradeHop(generateHop(GARDEN_ONE.seed), { botTrials: 20, botSeed: 7 })
+describe('꽃담 — 1번 판은 엔진 판 그대로(#372: 시드 6211, R3)', () => {
+  it('오답 검사: 1번 판 = gradeHop(generateHop(6211, R3_OPTS)).puzzle (시작·꽃·잡초·고정 울타리·턴 한도 5·최소 3)', () => {
+    expect(GARDEN_ONE.seed).toBe(6211)
+    const g = gradeHop(generateHop(GARDEN_ONE.seed, R3_OPTS), { botTrials: 20, botSeed: 7 })
     const p = gardenPuzzle()
     expect(p).toEqual(g.puzzle)
     expect([p.turns, p.min, g.min]).toEqual([5, 3, 3])
     // 시안 사본이 아니라 생성기에서 오는지: 다른 시드를 넣으면 다른 판
-    expect(generateHop(142)).not.toEqual(generateHop(GARDEN_ONE.seed))
+    expect(generateHop(6212, R3_OPTS)).not.toEqual(generateHop(GARDEN_ONE.seed, R3_OPTS))
   })
 
-  it('첫 하늘색 칸 = reachable(시작 6)', () => {
+  it('1번 판 최소 해(솔버)를 합법 수로 재생하면 정확히 3턴에 목표 — 중간 목표 0, 끝에서 더 필요한 울타리 0·새는 길 0, 시작 값은 0 < v ≤ 3', () => {
     const p = gardenPuzzle()
+    const line = solveHop(p, 4).line!
+    expect(line).toHaveLength(3)
+    let s = initialState(p)
+    const v0 = fencesNeeded(p, s)!
+    expect(v0).toBeGreaterThan(0)
+    expect(v0).toBeLessThanOrEqual(p.min!)
+    line.forEach((m, t) => {
+      expect(hopGoal(p, s), `${t}턴 전 이미 목표`).toBe(false)
+      expect(legalMoves(p, s)).toContainEqual(m)
+      expect(reachable(p, s)).toContain(m.to)
+      s = applyMove(s, m)
+    })
+    expect(hopGoal(p, s)).toBe(true)
+    expect(fencesNeeded(p, s)).toBe(0)
+    expect(leakPaths(p, s)).toEqual([])
+  })
+})
+
+describe('꽃담 slice — 시안 판(스펙 13장, 옛 1번 판 141)', () => {
+  it('첫 하늘색 칸 = reachable(시작 6)', () => {
+    const p = SPEC
     expect(reachable(p, initialState(p))).toEqual([0, 1, 2, 5, 6, 7, 8, 10, 11, 12])
   })
 
   it('최소 해 3수(→10 오른·→15 오른·→20 오른)로 목표, 시안 실패 5수는 합법이지만 목표 아님', () => {
-    const p = gardenPuzzle()
-    expect(hopGoal(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toBe(true)
+    const p = SPEC
+    expect(hopGoal(p, play(p, SPEC_LINE))).toBe(true)
     let s = initialState(p)
     for (const m of FAIL_LINE) {
       expect(legalMoves(p, s).some((x) => x.to === m.to && x.fence === m.fence), `${m.to}/${m.fence}`).toBe(true)
@@ -122,9 +154,9 @@ describe('꽃담 slice — 입력 판정(스펙 13장 G3-3 입력 경계 확정)
   })
 })
 
-describe('꽃담 slice — 실패 숫자(목표까지 더 필요한 울타리 = 최소 절단)', () => {
+describe('꽃담 slice — 실패 숫자(목표까지 더 필요한 울타리 = 최소 절단, 시안 판)', () => {
   it('오답 검사: 시안 실패판 5수 뒤 = 1, 최소 절단 변은 한 개로 목표가 되는 변(10·15·28) 중 하나', () => {
-    const p = gardenPuzzle()
+    const p = SPEC
     const s = play(p, FAIL_LINE)
     expect(fencesNeeded(p, s)).toBe(1)
     const singles: EdgeId[] = []
@@ -136,15 +168,15 @@ describe('꽃담 slice — 실패 숫자(목표까지 더 필요한 울타리 = 
   })
 
   it('시작 판에서 값은 0보다 크고 최소 턴(3)보다 크지 않다, 목표 상태는 0', () => {
-    const p = gardenPuzzle()
+    const p = SPEC
     const v = fencesNeeded(p, initialState(p))!
     expect(v).toBeGreaterThan(0)
     expect(v).toBeLessThanOrEqual(p.min!)
-    expect(fencesNeeded(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toBe(0)
+    expect(fencesNeeded(p, play(p, SPEC_LINE))).toBe(0)
   })
 
   it('무작위 상태 60개에서 전수 탐색 값과 같다(3개 이하일 때), 꽃이 이미 떨어진 판은 null', () => {
-    const p = gardenPuzzle()
+    const p = SPEC
     const rnd = mulberry32(281)
     let compared = 0
     for (let i = 0; i < 60; i++) {
@@ -171,14 +203,14 @@ describe('꽃담 slice — 실패 숫자(목표까지 더 필요한 울타리 = 
   })
 
   it('새는 길: 실패판에서 말랑이 영역의 잡초마다 말랑이까지 최단 경로, 16은 17로 샌다', () => {
-    const p = gardenPuzzle()
+    const p = SPEC
     const paths = leakPaths(p, play(p, FAIL_LINE))
     expect(paths.map((x) => [x[0], x[x.length - 1]])).toEqual([
       [14, 20],
       [16, 20],
     ])
     expect(paths[1][1]).toBe(17)
-    expect(leakPaths(p, play(p, [{ to: 10, fence: 28 }, { to: 15, fence: 32 }, { to: 20, fence: 36 }]))).toEqual([])
+    expect(leakPaths(p, play(p, SPEC_LINE))).toEqual([])
   })
 })
 
