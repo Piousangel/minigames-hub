@@ -384,7 +384,8 @@ describe('FenceGarden 오늘의 정원', () => {
 // #333 리뷰 ①·②: EPOCH(UTC 12-10) 이전에는 데일리가 열리지 않는다 — Sprout Sums isDailyOpen과 같은 규칙.
 describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
   const EPOCH = '2026-12-10'
-  const returning = () => localStorage.setItem(progressKey(KEY), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
+  // 돌아온 사람 = v2 보유자(#372). v1 보유자는 첫 세트 화면에서 이관 값(:sets, 안내 끔)을 한 번 쓰므로 '저장 0' 단언은 v2로 본다 — v1 쪽 쓰기는 위 이관 테스트가 키 단위로 본다.
+  const returning = () => localStorage.setItem(setsKey(KEY), v2(S[1], { [S[0]]: 3 }))
   beforeEach(() => {
     localStorage.clear()
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
