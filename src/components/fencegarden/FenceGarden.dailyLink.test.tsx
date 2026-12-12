@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { progressKey } from '@/lib/games/fencegarden/progress'
-import { cellSides, solveHop } from '@/lib/games/fencegarden/engine'
+import { applyMove, cellSides, hopGoal, initialState, legalMoves, solveHop, type HopMove, type HopPuzzle, type HopState } from '@/lib/games/fencegarden/engine'
 import { dailyKey, dailyPuzzle } from '@/lib/games/fencegarden/daily'
+import { gardenPuzzleAt } from '@/lib/games/fencegarden/garden'
+import { doneKey, readDone } from '@/lib/daily/result'
 import { FenceGarden } from './FenceGarden'
 
 /**
@@ -117,5 +119,83 @@ describe('FenceGarden ?daily=1 — 오늘의 정원으로 바로(#643)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(screen.getByTestId('fg-play')).toBeTruthy()
     expect(screen.queryByTestId('fg-daily')).toBeNull()
+  })
+})
+
+/** 턴 한도를 다 쓰고도 못 푸는 줄(중간에 갇히지도 풀리지도 않는 수만, 깊이 우선) — 마지막 수에서 판이 끝난다. */
+function failLine(p: HopPuzzle): HopMove[] {
+  const go = (st: HopState, left: number): HopMove[] | null => {
+    if (left === 0) return []
+    for (const m of legalMoves(p, st)) {
+      const next = applyMove(st, m)
+      if (hopGoal(p, next) || (left > 1 && legalMoves(p, next).length === 0)) continue
+      const rest = go(next, left - 1)
+      if (rest) return [m, ...rest]
+    }
+    return null
+  }
+  return go(initialState(p), p.turns)!
+}
+
+describe('오늘의 정원 한 판 끝(결과 무관) → 공용 완료 기록 garden:done:<UTC>:fence-garden(#643 리뷰 ①)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
+    returning()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+    visit('')
+  })
+  const done = () => readDone(localStorage, DAY, 'fence-garden')
+
+  it('풀면: 완료 기록(값 1·턴) + 오늘 판 기록, Today ✓', () => {
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    const p = dailyPuzzle(DAY)
+    playLine('Daily garden #3 board', solveHop(p, 4).line!)
+    expect(done()).toMatchObject({ slug: 'fence-garden', day: DAY, primary: { label: 'gardens fenced', value: 1 }, secondary: { label: 'turns', value: String(p.min) } })
+    expect(JSON.parse(localStorage.getItem(dailyKey(KEY))!)).toEqual({ date: DAY, turns: p.min })
+  })
+
+  it('턴을 다 써 못 풀어도 완료 기록(값 0)은 남는다 — 오늘 판 기록·Today ✓는 그대로 없음(게임 완료 = 풀었을 때만)', () => {
+    const { unmount } = render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    const p = dailyPuzzle(DAY)
+    const line = failLine(p)
+    expect(line).toHaveLength(p.turns)
+    playLine('Daily garden #3 board', line)
+    expect(screen.getByTestId('fg-daily').getAttribute('data-over')).toBe('true')
+    expect(done()).toMatchObject({ primary: { label: 'gardens fenced', value: 0 } })
+    expect(done()!.secondary).toBeUndefined()
+    expect(localStorage.getItem(dailyKey(KEY))).toBeNull()
+    unmount()
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByTestId('fg-today').getAttribute('data-done')).toBe('false')
+  })
+
+  it('같은 날 푼 뒤 다시 해서 못 풀어도 완료 기록은 풀이(값 1) 그대로', () => {
+    localStorage.setItem(doneKey(DAY, 'fence-garden'), JSON.stringify({ slug: 'fence-garden', day: DAY, primary: { label: 'gardens fenced', value: 1 }, secondary: { label: 'turns', value: '4' }, streak: 1, bloomed: true }))
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    playLine('Daily garden #3 board', failLine(dailyPuzzle(DAY)))
+    expect(done()).toMatchObject({ primary: { value: 1 }, secondary: { value: '4' } })
+  })
+
+  it('세트 판은 풀어도 못 풀어도 완료 기록 0(연습 판은 세지 않는다)', () => {
+    render(<FenceGarden storageKey={KEY} />)
+    playLine('Fence Garden #2 board', failLine(gardenPuzzleAt(1)))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playLine('Fence Garden #2 board', solveHop(gardenPuzzleAt(1), 4).line!)
+    expect(screen.getByRole('dialog', { name: 'Result' })).toBeTruthy()
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('garden:'))).toEqual([])
+  })
+
+  it('저장 키가 없는 /tools 화면은 오늘의 정원이 없어 완료 기록도 없다', () => {
+    render(<FenceGarden />)
+    expect(screen.queryByTestId('fg-today')).toBeNull()
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('garden:'))).toEqual([])
   })
 })

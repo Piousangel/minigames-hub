@@ -8,10 +8,13 @@
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
  *   `?daily=1` 링크(홈 '오늘의 퍼즐' #643 · Play next 관례)로 오면 오늘의 정원을 연다: 돌아온 사람은 바로, 처음 온 사람은 시범을 보거나 Skip한 뒤 한 번.
+ *   오늘의 정원 한 판이 끝나면(풀었거나 턴을 다 써 못 풂 — 결과 무관) 공용 완료 기록 `garden:done:<그 판 날짜>:fence-garden`(daily/result.ts R5,
+ *   뿅·도토리·Sprout Sums·Tetris와 같은 규칙)을 남긴다. 홈 오늘 호 카드가 이걸 보고 정원 다음 칸으로 넘어간다(#643). Today ✓(완료 표시)는 그대로 풀었을 때만.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { recordDoneInBrowser } from '@/lib/daily/result'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
@@ -172,8 +175,15 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onFailed = () => {
     if (storageKey) recordResult(SLUG, { won: false })
   }
+  /** 오늘의 정원 한 판 끝(결과 무관) → 공용 완료 기록(R5). 값 = 풀었으면 1, 못 풀었으면 0(같은 날 더 높을 때만 덮어씀 — 실패가 풀이를 지우지 않는다). */
+  const recordDailyEnd = (date: string, turns: number | null) => {
+    if (storageKey) recordDoneInBrowser({ slug: SLUG, day: date, primary: { label: 'gardens fenced', value: turns === null ? 0 : 1 }, ...(turns === null ? {} : { secondary: { label: 'turns', value: String(turns) } }) })
+  }
   const onDailyFailed = () => {
-    if (dailyDate && isDailyOpen(dailyDate)) onFailed()
+    if (dailyDate && isDailyOpen(dailyDate)) {
+      onFailed()
+      recordDailyEnd(dailyDate, null)
+    }
   }
   const pick = (j: number) => commit(openGarden(prog, j))
 
@@ -214,6 +224,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
         saveStreak(streakKey(storageKey), st)
       }
       recordResult(SLUG, { won: true, bucket: Math.min(2, turns - dailyGarden(date).min) })
+      recordDailyEnd(date, turns)
       return { newBest: prevBest === null || turns < prevBest, prevBest, streak: currentStreak(st, now) }
     }
     return { newBest: prevBest === null || turns < prevBest, prevBest }
