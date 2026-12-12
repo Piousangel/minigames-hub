@@ -12,7 +12,7 @@ export const guide: GameGuide = {
       heading: 'What this guide is based on',
       paragraphs: [
         "The Sea Battle here is the classic format: two 10x10 grids, a fleet of five ships (carrier 5, battleship 4, cruiser 3, submarine 3, destroyer 2, so 17 ship squares in all), one shot per turn, and you fire first. Ships may touch side by side or corner to corner but cannot overlap.",
-        "Every number below comes from running the game's actual engine and its three CPU opponents with a seeded random generator, 2,000 fleets per setting unless noted. The CPU only ever sees what a real opponent would: which of its shots missed, hit or sank something. The simulation code lives in the repository at scripts/content-sims/battleship.ts, so the figures can be reproduced.",
+        "Every number below comes from running the game's actual engine and its three CPU opponents with a seeded random generator, 2,000 fleets per setting unless noted. The CPU only ever sees what a real opponent would: which of its shots missed, hit or sank something. Every run starts from a fixed seed, so each figure can be reproduced exactly.",
       ],
     },
     {

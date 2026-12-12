@@ -18,7 +18,7 @@ export const guide: GameGuide = {
     {
       heading: 'Why guessing fails and ideas win',
       paragraphs: [
-        `The measuring script drew ${v.randomLines.toLocaleString('en-US')} random lines on each of the ${v.stagesCount} stages, three to five points each, fed through exactly the same stroke handling and physics as a real drawing. Random lines reached the flower on ${S[0].randomPct}% of tries on stage 1 and on less than ${Math.ceil(Math.max(...S.slice(1).map((s) => Number(s.randomPct))))}% on every later stage. A scribble almost never works, so the first job on each stage is to understand what the line has to do.`,
+        `The test drew ${v.randomLines.toLocaleString('en-US')} random lines on each of the ${v.stagesCount} stages, three to five points each, fed through exactly the same stroke handling and physics as a real drawing. Random lines reached the flower on ${S[0].randomPct}% of tries on stage 1 and on less than ${Math.ceil(Math.max(...S.slice(1).map((s) => Number(s.randomPct))))}% on every later stage. A scribble almost never works, so the first job on each stage is to understand what the line has to do.`,
         `The second test is the opposite: a simulated hand traces the recommended route, the dotted guide that appears after a second failed try in a row, with every point nudged by a set wobble. With a 6-pixel wobble, about the size of a careful finger, the route held on most stages; with a 20-pixel wobble, a hurried swipe, it held less often. The route existed and worked on all ${v.stagesCount} stages. The gap between the two tests is the whole game: knowing the shape is most of the work, and drawing it calmly is the rest.`,
       ],
     },
@@ -50,9 +50,9 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'How to repeat the test',
+      heading: 'How the lines were tested',
       paragraphs: [
-        `Typing npx tsx scripts/measure/slime-slide.mts in the project folder redraws all ${v.randomLines.toLocaleString('en-US')} random lines and ${v.humanRuns} wobbly tracings per stage at 6, 12 and 20 pixels with fixed seeds. The site stores that output and compares it on each check; the percentages here come straight from the stored copy.`,
+        `The test draws all ${v.randomLines.toLocaleString('en-US')} random lines and ${v.humanRuns} wobbly tracings per stage at 6, 12 and 20 pixels with fixed seeds, so a rerun produces the very same strokes. The site stores the results and compares them on each update; the percentages here come straight from the stored copy.`,
       ],
     },
   ],

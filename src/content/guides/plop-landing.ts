@@ -28,7 +28,7 @@ export const guide: GameGuide = {
     {
       heading: 'The measured runs',
       paragraphs: [
-        `The measuring script runs ${v.games} seeded games for each of three simulated players. Each one knows the ideal release moment but misses it by a random timing error: 20 milliseconds for an expert hand, 40 for a typical one and 80 for a newcomer. Each also pauses between 0.4 and 1.5 seconds before charging, like a person reading the next island, and every run stops at 80 islands.`,
+        `The test runs ${v.games} seeded games for each of three simulated players. Each one knows the ideal release moment but misses it by a random timing error: 20 milliseconds for an expert hand, 40 for a typical one and 80 for a newcomer. Each also pauses between 0.4 and 1.5 seconds before charging, like a person reading the next island, and every run stops at 80 islands.`,
         `With a 20-millisecond error the median run reached island ${v.jitter20.medianIslands}; the weakest tenth of runs ended by island ${v.jitter20.p10}, and the strongest tenth hit the cap of ${v.jitter20.p90}. With 40 milliseconds the median fell to ${v.jitter40.medianIslands}, and with 80 milliseconds to ${v.jitter80.medianIslands}. All three got past island five in ${v.jitter80.reach5Pct}% of their runs, so the opening is a warm-up for everyone.`,
       ],
     },
@@ -61,7 +61,7 @@ export const guide: GameGuide = {
     {
       heading: 'Where these runs come from',
       paragraphs: [
-        `The script npx tsx scripts/measure/plop-landing.mts drives ${v.games} seeded runs per simulated player through the real jump, wind and sinking code, so the table can be regenerated exactly. Its output is stored with the site and compared on every check, and the figures in this guide are read from that stored copy.`,
+        `Each simulated player made ${v.games} seeded runs through the real jump, wind and sinking code, so replaying them gives exactly the same table. The results are stored with the site and compared against fresh runs on every update, and the figures in this guide are read from that stored copy.`,
       ],
     },
   ],

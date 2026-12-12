@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from './registry'
 import { MEASURED } from './measured'
@@ -13,6 +15,8 @@ const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 // 원작명·상표명(블록 본문 금지)
 // #524(D-1208-04): connect four·mastermind·pong 추가(ping-pong은 일반어라 제외). simon·breakout은 trademarkNames.test.ts가 대소문자 구분으로 본다.
 const BANNED = /\b(tetris|tetromino|yahtzee|minesweeper|rush hour|othello|battleship|sudoku|wordle|flow free|connections|guitar hero|lights out|hasbro|nintendo|microsoft|connect four|mastermind)\b|(?<!ping[- ])\bpong\b/i
+// 독자용 글에 셸 명령·스크립트 경로·내부 도구 0(#644, D-1212-01) — 재현 명령은 스크립트 머리 주석으로 옮겼다
+const SHELL = /\bnpx\b|\bpnpm\b|\btsx\b|scripts\/|\.m?ts\b|project folder/i
 
 describe('MEASURED 측정 블록', () => {
   it('블록·스냅숏·측정 레지스트리 slug가 같고 레지스트리 게임이다', () => {
@@ -31,14 +35,15 @@ describe('MEASURED 측정 블록', () => {
     })
   }
 
-  it('본문 120~200단어 · 상표명 0 · 방법에 재현 명령 · 공략 링크', () => {
+  it('본문 120~200단어 · 상표명 0 · 방법은 평문(셸 명령 0) · 재현 명령은 스크립트 머리 주석 · 공략 링크', () => {
     for (const [slug, m] of Object.entries(MEASURED)) {
       const body = m.body.join(' ')
       const w = wordCount(body)
       expect(w, `${slug} ${w}단어`).toBeGreaterThanOrEqual(120)
       expect(w, `${slug} ${w}단어`).toBeLessThanOrEqual(200)
-      expect(`${m.title} ${body} ${m.guide?.label ?? ''}`, slug).not.toMatch(BANNED) // 방법 줄은 파일 경로(slug)라 뺀다
-      expect(m.method, slug).toContain(`npx tsx ${m.script}`)
+      expect(`${m.title} ${body} ${m.method} ${m.guide?.label ?? ''}`, slug).not.toMatch(BANNED) // 방법 줄도 평문이 됐으니 상표 대조에 넣는다(#644)
+      expect(`${m.title} ${body} ${(m.detail ?? []).join(' ')} ${m.method} ${m.guide?.label ?? ''}`, slug).not.toMatch(SHELL)
+      expect(readFileSync(path.resolve(process.cwd(), m.script), 'utf8'), slug).toContain(`npx tsx ${m.script}`)
       expect(m.script, slug).toBe(`scripts/measure/${slug}.mts`)
       if (m.guide) expect(m.guide.href, slug).toMatch(/^\/guides\/[a-z0-9-]+$/)
       if (m.detail) {
