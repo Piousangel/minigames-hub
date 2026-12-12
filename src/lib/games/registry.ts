@@ -158,7 +158,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'Is the new tile always a 2?', a: 'No. After every move a new tile appears on a random empty square: a 2 nine times out of ten and a 4 the other time.' },
       { q: 'Can I keep playing after reaching 2048?', a: 'Yes. Reaching the 2048 tile wins the game, but you can continue playing to chase 4096, 8192, and a higher score.' },
-      { q: 'Is 2048 a game of luck or skill?', a: 'More skill than it looks, but the corner rule alone is not enough. Tile spawns are random; keeping your biggest tile in a corner is necessary but not sufficient. In my simulations a strict corner rule never reached 2048 in 2,000 games, while a player that also looked one spawn ahead reached it in 76% of games.' },
+      { q: 'Is 2048 a game of luck or skill?', a: 'More skill than it looks, but the corner rule alone is not enough. Tile spawns are random; keeping your biggest tile in a corner is necessary but not sufficient. In our 1,000 seeded games per rule, neither the strict corner rule nor the snake-weighted player ever reached 2048; the title tile takes checking where the next tile could land, which our strategy guide tests.' },
     ],
   },
   {
@@ -2436,7 +2436,7 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Fire in a checkerboard pattern while hunting — no ship longer than one cell can hide from it, so you cover the board in half the shots.',
       'After a hit, fire the four cells around it to find the ship’s direction, then follow that line until it sinks.',
-      'Spread your own ships out and avoid clustering them, so one lucky enemy hit does not reveal two ships.',
+      'Spacing your ships apart does not protect them: the Hard computer ignores contact, and fleets with no two ships touching fell slightly faster than random ones.',
       'Keep count of which enemy ships are still afloat — knowing a 5-length Carrier remains tells you where it can still fit.',
       'Placing ships flush against the edges makes them a little harder for a probability-based opponent to find.',
     ],

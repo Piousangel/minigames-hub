@@ -25,7 +25,7 @@ export const guide: GameGuide = {
     {
       heading: 'What a fresh board offers',
       paragraphs: [
-        `To see what is normally available, the measuring script built ${v.boards.toLocaleString('en-US')} seeded opening boards with the real tile generator and fired each of the 49 tiles in turn. The typical shot cleared ${v.meanChain} tiles. In ${v.singleHopPct}% of shots the bolt cleared a single tile and stopped, and in ${v.offboardPct}% the trail ended by leaving the grid rather than by hitting a gap, so the edges, not the holes, are what usually kill a trail.`,
+        `To see what is normally available, the test built ${v.boards.toLocaleString('en-US')} seeded opening boards with the real tile generator and fired each of the 49 tiles in turn. The typical shot cleared ${v.meanChain} tiles. In ${v.singleHopPct}% of shots the bolt cleared a single tile and stopped, and in ${v.offboardPct}% the trail ended by leaving the grid rather than by hitting a gap, so the edges, not the holes, are what usually kill a trail.`,
         `The good news is that a strong option nearly always exists. The longest trail on a fresh board averaged ${v.meanBestChain} tiles, and ${v.best6Pct}% of boards contained at least one start worth six tiles or more. Most of the skill is simply finding it among the 49 choices.`,
       ],
     },
@@ -60,9 +60,9 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'Running the measurement',
+      heading: 'How the measurement was made',
       paragraphs: [
-        `Every number here can be regenerated with npx tsx scripts/measure/ricochet.mts from the project folder. It fixes the seeds, fires all 49 starts on each of the ${v.boards.toLocaleString('en-US')} test boards and plays the ${v.runs} sessions for each player through the same chain and refill code the game uses. A saved copy of that output is re-verified on every check, and this guide takes its figures from the saved copy.`,
+        `Every number here comes from one repeatable test. It fixes the seeds, fires all 49 starts on each of the ${v.boards.toLocaleString('en-US')} test boards and plays the ${v.runs} sessions for each player through the same chain and refill code the game uses. A saved copy of the results is re-verified on every update, and this guide takes its figures from the saved copy.`,
       ],
     },
   ],
