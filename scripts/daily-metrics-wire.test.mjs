@@ -145,7 +145,10 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
   })
 
   it('기존 출력 불변: 연결을 지운 스크립트의 출력 + 순위 절 = 연결한 스크립트의 출력', () => {
-    const base = run('ok', writeUnwired())
+    const unwired = writeUnwired()
+    const base = run('ok', unwired)
+    // 임시 파일은 scripts/ 안에 있어 같은 폴더를 읽는 live-capture-guard 테스트와 겹칠 수 있다 — 쓰자마자 지운다(afterAll은 예비)
+    rmSync(unwired, { force: true })
     expect(base.status).toBe(0)
     expect(base.out).not.toContain(HEAD)
     const wired = run('ok')
