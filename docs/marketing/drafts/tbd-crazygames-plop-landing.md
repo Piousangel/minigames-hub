@@ -1,6 +1,7 @@
-# CrazyGames Basic Launch 제출 체크리스트 — Plop Landing (포털 빌드 카드 뒤, 오너 계정)
+# CrazyGames Basic Launch 제출 체크리스트 — Plop Landing (날짜 미정 — 포털 빌드 카드 뒤, 오너 계정)
 
 > **초안·체크리스트다.** 개발자 가입·약관 동의·업로드는 오너가 한다. SDK 통합 코드는 범위 밖이다(별도 카드).
+> 날짜: 12-13 오너 결정(카드 #646)으로 12-22에서 미뤘다. 포털 전용 빌드 카드가 끝난 뒤(12-29 Show HN 이후) 빈 날을 잡는다.
 > 출처(12-12에 원문 직접 읽음):
 > - https://docs.crazygames.com/requirements/intro/
 > - /requirements/technical/

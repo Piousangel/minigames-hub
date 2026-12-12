@@ -1,7 +1,8 @@
-# itch.io 페이지 초안 — Plop Landing · Fence Garden (포털 빌드 카드 뒤, 빨라야 12-21 주, 두 페이지는 다른 날)
+# itch.io 페이지 초안 — Plop Landing · Fence Garden (날짜 미정 — 포털 빌드 카드 뒤, 두 페이지는 다른 날)
 
 > **초안이다.** 머지해도 아무 데도 올라가지 않는다. 계정 만들기·업로드·공개는 오너가 한다.
 > 근거·태그: [브리프](../briefs/2026-12-12-single-link-distribution.md). 승인: [한 장](../briefs/2026-12-12-single-link-approval.md).
+> 날짜: 12-13 오너 결정(카드 #646)으로 12-21에서 미뤘다. 포털 전용 빌드 카드가 끝난 뒤(12-29 Show HN 이후) 빈 날을 잡는다.
 > 규칙 원문(12-12에 읽음): https://itch.io/docs/creators/html5 · https://itch.io/docs/creators/getting-indexed
 
 ## 먼저: 왜 빌드가 있어야 하나
