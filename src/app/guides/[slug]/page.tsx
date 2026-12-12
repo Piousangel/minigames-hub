@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { allContent, contentBySlug, readingMinutes } from '@/content'
+import { moreGuidesForGuide } from '@/content/related'
 import { ContentBody } from '@/components/ContentBody'
 import { GardenHubHead, GardenHubPage, gardenLink, gardenPlayButton, gardenProse } from '@/components/garden-hub/GardenHub'
 import { gamePages } from '@/lib/games/registry'
@@ -43,6 +44,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     .map((s) => gamePages.find((g) => g.slug === s))
     .filter((g): g is NonNullable<typeof g> => Boolean(g))
   const label = c.type === 'guide' ? KIND_LABEL.guide : KIND_LABEL[c.entry.kind]
+  // 같은 카테고리 다른 가이드 3(#662) — 가이드끼리 서로 링크해 쪽마다 유입을 늘린다
+  const more = moreGuidesForGuide(slug)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -113,6 +116,18 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <p>{a}</p>
             </div>
           ))}
+        </section>
+      )}
+      {more.length > 0 && (
+        <section className={`${gardenProse} mt-12`} aria-labelledby="more-guides">
+          <h2 id="more-guides">More guides</h2>
+          <ul>
+            {more.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guides/${g.slug}`}>{g.title}</Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <p className="mt-14 border-t-2 border-dashed border-garden-ink/30 pt-6 text-[15px] leading-[24px] text-garden-ink-soft">

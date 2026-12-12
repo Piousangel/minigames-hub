@@ -6,7 +6,7 @@ type IconProps = { className?: string }
 
 const svgProps = { 'aria-hidden': true, focusable: false } as const
 
-/** Originals: 꽃 한 송이가 핀 섬(시안 #isle). */
+/** 꽃 한 송이가 핀 섬(시안 #isle). 헤더 Guides 칸(#662 전엔 Originals). */
 export function IsleIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...svgProps}>
@@ -40,7 +40,7 @@ export function PacketIcon({ className }: IconProps) {
   )
 }
 
-/** Leaderboards: 별이 뜬 소원 우물(시안 #well). */
+/** 별이 뜬 소원 우물(시안 #well). 헤더 인기 게임 칸(#662 전엔 Leaderboards). */
 export function WellIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...svgProps}>

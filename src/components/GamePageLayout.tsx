@@ -22,6 +22,10 @@ import { ObjectiveBanner } from '@/components/ObjectiveBanner'
 import { CollectionLinks } from '@/components/CollectionLinks'
 import { RelatedGames } from '@/components/RelatedGames'
 import { articlesForGame, guideForGame } from '@/content'
+import { moreGuidesForGame, type GuideLink } from '@/content/related'
+
+/** 가이드 링크 앞 표시 — 공략 📖 · 데이터 기사 📊 · 설계 노트 ✏️ (Go deeper 예전 표시 그대로) */
+const GUIDE_MARK: Record<GuideLink['kind'], string> = { guide: '📖', data: '📊', 'design-notes': '✏️' }
 
 /** 오리지널 방의 강조색(정원 금빛) — 제목 밖 섹션 머리·페이지 --accent */
 const ROOM_GOLD = '#ffc933'
@@ -95,6 +99,9 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
   const neon = accentVar((gameMeta[page.slug] ?? DEFAULT_META).accent)
   const guide = guideForGame(page.slug)
   const related = articlesForGame(page.slug)
+  // 같은 카테고리 다른 게임의 가이드 3(#662) — 가이드 30쪽이 쪽당 유입 2쪽뿐이던 것을 ≥10쪽으로
+  const more = moreGuidesForGame(page.slug)
+  const own = Boolean(guide) || related.length > 0
   return (
     // --accent를 페이지 스코프로 깔아 게임 컴포넌트 밖(스탯 패널 등)에서도 text-accent가 먹게 한다.
     // 정원 틀(framed)은 --accent를 CSS 스코프가 정한다(바깥 = coral 글자색, 게임판 = 아래 data-garden-board 인라인).
@@ -170,26 +177,44 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
         </Reveal>
       )}
 
-      {(guide || related.length > 0) && (
+      {(own || more.length > 0) && (
         <Reveal>
           <section className="mt-8 rounded-xl border border-accent/30 bg-accent/5 p-4" data-testid="game-guides">
-            <p className="mb-2 text-sm font-semibold text-fg">Go deeper</p>
-            <ul className="space-y-1 text-sm">
-              {guide && (
-                <li>
-                  <Link href={`/guides/${guide.slug}`} className="text-accent hover:underline">
-                    📖 {guide.title}
-                  </Link>
-                </li>
-              )}
-              {related.map((a) => (
-                <li key={a.slug}>
-                  <Link href={`/guides/${a.slug}`} className="text-accent hover:underline">
-                    {a.kind === 'data' ? '📊' : '✏️'} {a.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {own && (
+              <>
+                <p className="mb-2 text-sm font-semibold text-fg">Go deeper</p>
+                <ul className="space-y-1 text-sm">
+                  {guide && (
+                    <li>
+                      <Link href={`/guides/${guide.slug}`} className="text-accent hover:underline">
+                        {GUIDE_MARK.guide} {guide.title}
+                      </Link>
+                    </li>
+                  )}
+                  {related.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/guides/${a.slug}`} className="text-accent hover:underline">
+                        {GUIDE_MARK[a.kind]} {a.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {more.length > 0 && (
+              <>
+                <p className={`${own ? 'mt-4 ' : ''}mb-2 text-sm font-semibold text-fg`}>More guides</p>
+                <ul className="space-y-1 text-sm">
+                  {more.map((g) => (
+                    <li key={g.slug}>
+                      <Link href={`/guides/${g.slug}`} className="text-accent hover:underline">
+                        {GUIDE_MARK[g.kind]} {g.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         </Reveal>
       )}
