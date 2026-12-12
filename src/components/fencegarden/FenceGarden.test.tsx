@@ -383,3 +383,34 @@ describe('FenceGarden 오늘의 정원 — EPOCH 이전 가드', () => {
     expect(screen.getByRole('button', { name: /Garden 2 of 12/ })).toBeTruthy()
   })
 })
+
+// #621 ① 머리 컨트롤 터치 44px — 폰(md 미만)은 min-h-11(44px), md 이상은 min-h-9 그대로(1440 배치 diff 0).
+// jsdom은 레이아웃이 없어 클래스로 고정하고, 실제 높이는 PR의 Playwright 측정(360·390 = 44, 1440 = 36)이 증거다.
+describe('FenceGarden 머리 컨트롤 44px(#621)', () => {
+  const K = 'fg-head-test'
+  const tall = (el: Element) => {
+    const c = el.className.split(/\s+/)
+    return c.includes('min-h-11') && c.includes('md:min-h-9') && !c.includes('min-h-9')
+  }
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'))
+    localStorage.setItem(progressKey(K), JSON.stringify({ v: 1, cur: 1, best: [3, ...Array(11).fill(null)] }))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  it('오답 검사: 세트 머리의 Today 칩·그 줄, 데일리 머리의 ← 12 gardens·그 줄이 폰에서 44px(md 이상은 36px)', () => {
+    render(<FenceGarden storageKey={K} />)
+    const chip = screen.getByTestId('fg-today')
+    expect(tall(chip)).toBe(true)
+    expect(tall(chip.parentElement!)).toBe(true)
+    fireEvent.click(chip)
+    const back = screen.getByRole('button', { name: '← 12 gardens' })
+    expect(tall(back)).toBe(true)
+    expect(tall(back.parentElement!)).toBe(true)
+  })
+})

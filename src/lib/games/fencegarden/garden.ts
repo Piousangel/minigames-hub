@@ -126,12 +126,28 @@ function openEdges(n: number, fences: ReadonlySet<EdgeId>): EdgeId[] {
  * 목표를 만족하면 그 변들, 아니면(출발 쪽이 둘로 갈라짐 등) 변 4개까지 전수로 찾는다. 불가능하면 null.
  */
 export function cutEdges(p: HopPuzzle, s: HopState): EdgeId[] | null {
+  return cutReport(p, s).cut
+}
+
+/**
+ * cutEdges가 null인 이유(#621) — 판정·탐색은 cutEdges와 같고 이유만 더한다.
+ *  - 'severed': 꽃이 이미 말랑이 영역 밖(울타리는 치울 수 없다) → '꽃 잘림'이 사실.
+ *  - 'overCap': 꽃은 말랑이 영역 안인데 울타리 4개(bruteCut 상한)로는 잡초를 못 끊음 → 꽃 잘림이 아니라 '가시가 아직 닿음'.
+ *  - 'blocked': 꽃 칸이 잡초이거나 끊을 수 없음(생성기 판에서는 나오지 않음) → 옛 문구 그대로.
+ */
+export type CutReason = 'severed' | 'overCap' | 'blocked'
+export type CutReport = { cut: EdgeId[]; reason: null } | { cut: null; reason: CutReason }
+
+/** bruteCut 상한 — 이 수보다 많이 필요하면 'overCap'. */
+export const CUT_CAP = 4
+
+export function cutReport(p: HopPuzzle, s: HopState): CutReport {
   const n = p.n
   const N = n * n
   const reg0 = regions(n, s.fences)
   // 울타리는 치울 수 없다: 꽃이 이미 말랑이 영역 밖이면 불가능
-  if (p.flowers.some((f) => reg0[f] !== reg0[s.pos])) return null
-  if (regionOk(p, s, s.fences)) return []
+  if (p.flowers.some((f) => reg0[f] !== reg0[s.pos])) return { cut: null, reason: 'severed' }
+  if (regionOk(p, s, s.fences)) return { cut: [], reason: null }
   const open = openEdges(n, s.fences)
   // 잔여 용량: 칸 쌍(무방향 변 = 양방향 호 각 1) + 가상 출발(N)·도착(N+1)
   const SRC = N
@@ -156,7 +172,7 @@ export function cutEdges(p: HopPuzzle, s: HopState): EdgeId[] | null {
   }
   const weeds = new Set(p.weeds)
   for (const c of p.flowers.length ? p.flowers : [s.pos]) {
-    if (weeds.has(c)) return null
+    if (weeds.has(c)) return { cut: null, reason: 'blocked' }
     addArc(SRC, c, BIG)
   }
   for (const w of p.weeds) addArc(w, SNK, BIG)
@@ -179,7 +195,7 @@ export function cutEdges(p: HopPuzzle, s: HopState): EdgeId[] | null {
       cap.set(key(v, u), cap.get(key(v, u))! + 1)
     }
     flow++
-    if (flow >= BIG) return null // 출발 쪽과 잡초가 붙어 있음(끊을 수 없음)
+    if (flow >= BIG) return { cut: null, reason: 'blocked' } // 출발 쪽과 잡초가 붙어 있음(끊을 수 없음)
   }
   // 출발 쪽 = 잔여 그래프에서 SRC가 닿는 칸
   const side = new Uint8Array(V)
@@ -196,8 +212,9 @@ export function cutEdges(p: HopPuzzle, s: HopState): EdgeId[] | null {
     const [a, b] = edgeCells(n, e)
     return side[a] !== side[b]
   })
-  if (regionOk(p, s, new Set([...s.fences, ...cut]))) return cut
-  return bruteCut(p, s, open, 4)
+  if (regionOk(p, s, new Set([...s.fences, ...cut]))) return { cut, reason: null }
+  const brute = bruteCut(p, s, open, CUT_CAP)
+  return brute ? { cut: brute, reason: null } : { cut: null, reason: 'overCap' }
 }
 
 function bruteCut(p: HopPuzzle, s: HopState, open: EdgeId[], cap: number): EdgeId[] | null {
@@ -252,6 +269,30 @@ export function leakPaths(p: HopPuzzle, s: HopState): Cell[][] {
     out.push(path)
   }
   return out
+}
+
+// ---------------------------------------------------------------------------
+// 실패 시트 문구(#621) — 화면(FenceGarden)에서 옮김. 이유별로 사실만 말한다.
+// ---------------------------------------------------------------------------
+
+export type FailCopy = { title: string; body: string }
+
+/** 실패 시트 제목·본문. stuck = 둘 곳 없음(legalMoves 0), leakCount = leakPaths 수(빨간 길). */
+export function failCopy(r: CutReport, stuck: boolean, leakCount: number): FailCopy {
+  const reach = leakCount > 1 ? 'the burrs still reach' : 'a burr still reaches'
+  if (r.cut === null && r.reason === 'overCap') {
+    return {
+      title: stuck ? 'Mallang is boxed in' : leakCount > 1 ? 'Burrs still reach Mallang' : 'A burr still reaches Mallang',
+      body: `Your flowers are safe, but ${reach} Mallang along the red path — closing it off would take more than ${CUT_CAP} fences. Undo or try again.`,
+    }
+  }
+  const cut = r.cut
+  const title = cut === null ? (stuck ? 'Mallang is boxed in' : 'A flower got cut off') : cut.length === 1 ? 'One fence short' : `${cut.length} fences short`
+  const body =
+    cut && cut.length > 0
+      ? `The red dash${cut.length > 1 ? 'es' : ''} would have closed it — ${reach} Mallang along the red path.`
+      : 'A flower is fenced away from Mallang — undo or try again.'
+  return { title, body }
 }
 
 // ---------------------------------------------------------------------------

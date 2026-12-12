@@ -4,9 +4,12 @@ import { generateHop, gradeHop } from './generator'
 import {
   DRAG_PX,
   GARDEN_ONE,
+  gardenPuzzleAt,
   TAP_PX,
   cutEdges,
+  cutReport,
   dragSide,
+  failCopy,
   fencePressMove,
   fencePressStart,
   fencesNeeded,
@@ -188,5 +191,68 @@ describe('꽃담 slice — 결과 형식', () => {
     expect(resultLine(1, 5, 3)).toBe('Fence Garden #1 — 5 turns (fewest: 3)')
     expect(resultLine(1, 1, 1)).toBe('Fence Garden #1 — 1 turn (fewest: 1)')
     for (const t of [1, 3, 4, 5]) expect(resultLine(1, t, 3)).not.toMatch(/[★☆\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u)
+  })
+})
+
+// #621 — 실패 문구 원인 구분. 상태는 무작위 봇(mulberry32(7)) 패배에서 뽑은 실제 판·수순.
+describe('꽃담 실패 문구 — 꽃 잘림 vs 상한 초과(#621)', () => {
+  const lose = (i: number, line: HopMove[]) => {
+    const p = gardenPuzzleAt(i)
+    const s = play(p, line)
+    const stuck = legalMoves(p, s).length === 0
+    return { p, s, stuck, copy: failCopy(cutReport(p, s), stuck, leakPaths(p, s).length) }
+  }
+
+  it('오답 검사 ①: 꽃이 말랑이 영역 안인데 울타리 4개로 못 끊는 패배(8번 판)는 꽃 잘림 문구가 아니다', () => {
+    const { p, s, stuck, copy } = lose(7, [
+      { to: 5, fence: 24 },
+      { to: 11, fence: 29 },
+      { to: 6, fence: 25 },
+      { to: 1, fence: 21 },
+      { to: 11, fence: 6 },
+      { to: 15, fence: 15 },
+    ])
+    const reg = regions(p.n, s.fences)
+    expect(p.flowers.every((f) => reg[f] === reg[s.pos])).toBe(true) // 꽃은 말랑이 곁
+    expect(stuck).toBe(false)
+    expect(cutEdges(p, s)).toBeNull() // 판정·탐색은 그대로(상한 4 초과)
+    expect(cutReport(p, s)).toEqual({ cut: null, reason: 'overCap' })
+    expect(bruteNeeded(p, s, 4)).toBeNull() // 정말로 4개로는 안 됨
+    const text = copy.title + ' ' + copy.body
+    expect(text).not.toMatch(/cut off|fenced away/)
+    const n = leakPaths(p, s).length
+    expect(n).toBeGreaterThan(0) // 잡초가 말랑이 영역에 남음 = 빨간 길이 있음
+    expect(copy.title).toBe(n > 1 ? 'Burrs still reach Mallang' : 'A burr still reaches Mallang')
+    expect(copy.body).toContain(`more than 4 fences`)
+  })
+
+  it('오답 검사 ②: 꽃이 정말 끊긴 패배(1번 판)는 지금 문구 그대로 — 가시가 닿는다고 말하지 않는다', () => {
+    const { p, s, stuck, copy } = lose(0, [
+      { to: 11, fence: 6 },
+      { to: 12, fence: 7 },
+      { to: 11, fence: 29 },
+      { to: 11, fence: 11 },
+      { to: 10, fence: 10 },
+    ])
+    const reg = regions(p.n, s.fences)
+    expect(p.flowers.some((f) => reg[f] !== reg[s.pos])).toBe(true)
+    expect(stuck).toBe(false)
+    expect(cutReport(p, s)).toEqual({ cut: null, reason: 'severed' })
+    expect(copy).toEqual({ title: 'A flower got cut off', body: 'A flower is fenced away from Mallang — undo or try again.' })
+    expect(copy.title + copy.body).not.toMatch(/burr/i)
+  })
+
+  it('절단이 있는 패배 문구는 옮기기 전과 바이트 동일(One fence short · 빨간 점선)', () => {
+    const p = gardenPuzzle()
+    const s = play(p, FAIL_LINE)
+    expect(failCopy(cutReport(p, s), false, 1)).toEqual({
+      title: 'One fence short',
+      body: 'The red dash would have closed it — a burr still reaches Mallang along the red path.',
+    })
+    expect(failCopy({ cut: [1, 2], reason: null }, false, 2)).toEqual({
+      title: '2 fences short',
+      body: 'The red dashes would have closed it — the burrs still reach Mallang along the red path.',
+    })
+    expect(failCopy({ cut: null, reason: 'severed' }, true, 0).title).toBe('Mallang is boxed in')
   })
 })
