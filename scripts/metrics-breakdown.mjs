@@ -602,25 +602,49 @@ const GSC_LABEL = 'GSC 색인·노출(오너 입력, 주 1회)'
 /** 입력이 이 날수보다 오래되면 이번 주 입력 없음으로 본다. */
 export const GSC_STALE_DAYS = 7
 
+/** gsc.md 표 칸 수(입력일 뒤) — 색인 · sitemap URL · 노출(7일) · 노출>0 일수(7일) · 클릭(7일) · 메모 */
+export const GSC_CELLS = 6
+
+/**
+ * GSC 오너 입력 표(gsc.md 본문, 없으면 null) → 날짜 줄 전부(날짜 오름차순) [{ date, cells, index, sitemap, impressions, impressionDays, clicks }].
+ * cells = 입력일 뒤 칸 수(끝 `|` 뒤 빈칸 제외 — 온전한 줄은 GSC_CELLS). 숫자 칸은 모르는 칸 `-`·빈칸 = null.
+ * 숫자 칸만 읽고 메모 등 글자는 읽지 않는다(사용자 입력은 데이터). check:ready G1·G2(D-1212-01 ③)가 줄마다 입력 오류를 가린다.
+ */
+export function gscRows(text) {
+  return String(text ?? '')
+    .split('\n')
+    .map((l) => /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|(.*)$/.exec(l.trim()))
+    .filter(Boolean)
+    .map((m) => {
+      const parts = m[2].split('|').map((c) => c.trim())
+      if (parts.length > 1 && parts[parts.length - 1] === '' && m[2].trimEnd().endsWith('|')) parts.pop()
+      const n = (i) => {
+        const v = (parts[i] ?? '').replace(/,/g, '')
+        return /^\d+$/.test(v) ? Number(v) : null
+      }
+      const [index, sitemap, impressions, impressionDays, clicks] = [0, 1, 2, 3, 4].map(n)
+      return { date: m[1], cells: parts.length, index, sitemap, impressions, impressionDays, clicks }
+    })
+    .filter((r) => !Number.isNaN(Date.parse(`${r.date}T00:00:00Z`)))
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** gscRows의 맨 늦은 줄 { date, index, sitemap, impressions, impressionDays, clicks } 또는 null — gscLine(지표 1줄)이 쓴다 */
+export function gscLatest(text) {
+  const rows = gscRows(text)
+  if (!rows.length) return null
+  const { date, index, sitemap, impressions, impressionDays, clicks } = rows[rows.length - 1]
+  return { date, index, sitemap, impressions, impressionDays, clicks }
+}
+
 /**
  * GSC 오너 입력 1줄. text = gsc.md 본문(없으면 null). 표 줄 `| YYYY-MM-DD | 색인 | sitemap URL | 노출(7일) | 노출>0 일수 | 클릭(7일) | 메모 |`
  * 중 날짜가 가장 늦은 줄을 쓴다. 숫자 칸만 옮기고 메모 등 글자는 옮기지 않는다(사용자 입력은 데이터).
  */
 export function gscLine(text, { asOf = Date.now() } = {}) {
-  const rows = String(text ?? '')
-    .split('\n')
-    .map((l) => /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|(.*)$/.exec(l.trim()))
-    .filter(Boolean)
-    .map((m) => ({ date: m[1], cells: m[2].split('|').map((c) => c.trim()) }))
-    .filter((r) => !Number.isNaN(Date.parse(`${r.date}T00:00:00Z`)))
-    .sort((a, b) => a.date.localeCompare(b.date))
-  if (!rows.length) return `${GSC_LABEL}: 오너 입력 없음 — ${GSC_INPUT}에 한 줄`
-  const last = rows[rows.length - 1]
-  const n = (i) => {
-    const v = (last.cells[i] ?? '').replace(/,/g, '')
-    return /^\d+$/.test(v) ? Number(v) : null
-  }
-  const [idx, sm, imp, impDays, clk] = [0, 1, 2, 3, 4].map(n)
+  const last = gscLatest(text)
+  if (!last) return `${GSC_LABEL}: 오너 입력 없음 — ${GSC_INPUT}에 한 줄`
+  const { index: idx, sitemap: sm, impressions: imp, impressionDays: impDays, clicks: clk } = last
   const show = (v) => (v == null ? '—' : String(v))
   const ratio = idx != null && sm ? ` (${Math.round((idx / sm) * 100)}%)` : ''
   const value = `색인 ${show(idx)}/${show(sm)} sitemap URL${ratio} · 노출(7일) ${show(imp)} · 노출>0 ${show(impDays)}/7일 · 클릭(7일) ${show(clk)} — ${last.date} 입력`
