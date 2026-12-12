@@ -240,17 +240,17 @@
  },
  "fence-garden": {
   "script": "scripts/measure/fence-garden.mts",
-  "sha256": "03902cdf976db824002d59be31404ce9a7b6ddb776ab6def542197a2fc89744b",
+  "sha256": "fa97f599d4e5459d4b1ed28d03b3547c62df82b5b605acc805cec5e15987641e",
   "values": {
    "gardens": 12,
    "trials": 400,
    "minTurnsLow": 3,
    "minTurnsHigh": 4,
    "pinnedMinMatches": 12,
-   "randomMeanPct": "1.5",
-   "randomMaxPct": "3.8",
-   "greedyMeanPct": "4.3",
-   "greedyMaxPct": "23.3",
+   "randomMeanPct": "0.1",
+   "randomMaxPct": "0.5",
+   "greedyMeanPct": "11.4",
+   "greedyMaxPct": "25.5",
    "gardensRandomUnder5": 12
   }
  },
