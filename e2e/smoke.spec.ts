@@ -12,7 +12,7 @@ test('홈에서 게임 카드로 이동할 수 있다', async ({ page }) => {
   await expect(page.getByTestId('board')).toBeVisible()
 })
 
-test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /slime-slide', async ({ page }) => {
+test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /fence-garden 오늘의 정원(#643)', async ({ page }) => {
   await page.goto('/')
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toContainText('Free online mini games')
@@ -20,8 +20,46 @@ test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /sli
   await expect(page.getByTestId('hero-masthead')).toHaveText(/^No\. \d+ · [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/)
   const card = page.getByTestId('today-card')
   await expect(card).toHaveAttribute('data-state', 'first')
+  await expect(card).toHaveAttribute('data-pick', 'fence-garden')
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Fence Garden')
+  await expect(page.getByTestId('today-play')).toHaveText('Play today’s Fence Garden')
   await page.getByTestId('today-play').click()
-  await expect(page).toHaveURL(/\/slime-slide\?ref=hero-today$/)
+  await expect(page).toHaveURL(/\/fence-garden\?ref=hero-today&daily=1$/)
+  await expect(page.getByTestId('fence-garden')).toBeVisible()
+})
+
+// #643 리뷰: 1280 미만은 티켓 줄이 없다 — 정원 세 섬으로 가는 길 = 오늘 호 카드의 차례 권유 + 목차. 꽃담을 끝내면(결과 무관) 카드가 Slime → Plop → Acorn → /daily로 넘어간다.
+test('홈 390(#643): 꽃담 오늘의 정원을 끝내면 카드가 Slime → Plop → Acorn → /daily 차례로 권하고, 목차에 세 섬', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByTestId('hero-tickets')).toBeHidden()
+  const card = page.getByTestId('today-card')
+  await expect(card).toHaveAttribute('data-pick', 'fence-garden')
+  const done = (slug: string, fenced?: number) =>
+    page.evaluate(
+      ([slug, fenced]) => {
+        const d = new Date()
+        const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        const day = slug === 'slime-slide' ? local : d.toISOString().slice(0, 10) // 말랑 = 현지 날짜, 나머지 = UTC(R5)
+        const primary = fenced === undefined ? { label: 'points', value: 58 } : { label: 'fenced', value: fenced }
+        localStorage.setItem(`garden:done:${day}:${slug}`, JSON.stringify({ slug, day, primary, streak: 1, bloomed: true }))
+      },
+      [slug, fenced] as const,
+    )
+  await done('fence-garden', 0) // 오늘의 정원을 턴을 다 써 끝냄(못 풂)
+  await page.reload()
+  await expect(card).toHaveAttribute('data-pick', 'slime-slide')
+  await expect(card).toContainText('Start today’s garden')
+  const toc = page.getByTestId('originals-toc')
+  await expect(toc.getByRole('link')).toHaveCount(3)
+  for (const slug of ['slime-slide', 'plop-landing', 'acorn-hop']) await expect(toc.locator(`a[href="/${slug}?ref=home-toc"]`)).toHaveCount(1)
+  for (const [slug, next] of [['slime-slide', 'plop-landing'], ['plop-landing', 'acorn-hop'], ['acorn-hop', 'daily']] as const) {
+    await done(slug)
+    await page.reload()
+    await expect(card).toHaveAttribute('data-pick', next)
+  }
+  await expect(page.getByTestId('today-play')).toHaveAttribute('href', '/daily?ref=hero-today')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
 for (const width of [320, 360]) {
@@ -1090,7 +1128,9 @@ test('홈: 오리지널 목차가 히어로 아래 위쪽에 있고 게임으로
   const library = await page.locator('#all-games').boundingBox()
   expect(box!.y).toBeLessThan(board!.y)
   expect(box!.y).toBeLessThan(library!.y)
-  await expect(toc.getByRole('link')).toHaveCount(2)
+  // #643: 히어로 카드가 꽃담을 먼저 권하므로 Slime Slide도 목차에 든다(정원 세 섬)
+  await expect(toc.getByRole('link')).toHaveCount(3)
+  await expect(page.getByTestId('toc-status-slime-slide')).toHaveText('Unplayed')
   await expect(page.getByTestId('toc-status-plop-landing')).toHaveText('Unplayed')
   await toc.getByRole('link', { name: /Plop Landing/ }).click()
   await expect(page).toHaveURL(/\/plop-landing\?ref=home-toc$/)

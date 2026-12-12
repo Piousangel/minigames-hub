@@ -1,6 +1,6 @@
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { GARDEN_SLUGS } from '@/lib/home/garden'
+import { CARD_SLUGS, LEAD_SLUG } from '@/lib/home/lead'
 import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
@@ -21,7 +21,7 @@ export const HERO_ART = {
 } as const
 
 /**
- * 홈 히어로(리디자인 v2 R3) — 노을 고정 하늘 + H1 2단(D1) + 마스트헤드 + 키아트(D10) + 오늘 호 카드(D2).
+ * 홈 히어로(리디자인 v2 R3) — 노을 고정 하늘 + H1 2단(D1) + 마스트헤드 + 키아트(D10) + 오늘 호 카드(D2, 첫 권유 = 꽃담 오늘의 정원 #643).
  * - 하늘은 헤더 뒤까지 이어진다(섹션을 크롬 높이만큼 위로 당김, globals.css .home-hero). 헤더 크림 .86이 하늘 위에 얹힌다.
  * - 키아트는 CSS 배경이 아니라 <picture>/<img fetchpriority="high"> — LCP 후보가 HTML에서 바로 보이게(리뷰 B8).
  *   키아트는 마스코트 4친구(해씨·말랑·토리·보미)판. 넷이 그림 폭 62%를 차지해 cover로 덮지 않는다(globals.css 주석).
@@ -44,10 +44,13 @@ const heroGame = (slug: string | null): HeroNewGame | null => {
 }
 const newGame = heroGame(newest)
 // #549(D-1209-05 ⑤): 12-10~16 KST에만 이 칸을 꽃담으로 덮어쓴다. 고르기는 HeroNewLink가 빌드 시각·클라이언트 시계로 한다(12-17 자동 복귀).
-const overrideGame = heroGame(HERO_NEW_OVERRIDE.slug)
+// #643: 오늘 호 카드가 꽃담을 첫 권유로 맡으므로, 카드와 같은 게임을 가리키는 덮어쓰기는 히어로에 넘기지 않는다 — New 칸은 latestSlug 규칙,
+// 한 화면에서 같은 게임 링크가 두 번 나오지 않는다(#648 리뷰). 덮어쓰기 표·HeroNewLink 기간 로직은 그대로.
+const overrideGame = HERO_NEW_OVERRIDE.slug === LEAD_SLUG ? null : heroGame(HERO_NEW_OVERRIDE.slug)
 
 export function HomeHero() {
-  const games: TodayCardGame[] = GARDEN_SLUGS.map((slug) => ({
+  // 카드가 권할 수 있는 게임: 꽃담 오늘의 정원(첫 권유, #643) + 정원 3종
+  const games: TodayCardGame[] = CARD_SLUGS.map((slug) => ({
     slug,
     title: gamePages.find((g) => g.slug === slug)?.h1 ?? slug,
   }))
