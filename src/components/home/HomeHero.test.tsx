@@ -130,6 +130,7 @@ describe('홈 히어로(R3)', () => {
     expect(within(card).getByLabelText("Today's garden: 0 of 3 bloomed")).toBeInTheDocument()
     expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent('Slime Slide')
     expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/slime-slide?ref=hero-today')
+    expect(screen.getByTestId('today-play')).toHaveTextContent('Play today’s Slime Slide')
     expect(sunSurfaces(container)).toHaveLength(1)
   })
 
@@ -315,6 +316,7 @@ describe('데스크톱 히어로 티켓 줄(R5, R4 이월)', () => {
     expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/plop-landing?ref=hero-today')
     expect(ticketSlugs()).toEqual(['slime-slide', 'acorn-hop', 'daily'])
     expect(screen.getByTestId('hero-ticket-status-0')).toHaveTextContent('Bloomed · best 820')
+    expect(screen.getByTestId('hero-ticket-status-1')).toHaveTextContent('Unplayed')
   })
 
   it('complete: 세 정원 게임 모두 Bloomed, 노란 면은 여전히 하나', () => {
