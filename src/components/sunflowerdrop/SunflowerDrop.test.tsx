@@ -27,13 +27,15 @@ afterEach(() => {
 function aimAndJump(a: number, p: number) {
   const pad = screen.getByTestId('drop-pad')
   pad.focus()
-  // 키보드 조준 시작값 80°·9 → 각도는 ←(+1°)·→(−1°), 세기는 ↑↓
+  // 키보드 조준은 마지막 키보드 조준(처음 80°·9)에서 시작 → 각도는 ←(+1°)·→(−1°), 세기는 ↑↓
   fireEvent.keyDown(pad, { key: 'ArrowUp' })
-  fireEvent.keyDown(pad, { key: 'ArrowDown' }) // 조준 표시를 켠다(80°·9)
-  for (let i = 80; i < a; i++) fireEvent.keyDown(pad, { key: 'ArrowLeft' })
-  for (let i = 80; i > a; i--) fireEvent.keyDown(pad, { key: 'ArrowRight' })
-  for (let i = 9; i < p; i++) fireEvent.keyDown(pad, { key: 'ArrowUp' })
-  for (let i = 9; i > p; i--) fireEvent.keyDown(pad, { key: 'ArrowDown' })
+  fireEvent.keyDown(pad, { key: 'ArrowDown' }) // 조준 표시를 켠다
+  const m = /Angle (\d+)° · Power (\d+)/.exec(screen.getByTestId('drop-status').textContent ?? '')!
+  const [a0, p0] = [Number(m[1]), Number(m[2])]
+  for (let i = a0; i < a; i++) fireEvent.keyDown(pad, { key: 'ArrowLeft' })
+  for (let i = a0; i > a; i--) fireEvent.keyDown(pad, { key: 'ArrowRight' })
+  for (let i = p0; i < p; i++) fireEvent.keyDown(pad, { key: 'ArrowUp' })
+  for (let i = p0; i > p; i--) fireEvent.keyDown(pad, { key: 'ArrowDown' })
   expect(screen.getByTestId('drop-status')).toHaveTextContent(`Angle ${a}° · Power ${p}`)
   fireEvent.keyDown(pad, { key: 'Enter' })
 }
@@ -68,6 +70,25 @@ describe('SunflowerDrop 공개판', () => {
     aimAndJump(80, 9) // 아직 위(판정 없음) — 시작만
     fireEvent.click(screen.getByRole('button', { name: 'Garden 3: Tipping Pillar' }))
     expect(events()).toEqual(['sunflower-drop:sunflower_start'])
+  })
+
+  it('키보드: Enter를 누르고 있어도(키 반복) 점프 1번, 다음 조준은 마지막 키보드 조준에서 시작(1°만 고쳐 다시)', () => {
+    render(<SunflowerDrop />)
+    fireEvent.click(screen.getByRole('button', { name: 'Garden 2: Two Tiles Over' }))
+    aimAndJump(80, 9) // 아직 위(판정 없음) — 점프 2번 남음
+    const pad = screen.getByTestId('drop-pad')
+    for (let k = 0; k < 5; k++) fireEvent.keyDown(pad, { key: 'Enter', repeat: true })
+    expect(screen.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '2 of 3 jumps left')
+    expect(events()).toEqual(['sunflower-drop:sunflower_start'])
+    fireEvent.blur(pad)
+    fireEvent.keyDown(pad, { key: 'ArrowLeft' })
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Angle 81° · Power 9')
+    fireEvent.keyDown(pad, { key: 'ArrowUp' })
+    fireEvent.keyDown(pad, { key: 'Enter' })
+    expect(screen.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '1 of 3 jumps left')
+    fireEvent.click(screen.getByRole('button', { name: 'Garden 2: Two Tiles Over' })) // 같은 정원 처음부터
+    fireEvent.keyDown(pad, { key: 'ArrowRight' })
+    expect(screen.getByTestId('drop-status')).toHaveTextContent('Angle 80° · Power 10')
   })
 
   it('저장 키 0 · 한국어 0 · 디버그 UI 0(숫자 입력·기록 표·복사 버튼 없음), 터치 버튼 ≥44px 클래스', () => {

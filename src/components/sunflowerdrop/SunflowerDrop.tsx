@@ -117,6 +117,8 @@ export function SunflowerDrop() {
   const [ghosts, setGhosts] = useState<Pt[][]>([])
   const mark = useRef<AttemptMark>(FRESH)
   const drag = useRef<{ x: number; y: number; id: number } | null>(null)
+  // 마지막 키보드 조준 — 점프·blur 뒤에도 남아 '각도 1~2°만 고쳐 다시'가 키보드로도 된다(리뷰 #665 ④)
+  const keyAim = useRef<Shot>(KEY_AIM)
   const svgRef = useRef<SVGSVGElement>(null)
   const padRef = useRef<HTMLDivElement>(null)
   const { reducedRef } = useReducedMotion()
@@ -186,7 +188,8 @@ export function SunflowerDrop() {
   }, [])
   const ready = !anim && game.status === 'aim'
   const onDown = (e: React.PointerEvent) => {
-    if (!ready) return
+    // 끄는 중에 다른 손가락·포인터가 눌려도 첫 끌기를 가로채지 않는다
+    if (!ready || drag.current) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
     drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
     setAim(null)
@@ -206,7 +209,7 @@ export function SunflowerDrop() {
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (!ready) return
-    const base = aim ?? KEY_AIM
+    const base = aim ?? keyAim.current
     const step = e.shiftKey ? 5 : 1
     let next: Shot | null = null
     if (e.key === 'ArrowLeft') next = { a: base.a + step, p: base.p }
@@ -218,13 +221,18 @@ export function SunflowerDrop() {
       return
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
+      // 누르고 있으면 키 반복이 와도 점프는 한 번(세 번을 한꺼번에 쓰지 않게)
+      if (e.repeat) return
+      keyAim.current = base
       setAim(null)
       jump(base)
       return
     }
     if (next) {
       e.preventDefault()
-      setAim(clampShot(next))
+      const c = clampShot(next)
+      keyAim.current = c
+      setAim(c)
     }
   }
 

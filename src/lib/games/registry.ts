@@ -3373,7 +3373,7 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Push, do not smash. The pot is usually one or two tiles from the tower, so a gentle side hit that slides the right layer is worth more than a big hit that breaks blocks or throws the flower off the board.',
       'Count the landing column first. Work out how many tiles the flower has to travel to sit above the pot, then aim for a light hit to move it one tile or a hard hit to move it two.',
-      'Choose the layer. Sliding a lower block moves everything stacked on it, while sliding the top block moves only what sits there. Heavy clay barely moves, so look for the lighter petal rows beside it.',
+      'Choose the layer. Sliding a lower block moves everything stacked on it, while sliding the top block moves only what sits there. Clay needs a firm hit, but a sliding block passes the push along its row, so striking a clay pot can still carry the petal blocks beside it.',
       'Use the faint lines. Every jump is exact — the same angle and power always give the same result — so if a path hit one block too low, raise the angle by a degree or two and try again.',
     ],
     faq: [

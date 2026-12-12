@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PROTO_BOARDS } from '../dusksling/boards'
-import { fire, newGame } from '../dusksling/engine'
+import { allShots, fire, initialBodies, newGame, simulate } from '../dusksling/engine'
 import { oneShotStats } from '../dusksling/measure'
 import { guide } from '@/content/guides/sunflower-drop'
 import { DROP_BOARDS } from './boards'
@@ -40,5 +40,28 @@ describe('Sunflower Drop 공개 5판', () => {
       return [`${i + 1}. ${b.name}`, String(s.hits), String(s.blooms), String(s.wilts), String(v2.blooms)]
     })
     expect(guide.tables![0].rows).toEqual(rows)
+  })
+  // 리뷰 #665 ①③: 공략·힌트 문구가 엔진과 반대로 가지 않게 문구의 근거를 고정한다.
+  it('문구 근거: Clay Wall 핌은 토분 옆면(밀림이 줄을 따라 전해짐)·꽃잎 옆면은 닿지 않음, Tipping Pillar 윗면은 아무 일 없음·핌은 기둥 옆면 위쪽', () => {
+    const hits = (b: (typeof DROP_BOARDS)[number]) => {
+      const bodies = initialBodies(b)
+      return allShots().flatMap((s) => {
+        const r = simulate(b, bodies, s)
+        const h = r.hit
+        if (!h || h.type !== 'body') return []
+        return [{ mat: bodies.find((x) => x.id === h.id)?.mat ?? null, kind: h.kind, face: h.face, y: h.cell[1], verdict: r.verdict }]
+      })
+    }
+    const clay = hits(DROP_BOARDS[4])
+    expect(clay.filter((h) => h.mat === 'petal' && h.face === 'side')).toEqual([])
+    const clayBlooms = clay.filter((h) => h.verdict === 'bloom')
+    expect(clayBlooms.filter((h) => h.mat === 'clay' && h.face === 'side').length).toBeGreaterThan(clayBlooms.length / 2)
+    const pillar = hits(DROP_BOARDS[2]).filter((h) => h.kind === 'pillar')
+    expect(pillar.filter((h) => h.face === 'vert').every((h) => h.verdict === 'none')).toBe(true)
+    const pillarBlooms = pillar.filter((h) => h.verdict === 'bloom')
+    expect(pillarBlooms.length).toBeGreaterThan(0)
+    expect(pillarBlooms.every((h) => h.face === 'side' && h.y > 10)).toBe(true)
+    expect(DROP_BOARDS[2].hint).toMatch(/side/)
+    expect(DROP_BOARDS[4].hint).not.toMatch(/only the flower/)
   })
 })

@@ -30,7 +30,7 @@ export const DROP_BOARDS: Board[] = [
   {
     id: 'g3-pillar',
     name: 'Tipping Pillar',
-    hint: 'Hit the top of the earth pillar. It tips over and shoves the petal block along.',
+    hint: 'Hit the earth pillar high on its side. It tips over and shoves the petal block along.',
     fixed: row(1, 4, 9),
     bodies: [pillar('earth', 4, 10), blk('petal', 1, 10), sun(1, 11)],
     pots: [0],
@@ -46,7 +46,7 @@ export const DROP_BOARDS: Board[] = [
   {
     id: 'g5-clay-wall',
     name: 'Clay Wall',
-    hint: 'Clay pots are heavy. Which row do you push so only the flower falls?',
+    hint: 'Clay is heavy, but a sliding block pushes the one beside it. Which side can you reach?',
     fixed: row(10, 12, 8),
     bodies: [blk('clay', 10, 9), blk('petal', 11, 9), blk('petal', 12, 9), sun(12, 10)],
     pots: [13],

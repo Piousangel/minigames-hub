@@ -36,15 +36,15 @@ export const guide: GameGuide = {
       paragraphs: ['Most misses come from aiming at the tower instead of aiming at the landing column. This order keeps it simple:'],
       list: [
         'Count the gap. How many tiles does the sunflower have to travel sideways before it is above the glowing column? One tile wants a gentle bump, two tiles a firm one.',
-        'Pick the layer. Sliding a lower block moves everything above it, so the whole stack shifts together. Sliding the top block moves only what sits on that tile. If a heavy clay pot is in the way, look for a lighter petal row next to it.',
-        'Check the path. While you drag, the dotted line shows the first part of Mallang’s jump. Make sure the line meets the side of the block you chose, not its top.',
+        'Pick the layer. Sliding a lower block moves everything above it, so the whole stack shifts together. Sliding the top block moves only what sits on that tile. If a heavy clay pot is the only block you can reach, hit it firmly: a sliding block passes the push along to the blocks beside it.',
+        'Check the path. While you drag, the dotted line shows only the first part of Mallang’s jump, so follow its curve on toward the block you chose and aim for that block’s side, not its top.',
         'Read the miss. After a try, the last paths stay on the board as faint dotted lines. If the flower wilted one tile short, you needed a harder hit; if a block broke, you needed a softer one; if Mallang landed on top of the tower, lower the angle.',
       ],
     },
     {
       heading: 'The five gardens',
       paragraphs: [
-        'First Pot teaches the basic nudge: a petal tower, one tile from the pot. Two Tiles Over is the same tower with the pot one tile farther, so you learn the hard hit. Tipping Pillar adds an earth pillar that falls sideways when hit high and shoves a petal block along the ledge. Layer Cake alternates earth and petal layers, so the question becomes which layer to slide. Clay Wall puts a heavy clay pot beside two petal blocks, and the trick is to move only the light row the flower stands on.',
+        'First Pot teaches the basic nudge: a petal tower, one tile from the pot. Two Tiles Over is the same tower with the pot one tile farther, so you learn the hard hit. Tipping Pillar adds an earth pillar that falls sideways when hit high and shoves a petal block along the ledge. Layer Cake alternates earth and petal layers, so the question becomes which layer to slide. Clay Wall puts a heavy clay pot in front of two petal blocks, so the clay is the only side you can reach: hit it firmly enough to slide it, and the push runs along the row and carries the flower’s block over the edge.',
         'Random jumping almost never works. With three random jumps, the chance of planting the flower is about 4% in the first garden and around 1% to 2% in the others, so every garden asks for a plan rather than a lucky shot.',
       ],
     },
@@ -72,7 +72,7 @@ export const guide: GameGuide = {
     steps: [
       'Count how many tiles the flower must move to sit above the glowing pot.',
       'Choose the block layer to slide: lower layers move the whole stack.',
-      'Drag back on the pull pad until the dotted line meets that block’s side, then let go.',
+      'Drag back on the pull pad and follow the dotted line’s curve on to that block’s side, then let go.',
       'If you miss, use the faint path of your last jump to adjust the angle or power.',
     ],
   },
