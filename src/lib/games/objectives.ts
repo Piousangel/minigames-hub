@@ -102,4 +102,5 @@ export const OBJECTIVES: Record<string, string> = {
   strata: 'Slice the hidden 3D shape and reconstruct it from its cross-sections.',
   bankshot: 'Bank the ball off cushion walls to reach the target.',
   'morse-relay': 'Hold to key dots and dashes, release for the right gaps.',
+  'sunflower-drop': 'Bump the tower so the sunflower lands in the glowing pot.',
 }

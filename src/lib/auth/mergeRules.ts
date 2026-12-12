@@ -73,6 +73,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'fence-garden': 'local',
   'garden-turf': 'local',
   'sprout-sums': 'local',
+  'sunflower-drop': 'local', // 저장 키 0(#655) — best:<slug>를 쓰지 않는다
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */

@@ -10,6 +10,7 @@ import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
 import { GARDEN_DONE_EVENT, doneKey } from '@/lib/daily/result'
+import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { HomeHero } from './HomeHero'
 import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
 import { SiteHeader } from '@/components/site-chrome/SiteHeader'
@@ -234,10 +235,10 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    it(`${label} KST → ${inside ? 'fence-garden' : '기존 latestSlug(sprout-sums)'}`, () => {
+    it(`${label} KST → ${inside ? 'fence-garden' : '기존 latestSlug(sunflower-drop, #655)'}`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = inside ? 'fence-garden' : latest()
-      if (!inside) expect(slug).toBe('sprout-sums')
+      if (!inside) expect(slug).toBe('sunflower-drop')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       render(<HomeHero />)
@@ -347,5 +348,28 @@ describe('헤더 오늘 pill(R3 진행 상태)', () => {
   it('2행 내비에 게임 페이지 숨김 표식(data-site-nav-row)이 있다', () => {
     const { container } = render(<SiteHeader />)
     expect(container.querySelector('nav[data-site-nav-row]')).not.toBeNull()
+  })
+})
+
+// #655(D-1212-03): 공개 뒤 홈 노출 = New 칸 1개(기간 한정 — 21일 NEW 창이 지나면 'Latest', 꽃담 덮어쓰기 기간 12-10~16 KST와 겹치지 않는 공개일).
+// 오늘 카드(정원 3종)·티켓과 같은 게임 중복 0 — 같은 게임이 첫 화면 두 칸을 차지하면 New 칸이 신작 노출 칸 구실을 못 한다.
+describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
+  it('공개일(addedDate) 정오 UTC: New 칸 = sunflower-drop · 라벨 New, 오늘 카드·티켓은 sunflower-drop이 아니다', () => {
+    const added = gameMeta['sunflower-drop']!.addedDate!
+    vi.setSystemTime(new Date(`${added}T12:00:00Z`))
+    render(<HomeHero />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'sunflower-drop')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/sunflower-drop?ref=hero-new')
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/sunflower-drop')).toBe(false)
+    expect((GARDEN_SLUGS as readonly string[]).includes('sunflower-drop')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('sunflower-drop')
+  })
+
+  it('NEW 창(21일)이 지나면 라벨은 Latest — 기간 한정', () => {
+    const added = Date.parse(`${gameMeta['sunflower-drop']!.addedDate!}T12:00:00Z`)
+    vi.setSystemTime(new Date(added + (NEW_WINDOW_DAYS + 1) * 86_400_000))
+    render(<HomeHero />)
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('Latest')
   })
 })

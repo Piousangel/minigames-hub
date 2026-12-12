@@ -130,6 +130,7 @@ export type GamePage = GamePageBase &
     | { game: 'fence-garden' }
     | { game: 'garden-turf' }
     | { game: 'sprout-sums' }
+    | { game: 'sunflower-drop' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3353,6 +3354,34 @@ export const gamePages: GamePage[] = [
       { q: 'Why does the order I tap the pots not matter?', a: 'The water always flows top to bottom and left to right through the three pots, so each set of three touching pots has exactly one sum. That keeps every vine unambiguous and makes the numbered badges the same for everyone.' },
       { q: 'Can I solve it by tapping at random?', a: 'Practically no. Each garden has only 40 possible vines and three leaves, so random tapping finds every vine on fewer than 1 in 130 Monday gardens and far fewer on harder days.' },
       { q: 'Is my progress saved?', a: 'Yes, in your browser only. Today’s found vines and wilted leaves are kept, so reloading does not reset the garden, and your days-in-a-row streak counts each day you finish.' },
+    ],
+  },
+  {
+    slug: 'sunflower-drop',
+    game: 'sunflower-drop',
+    title: 'Sunflower Drop — Tower Puzzle: Land the Flower in the Pot',
+    h1: 'Sunflower Drop',
+    metaDescription:
+      'Play Sunflower Drop free online: pull back, let Mallang the jelly jump and bump a tower of petal, earth and clay blocks so the sunflower on top lands in the glowing pot. Five gardens, three jumps each.',
+    shortDescription: 'Bump the block tower so the sunflower falls into the glowing pot — three jumps per garden.',
+    howToPlay: [
+      'Each garden is a small tower of blocks standing on a cloud ledge, with a sunflower on top. Down in the garden strip one pot column glows. Your goal is to bring the sunflower down into that pot without losing it.',
+      'Press the dashed pull pad under the board, drag back and let go. Mallang the jelly squashes down and jumps the opposite way: the farther you pull, the stronger the jump, and a dotted line shows the start of the path. The angle and power appear on the pad while you aim.',
+      'When Mallang hits the side of a block, the block slides one tile — two on a hard hit — and carries whatever rests on it, and anything left with nothing underneath falls. A tall earth pillar hit above its base tips over. Hit a block too hard and it breaks apart instead of sliding.',
+      'You have three jumps per garden. The flower blooms if it comes to rest in the glowing column below the lowest ledge. In any other column it wilts, and pushed off the edge it is gone. Try again keeps your last paths on the board as faint dotted lines.',
+    ],
+    strategy: [
+      'Push, do not smash. The pot is usually one or two tiles from the tower, so a gentle side hit that slides the right layer is worth more than a big hit that breaks blocks or throws the flower off the board.',
+      'Count the landing column first. Work out how many tiles the flower has to travel to sit above the pot, then aim for a light hit to move it one tile or a hard hit to move it two.',
+      'Choose the layer. Sliding a lower block moves everything stacked on it, while sliding the top block moves only what sits there. Heavy clay barely moves, so look for the lighter petal rows beside it.',
+      'Use the faint lines. Every jump is exact — the same angle and power always give the same result — so if a path hit one block too low, raise the angle by a degree or two and try again.',
+    ],
+    faq: [
+      { q: 'How do I make Mallang jump?', a: 'Press anywhere on the dashed pull pad under the board, drag back and let go. Pulling straight down sends Mallang straight up; pulling down and to the left sends it up and to the right. A very short pull is cancelled, so you can let go to change your mind. With a keyboard, focus the pad, aim with the arrow keys and press Enter.' },
+      { q: 'Why did my sunflower wilt?', a: 'It came to rest in the garden strip but not in the glowing pot column. Only the glowing column counts, so the flower has to be moved the right number of tiles before it drops.' },
+      { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result. That is why your last paths stay on the board when you try again: they show exactly what to change.' },
+      { q: 'How many gardens are there?', a: 'Five, from a one-tile nudge to a heavy clay wall. You can pick any of them from the numbered buttons under the board.' },
+      { q: 'Is anything saved?', a: 'No. Sunflower Drop keeps no record in your browser and needs no account. Each visit starts fresh at garden 1.' },
     ],
   },
 ]
