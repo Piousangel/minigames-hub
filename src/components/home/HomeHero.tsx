@@ -1,6 +1,6 @@
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { GARDEN_SLUGS } from '@/lib/home/garden'
+import { CARD_SLUGS } from '@/lib/home/garden'
 import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
@@ -21,7 +21,7 @@ export const HERO_ART = {
 } as const
 
 /**
- * 홈 히어로(리디자인 v2 R3) — 노을 고정 하늘 + H1 2단(D1) + 마스트헤드 + 키아트(D10) + 오늘 호 카드(D2).
+ * 홈 히어로(리디자인 v2 R3) — 노을 고정 하늘 + H1 2단(D1) + 마스트헤드 + 키아트(D10) + 오늘 호 카드(D2, 첫 권유 = 꽃담 오늘의 정원 #643).
  * - 하늘은 헤더 뒤까지 이어진다(섹션을 크롬 높이만큼 위로 당김, globals.css .home-hero). 헤더 크림 .86이 하늘 위에 얹힌다.
  * - 키아트는 CSS 배경이 아니라 <picture>/<img fetchpriority="high"> — LCP 후보가 HTML에서 바로 보이게(리뷰 B8).
  *   키아트는 마스코트 4친구(해씨·말랑·토리·보미)판. 넷이 그림 폭 62%를 차지해 cover로 덮지 않는다(globals.css 주석).
@@ -47,7 +47,8 @@ const newGame = heroGame(newest)
 const overrideGame = heroGame(HERO_NEW_OVERRIDE.slug)
 
 export function HomeHero() {
-  const games: TodayCardGame[] = GARDEN_SLUGS.map((slug) => ({
+  // 카드가 권할 수 있는 게임: 꽃담 오늘의 정원(첫 권유, #643) + 정원 3종
+  const games: TodayCardGame[] = CARD_SLUGS.map((slug) => ({
     slug,
     title: gamePages.find((g) => g.slug === slug)?.h1 ?? slug,
   }))

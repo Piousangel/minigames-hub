@@ -6,7 +6,7 @@ import { GameIcon } from '@/components/icons/GameIcon'
 import { RECENT_KEY } from '@/components/RecordPlay'
 import { BudIcon, FlowerIcon } from '@/components/site-chrome/GardenIcons'
 import { sendHit } from '@/lib/hit'
-import { GARDEN_SLUGS, nextSlot, type Garden, type GardenSlot, type GardenSlug } from '@/lib/home/garden'
+import { GARDEN_SLUGS, cardPick, type CardSlug, type Garden, type GardenSlot, type GardenSlug } from '@/lib/home/garden'
 import { useTodayGarden } from '@/lib/home/useTodayGarden'
 import { hasThumb, thumbBase } from '@/lib/home/thumbs'
 
@@ -38,14 +38,13 @@ type Ticket =
   | { kind: 'daily' }
 
 /**
- * 티켓 3장 고르기(순수): 히어로 카드의 노란 Play가 가리키는 게임은 빼고(중복 방지) 정원 순서대로,
+ * 티켓 3장 고르기(순수): 히어로 카드의 노란 Play가 가리키는 게임(cta = cardPick)은 빼고(중복 방지) 정원 순서대로,
  * 모자라면 세 번째는 Continue(최근에 한 정원 밖 게임) → 없으면 Daily puzzles(/daily).
- * - first: 카드 = Slime → Plop · Acorn · Continue/Daily (정적 HTML은 Plop · Acorn · Daily)
- * - in-progress: 카드 = 다음 안 핀 게임 → 나머지 둘 + Continue/Daily
- * - complete: 카드 = /daily → 세 정원 게임 모두(결과 숫자와 함께)
+ * - 꽃담 오늘 판 전(#643): 카드 = Fence Garden → Slime · Plop · Acorn (정적 HTML도 이 모양)
+ * - 꽃담을 끝낸 뒤: 카드 = 다음 안 핀 정원 게임 → 나머지 + Continue/Daily
+ * - 꽃담 + 세 송이 다: 카드 = /daily → 세 정원 게임 모두(결과 숫자와 함께)
  */
-export function pickTickets(garden: Garden, titles: Record<string, string>, recent: string[]): Ticket[] {
-  const cta: GardenSlug | null = garden.state === 'first' ? 'slime-slide' : nextSlot(garden)
+export function pickTickets(garden: Garden, cta: CardSlug | null, titles: Record<string, string>, recent: string[]): Ticket[] {
   const out: Ticket[] = garden.slots.filter((s) => s.slug !== cta).map((slot) => ({ kind: 'garden', slot, title: titles[slot.slug] ?? slot.slug }))
   if (out.length < 3) {
     const garden3 = new Set<string>(GARDEN_SLUGS)
@@ -66,7 +65,7 @@ function status(slot: GardenSlot): string {
  * 칸 3개·크기 고정 — 상태가 바뀌어도 높이가 같아 CLS 0. 정적 HTML = first 모양.
  */
 export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyCount: number }) {
-  const { garden } = useTodayGarden()
+  const { garden, leadDone } = useTodayGarden()
   const [recent, setRecent] = useState<string[]>([])
   useEffect(() => {
     try {
@@ -77,7 +76,7 @@ export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyC
     }
   }, [])
   const titles = Object.fromEntries(games.map((g) => [g.slug, g.title]))
-  const tickets = pickTickets(garden, titles, recent)
+  const tickets = pickTickets(garden, cardPick(garden, leadDone), titles, recent)
 
   return (
     <nav className="home-hero__tickets font-ui" aria-label="Today’s edition" data-testid="hero-tickets">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { doneKey } from '@/lib/daily/result'
 import { editionFor } from './edition'
-import { FIRST_GARDEN, bloomedCount, nextSlot, readGarden } from './garden'
+import { FIRST_GARDEN, LEAD_DONE_KEY, LEAD_SLUG, bloomedCount, cardPick, nextSlot, readGarden, readLeadDone } from './garden'
 
 const today = editionFor(new Date('2026-11-19T12:00:00Z'))
 
@@ -83,5 +83,53 @@ describe('readGarden (오늘의 정원 3상태 — R5 완료 기록)', () => {
       },
     }
     expect(readGarden(throwing, today)).toEqual(FIRST_GARDEN)
+  })
+})
+
+describe('오늘 호 카드 첫 권유 = 꽃담 오늘의 정원(#643, D-1212-01)', () => {
+  const fence = (date: string, turns = 5) => ({ [LEAD_DONE_KEY]: JSON.stringify({ date, turns }) })
+
+  it('꽃담 오늘 판 완료 = `best:fence-garden:daily`의 날짜가 오늘(UTC)', () => {
+    expect(LEAD_DONE_KEY).toBe('best:fence-garden:daily')
+    expect(readLeadDone(store({}), today)).toBe(false)
+    expect(readLeadDone(store(fence('2026-11-19')), today)).toBe(true)
+    expect(readLeadDone(store(fence('2026-11-18')), today)).toBe(false) // 어제 판
+  })
+
+  it.each([
+    ['JSON 아님', '{not json'],
+    ['null', 'null'],
+    ['배열', '["2026-11-19"]'],
+    ['날짜 숫자', JSON.stringify({ date: 20261119, turns: 5 })],
+    ['턴 없음', JSON.stringify({ date: '2026-11-19' })],
+    ['턴 소수', JSON.stringify({ date: '2026-11-19', turns: 4.5 })],
+  ])('손상된 꽃담 기록(%s)은 안 끝낸 것으로 보고 던지지 않는다', (_name, raw) => {
+    expect(readLeadDone(store({ [LEAD_DONE_KEY]: raw }), today)).toBe(false)
+  })
+
+  it('getItem이 던지는 저장소는 안 끝낸 것', () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error('SecurityError')
+      },
+    }
+    expect(readLeadDone(throwing, today)).toBe(false)
+  })
+
+  it('꽃담을 안 끝냈으면 정원 상태와 무관하게 카드는 꽃담', () => {
+    const mid = readGarden(store(Object.fromEntries([done('2026-11-19', 'slime-slide')])), today)
+    const full = readGarden(store(Object.fromEntries([done('2026-11-19', 'slime-slide'), done('2026-11-19', 'plop-landing'), done('2026-11-19', 'acorn-hop')])), today)
+    expect(LEAD_SLUG).toBe('fence-garden')
+    expect(cardPick(FIRST_GARDEN, false)).toBe('fence-garden')
+    expect(cardPick(mid, false)).toBe('fence-garden')
+    expect(cardPick(full, false)).toBe('fence-garden')
+  })
+
+  it('꽃담을 끝냈으면 정원 다음 칸(말랑 → 뿅 → 도토리), 다 피었으면 null(/daily)', () => {
+    const mid = readGarden(store(Object.fromEntries([done('2026-11-19', 'slime-slide')])), today)
+    const full = readGarden(store(Object.fromEntries([done('2026-11-19', 'slime-slide'), done('2026-11-19', 'plop-landing'), done('2026-11-19', 'acorn-hop')])), today)
+    expect(cardPick(FIRST_GARDEN, true)).toBe('slime-slide')
+    expect(cardPick(mid, true)).toBe('plop-landing')
+    expect(cardPick(full, true)).toBeNull()
   })
 })

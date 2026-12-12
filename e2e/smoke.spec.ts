@@ -12,7 +12,7 @@ test('홈에서 게임 카드로 이동할 수 있다', async ({ page }) => {
   await expect(page.getByTestId('board')).toBeVisible()
 })
 
-test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /slime-slide', async ({ page }) => {
+test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /fence-garden 오늘의 정원(#643)', async ({ page }) => {
   await page.goto('/')
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toContainText('Free online mini games')
@@ -20,8 +20,12 @@ test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /sli
   await expect(page.getByTestId('hero-masthead')).toHaveText(/^No\. \d+ · [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/)
   const card = page.getByTestId('today-card')
   await expect(card).toHaveAttribute('data-state', 'first')
+  await expect(card).toHaveAttribute('data-pick', 'fence-garden')
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Fence Garden')
+  await expect(page.getByTestId('today-play')).toHaveText('Play today’s Fence Garden')
   await page.getByTestId('today-play').click()
-  await expect(page).toHaveURL(/\/slime-slide\?ref=hero-today$/)
+  await expect(page).toHaveURL(/\/fence-garden\?ref=hero-today&daily=1$/)
+  await expect(page.getByTestId('fence-garden')).toBeVisible()
 })
 
 for (const width of [320, 360]) {

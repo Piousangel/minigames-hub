@@ -23,6 +23,11 @@ function markDone(slug: string, value = 58) {
   localStorage.setItem(doneKey(day, slug), JSON.stringify({ slug, day, primary: { label: 'points', value }, streak: 1, bloomed: true }))
 }
 
+/** 꽃담 오늘의 정원을 끝낸 기록(게임이 남기는 `best:fence-garden:daily` = { date(UTC), turns }) — 홈은 읽기만(#643). */
+function markFence(date = '2026-11-19') {
+  localStorage.setItem('best:fence-garden:daily', JSON.stringify({ date, turns: 5 }))
+}
+
 /** 테스트 환경의 현지 날짜(말랑 키는 현지 자정 기준) */
 function localDay(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -61,15 +66,18 @@ describe('홈 히어로(R3)', () => {
     expect(screen.getByText(`${gamePages.length} and growing. No sign-up.`)).toBeInTheDocument()
   })
 
-  it('정적 HTML(SSR) = first: 날짜 없는 마스트헤드, Slime Slide, 꽃 0/3, Play → /slime-slide', () => {
+  it('정적 HTML(SSR) = first: 날짜 없는 마스트헤드, Fence Garden 오늘의 정원, 꽃 0/3, Play → /fence-garden(#643)', () => {
     const html = renderToStaticMarkup(<HomeHero />)
     expect(html).toContain('Today’s edition')
     expect(html).not.toContain('rel="preload"') // 썸네일이 LCP 키아트와 preload로 다투지 않는다
     expect(html).not.toMatch(/No\. \d+/)
     expect(html).toContain('data-state="first"')
-    expect(html).toContain('Today’s puzzle · 2 min')
-    expect(html).toContain('Play today’s Slime Slide')
-    expect(html).toContain('href="/slime-slide?ref=hero-today"')
+    expect(html).toContain('data-pick="fence-garden"')
+    expect(html).toContain('Today’s puzzle · 3 min')
+    expect(html).toContain('Play today’s Fence Garden')
+    expect(html).toContain('href="/fence-garden?ref=hero-today&amp;daily=1"')
+    expect(html).toContain('src="/art/thumb-fence-garden-144.webp"')
+    expect(html).not.toContain('Play today’s Slime Slide') // 오답 검사: 히어로에 말랑 CTA 0회
     expect(html).toContain('Today&#x27;s garden: 0 of 3 bloomed')
   })
 
@@ -85,17 +93,46 @@ describe('홈 히어로(R3)', () => {
     expect(screen.getByTestId('hero-masthead')).toHaveTextContent('No. 125 · Thu, Nov 19')
   })
 
-  it('first: 꽃 3칸 빈칸, 노란 버튼 하나', () => {
+  it('first: 꽃 3칸 빈칸, 카드 = Fence Garden, 노란 버튼 하나', () => {
     const { container } = render(<HomeHero />)
     const card = screen.getByTestId('today-card')
     expect(card).toHaveAttribute('data-state', 'first')
     expect(within(card).getByLabelText("Today's garden: 0 of 3 bloomed")).toBeInTheDocument()
-    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/slime-slide?ref=hero-today')
-    expect(screen.getByTestId('today-play')).toHaveTextContent('Play today’s Slime Slide')
+    expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent('Fence Garden')
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
+    expect(screen.getByTestId('today-play')).toHaveTextContent('Play today’s Fence Garden')
     expect(sunSurfaces(container)).toHaveLength(1)
   })
 
-  it('in-progress: 말랑을 끝냈으면 다음 권할 게임은 Plop Landing, 같은 칸 구조', () => {
+  it('in-progress: 말랑을 끝냈어도 꽃담 오늘 판을 안 했으면 카드는 그대로 Fence Garden, 꽃 1/3', () => {
+    markDone('slime-slide')
+    render(<HomeHero />)
+    const card = screen.getByTestId('today-card')
+    expect(card).toHaveAttribute('data-state', 'in-progress')
+    expect(within(card).getByLabelText("Today's garden: 1 of 3 bloomed")).toBeInTheDocument()
+    expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent('Fence Garden')
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
+  })
+
+  it('꽃담 오늘 판을 끝냈으면 정원 다음 칸: 첫 칸 Slime Slide("Next in today’s garden"), daily=1 없음', () => {
+    markFence()
+    const { container } = render(<HomeHero />)
+    const card = screen.getByTestId('today-card')
+    expect(card).toHaveAttribute('data-pick', 'slime-slide')
+    expect(within(card).getByText(/Next in today’s garden · 2 min/)).toBeInTheDocument()
+    expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent('Slime Slide')
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/slime-slide?ref=hero-today')
+    expect(sunSurfaces(container)).toHaveLength(1)
+  })
+
+  it('어제 꽃담 기록은 오늘 끝낸 것이 아니다 — 카드는 Fence Garden', () => {
+    markFence('2026-11-18')
+    render(<HomeHero />)
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
+  })
+
+  it('꽃담 + 말랑을 끝냈으면 다음 권할 게임은 Plop Landing, 같은 칸 구조', () => {
+    markFence()
     markDone('slime-slide')
     const { container } = render(<HomeHero />)
     const card = screen.getByTestId('today-card')
@@ -107,7 +144,16 @@ describe('홈 히어로(R3)', () => {
     expect(sunSurfaces(container)).toHaveLength(1)
   })
 
-  it('complete: 세 송이 → "All three bloomed", Play는 /daily로', () => {
+  it('complete: 세 송이가 피어도 꽃담을 안 했으면 카드는 Fence Garden', () => {
+    markDone('slime-slide')
+    markDone('plop-landing'); markDone('acorn-hop')
+    render(<HomeHero />)
+    expect(screen.getByTestId('today-card')).toHaveAttribute('data-state', 'complete')
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
+  })
+
+  it('complete + 꽃담 끝냄: 세 송이 → "All three bloomed", Play는 /daily로', () => {
+    markFence()
     markDone('slime-slide')
     markDone('plop-landing'); markDone('acorn-hop')
     const { container } = render(<HomeHero />)
@@ -119,14 +165,16 @@ describe('홈 히어로(R3)', () => {
     expect(sunSurfaces(container)).toHaveLength(1)
   })
 
-  it('손상된 저장값이어도 카드는 first로 그려진다', () => {
+  it('손상된 저장값이어도 카드는 first(Fence Garden)로 그려진다', () => {
     localStorage.setItem(doneKey(localDay(NOW), 'slime-slide'), '{broken')
     localStorage.setItem(doneKey('2026-11-19', 'plop-landing'), 'nope')
+    localStorage.setItem('best:fence-garden:daily', '{broken')
     render(<HomeHero />)
     expect(screen.getByTestId('today-card')).toHaveAttribute('data-state', 'first')
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
   })
 
-  it('세 상태의 카드 칸 구조(고정 높이 클래스)는 같다 — 높이 예약', () => {
+  it('모든 상태의 카드 칸 구조(고정 높이 클래스)는 같다 — 높이 예약', () => {
     const shape = () =>
       [...screen.getByTestId('today-card').querySelectorAll('*')]
         .map((el) => (el.getAttribute('class') ?? '').match(/\b(h-\[?[\w.]+\]?|mt-\d)\b/g)?.join(' ') ?? '')
@@ -139,11 +187,16 @@ describe('홈 히어로(R3)', () => {
     const mid = render(<HomeHero />)
     const b = shape()
     mid.unmount()
+    markFence()
+    const next = render(<HomeHero />)
+    const n = shape()
+    next.unmount()
     markDone('slime-slide')
     markDone('plop-landing'); markDone('acorn-hop')
     render(<HomeHero />)
     const c = shape()
     expect(b).toBe(a)
+    expect(n).toBe(a)
     // complete는 썸네일 대신 꽃 아이콘(같은 72px 칸 안) — 칸 바깥 구조는 같다
     expect(c.replace('|h-10', '')).toBe(a)
   })
@@ -152,27 +205,43 @@ describe('홈 히어로(R3)', () => {
 describe('데스크톱 히어로 티켓 줄(R5, R4 이월)', () => {
   const ticketSlugs = () => [0, 1, 2].map((i) => screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug'))
 
-  it('정적 HTML = first: Plop · Acorn · Daily, 노란 Play(Slime)와 겹치지 않는다', () => {
+  it('정적 HTML = first: Slime · Plop · Acorn(Also in today’s edition), 노란 Play(Fence Garden)와 겹치지 않는다(#643)', () => {
     const html = renderToStaticMarkup(<HomeHero />)
+    expect(html).toContain('href="/slime-slide?ref=hero-ticket"')
     expect(html).toContain('href="/plop-landing?ref=hero-ticket"')
     expect(html).toContain('href="/acorn-hop?ref=hero-ticket"')
-    expect(html).toContain('href="/daily?ref=hero-ticket"')
-    expect(html).not.toContain('href="/slime-slide?ref=hero-ticket"')
+    expect(html).not.toContain('href="/fence-garden?ref=hero-ticket"')
   })
 
-  it('first + 최근 플레이가 있으면 세 번째 = Continue(정원 밖 최근 게임)', () => {
+  it('first + 최근 플레이가 있어도 꽃담을 안 했으면 티켓은 정원 3종', () => {
+    localStorage.setItem('recent:games', JSON.stringify(['plop-landing', '2048']))
+    render(<HomeHero />)
+    expect(ticketSlugs()).toEqual(['slime-slide', 'plop-landing', 'acorn-hop'])
+  })
+
+  it('꽃담을 끝낸 first(카드 = Slime) + 최근 플레이 → 세 번째 = Continue(정원 밖 최근 게임)', () => {
+    markFence()
     localStorage.setItem('recent:games', JSON.stringify(['plop-landing', '2048']))
     render(<HomeHero />)
     expect(ticketSlugs()).toEqual(['plop-landing', 'acorn-hop', '2048'])
   })
 
-  it('in-progress(카드 = Plop): 첫 티켓이 Play CTA와 같지 않다 — Slime(Bloomed · best N) · Acorn · Daily', () => {
+  it('in-progress(카드 = Fence Garden): Slime(Bloomed · best N) · Plop · Acorn', () => {
+    markDone('slime-slide', 820)
+    render(<HomeHero />)
+    expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/fence-garden?ref=hero-today&daily=1')
+    expect(ticketSlugs()).toEqual(['slime-slide', 'plop-landing', 'acorn-hop'])
+    expect(screen.getByTestId('hero-ticket-status-0')).toHaveTextContent('Bloomed · best 820')
+    expect(screen.getByTestId('hero-ticket-status-1')).toHaveTextContent('Unplayed')
+  })
+
+  it('꽃담 끝냄 + in-progress(카드 = Plop): 첫 티켓이 Play CTA와 같지 않다 — Slime · Acorn · Daily', () => {
+    markFence()
     markDone('slime-slide', 820)
     render(<HomeHero />)
     expect(screen.getByTestId('today-play')).toHaveAttribute('href', '/plop-landing?ref=hero-today')
     expect(ticketSlugs()).toEqual(['slime-slide', 'acorn-hop', 'daily'])
     expect(screen.getByTestId('hero-ticket-status-0')).toHaveTextContent('Bloomed · best 820')
-    expect(screen.getByTestId('hero-ticket-status-1')).toHaveTextContent('Unplayed')
   })
 
   it('complete: 세 정원 게임 모두 Bloomed, 노란 면은 여전히 하나', () => {
@@ -272,6 +341,7 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
 
 describe('Continue 티켓 그림(#326)', () => {
   it('썸네일 아트가 있는 게임(fence-garden)은 그림, 없는 게임(2048)은 아이콘(img 없음 → 404 0)', () => {
+    markFence() // 꽃담 오늘 판을 끝낸 날만 세 번째 티켓이 Continue(#643)
     localStorage.setItem('recent:games', JSON.stringify(['fence-garden']))
     const { unmount } = render(<HomeHero />)
     expect(screen.getByTestId('hero-ticket-2')).toHaveAttribute('data-slug', 'fence-garden')
