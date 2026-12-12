@@ -26,6 +26,8 @@ import { moreGuidesForGame, type GuideLink } from '@/content/related'
 
 /** 가이드 링크 앞 표시 — 공략 📖 · 데이터 기사 📊 · 설계 노트 ✏️ (Go deeper 예전 표시 그대로) */
 const GUIDE_MARK: Record<GuideLink['kind'], string> = { guide: '📖', data: '📊', 'design-notes': '✏️' }
+/** Go deeper·More guides 링크 — 한 줄 전체가 누르는 자리, 높이 ≥44px(허브 터치 기준, #662 리뷰). 두 줄로 접히면 글 높이만큼 커진다 */
+const GUIDE_LINK = 'flex min-h-11 items-center py-1 text-accent hover:underline'
 
 /** 오리지널 방의 강조색(정원 금빛) — 제목 밖 섹션 머리·페이지 --accent */
 const ROOM_GOLD = '#ffc933'
@@ -183,17 +185,17 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
             {own && (
               <>
                 <p className="mb-2 text-sm font-semibold text-fg">Go deeper</p>
-                <ul className="space-y-1 text-sm">
+                <ul className="text-sm">
                   {guide && (
                     <li>
-                      <Link href={`/guides/${guide.slug}`} className="text-accent hover:underline">
+                      <Link href={`/guides/${guide.slug}`} className={GUIDE_LINK}>
                         {GUIDE_MARK.guide} {guide.title}
                       </Link>
                     </li>
                   )}
                   {related.map((a) => (
                     <li key={a.slug}>
-                      <Link href={`/guides/${a.slug}`} className="text-accent hover:underline">
+                      <Link href={`/guides/${a.slug}`} className={GUIDE_LINK}>
                         {GUIDE_MARK[a.kind]} {a.title}
                       </Link>
                     </li>
@@ -204,10 +206,10 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
             {more.length > 0 && (
               <>
                 <p className={`${own ? 'mt-4 ' : ''}mb-2 text-sm font-semibold text-fg`}>More guides</p>
-                <ul className="space-y-1 text-sm">
+                <ul className="text-sm">
                   {more.map((g) => (
                     <li key={g.slug}>
-                      <Link href={`/guides/${g.slug}`} className="text-accent hover:underline">
+                      <Link href={`/guides/${g.slug}`} className={GUIDE_LINK}>
                         {GUIDE_MARK[g.kind]} {g.title}
                       </Link>
                     </li>

@@ -124,7 +124,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <ul>
             {more.map((g) => (
               <li key={g.slug}>
-                <Link href={`/guides/${g.slug}`}>{g.title}</Link>
+                {/* 목록 링크라 인라인 예외(WCAG 2.5.8)가 아니다 — 누르는 높이 44px */}
+                <Link href={`/guides/${g.slug}`} className="inline-flex min-h-11 items-center">
+                  {g.title}
+                </Link>
               </li>
             ))}
           </ul>
