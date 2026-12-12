@@ -101,16 +101,16 @@ async function audit(page: Page) {
   }, NEON_PATTERN.source)
 }
 
-/** main 안 누르는 것 중 44×44를 못 채우는 것(본문 문장 속 인라인 링크는 WCAG 2.5.8 예외) */
-async function smallTargets(page: Page) {
-  const els = page.locator('main a[href], main button, main [tabindex="0"]')
+/** main 안 누르는 것 중 44×44를 못 채우는 것(본문 문장 속 인라인 링크는 WCAG 2.5.8 예외 — exemptInline=false면 예외 없이) */
+async function smallTargets(page: Page, selector = 'main a[href], main button, main [tabindex="0"]', exemptInline = true) {
+  const els = page.locator(selector)
   const n = await els.count()
   const bad: string[] = []
   for (let i = 0; i < n; i++) {
     const el = els.nth(i)
     if (!(await el.isVisible())) continue
-    const r = await el.evaluate((node) => {
-      const inline = node.tagName === 'A' && getComputedStyle(node).display === 'inline' && /^(P|LI|SPAN|TD|FIGCAPTION)$/.test(node.parentElement?.tagName ?? '')
+    const r = await el.evaluate((node, exempt) => {
+      const inline = exempt && node.tagName === 'A' && getComputedStyle(node).display === 'inline' && /^(P|LI|SPAN|TD|FIGCAPTION)$/.test(node.parentElement?.tagName ?? '')
       if (inline || node.getAttribute('role') === 'region') return null
       node.scrollIntoView({ block: 'center' })
       const b = node.getBoundingClientRect()
@@ -121,7 +121,7 @@ async function smallTargets(page: Page) {
         return !!h && (h === node || node.contains(h))
       })
       return ok ? null : `${(node.textContent ?? node.getAttribute('aria-label') ?? '').trim().slice(0, 30)} ${Math.round(b.width)}x${Math.round(b.height)}`
-    })
+    }, exemptInline)
     if (r) bad.push(r)
   }
   return bad
@@ -167,6 +167,24 @@ for (const viewport of [
     }
   })
 }
+
+// #662: 크롬(헤더 2행 내비·푸터)과 가이드 링크 목록(게임 쪽 Go deeper·More guides, 가이드 쪽 More guides)은 목록 링크라
+// 인라인 예외 없이 44px. 게임 쪽은 2행 내비를 숨겨서(R3) 헤더는 가이드 쪽에서 본다. /pong = 자기 공략 없는 게임(More guides만).
+test.describe('garden-hub 크롬·가이드 링크 44px (#662)', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+  for (const [route, selector] of [
+    ['/guides/snake', '[data-site-nav-row] a, footer a, #more-guides ~ ul a'],
+    ['/2048', 'footer a, [data-testid="game-guides"] a'],
+    ['/pong', '[data-testid="game-guides"] a'],
+  ]) {
+    test(`garden-hub ${route}: 크롬·가이드 링크 44px`, async ({ page }) => {
+      await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+      await page.goto(route)
+      expect(await page.locator(selector).count(), route).toBeGreaterThanOrEqual(3)
+      expect(await smallTargets(page, selector, false)).toEqual([])
+    })
+  }
+})
 
 test('garden-hub /daily: 카운트다운 밤 정원 판이 하이드레이션 전에도 자리를 잡는다(CLS 0)', async ({ page }) => {
   await page.goto('/daily')

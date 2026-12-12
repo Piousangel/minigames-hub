@@ -13,34 +13,38 @@ export type ChromeLink = { href: string; label: string }
 export { TODAY_PILL, chromeFocus } from './chromeBase'
 
 
-// D12: Originals · All games (N) · Leaderboards. N은 항상 계산(D4).
-// Originals는 전용 라우트가 없어 기존 컬렉션 /collection/original-games로 보낸다(새 라우트는 만들지 않음).
+// 크롬은 색인 대상(noindex 아님)으로만 보낸다(#662). 예전 Originals(/collection/original-games)·Leaderboards·푸터의
+// Collections·카테고리 4는 noindex 쪽이라 모든 쪽의 크롤이 그리로 샜다(#661: 게임 쪽 내부 링크의 37%).
+// 그 쪽들은 그대로 있고(slug 유지) 홈 '정원 안내판'에서 계속 링크한다. 크롬에 다시 넣지 않는다 — SiteChrome.test가 막는다.
+
+// D12 3칸 그대로: Guides · All games (N) · 인기 게임 하나(홈 '인기 4' 큐레이션 1순위). N은 항상 계산(D4).
 export const HEADER_NAV: (ChromeLink & { icon: HeaderNavIcon })[] = [
-  { href: '/collection/original-games', label: 'Originals', icon: 'isle' },
+  { href: '/guides', label: 'Guides', icon: 'isle' },
   { href: `/#${ALL_GAMES_ANCHOR}`, label: `All games (${gamePages.length})`, icon: 'packet' },
-  { href: '/leaderboards', label: 'Leaderboards', icon: 'well' },
+  { href: '/solitaire', label: 'Solitaire', icon: 'well' },
 ]
 
 
-// 푸터 '정원 안내판'. 예전 헤더(Guides·About)·푸터 링크를 모두 포함한다(AdSense 필수 페이지 About·Privacy·Terms·Contact).
+// 푸터 '정원 안내판'. AdSense 필수 페이지 About·Privacy·Terms·Contact는 늘 포함한다.
 export const FOOTER_GROUPS: { id: string; title: string; links: ChromeLink[]; inline?: boolean }[] = [
   {
     id: 'play',
     title: 'Play today',
     links: [
       { href: '/daily', label: 'Daily games' },
-      { href: '/collections', label: 'Collections' },
-      { href: '/guides', label: 'Guides' },
+      { href: '/chess', label: 'Chess' },
+      { href: '/guides', label: 'All guides' },
     ],
   },
   {
-    id: 'shelves',
-    title: 'Garden shelves',
+    // 대표 가이드 4(#661 측정 대표 2 + 인기 게임 공략 2) — 모든 쪽에서 링크된다
+    id: 'guides',
+    title: 'Strategy guides',
     links: [
-      { href: '/category/puzzle', label: 'Puzzle games' },
-      { href: '/category/arcade', label: 'Arcade games' },
-      { href: '/category/classic', label: 'Classic games' },
-      { href: '/category/skill', label: 'Skill games' },
+      { href: '/guides/2048', label: '2048 strategy' },
+      { href: '/guides/connect-four-first-player-vs-our-ai', label: 'Four in a Row odds' },
+      { href: '/guides/minesweeper', label: 'Minesweeper strategy' },
+      { href: '/guides/sudoku', label: 'Sudoku techniques' },
     ],
   },
   {
