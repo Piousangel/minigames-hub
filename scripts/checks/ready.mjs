@@ -3,8 +3,9 @@
  * check:ready — AdSense 재신청 판정(D-1212-01 ③, #645) + 옛 '준비 완료' 집계(#513, D-1208-02 R1~R8). 읽기 전용: 파일·git·gh를 읽기만 하고 아무것도 바꾸지 않는다.
  * 재신청 판정 = G1~G3 + R8이 모두 READY일 때만 'READY'(REAPPLY_RULES):
  *   G1 GSC 색인 ≥ sitemap URL 50% · G2 GSC 노출 7일 연속 >0 — 오너 입력 docs/daily/seo/gsc.md에서 오늘(KST) 이전 맨 늦은 줄(#642, 7일 넘으면
- *     '오너 입력 없음(이번 주)'). 오늘 뒤 날짜 줄은 '입력 오류'로 적고 건너뛴다(뒤 입력을 가리지 않게). 고른 줄이 칸 수·색인 > sitemap·
- *     노출 < 노출>0 일수 등 입력 오류면 NOT.
+ *     '오너 입력 없음(이번 주)'). 오늘 뒤 날짜 줄이 하나라도 있으면 G1·G2 '입력 오류' NOT(건너뛰지 않는다 — 연도 오타 줄이 실제 최신
+ *     입력일 수 있어서, #652 리뷰 ②). 근거 칸에 그 줄 날짜를 적고, 오너가 날짜를 고치면 풀린다. 판정 줄이 칸 수·색인 > sitemap·
+ *     노출 < 노출>0 일수 등 입력 오류여도 NOT.
  *   G3 사람 표본 20쪽 결함 0 — 카드 #644 검수 표를 사람이 확인한 값 + 확인일(docs/adsense/owner-inputs.md), 확인일 14일 안. 비었으면 '오너 입력 없음'.
  *   R8 — 폐기는 오너 승인 대기(D-1212-01 제안)라 승인 전까지 판정에 그대로 둔다(PENDING_ROWS, 표시 '오너 승인 대기').
  * R1~R7은 계산·출력 그대로 '참고' 표로 남는다. R1~R4·R7은 보고용(DISABLED_ROWS — 판정 칸 '비활성 — D-1212-01', 계산값은 근거 앞),
@@ -23,7 +24,7 @@
  *   `--today` 형식(YYYY-MM-DD)이 틀리면 exit 2 — 날짜 계산이 NaN이 되어 기한 판정이 꺼지지 않게.
  *
  * 실행: pnpm build && pnpm check:ready [--json] [--strict] [--today=YYYY-MM-DD] [--no-gh] [--no-test]
- *   --strict: G1~G3 NOT READY면 exit 1(기본은 보고, exit 0). --no-gh: gh 조회 생략(R1 CI 연속 = NOT). --no-test: LIMITS 대조 vitest 생략(R1 = NOT).
+ *   --strict: G1~G3·R8 중 하나라도 NOT이면(NOT READY) exit 1(기본은 보고, exit 0). --no-gh: gh 조회 생략(R1 CI 연속 = NOT). --no-test: LIMITS 대조 vitest 생략(R1 = NOT).
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -493,7 +494,7 @@ export function gscRowErrors(r, today) {
 
 /**
  * G1~G3 재신청 관문(D-1212-01 ③). f.gscRows = gscRows(gsc.md) 결과(없으면 [] 또는 null), f.owner = parseOwnerInputs 결과 또는 null.
- * G1·G2: 오늘(KST) 이전 맨 늦은 줄을 쓴다. 오늘 뒤 날짜 줄은 '입력 오류'로 근거에 적고 건너뛴다. 고른 줄에 입력 오류가 있으면 NOT.
+ * G1·G2: 오늘(KST) 이전 맨 늦은 줄을 쓴다. 오늘 뒤 날짜 줄이 하나라도 있거나 그 줄에 입력 오류가 있으면 '입력 오류' NOT — 근거에 문제 줄을 적는다.
  */
 export function reapplyGates(f, today) {
   if (!isDate(today)) throw new Error(`today 형식이 YYYY-MM-DD가 아님: '${today}'`)
@@ -505,23 +506,23 @@ export function reapplyGates(f, today) {
   const errors = g ? gscRowErrors(g, today) : []
   const age = g ? daysBetween(g.date, today) : null
   const stale = g != null && age > GSC_STALE_DAYS
-  const skipped = future.length ? ` · 입력 오류(건너뜀): ${future.map((r) => `${r.date} 줄 오늘 뒤 날짜`).join(', ')}` : ''
-  const when = g ? `${stale ? `오너 입력 없음(이번 주) · 마지막 ` : ''}${g.date} 입력${skipped}` : ''
-  const none = `${future.length ? '입력 오류: 오늘 뒤 날짜 줄만 있음' : '오너 입력 없음'} — ${GSC_INPUT}에 한 줄${skipped}`
-  const bad = g && errors.length ? `입력 오류: ${errors.join(' · ')}(${g.date} 줄) — 고친 줄을 더한다${skipped}` : null
+  const when = g ? `${stale ? `오너 입력 없음(이번 주) · 마지막 ` : ''}${g.date} 입력` : ''
+  const none = `오너 입력 없음 — ${GSC_INPUT}에 한 줄`
+  const problems = [...future.map((r) => `${r.date} 줄 오늘(${today}) 뒤 날짜`), ...(errors.length ? [`${errors.join(' · ')}(${g.date} 줄)`] : [])]
+  const bad = problems.length ? `입력 오류: ${problems.join(' · ')} — ${GSC_INPUT}에서 고친다` : null
   // G1
   {
     const has = g && g.index != null && g.sitemap > 0
     const share = has ? g.index / g.sitemap : null
     const ok = has && !bad && !stale && share >= R.indexShareMin
-    const ev = !g ? none : bad ? bad : !has ? `오너 입력 없음: 색인·sitemap URL 칸(${g.date} 줄)${skipped}` : `색인 ${g.index}/${g.sitemap} sitemap URL = ${(share * 100).toFixed(1)}%/≥${R.indexShareMin * 100}% — ${when}`
+    const ev = bad ? bad : !g ? none : !has ? `오너 입력 없음: 색인·sitemap URL 칸(${g.date} 줄)` : `색인 ${g.index}/${g.sitemap} sitemap URL = ${(share * 100).toFixed(1)}%/≥${R.indexShareMin * 100}% — ${when}`
     gates.push(row('G1', `GSC 색인 ≥ sitemap URL ${R.indexShareMin * 100}%`, ok, 'MANUAL', ev))
   }
   // G2
   {
     const d = g?.impressionDays ?? null
     const ok = d != null && !bad && !stale && d >= R.impressionDays
-    const ev = !g ? none : bad ? bad : d == null ? `오너 입력 없음: 노출>0 일수 칸(${g.date} 줄)${skipped}` : `노출>0 ${d}/${R.impressionDays}일 · 노출(7일) ${g.impressions ?? '—'} — ${when}`
+    const ev = bad ? bad : !g ? none : d == null ? `오너 입력 없음: 노출>0 일수 칸(${g.date} 줄)` : `노출>0 ${d}/${R.impressionDays}일 · 노출(7일) ${g.impressions ?? '—'} — ${when}`
     gates.push(row('G2', `GSC 노출 ${R.impressionDays}일 연속 >0`, ok, 'MANUAL', ev))
   }
   // G3

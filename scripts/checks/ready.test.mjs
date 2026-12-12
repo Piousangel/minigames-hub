@@ -2,7 +2,7 @@
 // 재신청 판정 = G1~G3(D-1212-01 ③, #645) + R8(폐기 오너 승인 대기, D-1212-02) — 하나라도 모자라면 NOT READY, 오너 입력 없으면 그 관문 NOT.
 // R1~R7(#513, D-1208-02)은 계산 그대로 참고 표에 남는다. R1~R4·R7은 보고용 — 판정 칸 '비활성 — D-1212-01', 계산값은 computed.
 // 오답 검사: 비활성 줄을 일부러 깨도 READY가 그대로여야 하고(막지 않음), 계산값은 여전히 NOT이어야 한다(검사 코드가 살아 있음).
-//   G1·G2 입력 오류(오늘 뒤 날짜·칸 빠짐·색인 > sitemap·노출 모순)와 G3 확인일 기한, --today 형식 오류는 READY가 되면 안 된다.
+//   G1·G2 입력 오류(오늘 뒤 날짜 줄이 하나라도 있음·칸 빠짐·색인 > sitemap·노출 모순)와 G3 확인일 기한, --today 형식 오류는 READY가 되면 안 된다.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
@@ -269,30 +269,39 @@ describe('check:ready 판정(#513 → D-1212-01 ③ G1~G3 + R8 오너 승인 대
   // 리뷰 ②(#652) 재현 입력 — gsc.md 글 그대로 gscRows로 읽어 판정한다. 어느 줄도 READY를 만들면 안 된다.
   describe("G1·G2 '입력 오류' 줄은 READY가 되지 않는다(#652 리뷰 ②)", () => {
     const both = (f) => ['G1', 'G2'].map((id) => gate(f, id))
-    it('오답: 미래 날짜 줄(연도 오타)이 맨 늦은 줄이어도 실제 최신 줄을 가리지 않는다 — 실제 줄 기준 NOT, 미래 줄은 입력 오류로 근거에', () => {
+    // 오늘 뒤 날짜 줄이 하나라도 있으면 G1·G2 입력 오류 NOT(#652 재리뷰 ② 결정 — 건너뛰지 않는다. 연도 오타 줄이 실제 최신 입력일 수 있다).
+    it('오답: 미래 날짜 줄(연도 오타, 좋은 값) + 실제 최신 줄(나쁜 값) → G1·G2 입력 오류 NOT, 근거에 문제 줄', () => {
       const f = { ...allGood(), gscRows: gscOf('| 2027-01-15 | 80 | 152 | 30 | 7 | 1 | 연도 오타 |', '| 2026-01-19 | 10 | 152 | 0 | 0 | 0 | |') }
       for (const g of both(f)) {
         expect(g.verdict, g.id).toBe('NOT')
-        expect(g.evidence, g.id).toMatch(/2026-01-19 입력 · 입력 오류\(건너뜀\): 2027-01-15 줄 오늘 뒤 날짜$/)
+        expect(g.evidence, g.id).toBe('입력 오류: 2027-01-15 줄 오늘(2026-01-20) 뒤 날짜 — docs/daily/seo/gsc.md에서 고친다')
       }
-      expect(gate(f, 'G1').evidence).toMatch(/^색인 10\/152 sitemap URL = 6\.6%/)
+      expect(gate(f, 'G1').evidence).not.toMatch(/^색인 /)
       expect(judge(f, TODAY).ready).toBe(false)
     })
-    it('미래 날짜 줄은 건너뛰고 실제 최신 줄이 충족이면 READY(가리지도, 막지도 않음)', () => {
+    it('오답: 실제 최신 줄이 충족이어도 미래 날짜 줄(연도 오타)이 있으면 G1·G2 입력 오류 NOT — 날짜를 고치면 READY', () => {
       const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 420 | 7 | 9 | |', '| 2027-01-15 | 10 | 152 | 0 | 0 | 0 | 연도 오타 |') }
-      for (const g of both(f)) expect(g.verdict, g.id).toBe('READY')
-      expect(gate(f, 'G1').evidence).toMatch(/입력 오류\(건너뜀\): 2027-01-15 줄 오늘 뒤 날짜$/)
+      for (const g of both(f)) expect(g.verdict, g.id).toBe('NOT')
+      expect(gate(f, 'G1').evidence).toBe('입력 오류: 2027-01-15 줄 오늘(2026-01-20) 뒤 날짜 — docs/daily/seo/gsc.md에서 고친다')
+      expect(judge(f, TODAY).ready).toBe(false)
+      // 리뷰 ② 재현(today 2026-12-20): 6일 전 좋은 줄 + 2027 오타 줄(노출 0) → NOT
+      const r = { ...allGood(), gscRows: gscOf('| 2026-12-14 | 80 | 152 | 30 | 7 | 1 | |', '| 2027-12-19 | 10 | 152 | 0 | 0 | 0 | 오타 |') }
+      for (const g of both(r)) expect(g.verdict, g.id).toBe('NOT')
+      expect(judge({ ...r, owner: parseOwnerInputs(`- ${SAMPLE_KEYS.pages}: 20\n- ${SAMPLE_KEYS.defects}: 0\n- ${SAMPLE_KEYS.date}: 2026-12-19`) }, '2026-12-20').gates.slice(0, 2).map((g) => g.verdict)).toEqual(['NOT', 'NOT'])
+      // 오너가 오타 날짜를 고치면(2027 → 2026) 풀린다
+      const fixed = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 100 | 153 | 420 | 7 | 9 | |', '| 2026-01-15 | 10 | 152 | 0 | 0 | 0 | 고침 |') }
+      for (const g of both(fixed)) expect(g.verdict, g.id).toBe('READY')
     })
     it('오답: 미래 날짜 줄만 있으면 입력 오류로 NOT', () => {
       const f = { ...allGood(), gscRows: gscOf('| 2027-01-15 | 80 | 152 | 30 | 7 | 1 | |') }
-      for (const g of both(f)) expect(g.evidence, g.id).toMatch(/^입력 오류: 오늘 뒤 날짜 줄만 있음 — docs\/daily\/seo\/gsc\.md에 한 줄/)
+      for (const g of both(f)) expect(g.evidence, g.id).toMatch(/^입력 오류: 2027-01-15 줄 오늘\(2026-01-20\) 뒤 날짜 — docs\/daily\/seo\/gsc\.md에서 고친다$/)
       for (const g of both(f)) expect(g.verdict, g.id).toBe('NOT')
     })
     it('오답: 색인 > sitemap URL(400/152 = 263%) → 입력 오류로 G1·G2 NOT', () => {
       const f = { ...allGood(), gscRows: gscOf('| 2026-01-19 | 400 | 152 | 30 | 7 | 1 | |') }
       for (const g of both(f)) {
         expect(g.verdict, g.id).toBe('NOT')
-        expect(g.evidence, g.id).toBe('입력 오류: 색인 400 > sitemap URL 152(2026-01-19 줄) — 고친 줄을 더한다')
+        expect(g.evidence, g.id).toBe('입력 오류: 색인 400 > sitemap URL 152(2026-01-19 줄) — docs/daily/seo/gsc.md에서 고친다')
       }
     })
     it('오답: 칸이 빠진 줄(sitemap 칸 누락 → 80/30 = 266.7%로 읽힘) → 입력 오류로 G1·G2 NOT', () => {
