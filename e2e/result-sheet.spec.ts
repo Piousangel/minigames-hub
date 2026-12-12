@@ -188,14 +188,15 @@ test.describe('360×640', () => {
 test.describe('1440 히어로 티켓 줄', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('티켓 3장(Plop · Acorn · 세 번째), 첫 장이 노란 Play와 겹치지 않음', async ({ page }) => {
+  test('티켓 3장(Slime · Plop · Acorn — 노란 Play는 Fence Garden #643), 티켓이 노란 Play와 겹치지 않음', async ({ page }) => {
     await page.goto('/')
     const tickets = page.getByTestId('hero-tickets')
     await expect(tickets).toBeVisible()
     await expect(tickets.getByRole('link')).toHaveCount(3)
-    await expect(page.getByTestId('hero-ticket-0')).toHaveAttribute('data-slug', 'plop-landing')
-    await expect(page.getByTestId('hero-ticket-1')).toHaveAttribute('data-slug', 'acorn-hop')
-    await expect(page.getByTestId('today-play')).toHaveAttribute('href', /\/slime-slide/)
+    await expect(page.getByTestId('hero-ticket-0')).toHaveAttribute('data-slug', 'slime-slide')
+    await expect(page.getByTestId('hero-ticket-1')).toHaveAttribute('data-slug', 'plop-landing')
+    await expect(page.getByTestId('hero-ticket-2')).toHaveAttribute('data-slug', 'acorn-hop')
+    await expect(page.getByTestId('today-play')).toHaveAttribute('href', /^\/fence-garden\?ref=hero-today/)
     const [card, rail] = await Promise.all([page.getByTestId('today-card').boundingBox(), tickets.boundingBox()])
     expect(rail!.y).toBeGreaterThan(card!.y + card!.height) // 카드와 겹치지 않는다
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
