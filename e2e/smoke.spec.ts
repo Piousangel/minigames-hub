@@ -12,7 +12,7 @@ test('홈에서 게임 카드로 이동할 수 있다', async ({ page }) => {
   await expect(page.getByTestId('board')).toBeVisible()
 })
 
-test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /fence-garden 오늘의 정원(#643)', async ({ page }) => {
+test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /fence-garden 오늘의 정원(fg-daily) 도착(#643)', async ({ page }) => {
   await page.goto('/')
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toContainText('Free online mini games')
@@ -26,6 +26,14 @@ test('홈 히어로(R3): H1 키워드·마스트헤드·오늘 호 Play → /fen
   await page.getByTestId('today-play').click()
   await expect(page).toHaveURL(/\/fence-garden\?ref=hero-today&daily=1$/)
   await expect(page.getByTestId('fence-garden')).toBeVisible()
+  // #649: CTA → 오늘의 정원(fg-daily) 도착. 처음 온 사람은 시범 1/2가 먼저, Skip 한 번이면 세트 1번 판이 아니라 오늘의 정원
+  await expect(page.getByTestId('fg-demo1')).toBeVisible()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  const daily = page.getByTestId('fg-daily')
+  await expect(daily).toBeVisible()
+  await expect(daily.getByRole('heading', { name: /^Daily garden #\d+$/ })).toBeVisible()
+  await expect(daily.getByRole('img', { name: /^Daily garden #\d+ board$/ })).toBeVisible()
+  await expect(page.getByRole('img', { name: /^Fence Garden #\d+ board$/ })).toBeHidden()
 })
 
 // #643 리뷰: 1280 미만은 티켓 줄이 없다 — 정원 세 섬으로 가는 길 = 오늘 호 카드의 차례 권유 + 목차. 꽃담을 끝내면(결과 무관) 카드가 Slime → Plop → Acorn → /daily로 넘어간다.
