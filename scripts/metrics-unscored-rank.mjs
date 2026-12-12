@@ -1,7 +1,7 @@
 /**
  * 미점검 게임 14일 사람 수 순위 — 세 번째 리마스터 대상 계산 정의(#582, D-1210-01 ①, D-1209-06 ⑤).
  *
- * - 대상: docs/team/quality/ledger.md 상태 칸이 '미점검'인 slug − 큐에 있는 reversi·yahtzee
+ * - 대상: docs/team/quality/ledger.md 상태 칸이 '미점검'인 slug − 큐에 있는 yahtzee(reversi는 12-12 #481 채점으로 장부에서 빠짐)
  *   − 오리지널 plop-landing·acorn-hop(D-1203-11 ⑪ 12-17 재평가 트랙). 장부 행이 없는 slug는 대상 아님. 하드코딩 0(장부를 읽는다).
  * - 지표: view 이벤트의 distinct vid(사람), 창 = 실행 시각 − 14일, 상위 컷 없이 전부(0명 포함).
  * - 내부 점검 제외(#391·#410 규칙 그대로): blob7='internal' 행 + tag=qa vid + 게시 전 태그 vid(posted.json at)의 모든 행.
@@ -19,8 +19,8 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { INTERNAL_FILTER, MIN_SAMPLE, QA_TAG, excludeVids, postTagSplit, qaVids } from './metrics-breakdown.mjs'
 
-/** 비교 집합에서 빼는 slug(D-1210-01 ①): 큐에 있는 reversi·yahtzee, 오리지널 plop-landing·acorn-hop. */
-export const EXCLUDED_SLUGS = ['reversi', 'yahtzee', 'plop-landing', 'acorn-hop']
+/** 비교 집합에서 빼는 slug(D-1210-01 ①): 큐에 있는 yahtzee, 오리지널 plop-landing·acorn-hop. reversi는 #481 기준 채점(12-12)으로 장부 점수가 생겨 미점검 집합에서 저절로 빠진다. */
+export const EXCLUDED_SLUGS = ['yahtzee', 'plop-landing', 'acorn-hop']
 /** 장부 상태 칸의 미점검 값. */
 export const UNSCORED = '미점검'
 /** 창(일). */
