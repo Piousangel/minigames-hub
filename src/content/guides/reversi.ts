@@ -58,9 +58,9 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'Rerunning the self-play games',
+      heading: 'How the self-play games were played',
       paragraphs: [
-        `Anyone with the source can repeat this: npx tsx scripts/measure/reversi.mts replays the ${v.mixedGames} mixed-level games and the ${v.easyGames.toLocaleString('en-US')} light-level games with one fixed seed and the same move code that runs in your browser. The guide quotes the stored result of that script, which the build compares against a fresh run.`,
+        `The ${v.mixedGames} mixed-level games and the ${v.easyGames.toLocaleString('en-US')} light-level games were played from one fixed seed with the same move code that runs in your browser, so a replay gives identical games. The guide quotes the stored result of that test, which the site compares against a fresh run.`,
       ],
     },
   ],

@@ -504,7 +504,8 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       </div>
 
       {/* 시작 수 → 오늘의 꽃 수 */}
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-[22px] border-2 px-3 py-2" style={{ borderColor: INK, background: PAPER, boxShadow: `0 3px 0 ${INK}` }}>
+      {/* lg: 위 여백(틀 pt-3·이 칸 py-1.5)을 줄여 시작 문장 'Find 3 vines…'가 1366×768 첫 화면 안에 들게(#446) */}
+      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-[22px] border-2 px-3 py-2 lg:py-1.5" style={{ borderColor: INK, background: PAPER, boxShadow: `0 3px 0 ${INK}` }}>
         <div className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${ART}sprout-can.webp`} alt="" width={44} height={44} className="h-11 w-11" />
@@ -680,7 +681,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div
-      className="relative mx-auto w-full max-w-[440px] rounded-[28px] border-[3px] p-3 sm:max-w-[520px] sm:p-5"
+      className="relative mx-auto w-full max-w-[440px] rounded-[28px] border-[3px] p-3 sm:max-w-[520px] sm:p-5 lg:pt-3"
       style={{ borderColor: INK, background: BED, color: INK, boxShadow: `0 6px 0 ${INK}` }}
       data-testid="sprout-sums"
     >
@@ -1139,14 +1140,23 @@ function ResultSheet(p: {
           {daily && p.ms !== null ? ` · ${formatTime(p.ms)}` : ''}
         </p>
         <p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[13px] font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-wilts">
-          Your tries in order: <TriesLine tries={p.tries} size={20} /> <span>(🌸 vine · 🍂 miss)</span>
+          {/* 범례는 줄과 같은 그림(예전 이모지 🌸·🍂는 줄의 꽃·마른 잎과 모양이 달랐다, #446) */}
+          Your tries in order: <TriesLine tries={p.tries} size={20} />{' '}
+          <span className="inline-flex items-center gap-0.5" data-testid="sprout-legend">
+            (<FlowerIcon size={14} /> vine · <LeafIcon wilted size={14} /> miss)
+          </span>
         </p>
         {daily && (
           <dl className="mt-3 w-full">
-            <Stat label="days in a row" value={String(p.streak)} testId="sprout-result-streak" />
+            <Stat label={p.streak === 1 ? 'day in a row' : 'days in a row'} value={String(p.streak)} testId="sprout-result-streak" />
           </dl>
         )}
-        {!p.won && <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }}>The vines you missed are lettered on the bed.</p>}
+        {/* 이 시트는 폰에서 화단을 덮는다(390: 화면 약 61%) — '화단에 있다'만 말하면 지금 안 보이는 곳을 가리킨다(#446) */}
+        {!p.won && (
+          <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-missed-hint">
+            Tap ‘Back to the garden’ to see the vines you missed — they’re lettered on the bed.
+          </p>
+        )}
         <div className="mt-3 flex w-full flex-col gap-2">
           {daily && (
             <button type="button" className={BTN_MAIN} onClick={p.onShare} data-testid="sprout-share">

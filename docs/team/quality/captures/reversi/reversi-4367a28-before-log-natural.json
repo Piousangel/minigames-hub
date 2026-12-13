@@ -1,0 +1,134 @@
+[
+ {
+  "w": 390,
+  "diff": "easy",
+  "g": 1,
+  "result": "lose",
+  "D": 25,
+  "L": 39,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 390,
+  "diff": "easy",
+  "g": 2,
+  "result": "win",
+  "D": 43,
+  "L": 21,
+  "moves": 29,
+  "sec": 15,
+  "errors": 7
+ },
+ {
+  "w": 390,
+  "diff": "easy",
+  "g": 3,
+  "result": "tie",
+  "D": 32,
+  "L": 32,
+  "moves": 29,
+  "sec": 15,
+  "errors": 7
+ },
+ {
+  "w": 390,
+  "diff": "hard",
+  "g": 1,
+  "result": "lose",
+  "D": 15,
+  "L": 49,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 390,
+  "diff": "hard",
+  "g": 2,
+  "result": "lose",
+  "D": 22,
+  "L": 42,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 390,
+  "diff": "hard",
+  "g": 3,
+  "result": "lose",
+  "D": 0,
+  "L": 36,
+  "moves": 16,
+  "sec": 8,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "easy",
+  "g": 1,
+  "result": "win",
+  "D": 44,
+  "L": 20,
+  "moves": 31,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "easy",
+  "g": 2,
+  "result": "win",
+  "D": 33,
+  "L": 31,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "easy",
+  "g": 3,
+  "result": "lose",
+  "D": 12,
+  "L": 52,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "hard",
+  "g": 1,
+  "result": "lose",
+  "D": 19,
+  "L": 45,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "hard",
+  "g": 2,
+  "result": "lose",
+  "D": 16,
+  "L": 48,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ },
+ {
+  "w": 1440,
+  "diff": "hard",
+  "g": 3,
+  "result": "lose",
+  "D": 25,
+  "L": 39,
+  "moves": 30,
+  "sec": 14,
+  "errors": 7
+ }
+]

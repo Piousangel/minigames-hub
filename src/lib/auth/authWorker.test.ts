@@ -24,6 +24,7 @@ interface SqliteDb {
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: new (p: string) => SqliteDb }
 
 const ORIGIN = 'https://quickminigames.site'
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 let key: TestKey
 let attacker: TestKey
 
@@ -87,6 +88,8 @@ function setup(vars: Record<string, string> = { AUTH_ENABLED: 'true', GOOGLE_CLI
   const call = async (path: string, init: RequestInit & { cookie?: string; origin?: string | null; csrf?: string } = {}) => {
     const headers = new Headers(init.headers)
     headers.set('cf-connecting-ip', `203.0.113.${++ip % 250}`) // 요청마다 다른 IP(로그인 쿨다운을 테스트마다 피함)
+    // 사람 브라우저처럼 UA를 싣는다 — UA 없는 /api/hit 비콘은 AE에 봇 표식(blob8='bot', #642)이 붙어 칸 수가 달라진다
+    if (!headers.has('user-agent')) headers.set('user-agent', BROWSER_UA)
     if (init.cookie) headers.set('cookie', init.cookie)
     if (init.origin !== null && init.method && init.method !== 'GET') headers.set('origin', init.origin ?? ORIGIN)
     if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json')

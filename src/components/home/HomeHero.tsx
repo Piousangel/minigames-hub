@@ -5,7 +5,7 @@ import { HeroMasthead } from './HeroMasthead'
 import { TodayCard, type TodayCardGame } from './TodayCard'
 import { HeroTickets, type TicketGame } from './HeroTickets'
 import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
-import { isNew, latestSlug } from '@/lib/newGames'
+import { HERO_NEW_OVERRIDE, latestSlug } from '@/lib/newGames'
 
 /** 키아트 크기(파일 실제 픽셀). width·height 속성으로 자리를 먼저 잡아 CLS 0. */
 export const HERO_ART = {
@@ -37,11 +37,14 @@ const dailyCount = gamePages.filter((g) => gameMeta[g.slug]?.daily).length
 // registry에 없는 meta(비공개 게임)는 빼고 고른다(gameMeta 선언 순서는 유지 — 동률 규칙이 그 순서를 본다).
 const registered = new Set(gamePages.map((g) => g.slug))
 const newest = latestSlug(Object.fromEntries(Object.entries(gameMeta).filter(([slug]) => registered.has(slug))))
-const newGame: HeroNewGame | null = (() => {
-  const page = newest ? gamePages.find((g) => g.slug === newest) : undefined
-  const addedDate = newest ? gameMeta[newest]?.addedDate : undefined
+const heroGame = (slug: string | null): HeroNewGame | null => {
+  const page = slug ? gamePages.find((g) => g.slug === slug) : undefined
+  const addedDate = slug ? gameMeta[slug]?.addedDate : undefined
   return page && addedDate ? { slug: page.slug, title: page.h1, addedDate } : null
-})()
+}
+const newGame = heroGame(newest)
+// #549(D-1209-05 ⑤): 12-10~16 KST에만 이 칸을 꽃담으로 덮어쓴다. 고르기는 HeroNewLink가 빌드 시각·클라이언트 시계로 한다(12-17 자동 복귀).
+const overrideGame = heroGame(HERO_NEW_OVERRIDE.slug)
 
 export function HomeHero() {
   const games: TodayCardGame[] = GARDEN_SLUGS.map((slug) => ({
@@ -52,7 +55,7 @@ export function HomeHero() {
     <section className="home-hero" data-testid="home-hero" aria-labelledby="home-h1">
       <div className="home-hero__inner">
         <div className="home-hero__copy font-ui">
-          <HeroMasthead>{newGame && <HeroNewLink game={newGame} freshAtBuild={isNew(newGame.addedDate, Date.now())} />}</HeroMasthead>
+          <HeroMasthead>{newGame && <HeroNewLink latest={newGame} override={overrideGame} builtAt={Date.now()} />}</HeroMasthead>
           <h1 id="home-h1" className="mt-4 text-garden-ink lg:mt-7">
             <span className="block text-[18px] leading-6 font-semibold text-garden-ink-deep">Free online mini games</span>{' '}
             <span className="font-display mt-1 block text-[36px] leading-10 font-semibold tracking-[-0.02em] lg:mt-2 lg:text-[56px] lg:leading-[60px] lg:tracking-[-0.025em]">

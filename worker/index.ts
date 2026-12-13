@@ -28,7 +28,7 @@ import { isValidGameSlug } from '../src/lib/slug'
 import { RATE_LIMIT_PRUNE_BATCH, rateLimitPruneCutoff, shouldPruneRateLimits } from '../src/lib/rateLimitPrune'
 import { buildPopularSql, createTtlCache, parsePopularRows, type PopularResponse } from '../src/lib/popular'
 import { SUBMIT_MAX_BYTES, dayAcceptable, planForSubmit, verifyDay } from '../src/lib/games/slime/verify'
-import { isSameSite, readVisitors, recordVisit, type VisitorsPayload } from '../src/lib/visitors'
+import { isBotUA, isSameSite, readVisitors, recordVisit, type VisitorsPayload } from '../src/lib/visitors'
 import { handleAuth, loggedInFlag, scheduledPrune } from '../src/lib/auth/handlers'
 import { createJwksCache, fetchGoogleJwks } from '../src/lib/auth/googleToken'
 
@@ -637,10 +637,13 @@ export default {
           // vid로 재방문·방문당 플레이 계산.
           // 로그인 여부(0/1)는 AUTH_ENABLED일 때만 6번째 칸에 붙인다 — 계정 id·sub는 넣지 않는다(#418, 처리방침).
           // 내부 점검이면 7번째 칸 'internal'(D-1203-12: blob7 고정, 로그인 꺼짐이면 6번째는 빈 칸). 집계는 blob7 != 'internal'.
+          // 봇·헤드리스 UA(오늘 방문자와 같은 isBotUA)면 8번째 칸 'bot'(#642, 앞 칸은 빈 칸) — '외부 사람' 집계가 그 vid를 뺀다.
           const loggedIn = loggedInFlag(env, request.headers.get('cookie'))
+          const bot = isBotUA(request.headers.get('user-agent'))
           const blobs: string[] = [event, country, ref, vid, tag]
-          if (loggedIn != null || internal) blobs.push(loggedIn ?? '')
-          if (internal) blobs.push('internal')
+          if (loggedIn != null || internal || bot) blobs.push(loggedIn ?? '')
+          if (internal || bot) blobs.push(internal ? 'internal' : '')
+          if (bot) blobs.push('bot')
           env.ANALYTICS?.writeDataPoint({ indexes: [slug], blobs, doubles: [dwell] })
         }
       } catch {

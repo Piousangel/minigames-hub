@@ -4,11 +4,17 @@
  * 꽃담 정원 — 공개 게임 /fence-garden(#289). slice-1(#281) 프로토에 12판 세트를 잇는다.
  * 흐름: 시범 1/2(뛰기) → 시범 2/2(울타리) → 'Try it' 1턴 판(HOP_PROTO_PUZZLES[0]) → 'Garden N of 12'(FENCE_SET_SEEDS 순).
  * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
- * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음.
+ * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
+ * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
+ *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { todayUTC } from '@/lib/dailyDate'
+import { siteConfig } from '@/lib/siteConfig'
+import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
+import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -48,12 +54,18 @@ const DOT_HIT_PX = 22
 const BTN =
   'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[14px] border-[2.5px] border-garden-ink bg-garden-cream px-4 text-base font-black text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 const BTN_MAIN = `${BTN} bg-garden-sun`
-/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). */
-const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-410px)))]'
+/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). 432 = 머리·진행 띠(Daily 버튼 줄)·안내·Restart 높이. */
+const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-432px)))]'
+/**
+ * 판이 끝나 결과·실패 시트가 뜨는 md 이상(1366×768 등): 판 묶음과 시트를 두 칸으로 나란히(D-1202-12 ⑤ — 아래로 붙이면 판을 200px까지
+ * 줄여도 Practice가 768 아래였다). 판은 BOARD_FIT 그대로(≥280px), 바깥 폭은 FenceGarden이 WIDE_ROOT로 넓힌다. 폰은 시트가 아래에 떠서 그대로.
+ */
+const OVER_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:gap-x-6'
+const WIDE_ROOT = 'md:max-w-[720px]'
 const PILL =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-sm font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 
-type Screen = 'demo1' | 'demo2' | 'trial' | 'play'
+type Screen = 'demo1' | 'demo2' | 'trial' | 'play' | 'daily'
 
 const SLUG = 'fence-garden'
 
@@ -75,8 +87,46 @@ function saveProgress(storageKey: string | undefined, p: GardenProgress) {
   }
 }
 
-/** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'. */
-export type ClearInfo = { newBest: boolean; prevBest: number | null }
+function loadDaily(storageKey: string | undefined): DailyRecord | null {
+  if (!storageKey) return null
+  try {
+    return parseDailyRecord(localStorage.getItem(dailyKey(storageKey)))
+  } catch {
+    return null
+  }
+}
+
+function saveDaily(storageKey: string, rec: DailyRecord) {
+  try {
+    localStorage.setItem(dailyKey(storageKey), JSON.stringify(rec))
+  } catch {
+    // 저장 불가 — 이번 방문 안에서는 그대로
+  }
+}
+
+/**
+ * 분 단위 시계(D-1202-04 ③): 60초마다, 그리고 탭으로 돌아올 때(visibilitychange) 지금 시각을 다시 읽는다.
+ * 백그라운드 탭은 setInterval이 늦어지므로 복귀 때 다시 재야 남은 시간·'오늘'이 맞는다. 값이 바뀌면 다시 그려 todayUTC()도 새로 읽힌다.
+ */
+function useMinuteClock(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const tick = () => setNow(Date.now())
+    const id = setInterval(tick, 60_000)
+    const onVis = () => {
+      if (document.visibilityState !== 'hidden') tick()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [])
+  return now
+}
+
+/** 판을 끝냈을 때 결과 시트가 보여 줄 '이전 최고'(오늘의 정원이면 연속 일수도). */
+export type ClearInfo = { newBest: boolean; prevBest: number | null; streak?: number }
 
 export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
@@ -106,9 +156,61 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const onFailed = () => {
     if (storageKey) recordResult(SLUG, { won: false })
   }
+  const onDailyFailed = () => {
+    if (dailyDate && isDailyOpen(dailyDate)) onFailed()
+  }
   const pick = (j: number) => commit(openGarden(prog, j))
+
+  // 오늘의 정원 — storageKey가 있을 때만(비공개 /tools는 세트만)
+  const [dailyRec, setDailyRec] = useState<DailyRecord | null>(() => loadDaily(storageKey))
+  const [streak, setStreak] = useState<DailyStreak | undefined>(() => (storageKey ? loadStreak(streakKey(storageKey)) : undefined))
+  /** 연 판의 날짜 — 자정을 넘겨 끝내도 받은 날 판으로 기록한다(공용 가장자리 규칙). */
+  const [dailyDate, setDailyDate] = useState<string | null>(null)
+  const now = useMinuteClock()
+  const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
+  const doneToday = bestOn(dailyRec, today) !== null
+  const dailyOpen = isDailyOpen(today)
+  const openDaily = () => {
+    const date = todayUTC()
+    if (!isDailyOpen(date)) return // EPOCH 전 — 다른 판이 #1로 보이지 않게(#333 리뷰 ①·②)
+    setDailyDate(date)
+    setPlayOpened(true)
+    setScreen('daily')
+  }
+  const onDailySolved = (turns: number): ClearInfo => {
+    const date = dailyDate ?? todayUTC()
+    const now = todayUTC()
+    if (!isDailyOpen(date)) return { newBest: false, prevBest: null } // 열리기 전 날짜는 기록·연속·승수 0(openDaily가 막아 오지 않지만 한 번 더)
+    // 풀 때 저장소를 다시 읽는다 — 다른 탭이 그사이 더 좋은 기록·더 늦은 연속을 저장했을 수 있다(#302 선례, #333 리뷰 ②).
+    const freshRec = storageKey ? loadDaily(storageKey) : dailyRec
+    const freshStreak = storageKey ? loadStreak(streakKey(storageKey)) : streak
+    const prevBest = bestOn(freshRec, date)
+    if (storageKey) {
+      const rec = mergeDailyBest(freshRec, date, turns, now)
+      if (rec && rec !== freshRec) saveDaily(storageKey, rec)
+      setDailyRec(rec ?? freshRec)
+      const st = recordDailyStreak(freshStreak, date, now)
+      setStreak(st ?? freshStreak)
+      if (st !== freshStreak && st) {
+        setStreak(st)
+        saveStreak(streakKey(storageKey), st)
+      }
+      recordResult(SLUG, { won: true, bucket: Math.min(2, turns - dailyGarden(date).min) })
+      return { newBest: prevBest === null || turns < prevBest, prevBest, streak: currentStreak(st, now) }
+    }
+    return { newBest: prevBest === null || turns < prevBest, prevBest }
+  }
+  /** 화면별로 판이 끝났는지 — 보이는 화면이 끝났을 때만 md 이상 두 칸(OVER_GRID)으로 넓힌다(숨긴 세트 판은 무시). */
+  const [overIn, setOverIn] = useState({ play: false, daily: false })
+  const onPlayOver = useCallback((over: boolean) => setOverIn((o) => (o.play === over ? o : { ...o, play: over })), [])
+  const onDailyOver = useCallback((over: boolean) => setOverIn((o) => (o.daily === over ? o : { ...o, daily: over })), [])
+  const wide = (screen === 'play' && overIn.play) || (screen === 'daily' && overIn.daily)
+  const streakDays = storageKey ? currentStreak(streak, today) : 0
+  // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
+  const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
+  const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
   return (
-    <div className="mx-auto w-full max-w-[440px] text-garden-ink" data-testid="fence-garden">
+    <div className={`mx-auto w-full max-w-[440px] text-garden-ink ${wide ? WIDE_ROOT : ''}`} data-testid="fence-garden">
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
       {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
       {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} />}
@@ -124,8 +226,24 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
             onSolved={onSolved}
             onFailed={onFailed}
             onPick={pick}
+            extra={dailyChip}
+            onOver={onPlayOver}
           />
         </div>
+      )}
+      {screen === 'daily' && dailyDate && (
+        <GardenPlay
+          key={`daily-${dailyDate}`}
+          puzzle={dailyPuzzle(dailyDate)}
+          mode="daily"
+          no={dailyGarden(dailyDate).no}
+          daily={{ date: dailyDate, best: bestOn(dailyRec, dailyDate) }}
+          onHelp={showHelp}
+          onDone={toPlay}
+          onSolved={onDailySolved}
+          onFailed={onDailyFailed}
+          onOver={onDailyOver}
+        />
       )}
     </div>
   )
@@ -288,7 +406,7 @@ type Press =
 
 type PlayProps = {
   puzzle: HopPuzzle
-  mode: 'trial' | 'play'
+  mode: 'trial' | 'play' | 'daily'
   no?: number
   prog?: GardenProgress
   onHelp: () => void
@@ -297,9 +415,15 @@ type PlayProps = {
   onSolved?: (turns: number) => ClearInfo
   onFailed?: () => void
   onPick?: (i: number) => void
+  /** 진행 띠 오른쪽(세트 판의 'Today' 버튼). */
+  extra?: React.ReactNode
+  /** 오늘의 정원: 지금 연속 일수·오늘 최소 턴(없으면 null). */
+  daily?: { date: string; best: number | null }
+  /** 판이 끝났는지(결과·실패 시트가 떴는지)가 바뀔 때 — 바깥 폭을 두 칸으로 넓히는 데 쓴다. */
+  onOver?: (over: boolean) => void
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -320,6 +444,9 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const stuck = !won && !outOfTurns && pending === null && legalMoves(p, s).length === 0
   const lost = outOfTurns || stuck
   const over = won || lost
+  useEffect(() => {
+    onOver?.(over)
+  }, [over, onOver])
   const phase: 'hop' | 'fence' = pending === null ? 'hop' : 'fence'
   const pos = pending ?? s.pos
   const reach = useMemo(() => (phase === 'hop' && !over ? reachable(p, s) : []), [p, s, phase, over])
@@ -448,20 +575,24 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     cut: cut ?? [],
   }
 
-  const title = mode === 'trial' ? 'Try it · 1 turn' : `Garden ${no} of ${GARDEN_SET.length}`
+  const title = mode === 'trial' ? 'Try it · 1 turn' : mode === 'daily' ? `Daily garden #${no}` : `Garden ${no} of ${GARDEN_SET.length}`
   const sub = won ? 'Solved' : lost ? 'Out of turns' : GOAL_LINE
   const idx = (no ?? 1) - 1
   const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
   const canUndo = !won && (pending !== null || hist.length > 1)
-  const share = no !== undefined ? resultLine(no, used, min) : ''
+  const share = no === undefined ? '' : mode === 'daily' ? dailyShareLine(no, used, min) : resultLine(no, used, min)
+  let strip: React.ReactNode
+  if (mode === 'play' && prog) strip = <GardenStrip prog={prog} cur={idx} extra={extra} />
+  else if (mode === 'daily' && daily && onDone) strip = <DailyStrip date={daily.date} best={over ? null : daily.best} onBack={onDone} />
 
   return (
-    <section aria-label={mode === 'trial' ? title : `Fence Garden #${no}`} data-testid={mode === 'trial' ? 'fg-trial' : 'fg-play'}>
+    <section className={`scroll-mt-20 ${over ? OVER_GRID : ''}`} data-over={over ? 'true' : undefined} aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
+      <div className="min-w-0">
       <TopBar
         title={title}
         sub={sub}
-        strip={mode === 'play' && prog ? <GardenStrip prog={prog} cur={idx} /> : undefined}
+        strip={strip}
         onTitle={mode === 'play' && onPick ? () => setPicker(true) : undefined}
         right={
           <>
@@ -491,7 +622,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
       <GardenBoard
         ref={svgRef}
         view={view}
-        label={mode === 'trial' ? 'Try-it garden' : `Fence Garden #${no} board`}
+        label={mode === 'trial' ? 'Try-it garden' : mode === 'daily' ? `Daily garden #${no} board` : `Fence Garden #${no} board`}
         className={`${BOARD_FIT} touch-none select-none`}
         style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
         data-phase={over ? 'over' : phase}
@@ -511,6 +642,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
           </button>
         </div>
       )}
+      </div>
 
       {won && (
         <Sheet label="Result">
@@ -527,6 +659,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                 </button>
               </div>
             </>
+          ) : mode === 'daily' ? (
+            <DailyResult no={no ?? 1} date={daily?.date ?? ''} used={used} min={min} clear={clear} share={share} onAgain={reset} onBack={onDone} />
           ) : (
             <>
               <div className="flex items-end justify-between gap-2">
@@ -616,22 +750,164 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   )
 }
 
-/** 12판 진행 띠(턴 원과 모양을 다르게 — 짧은 막대): 깬 판 = 잎색, 지금 판 = 해바라기, 열린 판 = 크림, 잠긴 판 = 흐린 막대. */
-function GardenStrip({ prog, cur }: { prog: GardenProgress; cur: number }) {
+/**
+ * 12판 진행 띠(턴 원과 모양을 다르게 — 짧은 막대): 깬 판 = 잎색, 지금 판 = 해바라기, 열린 판 = 크림, 잠긴 판 = 흐린 막대. extra = 오른쪽 'Today'.
+ * 좁은 폰에서 Today 칩(연속·남은 시간)이 길어지면 칩은 그대로 두고 막대가 줄어든다(최소 6px — 가로 넘침 0).
+ */
+function GardenStrip({ prog, cur, extra }: { prog: GardenProgress; cur: number; extra?: React.ReactNode }) {
   const done = prog.best.filter((b) => b !== null).length
-  return (
-    <span className="mt-1.5 flex items-center gap-1" data-testid="fg-strip" aria-label={`${done} of ${GARDEN_SET.length} gardens fenced`} role="img">
+  const bars = (
+    <span className="flex min-w-0 items-center gap-1" data-testid="fg-strip" aria-label={`${done} of ${GARDEN_SET.length} gardens fenced`} role="img">
       {GARDEN_SET.map((g, j) => (
         <span
           key={g.no}
           data-garden-dot={j}
           data-state={j === cur ? 'current' : prog.best[j] !== null ? 'done' : isOpen(prog, j) ? 'open' : 'locked'}
-          className={`h-[7px] w-[18px] rounded-full ${
+          className={`h-[7px] w-[14px] min-w-[6px] shrink rounded-full min-[400px]:w-[18px] ${
             j === cur ? 'h-[9px] border-2 border-garden-ink bg-garden-sun' : prog.best[j] !== null ? 'border-2 border-garden-ink bg-garden-leaf' : isOpen(prog, j) ? 'border-2 border-garden-ink bg-garden-cream' : 'bg-garden-ink/20'
           }`}
         />
       ))}
     </span>
+  )
+  return (
+    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+      {bars}
+      {extra}
+    </div>
+  )
+}
+
+/**
+ * 오늘의 정원 버튼('Today' — 사이트 머리의 'Daily puzzles'와 이름을 나눔): 안 깼으면 해바라기 칩 + 점, 깼으면 'Today ✓ · 9h 37m'(다음 판까지).
+ * 연속이 2일 이상이면 칩 앞에 '☀3d'(D-1202-12 ⑥ — 진입 화면의 연속 한 곳, 결과 띠와 합쳐 최대 2곳).
+ */
+function TodayChip({ done, next, streak, opens, onClick }: { done: boolean; next: string; streak: number; opens?: string; onClick: () => void }) {
+  if (opens !== undefined) {
+    // EPOCH 전: 누를 수 없는 안내 칩(여는 날·남은 시간). 연속·완료 표시 없음.
+    return (
+      <button
+        type="button"
+        disabled
+        data-testid="fg-today"
+        data-open="false"
+        aria-label={`Daily garden opens ${shortDate(DAILY_EPOCH)} at 00:00 UTC${opens.startsWith('in ') ? ` — ${opens}` : ''}.`}
+        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-dashed border-garden-ink/60 bg-garden-cream px-3 text-[13px] font-extrabold tabular-nums text-garden-ink/80"
+      >
+        Opens {opens}
+      </button>
+    )
+  }
+  const showStreak = streak >= 2
+  const streakText = showStreak ? ` ${streak}-day streak${done ? '' : ' — play today to keep it'}.` : ''
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid="fg-today"
+      data-done={done ? 'true' : 'false'}
+      data-open="true"
+      aria-label={(done ? `Today’s garden solved — next garden in ${next}. Play again.` : 'Today’s garden — new.') + streakText}
+      className={`relative inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-2 border-garden-ink px-3 text-[13px] font-extrabold tabular-nums text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none ${done ? 'bg-garden-clover' : 'bg-garden-sun'}`}
+    >
+      {showStreak && (
+        <span data-testid="fg-chip-streak" className="-ml-1 rounded-full bg-garden-cream/80 px-1.5">
+          ☀{streak}d
+        </span>
+      )}
+      {done ? `Today ✓ · ${next}` : 'Today'}
+      {!done && <span aria-hidden className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-garden-ink bg-garden-coral" />}
+    </button>
+  )
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** 'YYYY-MM-DD' → 'Dec 2'. */
+function shortDate(date: string): string {
+  const m = Number(date.slice(5, 7))
+  return `${MONTHS[m - 1] ?? ''} ${Number(date.slice(8, 10))}`
+}
+
+/** 오늘의 정원 머리 띠(D-1202-04 ⑥): 'Daily · Dec 3' 리본으로 세트 판과 구분 + 세트로 돌아가기. 연속은 여기 두지 않는다(①). */
+function DailyStrip({ date, best, onBack }: { date: string; best: number | null; onBack: () => void }) {
+  return (
+    <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
+      <span className="flex min-w-0 items-center gap-2 text-[13px] font-extrabold">
+        <span
+          data-testid="fg-daily-ribbon"
+          className="shrink-0 rounded-l-md border-y-2 border-l-2 border-garden-ink bg-garden-sun py-0.5 pl-2.5 pr-4 [clip-path:polygon(0_0,100%_0,calc(100%-9px)_50%,100%_100%,0_100%)]"
+        >
+          Daily · {shortDate(date)}
+        </span>
+        {best !== null && <span className="truncate text-garden-ink-soft">best {best}</span>}
+      </span>
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex min-h-9 shrink-0 items-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-[13px] font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
+      >
+        ← 12 gardens
+      </button>
+    </div>
+  )
+}
+
+/** 오늘의 정원 결과: 턴·최소, 연속(이 띠 한 곳만), 공유 한 줄, 다음 판까지(분 시계로 실제 감소, 자정 넘으면 새 판 안내). */
+/** 공유 글 둘째 줄 — 게임 주소(기존 공유 URL 그대로, 쿼리 없음). */
+const SHARE_URL = `${siteConfig.url}/${SLUG}`
+
+function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { no: number; date: string; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const now = useMinuteClock()
+  const rolled = new Date(now).toISOString().slice(0, 10) !== date
+  const next = rolled ? 'New garden ready' : `next garden in ${nextDailyLeft(now)}`
+  const streak = clear?.streak ?? 0
+  return (
+    <>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <h3 className="text-2xl font-black">Daily #{no} fenced</h3>
+          <p className="text-sm font-bold text-garden-leaf-text">{used <= min ? 'Perfect — the fewest possible' : `Fewest is ${min} — can you match it?`}</p>
+          {clear?.prevBest != null && (
+            <p className="text-sm font-bold text-garden-ink-soft" data-testid="fg-best">
+              {clear.newBest ? `New best today · was ${clear.prevBest}` : `Today’s best: ${clear.prevBest} turns`}
+            </p>
+          )}
+        </div>
+        <p className={`text-[44px] font-black leading-none ${used <= min ? 'text-garden-leaf-text' : 'text-garden-coral'}`}>
+          {used}
+          <span className="text-lg text-garden-ink"> {used === 1 ? 'turn' : 'turns'}</span>
+        </p>
+      </div>
+      {streak > 0 && (
+        <p className="mt-2 flex items-center gap-2 rounded-xl bg-garden-sun/40 px-3 py-1.5 text-[15px] font-black" data-testid="fg-streak">
+          <span aria-hidden>☀</span>
+          {streak}-day streak
+          <span className="ml-auto text-[13px] font-bold tabular-nums text-garden-ink-soft" data-testid="fg-next">{next}</span>
+        </p>
+      )}
+      <div className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug">
+        <p data-testid="fg-share">{share}</p>
+        <p className="text-[13px] font-bold text-garden-ink-soft">{SHARE_URL.replace(/^https:\/\//, '')}</p>
+      </div>
+      <div className="flex gap-2.5">
+        <button
+          type="button"
+          className={`${BTN_MAIN} flex-[1.6] px-2`}
+          onClick={() => {
+            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(() => setCopied(true), () => setCopied(false))
+          }}
+        >
+          {copied ? 'Copied ✓' : 'Copy result'}
+        </button>
+        <button type="button" className={`${BTN} flex-1 px-2`} onClick={onBack}>
+          12 gardens
+        </button>
+      </div>
+      <button type="button" className="mt-2 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
+        Practice again (today’s best stays)
+      </button>
+    </>
   )
 }
 
@@ -683,8 +959,14 @@ function failTitle(cut: readonly number[] | null, stuck: boolean): string {
 function Sheet({ label, children }: { label: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   // md 이상은 판 아래 카드(static)라 낮은 화면에서 첫 화면 밖일 수 있다 → 열릴 때 한 번 보이게 스크롤(폰은 fixed라 그대로).
+  // 시트 쪽으로 'nearest'만 맞추면 판 머리가 반투명 사이트 머리 뒤로 들어가 비친다(D-1202-04 ⑤) → md 이상은 판 묶음(section) 위를
+  // 사이트 머리 아래(scroll-mt-20)에 맞춘다. 판 묶음과 시트는 OVER_GRID로 나란히 서 한 화면에 든다.
   useEffect(() => {
-    ref.current?.scrollIntoView?.({ block: 'nearest' })
+    const el = ref.current
+    const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 768px)').matches
+    const section = wide ? el?.closest('section') : null
+    if (section) section.scrollIntoView?.({ block: 'start' })
+    else el?.scrollIntoView?.({ block: 'nearest' })
   }, [])
   return (
     <div ref={ref} role="dialog" aria-label={label} className="fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-4 md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island">

@@ -16,7 +16,7 @@
  *
  * 순수 모듈: 난수는 주입(mulberry32), Date 없음.
  */
-import { CELL_COUNT, MAX_WILTS, VINES, evalVine, valueMap, vineShape, type Op, type SproutBoard, type Tag } from './engine'
+import { CELL_COUNT, MAX_WILTS, VINES, applyTag, evalVine, isAdjacent, solve, valueMap, vineShape, type Op, type SproutBoard, type Tag, type Vine } from './engine'
 
 export const GATE = {
   randomMax: 0.01,
@@ -121,6 +121,46 @@ export function gradeBoard(b: SproutBoard, k: number, solutions = valueMap(b.sta
     if (steps.some((x) => x < GATE.stepMin || x > GATE.stepMax)) return 'big-step'
   }
   return null
+}
+
+// -- 미래 슬롯 품질(D-1203-04 5, #411) ----------------------------------------------------
+
+/** 두 정답이 함께 쓰는 화분 수의 최댓값. 2면 하나를 찾은 뒤 다음 정답이 싸다(남은 한 칸만 바꾸면 됨). */
+export function maxSharedPots(solutions: readonly number[]): number {
+  let m = 0
+  for (let x = 0; x < solutions.length; x++)
+    for (let y = x + 1; y < solutions.length; y++)
+      m = Math.max(m, VINES[solutions[x]].filter((c) => VINES[solutions[y]].includes(c)).length)
+  return m
+}
+
+/** 손으로 그을 수 있는 순서(이웃끼리 이어진 칸 순서). 일자·꺾임 2개, 삼각 6개, 점프 덩굴은 읽기 순서와 다른 2개. */
+export function drawOrders(v: Vine): number[][] {
+  const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map((p) => p.map((j) => v[j]))
+  return perms.filter((c) => isAdjacent(c[0], c[1]) && isAdjacent(c[1], c[2]))
+}
+
+/** 그은 순서 그대로 계산한 값(엔진은 읽기 순서로 계산 — 비교용). ÷가 안 떨어지면 null. */
+export function evalInOrder(start: number, tags: readonly Tag[], cells: readonly number[]): number | null {
+  let acc: number | null = start
+  for (const k of cells) {
+    if (acc === null) return null
+    acc = applyTag(acc, tags[k])
+  }
+  return acc
+}
+
+/** 끼임 덩굴: 정답이 아닌데 그을 수 있는 순서 하나로 계산하면 목표가 되는 덩굴('맞게 계산했는데 잎이 마른다'). */
+export function pinchVines(b: SproutBoard, solutions: readonly number[] = solve(b)): number[] {
+  const want = new Set(solutions)
+  return VINES.flatMap((v, i) =>
+    !want.has(i) && drawOrders(v).some((c) => evalInOrder(b.start, b.tags, c) === b.target) ? [i] : [],
+  )
+}
+
+/** 정답인데 긋는 순서에 따라 값이 달라지는 덩굴(PR-D 계산 순서 표시의 대상 — 이 카드는 재기만 한다). */
+export function orderDependentSolutions(b: SproutBoard, solutions: readonly number[] = solve(b)): number[] {
+  return solutions.filter((i) => drawOrders(VINES[i]).some((c) => evalInOrder(b.start, b.tags, c) !== b.target))
 }
 
 const OPS: readonly Op[] = ['+', '-', 'x', '/']

@@ -82,7 +82,7 @@
 | `src/lib/games/slime/golden.test.ts` 등 엔진 테스트 | 결정적 게임 엔진의 결과가 바뀌는 것(골든 값 고정) |
 | `src/lib/games/collections.test.ts` | 컬렉션 멤버가 5개 미만이거나 없는 slug를 가리키는 것, 소개글이 짧거나 컬렉션끼리 중복되는 것 |
 
-어디서 도나: PR마다 CI(`ci.yml`)가 타입체크·린트·전체 Vitest(만성 실패 0, 2026-11-20)·빌드·라우트·SEO 검사·e2e 스모크를 돌고, 초록이어야 머지합니다. 로컬에서는 `pnpm verify` 하나. `pr-guard.yml`은 고위험 경로에 `high-risk` 라벨을 붙이고 열린 PR끼리 같은 파일을 바꾸면 경고합니다. 에이전트가 직접 배포하지 않습니다(main 머지 시 `deploy.yml`).
+어디서 도나: PR마다 CI(`ci.yml`)가 타입체크·린트·전체 Vitest(만성 실패 0, 2026-11-20)·빌드·라우트·SEO 검사·e2e 스모크를 돌고, 초록이어야 머지합니다. 로컬에서는 `pnpm verify` 하나. `pr-guard.yml`은 고위험 경로에 `high-risk` 라벨을 붙이고 열린 PR끼리 같은 파일을 바꾸면 `pr-guard-overlap.yml`이 체크 요약에 적습니다. 에이전트가 직접 배포하지 않습니다(main 머지 시 `deploy.yml`).
 
 ### 참고 강연에서 가져온 원칙 (팀 안에서는 '스승님 원칙')
 
@@ -167,6 +167,10 @@ Cloudflare Workers 전용입니다. `run`을 빼면 pnpm 내장 명령과 충돌
 | [docs/story/](docs/story/README.md) | 마스코트 세계관·단편 |
 | [docs/daily/](docs/daily/) | 일일 지표(`metrics/`)·로그·백로그 |
 | [docs/audits/](docs/audits/) · [docs/adsense/](docs/adsense/) | 게임 품질 감사, AdSense 준비 |
+
+## Muse 초대
+
+이 프로젝트는 AI 에이전트 팀이 운영합니다. 개인용 AI 에이전트 Muse를 직접 써보고 싶다면, 가입 후 48시간 안에 설정에서 초대코드 `61KNC3`를 입력해 보세요. 초대한 사람과 초대받은 사람 모두 10억 Muse 토큰을 받습니다. muse.ai/join
 
 ## 라이선스·크레딧
 

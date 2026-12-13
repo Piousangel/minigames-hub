@@ -11,7 +11,7 @@
  */
 import { dailySeed, mulberry32 } from '@/lib/games/equate/engine'
 import { VINES, isJumpVine, parseBoard, solve, type SproutBoard } from './engine'
-import { GATE, generateBoard, greedyChecks } from './generator'
+import { GATE, generateBoard, greedyChecks, maxSharedPots, pinchVines } from './generator'
 import { DAILY_POOL } from './sproutPool'
 
 export { DAILY_POOL }
@@ -88,14 +88,33 @@ export function jumpSolutions(b: SproutBoard): number {
   return solve(b).filter((v) => isJumpVine(VINES[v])).length
 }
 
-/** 슬롯 i의 판을 날짜 시드로 생성(풀 조립 스크립트·결정성 테스트가 쓴다). */
-export function generateSlot(index: number): SproutBoard | null {
+/**
+ * 미래 슬롯 교체(D-1203-04 5, #411): 이 슬롯부터 '두 정답이 함께 쓰는 화분 ≤ 1 · 끼임 덩굴 0'을 더한다.
+ * 9 = 2026-12-12(UTC) — 생성기 머지(12-10 12:30 KST 이후 = UTC 12-10) +2일. 머지가 늦어지면 머지 UTC일 +2 이상으로 올린다
+ * (열린 탭의 저장 기록이 다른 판 덩굴 번호와 섞이지 않게 — parseRecord는 판과 대조하지 않는다).
+ * 앞 슬롯(0..8 — 출시 2판 + 판정 창 12-05~11)은 바이트 불변(gate.test 지문 두 구간).
+ */
+export const REVISED_FROM = 9
+export const REVISED_SLOTS = { sharedMax: 1, pinchMax: 0 } as const
+
+export function meetsRevised(b: SproutBoard): boolean {
+  const s = solve(b)
+  return maxSharedPots(s) <= REVISED_SLOTS.sharedMax && pinchVines(b, s).length <= REVISED_SLOTS.pinchMax
+}
+
+/**
+ * 슬롯 i의 판을 날짜 시드로 생성(풀 조립 스크립트·결정성 테스트가 쓴다).
+ * 상향 조건(출시 슬롯·미래 슬롯)에 안 맞으면 같은 날짜 시드로 이어 뽑는다. `legacy`는 #411 전 규칙(재현 테스트용).
+ */
+export function generateSlot(index: number, opts: { legacy?: boolean } = {}): SproutBoard | null {
   const rng = mulberry32(dailySeed(`sprout-sums:${dateAt(index)}`))
   const k = kAt(index)
   for (;;) {
     const b = generateBoard(rng, k, { greedy: greedyBandAt(index) })
-    if (!b || index >= LAUNCH_SLOTS.count) return b
-    if (greedyChecks(solve(b)) <= LAUNCH_SLOTS.greedyMax && jumpSolutions(b) <= LAUNCH_SLOTS.jumpMax) return b
+    if (!b) return b
+    if (index < LAUNCH_SLOTS.count) {
+      if (greedyChecks(solve(b)) <= LAUNCH_SLOTS.greedyMax && jumpSolutions(b) <= LAUNCH_SLOTS.jumpMax) return b
+    } else if (index < REVISED_FROM || opts.legacy || meetsRevised(b)) return b
   }
 }
 

@@ -36,6 +36,7 @@ export function GameOverlay({
   compact = false,
   minimal = false,
   quietNext = false,
+  noBoard = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -53,6 +54,9 @@ export function GameOverlay({
   /** opt-in: 'Next: <게임>'을 버튼 대신 글 링크 크기로 — 게임 자기 주 CTA(Next level 등)보다 무겁지 않게(Unblock 손 레벨 #364).
    * 링크·href·집계(next_ovl)·testid는 그대로. 기본 false = 기존 동작 그대로. */
   quietNext?: boolean
+  /** opt-in: 주간 리더보드 제출·링크만 숨긴다(넛지·Next는 남김) — 이번 판 점수가 리더보드 점수(best:<slug>)와 다른 판
+   * (Falling Blocks Daily #422 B1: 제출 칸은 Classic 최고점을 올린다)용. 기본 false = 기존 동작 그대로. */
+  noBoard?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -156,10 +160,10 @@ export function GameOverlay({
             <span>Next: {nav.nextTitle}</span>
           </Link>
         )}
-        {!minimal && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
+        {!minimal && !noBoard && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
         {/* 리더보드 발견 유도: 페이지 하단(NextRail/GameStats/DailyDock 다음)에 묻혀 있어
             스크롤로는 잘 안 보임 — 게임오버 순간 바로 점프시켜 존재를 알린다(참여율↑). */}
-        {!minimal && hasLeaderboard(nav.slug) && (
+        {!minimal && !noBoard && hasLeaderboard(nav.slug) && (
           <a
             href="#leaderboard"
             data-testid="overlay-leaderboard"

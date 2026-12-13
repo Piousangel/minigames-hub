@@ -16,7 +16,7 @@ import {
   type Rng,
   type TetrisState,
 } from '@/lib/games/tetris/engine'
-import { DAILY_EVENTS, DAILY_LABEL, DAILY_SLUG, dailyAccess, dailyNumber, dailyRng, dailyShareText } from '@/lib/games/tetris/daily'
+import { DAILY_EVENTS, DAILY_LABEL, DAILY_SLUG, dailyAccess, dailyNumber, dailyRng, dailyShareText, dailySheetCopy } from '@/lib/games/tetris/daily'
 import { todayUTC } from '@/lib/dailyDate'
 import { sendHit } from '@/lib/hit'
 import { DailyResultSheet } from '@/components/daily/DailyResultSheet'
@@ -97,6 +97,11 @@ function previewCells(type: TetrisState['next']): number[] {
 // #422 오늘의 블록: Classic(Math.random, best:tetris)과 Daily(날짜로 정해진 조각 순서). Daily는 best:tetris를 읽지도
 // 쓰지도 않고 새 저장 키도 없다 — 끝나면 공용 garden:done:<UTC>:tetris(recordDoneInBrowser)만 남긴다.
 type Mode = 'classic' | 'daily'
+
+// 판 폭: 키 작은 폰(360×740)에서 조작 버튼까지 첫 화면에 들게 높이로도 줄인다(판 높이 ≈ 폭×2). 180px 아래로는 줄이지 않는다.
+const BOARD_W = 'min(60vw, 260px, max(180px, calc(50svh - 166px)))'
+/** Daily 결과 덮개 자리 폭 = 판(테두리 포함) + gap-3(12px) + 사이드바 w-20(80px) (#422 B1). */
+const DAILY_SEAT_W = `calc(${BOARD_W} + 92px)`
 
 /**
  * internal: /tools/tetris-daily 내부 미리보기만 true — 날짜와 무관하게 Daily 체험 판으로 열고, Classic으로 바꿔도
@@ -453,8 +458,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
         {/* 보드 */}
         <div
           className="tetris-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-2 shadow-garden-island"
-          // 키 작은 폰(360×740)에서 조작 버튼까지 첫 화면에 들게 높이로도 줄인다(판 높이 ≈ 폭×2). 180px 아래로는 줄이지 않는다.
-          style={{ width: 'min(60vw, 260px, max(180px, calc(50svh - 166px)))' }}
+          style={{ width: BOARD_W }}
           data-testid="tetris-board"
         >
           <div className="relative">
@@ -520,21 +524,26 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
             />
           )}
           {/* 결과 시트 자리: 판 위쪽 40%는 비워 마지막으로 꼭대기까지 쌓인 모습이 보이게 한다(#253).
-              시트가 자리보다 크면 GameOverlay가 자리 최소 높이를 늘려 아래(조작 버튼 쪽)로 뻗는다. */}
+              시트가 자리보다 크면 GameOverlay가 자리 최소 높이를 늘려 아래(조작 버튼 쪽)로 뻗는다.
+              Daily(#422 B1 덮개 관문, D-1209-06 ②(b)): 덮개가 Daily Three 넛지·Next·리더보드 줄까지 길어 판 폭(약 200px)에선
+              조작 버튼 줄을 덮었다(360 209px·1366 161px). 자리를 판 + 사이드바 폭·판 전체 높이로 넓혀 상자가 판 안에 든다. */}
           {state.over && (
-            <div className="absolute inset-x-0 bottom-0 top-[40%]" data-testid="tetris-result-seat">
+            <div
+              className={isDaily ? 'absolute -top-[3px] -bottom-[3px] -left-[3px]' : 'absolute inset-x-0 bottom-0 top-[40%]'}
+              style={isDaily ? { width: DAILY_SEAT_W } : undefined}
+              data-testid="tetris-result-seat"
+            >
               <GameOverlay
                 show={state.over}
                 variant={isDaily ? 'win' : newBest ? 'win' : 'lose'}
                 title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : newBest ? 'New best!' : 'Game over'}
                 testId="game-over"
                 compact
+                noBoard={isDaily}
               >
                 {isDaily ? (
                   <>
-                    <p className="text-fg-muted">
-                      {state.lines} {state.lines === 1 ? 'line' : 'lines'} · {state.score} pts
-                    </p>
+                    {/* 줄 수는 아래 꽃밭 줄, 점수는 헤더 Score가 맡는다(#422 B1 덮개 관문 — 예전 'n lines · n pts' 줄 중복 제거) */}
                     <TetrisHarvest lines={state.lines} longest={bloom.longest} />
                     {/* 판 폭(218~234px)에 한 줄 2개·44px — Classic 전환은 헤더 Daily 칩이 맡는다(리뷰 ② 지적 1·2: 3줄로 쌓여 덮개가 길어짐) */}
                     <div className="flex flex-nowrap items-center justify-center gap-2">
@@ -608,6 +617,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
           gameTitle="Falling Blocks"
           result={daily}
           shareText={dailyShareText(dailyDateRef.current, state.lines, state.score, daily.streak)}
+          own={dailySheetCopy(dailyDateRef.current, state.lines, bloom.longest)}
         />
       )}
     </GameShell>

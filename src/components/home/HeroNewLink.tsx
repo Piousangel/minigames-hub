@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { sendHit } from '@/lib/hit'
-import { isNew } from '@/lib/newGames'
+import { heroNewInWindow, isNew } from '@/lib/newGames'
 
 export type HeroNewGame = { slug: string; title: string; addedDate: string }
 
@@ -13,10 +13,14 @@ export type HeroNewGame = { slug: string; title: string; addedDate: string }
  * 390 첫 화면에서 새 게임이 보이는 유일한 자리라(히어로가 첫 화면을 다 채운다) 높이 0 추가(마스트헤드 줄 안).
  * 표시: NEW 창(21일) 안이면 'New', 지나면 'Latest'. 정적 HTML은 빌드 시각 기준, 마운트 뒤 클라이언트 시계로 다시 판정
  * (빌드 날짜가 굳지 않게 — HeroMasthead와 같은 이유). 두 낱말 폭이 비슷해 바뀌어도 줄이 밀리지 않는다.
+ * 기간 한정 덮어쓰기(#549, D-1209-05 ⑤): `override`(꽃담)는 12-10~16 KST에만 `latest` 대신 보인다. 같은 이유로 빌드 시각으로 그리고
+ * 마운트 뒤 클라이언트 시계로 다시 골라, 12-17 00:00 KST에 재배포·되돌림 커밋 없이 latest로 돌아간다.
  */
-export function HeroNewLink({ game, freshAtBuild }: { game: HeroNewGame; freshAtBuild: boolean }) {
-  const [fresh, setFresh] = useState(freshAtBuild)
-  useEffect(() => setFresh(isNew(game.addedDate, Date.now())), [game.addedDate])
+export function HeroNewLink({ latest, override, builtAt }: { latest: HeroNewGame; override?: HeroNewGame | null; builtAt: number }) {
+  const [now, setNow] = useState(builtAt)
+  useEffect(() => setNow(Date.now()), [])
+  const game = override && heroNewInWindow(now) ? override : latest
+  const fresh = isNew(game.addedDate, now)
   return (
     <Link
       href={`/${game.slug}?ref=hero-new`}

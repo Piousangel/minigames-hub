@@ -14,12 +14,13 @@
 //   { "channel": "reddit", "subreddit": "battleship", "title": "...", "text": "...", "url": "https://..." }
 // ] }
 //
-// 안전장치: 오늘·어제 날짜 파일만, 채널당 하루 1건(오너 승인 사유 `ownerApprovedExtra`가 있는 항목만 예외), 같은 채널·같은 URL은 14일 안에 다시 안 올림, 이미 posted 된 항목은 다시 안 올림,
+// 안전장치: 오늘·어제 날짜 파일만, 채널당 하루 1건(오너 승인 사유 `ownerApprovedExtra`가 있는 항목만 예외), 같은 채널·같은 경로(?ref= 등 쿼리 제외)는 14일 안에 다시 안 올림, 이미 posted 된 항목은 다시 안 올림,
 // url이 있으면 200이 될 때까지(배포 완료) 기다린 뒤 게시. 자격증명 없는 채널은 skipped로 기록.
 // 결과는 docs/marketing/posted.json(원장)에 남는다. DRY_RUN=1 이면 게시하지 않고 출력만.
 import { createHmac, randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isRecentDuplicate } from './post-social-dedupe.mjs'
 
 const QUEUE_DIR = 'docs/marketing/queue'
 const LEDGER = 'docs/marketing/posted.json'
@@ -30,7 +31,6 @@ const kstDate = (offsetDays = 0) =>
   new Date(Date.now() + 9 * 3600e3 - offsetDays * 86400e3).toISOString().slice(0, 10)
 
 const LIMITS = { bluesky: 300, x: 280, reddit: 40000, threads: 500 }
-const DEDUPE_DAYS = 14
 
 // 유입 측정용: 게시 링크에 ?ref=<채널> 을 붙인다(사이트가 ref 태그를 AE에 기록 → 지표 파일에서 채널별 유입 확인).
 function tagUrl(url, channel) {
@@ -351,11 +351,8 @@ for (const f of files.sort().reverse()) {
     const plainUrl = p.url
     p.url = tagUrl(p.url, p.channel)
     const entry = { id, date: kstDate(), channel: p.channel, at: new Date().toISOString(), url: plainUrl }
-    const recentDup =
-      plainUrl &&
-      ledger.some(
-        (e) => e.status === 'posted' && e.channel === p.channel && e.url === plainUrl && Date.now() - Date.parse(e.at) < DEDUPE_DAYS * 86400e3,
-      )
+    // 같은 채널·같은 경로(origin+pathname, ?ref= 제외) 14일 — 태그만 바꾼 재게시도 막는다(#345)
+    const recentDup = isRecentDuplicate(ledger, { channel: p.channel, url: plainUrl }, Date.now())
     if (!a) entry.status = 'skipped-unknown-channel'
     else if (recentDup) entry.status = 'skipped-recent-duplicate'
     // 채널당 하루 1건 제한은 오너가 명시적으로 승인한 항목만 넘을 수 있다(ownerApprovedExtra에 승인 사유 문자열이 있어야 함). 마케터가 임의로 쓰지 않는다.

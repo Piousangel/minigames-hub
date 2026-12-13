@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * check:live — 라이브 quickminigames.site 매일 점검(#491, D-1206-01 ⑧). `.github/workflows/check-live.yml`이 하루 1회(+백업 cron) 부른다.
+ * check:live — 라이브 quickminigames.site 매일 점검(#491, D-1206-01 ⑧). `.github/workflows/check-live.yml`이 하루 1회 부른다(D-1212-01 — 연속일은 보고용).
  * 빌드가 아니라 '지금 크롤러가 받는 HTML'을 sitemap 전 URL에서 본다. 샌드랩 check:live(scripts/check-live.mjs)의 요청 규칙을 따른다.
  *
- * 관문(하나라도 걸리면 exit 1 → 워크플로 실패 = 그 KST 날짜는 연속에서 빠진다)
+ * 관문(하나라도 걸리면 exit 1 → 워크플로 실패. 연속일은 check:ready R2 참고 — 비활성·보고용, D-1212-01)
  *  - robots.txt 200 · `User-agent: *` 그룹이 `Disallow: /`(전체 차단) 아님 · `Allow: /` 있음
  *  - ads.txt 200 · `google.com, pub-<siteConfig adsenseClientId의 pub>, DIRECT` 줄 있음
  *  - sitemap.xml(index) → 하위 sitemap 전부 200 · URL ≥1 · URL마다 lastmod(형식·미래·개설 전 — sitemap.mjs lastmodError)

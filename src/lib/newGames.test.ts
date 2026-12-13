@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { isNew, latestSlug, latestSlugs, NEW_WINDOW_DAYS } from './newGames'
+import { heroNewSlug, isNew, latestSlug, latestSlugs, NEW_WINDOW_DAYS } from './newGames'
+import { gameMeta } from './games/gameMeta'
 
 const now = Date.parse('2026-07-20T12:00:00Z')
 
@@ -52,5 +53,39 @@ describe('latestSlugs', () => {
     expect(l.length).toBeGreaterThan(0)
     expect(l.length).toBeLessThanOrEqual(3)
     expect(new Set(l).size).toBe(l.length)
+  })
+})
+
+// #549(D-1209-05 ⑤): 홈 히어로 New 칸은 12-10 00:00 ~ 12-16 23:59 KST에만 꽃담, 12-17 00:00 KST에 latestSlug로 자동 복귀.
+describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
+  const kst = (s: string) => Date.parse(`${s}+09:00`)
+  const latest = latestSlug(gameMeta)
+
+  it('전제: 기간 밖 기존 규칙은 Sprout Sums(12-03)를 고른다 — 꽃담(12-01)이 아니다', () => {
+    expect(latest).toBe('sprout-sums')
+    expect(gameMeta['fence-garden']?.addedDate).toBe('2026-12-01') // addedDate는 바꾸지 않는다
+  })
+  it('12-09 23:59 KST(기간 직전) = 기존 latestSlug', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:00'))).toBe(latest)
+    expect(heroNewSlug(gameMeta, kst('2026-12-09T23:59:59.999'))).toBe('sprout-sums')
+  })
+  it('12-10 00:00 KST(기간 첫 순간) = fence-garden', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-10T00:00:00'))).toBe('fence-garden')
+  })
+  it('12-16 23:59 KST(기간 마지막) = fence-garden', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-16T23:59:00'))).toBe('fence-garden')
+    expect(heroNewSlug(gameMeta, kst('2026-12-16T23:59:59.999'))).toBe('fence-garden')
+  })
+  it('12-17 00:00 KST(기간 끝) = 기존 latestSlug로 자동 복귀', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe(latest)
+    expect(heroNewSlug(gameMeta, kst('2026-12-17T00:00:00'))).toBe('sprout-sums')
+  })
+  it('꽃담 addedDate 주(12-01·12-02 KST)는 기간 밖 = Sprout Sums — 기간 상수가 addedDate 쪽으로 어긋나면 여기서 잡힌다', () => {
+    expect(heroNewSlug(gameMeta, kst('2026-12-01T12:00:00'))).toBe('sprout-sums')
+    expect(heroNewSlug(gameMeta, kst('2026-12-02T23:59:00'))).toBe('sprout-sums')
+  })
+  it('기간 안이어도 meta에 꽃담이 없으면(비공개) 기존 규칙', () => {
+    const meta = Object.fromEntries(Object.entries(gameMeta).filter(([s]) => s !== 'fence-garden'))
+    expect(heroNewSlug(meta, kst('2026-12-12T12:00:00'))).toBe(latestSlug(meta))
   })
 })

@@ -289,4 +289,40 @@ describe('SproutSums 화면', () => {
     expect(keys).toEqual([])
     expect(hits).toEqual([])
   })
+
+  // #446(D-1203-16): 결과 시트 '1 days in a row' 복수형, 실패 시트가 화단을 덮는데 '화단에 글자가 있다'고만 안내, 시도 범례가 이모지(🌸·🍂)라 줄 아이콘과 모양이 다름.
+  const lose = (day: string) => {
+    const b = dailyBoard(day)
+    const s = solve(b)
+    const bad = VINES.map((_, i) => i).filter((i) => !s.includes(i))
+    for (const v of bad.slice(0, 3)) tap(VINES[v])
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+  }
+  const streakLabel = () => screen.getByTestId('sprout-result-streak').parentElement!.querySelector('dt')!.textContent
+  it('#446 오답 검사: 연속 1이면 "day in a row", 2면 "days in a row"', () => {
+    const r = mount()
+    lose(DATE)
+    expect(screen.getByTestId('sprout-result-streak').textContent).toBe('1')
+    expect(streakLabel()).toBe('day in a row')
+    r.unmount()
+    vi.setSystemTime(new Date('2026-12-04T03:00:00Z'))
+    mount()
+    lose('2026-12-04')
+    expect(screen.getByTestId('sprout-result-streak').textContent).toBe('2')
+    expect(streakLabel()).toBe('days in a row')
+  })
+
+  it('#446: 진 판 시트는 화단을 덮으므로 "닫으면 화단에서 본다"로 안내하고, 시도 범례는 줄과 같은 아이콘(이모지 0)', () => {
+    mount()
+    lose(DATE)
+    const sheet = screen.getByTestId('sprout-result')
+    expect(within(sheet).getByTestId('sprout-result-missed-hint').textContent).toBe('Tap ‘Back to the garden’ to see the vines you missed — they’re lettered on the bed.')
+    expect(within(sheet).getByRole('button', { name: 'Back to the garden' })).toBeInTheDocument()
+    const legend = within(sheet).getByTestId('sprout-result-wilts')
+    expect(legend.textContent).not.toMatch(/🌸|🍂/u)
+    expect(within(legend).getByTestId('sprout-legend').textContent!.replace(/\s+/g, ' ')).toBe('( vine · miss)')
+    expect(within(legend).getByTestId('sprout-legend').querySelectorAll('svg')).toHaveLength(2)
+  })
 })

@@ -88,4 +88,53 @@ test.describe('sprout-sums', () => {
       expect(live.fontFamily.toLowerCase()).not.toContain('figtree')
     })
   }
+
+  // #446(D-1203-16, 라이브 실측): 1366 시작 문장 'Find 3 vines…'가 768 경계에 걸림(아래 777), 390 실패 시트가 화면 ~61%·화단 100%를 덮는데
+  // 문구는 'lettered on the bed', 시트 '1 days in a row'. 판정은 상자 기하: 시트∩화단 > 0이면 안내가 시트를 닫는 법을 말해야 하고,
+  // 닫은 뒤 놓친 덩굴 글자(A) 배지가 화단 안에서 맨 위(elementFromPoint)로 보여야 한다.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`sprout-sums 공개 경로 ${vp.width}: 시작 문장 첫 화면 안, 실패 시트 안내 = 화단 가림과 일치, 연속 단수 (#446)`, async ({ page }) => {
+      await page.route('**/api/**', (r) => r.abort())
+      await page.clock.setFixedTime(new Date(`${DAY}T03:00:00Z`))
+      await page.setViewportSize(vp)
+      await page.goto('/sprout-sums')
+      await page.getByTestId('sprout-tutorial-skip').click()
+      const flash = page.getByTestId('sprout-flash')
+      await expect(flash).toHaveText(/^Find \d vines? that make \d+\.$/)
+      const textBottom = await flash.evaluate((el) => {
+        const r = document.createRange()
+        r.selectNodeContents(el)
+        return r.getBoundingClientRect().bottom
+      })
+      expect(textBottom).toBeLessThanOrEqual(vp.height)
+      for (const v of wrong.slice(0, 3)) {
+        for (const c of v) await down(page, c)
+        await page.waitForTimeout(1300)
+      }
+      const sheet = page.getByTestId('sprout-result')
+      await expect(sheet).toBeVisible({ timeout: 5000 })
+      const cover = await page.evaluate(() => {
+        const a = document.querySelector('[data-testid="sprout-result"] > div')!.getBoundingClientRect()
+        const b = document.querySelector('[data-testid="sprout-bed"]')!.getBoundingClientRect()
+        return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      })
+      if (vp.width === 390) expect(cover).toBeGreaterThan(0) // 전제: 폰에선 시트가 화단을 덮는다
+      if (cover > 0) await expect(sheet.getByTestId('sprout-result-missed-hint')).toContainText('Back to the garden')
+      await expect(sheet.getByTestId('sprout-result-streak')).toHaveText('1')
+      await expect(sheet.locator('dt')).toHaveText('day in a row')
+      await sheet.getByRole('button', { name: 'Back to the garden' }).click()
+      await expect(sheet).toHaveCount(0)
+      const badge = page.getByTestId('sprout-bed').locator('[data-badge]').first()
+      await expect(badge).toHaveText('A')
+      const onTop = await badge.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return !!hit?.closest('[data-testid="sprout-bed"]')
+      })
+      expect(onTop).toBe(true)
+    })
+  }
 })

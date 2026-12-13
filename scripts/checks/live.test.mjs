@@ -145,3 +145,14 @@ describe('check:live KST 연속일(D-1206-02 규칙)', () => {
     expect(liveStreak([s('2026-12-08T14:59:00Z')], '2026-12-09').pendingToday).toBe(true) // 12-08 23:59 KST
   })
 })
+
+// D-1212-01·#645: check-live는 하루 1회 스모크만 — 예약 1개, 연속일 단계 0(코드 liveStreak·--streak은 남는다). 되켜기는 오너·회의 승인 뒤(SHIFT 10장).
+describe('check-live.yml = 하루 1회 스모크(#645)', () => {
+  it('cron 1개 · live.mjs 스모크 단계 있음 · --streak 단계 0', async () => {
+    const { readFileSync } = await import('node:fs')
+    const yml = readFileSync(new URL('../../.github/workflows/check-live.yml', import.meta.url), 'utf8')
+    expect(yml.match(/^\s*- cron:/gm)).toHaveLength(1)
+    expect(yml).toMatch(/^\s+run: node scripts\/checks\/live\.mjs --summary "\$GITHUB_STEP_SUMMARY"$/m)
+    expect(yml.split('\n').filter((l) => /^\s+(- )?run:/.test(l) && l.includes('--streak'))).toEqual([])
+  })
+})

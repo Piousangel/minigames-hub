@@ -158,7 +158,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'Is the new tile always a 2?', a: 'No. After every move a new tile appears on a random empty square: a 2 nine times out of ten and a 4 the other time.' },
       { q: 'Can I keep playing after reaching 2048?', a: 'Yes. Reaching the 2048 tile wins the game, but you can continue playing to chase 4096, 8192, and a higher score.' },
-      { q: 'Is 2048 a game of luck or skill?', a: 'More skill than it looks, but the corner rule alone is not enough. Tile spawns are random; keeping your biggest tile in a corner is necessary but not sufficient. In my simulations a strict corner rule never reached 2048 in 2,000 games, while a player that also looked one spawn ahead reached it in 76% of games.' },
+      { q: 'Is 2048 a game of luck or skill?', a: 'More skill than it looks, but the corner rule alone is not enough. Tile spawns are random; keeping your biggest tile in a corner is necessary but not sufficient. In our 1,000 seeded games per rule, neither the strict corner rule nor the snake-weighted player ever reached 2048; the title tile takes checking where the next tile could land, which our strategy guide tests.' },
     ],
   },
   {
@@ -2436,7 +2436,7 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Fire in a checkerboard pattern while hunting — no ship longer than one cell can hide from it, so you cover the board in half the shots.',
       'After a hit, fire the four cells around it to find the ship’s direction, then follow that line until it sinks.',
-      'Spread your own ships out and avoid clustering them, so one lucky enemy hit does not reveal two ships.',
+      'Spacing your ships apart does not protect them: the Hard computer ignores contact, and fleets with no two ships touching fell slightly faster than random ones.',
       'Keep count of which enemy ships are still afloat — knowing a 5-length Carrier remains tells you where it can still fit.',
       'Placing ships flush against the edges makes them a little harder for a probability-based opponent to find.',
     ],
@@ -3278,6 +3278,7 @@ export const gamePages: GamePage[] = [
       'A garden is fenced when the patch Mallang is in holds every flower and no burr. The dots under the title count your turns: each garden can be done in its fewest number of turns, with two spare turns after that.',
       'Undo takes back one step at a time and Restart starts the garden over. If you run out of turns, the board shows the red path a burr still uses to reach Mallang and the red dashed side that would have closed it.',
       'Solve a garden to open the next one. Your progress and your best turn count for each garden stay in this browser, and the garden list lets you replay any garden you have opened.',
+      'Press Today, next to the garden bars, for the Daily garden: one new garden every day at midnight UTC, the same board for everyone, with two or three flowers set far apart. Solving it on consecutive days builds a day streak, and you can replay it to match the fewest turns.',
     ],
     strategy: [
       'Plan the last fence first. Find the gap that finally separates the flowers from the burrs, then work out which tile Mallang must stand on to build it and whether that tile will still be reachable.',
@@ -3291,6 +3292,7 @@ export const gamePages: GamePage[] = [
       { q: 'How many gardens are there?', a: 'There are 12 gardens, played in order from easiest to hardest. Gardens 1 to 6 can be solved in 3 turns and gardens 7 to 12 in 4 turns. Every garden allows two extra turns beyond its fewest.' },
       { q: 'Is every garden actually solvable?', a: 'Yes. Every garden was checked by a solver that tries every possible sequence of hops and fences, and the fewest number of turns shown in the game is the number that solver found.' },
       { q: 'Is my progress saved?', a: 'Yes, in your browser only. The next garden you have opened and your best turn count for each garden are kept on this device, with no account needed. Clearing your browser data resets them.' },
+      { q: 'Is there a daily Fence Garden puzzle?', a: 'Yes. Every day there is one Daily garden — the same board for everyone, picked by date from 364 solver-checked gardens. Solve it on consecutive days to build a streak; it changes at midnight UTC.' },
       { q: 'How is it different from other enclosure puzzles?', a: 'In most fence puzzles you can place a wall anywhere. Here a fence can only go right beside Mallang, and it also blocks Mallang’s own hops, so the answer is an order of moves, not just a set of walls.' },
     ],
   },
