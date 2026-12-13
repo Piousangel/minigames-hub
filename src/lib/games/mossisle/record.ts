@@ -25,7 +25,7 @@ export interface RecordStore {
   put(record: DayRecord): void
 }
 
-/** 메모리 저장소(PR-A2 /tools 전용 — 저장 키·localStorage 0). */
+/** 메모리 저장소(PR-A2 /tools 전용 — 저장 키·브라우저 저장 0). */
 export function memoryRecords(): RecordStore {
   const m = new Map<string, DayRecord>()
   return {
