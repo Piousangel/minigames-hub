@@ -13,7 +13,7 @@ export default function MossIsleToolPage() {
   return (
     <main data-game-page className="min-h-[100svh] bg-[var(--garden-paper)] px-3 pb-8 pt-2">
       <h1 className="sr-only">Moss Isle (private prototype)</h1>
-      <p className="mb-1 text-center text-[11px] text-[var(--garden-ink-soft)]">비공개 시험판(#680 PR-A) · 기록은 저장·전송되지 않아요 · ?day=YYYY-MM-DD</p>
+      <p className="mb-1 text-center text-[11px] text-[var(--garden-ink-soft)]">비공개 시험판(#680 PR-A2) · 기록은 이 탭 메모리에만(저장·전송 0) · ?day=YYYY-MM-DD</p>
       <Suspense fallback={<div className="mx-auto aspect-square w-full max-w-[560px]" aria-hidden />}>
         <MossIsleTool />
       </Suspense>
