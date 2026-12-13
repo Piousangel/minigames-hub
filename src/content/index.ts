@@ -51,7 +51,7 @@ export const GUIDES: GameGuide[] = [
   guideBattleship,
   guideFenceGarden,
   guideSproutSums,
-  guideSunflowerDrop, // #655 공개 draft — 공개 전엔 머지하지 않는다
+  guideSunflowerDrop, // #655 Sunflower Drop 공략(12-14 공개)
   // #494(D-1208-02 R3): 트래픽 상위 20 중 공략 없는 게임, 수치는 측정 스냅숏에서만
   guideSlimeSlide,
   guideReversi,

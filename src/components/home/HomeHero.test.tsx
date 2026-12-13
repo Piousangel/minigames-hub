@@ -8,12 +8,13 @@ vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { latestSlug, NEW_WINDOW_DAYS } from '@/lib/newGames'
+import { isNew, latestSlug, NEW_WINDOW_DAYS, newSlugs } from '@/lib/newGames'
 import { GARDEN_DONE_EVENT, doneKey } from '@/lib/daily/result'
 import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { HomeHero } from './HomeHero'
 import { HeroNewLink, type HeroNewGame } from './HeroNewLink'
 import { SiteHeader } from '@/components/site-chrome/SiteHeader'
+import { NewBadge } from '@/components/NewBadge'
 
 // 시계를 2026-11-19 12:00 UTC로 고정(호수 No.125). toFake는 Date만 — 타이머는 진짜로 둔다.
 const NOW = new Date('2026-11-19T12:00:00Z')
@@ -351,12 +352,25 @@ describe('헤더 오늘 pill(R3 진행 상태)', () => {
   })
 })
 
-// #655(D-1212-03): 공개 뒤 홈 노출 = New 칸 1개(기간 한정 — 21일 NEW 창이 지나면 'Latest', 꽃담 덮어쓰기 기간 12-10~16 KST와 겹치지 않는 공개일).
+// #655(D-1212-03): 공개 뒤 홈 노출 = New 칸 1개(기간 한정 — 21일 NEW 창이 지나면 'Latest') + NEW 뱃지·GameNav 새 게임 우선.
+// 시계는 addedDate가 아니라 실제 공개일에 고정한다 — addedDate가 자리표시(12-17)로 남으면 공개 당일 NEW가 안 붙는 걸 잡는다(리뷰 #665 ①).
+// 공개일 12-14는 꽃담 덮어쓰기 기간(#549, 12-10~16 KST) 안이라 이 PR만으로는 New 칸이 꽃담이고, #649(덮어쓰기를 히어로에 안 넘김) 머지 뒤
+// sunflower-drop이 된다. 그래서 New 칸은 두 경우 모두 참인 12-17 00:00 KST(덮어쓰기 끝)에 본다.
 // 오늘 카드(정원 3종)·티켓과 같은 게임 중복 0 — 같은 게임이 첫 화면 두 칸을 차지하면 New 칸이 신작 노출 칸 구실을 못 한다.
 describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
-  it('공개일(addedDate) 정오 UTC: New 칸 = sunflower-drop · 라벨 New, 오늘 카드·티켓은 sunflower-drop이 아니다', () => {
-    const added = gameMeta['sunflower-drop']!.addedDate!
-    vi.setSystemTime(new Date(`${added}T12:00:00Z`))
+  const RELEASE_MORNING = new Date('2026-12-14T09:00:00+09:00') // 공개 머지 예정(12-14 KST 오전)
+  const OVERRIDE_END = new Date('2026-12-17T00:00:00+09:00') // #549 꽃담 덮어쓰기가 끝나는 첫 순간
+
+  it('공개 당일 12-14 09:00 KST: sunflower-drop에 NEW 뱃지, 새 게임 목록(newSlugs → GameNav 우선) 맨 앞', () => {
+    vi.setSystemTime(RELEASE_MORNING)
+    expect(isNew(gameMeta['sunflower-drop']!.addedDate, RELEASE_MORNING.getTime())).toBe(true)
+    expect(newSlugs(RELEASE_MORNING.getTime())[0]).toBe('sunflower-drop')
+    render(<NewBadge slug="sunflower-drop" variant="garden" />)
+    expect(screen.getByTestId('new-badge')).toHaveTextContent('New')
+  })
+
+  it('12-17 00:00 KST(덮어쓰기 끝, 공개 3일째): New 칸 = sunflower-drop · 라벨 New, 오늘 카드·티켓은 sunflower-drop이 아니다', () => {
+    vi.setSystemTime(OVERRIDE_END)
     render(<HomeHero />)
     expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'sunflower-drop')
     expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/sunflower-drop?ref=hero-new')

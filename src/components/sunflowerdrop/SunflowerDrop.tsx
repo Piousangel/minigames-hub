@@ -42,6 +42,9 @@ const STEP_MS = 300
 const PREVIEW_TICKS = 14
 const GHOSTS = 3
 const KEY_AIM: Shot = { a: 80, p: 9 }
+// 터치 끌기: 손가락이 화면 맨 끝 몇 px까지는 잘 안 닿으니 그만큼 덜 끌어도 세기 15. 1세기 하한은 아주 좁은 자리에서 손떨림이 세기를 흔들지 않게.
+const PULL_EDGE_PX = 8
+const MIN_UNIT_PX = 2
 
 
 type Anim = { r: ShotResult; t0: number; flightMs: number }
@@ -116,7 +119,7 @@ export function SunflowerDrop() {
   const [aim, setAim] = useState<Shot | null>(null)
   const [ghosts, setGhosts] = useState<Pt[][]>([])
   const mark = useRef<AttemptMark>(FRESH)
-  const drag = useRef<{ x: number; y: number; id: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; id: number; unit: number } | null>(null)
   // 마지막 키보드 조준 — 점프·blur 뒤에도 남아 '각도 1~2°만 고쳐 다시'가 키보드로도 된다(리뷰 #665 ④)
   const keyAim = useRef<Shot>(KEY_AIM)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -170,10 +173,18 @@ export function SunflowerDrop() {
     [anim, game, reducedRef],
   )
 
-  // 1세기 = 칸 크기 비례(26px 칸에서 10px) — 시제품과 같은 손맛.
-  const unit = () => {
+  // 1세기 = 칸 크기 비례(26px 칸에서 10px) — 시제품과 같은 손맛. 끌기마다 누를 때 한 번 정해 끝까지 쓴다(미리보기 = 실제 점프).
+  // 터치·펜은 화면 끝 밖으로 못 나가는데 띠가 첫 화면 맨 아래에 있어, 가운데를 누르면 아래로 46~109px밖에 못 당겼다(최대 세기 7~12, 리뷰 #665 ②).
+  // 그래서 누른 곳에서 화면 아래 끝까지 남은 거리가 세기 15에 닿도록 1세기를 줄인다(자리가 넉넉하면 원래 값 그대로). 마우스는 창 밖까지 끌리니 원래 값.
+  // 바꾸는 건 끌기 거리 → 세기 환산뿐 — 같은 각도·세기는 엔진에서 늘 같은 결과다.
+  const unitFor = (e: React.PointerEvent) => {
     const w = svgRef.current?.getBoundingClientRect().width ?? 390
-    return (10 * (w / W)) / 26
+    const base = (10 * (w / W)) / 26
+    if (e.pointerType === 'mouse') return base
+    const vv = window.visualViewport // 핀치 확대·주소창이 있어도 '보이는' 아래 끝
+    const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight
+    const room = bottom - e.clientY - PULL_EDGE_PX
+    return Math.min(base, Math.max(MIN_UNIT_PX, room / P_MAX))
   }
   useEffect(() => {
     const el = padRef.current
@@ -191,19 +202,19 @@ export function SunflowerDrop() {
     // 끄는 중에 다른 손가락·포인터가 눌려도 첫 끌기를 가로채지 않는다
     if (!ready || drag.current) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, unit: unitFor(e) }
     setAim(null)
   }
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
-    setAim(shotFromDrag(e.clientX - d.x, e.clientY - d.y, unit()))
+    setAim(shotFromDrag(e.clientX - d.x, e.clientY - d.y, d.unit))
   }
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
-    const s = shotFromDrag(e.clientX - d.x, e.clientY - d.y, unit())
+    const s = shotFromDrag(e.clientX - d.x, e.clientY - d.y, d.unit)
     setAim(null)
     if (s) jump(s)
   }
@@ -354,13 +365,14 @@ export function SunflowerDrop() {
         aria-label="Pull pad. Drag back and let go to jump. Keyboard: arrow keys aim, Enter jumps."
         aria-describedby="drop-status"
         data-testid="drop-pad"
-        className="mt-2 flex h-24 touch-none items-center justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-28"
+        className="mt-2 flex h-24 touch-none items-center justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-20"
       >
         <p id="drop-status" aria-live="polite" data-testid="drop-status">
           {status}
         </p>
       </div>
-      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-center gap-2 text-sm">
+      {/* 핀·시듦 뒤 버튼이 1366×768 첫 화면 안에 들도록 lg 띠는 h-20, 버튼 줄 간격 lg:mt-1(리뷰 #665 ② 비차단 1 — 전엔 757~801로 잘림) */}
+      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-center gap-2 text-sm lg:mt-1">
         {done && (
           <button type="button" className="min-h-11 rounded-md border-2 border-border bg-surface px-4 font-semibold" onClick={() => reset(bi)}>
             Try again

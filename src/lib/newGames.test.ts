@@ -61,7 +61,7 @@ describe('heroNewSlug — 꽃담 기간 한정(KST 12-10~16)', () => {
   const kst = (s: string) => Date.parse(`${s}+09:00`)
   const latest = latestSlug(gameMeta)
 
-  // #655: Sunflower Drop(addedDate = 공개일 자리표시 12-17)이 들어와 기간 밖 기존 규칙의 결과가 Sprout Sums → Sunflower Drop.
+  // #655: Sunflower Drop(addedDate = 실제 공개일 12-14)이 들어와 기간 밖 기존 규칙의 결과가 Sprout Sums → Sunflower Drop.
   it('전제: 기간 밖 기존 규칙은 addedDate가 가장 늦은 Sunflower Drop을 고른다 — 꽃담(12-01)이 아니다', () => {
     expect(latest).toBe('sunflower-drop')
     expect(latest).not.toBe('fence-garden')
