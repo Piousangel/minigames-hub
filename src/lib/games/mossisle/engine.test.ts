@@ -11,6 +11,7 @@ import {
   dailyQueue,
   DAILY_LEN,
   isBusy,
+  isOutside,
   MAX_BODIES,
   MAX_STEPS_PER_FRAME,
   OUT_TICKS,
@@ -19,8 +20,10 @@ import {
   R_ESCAPE,
   R_RING,
   RADII,
+  overBody,
   release,
   runAngles,
+  SETTLE_CAP,
   SIN,
   START_ANGLE,
   stateHash,
@@ -164,9 +167,14 @@ describe('Moss Isle 엔진 — 규칙', () => {
     expect(isBusy(g)).toBe(true)
     for (let t = 1; t < OUT_TICKS; t++) step(g)
     expect(g.status).toBe('play')
+    expect(g.overBy).toBeNull()
     step(g)
     expect(g.status).toBe('over')
     expect(g.overReason).toBe('ring')
+    // 끝을 만든 물체 = 고리 밖에 걸친 둘(솔방울 id 2·클로버 id 3) 중 가장 많이 넘은 클로버 — 끝 화면이 이 물체를 강조한다
+    expect(g.bodies.filter(isOutside).map((b) => b.id)).toEqual([2, 3])
+    expect(g.overBy).toBe(3)
+    expect(overBody(g)?.stage).toBe(2)
     // 같은 판이 깨어 있는(움직이는) 동안은 고리 밖이어도 카운트 0
     const w = column()
     w.asleep = false
@@ -223,11 +231,45 @@ interface Sweep {
   gaps: [number, number, number, number][]
   maxBodies: number
   full: number
+  /** 고리 끝 판 수 · 끝 원인 id가 '고리 밖 + OUT_TICKS 연속' 물체를 가리키지 않는 판 */
+  ringOvers: number
+  badCulprit: string[]
+  /** 고리 끝 판을 한 번 깨워 다시 재웠더니 고리 밖 물체가 0이 된 판(시드) — 가짜 끝 */
+  wokeBack: number[]
+}
+
+/** 끝난 판을 한 번 깨워(끝 취소, 속도 그대로) 다시 잠들 때까지 돌린 사본. 원본은 그대로. */
+function wakeOnce(g: Game): Game {
+  const c = structuredClone(g) as Game
+  c.status = 'play'
+  c.overReason = null
+  c.overBy = null
+  for (const b of c.bodies) b.out = 0
+  c.asleep = false
+  c.quiet = 0
+  c.dropTick = c.tick
+  let k = 0
+  while (!c.asleep && c.status === 'play' && k++ <= SETTLE_CAP) step(c)
+  return c
 }
 
 /** 무작위 1,000판: 연습 시드 1..1000, 무작위 각도, 판당 최대 45개 투하(오늘의 판 30개보다 길게 — 가득 찬 판까지) */
 function randomSweep(seeds: readonly number[]): Sweep {
-  const s: Sweep = { nan: 0, escaped: 0, drops: 0, settledIn90: 0, forced: 0, overs: 0, fastOverAfterMerge: [], gaps: [], maxBodies: 0, full: 0 }
+  const s: Sweep = {
+    nan: 0,
+    escaped: 0,
+    drops: 0,
+    settledIn90: 0,
+    forced: 0,
+    overs: 0,
+    fastOverAfterMerge: [],
+    gaps: [],
+    maxBodies: 0,
+    full: 0,
+    ringOvers: 0,
+    badCulprit: [],
+    wokeBack: [],
+  }
   for (const seed of seeds) {
     const g = createGame({ mode: 'practice', seed })
     const bot = randomBot(seed * 7919)
@@ -255,7 +297,13 @@ function randomSweep(seeds: readonly number[]): Sweep {
       if (g.overReason === 'full') s.full++
       if (g.tick - g.lastMergeTick <= 30) s.fastOverAfterMerge.push(`${seed}:${g.tick - g.lastMergeTick}`)
       s.gaps.push([seed, g.tick - g.lastMergeTick, g.score, d])
-    }
+      if (g.overReason === 'ring') {
+        s.ringOvers++
+        const c = overBody(g)
+        if (!c || !isOutside(c) || c.out < OUT_TICKS) s.badCulprit.push(`${seed}:${g.overBy}`)
+        if (!wakeOnce(g).bodies.some(isOutside)) s.wokeBack.push(seed)
+      }
+    } else if (g.overBy !== null) s.badCulprit.push(`${seed}:not-over`)
   }
   return s
 }
@@ -281,6 +329,18 @@ describe('Moss Isle 엔진 — 무작위 1,000판', () => {
 
   // 끝 판정은 판이 잠든 뒤에만 센다(엔진 countOut). 합치기는 판을 깨우므로 합친 뒤 끝까지는 구조상 ≥ 잠듦 5틱 + 30틱이다 —
   // 이 검사는 그 구조가 깨지지 않았는지(예: 움직이는 중에 세기 시작) 지킨다. 1차 규칙(정지한 물체 개별 카운트)에서는 10/1000판이 30틱 안이었다.
+  it('끝 원인: 고리 끝 판마다 overBy가 고리 밖에 OUT_TICKS 연속 머문 물체를 가리킨다(끝 화면 강조 대상)', () => {
+    expect(s.ringOvers).toBeGreaterThan(500)
+    expect(s.badCulprit).toEqual([])
+  })
+
+  // 리뷰(#683 issuecomment-7676673462) 2: '잠든 판에서 30틱'은 잠든 판이 움직이지 않아 구조상 항상 참이다. 실패할 수 있는 관문 —
+  // 끝난 판을 한 번 깨워 다시 재웠을 때 고리 안으로 돌아오면 그 끝은 가짜(아직 구르는 중에 끝냄)다. 끝 판정이 정지를 기다리지 않으면 빨강.
+  it('끝난 판을 한 번 깨워 다시 재우면 고리 안으로 돌아오는 비율 ≤ 2%(가짜 끝 상한)', () => {
+    expect(s.ringOvers).toBeGreaterThan(500)
+    expect(s.wokeBack.length / s.ringOvers).toBeLessThanOrEqual(0.02)
+  })
+
   it("'합친 지 30틱 안 게임오버' 0", () => {
     expect(s.overs).toBeGreaterThan(0)
     expect(s.fastOverAfterMerge).toEqual([])

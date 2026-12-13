@@ -240,6 +240,23 @@ export interface Scene {
   warn: number
   outIds: ReadonlySet<number>
   fx: readonly Fx[]
+  /** 끝 화면: 끝을 만든 물체 id(엔진 overBy). 이 물체만 진하게 맨 위에 + 이중 테두리, 나머지는 흐리게. */
+  culprit: number | null
+}
+
+/** 끝을 만든 물체 강조: 물체를 맨 위에 진하게 다시 그리고 둘레에 이중 테(위험색 굵게 + 잉크 가늘게). 흐림·필터 0. */
+function drawCulprit(ctx: Ctx, b: Body): void {
+  drawBody(ctx, b)
+  ctx.lineWidth = 4.5
+  ctx.strokeStyle = PAL.danger
+  ctx.beginPath()
+  ctx.arc(b.x, b.y, b.r + 4.5, 0, 6.2832)
+  ctx.stroke()
+  ctx.lineWidth = 1.6
+  ctx.strokeStyle = PAL.ink
+  ctx.beginPath()
+  ctx.arc(b.x, b.y, b.r + 7.5, 0, 6.2832)
+  ctx.stroke()
 }
 
 /** 판 전체. ctx는 판 단위 → 화면 px 변환이 걸린 상태(원점 = 판 가운데)로 받는다. */
@@ -255,8 +272,8 @@ export function drawScene(ctx: Ctx, s: Scene): void {
   // 끝 고리(끝선) — 넘으면 위험색
   ctx.setLineDash([10, 6])
   ctx.lineWidth = 3.5
-  ctx.strokeStyle = s.warn > 0 ? PAL.danger : PAL.ink
-  ctx.globalAlpha = s.warn > 0 ? 0.55 + 0.45 * s.warn : 0.85
+  ctx.strokeStyle = s.warn > 0 || s.culprit !== null ? PAL.danger : PAL.ink
+  ctx.globalAlpha = s.culprit !== null ? 0.7 : s.warn > 0 ? 0.55 + 0.45 * s.warn : 0.85
   ctx.beginPath()
   ctx.arc(0, 0, R_RING, 0, 6.2832)
   ctx.stroke()
@@ -328,8 +345,10 @@ export function drawScene(ctx: Ctx, s: Scene): void {
     ctx.setLineDash([])
     ctx.globalAlpha = 1
   }
-  // 물체
-  for (const b of s.bodies) drawBody(ctx, b)
+  // 물체(끝 화면이면 원인 물체만 진하게)
+  const culprit = s.culprit === null ? null : (s.bodies.find((b) => b.id === s.culprit) ?? null)
+  for (const b of s.bodies) if (b !== culprit) drawBody(ctx, b, culprit !== null ? 0.45 : 1)
+  if (culprit !== null) drawCulprit(ctx, culprit)
   // 고리 밖 물체 경고 테
   if (s.warn > 0) {
     ctx.lineWidth = 3

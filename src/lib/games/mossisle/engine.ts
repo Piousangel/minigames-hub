@@ -163,6 +163,8 @@ export interface MergeFx {
 
 export interface Game {
   mode: Mode
+  /** 오늘의 판 날짜(UTC 'YYYY-MM-DD'), 연습은 null. 자정을 넘겨 끝난 판도 받은 날의 판이다(기록 정책 record.ts). */
+  date: string | null
   seed: number
   /** 지금까지 펼친 큐(daily = 30개 고정, practice = 필요할 때 늘린다) */
   queue: number[]
@@ -183,6 +185,11 @@ export interface Game {
   lastMergeTick: number
   status: Status
   overReason: 'ring' | 'full' | null
+  /**
+   * 끝을 만든 물체 id(끝 화면 강조용): 고리 밖에 OUT_TICKS 연속 머문 물체 중 가장 많이 넘은 것(같으면 배열 앞쪽).
+   * 고리 끝(overReason 'ring')일 때만 값이 있고, 진행 중·'full'·done이면 null.
+   */
+  overBy: number | null
   /** 투하마다 정착까지 걸린 틱(강제 정착은 SETTLE_CAP) */
   settleTicks: number[]
   forcedSettles: number
@@ -196,6 +203,7 @@ export function createGame(opts: NewGame): Game {
   const queue = opts.mode === 'daily' ? dailyQueue(opts.date) : []
   return {
     mode: opts.mode,
+    date: opts.mode === 'daily' ? opts.date : null,
     seed,
     queue,
     rng: seed,
@@ -213,6 +221,7 @@ export function createGame(opts: NewGame): Game {
     lastMergeTick: -1_000_000,
     status: 'play',
     overReason: null,
+    overBy: null,
     settleTicks: [],
     forcedSettles: 0,
     fx: [],
@@ -246,8 +255,19 @@ function anyOut(g: Game): boolean {
   return false
 }
 
+/** 물체가 고리 밖으로 넘은 거리(px, 음수면 안쪽) */
+function overshoot(b: Body): number {
+  return Math.sqrt(b.x * b.x + b.y * b.y) + b.r - R_RING
+}
+
 export function isOutside(b: Body): boolean {
-  return Math.sqrt(b.x * b.x + b.y * b.y) + b.r > R_RING
+  return overshoot(b) > 0
+}
+
+/** 끝을 만든 물체(고리 끝일 때만). 끝 화면이 이 물체에 테두리를 두르고 이름을 한 줄로 쓴다. */
+export function overBody(g: Game): Body | null {
+  if (g.overBy === null) return null
+  return g.bodies.find((b) => b.id === g.overBy) ?? null
 }
 
 /** 지금 바로 놓을 수 있나(판이 잠들고, 고리 밖에 걸친 물체가 없고, 큐가 남음) */
@@ -306,13 +326,21 @@ function finishIfDone(g: Game): void {
 
 /** 끝 판정은 판이 잠든(모두 멈춘) 틱에만 센다 — 움직이는 동안(떨어짐·굴러감·합친 반동)은 고리 밖이어도 세지 않는다. */
 function countOut(g: Game): void {
+  let by: Body | null = null
+  let byOver = 0
   for (const b of g.bodies) {
-    if (isOutside(b)) b.out++
+    const o = overshoot(b)
+    if (o > 0) b.out++
     else b.out = 0
-    if (b.out >= OUT_TICKS) {
-      g.status = 'over'
-      g.overReason = 'ring'
+    if (b.out >= OUT_TICKS && (by === null || o > byOver)) {
+      by = b
+      byOver = o
     }
+  }
+  if (by !== null) {
+    g.status = 'over'
+    g.overReason = 'ring'
+    g.overBy = by.id
   }
 }
 
