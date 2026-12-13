@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import worker from '../../../../worker/index'
 import { encodeLine } from './canon'
 import { slimeSubmitBody, type DailyProgress } from './daily'
+import { planIds } from './plan'
 import { SLIME_STAGES, STAGE_HINTS } from './stages'
 import { dist, processStroke } from './strokePipeline'
 import type { Pt } from './types'
@@ -54,7 +55,8 @@ const post = (path: string, body: unknown) =>
   new Request(`https://quickminigames.site${path}`, { method: 'POST', body: JSON.stringify(body), headers: { 'CF-Connecting-IP': '203.0.113.9' } })
 
 describe('POST /api/slime/submit', () => {
-  const body = () => ({ v: 2, day: today(), vid: 'abcdef12-3456', name: 'Mal', stages: [[{ lines: [winLine], score: 99999 }]] })
+  // 지금 클라 본문(v:3, 그날 판 id). v:2는 그날 판이 기존 판일 때만 받으므로(12-14 교체 뒤 'stale client') 실행 날짜와 무관하게 v:3로 보낸다
+  const body = () => ({ v: 3, day: today(), vid: 'abcdef12-3456', name: 'Mal', ids: planIds(today()).slice(0, 1), stages: [[{ lines: [winLine], score: 99999 }]] })
 
   it('서버가 다시 계산한 점수로 저장한다(클라가 보낸 score는 무시) — 새 (day, player)면 scores INSERT + slime_daily INSERT', async () => {
     const { env, sqls } = fakeDb({ hasTable: true })
@@ -130,10 +132,16 @@ describe('POST /api/slime/submit', () => {
     expect(await st({ ...v3, ids: [s0.id, SLIME_STAGES[1].id] })).toEqual([400, 'bad ids']) // 칸 수와 다름
   })
 
-  it('v:2(분기 틀 이전 번들) 본문은 ids 없이 그대로 받는다 — 열린 옛 탭 호환', async () => {
-    const { env } = fakeDb({ hasTable: true })
-    const res = await worker.fetch(post('/api/slime/submit', { ...body(), ids: undefined }), env)
-    expect(res.status).toBe(200)
+  it('v:2(분기 틀 이전 번들) 본문은 ids 없이 그대로 받는다 — 열린 옛 탭 호환(그날 판 = 기존 판인 교체 전 날짜)', async () => {
+    // 교체(12-14) 뒤 v:2는 설계대로 'stale client'(plan.test planForSubmit) — 교체 전 마지막 날로 시계를 고정한다(Date만)
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-13T12:00:00Z') })
+    try {
+      const { env } = fakeDb({ hasTable: true })
+      const res = await worker.fetch(post('/api/slime/submit', { ...body(), v: 2, day: '2026-12-13', ids: undefined }), env)
+      expect(res.status).toBe(200)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('숫자만 받는 /api/score는 slime-slide를 받지 않는다(curl 한 줄 1위 방지)', async () => {
