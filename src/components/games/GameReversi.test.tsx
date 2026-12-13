@@ -1,0 +1,176 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+
+vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
+vi.mock('@/lib/gameStats', async (orig) => {
+  const real = await orig<typeof import('@/lib/gameStats')>()
+  return { ...real, recordResult: vi.fn(real.recordResult) }
+})
+
+import { GameReversi } from './GameReversi'
+import { sendHit } from '@/lib/hit'
+import { recordResult } from '@/lib/gameStats'
+
+const STORAGE_KEY = 'best:reversi'
+
+type Rule = 'lose' | 'win' | 'tie'
+// #481 채점(PR #638)의 결정적 규칙: hard · Math.random=()=>0 · 합법 수 DOM 순서에서
+// 패 = 0번째 · 승 = 5 % len · 무 = (4n+3) % len (n = 플레이어가 둔 수, 0부터)
+const pick = (rule: Rule, n: number, len: number): number =>
+  rule === 'lose' ? 0 : rule === 'win' ? 5 % len : (4 * n + 3) % len
+
+const legalCells = () => screen.queryAllByRole('gridcell').filter((b) => /play here$/.test(b.getAttribute('aria-label') ?? ''))
+const resultShown = () =>
+  ['reversi-result-win', 'reversi-result-lose', 'reversi-result-tie'].find((id) => screen.queryByTestId(id) !== null) ?? null
+
+/** 결과 덮개가 뜰 때까지 규칙대로 둔다. 반환: 결과 testId·디스크 수·둔 수 */
+function playOut(rule: Rule) {
+  let n = 0
+  for (let guard = 0; guard < 400 && resultShown() === null; guard++) {
+    const cells = legalCells()
+    if (cells.length > 0) {
+      fireEvent.click(cells[pick(rule, n, cells.length)])
+      n++
+    }
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+  }
+  const discs = screen
+    .getByTestId('reversi-board')
+    .querySelectorAll('[role="gridcell"]')
+  let d = 0
+  let l = 0
+  for (const c of discs) {
+    const lab = c.getAttribute('aria-label') ?? ''
+    if (lab.endsWith('your dark disc')) d++
+    else if (lab.endsWith('computer light disc')) l++
+  }
+  return { result: resultShown(), d, l, moves: n }
+}
+
+async function boot() {
+  render(<GameReversi storageKey={STORAGE_KEY} />)
+  await act(async () => {})
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  vi.useFakeTimers()
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  vi.mocked(sendHit).mockClear()
+  vi.mocked(recordResult).mockClear()
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('오답 검사(#672) — 결정적 재현 3종·저장 키·recordResult가 리마스터 전 main(3122cc3)과 같다', () => {
+  it('패 규칙 → 25–39, 기록 {"w":0,"l":1,"d":0}', async () => {
+    await boot()
+    expect(playOut('lose')).toEqual({ result: 'reversi-result-lose', d: 25, l: 39, moves: 30 })
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{"w":0,"l":1,"d":0}')
+    expect(vi.mocked(recordResult).mock.calls).toEqual([['reversi', { won: false }]])
+  })
+
+  it('승 규칙 → 36–28, 기록 {"w":1,"l":0,"d":0}', async () => {
+    await boot()
+    expect(playOut('win')).toEqual({ result: 'reversi-result-win', d: 36, l: 28, moves: 31 })
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{"w":1,"l":0,"d":0}')
+    expect(vi.mocked(recordResult).mock.calls).toEqual([['reversi', { won: true }]])
+  })
+
+  it('무 규칙 → 32–32 tie 덮개, 기록 {"w":0,"l":0,"d":1}, recordResult는 won:false(기록 형식 그대로)', async () => {
+    await boot()
+    const r = playOut('tie')
+    expect([r.result, r.d, r.l]).toEqual(['reversi-result-tie', 32, 32])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{"w":0,"l":0,"d":1}')
+    expect(vi.mocked(recordResult).mock.calls).toEqual([['reversi', { won: false }]])
+  })
+
+  it('새 저장 키 0 — 패·승 두 판 뒤 localStorage 키 목록', async () => {
+    await boot()
+    playOut('lose')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playOut('win')
+    expect(Object.keys(localStorage).sort()).toEqual(['best:reversi', 'stats:reversi'])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{"w":1,"l":1,"d":0}')
+  })
+})
+
+const panelColor = (testId: string) =>
+  (screen.getByTestId(testId).querySelector('[data-overlay-panel]') as HTMLElement).style.color
+
+describe('정원 리마스터(#672) — 결과 덮개(Ha)', () => {
+  it('무승부는 draw 덮개(중립색), 패배는 lose 덮개', async () => {
+    await boot()
+    playOut('tie')
+    expect(panelColor('reversi-result-tie')).toBe('var(--fg-muted)')
+    expect(screen.getByTestId('reversi-result-tie').querySelector('[data-overlay-panel]')?.textContent).toContain('Dead even')
+  })
+
+  it('패배: 디스크 차·전적(읽기만)', async () => {
+    localStorage.setItem(STORAGE_KEY, '{"w":2,"l":5,"d":1}')
+    await boot()
+    playOut('lose')
+    expect(panelColor('reversi-result-lose')).toBe('var(--neon-red)')
+    expect(screen.getByTestId('reversi-margin').textContent).toBe('25–39 · Lost by 14 discs')
+    expect(screen.getByTestId('reversi-record').textContent).toBe('Record 2W · 6L · 1D')
+    expect(screen.queryByTestId('reversi-compare')).toBeNull()
+  })
+
+  it('연패 두 번째 화면은 첫 화면과 다르다(지난 판 대비 줄 + 전적)', async () => {
+    await boot()
+    playOut('lose')
+    const first = screen.getByTestId('reversi-result-lose').textContent
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playOut('lose')
+    const second = screen.getByTestId('reversi-result-lose').textContent
+    expect(second).not.toBe(first)
+    expect(screen.getByTestId('reversi-compare').textContent).toBe('Same gap as last game (lost by 14)')
+    expect(screen.getByTestId('reversi-record').textContent).toBe('Record 0W · 2L · 0D')
+  })
+
+  it('패 → 승: 지난 판 줄', async () => {
+    await boot()
+    playOut('lose')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playOut('win')
+    expect(screen.getByTestId('reversi-margin').textContent).toBe('36–28 · Won by 8 discs')
+    expect(screen.getByTestId('reversi-compare').textContent).toBe('Last game: lost by 14')
+  })
+})
+
+describe('정원 리마스터(#672) — 측정 부속', () => {
+  it('난이도 칩 rv_diff_*, 끝 rv_end_<난이도>_<w|l|d>', async () => {
+    await boot()
+    fireEvent.click(screen.getByRole('button', { name: 'easy' }))
+    expect(sendHit).toHaveBeenCalledWith('reversi', 'rv_diff_easy')
+    fireEvent.click(screen.getByRole('button', { name: 'hard' }))
+    expect(sendHit).toHaveBeenCalledWith('reversi', 'rv_diff_hard')
+    playOut('tie')
+    expect(vi.mocked(sendHit).mock.calls.filter(([, e]) => String(e).startsWith('rv_end'))).toEqual([['reversi', 'rv_end_hard_d']])
+  })
+})
+
+describe('정원 리마스터(#672) — 정원 판(Hb)·칩(Hc)', () => {
+  it('판·칸·합법 점에 emerald·neon-green 클래스 0, 칸 바탕은 정원 이끼색', async () => {
+    await boot()
+    const board = screen.getByTestId('reversi-board')
+    expect(board.outerHTML).not.toMatch(/emerald|neon-green/)
+    expect(board.getAttribute('data-rv-board')).toBe('garden')
+    const cell = board.querySelector('[role="gridcell"]') as HTMLElement
+    expect(cell.style.backgroundColor).toBe('rgb(85, 143, 65)')
+    const dot = board.querySelector('[data-rv-dot]') as HTMLElement
+    expect(dot.style.backgroundColor).toBe('rgb(42, 26, 12)')
+  })
+
+  it('난이도 칩 높이 클래스 ≥44px(min-h-11), 기본 hard 선택', async () => {
+    await boot()
+    for (const name of ['easy', 'hard']) {
+      expect(screen.getByRole('button', { name }).className).toMatch(/\bmin-h-11\b/)
+    }
+    expect(screen.getByRole('button', { name: 'hard' }).getAttribute('aria-pressed')).toBe('true')
+  })
+})
