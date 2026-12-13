@@ -26,7 +26,7 @@ import {
   type DailyProgress,
 } from '@/lib/games/slime/daily'
 import { PLAN_SIZE, planForDay } from '@/lib/games/slime/plan'
-import { slotName } from '@/lib/games/slime/theme'
+import { stageName } from '@/lib/games/slime/theme'
 import { SlimeJourney } from '@/components/games/SlimeJourney'
 import { EN } from '@/lib/games/slime/strings'
 import { trackVisit, type VisitTrigger } from '@/lib/games/slime/visits'
@@ -269,7 +269,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
           Today’s Stage {resetFrom + 1} changed — continue from Stage {resetFrom + 1}.
         </p>
       )}
-      {mode === 'daily' && <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((_, i) => slotName(i))} />}
+      {mode === 'daily' && <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((s, i) => stageName(i, s.id))} />}
 
       <SlimeProto
         key={mode === 'daily' ? `daily-${day}-${view}` : `practice-${day}-${practiceIdx}`}

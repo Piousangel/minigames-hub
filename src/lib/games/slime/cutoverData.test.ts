@@ -9,7 +9,7 @@ import { C4_HINT, C4_STEPS } from './stage4Candidate'
 import { C5_HINT, C5_ISLE } from './stage5Candidate'
 import { SLIME_STAGES, STAGE_HINTS } from './stages'
 import { EN, KO } from './strings'
-import { THEME_BY_STAGE, themeOf } from './theme'
+import { THEME_BY_STAGE, stageName, themeOf } from './theme'
 import type { Stage } from './types'
 import { planForSubmit, verifyDay } from './verify'
 
@@ -99,6 +99,20 @@ describe('#473 리뷰 ②-⑧ 교체 판 시작 말풍선·상태줄(KO/EN) — 
   it('b-isle은 s-bounce가 빠진 뒤 튕김판을 처음 만나는 판 — 말풍선이 발판을 소개한다', () => {
     expect(KO.stageBubble['b-isle']).toMatch(/발판/)
     expect(EN.stageBubble['b-isle']).toMatch(/pad/i)
+  })
+})
+
+describe('#473 재리뷰 ① 타이틀 카드·여정 이름은 판 기준 — 돌계단 판이 Stone Steps', () => {
+  const names = (day: string) => planForDay(day).map((s, i) => stageName(i, s.id))
+  it('12-14부터 4단계(s-steps) = Stone Steps, 5단계(b-isle) = Bounce Isle, 3단계(기둥) ≠ Stone Steps, 6칸 이름이 모두 다르다', () => {
+    const n = names('2026-12-14')
+    expect(n).toEqual(['First Light', 'Morning Meadow', 'Tall Post', 'Stone Steps', 'Bounce Isle', 'Jelly Hollow'])
+    expect(new Set(n).size).toBe(6)
+  })
+  it('교체 전 판도 6칸 이름이 모두 다르고, 기둥 판(g-wall)이 돌계단 이름을 쓰지 않는다', () => {
+    const n = names('2026-12-13')
+    expect(n).toEqual(['First Light', 'Morning Meadow', 'Tall Post', 'Twin Hills', 'Two Banks', 'Jelly Hollow'])
+    expect(new Set(n).size).toBe(6)
   })
 })
 

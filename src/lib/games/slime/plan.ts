@@ -52,7 +52,11 @@ export function planWith(day: string, base: Stage[], cutovers: Cutover[]): Stage
   return plan
 }
 
-/** 그날의 스테이지 순서(현지 날짜). 클라와 서버가 같은 함수를 쓴다. 형식이 틀린 날짜('' 포함)는 구간 밖 → 기존 판. */
+/**
+ * 그날의 스테이지 순서(현지 날짜). 클라와 서버가 같은 함수를 쓴다.
+ * 구간 판정은 문자열 사전순 비교라 형식이 틀린 날짜는 값에 따라 갈린다('' → 기존 판, 'x'·'9999-99-99' → 교체 판).
+ * 서버는 `dayAcceptable`(worker/index.ts)로 먼저 거르고, 클라는 `todayLocal()`(0 채운 YYYY-MM-DD)과 마운트 전 ''만 넘긴다.
+ */
 export const planForDay = (day: string): Stage[] => planWith(day, SLIME_STAGES, CUTOVERS)
 
 /** 그날 판의 스테이지 id 목록(제출 v:3 `ids`). */
