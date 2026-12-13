@@ -8,6 +8,7 @@ import { CUTOVER_END, CUTOVER_START, CUTOVER_SWAPS, LEGACY_V2_PLAN, PLAN_SIZE, p
 import { C4_HINT, C4_STEPS } from './stage4Candidate'
 import { C5_HINT, C5_ISLE } from './stage5Candidate'
 import { SLIME_STAGES, STAGE_HINTS } from './stages'
+import { EN, KO } from './strings'
 import { THEME_BY_STAGE, themeOf } from './theme'
 import type { Stage } from './types'
 import { planForSubmit, verifyDay } from './verify'
@@ -72,6 +73,32 @@ describe('#473 교체 표 — 12-14부터 4단계 s-steps · 5단계 b-isle', ()
   })
   it('게임 안 2차 힌트(전체 추천 길)가 두 판에서 null이 아니다(guide.ts shownHintLine)', () => {
     for (const st of [C4_STEPS, C5_ISLE]) expect(shownHintLine(st), st.id).not.toBeNull()
+  })
+})
+
+describe('#473 리뷰 ②-⑧ 교체 판 시작 말풍선·상태줄(KO/EN) — fallback(1단계 문구) 0', () => {
+  it('s-steps·b-isle 말풍선·상태줄이 KO·EN 모두 비어 있지 않고 기본 문구와 다르다', () => {
+    for (const tx of [KO, EN]) {
+      for (const id of ['s-steps', 'b-isle']) {
+        expect(tx.stageBubble[id]?.trim(), id).toBeTruthy()
+        expect(tx.stageStatus[id]?.trim(), id).toBeTruthy()
+        expect(tx.stageBubble[id], id).not.toBe(tx.startBubble)
+        expect(tx.stageStatus[id], id).not.toBe(tx.startStatus)
+      }
+    }
+  })
+  it('12-14 판 순서로도 #319 규칙 그대로: 1단계 = startBubble, 2~6단계 말풍선은 서로 다르고 상태줄은 모두 있다', () => {
+    const plan = planForDay('2026-12-14')
+    for (const tx of [KO, EN]) {
+      const bubbles = plan.map((s) => tx.stageBubble[s.id])
+      expect(bubbles[0]).toBe(tx.startBubble)
+      expect(new Set(bubbles.slice(1)).size).toBe(5)
+      expect(plan.every((s) => !!tx.stageStatus[s.id])).toBe(true)
+    }
+  })
+  it('b-isle은 s-bounce가 빠진 뒤 튕김판을 처음 만나는 판 — 말풍선이 발판을 소개한다', () => {
+    expect(KO.stageBubble['b-isle']).toMatch(/발판/)
+    expect(EN.stageBubble['b-isle']).toMatch(/pad/i)
   })
 })
 
