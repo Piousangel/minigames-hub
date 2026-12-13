@@ -292,7 +292,8 @@ export function SunflowerDrop() {
 
   return (
     // 폭 상한 = 화면 높이에서 판 위 틀(제목·목표 ≈250px)과 당김 띠를 뺀 만큼(판 15:18) — 390·1366 첫 화면에 판·띠가 다 들어온다(#655 기준 3).
-    <div className="mx-auto w-full max-w-[min(28rem,max(260px,calc((100vh_-_370px)*5/6)))] text-fg lg:max-w-[min(28rem,max(260px,calc((100vh_-_400px)*5/6)))]" data-testid="drop-root">
+    // 하한 180px: 260px이던 때는 높이 682px 미만(360×640·390×664)에서 하한이 이겨 띠가 첫 화면 밖으로 밀렸다 — 띠 가운데 아래 자리가 모자라 최대 세기 11(리뷰 #665).
+    <div className="mx-auto w-full max-w-[min(28rem,max(180px,calc((100vh_-_370px)*5/6)))] text-fg lg:max-w-[min(28rem,max(180px,calc((100vh_-_400px)*5/6)))]" data-testid="drop-root">
       <div className="mb-1 flex items-center justify-between gap-2 text-sm">
         <span className="min-w-0 truncate font-semibold" data-testid="drop-label">
           Garden {bi + 1} of {DROP_BOARDS.length} · {board.name}

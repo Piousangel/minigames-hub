@@ -65,6 +65,7 @@ test.describe('sunflower-drop', () => {
     { width: 390, height: 844 },
     { width: 412, height: 800 },
     { width: 390, height: 664 },
+    { width: 360, height: 640 }, // 작은 안드로이드 — 고치기 전엔 판 폭 하한(260px) 때문에 띠가 첫 화면 밖(570~666)이라 가운데에서 11
   ]) {
     test.describe(`터치 ${vp.width}×${vp.height}`, () => {
       test.use({ viewport: vp, hasTouch: true, isMobile: true })
@@ -76,7 +77,7 @@ test.describe('sunflower-drop', () => {
         const x = Math.round(pad.x + pad.width / 2)
         const y0 = Math.round(pad.y + pad.height / 2)
         const y1 = vp.height - 1
-        expect(y0, '띠 가운데가 첫 화면 안').toBeLessThan(y1)
+        expect(pad.y + pad.height, '띠 전체가 첫 화면 안').toBeLessThanOrEqual(vp.height)
         const cdp = await page.context().newCDPSession(page)
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] })
         const steps = 6
