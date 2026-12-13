@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { planIds } from '../src/lib/games/slime/plan'
+import { seedSlimeDaily, withSid } from './slimeSeed'
 
 /**
- * 말랑 미끄럼길 6단계(Jelly Hollow, 12-01, #290). 6단계 이전 번들이 남긴 5칸 저장값으로 들어와
+ * 말랑 미끄럼길 6단계(Jelly Hollow, 12-01, #290). 6단계 이전 번들이 남긴 것 같은 5칸 저장값으로 들어와
  * ① 6단계가 열리고 ② 꽃(도착점)이 첫 화면 안이고 ③ 가로 넘침이 없고 ④ 젤리 받침 한 줄로 깨면 1~5단계 기록이 그대로 남는지 본다.
+ * 칸마다 그날 판 sid를 넣는다(slimeSeed, #473): sid 없는 칸 3·4는 12-14 교체 뒤 설계대로 버려져서(#456) 실행 날짜에 따라 결과가 갈렸다.
  */
 const OLD_5_DONE = [
   [{ outcome: 'nest', stars: 3, score: 372, hint: false }],
@@ -13,15 +16,7 @@ const OLD_5_DONE = [
 ]
 const NEST_BOTTOM = 289 + 22 // j-hollow 꽃 y + 꽃 반경(보드 좌표, 보드 높이 560)
 
-async function seedOldSave(page: Page, value: unknown[] = OLD_5_DONE) {
-  await page.addInitScript((old) => {
-    if (sessionStorage.getItem('seeded')) return // 새로고침 때 다시 덮지 않는다
-    const d = new Date()
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    localStorage.setItem(`slime:daily2:${iso}`, JSON.stringify(old))
-    sessionStorage.setItem('seeded', '1')
-  }, value)
-}
+const seedOldSave = (page: Page, value: Record<string, unknown>[][] = OLD_5_DONE) => seedSlimeDaily(page, value)
 
 for (const vp of [
   { width: 360, height: 740 },
@@ -67,13 +62,13 @@ for (const seven of [false, true]) {
     for (let i = 1; i <= 15; i++) await page.mouse.move(...at(33 + (89 * i) / 15, 261 + (8 * i) / 15))
     await page.mouse.up()
     await expect(page.getByText(/^Landed! /)).toBeVisible({ timeout: 8000 }) // 점수 줄(Landed! ⭐⭐⭐ …)
-    const saved = await page.evaluate(() => {
+    const { iso, saved } = await page.evaluate(() => {
       const d = new Date()
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      return JSON.parse(localStorage.getItem(`slime:daily2:${iso}`) ?? 'null')
+      return { iso, saved: JSON.parse(localStorage.getItem(`slime:daily2:${iso}`) ?? 'null') }
     })
     expect(saved).toHaveLength(seven ? 7 : 6)
-    expect(saved.slice(0, 5)).toEqual(OLD_5_DONE)
+    expect(saved.slice(0, 5)).toEqual(withSid(OLD_5_DONE, planIds(iso)))
     expect(saved[5][0]).toMatchObject({ outcome: 'nest', stars: 3 })
     if (seven) expect(saved[6]).toEqual(FUTURE_7TH)
   })

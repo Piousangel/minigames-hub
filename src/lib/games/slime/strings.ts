@@ -85,6 +85,8 @@ export const KO: SlimeText = {
     's-wall-b': '말랑이를 기둥 너머로 넘겨요',
     's-bounce': '청록 발판은 말랑이를 튕겨요',
     'j-hollow': '이번 잉크는 젤리! 짧게 그어 튕겨 보내요',
+    's-steps': '말랑이는 돌계단을 저절로 내려가요', // #473: 12-14 교체 4단계
+    'b-isle': '청록 발판으로 튕겨 굴 안에 넣어요', // #473: 12-14 교체 5단계(튕김판을 처음 만나는 판)
   },
   stageStatus: {
     'g-slide': '말랑이는 아래로 떨어져요. 바로 아래나 조금 뒤에서 시작해 꽃까지 그어요',
@@ -93,6 +95,8 @@ export const KO: SlimeText = {
     's-wall-b': '낮은 기둥도 막혀요. 기둥 위로 넘겨요',
     's-bounce': '청록 발판에 닿으면 튕겨 나가요. 튕긴 뒤 갈 곳을 생각해요',
     'j-hollow': '잉크가 짧아요. 떨어지는 말랑이 아래 골 위에 짧은 받침을 놓아 턱 위로 튕겨요',
+    's-steps': '잉크가 짧아요. 말랑이가 돌계단을 내려가면 넓은 틈 위로 꽃까지 다리를 놓아요',
+    'b-isle': '짧은 선으로 바위섬 위에 올려요. 끝에서 떨어지면 청록 발판이 굴 입구로 튕겨요',
   },
   hint1Bubble: '힌트: 고리에서 선을 시작해 봐요 (✕ = 실패한 곳)',
   hint1BubbleShort: '힌트: 고리에서 시작해요',
@@ -149,6 +153,8 @@ export const EN: SlimeText = {
     's-wall-b': 'Hop Mallang over the post',
     's-bounce': 'Teal pads bounce Mallang',
     'j-hollow': 'Jelly ink! Draw a short pad to bounce',
+    's-steps': 'Stone steps carry Mallang down',
+    'b-isle': 'Bounce off the teal pad into the cave',
   },
   stageStatus: {
     'g-slide': 'Mallang drops straight down. Start just under or behind it and lead the line to the flower',
@@ -157,6 +163,8 @@ export const EN: SlimeText = {
     's-wall-b': 'Even a low post stops Mallang. Carry it over the top',
     's-bounce': 'Touching a teal pad bounces Mallang away. Think about where it lands',
     'j-hollow': 'Short on ink. Put a small pad over the hollow, under Mallang’s fall, to bounce it up onto the ledge',
+    's-steps': 'Short on ink. Let the stone steps carry Mallang down, then bridge the wide gap to the flower',
+    'b-isle': 'A short line puts Mallang on the rock. It slides off onto the teal pad and bounces into the cave',
   },
   hint1Bubble: 'Hint: start your line at the ring (✕ = where the try ended)',
   hint1BubbleShort: 'Hint: start at the ring',

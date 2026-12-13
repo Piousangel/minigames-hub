@@ -1009,7 +1009,7 @@
  },
  "slime-slide": {
   "script": "scripts/measure/slime-slide.mts",
-  "sha256": "c5185bb1c27ffeee1bfdc376134415cd9b607c7c9d447916275c705e5d68e371",
+  "sha256": "f9b1c276e63177fd33b19ade738bda78641c2c2ae08e00602cb25956b55b7a31",
   "values": {
    "stagesCount": 6,
    "randomLines": 3000,
@@ -1037,18 +1037,18 @@
      "wobbly20Pct": "63.5"
     },
     {
-     "randomPct": "0.4",
+     "randomPct": "0.2",
      "hintWorks": true,
-     "steady6Pct": "82.5",
-     "shaky12Pct": "71.0",
-     "wobbly20Pct": "51.5"
+     "steady6Pct": "94.5",
+     "shaky12Pct": "66.0",
+     "wobbly20Pct": "25.5"
     },
     {
-     "randomPct": "0.3",
+     "randomPct": "0.1",
      "hintWorks": true,
-     "steady6Pct": "36.5",
-     "shaky12Pct": "33.5",
-     "wobbly20Pct": "24.5"
+     "steady6Pct": "81.5",
+     "shaky12Pct": "45.0",
+     "wobbly20Pct": "16.0"
     },
     {
      "randomPct": "1.4",

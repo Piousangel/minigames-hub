@@ -32,6 +32,8 @@ export const THEME_BY_STAGE: Record<string, Theme> = {
   's-wall-b': 'sunset',
   's-bounce': 'dusk',
   'j-hollow': 'night',
+  's-steps': 'sunset', // #473: 12-14부터 4단계 칸(s-wall-b 자리)
+  'b-isle': 'dusk', // #473: 12-14부터 5단계 칸(s-bounce 자리)
   // 반전본(풀 제외, 골든 전용)
   'g-slide-m': 'morning',
   's-spike-m': 'afternoon',
@@ -103,6 +105,14 @@ export function paintSkyStars(g: CanvasRenderingContext2D, theme: Theme, W: numb
   }
 }
 
-/** 일일 8칸의 타이틀 카드·공유 이름(슬롯 번호 기준, 확정 스펙 B장). 슬롯의 지형이 바뀌어도 이름은 슬롯에 붙는다. */
+/** 일일 8칸의 기본 이름(슬롯 번호 기준, 확정 스펙 B장). 화면에는 `stageName`을 쓴다 — 판 이름이 있는 판은 그 이름이 먼저다. */
 export const SLOT_NAMES = ['First Light', 'Morning Meadow', 'Stone Steps', 'Twin Hills', 'Two Banks', 'Jelly Hollow', 'Windy Ridge', 'Lantern Gate']
 export const slotName = (i: number): string => SLOT_NAMES[i] ?? `Stage ${i + 1}`
+/**
+ * 칸 이름이 판과 어긋나는 판의 이름(#473 재리뷰 ①). 12-14 교체로 실제 돌계단(s-steps)이 4단계 칸에 오면서, 칸 이름대로면
+ * 3단계(기둥) 카드가 'Stone Steps'·4단계(돌계단) 카드가 'Twin Hills'로 반대로 읽혔다. 그래서 돌계단 판에 'Stone Steps'를 주고,
+ * 기둥 판(g-wall)은 같은 이름이 두 칸에 나오지 않게 'Tall Post'로 바꾼다. b-isle은 #381 설계 이름('Bounce Isle').
+ */
+export const NAME_BY_STAGE: Record<string, string> = { 'g-wall': 'Tall Post', 's-steps': 'Stone Steps', 'b-isle': 'Bounce Isle' }
+/** 타이틀 카드·여정 칸 이름: 판 이름(NAME_BY_STAGE) → 없으면 칸 이름. */
+export const stageName = (i: number, id?: string): string => (id !== undefined ? NAME_BY_STAGE[id] : undefined) ?? slotName(i)

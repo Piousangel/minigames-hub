@@ -323,7 +323,7 @@ async function capture(L, o, manifest, lines, plan) {
         {
           const { ctx, page, errors } = await openStage(browser, o, vp, slot, seedFor(slot))
           const card = await page.$eval('[data-testid=slime-title-card]', (el) => el.textContent).catch(() => null)
-          checks.push({ slot, width, check: 'title-card', ok: !!card && card.includes(L.theme.slotName(slot - 1)), got: card })
+          checks.push({ slot, width, check: 'title-card', ok: !!card && card.includes(L.theme.stageName(slot - 1, st.id)), got: card })
           await shoot(page, o, want(slot, 'title', width), results)
           await tick(page, 1000)
           await shoot(page, o, want(slot, 'landing', width), results)
@@ -455,7 +455,7 @@ async function main() {
     url: o.base ? `${o.base}${ROUTE}?ref=qa` : null,
     viewports: o.widths.map((w) => ({ width: w, ...VIEWPORTS[w] })),
     cutover: { start: L.plan.CUTOVER_START, end: L.plan.CUTOVER_END, swaps: L.plan.CUTOVER_SWAPS.map((s) => ({ slot: s.slot + 1, id: s.stage.id })), ...note },
-    plan: plan.map((s, i) => ({ slot: i + 1, id: s.id, theme: L.theme.themeOf(s.id), name: L.theme.slotName(i) })),
+    plan: plan.map((s, i) => ({ slot: i + 1, id: s.id, theme: L.theme.themeOf(s.id), name: L.theme.stageName(i, s.id) })),
     lines: plan.map((s, i) => ({ slot: i + 1, success: { outcome: lines[i].success.outcome, stars: lines[i].success.acorns }, fail: { kind: lines[i].fail.kind, outcome: lines[i].fail.outcome } })),
   }
   if (o.dryRun) {
