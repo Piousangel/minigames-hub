@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { DEFAULT_META, gameMeta, type NeonAccent } from '@/lib/games/gameMeta'
 import { gamePages } from '@/lib/games/registry'
+import { pickRelated } from '@/lib/games/relatedGames'
 import { GameIcon } from '@/components/icons/GameIcon'
 import { FavoriteHeart } from '@/components/FavoriteHeart'
 import { NewBadge } from '@/components/NewBadge'
@@ -64,19 +65,13 @@ function RelatedGameCard({ slug, title, description }: { slug: string; title: st
 
 /**
  * 인게임 하단 "관련 게임" 그리드.
- * 같은 카테고리 게임 우선, 부족하면 다른 게임으로 채움(결정론적 — SSR 안정).
+ * 같은 카테고리 게임을 slug 해시 순환으로 골라 쪽마다 다른 6장(#511 pickRelated — 결정론, SSR·빌드 간 안정),
+ * 부족하면 다른 카테고리로 채움.
  * 내부 링크(SEO 크롤링)·세션당 페이지뷰(광고 노출)를 늘리는 역할.
  */
 export function RelatedGames({ currentSlug, room = false }: { currentSlug: string; room?: boolean }) {
-  const category = (gameMeta[currentSlug] ?? DEFAULT_META).category
-  const others = gamePages.filter((g) => g.slug !== currentSlug)
-  const sameCategory = others.filter(
-    (g) => (gameMeta[g.slug] ?? DEFAULT_META).category === category,
-  )
-  const rest = others.filter(
-    (g) => (gameMeta[g.slug] ?? DEFAULT_META).category !== category,
-  )
-  const related = [...sameCategory, ...rest].slice(0, MAX_RELATED)
+  const pool = gamePages.map((g) => ({ ...g, category: (gameMeta[g.slug] ?? DEFAULT_META).category }))
+  const related = pickRelated(currentSlug, pool, MAX_RELATED)
   if (related.length === 0) return null
   // 오리지널 방(어두운 바탕)에선 머리글을 방의 금빛으로(짙은 청록은 검은 바탕 위 대비 미달), 섹션을 body 줄무늬(z 40) 위로 —
   // 헤더·푸터·Plop 판과 같은 이유. 정원 틀 페이지는 예전 모양 그대로.

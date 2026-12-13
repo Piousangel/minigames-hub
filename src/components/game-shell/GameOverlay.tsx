@@ -35,6 +35,8 @@ export function GameOverlay({
   tone = 'neon',
   compact = false,
   minimal = false,
+  quietNext = false,
+  noBoard = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -49,6 +51,12 @@ export function GameOverlay({
   /** opt-in: 넛지(목표·RUN)·리더보드 제출/링크를 숨긴다 — 자기 결과 칸이 주인공인 판(Snake Daily #311)용. Next 링크는 남긴다.
    * 기본 false = 기존 동작 그대로. */
   minimal?: boolean
+  /** opt-in: 'Next: <게임>'을 버튼 대신 글 링크 크기로 — 게임 자기 주 CTA(Next level 등)보다 무겁지 않게(Unblock 손 레벨 #364).
+   * 링크·href·집계(next_ovl)·testid는 그대로. 기본 false = 기존 동작 그대로. */
+  quietNext?: boolean
+  /** opt-in: 주간 리더보드 제출·링크만 숨긴다(넛지·Next는 남김) — 이번 판 점수가 리더보드 점수(best:<slug>)와 다른 판
+   * (Falling Blocks Daily #422 B1: 제출 칸은 Classic 최고점을 올린다)용. 기본 false = 기존 동작 그대로. */
+  noBoard?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -144,17 +152,18 @@ export function GameOverlay({
             href={nav.nextHref ?? `/${nav.nextSlug}?ref=next`}
             onClick={() => sendHit(nav.slug, 'next_ovl')}
             data-testid="overlay-next-game"
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm ${compact ? 'py-1.5' : 'mt-1 py-2'} font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${cozy ? 'border-2 border-[#5b3a1e] bg-[#fff8e8] text-[#5b3a1e] hover:bg-white focus-visible:ring-[#a0561b]' : 'border border-neon-lime/50 bg-surface text-neon-lime hover:bg-neon-lime/10 focus-visible:ring-neon-lime focus-visible:ring-offset-bg'}`}
+            data-quiet={quietNext ? '' : undefined}
+            className={quietNext ? `inline-flex min-h-11 items-center gap-1 px-2 text-xs underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${cozy ? 'text-garden-ink-soft hover:text-garden-coral-text' : 'text-fg-muted hover:text-neon-lime'}` : `inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm ${compact ? 'py-1.5' : 'mt-1 py-2'} font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${cozy ? 'border-2 border-[#5b3a1e] bg-[#fff8e8] text-[#5b3a1e] hover:bg-white focus-visible:ring-[#a0561b]' : 'border border-neon-lime/50 bg-surface text-neon-lime hover:bg-neon-lime/10 focus-visible:ring-neon-lime focus-visible:ring-offset-bg'}`}
           >
             {/* 정원 팻말(#291) — 예전 '▶' 글리프. 이름은 글자 'Next: …'가 그대로 맡는다 */}
-            <GardenGlyph name="next" size="md" className="h-5 w-5 shrink-0" />
+            <GardenGlyph name="next" size="md" className={quietNext ? "h-4 w-4 shrink-0" : "h-5 w-5 shrink-0"} />
             <span>Next: {nav.nextTitle}</span>
           </Link>
         )}
-        {!minimal && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
+        {!minimal && !noBoard && hasLeaderboard(nav.slug) && <OverlayScoreSubmit slug={nav.slug} show={show} tone={cozy ? 'garden' : 'neon'} />}
         {/* 리더보드 발견 유도: 페이지 하단(NextRail/GameStats/DailyDock 다음)에 묻혀 있어
             스크롤로는 잘 안 보임 — 게임오버 순간 바로 점프시켜 존재를 알린다(참여율↑). */}
-        {!minimal && hasLeaderboard(nav.slug) && (
+        {!minimal && !noBoard && hasLeaderboard(nav.slug) && (
           <a
             href="#leaderboard"
             data-testid="overlay-leaderboard"

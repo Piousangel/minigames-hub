@@ -64,6 +64,36 @@ describe('GameOverlay — leaderboard discovery nudge', () => {
   })
 })
 
+describe('GameOverlay — noBoard (opt-in, #422 B1)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('hides only the leaderboard submit and link; the goal nudge stays', () => {
+    localStorage.setItem('best:snake', '500') // 기본이면 제출 칸이 뜨는 상태
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Daily done" testId="game-over" noBoard />
+      </GameNavProvider>,
+    )
+    expect(screen.queryByTestId('overlay-leaderboard')).not.toBeInTheDocument()
+    expect(screen.queryByText(/put it on the board/)).not.toBeInTheDocument()
+    expect(screen.getByTestId('overlay-goal-hint')).toHaveTextContent('Daily Three')
+  })
+
+  it('default (no noBoard) still shows the submit row and link', () => {
+    localStorage.setItem('best:snake', '500')
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Daily done" testId="game-over" />
+      </GameNavProvider>,
+    )
+    expect(screen.getByTestId('overlay-leaderboard')).toBeInTheDocument()
+    expect(screen.getByText(/put it on the board/)).toBeInTheDocument()
+  })
+})
+
 describe('GameOverlay — compact (opt-in)', () => {
   const panel = () => screen.getByText('Game over').parentElement!
 
@@ -158,5 +188,38 @@ describe('GameOverlay — 짧은 판에서 상자가 판 밖으로 넘치지 않
     } finally {
       restore()
     }
+  })
+})
+
+describe('GameOverlay — quietNext (#364)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  const renderNext = (quietNext?: boolean) =>
+    render(
+      <GameNavProvider slug="snake">
+        <GameOverlay show variant="win" title="Done" testId="game-over" tone="cozy" quietNext={quietNext} />
+      </GameNavProvider>,
+    )
+
+  it('기본은 예전 그대로 버튼 모양(테두리·text-sm)', async () => {
+    renderNext()
+    const next = await screen.findByTestId('overlay-next-game')
+    expect(next.className).toContain('border-2')
+    expect(next.className).toContain('text-sm')
+    expect(next).not.toHaveAttribute('data-quiet')
+  })
+
+  it('quietNext면 글 링크 크기(text-xs·밑줄, 테두리 없음) — href·이름 그대로', async () => {
+    renderNext(true)
+    const next = await screen.findByTestId('overlay-next-game')
+    expect(next.className).toContain('text-xs')
+    expect(next.className).toContain('underline')
+    expect(next.className).not.toContain('border-2')
+    expect(next).toHaveAttribute('data-quiet')
+    expect(next.getAttribute('href')).toMatch(/\?ref=next/)
+    expect(next.textContent).toMatch(/^Next: /)
   })
 })

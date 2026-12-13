@@ -88,7 +88,8 @@ Free, works on phone and desktop. <구체적인 피드백 질문 1개>
 
 ## 3. 링크·`?ref=` 태그
 - 형식 `https://quickminigames.site/<slug>?ref=<채널>-<게임>`. 태그는 **`^[a-z0-9-]{1,20}$`** — 21자 이상이면 사이트가 태그를 버린다(`src/lib/hit.ts` entryTag, worker 20자 절단).
-- 채널 접두: `threads-`·`bluesky-`·`reddit-`·`gn-`·`cafe-`·`discord-`. 게임은 짧은 이름(`turf`·`sprout`·`fence`). 서브레딧·카페 이름은 태그에 넣지 않고 원장에 적는다.
+- 채널 접두: `threads-`·`bluesky-`·`reddit-`·`gn-`·`cafe-`·`discord-`·`hn-`·`itch-`(#646). 게임은 짧은 이름(`turf`·`sprout`·`fence`·`plop`). 서브레딧·카페 이름은 태그에 넣지 않고 원장에 적는다.
+- 원장(`posted.json`)의 `channel`은 **태그 앞말과 같게** 쓴다(`hn`·`reddit`·`itch` …). `metrics-breakdown.mjs` `postTagSplit`이 원장 channel을 앞말로 보고 게시 전에 연 vid를 뺀다 — 다르게 쓰면 게시 전 점검이 외부 사람에 섞인다. `utm_*`는 사이트가 읽지 않으니 붙이지 않는다(`ref`만).
 - 링크는 글당 1개, 그 링크에 태그를 직접 쓴다(스크립트는 ref가 없을 때만 채널명을 붙인다 — `post-social.mjs` `tagUrl`).
 - **게시 전에는 그 태그 URL을 열지 않는다.** 라이브 점검은 `?ref=qa` 또는 `/api/hit` 차단으로 한다. 12-03 지표에 게시 0인데 `threads-turf` 6명·`bluesky-turf` 5명이 잡혔다(D-1203-04).
 - 계획 문서에는 태그 낱말만 쓰고, 전체 태그 URL은 게시 파일(큐·초안)에만 쓴다.

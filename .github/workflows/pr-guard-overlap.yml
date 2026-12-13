@@ -1,0 +1,27 @@
+# PR 가드 overlap(운영안 v2, docs/team/SHIFT.md 5장). 판정 로직은 scripts/checks/pr-guard.mjs overlap(테스트: scripts/checks/checks.test.mjs).
+# 다른 열린 PR과 같은 코드 파일을 바꾸면 체크 요약(job summary)에 적는다 — 정보 표기라 실패·경고·코멘트가 없다. 문서(*.md·docs/·decisions/)는 제외.
+# pr-guard.yml에서 분리한 이유: 파일 목록이 바뀌는 이벤트에서만 돌면 되는데, 같은 워크플로에 두면 라벨·리뷰 이벤트마다
+# job `if:`로 건너뛴 '건너뜀' 체크가 남았다. 트리거 단계에서 거르면 체크가 아예 생기지 않는다.
+# concurrency 없음: 실행끼리 부딪힐 상태가 없다(쓰기는 예전 경고 코멘트 삭제뿐, 404는 넘어간다). 취소 표시도 남지 않는다.
+name: pr-guard-overlap
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+jobs:
+  overlap:
+    name: overlap
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/checks/pr-guard.mjs overlap ${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

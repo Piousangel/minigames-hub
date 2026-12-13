@@ -7,7 +7,7 @@
  *
  * 순수: `Math.random`·`Date` 없음. 엔진 `slide`와 같은 이동 규칙(블록 하나, 아무 거리)을 칸 점유 배열로 빠르게 돈다.
  */
-import { EXIT_COL, EXIT_ROW, GRID, type Level, solveBFS } from './engine'
+import { EXIT_COL, EXIT_ROW, GRID, type Level, solveBFS, solvePath } from './engine'
 
 interface Board {
   fixed: number[] // 가로 블록 = 행, 세로 블록 = 열
@@ -154,4 +154,38 @@ export function optimalOpeningShare(level: Level): number {
     if (solveBFS({ ...level, blocks }) === par - 1) good++
   }
   return Math.round((100 * good) / (mv.length / 2))
+}
+
+/** 최소 해(`solvePath`)의 모양(#395, D-1202-26) — '긴 판이 같은 블록 왕복 노동으로 채워졌나'를 센다. */
+export interface SolutionShape {
+  /** 같은 블록이 직전 자기 이동과 반대 방향으로 움직인 수. */
+  reversals: number
+  /** 블록이 앞서 서 있던 자리(시작 자리 포함)로 되돌아간 수. */
+  returns: number
+  /** 한 블록이 움직인 가장 많은 수. */
+  maxPerBlock: number
+  /** 해에서 한 번이라도 움직인 블록 수(목표 블록 포함). */
+  movedBlocks: number
+}
+
+export function solutionShape(level: Level): SolutionShape | null {
+  const steps = solvePath(level)
+  if (!steps) return null
+  const at = new Map(level.blocks.map((b) => [b.id, b.dir === 'h' ? b.col : b.row]))
+  const visited = new Map(level.blocks.map((b) => [b.id, new Set([at.get(b.id)!])]))
+  const last = new Map<string, number>()
+  const count = new Map<string, number>()
+  let reversals = 0
+  let returns = 0
+  for (const { id, delta } of steps) {
+    const l = last.get(id)
+    if (l != null && Math.sign(l) !== Math.sign(delta)) reversals++
+    last.set(id, delta)
+    const p = at.get(id)! + delta
+    at.set(id, p)
+    if (visited.get(id)!.has(p)) returns++
+    visited.get(id)!.add(p)
+    count.set(id, (count.get(id) ?? 0) + 1)
+  }
+  return { reversals, returns, maxPerBlock: Math.max(0, ...count.values()), movedBlocks: count.size }
 }

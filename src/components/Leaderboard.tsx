@@ -26,6 +26,7 @@ export function Leaderboard({ slug }: { slug: string }) {
   const meta = LEADERBOARD_GAMES[slug]
   const scale = SCORE_SCALE[slug] ?? 1
   const fmt = (score: number) => formatBoardScore(slug, score)
+  const title = gamePages.find((g) => g.slug === slug)?.h1 ?? slug
   const [rows, setRows] = useState<ScoreRow[] | null>(null)
   const [week, setWeek] = useState('')
   const [available, setAvailable] = useState(true)
@@ -98,7 +99,6 @@ export function Leaderboard({ slug }: { slug: string }) {
 
   async function share() {
     if (best <= 0) return
-    const title = gamePages.find((g) => g.slug === slug)?.h1 ?? slug
     const url = `${location.origin}/${slug}`
     const text = `I scored ${fmt(best)} ${meta!.label} in ${title} on ${siteConfig.name}! Can you beat it? 🎮`
     try {
@@ -131,9 +131,13 @@ export function Leaderboard({ slug }: { slug: string }) {
         {week && <span className="font-pixel text-[9px] text-fg-muted">{week}</span>}
       </div>
 
-      <ol className="overflow-hidden rounded-xl border border-border bg-surface/60 text-sm text-fg">
+      <ol
+        aria-busy={rows === null}
+        className="overflow-hidden rounded-xl border border-border bg-surface/60 text-sm text-fg"
+      >
         {rows === null ? (
-          <li className="px-4 py-3 text-fg-muted">Loading…</li>
+          // 서버 HTML에 남는 첫 상태(#489, D-1206-01 ④⑥): 'Loading…' 대신 게임 이름이 든 안내 한 줄. 같은 칸·한 줄(truncate)이라 높이 그대로.
+          <li className="truncate px-4 py-3 text-fg-muted">{title} — this week&apos;s top 10 players</li>
         ) : rows.length === 0 ? (
           <li className="px-4 py-3 text-fg-muted">No scores yet this week — be the first!</li>
         ) : (

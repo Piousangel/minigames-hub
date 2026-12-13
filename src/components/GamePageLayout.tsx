@@ -3,6 +3,7 @@ import { accentVar, DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GARDEN_PAPER_BOARD, gameWorld } from '@/lib/games/gardenRollout'
 import { roundFont } from '@/app/roundFont'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
+import { MEASURED, measuredScriptUrl, type MeasuredBlock } from '@/lib/games/measured'
 import { hasLeaderboard } from '@/lib/leaderboard'
 import type { GamePage } from '@/lib/games/registry'
 import { AdSlot } from '@/components/ads/AdSlot'
@@ -21,6 +22,12 @@ import { ObjectiveBanner } from '@/components/ObjectiveBanner'
 import { CollectionLinks } from '@/components/CollectionLinks'
 import { RelatedGames } from '@/components/RelatedGames'
 import { articlesForGame, guideForGame } from '@/content'
+import { moreGuidesForGame, type GuideLink } from '@/content/related'
+
+/** 가이드 링크 앞 표시 — 공략 📖 · 데이터 기사 📊 · 설계 노트 ✏️ (Go deeper 예전 표시 그대로) */
+const GUIDE_MARK: Record<GuideLink['kind'], string> = { guide: '📖', data: '📊', 'design-notes': '✏️' }
+/** Go deeper·More guides 링크 — 한 줄 전체가 누르는 자리, 높이 ≥44px(허브 터치 기준, #662 리뷰). 두 줄로 접히면 글 높이만큼 커진다 */
+const GUIDE_LINK = 'flex min-h-11 items-center py-1 text-accent hover:underline'
 
 /** 오리지널 방의 강조색(정원 금빛) — 제목 밖 섹션 머리·페이지 --accent */
 const ROOM_GOLD = '#ffc933'
@@ -53,6 +60,38 @@ function SectionHeading({ children, garden }: { children: React.ReactNode; garde
   )
 }
 
+/** 측정 블록(#493, D-1206-01 ②) — About 안. check:thin 판정: 숫자 + `[data-method]` 한 줄 + 출처 `<a href>` */
+function MeasuredSection({ m }: { m: MeasuredBlock }) {
+  return (
+    <section data-measured className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4">
+      <h3 className="mb-2 font-semibold text-fg">{m.title}</h3>
+      <div className="space-y-3 leading-relaxed text-fg-muted">
+        {[...m.body, ...(m.detail ?? [])].map((para) => (
+          <p key={para.slice(0, 32)}>{para}</p>
+        ))}
+      </div>
+      <p data-method className="mt-3 text-sm text-fg-muted">
+        <span className="font-semibold text-fg">How we measured: </span>
+        <span className="break-words">{m.method}</span>
+      </p>
+      <p className="mt-1 text-sm">
+        <span className="text-fg-muted">Source: </span>
+        <a href={measuredScriptUrl(m)} className="text-accent hover:underline" rel="noopener">
+          measurement script
+        </a>
+        {m.guide && (
+          <>
+            <span className="text-fg-muted"> · </span>
+            <Link href={m.guide.href} className="text-accent hover:underline">
+              {m.guide.label}
+            </Link>
+          </>
+        )}
+      </p>
+    </section>
+  )
+}
+
 export function GamePageLayout({ page, children }: { page: GamePage; children: React.ReactNode }) {
   // room = 오리지널 3종(자기 방을 그림 — 정원 제목만), 그 밖 = R7 정원 틀(크림 바깥 + 밤 정원 게임판).
   // R7f로 전 게임이 둘 중 하나라 예전 네온 화면 갈래는 R8에서 지웠다. 배치에 아직 없는 새 게임도 정원 틀로 그리고,
@@ -62,6 +101,9 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
   const neon = accentVar((gameMeta[page.slug] ?? DEFAULT_META).accent)
   const guide = guideForGame(page.slug)
   const related = articlesForGame(page.slug)
+  // 같은 카테고리 다른 게임의 가이드 3(#662) — 가이드 30쪽이 쪽당 유입 2쪽뿐이던 것을 ≥10쪽으로
+  const more = moreGuidesForGame(page.slug)
+  const own = Boolean(guide) || related.length > 0
   return (
     // --accent를 페이지 스코프로 깔아 게임 컴포넌트 밖(스탯 패널 등)에서도 text-accent가 먹게 한다.
     // 정원 틀(framed)은 --accent를 CSS 스코프가 정한다(바깥 = coral 글자색, 게임판 = 아래 data-garden-board 인라인).
@@ -132,30 +174,49 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
                 <p key={para.slice(0, 32)}>{para}</p>
               ))}
             </div>
+            {MEASURED[page.slug] && <MeasuredSection m={MEASURED[page.slug]} />}
           </section>
         </Reveal>
       )}
 
-      {(guide || related.length > 0) && (
+      {(own || more.length > 0) && (
         <Reveal>
           <section className="mt-8 rounded-xl border border-accent/30 bg-accent/5 p-4" data-testid="game-guides">
-            <p className="mb-2 text-sm font-semibold text-fg">Go deeper</p>
-            <ul className="space-y-1 text-sm">
-              {guide && (
-                <li>
-                  <Link href={`/guides/${guide.slug}`} className="text-accent hover:underline">
-                    📖 {guide.title}
-                  </Link>
-                </li>
-              )}
-              {related.map((a) => (
-                <li key={a.slug}>
-                  <Link href={`/guides/${a.slug}`} className="text-accent hover:underline">
-                    {a.kind === 'data' ? '📊' : '✏️'} {a.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {own && (
+              <>
+                <p className="mb-2 text-sm font-semibold text-fg">Go deeper</p>
+                <ul className="text-sm">
+                  {guide && (
+                    <li>
+                      <Link href={`/guides/${guide.slug}`} className={GUIDE_LINK}>
+                        {GUIDE_MARK.guide} {guide.title}
+                      </Link>
+                    </li>
+                  )}
+                  {related.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/guides/${a.slug}`} className={GUIDE_LINK}>
+                        {GUIDE_MARK[a.kind]} {a.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {more.length > 0 && (
+              <>
+                <p className={`${own ? 'mt-4 ' : ''}mb-2 text-sm font-semibold text-fg`}>More guides</p>
+                <ul className="text-sm">
+                  {more.map((g) => (
+                    <li key={g.slug}>
+                      <Link href={`/guides/${g.slug}`} className={GUIDE_LINK}>
+                        {GUIDE_MARK[g.kind]} {g.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         </Reveal>
       )}

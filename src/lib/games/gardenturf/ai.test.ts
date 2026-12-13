@@ -1,56 +1,95 @@
-import { describe, expect, it } from 'vitest'
-import { applyMove, initialState, isLegal, isOver, result, vEdge, BOARD_N, type Player, type TurfState } from './engine'
-import { chooseMove, evaluate, mulberry32, type Difficulty } from './ai'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { applyMove, initialState, isLegal, isOver, legalMoves, result, vEdge, BOARD_N, type Player, type TurfMove, type TurfState } from './engine'
+import { NORMAL_MAX_NODES, NORMAL_TOP_K, chooseMove, evaluate, mulberry32, searchNormal, type Difficulty } from './ai'
 
-function play(levels: [Difficulty, Difficulty], seed: number, times?: number[]) {
+/** 한 판을 끝까지 두고 결과와 기보(둔 수 전부)를 돌려준다. */
+function play(levels: [Difficulty, Difficulty], seed: number, nodes?: number[]) {
   const rng = mulberry32(seed)
   let s = initialState()
+  const log: TurfMove[] = []
   while (!isOver(s)) {
-    const t0 = performance.now()
-    const m = chooseMove(s, levels[s.turn], { rng })!
-    if (times && levels[s.turn] === 'normal') times.push(performance.now() - t0)
+    let m: TurfMove
+    if (levels[s.turn] === 'normal' && nodes) {
+      const r = searchNormal(s, { rng })!
+      nodes.push(r.nodes)
+      m = r.move
+    } else m = chooseMove(s, levels[s.turn], { rng })!
+    log.push(m)
     s = applyMove(s, m) // 불법 수면 applyMove가 던진다
   }
-  return result(s)
+  return { r: result(s), log }
 }
 
+/** 6수 둔 중반 판(시드 42 쉬움끼리). */
+function midgame(): TurfState {
+  const rng0 = mulberry32(42)
+  let s = initialState()
+  for (let i = 0; i < 6; i++) s = applyMove(s, chooseMove(s, 'easy', { rng: rng0 })!)
+  return s
+}
+
+afterEach(() => vi.restoreAllMocks())
+
 describe('컴퓨터', () => {
-  it('보통이 쉬움을 100판 중 70판 이상 이긴다(시드 1~100, 선후공 반씩)', () => {
+  it('보통이 쉬움을 100판 중 70판 이상 이긴다(시드 1~100, 선후공 반씩) — 쉬움 < 보통 유지', () => {
     let win = 0
-    const times: number[] = []
+    const nodes: number[] = []
     for (let g = 0; g < 100; g++) {
       const side = (g % 2) as Player
-      const r = play(side === 0 ? ['normal', 'easy'] : ['easy', 'normal'], 1 + g, times)
+      const { r } = play(side === 0 ? ['normal', 'easy'] : ['easy', 'normal'], 1 + g, nodes)
       if (r.winner === side) win++
     }
-    // 측정(2026-12-01 로컬): 99승 1패, 보통 한 수 평균 약 2ms·최대 약 50ms
+    // 측정(2026-12-11 로컬): 98승 2패(#331 꽃 규칙 기록과 같음)
     expect(win).toBeGreaterThanOrEqual(70)
-    // 실제 시간은 부하에 흔들려(1eef485 전체 실행 312.7ms) 기록만 하고 막지 않는다 — 예산에서 끊기는지는 아래 가짜 시계 검사가 본다.
-    // 넉넉한 상한(1s)만: 예산 끊기가 통째로 망가진 경우(수 초)를 잡는다.
-    expect(Math.max(...times)).toBeLessThan(1000)
+    // 노드 상한은 실제 대국에서 걸리지 않는다(= 시간 예산 시절 가짜 정지 시계와 같은 탐색) — 상한은 이상 판 대비 안전망
+    expect(Math.max(...nodes)).toBeLessThanOrEqual(NORMAL_MAX_NODES)
   })
 
-  it('보통: 예산을 넘기면 남은 후보를 보지 않고 끊는다(가짜 시계, 부하 무관)', () => {
-    const rng0 = mulberry32(42)
+  it('보통은 시계를 읽지 않는다(시간 예산 0 — 부하가 수를 바꾸지 못한다)', () => {
+    const perf = vi.spyOn(performance, 'now')
+    const date = vi.spyOn(Date, 'now')
+    chooseMove(midgame(), 'normal', { rng: mulberry32(1) })
+    expect(perf).not.toHaveBeenCalled()
+    expect(date).not.toHaveBeenCalled()
+  })
+
+  it('보통: 노드 상한을 넘기지 않고, 상한이 작으면 남은 후보를 보지 않고 끊는다', () => {
+    const s = midgame()
+    const first = legalMoves(s).length // 1수 평가는 늘 다 한다
+    const full = searchNormal(s, { rng: mulberry32(1), maxNodes: Infinity })!
+    expect(full.searched).toBe(NORMAL_TOP_K)
+    expect(full.nodes).toBeGreaterThan(first)
+    // 상한 = 1수 평가만: 2수 앞을 하나도 안 보고 1수 평가 1등
+    const cut0 = searchNormal(s, { rng: mulberry32(1), maxNodes: first })!
+    expect(cut0.searched).toBe(0)
+    expect(cut0.nodes).toBe(first)
+    // 중간 상한: 상한 안에서 멈추고, 본 후보 수는 0 < k < topK
+    const mid = Math.floor((first + full.nodes) / 2)
+    const cut = searchNormal(s, { rng: mulberry32(1), maxNodes: mid })!
+    expect(cut.nodes).toBeLessThanOrEqual(mid)
+    expect(cut.searched).toBeGreaterThan(0)
+    expect(cut.searched).toBeLessThan(NORMAL_TOP_K)
+    expect(isLegal(s, cut.move)).toBe(true)
+  })
+
+  it('오답 검사: 같은 시드로 두 번 둔 대국의 기보가 한 수도 다르지 않다(보통·쉬움·보통끼리)', () => {
+    for (const levels of [['normal', 'easy'], ['easy', 'normal'], ['normal', 'normal']] as [Difficulty, Difficulty][]) {
+      for (const seed of [7, 8, 9]) {
+        const a = play(levels, seed)
+        const b = play(levels, seed)
+        expect(b.log).toEqual(a.log)
+        expect(b.r).toEqual(a.r)
+      }
+    }
+  })
+
+  it('같은 판·같은 난수 → 같은 응수(가운데 판 20곳)', () => {
     let s = initialState()
-    for (let i = 0; i < 6; i++) s = applyMove(s, chooseMove(s, 'easy', { rng: rng0 })!)
-    // 시계가 멈춰 있으면 후보 12개를 모두 본다: now 호출 = 시작 1 + 후보마다 1
-    let calls = 0
-    chooseMove(s, 'normal', { rng: mulberry32(1), now: () => (calls++, 0) })
-    expect(calls).toBe(1 + 12)
-    // 시계가 한 번 부를 때마다 50ms씩 가면 예산 120ms: 0(시작) → 50 → 100 → 150(초과) — 후보 2개만 보고 3번째 앞에서 끊는다
-    calls = 0
-    chooseMove(s, 'normal', { rng: mulberry32(1), now: () => calls++ * 50 })
-    expect(calls).toBe(4)
-    // 첫 검사부터 넘으면 2수 앞을 하나도 안 보고 1수 평가 1등을 낸다
-    calls = 0
-    const cut = chooseMove(s, 'normal', { rng: mulberry32(1), now: () => calls++ * 1000 })
-    expect(calls).toBe(2)
-    expect(cut).not.toBeNull()
-  })
-
-  it('같은 시드 → 같은 대국(재현 가능)', () => {
-    expect(play(['normal', 'easy'], 7)).toEqual(play(['normal', 'easy'], 7))
+    const rng0 = mulberry32(5)
+    for (let i = 0; i < 20 && !isOver(s); i++) {
+      expect(chooseMove(s, 'normal', { rng: mulberry32(100 + i) })).toEqual(chooseMove(s, 'normal', { rng: mulberry32(100 + i) }))
+      s = applyMove(s, chooseMove(s, 'easy', { rng: rng0 })!)
+    }
   })
 
   it('보통은 한 수로 이기는 판을 놓치지 않는다', () => {
@@ -64,9 +103,8 @@ describe('컴퓨터', () => {
     expect(result(after)).toMatchObject({ over: true, winner: 0, score: [6, 3], tiles: [28, 21] })
   })
 
-  it('예산을 넘기면 탐색을 끊고 그래도 합법 수를 낸다', () => {
-    let t = 0
-    const m = chooseMove(initialState(), 'normal', { rng: mulberry32(3), budgetMs: 5, now: () => (t += 10) })
+  it('노드 상한이 0이어도 합법 수를 낸다', () => {
+    const m = chooseMove(initialState(), 'normal', { rng: mulberry32(3), maxNodes: 0 })
     expect(m && isLegal(initialState(), m)).toBe(true)
   })
 

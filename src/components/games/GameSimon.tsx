@@ -266,7 +266,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
       <div
         className="relative aspect-square w-full rounded-full bg-surface p-3"
         data-testid="simon-board"
-        aria-label="Simon color pads"
+        aria-label="Color Sequence pads"
       >
         <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-3">
           {PADS.map((p, i) => {

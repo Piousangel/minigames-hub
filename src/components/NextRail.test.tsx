@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { GameOverlay } from '@/components/game-shell/GameOverlay'
 import { GameNavProvider } from '@/components/GameNav'
@@ -7,14 +7,37 @@ import { NextRail } from '@/components/NextRail'
 const sendHit = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/hit', async (orig) => ({ ...(await orig<typeof import('@/lib/hit')>()), sendHit }))
 
-/** 데일리 4종 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
-function doneAllDailies() {
+// 고정 시계: Play next 첫 칸 후보는 날짜로 바뀐다(Sprout Sums는 dailyFirst `from` 12-05부터, 새 게임 표시도 Date.now 기준).
+// 실제 시계를 쓰면 날짜가 지나며 깨진다(12-05 main CI 6건 실패). 모든 테스트를 이 날짜로 돌리고, 날짜별 기대는 아래에 따로 적는다.
+const NOW = '2026-12-07T12:00:00Z'
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(NOW))
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+/** 데일리 4종(unblock·snake·acorn-hop·plop-landing) 오늘 판을 끝낸 저장값. Sprout Sums는 빼 둔다. */
+function doneFourDailies() {
   const d = new Date().toISOString().slice(0, 10)
   localStorage.setItem('best:unblock:daily', JSON.stringify({ date: d, moves: 9 }))
   localStorage.setItem('best:snake:daily', JSON.stringify({ date: d, score: 3 }))
   for (const slug of ['acorn-hop', 'plop-landing']) {
     localStorage.setItem(`garden:done:${d}:${slug}`, JSON.stringify({ slug, day: d, primary: { label: 'x', value: 1 }, streak: 1, bloomed: true }))
   }
+}
+
+/** Sprout Sums 오늘 판 기록(`sprout-sums:daily:v1`, play.ts DailyRecord 모양). */
+function sproutToday(done: boolean) {
+  const d = new Date().toISOString().slice(0, 10)
+  localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done, won: false, startMs: 1, endMs: done ? 2 : null }))
+}
+
+/** 데일리 5종(12-05부터 Sprout Sums 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
+function doneAllDailies() {
+  doneFourDailies()
+  sproutToday(true)
 }
 
 function setup(show = true) {
@@ -182,5 +205,33 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     expect(cards).toHaveLength(2)
     const slugs = cards.map((a) => a.getAttribute('href')!.split('?')[0])
     expect(new Set(slugs).size).toBe(2)
+  })
+
+  it('Sprout Sums는 12-05(dailySince)부터 후보: 12-04엔 4종을 끝낸 사람에게 오늘 판 없음', () => {
+    vi.setSystemTime(new Date('2026-12-04T12:00:00Z'))
+    doneFourDailies()
+    render(ui())
+    expect(screen.queryByTestId('next-rail-today')).toBeNull()
+    expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toMatch(/^\/[a-z0-9-]+\?ref=next$/)
+  })
+
+  it.each(['2026-12-05', '2026-12-07', '2026-12-21'])('%s: 4종을 끝내고 Sprout Sums를 안 끝낸 사람은 첫 칸·오버레이 Next가 Sprout 오늘 판', (day) => {
+    vi.setSystemTime(new Date(`${day}T12:00:00Z`))
+    doneFourDailies()
+    sproutToday(false) // 진행 중(done false)도 아직 안 한 것
+    render(ui())
+    const cards = screen.getByTestId('next-rail').querySelectorAll('a')
+    expect(cards[0].getAttribute('data-testid')).toBe('next-rail-today')
+    expect(cards[0].getAttribute('href')).toBe('/sprout-sums?ref=next&daily=1')
+    expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/sprout-sums?ref=next&daily=1')
+  })
+
+  it('12-05 이후 Sprout Sums까지 끝낸 사람: 첫 칸 오늘 판 없음, 기존 2장', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'))
+    doneAllDailies()
+    render(ui())
+    expect(screen.queryByTestId('next-rail-today')).toBeNull()
+    const cards = screen.getByTestId('next-rail').querySelectorAll('a')
+    expect([...cards].map((a) => a.getAttribute('data-testid'))).toEqual(['next-rail-same', 'next-rail-diff'])
   })
 })

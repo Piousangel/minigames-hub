@@ -16,6 +16,8 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { nextGoal } from '@/lib/games/minesweeper/garden'
+import { BurrArt, BurstArt, FlagArt, TrowelArt, WrongFlagArt } from './MinesweeperGardenArt'
 
 // 밤 정원 숫자 꽃색. 열린 칸 바탕(OPEN_TILE #1b1536) 위 대비(WCAG): 1 10.7 · 2 10.3 · 3 8.9 · 4 9.5 · 5 12.7 · 6 11.5 · 7 9.1 · 8 15.8
 // (전부 7:1 이상). 1·2·3은 색 말고 숫자 자체로도 구분된다.
@@ -46,7 +48,7 @@ const LONG_PRESS_MS = 350
 const LONG_PRESS_SLOP = 10 // px
 // 진행 중 판에서 New Game을 한 번 누르면 'Restart?'로 바뀌고, 이 시간 안에 한 번 더 눌러야 판을 버린다(실수 방지).
 const RESTART_CONFIRM_MS = 3000
-// 패배 직후 결과 창을 늦게 띄운다 — 덮개(흐림)가 밟은 칸 💥·틀린 깃발 ❌을 가리기 전에 판을 보여 준다.
+// 패배 직후 결과 창을 늦게 띄운다 — 덮개(흐림)가 밟은 칸(터진 밤송이)·틀린 깃발(X)을 가리기 전에 판을 보여 준다.
 const LOSE_OVERLAY_DELAY_MS = 900
 
 // 개인 베스트(클리어 시간, 낮을수록 좋음) 전용 키. 리더보드엔 넣지 않는다 —
@@ -281,10 +283,10 @@ export function GameMinesweeper() {
     >
       {(
         [
-          ['dig', '⛏️', 'Dig', false],
-          ['flag', '🚩', 'Flag', true],
+          ['dig', 'Dig', false],
+          ['flag', 'Flag', true],
         ] as const
-      ).map(([id, icon, label, isFlag]) => {
+      ).map(([id, label, isFlag]) => {
         const on = flagMode === isFlag
         return (
           <button
@@ -293,11 +295,12 @@ export function GameMinesweeper() {
             data-testid={`ms-mode-${id}`}
             onClick={() => setFlagMode(isFlag)}
             aria-pressed={on}
-            className={`btn-press min-h-11 rounded-lg text-sm font-bold ${
+            className={`btn-press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-bold ${
               on ? 'bg-garden-sunflower text-garden-ink-deep shadow-garden-button' : 'text-fg-muted hover:text-fg'
             }`}
           >
-            <span aria-hidden="true">{icon}</span> {label}
+            {isFlag ? <FlagArt className="h-[1.3em] w-[1.3em]" /> : <TrowelArt className="h-[1.3em] w-[1.3em]" />}
+            {label}
           </button>
         )
       })}
@@ -390,17 +393,26 @@ export function GameMinesweeper() {
                         ? String(cell.adjacent)
                         : 'empty'
 
-            let content = ''
+            // 숫자는 글자, 깃발·밤송이·터짐·틀린 깃발은 손그림 SVG(#479 — 판 안 이모지 0)
+            let content: React.ReactNode = null
             let faceAnim = ''
             let faceStyle: React.CSSProperties | undefined
             if (state.won && cell.mine) {
               // 이기면 남은 지뢰 자리에 깃발을 꽂아 '다 찾았다'를 보여준다
-              content = '🚩'
+              content = <FlagArt />
             } else if (wrongFlag) {
               // 지고 나면 틀린 깃발을 표시 — 어디서 추론이 어긋났는지 보인다
-              content = '❌'
+              content = <WrongFlagArt />
             } else if (cell.revealed) {
-              content = cell.mine ? (isExploded ? '💥' : '💣') : cell.adjacent > 0 ? String(cell.adjacent) : ''
+              content = cell.mine ? (
+                isExploded ? (
+                  <BurstArt />
+                ) : (
+                  <BurrArt />
+                )
+              ) : cell.adjacent > 0 ? (
+                String(cell.adjacent)
+              ) : null
               if (content && !reducedRef.current) {
                 faceAnim = 'anim-spawn [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]'
                 const delay = origin
@@ -411,7 +423,7 @@ export function GameMinesweeper() {
                 faceAnim = '[text-shadow:0_1px_2px_rgba(0,0,0,0.5)]'
               }
             } else if (cell.flagged) {
-              content = '🚩'
+              content = <FlagArt />
               if (!reducedRef.current) faceAnim = 'anim-pop'
             }
 
@@ -437,7 +449,7 @@ export function GameMinesweeper() {
                   isExploded ? EXPLODED_TILE : cell.revealed ? OPEN_TILE : CLOSED_TILE
                 } ${NUMBER_COLORS[cell.adjacent] ?? ''}`}
               >
-                <span key={face} className={faceAnim} style={faceStyle}>
+                <span key={face} className={`flex h-full w-full items-center justify-center ${faceAnim}`} style={faceStyle}>
                   {content}
                 </span>
               </button>
@@ -471,6 +483,9 @@ export function GameMinesweeper() {
                 <span className="text-fg-muted"> · {left} to go</span>
               </>
             )}
+          </p>
+          <p data-testid="ms-next-goal" className="text-sm font-bold text-garden-sunflower">
+            {nextGoal({ won: state.won, elapsed, prevBest: state.won ? prevBest : best })}
           </p>
           <GameButton onClick={restart} className="px-4 py-2">
             {state.won ? 'Play again' : 'Try again'}

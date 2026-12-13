@@ -1,0 +1,29 @@
+# 라이브 매일 스모크(#491, D-1206-01 ⑧). 읽기 전용 — 사이트·저장소에 아무것도 쓰지 않는다(파일 커밋 없음, 결과는 job summary).
+# 하루 1회 스모크만(D-1212-01·#645): 예약 cron 3개 → 1개, '연속일' 판정 단계 제거. 연속일 코드(live.mjs liveStreak·--streak)는 남겨
+#   수동 `pnpm check:live --streak`으로 볼 수 있다. check:ready R2는 비활성(보고용).
+# 요청 규칙(scripts/checks/live.mjs): GET만·같은 origin·/api/** 0·?ref=qa·동시 ≤4·지연·재시도 1회·일반 봇 UA. 시크릿 없음.
+name: check-live
+on:
+  schedule:
+    # GitHub 예약 실행은 몇 시간 늦을 수 있다(허브 실측 8h27m·12h44m). 하루 1회면 충분하다.
+    - cron: '23 22 * * *' # 07:23 KST
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-live
+  cancel-in-progress: false
+jobs:
+  check-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 의존성 없이 node 내장만 쓴다(설치 생략).
+      - name: check:live(라이브 quickminigames.site)
+        run: node scripts/checks/live.mjs --summary "$GITHUB_STEP_SUMMARY"

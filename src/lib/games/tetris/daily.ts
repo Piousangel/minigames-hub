@@ -82,6 +82,24 @@ export function dailyShareText(date: string, lines: number, score: number, strea
 
 
 /**
+ * 결과 시트 전용 문구(#422 B1, D-1209-06 ②(a)) — 공용 DailyResultSheet의 opt-in `own`으로 넘긴다.
+ * Falling Blocks는 홈 '오늘의 정원' 3칸(GARDEN_SLUGS) 밖이라 '0 of 3 bloomed'·'Today's garden 0/3'이 늘 어긋났다.
+ * 정원 3칸 대신 이번 판 줄 수·가장 긴 Bloom 사슬을 쓴다('n of 3 flowers' 표시는 하지 않음 — 3칸 언어 겹침, D-1209-06 ③).
+ * 공유 꼬리는 `Today's blocks · No. <오늘 호>`(호 번호는 시트가 붙인다).
+ */
+export function dailySheetCopy(date: string, lines: number, longest: number) {
+  return {
+    kicker: `Falling Blocks · Daily #${dailyNumber(date)}`,
+    titleLead: 'Today’s blocks',
+    titleTail: 'are planted.',
+    meta: `${lines} ${lines === 1 ? 'line' : 'lines'} cleared · Longest bloom ×${longest}`,
+    shareLine: `Falling Blocks · ${lines} ${lines === 1 ? 'line' : 'lines'}`,
+    shareTail: "Today's blocks",
+    shareLabel: 'Share today’s blocks',
+  }
+}
+
+/**
  * 출시 게이트(순수) — Daily 토글을 보일지, 첫 화면을 Daily로 열지, 기록·이벤트·공유를 남길지.
  * - 공개 경로(운영 빌드): 출시일(UTC) 전엔 셋 다 false(화면·기록에 Daily 흔적 0). `?daily=1`·`?daily=preview` 모두 무시 → Classic.
  *   출시일부터 토글 보임, `?daily=1`(Play next 링크)이면 Daily로 연다, 기록 O.

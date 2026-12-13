@@ -40,9 +40,9 @@ const HUBS: Record<string, Hub> = {
     h1: 'Free Arcade Games',
     title: 'Free Arcade Games — Play Online Unblocked, No Download',
     metaDescription:
-      'Play free arcade games online — snake, falling blocks, breakout, flappy, space shooter and more retro action. No download, no sign-up, unblocked in your browser.',
+      'Play free arcade games online — snake, falling blocks, brick breaker, flappy, space shooter and more retro action. No download, no sign-up, unblocked in your browser.',
     intro:
-      'Fast, free arcade games that load instantly in your browser — no download, no sign-up, unblocked anywhere. Chase a high score in snake, falling blocks, breakout, flappy and a whole shelf of original neon arcade games, all playable on phone or desktop. Beat your best, then push for the weekly leaderboard.',
+      'Fast, free arcade games that load instantly in your browser — no download, no sign-up, unblocked anywhere. Chase a high score in snake, falling blocks, brick breaker, flappy and a whole shelf of original neon arcade games, all playable on phone or desktop. Beat your best, then push for the weekly leaderboard.',
     faq: [
       { q: 'Are these arcade games free?', a: 'Yes. Every game is free to play in the browser with no download and no account.' },
       { q: 'Do they work on mobile?', a: 'Yes. The arcade games support touch controls and work on phones and tablets as well as desktop.' },
@@ -54,9 +54,9 @@ const HUBS: Record<string, Hub> = {
     h1: 'Free Classic Games',
     title: 'Free Classic Games — Cards, Board Games & More Online',
     metaDescription:
-      'Play free classic games online — solitaire, tic-tac-toe, connect four, checkers, reversi and dots and boxes. Cards and board classics in your browser. No download, no sign-up.',
+      'Play free classic games online — solitaire, tic-tac-toe, four in a row, checkers, reversi and dots and boxes. Cards and board classics in your browser. No download, no sign-up.',
     intro:
-      'The timeless classics, free and instant in your browser — from the card game everyone knows, Klondike solitaire, to the board games you grew up with: tic-tac-toe, connect four, checkers, reversi and dots and boxes. Play a hand of solitaire on your own or take on a computer opponent at the board classics, all with no download, no sign-up, unblocked anywhere and playable on any device. These are the games that never get old — perfect for a quick round whenever you have a minute.',
+      'The timeless classics, free and instant in your browser — from the card game everyone knows, Klondike solitaire, to the board games you grew up with: tic-tac-toe, four in a row, checkers, reversi and dots and boxes. Play a hand of solitaire on your own or take on a computer opponent at the board classics, all with no download, no sign-up, unblocked anywhere and playable on any device. These are the games that never get old — perfect for a quick round whenever you have a minute.',
     faq: [
       { q: 'Are these classic and card games free?', a: 'Yes. Every classic game, solitaire included, plays free in your browser with no download and no account.' },
       { q: 'Do I play against a computer?', a: 'For the board games, yes — you play against a built-in computer opponent at your chosen difficulty. Solitaire is a single-player card game you play on your own.' },

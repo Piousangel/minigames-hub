@@ -1,0 +1,259 @@
+[
+ {
+  "w": 360,
+  "scene": "1first",
+  "firstLegalMs": 343,
+  "chips": [
+   {
+    "t": "easy",
+    "w": 52,
+    "h": 28
+   },
+   {
+    "t": "hard",
+    "w": 52,
+    "h": 28
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "w": 360,
+  "scene": "3lose",
+  "result": "lose",
+  "moves": 30,
+  "discs": {
+   "D": 25,
+   "L": 39
+  },
+  "overflow": 0,
+  "wins": "0"
+ },
+ {
+  "w": 360,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 360,
+  "scene": "4win",
+  "result": "win",
+  "moves": 31,
+  "discs": {
+   "D": 36,
+   "L": 28
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 360,
+  "scene": "5tie",
+  "result": "tie",
+  "moves": 31,
+  "discs": {
+   "D": 32,
+   "L": 32
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 390,
+  "scene": "1first",
+  "firstLegalMs": 321,
+  "chips": [
+   {
+    "t": "easy",
+    "w": 52,
+    "h": 28
+   },
+   {
+    "t": "hard",
+    "w": 52,
+    "h": 28
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "w": 390,
+  "scene": "3lose",
+  "result": "lose",
+  "moves": 30,
+  "discs": {
+   "D": 25,
+   "L": 39
+  },
+  "overflow": 0,
+  "wins": "0"
+ },
+ {
+  "w": 390,
+  "scene": "7lose2",
+  "result": "lose",
+  "moves": 30,
+  "discs": {
+   "D": 25,
+   "L": 39
+  },
+  "ls": "{\"w\":0,\"l\":2,\"d\":0}"
+ },
+ {
+  "w": 390,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 390,
+  "scene": "4win",
+  "result": "win",
+  "moves": 31,
+  "discs": {
+   "D": 36,
+   "L": 28
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 390,
+  "scene": "5tie",
+  "result": "tie",
+  "moves": 31,
+  "discs": {
+   "D": 32,
+   "L": 32
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 390,
+  "scene": "8chip-switch",
+  "pressed": "easy"
+ },
+ {
+  "w": 1440,
+  "scene": "1first",
+  "firstLegalMs": 326,
+  "chips": [
+   {
+    "t": "easy",
+    "w": 52,
+    "h": 28
+   },
+   {
+    "t": "hard",
+    "w": 52,
+    "h": 28
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "w": 1440,
+  "scene": "3lose",
+  "result": "lose",
+  "moves": 30,
+  "discs": {
+   "D": 25,
+   "L": 39
+  },
+  "overflow": 0,
+  "wins": "0"
+ },
+ {
+  "w": 1440,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 1440,
+  "scene": "4win",
+  "result": "win",
+  "moves": 31,
+  "discs": {
+   "D": 36,
+   "L": 28
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "w": 1440,
+  "scene": "5tie",
+  "result": "tie",
+  "moves": 31,
+  "discs": {
+   "D": 32,
+   "L": 32
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+]

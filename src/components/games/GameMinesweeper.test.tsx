@@ -39,7 +39,7 @@ describe('GameMinesweeper', () => {
     fireEvent.click(cell)
     // Android는 길게 누르기에 contextmenu도 쏜다 — 깃발이 다시 뽑히면 안 된다
     fireEvent.contextMenu(cell)
-    expect(cell.textContent).toContain('🚩')
+    expect(cell.querySelector('[data-ms-glyph="flag"]')).not.toBeNull()
     expect(cell.getAttribute('data-revealed')).toBe('false')
     expect(cell.getAttribute('aria-label')).toBe('cell 5, 5: flagged')
     expect(screen.getByTestId('mines-left').textContent).toBe('9')
@@ -63,7 +63,7 @@ describe('GameMinesweeper', () => {
     act(() => {
       vi.advanceTimersByTime(400)
     })
-    expect(cell.textContent).not.toContain('🚩')
+    expect(cell.querySelector('[data-ms-glyph="flag"]')).toBeNull()
   })
 
   it('진행 중 New Game은 두 번 눌러야 판을 버린다(Restart?), 시작 전에는 바로', async () => {
@@ -92,7 +92,7 @@ describe('GameMinesweeper', () => {
     expect(cellAt(0, 0).getAttribute('data-revealed')).toBe('false')
   })
 
-  it('패배: 밟은 칸 💥이 먼저 보이고 결과 창은 늦게(연 칸/남은 칸)', async () => {
+  it('패배: 밟은 칸(터진 밤송이)이 먼저 보이고 결과 창은 늦게(연 칸/남은 칸)', async () => {
     vi.useFakeTimers()
     render(<GameMinesweeper />)
     await act(async () => {})
@@ -100,7 +100,7 @@ describe('GameMinesweeper', () => {
     expect(cellAt(0, 0).getAttribute('aria-label')).toBe('cell 1, 1: 3')
     expect(cellAt(4, 4).getAttribute('aria-label')).toBe('cell 5, 5: hidden')
     fireEvent.click(cellAt(1, 1))
-    expect(cellAt(1, 1).textContent).toContain('💥')
+    expect(cellAt(1, 1).querySelector('[data-ms-glyph="burst"]')).not.toBeNull()
     expect(cellAt(1, 1).getAttribute('aria-label')).toBe('cell 2, 2: mine')
     // 패배 직후엔 덮개가 판을 가리지 않는다
     expect(screen.queryByTestId('game-over')).toBeNull()

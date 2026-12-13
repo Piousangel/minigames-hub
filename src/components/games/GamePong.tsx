@@ -381,7 +381,7 @@ export function GamePong({ storageKey }: { storageKey: string }) {
           ref={canvasRef}
           data-testid="pong-board"
           className="block h-full w-full cursor-pointer"
-          aria-label="Pong game board"
+          aria-label="Paddle Ball game board"
         />
         {/* 조작 구역: 패들은 세로 드래그라 위·아래는 그대로 조작하고 왼쪽·오른쪽 12%를 페이지 스크롤 띠로 비운다. 좌표는 canvasRef rect로 계산한다. */}
         <PlayZone top={0} bottom={0} left={0.12} right={0.12} className="cursor-pointer" onPointerDown={onPointerDown} />

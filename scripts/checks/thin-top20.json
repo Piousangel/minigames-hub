@@ -1,0 +1,27 @@
+{
+ "asOf": "2026-12-08",
+ "source": "docs/daily/metrics/2026-12-08.md (7일 창, 내부 점검 제외) + 2026-12-01~12-08 지표의 점수 등록·반응 누적 줄",
+ "rule": "1~10위 = '게임×결과 이벤트' 표 view 순(동점은 게임별 이벤트 순). 11위 = 감시 게임 garden-turf(view 2·이벤트 36). 12~13위 = 12-02~12-08 지표 7일 연속 점수 등록 줄에 오른 게임. 14~20위 = 반응 누적 2개(상위 목록 등재) 게임, 지표 표기 순. 검색 착지는 bing.com 11명/19 진입이 있으나 쪽별 분해가 없어 순위 근거로 쓰지 않았다. 다음 갱신은 지표가 11~20위 view를 주면 그 순서로 바꾼다.",
+ "games": [
+  { "slug": "slime-slide", "basis": "view 34 · 이벤트 676" },
+  { "slug": "fence-garden", "basis": "view 31 · 이벤트 249" },
+  { "slug": "unblock", "basis": "view 28 · 이벤트 248" },
+  { "slug": "tetris", "basis": "view 21 · 이벤트 152" },
+  { "slug": "2048", "basis": "view 18 · 이벤트 125" },
+  { "slug": "reversi", "basis": "view 16 · 이벤트 105" },
+  { "slug": "snake", "basis": "view 15 · 이벤트 113" },
+  { "slug": "plop-landing", "basis": "view 13 · 이벤트 83" },
+  { "slug": "sprout-sums", "basis": "view 7 · 이벤트 66" },
+  { "slug": "yahtzee", "basis": "view 7" },
+  { "slug": "garden-turf", "basis": "감시 게임 · view 2 · 이벤트 36" },
+  { "slug": "overload", "basis": "7일 점수 등록 1 (12-02~12-08 지표 7일 연속 점수 등록 줄)" },
+  { "slug": "ricochet", "basis": "7일 점수 등록 1 (12-02~12-08 지표 7일 연속 점수 등록 줄)" },
+  { "slug": "2048-animals", "basis": "반응 누적 2" },
+  { "slug": "acorn-hop", "basis": "반응 누적 2" },
+  { "slug": "battleship", "basis": "반응 누적 2" },
+  { "slug": "beatline", "basis": "반응 누적 2" },
+  { "slug": "bubble-shooter", "basis": "반응 누적 2" },
+  { "slug": "chess", "basis": "반응 누적 2" },
+  { "slug": "countcircle", "basis": "반응 누적 2" }
+ ]
+}

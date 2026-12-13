@@ -102,7 +102,8 @@ describe('M5 로그인 순간', () => {
     const b = await signInAs('sub-B')
     await b.findByTestId('account-hold')
     expect(b.queryByText('Sync now')).toBeNull() // 리뷰② L-1: 보류 중엔 이유 없는 회색 버튼 대신 숨김
-    expect(document.activeElement?.textContent).toBe('Merge into this account') // 리뷰② L-2
+    // 리뷰② L-2. 포커스는 상자가 그려진 뒤 useEffect(passive)에서 옮겨진다 — findByTestId는 DOM 커밋만 보장하므로 조건이 될 때까지 기다린다(#581)
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Merge into this account'))
     fireEvent.click(b.getByText('Keep them on this device only'))
     await b.findByText(/Nothing was merged/)
     fireEvent.click(b.getByText('Sign out'))

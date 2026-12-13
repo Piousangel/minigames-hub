@@ -270,6 +270,16 @@ const RAW: Array<{ name: string; grid: string[] }> = [
   { name: 'Briar Patch', grid: ['.ABBCD', '.A.ECD', 'XXFEC.', 'G.F.HH', 'GII.JJ', '.KKLL.'] }, // 33번 par 16 · seed 362958
   { name: 'Overgrown', grid: ['A.BB.C', 'A.D.EC', 'XXD.EC', 'FFF.E.', '.GHHII', '.GJJKK'] }, // 34번 par 22 · seed 361757
   { name: 'Side Gate', grid: ['..AA.B', '.....B', '.XXCDE', 'F..CDE', 'F..CD.', 'F...GG'] }, // 35번 par 5 · seed 362042
+  // -- #395 (D-1202-26) 대체 판 7개 — 뒤에만 붙인다(index 35~41). 위 35판·순서는 바이트 그대로.
+  // 경로에서 탐욕 봇에 75~100% 깨지던 9·10·11·13·15번 자리(36~40번)와 같은 블록 왕복 노동 판 30·31번 자리(41·42번).
+  // 생성: UNBLOCK_SET=395 scripts/unblock-levels-gen.mts(시드 고정 + BFS). 탐욕 봇 0%, 41·42번은 최소 해 모양 기준까지(path.test.ts).
+  { name: 'Seed Tray', grid: ['AABCD.', 'EEBCD.', 'XXF.DG', '..FHHG', '....II', '......'] }, // 36번 par 6 · seed 395812
+  { name: 'Clover Row', grid: ['..A.BC', '..ADBC', '.XXDB.', '..EDFF', 'GGE..H', '.....H'] }, // 37번 par 6 · seed 396488
+  { name: 'Fern Gap', grid: ['..ABBC', 'DDAEFC', '.XXEF.', 'GH..IJ', 'GHKKIJ', '.H....'] }, // 38번 par 7 · seed 395323
+  { name: 'Rain Barrel', grid: ['AABBB.', '......', '.XXCDE', '..FCDE', 'GGF.DE', '..FHH.'] }, // 39번 par 8 · seed 395441
+  { name: 'Tool Shed', grid: ['..ABBC', '..A.DC', 'EXX.DC', 'EFFFGG', '..HH..', '.III..'] }, // 40번 par 10 · seed 395259
+  { name: 'Hollyhock', grid: ['.AAABC', '.DD.BC', 'XXE.BF', 'GHEIIF', 'GH..JJ', 'GHKKLL'] }, // 41번 par 20 · seed 411653
+  { name: 'Orchard', grid: ['ABB.CD', 'AE..CD', 'FEXXCD', 'F..GG.', 'F.HIJJ', 'KKHILL'] }, // 42번 par 21 · seed 416755
 ]
 
 /** The parsed, immutable level bank in play order. */
@@ -284,6 +294,8 @@ export const LEVEL_PAR: readonly number[] = [
   2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 7, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 15, 15, 17, 19, 25, 25,
   // #361 새 판(index 27~34 = 28~35번)
   11, 9, 20, 20, 13, 16, 22, 5,
+  // #395 대체 판(index 35~41 = 36~42번)
+  6, 6, 7, 8, 10, 20, 21,
 ]
 
 export function levelCount(): number {
@@ -295,13 +307,16 @@ export function levelCount(): number {
 // '다음 판'만 이 순서를 따른다. 무작위로 흔들어 깨지는 곁길 9판(3·4·5·7·8·12·14·16·17번)은 경로에서 빠지고
 // 드롭다운·정원 지도에는 그대로 남는다(기록·✓ 그대로). 새 판(28~35번)은 경로 안 par 자리에 끼운다.
 // 흔들기 해결률 상한은 path.test.ts가 시드 고정으로 고정한다.
+// #395(D-1202-26): 탐욕 봇('출구 줄 방해만 치우기')에 75~100% 깨지던 9·10·11·13·15번(위치 5·6·7·8·10)과
+// 같은 블록 왕복 노동이던 30·31번(위치 22·23)을 대체 판 36~42번(index 35~41)으로 바꿨다. 빠진 판은 곁길(드롭다운·지도·기록 그대로).
+// 위치별 탐욕 봇·흔들기 상한 계단은 path.test.ts.
 export const RECOMMENDED_PATH: readonly number[] = [
-  0, 1, 5, 34, 8, 9, 10, 12, 28, 14, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 29, 30, 33, 25, 26,
+  0, 1, 5, 34, 35, 36, 37, 38, 28, 39, 27, 17, 18, 19, 31, 20, 21, 22, 32, 23, 24, 40, 41, 33, 25, 26,
 ]
 
 /**
  * Next가 열 판. 경로 위 판은 경로의 다음 판, 경로 끝(27번 Last Stand)은 null(엔딩 — 1판으로 돌지 않는다).
- * 곁길 판은 '그 판보다 앞 번호인 가장 가까운 경로 판'의 다음 경로 판(예: 7·8번 → 35번, 16·17번 → 28번).
+ * 곁길 판은 '그 판보다 앞 번호인 가장 가까운 경로 판'의 다음 경로 판(예: 7~17번 → 35번, #395 뒤 30·31번 → 40번).
  */
 export function nextOnPath(index: number): number | null {
   const at = RECOMMENDED_PATH.indexOf(index)
@@ -311,6 +326,29 @@ export function nextOnPath(index: number): number | null {
     if (p >= 0) return RECOMMENDED_PATH[p + 1] ?? null
   }
   return RECOMMENDED_PATH[0]
+}
+
+// #470(D-1204-03 7): #395가 경로에서 뺀 판과 그 자리에 넣은 대체 판(index). 옛 경로 완주자 문구에만 쓴다.
+const PATH_DROPPED_395: readonly number[] = [8, 9, 10, 12, 14, 29, 30]
+const PATH_ADDED_395: readonly number[] = [35, 36, 37, 38, 39, 40, 41]
+
+/**
+ * 진행 기록을 본 Next(#470). nextOnPath가 가리키는 경로 칸부터 앞으로 '아직 안 깬 판'(지금 판 제외)을 찾고,
+ * 없으면 경로 처음부터 찾는다. 모두 깼으면 nextOnPath 그대로, 경로 끝(27번)은 null(엔딩).
+ * 경로를 차례로 깨는 처음 방문자는 nextOnPath와 같은 순서 — 옛 경로 완주자만 이미 깬 판을 건너뛴다.
+ */
+export function nextUnsolvedOnPath(index: number, best: Readonly<Record<number, number>>): number | null {
+  const base = nextOnPath(index)
+  if (base == null) return null
+  const open = (i: number) => i !== index && best[i] == null
+  const from = RECOMMENDED_PATH.indexOf(base)
+  return RECOMMENDED_PATH.slice(from).find(open) ?? RECOMMENDED_PATH.slice(0, from).find(open) ?? base
+}
+
+/** 옛 경로 완주자 문구(#470)의 수: #395가 뺀 판 기록이 있을 때만, 아직 안 깬 대체 판 수. 아니면 0. */
+export function pathAddedUnsolved(best: Readonly<Record<number, number>>): number {
+  if (!PATH_DROPPED_395.some((i) => best[i] != null)) return 0
+  return PATH_ADDED_395.filter((i) => best[i] == null).length
 }
 
 /** Prev가 열 판: 경로 위 판은 경로의 앞 판(1번은 null), 곁길 판은 그 앞 번호의 가장 가까운 경로 판. */
