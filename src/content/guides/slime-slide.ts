@@ -52,7 +52,7 @@ export const guide: GameGuide = {
     {
       heading: 'How the lines were tested',
       paragraphs: [
-        `The test draws all ${v.randomLines.toLocaleString('en-US')} random lines and ${v.humanRuns} wobbly tracings per stage at 6, 12 and 20 pixels with fixed seeds, so a rerun produces the very same strokes. The site stores the results and compares them on each update; the percentages here come straight from the stored copy.`,
+        `The test draws all ${v.randomLines.toLocaleString('en-US')} random lines and ${v.humanRuns} wobbly tracings per stage at 6, 12 and 20 pixels with fixed seeds, so a rerun produces the very same strokes. The site stores the results and compares them with a fresh rerun every day; the percentages here come straight from the stored copy.`,
       ],
     },
   ],

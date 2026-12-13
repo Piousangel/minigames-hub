@@ -61,7 +61,7 @@ export const guide: GameGuide = {
     {
       heading: 'Where these runs come from',
       paragraphs: [
-        `Each simulated player made ${v.games} seeded runs through the real jump, wind and sinking code, so replaying them gives exactly the same table. The results are stored with the site and compared against fresh runs on every update, and the figures in this guide are read from that stored copy.`,
+        `Each simulated player made ${v.games} seeded runs through the real jump, wind and sinking code, so replaying them gives exactly the same table. The results are stored with the site and compared against fresh runs once a day, and the figures in this guide are read from that stored copy.`,
       ],
     },
   ],

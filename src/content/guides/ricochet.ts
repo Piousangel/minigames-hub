@@ -62,7 +62,7 @@ export const guide: GameGuide = {
     {
       heading: 'How the measurement was made',
       paragraphs: [
-        `Every number here comes from one repeatable test. It fixes the seeds, fires all 49 starts on each of the ${v.boards.toLocaleString('en-US')} test boards and plays the ${v.runs} sessions for each player through the same chain and refill code the game uses. A saved copy of the results is re-verified on every update, and this guide takes its figures from the saved copy.`,
+        `Every number here comes from one repeatable test. It fixes the seeds, fires all 49 starts on each of the ${v.boards.toLocaleString('en-US')} test boards and plays the ${v.runs} sessions for each player through the same chain and refill code the game uses. A saved copy of the results is re-verified by a daily automated rerun, and this guide takes its figures from the saved copy.`,
       ],
     },
   ],

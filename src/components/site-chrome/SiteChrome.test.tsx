@@ -5,6 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { gamePages } from '@/lib/games/registry'
 import { generateStaticParams as categoryParams } from '@/app/category/[slug]/page'
 import { generateStaticParams as collectionParams } from '@/app/collection/[slug]/page'
+import { allContent } from '@/content'
 import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
 import { HeaderSearchLink } from './HeaderSearchLink'
@@ -17,24 +18,15 @@ function hrefs(container: HTMLElement) {
 }
 
 // R2 이전 헤더·푸터에 있던 내부 링크 — 하나라도 빠지면 내부 링크 수가 줄어든 것(AdSense 필수 페이지 포함).
-const LEGACY_LINKS = [
-  '/',
-  '/leaderboards',
-  '/guides',
-  '/about',
-  '/daily',
-  '/category/puzzle',
-  '/category/arcade',
-  '/category/classic',
-  '/category/skill',
-  '/collections',
-  '/privacy',
-  '/terms',
-  '/contact',
-]
+// #662: noindex 쪽(/leaderboards·/collections·/category/* — 아래 NOINDEX_PREFIXES)은 크롬에서 뺐다(홈 정원 안내판이 계속 링크).
+const LEGACY_LINKS = ['/', '/guides', '/about', '/daily', '/privacy', '/terms', '/contact']
+
+// noindex 쪽 경로(category·collection 허브·목록, 리더보드). 크롬은 모든 쪽에 붙으므로 여기로 보내면 크롤이 색인 대상 밖으로 샌다(#661·#662).
+const NOINDEX_PREFIXES = ['/category/', '/collection/', '/collections', '/leaderboards']
 
 // 크롬이 가리켜도 되는 라우트 = app 디렉터리에 실제로 있는 것. 정적 라우트는 page.tsx가 있는 폴더를
-// 직접 훑고, 크롬이 쓰는 동적 라우트(category·collection)는 그 페이지의 generateStaticParams로 펼친다.
+// 직접 훑고, 동적 라우트 category·collection은 그 페이지의 generateStaticParams로, 게임 /[slug]·가이드 /guides/[slug]는
+// 그 generateStaticParams가 읽는 목록(gamePages·allContent)으로 펼친다(페이지 모듈은 폰트 로더를 끌고 와 jsdom에서 못 읽는다).
 function staticRoutes(dir: string, prefix = ''): string[] {
   const out: string[] = existsSync(join(dir, 'page.tsx')) ? [prefix || '/'] : []
   for (const d of readdirSync(dir, { withFileTypes: true })) {
@@ -45,6 +37,8 @@ function staticRoutes(dir: string, prefix = ''): string[] {
 }
 const KNOWN_ROUTES = new Set([
   ...staticRoutes(join(process.cwd(), 'src/app')),
+  ...gamePages.map((g) => `/${g.slug}`),
+  ...allContent().map((c) => `/guides/${c.entry.slug}`),
   ...categoryParams().map((p) => `/category/${p.slug}`),
   ...collectionParams().map((p) => `/collection/${p.slug}`),
 ])
@@ -79,12 +73,36 @@ describe('사이트 크롬(헤더·푸터)', () => {
     }
   })
 
+  it('noindex 쪽(category·collection·collections·leaderboards)으로 가는 링크가 하나도 없다(#662)', () => {
+    const { container } = render(
+      <>
+        <SiteHeader />
+        <SiteFooter />
+      </>,
+    )
+    const bad = [...hrefs(container)].filter((h) => NOINDEX_PREFIXES.some((p) => h.split('#')[0].startsWith(p)))
+    expect(bad).toEqual([])
+  })
+
+  it('가이드 허브와 대표 가이드·인기 게임으로 간다(#662)', () => {
+    const { container } = render(
+      <>
+        <SiteHeader />
+        <SiteFooter />
+      </>,
+    )
+    const got = hrefs(container)
+    expect([...got].filter((h) => h.startsWith('/guides/')).length).toBeGreaterThanOrEqual(4)
+    const games = new Set(gamePages.map((g) => g.slug))
+    expect([...got].filter((h) => games.has(h.slice(1))).length).toBeGreaterThanOrEqual(2)
+  })
+
   it('내비 3개(D12) — All games 숫자는 gamePages에서 계산', () => {
     render(<SiteHeader />)
     // lg용·모바일용 두 벌이 DOM에 있다(한 벌은 CSS로 숨김).
-    expect(screen.getAllByRole('link', { name: 'Originals' })).toHaveLength(2)
+    expect(screen.getAllByRole('link', { name: 'Guides' })).toHaveLength(2)
     expect(screen.getAllByRole('link', { name: `All games (${gamePages.length})` })).toHaveLength(2)
-    expect(screen.getAllByRole('link', { name: 'Leaderboards' })).toHaveLength(2)
+    expect(screen.getAllByRole('link', { name: 'Solitaire' })).toHaveLength(2)
   })
 
   it('오늘 pill은 /daily, 접근 이름에 첫 방문 문구 전체가 들어간다', () => {
