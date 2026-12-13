@@ -66,6 +66,7 @@ test.describe('sunflower-drop', () => {
     { width: 412, height: 800 },
     { width: 390, height: 664 },
     { width: 360, height: 640 }, // 작은 안드로이드 — 고치기 전엔 판 폭 하한(260px) 때문에 띠가 첫 화면 밖(570~666)이라 가운데에서 11
+    { width: 390, height: 764 }, // 390×844 폰에서 주소창 몫(≈80px)만큼 줄어든 첫 화면
   ]) {
     test.describe(`터치 ${vp.width}×${vp.height}`, () => {
       test.use({ viewport: vp, hasTouch: true, isMobile: true })
@@ -73,6 +74,8 @@ test.describe('sunflower-drop', () => {
         await page.route('**/api/**', (r) => r.abort())
         await page.goto('/sunflower-drop?ref=qa')
         await expect(page.getByTestId('drop-status')).toHaveText(/^Press here/)
+        // 판 크기 식이 svh(주소창이 보이는 첫 화면 높이)를 쓴다 — 에뮬레이션은 svh = vh라 값으로만 확인할 수 있다
+        expect(await page.getByTestId('drop-root').evaluate((e) => getComputedStyle(e).getPropertyValue('--drop-vh').trim())).toBe('100svh')
         const pad = (await page.getByTestId('drop-pad').boundingBox())!
         const x = Math.round(pad.x + pad.width / 2)
         const y0 = Math.round(pad.y + pad.height / 2)
