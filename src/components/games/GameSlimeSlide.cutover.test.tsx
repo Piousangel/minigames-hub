@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { todayLocal } from '@/lib/dailyDate'
 import { slimeDayKey } from '@/lib/games/slime/daily'
+import { planIds } from '@/lib/games/slime/plan'
 import { GameSlimeSlide } from './GameSlimeSlide'
 
 /**
  * #456 ②: 교체 칸(가짜 표 — 4단계 칸만 새 id)에서 옛 판 시도를 버리면 그 뒤 칸도 비우고, ✗ 대신 중립 안내 한 줄을 띄운다.
- * 실제 CUTOVER_SWAPS는 비어 있으므로 planForDay만 가짜 표로 바꾼다(판 데이터는 건드리지 않는다).
+ * 실행 날짜와 무관하게 교체가 일어나도록 planForDay만 가짜 표로 바꾼다(판 데이터는 건드리지 않는다).
  */
 const fake = vi.hoisted(() => ({ on: true }))
 vi.mock('@/lib/games/slime/plan', async (orig) => {
@@ -26,6 +27,8 @@ const fell = { outcome: 'fell', stars: 0, score: 0, hint: false, line: [[0, 0], 
 // 옛 번들(sid 없음)이 기존 판으로 5단계까지 해 둔 값
 const OLD_TAB = [[win(300)], [win(301)], [win(302)], [fell, fell, fell], [win(350)], []]
 const NOTICE = /Today’s Stage 4 changed — continue from Stage 4/
+/** 칸마다 그날 실제 판 id(sid)를 붙인 값(지금 번들이 남긴 값). 실제 표는 12-14부터 칸 3·4를 바꾸므로 sid 없는 값은 그날부터 버려진다 — 실행 날짜와 무관하게 '버릴 시도 없음'을 만든다. */
+const withSid = (tab: object[][], ids: string[]) => tab.map((l, i) => l.map((a) => ({ ...a, sid: ids[i] })))
 
 describe('GameSlimeSlide — 교체 칸 저장 정리(#456 ②)', () => {
   beforeEach(() => {
@@ -44,7 +47,8 @@ describe('GameSlimeSlide — 교체 칸 저장 정리(#456 ②)', () => {
   })
   it('버린 시도가 없으면(지금 실제 표) 안내 없음·화면 그대로', () => {
     fake.on = false
-    localStorage.setItem(slimeDayKey(todayLocal()), JSON.stringify(OLD_TAB))
+    const day = todayLocal()
+    localStorage.setItem(slimeDayKey(day), JSON.stringify(withSid(OLD_TAB, planIds(day))))
     render(<GameSlimeSlide />)
     expect(screen.getByText('4/6 stages · 1253 pts')).toBeInTheDocument()
     expect(screen.queryByText(NOTICE)).toBeNull()
