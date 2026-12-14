@@ -2,14 +2,14 @@ import type { GameGuide } from '../types'
 
 // 수치 출처(#326 방법, #372 새 12판 — R3 생성기·상자 봇 0): 엔진 `solveHop`(전수 탐색)·`legalMoves`·`botRate`·`solveBox`로 12판 모두 계산.
 // 첫 수 305개 각각에 대해 남은 턴 안에 풀리는지 솔버로 다시 풀었다(최소 턴 유지 16, 한도 안 불가능 4). 꽃 옆 첫 수 48개 중 유지 1·불가능 3,
-// 잡초 옆 첫 수 8개 중 유지 2. 봇은 판마다 2,000회·시드 7(무작위 최고 0.25%, 한 수 앞 탐욕 0% 2판·최고 21.8%). 상자 봇 = 한도 안 해 0판.
+// 잡초 옆 첫 수 8개 중 유지 2. 봇은 판마다 400·1,000·2,000회 × 시드 7개(1·7·11·42·101·2026·12345)와 측정 절 규약으로 반복 측정: 무작위 최고 0.1~0.5%, 한 수 앞 탐욕 0%는 늘 6·12번·최고 21.3~25.5%. 시드 하나의 상한 대신 어림으로 쓴다. 상자 봇 = 한도 안 해 0판.
 export const guide: GameGuide = {
   slug: 'fence-garden',
   title: 'Fence Garden Strategy: Solve It Backwards From the Last Fence',
   seoTitle: 'Fence Garden Strategy and Solutions',
   description:
     'A solver checked all 305 opening moves across Fence Garden’s 12 gardens: only 16 keep the fewest turns. How the puzzles work, how to solve gardens 1 to 3, and the mistakes that cost turns.',
-  updated: '2026-12-13',
+  updated: '2026-12-14',
   sections: [
     {
       heading: 'The short answer',
@@ -22,7 +22,7 @@ export const guide: GameGuide = {
       heading: 'How the 12 gardens are built',
       paragraphs: [
         'Every garden is a 5×5 board with two or three flowers at least three steps apart, one to three burrs and up to four stone wall pieces. The board edge always counts as a wall, and stone pieces count exactly like your fences. Gardens 1 to 6 can be fenced in 3 turns and gardens 7 to 12 in 4; you always get two spare turns on top.',
-        'Most gardens have very few right answers. Counting distinct final sets of fences that finish in the fewest turns, eight of the 12 gardens have exactly one, and none has more than three. Guessing does not work either. A bot that plays random moves (but never cuts a flower away from Mallang) wins at most 0.25% of the time on any garden, a bot that greedily closes burr sides each turn wins 0% on two gardens and never more than 22%, and a bot that only tries the tightest pen joining the flowers never finishes any garden within the turn limit.',
+        'Most gardens have very few right answers. Counting distinct final sets of fences that finish in the fewest turns, eight of the 12 gardens have exactly one, and none has more than three. Guessing does not work either. A bot that plays random moves (but never cuts a flower away from Mallang) wins well under 1% of the time on every garden, a bot that greedily closes burr sides each turn wins 0% on two gardens and about one game in four at best, and a bot that only tries the tightest pen joining the flowers never finishes any garden within the turn limit.',
       ],
     },
     {
