@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DROP_BOARDS } from '@/lib/games/sunflowerdrop/boards'
+import { dragShot } from '@/lib/games/sunflowerdrop/drag'
 import { DROP_SLUG, FRESH, resetEvents, shotEvents, type AttemptMark } from '@/lib/games/sunflowerdrop/events'
 import {
   A_MAX,
@@ -17,7 +18,6 @@ import {
   preview,
   S,
   SHOTS_PER_BOARD,
-  shotFromDrag,
   W,
   type Body,
   type Game,
@@ -176,7 +176,7 @@ export function SunflowerDrop() {
   // 1세기 = 칸 크기 비례(26px 칸에서 10px) — 시제품과 같은 손맛. 끌기마다 누를 때 한 번 정해 끝까지 쓴다(미리보기 = 실제 점프).
   // 터치·펜은 화면 끝 밖으로 못 나가는데 띠가 첫 화면 맨 아래에 있어, 가운데를 누르면 아래로 46~109px밖에 못 당겼다(최대 세기 7~12, 리뷰 #665 ②).
   // 그래서 누른 곳에서 화면 아래 끝까지 남은 거리가 세기 15에 닿도록 1세기를 줄인다(자리가 넉넉하면 원래 값 그대로). 마우스는 창 밖까지 끌리니 원래 값.
-  // 바꾸는 건 끌기 거리 → 세기 환산뿐 — 같은 각도·세기는 엔진에서 늘 같은 결과다.
+  // 바꾸는 건 끌기 거리 → 세기 환산뿐 — 같은 각도·세기는 엔진에서 늘 같은 결과다. 취소 문턱은 1세기와 떼어 픽셀 고정(drag.ts, #678 ②).
   const unitFor = (e: React.PointerEvent) => {
     const w = svgRef.current?.getBoundingClientRect().width ?? 390
     const base = (10 * (w / W)) / 26
@@ -208,13 +208,13 @@ export function SunflowerDrop() {
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
-    setAim(shotFromDrag(e.clientX - d.x, e.clientY - d.y, d.unit))
+    setAim(dragShot(e.clientX - d.x, e.clientY - d.y, d.unit))
   }
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
-    const s = shotFromDrag(e.clientX - d.x, e.clientY - d.y, d.unit)
+    const s = dragShot(e.clientX - d.x, e.clientY - d.y, d.unit)
     setAim(null)
     if (s) jump(s)
   }
@@ -354,6 +354,10 @@ export function SunflowerDrop() {
         )}
         {flyer && <image href="/art/mallang-idle.webp" x={sx(flyer.x) - 0.45} y={sy(flyer.y) - 0.45} width={0.9} height={0.9} />}
       </svg>
+      {/* 폰(lg 미만)은 핀·시듦 뒤 Try again·Next garden을 당김 띠 안 아래쪽에 겹쳐 띄운다 — 띠 아래 줄에 두면 412×800·390×764에서
+          버튼이 첫 화면 밖으로 35px 밀렸다(#678 ①). 겹친 줄은 띠의 형제라 띠의 touchstart preventDefault가 버튼 탭을 막지 않는다.
+          lg는 자리가 넉넉해 띠 아래 줄 그대로(1366×768 첫 화면 안, #665 ②). */}
+      <div className="relative mt-2">
       <div
         ref={padRef}
         onPointerDown={onDown}
@@ -370,14 +374,15 @@ export function SunflowerDrop() {
         aria-label="Pull pad. Drag back and let go to jump. Keyboard: arrow keys aim, Enter jumps."
         aria-describedby="drop-status"
         data-testid="drop-pad"
-        className="mt-2 flex h-24 touch-none items-center justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-20"
+        className={`flex h-24 touch-none justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-20 lg:items-center lg:pt-0 lg:text-sm ${done ? 'items-start pt-1 text-xs leading-4' : 'items-center text-sm'}`}
       >
         <p id="drop-status" aria-live="polite" data-testid="drop-status">
           {status}
         </p>
       </div>
       {/* 핀·시듦 뒤 버튼이 1366×768 첫 화면 안에 들도록 lg 띠는 h-20, 버튼 줄 간격 lg:mt-1(리뷰 #665 ② 비차단 1 — 전엔 757~801로 잘림) */}
-      <div className="mt-2 flex min-h-11 flex-wrap items-center justify-center gap-2 text-sm lg:mt-1">
+      {done && (
+      <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-center gap-2 text-sm lg:static lg:mt-1 lg:min-h-11" data-testid="drop-result">
         {done && (
           <button type="button" className="min-h-11 rounded-md border-2 border-border bg-surface px-4 font-semibold" onClick={() => reset(bi)}>
             Try again
@@ -388,12 +393,15 @@ export function SunflowerDrop() {
             Next garden
           </button>
         )}
-        {done && shown.status === 'bloom' && lastGarden && <p className="text-fg-muted">That was the last garden. Replay any garden below.</p>}
+        {done && shown.status === 'bloom' && lastGarden && <p className="text-xs leading-4 text-fg-muted lg:text-sm">That was the last garden. Replay any garden below.</p>}
+      </div>
+      )}
       </div>
       <p className="mt-1 text-center text-sm text-fg-muted" data-testid="drop-hint">
         {board.hint}
       </p>
-      <nav aria-label="Choose a garden" className="mt-2 flex justify-center gap-2">
+      {/* 판 폭이 252px보다 좁으면(360×640·390×664) 번호 버튼이 줄어 38.6·42.6px이 됐다(#678 ③) — 줄지 않게 하고 줄을 판 가운데에 맞춰 판 폭 밖으로 넓힌다 */}
+      <nav aria-label="Choose a garden" className="relative left-1/2 mt-2 flex w-max -translate-x-1/2 justify-center gap-2">
         {DROP_BOARDS.map((b, i) => (
           <button
             key={b.id}
@@ -401,7 +409,7 @@ export function SunflowerDrop() {
             aria-pressed={i === bi}
             aria-label={`Garden ${i + 1}: ${b.name}`}
             onClick={() => reset(i)}
-            className={`h-11 w-11 rounded-md border-2 text-sm font-semibold ${i === bi ? 'border-accent text-accent' : 'border-border'}`}
+            className={`h-11 w-11 shrink-0 rounded-md border-2 text-sm font-semibold ${i === bi ? 'border-accent text-accent' : 'border-border'}`}
           >
             {i + 1}
           </button>

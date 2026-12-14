@@ -95,6 +95,40 @@ test.describe('sunflower-drop', () => {
     })
   }
 
+  // #678 ①·③: 폰에서 핀 뒤 Next garden이 첫 화면 밖(위 8px만 보임 — 스크롤해야 다음 정원), 정원 번호 버튼이 360·390×664에서 38.6·42.6px.
+  // 핌은 키보드 조준(처음 80°·9 → ↑×3 = 80°·12, Enter)으로 만든다 — 끌기 환산과 무관하게 같은 점프.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 412, height: 800 },
+    { width: 390, height: 764 },
+    { width: 390, height: 664 },
+    { width: 360, height: 640 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`sunflower-drop 핀 뒤 ${vp.width}×${vp.height}: Next garden·Try again 전체가 첫 화면 안, 정원 번호 버튼 44px 이상`, async ({ page }) => {
+      await page.route('**/api/**', (r) => r.abort())
+      await page.setViewportSize(vp)
+      await page.goto('/sunflower-drop?ref=qa')
+      for (let i = 1; i <= 5; i++) {
+        const g = (await page.getByRole('button', { name: new RegExp(`^Garden ${i}:`) }).boundingBox())!
+        expect(Math.min(g.width, g.height), `정원 ${i} 버튼 ≥44px`).toBeGreaterThanOrEqual(44)
+      }
+      const pad = page.getByTestId('drop-pad')
+      await pad.focus()
+      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp')
+      await expect(page.getByTestId('drop-status')).toHaveText('Angle 80° · Power 12')
+      await page.keyboard.press('Enter')
+      await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
+      for (const name of ['Next garden', 'Try again']) {
+        const b = (await page.getByRole('button', { name }).boundingBox())!
+        expect(b.height, `${name} ≥44px`).toBeGreaterThanOrEqual(44)
+        expect(b.y + b.height, `${name} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
+      }
+      expect(await page.evaluate(() => window.scrollY), '스크롤 0').toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+
   // 시계는 addedDate가 아니라 실제 공개일 기준(리뷰 #665 ① — addedDate 자리표시 12-17이면 공개 당일 NEW가 안 붙는데 addedDate에 맞춘 시계는 못 잡았다).
   // New 칸은 #549 꽃담 덮어쓰기(~12-16 KST)가 끝난 12-17 00:00 KST에 본다 — 12-14엔 #649 머지 전까지 꽃담, 뒤엔 sunflower-drop이라 두 경우 모두 참인 시점.
   test('sunflower-drop 홈 New 칸: 공개 당일(12-14 09:00 KST) 카드에 NEW 뱃지, 덮어쓰기 끝(12-17 00:00 KST) New 칸 = Sunflower Drop, 오늘 카드와 같은 게임이 아니다(390)', async ({ page }) => {
