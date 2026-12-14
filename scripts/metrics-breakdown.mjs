@@ -30,6 +30,8 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  *   완주가 아니므로 end = blocks_daily_done. 안전판(D-1209-06 ②)으로 DAILY_EPOCH가 바뀌면 publicAt도 같은 PR에서 바꾼다(테스트가 강제).
  * - 노을 새총 시제품(#654, D-1212-03): 비공개 /tools 페이지라 게임 이벤트가 없고 RecordPageView의 pageview·dwell만 온다(slug = pageKey).
  *   publicAt = #539 deploy 성공 시각(공개 아님). D1 열 = pageview → 다음 UTC일 pageview(태그·dwell 문턱 없음 — 사람 테스트 판정은 #421 코멘트).
+ * - Sunflower Drop(#655, D-1212-03 — #421 시제품의 공개판): 계측과 공개를 같은 배포로(#464 교훈). slug·start는 src/lib/games/sunflowerdrop/events.ts와
+ *   같다(테스트가 대조). 끝 = END_EVENTS(win·lose), 재시도 = sunflower_retry. publicAt은 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다.
  */
 export const WATCH_SLUGS = [
   {
@@ -60,6 +62,14 @@ export const WATCH_SLUGS = [
     cols: ['blocks_daily_start', 'blocks_daily_done', 'result_sheet', 'share_copy'],
   },
   { slug: 'tools/dusk-sling-proto', start: 'pageview', publicAt: '2026-12-08T17:22:00Z', cols: ['pageview', 'dwell'] },
+  {
+    slug: 'sunflower-drop',
+    start: 'sunflower_start',
+    // TODO(#655): 공개 머지의 deploy 성공 시각(UTC 'YYYY-MM-DDTHH:MM:00Z')으로 바꾼다 — 공개 전·추정값 금지라 지금은 null(블록 = '측정 없음' 1줄).
+    publicAt: null,
+    measureFrom: '#655 공개 배포',
+    cols: ['sunflower_start', 'win', 'lose', 'sunflower_retry'],
+  },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
 export const END_EVENTS = ['win', 'lose', 'draw', 'finish']

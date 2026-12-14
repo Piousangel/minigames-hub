@@ -52,6 +52,13 @@ function isStreak(o: unknown): o is DailyStreak {
   return isObj(o) && typeof o.lastDate === 'string' && typeof o.streak === 'number'
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** fence-garden 하루 기록 { date, turns } — 날짜 ISO, 턴 양의 정수(#447). 그날 min~min+2 범위 검사는 게임 쪽 parseDailyRecord(풀 의존이라 여기선 안 한다). */
+function isDailyTurns(o: unknown): o is { date: string; turns: number } {
+  return isObj(o) && typeof o.date === 'string' && ISO_DATE.test(o.date) && typeof o.turns === 'number' && Number.isInteger(o.turns) && o.turns > 0
+}
+
 const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
 
 /**
@@ -155,6 +162,14 @@ function mergeValue(key: string, local: string | undefined, remote: string | und
       // 같은 날은 더 좋은 기록(#430 리뷰 ①-M3) — snake score 높을수록, unblock moves 적을수록
       if (ruleFor(key) === 'dailyScoreMax') return typeof b.score === 'number' && typeof a.score === 'number' && b.score > a.score ? remote : local
       return typeof b.moves === 'number' && b.moves > 0 && (typeof a.moves !== 'number' || a.moves <= 0 || b.moves < a.moves) ? remote : local
+    }
+    case 'dailyTurnsMin': {
+      // { date, turns }(#447) — 늦은 날짜, 같은 날은 적은 턴. 양쪽 다 형식(ISO 날짜 + 양의 정수 턴)이 맞을 때만 비교, 아니면 로컬
+      const a = parse(local)
+      const b = parse(remote)
+      if (!isDailyTurns(a) || !isDailyTurns(b)) return local
+      if (b.date !== a.date) return b.date > a.date ? remote : local
+      return b.turns < a.turns ? remote : local
     }
     case 'gardenDone': {
       const a = parse(local)

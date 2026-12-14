@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
+import { seedSlimeDaily } from './slimeSeed'
 
 /**
  * 리디자인 v2 R5 데일리 결과 시트(오리지널 3종). 세 게임 모두 실제로 한 판을 끝내 시트를 띄운다.
  * - 도토리: Daily가 기본, 한 번 탭하고 손을 놓으면 떨어져 끝난다.
  * - 뿅 착지: 첫 방문은 연습이라 plop:played=1로 Daily를 연다. 판이 끝날 때까지 뛴다.
  * - 말랑: 오늘(현지 날짜) 앞 스테이지를 모두 지나고 마지막 스테이지에 시도 2개를 쓴 기록을 심은 뒤, 마지막 시도 1번을 실제로 긋는다.
+ *   기록의 칸마다 그날 판 sid를 넣는다(slimeSeed — 12-14 교체 앞뒤 어느 날이든 같은 뜻, #473).
  */
 
 /** 시트 안 '행동 색 sun' 면(bg-garden-sun 클래스). */
@@ -111,16 +113,9 @@ test.describe('결과 시트(R5)', () => {
   })
 
   test('말랑: 마지막 시도로 하루를 끝내면 시트 + 리더보드 제출은 시트 안', async ({ page }) => {
-    await page.addInitScript(() => {
-      if (sessionStorage.getItem('seeded')) return
-      sessionStorage.setItem('seeded', '1')
-      const d = new Date()
-      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      const win = { outcome: 'nest', stars: 2, score: 250, hint: false }
-      const miss = { outcome: 'fell', stars: 0, score: 0, hint: false }
-      const progress = [...Array.from({ length: 5 }, () => [win]), [miss, miss]] // SLIME_STAGES 6개(stages.ts, 12-01 6단계 추가)
-      localStorage.setItem(`slime:daily2:${day}`, JSON.stringify(progress))
-    })
+    const win = { outcome: 'nest', stars: 2, score: 250, hint: false }
+    const miss = { outcome: 'fell', stars: 0, score: 0, hint: false }
+    await seedSlimeDaily(page, [...Array.from({ length: 5 }, () => [win]), [miss, miss]]) // 하루 6칸(plan.ts PLAN_SIZE)
     await page.goto('/slime-slide')
     await expect(page.getByText(/1 try left/)).toBeVisible()
     const zone = page.getByTestId('slime-zone')
@@ -188,14 +183,15 @@ test.describe('360×640', () => {
 test.describe('1440 히어로 티켓 줄', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('티켓 3장(Plop · Acorn · 세 번째), 첫 장이 노란 Play와 겹치지 않음', async ({ page }) => {
+  test('티켓 3장(Slime · Plop · Acorn — 노란 Play는 Fence Garden #643), 티켓이 노란 Play와 겹치지 않음', async ({ page }) => {
     await page.goto('/')
     const tickets = page.getByTestId('hero-tickets')
     await expect(tickets).toBeVisible()
     await expect(tickets.getByRole('link')).toHaveCount(3)
-    await expect(page.getByTestId('hero-ticket-0')).toHaveAttribute('data-slug', 'plop-landing')
-    await expect(page.getByTestId('hero-ticket-1')).toHaveAttribute('data-slug', 'acorn-hop')
-    await expect(page.getByTestId('today-play')).toHaveAttribute('href', /\/slime-slide/)
+    await expect(page.getByTestId('hero-ticket-0')).toHaveAttribute('data-slug', 'slime-slide')
+    await expect(page.getByTestId('hero-ticket-1')).toHaveAttribute('data-slug', 'plop-landing')
+    await expect(page.getByTestId('hero-ticket-2')).toHaveAttribute('data-slug', 'acorn-hop')
+    await expect(page.getByTestId('today-play')).toHaveAttribute('href', /^\/fence-garden\?ref=hero-today/)
     const [card, rail] = await Promise.all([page.getByTestId('today-card').boundingBox(), tickets.boundingBox()])
     expect(rail!.y).toBeGreaterThan(card!.y + card!.height) // 카드와 겹치지 않는다
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

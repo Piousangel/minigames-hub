@@ -1101,6 +1101,19 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // sunflower-drop — 구름 턱 위 두 칸 탑 꼭대기의 해바라기가 점선을 따라 오른쪽 아래 화분으로
+  'sunflower-drop': (
+    <>
+      <path d="M2.5 19.5h8" />
+      <rect x="4" y="14.5" width="5" height="4.5" rx="1" {...soft} />
+      <rect x="4" y="10" width="5" height="4.5" rx="1" />
+      <circle cx="6.5" cy="7" r="2.6" {...soft} />
+      <circle cx="6.5" cy="7" r="1.1" {...solid} />
+      <path d="M10.5 6.5c3.2.2 5.6 2.8 6.4 7" strokeDasharray="1.4 2" />
+      <path d="M14 15.5h6.5l-1.1 5h-4.3z" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

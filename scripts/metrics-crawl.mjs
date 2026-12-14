@@ -7,7 +7,7 @@
  *   → 보존이 7일보다 짧으면 '보존 N일'로 적고 가능한 일수만 낸다. 한 쿼리 폭은 maxDuration(≤1일) 단위로 나눈다.
  * - Googlebot = UA에 'Googlebot' ∧ ASN 15169. UA만 맞고 ASN이 다르면 '사칭 의심' 칸으로 따로 센다(판정에서 뺌).
  *   Google 계열은 나눠 센다: Mediapartners-Google(AdSense) · AdsBot · GoogleOther · Google-InspectionTool · 그 밖.
- * - 판정(7일 Googlebot이 200·304로 받은 고유 게임 경로, 분모 = registry slug 116):
+ * - 판정(7일 Googlebot이 200·304로 받은 고유 게임 경로, 분모 = registry slug 117 — #655 Sunflower Drop 공개로 116 → 117):
  *   <15 크롤 부족 · 15~57 부분(12-17 누적·robots/sitemap 보조) · ≥58 크롤 단계 통과. 비200·304 >5% = 엣지 차단 가설.
  * - 권한·플랜 오류면 '측정 없음(권한 · 코드)' 1줄만 낸다. 오류 본문·토큰 값은 출력하지 않는다(코드만).
  *
@@ -18,7 +18,7 @@ import { readFile } from 'node:fs/promises'
 
 export const GOOGLE_ASN = '15169'
 export const WINDOW_DAYS = 7
-export const GAME_TOTAL = 116
+export const GAME_TOTAL = 117
 /** 사전 등록 문턱(D-1210-02): 고유 게임 경로 < LOW = 크롤 부족, ≥ PASS = 크롤 단계 통과. */
 export const LOW = 15
 export const PASS = 58

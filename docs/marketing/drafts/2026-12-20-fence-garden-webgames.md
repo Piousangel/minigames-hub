@@ -9,8 +9,8 @@
 > - 리더보드 없음(`src/lib/leaderboard.ts` 목록에 없다). 판 끝 결과 한 줄 복사(`FenceGarden.tsx` `dailyShareLine`)
 
 ## 게시 조건 (하나라도 아니면 미룬다. 새 날짜는 샌드랩 일정과 겹침을 다시 보고 #646에 제안한다)
-- [ ] **#439 라이브**(착지는 PR #649(#643)가 넣는다, 머지 ≥12-17 KST): 처음 온 사람이 `?daily=1`로 들어오면 시범 뒤 오늘의 정원에 닿는다. 12-12 라이브에서는 연습 1번 판으로 간다.
-- [ ] **#372 라이브**(D-1202-13의 Reddit 조건): 연습 12판에서 '꽃만 작게 감싸기'가 통하지 않는다. 12-11에 `ready`를 뗐다(선행 체인 CLOSED, 복구는 오너 몫). 12-20까지 안 되면 미루거나 오너가 이 조건을 푼다.
+- [ ] **#439 라이브**(착지는 PR #649(#643)가 넣는다, 머지 ≥12-14 13:07 KST(D-1212-03)): 처음 온 사람이 `?daily=1`로 들어오면 시범 뒤 오늘의 정원에 닿는다. 12-12 라이브에서는 연습 1번 판으로 간다.
+- [ ] **#372 라이브**(D-1202-13의 Reddit 조건): 연습 12판에서 '꽃만 작게 감싸기'가 통하지 않는다. 판정 12-19 18:00 KST — 실행 카드 #668 마감 12-19 15:07. 미머지면 아래 B안 블록으로 게시할지·미룰지 오너가 정한다(초안 :13 규칙).
 - [ ] `/fence-garden`이 라이브 200이다. 게시 태그 URL은 미리 열지 않는다.
 - [ ] 그날 오너가 r/WebGames 사이드바·위키 원문을 읽는다. 이 초안은 2차 근거로 썼다.
 - [ ] 아래 modmail의 답을 받았다(개인 사이트 주 1회인지, 호스팅 사이트 월 1회인지). 답이 없으면 호스팅 사이트로 보고 월 1회로 잡는다.
@@ -57,6 +57,22 @@ Free, no sign-up, phone or desktop. One Daily garden at 00:00 UTC, the same for 
 
 How many turns did today's garden take you? I'm trying to tell whether two spare turns is too generous.
 ```
+
+## B안 첫 댓글 (#372 미머지일 때만)
+> 12-19 18:00 KST 판정에서 #372가 미머지인데 게시하기로 하면 위 첫 댓글 대신 이것을 그대로 붙인다. 위 첫 댓글과 다른 곳은 둘째 문단(데일리 범위 문장 1개, 숫자 출처 `dailyPool.ts` 머리 주석 — 시드 20,000개 중 435판, 2.18%)과 셋째 문단(연습 판 언급 뺌)뿐이다.
+```
+I made this. It's a small turn-based puzzle on a 5x5 garden: each turn Mallang (the jelly) hops up to two tiles, then builds one fence on a side of the tile it's on. A garden is done when Mallang's patch holds every flower and no burr, and you get the fewest possible turns plus two spare.
+
+Every daily board has to beat a few simple bots before it ships; out of 20,000 generated boards about 2% passed, and the daily list comes from those.
+
+Free, no sign-up, phone or desktop. One Daily garden at 00:00 UTC, the same for everyone. Tap a blue tile to hop, then drag toward a side to build (or tap the dot on that side).
+
+How many turns did today's garden take you? I'm trying to tell whether two spare turns is too generous.
+```
+- 예상 답 1개 — 연습 판 꼼수를 묻는 댓글에만 쓴다. 본문에서 연습 판을 먼저 꺼내지 않는다.
+  ```
+  Fair catch: the 12 practice gardens came before the bot checks. The daily boards are the ones that have to beat them.
+  ```
 
 ## 예상 질문·답 (오너가 자기 말로 고쳐 쓴다)
 1. **"Isn't this the wall game from that TV show?"**

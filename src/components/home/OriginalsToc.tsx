@@ -6,17 +6,19 @@ import { ChevronIcon } from './HomeIcons'
 import type { GardenSlug } from '@/lib/home/garden'
 import { useTodayGarden } from '@/lib/home/useTodayGarden'
 
-export type TocGame = { slug: Exclude<GardenSlug, 'slime-slide'>; title: string }
+export type TocGame = { slug: GardenSlug; title: string }
 
 // 각 섬의 하늘(세계관: 게임별 '방'의 시간대 — 계획서 0장)과 한 판 길이(TodayCard COPY와 같은 값)
 // 썸네일은 장식(alt="") — 링크 이름은 제목·상태 글자가 맡는다.
 const TOC_META: Record<TocGame['slug'], { sky: string; minutes: number }> = {
+  'slime-slide': { sky: 'Sunset sky', minutes: 2 },
   'plop-landing': { sky: 'Dawn sky', minutes: 1 },
   'acorn-hop': { sky: 'Night sky', minutes: 3 },
 }
 
 /**
- * Originals 목차 "The rest of today's sky"(리디자인 v2 R4). 오늘 호의 나머지 두 섬(Slime Slide는 히어로 카드).
+ * Originals 목차 "The rest of today's sky"(리디자인 v2 R4). 오늘 호 정원 세 섬 — 히어로 카드가 꽃담 오늘의 정원을 먼저 권하므로(#643)
+ * Slime Slide도 여기 든다. 1280 미만은 티켓 줄이 없어 히어로 아래에서 세 섬으로 가는 길이 이 목차다.
  * 상태 단어(Bloomed / Unplayed)는 R3 readGarden 그대로(useTodayGarden) — 정적 HTML은 Unplayed(D2),
  * 상태 칸 폭을 고정해 바뀌어도 줄이 흔들리지 않는다. 출시 예정(Soon) 행은 출시 1주 전에만(지금은 없음).
  */

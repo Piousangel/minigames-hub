@@ -213,15 +213,21 @@ def run_all():
         s, a, hist, _ = play(d, human)
         det2.append((d, s, a, hist))
     # 정답표(같은 날 재시도): 1회차 사람형 → 2회차·4회차 table
-    t2 = t4 = 0
+    # 재시도 이득 정의(#603, D-1210-05 ④) = '같은 날 2판 중 최고(1판 ∨ 2판)' — dice_draft_refsim과 같은 정의.
+    # 옛 정의 '2회차 단독'(1회차 성공 여부 무시)은 비교용으로만 함께 낸다.
+    t2 = t4 = b2 = b4 = 0
     for d in days:
         known = {}
-        play(d, human, 'a', known)
+        s1, *_ = play(d, human, 'a', known)
         s2, *_ = play(d, table, 'b', known)
         t2 += s2
-        play(d, table, 'c', known)
+        b2 += s1 or s2
+        s3, *_ = play(d, table, 'c', known)
         s4, *_ = play(d, table, 'd', known)
         t4 += s4
+        b4 += s1 or s2 or s3 or s4
+    res['정답표 2판 최고'] = b2 / len(days)
+    res['정답표 4판 최고'] = b4 / len(days)
     res['정답표 2회차'] = t2 / len(days)
     res['정답표 4회차'] = t4 / len(days)
     return res, digest(det), digest(det2), times
@@ -234,10 +240,11 @@ if __name__ == '__main__':
     print(f'결정성: run1 {h1} · run2 {h2} → {"같음" if h1 == h2 else "다름(실패)"}')
     for k, v in res.items():
         print(f'{k:>14}: 단독 1위 {pct(v)}')
-    degen = {k: v for k, v in res.items() if k not in ('사람형', '정답표 2회차', '정답표 4회차')}
+    degen = {k: v for k, v in res.items() if k not in ('사람형',) and not k.startswith('정답표')}
     worst = max(degen, key=degen.get)
     print(f'퇴화 최대: {worst} {pct(degen[worst])} (≤20% {"통과" if degen[worst] <= .20 else "실패"})')
-    g = res['정답표 2회차'] / base if base else float('inf')
-    print(f'재시도 이득: 정답표 2회차 ÷ 사람형 첫 판 = {g:.2f}배 (≤1.3 {"통과" if g <= 1.3 else "실패"}) · 4회차 {res["정답표 4회차"] / base:.2f}배')
+    g = res['정답표 2판 최고'] / base if base else float('inf')
+    print(f'재시도 이득: 정답표 2판 최고(1판 ∨ 2판) ÷ 사람형 첫 판 = {g:.2f}배 (≤1.3 {"통과" if g <= 1.3 else "실패"}) · 4판 최고 {res["정답표 4판 최고"] / base:.2f}배')
+    print(f'  (옛 정의 비교용: 2회차 단독 {res["정답표 2회차"] / base:.2f}배 · 4회차 단독 {res["정답표 4회차"] / base:.2f}배)')
     m = median(times)
     print(f'사람형 한 판 중앙 {m:.1f}초(모형: 첫 화면 4 + 라운드×(판단 2+1.2×근접 후보+0~1.5 + 공개 2.5 + 결과 1.5)) (30~60 {"통과" if 30 <= m <= 60 else "실패"})')

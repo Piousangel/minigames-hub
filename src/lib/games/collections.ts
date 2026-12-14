@@ -252,6 +252,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'acorn-hop',
       'fence-garden', // #326 정원 오리지널 넷째(12-01 공개)
       'sprout-sums', // #388 정원 오리지널 다섯째(12-05 공개, 데일리)
+      'sunflower-drop', // #655 #421 시제품의 공개판(12-14 공개)
       'ricochet',
       'splice',
       'quarry',
