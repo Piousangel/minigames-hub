@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import { todayLocal } from '@/lib/dailyDate'
 import { slimeDayKey } from '@/lib/games/slime/daily'
+import { planIds } from '@/lib/games/slime/plan'
 import { GameSlimeSlide } from './GameSlimeSlide'
 
 /**
@@ -23,6 +24,8 @@ vi.mock('@/lib/hit', () => ({ sendHit: () => {}, visitorId: () => 'v' }))
 
 const win = { outcome: 'nest', stars: 3, score: 350, hint: false, line: [[0, 0], [10, 10]] }
 const fail = { outcome: 'fell', stars: 0, score: 0, hint: false, line: [[0, 0], [10, 10]] }
+/** 칸마다 그날 판 id(sid)를 붙인다(지금 번들이 남긴 값). sid 없는 시도는 기존 판 칸으로 읽혀 12-14 교체 뒤엔 칸 3·4가 버려진다(daily.ts parseProgress, e2e/slimeSeed.ts와 같은 방식). */
+const withSid = (day: string, cells: object[][]) => cells.map((l, i) => l.map((a) => ({ ...a, sid: planIds(day)[i] })))
 const saved = () => JSON.parse(localStorage.getItem(slimeDayKey(todayLocal())) ?? 'null')
 const dot = (n: number) => screen.getByLabelText(new RegExp(`^Stage ${n}, `))
 
@@ -52,7 +55,7 @@ describe('GameSlimeSlide — 결과는 착지 뒤에 보이고, 저장은 놓는
   it('마지막 단계: "All stages cleared!"는 착지 뒤에만', () => {
     const day = todayLocal()
     const five = Array.from({ length: 5 }, () => [win])
-    localStorage.setItem(slimeDayKey(day), JSON.stringify([...five, [fail, fail]]))
+    localStorage.setItem(slimeDayKey(day), JSON.stringify(withSid(day, [...five, [fail, fail]])))
     render(<GameSlimeSlide />)
     expect(screen.getByText('1 try left')).toBeInTheDocument()
     act(() => board.props!.onAttempt!({ stageId: 's6', ...win }))
@@ -114,7 +117,7 @@ describe('GameSlimeSlide — 6단계 결과 시트는 착지 연출 뒤에(#380:
     vi.useFakeTimers()
     try {
       const day = todayLocal()
-      localStorage.setItem(slimeDayKey(day), JSON.stringify([...Array.from({ length: 5 }, () => [win]), [fail, fail]]))
+      localStorage.setItem(slimeDayKey(day), JSON.stringify(withSid(day, [...Array.from({ length: 5 }, () => [win]), [fail, fail]])))
       render(<GameSlimeSlide />)
       act(() => board.props!.onAttempt!({ stageId: 's6', ...win }))
       act(() => board.props!.onRunEnd!())

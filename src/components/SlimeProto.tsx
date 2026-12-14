@@ -9,7 +9,7 @@ import { sendHit } from '@/lib/hit'
 import { detectInAppBrowser, type InAppBrowser } from '@/lib/inAppBrowser'
 import { HINT_STAR_CAP, attemptScore } from '@/lib/games/slime/daily'
 import { renderTerrainLayer } from '@/lib/games/slime/terrainRender'
-import { paintSkyStars, paintSkyTheme, paintSkyVeil, skyStarsAnimated, slotName, themeOf } from '@/lib/games/slime/theme'
+import { paintSkyStars, paintSkyTheme, paintSkyVeil, skyStarsAnimated, stageName, themeOf } from '@/lib/games/slime/theme'
 import { backingSize, bgLayerKey, canvasDpr, createBoardLayer } from '@/lib/games/slime/canvasLayer'
 import { KO, type SlimeText } from '@/lib/games/slime/strings'
 import { bubbleY, failPointOf, failReason, guideView, hintCapsStars, shownHintLine, shownStars, titleCardSpot, type FailReason } from '@/lib/games/slime/guide'
@@ -853,7 +853,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
           // 자리는 guide.titleCardSpot: 말풍선·별·말랑이·꽃을 덮지 않는 곳(6단계에서 별·말풍선을 덮던 문제, #319)
           <div className="pointer-events-none absolute z-[5] flex -translate-x-1/2 flex-col items-center" style={{ top: `${(cardSpot.top / BOARD_H) * 100}%`, left: `${(cardSpot.cx / BOARD_W) * 100}%` }} aria-hidden="true" data-testid="slime-title-card">
             <span className="whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-4 py-1 text-xs font-bold tracking-wide text-[#5b3a1e] shadow-[0_3px_0_#3a2410]">STAGE {si + 1}</span>
-            <span className="mt-1 whitespace-nowrap rounded-2xl border-[3px] border-[#5b3a1e] bg-[#ffc933] px-5 py-1.5 text-xl font-extrabold text-[#5b3a1e] shadow-[0_4px_0_#3a2410]">{slotName(si)}</span>
+            <span className="mt-1 whitespace-nowrap rounded-2xl border-[3px] border-[#5b3a1e] bg-[#ffc933] px-5 py-1.5 text-xl font-extrabold text-[#5b3a1e] shadow-[0_4px_0_#3a2410]">{stageName(si, stage.id)}</span>
           </div>
         )}
         <PlayZone top={0.08} bottom={0.08} left={0.05} right={0.05} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} data-testid="slime-zone" />

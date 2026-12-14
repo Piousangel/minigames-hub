@@ -1,20 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
+import { seedSlimeDaily } from './slimeSeed'
 
 /**
  * #319 말랑 안내 자리: ① 6단계 STAGE 카드가 말풍선·별을 덮지 않는다(390×844 실측 DOM) ② 단계별 상태줄
  * ③ 1366×768에서 보드 바닥이 첫 화면 안이고 보드가 가운데(#338 지적).
  */
 const WIN = { outcome: 'nest', stars: 3, score: 300, hint: false }
-async function seedCleared(page: Page, n: number) {
-  await page.addInitScript((n) => {
-    if (sessionStorage.getItem('seeded')) return
-    const d = new Date()
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    localStorage.setItem(`slime:daily2:${iso}`, JSON.stringify(Array.from({ length: n }, () => [{ outcome: 'nest', stars: 3, score: 300, hint: false }])))
-    sessionStorage.setItem('seeded', '1')
-  }, n)
-  void WIN
-}
+/** 앞 n칸을 통과한 저장값(칸마다 그날 판 sid — 12-14 교체 앞뒤 어느 날이든 같은 뜻, #473). */
+const seedCleared = (page: Page, n: number) => seedSlimeDaily(page, Array.from({ length: n }, () => [WIN]))
 type Box = { x: number; y: number; width: number; height: number }
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 

@@ -64,7 +64,13 @@ export function drawFlowerGoal(g: CanvasRenderingContext2D, flower: HTMLImageEle
   return true
 }
 
-/** 튕기는 벽 = 말랑한 산호색 젤리 쿠션(바위 기둥과 한눈에 구분). 살짝 숨 쉬듯 굵기가 변한다. */
+/**
+ * 튕김판 색(D-1203-19 ④): 청록 몸통 + 크림 후광. 청록(L* 38.6)은 dusk 하늘·바다(L* 43~45)와 ΔL* 4.8~6.0이라 그대로는 묻힌다 —
+ * 크림 후광(L* 96)이 어두운 하늘에서, 청록 몸통·잉크 윤곽이 밝은 하늘에서 대비를 맡는다(terrainPaint.test 테마별 ΔL* ≥30).
+ */
+export const BOUNCE = { body: '#11665f', glint: '#5fe0e8', dots: '#bff3f0', halo: '#fff3dc' } as const
+
+/** 튕기는 벽 = 크림 후광을 두른 청록 젤리 쿠션(바위·풀·위험 빨강과 한눈에 구분). 살짝 숨 쉬듯 굵기가 변한다. */
 function drawBouncePad(g: CanvasRenderingContext2D, s: Seg, t: number): void {
   const dx = s.b.x - s.a.x
   const dy = s.b.y - s.a.y
@@ -79,12 +85,13 @@ function drawBouncePad(g: CanvasRenderingContext2D, s: Seg, t: number): void {
     g.stroke()
   }
   g.lineCap = 'round'
-  stroke(18 * breathe, 'rgba(60,35,20,0.22)', 3, 4)
+  stroke(26 * breathe, 'rgba(60,35,20,0.22)', 3, 4)
+  stroke(26 * breathe, BOUNCE.halo) // 후광
   stroke(18 * breathe, '#5b3a1e')
-  stroke(13 * breathe, '#ff7f6b')
-  stroke(4, '#ffc1b3', -dy / len * 3, dx / len * 3)
+  stroke(13 * breathe, BOUNCE.body)
+  stroke(4, BOUNCE.glint, -dy / len * 3, dx / len * 3)
   // 쿠션 점무늬
-  g.fillStyle = '#ffe3da'
+  g.fillStyle = BOUNCE.dots
   for (let d = 10; d < len - 6; d += 16) {
     g.beginPath()
     g.arc(s.a.x + (dx * d) / len, s.a.y + (dy * d) / len, 1.8, 0, Math.PI * 2)

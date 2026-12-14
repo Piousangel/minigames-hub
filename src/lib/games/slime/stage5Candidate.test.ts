@@ -14,9 +14,9 @@ const st = C5_ISLE
 const len = (s: { a: { x: number; y: number }; b: { x: number; y: number } }) => Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y)
 
 describe('5단계 후보 b-isle — 판 규칙', () => {
-  it('풀·분기에 들어가 있지 않다(데이터 S PR 전)', () => {
+  it('기존 풀(SLIME_STAGES)에는 없고, 추천 길은 이 힌트 그대로(#473 — 12-14부터 분기 칸 4)', () => {
     expect(SLIME_STAGES.map((s) => s.id)).not.toContain(st.id)
-    expect(STAGE_HINTS[st.id]).toBeUndefined()
+    expect(STAGE_HINTS[st.id]).toEqual(C5_HINT)
   })
   it('튕김판: 폭 ≥80px, 판 안, 꽃보다 낮다. 꽃은 가운데 섬 안(왼벽·오른벽 사이, 지붕 아래 턱 위)', () => {
     const pad = st.terrain[C5_BOUNCY_INDEX]
