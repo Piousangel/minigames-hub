@@ -381,10 +381,11 @@ describe('New 슬롯 꽃담 기간 한정(#549, KST 12-10~16)', () => {
     ['12-17 00:00', '2026-12-17T00:00:00+09:00', false],
   ]
   for (const [label, iso, inside] of cases) {
-    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(sunflower-drop), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
+    // #680: latestSlug는 시각을 보지 않고 addedDate 최대를 고른다 — Moss Isle(addedDate 12-19)이 들어와 sunflower-drop → moss-isle.
+    it(`${label} KST(기간 ${inside ? '안' : '밖'}) → New 칸 = 기존 latestSlug(moss-isle), 꽃담 링크는 카드 한 곳 — 정적 HTML·마운트 모두`, () => {
       vi.setSystemTime(new Date(iso))
       const slug = latest()
-      expect(slug).toBe('sunflower-drop')
+      expect(slug).toBe('moss-isle')
       const html = renderToStaticMarkup(<HomeHero />)
       expect(html).toContain(`href="/${slug}?ref=hero-new"`)
       expect(html).not.toContain('href="/fence-garden?ref=hero-new"')
@@ -518,21 +519,46 @@ describe('New 칸 Sunflower Drop(#655) — 오늘 카드와 중복 0', () => {
     expect(screen.getByTestId('new-badge')).toHaveTextContent('New')
   })
 
-  it('12-17 00:00 KST(덮어쓰기 끝, 공개 3일째): New 칸 = sunflower-drop · 라벨 New, 오늘 카드·티켓은 sunflower-drop이 아니다', () => {
-    vi.setSystemTime(OVERRIDE_END)
+  // #680: latestSlug(addedDate 최대, 시각 무관)가 Moss Isle(12-19)로 바뀌어 New 칸 slug를 고정하면 깨진다(카드 #680 PR-B) —
+  // New 칸 = latestSlug(gameMeta) 파생값, Sunflower Drop은 NEW 목록(newSlugs)에 남아 있는지로 본다. 홈 NEW 2칸 UI는 범위 밖.
+  // 시계 = 덮어쓰기 끝(12-17 00:00 KST)과 New 칸 게임 공개일(addedDate 00:00 UTC) 중 늦은 쪽 — 공개 전 시각에 미래 신작이 New 칸에 'Latest'로 뜨는 가짜 상황을 피한다.
+  it('덮어쓰기 끝 뒤·New 칸 게임 공개일: New 칸 = latestSlug 파생값 · 라벨 New, sunflower-drop ∈ newSlugs, 오늘 카드·티켓과 중복 0', () => {
+    const slug = latestSlug(gameMeta)!
+    const at = new Date(Math.max(OVERRIDE_END.getTime(), Date.parse(`${gameMeta[slug]!.addedDate!}T00:00:00Z`)))
+    vi.setSystemTime(at)
+    expect(newSlugs(at.getTime())).toContain('sunflower-drop')
     render(<HomeHero />)
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'sunflower-drop')
-    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/sunflower-drop?ref=hero-new')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', slug)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', `/${slug}?ref=hero-new`)
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
-    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/sunflower-drop')).toBe(false)
-    expect((GARDEN_SLUGS as readonly string[]).includes('sunflower-drop')).toBe(false)
-    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('sunflower-drop')
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith(`/${slug}`)).toBe(false)
+    expect((GARDEN_SLUGS as readonly string[]).includes(slug)).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe(slug)
   })
 
-  it('NEW 창(21일)이 지나면 라벨은 Latest — 기간 한정', () => {
-    const added = Date.parse(`${gameMeta['sunflower-drop']!.addedDate!}T12:00:00Z`)
+  it('NEW 창(21일)이 지나면 라벨은 Latest — 기간 한정(New 칸 게임의 addedDate 기준)', () => {
+    const added = Date.parse(`${gameMeta[latestSlug(gameMeta)!]!.addedDate!}T12:00:00Z`)
     vi.setSystemTime(new Date(added + (NEW_WINDOW_DAYS + 1) * 86_400_000))
     render(<HomeHero />)
     expect(screen.getByTestId('hero-new-label')).toHaveTextContent('Latest')
+  })
+})
+
+// #680(D-1214-01): Moss Isle 공개(12-19 10:07 KST 머지) — New 칸·NEW 뱃지·새 게임 목록 맨 앞, 같은 주 신작 Sunflower Drop도 NEW 목록에 남는다.
+describe('New 칸 Moss Isle(#680) — 공개 당일, 오늘 카드와 중복 0', () => {
+  const RELEASE = new Date('2026-12-19T10:07:00+09:00')
+  it('12-19 10:07 KST: New 칸 = moss-isle · 라벨 New · NEW 뱃지 · newSlugs 맨 앞, sunflower-drop도 newSlugs 안', () => {
+    vi.setSystemTime(RELEASE)
+    expect(isNew(gameMeta['moss-isle']!.addedDate, RELEASE.getTime())).toBe(true)
+    expect(newSlugs(RELEASE.getTime())[0]).toBe('moss-isle')
+    expect(newSlugs(RELEASE.getTime())).toContain('sunflower-drop')
+    render(<HomeHero />)
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('data-slug', 'moss-isle')
+    expect(screen.getByTestId('hero-new')).toHaveAttribute('href', '/moss-isle?ref=hero-new')
+    expect(screen.getByTestId('hero-new-label')).toHaveTextContent('New')
+    expect(screen.getByTestId('today-play').getAttribute('href')!.startsWith('/moss-isle')).toBe(false)
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`hero-ticket-${i}`).getAttribute('data-slug')).not.toBe('moss-isle')
+    render(<NewBadge slug="moss-isle" variant="garden" />)
+    expect(screen.getAllByTestId('new-badge').at(-1)).toHaveTextContent('New')
   })
 })

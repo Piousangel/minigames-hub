@@ -1,0 +1,191 @@
+import { expect, test, type Page } from '@playwright/test'
+import { MOSS_EVENTS } from '../src/lib/games/mossisle/events'
+import { GOLDEN } from '../src/lib/games/mossisle/golden'
+
+// Moss Isle 공개 경로(/moss-isle, 카드 #680 PR-B — 12-19 공개). '그럴듯하지만 틀린 결과'를 떨어뜨리는 검사:
+// ① 게시 링크 첫 화면에 판·궤도 고리 전체가 안 보임 ② 화면 포인터로 재생한 골든 각도 열의 화면 점수가 엔진 골든 점수와 다름
+//    (화면이 엔진과 다른 각도·다른 날짜 큐를 씀) ③ 공개 화면에 /tools 디버그 문구·한국어 ④ 게임판 안 광고 ⑤ 가로 넘침
+// ⑥ 판 안 버튼·링크 44px 미만 ⑦ 끝 화면에서 끝 원인 물체가 sticky 헤더 밑에 숨음(리뷰 #685 ④ — 1024×768에서 시트 때문에 판을 196px 끌어올림)
+// ⑧ 오늘의 판 기록이 새로 고침에 사라짐(하루 1회 정책이 저장 없이 돎) ⑨ 이벤트가 판마다 한 번이 아님 ⑩ 서버 HTML에 'Loading…'.
+const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/
+const DEBUG = ['비공개', 'prototype', '(internal)', '?day=', 'PR-A']
+const DAY = new Date(`${GOLDEN.date}T12:00:00Z`) // 골든 날짜(UTC) 한낮 — 오늘의 판 = 골든 큐
+const FIRST_VPS = [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+  { width: 1024, height: 768 },
+  { width: 1366, height: 768 },
+]
+
+const root = (page: Page) => page.locator('[data-moss-isle]')
+const board = (page: Page) => page.locator('[data-moss-isle] canvas[role="application"]')
+
+async function open(page: Page, hits?: { slug: string; event: string }[]) {
+  await page.route('**/api/**', (r) => {
+    const body = r.request().postData()
+    if (hits && body) {
+      try {
+        const p = JSON.parse(body) as { slug: string; event: string }
+        hits.push({ slug: p.slug, event: p.event })
+      } catch {
+        // 비콘 본문이 JSON이 아니면 무시
+      }
+    }
+    return r.abort()
+  })
+  await page.clock.setFixedTime(DAY)
+  await page.goto('/moss-isle?ref=qa')
+  await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+}
+
+/** 판 중심에서 a°(화면 y 아래 +, 270 = 위) 방향을 누르고 뗀다 — 화면의 조준 = 그 방향 정수 각도 */
+async function tapAngle(page: Page, a: number) {
+  const b = (await board(page).boundingBox())!
+  const R = b.width * 0.42
+  const x = b.x + b.width / 2 + Math.cos((a * Math.PI) / 180) * R
+  const y = b.y + b.height / 2 + Math.sin((a * Math.PI) / 180) * R
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.up()
+}
+
+async function drops(page: Page) {
+  return Number(await root(page).getAttribute('data-moss-drops'))
+}
+
+/** 기본 각도(위)로 Space 연타 — 놓을 때마다 실제로 놓였는지(또는 끝났는지) 기다린다. 오늘의 판 골든 날짜는 6개째 안팎에서 고리 끝. */
+async function spamUntilOver(page: Page) {
+  await board(page).focus()
+  for (let i = 0; i < 30; i++) {
+    if ((await root(page).getAttribute('data-moss-status')) !== 'play') break
+    const before = await drops(page)
+    await page.keyboard.press('Space')
+    await expect
+      .poll(async () => (await root(page).getAttribute('data-moss-status')) !== 'play' || (await drops(page)) > before, { timeout: 10_000 })
+      .toBe(true)
+  }
+  await expect(root(page)).toHaveAttribute('data-moss-status', 'over')
+}
+
+async function noOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), '가로 넘침 0').toBeLessThanOrEqual(0)
+}
+
+async function controls44(page: Page) {
+  for (const el of await page.locator('[data-moss-isle] button, [data-moss-isle] a').all()) {
+    if (!(await el.isVisible())) continue
+    const b = (await el.boundingBox())!
+    expect(b.height, `${await el.innerText()} ≥44px`).toBeGreaterThanOrEqual(44)
+  }
+}
+
+test.describe('moss-isle', () => {
+  for (const vp of FIRST_VPS) {
+    test(`moss-isle 첫 화면 ${vp.width}×${vp.height}: 판·궤도 고리 전체가 첫 화면 안, 조작 44px, 디버그·한국어 0, 광고 0, 가로 넘침 0`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await open(page)
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/moss-isle$/)
+      await expect(page.locator('h1')).toHaveText('Moss Isle')
+      await expect(root(page)).toHaveAttribute('data-moss-mode', 'daily')
+      const b = (await board(page).boundingBox())!
+      const header = (await page.locator('header').first().boundingBox())!
+      expect(b.y, '판 위 끝이 헤더 아래').toBeGreaterThanOrEqual(header.y + header.height)
+      expect(b.y + b.height, '판 아래 끝(궤도 고리 전체) 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      expect(b.x).toBeGreaterThanOrEqual(0)
+      expect(b.x + b.width).toBeLessThanOrEqual(vp.width)
+      expect(b.width, '판 폭').toBeGreaterThanOrEqual(300)
+      await expect(board(page)).toHaveCSS('touch-action', 'none')
+      await controls44(page)
+      const text = await page.locator('main').innerText()
+      expect(HANGUL.test(text), '공개 화면 한국어 0').toBe(false)
+      for (const d of DEBUG) expect(text).not.toContain(d)
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+      await noOverflow(page)
+      expect(errors).toEqual([])
+    })
+  }
+
+  test('moss-isle 서버 HTML: Loading… 0, 제목·첫 문단·JSON-LD VideoGame', async ({ request }) => {
+    const html = await (await request.get('/moss-isle')).text()
+    expect(html).not.toContain('Loading…')
+    expect(html).toContain('<title>Moss Isle — Free Daily Merge Puzzle Game Online</title>')
+    expect(html).toContain('Moss Isle is a daily merge puzzle')
+    expect(html).toContain('the same 30 pieces in the same order')
+    expect(html).toMatch(/"@type":"VideoGame","name":"Moss Isle"/)
+  })
+
+  // ② 오답 검사: 골든 각도 30개를 실제 포인터로 재생 → 화면 data-moss-score = 엔진 골든 점수(268), 완주.
+  // ⑧ 그날 첫 끝이 best:moss-isle에 남고, 새로 고친 뒤 오늘의 판은 'replay, not recorded'. ⑨ 이벤트는 판마다 한 번씩.
+  test('moss-isle 골든 재생(390): 화면 점수 = 엔진 골든 268·완주, 결과 시트·공유·기록 1회, 이벤트 각 1회, 새로 고치면 replay', async ({ page, context }) => {
+    test.setTimeout(120_000)
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 390, height: 844 })
+    const hits: { slug: string; event: string }[] = []
+    await open(page, hits)
+    for (let i = 0; i < GOLDEN.angles.length; i++) {
+      await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(i)
+      await tapAngle(page, GOLDEN.angles[i])
+    }
+    await expect(root(page)).toHaveAttribute('data-moss-status', GOLDEN.status, { timeout: 15_000 })
+    await expect(root(page)).toHaveAttribute('data-moss-score', String(GOLDEN.score))
+    const sheet = page.locator('[data-moss-sheet]')
+    await expect(sheet).toBeVisible()
+    await expect(sheet.locator('[data-moss-share]')).toHaveText(`Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}`)
+    await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'recorded')
+    await sheet.getByRole('button', { name: 'Copy' }).click()
+    await expect(sheet.getByRole('button', { name: 'Copied' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'Copied' }).click() // 두 번째 Copy는 이벤트 0
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}\nhttps://quickminigames.site/moss-isle?ref=share-copy`)
+    await expect(sheet.getByRole('link', { name: 'Sunflower Drop' })).toHaveAttribute('href', '/sunflower-drop')
+    await expect(sheet.getByRole('link', { name: 'Fence Garden' })).toHaveAttribute('href', '/fence-garden')
+    await controls44(page)
+    const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)
+    expect(stored).toEqual({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
+    // 게임 이벤트만(사이트 공용 pageview·next_seen 등은 제외) — 판마다 한 번씩, 순서 그대로
+    const moss = () => hits.filter((h) => h.slug === 'moss-isle' && (MOSS_EVENTS as readonly string[]).includes(h.event)).map((h) => h.event)
+    await expect.poll(moss).toEqual(['moss_start', 'moss_first_merge', 'finish', 'result_sheet', 'share_copy'])
+    // 새로 고침: 같은 날 오늘의 판은 다시 하기(기록 안 됨) — 기록은 첫 끝 그대로
+    await page.reload()
+    await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+    await expect(page.locator('[data-moss-isle]').getByText('30 left · replay, not recorded')).toBeVisible()
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!).score).toBe(GOLDEN.score)
+  })
+
+  // ⑦ 리뷰 #685 ④: 위로만 쌓아 고리 위쪽에서 끝낸 판 — 끝 원인 물체(판 위쪽)가 sticky 헤더 밑으로 숨지 않고 첫 화면 안.
+  // ≥1024는 결과 시트가 판 오른쪽 옆(화면 안, 판과 겹침 0)이라 시트 전체도 첫 화면 안. 폰은 시트 윗부분이 첫 화면 안(나머지는 사람이 내려 봄).
+  for (const vp of FIRST_VPS) {
+    test(`moss-isle 끝 화면 ${vp.width}×${vp.height}: 끝 원인 물체가 헤더 밑에 숨지 않음, 시트는 판을 덮지 않음, 가로 넘침 0`, async ({ page }) => {
+      await page.setViewportSize(vp)
+      await open(page)
+      await spamUntilOver(page)
+      const sheet = page.locator('[data-moss-sheet]')
+      await expect(sheet).toBeVisible()
+      await expect(sheet.locator('[data-moss-cause]')).toContainText('came to rest past the dashed ring')
+      const culprit = (await page.locator('[data-moss-culprit]').boundingBox())!
+      const b = (await board(page).boundingBox())!
+      const header = (await page.locator('header').first().boundingBox())!
+      expect(culprit.y, '원인 물체가 판 위쪽(위로만 쌓은 판)').toBeLessThan(b.y + b.height / 2)
+      expect(culprit.y, '원인 물체 위 끝이 sticky 헤더 아래').toBeGreaterThanOrEqual(header.y + header.height)
+      expect(culprit.y + culprit.height, '원인 물체 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      const s = (await sheet.boundingBox())!
+      if (vp.width >= 1024) {
+        expect(s.x, '시트는 판 오른쪽 옆').toBeGreaterThanOrEqual(b.x + b.width)
+        expect(s.x + s.width, '시트 오른쪽 끝 화면 안').toBeLessThanOrEqual(vp.width)
+        expect(s.y, '시트 위 끝 헤더 아래').toBeGreaterThanOrEqual(header.y + header.height)
+        expect(s.y + s.height, '시트 전체 첫 화면 안').toBeLessThanOrEqual(vp.height)
+        for (const name of ['Practice', 'Replay today']) {
+          const btn = (await sheet.getByRole('button', { name }).boundingBox())!
+          expect(btn.y + btn.height, `${name} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
+        }
+      } else {
+        expect(s.y, '시트는 판 아래(판을 덮지 않음)').toBeGreaterThanOrEqual(b.y + b.height)
+        expect(s.y, '시트 윗부분 첫 화면 안').toBeLessThan(vp.height)
+      }
+      await controls44(page)
+      await noOverflow(page)
+    })
+  }
+})

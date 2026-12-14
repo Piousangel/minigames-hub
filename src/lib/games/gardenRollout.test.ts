@@ -77,6 +77,8 @@ describe('정원 틀 배치 목록(R7)', () => {
       'sprout-sums': '../sproutsums/SproutSums',
       // 배치 j(#655): components/sunflowerdrop/ 아래(노을 하늘 판은 SVG, 캔버스 0 — 판 색은 theme.ts)
       'sunflower-drop': '../sunflowerdrop/SunflowerDrop',
+      // 배치 k(#680): 공개 감싸개 MossIsleGame(저장·계측) → 판 그림 MossIsle(캔버스 — GARDEN_CANVAS, 캔버스 안 글자 0)
+      'moss-isle': '../mossisle/MossIsle',
     }
     const canvas = new Set<string>(GARDEN_CANVAS)
     for (const c of canvas) expect(GARDEN_FRAMED.has(c), c).toBe(true)

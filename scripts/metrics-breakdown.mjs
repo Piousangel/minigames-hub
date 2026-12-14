@@ -32,6 +32,8 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  *   publicAt = #539 deploy 성공 시각(공개 아님). D1 열 = pageview → 다음 UTC일 pageview(태그·dwell 문턱 없음 — 사람 테스트 판정은 #421 코멘트).
  * - Sunflower Drop(#655, D-1212-03 — #421 시제품의 공개판): 계측과 공개를 같은 배포로(#464 교훈). slug·start는 src/lib/games/sunflowerdrop/events.ts와
  *   같다(테스트가 대조). 끝 = END_EVENTS(win·lose), 재시도 = sunflower_retry. publicAt은 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다.
+ * - Moss Isle(#680, D-1214-01 — 신작 2번째): 계측과 공개를 같은 배포로. slug·start·열은 src/lib/games/mossisle/events.ts와 같다(테스트가 대조).
+ *   끝 = END_EVENTS의 finish(고리 끝·가득 참·완주 모두 finish 1회). publicAt은 12-19 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다(그 전 null).
  */
 export const WATCH_SLUGS = [
   {
@@ -69,6 +71,14 @@ export const WATCH_SLUGS = [
     publicAt: null,
     measureFrom: '#655 공개 배포',
     cols: ['sunflower_start', 'win', 'lose', 'sunflower_retry'],
+  },
+  {
+    slug: 'moss-isle',
+    start: 'moss_start',
+    // TODO(#680): 12-19 공개 머지의 deploy 성공 시각(UTC 'YYYY-MM-DDTHH:MM:00Z')으로 바꾼다 — 공개 전·추정값 금지라 지금은 null(블록 = '측정 없음' 1줄).
+    publicAt: null,
+    measureFrom: '#680 공개 배포',
+    cols: ['moss_start', 'moss_first_merge', 'finish', 'result_sheet', 'share_copy'],
   },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
