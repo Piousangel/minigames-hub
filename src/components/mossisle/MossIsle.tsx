@@ -330,8 +330,9 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
     const s = sheet.getBoundingClientRect()
     const b = board.getBoundingClientRect()
-    const dy = Math.min(s.bottom + 8 - window.innerHeight, b.top - pad)
-    if (dy > 0 || b.top < pad) window.scrollBy({ top: dy, behavior: 'instant' })
+    // 판 위 끝이 이미 헤더 밑이면 그만큼만 올린다(시트가 다 보여도 더 올리지 않음 — 판 아래 고리가 밀려나지 않게).
+    const dy = b.top < pad ? b.top - pad : Math.min(Math.max(0, s.bottom + 8 - window.innerHeight), b.top - pad)
+    if (dy !== 0) window.scrollBy({ top: dy, behavior: 'instant' })
   }, [over])
   const copy = () => {
     const text = `${shareLine(gameRef.current)}\n${SHARE_URL}`
@@ -384,8 +385,9 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         </div>
       </div>
 
-      {/* 판 폭 상한 = 화면 높이 − 판 위 몫(공개 페이지: sticky 헤더·내비 줄·제목·목표 띠·정원 액자 여백·모드 줄 ≈ 290px) — 1024·1366×768 첫 화면에 판 전체(e2e) */}
-      <div ref={boardRef} className="relative w-full" style={{ maxWidth: 'min(560px, calc(100svh - 300px))' }}>
+      {/* 판 폭 상한 = 화면 높이 − 판 위 몫(공개 페이지: sticky 헤더·내비 줄·제목·목표 띠·정원 액자 여백·모드 줄 ≈ 290px) — 1024·1366×768 첫 화면에 판 전체(e2e).
+          낮은 화면(폰 가로 등)에서 판이 사라지지 않게 하한 280px(좁은 폭은 w-full이 먼저 줄인다). */}
+      <div ref={boardRef} className="relative w-full" style={{ maxWidth: 'max(280px, min(560px, calc(100svh - 300px)))' }}>
         <canvas
           ref={canvasRef}
           role="application"

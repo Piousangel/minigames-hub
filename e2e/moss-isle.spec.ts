@@ -6,7 +6,8 @@ import { GOLDEN } from '../src/lib/games/mossisle/golden'
 // ① 게시 링크 첫 화면에 판·궤도 고리 전체가 안 보임 ② 화면 포인터로 재생한 골든 각도 열의 화면 점수가 엔진 골든 점수와 다름
 //    (화면이 엔진과 다른 각도·다른 날짜 큐를 씀) ③ 공개 화면에 /tools 디버그 문구·한국어 ④ 게임판 안 광고 ⑤ 가로 넘침
 // ⑥ 판 안 버튼·링크 44px 미만 ⑦ 끝 화면에서 끝 원인 물체가 sticky 헤더 밑에 숨음(리뷰 #685 ④ — 1024×768에서 시트 때문에 판을 196px 끌어올림)
-// ⑧ 오늘의 판 기록이 새로 고침에 사라짐(하루 1회 정책이 저장 없이 돎) ⑨ 이벤트가 판마다 한 번이 아님 ⑩ 서버 HTML에 'Loading…'.
+// ⑧ 오늘의 판 기록이 새로 고침에 사라짐(하루 1회 정책이 저장 없이 돎) ⑨ 이벤트가 판마다 한 번이 아님 ⑩ 서버 HTML에 'Loading…'
+// ⑪ 끝 화면 자동 스크롤이 필요 이상 끌어내림 ⑫ 낮은 화면에서 판이 사라짐.
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/
 const DEBUG = ['비공개', 'prototype', '(internal)', '?day=', 'PR-A']
 const DAY = new Date(`${GOLDEN.date}T12:00:00Z`) // 골든 날짜(UTC) 한낮 — 오늘의 판 = 골든 큐
@@ -54,8 +55,8 @@ async function drops(page: Page) {
 }
 
 /** 기본 각도(위)로 Space 연타 — 놓을 때마다 실제로 놓였는지(또는 끝났는지) 기다린다. 오늘의 판 골든 날짜는 6개째 안팎에서 고리 끝. */
-async function spamUntilOver(page: Page) {
-  await board(page).focus()
+async function spamUntilOver(page: Page, { focus = true } = {}) {
+  if (focus) await board(page).focus()
   for (let i = 0; i < 30; i++) {
     if ((await root(page).getAttribute('data-moss-status')) !== 'play') break
     const before = await drops(page)
@@ -188,4 +189,32 @@ test.describe('moss-isle', () => {
       await noOverflow(page)
     })
   }
+
+  // ⑪ 끝 화면 자동 스크롤은 필요한 만큼만: 판 위 끝이 헤더 밑 36px까지 올라간 채 끝나면 판 위 끝 = scroll-padding-top까지만 내린다
+  //    (시트가 다 보여도 그 이상 올리면 판 아래 고리가 밀려남 — 코드 리뷰 지적).
+  test('moss-isle 끝 화면 자동 스크롤 1366×768: 헤더 밑으로 들어간 판은 위 끝만 맞추고 더 끌어내리지 않음', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await open(page)
+    const header = (await page.locator('header').first().boundingBox())!
+    const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))
+    // 포커스가 스크롤을 바꾸지 않게 preventScroll로 먼저 잡고, 판 위 끝을 헤더 밑 36px로 올린 뒤 연타
+    await page.evaluate(() => document.querySelector<HTMLCanvasElement>('[data-moss-isle] canvas[role="application"]')!.focus({ preventScroll: true }))
+    const top0 = (await board(page).boundingBox())!.y
+    await page.evaluate((dy) => window.scrollBy({ top: dy, behavior: 'instant' }), top0 - (header.y + header.height - 36))
+    expect((await board(page).boundingBox())!.y, '끝나기 전 판 위 끝이 헤더 밑').toBeLessThan(header.y + header.height)
+    await spamUntilOver(page, { focus: false })
+    await expect(page.locator('[data-moss-sheet]')).toBeVisible()
+    const b = (await board(page).boundingBox())!
+    expect(b.y, '판 위 끝 = scroll-padding-top(헤더 아래)').toBeGreaterThanOrEqual(header.y + header.height)
+    expect(Math.abs(b.y - pad), '더 끌어내리지 않음').toBeLessThanOrEqual(2)
+    expect(b.y + b.height, '판 아래 끝 첫 화면 안').toBeLessThanOrEqual(768)
+  })
+
+  // ⑫ 낮은 화면(폰 가로 844×390)에서도 판이 사라지지 않음 — 판 폭 상한(100svh − 300px)의 하한 280px.
+  test('moss-isle 폰 가로 844×390: 판 폭 ≥ 280px, 가로 넘침 0', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await open(page)
+    expect((await board(page).boundingBox())!.width, '판 폭').toBeGreaterThanOrEqual(280)
+    await noOverflow(page)
+  })
 })
