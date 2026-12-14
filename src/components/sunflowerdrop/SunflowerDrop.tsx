@@ -358,45 +358,50 @@ export function SunflowerDrop() {
           버튼이 첫 화면 밖으로 35px 밀렸다(#678 ①). 겹친 줄은 띠의 형제라 띠의 touchstart preventDefault가 버튼 탭을 막지 않는다.
           lg는 자리가 넉넉해 띠 아래 줄 그대로(1366×768 첫 화면 안, #665 ②). */}
       <div className="relative mt-2">
-      <div
-        ref={padRef}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={() => {
-          drag.current = null
-          setAim(null)
-        }}
-        onKeyDown={onKey}
-        onBlur={() => setAim(null)}
-        tabIndex={0}
-        role="application"
-        aria-label="Pull pad. Drag back and let go to jump. Keyboard: arrow keys aim, Enter jumps."
-        aria-describedby="drop-status"
-        data-testid="drop-pad"
-        className={`flex h-24 touch-none justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-20 lg:items-center lg:pt-0 lg:text-sm ${done ? 'items-start pt-1 text-xs leading-4' : 'items-center text-sm'}`}
-      >
-        <p id="drop-status" aria-live="polite" data-testid="drop-status">
-          {status}
-        </p>
-      </div>
-      {/* 핀·시듦 뒤 버튼이 1366×768 첫 화면 안에 들도록 lg 띠는 h-20, 버튼 줄 간격 lg:mt-1(리뷰 #665 ② 비차단 1 — 전엔 757~801로 잘림) */}
-      {done && (
-      <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-center gap-2 text-sm lg:static lg:mt-1 lg:min-h-11" data-testid="drop-result">
+        <div
+          ref={padRef}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={() => {
+            drag.current = null
+            setAim(null)
+          }}
+          onKeyDown={onKey}
+          onBlur={() => setAim(null)}
+          tabIndex={0}
+          role="application"
+          aria-label="Pull pad. Drag back and let go to jump. Keyboard: arrow keys aim, Enter jumps."
+          aria-describedby="drop-status"
+          data-testid="drop-pad"
+          className={`flex h-24 touch-none justify-center rounded-lg border-2 border-dashed border-border bg-surface px-3 text-center text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-20 lg:items-center lg:pt-0 lg:text-sm ${done ? 'items-start pt-1 text-xs leading-4' : 'items-center text-sm'}`}
+        >
+          <p id="drop-status" aria-live="polite" data-testid="drop-status">
+            {status}
+          </p>
+        </div>
+        {/* 핀·시듦 뒤 버튼이 1366×768 첫 화면 안에 들도록 lg 띠는 h-20, 버튼 줄 간격 lg:mt-1(리뷰 #665 ② 비차단 1 — 전엔 757~801로 잘림).
+            버튼은 줄지도 접히지도 않는다(shrink-0·whitespace-nowrap) — 결과 줄에 flex-wrap이 없어 옆 글·좁은 줄이 'Try / again' 두 줄로 접었다(리뷰 #689 ②).
+            360×640 띄운 줄 폭 209px < 두 버튼 213px(px-4)이라 lg 미만은 px-3(197px). */}
         {done && (
-          <button type="button" className="min-h-11 rounded-md border-2 border-border bg-surface px-4 font-semibold" onClick={() => reset(bi)}>
-            Try again
-          </button>
+          <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-center gap-2 text-sm lg:static lg:mt-1 lg:min-h-11" data-testid="drop-result">
+            <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-md border-2 border-border bg-surface px-3 font-semibold lg:px-4" onClick={() => reset(bi)}>
+              Try again
+            </button>
+            {shown.status === 'bloom' && !lastGarden && (
+              <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-md bg-accent px-3 font-semibold text-bg lg:px-4" onClick={() => reset(bi + 1)}>
+                Next garden
+              </button>
+            )}
+          </div>
         )}
-        {done && shown.status === 'bloom' && !lastGarden && (
-          <button type="button" className="min-h-11 rounded-md bg-accent px-4 font-semibold text-bg" onClick={() => reset(bi + 1)}>
-            Next garden
-          </button>
-        )}
-        {done && shown.status === 'bloom' && lastGarden && <p className="text-xs leading-4 text-fg-muted lg:text-sm">That was the last garden. Replay any garden below.</p>}
       </div>
+      {/* 마지막 정원 안내는 띠 아래 제 줄 — 띠 안 버튼 옆에 두면 Try again을 70~94px로 줄여 두 줄로 접었고, 좁은 폰에선 글이 4줄로 늘어 상태 글과 겹친다(리뷰 #689 ②) */}
+      {done && shown.status === 'bloom' && lastGarden && (
+        <p className="mt-1 text-center text-xs leading-4 text-fg-muted lg:text-sm" data-testid="drop-last">
+          That was the last garden. Replay any garden below.
+        </p>
       )}
-      </div>
       <p className="mt-1 text-center text-sm text-fg-muted" data-testid="drop-hint">
         {board.hint}
       </p>

@@ -22,6 +22,38 @@ async function pull(page: Page, a: number, p: number) {
   await page.mouse.up()
 }
 
+// 핀·시듦 뒤 결과 버튼: 글자 한 줄 · 높이 44px 이상 · 첫 화면 안 · 띠 좌우 안(폰은 띠 위에 띄운 줄, lg는 띠 아래 줄 — 둘 다 띠 폭).
+// 글자가 'Try / again' 두 줄로 접혀도 min-h-11이라 버튼 높이는 44px 그대로(20px×2 + 테두리 4)여서 높이로는 못 잡는다(리뷰 #689 ②) —
+// 버튼 안 글자 범위 높이를 줄 높이(text-sm 20px)로 나눠 줄 수를 센다(한 줄 ≈ 0.9, 두 줄 ≈ 1.9).
+async function expectResultButton(page: Page, name: string, vp: { width: number; height: number }) {
+  const btn = page.getByRole('button', { name })
+  const lines = await btn.evaluate((el) => {
+    const r = document.createRange()
+    r.selectNodeContents(el)
+    return r.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+  })
+  expect(lines, `${name} 글자 한 줄(글 높이 ÷ 줄 높이)`).toBeLessThan(1.5)
+  const b = (await btn.boundingBox())!
+  const pad = (await page.getByTestId('drop-pad').boundingBox())!
+  expect(b.height, `${name} ≥44px`).toBeGreaterThanOrEqual(44)
+  expect(b.y + b.height, `${name} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
+  expect(b.x, `${name} 띠 왼쪽 끝 안`).toBeGreaterThanOrEqual(pad.x)
+  expect(b.x + b.width, `${name} 띠 오른쪽 끝 안`).toBeLessThanOrEqual(pad.x + pad.width)
+  // 상태 글(띠 위쪽)과 버튼이 겹치지 않는다
+  const st = (await page.getByTestId('drop-status').boundingBox())!
+  expect(st.y + st.height, `상태 글 아래 끝 ≤ ${name} 위 끝`).toBeLessThanOrEqual(b.y)
+}
+
+// #678 ①·③ 핀 뒤 화면 목록(폰 5 + 1366). 마지막 정원 검사도 같은 목록을 쓴다.
+const AFTER_VPS = [
+  { width: 390, height: 844 },
+  { width: 412, height: 800 },
+  { width: 390, height: 764 },
+  { width: 390, height: 664 },
+  { width: 360, height: 640 },
+  { width: 1366, height: 768 },
+]
+
 test.describe('sunflower-drop', () => {
   for (const vp of [
     { width: 390, height: 844 },
@@ -97,15 +129,8 @@ test.describe('sunflower-drop', () => {
 
   // #678 ①·③: 폰에서 핀 뒤 Next garden이 첫 화면 밖(위 8px만 보임 — 스크롤해야 다음 정원), 정원 번호 버튼이 360·390×664에서 38.6·42.6px.
   // 핌은 키보드 조준(처음 80°·9 → ↑×3 = 80°·12, Enter)으로 만든다 — 끌기 환산과 무관하게 같은 점프.
-  for (const vp of [
-    { width: 390, height: 844 },
-    { width: 412, height: 800 },
-    { width: 390, height: 764 },
-    { width: 390, height: 664 },
-    { width: 360, height: 640 },
-    { width: 1366, height: 768 },
-  ]) {
-    test(`sunflower-drop 핀 뒤 ${vp.width}×${vp.height}: Next garden·Try again 전체가 첫 화면 안, 정원 번호 버튼 44px 이상`, async ({ page }) => {
+  for (const vp of AFTER_VPS) {
+    test(`sunflower-drop 핀 뒤 ${vp.width}×${vp.height}: Next garden·Try again 전체가 첫 화면 안·글자 한 줄, 정원 번호 버튼 44px 이상`, async ({ page }) => {
       await page.route('**/api/**', (r) => r.abort())
       await page.setViewportSize(vp)
       await page.goto('/sunflower-drop?ref=qa')
@@ -119,11 +144,41 @@ test.describe('sunflower-drop', () => {
       await expect(page.getByTestId('drop-status')).toHaveText('Angle 80° · Power 12')
       await page.keyboard.press('Enter')
       await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
-      for (const name of ['Next garden', 'Try again']) {
-        const b = (await page.getByRole('button', { name }).boundingBox())!
-        expect(b.height, `${name} ≥44px`).toBeGreaterThanOrEqual(44)
-        expect(b.y + b.height, `${name} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
-      }
+      // 360×640: 띄운 줄 폭이 두 버튼 한 줄 폭보다 좁아 둘 다 두 줄로 접혔다(리뷰 #689 ②)
+      for (const name of ['Next garden', 'Try again']) await expectResultButton(page, name, vp)
+      expect(await page.evaluate(() => window.scrollY), '스크롤 0').toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+
+  // 리뷰 #689 ②: 마지막 정원(5)을 피운 게임 끝 화면 — 'That was the last garden…' 글이 버튼과 같은 줄에 남아 Try again을 70~94px로 줄여
+  // 두 줄로 접었다(6개 화면 모두). 안내 글은 띠 아래 제 줄에 둔다 — 띠 안 버튼 옆에 두면 좁은 폰에서 4줄로 늘어 상태 글과 겹친다.
+  // 핌: 정원 5 → 키보드 78°·12(처음 80°·9 → →×2, ↑×3, Enter) — boards.ts 엔진으로 한 번에 피는 조준(77~78°·12~13 덩어리 가운데).
+  for (const vp of AFTER_VPS) {
+    test(`sunflower-drop 마지막 정원 핀 뒤 ${vp.width}×${vp.height}: Try again 글자 한 줄·첫 화면 안, 안내 글은 띠 아래 제 줄(가로 넘침 0)`, async ({ page }) => {
+      await page.route('**/api/**', (r) => r.abort())
+      await page.setViewportSize(vp)
+      await page.goto('/sunflower-drop?ref=qa')
+      await page.getByRole('button', { name: /^Garden 5:/ }).click()
+      await expect(page.getByTestId('drop-label')).toHaveText(/^Garden 5 of 5 · /)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      const pad = page.getByTestId('drop-pad')
+      await pad.focus()
+      for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight')
+      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp')
+      await expect(page.getByTestId('drop-status')).toHaveText('Angle 78° · Power 12')
+      await page.keyboard.press('Enter')
+      await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
+      await expect(page.getByRole('button', { name: 'Next garden' })).toHaveCount(0)
+      await expectResultButton(page, 'Try again', vp)
+      const note = page.getByTestId('drop-last')
+      await expect(note).toHaveText('That was the last garden. Replay any garden below.')
+      const n = (await note.boundingBox())!
+      const p = (await pad.boundingBox())!
+      const t = (await page.getByRole('button', { name: 'Try again' }).boundingBox())!
+      expect(n.y, '안내 글은 띠 아래').toBeGreaterThanOrEqual(p.y + p.height)
+      expect(n.y, '안내 글은 Try again 아래').toBeGreaterThanOrEqual(t.y + t.height)
+      expect(await note.evaluate((el) => el.scrollWidth - el.clientWidth), '안내 글 잘림 0').toBeLessThanOrEqual(0)
       expect(await page.evaluate(() => window.scrollY), '스크롤 0').toBe(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     })
