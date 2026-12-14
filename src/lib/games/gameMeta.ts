@@ -180,6 +180,9 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 'garden-turf': { icon: '🌱', accent: 'green', category: 'Classic', addedDate: '2026-12-03', cover: '/art/garden-turf-cover.webp', controls: ['tap', 'drag'] },
 // Sprout Sums(#388): 공개 PR-B 머지 12-03(오너 '오늘 오후 공개') → dailySince = 머지일 + 2(12-05). 머지가 늦어지면 함께 미룬다.
 'sprout-sums': { icon: '🪴', accent: 'lime', category: 'Puzzle', addedDate: '2026-12-03', daily: true, dailySince: '2026-12-05', controls: ['tap', 'drag'] },
+// Sunflower Drop(#655, D-1212-03 — #421 시제품의 공개판): addedDate = 실제 공개일 12-14(리뷰 #665 ①, 홈 'New' 칸 21일 창·NEW 뱃지의 기준).
+// 홈 New 칸은 #549 꽃담 덮어쓰기(~12-16 KST) 동안 꽃담 — #649 머지 뒤엔 sunflower-drop. NEW 뱃지·GameNav 새 게임 우선은 12-14부터.
+'sunflower-drop': { icon: '🌻', accent: 'amber', category: 'Skill', addedDate: '2026-12-14', cover: '/art/sunflower-drop-cover.webp', controls: ['drag'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

@@ -1,0 +1,117 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// Sunflower Drop 공개 경로(/sunflower-drop, #655 — #421 시제품의 공개판, 12-14 공개). '그럴듯하지만 틀린 결과'를 떨어뜨리는 검사:
+// ① 게시 링크 첫 화면이 바로 판이 아님(판·당김 띠가 첫 화면 밖) ② 끈 입력이 엔진 점프로 안 바뀜(80°·12 → 1번에 핌)
+// ③ 공개 화면에 /tools 디버그 문구·한국어가 남음 ④ 게임판 안 광고 ⑤ 390·1366 가로 넘침 ⑥ 홈 New 칸이 오늘 카드와 같은 게임
+// ⑦ 모바일 터치로 최대 세기에 못 닿음 ⑧ 핀 뒤 Try again·Next garden이 첫 화면 밖 ⑨ 공개 당일 NEW 뱃지 없음(addedDate 자리표시).
+const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/
+const DEBUG = ['숫자로 쏘기', '기록 복사', '시험판', 'prototype', '(internal)']
+
+async function pull(page: Page, a: number, p: number) {
+  const svg = (await page.getByTestId('drop-board').boundingBox())!
+  const pad = (await page.getByTestId('drop-pad').boundingBox())!
+  const unit = (10 * (svg.width / 15)) / 26 // SunflowerDrop.tsx unit()과 같은 식
+  const L = p * unit
+  const rad = (a * Math.PI) / 180
+  const x0 = pad.x + pad.width / 2
+  const y0 = pad.y + 8
+  await page.mouse.move(x0, y0)
+  await page.mouse.down()
+  await page.mouse.move(x0 - Math.cos(rad) * L, y0 + Math.sin(rad) * L, { steps: 4 })
+  await expect(page.getByTestId('drop-status')).toHaveText(`Angle ${a}° · Power ${p}`)
+  await page.mouse.up()
+}
+
+test.describe('sunflower-drop', () => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`sunflower-drop 공개 경로 ${vp.width}: 첫 화면에 판·당김 띠, 끌어서 80°·12 → 핌, 디버그·한국어 0, 광고 0, 가로 넘침 0`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.route('**/api/**', (r) => r.abort())
+      await page.setViewportSize(vp)
+      await page.goto('/sunflower-drop?ref=qa')
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/sunflower-drop$/)
+      await expect(page.getByTestId('drop-label')).toHaveText('Garden 1 of 5 · First Pot')
+      for (const id of ['drop-board', 'drop-pad']) {
+        const box = (await page.getByTestId(id).boundingBox())!
+        expect(box.y + box.height, `${id} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
+      }
+      await pull(page, 80, 12)
+      await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
+      await expect(page.locator('[data-testid="drop-board"] [data-kind="sun"]')).toHaveAttribute('data-verdict', 'bloom')
+      const next = (await page.getByRole('button', { name: 'Next garden' }).boundingBox())!
+      expect(next.height).toBeGreaterThanOrEqual(44)
+      // ⑧ 핀 뒤 다음 행동 버튼이 스크롤 없이 보인다(리뷰 #665 ② 비차단 1 — 1366×768에서 757~801로 잘렸다)
+      for (const name of ['Try again', 'Next garden']) {
+        const b = (await page.getByRole('button', { name }).boundingBox())!
+        expect(b.y + b.height, `${name} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
+      }
+      const text = await page.locator('main').innerText()
+      expect(HANGUL.test(text), '공개 화면 한국어 0').toBe(false)
+      for (const d of DEBUG) expect(text).not.toContain(d)
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      expect(errors).toEqual([])
+    })
+  }
+
+  // ⑦ 모바일 터치(CDP 실제 터치 → Pointer Events): 띠 가운데를 누르고 화면 아래 끝까지 끌면 최대 세기 15(리뷰 #665 ②).
+  // 고치기 전엔 세기 환산이 판 폭에만 묶여 390×844 12, 412×800·390×664 7에서 멈췄다 — 정원 1은 11+, 2·3은 13+, 4는 14+가 필요해 모바일에서 못 깸.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 412, height: 800 },
+    { width: 390, height: 664 },
+    { width: 360, height: 640 }, // 작은 안드로이드 — 고치기 전엔 판 폭 하한(260px) 때문에 띠가 첫 화면 밖(570~666)이라 가운데에서 11
+    { width: 390, height: 764 }, // 390×844 폰에서 주소창 몫(≈80px)만큼 줄어든 첫 화면
+  ]) {
+    test.describe(`터치 ${vp.width}×${vp.height}`, () => {
+      test.use({ viewport: vp, hasTouch: true, isMobile: true })
+      test(`sunflower-drop 터치 ${vp.width}×${vp.height}: 띠 가운데를 누르고 화면 아래 끝까지 끌면 Power 15`, async ({ page }) => {
+        await page.route('**/api/**', (r) => r.abort())
+        await page.goto('/sunflower-drop?ref=qa')
+        await expect(page.getByTestId('drop-status')).toHaveText(/^Press here/)
+        // 판 크기 식이 svh(주소창이 보이는 첫 화면 높이)를 쓴다 — 에뮬레이션은 svh = vh라 값으로만 확인할 수 있다
+        expect(await page.getByTestId('drop-root').evaluate((e) => getComputedStyle(e).getPropertyValue('--drop-vh').trim())).toBe('100svh')
+        const pad = (await page.getByTestId('drop-pad').boundingBox())!
+        const x = Math.round(pad.x + pad.width / 2)
+        const y0 = Math.round(pad.y + pad.height / 2)
+        const y1 = vp.height - 1
+        expect(pad.y + pad.height, '띠 전체가 첫 화면 안').toBeLessThanOrEqual(vp.height)
+        const cdp = await page.context().newCDPSession(page)
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] })
+        const steps = 6
+        for (let i = 1; i <= steps; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + ((y1 - y0) * i) / steps }] })
+        }
+        await expect(page.getByTestId('drop-status')).toHaveText('Angle 90° · Power 15')
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        // 놓으면 보이던 그 조준(90°·15)으로 점프 — 남은 점프가 하나 줄었다
+        await expect(page.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '2 of 3 jumps left')
+      })
+    })
+  }
+
+  // 시계는 addedDate가 아니라 실제 공개일 기준(리뷰 #665 ① — addedDate 자리표시 12-17이면 공개 당일 NEW가 안 붙는데 addedDate에 맞춘 시계는 못 잡았다).
+  // New 칸은 #549 꽃담 덮어쓰기(~12-16 KST)가 끝난 12-17 00:00 KST에 본다 — 12-14엔 #649 머지 전까지 꽃담, 뒤엔 sunflower-drop이라 두 경우 모두 참인 시점.
+  test('sunflower-drop 홈 New 칸: 공개 당일(12-14 09:00 KST) 카드에 NEW 뱃지, 덮어쓰기 끝(12-17 00:00 KST) New 칸 = Sunflower Drop, 오늘 카드와 같은 게임이 아니다(390)', async ({ page }) => {
+    await page.route('**/api/**', (r) => r.abort())
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.clock.setFixedTime(new Date('2026-12-14T09:00:00+09:00'))
+    await page.goto('/?ref=qa')
+    // 게임 목록 씨앗 카드(SeedCard: 링크 옆 NewBadge) — 자리표시 12-17이면 12-14엔 뱃지가 없다
+    await expect(page.locator('div:has(> a[href="/sunflower-drop"]) [data-testid="new-badge"]')).toHaveText('New')
+    await page.clock.setFixedTime(new Date('2026-12-17T00:00:00+09:00'))
+    await page.goto('/?ref=qa')
+    const link = page.getByTestId('hero-new')
+    await expect(link).toHaveAttribute('data-slug', 'sunflower-drop')
+    await expect(link).toHaveAttribute('href', '/sunflower-drop?ref=hero-new')
+    await expect(page.getByTestId('hero-new-label')).toHaveText('New')
+    const box = (await link.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(844)
+    expect(await page.getByTestId('today-play').getAttribute('href')).not.toContain('sunflower-drop')
+  })
+})

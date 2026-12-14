@@ -97,3 +97,20 @@ describe('내부 점검 표시 (#391)', () => {
     ])
   })
 })
+
+// #642 오답 검사: 봇·헤드리스 UA 비콘은 AE에 blob8='bot'으로 남고(blob7 'internal' 뜻은 그대로), 사람 UA는 5칸 그대로.
+describe('봇 UA 표식 (#642)', () => {
+  const HEADLESS = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36'
+  it("봇 UA는 blob8='bot'(blob6·7 빈 칸), 내부+봇은 blob7 'internal'도 함께, 사람 UA는 그대로", async () => {
+    const { hit, ae } = setup()
+    const same = { 'sec-fetch-site': 'same-origin' }
+    await hit('pageview', '203.0.113.20', { ...same, 'user-agent': HEADLESS })
+    await hit('win', '203.0.113.20', { ...same, 'user-agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)' }, { internal: 1 })
+    await hit('pageview', '203.0.113.21', same)
+    expect(ae.map((p) => p.blobs)).toEqual([
+      ['pageview', 'XX', '', 'v', '', '', '', 'bot'],
+      ['win', 'XX', '', 'v', '', '', 'internal', 'bot'],
+      ['pageview', 'XX', '', 'v', ''],
+    ])
+  })
+})

@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
+import { GAME_INTROS } from '@/lib/games/gameIntros'
 import { ARTICLES, GUIDES, guideForGame } from './index'
+import type { Article, GameGuide } from './types'
 
 describe('content registry', () => {
   it('공략 slug는 모두 실제 게임 slug이고 중복이 없다', () => {
@@ -69,16 +73,19 @@ describe('fence-garden 공략 표 = 실제 엔진(#326 — 글의 수치가 게�
 
 // #494(D-1208-02 R3): 트래픽 상위 20 중 공략이 없던 5게임. 수치는 측정 스냅숏에서만 읽고(파일이 snapshot을 import),
 // 본문 ≥800단어·재현 명령·표 열 수·공략 FAQ가 게임 페이지 FAQ와 겹치지 않는지 본다.
+const SHELL = /\bnpx\b|\bpnpm\b|\btsx\b|scripts\/|\.m?ts\b|project folder/i
 describe('#494 새 공략 6편', () => {
   const NEW = ['slime-slide', 'reversi', 'snake', 'plop-landing', 'overload', 'ricochet']
   const words = (xs: string[]) => xs.join(' ').split(/\s+/).filter(Boolean).length
   for (const slug of NEW) {
-    it(`${slug}: 등록·본문 ≥800단어·재현 명령·표·FAQ·HowTo`, () => {
+    it(`${slug}: 등록·본문 ≥800단어·셸 명령 0(재현 명령은 스크립트)·표·FAQ·HowTo`, () => {
       const g = guideForGame(slug)!
       expect(g, slug).toBeDefined()
       const body = g.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.list ?? [])])
       expect(words(body), slug).toBeGreaterThanOrEqual(800)
-      expect(body.join(' '), slug).toContain(`npx tsx scripts/measure/${slug}.mts`)
+      // #644(D-1212-01): 본문에는 셸 명령 0, 재현 명령은 측정 스크립트 머리 주석에 있다
+      expect(body.join(' '), slug).not.toMatch(SHELL)
+      expect(readFileSync(path.resolve(process.cwd(), `scripts/measure/${slug}.mts`), 'utf8'), slug).toContain(`npx tsx scripts/measure/${slug}.mts`)
       for (const t of g.tables!) expect(t.rows.every((r) => r.length === t.columns.length), slug).toBe(true)
       expect(g.faq!.length).toBeGreaterThanOrEqual(3)
       expect(g.howTo!.steps.length).toBeGreaterThanOrEqual(3)
@@ -87,6 +94,20 @@ describe('#494 새 공략 6편', () => {
       for (const f of g.faq!) expect(gameQs.has(f.q), f.q).toBe(false)
     })
   }
+
+  it('공략·기사 전체 독자용 글에 셸 명령·스크립트 경로 0(#644)', () => {
+    const text = (x: GameGuide | Article) =>
+      [x.title, x.description, ...x.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.list ?? [])]), ...(x.tables ?? []).flatMap((t) => [t.caption, ...t.columns, ...t.rows.flat()])].join(' ')
+    const bad = [...GUIDES, ...ARTICLES].filter((x) => SHELL.test(text(x))).map((x) => x.slug)
+    const extraBad = GUIDES.filter((g) => SHELL.test([...(g.faq ?? []).flatMap((f) => [f.q, f.a]), g.howTo?.name ?? '', ...(g.howTo?.steps ?? [])].join(' '))).map((g) => g.slug)
+    expect([...bad, ...extraBad]).toEqual([])
+  })
+
+  it('게임 페이지 독자용 글(소개·방법·팁·FAQ)에 셸 명령·스크립트 경로 0(#644)', () => {
+    const pageText = (p: (typeof gamePages)[number]) =>
+      [p.title, p.h1, p.metaDescription, p.shortDescription, ...p.howToPlay, ...p.strategy, ...p.faq.flatMap((f) => [f.q, f.a]), GAME_INTROS[p.slug] ?? ''].join(' ')
+    expect(gamePages.filter((p) => SHELL.test(pageText(p))).map((p) => p.slug)).toEqual([])
+  })
 
   // 래칫(D-1208-02 R3 /guides ≥30 충족): 하한을 30으로 올린다. 줄이면 실패.
   it('공략·기사 합계 ≥30(24 → +6, R3)', () => {

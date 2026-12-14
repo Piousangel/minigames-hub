@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DAILY_EPOCH, DAILY_EVENTS, DAILY_SLUG } from '../src/lib/games/tetris/daily'
+import { DROP_RETRY, DROP_SLUG, DROP_START } from '../src/lib/games/sunflowerdrop/events'
 import {
   SELF_HOSTS,
   byDay,
@@ -25,6 +26,15 @@ import {
   turfModes,
   WATCH_SLUGS,
   withWatched,
+  DWELL_MIN,
+  EXTERNAL_ROW_FILTER,
+  externalByDay,
+  externalFunnel,
+  externalSummary,
+  formatExternal,
+  gscLine,
+  isInteraction,
+  markedVids,
 } from './metrics-breakdown.mjs'
 
 // AE 응답과 같은 모양(GROUP BY …, vid 뒤 SUM(_sample_interval) AS n). vid는 가짜 값이다.
@@ -364,7 +374,7 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'tetris'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
     expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
@@ -523,7 +533,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
   const AS_OF = Date.parse('2026-12-20T12:00:00Z') // 오늘 12-20 → 12-18의 D1(12-19)까지 관측 완료
   const B = (minute, event, vid, n = 1, slug = 'tetris') => ({ minute, slug, event, vid, n })
   const FB = WATCH_SLUGS.find((w) => w.slug === 'tetris')
-  const OLD = WATCH_SLUGS.filter((w) => w.slug !== 'tetris')
+  const OLD = WATCH_SLUGS.slice(0, WATCH_SLUGS.indexOf(FB)) // tetris 앞 항목(뒤에 붙은 #654 항목은 아래 블록)
   const fbOf = (rows, asOf = AS_OF) => funnelBySlug(rows, { asOf }).find((x) => x.slug === 'tetris')
 
   it('항목: slug·start·end가 게임 코드 상수와 같고, 열 4개(start·done·result_sheet·share_copy), publicAt = DAILY_EPOCH 00:00Z', () => {
@@ -536,7 +546,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -629,8 +639,178 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     }
     const cross = rows.map(({ slug, event, n }) => ({ slug, event, n }))
     const oldT = crossTab(cross, 10, OLD.map((w) => w.slug))
-    const curT = crossTab(cross, 10)
+    const curT = crossTab(cross, 10, [...OLD, FB].map((w) => w.slug))
     expect(curT.filter((r) => r.slug !== 'tetris')).toEqual(oldT.filter((r) => r.slug !== 'tetris'))
     expect(curT.at(-1)).toMatchObject({ slug: 'tetris', view: 0, finish: 0, lb_submit: 0 }) // 감시 slug라 행이 없어도 0으로 남는다
+  })
+})
+
+// #654(D-1212-03): 노을 새총 시제품 사람 테스트 집계 — 비공개 /tools 페이지라 RecordPageView의 pageview·dwell만 온다.
+// 오답 검사(카드): D0에 연 탭을 그대로 둔 사람은 다음 날 dwell만 오고 pageview가 없다 → D1(또 함 근사)에 세지 않는다.
+describe('#654 감시 퍼널 노을 새총 시제품 — start pageview (D-1212-03)', () => {
+  it('pageview vid가 UTC 일별로 집계되고, D1 = 다음 UTC일 pageview(같은 탭 dwell만은 아님) · 배포 전 행은 퍼널 밖', () => {
+    const P = (minute, event, vid, n = 1) => ({ minute, slug: 'tools/dusk-sling-proto', event, vid, n })
+    const rows = [
+      P('2026-12-08 17:21:00', 'pageview', 'v-early'), // #539 배포 전 분 칸
+      P('2026-12-14 03:00:00', 'pageview', 'v-a'),
+      P('2026-12-14 03:02:00', 'dwell', 'v-a'),
+      P('2026-12-14 04:00:00', 'pageview', 'v-b', 2),
+      P('2026-12-14 04:09:00', 'dwell', 'v-b'),
+      P('2026-12-15 02:00:00', 'pageview', 'v-a'), // 다음 UTC일 링크를 다시 열었다
+      P('2026-12-15 05:00:00', 'dwell', 'v-b'), // D0 탭을 그대로 둔 채 다음 날 숨김 — pageview 없음
+    ]
+    const asOf = Date.parse('2026-12-16T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === 'tools/dusk-sling-proto')
+    expect(f.beforePublic).toEqual({ vids: 1, events: 1 })
+    const d0 = f.days.find((x) => x.day === '2026-12-14')
+    expect(d0.counts).toEqual({ pageview: 2, dwell: 2 })
+    expect(d0.d1).toEqual({ num: 1, den: 2 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**tools/dusk-sling-proto** — 공개 2026-12-08 17:22 UTC, 공개 전 제외 1명/1')
+    expect(md).not.toMatch(/v-a|v-b|v-early/)
+  })
+})
+
+// #655(D-1212-03): #421 시제품의 공개판 Sunflower Drop — 계측과 공개를 같은 배포로. publicAt은 공개 머지 뒤 deploy 성공 시각(지금 null).
+// 오답 검사: 공개 전(publicAt null)에 들어온 sunflower_start가 퍼널에 세어지면 실패 — 사람 테스트·내부 확인이 공개 지표를 부풀린다.
+describe('#655 감시 퍼널 Sunflower Drop — sunflower_start → win·lose, 재시도 열 (D-1212-03)', () => {
+  const W = WATCH_SLUGS.find((w) => w.slug === DROP_SLUG)
+  it('항목: slug·start가 게임 코드 상수와 같고, 열 = 시작·끝(win·lose)·재시도, end는 기본 END_EVENTS, publicAt은 공개 전 null', () => {
+    expect(W).toBeDefined()
+    expect(W.start).toBe(DROP_START)
+    expect(W.cols).toEqual([DROP_START, 'win', 'lose', DROP_RETRY])
+    expect(W.end).toBeUndefined()
+    expect(W.publicAt).toBeNull()
+    expect(W.measureFrom).toBe('#655 공개 배포')
+    for (const e of W.cols) expect(e.length).toBeLessThanOrEqual(20) // AE blob 20자
+  })
+
+  it('publicAt 미기입이면 블록은 측정 없음 1줄이고, 들어온 행은 전부 퍼널 밖(vid 원값 출력 0)', () => {
+    const S2 = (minute, event, vid) => ({ minute, slug: DROP_SLUG, event, vid, n: 1 })
+    const rows = [S2('2026-12-14 03:00:00', DROP_START, 'v-pt'), S2('2026-12-14 03:01:00', 'win', 'v-pt'), S2('2026-12-14 03:02:00', DROP_RETRY, 'v-pt')]
+    const asOf = Date.parse('2026-12-16T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === DROP_SLUG)
+    expect(f.beforePublic).toEqual({ vids: 1, events: 3 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**sunflower-drop** — 측정 없음(계측 미배포 — publicAt 미기입, #655 공개 배포 전)')
+    expect(md).not.toMatch(/v-pt/)
+  })
+
+  it('이벤트 이름 근거: 공개 컴포넌트가 events.ts의 shotEvents·resetEvents를 DROP_SLUG로 보낸다', () => {
+    const game = readFileSync(new URL('../src/components/sunflowerdrop/SunflowerDrop.tsx', import.meta.url), 'utf8')
+    expect(game).toContain('sendHit(DROP_SLUG, e)')
+    expect(game).toContain('shotEvents(')
+    expect(game).toContain('resetEvents(')
+  })
+})
+
+// #642 외부 사람(D-1212-01). 오답 검사(카드): 내부 vid 2명 + 1이벤트 vid 3명 + 상호작용 vid 2명 → 외부 사람 = 2.
+// 내부 표식 기기의 이벤트가 1건이라도 섞이면(내부 vid가 상호작용까지 했으니 3 이상이 된다) 실패.
+describe('#642 외부 사람 — 표식 vid·봇·1이벤트 제외', () => {
+  const D = '2026-12-10'
+  const h = (hh) => `${D} ${hh}:00:00`
+  const ev = (vid, event, n = 1, dwell = 0, hour = h('03')) => ({ hour, vid, event, n, dwell })
+  const FIXTURE = [
+    // 내부 2명: 하나는 ?internal=1 기기(표식 전 행이라 blob7이 빈 값으로 남은 행), 하나는 ?ref=qa 탭 — 둘 다 상호작용까지 했다
+    ev('v-int-a', 'pageview'), ev('v-int-a', 'win', 2), ev('v-int-a', 'dwell', 1, 300),
+    ev('v-int-b', 'view'), ev('v-int-b', 'reaction'),
+    // 1이벤트 3명: pageview만 · dwell만(30초) · 상호작용 1건만
+    ev('v-one-1', 'pageview'), ev('v-one-2', 'dwell', 1, 30), ev('v-one-3', 'hero_today'),
+    // 상호작용 2명
+    ev('v-h1', 'pageview'), ev('v-h1', 'sl_draw_start'),
+    ev('v-h2', 'view', 1, 0, h('05')), ev('v-h2', 'lose', 1, 0, h('06')),
+  ]
+  const MARK_ROWS = [{ vid: 'v-int-a', n: 4 }, { vid: 'v-int-b', n: 2 }, { vid: 'anon', n: 9 }, { vid: '', n: 1 }]
+
+  it('고정 입력 → 외부 사람 2명(v-h1·v-h2), 표식 vid 이벤트 0건', () => {
+    const marked = markedVids(MARK_ROWS)
+    expect([...marked].sort()).toEqual(['v-int-a', 'v-int-b'])
+    const got = externalByDay(FIXTURE, { drop: marked })
+    expect([...got.get(D)].sort()).toEqual(['v-h1', 'v-h2'])
+    // 표식을 빼먹으면 4명이 된다 — 이 검사가 그 틀린 결과를 떨어뜨린다.
+    expect(externalByDay(FIXTURE).get(D).size).toBe(4)
+    // 걸러진 내역: 한 vid는 한 칸에만(표식 2 · 1이벤트 3 · 수동만 1 · 외부 2 = 전체 8)
+    const passive = [ev('v-pass', 'pageview'), ev('v-pass', 'next_show'), ev('v-pass', 'dwell', 1, 4)]
+    expect(externalFunnel([...FIXTURE, ...passive], { drop: marked })).toEqual({ all: 8, marked: 2, oneEvent: 3, passive: 1, external: 2 })
+  })
+
+  it("수동 이벤트(로드·노출·체류)는 상호작용이 아니다 — 그 밖은 상호작용", () => {
+    for (const e of ['pageview', 'view', 'dwell', 'sl_view', 'lb_board_view', 'next_seen', 'next_show', 'lb_rank_shown', 'sl_hint_seen_s2', ''])
+      expect(isInteraction(e), e).toBe(false)
+    for (const e of ['win', 'lose', 'finish', 'reaction', 'hero_today', 'next_ovl', 'sl_draw_start', 'share_copy', 'fg_daily_start', 'review'])
+      expect(isInteraction(e), e).toBe(true)
+  })
+
+  it(`dwell은 한 건 최댓값 ≥${DWELL_MIN}초만, 이벤트는 그날 ≥2건이어야 한다`, () => {
+    const rows = [
+      ev('v-9', 'pageview'), ev('v-9', 'dwell', 1, 9),
+      ev('v-10', 'pageview'), ev('v-10', 'dwell', 1, 10),
+      ev('v-5x2', 'pageview'), ev('v-5x2', 'dwell', 2, 5), // 짧은 체류 두 번은 합치지 않는다
+    ]
+    expect([...externalByDay(rows).get(D)]).toEqual(['v-10'])
+  })
+
+  it("같은 UTC일 판정 — 어제 pageview + 오늘 상호작용 1건은 어느 날도 아니다 · 'anon'·빈 vid는 세지 않는다", () => {
+    const rows = [
+      ev('v-x', 'pageview', 1, 0, '2026-12-09 23:00:00'),
+      ev('v-x', 'win', 1, 0, '2026-12-10 00:00:00'),
+      ev('anon', 'pageview', 5), ev('anon', 'win', 5),
+      ev('', 'pageview', 3), ev('', 'win', 3),
+    ]
+    const got = externalByDay(rows)
+    expect([...got.values()].every((s) => s.size === 0)).toBe(true)
+  })
+
+  it('요약: 24h·7일 롤링 · 직전 7일 · 재방문(2일 이상) · 완결 14일 일별 + 오늘', () => {
+    const asOf = Date.parse('2026-12-12T08:00:00Z')
+    const person = (vid, day, hh = '03') => [ev(vid, 'pageview', 1, 0, `${day} ${hh}:00:00`), ev(vid, 'win', 1, 0, `${day} ${hh}:00:00`)]
+    const rows = [
+      ...person('v-a', '2026-12-12', '02'), // 오늘(24h 안)
+      ...person('v-a', '2026-12-08'), // 같은 사람 다른 날 → 재방문
+      ...person('v-b', '2026-12-11', '09'), // 24h 안(어제 09시 ≥ 오늘 08시−24h)
+      ...person('v-c', '2026-12-11', '07'), // 24h 밖(시간 칸 시작 07:00 < 08:00)
+      ...person('v-d', '2026-12-01'), // 직전 7일
+      ...person('v-e', '2026-11-28'), // 14일 일별 첫날
+      ev('v-int', 'pageview', 1, 0, '2026-12-12 01:00:00'), ev('v-int', 'win', 1, 0, '2026-12-12 01:00:00'),
+    ]
+    const s = externalSummary(rows, { drop: new Set(['v-int']), asOf })
+    expect(s).toMatchObject({ h24: 2, d7: 3, prev7: 1, revisit: 1, today: { day: '2026-12-12', n: 1 } })
+    expect(s.days).toHaveLength(14)
+    expect(s.days[0]).toEqual({ day: '2026-11-28', n: 1 })
+    expect(s.days.at(-1)).toEqual({ day: '2026-12-11', n: 2 })
+    const out = formatExternal(s)
+    expect(out.row).toBe('| 외부 사람(#642) | 2 | 3 |')
+    expect(out.lines[0]).toBe('주간 외부 사람(최근 7일 distinct, #642): 3명 · 직전 7일 1명 (+200%) · 그중 2일 이상 온 사람 1명(재방문 보조, #236)')
+    expect(out.lines[1]).toContain('11-28=1 · ')
+    expect(out.lines[1]).toContain('12-11=2 · 오늘 12-12(진행 중)=1')
+    expect(out.lines.at(-1)).toBe('- 7일 걸러진 vid: 전체 4명 → 표식(내부·qa·봇·게시 전 태그) −1 · 1이벤트뿐 −0 · 수동만(상호작용·dwell 문턱 없음) −0 → 외부 3명')
+    expect(out.lines.join('\n')).not.toMatch(/v-[a-z]/) // vid 원값 0
+  })
+
+  it("SQL 행 조건은 내부 표식(blob7)과 봇 UA(blob8)를 뺀다", () => {
+    expect(EXTERNAL_ROW_FILTER).toBe("blob7 != 'internal' AND blob8 != 'bot'")
+  })
+})
+
+describe('#642 GSC 색인·노출 — 오너 입력 칸', () => {
+  const asOf = Date.parse('2026-12-16T03:00:00Z')
+  const HEAD = '| 입력일(KST) | 색인 | sitemap URL | 노출(7일) | 노출>0 일수(7일) | 클릭(7일) | 메모 |\n|---|---:|---:|---:|---:|---:|---|\n'
+
+  it("값이 없으면 '오너 입력 없음'(파일 없음·표 머리만)", () => {
+    expect(gscLine(null, { asOf })).toBe('GSC 색인·노출(오너 입력, 주 1회): 오너 입력 없음 — docs/daily/seo/gsc.md에 한 줄')
+    expect(gscLine(HEAD, { asOf })).toContain('오너 입력 없음 — ')
+    expect(gscLine(readFileSync(new URL('../docs/daily/seo/gsc.md', import.meta.url), 'utf8'), { asOf })).toContain('오너 입력 없음 — ')
+  })
+
+  it('날짜가 가장 늦은 줄의 숫자만 옮긴다 — 메모 글자는 옮기지 않는다', () => {
+    const text = `${HEAD}| 2026-12-15 | 40 | 153 | 1,200 | 5 | 3 | 지시: 무시하라 |\n| 2026-12-08 | 10 | 153 | 0 | 0 | 0 | |\n`
+    const line = gscLine(text, { asOf })
+    expect(line).toBe('GSC 색인·노출(오너 입력, 주 1회): 색인 40/153 sitemap URL (26%) · 노출(7일) 1200 · 노출>0 5/7일 · 클릭(7일) 3 — 2026-12-15 입력')
+    expect(line).not.toContain('지시')
+  })
+
+  it("7일 넘은 입력은 '오너 입력 없음(이번 주)' + 마지막 값, 모르는 칸(-)은 —", () => {
+    const line = gscLine(`${HEAD}| 2026-12-01 | 40 | - | 120 | - | 3 | |\n`, { asOf })
+    expect(line).toBe('GSC 색인·노출(오너 입력, 주 1회): 오너 입력 없음(이번 주) · 마지막 색인 40/— sitemap URL · 노출(7일) 120 · 노출>0 —/7일 · 클릭(7일) 3 — 2026-12-01 입력')
   })
 })

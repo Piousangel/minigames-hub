@@ -22,7 +22,7 @@
 | 12-11 금 10:00 | GeekNews Show GN | 한국어 | 수동(오너) | `https://quickminigames.site/fence-garden?daily=1&ref=gn-fence` | #333(새 풀) 라이브 + `?daily=1` 착지(#439) 머지 + 오너가 그날 질문에 답할 수 있음(확인 마감 12-10 18:00). 아니면 12-18 이후 |
 | ~~12-12 토~~ → 12-14 월 08:00(권고, 오너 결정 대기 — 12-10 Bluesky Sprout과 같은 주 2건 해소, D-1203-14) | Bluesky | 영어 | 큐 PR | `https://quickminigames.site/fence-garden?daily=1&ref=bluesky-fence` | #333 라이브 + #439. 대안 12-17 |
 | 12-13 일 12:30 | Threads | 한국어 | 큐 PR | `https://quickminigames.site/fence-garden?daily=1&ref=threads-fence` | #333 라이브. 아니면 12-21 이후(옛 세트 대체본 쓰지 않음 — 옛 세트엔 상자 꼼수가 남음) |
-| 12-05 → 12-19 이후 | Reddit r/WebGames | 영어 | 수동(오너) | `https://quickminigames.site/fence-garden?ref=reddit-fence` | #372(새 12판) 라이브 + 계정 관문. `docs/marketing/2026-12-05.md`의 숫자 문장은 #372 값으로 다시 씀 |
+| 12-05 → 12-19 이후 → **12-20 일 23:00**(12-13 오너, #646) | Reddit r/WebGames | 영어 | 수동(오너) | 태그 `reddit-fence-daily`(`reddit-fence`는 게시 전 오염). 초안 [2026-12-20](../drafts/2026-12-20-fence-garden-webgames.md) | #372(새 12판) 라이브 + 계정 관문 + #439(PR #649). `docs/marketing/2026-12-05.md`는 쓰지 않는다 |
 - draft #368(연재, 오너 승인 대기)의 꽃담 3건(12-07 Threads `threads-fence`, 12-10 Bluesky `bluesky-fence`, 12-13 Bluesky `bluesky-fguide`)은 위 일정과 같은 경로·채널 14일 안에 겹치고 옛 수치를 쓰므로 승인하지 않는다(오너 지원 요청). 공략 글(`bluesky-fguide`)은 #372 공략 개정 뒤 3주차로.
 
 ## 장면

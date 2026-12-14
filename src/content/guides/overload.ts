@@ -28,7 +28,7 @@ export const guide: GameGuide = {
     {
       heading: 'What every possible opening tap does',
       paragraphs: [
-        `To measure the weight of the opening tap, the script generated ${v.boards} seeded boards at stages 1, 4 and 7 with the game’s own board builder and tried all 36 cells as the opening tap on each. On a board-1 grid, ${v.level1.meanCritical} cells on average sit one charge short of overloading. Tapping a random cell set off ${v.level1.firstTapMeanChain} overloads on average, while the best cell on the same board reached ${v.level1.firstTapBestChain}. On ${v.level1.oneTapStormPct}% of board-1 grids there was already a cell that would trigger a Perfect Storm straight away.`,
+        `To measure the weight of the opening tap, the test generated ${v.boards} seeded boards at stages 1, 4 and 7 with the game’s own board builder and tried all 36 cells as the opening tap on each. On a board-1 grid, ${v.level1.meanCritical} cells on average sit one charge short of overloading. Tapping a random cell set off ${v.level1.firstTapMeanChain} overloads on average, while the best cell on the same board reached ${v.level1.firstTapBestChain}. On ${v.level1.oneTapStormPct}% of board-1 grids there was already a cell that would trigger a Perfect Storm straight away.`,
         `By board 7 the picture changes completely. Near-full cells drop to ${v.level7.meanCritical} on average, the mean opening chain falls to ${v.level7.firstTapMeanChain} and the best to ${v.level7.firstTapBestChain}, against a storm count of ${v.level7.target}. A one-tap storm exists on only ${v.level7.oneTapStormPct}% of fresh board-7 grids. From the middle stages on, the storm almost never exists at the start; you have to build it.`,
       ],
     },
@@ -57,9 +57,9 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'Running the board test',
+      heading: 'How the board test works',
       paragraphs: [
-        `To regenerate the table, use npx tsx scripts/measure/overload.mts in the project folder. It builds ${v.boards} seeded grids for each of the three stages with the real board code, tries all 36 opening cells and then plays every grid out twice. The build keeps the script’s last result on file and re-checks it against fresh runs; this guide quotes that file, so the two cannot quietly disagree.`,
+        `The table comes from one repeatable test. It builds ${v.boards} seeded grids for each of the three stages with the real board code, tries all 36 opening cells and then plays every grid out twice. The site keeps the test’s last result on file and re-checks it against fresh runs; this guide quotes that file, so the two cannot quietly disagree.`,
       ],
     },
   ],

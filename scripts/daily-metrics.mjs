@@ -9,9 +9,11 @@
  *   - 크롤·유입(존, 7일, #574): 같은 CF_API_TOKEN으로 Googlebot(UA∧ASN)·Google 계열·Bing·AI 봇 요청, 판정 문턱(metrics-crawl.mjs).
  *   - 꽃담 첫 주 측정표·E3(#550, D-1209-05 ③④·D-1210-06): 게시 태그·감시 퍼널 행을 다시 써 센다(새 조회 0, metrics-fg-week.mjs).
  *   - 미점검 게임 14일 사람 수 순위(#582, D-1210-01 ①): 같은 CF_ACCOUNT_ID·CF_API_TOKEN으로 AE view distinct vid(metrics-unscored-rank.mjs).
+ *   - 외부 사람(#642, D-1212-01): AE 표식 vid(90일)·15일 시간×vid×이벤트 행 → 맨 위 표 첫 줄 + 주간·일별 줄(metrics-breakdown.mjs
+ *     externalSummary). GSC 색인·노출은 오너가 docs/daily/seo/gsc.md에 주 1회 적은 마지막 줄(없으면 '오너 입력 없음').
  *
  * 절 순서(뒤 두 절은 앞 절 출력을 바꾸지 않게 맨 끝에 덧붙인다 — 자기 실패는 '측정 없음' 1줄):
- *   표(D1) → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550) → 존 트래픽
+ *   표(외부 사람 + D1) → 외부 사람 주간·일별·GSC → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550) → 존 트래픽
  *   → 크롤·유입(#574) → 미점검 게임 14일 사람 수 순위(#582, 마지막).
  *
  * 실행: node scripts/daily-metrics.mjs
@@ -20,16 +22,21 @@
 import { readFile } from 'node:fs/promises'
 import {
   BREAKDOWN_LIMITS,
+  EXTERNAL_ROW_FILTER,
   INTERNAL_FILTER,
+  MARK_LOOKBACK_DAYS,
   QA_TAG,
   WATCH_SLUGS,
   excludeVids,
+  externalSummary,
   formatBreakdown,
+  formatExternal,
   formatFunnel,
   formatPostTags,
   funnelBySlug,
+  gscLine,
+  markedVids,
   postTagSplit,
-  qaVids,
   turfModes,
   withWatched,
 } from './metrics-breakdown.mjs'
@@ -39,10 +46,11 @@ import { formatUnavailable as unscoredRankUnavailable, unscoredRankSection } fro
 
 const DB = 'minigames-leaderboard'
 const ZONE = 'quickminigames.site'
-const AE_DATASET = 'mg_events' // blobs: [event, country, ref, vid, tag, loggedIn?, 'internal'?], indexes: [slug]
+const AE_DATASET = 'mg_events' // blobs: [event, country, ref, vid, tag, loggedIn?, 'internal'?, 'bot'?], indexes: [slug], doubles: [dwell]
 // AE 쿼리는 모두 내부 점검 행(blob7='internal', #391)을 뺀다.
 const NI = INTERNAL_FILTER
 const DAY = 86_400_000
+const AE_ROW_CAP = 10000
 
 // [라벨, (since: epoch ms) => SQL]. 결과는 첫 행의 n 컬럼.
 const QUERIES = [
@@ -104,9 +112,66 @@ const now = Date.now()
 const d1Since = now - DAY
 const d7Since = now - 7 * DAY
 const one = (s) => String(s).split('\n')[0]
+// 실패 코드만(응답 본문을 지표 파일에 옮기지 않는다 — #582 순위 절과 같은 방식). 예: 'AE 500', 'fetch failed'.
+const code = (e) => one(e?.message ?? e).split(':')[0].slice(0, 60)
+
+// 외부 사람(#642, D-1212-01): 맨 위 표 첫 줄 + 표 아래 주간·일별 줄. 표식 vid(90일, 기기 단위)는 아래 방문 분해도 같은 집합을 쓴다.
+// vid 원값은 메모리에서만 — 출력은 개수만. 게시 전 태그 vid 조인만 실패하면 빼지 않고 그렇게 적는다(값은 남긴다).
+let marked = null
+let markedErr = 'CF_ACCOUNT_ID·CF_API_TOKEN 없음'
+let external = { row: '| 외부 사람(#642) | 측정 없음 | CF_ACCOUNT_ID·CF_API_TOKEN 없음 |', lines: [] }
+if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
+  let markRows = []
+  try {
+    markRows = await ae(
+      `SELECT blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
+       WHERE timestamp > NOW() - INTERVAL '${MARK_LOOKBACK_DAYS}' DAY AND blob4 != ''
+         AND (blob7 = 'internal' OR blob5 = '${QA_TAG}' OR blob8 = 'bot')
+       GROUP BY vid LIMIT ${AE_ROW_CAP}`,
+    )
+    marked = markedVids(markRows)
+  } catch (e) {
+    markedErr = code(e)
+  }
+  try {
+    if (!marked) throw new Error(`표식 vid 조회 실패 — ${markedErr}`)
+    const notes = markRows.length >= AE_ROW_CAP ? [`_(외부 사람 표식 vid: 행 상한 ${AE_ROW_CAP} 도달 — 과소 제외, 외부 사람 과대)_`] : []
+    let prePost = new Set()
+    try {
+      const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
+      const tagRows = await ae(
+        `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
+         FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob5 != '' AND blob4 != ''
+         GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
+      )
+      prePost = postTagSplit(excludeVids(tagRows, marked), posted).prePost
+      if (tagRows.length >= AE_ROW_CAP) notes.push(`_(외부 사람 게시 태그 조인: 행 상한 ${AE_ROW_CAP} 도달 — 과소 제외)_`)
+    } catch (e) {
+      notes.push(`_(외부 사람: 게시 전 태그 vid 조인 실패 — 빼지 않았다 (${code(e)}))_`)
+    }
+    const rows = await ae(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' HOUR) AS hour, blob4 AS vid, blob1 AS event,
+         SUM(_sample_interval) AS n, MAX(double1) AS dwell
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob4 != ''
+       GROUP BY hour, vid, event LIMIT ${AE_ROW_CAP}`,
+    )
+    if (rows.length >= AE_ROW_CAP) notes.push(`_(외부 사람: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
+    external = formatExternal(externalSummary(rows, { drop: new Set([...marked, ...prePost]), asOf: now }))
+    external.lines.push(...notes)
+  } catch (e) {
+    external = { row: `| 외부 사람(#642) | 실패 | ${code(e)} |`, lines: [`주간 외부 사람(#642): 측정 없음(${code(e)})`] }
+  }
+}
+let gsc = null
+try {
+  gsc = await readFile(new URL('../docs/daily/seo/gsc.md', import.meta.url), 'utf8')
+} catch {
+  // 파일이 없으면 '오너 입력 없음'
+}
 
 console.log(`# Quick MiniGames 지표 — ${new Date(now).toISOString().slice(0, 16).replace('T', ' ')} UTC\n`)
 console.log('| 지표 | 24h | 7일 |\n|---|---:|---:|')
+console.log(external.row)
 for (const [label, q] of QUERIES) {
   try {
     console.log(`| ${label} | ${(await d1(q(d1Since)))[0].n} | ${(await d1(q(d7Since)))[0].n} |`)
@@ -114,6 +179,9 @@ for (const [label, q] of QUERIES) {
     console.log(`| ${label} | 실패 | ${one(e.message)} |`)
   }
 }
+// 정의 줄('- …')은 목록이라 맨 끝에 둔다(뒤 줄이 목록에 붙지 않게).
+const extDef = external.lines.filter((l) => l.startsWith('- '))
+console.log(`\n${[...external.lines.filter((l) => !l.startsWith('- ')), gscLine(gsc, { asOf: now }), ...extDef].join('\n')}`)
 
 // 오늘 방문자(홈 공개 줄과 같은 숫자 — 워커가 같은 날 같은 IP를 한 번만 센 고유 방문자, 봇 UA 제외, UTC 날짜).
 // 보고 형식(OPERATING·SESSION-GUIDE): '방문자(UTC): 어제 N / 오늘 지금까지 N'.
@@ -182,7 +250,6 @@ try {
 
 // AE 분해(#390, D-1202-22): 누가(distinct vid)·언제·어디서·무엇을. 블록마다 따로 실패한다.
 // vid는 GROUP BY로 받아 JS(metrics-breakdown.mjs)에서 세고, 출력에는 개수만 남긴다(원값·IP 미출력).
-const AE_ROW_CAP = 10000
 const BREAKDOWN = [
   [
     'hourly',
@@ -220,19 +287,14 @@ const BREAKDOWN = [
 if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   console.log('\n## 방문 분해 (AE, #390)\n')
   console.log(BREAKDOWN_LIMITS.join('\n'))
-  // 라이브 점검 vid(tag=qa, 7일) — 그 vid의 모든 행을 표마다 뺀다. 실패하면 빼지 않고 그렇게 적는다.
-  let qa = new Set()
-  try {
-    qa = qaVids(
-      await ae(
-        `SELECT blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-         WHERE timestamp > NOW() - INTERVAL '7' DAY AND blob5 = '${QA_TAG}' AND blob4 != '' GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
-      ),
+  // 표식 vid(#642: 90일 안 내부 표식·tag=qa·봇 UA, 맨 위 외부 사람과 같은 집합) — 그 vid의 모든 행을 표마다 뺀다(기기 단위).
+  // 조회가 실패했으면 빼지 않고 그렇게 적는다.
+  const qa = marked ?? new Set()
+  if (marked)
+    console.log(
+      `- 내부 점검 제외: blob7='internal' 행 전부 + ${MARK_LOOKBACK_DAYS}일 안 내부 표식·tag=${QA_TAG}·봇 UA vid ${marked.size}명(그 vid의 모든 이벤트, #642)`,
     )
-    console.log(`- 내부 점검 제외: blob7='internal' 행 전부 + tag=${QA_TAG} vid ${qa.size}명(그 vid의 모든 이벤트)`)
-  } catch (e) {
-    console.log(`- 내부 점검 제외: tag=${QA_TAG} vid 조회 실패 — blob7='internal'만 뺐다 (${one(e.message)})`)
-  }
+  else console.log(`- 내부 점검 제외: 표식 vid 조회 실패 — blob7='internal'만 뺐다 (${markedErr})`)
   // 게시 전 태그 vid(#410, D-1203-14 ⑤): 게시 채널 태그를 posted.json `at` 전에 연 vid — qa처럼 그 vid의 모든 행을 뺀다.
   // 분 단위 칸으로 받아 JS에서 조인한다(vid 원값은 메모리에서만). 실패하면 빼지 않고 그렇게 적는다.
   let postSplit = null

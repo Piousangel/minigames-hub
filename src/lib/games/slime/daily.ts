@@ -90,7 +90,7 @@ export function parseProgress(raw: string | null, total: number, ids?: string[])
 
 /**
  * 판이 바뀌어 저장된 시도를 버린 첫 칸(0부터). 버린 시도가 없으면 null — 화면의 중립 안내 한 줄("Stage N부터 다시")에 쓴다(#456 ②).
- * 지금(`CUTOVER_SWAPS = []`)은 항상 null.
+ * 12-14부터(#473 교체 칸 3·4) 그 칸에 sid 없는 시도(옛 탭이 교체일에 남긴 값)가 있으면 그 첫 칸(3 또는 4), 없으면 null.
  */
 export const planResetSlot = (raw: string | null, total: number, ids?: string[]): number | null => readProgress(raw, total, ids).resetFrom
 
@@ -108,7 +108,7 @@ function readProgress(raw: string | null, total: number, ids?: string[]): { prog
   while (p.length < total) p.push([])
   // 시도를 버렸으면(#456 ②) 불변식 '열린 칸 앞은 모두 통과'를 되살린다: 지나가지 못한 칸 뒤의 시도는 모두 비운다.
   // 안 비우면 잠긴 칸 점수가 dailyTotal·공유 문구에 들어가고 제출 본문을 서버가 locked로 거절한다(선례 progressForSave #305 ②).
-  // 버린 시도가 없으면(지금 — 교체 칸 없음) 예전과 같은 값을 돌려준다
+  // 버린 시도가 없으면(교체 전 날짜, 또는 교체 칸 시도에 그날 판 sid가 있으면) 예전과 같은 값을 돌려준다
   if (resetFrom !== null) {
     let open = true
     for (let i = 0; i < p.length; i++) {

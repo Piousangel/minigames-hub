@@ -54,9 +54,9 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'Checking these figures yourself',
+      heading: 'Where these figures come from',
       paragraphs: [
-        `Everything in the table can be regenerated with one command, npx tsx scripts/measure/snake.mts, typed in the project folder. Seeds count up from 1, so the ${v.chaseGames} chaser games and ${v.spaceGames} space-checking games come out identical on any machine. The site keeps a stored copy of that output and fails its own checks if the game ever drifts from it, which is also where this guide takes its numbers.`,
+        `Everything in the table comes from autopilot games played on the real board with fixed seeds. Seeds count up from 1, so the ${v.chaseGames} chaser games and ${v.spaceGames} space-checking games come out identical on any machine. The site keeps a stored copy of the results and fails its own checks if the game ever drifts from it, which is also where this guide takes its numbers.`,
       ],
     },
   ],
