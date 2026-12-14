@@ -65,8 +65,8 @@ export const WATCH_SLUGS = [
   {
     slug: 'sunflower-drop',
     start: 'sunflower_start',
-    // TODO(#655): 공개 머지의 deploy 성공 시각(UTC 'YYYY-MM-DDTHH:MM:00Z')으로 바꾼다 — 공개 전·추정값 금지라 지금은 null(블록 = '측정 없음' 1줄).
-    publicAt: null,
+    // 공개 머지 e7666e8(#665)의 deploy 성공 분 칸 — Actions run 49192989206 `pnpm run deploy` 스텝 성공 01:43:19Z(분 내림).
+    publicAt: '2026-12-14T01:43:00Z',
     measureFrom: '#655 공개 배포',
     cols: ['sunflower_start', 'win', 'lose', 'sunflower_retry'],
   },
