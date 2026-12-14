@@ -4,6 +4,7 @@ import { GamePageLayout } from '@/components/GamePageLayout'
 import { GameRenderer } from '@/components/GameRenderer'
 import { gamePages } from '@/lib/games/registry'
 import { siteConfig } from '@/lib/siteConfig'
+import { ogImage } from '@/lib/og/ogImage'
 
 export const dynamicParams = false
 
@@ -25,11 +26,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: `/${page.slug}`,
       siteName: siteConfig.name,
       type: 'website',
+      images: ogImage(page.slug),
     },
     twitter: {
       card: 'summary_large_image',
       title: page.title,
       description: page.metaDescription,
+      images: ogImage(page.slug),
     },
   }
 }
@@ -44,6 +47,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
     '@type': 'VideoGame',
     name: page.h1,
     url: `${siteConfig.url}/${page.slug}`,
+    image: `${siteConfig.url}${ogImage(page.slug)[0].url}`,
     description: page.metaDescription,
     playMode: page.playMode ?? 'SinglePlayer',
     applicationCategory: 'Game',
