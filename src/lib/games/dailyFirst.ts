@@ -76,10 +76,10 @@ export const DAILY_FIRST: readonly DailyFirstEntry[] = [
   { slug: 'sprout-sums', label: 'Today’s flower bed', done: finishedToday('sprout-sums:daily:v1'), from: '2026-12-05' },
 ]
 
-/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake가 읽는다. */
+/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake·Fence Garden이 읽는다. */
 export const dailyHref = (slug: string): string => `/${slug}?ref=next&daily=1`
 
-/** Play next 오늘 판 링크로 들어왔나(`?daily=1`). Unblock·Snake가 첫 화면을 Daily로 연다. 저장과 무관. */
+/** 오늘 판 링크로 들어왔나(`?daily=1` — Play next·홈 '오늘의 퍼즐' #643). Unblock·Snake·Fence Garden이 첫 화면을 Daily로 연다. 저장과 무관. */
 export function wantsDailyFromUrl(search: string): boolean {
   try {
     return new URLSearchParams(search).get('daily') === '1'
