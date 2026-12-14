@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DAILY_EPOCH, DAILY_EVENTS, DAILY_SLUG } from '../src/lib/games/tetris/daily'
+import { DROP_RETRY, DROP_SLUG, DROP_START } from '../src/lib/games/sunflowerdrop/events'
 import {
   SELF_HOSTS,
   byDay,
@@ -373,7 +374,7 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'tetris', 'tools/dusk-sling-proto'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
     expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
@@ -545,7 +546,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -667,6 +668,39 @@ describe('#654 감시 퍼널 노을 새총 시제품 — start pageview (D-1212-
     const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
     expect(md).toContain('**tools/dusk-sling-proto** — 공개 2026-12-08 17:22 UTC, 공개 전 제외 1명/1')
     expect(md).not.toMatch(/v-a|v-b|v-early/)
+  })
+})
+
+// #655(D-1212-03): #421 시제품의 공개판 Sunflower Drop — 계측과 공개를 같은 배포로. publicAt은 공개 머지 뒤 deploy 성공 시각(지금 null).
+// 오답 검사: 공개 전(publicAt null)에 들어온 sunflower_start가 퍼널에 세어지면 실패 — 사람 테스트·내부 확인이 공개 지표를 부풀린다.
+describe('#655 감시 퍼널 Sunflower Drop — sunflower_start → win·lose, 재시도 열 (D-1212-03)', () => {
+  const W = WATCH_SLUGS.find((w) => w.slug === DROP_SLUG)
+  it('항목: slug·start가 게임 코드 상수와 같고, 열 = 시작·끝(win·lose)·재시도, end는 기본 END_EVENTS, publicAt은 공개 전 null', () => {
+    expect(W).toBeDefined()
+    expect(W.start).toBe(DROP_START)
+    expect(W.cols).toEqual([DROP_START, 'win', 'lose', DROP_RETRY])
+    expect(W.end).toBeUndefined()
+    expect(W.publicAt).toBeNull()
+    expect(W.measureFrom).toBe('#655 공개 배포')
+    for (const e of W.cols) expect(e.length).toBeLessThanOrEqual(20) // AE blob 20자
+  })
+
+  it('publicAt 미기입이면 블록은 측정 없음 1줄이고, 들어온 행은 전부 퍼널 밖(vid 원값 출력 0)', () => {
+    const S2 = (minute, event, vid) => ({ minute, slug: DROP_SLUG, event, vid, n: 1 })
+    const rows = [S2('2026-12-14 03:00:00', DROP_START, 'v-pt'), S2('2026-12-14 03:01:00', 'win', 'v-pt'), S2('2026-12-14 03:02:00', DROP_RETRY, 'v-pt')]
+    const asOf = Date.parse('2026-12-16T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === DROP_SLUG)
+    expect(f.beforePublic).toEqual({ vids: 1, events: 3 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**sunflower-drop** — 측정 없음(계측 미배포 — publicAt 미기입, #655 공개 배포 전)')
+    expect(md).not.toMatch(/v-pt/)
+  })
+
+  it('이벤트 이름 근거: 공개 컴포넌트가 events.ts의 shotEvents·resetEvents를 DROP_SLUG로 보낸다', () => {
+    const game = readFileSync(new URL('../src/components/sunflowerdrop/SunflowerDrop.tsx', import.meta.url), 'utf8')
+    expect(game).toContain('sendHit(DROP_SLUG, e)')
+    expect(game).toContain('shotEvents(')
+    expect(game).toContain('resetEvents(')
   })
 })
 

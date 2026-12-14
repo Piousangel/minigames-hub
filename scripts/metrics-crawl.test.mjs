@@ -42,9 +42,10 @@ const row = (o) => ({ date: '2026-12-10', ua: UA.googlebot, asn: '15169', path: 
 const crawled = (k, extra = {}) => SLUG_LIST.slice(0, k).map((s) => row({ path: `/${s}`, ...extra }))
 
 describe('registry', () => {
-  it('분모 116 = registry slug 수', () => {
+  it('분모 117 = registry slug 수(#655 Sunflower Drop 포함)', () => {
     expect(SLUGS.size).toBe(GAME_TOTAL)
     expect(SLUGS.has('fence-garden')).toBe(true)
+    expect(SLUGS.has('sunflower-drop')).toBe(true)
   })
 })
 
@@ -97,7 +98,7 @@ describe('판정 문턱(사전 등록 D-1210-02)', () => {
     [15, '부분'],
     [57, '부분'],
     [58, '크롤 단계 통과'],
-    [116, '크롤 단계 통과'],
+    [117, '크롤 단계 통과'],
   ])('고유 게임 경로 %i → %s', (n, v) => {
     expect(crawlVerdict(n)).toBe(v)
   })
@@ -172,10 +173,10 @@ describe('사람 referrer × 착지 표', () => {
 })
 
 describe('빈 데이터·보존 창', () => {
-  it('행 0이면 0/116 크롤 부족, 표는 비어도 절은 나온다', () => {
+  it('행 0이면 0/117 크롤 부족, 표는 비어도 절은 나온다', () => {
     const plan = planWindow({ enabled: true, notOlderThan: 2_678_400, maxDuration: 86_400, maxPageSize: 10_000 }, Date.UTC(2026, 11, 12, 11, 15))
     const md = formatCrawl({ agg: aggregateBots([], SLUGS), refs: [], refNote: '', plan, capped: false })
-    expect(md).toContain('0/116 → **크롤 부족**')
+    expect(md).toContain('0/117 → **크롤 부족**')
     expect(md).toContain('행 0')
     expect(md).toContain('Googlebot 응답 코드(0건): 없음 · 비200·304 —')
     expect(md).not.toContain('엣지 차단 가설')
@@ -265,7 +266,7 @@ describe('crawlSection — 실패는 1줄, 시크릿 0', () => {
     expect(f.calls[1].body).toContain('settings { httpRequestsAdaptiveGroups { enabled notOlderThan')
     expect(f.calls.slice(2, 5).every((c) => c.body.includes('userAgent_like'))).toBe(true)
     expect(out).toContain('보존 3일')
-    expect(out).toContain('1/116 → **크롤 부족** (보존 3일 기준)')
+    expect(out).toContain('1/117 → **크롤 부족** (보존 3일 기준)')
     expect(out).toContain('| 2026-12-11 | 4 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |')
     expect(out).toContain('측정 없음(오류 · HTTP 400)')
     expect(out).not.toContain(TOKEN)
