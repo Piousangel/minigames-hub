@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CHECK, dailyPuzzle } from '@/lib/games/rockgrove/engine'
 import { GOLDEN } from '@/lib/games/rockgrove/golden'
 import { RockGrove } from './RockGrove'
+import { RockGroveTool } from './RockGroveTool'
+
+const search = { day: '' }
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(search.day ? `day=${search.day}` : '') }))
+vi.mock('@/lib/useTodayUTC', () => ({ useTodayUTC: () => '2026-12-23' }))
 
 const root = () => document.querySelector('[data-rg-state]') as HTMLElement
 const checkBtn = () => document.querySelector('[data-rg-check]') as HTMLButtonElement | null
@@ -64,6 +69,29 @@ describe('RockGrove 화면(/tools 비공개)', () => {
     expect(alone.getAttribute('aria-pressed')).toBe('true')
     expect(touching.className).not.toBe(alone.className)
     expect(checkBtn()).toBeDisabled()
+  })
+
+  it('눌린 Today 버튼을 다시 눌러도 놓은 나무·확인 횟수는 그대로', () => {
+    render(<RockGrove date={GOLDEN.date} />)
+    GOLDEN.moves.slice(0, 17).forEach(press)
+    const before = root().dataset.rgState
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    expect(root().dataset.rgState).toBe(before)
+    expect(document.querySelector('[data-rg-checks]')?.getAttribute('data-rg-checks')).toBe('1')
+  })
+
+  it('?day: 있는 날짜면 그 판, 없는 날짜(13월·2월 30일)·형식 오류면 오늘 판 — 예외 0', () => {
+    const hashFor = (day: string) => {
+      search.day = day
+      const { unmount } = render(<RockGroveTool />)
+      const h = root().dataset.rgPuzzle
+      unmount()
+      return h
+    }
+    expect(hashFor('')).toBe(GOLDEN.puzzleHash)
+    expect(hashFor('2027-01-05')).not.toBe(GOLDEN.puzzleHash)
+    for (const bad of ['2026-13-01', '2027-02-30', '2026-12-3', 'x']) expect(hashFor(bad), bad).toBe(GOLDEN.puzzleHash)
+    search.day = ''
   })
 
   it('색은 var(--garden-*)만 — 색 문자열(#·rgb) 0', () => {

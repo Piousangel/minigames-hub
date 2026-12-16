@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { countFeedback, filterBot, fixedBot, greedyBot, humanBot, randomBot, successRate, type Feedback } from './bots'
 import {
   aroundCount,
@@ -83,8 +83,10 @@ describe('바위 셈 숲 엔진 — 결정성·정수 재료', () => {
     expect(dayNumber('2028-03-01')! - dayNumber('2028-02-28')!).toBe(2)
     expect(dayNumber('2027-03-01')! - dayNumber('2027-02-28')!).toBe(1)
     for (const d of DATES) expect(dayNumber(d)).toBe(Date.parse(`${d}T00:00:00Z`) / 86_400_000)
-    expect(dayNumber('2026-13-01')).toBeNull()
-    expect(dayNumber('20261223')).toBeNull()
+    for (const bad of ['2026-13-01', '2026-00-05', '2027-02-29', '2027-02-30', '2026-04-31', '2026-12-00', '20261223']) expect(dayNumber(bad), bad).toBeNull()
+    expect(dayNumber('2028-02-29')).not.toBeNull()
+    expect(dayNumber('2000-02-29')).not.toBeNull()
+    expect(dayNumber('2100-02-29')).toBeNull()
     expect(() => dailyPuzzle('nope')).toThrow()
   })
 })
@@ -160,17 +162,20 @@ describe('오늘의 판 364일 (2026-12-23 ~ 2027-12-21)', () => {
     expect(new Set(puzzles.map(canonicalKey)).size).toBe(364)
   })
 
-  it('바위 2~11개 · 바위 숫자를 안 보고 남는 후보 ≥ MIN_BLIND인 날 353/364(못 넘은 날은 시도 중 후보 최다 판)', () => {
+  it('바위 2~10개 · 바위 숫자를 안 보고 남는 후보 ≥ MIN_BLIND인 날 348/364(못 넘은 날은 시도 중 후보 최다 판)', () => {
     const counts = puzzles.map((p) => p.rocks.length)
     expect(Math.min(...counts)).toBeGreaterThanOrEqual(2)
-    expect(Math.max(...counts)).toBeLessThanOrEqual(11)
+    expect(Math.max(...counts)).toBeLessThanOrEqual(10)
     const blindOk = puzzles.filter((p) => blindCount(p.rocks) >= MIN_BLIND).length
-    expect(blindOk).toBe(353)
+    expect(blindOk).toBe(348)
   })
 
-  it('같은 날짜 = 같은 판(캐시를 거쳐도, 다른 날을 먼저 만들어도)', () => {
+  it('같은 날짜 = 같은 판 — 새 모듈(빈 캐시)에서 364일을 거꾸로 만들어도 지문이 같다', async () => {
     expect(dailyPuzzle(DATES[200])).toEqual(puzzles[200])
-    expect(dailyPuzzle(DATES[0])).toEqual(puzzles[0])
+    vi.resetModules()
+    const fresh = await import('./engine')
+    const reversed = [...DATES].reverse().map((d) => fresh.puzzleHash(fresh.dailyPuzzle(d))).reverse()
+    expect(reversed).toEqual(puzzles.map(puzzleHash))
   })
 })
 
@@ -296,7 +301,7 @@ describe('퇴화 봇 vs 사람형 (364일, 확인 3번, 피드백 = 틀린 개�
     expect(g.green).toBe(false)
   })
 
-  it('기록(관문 아님): 바위를 안 보고 개수 피드백을 전수로 거르는 봇 = 205/364 — 바뀌면 G1 4장 위험 1을 고친다', () => {
-    expect(successRate(puzzles, filterBot, countFeedback).solved).toBe(205)
+  it('기록(관문 아님): 바위를 안 보고 개수 피드백을 전수로 거르는 봇 = 204/364 — 바뀌면 G1 4장 위험 1을 고친다', () => {
+    expect(successRate(puzzles, filterBot, countFeedback).solved).toBe(204)
   })
 })

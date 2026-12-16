@@ -237,19 +237,21 @@ export function next32(state: number): [number, number] {
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 
-/** 'YYYY-MM-DD' → 1970-01-01부터의 날 수(정수 달력 계산, Date 0). 형식이 틀리면 null. */
+/** 'YYYY-MM-DD' → 1970-01-01부터의 날 수(정수 달력 계산, Date 0). 형식이 틀리거나 없는 날(2월 30일 등)이면 null. */
 export function dayNumber(date: string): number | null {
   const m = DATE_RE.exec(date)
   if (!m) return null
   let y = Number(m[1])
   const mo = Number(m[2])
   const d = Number(m[3])
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
+  const monthDays = mo === 2 ? (leap ? 29 : 28) : mo === 4 || mo === 6 || mo === 9 || mo === 11 ? 30 : 31
+  if (mo < 1 || mo > 12 || d < 1 || d > monthDays) return null
   y -= mo <= 2 ? 1 : 0
   const era = Math.floor(y / 400)
   const yoe = y - era * 400
   const mp = (mo + 9) % 12
-  const doy = ((153 * mp + 2) / 5 | 0) + d - 1
+  const doy = (((153 * mp + 2) / 5) | 0) + d - 1
   const doe = yoe * 365 + ((yoe / 4) | 0) - ((yoe / 100) | 0) + doy
   return era * 146097 + doe - 719468
 }
@@ -319,9 +321,10 @@ export function blindCount(rocks: readonly Rock[]): number {
 
 /**
  * 바위 숫자를 안 읽어도 남는 후보가 이보다 적은 판은 다시 뽑는다. 바위 '자리'가 칸을 너무 막으면 숫자를 안 보는
- * 고정·무작위 봇이 확인 3번 안에 맞힌다(조건 없음 → 364일 고정 봇 10.2% > 관문 10%, 30 → 8.8%, 40 → 6.3% — G1 4장 [측정]).
+ * 고정·무작위 봇이 확인 3번 안에 맞힌다(364일 고정 봇: 조건 없음 15.9% > 관문 10% · 40 → 8.5% · 50 → 7.1% · 60 → 6.9%,
+ * G1 4장 [측정]).
  */
-export const MIN_BLIND = 40
+export const MIN_BLIND = 50
 const MAX_TRIES = 256
 
 /** 판을 회전·반사 t로 돌린 판. */
@@ -332,17 +335,17 @@ export function transformPuzzle(p: Puzzle, t: number): Puzzle {
 const repCache = new Map<number, Puzzle[]>()
 
 /**
- * 대표 해 rep의 판 목록(대표 해 그림 기준, 앞에서 count개). 시드를 굴리며 후보 ≥ MIN_BLIND이고 앞선 판들과
- * 회전·반사로도 다른 판만 받는다 → 같은 궤도의 그림 j마다 다른 판이 붙어, 722일 안에 돌려서 같은 판도 0이다.
- * 시도 상한 안에 못 채우면 후보가 가장 많은 다른 판으로 채운다.
+ * 대표 해 rep의 판 목록(대표 해 그림 기준, 앞에서 count개). j번째 판은 시드 hash(rep, j)에서 굴리며 후보 ≥ MIN_BLIND이고
+ * 앞선 판 0..j-1과 회전·반사로도 다른 첫 판이다 → 같은 궤도의 그림 j마다 다른 판이 붙어, 722일 안에 돌려서 같은 판도 0이다.
+ * j번째 판은 (rep, j, 앞선 판)만으로 정해지므로 캐시에 무엇이 먼저 들어왔든 같다. 시도 상한 안에 못 채우면 후보가 가장 많은 다른 판.
  */
 function repPuzzles(rep: number, count: number): Puzzle[] {
   const got = repCache.get(rep) ?? []
   if (got.length >= count) return got
   const keys = new Set(got.map(canonicalKey))
   const base = SOLUTIONS[rep]
-  let s = hashStr(`rock-grove:rep:${rep}:${got.length}`)
   while (got.length < count) {
+    let s = hashStr(`rock-grove:rep:${rep}:${got.length}`)
     let best: Puzzle | null = null
     let bestN = -1
     for (let tries = 0; tries < MAX_TRIES; tries++) {

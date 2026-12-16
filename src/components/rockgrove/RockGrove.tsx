@@ -95,6 +95,7 @@ export function RockGrove({ date }: { date: string }) {
   const solved = game.status === 'solved'
 
   const push = (m: number) => setMoves((ms) => [...ms, m])
+  /** 새 판 시작. 지금 모드의 버튼을 다시 눌러도 진행은 지우지 않는다(새 연습 판은 완성 시트 버튼으로). */
   const start = (m: Mode) => {
     if (m === 'practice') setSeed(practiceSeed())
     setMode(m)
@@ -126,7 +127,7 @@ export function RockGrove({ date }: { date: string }) {
               key={m}
               type="button"
               aria-pressed={mode === m}
-              onClick={() => start(m)}
+              onClick={() => m !== mode && start(m)}
               className={`min-h-11 rounded-full border-2 border-[var(--garden-ink)] px-4 text-sm font-extrabold ${mode === m ? 'bg-[var(--garden-cream-shade)]' : 'bg-[var(--garden-paper)]'}`}
             >
               {m === 'daily' ? 'Today' : 'Practice'}

@@ -6,20 +6,20 @@
  */
 export const GOLDEN = {
   date: '2026-12-23',
-  puzzleHash: 'e83f1273',
+  puzzleHash: '1e7ee7c6',
   rocks: [
-    { cell: 11, n: 2 },
     { cell: 14, n: 3 },
+    { cell: 16, n: 3 },
     { cell: 18, n: 3 },
-    { cell: 22, n: 3 },
+    { cell: 26, n: 3 },
     { cell: 27, n: 3 },
-    { cell: 29, n: 2 },
+    { cell: 34, n: 2 },
   ],
   solution: [10, 20, 33, 10, 17, 36],
   // prettier-ignore
-  moves: [11, 36, 1, 1, 1, 3, 8, 10, 12, 15, 19, 23, 24, 28, 32, 35, 36, 15, 23, 17, 21, 36, 0],
+  moves: [14, 36, 1, 1, 1, 3, 8, 10, 12, 15, 19, 23, 24, 28, 32, 35, 36, 15, 23, 17, 21, 36, 0],
   /** 첫 확인(17번째 수)의 틀린 나무 수 */
   firstWrong: 2,
   checks: 2,
-  stateHash: 'e11a043c',
+  stateHash: '080b3967',
 } as const
