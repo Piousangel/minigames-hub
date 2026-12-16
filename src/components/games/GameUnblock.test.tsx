@@ -142,15 +142,33 @@ describe('GameUnblock 오늘의 정원 (#299)', () => {
     expect(JSON.parse(localStorage.getItem(STREAK)!)).toMatchObject({ lastDate: DAY, streak: 1 })
     const keys = Object.keys(localStorage).filter((k) => k.includes('unblock'))
     expect(keys.sort()).toEqual([KEY, PROGRESS, DAILY, STREAK, 'stats:unblock'].sort())
-    // 결과 공유: 판 모양 없이 번호·요일·꽃·수 + 기존 /unblock 주소
+    // 결과 공유: 판 모양 없이 번호·요일·꽃·수 + 기존 /unblock 주소에 유입 태그(#344 — 경로 그대로, ref는 entryTag로 읽혀야)
+    const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     await act(async () => {
       fireEvent.click(screen.getByTestId('daily-share'))
     })
     expect(writeText).toHaveBeenCalledTimes(1)
-    expect(writeText.mock.calls[0][0]).toMatch(/^Unblock Daily Garden #1 \(Tue · Medium\)\n🌸🌸🌸 \d+ moves · par \d+\nhttps:\/\/[^/]+\/unblock$/)
+    expect(writeText.mock.calls[0][0]).toMatch(/^Unblock Daily Garden #1 \(Tue · Medium\)\n🌸🌸🌸 \d+ moves · par \d+\nhttps:\/\/quickminigames\.site\/unblock\?ref=share-copy$/)
+    const copied = new URL(writeText.mock.calls[0][0].split('\n').at(-1))
+    expect(copied.pathname).toBe('/unblock')
+    expect(entryTag(copied.search)).toBe('share-copy')
     expect(screen.getByTestId('daily-share').textContent).toBe('Copied!')
+    // 시스템 공유창(모바일): 같은 글 + ?ref=share-native, 복사는 하지 않는다
+    const share = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('daily-share'))
+      })
+    } finally {
+      Reflect.deleteProperty(navigator, 'share')
+    }
+    expect(share).toHaveBeenCalledWith({ text: writeText.mock.calls[0][0].split('\n').slice(0, -1).join('\n'), url: 'https://quickminigames.site/unblock?ref=share-native' })
+    expect(entryTag(new URL(share.mock.calls[0][0].url).search)).toBe('share-native')
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('daily-share').textContent).toBe('Shared!')
     // Daily 판에서는 손 레벨 정원 지도를 숨긴다
     expect(screen.queryByTestId('garden-map')).toBeNull()
     // 손 레벨로 돌아가면 열던 레벨·깬 수 그대로, 안내 칸에 오늘 기록
