@@ -16,6 +16,7 @@ import {
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
+import { formatBestForBoard } from '@/lib/leaderboard'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 
 type Status = 'idle' | 'running' | 'done'
@@ -188,6 +189,9 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
   const hits = state?.hits ?? 0
   const accuracy = state ? accuracyOf(state) : 0
+  // t/s is shown the way the leaderboard records it (0.1 floor), so the result line, Best and
+  // the score-submit button agree. The raw value stays in best:<slug> (#708).
+  const showTps = (tps: number) => formatBestForBoard(storageKey.replace(/^best:/, ''), tps)
   const seconds = round1(elapsed / 1000)
 
   const hint =
@@ -204,7 +208,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
       stats={[
         { label: 'Hits', value: hits, testId: 'hits' },
         { label: 'Accuracy', value: accuracy, testId: 'accuracy' },
-        { label: 'Best t/s', value: round1(best), testId: 'best' },
+        { label: 'Best t/s', value: best > 0 ? showTps(best) : 0, testId: 'best' },
       ]}
       headerExtra={
         <div className="rounded-lg bg-surface px-3 py-1.5 text-sm tabular-nums" aria-live="off">
@@ -289,7 +293,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
                 {round1(result.timeMs / 1000).toFixed(1)}s
               </p>
               <p className="text-sm text-fg-muted tabular-nums">
-                {result.accuracy}% accuracy · {round1(result.tps).toFixed(1)} targets/sec
+                {result.accuracy}% accuracy · {showTps(result.tps)} targets/sec
               </p>
             </div>
           )}

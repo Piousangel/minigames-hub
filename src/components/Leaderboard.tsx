@@ -5,12 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   LEADERBOARD_GAMES,
   MAX_NAME_LEN,
-  SCORE_SCALE,
   formatBoardScore,
   loadPlayerName,
   loadSubmittedScore,
   saveSubmittedScore,
   savePlayerName,
+  toBoardScore,
   type ScoreRow,
 } from '@/lib/leaderboard'
 import { gamePages } from '@/lib/games/registry'
@@ -24,7 +24,6 @@ import { siteConfig } from '@/lib/siteConfig'
  */
 export function Leaderboard({ slug }: { slug: string }) {
   const meta = LEADERBOARD_GAMES[slug]
-  const scale = SCORE_SCALE[slug] ?? 1
   const fmt = (score: number) => formatBoardScore(slug, score)
   const title = gamePages.find((g) => g.slug === slug)?.h1 ?? slug
   const [rows, setRows] = useState<ScoreRow[] | null>(null)
@@ -61,15 +60,14 @@ export function Leaderboard({ slug }: { slug: string }) {
     // 새로고침해도 같은 기록을 다시 제출(중복 행)하지 않도록 마지막 제출 점수를 복원
     submittedRef.current = loadSubmittedScore(slug)
     const readBest = () => {
-      const raw = Number(localStorage.getItem(`best:${slug}`))
-      const v = Number.isFinite(raw) && raw > 0 ? Math.floor(raw * scale) : 0
+      const v = toBoardScore(slug, Number(localStorage.getItem(`best:${slug}`)))
       setBest((prev) => (prev === v ? prev : v))
       setSubmitted(v <= submittedRef.current && v > 0) // 기록을 갱신했을 때만 다시 제출 가능
     }
     readBest()
     const id = setInterval(readBest, 1000)
     return () => clearInterval(id)
-  }, [load, slug, scale])
+  }, [load, slug])
 
   async function submit() {
     if (best <= 0 || submitting) return
