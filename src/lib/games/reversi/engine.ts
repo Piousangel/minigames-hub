@@ -16,7 +16,7 @@
 export const SIZE = 8
 
 export type Color = 'D' | 'L'
-export type Difficulty = 'easy' | 'hard'
+export type Difficulty = 'easy' | 'medium' | 'hard'
 export type Rng = () => number
 
 /** A single square: a disc colour, or null when empty. */
@@ -173,6 +173,8 @@ const WEIGHTS: readonly number[][] = [
 ]
 
 const HARD_DEPTH = 3
+/** Medium looks one move ahead (Hard looks three) — 시뮬 승률은 engine.test·measure/reversi. */
+export const MEDIUM_DEPTH = 1
 const WIN_SCORE = 1_000_000
 
 /** Static evaluation from `me`'s perspective: positional weights + mobility. */
@@ -241,7 +243,13 @@ function easyMove(state: GameState, rng: Rng): Coord | null {
   return moves.length ? pick(moves, rng) : null
 }
 
-function hardMove(state: GameState, rng: Rng): Coord | null {
+/**
+ * Best move by a `depth`-ply corner-weighted alpha-beta search (ties broken by
+ * `rng`). Hard uses HARD_DEPTH; Medium uses MEDIUM_DEPTH — the same board map,
+ * looking only one move ahead, so it takes corners it can see but walks into
+ * traps that Hard's deeper search avoids.
+ */
+function searchMove(state: GameState, depth: number, rng: Rng): Coord | null {
   const me = state.turn
   const moves = legalMoves(state)
   if (moves.length === 0) return null
@@ -249,7 +257,7 @@ function hardMove(state: GameState, rng: Rng): Coord | null {
   let bestScore = -Infinity
   let best: Coord[] = []
   for (const m of moves) {
-    const v = search(applyMove(state, m), HARD_DEPTH - 1, -Infinity, Infinity, me)
+    const v = search(applyMove(state, m), depth - 1, -Infinity, Infinity, me)
     if (v > bestScore) {
       bestScore = v
       best = [m]
@@ -262,9 +270,12 @@ function hardMove(state: GameState, rng: Rng): Coord | null {
 
 /**
  * Choose a move (cell) for the computer. `easy` picks a random legal move;
- * `hard` runs a shallow corner-weighted alpha-beta minimax. Returns null only
- * when the side to move has no legal move. `rng` is injected — no Math.random.
+ * `medium` runs a one-ply corner-weighted search; `hard` runs a shallow
+ * (three-ply) alpha-beta minimax. Returns null only when the side to move has
+ * no legal move. `rng` is injected — no Math.random.
  */
 export function aiMove(state: GameState, difficulty: Difficulty, rng: Rng): Coord | null {
-  return difficulty === 'hard' ? hardMove(state, rng) : easyMove(state, rng)
+  if (difficulty === 'hard') return searchMove(state, HARD_DEPTH, rng)
+  if (difficulty === 'medium') return searchMove(state, MEDIUM_DEPTH, rng)
+  return easyMove(state, rng)
 }
