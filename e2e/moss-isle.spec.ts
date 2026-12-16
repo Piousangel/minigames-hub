@@ -145,9 +145,12 @@ test.describe('moss-isle', () => {
     await controls44(page)
     const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)
     expect(stored).toEqual({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
-    // 게임 이벤트만(사이트 공용 pageview·next_seen 등은 제외) — 판마다 한 번씩, 순서 그대로
+    // 게임 이벤트만(사이트 공용 pageview·next_seen 등은 제외) — 판마다 한 번씩.
+    // finish·result_sheet는 같은 틱에 연달아 나가 요청 도착 순서가 보장되지 않으므로 정렬해 비교한다(각 1회·두 번째 Copy 0회 단언은 그대로).
+    // 몇 초 떨어져 나가는 start → first_merge 순서는 따로 지킨다.
     const moss = () => hits.filter((h) => h.slug === 'moss-isle' && (MOSS_EVENTS as readonly string[]).includes(h.event)).map((h) => h.event)
-    await expect.poll(moss).toEqual(['moss_start', 'moss_first_merge', 'finish', 'result_sheet', 'share_copy'])
+    await expect.poll(() => [...moss()].sort()).toEqual(['finish', 'moss_first_merge', 'moss_start', 'result_sheet', 'share_copy'])
+    expect(moss().indexOf('moss_start')).toBeLessThan(moss().indexOf('moss_first_merge'))
     // 새로 고침: 같은 날 오늘의 판은 다시 하기(기록 안 됨) — 기록은 첫 끝 그대로
     await page.reload()
     await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
