@@ -11,7 +11,7 @@ export const guide: GameGuide = {
     {
       heading: 'What counts as a move, and what par means here',
       paragraphs: [
-        "In this version of Unblock, one move means sliding one block in one direction by any distance. Dragging a car across four empty squares counts as one move, the same as nudging it by a single square. Tapping a block and then tapping a destination counts the same way. This is the classic Rush Hour rule, and it is the rule the game's par numbers use. In practice, a slide that stops halfway is often a wasted move, because carrying on to the far end of the same lane would have cost nothing extra.",
+        "In this version of Unblock, one move means sliding one block in one direction by any distance. Dragging a car across four empty squares counts as one move, the same as nudging it by a single square. Tapping a block and then tapping a destination counts the same way. This is the usual rule for sliding-block escape puzzles, and it is the rule the game's par numbers use. In practice, a slide that stops halfway is often a wasted move, because carrying on to the far end of the same lane would have cost nothing extra.",
         "The board is 6x6. Blocks are 2 or 3 squares long, and Bomi the bee (the target block) is always two squares long on the third row. You win the moment its right end touches the right wall, so the final slide into the exit is part of the count. Par is not a designer's estimate. Each level's par is the exact minimum found by an exhaustive breadth-first search in the engine, and the game counts you as beating par when your total is at or below it.",
       ],
     },

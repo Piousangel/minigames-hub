@@ -13,7 +13,7 @@ export const article: Article = {
     {
       heading: 'A question with a real answer',
       paragraphs: [
-        'Every Wordle-style game invites the same argument: what is the best first word? The honest answer is that it depends on the word list. Lists of "best starters" published elsewhere are computed against a different set of possible answers, and some of the famous ones are not even accepted as guesses in other games.',
+        'Every five-letter word-guessing game invites the same argument: what is the best first word? The honest answer is that it depends on the word list. Lists of "best starters" published elsewhere are computed against a different set of possible answers, and some of the famous ones are not even accepted as guesses in other games.',
         'The Word Guess game on this site ships its word list in the page itself: 615 possible answers, plus extra words that are accepted as guesses but never chosen as the answer, for 1,605 accepted guesses in total. Because the list is fixed and small, I can test every possible first guess against every possible answer exhaustively. No sampling, no estimates.',
       ],
     },
@@ -72,7 +72,7 @@ export const article: Article = {
     {
       heading: 'Limitations',
       paragraphs: [
-        'These results apply to the word list my Word Guess game uses today: 615 answers and 1,605 accepted guesses. A different list (including the official Wordle list) will give different rankings. My greedy bots minimise the expected number of remaining answers one step at a time; they are strong but not provably optimal, and a full game-tree search could shave a little more off the averages. The casual-player bot is a simplification — real people do not choose uniformly among fitting words. Win rates are high partly because the answer list is relatively small and common-word based.',
+        'These results apply to the word list my Word Guess game uses today: 615 answers and 1,605 accepted guesses. A different list (including the lists other word-guessing games use) will give different rankings. My greedy bots minimise the expected number of remaining answers one step at a time; they are strong but not provably optimal, and a full game-tree search could shave a little more off the averages. The casual-player bot is a simplification — real people do not choose uniformly among fitting words. Win rates are high partly because the answer list is relatively small and common-word based.',
       ],
     },
   ],

@@ -2312,7 +2312,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Flow Online — Free Connect the Dots Pipe Puzzle',
     h1: 'Flow',
     metaDescription:
-      'Play Flow free online — connect each pair of coloured dots with a pipe and fill the whole grid without crossing. 26 hand-made levels from 5×5 to 7×7. No download, no sign-up.',
+      'Play Flow online for free — connect each pair of coloured dots with a pipe and fill the whole grid without crossing. 26 hand-made levels from 5×5 to 7×7. No download, no sign-up.',
     shortDescription: 'Connect the dots, fill the grid.',
     howToPlay: [
       'Drag from a coloured dot to its matching twin to lay a pipe of that colour.',
