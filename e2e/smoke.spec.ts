@@ -1408,6 +1408,16 @@ test('skew: 로드 → 보드 표시', async ({ page }) => {
   await expect(page.getByTestId('skew-board')).toBeVisible()
 })
 
+// #708: 키 처리가 보드 div에만 있어 보드를 클릭하기 전엔 ←/→·A/D가 먹지 않았다.
+test('skew: 로드 직후 보드를 누르지 않고 ←로 기울기', async ({ page }) => {
+  await page.goto('/skew')
+  await expect(page.getByRole('button', { name: 'Tilt left' })).toBeEnabled() // 하이드레이션 끝
+  const moves = page.getByTestId('moves')
+  await expect(moves).toHaveText('30')
+  await page.keyboard.press('ArrowLeft')
+  await expect(moves).toHaveText('29')
+})
+
 test('turntile: 로드 → 보드 표시', async ({ page }) => {
   await page.goto('/turntile')
   await expect(page.getByTestId('turntile-board')).toBeVisible()

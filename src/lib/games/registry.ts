@@ -2513,7 +2513,7 @@ export const gamePages: GamePage[] = [
       'Play Skew free online — tilt the whole board instead of swiping tiles, shear the grid diagonally, and match 5 colours in cascading waves. No download, no sign-up.',
     shortDescription: 'Tilt the board, let the colours line up.',
     howToPlay: [
-      'Tap the left or right tilt button to shear the whole board diagonally, one row at a time. On a keyboard, click the board first, then press ←/→ or A/D.',
+      'Tap the left or right tilt button (or press ←/→ or A/D) to shear the whole board diagonally, one row at a time.',
       'Tilting scatters and realigns colours across the diagonal — matching 3 or more in a row or column clears them.',
       'Cleared tiles drop and refill, and a fresh match can cascade into another for a wave bonus.',
       'You have a limited number of tilts — score as high as you can before they run out.',
