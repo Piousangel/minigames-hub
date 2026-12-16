@@ -17,6 +17,7 @@ import { recordResult } from '@/lib/gameStats'
 import { recordDoneInBrowser } from '@/lib/daily/result'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
+import { tagShareUrl } from '@/lib/share'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
 import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
 import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
@@ -882,8 +883,14 @@ function DailyStrip({ date, best, onBack }: { date: string; best: number | null;
 }
 
 /** 오늘의 정원 결과: 턴·최소, 연속(이 띠 한 곳만), 공유 한 줄, 다음 판까지(분 시계로 실제 감소, 자정 넘으면 새 판 안내). */
-/** 공유 글 둘째 줄 — 게임 주소(기존 공유 URL 그대로, 쿼리 없음). */
+/** 공유 글 둘째 줄 — 게임 주소(기존 공유 URL 그대로). 화면에는 쿼리 없이 보여 준다. */
 const SHARE_URL = `${siteConfig.url}/${SLUG}`
+/**
+ * 복사 내용의 주소(#344, D-1210-03 ②): 경로는 SHARE_URL 그대로 + `daily=1`(받은 사람이 시범·세트 대신 오늘의 정원에 착지, #649)
+ * + 유입 태그 `ref=share-copy`(메신저 유입은 referrer가 비어 태그로만 보인다). `daily=1`은 '받은 날의 판'이라 공유 글 번호와 다를 수 있다 —
+ * 공유 글·시트에 '같은 판' 약속 문구를 넣지 않는다.
+ */
+const SHARE_COPY_URL = tagShareUrl(`${SHARE_URL}?daily=1`, 'copy')
 
 function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { no: number; date: string; used: number; min: number; clear: ClearInfo | null; share: string; onAgain: () => void; onBack?: () => void }) {
   const [copied, setCopied] = useState(false)
@@ -924,7 +931,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
           type="button"
           className={`${BTN_MAIN} flex-[1.6] px-2`}
           onClick={() => {
-            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(() => setCopied(true), () => setCopied(false))
+            void navigator.clipboard?.writeText(`${share}\n${SHARE_COPY_URL}`).then(() => setCopied(true), () => setCopied(false))
           }}
         >
           {copied ? 'Copied ✓' : 'Copy result'}
