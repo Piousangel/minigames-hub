@@ -4,6 +4,7 @@
  * Garden Turf(정원 땅따먹기) — 공개 /garden-turf(#294) + 내부 확인용 /tools/garden-turf(internal). 스펙: docs/team/specs/2026-12-01-garden-turf.md
  * 모드: 한 기기 2인 / vs 컴퓨터(쉬움·보통, 사람 = 말랑이 선공). 저장 없음(새 저장 키를 만들지 않는다).
  * 이벤트(#343): 첫 수 turf_start, 끝 win/lose/draw·finish + 보조, Copy share_copy — 판마다 1회, sendHit 직접(recordResult 안 씀). internal은 0.
+ * 결과 Copy(#344): 공유 한 줄 + 공개 주소 /garden-turf?ref=share-copy(메신저 유입은 referrer가 비어 태그로만 보인다). 화면의 공유 줄은 그대로.
  * 입력: ① 내 말 탭 → 하늘색 칸 탭(떼는 순간 확정, 끌면 취소) ② 손잡이 점 탭 또는 누른 채 끌어 변 고르기 → 떼면 울타리.
  * 배치: 폰은 한 줄(점수 → 안내 → 판 → 버튼), lg(1024+)는 판 왼쪽 + 오른쪽 칸(점수·안내·버튼·결과).
  * 결과는 판 아래(옆) 제자리 패널 — 고정 시트를 쓰지 않아 사이트 푸터가 겹치지 않는다(혹평 #2).
@@ -29,6 +30,9 @@ import { chooseMove, type Difficulty } from '@/lib/games/gardenturf/ai'
 import { TAP_PX, fencePressMove, fencePressStart, wedgeSide, type FencePress } from '@/lib/games/gardenturf/input'
 import { flowerLean, nearFlowers, regionLabels, shareLine, verdictLine } from '@/lib/games/gardenturf/summary'
 import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
+import { TURF_SLUG } from '@/lib/games/gardenturf/events'
+import { tagShareUrl } from '@/lib/share'
+import { siteConfig } from '@/lib/siteConfig'
 import { useTurfEvents } from './useTurfEvents'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
 
@@ -722,6 +726,9 @@ function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<t
   )
 }
 
+/** 결과 Copy에 붙는 주소 — 공개 페이지(내부 /tools 판에서 복사해도 같은 주소) + 유입 태그(#344). */
+const SHARE_URL = tagShareUrl(`${siteConfig.url}/${TURF_SLUG}`, 'copy')
+
 /** 결과 발(판 아래 / lg 오른쪽 칸): 범례 + 공유 문구 + Copy·Again·Change mode. */
 function ResultFoot({ res, mode, onCopied, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onCopied: () => void; onAgain: () => void; onMenu: () => void }) {
   const [copied, setCopied] = useState(false)
@@ -748,7 +755,7 @@ function ResultFoot({ res, mode, onCopied, onAgain, onMenu }: { res: ReturnType<
           type="button"
           className={`${BTN} px-2`}
           onClick={() => {
-            void navigator.clipboard?.writeText(share).then(
+            void navigator.clipboard?.writeText(`${share}\n${SHARE_URL}`).then(
               () => {
                 setCopied(true)
                 onCopied() // share_copy: 복사 성공만, 판마다 1회
