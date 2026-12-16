@@ -33,6 +33,7 @@ https://quickminigames.site/fence-garden?daily=1&ref=hn-fence
 - Text 칸은 비운다(URL 글). 올린 직후 아래 첫 댓글을 단다.
 
 ## 첫 댓글 (제작기, 올린 직후)
+> **12-17 결정: 첫 댓글과 답글은 오너가 직접 쓴다.** HN 가이드라인은 생성된 글과 AI로 다듬은 글을 금지한다("Don't post generated text or AI-edited text"). 그래서 아래 블록과 '예상 질문·답'은 **붙여 넣지 않는다.** 담을 사실(규칙·봇 관문·20,000판 중 약 2%·localStorage)을 확인하는 메모로만 쓴다. 샌드랩 `launch-2026-12/show-hn.md`와 같은 원칙이다. 이 게시는 게시 목록 [2026-12-17-posting-list.md](2026-12-17-posting-list.md) 16번이다.
 ```
 Hi HN, I made this. Fence Garden is a small turn-based puzzle on a 5x5 garden. Each turn Mallang (the jelly) hops up to two tiles, then builds one fence on a side of the tile it's on. You're done when Mallang's patch holds every flower and no burr. There's one board a day at 00:00 UTC, the same for everyone, and you get the fewest possible turns plus two spare.
 
