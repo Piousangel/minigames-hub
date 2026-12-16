@@ -290,7 +290,7 @@ export function slugsInDiff(diff, oldText, newText, keyRe) {
 /** 편집 본문 원천 파일과 항목 시작 줄(slug) 정규식 — R4 SHA 무효화 범위(D-1209-02 2) */
 export const EDITORIAL_SOURCES = [
   ['src/lib/games/registry.ts', /^\s{4}slug: '([a-z0-9-]+)'/],
-  ['src/lib/games/gameIntros.ts', /^ {2}'?([a-z0-9-]+)'?:/],
+  ['src/lib/games/gameIntros.ts', /^ {2}['"]?([a-z0-9-]+)['"]?:/], // 키는 맨 이름·'…'·"…" 셋 다 쓴다("tic-tac-toe" 등 23개, #703)
   ['src/lib/games/measured.ts', /^ {2}'?([a-z0-9-]+)'?: \{/],
   ['src/lib/games/measured.snapshot.json', /^ "([a-z0-9-]+)": \{/],
 ]
