@@ -70,6 +70,9 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
         expect(s, f).not.toMatch(ORIGINAL)
         expect(s, f).not.toMatch(ORIGINAL_ANY_CASE)
       }
+      // JSX 글(태그 사이 글자)은 따옴표 밖이라 위 검사가 못 본다 — 화면에 그대로 찍히므로 대소문자 무관(#703: 판 가운데 'SIMON').
+      const jsxText = [...src.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1].trim())
+      for (const s of jsxText) expect(s, f).not.toMatch(new RegExp(ORIGINAL.source, 'i'))
     }
   })
 
