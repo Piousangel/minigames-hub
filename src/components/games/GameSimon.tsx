@@ -293,7 +293,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
         {/* 중앙 허브 */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="flex aspect-square w-[34%] items-center justify-center rounded-full bg-bg/90 text-center shadow-lg">
-            <span className="text-sm font-bold tracking-widest text-fg-muted">SIMON</span>
+            <span className="text-sm font-bold tracking-widest text-fg-muted">REPEAT</span>
           </div>
         </div>
 

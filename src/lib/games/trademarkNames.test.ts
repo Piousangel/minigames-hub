@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from './registry'
@@ -21,9 +21,20 @@ const SIX: Record<string, string> = {
 const ORIGINAL = /\b(Connect Four|Connect 4|Battleship|Mastermind|Simon|Breakout|Pong|Hasbro|Atari|Othello)\b/
 // 소문자 산문 지칭(카테고리·컬렉션 문구의 'connect four' 등)도 막는다. ping-pong은 일반어.
 const ORIGINAL_ANY_CASE = /\b(connect four|mastermind|breakout)\b|(?<!ping[- ])\bpong\b/i
+// #707: 전수 점검에서 나온 상용 게임명·회사명(Rush Hour·New York Times·Wordle·Connections·Nerdle·Flow Free·Yahtzee·
+// 화면 글 SIMON) + 흔한 상용 퍼즐·단어·보드·아케이드 상표. 대소문자 무관. 우리 게임 이름인 장르 일반어(sudoku·minesweeper·
+// sokoban·lights out·nonogram·kakuro·reversi·snake·tic-tac-toe·whack-a-mole 등)는 넣지 않는다.
+const PRODUCT =
+  /\b(rush hour|unblock me|thinkfun|new york times|nyt|wordle|nerdle|quordle|flow free|big duck|picross|nintendo|microsoft|mattel|tetris|tetromino|yahtzee|guitar hero|candy crush|bejeweled|bust-a-move|puzzle bobble|pac-man|space invaders|arkanoid|scrabble|boggle|jenga|monopoly|cluedo|rubik|plinko|whac-a-mole|flappy bird|angry birds|fruit ninja|geometry dash|suika)\b/i
+// 일반어와 겹치는 상품명은 대문자로 시작하는 표기만 막는다(소문자 connections·strands는 산문, 'Threes'는 주사위 칸 이름이라 뺀다).
+const PRODUCT_CASED = /\b(Connections|Strands)\b/
+// 화면 글의 전부 대문자 표기(#707: Color Sequence 판 가운데 'SIMON'). ORIGINAL은 대소문자 구분이라 못 잡았다.
+const ORIGINAL_CAPS = /\b(CONNECT FOUR|CONNECT 4|BATTLESHIP|MASTERMIND|SIMON|BREAKOUT|PONG|HASBRO|ATARI|OTHELLO)\b/
+const BANNED_ALL = [ORIGINAL, ORIGINAL_ANY_CASE, ORIGINAL_CAPS, PRODUCT, PRODUCT_CASED]
+const banned = (t: string) => BANNED_ALL.some((re) => re.test(t))
 
 /** 객체 안 모든 문자열(식별자 키 제외). */
-function texts(v: unknown, skip = new Set(['slug', 'game', 'href', 'games', 'script', 'method'])): string[] {
+function texts(v: unknown, skip = new Set(['slug', 'game', 'href', 'games', 'script', 'method', 'relatedGames'])): string[] {
   if (typeof v === 'string') return [v]
   if (Array.isArray(v)) return v.flatMap((x) => texts(x, skip))
   if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => (skip.has(k) ? [] : texts(x, skip)))
@@ -41,10 +52,10 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
     }
   })
 
-  it('registry 전 문구·gameIntros·공략/기사·측정 블록·컬렉션에 원작명 0(대소문자 구분)', () => {
+  it('registry 전 문구·gameIntros·공략/기사·측정 블록·컬렉션에 원작명·상용 게임명·회사명 0(#707 PRODUCT 포함)', () => {
     const hits: string[] = []
     const scan = (where: string, list: string[]) => {
-      for (const t of list) if (ORIGINAL.test(t) || ORIGINAL_ANY_CASE.test(t)) hits.push(`${where}: ${t.slice(0, 90)}`)
+      for (const t of list) if (banned(t)) hits.push(`${where}: ${t.slice(0, 90)}`)
     }
     for (const g of gamePages) scan(`registry ${g.slug}`, texts(g))
     for (const [slug, t] of Object.entries(GAME_INTROS)) scan(`intro ${slug}`, [t])
@@ -54,10 +65,13 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
     expect(hits).toEqual([])
   })
 
-  it('카테고리 문구·게임 aria-label에 원작명 0', () => {
+  it('카테고리·컬렉션 목록·소개 쪽 문구·게임 aria-label에 원작명·상용 게임명 0', () => {
     const root = process.cwd()
     const files = [
       'src/app/category/[slug]/page.tsx',
+      'src/app/collections/page.tsx',
+      'src/app/about/page.tsx',
+      'src/app/unblocked/page.tsx',
       'src/components/games/GameBreakout.tsx',
       'src/components/games/GamePong.tsx',
       'src/components/games/GameSimon.tsx',
@@ -66,11 +80,20 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
       const src = readFileSync(join(root, f), 'utf8')
       const literals = [...src.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)].map((m) => m[2])
       const shown = literals.filter((s) => / /.test(s)) // 식별자·import 경로가 아닌 문장만
-      for (const s of shown) {
-        expect(s, f).not.toMatch(ORIGINAL)
-        expect(s, f).not.toMatch(ORIGINAL_ANY_CASE)
-      }
+      for (const s of shown) for (const re of BANNED_ALL) expect(s, f).not.toMatch(re)
     }
+  })
+
+  it('#707 게임 컴포넌트 JSX 화면 글(태그 사이 글)에 원작명·상용 게임명 0', () => {
+    const dir = join(process.cwd(), 'src/components/games')
+    const hits: string[] = []
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx') && !x.includes('.test.'))) {
+      const src = readFileSync(join(dir, f), 'utf8')
+      // 태그 사이 글만(코드·클래스 이름·식별자 제외 — { } = ; ` 가 든 조각은 JSX 글이 아니다)
+      const shown = [...src.matchAll(/>([^<>{}=;`]*[A-Za-z][^<>{}=;`]*)</g)].map((m) => m[1].trim())
+      for (const t of shown) if (banned(t)) hits.push(`${f}: ${t.slice(0, 60)}`)
+    }
+    expect(hits).toEqual([])
   })
 
   it('#494 후속: reversi 게임 페이지(registry·소개)와 공략에 상표명 0(대소문자 무관)', () => {
