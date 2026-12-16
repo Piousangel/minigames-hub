@@ -28,7 +28,7 @@ const PRODUCT =
   /\b(rush hour|unblock me|thinkfun|new york times|nyt|wordle|nerdle|quordle|flow free|big duck|picross|nintendo|microsoft|mattel|tetris|tetromino|yahtzee|guitar hero|candy crush|bejeweled|bust-a-move|puzzle bobble|pac-man|space invaders|arkanoid|scrabble|boggle|jenga|monopoly|cluedo|rubik|plinko|whac-a-mole|flappy bird|angry birds|fruit ninja|geometry dash|suika)\b/i
 // 일반어와 겹치는 상품명은 대문자로 시작하는 표기만 막는다(소문자 connections·strands는 산문, 'Threes'는 주사위 칸 이름이라 뺀다).
 const PRODUCT_CASED = /\b(Connections|Strands)\b/
-// 화면 글의 전부 대문자 표기(#707: Color Sequence 판 가운데 'SIMON'). ORIGINAL은 대소문자 구분이라 못 잡았다.
+// 화면 글의 전부 대문자 표기(#703에서 고친 판 가운데 'SIMON' 같은 것). ORIGINAL은 대소문자 구분이라 못 잡는다.
 const ORIGINAL_CAPS = /\b(CONNECT FOUR|CONNECT 4|BATTLESHIP|MASTERMIND|SIMON|BREAKOUT|PONG|HASBRO|ATARI|OTHELLO)\b/
 const BANNED_ALL = [ORIGINAL, ORIGINAL_ANY_CASE, ORIGINAL_CAPS, PRODUCT, PRODUCT_CASED]
 const banned = (t: string) => BANNED_ALL.some((re) => re.test(t))
@@ -81,6 +81,9 @@ describe('#524 상표 보류 6개 표시명 (D-1208-04)', () => {
       const literals = [...src.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)].map((m) => m[2])
       const shown = literals.filter((s) => / /.test(s)) // 식별자·import 경로가 아닌 문장만
       for (const s of shown) for (const re of BANNED_ALL) expect(s, f).not.toMatch(re)
+      // JSX 글(태그 사이 글자)은 따옴표 밖이라 위 검사가 못 본다 — 화면에 그대로 찍히므로 대소문자 무관(#703: 판 가운데 'SIMON').
+      const jsxText = [...src.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1].trim())
+      for (const s of jsxText) expect(s, f).not.toMatch(new RegExp(ORIGINAL.source, 'i'))
     }
   })
 
