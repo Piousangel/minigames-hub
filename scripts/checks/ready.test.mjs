@@ -572,6 +572,22 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       const intros = "export const GAME_INTROS = {\n  '2048':\n    'x',\n  snake:\n    'y',\n}"
       expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['snake'])
     })
+    it('#703 slugsInDiff: gameIntros 큰따옴표 키("tic-tac-toe":)도 항목 시작 — 바뀐 줄이 앞 항목(snake)에 붙지 않는다', () => {
+      const intros = "export const GAME_INTROS = {\n  snake:\n    'y',\n  \"tic-tac-toe\":\n    \"z\",\n  '2048':\n    'w',\n}"
+      expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['tic-tac-toe'])
+      expect([...m.slugsInDiff('@@ -7 +7 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['2048'])
+    })
+    it('#703 실제 gameIntros.ts: 정규식이 잡는 키 = registry slug 전부(큰따옴표 키 포함, 하나도 안 빠짐)', () => {
+      const re = m.EDITORIAL_SOURCES.find(([f]) => f === 'src/lib/games/gameIntros.ts')[1]
+      const keys = new Set()
+      for (const line of readFileSync(path.join(ROOT, 'src/lib/games/gameIntros.ts'), 'utf8').split('\n')) {
+        const hit = line.match(re)
+        if (hit) keys.add(hit[1])
+      }
+      const slugs = m.registrySlugs(readFileSync(path.join(ROOT, 'src/lib/games/registry.ts'), 'utf8'))
+      expect([...slugs].filter((s) => !keys.has(s))).toEqual([])
+      expect(keys.has('tic-tac-toe') && keys.has('aim-trainer')).toBe(true)
+    })
     it('실제 표본 파일(consistency-sample.md) = #533 R 15 + L 5쪽 판정(판정 SHA 기준 결과 고정) → 모순 7쪽이라 R4 계산 NOT(비활성)', () => {
       const rows = m.parseSample(readFileSync(path.join(ROOT, 'docs/team/quality/consistency-sample.md'), 'utf8'))
       expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector', 'skew', 'aim-trainer', 'carousel', 'strata', 'number-memory'])
