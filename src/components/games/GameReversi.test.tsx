@@ -7,7 +7,7 @@ vi.mock('@/lib/gameStats', async (orig) => {
   return { ...real, recordResult: vi.fn(real.recordResult) }
 })
 
-import { GameReversi } from './GameReversi'
+import { GameReversi, easierOf, nextStreak, suggestionFor, type LossStreak } from './GameReversi'
 import { sendHit } from '@/lib/hit'
 import { recordResult } from '@/lib/gameStats'
 
@@ -172,5 +172,70 @@ describe('정원 리마스터(#672) — 정원 판(Hb)·칩(Hc)', () => {
       expect(screen.getByRole('button', { name }).className).toMatch(/\bmin-h-11\b/)
     }
     expect(screen.getByRole('button', { name: 'hard' }).getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
+describe('#696 Medium·연패 뒤 한 단계 쉽게·내 색', () => {
+  const suggestBtn = () => screen.queryByTestId('reversi-suggest')
+
+  it('순수 규칙: 같은 난이도 2연패에서만 한 단계 쉬운 난이도, Easy면 없음', () => {
+    expect([easierOf('hard'), easierOf('medium'), easierOf('easy')]).toEqual(['medium', 'easy', null])
+    let s: LossStreak = { diff: 'hard', n: 0 }
+    s = nextStreak(s, 'hard', true)
+    expect(suggestionFor(s)).toBeNull()
+    s = nextStreak(s, 'hard', true)
+    expect(suggestionFor(s)).toBe('medium')
+    expect(nextStreak(s, 'hard', false)).toEqual({ diff: 'hard', n: 0 })
+    expect(nextStreak(s, 'medium', true)).toEqual({ diff: 'medium', n: 1 })
+    expect(suggestionFor({ diff: 'easy', n: 5 })).toBeNull()
+  })
+
+  it('칩 3개(easy·medium·hard) 모두 min-h-11, medium 칩 → rv_diff_medium', async () => {
+    await boot()
+    for (const name of ['easy', 'medium', 'hard']) {
+      expect(screen.getByRole('button', { name }).className).toMatch(/\bmin-h-11\b/)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'medium' }))
+    expect(sendHit).toHaveBeenCalledWith('reversi', 'rv_diff_medium')
+  })
+
+  it('Hard 1패 → 제안 없음, 2연패 → Try Medium(rv_suggest_show) → 누르면 Medium 새 판(rv_suggest_take), 저장 키·기록 그대로', async () => {
+    await boot()
+    playOut('lose')
+    expect(suggestBtn()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playOut('lose')
+    expect(suggestBtn()?.textContent).toBe('Try Medium')
+    expect(sendHit).toHaveBeenCalledWith('reversi', 'rv_suggest_show')
+    fireEvent.click(suggestBtn()!)
+    expect(sendHit).toHaveBeenCalledWith('reversi', 'rv_suggest_take')
+    expect(screen.getByRole('button', { name: 'medium' }).getAttribute('aria-pressed')).toBe('true')
+    expect(resultShown()).toBeNull()
+    expect(Object.keys(localStorage).sort()).toEqual(['best:reversi', 'stats:reversi'])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{"w":0,"l":2,"d":0}')
+  })
+
+  it('승리·무승부 뒤엔 제안이 뜨지 않는다(연패 끊김)', async () => {
+    await boot()
+    playOut('lose')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    playOut('win')
+    expect(suggestBtn()).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: 'New Game' }).at(-1)!)
+    playOut('tie')
+    expect(suggestBtn()).toBeNull()
+    expect(vi.mocked(sendHit).mock.calls.some(([, e]) => e === 'rv_suggest_show')).toBe(false)
+  })
+
+  it('Medium으로 진 판은 rv_end_medium_l', async () => {
+    await boot()
+    fireEvent.click(screen.getByRole('button', { name: 'medium' }))
+    playOut('lose')
+    expect(vi.mocked(sendHit).mock.calls.filter(([, e]) => String(e).startsWith('rv_end_medium'))).toHaveLength(1)
+  })
+
+  it('내 색 표시: 판 위에 글자(You … dark · CPU … light)', async () => {
+    await boot()
+    expect(screen.getByTestId('reversi-colors').textContent).toMatch(/^You\s*dark\s*·\s*CPU\s*light$/)
   })
 })

@@ -70,6 +70,28 @@ const isCorner = (r: number, c: number): boolean => (r === 0 || r === SIZE - 1) 
 const rows = Array.from({ length: SIZE }, (_, i) => i)
 const cols = Array.from({ length: SIZE }, (_, i) => i)
 
+const LEVELS: readonly Difficulty[] = ['easy', 'medium', 'hard']
+
+/** 한 단계 쉬운 난이도(Easy면 없음) — 연패 뒤 결과 덮개 제안(#696). */
+export function easierOf(d: Difficulty): Difficulty | null {
+  const i = LEVELS.indexOf(d)
+  return i > 0 ? LEVELS[i - 1] : null
+}
+
+/** 같은 난이도 연패 수(이 탭 메모리만, 저장 0). 이기거나 비기면 0, 난이도가 바뀌면 다시 1부터. */
+export interface LossStreak {
+  diff: Difficulty
+  n: number
+}
+export function nextStreak(prev: LossStreak, diff: Difficulty, lost: boolean): LossStreak {
+  if (!lost) return { diff, n: 0 }
+  return { diff, n: prev.diff === diff ? prev.n + 1 : 1 }
+}
+/** 같은 난이도로 2연패 이상이면 한 단계 쉬운 난이도를 권한다. */
+export const suggestionFor = (s: LossStreak): Difficulty | null => (s.n >= 2 ? easierOf(s.diff) : null)
+
+const cap = (d: Difficulty): string => d[0].toUpperCase() + d.slice(1)
+
 function discLabel(color: Color): string {
   return color === PLAYER ? 'your dark disc' : 'computer light disc'
 }
@@ -89,6 +111,8 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const [animKey, setAnimKey] = useState(0)
   // 지난 판 디스크 차(이 탭 메모리만, 저장 0) — 결과 덮개의 '지난 판 대비' 줄.
   const [prevMargin, setPrevMargin] = useState<number | null>(null)
+  // 연패 뒤 '한 단계 쉽게' 제안(#696) — 탭 메모리만, 새 저장 키 0.
+  const [suggest, setSuggest] = useState<Difficulty | null>(null)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -99,6 +123,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const busyRef = useRef(false)
   const timerRef = useRef<number | null>(null)
   const lastMarginRef = useRef<number | null>(null)
+  const streakRef = useRef<LossStreak>({ diff: 'hard', n: 0 })
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
@@ -146,6 +171,10 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
       setPrevMargin(lastMarginRef.current)
       lastMarginRef.current = margin
       sendHit('reversi', `rv_end_${difficultyRef.current}_${outcomeOf(margin)}`)
+      streakRef.current = nextStreak(streakRef.current, difficultyRef.current, win === CPU)
+      const offer = suggestionFor(streakRef.current)
+      setSuggest(offer)
+      if (offer) sendHit('reversi', 'rv_suggest_show')
       // 개인 기록: 완료 판수/승수 누적(무승부는 패로 집계) → 스탯 패널이 읽는다.
       recordResult(storageKey.replace(/^best:/, ''), { won: win === PLAYER })
       busyRef.current = false
@@ -254,6 +283,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     busyRef.current = false
     setThinking(false)
     setPassNote(null)
+    setSuggest(null)
     setFlips(new Map())
     setPlaced(null)
     commit(newGame())
@@ -316,10 +346,19 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     sendHit('reversi', `rv_diff_${d}`)
   }
 
+  // 제안 버튼: 그 난이도로 바로 새 판(ref도 즉시 — 첫 CPU 수부터 새 난이도).
+  const takeSuggestion = (d: Difficulty) => {
+    difficultyRef.current = d
+    setDifficulty(d)
+    sendHit('reversi', 'rv_suggest_take')
+    sendHit('reversi', `rv_diff_${d}`)
+    restart()
+  }
+
   // 칩 높이 44px(Hc) — 52×28이던 칩.
   const difficultyToggle = (
     <div className="flex rounded-lg bg-surface p-0.5 text-sm" role="group" aria-label="Difficulty">
-      {(['easy', 'hard'] as const).map((d) => (
+      {LEVELS.map((d) => (
         <button
           key={d}
           onClick={() => pickDifficulty(d)}
@@ -342,6 +381,28 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     </div>
   )
 
+  // 내 색 표시(#696): 글자 + 디스크 견본(색만으로 구분하지 않음) — 판 바로 위, 390 첫 화면 안.
+  const swatch = (color: Color) => (
+    <span
+      aria-hidden="true"
+      className="inline-block h-3.5 w-3.5 rounded-full align-[-2px]"
+      style={
+        color === PLAYER
+          ? { backgroundColor: RV_COLORS.dark, boxShadow: `0 0 0 1px ${RV_COLORS.light}` }
+          : { backgroundColor: RV_COLORS.light, boxShadow: `inset 0 -2px 0 ${RV_COLORS.lightShade}` }
+      }
+    />
+  )
+  const colorLegend = (
+    <p className="mb-2 flex items-center justify-center gap-1.5 text-sm text-fg-muted" data-testid="reversi-colors">
+      <span className="font-semibold text-fg">You</span> {swatch(PLAYER)} <span>dark</span>
+      <span aria-hidden="true" className="px-1">
+        ·
+      </span>
+      <span className="font-semibold text-fg">CPU</span> {swatch(CPU)} <span>light</span>
+    </p>
+  )
+
   const stats = [
     { label: 'Wins', value: record.w, testId: 'reversi-wins', float: true },
     { label: 'You', value: discs.D },
@@ -361,6 +422,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
         compactHeader
       >
         {difficultyRow}
+        {colorLegend}
         <div className="aspect-square w-full rounded-xl bg-surface" data-testid="reversi-loading" />
       </GameShell>
     )
@@ -400,6 +462,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     >
       <style>{RV_STYLE}</style>
       {difficultyRow}
+      {colorLegend}
       <div className="anim-board-in relative select-none">
         <div
           data-testid="reversi-board"
@@ -499,6 +562,11 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
           <GameButton onClick={restart} className="px-4 py-2">
             Try again
           </GameButton>
+          {suggest && (
+            <GameButton variant="ghost" onClick={() => takeSuggestion(suggest)} className="px-4 py-2" data-testid="reversi-suggest">
+              Try {cap(suggest)}
+            </GameButton>
+          )}
         </GameOverlay>
 
         <GameOverlay show={over && win === 'tie'} variant="draw" title="It's a tie" testId="reversi-result-tie">

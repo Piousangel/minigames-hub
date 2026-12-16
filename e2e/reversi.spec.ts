@@ -38,7 +38,7 @@ async function playOut(page: Page, rule: Rule) {
 for (const width of WIDTHS) {
   test(`reversi ${width}: 난이도 칩 높이 ≥44, 두 자리 점수에서 도구줄 한 줄`, async ({ page }) => {
     await boot(page, width)
-    for (const name of ['easy', 'hard']) {
+    for (const name of ['easy', 'medium', 'hard']) {
       const chip = page.getByRole('button', { name, exact: true })
       const box = await chip.boundingBox()
       expect(box!.height, name).toBeGreaterThanOrEqual(44)
@@ -46,6 +46,18 @@ for (const width of WIDTHS) {
       await chip.click({ timeout: 3000 })
       await expect(chip).toHaveAttribute('aria-pressed', 'true')
     }
+    // #696 칩 3개 한 줄(세로 중심 1px 안)·내 색 표시가 첫 화면 안
+    const chipMids = await page.getByTestId('reversi-difficulty').locator('button').evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect()
+        return r.top + r.height / 2
+      }),
+    )
+    expect(chipMids).toHaveLength(3)
+    expect(Math.max(...chipMids) - Math.min(...chipMids)).toBeLessThanOrEqual(1)
+    const legend = await page.getByTestId('reversi-colors').boundingBox()
+    expect(legend!.y + legend!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    await page.getByRole('button', { name: 'hard', exact: true }).click()
     await playOut(page, 'lose')
     const stats = page.getByTestId('game-shell-stats')
     // 결과(25–39) — 두 자리 점수에서도 칩(Wins·You·CPU·난이도)이 같은 줄: 세로 중심이 1px 안에서 같다(높이는 칩마다 다름)
@@ -105,4 +117,22 @@ test('reversi 390: 정원 판 대비 — 칸 ↔ 어두운 디스크·합법 점
   })
   expect(ratio.dark).toBeGreaterThanOrEqual(3)
   expect(ratio.dot).toBeGreaterThanOrEqual(3)
+})
+
+test('reversi 390: Hard 2연패 뒤 Try Medium → Medium 새 판, 저장 키 그대로(#696)', async ({ page }) => {
+  test.setTimeout(90_000)
+  await boot(page, 390)
+  await playOut(page, 'lose')
+  await expect(page.getByTestId('reversi-suggest')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await playOut(page, 'lose')
+  const take = page.getByRole('button', { name: 'Try Medium' })
+  await expect(take).toBeVisible()
+  const box = await take.boundingBox()
+  expect(box!.height).toBeGreaterThanOrEqual(36)
+  await take.click()
+  await expect(page.getByRole('button', { name: 'medium', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-testid^="reversi-result-"]')).toHaveCount(0)
+  const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('reversi')).sort())
+  expect(keys).toEqual(['best:reversi', 'stats:reversi'])
 })
