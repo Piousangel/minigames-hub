@@ -80,6 +80,18 @@ describe('GameStrata daily integrity', { timeout: 20_000 }, () => {
     }
   })
 
+  // #708: the 150-point wrong-submit penalty used to be clamped away (the in-play score is 0).
+  it('a wrong submit before the daily win costs 150 off the saved best and is shown on the win card', () => {
+    render(<GameStrata storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('submit-guess')) // empty guess: wrong, 2 tries left
+    expect(screen.queryByTestId('you-win')).not.toBeInTheDocument()
+    solveDaily()
+    const win = screen.getByTestId('you-win')
+    // no slices used → 1000 + 1000 bonus, minus one wrong submission
+    expect(Number(localStorage.getItem(STORAGE_KEY))).toBe(2000 - 150)
+    expect(within(win).getByTestId('wrong-submit-penalty')).toHaveTextContent('−150')
+  })
+
   it('a second daily win the same day does not count either', () => {
     const { unmount } = render(<GameStrata storageKey={STORAGE_KEY} />)
     solveDaily()

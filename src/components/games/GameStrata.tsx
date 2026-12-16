@@ -620,6 +620,11 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
             <p>
               Efficiency bonus <span className="font-bold text-accent">+{efficiencyBonus}</span>
             </p>
+            {state.penalty > 0 && (
+              <p data-testid="wrong-submit-penalty">
+                Wrong submissions <span className="font-bold text-accent">−{state.penalty}</span>
+              </p>
+            )}
             <p>
               Queries used <span className="font-bold text-accent">{state.queriesUsed}</span> · Submits used{' '}
               <span className="font-bold text-accent">{state.submitsUsed}</span>
@@ -674,6 +679,11 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
             <p>
               Final score <span className="font-bold text-accent">{state.score}</span>
             </p>
+            {state.penalty > 0 && (
+              <p data-testid="wrong-submit-penalty">
+                Wrong submissions <span className="font-bold text-accent">−{state.penalty}</span>
+              </p>
+            )}
             {state.lastSubmit && (
               <p className="text-xs text-fg-muted">
                 Your guess matched {state.lastSubmit.matches}/{state.lastSubmit.total} cells (IoU{' '}

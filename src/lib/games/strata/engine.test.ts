@@ -47,6 +47,7 @@ function mkState(overrides: Partial<StrataState> = {}): StrataState {
     submitsLeft: cfg.maxSubmits,
     submitsUsed: 0,
     score: 0,
+    penalty: 0,
     result: 'playing',
     activeLayer: { axis: 'z', index: 0 },
     lastEvent: 'none',
@@ -355,7 +356,9 @@ describe('reduce — submit / win / lose (golden scoring)', () => {
     expect(s.score).toBe(1750)
   })
 
-  it('wrong submit (attempts remain): score drops by exactly WRONG_SUBMIT_PENALTY', () => {
+  // #708: the in-play score is always 0, so `max(0, score − 150)` never bit. The penalty now
+  // accrues on the state and comes off the final score (never below 0).
+  it('wrong submit (attempts remain): penalty grows by exactly WRONG_SUBMIT_PENALTY and comes off the final score', () => {
     let s = createGame(WIN_CFG, WIN_SEED)
     s = { ...s, score: 500 }
     // guess = voxels but missing one true cell (off by exactly one)
@@ -366,9 +369,61 @@ describe('reduce — submit / win / lose (golden scoring)', () => {
     const next = reduce(s, { type: 'submit' })
     expect(next.result).toBe('playing')
     expect(next.submitsLeft).toBe(WIN_CFG.maxSubmits - 1)
-    expect(next.score).toBe(500 - WRONG_SUBMIT_PENALTY)
+    expect(next.penalty).toBe(WRONG_SUBMIT_PENALTY)
+    expect(next.score).toBe(500) // in-play score never goes below 0; the penalty waits for the end
     expect(next.lastSubmit?.correct).toBe(false)
     expect(next.lastSubmit?.matches).toBe(next.lastSubmit!.total - 1)
+    // full query budget unspent → bonus 1000
+    const won = reduce({ ...next, guess: next.voxels.slice() }, { type: 'submit' })
+    expect(won.score).toBe(500 + 1000 + 1000 - WRONG_SUBMIT_PENALTY)
+  })
+
+  it('#708 golden: one wrong submit before the win → 1750 − 150 = 1600, two → 1450', () => {
+    let s = createGame(WIN_CFG, WIN_SEED)
+    s = reduce(s, { type: 'query', axis: 'x', index: 0 }) // bonus 750, as in the 1750 golden
+    s = reduce(s, { type: 'submit' }) // empty guess: wrong
+    expect(s.result).toBe('playing')
+    const oneWrong = reduce(toggleAllTrueCells(s, s.voxels), { type: 'submit' })
+    expect(oneWrong.result).toBe('won')
+    expect(oneWrong.score).toBe(1600)
+
+    s = reduce(s, { type: 'submit' }) // second wrong
+    const twoWrong = reduce(toggleAllTrueCells(s, s.voxels), { type: 'submit' })
+    expect(twoWrong.result).toBe('won')
+    expect(twoWrong.submitsUsed).toBe(3)
+    expect(twoWrong.score).toBe(1450)
+  })
+
+  it('#708 giveUp after a wrong submit: partial credit minus the penalty (iou 1/2 → 200 − 150 = 50)', () => {
+    let s = createGame(WIN_CFG, WIN_SEED) // voxels true at index 4 and 5
+    const half = new Array<boolean>(8).fill(false)
+    half[4] = true // tp=1, fn=1 → iou 1/2
+    s = reduce({ ...s, guess: half }, { type: 'submit' })
+    expect(s.result).toBe('playing')
+    const gaveUp = reduce(s, { type: 'giveUp' })
+    expect(gaveUp.result).toBe('lost')
+    expect(gaveUp.score).toBe(Math.round(LOSS_PARTIAL_MAX / 2) - WRONG_SUBMIT_PENALTY)
+  })
+
+  it('#708 running out: earlier wrong submits are deducted, the last (game-ending) one is not', () => {
+    const cfg: StrataConfig = { ...WIN_CFG, maxSubmits: 2 }
+    let s = createGame(cfg, WIN_SEED)
+    const half = new Array<boolean>(8).fill(false)
+    half[4] = true
+    s = { ...s, guess: half }
+    s = reduce(s, { type: 'submit' }) // wrong, 1 try left
+    s = reduce(s, { type: 'submit' }) // wrong, out of tries
+    expect(s.result).toBe('lost')
+    expect(s.score).toBe(200 - WRONG_SUBMIT_PENALTY)
+  })
+
+  it('#708 penalties larger than what was earned floor the final score at 0, never below', () => {
+    let s = createGame(WIN_CFG, WIN_SEED)
+    s = reduce(s, { type: 'submit' })
+    s = reduce(s, { type: 'submit' })
+    expect(s.penalty).toBe(2 * WRONG_SUBMIT_PENALTY)
+    const gaveUp = reduce(s, { type: 'giveUp' }) // empty guess: partial 0
+    expect(gaveUp.score).toBe(0)
   })
 
   it('submit exhaustion loss: golden partial-credit score from IoU', () => {
