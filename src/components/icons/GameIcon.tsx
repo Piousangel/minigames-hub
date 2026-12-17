@@ -1114,6 +1114,19 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // moss-isle — 가운데 이끼 섬, 둘레의 점선 고리, 섬에 붙은 조각 셋, 위 궤도에서 섬 쪽으로 떨어지는 씨앗
+  'moss-isle': (
+    <>
+      <circle cx="12" cy="13" r="8.5" strokeDasharray="1.6 2" />
+      <circle cx="12" cy="13" r="3.4" {...soft} />
+      <circle cx="16.6" cy="14.4" r="1.6" />
+      <circle cx="8" cy="15.6" r="1.9" {...soft} />
+      <circle cx="11.2" cy="17.8" r="1.3" />
+      <circle cx="12" cy="2.6" r="1.4" {...solid} />
+      <path d="M12 4.8v3.4" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

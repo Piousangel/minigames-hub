@@ -17,21 +17,31 @@ import {
   START_ANGLE,
   type Game,
 } from '@/lib/games/mossisle/engine'
+import { FRESH, gameEvents, shareEvents, shareLine, type MossMark } from '@/lib/games/mossisle/events'
 import { isReplay, recordFinish, type RecordResult, type RecordStore } from '@/lib/games/mossisle/record'
+import { tagShareUrl } from '@/lib/share'
+import { siteConfig } from '@/lib/siteConfig'
 import { drawScene, drawStage, STAGE_NAMES, VIEW_HALF, type Fx } from './draw'
 
 /**
- * Moss Isle(가칭, 카드 #680) 게임 화면. PR-A에서는 비공개 /tools/moss-isle 전용이다 — 저장 키·계측·registry 0.
+ * Moss Isle(카드 #680) 게임 화면. 공개 /moss-isle(MossIsleGame — 저장 키·계측)과 비공개 /tools/moss-isle(메모리·계측 0)이 함께 쓴다.
  * 판 바깥 궤도를 따라 끌면 정수 각도로 조준하고, 떼면 놓는다. 정착 전에 떼면 엔진이 각도를 맡아 두었다가 정착하는 틱에 놓는다.
  * rAF는 판이 움직이거나 효과가 남았을 때만 돌고, 정착하거나 탭이 숨으면 멈춘다. 1/60 고정 틱 누산기(프레임당 ≤4틱)는 엔진 advance().
  * 화면 글자는 영어(공개 PR-B에서 그대로 쓴다). 캔버스: DPR 상한 2 · touch-action none · 흐림·필터 0.
- * 기록: 오늘의 판은 그날 첫 끝만 기록(record.ts). 저장소는 부모가 넘긴다 — /tools는 메모리, 공개 PR-B가 저장 키를 붙인다.
+ * 기록: 오늘의 판은 그날 첫 끝만 기록(record.ts). 저장소는 부모가 넘긴다 — /tools는 메모리, 공개는 best:moss-isle(store.ts).
+ * 계측: 부모가 onEvent를 넘기면 판마다 start·first_merge·finish·result_sheet·share_copy를 한 번씩(events.ts). /tools는 넘기지 않는다.
  * 끝 화면: 고리 끝이면 끝을 만든 물체(엔진 overBy)를 판 위에 강조하고 결과 시트에 그 이름을 한 줄로 쓴다.
  */
 
 type Mode = 'daily' | 'practice'
 const FX_MS = 320
 const DPR_MAX = 2
+/** 결과 시트의 다음 게임(카드 #680: Sunflower Drop·꽃담) */
+const NEXT_GAMES = [
+  { href: '/sunflower-drop', name: 'Sunflower Drop' },
+  { href: '/fence-garden', name: 'Fence Garden' },
+] as const
+const SHARE_URL = tagShareUrl(`${siteConfig.url}/moss-isle`, 'copy')
 
 function practiceSeed(): number {
   const a = new Uint32Array(1)
@@ -70,12 +80,19 @@ interface Hud {
   /** 끝 사유와 원인 물체 단계(고리 끝일 때) */
   overReason: Game['overReason']
   overStage: number | null
+  /** 끝 원인 물체 자리(엔진 좌표, 판 중심 0) — 판 위 표시·e2e가 읽는 상자 */
+  overAt: { x: number; y: number; r: number } | null
   /** 끝난 판의 기록 결정(진행 중이면 null) */
   rec: RecordResult | null
 }
 
-export function MossIsle({ date, records }: { date: string; records: RecordStore }) {
+export function MossIsle({ date, records, onEvent }: { date: string; records: RecordStore; onEvent?: (event: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
+  const markRef = useRef<MossMark>(FRESH)
+  const onEventRef = useRef(onEvent)
+  onEventRef.current = onEvent
+  const [copied, setCopied] = useState(false)
   const [mode, setMode] = useState<Mode>('daily')
   /** 지금 판이 오늘의 판 다시 하기(그날 이미 끝낸 판이 있음 — 기록 안 됨)인가 */
   const [replay, setReplay] = useState(() => isReplay(records, date))
@@ -89,14 +106,19 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
   const seenFxRef = useRef(0)
   const sizeRef = useRef({ css: 0, dpr: 1 })
   // HUD는 상태 복사본으로 다시 그린다(캔버스는 ref로 직접)
-  const [hud, setHud] = useState<Hud>({ score: 0, best: -1, index: 0, next: 0, status: 'play', merges: 0, overReason: null, overStage: null, rec: null })
+  const [hud, setHud] = useState<Hud>({ score: 0, best: -1, index: 0, next: 0, status: 'play', merges: 0, overReason: null, overStage: null, overAt: null, rec: null })
 
   const syncHud = useCallback(() => {
     const g = gameRef.current
     // 끝난 판은 여기서 한 번 기록 정책에 넘긴다(같은 판을 다시 넘겨도 첫 결정 그대로). status가 바뀌는 곳은
     // loop의 advance()와 drop()의 release()뿐이고, 둘 다 같은 콜백 안에서 곧바로 syncHud를 부른다 — 사이에 언마운트·탭 숨김이 끼지 않는다.
     const rec = g.status === 'play' ? null : recordFinish(records, g)
-    const overStage = overBody(g)?.stage ?? null
+    const culprit = overBody(g)
+    const overStage = culprit?.stage ?? null
+    // 계측: 판마다 한 번씩(같은 상태로 다시 불러도 0 — events.ts)
+    const ev = gameEvents(markRef.current, g)
+    markRef.current = ev.mark
+    for (const e of ev.events) onEventRef.current?.(e)
     setHud((h) => {
       const next = queueAt(g, g.index)
       if (
@@ -108,10 +130,12 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
         h.merges === g.merges &&
         h.overReason === g.overReason &&
         h.overStage === overStage &&
+        (h.overAt === null) === (culprit === null) &&
         h.rec === rec
       )
         return h
-      return { score: g.score, best: g.best, index: g.index, next, status: g.status, merges: g.merges, overReason: g.overReason, overStage, rec }
+      const overAt = culprit ? { x: culprit.x, y: culprit.y, r: culprit.r } : null
+      return { score: g.score, best: g.best, index: g.index, next, status: g.status, merges: g.merges, overReason: g.overReason, overStage, overAt, rec }
     })
   }, [records])
 
@@ -214,6 +238,29 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
     }
   }, [kick, stop])
 
+  // 판에 포커스가 없을 때(문서 본문) Space = 놓기 — howToPlay 'Space drops'인데 페이지가 648px 스크롤되던 것(#726 리뷰 ② 사소).
+  // 판 가운데가 화면 안일 때만(글을 읽으려고 내렸으면 Space는 페이지 스크롤 그대로). 입력·버튼·링크에 포커스가 있으면 그쪽 몫(target이 본문이 아니면 손대지 않음).
+  // 놓은 뒤 판에 포커스를 줘 화살표 조준·Space가 판의 onKeyDown으로 이어진다.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.defaultPrevented || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.target !== document.body && e.target !== document.documentElement) return
+      const c = canvasRef.current
+      if (!c || gameRef.current.status !== 'play') return
+      const r = c.getBoundingClientRect()
+      const cy = r.top + r.height / 2
+      if (cy < 0 || cy > window.innerHeight) return
+      e.preventDefault()
+      c.focus({ preventScroll: true })
+      if (!e.repeat && release(gameRef.current, aimRef.current)) {
+        syncHud()
+        kick()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [kick, syncHud])
+
   const restart = useCallback(
     (m: Mode) => {
       stop()
@@ -222,6 +269,8 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
       accRef.current = 0
       fxRef.current = []
       seenFxRef.current = 0
+      markRef.current = FRESH
+      setCopied(false)
       setMode(m)
       setReplay(m === 'daily' && isReplay(records, date))
       syncHud()
@@ -286,22 +335,55 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
   const over = hud.status !== 'play'
   // 오늘의 판 기록 한 줄(연습은 없음): 첫 끝 = 그날 기록, 그 뒤 = 다시 하기(기록 안 됨)
   const rec = hud.rec
+  // 오늘의 판 첫 판(아직 기록 없음) 동안 '첫 끝만 기록' 한 줄(#726 리뷰 ② 3 — 끝난 뒤 시트에서야 알던 것). 끝나면 시트의 기록 줄이, 다시 하기는 replay 칩이 맡는다.
+  // 판을 밀어내지 않게 폰은 판 아래, ≥1024(lg)는 모드 줄 가운데(판 아래는 1366×768 첫 화면 밖).
+  const ruleLine = mode === 'daily' && !replay && !over ? 'Only your first finished game today counts.' : null
   const recLine =
     rec === null || (!rec.recorded && rec.reason === 'practice')
       ? null
       : rec.recorded
-        ? "Today's score is set — only your first game each day counts."
+        ? "Today's score is set — only your first finished game each day counts."
         : `Replay — not recorded. Today's score: ${rec.record?.score ?? 0}.`
-  // 결과 시트는 판을 덮지 않게 판 아래(넓은 화면 ≥1280은 판 오른쪽 옆)에 둔다 — 화면 밖이면 보이는 데까지만 끌어올린다.
-  // 1366×768에서 판 아래에 두면 시트로 끌어올릴 때 판 위쪽(끝 원인 물체가 자주 있는 곳)이 고정 헤더 밑으로 숨는다.
+  // 다시 하기 판(그날 기록 아님)의 공유 줄·Copy에는 (replay)를 붙인다 — 기록 판과 같은 꼴로 공유되지 않게(#726 리뷰 ② 1)
+  const shareOpts = { replay: rec !== null && !rec.recorded && rec.reason === 'replay' }
+  // 결과 시트는 판을 덮지 않게 판 아래(≥1024는 판 오른쪽 옆 — 리뷰 #685 ④)에 둔다. 화면 밖이면 시트가 보이게 내리되,
+  // 판 위 끝(고리 위쪽 = 끝 원인 물체가 자주 있는 곳)이 sticky 헤더 밑으로 들어가기 전까지만 내린다. 헤더 몫은 html scroll-padding-top
+  // (globals.css: 56px 헤더 → 4rem, lg 64px → 5rem)을 그대로 읽는다. 시트 아래쪽이 첫 화면 밖에 남으면 사람이 내려서 본다.
   const sheetRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (over) sheetRef.current?.scrollIntoView?.({ block: 'nearest' })
+    if (!over) return
+    const sheet = sheetRef.current
+    const board = boardRef.current
+    if (!sheet || !board || typeof window.scrollBy !== 'function') return
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const s = sheet.getBoundingClientRect()
+    const b = board.getBoundingClientRect()
+    // 판 위 끝이 이미 헤더 밑이면 그만큼만 올린다(시트가 다 보여도 더 올리지 않음 — 판 아래 고리가 밀려나지 않게).
+    const dy = b.top < pad ? b.top - pad : Math.min(Math.max(0, s.bottom + 8 - window.innerHeight), b.top - pad)
+    if (dy !== 0) window.scrollBy({ top: dy, behavior: 'instant' })
   }, [over])
+  const copy = () => {
+    const text = `${shareLine(gameRef.current, shareOpts)}\n${SHARE_URL}`
+    void navigator.clipboard?.writeText(text).then(
+      () => {
+        setCopied(true)
+        const r = shareEvents(markRef.current)
+        markRef.current = r.mark
+        for (const e of r.events) onEventRef.current?.(e)
+      },
+      () => setCopied(false),
+    )
+  }
+  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지거나 같은 탭으로 오늘의 판을 다시 시작하지 않게
+  // (Today→Practice→Today 왕복·새로 고침으로 다시 하기는 남는다 — 이어 하기 #710).
+  // 다른 탭으로 전환·끝난 뒤의 탭·결과 시트 버튼은 그대로 새 판.
   const tab = (m: Mode, label: string) => (
     <button
       type="button"
-      onClick={() => restart(m)}
+      onClick={() => {
+        if (m === mode && gameRef.current.status === 'play') return
+        restart(m)
+      }}
       aria-pressed={mode === m}
       className={`min-h-11 rounded-full border-2 border-[var(--garden-ink)] px-4 text-sm font-extrabold text-[var(--garden-ink)] ${mode === m ? 'bg-[var(--garden-cream-shade)]' : 'bg-[var(--garden-paper)]'}`}
     >
@@ -323,10 +405,15 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
           {tab('daily', 'Today')}
           {tab('practice', 'Practice')}
         </div>
+        {ruleLine !== null && (
+          <p data-moss-rule className="hidden flex-1 px-1 text-center text-[11px] font-bold leading-tight text-[var(--garden-ink-soft)] lg:block">
+            {ruleLine}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <div className="text-right leading-none">
             <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--garden-ink-soft)]">Score</div>
-            <div className="text-[28px] font-black text-[var(--garden-coral)]" aria-live="polite">
+            <div className="text-[28px] font-black text-[var(--garden-coral-text)]" aria-live="polite">
               {hud.score}
             </div>
           </div>
@@ -337,7 +424,9 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
         </div>
       </div>
 
-      <div className="relative w-full" style={{ maxWidth: 'min(560px, calc(100svh - 210px))' }}>
+      {/* 판 폭 상한 = 화면 높이 − 판 위 몫(공개 페이지: sticky 헤더·내비 줄·제목·목표 띠·정원 액자 여백·모드 줄 ≈ 290px) — 1024·1366×768 첫 화면에 판 전체(e2e).
+          낮은 화면(폰 가로 등)에서 판이 사라지지 않게 하한 280px(좁은 폭은 w-full이 먼저 줄인다). */}
+      <div ref={boardRef} className="relative w-full" style={{ maxWidth: 'max(280px, min(560px, calc(100svh - 300px)))' }}>
         <canvas
           ref={canvasRef}
           role="application"
@@ -357,14 +446,36 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
             {left} left{replay ? ' · replay, not recorded' : ''}
           </div>
         )}
+        {over && hud.overAt !== null && (
+          // 끝 원인 물체 자리(캔버스 강조와 같은 원의 바깥 상자). 보조 기술은 시트의 원인 한 줄을 읽는다 — 이 상자는 자리만.
+          <div
+            aria-hidden
+            data-moss-culprit
+            className="pointer-events-none absolute"
+            style={{
+              left: `${50 + ((hud.overAt.x - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
+              top: `${50 + ((hud.overAt.y - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
+              width: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
+              height: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
+            }}
+          />
+        )}
       </div>
+
+      {ruleLine !== null && (
+        <p data-moss-rule className="text-center text-xs font-bold text-[var(--garden-ink-soft)] lg:hidden">
+          {ruleLine}
+        </p>
+      )}
 
       {over && (
         <div
           ref={sheetRef}
-          className="w-full max-w-[340px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center xl:absolute xl:left-[calc(100%+20px)] xl:top-14 xl:w-[300px]"
+          // ≥1024: 판 오른쪽 옆. 폭 = min(300px, 판 컨테이너 오른쪽 끝 ~ 화면 오른쪽 끝 − 여백) — 1024에서 208px, 1279에서 300px.
+          className="w-full max-w-[340px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center lg:absolute lg:left-[calc(100%_+_12px)] lg:top-14 lg:w-[min(300px,calc((100vw_-_100%)/2_-_24px))] lg:max-w-none"
           role="region"
           aria-label="Result"
+          data-moss-sheet
         >
           <div className="text-sm font-extrabold">{hud.status === 'done' ? 'All placed — the isle is full of life!' : hud.overReason === 'full' ? 'The isle is full!' : 'Over the ring!'}</div>
           {hud.overStage !== null && (
@@ -372,7 +483,7 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
               The marked {STAGE_NAMES[hud.overStage] ?? 'piece'} came to rest past the dashed ring.
             </p>
           )}
-          <div className="text-[36px] font-black leading-tight text-[var(--garden-coral)]">{hud.score}</div>
+          <div className="text-[36px] font-black leading-tight text-[var(--garden-coral-text)]">{hud.score}</div>
           <div className="mb-2 flex items-center justify-center gap-2 text-sm font-bold">
             {hud.best >= 0 && hud.best < STAGE_NAMES.length ? (
               <>
@@ -389,8 +500,18 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
               {recLine}
             </p>
           )}
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--garden-paper)] px-2 py-1 text-sm font-extrabold">
+            <span data-moss-share>{shareLine(gameRef.current, shareOpts)}</span>
+            <button
+              type="button"
+              onClick={copy}
+              className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-sm font-extrabold"
+            >
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
           {/* 오늘의 판의 '다시 하기'는 연습으로 보낸다(같은 판 다시 하기는 보조 버튼 · 기록 안 됨) */}
-          <div className="flex justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={() => restart('practice')}
@@ -408,6 +529,14 @@ export function MossIsle({ date, records }: { date: string; records: RecordStore
               </button>
             )}
           </div>
+          <nav aria-label="Next game" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-[var(--garden-ink-soft)]">
+            <span>Next:</span>
+            {NEXT_GAMES.map((n) => (
+              <a key={n.href} href={n.href} className="inline-flex min-h-11 items-center px-1 font-extrabold text-[var(--garden-coral-text)] underline underline-offset-2">
+                {n.name}
+              </a>
+            ))}
+          </nav>
         </div>
       )}
 

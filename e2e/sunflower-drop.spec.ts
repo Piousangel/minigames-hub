@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { gameMeta } from '../src/lib/games/gameMeta'
+import { latestSlug, newSlugs } from '../src/lib/newGames'
 
 // Sunflower Drop 공개 경로(/sunflower-drop, #655 — #421 시제품의 공개판, 12-14 공개). '그럴듯하지만 틀린 결과'를 떨어뜨리는 검사:
 // ① 게시 링크 첫 화면이 바로 판이 아님(판·당김 띠가 첫 화면 밖) ② 끈 입력이 엔진 점프로 안 바뀜(80°·12 → 1번에 핌)
@@ -185,22 +187,28 @@ test.describe('sunflower-drop', () => {
   }
 
   // 시계는 addedDate가 아니라 실제 공개일 기준(리뷰 #665 ① — addedDate 자리표시 12-17이면 공개 당일 NEW가 안 붙는데 addedDate에 맞춘 시계는 못 잡았다).
-  // New 칸은 #549 꽃담 덮어쓰기(~12-16 KST)가 끝난 12-17 00:00 KST에 본다 — 12-14엔 #649 머지 전까지 꽃담, 뒤엔 sunflower-drop이라 두 경우 모두 참인 시점.
-  test('sunflower-drop 홈 New 칸: 공개 당일(12-14 09:00 KST) 카드에 NEW 뱃지, 덮어쓰기 끝(12-17 00:00 KST) New 칸 = Sunflower Drop, 오늘 카드와 같은 게임이 아니다(390)', async ({ page }) => {
+  // #680: New 칸 slug는 latestSlug(gameMeta) 파생값으로 본다 — latestSlug는 시각을 보지 않아(addedDate 최대) 12-19 신작(Moss Isle)이 들어오면
+  // 'New 칸 = sunflower-drop' 고정 단언이 깨진다. 대신 Sunflower Drop은 NEW 목록(newSlugs)·카드 NEW 뱃지에 남는지로 본다. 홈 NEW 2칸 UI는 범위 밖.
+  // 둘째 시계 = 덮어쓰기 끝(12-17 00:00 KST)과 New 칸 게임 공개일(addedDate 00:00 UTC) 중 늦은 쪽 — 공개 전 시각의 가짜 상황을 피한다.
+  test('sunflower-drop 홈 New 칸: 공개 당일(12-14 09:00 KST) 카드에 NEW 뱃지, 덮어쓰기 끝 뒤 New 칸 = latestSlug·Sunflower Drop은 NEW 목록에 남음, 오늘 카드와 같은 게임이 아니다(390)', async ({ page }) => {
     await page.route('**/api/**', (r) => r.abort())
     await page.setViewportSize({ width: 390, height: 844 })
     await page.clock.setFixedTime(new Date('2026-12-14T09:00:00+09:00'))
     await page.goto('/?ref=qa')
     // 게임 목록 씨앗 카드(SeedCard: 링크 옆 NewBadge) — 자리표시 12-17이면 12-14엔 뱃지가 없다
     await expect(page.locator('div:has(> a[href="/sunflower-drop"]) [data-testid="new-badge"]')).toHaveText('New')
-    await page.clock.setFixedTime(new Date('2026-12-17T00:00:00+09:00'))
+    const latest = latestSlug(gameMeta)!
+    const at = new Date(Math.max(Date.parse('2026-12-17T00:00:00+09:00'), Date.parse(`${gameMeta[latest]!.addedDate!}T00:00:00Z`)))
+    expect(newSlugs(at.getTime()), 'sunflower-drop ∈ newSlugs').toContain('sunflower-drop')
+    await page.clock.setFixedTime(at)
     await page.goto('/?ref=qa')
+    await expect(page.locator('div:has(> a[href="/sunflower-drop"]) [data-testid="new-badge"]')).toHaveText('New')
     const link = page.getByTestId('hero-new')
-    await expect(link).toHaveAttribute('data-slug', 'sunflower-drop')
-    await expect(link).toHaveAttribute('href', '/sunflower-drop?ref=hero-new')
+    await expect(link).toHaveAttribute('data-slug', latest)
+    await expect(link).toHaveAttribute('href', `/${latest}?ref=hero-new`)
     await expect(page.getByTestId('hero-new-label')).toHaveText('New')
     const box = (await link.boundingBox())!
     expect(box.y + box.height).toBeLessThanOrEqual(844)
-    expect(await page.getByTestId('today-play').getAttribute('href')).not.toContain('sunflower-drop')
+    expect(await page.getByTestId('today-play').getAttribute('href')).not.toContain(latest)
   })
 })

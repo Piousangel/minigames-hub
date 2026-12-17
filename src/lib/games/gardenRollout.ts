@@ -161,6 +161,8 @@ export const GARDEN_BATCHES = {
   i: ['sprout-sums'],
   // #655(D-1212-03, 공개 전 draft): Sunflower Drop — 크림 종이 셸(종이 판) 안에 노을 하늘 SVG 판. 판 밖 띠·버튼은 garden 토큰.
   j: ['sunflower-drop'],
+  // #680(D-1214-01): Moss Isle — 크림 종이 셸(종이 판) 안에 새벽 그라디언트 캔버스 판(글자 0 — fillText 없음). 판 밖 띠·버튼은 garden 토큰.
+  k: ['moss-isle'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
@@ -169,7 +171,7 @@ export const GARDEN_BATCHES = {
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
 // 12-02(#360): Unblock도 처음부터 garden 토큰(ink·크림·정원 조각)으로 그린 판이라 종이 판으로(#289 규칙).
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums', 'sunflower-drop'])
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums', 'sunflower-drop', 'moss-isle'])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [
@@ -183,6 +185,7 @@ export const GARDEN_CANVAS = [
   'ripple',
   'latch',
   'backspace',
+  'moss-isle', // #680: 판 그림만 캔버스(components/mossisle/MossIsle.tsx·draw.ts), 캔버스 안 글자 0
 ] as const
 
 export type GardenBatch = keyof typeof GARDEN_BATCHES

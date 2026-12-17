@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DAILY_EPOCH, DAILY_EVENTS, DAILY_SLUG } from '../src/lib/games/tetris/daily'
 import { DROP_RETRY, DROP_SLUG, DROP_START } from '../src/lib/games/sunflowerdrop/events'
+import { MOSS_EVENTS, MOSS_SLUG, MOSS_START } from '../src/lib/games/mossisle/events'
 import {
   SELF_HOSTS,
   byDay,
@@ -25,6 +26,7 @@ import {
   postTimes,
   turfModes,
   WATCH_SLUGS,
+  END_EVENTS,
   withWatched,
   DWELL_MIN,
   EXTERNAL_ROW_FILTER,
@@ -379,9 +381,9 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'moss-isle', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
-    expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t[4]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
   })
 
@@ -551,7 +553,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop', 'moss-isle'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -728,6 +730,41 @@ describe('#655 감시 퍼널 Sunflower Drop — sunflower_start → win·lose, �
     expect(game).toContain('sendHit(DROP_SLUG, e)')
     expect(game).toContain('shotEvents(')
     expect(game).toContain('resetEvents(')
+  })
+})
+
+// #680(D-1214-01): Moss Isle — 계측과 공개를 같은 배포로. publicAt은 12-19 공개 머지 뒤 deploy 성공 시각(지금 null).
+// 오답 검사: 공개 전(publicAt null)에 들어온 moss_start가 퍼널에 세어지면 실패 — 내부 확인이 공개 지표를 부풀린다.
+describe('#680 감시 퍼널 Moss Isle — moss_start → finish, 첫 합치기·결과 시트·공유 열 (D-1214-01)', () => {
+  const W = WATCH_SLUGS.find((w) => w.slug === MOSS_SLUG)
+  it('항목: slug·start·열이 게임 코드 상수와 같고, end는 기본 END_EVENTS(finish 포함), publicAt은 공개 전 null', () => {
+    expect(W).toBeDefined()
+    expect(W.start).toBe(MOSS_START)
+    expect(W.cols).toEqual([...MOSS_EVENTS])
+    expect(W.end).toBeUndefined()
+    expect(END_EVENTS).toContain('finish')
+    expect(W.publicAt).toBeNull()
+    expect(W.measureFrom).toBe('#680 공개 배포')
+    for (const e of W.cols) expect(e.length).toBeLessThanOrEqual(20) // AE blob 20자
+  })
+
+  it('publicAt 미기입이면 블록은 측정 없음 1줄이고, 들어온 행은 전부 퍼널 밖(vid 원값 출력 0)', () => {
+    const M = (minute, event, vid) => ({ minute, slug: MOSS_SLUG, event, vid, n: 1 })
+    const rows = [M('2026-12-18 03:00:00', MOSS_START, 'v-qa'), M('2026-12-18 03:00:02', 'moss_first_merge', 'v-qa'), M('2026-12-18 03:02:00', 'finish', 'v-qa')]
+    const asOf = Date.parse('2026-12-18T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === MOSS_SLUG)
+    expect(f.beforePublic).toEqual({ vids: 1, events: 3 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**moss-isle** — 측정 없음(계측 미배포 — publicAt 미기입, #680 공개 배포 전)')
+    expect(md).not.toMatch(/v-qa/)
+  })
+
+  it('이벤트 이름 근거: 공개 감싸개가 MOSS_SLUG로 sendHit하고, 게임 화면이 events.ts gameEvents·shareEvents를 쓴다', () => {
+    const wrap = readFileSync(new URL('../src/components/mossisle/MossIsleGame.tsx', import.meta.url), 'utf8')
+    expect(wrap).toContain('sendHit(MOSS_SLUG, e)')
+    const game = readFileSync(new URL('../src/components/mossisle/MossIsle.tsx', import.meta.url), 'utf8')
+    expect(game).toContain('gameEvents(')
+    expect(game).toContain('shareEvents(')
   })
 })
 

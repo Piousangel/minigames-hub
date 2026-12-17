@@ -75,6 +75,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'garden-turf': 'local',
   'sprout-sums': 'local',
   'sunflower-drop': 'local', // 저장 키 0(#655) — best:<slug>를 쓰지 않는다
+  'moss-isle': 'local', // #680 best:moss-isle = 최근 오늘의 판 기록 JSON {date,score,best,status} — 같은 날 두 기기의 '첫 끝'을 고를 수 없어 로컬 유지
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */
