@@ -23,15 +23,17 @@ export const PLOP_BUTTONS = 'ml-auto flex shrink-0 items-center gap-1.5 @max-[40
 /** @container/plop: HUD가 판 폭(높이에 맞춰 줄어드는 판)에 따라 글자·시간대 표시를 고른다 */
 export const PLOP_BOARD =
   '@container/plop relative z-[41] select-none overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#ff9d7a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] [-webkit-touch-callout:none] [-webkit-user-select:none]'
-export const PLOP_HUD = 'pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 rounded-2xl px-3 py-1'
+export const PLOP_HUD = 'pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 rounded-2xl px-3 @max-[300px]/plop:px-2 py-1'
 export const PLOP_HUD_STYLE: CSSProperties = { background: 'linear-gradient(#fff3dc, #f3d9aa)', border: '3px solid #5b3a1e', boxShadow: '0 3px 0 #3a2410, inset 0 0 0 2px #fbeccc', color: '#5b3a1e' }
 /**
- * HUD 작은 글자(예전 12px → 14px). 판이 아주 좁으면(240px 미만 — 320×568처럼 높이가 판을 줄일 때) 예전 12px.
- * 착지 수 묶음은 줄바꿈하지 않고, 시간대 이름은 판이 300px 미만이면 숨긴다(하늘 색이 같은 정보 — 예전엔 좁은 판에서 '12'가 아랫줄로 밀렸다).
+ * HUD 작은 글자(예전 12px → 판 폭 300px 이상이면 14px). 높이가 판을 줄이는 폰(375×667 판 281px·360×640 판 270px)에선
+ * 14px로는 착지 수·배수·시간대가 한 줄에 안 들어가 예전 12px 그대로 셋 다 보인다.
+ * 착지 수 묶음은 줄바꿈하지 않는다(예전엔 판 300px 미만에서 '12'가 아랫줄로 밀렸다). 그 폭에선 HUD 안쪽 여백·시간대 최소 폭을 줄여 셋이 들어가게 하고,
+ * 판 240px 미만(320×568)에선 시간대 이름을 숨긴다(하늘 색이 같은 정보).
  */
-export const PLOP_HUD_SMALL = 'text-sm @max-[240px]/plop:text-xs font-bold uppercase tracking-wide text-[#6b4a28]'
+export const PLOP_HUD_SMALL = 'text-xs @min-[300px]/plop:text-sm font-bold uppercase tracking-wide text-[#6b4a28]'
 export const PLOP_HUD_COUNT = 'flex min-w-16 shrink-0 items-baseline gap-1 whitespace-nowrap text-lg font-bold tabular-nums'
-export const PLOP_HUD_TINT = `min-w-16 text-right ${PLOP_HUD_SMALL} @max-[300px]/plop:hidden`
+export const PLOP_HUD_TINT = `min-w-16 @max-[300px]/plop:min-w-0 text-right ${PLOP_HUD_SMALL} @max-[240px]/plop:hidden`
 /** 첫 화면 안내 알약 자리(실제 화면의 'Hold, then let go'와 같은 곳) */
 export const PLOP_HINT_POS: CSSProperties = { left: 'max(64px, 18%)', top: `${((SURF_Y - 188) / VH) * 100}%` }
 
