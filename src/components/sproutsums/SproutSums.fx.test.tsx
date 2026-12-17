@@ -8,13 +8,14 @@ import { FINAL_GAP_MS, LOSE_SHEET_MS, WIN_SHEET_MS } from './bloomFx'
 import { SproutSums } from './SproutSums'
 
 // 카드 771: 판 위 연출(정답 새싹·판 전체 개화·마르기)·결과 지연·다음 게임 링크·줄인 움직임·소리 순서.
-const { hits, sounds, warm } = vi.hoisted(() => ({ hits: [] as string[], sounds: [] as { name: string; t: number; pitch?: number }[], warm: { calls: 0 } }))
+const { hits, sounds, warm } = vi.hoisted(() => ({ hits: [] as string[], sounds: [] as { name: string; t: number; pitch?: number }[], warm: { calls: 0, args: [] as unknown[] } }))
 vi.mock('@/lib/hit', () => ({ sendHit: (s: string, e: string) => hits.push(`${s}:${e}`), visitorId: () => 'v' }))
 vi.mock('@/lib/sound/useGameSound', () => {
   const play = (name: string, o?: { pitch?: number }) => sounds.push({ name, t: Date.now(), pitch: o?.pitch })
   const toggleMuted = () => {}
-  const warmFn = () => {
+  const warmFn = (o?: unknown) => {
     warm.calls++
+    warm.args.push(o)
   }
   return { useGameSound: () => ({ play, muted: false, toggleMuted, warm: warmFn }) }
 })
@@ -61,6 +62,7 @@ describe('SproutSums 연출(카드 771)', () => {
     hits.length = 0
     sounds.length = 0
     warm.calls = 0
+    warm.args = []
     vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Date'] })
     vi.setSystemTime(new Date(`${DATE}T03:00:00Z`))
     setReduced(false)
@@ -87,11 +89,12 @@ describe('SproutSums 연출(카드 771)', () => {
     expect(focused?.isConnected).toBe(true)
   })
 
-  it('D3: 판이 뜬 뒤 한가할 때 소리 장치를 미리 만든다(첫 화분 탭에서 만들지 않게)', () => {
+  it('D3: 판이 뜬 뒤 한가할 때 소리 장치를 미리 만들어 멈춰 둔다(첫 화분 탭에서 만들지 않게 · resume: false — 링크로 들어와도 첫 누름 전 오디오 0)', () => {
     mount()
     expect(warm.calls).toBe(0)
     advance(1300)
     expect(warm.calls).toBe(1)
+    expect(warm.args).toEqual([{ resume: false }])
   })
 
   it('정답 순간: 판 위 연출(새싹 튀기·물방울·떠오르는 꽃)이 뜨고, 저장 기록은 연출과 무관하다', () => {

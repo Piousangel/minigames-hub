@@ -6,6 +6,7 @@ import { applyMove, move, newGame, type Direction, type GameState } from '@/lib/
 import type { Theme2048 } from '@/lib/games/g2048/themes'
 import { LADDER, collectionOf, friendMeet, shouldAnnounce, storyOf, type FriendMeet } from '@/lib/games/g2048/friends'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
@@ -537,13 +538,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   }, [phaseKey, reducedRef])
 
   // 카드 778 D4: 첫 효과음이 AudioContext를 만들며 첫 스와이프 프레임을 ~75ms 멈췄다(CPU 4배). 판이 뜬 뒤 한가할 때 미리 만든다.
+  // 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
   const hasBoard = state !== null
-  useEffect(() => {
-    if (!hasBoard) return
-    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
-    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
-    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
-  }, [hasBoard, warm])
+  useIdleWarm(warm, !muted && hasBoard)
 
   // 카드 778 손맛: 64 이상 합치기는 더 큰 튐·입자, 이번 판 첫 128+ 단계는 이름·종소리·진동. performMove 안에서 ref로 부른다.
   const mergeFx = useCallback(

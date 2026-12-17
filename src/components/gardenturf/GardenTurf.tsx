@@ -35,6 +35,7 @@ import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/d
 import { TURF_SLUG } from '@/lib/games/gardenturf/events'
 import { tagShareUrl } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useTurfEvents } from './useTurfEvents'
@@ -70,8 +71,10 @@ export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
   const [mode, setMode] = useState<Mode | null>(null)
   const [game, setGame] = useState(0)
   // 소리(카드 770): 공용 useGameSound(음소거 minigames:muted 공용 — 새 저장 키 0). 판(Play)이 바뀌어도 소리 장치는 하나.
-  // 소리 장치는 모드 버튼을 누를 때 미리 만든다(warm — 소리 없음, 음소거면 안 만듦). 첫 효과음 프레임에서 만들면 CPU 4배에서 ~75ms 멈춘다(카드 767).
+  // 소리 장치는 모드 고르기 화면의 쉬는 틈에 미리 만들어 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게),
+  // 모드 버튼을 누를 때 warm()이 깨운다(소리 없음, 음소거면 안 만듦). 효과음·버튼 프레임에서 만들면 CPU 4배에서 ~75ms 멈춘다(카드 767).
   const sound = useGameSound()
+  useIdleWarm(sound.warm, !sound.muted)
   return (
     <div className="mx-auto w-full max-w-[440px] text-garden-ink lg:max-w-[736px]" data-testid="garden-turf">
       {mode === null ? (
