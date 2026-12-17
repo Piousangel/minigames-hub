@@ -213,10 +213,12 @@ test.describe('fence-garden 공개 페이지', () => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(String(e)))
       await page.setViewportSize(vp)
-      await page.goto('/fence-garden')
+      // v1 키는 게임이 없는 같은 출처 주소에서 심는다. 게임 페이지에서 심고 새로고침하면, 첫 마운트가 v2(:sets)를 먼저 쓴 경우 이관이 돌지 않아 안내가 안 뜬다(CI에서 흔들림).
+      await page.goto('/robots.txt')
       const v1Raw = JSON.stringify({ v: 1, cur: 1, best: [3, null, null, null, null, null, null, null, null, null, null, null] })
       await page.evaluate((raw) => localStorage.setItem('best:fence-garden:set', raw), v1Raw)
-      await page.reload()
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:sets'))).toBeNull()
+      await page.goto('/fence-garden')
       await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       const note = page.getByTestId('fg-goal')
