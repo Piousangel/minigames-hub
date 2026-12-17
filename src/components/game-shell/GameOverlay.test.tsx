@@ -189,6 +189,25 @@ describe('GameOverlay — 짧은 판에서 상자가 판 밖으로 넘치지 않
       restore()
     }
   })
+
+  // 카드 778 opt-in keepSeat: 2048 390에서 상자(≈413)가 정사각 판(352)보다 커도 판을 늘리지 않는다 — 상자는 판 아래로 넘친다
+  it('keepSeat: 상자(413) > 덮개(352)여도 부모 최소 높이를 건드리지 않는다(기본값은 위처럼 늘린다)', () => {
+    const restore = layout(413, 352)
+    const seat = (keep: boolean) => (
+      <div data-testid="seat" style={{ minHeight: '10px' }}>
+        <GameOverlay show variant="lose" title="Game over" testId="game-over" keepSeat={keep} />
+      </div>
+    )
+    try {
+      const a = render(seat(true))
+      expect(screen.getByTestId('seat').style.minHeight).toBe('10px')
+      a.unmount()
+      render(seat(false))
+      expect(screen.getByTestId('seat').style.minHeight).toBe('437px')
+    } finally {
+      restore()
+    }
+  })
 })
 
 describe('GameOverlay — quietNext (#364)', () => {

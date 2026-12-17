@@ -40,6 +40,7 @@ export function GameOverlay({
   quietNext = false,
   noBoard = false,
   peek,
+  keepSeat = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -64,6 +65,10 @@ export function GameOverlay({
    * (판 아래로 넘칠 수 있다). 덮개는 밝은 크림 35%·흐림 없음. Unblock 카드 769: 밤색 덮개가 크림·초록 판을 통째로 가려
    * 톤이 끊겼고, 푼 길(출구 줄)이 안 보였다. 기본(없음) = 기존 동작 그대로. */
   peek?: string
+  /** opt-in: 상자가 덮개보다 커도 덮개 자리(판)의 최소 높이를 늘리지 않는다 — 판 크기·위치가 결과 전후로 같고, 상자는 판 아래로 넘친다.
+   * 2048 카드 778: 390에서 결과 상자(≈390px)가 정사각 판(358px)보다 커서 판이 358×413으로 늘어 나무 판이 깨지고 아래 칩·Play next가 밀렸다.
+   * 기본 false = 기존 동작 그대로(짧은 판 게임은 판이 늘어난다, R7f). */
+  keepSeat?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -88,7 +93,7 @@ export function GameOverlay({
     const root = rootRef.current
     const seat = root?.offsetParent
     const panel = root?.querySelector<HTMLElement>('[data-overlay-panel]')
-    if (!show || !root || !(seat instanceof HTMLElement) || !panel) return
+    if (!show || keepSeat || !root || !(seat instanceof HTMLElement) || !panel) return
     // 같은 자리에 덮개가 둘 이상 동시에 떠도 원래 값을 한 번만 기억하고, 마지막 덮개가 닫힐 때 되돌린다
     const entry = seats.get(seat) ?? { prev: seat.style.minHeight, open: 0 }
     entry.open++
@@ -108,7 +113,7 @@ export function GameOverlay({
         seats.delete(seat)
       }
     }
-  }, [show])
+  }, [show, keepSeat])
   // peek: 상자가 화면 아래로 넘치면 넘친 만큼 윗여백을 줄인다(0까지 — 짧은 화면은 예전처럼 판 위쪽부터 덮는다).
   // 375×667 같은 폰에서 Daily Three·다음 게임 링크가 접힌 아래로 가지 않게(카드 769). peek 없는 게임은 이 효과가 아무것도 안 한다.
   useLayoutEffect(() => {

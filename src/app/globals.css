@@ -488,6 +488,119 @@ body {
   color: #2f6b4f;
 }
 
+/* 2048 끝 장면·손맛(카드 778, 시각·음은 components/games/g2048Feel.ts). classic·Animals 같이.
+   막힘: 타일 층이 한 번 흔들리고(0~380ms) 판이 흐려진다(260ms부터) — 가장 큰 타일만 해바라기 테두리로 밝게, 판 윗변에 'No moves left'.
+   움직임 줄이기면 흔들림·맥박·튐·입자·떠오름은 없고 흐린 판·테두리·이름표는 바로 최종 모습(맨 아래 reduced 블록). */
+@keyframes g2048-shake {
+  0% { transform: translateX(0); }
+  14% { transform: translateX(-6px); }
+  30% { transform: translateX(5px); }
+  46% { transform: translateX(-4px); }
+  62% { transform: translateX(3px); }
+  80% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+.g2048-shake {
+  animation: g2048-shake 380ms var(--ease-out);
+}
+@keyframes g2048-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* 타일 층(inset 8px) 안에서 -8px — 판 안쪽 면(흙 화단·구멍·타일)을 덮는다. 둥근 모서리 = 판 12px − 테두리 3px */
+.g2048-veil {
+  position: absolute;
+  inset: -8px;
+  z-index: 1;
+  border-radius: 9px;
+  background: rgba(43, 27, 12, 0.5);
+  animation: g2048-fade-in 320ms ease-out 220ms both;
+}
+.g2048-top-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 0.75rem;
+  border: 3px solid #ffd966;
+  box-shadow: 0 0 0 2px #5b3a1e, 0 0 16px 4px rgba(255, 217, 102, 0.7);
+  pointer-events: none;
+}
+@keyframes g2048-top-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.g2048-top-ring-pulse {
+  animation: g2048-fade-in 240ms ease-out 300ms both, g2048-top-pulse 760ms ease-in-out 540ms 2;
+}
+.g2048-no-moves {
+  background: #fff3dc;
+  color: #5b3a1e;
+}
+@keyframes g2048-label-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.g2048-no-moves-in {
+  animation: g2048-label-in 260ms var(--ease-pop) 160ms both;
+}
+/* 합치기 튐: 64 이상은 더 크게(1.3), 이번 판 첫 128+ 단계는 가장 크게(1.42) + 살짝 기울기 */
+@keyframes g2048-pop-big {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  72% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+.g2048-pop-big {
+  animation: g2048-pop-big 260ms var(--ease-out);
+}
+@keyframes g2048-pop-unlock {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.42) rotate(-4deg); }
+  62% { transform: scale(0.94) rotate(2deg); }
+  82% { transform: scale(1.04) rotate(0); }
+  100% { transform: scale(1); }
+}
+.g2048-pop-unlock {
+  animation: g2048-pop-unlock 420ms var(--ease-out);
+}
+/* 작은 꽃잎 입자: 합친 타일 가운데에서 --dx·--dy만큼 날아가며 작아지고 사라진다(transform·opacity만) */
+@keyframes g2048-spark {
+  0% { transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(0.35); opacity: 0; }
+}
+.g2048-spark {
+  position: absolute;
+  border-radius: 60% 0;
+  box-shadow: 0 0 0 1.5px rgba(91, 58, 30, 0.55);
+  animation: g2048-spark 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+/* 새 단계 이름('Bud 128!'): 새 타일 윗변에 얹혀 뜨고(숫자를 가리지 않게) 올라가며 사라진다 */
+.g2048-unlock {
+  transform: translate(-50%, -85%);
+  background: #ffd966;
+  color: #5b3a1e;
+}
+@keyframes g2048-unlock-rise {
+  0% { transform: translate(-50%, -40%) scale(0.6); opacity: 0; }
+  18% { transform: translate(-50%, -85%) scale(1.1); opacity: 1; }
+  30% { transform: translate(-50%, -85%) scale(1); }
+  75% { transform: translate(-50%, -120%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+}
+.g2048-unlock-rise {
+  animation: g2048-unlock-rise 900ms var(--ease-out) both;
+}
+/* 결과 상자 등장: 공용 scale+fade(320ms)는 150ms에 반투명 글자가 타일 숫자 위에 겹쳐 읽혔다 → 2048만 처음 60ms 안에 불투명 */
+@keyframes g2048-panel-in {
+  0% { transform: scale(0.9); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+[data-g2048-result] .anim-overlay-in {
+  animation-name: g2048-panel-in;
+}
+
 /* 테트리스 정원(#339·#358): 판 = 덩굴 두른 나무 화단, 칸 = 흙·풀 결 4종(바둑판 2톤), 블록 = 잉크 테두리 꽃잎 타일 + 큰 손그림 꽃 7종(종류마다 모양이 달라 색만으로 가르지 않음),
    고스트 = 씨앗 자리, 줄 지우기 = 꽃 피움(reduced-motion이면 없음). 색은 여기 한 곳 — SVG는 scratchpad gen-css 결과를 붙인 것. */
 .tetris-bed {
@@ -944,6 +1057,14 @@ body {
   .typing-streak-chip,
   .anim-garden-chain,
   .anim-garden-bloom,
+  .g2048-shake,
+  .g2048-veil,
+  .g2048-top-ring-pulse,
+  .g2048-no-moves-in,
+  .g2048-pop-big,
+  .g2048-pop-unlock,
+  .g2048-spark,
+  .g2048-unlock-rise,
   .anim-char-ok,
   .tetris-settle,
   .tetris-bloom-row,

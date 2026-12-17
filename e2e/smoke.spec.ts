@@ -167,6 +167,9 @@ for (const vp of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
     await play2048ToEnd(page)
     const over = page.getByTestId('game-over')
+    // 카드 778: 결과 창이 떠도 판은 정사각 그대로(전 390: 358→413으로 늘어 아래 칩·Play next가 밀렸다)
+    const ba = (await board.boundingBox())!
+    expect([ba.x, ba.y, ba.width, ba.height]).toEqual([b.x, b.y, b.width, b.height])
     await expect(over.getByTestId('growth-ladder').locator('[data-step]')).toHaveCount(11)
     await expect(over.getByTestId('next-goal')).toHaveText(/^Next goal: \d+$/)
     expect(await page.evaluate(() => localStorage.getItem('best:2048'))).toBe('2400')
@@ -203,6 +206,8 @@ for (const vp of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
     await play2048ToEnd(page)
     await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
+    const ba = (await board.boundingBox())! // 카드 778: 결과 창이 떠도 판 크기·위치 그대로
+    expect([ba.x, ba.y, ba.width, ba.height]).toEqual([b.x, b.y, b.width, b.height])
     await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
     expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('2048')).sort())).toEqual([
