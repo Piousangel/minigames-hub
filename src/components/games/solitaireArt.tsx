@@ -21,22 +21,22 @@ export function isRedSuit(s: Suit): boolean {
 
 /**
  * 판 크기 변수(판 요소 className). 390: 카드 폭 min(2.85rem, (화면폭 − 60px)/7) = 45.6px(320에서 37px — 7열 + 틈 2px 이상),
- * 640+: 5rem(80px). 세로는 폭 × 1.4. 겹친 앞면 간격 --sol-up은 모서리 한 줄(글자 14/17px + 여백)이 다 보이는 높이.
+ * 640+: 4.75rem(76px). 세로는 폭 × 1.4. 겹친 앞면 간격 --sol-up은 모서리 한 줄(글자 14/17px + 여백)이 다 보이는 높이.
  * --sol-row-min: 줄 칸 최소 높이 — 다 비운 판(이긴 뒤)도 결과 상자(390 ≈ 361px, 1366 ≈ 347px)가 판 안에 들어가는 높이.
  * 결과 창이 판을 늘리지 않고(keepSeat) 첫 판부터 탁자 크기가 같아, 판이 결과 전후·수마다 덜 들썩인다.
  */
 export const SOL_VARS =
-  '[--sol-w:min(2.85rem,calc((100vw_-_60px)/7))] sm:[--sol-w:5rem] [--sol-h:calc(var(--sol-w)*1.4)] ' +
+  '[--sol-w:min(2.85rem,calc((100vw_-_60px)/7))] sm:[--sol-w:4.75rem] [--sol-h:calc(var(--sol-w)*1.4)] ' +
   '[--sol-up:21px] sm:[--sol-up:24px] [--sol-down:10px] sm:[--sol-down:11px] ' +
   '[--sol-rank:14px] sm:[--sol-rank:17px] [--sol-r:5px] sm:[--sol-r:7px] [--sol-row-min:240px] sm:[--sol-row-min:190px] ' +
-  '[--sol-col-max:9999px] sm:[--sol-col-max:290px] [--sol-up-min:21px] sm:[--sol-up-min:20px]'
+  '[--sol-col-max:9999px] sm:[--sol-col-max:max(220px,calc(100svh_-_480px))] [--sol-up-min:21px] sm:[--sol-up-min:19px]'
 export const CARD_W = 'w-[var(--sol-w)]'
 export const CARD_H = 'h-[var(--sol-h)]'
 
 /**
- * 한 줄(열)의 앞면 간격. 640+에서 긴 줄은 줄 높이가 --sol-col-max(290px) 안에 들도록 --sol-up-min(20px — 모서리 순위 한 줄이 늘 다
- * 보이는 높이)까지 좁힌다: 1366×768에서 앞면 10장 줄도 아래 Undo가 첫 화면 안. 390은 세로 여유가 있어 좁히지 않는다.
- * upAbove = 맨 아래 카드 위의 앞면 장수, downs = 뒷면 장수.
+ * 한 줄(열)의 앞면 간격. 640+에서 긴 줄은 줄 높이가 --sol-col-max(화면 높이 − 480px, 1366×768에서 288px) 안에 들도록
+ * --sol-up-min(19px — 모서리 순위·무늬 한 줄이 늘 다 보이는 높이)까지 좁힌다: 1366×768에서 앞면 11장 줄도 아래 Undo가 첫 화면 안.
+ * 390은 세로 여유가 있어 좁히지 않는다. upAbove = 맨 아래 카드 위의 앞면 장수, downs = 뒷면 장수.
  */
 export const upGap = (upAbove: number, downs: number): string =>
   upAbove === 0
@@ -169,9 +169,9 @@ export function CardFace({ card, dim }: { card: Card; dim?: boolean }) {
       style={{ ...FACE_STYLE, background: dim ? FACE_PICKED : FACE_BG, color }}
       data-face=""
     >
-      <span className="absolute left-[0.16em] top-[0.14em] flex items-center gap-[0.06em] text-[length:var(--sol-rank)] font-extrabold tracking-[-0.04em]">
+      <span className="absolute left-[0.16em] top-[0.1em] flex items-center gap-[0.06em] text-[length:var(--sol-rank)] font-extrabold tracking-[-0.04em]">
         {RANK_LABEL(card.rank)}
-        <SuitIcon suit={card.suit} className="h-[0.93em] w-[0.93em] shrink-0" />
+        <SuitIcon suit={card.suit} className="h-[0.88em] w-[0.88em] shrink-0" />
       </span>
       {card.rank >= 11 ? (
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="absolute bottom-[7%] left-1/2 h-[58%] w-[80%] -translate-x-1/2">

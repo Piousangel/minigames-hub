@@ -96,7 +96,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   // 카드 776: 이긴 판의 결과 창은 판 위 장면(마지막 장 착지·킹 뛰기)을 본 뒤에 연다.
   const [resultShown, setResultShown] = useState(false)
   // 카드 776: 자동 마무리 장면 동안 판(줄 칸) 높이를 누른 때 높이로 붙잡는다 — 장마다 판이 줄어 아래 버튼·페이지가 17번 뛰지 않게.
-  // 결과 창이 뜰 때 놓는다(그때 판 크기는 예전과 같다).
+  // 2차: 결과 창이 떠도 붙잡아 두고(판 크기 결과 전후 같음) New deal·Undo에서 놓는다.
   const [holdH, setHoldH] = useState<number | null>(null)
 
   const { play, muted, toggleMuted, warm } = useGameSound()
@@ -209,7 +209,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       }, landAt)
       later(() => {
         fxRef.current?.replaceChildren() // 남은 복제본이 결과 창 위에 남지 않게(끝 이벤트를 못 받은 경우)
-        setHoldH(null)
+        // 카드 776 2차: 붙잡은 판 높이는 결과 창이 떠도 그대로 둔다(결과 전후 판 크기 같음 — 예전엔 여기서 놓아 1366에서 판이 줄며
+        // 아래가 뛰었다). New deal(cancelFx)·Undo에서 놓는다.
         setResultShown(true)
       }, landAt + WIN_HOLD_MS)
       later(() => {
@@ -307,6 +308,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     const target = history[history.length - 1]
     if (target && stateRef.current) stage(stateRef.current, target, SLIDE_MS)
     setResultShown(false)
+    setHoldH(null)
     setHistory((h) => {
       if (h.length === 0) return h
       const prev = h[h.length - 1]
@@ -554,7 +556,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       >
         {/* 이끼 탁자(정원 토큰). 윗줄과 줄 칸이 같은 7칸에 선다: 스톡·버림·빈칸·기초 넷 = 줄 일곱. */}
         <div data-sol-table="" className="rounded-xl p-2 sm:p-3" style={TABLE_STYLE}>
-          <div className="mb-2 flex items-start justify-between sm:mb-3">
+          <div className="mb-2 flex items-start justify-between">
             {/* Stock */}
             <button
               type="button"
@@ -635,7 +637,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 else down++
                 return y
               })
-              const height = `calc(${positions[positions.length - 1] ?? '0px'} + var(--sol-h) + 4px)`
+              const height = `calc(${positions[positions.length - 1] ?? '0px'} + var(--sol-h))`
               return (
                 <div
                   key={col}
