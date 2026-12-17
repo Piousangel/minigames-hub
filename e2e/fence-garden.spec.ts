@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { DAILY_SEEDS } from '../src/lib/games/fencegarden/dailyPool'
-import { cellSides, solveHop } from '../src/lib/games/fencegarden/engine'
+import { applyMove, cellSides, hopGoal, initialState, legalMoves, reachable, solveHop, type HopMove, type HopState } from '../src/lib/games/fencegarden/engine'
 import { R3_OPTS, generateHop } from '../src/lib/games/fencegarden/generator'
+import { cutEdges, gardenPuzzleAt, leakPaths } from '../src/lib/games/fencegarden/garden'
+import { NEW_SET_NOTE } from '../src/lib/games/fencegarden/progress'
 
 // 꽃담 정원 slice-1 비공개 프로토(/tools/fence-garden, noindex) — "그럴듯하지만 틀린 결과"를 떨어뜨리는 검사:
 // 화면은 그려지는데 ① 1번 판을 최소 3수로 실제로 못 풀거나 ② 판 밖으로 끈 울타리가 안 서거나 ③ 취소 제스처가 울타리를 세우거나
@@ -30,14 +32,36 @@ async function drag(page: Page, p: { x: number; y: number }, path: [number, numb
   for (const [dx, dy] of path) await page.mouse.move(p.x + dx, p.y + dy, { steps: 6 })
   await page.mouse.up()
 }
-const RIGHT: [number, number][] = [[60, 0]]
-/** 한 턴: 칸 탭(뛰기) → 맨 아래 줄 칸에서 끌어 울타리. */
-async function turn(page: Page, label: string, hop: number, dragFrom: number, path: [number, number][]) {
-  await tap(page, await cellPt(page, label, hop))
+const SIDE_PATH: [number, number][][] = [[[0, -60]], [[60, 0]], [[0, 60]], [[-60, 0]]]
+/** 한 턴: 칸 탭(뛰기) → 그 칸에서 변 방향으로 끌어 울타리. */
+async function turn(page: Page, label: string, m: HopMove) {
+  await tap(page, await cellPt(page, label, m.to))
   await expect(page.getByTestId('fg-guide').last()).toContainText('Drag toward a side')
-  await drag(page, await cellPt(page, label, dragFrom), path)
+  await drag(page, await cellPt(page, label, m.to), SIDE_PATH[cellSides(5, m.to).indexOf(m.fence)])
 }
 const skip = (page: Page) => page.getByRole('button', { name: 'Skip' }).click()
+
+// 1번 판(#372, 시드 6211 R3): 판 수순을 박지 않고 솔버·엔진에서 읽는다.
+const ONE = gardenPuzzleAt(0)
+const ONE_LINE = solveHop(ONE, 4).line!
+const ONE_REACH = reachable(ONE, initialState(ONE)).length
+/** 턴 한도를 다 쓰고 못 푸는 줄(중간 목표·갇힘 0) 중 끝에서 울타리 1개가 모자라고 덤불이 새는 첫 줄(깊이 우선, 결정적). */
+function shortByOne(): HopMove[] {
+  const p = ONE
+  const go = (st: HopState, left: number): HopMove[] | null => {
+    if (left === 0) return cutEdges(p, st)?.length === 1 && leakPaths(p, st).length > 0 ? [] : null
+    for (const m of legalMoves(p, st)) {
+      const next = applyMove(st, m)
+      if (hopGoal(p, next) || (left > 1 && legalMoves(p, next).length === 0)) continue
+      const rest = go(next, left - 1)
+      if (rest) return [m, ...rest]
+    }
+    return null
+  }
+  return go(initialState(p), p.turns)!
+}
+const ONE_FAIL = shortByOne()
+const ONE_FAIL_END = ONE_FAIL.reduce((st, m) => applyMove(st, m), initialState(ONE))
 
 test.describe('fence-garden', () => {
   for (const vp of [
@@ -65,37 +89,35 @@ test.describe('fence-garden', () => {
     })
   }
 
-  test('1번 판: 하늘색 칸 10개, 최소 해 3수(→10 오른·→15 오른·→20 오른) → 결과 시트 3 turns', async ({ page }) => {
+  test('1번 판: 하늘색 칸 = reachable, 솔버 최소 해 3수 → 결과 시트 3 turns', async ({ page }) => {
+    expect(ONE_LINE).toHaveLength(3)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/tools/fence-garden/')
     await skip(page)
     const board = page.getByRole('img', { name: BOARD })
-    await expect(board.locator('[data-reach]')).toHaveCount(10)
+    await expect(board.locator('[data-reach]')).toHaveCount(ONE_REACH)
     await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 1 of 5 · fewest 3')
-    await turn(page, BOARD, 10, 21, RIGHT) // 맨 아래 줄에서 → 끌기 = 말랑이(10) 오른 변
+    await turn(page, BOARD, ONE_LINE[0])
     await expect(board.locator('[data-fence="mine"]')).toHaveCount(1)
-    await turn(page, BOARD, 15, 22, RIGHT)
-    await turn(page, BOARD, 20, 23, RIGHT)
+    await turn(page, BOARD, ONE_LINE[1])
+    await turn(page, BOARD, ONE_LINE[2])
     await expect(page.getByRole('dialog', { name: 'Result' })).toBeVisible()
     await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden #1 — 3 turns (fewest: 3)')
     await expect(page.getByText('Same as the fewest possible')).toBeVisible()
   })
 
-  test('실패 경로 5수(→11 아래·→15 오른·→21 위·→22 오른·→20 오른) → 실패 시트 One fence short, 결과 아님', async ({ page }) => {
+  test('실패 경로 5수(엔진에서 찾은, 끝에서 울타리 1개 모자란 줄) → 실패 시트 One fence short, 결과 아님', async ({ page }) => {
+    expect(ONE_FAIL).toHaveLength(5)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/tools/fence-garden/')
     await skip(page)
     const board = page.getByRole('img', { name: BOARD })
-    await turn(page, BOARD, 11, 11, [[0, 60]])
-    await turn(page, BOARD, 15, 15, RIGHT)
-    await turn(page, BOARD, 21, 21, [[0, -60]])
-    await turn(page, BOARD, 22, 22, RIGHT)
-    await turn(page, BOARD, 20, 20, RIGHT)
+    for (const m of ONE_FAIL) await turn(page, BOARD, m)
     await expect(page.getByRole('dialog', { name: 'Out of turns' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'One fence short' })).toBeVisible()
     await expect(page.getByRole('dialog', { name: 'Result' })).toHaveCount(0)
     await expect(board.locator('[data-cut]')).toHaveCount(1)
-    await expect(board.locator('[data-leak]')).toHaveCount(2)
+    await expect(board.locator('[data-leak]')).toHaveCount(leakPaths(ONE, ONE_FAIL_END).length) // 1번 판 덤불 1개 → 1
     // Undo 1 → 턴 하나 되돌리면 다시 둘 수 있다
     await page.getByRole('button', { name: '↶ Undo 1' }).click()
     await expect(page.getByTestId('fg-turns').last()).toHaveText('Turn 5 of 5 · fewest 3')
@@ -161,9 +183,7 @@ test.describe('fence-garden 공개 페이지', () => {
       // 게임판 안 광고 0
       await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
 
-      await turn(page, BOARD, 10, 21, RIGHT)
-      await turn(page, BOARD, 15, 22, RIGHT)
-      await turn(page, BOARD, 20, 23, RIGHT)
+      for (const m of ONE_LINE) await turn(page, BOARD, m)
       const sheet = page.getByRole('dialog', { name: 'Result' })
       await expect(sheet).toBeVisible()
       await expect(page.getByTestId('fg-share')).toHaveText('Fence Garden #1 — 3 turns (fewest: 3)')
@@ -177,6 +197,39 @@ test.describe('fence-garden 공개 페이지', () => {
       await page.reload()
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
+      // #372 저장 v2: 기록·지금 판은 :sets에 시드로, v1 키(:set)는 쓰지 않는다
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBeNull()
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:sets')))!)).toMatchObject({ v: 2, cur: 6391, best: { 6211: 3 } })
+      expect(errors).toEqual([])
+    })
+  }
+
+  // #372 이관: 옛 세트 기록(v1 키)이 있는 사람 — 열린 판 수 그대로, '새 정원 12판' 안내가 머리 부제 자리에 첫 화면 안 1회, 새로고침 뒤 0회, v1 키 바이트 그대로.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`${vp.width}×${vp.height}: v1 보유자 → 세트 2번 판 · '새 정원 12판' 안내 첫 화면 안 1회 · 새로고침 뒤 0 · v1 키 그대로`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden')
+      const v1Raw = JSON.stringify({ v: 1, cur: 1, best: [3, null, null, null, null, null, null, null, null, null, null, null] })
+      await page.evaluate((raw) => localStorage.setItem('best:fence-garden:set', raw), v1Raw)
+      await page.reload()
+      await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
+      const note = page.getByTestId('fg-goal')
+      await expect(note).toHaveText(NEW_SET_NOTE)
+      await expect(note).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('[data-garden-dot="0"]')).toHaveAttribute('data-state', 'open') // 옛 턴을 새 판 기록으로 옮기지 않음
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(v1Raw)
+      expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:fence-garden:sets')))!)).toMatchObject({ v: 2, notice: false })
+      await page.reload()
+      await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
+      await expect(page.getByTestId('fg-goal')).not.toHaveText(NEW_SET_NOTE)
+      await expect(page.getByText(NEW_SET_NOTE)).toHaveCount(0)
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(v1Raw)
       expect(errors).toEqual([])
     })
   }

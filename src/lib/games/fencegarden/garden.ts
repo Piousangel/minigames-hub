@@ -1,15 +1,15 @@
 /**
  * 꽃담 정원 slice-1(#281) — 화면이 쓰는 순수 함수. DOM·시계·Math.random 없음.
- *  - 1번 판(시드 141): 판은 생성기에서, 최소 턴은 미리 계산해 싣는다(렌더 중 동기 솔버 금지).
+ *  - 12판(#372): 판은 생성기(R3_OPTS)에서, 최소 턴은 미리 계산해 싣는다(렌더 중 동기 솔버 금지).
  *  - 입력 판정(스펙 13장 G3-3 '입력 경계 확정'): 한 번 누름 = 한 동작.
  *  - 실패 숫자: 목표까지 더 필요한 울타리 = 말랑이 영역 최소 절단(뛰기 제약 무시).
  *  - 결과 한 줄: `Fence Garden #1 — 3 turns (fewest: 3)` (별·이모지 없음, 스펙 13장).
  */
 import { cellSides, edgeCount, edgeCells, hopGoal, regions, type Cell, type EdgeId, type HopPuzzle, type HopState } from './engine'
-import { FENCE_SET_SEEDS, generateHop } from './generator'
+import { FENCE_SET_SEEDS, R3_OPTS, generateHop } from './generator'
 
 // ---------------------------------------------------------------------------
-// 12판 세트(공개 #289) — FENCE_SET_SEEDS 순서. min은 solveHop 결과를 미리 적은 값(렌더 중 솔버 금지).
+// 12판 세트(#372, R3 + 상자 봇 0) — FENCE_SET_SEEDS 순서. min은 solveHop 결과를 미리 적은 값(렌더 중 솔버 금지).
 // gardenSet.test가 12판 모두 솔버 값과 같고 그 턴 수로 실제로 풀림을 지킨다.
 // ---------------------------------------------------------------------------
 
@@ -19,13 +19,13 @@ const SET_MINS = [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4] as const
 
 export const GARDEN_SET: readonly GardenDef[] = FENCE_SET_SEEDS.map((seed, i) => ({ no: i + 1, seed, min: SET_MINS[i] }))
 
-/** 1번 판 = GARDEN_SET[0](시드 141). */
+/** 1번 판 = GARDEN_SET[0](시드 6211). */
 export const GARDEN_ONE = GARDEN_SET[0]
 
-/** i번째(0부터) 판 = gradeHop(generateHop(seed)).puzzle과 같은 판(턴 한도 = 최소 + 2). 생성기는 솔버를 돌리지 않아 빠르다. */
+/** i번째(0부터) 판 = gradeHop(generateHop(seed, R3_OPTS)).puzzle과 같은 판(턴 한도 = 최소 + 2). 생성기는 솔버를 돌리지 않아 빠르다. */
 export function gardenPuzzleAt(i: number): HopPuzzle {
   const g = GARDEN_SET[i]
-  const p = generateHop(g.seed)
+  const p = generateHop(g.seed, R3_OPTS)
   return { ...p, turns: g.min + 2, min: g.min }
 }
 
