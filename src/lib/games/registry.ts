@@ -131,6 +131,7 @@ export type GamePage = GamePageBase &
     | { game: 'garden-turf' }
     | { game: 'sprout-sums' }
     | { game: 'sunflower-drop' }
+    | { game: 'rock-grove' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3382,6 +3383,35 @@ export const gamePages: GamePage[] = [
       { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result, but hitting the tower is not enough on its own. In the second garden, Two Tiles Over, 48 of the 2,093 possible jumps hit the tower; 43 of those would win if the flower could land in any column, but only 13 put it in the glowing pot. That is why your last paths stay on the board when you try again: they show exactly what to change. Our Sunflower Drop guide gives the same counts for all five gardens.' },
       { q: 'How many gardens are there?', a: 'Five, from a one-tile nudge to a heavy clay wall. You can pick any of them from the numbered buttons under the board.' },
       { q: 'Is anything saved?', a: 'No. Sunflower Drop keeps no record in your browser and needs no account. Each visit starts fresh at garden 1.' },
+    ],
+  },
+  {
+    slug: 'rock-grove',
+    game: 'rock-grove',
+    title: 'Rock Grove — Free Daily Tree Placement Logic Puzzle',
+    h1: 'Rock Grove',
+    metaDescription:
+      'Play Rock Grove free online: plant two trees in every row and column of a 6×6 grove, touching only at the corners, and match each rock’s number. One new grove a day, the same for everyone.',
+    shortDescription: 'Plant 2 trees in every row and column, touching only at the corners — each rock counts the trees around it. Fewer checks is better.',
+    howToPlay: [
+      'Rock Grove is a 6×6 logic puzzle seen from above. Plant exactly two trees in every row and every column, twelve trees in all. Trees may not touch side by side or above and below, but touching corner to corner is fine.',
+      'Some squares hold a rock with a number. A rock never holds a tree, and its number is how many trees stand in the eight squares around it, corners included. The rocks and their numbers are the clues, and every grove has exactly one way to place the twelve trees.',
+      'Tap a grass square to plant a tree and tap it again to clear it. The dots beside each row and under each column fill as you plant, trees side by side or one above the other are marked, and a rock’s number changes colour when the trees around it reach it or go past it. With a keyboard, the arrow keys move between squares and Space or Enter plants or clears a tree.',
+      'When every row and column has two trees, none sit side by side or one above the other, and the layout differs from your last check, Check opens. It tells you how many of your trees are in the wrong place, never which ones. Your score is the number of checks you needed, so fewer is better. Today’s grove is the same for everyone each UTC day. Practice gives you a random grove of its own, and each time you finish one the result sheet offers a new one.',
+    ],
+    strategy: [
+      'Start with the crowded rocks. A high number on an edge or beside another rock leaves only a few squares its trees can use, and the rare rock showing 0 clears every square around it.',
+      'Use the two-per-line rule in both directions. Once a row has its two trees, every other square in that row is grass, and a column that has only a short stretch of open squares must fit both of its trees there with a gap between them.',
+      'Let each tree rule out its neighbours. A tree blocks the squares directly beside, above and below it, so the two trees in a row always sit at least one square apart, and a tree next to a rock counts toward that rock’s number.',
+      'Check only when the numbers agree. A check answers with a count, not a map, so make sure every rock number is matched before you press it. A rock’s number turns green when the trees around it match it exactly and red when there are too many.',
+    ],
+    faq: [
+      { q: 'What does Check tell me?', a: 'Only how many of your twelve trees are in the wrong place — it never marks which ones. Every check adds one to your score, and Check stays closed until your trees differ from the layout you just checked, so you never pay for the same guess twice in a row.' },
+      { q: 'Why is the Check button greyed out?', a: 'Check opens only when every row and column has exactly two trees and no two trees touch side by side or above and below. The dots beside the rows and columns and the marked trees show what is still off. Right after a check it also stays closed until your trees differ from the layout you checked.' },
+      { q: 'Is today’s grove the same for everyone?', a: 'Yes. Each UTC day has one grove, the same for every player, and it has exactly one solution. Your score for the day is the number of checks you used to solve it.' },
+      { q: 'Does reloading reset my checks?', a: 'No. The trees you have planted and your check count are saved in this browser, for today’s grove and your practice grove separately, so reloading the page or switching between Today and Practice picks up where you left off. No account is needed.' },
+      { q: 'How much do the rock numbers tell me?', a: 'Everything you need. Across the first year of daily groves, the rock positions alone still leave between 12 and 319 possible layouts, 93 on a typical day. The numbers narrow that to exactly one, so every grove can be solved with a single check.' },
+      { q: 'Can trees touch diagonally?', a: 'Yes. Trees may touch corner to corner. Only neighbours side by side or directly above and below are not allowed.' },
     ],
   },
 ]

@@ -1114,6 +1114,19 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // rock-grove — 3×3 풀밭 격자: 가운데 바위(둥근 돌), 대각으로 떨어진 나무 둘(위아래옆으로 닿지 않음)
+  'rock-grove': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2.5" />
+      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" strokeOpacity={0.45} />
+      <path d="M9.6 14.2c-.4-1.6.6-3.4 2.4-3.8 1.6-.4 3.2.4 3.4 2 .3 1.6-.6 2.6-2.4 2.8-1.6.2-3.1 0-3.4-1z" {...soft} />
+      <circle cx="6" cy="5.4" r="1.9" {...soft} />
+      <path d="M6 7.3v1" />
+      <circle cx="18" cy="17.4" r="1.9" {...soft} />
+      <path d="M18 19.3v1" />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

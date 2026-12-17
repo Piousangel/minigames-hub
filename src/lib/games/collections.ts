@@ -253,6 +253,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       'fence-garden', // #326 정원 오리지널 넷째(12-01 공개)
       'sprout-sums', // #388 정원 오리지널 다섯째(12-05 공개, 데일리)
       'sunflower-drop', // #655 #421 시제품의 공개판(12-14 공개)
+      'rock-grove', // #711 6×6 나무 심기 논리 퍼즐(12-23 공개, 오늘의 판)
       'ricochet',
       'splice',
       'quarry',
