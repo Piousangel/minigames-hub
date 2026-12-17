@@ -187,7 +187,7 @@ describe('공개 글 ↔ 코드 대조 1차분(12-17)', () => {
   it('plop-landing: 게이지 링은 말랑이 둘레, 별 섬 보너스는 엔진 값, 맞춰야 할 게이지는 섬마다 다르다', () => {
     const ui = src('../../components/games/GamePlopLanding.tsx')
     const text = all('plop-landing')
-    codeIs(/const gx = sx\(cur\.cx\)/.test(ui) && /ctx\.arc\(gx, gy, 58/.test(ui), 'plop-landing 게이지 링 위치')
+    codeIs(/const gx = sx\(cur\.cx\)/.test(ui) && /ctx\.arc\(gx, gy, RING_R/.test(ui), 'plop-landing 게이지 링 위치') // 카드 759: 반지름 58 → RING_R(56, plopFeel) — 여전히 말랑이 중심의 링(글과 다시 대조함)
     expect(text).not.toMatch(/ring at the bottom/)
     expect(text).toMatch(/a ring around Mallang fills up/)
     expect(text).toMatch(/landing on a star island/)
