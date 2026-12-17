@@ -37,6 +37,27 @@ const EXT = [
   { hour: '2026-12-11 21:00:00', vid: 'v-int', event: 'win', n: 3, dwell: 0 },
   { hour: '2026-12-11 23:00:00', vid: 'v-one', event: 'pageview', n: 1, dwell: 0 },
 ]
+// #248 FAKE_REFS=1: 방문 분해 refs 조회(blob3 NOT LIKE …)에 고정 referrer 행 + 그 vid의 외부 사람 행. FAKE_REFS=500이면 refs 조회만 실패.
+const REFS = [
+  ...[1, 2, 3, 4].map((i) => ({ ref: 'https://bing.com/', vid: 'v-bing-' + i, n: 1 })),
+  { ref: 'https://www.bing.com/search?q=secret-query', vid: 'v-www-1', n: 2 },
+  { ref: 'https://chatgpt.com/', vid: 'v-ai-1', n: 1 },
+  { ref: 'https://l.threads.com/?u=x', vid: 'v-soc-1', n: 1 },
+]
+const H = '2026-12-11 19:00:00'
+const EXT_REFS = [
+  ...[1, 2, 3].map((i) => ({ hour: H, vid: 'v-bing-' + i, event: 'pageview', n: 1, dwell: 0 })),
+  { hour: H, vid: 'v-bing-4', event: 'pageview', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-bing-4', event: 'dwell', n: 1, dwell: 4 },
+  { hour: H, vid: 'v-www-1', event: 'pageview', n: 2, dwell: 0 },
+  { hour: H, vid: 'v-www-1', event: 'win', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-www-1', event: 'dwell', n: 1, dwell: 50 },
+  { hour: H, vid: 'v-ai-1', event: 'pageview', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-ai-1', event: 'view', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-ai-1', event: 'dwell', n: 1, dwell: 30 },
+  { hour: H, vid: 'v-soc-1', event: 'pageview', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-soc-1', event: 'dwell', n: 1, dwell: 5 },
+]
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url)
   const body = typeof init.body === 'string' ? init.body : ''
@@ -44,7 +65,11 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.includes('/analytics_engine/sql') && body.includes("INTERVAL '90' DAY")) return json({ data: [{ vid: 'v-int', n: 4 }] })
   if (u.includes('/analytics_engine/sql') && body.includes("INTERVAL '15' DAY")) {
     if (process.env.FAKE_EXT === '500') return new Response('internal error ${TOKEN}', { status: 500 })
-    return json({ data: body.includes('MAX(double1)') ? EXT : [] })
+    return json({ data: body.includes('MAX(double1)') ? (process.env.FAKE_REFS ? [...EXT, ...EXT_REFS] : EXT) : [] })
+  }
+  if (u.includes('/analytics_engine/sql') && body.includes('blob3 NOT LIKE') && process.env.FAKE_REFS) {
+    if (process.env.FAKE_REFS === '500') return new Response('internal error', { status: 500 })
+    return json({ data: REFS })
   }
   if (u.includes('/analytics_engine/sql')) {
     if (body.includes("INTERVAL '14' DAY")) {
@@ -201,7 +226,21 @@ describe('daily-metrics.mjs 외부 사람·GSC 줄(#642)', () => {
     expect(bad.out).toMatch(/\| 외부 사람\(#642\) \| 실패 \| AE 500/)
     expect(bad.out).toContain('주간 외부 사람(#642): 측정 없음(AE 500')
     expect(bad.out).toContain('| 점수 등록 | 3 | 3 |')
-    expect(bad.out.slice(bad.out.indexOf('방문자(UTC'))).toBe(ok.out.slice(ok.out.indexOf('방문자(UTC')))
+    // #248 블록(유입 출처 ~ 게임×결과 앞)만 15일 행을 다시 써서(직접·첫 화면 이탈) 달라진다 — 그 블록은 따로 '측정 없음'을 확인하고,
+    // 나머지 방문자 절 이하는 글자 그대로여야 한다.
+    const cut = (o) => {
+      const a = o.indexOf('\n유입 출처(7일)')
+      const b = o.indexOf('\n\n### 게임×결과 이벤트')
+      expect(a).toBeGreaterThan(0)
+      expect(b).toBeGreaterThan(a)
+      return { rest: o.slice(0, a) + o.slice(b), block: o.slice(a + 1, b) }
+    }
+    const after = (o) => o.slice(o.indexOf('방문자(UTC'))
+    expect(cut(after(bad.out)).rest).toBe(cut(after(ok.out)).rest)
+    const block = cut(bad.out).block.split('\n')
+    expect(block[0]).toBe('유입 출처(7일): 검색 0 · AI 0 · 소셜 0 · 직접 측정 없음 · 기타 0')
+    expect(block).toContain('첫 화면 이탈: 측정 없음(외부 사람 행 없음)')
+    expect(block.at(-1)).toMatch(/^Bing 판정\(D-1210-02 ⑤ 사전 등록 — .*\): 측정 없음\(외부 사람 행 없음\)$/)
     expect(bad.out).not.toContain(TOKEN)
   })
 })
@@ -249,5 +288,57 @@ describe('unscoredRankSection(가짜 fetch) — throw 0, 실패는 1줄', () => 
   it('예상 밖 예외(posted.json 깨짐)도 throw 대신 1줄', async () => {
     const out = await unscoredRankSection({ ...base, postedText: '{깨짐', fetchImpl: fake(() => res(200, { data: [] })) })
     expect(out.trim().split('\n').filter(Boolean)).toEqual([HEAD, '측정 없음(SyntaxError)'])
+  })
+})
+
+// #248 오답 검사: 유입 출처 줄이 외부 referrer 호스트 줄 바로 뒤에 나오고 AI 0이어도 찍힌다 · bing.com·www.bing.com 분리 · dwell 없음/<10초 분리
+// · refs 조회가 실패해도 '측정 없음(코드)' 1줄이고 뒤 절(게임×결과)은 그대로 · vid·경로 원값·토큰 0. 수집 쿼리는 그대로(새 조회 0).
+describe('daily-metrics.mjs 유입 출처·첫 화면 이탈·Bing 판정(#248)', () => {
+  const REFS_LINE = '외부 referrer 호스트 상위(진입 이벤트, 자기 호스트 제외, 7일, 사람/이벤트): '
+  const lineAfter = (out, head) => {
+    const lines = out.split('\n')
+    const i = lines.findIndex((l) => l.startsWith(head))
+    return i < 0 ? null : lines[i + 1]
+  }
+
+  it('기본 가짜 응답(외부 referrer 사람 0) → AI 0이어도 유입 출처 줄이 refs 줄 바로 뒤, 직접 = 외부 사람 행의 진입 vid 3명', () => {
+    const { status, out, err } = run('ok')
+    expect(status).toBe(0)
+    expect(err).toBe('')
+    expect(lineAfter(out, REFS_LINE)).toBe('유입 출처(7일): 검색 0 · AI 0 · 소셜 0 · 직접 3 · 기타 0')
+    expect(out).toContain('AI 내역(7일, 사람/이벤트): 없음')
+    expect(out).toContain('| AI 합 | 0 | 0 | 0 | 0 | 0/0 |')
+    expect(out).toContain('bing.com 진입 vid 0명 — 판정 없음')
+    expect(out).not.toContain(TOKEN)
+  })
+
+  it('고정 referrer 행 → 새 줄·이탈 표·Bing 판정, 게임×결과 절 앞, vid·검색어·토큰 0', () => {
+    const { status, out, err } = run('ok', SCRIPT, { FAKE_REFS: '1' })
+    expect(status).toBe(0)
+    expect(err).toBe('')
+    expect(lineAfter(out, REFS_LINE)).toBe('유입 출처(7일): 검색 5 · AI 1 · 소셜 1 · 직접 3 · 기타 0')
+    expect(out).toContain(`${REFS_LINE}bing.com=4명/4 · www.bing.com=1명/2 · chatgpt.com=1명/1 · l.threads.com=1명/1`)
+    expect(out).toContain('검색 내역(7일, 사람/이벤트): bing.com=4명/4 · www.bing.com=1명/2')
+    expect(out).toContain('AI 내역(7일, 사람/이벤트): chatgpt.com=1명/1')
+    expect(out).toContain('| 검색 · bing.com | 4 | 0 | 3 | 1 | 4/4 (100%, 표본 부족) |')
+    expect(out).toContain('| 검색 · www.bing.com | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('| 소셜 합 | 1 | 0 | 0 | 1 | 1/1 (100%, 표본 부족) |')
+    expect(out).toContain('): 3/4 (75%, 표본 부족) → 봇성: Bing 사람 기준선은 www.bing.com만(1명) · 검색 사람 기준 1명(bing.com으로만 온 vid 뺌) · 엄격 셈(view까지 0) 3/4')
+    expect(out.indexOf('### 첫 화면 이탈')).toBeLessThan(out.indexOf('### 게임×결과 이벤트'))
+    expect(out.indexOf('### 첫 화면 이탈')).toBeGreaterThan(out.indexOf(REFS_LINE))
+    expect(out).not.toMatch(/v-(bing|www|ai|soc)-/)
+    expect(out).not.toContain('secret-query')
+    expect(out).not.toContain(TOKEN)
+  })
+
+  it("refs 조회 실패 → 호스트 줄은 기존 실패 줄, 유입 출처는 '측정 없음(AE 500)' 1줄, 게임×결과 절은 그대로, exit 0", () => {
+    const ok = run('ok')
+    const bad = run('ok', SCRIPT, { FAKE_REFS: '500' })
+    expect(bad.status).toBe(0)
+    expect(lineAfter(bad.out, '외부 referrer 호스트: 실패')).toBe('유입 출처(7일): 측정 없음(AE 500)')
+    expect(bad.out).not.toContain('### 첫 화면 이탈')
+    const tail = (o) => o.slice(o.indexOf('### 게임×결과 이벤트'))
+    expect(tail(bad.out)).toBe(tail(ok.out))
+    expect(bad.out).not.toContain(TOKEN)
   })
 })
