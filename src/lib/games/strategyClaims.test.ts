@@ -568,7 +568,13 @@ describe('공개 글 ↔ 코드 대조 2차분(12-17)', () => {
 
   it('equate: 날마다 71개 목록에서 뽑아 이틀 연속 같을 수 있다, 회색·유효식 예외, 공유는 등급 카드 + 글자 격자', () => {
     expect(equate.BANK.length).toBe(71)
-    codeIs(/dailySeed\(todayUTC\(\)\)/.test(ui('Equate')) && /commitState\(newGame\(mulberry32\(seed\)\)\)/.test(ui('Equate')), 'equate 날짜 시드')
+    // 카드 755: 날짜 시드 판을 바로 커밋하지 않고 fresh에 담아, 같은 판(같은 답)에 그날 낸 식만 이어 받는다 — 판 생성은 그대로.
+    codeIs(
+      /dailySeed\(todayUTC\(\)\)/.test(ui('Equate')) &&
+        /const fresh = newGame\(mulberry32\(seed\)\)/.test(ui('Equate')) &&
+        /commitState\(restored \?\? fresh\)/.test(ui('Equate')),
+      'equate 날짜 시드',
+    )
     const day = (i: number) => {
       const d = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10)
       return equate.newGame(equate.mulberry32(equate.dailySeed(d))).answer

@@ -267,3 +267,197 @@ describe('GameEquate daily integrity (카드 751)', () => {
     expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-17')
   })
 })
+
+// 카드 755: 끝내지 않은 그날 Daily는 이어 한다(Word Guess의 'one attempt per day, it resumes'와 같은 모양).
+// 틀린 식으로 답을 좁힌 뒤 Replay Daily·새로고침·모드 전환으로 빈 판을 다시 받아 첫 줄 1500점을 '첫 끝냄'으로 내는 길을 막는다.
+describe('an unfinished daily resumes instead of restarting (카드 755)', () => {
+  const PROGRESS_KEY = 'equate:daily-progress'
+  const filledRows = () => screen.getAllByTestId('equate-row').filter((r) => (r.textContent ?? '').length === 8).length
+  const stats = () => JSON.parse(localStorage.getItem('stats:equate') ?? 'null') as { plays: number; wins: number } | null
+  const progress = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null')
+
+  async function narrowDown(n = 5, date = DAY) {
+    for (let i = 0; i < n; i++) await guess(wrongFor(date))
+  }
+
+  /** 식을 내고 뒤집기 연출 도중(아직 끝냄이 기록되기 전)에 멈춘다. */
+  async function submitMidReveal(eq: string) {
+    for (const ch of eq) fireEvent.keyDown(window, { key: ch })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    await act(async () => {
+      vi.advanceTimersByTime(100)
+    })
+  }
+
+  type Path = 'Replay Daily' | 'reload' | 'mode switch'
+  const PATHS: Path[] = ['Replay Daily', 'reload', 'mode switch']
+
+  /** 판을 끝내지 않고 떠났다가 Daily로 돌아온다. reload는 새로 그린 화면의 unmount를 돌려준다. */
+  async function leaveAndReturn(path: Path, unmount: () => void): Promise<() => void> {
+    if (path === 'Replay Daily') replayDaily()
+    else if (path === 'mode switch') {
+      fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+      fireEvent.click(screen.getByRole('button', { name: 'daily' }))
+    } else {
+      unmount()
+      unmount = renderEquate().unmount
+    }
+    await act(async () => {})
+    return unmount
+  }
+
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  for (const path of PATHS) {
+    it(`${path} after five wrong rows keeps the rows, so the answer next scores for row 6 — never a first-row 1500`, async () => {
+      const { unmount } = renderEquate()
+      await narrowDown(5)
+      expect(localStorage.getItem(DONE_KEY)).toBeNull() // 끝내지 않았다
+
+      await leaveAndReturn(path, unmount)
+      expect(filledRows()).toBe(5)
+      expect(screen.getByRole('button', { name: 'daily' })).toHaveAttribute('aria-pressed', 'true')
+
+      await guess(answerFor(DAY)) // 고치기 전: 빈 판의 첫 줄 → 1500
+      expect(screen.getByTestId('equate-game-over')).toHaveTextContent('Solved!')
+      expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/Solved in 6\/6/)
+      expect(storedBest()).toBe(1000)
+      expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/1,?500/)
+      // 이 판이 그날 첫 끝냄이다 — 연속·stats는 정상대로 한 번 센다.
+      expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 1 })
+      expect(stats()).toMatchObject({ plays: 1, wins: 1 })
+      expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    })
+
+    it(`${path}: a player with a submitted 1200 best gets no new score to submit from the narrowed-down board`, async () => {
+      localStorage.setItem(STORAGE_KEY, '1200')
+      localStorage.setItem('submitted:equate', '1200')
+      const { unmount } = renderEquate()
+      await narrowDown(5)
+
+      await leaveAndReturn(path, unmount)
+      await guess(answerFor(DAY))
+
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('1200') // 고치기 전: 1500
+      expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+      expect(screen.queryByTestId('overlay-submit')).toBeNull()
+    })
+  }
+
+  it('a daily that ended during the reveal and was reloaded is counted once, as its first finish', async () => {
+    let { unmount } = renderEquate()
+    await narrowDown(1)
+    await submitMidReveal(answerFor(DAY))
+    expect(storedBest()).toBe(0) // 아직 기록 전
+    unmount()
+
+    ;({ unmount } = renderEquate())
+    await act(async () => {})
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent('Solved!')
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    expect(storedBest()).toBe(1400)
+    expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 1 })
+    expect(stats()).toMatchObject({ plays: 1, wins: 1 })
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY)
+    expect(progress()).toMatchObject({ date: DAY, recorded: true })
+    unmount()
+
+    renderEquate()
+    await act(async () => {})
+    expect(stats()).toMatchObject({ plays: 1, wins: 1 }) // 두 번 세지 않는다
+    expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 1 })
+  })
+
+  it('switching to Practice while the last losing row is revealing still counts the loss once, and the daily is then a replay', async () => {
+    renderEquate()
+    await narrowDown(5)
+    await submitMidReveal(wrongFor(DAY))
+
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+    expect(stats()).toMatchObject({ plays: 1, wins: 0 }) // 고치기 전: 타이머가 지워져 기록 0
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY)
+
+    fireEvent.click(screen.getByRole('button', { name: 'daily' }))
+    await guess(answerFor(DAY))
+    expect(storedBest()).toBe(0)
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+    expect(stats()).toMatchObject({ plays: 1, wins: 0 })
+  })
+
+  it("a new UTC day drops yesterday's unfinished board and deals today's", async () => {
+    vi.setSystemTime(new Date('2026-12-16T23:50:00Z'))
+    const { unmount } = renderEquate()
+    await narrowDown(3, '2026-12-16')
+
+    vi.setSystemTime(new Date('2026-12-17T00:10:00Z'))
+    replayDaily()
+    await act(async () => {})
+    expect(filledRows()).toBe(0)
+    unmount()
+
+    renderEquate() // 새로고침도 같다
+    await act(async () => {})
+    expect(filledRows()).toBe(0)
+    await guess(answerFor(DAY))
+    expect(storedBest()).toBe(1500) // 오늘 판의 정상 첫 끝냄
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+  })
+
+  it('a missing, corrupt, foreign or future progress value loads without errors and deals a normal board', async () => {
+    const answer = answerFor(DAY)
+    const bad = [
+      'garbage',
+      'null',
+      '{}',
+      JSON.stringify({ date: '2026-12-18', answer: answerFor('2026-12-18'), guesses: [wrongFor('2026-12-18')], recorded: false }),
+      JSON.stringify({ date: DAY, answer: '13+27=41', guesses: [wrongFor(DAY)], recorded: false }),
+      JSON.stringify({ date: DAY, answer, guesses: 'x', recorded: false }),
+      JSON.stringify({ date: DAY, answer, guesses: ['12345678'], recorded: false }),
+      JSON.stringify({ date: DAY, answer, guesses: [answer, wrongFor(DAY)], recorded: false }),
+    ]
+    for (const raw of [null, ...bad]) {
+      localStorage.clear()
+      if (raw !== null) localStorage.setItem(PROGRESS_KEY, raw)
+      const { unmount } = renderEquate()
+      await act(async () => {})
+      expect([raw, filledRows()]).toEqual([raw, 0])
+      await guess(answer)
+      expect([raw, storedBest()]).toEqual([raw, 1500])
+      unmount()
+    }
+  })
+
+  it('a normal first daily saves its rows as it goes and marks the finish recorded', async () => {
+    renderEquate()
+    await guess(wrongFor(DAY))
+    expect(progress()).toEqual({ date: DAY, answer: answerFor(DAY), guesses: [wrongFor(DAY)], recorded: false })
+    await guess(answerFor(DAY))
+    expect(progress()).toEqual({ date: DAY, answer: answerFor(DAY), guesses: [wrongFor(DAY), answerFor(DAY)], recorded: true })
+    expect(storedBest()).toBe(1400)
+  })
+
+  it('a replay of a finished daily does not overwrite the saved first attempt', async () => {
+    renderEquate()
+    await loseDaily()
+    const saved = progress()
+    expect(saved).toMatchObject({ recorded: true })
+
+    replayDaily()
+    await guess(wrongFor(DAY))
+    expect(progress()).toEqual(saved)
+  })
+
+  it('the FAQ says an unfinished daily picks up where you left off', () => {
+    const faq = gamePages.find((g) => g.slug === 'equate')!.faq.find((f) => f.q === 'Can I replay the daily puzzle?')!.a
+    expect(faq).toMatch(/An unfinished daily is saved on this device/)
+    expect(faq).toMatch(/reloading the page, switching to Practice and back, or pressing Replay Daily before you finish/)
+  })
+})
