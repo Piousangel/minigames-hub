@@ -12,8 +12,11 @@
  *   뿅·도토리·Sprout Sums·Tetris와 같은 규칙)을 남긴다. 홈 오늘 호 카드가 이걸 보고 정원 다음 칸으로 넘어간다(#643). Today ✓(완료 표시)는 그대로 풀었을 때만.
  * 입력: 한 번 누름 = 한 동작(스펙 13장 G3-3). 판정은 엔진 garden.ts 순수 함수.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { recordResult } from '@/lib/gameStats'
+import { useGameSound } from '@/lib/sound/useGameSound'
+import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordDoneInBrowser } from '@/lib/daily/result'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
@@ -30,6 +33,7 @@ import {
   reachable,
   regions,
   type Cell,
+  type EdgeId,
   type HopPuzzle,
   type HopState,
 } from '@/lib/games/fencegarden/engine'
@@ -50,6 +54,7 @@ import {
 } from '@/lib/games/fencegarden/garden'
 import { NEW_SET_NOTE, clearGarden, emptyProgress, isOpen, isReturning, loadSetProgress, openGarden, saveSetProgress, seeNotice, type GardenProgress } from '@/lib/games/fencegarden/progress'
 import { B, C, F, GardenBoard, N, cellCx, cellCy, sideMid, type BoardView } from './GardenBoard'
+import { FEEL, bloomWave, finaleCues, hopMotion, runCues, scheduleSheet, sheetDelayMs } from './fenceFeel'
 
 export const GOAL_LINE = 'Fence Mallang the jelly in with every flower — burrs stay out'
 const SIDE_NAMES = ['top', 'right', 'bottom', 'left'] as const
@@ -59,18 +64,32 @@ const DOT_HIT_PX = 22
 const BTN =
   'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-[14px] border-[2.5px] border-garden-ink bg-garden-cream px-4 text-base font-black text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 const BTN_MAIN = `${BTN} bg-garden-sun`
-/** 판 크기: 폭 100%, 다만 낮은 화면(1366×768 등)에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). 432 = 머리·진행 띠(Daily 버튼 줄)·안내·Restart 높이. */
-const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-432px)))]'
 /**
- * 판이 끝나 결과·실패 시트가 뜨는 md 이상(1366×768 등): 판 묶음과 시트를 두 칸으로 나란히(D-1202-12 ⑤ — 아래로 붙이면 판을 200px까지
- * 줄여도 Practice가 768 아래였다). 판은 BOARD_FIT 그대로(≥280px), 바깥 폭은 FenceGarden이 WIDE_ROOT로 넓힌다. 폰은 시트가 아래에 떠서 그대로.
+ * 판 크기 — 폰: 폭 100%, 다만 낮은 화면에서는 판·Restart가 첫 화면 안에 들도록 화면 높이로 줄인다(최소 280px). 444 = 머리·진행 띠(Daily 버튼 줄)·턴 줄(소리 버튼, 카드 768 +12)·안내·Restart 높이.
+ * (390×844는 폭이 먼저 닿아 358px 그대로, 360×740만 308 → 296px.)
+ * md 이상(카드 768 D5): 안내·턴·Restart가 오른쪽 칸이라 판 위에는 머리(제목·진행 띠)만 있다 → 화면 높이에서 300px(사이트 머리·쪽 제목·판 머리)만 뺀다.
+ * 1366×768에서 판 = 왼쪽 칸 폭(424px, 전 336px), 아래끝은 첫 화면 안.
  */
-const OVER_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:gap-x-6'
-const WIDE_ROOT = 'md:max-w-[720px]'
+const BOARD_FIT = 'mx-auto block h-auto w-full max-w-[max(280px,min(100%,calc(100svh-444px)))] md:max-w-[max(320px,min(100%,calc(100svh-300px)))]'
+/**
+ * md 이상 두 칸(카드 768 D4·D5, D-1202-12 ⑤를 처음부터): 머리는 두 칸 전체, 그 아래 판 | 오른쪽 칸(턴 → 안내 → Restart → 끝나면 결과 카드).
+ * 판이 끝나는 순간에도 칸 구성·바깥 폭이 그대로라 판이 움직이지 않는다(전에는 끝날 때 두 칸으로 바뀌며 화면이 통째로 뛰었다).
+ * 줄 5개: 1 머리 · 2 턴 · 3 안내/상태 · 4 Restart · 5 결과(남는 높이). 판은 2~5줄에 걸친다. 폰은 DOM 순서대로 한 줄씩(그대로).
+ */
+const PLAY_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_296px] md:grid-rows-[auto_auto_auto_auto_1fr] md:gap-x-4'
+const AT_HEAD = 'md:col-span-2'
+const AT_BOARD = 'md:col-start-1 md:row-span-4 md:row-start-2 md:mt-1'
+const AT_TURNS = 'md:col-start-2 md:row-start-2'
+const AT_GUIDE = 'md:col-start-2 md:row-start-3'
+const AT_RESTART = 'md:col-start-2 md:row-start-4'
+const AT_RESULT = 'md:col-start-2 md:row-start-5'
 const PILL =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream px-3 text-sm font-extrabold text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none'
 
 type Screen = 'demo1' | 'demo2' | 'trial' | 'play' | 'daily'
+
+/** 소리(카드 768): 공용 음소거(minigames:muted — 새 저장 키 0)와 효과음. 화면 하나(FenceGarden)에 하나 — 판들이 같은 음소거를 본다. */
+export type PlaySound = { muted: boolean; onMute: () => void; sfx: FenceAudio }
 
 const SLUG = 'fence-garden'
 
@@ -194,6 +213,8 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [streak, setStreak] = useState<DailyStreak | undefined>(() => (storageKey ? loadStreak(streakKey(storageKey)) : undefined))
   /** 연 판의 날짜 — 자정을 넘겨 끝내도 받은 날 판으로 기록한다(공용 가장자리 규칙). */
   const [dailyDate, setDailyDate] = useState<string | null>(linkDirect ? linkDaily : null)
+  // 같은 날엔 같은 객체 — 분 시계로 다시 그려질 때마다 새 판 객체가 가면 판 끝 연출(소리·시트 예약)이 다시 걸린다(카드 768)
+  const dailyP = useMemo(() => (dailyDate ? dailyPuzzle(dailyDate) : null), [dailyDate])
   const now = useMinuteClock()
   const today = new Date(now).toISOString().slice(0, 10) // todayUTC()와 같은 경계, 분 시계로 다시 그려짐
   const doneToday = bestOn(dailyRec, today) !== null
@@ -231,20 +252,20 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     }
     return { newBest: prevBest === null || turns < prevBest, prevBest }
   }
-  /** 화면별로 판이 끝났는지 — 보이는 화면이 끝났을 때만 md 이상 두 칸(OVER_GRID)으로 넓힌다(숨긴 세트 판은 무시). */
-  const [overIn, setOverIn] = useState({ play: false, daily: false })
-  const onPlayOver = useCallback((over: boolean) => setOverIn((o) => (o.play === over ? o : { ...o, play: over })), [])
-  const onDailyOver = useCallback((over: boolean) => setOverIn((o) => (o.daily === over ? o : { ...o, daily: over })), [])
-  const wide = (screen === 'play' && overIn.play) || (screen === 'daily' && overIn.daily)
+  // 소리(카드 768): 음소거는 공용 useGameSound(다른 게임과 같은 값), 효과음은 이 게임 것 — 첫 누름 전에는 소리 장치를 만들지 않는다
+  const { muted, toggleMuted } = useGameSound()
+  const sfx = useFenceAudio(muted)
+  const sound = useMemo<PlaySound>(() => ({ muted, onMute: toggleMuted, sfx }), [muted, toggleMuted, sfx])
   const streakDays = storageKey ? currentStreak(streak, today) : 0
   // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
   const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
   const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
   return (
-    <div className={`mx-auto w-full max-w-[440px] text-garden-ink ${wide ? WIDE_ROOT : ''}`} data-testid="fence-garden">
+    // 소리 장치는 이 게임 안의 첫 누름(시범 버튼 포함)에서 연다 — 만드는 데 드는 한 프레임이 판 위 첫 뛰기와 겹치지 않게(카드 768 성능)
+    <div className="mx-auto w-full max-w-[440px] text-garden-ink md:max-w-[736px]" data-testid="fence-garden" onPointerDownCapture={sfx.unlock}>
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
       {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
-      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} />}
+      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} sound={sound} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
           <GardenPlay
@@ -258,15 +279,15 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
             onFailed={onFailed}
             onPick={pick}
             extra={dailyChip}
-            onOver={onPlayOver}
+            sound={sound}
             note={note && screen === 'play' ? NEW_SET_NOTE : undefined}
           />
         </div>
       )}
-      {screen === 'daily' && dailyDate && (
+      {screen === 'daily' && dailyDate && dailyP && (
         <GardenPlay
           key={`daily-${dailyDate}`}
-          puzzle={dailyPuzzle(dailyDate)}
+          puzzle={dailyP}
           mode="daily"
           no={dailyGarden(dailyDate).no}
           daily={{ date: dailyDate, best: bestOn(dailyRec, dailyDate) }}
@@ -274,7 +295,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           onDone={toPlay}
           onSolved={onDailySolved}
           onFailed={onDailyFailed}
-          onOver={onDailyOver}
+          sound={sound}
         />
       )}
     </div>
@@ -287,7 +308,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
 
 function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: string; right?: React.ReactNode; strip?: React.ReactNode; onTitle?: () => void }) {
   return (
-    <div className="pb-1 pt-2">
+    <div className={`pb-1 pt-2 ${AT_HEAD}`}>
       <div className="flex min-h-11 items-start justify-between gap-2">
         <div className="min-w-0">
         {onTitle ? (
@@ -303,7 +324,8 @@ function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: str
         </div>
         <div className="flex shrink-0 gap-2">{right}</div>
       </div>
-      <p className="text-xs font-bold text-garden-ink-soft" data-testid="fg-goal">
+      {/* 목표·상태 줄: 폰은 12px 한 줄(14px면 두 줄이 되어 360×740에서 판이 줄어든다), md 이상은 14px(카드 768 D6) */}
+      <p className="text-xs font-bold text-garden-ink-soft md:text-sm" data-testid="fg-goal">
         {sub}
       </p>
       {strip}
@@ -313,7 +335,7 @@ function TopBar({ title, sub, right, strip, onTitle }: { title: string; sub: str
 
 function Guide({ n, text, sub, inline }: { n: 1 | 2; text: string; sub?: string; inline?: string }) {
   return (
-    <div className="my-2 flex min-h-10 items-center gap-2" data-testid="fg-guide">
+    <div className={`my-2 flex min-h-10 items-center gap-2 ${AT_GUIDE}`} data-testid="fg-guide">
       <span
         aria-hidden
         className={`grid h-[26px] w-[26px] flex-none place-items-center rounded-full border-2 border-garden-ink text-[13px] font-extrabold ${n === 1 ? 'bg-[#cfeeff]' : 'bg-garden-sun'}`}
@@ -329,11 +351,13 @@ function Guide({ n, text, sub, inline }: { n: 1 | 2; text: string; sub?: string;
   )
 }
 
-/** 턴 점: 쓴 턴 = 채움(최소 안 잎색, 최소 넘김 살구색) · 남은 턴 = 빈 점 · 점선 = 최소를 넘는 턴. */
-function TurnDots({ used, limit, min, label }: { used: number; limit: number; min: number; label: string }) {
+/** 턴 점: 쓴 턴 = 채움(최소 안 잎색, 최소 넘김 살구색) · 남은 턴 = 빈 점 · 점선 = 최소를 넘는 턴. 오른쪽 끝 = 소리 켜기/끄기(카드 768). */
+function TurnDots({ used, limit, min, label, sound }: { used: number; limit: number; min: number; label: string; sound?: PlaySound }) {
   return (
-    <div>
-      <div className="flex items-center gap-[5px]">
+    <div className={`mt-2.5 md:mt-0 ${AT_TURNS}`}>
+      {/* 폰은 한 줄 고정(소리 버튼이 다음 줄로 떨어지면 판·Restart가 첫 화면 밖으로 밀린다 — 글꼴이 넓은 환경 포함), 400px 미만은 점 16px.
+          md 이상 오른쪽 칸(296px)은 자리가 있어 접는다. */}
+      <div className="flex flex-nowrap items-center gap-1 min-[400px]:gap-[5px] md:flex-wrap">
         {Array.from({ length: limit }, (_, i) => {
           const on = i < used
           const over = i >= min
@@ -341,15 +365,35 @@ function TurnDots({ used, limit, min, label }: { used: number; limit: number; mi
             <span
               key={i}
               aria-hidden
-              className={`h-[18px] w-[18px] rounded-full border-2 border-garden-ink ${on ? (over ? 'bg-garden-apricot' : 'bg-garden-leaf') : 'bg-garden-cream'} ${!on && over ? 'border-dashed' : ''}`}
+              className={`h-4 w-4 shrink-0 rounded-full border-2 border-garden-ink min-[400px]:h-[18px] min-[400px]:w-[18px] ${on ? (over ? 'bg-garden-apricot' : 'bg-garden-leaf') : 'bg-garden-cream'} ${!on && over ? 'border-dashed' : ''}`}
             />
           )
         })}
-        <span className="ml-1.5 text-sm font-extrabold" data-testid="fg-turns">
+        <span className="ml-1.5 min-w-0 truncate text-sm font-extrabold md:whitespace-normal" data-testid="fg-turns">
           {label}
         </span>
+        {sound && <SoundToggle muted={sound.muted} onClick={sound.onMute} />}
       </div>
     </div>
+  )
+}
+
+/** 소리 버튼(32px, 위아래 -6px — 턴 줄을 2px만 늘린다. 위 진행 띠의 Today 칩과 4px 띄운다). 음소거면 진동도 0. */
+function SoundToggle({ muted, onClick }: { muted: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={muted}
+      data-testid="fg-sound"
+      className="-my-1.5 ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-garden-ink bg-garden-cream text-garden-ink shadow-garden-button active:translate-y-[3px] active:shadow-none"
+    >
+      <svg aria-hidden viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+        {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.6 6.4a8 8 0 0 1 0 11.2" />}
+      </svg>
+    </button>
   )
 }
 
@@ -369,18 +413,20 @@ function DemoHop({ onSkip, onNext }: { onSkip: () => void; onNext: () => void })
     finger: { x: cellCx(s.pos) + 6, y: cellCy(s.pos) + 8, rings: true },
   }
   return (
-    <section aria-label="How to play 1 of 2" data-testid="fg-demo1">
+    <section aria-label="How to play 1 of 2" data-testid="fg-demo1" className={PLAY_GRID}>
       <TopBar title="How to play · 1 of 2" sub={GOAL_LINE} />
       <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Mallang hops up to 2 tiles, then builds one fence." />
-      <GardenBoard view={view} label="Demo garden: hop step" className={BOARD_FIT} />
-      <p className="mx-2 mt-2 text-center text-[17px] font-black">This garden: stay here, then fence.</p>
-      <div className="mt-3 flex justify-center gap-2.5">
+      <GardenBoard view={view} label="Demo garden: hop step" className={`${BOARD_FIT} ${AT_BOARD}`} />
+      <div className={AT_RESTART}>
+      <p className="mx-2 mt-2 text-center text-[17px] font-black md:mx-0 md:text-left">This garden: stay here, then fence.</p>
+      <div className="mt-3 flex justify-center gap-2.5 md:justify-start">
         <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
           Skip
         </button>
         <button type="button" className={`${BTN_MAIN} min-w-[160px]`} onClick={onNext}>
           Next: fence →
         </button>
+      </div>
       </div>
     </section>
   )
@@ -402,18 +448,20 @@ function DemoFence({ onSkip, onNext }: { onSkip: () => void; onNext: () => void 
     finger: { x: cellCx(21) - 10, y: cellCy(21), drag: [56, 0] },
   }
   return (
-    <section aria-label="How to play 2 of 2" data-testid="fg-demo2">
+    <section aria-label="How to play 2 of 2" data-testid="fg-demo2" className={PLAY_GRID}>
       <TopBar title="How to play · 2 of 2" sub={GOAL_LINE} />
       <Guide n={2} text="Drag toward a side, let go to build" sub="Press anywhere — the drag direction picks the side. Slide back to where you pressed to cancel." />
-      <GardenBoard view={view} label="Demo garden: fence step" className={BOARD_FIT} />
-      <p className="mx-2 mt-2 text-center text-[17px] font-black">Drag → = right side. Gap closed: flowers in, burrs out.</p>
-      <div className="mt-3 flex justify-center gap-2.5">
+      <GardenBoard view={view} label="Demo garden: fence step" className={`${BOARD_FIT} ${AT_BOARD}`} />
+      <div className={AT_RESTART}>
+      <p className="mx-2 mt-2 text-center text-[17px] font-black md:mx-0 md:text-left">Drag → = right side. Gap closed: flowers in, burrs out.</p>
+      <div className="mt-3 flex justify-center gap-2.5 md:justify-start">
         <button type="button" className={`${BTN} min-w-[110px]`} onClick={onSkip}>
           Skip
         </button>
         <button type="button" className={`${BTN_MAIN} min-w-[160px]`} onClick={onNext}>
           Try it (1 turn)
         </button>
+      </div>
       </div>
     </section>
   )
@@ -451,12 +499,15 @@ type PlayProps = {
   extra?: React.ReactNode
   /** 오늘의 정원: 지금 연속 일수·오늘 최소 턴(없으면 null). */
   daily?: { date: string; best: number | null }
-  /** 판이 끝났는지(결과·실패 시트가 떴는지)가 바뀔 때 — 바깥 폭을 두 칸으로 넓히는 데 쓴다. */
-  onOver?: (over: boolean) => void
+  /** 소리(없으면 조용히) */
+  sound?: PlaySound
   note?: string // 머리 부제 자리 안내(#372 새 세트, 이번 방문 한 번)
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver, note }: PlayProps) {
+/** 연출 상태(카드 768) — 엔진 상태(hist·pending)와 따로 둔다. '어떻게 보여 줄지'만 담고, 판정·기록은 이 값을 읽지 않는다. */
+type Feel = { hop?: { from: Cell; key: number }; grow?: { edge: EdgeId; key: number }; bump?: { side: Side; key: number } }
+
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, sound, note }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -468,6 +519,12 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const [picker, setPicker] = useState(false)
   const press = useRef<Press | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+  const { reduced, reducedRef } = useReducedMotion()
+  const sfx = sound?.sfx
+  const [feel, setFeel] = useState<Feel>({})
+  const feelKey = useRef(0)
+  /** 결과 시트를 띄웠는가 — 판이 끝나면 연출 뒤(sheetDelayMs)에 켜지고, 판이 다시 열리면(Restart·Undo) 꺼진다. */
+  const [sheet, setSheet] = useState(false)
 
   const s = hist[hist.length - 1]
   const used = hist.length - 1
@@ -477,9 +534,28 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const stuck = !won && !outOfTurns && pending === null && legalMoves(p, s).length === 0
   const lost = outOfTurns || stuck
   const over = won || lost
+  const fewest = won && used <= min
+  /** 성공 물결: 말랑이 칸에서 울타리를 넘지 않고 번지는 순서(= 노란 영역). 화면 연출만. */
+  const wave = useMemo(() => (won ? bloomWave(p.n, s.fences, s.pos) : undefined), [won, p, s])
+  // 판 끝(카드 768 D3): 기록은 끝난 수에서 바로(onUp), 소리·결과 시트는 연출 시간표대로. 판이 다시 열리거나(Restart·Undo) 이 판이 사라지면 남은 예약을 버린다.
   useEffect(() => {
-    onOver?.(over)
-  }, [over, onOver])
+    if (!over) {
+      setSheet(false)
+      return
+    }
+    const kind = won ? 'win' : 'lose'
+    const calm = reducedRef.current
+    const stopCues = runCues(finaleCues(kind, { wave, flowers: p.flowers, fewest, reduced: calm }), (c) => {
+      sfx?.play(c.sfx, { step: c.step })
+      if (c.buzz) sfx?.buzz(c.buzz)
+    })
+    const stopSheet = scheduleSheet(() => setSheet(true), sheetDelayMs(kind, calm))
+    return () => {
+      stopCues()
+      stopSheet()
+    }
+  }, [over, won, fewest, wave, p.flowers, sfx, reducedRef])
+  const showSheet = over && sheet
   const phase: 'hop' | 'fence' = pending === null ? 'hop' : 'fence'
   const pos = pending ?? s.pos
   const reach = useMemo(() => (phase === 'hop' && !over ? reachable(p, s) : []), [p, s, phase, over])
@@ -492,11 +568,14 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     setBlocked(null)
     setCopied(false)
     setClear(null)
+    setFeel({})
     press.current = null
   }
   const undo = () => {
     setPreview(null)
     setBlocked(null)
+    setFeel({})
+    sfx?.play('undo')
     if (pending !== null) setPending(null)
     else if (hist.length > 1) setHist((h) => h.slice(0, -1))
   }
@@ -515,9 +594,16 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
 
   const showSide = (side: Side | null) => {
     if (side !== null && !open.includes(side)) {
+      if (side !== blocked) {
+        // 막힌 변으로 끌었다: 말랑이 그쪽으로 부딪히고 변이 빨갛게 번쩍, 둔한 쿵(카드 768 D1·D2)
+        setFeel((f) => ({ ...f, bump: { side, key: ++feelKey.current } }))
+        sfx?.play('blocked')
+        sfx?.buzz(20)
+      }
       setPreview(null)
       setBlocked(side)
     } else {
+      if (side !== null && side !== preview) sfx?.play('aim')
       setPreview(side)
       setBlocked(null)
     }
@@ -525,6 +611,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
 
   const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (over || press.current !== null) return
+    sfx?.unlock() // 첫 누름에서 소리 장치를 연다(자동재생 정책)
     const b = toBoard(e.clientX, e.clientY)
     if (phase === 'hop') {
       const cell = cellAt(b.x, b.y)
@@ -563,7 +650,14 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     const dx = e.clientX - pr.x0
     const dy = e.clientY - pr.y0
     if (pr.kind === 'hop') {
-      if (hopPressRelease(pr.st, dx, dy) === 'tap') setPending(pr.cell)
+      if (hopPressRelease(pr.st, dx, dy) === 'tap') {
+        setPending(pr.cell)
+        // 뛰기(화면만): 출발 칸 → 고른 칸 포물선, 착지 찌그러짐. 소리는 뜰 때 뿅 + 내려앉는 시각에 퐁
+        setFeel({ hop: { from: s.pos, key: ++feelKey.current } })
+        sfx?.unlock()
+        sfx?.play('hop', { landAt: reducedRef.current ? 0 : (FEEL.squashMs + hopMotion(s.pos, pr.cell).flightMs) / 1000 })
+        sfx?.buzz(10)
+      }
       return
     }
     const side = fencePressMove(pr.st, dx, dy).side
@@ -575,6 +669,11 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     const turns = hist.length
     setHist([...hist, next])
     setPending(null)
+    // 울타리(화면만): 말뚝이 떨어지고 통나무·덩굴이 자라며 흙먼지, 톡
+    setFeel((f) => ({ hop: f.hop, grow: { edge: fence, key: ++feelKey.current } }))
+    sfx?.unlock()
+    sfx?.play('fence')
+    sfx?.buzz(15)
     if (hopGoal(p, next)) setClear(onSolved?.(turns) ?? null)
     else if (turns >= p.turns || legalMoves(p, next).length === 0) onFailed?.()
   }
@@ -606,6 +705,13 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     bad: lost ? p.weeds.filter((w) => leaks.some((l) => l[0] === w)) : [],
     leaks,
     cut: cut ?? [],
+    fx: {
+      calm: reduced,
+      hop: feel.hop,
+      grow: feel.grow,
+      bump: feel.bump,
+      finale: over ? { kind: won ? 'win' : 'lose', fewest, wave } : undefined,
+    },
   }
 
   const title = mode === 'trial' ? 'Try it · 1 turn' : mode === 'daily' ? `Daily garden #${no}` : `Garden ${no} of ${GARDEN_SET.length}`
@@ -619,9 +725,21 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   if (mode === 'play' && prog) strip = <GardenStrip prog={prog} cur={idx} extra={extra} />
   else if (mode === 'daily' && daily && onDone) strip = <DailyStrip date={daily.date} best={over ? null : daily.best} onBack={onDone} />
 
+  // 판이 끝난 순간 안내 줄 자리에 한 줄 상태(같은 높이 — 폰에서 판이 위로 뛰지 않게). 화면 읽기 프로그램엔 시트를 기다리지 않고 바로 알린다.
+  const status = won
+    ? fewest
+      ? `Fewest possible — ${used} ${used === 1 ? 'turn' : 'turns'}!`
+      : `Fenced in ${used} turns · fewest is ${min}`
+    : cut === null // 실패 시트 제목(failTitle)과 같은 갈래 — 상태 줄과 시트가 다른 까닭을 말하지 않게
+      ? stuck
+        ? 'Mallang is boxed in — no hop left'
+        : 'A flower is fenced off'
+      : cut.length === 1
+        ? 'So close — a burr gets through'
+        : `${cut.length} fences short — burrs get through`
+
   return (
-    <section className={`scroll-mt-20 ${over ? OVER_GRID : ''}`} data-over={over ? 'true' : undefined} aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
-      <div className="min-w-0">
+    <section className={`scroll-mt-20 ${PLAY_GRID}`} data-over={over ? 'true' : undefined} aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
       <TopBar
         title={title}
         sub={sub}
@@ -640,7 +758,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
           </>
         }
       />
-      <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} />
+      <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} sound={sound} />
       {!over &&
         (phase === 'hop' ? (
           <Guide n={1} text="Tap a blue tile to hop" inline="or Mallang to stay" />
@@ -651,12 +769,31 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
             sub={blocked !== null ? `The ${SIDE_NAMES[blocked]} side is already closed.` : preview !== null ? `Let go to fence the ${SIDE_NAMES[preview]} side · slide back to cancel` : 'Slide back to where you pressed to cancel.'}
           />
         ))}
-      {over && <div className="h-2" />}
+      {over && (
+        <p role="status" data-testid="fg-status" data-result={won ? (fewest ? 'fewest' : 'win') : 'lose'} className={`my-2 flex min-h-10 items-center gap-2 text-[15px] font-extrabold leading-tight ${AT_GUIDE}`}>
+          {/* 아이콘은 글자(✿·✕) 대신 그림 — 웹 글꼴에 없는 글자는 판 끝 순간에 대체 글꼴 찾기로 한 프레임을 길게 만든다(카드 768 성능) */}
+          <span aria-hidden className={`grid h-[26px] w-[26px] flex-none place-items-center rounded-full border-2 border-garden-ink ${won ? 'bg-garden-sun' : 'bg-garden-apricot'}`}>
+            <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
+              {won ? (
+                <>
+                  {[0, 72, 144, 216, 288].map((r) => (
+                    <ellipse key={r} cx={8} cy={4.2} rx={2.6} ry={3.4} fill="currentColor" stroke="none" transform={`rotate(${r} 8 8)`} />
+                  ))}
+                  <circle cx={8} cy={8} r={2.2} fill="#fff6d6" stroke="none" />
+                </>
+              ) : (
+                <path d="M4 4 L12 12 M12 4 L4 12" />
+              )}
+            </svg>
+          </span>
+          {status}
+        </p>
+      )}
       <GardenBoard
         ref={svgRef}
         view={view}
         label={mode === 'trial' ? 'Try-it garden' : mode === 'daily' ? `Daily garden #${no} board` : `Fence Garden #${no} board`}
-        className={`${BOARD_FIT} touch-none select-none`}
+        className={`${BOARD_FIT} ${AT_BOARD} touch-none select-none`}
         style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
         data-phase={over ? 'over' : phase}
         onPointerDown={onDown}
@@ -669,25 +806,25 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
         }}
       />
       {!over && (
-        <div className="mt-3 flex justify-center">
+        <div className={`mt-3 flex justify-center md:mt-1 md:justify-start ${AT_RESTART}`}>
           <button type="button" className={`${BTN} min-w-[120px]`} onClick={reset}>
             ↺ Restart
           </button>
         </div>
       )}
-      </div>
 
-      {won && (
-        <Sheet label="Result">
+      {/* 결과·실패 시트는 연출(sheetDelayMs) 뒤에 뜬다. 판 고르기를 여는 동안은 그 시트만(둘 다 같은 자리). */}
+      {won && showSheet && !picker && (
+        <Sheet label="Result" board={svgRef} calm={reduced}>
           {mode === 'trial' ? (
             <>
               <h3 className="text-2xl font-black">That&apos;s the whole game</h3>
               <p className="mt-1 text-[15px] font-bold">Flowers in, burrs out — in {used} turn{used === 1 ? '' : 's'}.</p>
-              <div className="mt-3 flex gap-2.5">
+              <div className="mt-3 flex flex-wrap gap-2.5">
                 <button type="button" className={`${BTN} flex-1`} onClick={reset}>
                   Again
                 </button>
-                <button type="button" className={`${BTN_MAIN} flex-[2]`} onClick={onDone}>
+                <button type="button" className={`${BTN_MAIN} flex-[2] md:order-first md:basis-full`} onClick={onDone}>
                   To the gardens →
                 </button>
               </div>
@@ -696,7 +833,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
             <DailyResult no={no ?? 1} date={daily?.date ?? ''} used={used} min={min} clear={clear} share={share} onAgain={reset} onBack={onDone} />
           ) : (
             <>
-              <div className="flex items-end justify-between gap-2">
+              <div className="flex items-end justify-between gap-2 md:flex-col md:items-start md:gap-1">
                 <div>
                   <h3 className="text-2xl font-black">Garden #{no} fenced</h3>
                   <p className="text-sm font-bold text-garden-leaf-text">{used <= min ? 'Same as the fewest possible' : `Fewest is ${min} — can you match it?`}</p>
@@ -714,7 +851,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
               <p className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 font-mono text-sm font-bold" data-testid="fg-share">
                 {share}
               </p>
-              <div className="flex gap-2.5">
+              <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   className={`${BTN} flex-1 px-2`}
@@ -728,11 +865,11 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                   Again
                 </button>
                 {last ? (
-                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2`} onClick={() => setPicker(true)}>
+                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2 md:order-first md:basis-full`} onClick={() => setPicker(true)}>
                     All gardens
                   </button>
                 ) : (
-                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2`} onClick={() => onPick?.(idx + 1)}>
+                  <button type="button" className={`${BTN_MAIN} flex-[1.6] px-2 md:order-first md:basis-full`} onClick={() => onPick?.(idx + 1)}>
                     Next garden
                   </button>
                 )}
@@ -742,8 +879,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
           )}
         </Sheet>
       )}
-      {lost && (
-        <Sheet label="Out of turns">
+      {lost && showSheet && (
+        <Sheet label="Out of turns" board={svgRef} calm={reduced}>
           <h3 className="text-2xl font-black">{failTitle(cut, stuck)}</h3>
           <p className="mt-1 text-[15px] font-bold">
             {cut && cut.length > 0
@@ -753,7 +890,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
           <p className="mb-3 mt-1 text-sm font-bold text-garden-ink-soft">Fewest here: {min} turns.</p>
           <div className="flex gap-2.5">
             {hist.length > 1 && (
-              <button type="button" className={`${BTN} flex-1`} onClick={undo}>
+              <button type="button" className={`${BTN} flex-1 whitespace-nowrap`} onClick={undo}>
                 ↶ Undo 1
               </button>
             )}
@@ -897,7 +1034,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
   const streak = clear?.streak ?? 0
   return (
     <>
-      <div className="flex items-end justify-between gap-2">
+      <div className="flex items-end justify-between gap-2 md:flex-col md:items-start md:gap-1">
         <div>
           <h3 className="text-2xl font-black">Daily #{no} fenced</h3>
           <p className="text-sm font-bold text-garden-leaf-text">{used <= min ? 'Perfect — the fewest possible' : `Fewest is ${min} — can you match it?`}</p>
@@ -972,7 +1109,7 @@ function GardenPicker({ prog, cur, onClose, onPick }: { prog: GardenProgress; cu
                 }`}
               >
                 <span className="text-lg font-black leading-none">{g.no}</span>
-                <span className="text-[11px] font-bold leading-tight">{!open ? <span aria-hidden>🔒</span> : best !== null ? `best ${best}` : `fewest ${g.min}`}</span>
+                <span className="text-[13px] font-bold leading-tight">{!open ? <span aria-hidden>🔒</span> : best !== null ? `best ${best}` : `fewest ${g.min}`}</span>
               </button>
             </li>
           )
@@ -988,21 +1125,46 @@ function failTitle(cut: readonly number[] | null, stuck: boolean): string {
   return `${cut.length} fences short`
 }
 
-/** 결과·실패 시트: 폰은 아래에서 올라오는 시트(판 위쪽은 보이게), md 이상은 판 아래 카드. */
-function Sheet({ label, children }: { label: string; children: React.ReactNode }) {
+/** 사이트 머리(폰 56px) + 여유 — 시트를 피해 판을 올릴 때 판 위가 이 밑으로 들어가지 않게. */
+const HEAD_PX = 64
+/** md 이상: 판 묶음(section) 위끝이 사이트 머리 밑으로 들어가지 않는 선 — 예전 section scroll-mt-20(80px)과 같다(D-1202-04 ⑤). */
+const MD_HEAD_PX = 80
+/** 판 아래끝과 시트 위끝 사이 */
+const SHEET_GAP = 8
+
+/**
+ * 결과·실패·판 고르기 시트. 폰은 아래에서 올라오는 시트, md 이상은 오른쪽 칸 맨 아래(줄 5)의 카드.
+ * 폰(카드 768 D4): 시트가 방금 끝낸 판의 아랫줄을 덮지 않게, 판 아래끝이 시트 위끝보다 아래면 그만큼 문서를 올린다
+ * (판 위가 사이트 머리 밑으로 들어가지 않는 만큼까지 — 390×844·360×740 모두 판 전체가 시트 위에 남는다).
+ * md 이상: 판과 나란히 서서 보통 스크롤 0(끝나는 순간 판 이동 0, 전에는 판 묶음 맨 위로 스크롤해 화면이 뛰었다). 낮은 화면에서 카드 아래가 잘리면
+ * 잘린 만큼 올리되 판 묶음 위끝은 MD_HEAD_PX 밑으로 안 넣는다.
+ */
+function Sheet({ label, children, board, calm = false }: { label: string; children: React.ReactNode; board?: RefObject<SVGSVGElement | null>; calm?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
-  // md 이상은 판 아래 카드(static)라 낮은 화면에서 첫 화면 밖일 수 있다 → 열릴 때 한 번 보이게 스크롤(폰은 fixed라 그대로).
-  // 시트 쪽으로 'nearest'만 맞추면 판 머리가 반투명 사이트 머리 뒤로 들어가 비친다(D-1202-04 ⑤) → md 이상은 판 묶음(section) 위를
-  // 사이트 머리 아래(scroll-mt-20)에 맞춘다. 판 묶음과 시트는 OVER_GRID로 나란히 서 한 화면에 든다.
   useEffect(() => {
     const el = ref.current
-    const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 768px)').matches
-    const section = wide ? el?.closest('section') : null
-    if (section) section.scrollIntoView?.({ block: 'start' })
-    else el?.scrollIntoView?.({ block: 'nearest' })
-  }, [])
+    if (!el || typeof window === 'undefined') return
+    const behavior: ScrollBehavior = calm ? 'auto' : 'smooth'
+    if (window.matchMedia?.('(min-width: 768px)').matches) {
+      // 낮은 화면에서 카드 아래가 잘리면 잘린 만큼만 올리되, 판 묶음 머리(제목·진행 띠)가 사이트 머리 밑으로 들어가지 않게
+      const section = el.closest('section')?.getBoundingClientRect().top ?? 0
+      const by = Math.min(el.getBoundingClientRect().bottom + SHEET_GAP - window.innerHeight, section - MD_HEAD_PX)
+      if (by > 0) window.scrollBy?.({ top: by, behavior })
+      return
+    }
+    const b = board?.current?.getBoundingClientRect()
+    if (!b || !el.offsetHeight) return
+    // 시트는 fixed bottom-0 — 올라오는 중(transform)에도 위끝 = 화면 높이 − 시트 높이
+    const by = Math.min(b.bottom + SHEET_GAP - (window.innerHeight - el.offsetHeight), b.top - HEAD_PX)
+    if (by > 0) window.scrollBy?.({ top: by, behavior })
+  }, [board, calm])
   return (
-    <div ref={ref} role="dialog" aria-label={label} className="fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-4 md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island">
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label={label}
+      className={`fg-sheet-in fixed inset-x-0 bottom-0 z-[44] mx-auto w-full max-w-[440px] rounded-t-3xl border-t-[3px] border-garden-ink bg-garden-cream px-4 pb-6 pt-4 shadow-garden-sheet md:static md:mt-2 md:self-start md:rounded-3xl md:border-[3px] md:pb-4 md:shadow-garden-island ${AT_RESULT}`}
+    >
       {children}
     </div>
   )

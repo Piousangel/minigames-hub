@@ -7,6 +7,16 @@ import { dailyGarden, dailyKey, dailyPuzzle, streakKey } from '@/lib/games/fence
 import { R3_OPTS, generateHop, gradeHop } from '@/lib/games/fencegarden/generator'
 import { FenceGarden, GOAL_LINE } from './FenceGarden'
 
+// 카드 768: 결과 시트는 이제 판 끝 연출 뒤(약 1초)에 뜬다. 이 파일의 판 흐름·기록·시트 내용 검사는 움직임 줄이기(연출 없이 결과 바로)로 본다 —
+// 시계를 흘리면 분 단위 남은 시간 문구가 바뀌기 때문이다. 연출 지연 자체(1ms 전엔 없음·취소·기록은 바로)는 FenceGarden.feel.test.tsx가 기본 움직임으로 고정한다.
+const realMatchMedia = window.matchMedia
+beforeEach(() => {
+  window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false })) as typeof window.matchMedia
+})
+afterEach(() => {
+  window.matchMedia = realMatchMedia
+})
+
 const nums = (root: Element, attr: string) =>
   [...root.querySelectorAll(`[${attr}]`)].map((el) => Number(el.getAttribute(attr))).sort((a, b) => a - b)
 
@@ -307,18 +317,27 @@ describe('FenceGarden 오늘의 정원', () => {
     expect(screen.getByTestId('fg-today').textContent).toBe('Today')
   })
 
-  it('D-1202-12 ⑤: 판이 끝나면 보이는 화면만 md 이상 두 칸(바깥 720px) — 세트로 돌아가면(세트 판은 진행 중) 다시 한 칸', () => {
+  // 카드 768 D4·D5: D-1202-12 ⑤의 두 칸(판 | 결과)을 처음부터 쓴다 — 끝나는 순간 바깥 폭·칸 구성이 바뀌어 판이 뛰던 것(진단 1366-08)을 없앤다.
+  it('D-1202-12 ⑤ · 카드 768: md 이상 두 칸(판 | 오른쪽 칸)은 처음부터 — 판이 끝나도 바깥 폭·칸 구성·판 자리 클래스가 그대로, 결과 카드는 오른쪽 칸', () => {
     returning()
     render(<FenceGarden storageKey={KEY} />)
     const root = screen.getByTestId('fence-garden')
-    expect(root.className).not.toContain('md:max-w-[720px]')
+    const rootClass = root.className
+    expect(rootClass).toContain('md:max-w-[736px]')
     fireEvent.click(screen.getByTestId('fg-today'))
+    const daily = screen.getByTestId('fg-daily')
+    const boardEl = () => screen.getByRole('img', { name: 'Daily garden #1 board' })
+    const before = { section: daily.className, board: boardEl().getAttribute('class') }
+    expect(before.section).toContain('md:grid-cols-[minmax(0,1fr)_296px]')
+    expect(before.board).toContain('md:col-start-1')
     playLine('Daily garden #1 board', solveHop(dailyPuzzle(DAY), 4).line!)
-    expect(root.className).toContain('md:max-w-[720px]')
-    expect(screen.getByTestId('fg-daily').getAttribute('data-over')).toBe('true')
-    expect(screen.getByTestId('fg-daily').className).toContain('md:grid-cols-[minmax(0,1fr)_340px]')
+    expect(daily.getAttribute('data-over')).toBe('true')
+    expect(root.className).toBe(rootClass)
+    expect(daily.className).toBe(before.section)
+    expect(boardEl().getAttribute('class')).toBe(before.board)
+    expect(screen.getByRole('dialog', { name: 'Result' }).className).toContain('md:col-start-2')
     fireEvent.click(screen.getByRole('button', { name: '12 gardens' }))
-    expect(root.className).not.toContain('md:max-w-[720px]')
+    expect(root.className).toBe(rootClass)
   })
 
   it('D-1202-04 ②③ · D-1202-12 ④: 완료 칩 Today ✓ · 남은 시간(9h 37m 꼴)이 60초마다 줄고, 탭 복귀(visibilitychange) 때 다시 재고, UTC 자정을 넘으면 새 판(점)으로 바뀐다', () => {

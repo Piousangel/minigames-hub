@@ -7,6 +7,16 @@ import { gardenPuzzleAt } from '@/lib/games/fencegarden/garden'
 import { doneKey, readDone } from '@/lib/daily/result'
 import { FenceGarden } from './FenceGarden'
 
+// 카드 768: 결과 시트는 이제 판 끝 연출 뒤(약 1초)에 뜬다. 이 파일의 판 흐름·기록·시트 내용 검사는 움직임 줄이기(연출 없이 결과 바로)로 본다 —
+// 시계를 흘리면 분 단위 남은 시간 문구가 바뀌기 때문이다. 연출 지연 자체(1ms 전엔 없음·취소·기록은 바로)는 FenceGarden.feel.test.tsx가 기본 움직임으로 고정한다.
+const realMatchMedia = window.matchMedia
+beforeEach(() => {
+  window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false })) as typeof window.matchMedia
+})
+afterEach(() => {
+  window.matchMedia = realMatchMedia
+})
+
 /**
  * `?daily=1` 링크(홈 '오늘의 퍼즐' #643 · Play next 관례)로 들어오면 오늘의 정원이 열린다.
  * #634(같은 컴포넌트 테스트 파일 끝에 추가)와 겹치지 않게 파일을 나눴다.
