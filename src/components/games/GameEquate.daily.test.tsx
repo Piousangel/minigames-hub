@@ -224,6 +224,28 @@ describe('GameEquate daily integrity (카드 751)', () => {
     expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-18')
   })
 
+  it("two tabs across UTC midnight: finishing yesterday's board after another tab finished today's keeps the key and opens no best", async () => {
+    // 이 탭은 자정 전에 12-16 판을 열어 둔다.
+    vi.setSystemTime(new Date('2026-12-16T23:59:00Z'))
+    renderEquate()
+
+    // 자정 뒤 다른 탭이 오늘(12-17) 판을 끝냈다(그 탭이 쓴 값들).
+    vi.setSystemTime(new Date('2026-12-17T00:01:00Z'))
+    localStorage.setItem(DONE_KEY, '2026-12-17')
+    localStorage.setItem(STORAGE_KEY, '1300')
+    localStorage.setItem('submitted:equate', '1300') // 그 탭은 1300을 이미 제출했다
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-17', streak: 1 }))
+
+    // 이 탭이 어제 판을 첫 줄에 맞힌다 → Replay: 키는 어제로 물러나지 않고 best·연속·제출 칸 그대로.
+    await guess(answerFor('2026-12-16'))
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-17')
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('1300')
+    expect(storedStreak()).toEqual({ lastDate: '2026-12-17', streak: 1 })
+    expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+    expect(screen.queryByTestId('overlay-submit')).toBeNull()
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+  })
+
   it('the FAQ states that only the first finish of each daily counts', () => {
     const faq = gamePages.find((g) => g.slug === 'equate')!.faq.find((f) => f.q === 'Can I replay the daily puzzle?')!.a
     expect(faq).toMatch(/only your first finish of each daily puzzle counts/)
