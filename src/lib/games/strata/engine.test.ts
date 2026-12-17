@@ -371,6 +371,34 @@ describe('reduce — submit / win / lose (golden scoring)', () => {
     expect(next.lastSubmit?.matches).toBe(next.lastSubmit!.total - 1)
   })
 
+  // #708: pins the current rule the page states ('a wrong submission takes no points away').
+  // The in-play score is 0 until the game ends, so the penalty branch above never bites in real play.
+  it('wrong submits take no points away: a win after 0, 1 or 2 wrong submits still scores 1750', () => {
+    let s = createGame(WIN_CFG, WIN_SEED)
+    s = reduce(s, { type: 'query', axis: 'x', index: 0 }) // same board and budget as the 1750 golden
+    const winScores: number[] = []
+    for (let wrong = 0; wrong < WIN_CFG.maxSubmits; wrong++) {
+      winScores.push(reduce(toggleAllTrueCells(s, s.voxels), { type: 'submit' }).score)
+      s = reduce(s, { type: 'submit' }) // empty guess: wrong
+    }
+    expect(winScores).toEqual([1750, 1750, 1750])
+  })
+
+  it('wrong submits take no points away from partial credit either (give up or run out: iou 1/2 → 200)', () => {
+    const half = new Array<boolean>(8).fill(false)
+    half[4] = true // voxels are 4 and 5 → tp=1, fn=1, iou 1/2
+    const wrongOnce = reduce({ ...createGame(WIN_CFG, WIN_SEED), guess: half }, { type: 'submit' })
+    expect(wrongOnce.result).toBe('playing')
+    expect(reduce(wrongOnce, { type: 'giveUp' }).score).toBe(Math.round(LOSS_PARTIAL_MAX / 2))
+
+    const cfg: StrataConfig = { ...WIN_CFG, maxSubmits: 2 }
+    let s: StrataState = { ...createGame(cfg, WIN_SEED), guess: half }
+    s = reduce(s, { type: 'submit' })
+    s = reduce(s, { type: 'submit' })
+    expect(s.result).toBe('lost')
+    expect(s.score).toBe(200)
+  })
+
   it('submit exhaustion loss: golden partial-credit score from IoU', () => {
     const cfg: StrataConfig = { ...WIN_CFG, maxSubmits: 1 }
     let s = createGame(cfg, WIN_SEED) // voxels true at index 4 and 5

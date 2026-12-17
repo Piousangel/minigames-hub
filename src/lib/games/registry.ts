@@ -652,7 +652,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'What does Aim Trainer measure?', a: 'Your click speed and accuracy: total time for 30 targets, your hit accuracy percentage, and targets cleared per second.' },
-      { q: 'Which number is my best score?', a: 'Targets per second — 30 divided by your total time. It is the one figure saved as your best, so a fast run with a few misses can still beat a slower perfect one.' },
+      { q: 'Which number is my best score?', a: 'Targets per second — 30 divided by your total time. It is the one figure saved as your best, so a fast run with a few misses can still beat a slower perfect one. It is shown to one decimal place, rounded down, which is exactly the figure the weekly leaderboard records.' },
       { q: 'How big are the targets?', a: 'Each target scales with your screen between 2.5rem and 3.5rem across (roughly 40 to 56 pixels), and only one is on screen at a time. The next appears at a random spot the moment you hit the current one.' },
       { q: 'Does it work on mobile?', a: 'Yes. Tap the targets instead of clicking; the play area is fully touch-friendly.' },
       { q: 'What counts as a miss?', a: "Clicking anywhere that isn't a target counts as a miss and lowers your accuracy percentage — the target itself doesn't disappear until you hit it." },
@@ -2513,7 +2513,7 @@ export const gamePages: GamePage[] = [
       'Play Skew free online — tilt the whole board instead of swiping tiles, shear the grid diagonally, and match 5 colours in cascading waves. No download, no sign-up.',
     shortDescription: 'Tilt the board, let the colours line up.',
     howToPlay: [
-      'Tap the left or right tilt button to shear the whole board diagonally, one row at a time. On a keyboard, click the board first, then press ←/→ or A/D.',
+      'Tap the left or right tilt button (or press ←/→ or A/D) to shear the whole board diagonally, one row at a time.',
       'Tilting scatters and realigns colours across the diagonal — matching 3 or more in a row or column clears them.',
       'Cleared tiles drop and refill, and a fresh match can cascade into another for a wave bonus.',
       'You have a limited number of tilts — score as high as you can before they run out.',

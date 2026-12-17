@@ -16,6 +16,7 @@ import {
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
+import { formatBestForBoard } from '@/lib/leaderboard'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 
 type Status = 'idle' | 'running' | 'done'
@@ -45,6 +46,8 @@ const AIM_STYLE = `
 }`
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+// Leaderboard slug (SCORE_SCALE 10): t/s is shown the way the board records it (#708).
+const BOARD_SLUG = 'aim-trainer'
 
 export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
@@ -188,6 +191,9 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
   const hits = state?.hits ?? 0
   const accuracy = state ? accuracyOf(state) : 0
+  // 0.1 floor, like the score-submit button, so the result line and Best agree with it. The raw
+  // value is still what gets saved (#708).
+  const showTps = (tps: number) => formatBestForBoard(BOARD_SLUG, tps)
   const seconds = round1(elapsed / 1000)
 
   const hint =
@@ -204,7 +210,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
       stats={[
         { label: 'Hits', value: hits, testId: 'hits' },
         { label: 'Accuracy', value: accuracy, testId: 'accuracy' },
-        { label: 'Best t/s', value: round1(best), testId: 'best' },
+        { label: 'Best t/s', value: best > 0 ? showTps(best) : 0, testId: 'best' },
       ]}
       headerExtra={
         <div className="rounded-lg bg-surface px-3 py-1.5 text-sm tabular-nums" aria-live="off">
@@ -289,7 +295,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
                 {round1(result.timeMs / 1000).toFixed(1)}s
               </p>
               <p className="text-sm text-fg-muted tabular-nums">
-                {result.accuracy}% accuracy · {round1(result.tps).toFixed(1)} targets/sec
+                {result.accuracy}% accuracy · {showTps(result.tps)} targets/sec
               </p>
             </div>
           )}
