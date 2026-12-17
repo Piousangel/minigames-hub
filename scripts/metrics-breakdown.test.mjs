@@ -1008,3 +1008,28 @@ describe('#248 유입 출처 줄 · 첫 화면 이탈(dwell 없음/<10초) · Bi
     expect(out).not.toContain('| 출처 |')
   })
 })
+
+// #731 리뷰 E1: blob5는 진입 이벤트(view·pageview)에서는 ?ref= 유입 태그, game_error에서는 오류 종류(ChunkLoadError 등)다.
+// 태그를 읽는 SQL이 event로 거르지 않으면 오류 종류가 '유입 태그' 상위·게시 태그 조인·qa 표식 조회에 섞인다(행 상한도 잡아먹는다).
+// 오답 검사: 아래 SQL 하나에서 blob1 필터를 지우면 빨강.
+describe('유입 태그 SQL은 진입 이벤트만 읽는다(#731 E1)', () => {
+  const ENTRY = /blob1 IN \('pageview', 'view'\)/
+  /** 파일에서 `blob5 AS tag`를 담은 SQL 템플릿 문자열(앞뒤 백틱 사이)을 모두 꺼낸다 — SQL 안에는 백틱이 없다. */
+  const tagQueries = (file) => {
+    const src = readFileSync(new URL(file, import.meta.url), 'utf8')
+    const out = []
+    for (let i = src.indexOf('blob5 AS tag'); i >= 0; i = src.indexOf('blob5 AS tag', i + 1)) {
+      out.push(src.slice(src.lastIndexOf('`', i) + 1, src.indexOf('`', i)))
+    }
+    return out
+  }
+
+  it.each([
+    ['./daily-metrics.mjs', 4],
+    ['./metrics-unscored-rank.mjs', 2],
+  ])('%s: blob5 AS tag 조회 전부 blob1 IN (pageview, view)', (file, atLeast) => {
+    const qs = tagQueries(file)
+    expect(qs.length).toBeGreaterThanOrEqual(atLeast) // 추출이 비어 초록이 되지 않게
+    for (const q of qs) expect(q, q).toMatch(ENTRY)
+  })
+})

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { CHUNK_RELOAD_KEY, GameErrorBoundary, errorKind, isChunkLoadError } from './GameErrorBoundary'
@@ -10,6 +11,9 @@ vi.mock('@/lib/hit', () => ({ sendHit: (...a: unknown[]) => sendHit(...a) }))
  * 쪽 전체가 'Application error' 한 줄이 된다(About·FAQ 본문도 DOM에서 사라짐). 경계는 게임 칸만 대체 화면으로 바꾸고,
  * game_error 비콘을 1회(오류 종류만) 보내고, 청크 오류면 탭당 1회만 새로고침한다.
  */
+
+const GENERAL = 'Reload to try again. How to play and the FAQ are still below.'
+const UPDATED = 'The site may have just been updated.'
 
 function chunkError() {
   const e = new Error('Loading chunk 4821 failed.\n(error: https://quickminigames.site/_next/static/chunks/4821-abc.js)')
@@ -58,12 +62,16 @@ describe('GameErrorBoundary (#731)', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('게임이 렌더 중 던지면 게임 칸만 대체 화면, 본문은 남고 game_error 비콘 1회(오류 이름만)', () => {
+  it('게임이 렌더 중 던지면 게임 칸만 대체 화면, 본문은 남고 game_error 비콘 1회(오류 이름만), Reload에 포커스', () => {
     const err = new TypeError("Cannot read properties of undefined (reading 'secret-user-input')")
     render(<Page error={err} />)
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('This game failed to load')
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+    // 일반 오류 문구(E4): '사이트가 막 바뀌었을 수 있다'는 청크 오류에서만
+    expect(alert).toHaveTextContent(GENERAL)
+    expect(alert).not.toHaveTextContent(UPDATED)
+    const button = screen.getByRole('button', { name: 'Reload' })
+    expect(button).toHaveFocus() // E5
     expect(screen.getByRole('heading', { name: 'About 2048' })).toBeInTheDocument()
     expect(screen.getByText('Slide tiles to merge equal numbers.')).toBeInTheDocument()
     expect(sendHit).toHaveBeenCalledTimes(1)
@@ -76,23 +84,38 @@ describe('GameErrorBoundary (#731)', () => {
     expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBeNull()
   })
 
+  it('대체 화면 높이 = 로딩 자리 높이(E2, GameRenderer Loading) — 오류로 바뀌어도 레이아웃이 튀지 않는다', () => {
+    const loading = readFileSync('src/components/GameRenderer.tsx', 'utf8').match(/function Loading\(\)[^]*?(min-h-\[\d+px\])/)
+    expect(loading?.[1]).toBeTruthy()
+    render(<Page error={new Error('x')} />)
+    expect(screen.getByTestId('game-error').className.split(/\s+/)).toContain(loading![1])
+  })
+
   it('Reload 버튼은 쪽을 다시 불러온다', () => {
     render(<Page error={new Error('x')} />)
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
-  it('청크 오류(ChunkLoadError)면 탭당 1회만 자동 새로고침 — 두 번째 실패는 버튼만', () => {
+  it('청크 오류(ChunkLoadError)면 탭당 1회만 자동 새로고침 — 그동안은 중립 문구(alert·포커스 0), 두 번째 실패는 버튼만', () => {
     const first = render(<Page error={chunkError()} />)
     expect(reload).toHaveBeenCalledTimes(1)
     expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBe('1')
     expect(sendHit).toHaveBeenCalledWith('2048', 'game_error', undefined, 'ChunkLoadError')
+    // E4·E5: 자동 새로고침 직전은 경고가 아니라 상태 한 줄, 버튼·포커스 없음
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the latest version…')
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull()
+    expect(document.body).toHaveFocus()
     first.unmount()
 
     // 새로고침 뒤에도 청크가 404(같은 탭 세션) → 다시 새로고침하지 않는다(무한 반복 0)
     render(<Page error={chunkError()} />)
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('This game failed to load')
+    expect(alert).toHaveTextContent(`${UPDATED} ${GENERAL}`)
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'About 2048' })).toBeInTheDocument()
     expect(sendHit).toHaveBeenCalledTimes(2)
   })
@@ -110,6 +133,22 @@ describe('GameErrorBoundary (#731)', () => {
     }
   })
 
+  it('오프라인(navigator.onLine === false)이면 자동 새로고침 0, 버튼만 — 오프라인 안내(E6)', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      render(<Page error={chunkError()} />)
+      expect(reload).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBeNull()
+      const alert = screen.getByRole('alert')
+      expect(alert).toHaveTextContent('You appear to be offline.')
+      expect(alert).not.toHaveTextContent(UPDATED)
+      expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus()
+      expect(sendHit).toHaveBeenCalledWith('2048', 'game_error', undefined, 'ChunkLoadError')
+    } finally {
+      online.mockRestore()
+    }
+  })
+
   it('sessionStorage가 막힌 탭은 표식을 못 남기므로 자동 새로고침 0(버튼만)', () => {
     const blocked = {
       getItem: () => {
@@ -123,6 +162,7 @@ describe('GameErrorBoundary (#731)', () => {
     render(<Page error={chunkError()} />)
     expect(reload).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).toBeNull()
     expect(sendHit).toHaveBeenCalledTimes(1)
   })
 })
@@ -133,6 +173,13 @@ describe('isChunkLoadError · errorKind (#731)', () => {
     expect(isChunkLoadError(new Error('Loading CSS chunk 123 failed.'))).toBe(true)
     expect(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://x/a.js'))).toBe(true)
     expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true)
+  })
+
+  it('청크 오류가 아닌 것: 게임 안 fetch 실패(Chrome "Failed to fetch"·Safari "Load failed")·일반 예외·문자열(E7)', () => {
+    // 게임·위젯의 네트워크 실패는 청크 문제가 아니다 — 자동 새로고침 대상이 되면 오프라인·API 장애마다 쪽이 다시 열린다
+    expect(isChunkLoadError(new TypeError('Failed to fetch'))).toBe(false)
+    expect(isChunkLoadError(new TypeError('Load failed'))).toBe(false)
+    expect(isChunkLoadError(new TypeError('NetworkError when attempting to fetch resource.'))).toBe(false)
     expect(isChunkLoadError(new TypeError('x is undefined'))).toBe(false)
     expect(isChunkLoadError('Loading chunk 1 failed')).toBe(false)
     expect(isChunkLoadError(null)).toBe(false)
@@ -141,6 +188,7 @@ describe('isChunkLoadError · errorKind (#731)', () => {
   it('오류 종류는 이름만, 영숫자·_ 20자 — 청크 오류는 ChunkLoadError로 묶는다', () => {
     expect(errorKind(new TypeError('boom'))).toBe('TypeError')
     expect(errorKind(new TypeError('Failed to fetch dynamically imported module: /a.js'))).toBe('ChunkLoadError')
+    expect(errorKind(new TypeError('Failed to fetch'))).toBe('TypeError')
     const odd = new Error('boom')
     odd.name = 'Weird <Name> with spaces and a very long tail'
     expect(errorKind(odd)).toBe('WeirdNamewithspacesa')

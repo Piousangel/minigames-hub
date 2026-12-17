@@ -180,13 +180,13 @@ export async function unscoredRankSection({ accountId, token, now = Date.now(), 
     const qa = qaVids(
       await q(
         `SELECT blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-         WHERE timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND blob5 = '${QA_TAG}' AND blob4 != '' GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
+         WHERE timestamp > NOW() - INTERVAL '${WINDOW_DAYS}' DAY AND blob1 IN ('pageview', 'view') AND blob5 = '${QA_TAG}' AND blob4 != '' GROUP BY tag, vid LIMIT ${AE_ROW_CAP}`,
       ),
     )
     const posted = JSON.parse(postedText ?? (await readRepo('../docs/marketing/posted.json').catch(() => '[]')))
     const tagRows = await q(
       `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-       FROM ${AE_DATASET} WHERE ${W} AND blob5 != '' AND blob4 != ''
+       FROM ${AE_DATASET} WHERE ${W} AND blob1 IN ('pageview', 'view') AND blob5 != '' AND blob4 != ''
        GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
     )
     const drop = new Set([...qa, ...postTagSplit(excludeVids(tagRows, qa), posted).prePost])
