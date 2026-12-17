@@ -21,11 +21,12 @@ import {
   type Side,
 } from '@/lib/games/fizzbeat/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import {
   type Challenge,
   challengeUrl,
@@ -34,6 +35,9 @@ import {
   parseChallenge,
 } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, ResultStrip } from './ResultStrip'
+import { RESULT_DELAY_MS, endBanner } from './fizzbeatFeel'
 
 /** rAF frame delta cap (ms) — a background-tab catch-up must not fire a burst of beats. */
 const MAX_FRAME_MS = 100
@@ -69,15 +73,15 @@ function isControlTarget(t: EventTarget | null): boolean {
 }
 
 /**
- * Controls that own Space for themselves: the game-over overlay (Rematch / Challenge a friend)
- * and the challenge banner (Play solo). Any other focused control — the header New Game / Mute
+ * Controls that own Space for themselves: the game-over overlay (Rematch), the result strip under the
+ * board (Challenge a friend) and the challenge banner (Play solo). Any other focused control — the header New Game / Mute
  * button left focused after a mouse click — must not eat "Space to start" or reset a live run.
  */
 function isOverlayControlTarget(t: EventTarget | null): boolean {
   return (
     isControlTarget(t) &&
     t instanceof HTMLElement &&
-    t.closest('[data-testid="game-over"], [data-testid="challenge-banner"]') !== null
+    t.closest('[data-testid="game-over"], [data-testid="result-strip"], [data-testid="challenge-banner"]') !== null
   )
 }
 
@@ -149,12 +153,16 @@ function LivesHearts({ lives }: { lives: number }) {
   )
 }
 
+/**
+ * 카드 799: 연속 배지는 숫자 무대 왼쪽 위에 겹쳐 놓는다(absolute). 예전엔 헤더 줄에 생겼다 사라지며
+ * 판과 LEFT/RIGHT 패드를 리듬 도중 42px(1366 32px) 밀었다 — 이제 생기고 사라져도 아무것도 움직이지 않는다.
+ */
 function StreakBadge({ streak }: { streak: number }) {
   if (streak <= 0) return null
   return (
     <span
       data-testid="streak"
-      className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-sm font-bold text-accent"
+      className="pointer-events-none absolute left-0 top-0 z-[1] rounded-lg border border-accent/40 bg-bg-2/80 px-2.5 py-1 text-sm font-bold text-accent"
     >
       Streak {streak} · ×{multiplierFor(streak)}
     </span>
@@ -174,9 +182,14 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
   const [paused, setPaused] = useState(false)
   const [padFlash, setPadFlash] = useState<PadFlash>(null)
   const [errorFlash, setErrorFlash] = useState(0) // id of the active error flash, 0 = none
+  // 판 번호 — 같은 시드로 다시 해도(도전 Rematch) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
+  // 카드 799: Start 탭이 AudioContext 생성으로 67~94ms 멈춰 카운트인 직전 박을 흔들었다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고,
+  // Start·패드·키에서 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<FizzState | null>(null)
   const bestRef = useRef(0)
@@ -343,6 +356,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
     setShareStatus('idle')
     setPadFlash(null)
     setErrorFlash(0)
+    setRun((r) => r + 1)
     commit(createGame(challengeRef.current?.seed ?? freshSeed()))
   }, [commit])
 
@@ -367,9 +381,10 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
   const startRun = useCallback(() => {
     const s = stateRef.current
     if (!s || s.status !== 'ready') return
+    warm()
     accRef.current = 0
     dispatch({ type: 'start' })
-  }, [dispatch])
+  }, [dispatch, warm])
 
   /**
    * The clock restarts where pause() froze it. The engine's resume forfeits the number whose judging
@@ -378,24 +393,26 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
    */
   const resume = useCallback(() => {
     if (!pausedRef.current) return
+    warm()
     accRef.current = 0
     lastTsRef.current = 0
     pausedRef.current = false
     setPaused(false)
     dispatch({ type: 'resume' })
-  }, [dispatch])
+  }, [dispatch, warm])
 
   const press = useCallback(
     (side: Side, ts: number) => {
       const s = stateRef.current
       if (!s || s.status !== 'running' || pausedRef.current) return
+      warm()
       // Bring the engine clock up to the input's real time before judging it. Only when the
       // event clock looks like the rAF clock: an epoch-based timeStamp (old engines, synthetic
       // events) would otherwise jump lastTs into the far future and freeze the metronome.
       if (Number.isFinite(ts) && Math.abs(ts - lastTsRef.current) <= 1000) catchUp(ts)
       dispatch({ type: 'press', side })
     },
-    [catchUp, dispatch],
+    [catchUp, dispatch, warm],
   )
 
   const pause = useCallback(() => {
@@ -500,6 +517,9 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
     [press],
   )
 
+  // 카드 799: 끝난 순간(마지막 판정·이름표)을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작이면 예약을 버린다.
+  const reveal = useEndReveal(state?.status === 'over' ? `over:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+
   if (!state) {
     return (
       <div className="mx-auto w-full max-w-125 select-none">
@@ -520,6 +540,8 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
   const nextValue = v.showNext ? beatValue(state.phases, v.beat + 1) : null
   const clickSeq = clickSeqRef.current
   const lj = state.lastJudgment
+  const banner = endBanner(state.status, state.lives)
+  const shown = reveal.shown
 
   const outcome = challenge && over ? compareChallenge(state.score, challenge.score) : null
   // Surviving all MAX_PHASES phases also ends the run (lives > 0) — that is not a loss.
@@ -564,12 +586,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
         { label: 'Beats', value: state.survived, testId: 'beats' },
         { label: 'Best', value: best, testId: 'best' },
       ]}
-      headerExtra={
-        <>
-          <LivesHearts lives={state.lives} />
-          <StreakBadge streak={state.streak} />
-        </>
-      }
+      headerExtra={<LivesHearts lives={state.lives} />}
       onNewGame={resetGame}
       newGameLabel={over ? 'Play again' : 'New Game'}
       muted={muted}
@@ -648,6 +665,24 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
 
           {/* 2. number stage */}
           <div className="relative mx-auto flex h-48 items-center justify-center">
+            <StreakBadge streak={state.streak} />
+            {/* 카드 799 끝 장면: 숫자 무대에 끝 이름표 — 마지막 판정 글(아래 줄)과 함께 보인 뒤 결과 창 */}
+            {banner && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-1 z-[6] flex justify-center" aria-hidden="true">
+                <span
+                  data-testid="fizzbeat-end-banner"
+                  data-tone={banner.tone}
+                  className="rounded-lg border-2 bg-bg-2/90 px-4 py-1 text-lg font-extrabold tracking-wide"
+                  style={{
+                    color: banner.tone === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)',
+                    borderColor: 'currentColor',
+                    animation: reduced ? undefined : 'fb-end .35s cubic-bezier(.2,1.4,.4,1) both',
+                  }}
+                >
+                  {banner.label}
+                </span>
+              </div>
+            )}
             <div
               ref={ringRef}
               aria-hidden="true"
@@ -765,61 +800,49 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
           </div>
         )}
 
-        <GameOverlay show={over} variant={outcome?.kind === 'win' || (!outcome && finishedAll) ? 'win' : 'lose'} title={overlayTitle} testId="game-over">
-          {outcome && (
-            <p data-testid="challenge-result" className="text-base font-bold">
-              {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
-              {outcome.kind === 'tie' && <>Both scored {challenge!.score} — break the tie</>}
-              {outcome.kind === 'lose' && (
-                <>
-                  {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
-                </>
-              )}
-            </p>
-          )}
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Score <span className="font-bold text-accent">{state.score}</span>
-            </p>
-            <p>
-              Beats survived <span className="font-bold text-accent">{state.survived}</span>
-            </p>
-            <p>
-              Phase reached <span className="font-bold text-accent">{v.k + 1}</span>
-            </p>
-            <p>
-              Best streak <span className="font-bold text-accent">{state.bestStreak}</span>
-            </p>
-          </div>
-          <GameButton onClick={resetGame}>{challenge ? 'Rematch' : 'Try again'}</GameButton>
-          {state.score > 0 && (
-            <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={MAX_NAME_LEN}
-                placeholder="Your name"
-                aria-label="Your name for the challenge link"
-                className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-              />
-              <GameButton
-                variant="ghost"
-                onClick={() => void shareChallenge(state.seed, state.score, state.survived)}
-              >
-                {shareStatus === 'copied'
-                  ? 'Link copied!'
-                  : outcome?.kind === 'win'
-                    ? `Send it back to ${challenge!.name}`
-                    : 'Challenge a friend'}
-              </GameButton>
+        {/* 카드 799: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 패드를 두드리던 누름을 삼킨다.
+            상자는 판(390 444px) 안에 든다 — 도전 링크는 판 아래 줄로 옮겨 판이 늘지 않는다(예전 444 → 582). */}
+        <div data-fizzbeat-result="" {...armGuard(reveal.armed)}>
+          <GameOverlay
+            show={over && shown}
+            variant={outcome?.kind === 'win' || (!outcome && finishedAll) ? 'win' : 'lose'}
+            title={overlayTitle}
+            testId="game-over"
+            compact
+          >
+            {outcome && (
+              <p data-testid="challenge-result" className="text-base font-bold">
+                {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
+                {outcome.kind === 'tie' && <>Both scored {challenge!.score} — break the tie</>}
+                {outcome.kind === 'lose' && (
+                  <>
+                    {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
+                  </>
+                )}
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-sm tabular-nums">
+              <p>
+                Score <span className="font-bold text-accent">{state.score}</span>
+              </p>
+              <p>
+                Beats survived <span className="font-bold text-accent">{state.survived}</span>
+              </p>
+              <p>
+                Phase reached <span className="font-bold text-accent">{v.k + 1}</span>
+              </p>
+              <p>
+                Best streak <span className="font-bold text-accent">{state.bestStreak}</span>
+              </p>
             </div>
-          )}
-        </GameOverlay>
+            <GameButton onClick={resetGame}>{challenge ? 'Rematch' : 'Try again'}</GameButton>
+          </GameOverlay>
+        </div>
 
         <style>{`
           @keyframes fb-pop { from { transform: scale(1.12); } to { transform: scale(1); } }
           @keyframes fb-fade { from { opacity: 0; } to { opacity: 1; } }
+          @keyframes fb-end { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: none; } }
           @keyframes fb-chip-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
           @keyframes fb-judge { from { opacity: 1; transform: scale(1.08); } to { opacity: 0.75; transform: scale(1); } }
           @keyframes fb-shake-a {
@@ -834,6 +857,22 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
           }
         `}</style>
       </div>
+      {over && shown && state.score > 0 && (
+        <ResultStrip>
+          <ChallengeShareRow
+            name={name}
+            onName={setName}
+            onShare={() => void shareChallenge(state.seed, state.score, state.survived)}
+            label={
+              shareStatus === 'copied'
+                ? 'Link copied!'
+                : outcome?.kind === 'win'
+                  ? `Send it back to ${challenge!.name}`
+                  : 'Challenge a friend'
+            }
+          />
+        </ResultStrip>
+      )}
     </GameShell>
   )
 }

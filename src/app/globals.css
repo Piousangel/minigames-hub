@@ -772,6 +772,42 @@ body {
   background-position: center;
   background-size: contain;
 }
+/* 카드 800 끝 장면: 막힌 칸 고리가 조여들고 'Blocked!' 이름표가 내려앉는다(움직임 줄이기면 애니 없이 그대로) */
+.tetris-blocked-cell {
+  border-color: #d6334a;
+  background: rgb(214 51 74 / 0.35);
+  box-shadow: 0 0 0 2px rgb(255 243 220 / 0.85);
+}
+.tetris-blocked-in {
+  animation: tetris-blocked 0.5s ease-out both;
+}
+.tetris-blocked-label {
+  background: #fff3dc;
+  color: #a3263a;
+}
+.tetris-blocked-label-in {
+  animation: tetris-blocked-label 0.35s ease-out 0.15s both;
+}
+@keyframes tetris-blocked {
+  0% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes tetris-blocked-label {
+  0% {
+    translate: 0 -8px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
 .tetris-bloom-row {
   background: linear-gradient(90deg, transparent, rgba(255, 243, 220, 0.75) 15%, rgba(255, 243, 220, 0.75) 85%, transparent);
   animation: tetris-bloom-band 760ms ease-out forwards;
