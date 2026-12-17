@@ -28,6 +28,10 @@ function readWinsFromJsonBlob(slug: string, raw: string | null): number {
  * 게임이 recordResult를 호출해야 채워지므로, 아직 미채택 게임에선 자연히 숨는다.
  * 스트릭 키 컨벤션은 `best:<slug>:streak`(현재 채택 게임 공통).
  */
+/** 데일리지만 `best:<slug>:streak`를 쓰지 않는 게임 — 연속은 공용 `garden:streak:<slug>`(결과 시트)에만 있다.
+ * 여기서 Streak 칸을 붙이면 늘 0으로 보이므로 패널은 데일리 편입 전 그대로 둔다(#704 Falling Blocks). */
+const NO_PANEL_STREAK: ReadonlySet<string> = new Set(['tetris'])
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col items-center rounded-lg border border-border bg-surface/60 px-2 py-3">
@@ -45,6 +49,7 @@ export function GameStats({ slug }: { slug: string }) {
   const [maxStreak, setMaxStreak] = useState(0)
 
   const meta = gameMeta[slug] ?? DEFAULT_META
+  const panelStreak = meta.daily === true && !NO_PANEL_STREAK.has(slug)
 
   useEffect(() => {
     setStats(loadStats(slug))
@@ -55,13 +60,13 @@ export function GameStats({ slug }: { slug: string }) {
         ? Math.floor(storedBest)
         : readWinsFromJsonBlob(slug, rawBest)
     setBest(best)
-    if (meta.daily) {
+    if (panelStreak) {
       const rec = loadStreak(`best:${slug}:streak`)
       setStreak(currentStreak(rec))
       setMaxStreak(rec?.maxStreak ?? 0)
     }
     setReady(true)
-  }, [slug, meta.daily])
+  }, [slug, panelStreak])
 
   // Maze/Sliding/WordSearch never call recordResult() on purpose: their "best" is a
   // lower-is-better time, and this panel's "Best" display assumes higher-is-better —
@@ -73,7 +78,7 @@ export function GameStats({ slug }: { slug: string }) {
   // endless 게임은 승리 조건이 없어 Win %가 무의미(레거시 won:true 기록이면 100%로 보임) → 숨김.
   // 남는 건 Played + Best — 이 게임들의 실제 성과 지표는 최고점이다.
   if (!meta.endless) cells.push({ label: 'Win %', value: String(winRate(stats)) })
-  if (meta.daily) {
+  if (panelStreak) {
     cells.push({ label: 'Streak', value: String(streak) })
     cells.push({ label: 'Max streak', value: String(maxStreak) })
   }
