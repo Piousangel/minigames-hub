@@ -355,7 +355,9 @@ function Guide({ n, text, sub, inline }: { n: 1 | 2; text: string; sub?: string;
 function TurnDots({ used, limit, min, label, sound }: { used: number; limit: number; min: number; label: string; sound?: PlaySound }) {
   return (
     <div className={`mt-2.5 md:mt-0 ${AT_TURNS}`}>
-      <div className="flex flex-wrap items-center gap-[5px]">
+      {/* 폰은 한 줄 고정(소리 버튼이 다음 줄로 떨어지면 판·Restart가 첫 화면 밖으로 밀린다 — 글꼴이 넓은 환경 포함), 400px 미만은 점 16px.
+          md 이상 오른쪽 칸(296px)은 자리가 있어 접는다. */}
+      <div className="flex flex-nowrap items-center gap-1 min-[400px]:gap-[5px] md:flex-wrap">
         {Array.from({ length: limit }, (_, i) => {
           const on = i < used
           const over = i >= min
@@ -363,11 +365,11 @@ function TurnDots({ used, limit, min, label, sound }: { used: number; limit: num
             <span
               key={i}
               aria-hidden
-              className={`h-[18px] w-[18px] rounded-full border-2 border-garden-ink ${on ? (over ? 'bg-garden-apricot' : 'bg-garden-leaf') : 'bg-garden-cream'} ${!on && over ? 'border-dashed' : ''}`}
+              className={`h-4 w-4 shrink-0 rounded-full border-2 border-garden-ink min-[400px]:h-[18px] min-[400px]:w-[18px] ${on ? (over ? 'bg-garden-apricot' : 'bg-garden-leaf') : 'bg-garden-cream'} ${!on && over ? 'border-dashed' : ''}`}
             />
           )
         })}
-        <span className="ml-1.5 text-sm font-extrabold" data-testid="fg-turns">
+        <span className="ml-1.5 min-w-0 truncate text-sm font-extrabold md:whitespace-normal" data-testid="fg-turns">
           {label}
         </span>
         {sound && <SoundToggle muted={sound.muted} onClick={sound.onMute} />}
