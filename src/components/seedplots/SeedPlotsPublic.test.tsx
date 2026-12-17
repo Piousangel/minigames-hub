@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { anchorOfMove, colOf, dailyPuzzle, dailySeed, generate, puzzleHash, rotOfMove, rowOf } from '@/lib/games/seedplots/engine'
+import { anchorOfMove, applyMove, colOf, dailyPuzzle, dailySeed, generate, initialState, legalMoves, practicePuzzle, puzzleHash, rotOfMove, rowOf } from '@/lib/games/seedplots/engine'
 import { GOLDEN } from '@/lib/games/seedplots/golden'
 import { browserProgress, SP_KEY } from '@/lib/games/seedplots/progress'
 import { RULE_LINE, SeedPlots } from './SeedPlots'
@@ -390,5 +390,48 @@ describe('#726 리뷰 함정을 처음부터: 시작 전 기록 규칙 한 줄 �
       expect(src.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? [], f).toEqual([])
       expect(src.match(/[가-힣]/g) ?? [], f).toEqual([])
     }
+  })
+})
+
+// #741 마케팅 회의(12-17): 공개 글 'Practice deals a new random bed whenever you like'가 화면과 달랐다(Rock Grove와 같은 종류).
+// 새 연습 판은 연습 판이 없을 때 Practice 탭을 처음 누를 때와 판이 끝난 뒤 결과 시트에서만 열린다 — 고친 문장('when that bed ends,
+// the result sheet offers a new one')을 화면으로 고정한다.
+describe('공개 글 = 화면: 새 연습 판은 판이 끝난 뒤 결과 시트에서(#741 마케팅 회의)', () => {
+  /** 연습 판(시드 2027)을 첫 합법 수로 끝까지 — 다 심거나 막힐 때까지 */
+  const finished = () => {
+    const p = practicePuzzle(PSEED)
+    let st = initialState(p)
+    const moves: number[] = []
+    while (st.status === 'play') {
+      const m = legalMoves(st.cells, p.queue[st.placed].kind)[0]
+      moves.push(m)
+      st = applyMove(p, st, m)
+    }
+    return moves
+  }
+  const newBedButton = () => screen.queryAllByRole('button').filter((b) => /new practice bed|play a practice bed/i.test(b.textContent ?? ''))
+
+  it('하던 연습 판에는 새 판 버튼이 없고(Practice 탭 다시 눌러도 그대로), 끝난 연습 판의 결과 시트에 "New practice bed" → 새 판(0수)', () => {
+    const { m, kv } = fakeKV()
+    const v = view()
+    const r = render(<SeedPlots date={GOLDEN.date} store={browserProgress(() => kv)} />)
+    v.mode('Practice')
+    PRACTICE.opening.forEach(v.play)
+    expect(v.placed()).toBe('3')
+    expect(newBedButton(), '하던 판: 새 판 버튼 0').toHaveLength(0)
+    v.mode('Practice')
+    expect(v.placed()).toBe('3')
+    r.unmount()
+    const moves = finished()
+    m.set(SP_KEY, JSON.stringify({ v: 1, daily: null, practice: { seed: PSEED, moves } }))
+    render(<SeedPlots date={GOLDEN.date} store={browserProgress(() => kv)} />)
+    v.mode('Practice')
+    expect(v.root().dataset.spStatus).not.toBe('play')
+    const [btn] = newBedButton()
+    expect(btn).toHaveTextContent('New practice bed')
+    expect(btn.closest('[data-sp-result]'), '버튼은 결과 시트 안').not.toBeNull()
+    fireEvent.click(btn)
+    expect(v.root().dataset.spStatus).toBe('play')
+    expect(v.placed()).toBe('0')
   })
 })

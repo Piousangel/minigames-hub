@@ -676,7 +676,7 @@ export function SeedPlots({
       </div>
 
       <p className="order-8 text-center text-xs font-semibold text-[var(--garden-ink-soft)] lg:col-span-2 lg:row-start-7">
-        Fill every open square of a row or column to harvest it — stones count as filled. One color in the line scores ×3, and lines harvested together multiply.
+        Fill every open square of a row or column to harvest it — stones count as filled. One color in the line scores ×3, and one seedling finishing several lines multiplies their total by the number of lines.
       </p>
     </section>
   )

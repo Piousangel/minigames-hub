@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { guide } from '@/content/guides/seed-plots'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
@@ -9,14 +11,20 @@ import {
   CELLS,
   colOf,
   COLOR_COUNT,
+  dailyPuzzle,
   dailySeed,
   generate,
+  initialState,
+  legalMoves,
   KINDS,
   LINE_POINTS,
   LINES,
+  moveOf,
   N,
+  practicePuzzle,
   PURE_MULT,
   QUEUE_LEN,
+  replay,
   ROTATIONS,
   rotOfMove,
   rowOf,
@@ -123,5 +131,72 @@ describe('Seed Plots 공개 글 = 엔진 사실', () => {
     }
     expect(page.faq.some((f) => f.a.includes('every bed deals each of the nine shapes at least twice'))).toBe(true)
     expect(allText).toContain('Every shape arrives at least twice')
+  })
+
+  // #741 마케팅 회의(12-17): copy 테스트가 못 잡은 사실 오류 4종(연습 새 판 'whenever'·첫 줄 'always fill·within seconds'·
+  // 'multiply together'·'섞인 줄은 영영 7점')과 잰 값 없는 문장. 고친 문장의 규칙을 엔진으로 고정하고, 옛 문장이 돌아오면 빨강.
+  it("첫 세 모종: 그 줄에 심으면 둘째까지 0점, 셋째에서 한 색 한 줄 21점 수확(364일) — 'always fill'·'within seconds' 0", () => {
+    for (const d of DATES) {
+      const g = generate(dailySeed(d))
+      const p = dailyPuzzle(d)
+      const two = replay(p, g.opening.slice(0, 2))
+      const three = replay(p, g.opening)
+      expect([two.score, two.harvests], d).toEqual([0, 0])
+      expect([three.placed, three.score, three.harvests, three.last?.pure], d).toEqual([3, 21, 1, 1])
+    }
+    expect(GAME_INTROS['seed-plots']).toContain('so planting them there harvests it for 21 points on the third seedling')
+    expect(allText).toContain('every bed offers a one-color harvest by the third seedling')
+    expect(allText).not.toMatch(/within seconds|always fill/i)
+  })
+
+  it("동시 수확 = 줄 점수 합 × 줄 수 — 'multiply together'처럼 줄 점수끼리 곱하는 것으로 읽히는 문장 0(화면 도움말 포함)", () => {
+    expect(harvest(2, true)).toBe((21 + 21) * 2)
+    expect(harvest(3, false)).toBe((7 + 7 + 7) * 3)
+    expect(GAME_INTROS['seed-plots']).toContain('their total is multiplied by the number of lines')
+    const screen = readFileSync(join(__dirname, '../../../components/seedplots/SeedPlots.tsx'), 'utf8')
+    for (const t of [allText, screen]) expect(t).not.toMatch(/multiply together|harvested together multiply/)
+    expect(screen).toContain('multiplies their total by the number of lines')
+  })
+
+  it("섞인 줄도 다시 한 색이 될 수 있다(교차 수확이 칸을 비움) — '두 색 줄은 영영 7점' 0", () => {
+    // 가로 0줄: (0,0) 살구 + (0,1..5) 라벤더, (0,6) 빈칸. 세로 0줄: (0..5,0) 채움, (6,0) 빈칸.
+    const cells = new Array<number>(CELLS).fill(SOIL)
+    for (let c = 1; c <= 5; c++) cells[c] = 1
+    cells[0] = 2
+    for (let r = 1; r <= 5; r++) cells[r * N] = 3
+    const one = (color: Color) => ({ kind: 0, color })
+    const p: Puzzle = { stones: [], queue: [one(3), one(1), one(1), one(1)] }
+    expect(KINDS[0].cells).toHaveLength(1)
+    let s: GameState = { cells, placed: 0, score: 0, harvests: 0, last: null, status: 'play' }
+    s = applyMove(p, s, moveOf(0, 6 * N)) // 세로 0줄 완성 → 섞인 수확 7, (0,0) 살구가 흙으로
+    expect([s.score, s.last?.lines]).toEqual([7, [N]])
+    expect(s.cells[0]).toBe(SOIL)
+    s = applyMove(p, s, moveOf(0, 0))
+    s = applyMove(p, s, moveOf(0, 6)) // 가로 0줄 = 라벤더만 → 한 색 21
+    expect([s.score, s.last?.lines, s.last?.pure]).toEqual([7 + 21, [0], 1])
+    expect(allText).not.toMatch(/only ever be worth 7/)
+    expect(allText).toContain('A line harvested with two colors in it is worth only 7')
+  })
+
+  it("점수는 줄지 않는다(무작위 200판) · 연습 새 판은 판이 끝난 뒤 결과 시트에서 — 'whenever'·'always … the next one'·잰 값 없는 말 0", () => {
+    let r = 12345
+    const rand = () => ((r = (r * 1103515245 + 12345) >>> 0) / 2 ** 32)
+    for (let seed = 0; seed < 200; seed++) {
+      const p = practicePuzzle(seed)
+      let s = initialState(p)
+      while (s.status === 'play') {
+        const ms = legalMoves(s.cells, p.queue[s.placed].kind)
+        const next = applyMove(p, s, ms[Math.floor(rand() * ms.length)])
+        expect(next.score, String(seed)).toBeGreaterThanOrEqual(s.score)
+        s = next
+      }
+    }
+    expect(allText).toContain('Your score never goes down')
+    expect(allText).not.toMatch(/only way to lose points/)
+    expect(allText).not.toMatch(/whenever you (like|want)|any time/i)
+    for (const t of [page.howToPlay.join('\n'), GAME_INTROS['seed-plots'], guide.sections.map((x) => x.paragraphs.join('\n')).join('\n')])
+      expect(t).toContain('the result sheet offers a new one')
+    expect(allText).not.toMatch(/always see the (seedling|one) in your hand and the next one|next seedling is always shown/)
+    expect(allText).not.toMatch(/biggest common|usually be filled/)
   })
 })

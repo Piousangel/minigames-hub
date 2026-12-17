@@ -3395,13 +3395,13 @@ export const gamePages: GamePage[] = [
     shortDescription: 'Plant seedlings on a 7×7 stone garden bed — full rows and columns are harvested, and a line of one color scores ×3.',
     howToPlay: [
       'Seed Plots is a 7×7 garden bed seen from above. Five stones sit in it, never two in the same row or column, and you plant 24 flower seedlings one at a time. Each seedling is a small shape of one to four squares in one of three flower colors: lavender, apricot or sunflower.',
-      'You always see the seedling in your hand and the next one. Tap the seedling to turn it a quarter turn clockwise, then drag it onto the bed, or tap a square to preview it there and tap again to plant. It can go on any open soil square. Nothing falls, there is no timer, and a planted seedling stays where it is. With a keyboard, the arrow keys move it, R turns it and Enter plants it.',
+      'You see the seedling in your hand and the next one, up to the last seedling. Tap the seedling to turn it a quarter turn clockwise, then drag it onto the bed, or tap a square to preview it there and tap again to plant. It can go on any open soil square. Nothing falls, there is no timer, and a planted seedling stays where it is. With a keyboard, the arrow keys move it, R turns it and Enter plants it.',
       'When a row or column is full, it is harvested: its seedlings bloom and the soil opens again. Stones count as filled squares and stay in place, so a row with a stone fills up with six squares of seedlings. A harvested line is worth 7 points, or 21 if every seedling in it is the same color, and lines finished by the same seedling multiply: two lines at once score their total ×2, three lines ×3.',
-      'The bed ends when all 24 seedlings are planted or when the seedling in your hand fits nowhere, in any turn. Your points stay either way. Today’s bed is the same for everyone each UTC day, and Practice deals a new random bed whenever you like.',
+      'The bed ends when all 24 seedlings are planted or when the seedling in your hand fits nowhere, in any turn. Your points stay either way. Today’s bed is the same for everyone each UTC day. Practice deals a random bed with its own progress, and when that bed ends, the result sheet offers a new one.',
     ],
     strategy: [
       'Take the free harvest first. The first three seedlings of every bed are straight pieces of one color that exactly fill the open squares of one row or column, so your first 21 points come from planting them in that line.',
-      'Keep each row or column to one color when you can. A one-color line is worth three times a mixed one, and the next seedling is always shown, so you can see whether the color you need is coming.',
+      'Keep each row or column to one color when you can. A one-color line is worth three times a mixed one, and the next seedling is shown, so you can see whether the color you need is coming.',
       'Finish two lines with one seedling. A seedling that completes a row and a column together doubles their total, and two one-color lines harvested together are worth 84 points.',
       'Leave room for awkward shapes. Scattered single gaps cannot take a square or an S, and the bed ends as soon as the seedling in your hand has nowhere to go, so keep a few open two-by-two spaces until the end.',
     ],

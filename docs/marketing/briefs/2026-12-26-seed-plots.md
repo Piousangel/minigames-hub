@@ -1,42 +1,65 @@
-# 출시 브리프 — Seed Plots (2026-12-26 토 10:07 KST 공개, 공개 PR-B · 앞 PR #722(G1)·#723(PR-A) · 카드 #712 · D-1217-03)
-상태: 초안 — 머지 전 마케팅 회의에서 확정(LAUNCH-BRIEF 2장). 외부 게시는 큐 PR(오너 머지 = 게시)만.
-> 공개 이름은 G1 5장 1안(Seed Plots / `seed-plots`). 아직 확정되지 않았다. 상표 조회는 오너 몫이고, 조회 전 외부 게시는 0이다. 상용 블록 퍼즐 이름과 그 이름의 일부 단어('Block' 포함)는 어디에도 쓰지 않는다(`copy.test.ts`가 공개 글을 검사). 제목·글에는 일반 명사 'daily garden puzzle'·'daily puzzle'만 쓴다.
+# 출시 브리프 — Seed Plots (2026-12-26 토 10:07 KST 공개, 공개 PR-B #741 · 앞 PR #722(G1)·#723(PR-A) · 카드 #712 · D-1217-03)
+상태: 확정 (12-17 마케팅 회의 https://w1795522162-mrs525437.slack.com/archives/C0CLG4R8VPG/p1797498174072449?thread_ts=1797451974.940249&cid=C0CLG4R8VPG) — 외부 게시는 큐 PR(오너 머지 = 게시)만.
+> 공개 이름은 G1 5장 1안(Seed Plots / `seed-plots`). 아직 확정되지 않았다. 상표 조회는 오너 몫이고, 조회 전 외부 게시는 0이다. 상용 퍼즐 게임 이름과 그 이름의 일부 단어(`copy.test.ts` 금지어 정규식)는 어디에도 쓰지 않는다(`copy.test.ts`가 공개 글을 검사). 제목·글에는 일반 명사 'daily garden puzzle'·'daily puzzle'만 쓴다. 상용 게임명 겹침(12-17 회의 웹 검색, 상표 조회 아님): Steam·App Store·Google Play·itch.io·웹 포털에서 같은 제목 0건('Seedplots'·'Seed Plot'도 0건). 가장 가까운 이름은 Steam 'Plant Plots'(2025-11, 식물 배치 퍼즐). 후보 2·3안은 더 붐빈다 — 'Bloom …' 꽃 퍼즐 앱이 많고 허브 기존 게임(#704 데일리) 결과 화면의 'Longest bloom'과도 겹치며, 'Petal …'에는 같은 장르의 줄 지우기 퍼즐이 있다. 상표 조회·이름 확정은 오너 몫이고 기한은 머지(12-26 10:07 KST) 전이다.
 
 ## 메시지
-- 한 줄(영어): Plant 24 flower seedlings on a 7×7 bed with five stones — full rows and columns harvest, one-color lines score triple, and lines harvested together multiply.
-- 한 줄(한국어): 돌 다섯 개가 박힌 7×7 화단에 모종 24개 — 줄을 채우면 수확, 한 색 줄은 3배, 한 번에 여러 줄이면 곱절인 매일 정원 퍼즐
+- 한 줄(영어): Plant 24 flower seedlings on a 7×7 bed with five stones — full rows and columns harvest, one-color lines score triple, and finishing several lines with one seedling multiplies their total by the number of lines.
+- 한 줄(한국어): 돌 다섯 개가 박힌 7×7 화단에 모종 24개 — 줄을 채우면 수확, 한 색 줄은 3배, 모종 하나로 n줄을 끝내면 줄 점수 합 × n인 매일 정원 퍼즐
 - 사실 3개(PR과 같은 값, 출처):
-  1. UTC 날짜마다 모두 같은 판(돌 5개·모종 24개 순서)이 하나 있고, 첫 세 모종은 늘 한 줄을 정확히 채워 첫 수확(21점)이 몇 초 안에 난다. 12-26부터 364일 중 가로 줄 175일·세로 줄 189일, 돌을 지나는 날 269일(`copy.test.ts`·`scripts/measure/seed-plots.mts`).
-  2. 점수는 줄 7점, 한 색이면 21점, 한 모종으로 n줄을 끝내면 줄 점수 합 × n이다. 한 색 두 줄을 한 번에 끝내면 84점(공략 표 — `copy.test.ts`가 엔진으로 대조).
-  3. 깊이 관문(G1 4장): 점수만 보는 탐욕 봇 중앙값 91 ÷ 계획하는 사람형 206.5 = 0.44(관문 ≤0.5). 배수를 없앤 변이(줄마다 7점)에서는 1.00이 되어 관문이 빨강으로 바뀐다 — 깊이는 색 ×3과 동시 ×n이 만든다(`engine.test.ts` '퇴화 봇 vs 사람형').
-- 함께 쓸 수 있는 사실: 심은 모종은 이 브라우저에 바로 저장된다. 새로 고침해도, Today↔Practice를 오가도 판이 리셋되지 않는다(저장 키 `best:seed-plots` 1개, 계정 없음). 시간 제한·되돌리기 없음. 연습 판은 무제한이다.
-- 쓰지 않는 사실: 오늘·미래 판의 돌 자리·모종 순서, 사람 기록 지어내기, 다른 게임과의 비교, '세계 최초' 같은 주장, 상용 블록 퍼즐 이름.
+  1. UTC 날짜마다 모두 같은 판(돌 5개·모종 24개 순서)이 하나 있다. 첫 세 모종은 늘 한 색 곧은 조각이고, 그 줄에 심으면 흙 칸을 정확히 채워 셋째 모종에서 첫 수확(한 색 줄 21점)이 난다. 12-26부터 364일 중 가로 줄 175일·세로 줄 189일, 돌을 지나는 날 269일(`copy.test.ts` '첫 줄 문장'·'첫 세 모종' 테스트가 값과 21점 수확을 고정, 재현 `scripts/measure/seed-plots.mts`).
+  2. 점수는 줄 7점, 한 색이면 21점, 한 모종으로 n줄을 끝내면 줄 점수 합 × n이다(`engine.ts:446`). 한 색 두 줄을 한 번에 끝내면 84점(공략 표 — `copy.test.ts` '점수 문장·공략 표'가 엔진으로 대조).
+  3. (내부 근거 — 게시 글·alt에는 쓰지 않음) 깊이 관문(G1 4장): 고정 60판(12-26부터 60일)에서 탐욕 봇 중앙값 91 ÷ 다음 조각까지 보는 사람형 봇(휴리스틱, 사람 아님) 206.5 = 0.44(관문 ≤0.5). 한 색 ×3·동시 ×n을 없앤 변이는 둘 다 63 → 1.00(빨강). 깊이는 색 ×3과 동시 ×n이 만든다. 값은 `engine.test.ts:303`({human 413, greedy 182} = 중앙값×2)·`:313`({126, 126})이 정확히 고정한다. 다른 60일 묶음은 0.44·0.48(테스트 밖).
+- 함께 쓸 수 있는 사실: 심은 모종은 이 브라우저에 바로 저장된다. 새로 고침해도, Today↔Practice를 오가도 판이 리셋되지 않는다(오늘의 판·연습 진행을 따로 저장, 저장 키 `best:seed-plots` 1개, 계정 없음). 탭을 연 채 UTC 자정을 넘겨도 하던 오늘의 판은 남는다. 시간 제한·되돌리기 없음. 연습 판은 한 판을 끝내면 결과 시트에서 새 판을 받는다(횟수 제한 없음 — `SeedPlots.tsx:340`·`:663-665`, `SeedPlotsPublic.test.tsx` '결과 시트에서' 테스트).
+- 쓰지 않는 사실: 오늘·미래 판의 돌 자리·모종 순서, 사람 기록 지어내기, 다른 게임과의 비교, '세계 최초' 같은 주장, 상용 퍼즐 게임 이름. 봇 수치(91·206.5·0.44·1.00 — 봇 시뮬레이션이고 사람 점수가 아님). '돌이 깊이를 만든다'. 'same for everyone·다들 같은 판'으로 여는 문장(같은 계정에서 다섯 번째가 됨). '○○ 퍼즐 만들었어'로 여는 첫 줄(01-06 숲 글과 같은 틀). '몇 점·몇 턴'을 묻는 끝 질문(12-28 글과 같은 구조). '이게 마지막' 같은 연재 문장(주 2개 신작이라 사실로 받칠 수 없음).
 
 ## 후크
-- Threads(한국어, 반말 1인칭): "화단 한 줄을 같은 색 꽃으로 채우면 3배야. 두 줄을 한 번에 끝내면 또 곱절 🌸" / 둘째 안 "모종 24개, 되돌리기 없음. 마지막 모종이 들어갈 자리를 남겨 두는 게 제일 어렵더라"
-- Bluesky(영어): "A daily garden puzzle: 24 seedlings, a 7×7 bed, five stones. One-color rows score triple." / 둘째 안 "One bed a day, the same for everyone. No timer, no undo — just where the next seedling goes."
+- Threads(한국어, 반말 1인칭, 01-09 후보 전문): "같은 색 두 줄을 모종 하나로 한 번에 끝냈더니 84점이 떴어 🌸 / 얼마 전에 올린 화단 퍼즐인데, 줄이 보여도 바로 안 따고 참아야 점수가 커져 / 너는 바로 따는 쪽이야, 모았다가 한 번에 따는 쪽이야? / #퍼즐"
+  - 조건: 게시 이미지(4:5 연습 판 캡처)에 화면 문구 '+84'(`SeedPlots.tsx:460`)가 실제로 찍혀 있을 때만 첫 줄을 쓴다. 아니면 '기록 지어내기'(COMMUNITY 2장 4)다.
+  - VOICE 4장 검사: 반말, 이모지는 첫 줄 1개, `~` 0, 괄호 0, 숫자 1개(84, 사실 2), 태그 줄 따로. 끝 질문은 둘 중 고르는 의견형이라 12-23·12-28·01-06 글과 구조가 다르다(큐 PR 때 다시 대조).
+- Bluesky(영어, 보관용 — 이번 브리프 게시 0): "I made a daily garden puzzle where waiting pays: finish two one-color lines with one seedling and they score 84, double what they'd make one at a time. #webgames #puzzle"
+  - 사실 확인: 따로 따면 21+21 = 42, 한 번에 따면 (21+21)×2 = 84(`engine.ts:446`).
 
-## 채널·게시 일정 (하루 1채널, 같은 URL·채널 14일 중복 0, 같은 채널 이틀 연속 0)
-| 날짜·시각(KST) | 채널 | 언어 | 방식 | URL(태그 포함) | 조건 |
+## 채널·게시 일정 (하루 1채널, 같은 경로·채널 14일 0, 같은 채널 이틀 연속 0, 같은 계정(허브+샌드랩) 같은 채널 72h 창 겹침 0 — COMMUNITY 5장)
+| 날짜·시각(KST) | 채널 | 언어 | 방식 | 태그 | 조건 |
 |---|---|---|---|---|---|
-| 12-26 토 10:07(공개) | — | — | — | — | 외부 게시 0. 홈 New 칸·NEW 뱃지만 |
-| 회의에서 정함 | Threads | 한국어 | 큐 PR(오너 머지 = 게시) | `https://quickminigames.site/seed-plots?ref=threads-plots` | 라이브 200, 상표 조회 뒤, Rock Grove 게시와 이틀 이상 간격 |
-| 회의에서 정함 | Bluesky | 영어 | 큐 PR(오너 머지 = 게시) | `https://quickminigames.site/seed-plots?ref=bluesky-plots` | 앞뒤 날 Bluesky 없음 |
+| 12-26 토 10:07(공개) ~ 2027-01-08 | — | — | — | — | 외부 게시 0. 홈 New 칸·NEW 뱃지만. D+7(01-02)·D+14(01-09) 판정 창을 지키고, 같은 계정 Threads 72h 창이 12-23→12-28→12-31(Moss 후보)→01-03(샌드랩)→01-06(숲 후보)으로 이어져 빈칸이 없다 |
+| 2027-01-09 토 12:30 (후보, 기본값 = 취소. 01-08에 메인이 조건마다 근거를 붙여 확정하거나 취소) | Threads | 한국어 | 방식 A: 당일 staged → queue `git mv` draft PR, 오너 머지 = 게시 | `threads-plots` | 아래 조건 ①~⑩이 모두 맞을 때만. 01-09에 못 올리면 게시 0(다음 칸은 새 안건) |
+| — | Bluesky | 영어 | — | — | 게시 0. 같은 계정 주 1건 칸이 12-21 주(Sunflower)·12-28 주(12-30 오늘의 블록 후보)로 찼고, 01-04 주는 샌드랩 하한 조정 전이다. 성과 판정 제외(D-1202-23), 팔로워 0 |
+| — | 묶음('정원 퍼즐 3종' 한 글) | — | — | — | 하지 않음. 링크는 글당 1개라 두 게임은 링크·태그가 없고, 장면 1장 뼈대가 깨져 기능 나열이 된다. 01-06 숲 단독 결정(12-17)을 뒤집어야 하고, 01-06은 Seed Plots +14 창 안이다 |
+
+01-09 후보 조건(하나라도 아니면 게시 0):
+1. 오너가 상표 조회를 끝내고 이름 'Seed Plots'를 확정했다.
+2. WATCH_SLUGS `publicAt` 후속 PR이 12-27 10:07 KST까지 머지됐고, `2027-01-02.md` D+7 판정이 기록됐다. 그 결과가 '규칙 장벽'이 아니다.
+3. 같은 계정 Threads 조건: 앞 글(01-06 숲, 취소되면 그 앞 글)의 실제 `at` + 72h ≤ 게시 시각. 01-08·01-10 Threads 0. 01-04~01-10 주 Threads ≤ 3건. 다음 Threads는 01-12 12:30 이후.
+4. 샌드랩 '12-28 주부터 매주 Threads 3·Bluesky 3 하한'(샌드 `sns.md:56`)에 대한 총괄 조정이 끝나 이 칸이 허브에 남았다. 조정이 안 됐으면 취소. 01-04 주는 72h 간격 때문에 Threads가 구조상 2칸(01-06·01-09)뿐이다.
+5. Moss Isle 12-31 Threads가 올라갔는데 게시 뒤 `threads-moss` distinct vid가 0이면 취소. 다만 오너가 그 글의 Threads 조회 수가 20 이상이라고 01-08 전에 알려 주면 이 조건은 넘긴다(연휴 창이라 vid 0 하나로는 근거가 얇다는 그로스 반론 반영).
+6. 그날 허브·샌드랩의 다른 채널(Reddit·HN·itch 포함) 게시 0건.
+7. 라이브 200(`?ref=qa`로만 확인, 태그 URL은 열지 않음).
+8. 4:5(1080×1350) 연습 판(무작위 시드) 실제 캡처 1장에 '+84'가 찍혀 있고 alt가 준비됐다. 오늘·미래 판 장면 0, 표지 OG는 쓰지 않는다.
+9. 글의 틀: 01-06·12-28·12-31 게시본과 대조해 '○○ 퍼즐 만들었어' 첫 줄 0, 'same for everyone·다들 같은 판' 0, '몇 점·몇 턴' 끝 질문 0. VOICE 4장 통과. 봇 수치·'돌이 깊이' 0. 큐 글에 copy.test 금지어 정규식과 한국어 음역 grep 0.
+10. 게시 뒤 `posted.json`에 `at`(UTC)을 기록한다. 없으면 태그 vid가 전부 '게시 전'으로 빠진다(`metrics-breakdown.mjs:458`).
 
 ## 장면
 | 장면 | 파일 | 쓰는 곳 | alt |
 |---|---|---|---|
-| 표지(규칙 칩 3개 + 12수 둔 화단, 한 색 줄·수확 자리 꽃·든 모종 미리보기) | `public/art/seed-plots-cover.webp`·OG `src/lib/og/assets/cover-seed-plots.jpg`(PR-B, 실제 판 DOM 캡처 — 연습 판 시드 2027) | OG·홈 New 칸·게시 | A 7×7 flower bed with stones and lavender, apricot and sunflower seedlings, beside three rule chips |
+| 표지(규칙 칩 3개 + 12수 둔 화단, 한 색 줄·수확 자리 꽃·든 모종 미리보기) | `public/art/seed-plots-cover.webp`·OG `src/lib/og/assets/cover-seed-plots.jpg`(PR-B, 실제 판 DOM 캡처 — 연습 판 시드 2027) | OG(공유 카드)만 — 게시 이미지로 쓰지 않음(1200×630 가로·규칙 칩은 얹은 글자, 홈 New 칸은 그림 없는 링크) | A 7×7 flower bed with stones and lavender, apricot and sunflower seedlings, beside three rule chips |
 | 홈 썸네일 512·144 | `public/art/thumb-seed-plots.webp`·`-144.webp`(같은 판) | 홈 Today 카드 | — (장식, alt 빈 값) |
-| 한 색 두 줄 동시 수확(84점 문구) | 공개 뒤 Playwright 390×844 연습 판 캡처 | 예비 | Two lavender lines bloom at once and the score jumps by 84 |
+| 한 색 두 줄 동시 수확(화면 문구 'Harvest! 2 lines · 2 all one color ×3 · ×2 at once — +84') | 공개 뒤 Playwright 390×844 연습 판(무작위 시드, 오늘·미래 판 아님)을 1080×1350으로 자르기만(판 세로 60% 이상, 헤더·Play next 잘라냄) | Threads 게시 1장(01-09 후보) | 실제 캡처의 색으로 쓴다. 예: Two one-color lines bloom at once and the message reads +84 |
 - 금지: 오늘·미래 오늘의 판 장면(돌 자리·모종 순서 노출), 이미지 생성. 연습 판(무작위 시드)만.
 
 ## 측정
-- 태그: `threads-plots`·`bluesky-plots`(큐 URL에 직접). 결과 시트 Copy 링크는 `?ref=share-copy`(게임 코드 `tagShareUrl`).
-- 이벤트(같은 배포): `plots_start`(첫 모종)·`plots_first_clear`(첫 수확)·`finish`(다 심음·막힘)·`result_sheet`·`share_copy`(오늘의 판·연습 각 판마다 한 번). WATCH_SLUGS `publicAt`은 머지 뒤 공개 deploy 성공 시각으로 1줄 넣는다.
-- 기준선: 공개 전 0(새 slug). 판정: D+7(01-02)에 first_clear·finish·share_copy distinct vid를 본다(n<30이면 '표본 부족'). 사람 테스트(`?ref=pt-N`)는 카드 '공개 뒤' 절. G1 위험 2(사람형은 휴리스틱 근사)의 실제 비율도 이 값으로 본다.
+- 태그: `threads-plots`(13자, `hit.ts` 정규식 통과, main grep 0). `bluesky-plots`는 이번 게시 0이라 쓰지 않는다. 게시 전 태그 URL 열기 0(점검은 `?ref=qa`). 태그는 게임 페이지 첫 진입 이벤트에만 실린다. 결과 시트 Copy 링크 `?ref=share-copy`(`SeedPlots.tsx:45`)는 모든 게임이 같이 쓰고 태그 표에 slug가 없다(`daily-metrics.mjs:270`). 그래서 Seed Plots 몫은 퍼널의 `share_copy`로만 본다.
+- 이벤트(같은 배포): `plots_start`(첫 모종)·`plots_first_clear`(첫 수확)·`finish`(다 심음·막힘)·`result_sheet`·`share_copy`(판마다 한 번. 오늘의 판·연습 이벤트 이름이 같아 합산된다 — '오늘의 판 완주'로 읽지 않는다(`SeedPlots.tsx:319`). finish는 다 심음과 막힘을 함께 세고, result_sheet는 finish와 같은 순간에 나간다(`events.ts:46-49`). 점수는 이벤트에 없다(`hit.ts:98`)). WATCH_SLUGS `publicAt`(`metrics-breakdown.mjs:79`)은 공개 deploy 성공 시각(UTC 분 내림)으로 **12-27(일) 10:07 KST까지** 후속 PR로 넣는다. 같은 PR에서 `metrics-breakdown.test.mjs:746`(toBeNull → 그 값)과 `:751-758`(publicAt null 블록 테스트)도 바꾼다. 1줄만 바꾸면 vitest가 빨강이다. 늦으면 조회 창(8일) 밖으로 첫 주가 빠진다(꽃담 선례). `2026-12-28.md`에서 seed-plots 블록이 '측정 없음'에서 바뀌었는지로 작동을 확인한다.
+- 기준선: 공개 전 0(새 slug). 비교: 지난 신작 첫 주 start distinct vid — Sprout 2·Turf 0(`2026-12-10.md:97·104`)·Sunflower Drop 1(이틀, `2026-12-18.md:131`). 외부 사람 주 10명·hero-new 주 1명(`2026-12-18.md:11·57`). 'n<30 표본 부족'은 이 규모에서 늘 참이라 판정 규칙으로 쓰지 않는다.
+- 판정(D+7 = 01-02 토): `docs/daily/metrics/2027-01-02.md` 마지막 커밋의 '감시 게임 vid 퍼널' seed-plots '주(기준선 제외)' 행을 한 번 읽는다(창 12-27 00:00Z~수집 시각 약 01-01 20시Z, 12-26 잘린 날 행은 참고만). plots_start <3 → '도달 부족'(보류) · plots_first_clear ≥3 → '신호 있음' · start ≥3인데 first_clear 0 → '규칙 장벽'(후속 카드, 01-09 게시 0) · 그 밖 → 숫자만. finish·share_copy는 관찰만. 숫자 옆에 연휴 12-31~01-01, 같은 창의 허브 게시(12-28 Threads·12-29 Show HN·12-30 Bluesky·12-31 Moss 후보), 12-28 dailySince(스포트라이트·Play next 데일리 후보 편입, `gameMeta.ts:190`)를 적는다.
+- +14(01-09 토): `2027-01-09.md` 마지막 커밋의 같은 행(창 약 01-02~01-08, 01-06 숲 Threads 후보 포함 표기). 01-09 12:30 게시(03:30Z)보다 앞이라 게시 전 기준선이다.
+- 게시하면: `threads-plots` 게시 `at` 뒤 distinct vid를 at+72h 뒤 첫 커밋 파일(01-09 12:30이면 `2027-01-13.md`)의 '게시 태그' 표 '게시 뒤' 칸에서 읽는다(표는 72h로 자르지 않으니 '수집 시각 − at'을 함께 적는다). **태그 방문자 ≥5 '효과'** · 1~4 '표본 부족(한 사람 수준)' · 0 '도달 0'. Threads referrer(`threads.com`) 사람 수는 7일·전 페이지 합계라 참고 칸으로만 적는다.
+  - 문턱 ≥5의 까닭: 1:1 초대 태그 pt-1~6이 태그마다 4 vid였다(`2026-12-18.md:57`). ≥3은 한 사람과 구분되지 않는다. 신작 기존 문턱도 ≥5였다(COMMUNITY 5장, Turf·Sprout). 숲(≥3)과는 원숫자를 나란히 적는다.
+- G1 위험 2(사람형은 휴리스틱): 점수가 이벤트에 없어(`hit.ts:98`) 실제 탐욕 ÷ 사람형 비율은 '측정 불가'로 둔다. 참고로만, 사람 테스트(`?ref=pt-N`) 참가자에게 결과 시트 Copy 한 줄을 받아 n≤5 점수를 적는다(판정 아님, 날짜가 다른 판). pt-N vid는 퍼널에서 빠지지 않으니 사람 테스트는 01-02 판정 뒤에 한다.
 
 ## 위험
-- 공개 이름 상표 조회(오너). 조회 전 외부 게시 0. 이름이 바뀌면 slug·공유 URL이 바뀌므로 공개(머지) 전에 정해야 한다.
-- 위험 1(G1 4장): 돌을 없앤 변이에서도 탐욕 ÷ 사람형이 0.44로 그대로다(G0 0.56 재현 안 됨). 메인 판단 (a) — 오답 검사 뒷절을 '배수 0' 변이로 하고, 돌의 역할은 '날마다 다른 판·첫 줄 보장'으로 적는다(카드 12-17 01:58). 12-21 회의에서 뒤집히면 공개 글의 돌 설명을 다시 맞춘다. 게시 글에 '돌이 깊이를 만든다'를 내세우지 않는다.
-- 12-23 Rock Grove 공개 사흘 뒤·주말이라 게시 반응 기준선이 평소와 다를 수 있다.
+- 공개 이름 상표 조회(오너). 조회 전 외부 게시 0. 이름이 바뀌면 slug·공유 URL이 바뀌므로 공개(머지) 전에 정해야 한다. 오너 지원 요청(12-17 회의): 'Seed Plots' 상표 조회(KIPRIS·USPTO 등)와 이름 확정을 12-26 10:07 머지 전까지. 이름이 바뀌면 slug·저장 키·태그·공유 줄이 함께 바뀐다.
+- 위험 1(G1 4장): 돌을 없앤 변이에서도 탐욕 ÷ 사람형이 0.44로 그대로다(G0 0.56 재현 안 됨). 메인 판단 (a) — 오답 검사 뒷절을 '배수 0' 변이로 하고, 돌의 역할은 '날마다 다른 판·첫 줄 보장'으로 적는다(카드 12-17 01:58). 12-21 회의에서 뒤집히면 공개 글의 돌 설명을 다시 맞춘다. 게시 글에 '돌이 깊이를 만든다'를 내세우지 않는다. 같은 이유로 게시 글·alt에 봇 수치를 쓰지 않는다.
+- 판정 창이 연말 주다. D+7 창에 연휴 2일과 허브 게시 3~4건(12-29 Show HN 포함)이 있고, +14 창에 01-01과 01-06 숲 후보가 있다. 숫자 옆에 적고 'Seed Plots 단독 효과'로 읽지 않는다.
+- 같은 계정 상한 충돌(총괄 조정): 샌드랩 `sns.md` '12-28 주부터 매주 Bluesky 3·Threads 3 하한'이 허브 COMMUNITY 5장(Threads 주 2~3, Bluesky 주 1)과 맞지 않는다. 조정 전에는 01-09 후보 조건 ④를 확인할 수 없다.
+- 공개 글 사실 오류 정정(12-17 회의 B절, #741에 반영): 연습 새 판 'whenever'(→ 판이 끝나면 결과 시트에서), 첫 세 모종 'always fill·within seconds'(→ 그 줄에 심으면 셋째에서 21점), 'multiply together'(→ 합 × 줄 수, 화면 도움말 포함), '두 색 줄은 영영 7점'(→ 두 색으로 수확한 줄은 7점). `copy.test.ts`·`SeedPlotsPublic.test.tsx`가 고친 문장을 엔진·화면으로 고정한다.
