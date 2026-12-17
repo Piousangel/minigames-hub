@@ -1,0 +1,190 @@
+'use client'
+
+import { useCallback, useEffect, useRef } from 'react'
+
+/**
+ * Sunflower Drop 효과음·진동(카드 761 D2). Web Audio 합성 — 소리 파일 0. 말랑 미끄럼길(useSlimeAudio)·뿅 착지(usePlopAudio)와 같은 규칙:
+ * 첫 사용자 입력(unlock) 전에는 AudioContext를 만들지 않고, 음소거면 소리·진동 모두 0, 탭이 숨겨지면 멈춘다.
+ * 음소거 상태는 이 훅이 저장하지 않는다 — 부르는 쪽이 공용 `useGameSound()`의 muted(`minigames:muted`)를 넘긴다(새 저장 키 0).
+ */
+export type DropSfx = 'pull' | 'tick' | 'launch' | 'hit' | 'slide' | 'break' | 'fall' | 'land' | 'bloom' | 'wilt' | 'lost' | 'miss'
+/** 맞은 것의 재질 — 꽃잎·흙·토분 블록, 구름 턱, 해바라기 */
+export type HitMat = 'petal' | 'earth' | 'clay' | 'ledge' | 'sun'
+export type SfxArg = { mat?: HitMat; power?: number }
+export type Buzz = number | number[]
+
+const MASTER = 0.15
+
+type AudioCtor = typeof AudioContext
+
+/** 세기 틱 음 높이(Hz): 세기 3 → 330Hz에서 한 단계마다 반음씩 오른다(15 → 660Hz). 당길수록 팽팽해지는 느낌. */
+export function tickFreq(power: number): number {
+  const p = Math.max(3, Math.min(15, Math.round(power)))
+  return 330 * 2 ** ((p - 3) / 12)
+}
+
+function tone(ctx: AudioContext, dest: AudioNode, o: { freq: number; glideTo?: number; type?: OscillatorType; start?: number; dur: number; gain?: number; attack?: number }) {
+  const t0 = ctx.currentTime + (o.start ?? 0)
+  const osc = ctx.createOscillator()
+  const env = ctx.createGain()
+  osc.type = o.type ?? 'sine'
+  osc.frequency.setValueAtTime(o.freq, t0)
+  if (o.glideTo !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.glideTo), t0 + o.dur)
+  env.gain.setValueAtTime(0.0001, t0)
+  env.gain.exponentialRampToValueAtTime(o.gain ?? 0.4, t0 + (o.attack ?? 0.008))
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur)
+  osc.connect(env).connect(dest)
+  osc.start(t0)
+  osc.stop(t0 + o.dur + 0.04)
+}
+
+function noise(ctx: AudioContext, dest: AudioNode, o: { start?: number; dur: number; gain: number; freq: number; type?: BiquadFilterType }) {
+  const n = Math.max(1, Math.floor(ctx.sampleRate * o.dur))
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n)
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  const f = ctx.createBiquadFilter()
+  f.type = o.type ?? 'bandpass'
+  f.frequency.value = o.freq
+  const g = ctx.createGain()
+  const t0 = ctx.currentTime + (o.start ?? 0)
+  g.gain.setValueAtTime(o.gain, t0)
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur)
+  src.connect(f).connect(g).connect(dest)
+  src.start(t0)
+}
+
+/** @internal 테스트용 export — 효과음 하나를 그린다. */
+export function renderDropSfx(ctx: AudioContext, dest: AudioNode, sfx: DropSfx, arg: SfxArg = {}) {
+  switch (sfx) {
+    case 'pull': // 고무줄이 늘어나는 짧은 '뿌잉'
+      tone(ctx, dest, { freq: 200, glideTo: 340, type: 'sine', dur: 0.12, gain: 0.22 })
+      break
+    case 'tick': // 세기 한 단계 — 당길수록 높아진다
+      tone(ctx, dest, { freq: tickFreq(arg.power ?? 3), type: 'triangle', dur: 0.035, gain: 0.16 })
+      break
+    case 'launch': // 말랑이가 스스로 튀어 오르는 스프링
+      tone(ctx, dest, { freq: 240, glideTo: 660, type: 'sine', dur: 0.17, gain: 0.55 })
+      tone(ctx, dest, { freq: 480, glideTo: 940, type: 'triangle', start: 0.03, dur: 0.12, gain: 0.25 })
+      break
+    case 'hit':
+      switch (arg.mat ?? 'petal') {
+        case 'petal': // 꽃잎 묶음: 폭신한 퍽
+          tone(ctx, dest, { freq: 520, glideTo: 300, type: 'triangle', dur: 0.09, gain: 0.45 })
+          noise(ctx, dest, { dur: 0.07, gain: 0.25, freq: 2400 })
+          break
+        case 'earth': // 흙덩이: 둔한 쿵
+          tone(ctx, dest, { freq: 170, glideTo: 80, type: 'sine', dur: 0.15, gain: 0.6 })
+          noise(ctx, dest, { dur: 0.1, gain: 0.3, freq: 700, type: 'lowpass' })
+          break
+        case 'clay': // 토분: 단단한 딱
+          tone(ctx, dest, { freq: 260, glideTo: 150, type: 'square', dur: 0.07, gain: 0.3 })
+          tone(ctx, dest, { freq: 980, type: 'triangle', dur: 0.05, gain: 0.25 })
+          noise(ctx, dest, { dur: 0.06, gain: 0.3, freq: 1700 })
+          break
+        case 'ledge': // 구름 턱: 통 튕기는 봉
+          tone(ctx, dest, { freq: 300, glideTo: 430, type: 'sine', dur: 0.12, gain: 0.4 })
+          break
+        case 'sun': // 해바라기를 직접: 작은 삑
+          tone(ctx, dest, { freq: 760, glideTo: 620, type: 'triangle', dur: 0.08, gain: 0.35 })
+          break
+      }
+      break
+    case 'slide': // 밀려 미끄러지는 사각 소리
+      noise(ctx, dest, { dur: 0.26, gain: 0.22, freq: 900 })
+      break
+    case 'break': // 부서짐
+      noise(ctx, dest, { dur: 0.2, gain: 0.4, freq: 2000 })
+      tone(ctx, dest, { freq: 210, glideTo: 80, type: 'square', dur: 0.12, gain: 0.2 })
+      break
+    case 'fall': // 떨어지는 휘파람
+      tone(ctx, dest, { freq: 880, glideTo: 320, type: 'sine', dur: 0.28, gain: 0.18 })
+      break
+    case 'land': // 착지 쿵
+      tone(ctx, dest, { freq: 140, glideTo: 60, type: 'sine', dur: 0.13, gain: 0.55 })
+      noise(ctx, dest, { dur: 0.08, gain: 0.25, freq: 420, type: 'lowpass' })
+      break
+    case 'bloom': // 핌: 퐁 + 올라가는 아르페지오 + 반짝
+      tone(ctx, dest, { freq: 330, glideTo: 700, type: 'sine', dur: 0.12, gain: 0.4 })
+      ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, dest, { freq: f, type: 'triangle', start: 0.08 + i * 0.08, dur: 0.26, gain: 0.45 }))
+      tone(ctx, dest, { freq: 2093, type: 'sine', start: 0.4, dur: 0.4, gain: 0.14 })
+      break
+    case 'wilt': // 시듦: 풀 죽은 내려가는 세 음
+      ;[392, 330, 262].forEach((f, i) => tone(ctx, dest, { freq: f, type: 'sine', start: i * 0.16, dur: 0.26, gain: 0.3 }))
+      break
+    case 'lost': // 판 밖으로: 아래로 사라지는 소리
+      tone(ctx, dest, { freq: 520, glideTo: 90, type: 'sine', dur: 0.5, gain: 0.4 })
+      break
+    case 'miss': // 빗나감: 낮은 톡
+      tone(ctx, dest, { freq: 230, glideTo: 180, type: 'sine', dur: 0.14, gain: 0.3 })
+      break
+  }
+}
+
+export function useDropAudio(muted: boolean) {
+  const ctxRef = useRef<AudioContext | null>(null)
+  const masterRef = useRef<GainNode | null>(null)
+  const mutedRef = useRef(muted)
+
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
+
+  /** 첫 사용자 입력(누르기·키)에서 부른다 — 그 전에는 컨텍스트를 만들지 않는다(자동재생 정책). 음소거면 만들지 않는다. */
+  const unlock = useCallback((): void => {
+    if (typeof window === 'undefined' || mutedRef.current) return
+    if (!ctxRef.current) {
+      const Ctor: AudioCtor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext
+      if (!Ctor) return
+      const ctx = new Ctor()
+      const master = ctx.createGain()
+      master.gain.value = MASTER
+      master.connect(ctx.destination)
+      ctxRef.current = ctx
+      masterRef.current = master
+    }
+    if (ctxRef.current.state === 'suspended') void ctxRef.current.resume()
+  }, [])
+
+  const play = useCallback((sfx: DropSfx, arg?: SfxArg) => {
+    // 탭이 숨은 동안 도는 점프 효과음 타이머는 버린다 — 멈춘 컨텍스트에 쌓였다가 돌아올 때 한꺼번에 나지 않게
+    if (mutedRef.current || (typeof document !== 'undefined' && document.hidden)) return
+    const ctx = ctxRef.current
+    const master = masterRef.current
+    if (!ctx || !master || ctx.state === 'closed') return // unlock 전에는 소리 없음
+    if (ctx.state === 'suspended') {
+      // 사용자 활성화 전(터치는 pointerdown이 활성화가 아님)이면 깨울 수 없다 — 쌓지 않고 버린다
+      const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
+      if (ua && !ua.hasBeenActive) return
+      void ctx.resume()
+    }
+    renderDropSfx(ctx, master, sfx, arg)
+  }, [])
+
+  /** 진동(지원 기기만). 음소거면 진동도 0 — 지뢰찾기·2048과 같은 규칙. */
+  const buzz = useCallback((pattern: Buzz) => {
+    if (mutedRef.current || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function' || document.hidden) return
+    navigator.vibrate(pattern)
+  }, [])
+
+  useEffect(() => {
+    const onVis = () => {
+      const ctx = ctxRef.current
+      if (!ctx) return
+      if (document.hidden) void ctx.suspend()
+      else if (!mutedRef.current) void ctx.resume()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      const ctx = ctxRef.current
+      ctxRef.current = null
+      masterRef.current = null
+      if (ctx) void ctx.close().catch(() => {})
+    }
+  }, [])
+
+  return { unlock, play, buzz }
+}
