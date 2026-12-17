@@ -84,7 +84,7 @@ export const guide: GameGuide = {
     {
       heading: 'Daily runs and practice',
       paragraphs: [
-        'Daily mode builds the chart from the UTC date, so everyone gets identical notes that day and you can replay it as often as you like; your daily streak only grows when you win a daily run, and the win counts for the date of the chart you played, so replaying a chart you opened before midnight UTC cannot add the new day. Practice starts a full five-stage run on a fresh random chart every time. Both modes count towards your saved best score. Between stages the game waits for you — press Space or Enter, or the on-screen button, when you are ready.',
+        'Daily mode builds the chart from the UTC date, so everyone gets identical notes that day and you can replay it as often as you like; your daily streak only grows when you win a daily run, and the win counts for the date of the chart you played, so a chart you opened before midnight UTC and finish after it cannot add the new day; Replay Daily or Play again after midnight UTC deals the new day’s chart. Practice starts a full five-stage run on a fresh random chart every time. Both modes count towards your saved best score. Between stages the game waits for you — press Space or Enter, or the on-screen button, when you are ready.',
       ],
     },
   ],

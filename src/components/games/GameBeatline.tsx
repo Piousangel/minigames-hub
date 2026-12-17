@@ -149,7 +149,8 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
 
   const stateRef = useRef<BeatlineState | null>(null)
   const modeRef = useRef<Mode>('daily')
-  // 지금 Daily 판의 UTC 날짜(판을 받은 날). Replay Daily(reset)는 같은 시드라 자정을 넘겨도 이 날짜 그대로다(카드 751).
+  // 지금 Daily 판의 UTC 날짜(판을 받은 날). 같은 날 Replay Daily(reset)는 같은 시드라 이 날짜 그대로이고,
+  // 자정을 넘긴 뒤의 Replay Daily·Play again은 오늘 판을 새로 받는다(onNewGame, 카드 751).
   const dailyDateRef = useRef('')
   const prevWon = useRef(false)
   const prevLost = useRef(false)
@@ -292,7 +293,9 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
   )
 
   const onNewGame = useCallback(() => {
-    if (mode === 'daily') {
+    // 카드 751: 자정을 넘긴 탭이면 Snake·Recoil처럼 오늘 판을 받는다 — 어제 차트를 다시 깨도 오늘 몫이 오르지 않아 연속이 끊긴다.
+    if (mode === 'daily' && dailyDateRef.current !== todayUTC()) startRun('daily')
+    else if (mode === 'daily') {
       prevWon.current = false
       prevLost.current = false
       setPopups([])
