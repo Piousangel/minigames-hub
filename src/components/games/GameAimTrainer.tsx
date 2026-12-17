@@ -181,6 +181,16 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     [addBurst, commit, finish, play, target],
   )
 
+  // The idle Start button sits inside the play area. start() flips statusRef to 'running' synchronously,
+  // so if its click bubbled on to the area's onMiss it would count as a miss (#744). Keep it out.
+  const onBoardStart = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      start()
+    },
+    [start],
+  )
+
   const onMiss = useCallback(() => {
     if (statusRef.current !== 'running') return
     const cur = stateRef.current
@@ -276,7 +286,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
               <p className="text-2xl font-extrabold sm:text-3xl">Aim Trainer</p>
               <p className="text-sm text-fg-muted">Hit {DEFAULT_TARGET_COUNT} targets — fast & accurate</p>
-              <GameButton onClick={start} className="px-4 py-2">
+              <GameButton onClick={onBoardStart} className="px-4 py-2">
                 Start
               </GameButton>
             </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { GameAimTrainer } from './GameAimTrainer'
 import { statsKey } from '@/lib/gameStats'
 import { DEFAULT_TARGET_COUNT } from '@/lib/games/aim/engine'
@@ -72,6 +72,34 @@ describe('GameAimTrainer', () => {
     render(<GameAimTrainer storageKey={STORAGE_KEY} />)
     expect(screen.getByTestId('best')).toHaveTextContent(formatBoardScore('aim-trainer', readBestScore('aim-trainer')))
     expect(screen.getByTestId('best')).toHaveTextContent('8.9')
+  })
+
+  // #744: the in-board Start button sits inside the play area, so its click bubbled up to the area's
+  // miss handler after start() had already switched the status to running — every run began with 1 miss.
+  function startFromBoard() {
+    fireEvent.click(within(screen.getByTestId('aim-area')).getByRole('button', { name: 'Start' }))
+  }
+
+  it('the Start click inside the play area is not a miss (1 hit after Start = 100% accuracy)', () => {
+    render(<GameAimTrainer storageKey={STORAGE_KEY} />)
+    startFromBoard()
+    fireEvent.click(screen.getByTestId('aim-target'))
+    expect(screen.getByTestId('accuracy').textContent).toBe('100') // 1 hit, 0 misses
+  })
+
+  it('an empty-space click during play still counts as exactly 1 miss', () => {
+    render(<GameAimTrainer storageKey={STORAGE_KEY} />)
+    startFromBoard()
+    fireEvent.click(screen.getByTestId('aim-target'))
+    fireEvent.click(screen.getByTestId('aim-area'))
+    expect(screen.getByTestId('accuracy').textContent).toBe('50') // 1 hit, 1 miss
+  })
+
+  it('a perfect run started from the in-board Start shows 100% accuracy on the result screen', () => {
+    render(<GameAimTrainer storageKey={STORAGE_KEY} />)
+    startFromBoard()
+    for (let i = 0; i < DEFAULT_TARGET_COUNT; i++) fireEvent.click(screen.getByTestId('aim-target'))
+    expect(screen.getByTestId('aim-results')).toHaveTextContent('100% accuracy')
   })
 
   it('does not overwrite a higher existing best, but still records the play', () => {
