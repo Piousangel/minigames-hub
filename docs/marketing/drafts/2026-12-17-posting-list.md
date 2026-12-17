@@ -1,4 +1,12 @@
-# 게시 목록 12-17 — 허브·샌드랩 외부 게시 12-18~12-29 (승인 전, 실제 게시 0)
+# 게시 목록 12-17 — 허브·샌드랩 외부 게시 12-18~12-29 (12-17 승인: Threads 제외, 실제 게시 0)
+
+## 승인 결과 (12-17 21:3x KST, 오너가 샌드랩·허브 팀 채팅에 직접 씀)
+> 승인은 하는데, 스레드 올리는거 대신 조금만 더 제대로 만들어서 나가면안돼? 샌드랩, 미니게임허브 더 디벨롭할게 많은거같아서 스레드 빼고는 다 올려도되는데
+
+- **승인(11건)**: 1·3(모드메일) · 4(샌드 Bluesky 12-19) · 6(허브 r/WebGames, #372 미머지면 B안) · 7(허브 Bluesky 12-21) · 8(itch) · 9(샌드 Show HN) · 11·12·13(샌드 Reddit) · 16(허브 Show HN). SNS 4·7은 방식 A이고, 대기열 PR 머지는 총괄이 그 시각에 대신한다(총괄 안내 문장 그대로 승인).
+- **보류(Threads 4건)**: 2·5(샌드) · 10·14(허브). 오너 뜻: 더 제대로 만들어서 나간다. 팀이 Threads 글을 다시 만들고(마케팅 회의) 새로 승인받기 전에는 `queue/`로 옮기지 않는다. 이 표의 날짜는 무효다.
+- **제외**: 15(procgen, 원래 'later'). 후보 17·18·19는 이번 승인 밖이다(18·19는 Threads라 위 보류와 함께 다시 정한다).
+
 
 > 오너가 번호로 승인한다(아래 '승인 문장'). 같은 표가 두 저장소에 있다. 허브는 `docs/marketing/drafts/2026-12-17-posting-list.md`, 샌드랩은 `docs/marketing/launch-2026-12/posting-list-1217.md`다.
 > - **같은 계정**: Threads·Bluesky·HN·Reddit은 두 저장소가 같은 오너 계정을 쓴다(허브 #679 본문). 그래서 겹침은 두 저장소를 합쳐 센다. 각 게시 스크립트는 자기 원장만 보므로 저장소 사이의 겹침은 이 표로만 막는다.
@@ -13,19 +21,19 @@
 | # | 날짜 | KST | 저장소 | 채널 | 무엇 | 전문 위치 | 착지 URL | 겹침 점검 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 12-18(금) | ~12:00 | 허브 | Reddit 모드메일(r/WebGames) | 6번 전 규칙 문의: 개인 사이트(주 1회)인지 호스팅(월 1회)인지. 게시 아님 | 허브 `drafts/2026-12-20-fence-garden-webgames.md` '## modmail' | 없음 | 게시 아님 · 직접 0 |
-| 2 | 12-18(금) | 12:30 | 샌드랩 | Threads | 재료 글: 용암+물(**반말 수정본**) + 이미지 | 샌드 `launch-2026-12/sns/2026-12-18.json` | `https://sandlab.app/materials/lava?ref=threads` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0 |
+| 2 | 12-18(금) | 12:30 | 샌드랩 | Threads | 재료 글: 용암+물(**반말 수정본**) + 이미지 | 샌드 `launch-2026-12/sns/2026-12-18.json` | `https://sandlab.app/materials/lava?ref=threads` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0 · **보류(오너 12-17, Threads 다시 만들기)** |
 | 3 | 12-18(금) | 세션 B, 늦어도 12-23 | 샌드랩 | Reddit 모드메일(r/webgpu) | 12번 허락 요청. 규칙이 사전 허락을 요구할 때만 보낸다. 게시 아님 | 샌드 `launch-2026-12/reddit.md` 2절 '모드메일' | 없음 | 게시 아님 · 직접 0 |
 | 4 | 12-19(토) | 23:00 | 샌드랩 | Bluesky | 데일리 소개 + 이미지 | 샌드 `launch-2026-12/sns/2026-12-19.json` | `https://sandlab.app/daily?ref=bluesky` | 채널 1 · 경로 0(직전 Bluesky `/daily`는 11-17, 32일 전) · 직접 0 |
-| 5 | 12-20(일) | 12:30 | 샌드랩 | Threads | 데일리 소개(**반말 수정본**) + 이미지 | 샌드 `launch-2026-12/sns/2026-12-20.json` | `https://sandlab.app/daily?ref=threads` | 채널 1 · Th주 2/3 · 경로 0 · 직접 0. **A 필수**(같은 날 6번이 직접 게시) |
+| 5 | 12-20(일) | 12:30 | 샌드랩 | Threads | 데일리 소개(**반말 수정본**) + 이미지 | 샌드 `launch-2026-12/sns/2026-12-20.json` | `https://sandlab.app/daily?ref=threads` | 채널 1 · Th주 2/3 · 경로 0 · 직접 0. **A 필수**(같은 날 6번이 직접 게시) · **보류(오너 12-17, Threads 다시 만들기)** |
 | 6 | 12-20(일) | 23:00 | 허브 | Reddit r/WebGames | Fence Garden 데일리 링크 글 + 첫 댓글 | 허브 `drafts/2026-12-20-fence-garden-webgames.md` | `https://quickminigames.site/fence-garden?daily=1&ref=reddit-fence-daily` | 채널 1 · 경로 0 · 직접 1 · 허브 수동 주 1/1 |
 | 7 | 12-21(월) | 08:00 | 허브 | Bluesky | Sunflower Drop 테스터 모집 (b, 영어) | 허브 `staged/2026-12-21.json` | `https://quickminigames.site/sunflower-drop?ref=bluesky-sunflower` | 채널 1 · 4번과 이틀 띄움 · 경로 0 · 직접 0 · 허브 Bluesky 주 1/1 |
 | 8 | 12-21(월) | 22:00 | 샌드랩 | itch.io | 페이지 공개(한 번만, 외부 링크 방식 A) | 샌드 `launch-2026-12/itch.md` | `https://sandlab.app/?ref=itch` | 채널 1 · 직접 1 |
 | 9 | 12-22(화) | 22:30 | 샌드랩 | Hacker News | Show HN 제출(제목·URL). **첫 댓글·답글은 오너가 직접 쓴다** | 샌드 `launch-2026-12/show-hn.md`(제목 1안·사실 메모) | `https://sandlab.app/?ref=hn` | 채널 1 · 직접 1 · 같은 HN 계정의 16번과 7일 간격 |
-| 10 | 12-23(수) | 12:30 | 허브 | Threads | Sunflower Drop 테스터 모집 (**b-KO 수정본**) | 허브 `staged/2026-12-23.json` | `https://quickminigames.site/sunflower-drop?ref=threads-sunflower` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0(A. 같은 날 11번이 직접) |
+| 10 | 12-23(수) | 12:30 | 허브 | Threads | Sunflower Drop 테스터 모집 (**b-KO 수정본**) | 허브 `staged/2026-12-23.json` | `https://quickminigames.site/sunflower-drop?ref=threads-sunflower` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0(A. 같은 날 11번이 직접) · **보류(오너 12-17, Threads 다시 만들기)** |
 | 11 | 12-23(수) | 22:00 | 샌드랩 | Reddit r/cellular_automata | 영상 글 + 기술 첫 댓글 | 샌드 `launch-2026-12/reddit.md` 1절 | 댓글 `https://sandlab.app/learn/margolus-falling-sand?ref=reddit` · `https://sandlab.app/?ref=reddit` | 채널 1 · 직접 1 |
 | 12 | 12-26(토) | 23:00 | 샌드랩 | Reddit r/webgpu | 기술 글. **모더레이터 허락이 있을 때만** | 샌드 `launch-2026-12/reddit.md` 2절 | 본문 링크 11번과 같음 | 채널 1 · 직접 1 · 링크 경로가 11번과 같다(서브가 다르고, 게시 링크가 아닌 본문 링크) |
 | 13 | 12-27(일) | 23:00 | 샌드랩 | Reddit r/WebGames | 퍼즐 링크 글 + 첫 댓글 | 샌드 `launch-2026-12/reddit.md` 3절 | `https://sandlab.app/play?ref=reddit` | 채널 1 · 직접 1 · 허브 6번과 7일 간격 |
-| 14 | 12-28(월) | 12:30 | 허브 | Threads | Fence Garden 매일 정원(**#474 새 전문**) | 허브 `staged/2026-12-28.json` · `drafts/2026-12-28-fence-garden-threads.md` | `https://quickminigames.site/fence-garden?daily=1&ref=threads-fence-daily` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0 |
+| 14 | 12-28(월) | 12:30 | 허브 | Threads | Fence Garden 매일 정원(**#474 새 전문**) | 허브 `staged/2026-12-28.json` · `drafts/2026-12-28-fence-garden-threads.md` | `https://quickminigames.site/fence-garden?daily=1&ref=threads-fence-daily` | 채널 1 · Th주 1/3 · 경로 0 · 직접 0 · **보류(오너 12-17, Threads 다시 만들기)** |
 | 15 | 12-28(월) | 22:00 | 샌드랩 | Reddit r/proceduralgeneration | **보류('later')**: 11~13번 반응을 보고 따로 정한다. 이번 승인에서 뺀다 | 샌드 `launch-2026-12/reddit.md` 4절 | `https://sandlab.app/?ref=reddit` | 올리면 채널 1 · 직접 1(14번은 A라 0) |
 | 16 | 12-29(화) | 22:00 | 허브 | Hacker News | Show HN 제출(제목·URL). **첫 댓글·답글은 오너가 직접 쓴다** | 허브 `drafts/2026-12-29-fence-garden-show-hn.md`(제목·URL·사실 메모) | `https://quickminigames.site/fence-garden?daily=1&ref=hn-fence` | 채널 1 · 직접 1 · 허브 수동 주 1/1 |
 
