@@ -29,3 +29,19 @@ describe("render('merge') — pitch 배율 (#316 리뷰 ②)", () => {
     expect(freqs).toEqual([495, 990])
   })
 })
+
+describe("render('tick') — 칸 하나 '똑'(Flow 카드 779, 새 이름이라 다른 소리 그대로)", () => {
+  it('pitch 기본 1이면 300Hz, pitch를 주면 그만큼 오른다', () => {
+    const a = fakeCtx()
+    render(a.ctx, {} as AudioNode, 'tick')
+    expect(a.freqs).toEqual([300])
+    const b = fakeCtx()
+    render(b.ctx, {} as AudioNode, 'tick', 1.5)
+    expect(b.freqs).toEqual([450])
+  })
+  it("'move'는 예전 그대로(180Hz, pitch를 받지 않는다)", () => {
+    const { ctx, freqs } = fakeCtx()
+    render(ctx, {} as AudioNode, 'move', 2)
+    expect(freqs).toEqual([180])
+  })
+})

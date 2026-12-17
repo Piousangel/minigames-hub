@@ -1561,3 +1561,59 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
     animation: none !important;
   }
 }
+
+/* 카드 779 Flow: 푸는 순간 줄 빛·끝점·물결(FlowCelebration — 움직임은 Web Animations, 색만 여기),
+   다 이었는데 덜 채운 빈 칸 표시·판 위 안내(FlowFillNudge). 움직임 줄이기면 컴포넌트가 움직임 클래스를 붙이지 않고 여기서도 끈다. */
+.flow-glow-line {
+  stroke: var(--garden-paper);
+}
+.flow-dot-shine {
+  fill: color-mix(in srgb, var(--garden-paper) 55%, transparent);
+}
+.flow-ripple-cell {
+  background: radial-gradient(circle, color-mix(in srgb, var(--garden-cream) 62%, transparent), transparent 74%);
+}
+.flow-empty-cell {
+  position: absolute;
+}
+.flow-empty-cell::before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border-radius: 24%;
+  border: 2px dashed color-mix(in srgb, var(--neon-amber) 70%, transparent);
+  background: color-mix(in srgb, var(--neon-amber) 14%, transparent);
+}
+.flow-empty-pulse {
+  animation: flow-empty-pulse 600ms ease-in-out 3 alternate both;
+}
+@keyframes flow-empty-pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flow-toast-in {
+  animation:
+    flow-toast-in 260ms var(--ease-out) both,
+    flow-toast-out 300ms ease-in 2300ms forwards;
+}
+@keyframes flow-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes flow-toast-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-empty-pulse,
+  .flow-toast-in {
+    animation: none !important;
+  }
+}
