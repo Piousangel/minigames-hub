@@ -379,11 +379,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   const final = useMemo(() => (over ? { labels: regionLabels(s), region: territory(s).region } : null), [s, over])
 
   const faces: [Face, Face] = over
-    ? res.winner === null
-      ? ['idle', 'idle']
-      : res.winner === 0
-        ? ['happy', 'sad']
-        : ['sad', 'happy']
+    ? resultFaces(res.winner)
     : cpuTurn
       ? ['idle', 'think']
       : ['idle', 'idle']
@@ -554,6 +550,12 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   )
 }
 
+/** 끝난 판 표정: 이긴 편 웃음·진 편 울상, 무승부는 둘 다 보통. 실제 판과 첫 수 안내 예시 판이 같이 쓴다(카드 748 — 예시 판은 상수로 박혀 진 편이 웃었다). */
+function resultFaces(winner: Player | null): [Face, Face] {
+  if (winner === null) return ['idle', 'idle']
+  return winner === 0 ? ['happy', 'sad'] : ['sad', 'happy']
+}
+
 /** 첫 수 안내 띠: 세 걸음 중 지금 걸음을 칠한다. 판 위 손가락 그림과 짝. */
 function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
   const steps = [
@@ -592,18 +594,19 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
 
 /** 첫 판 안내 그림(규칙 3번): 보통 대 보통 고정 시드로 끝까지 둔 판(상수 GOAL_BOARD) — 갈린 땅 색 + 넓이 숫자, 옆에 한 줄 설명.
  *  예전엔 여기서 AI로 56수를 동기 계산했다(≈183ms, 첫 판이 뜨는 순간 멈춤 — 리뷰 ②). 상수는 demoBoards.test가 재계산과 대조. */
-let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number] } | null = null
+let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number]; winner: Player | null } | null = null
 function goalBoard() {
   if (goalCache) return goalCache
   const s = decodeBoard(GOAL_BOARD)
-  goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: result(s).score }
+  const r = result(s)
+  goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: r.score, winner: r.winner }
   return goalCache
 }
 function GoalPicture() {
   const g = useMemo(goalBoard, [])
   return (
     <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
-      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[76px] flex-none lg:w-[110px]" />
+      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: resultFaces(g.winner) }} label="Example of a finished garden" className="block h-auto w-[76px] flex-none lg:w-[110px]" />
       <figcaption className="w-[92px] text-[11.5px] font-extrabold leading-tight lg:w-auto lg:text-[13px]">
         Fenced apart = game over. <span className="text-[#5a34a8]">Most flowers wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
       </figcaption>

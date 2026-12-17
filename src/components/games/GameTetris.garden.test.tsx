@@ -162,6 +162,21 @@ describe('정원 테트리스 보강(#358)', () => {
     }
   })
 
+  it('#748: reduced-motion이어도 고스트(착지 미리보기)는 보인다 — 움직임이 아니라 정보', () => {
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ ...real(q), matches: q.includes('reduce') })) as typeof window.matchMedia
+    try {
+      render(<GameTetris storageKey="best:tetris" />)
+      key(' ')
+      const grid = screen.getByTestId('tetris-grid')
+      expect(grid.querySelector('.tetris-ghost')).not.toBeNull()
+      key('ArrowRight') // 조각을 옮겨도 고스트가 따라온다
+      expect(grid.querySelector('.tetris-ghost')).not.toBeNull()
+    } finally {
+      window.matchMedia = real
+    }
+  })
+
   it('흙 칸은 결 클래스(바둑판 2톤 + 무늬), 결과 꽃밭은 꽃 7종을 번갈아 그린다', () => {
     render(<GameTetris storageKey="best:tetris" />)
     const grid = screen.getByTestId('tetris-grid')
