@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "minigames-hub.vercel.app" }],
+      "destination": "https://quickminigames.site/:path*",
+      "permanent": true
+    }
+  ]
+}
