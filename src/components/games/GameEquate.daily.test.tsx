@@ -1,0 +1,269 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { dailySeed, mulberry32, newGame } from '@/lib/games/equate/engine'
+import { GameNavProvider } from '@/components/GameNav'
+import { gamePages } from '@/lib/games/registry'
+import { GameEquate } from './GameEquate'
+
+// 카드 751: 답이 공개된 뒤(지거나 이미 끝낸 판) Replay Daily로 같은 판을 다시 풀어도 best(주간 리더보드 제출 점수)·
+// 연속 기록·stats가 오르지 않는다. 규칙과 키 모양은 Bearing(bearing:daily-done)과 같다.
+const STORAGE_KEY = 'best:equate'
+const STREAK_KEY = 'best:equate:streak'
+const DONE_KEY = 'equate:daily-done'
+const DAY = '2026-12-17'
+
+function answerFor(date: string): string {
+  return newGame(mulberry32(dailySeed(date))).answer
+}
+
+/** 그날 답이 아닌 유효한 식(같은 식을 여러 번 내도 된다). */
+function wrongFor(date: string): string {
+  const answer = answerFor(date)
+  return ['10+20=30', '12+34=46', '20+30=50'].find((g) => g !== answer)!
+}
+
+function renderEquate() {
+  return render(
+    <GameNavProvider slug="equate">
+      <GameEquate storageKey={STORAGE_KEY} />
+    </GameNavProvider>,
+  )
+}
+
+/** 식 하나를 치고 Enter, 뒤집기 연출(약 1.6초)이 끝날 때까지 진행. */
+async function guess(eq: string) {
+  for (const ch of eq) fireEvent.keyDown(window, { key: ch })
+  fireEvent.keyDown(window, { key: 'Enter' })
+  await act(async () => {
+    vi.advanceTimersByTime(2000)
+  })
+}
+
+async function loseDaily(date = DAY) {
+  for (let i = 0; i < 6; i++) await guess(wrongFor(date))
+}
+
+function replayDaily() {
+  fireEvent.click(screen.getAllByRole('button', { name: 'Replay Daily' })[0])
+}
+
+const storedBest = () => Number(localStorage.getItem(STORAGE_KEY) ?? 0)
+const storedStreak = () => JSON.parse(localStorage.getItem(STREAK_KEY) ?? 'null') as { lastDate: string; streak: number } | null
+
+describe('GameEquate daily integrity (카드 751)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('the first daily win counts toward best, streak and the leaderboard offer', async () => {
+    renderEquate()
+    await guess(answerFor(DAY))
+
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent('Solved!')
+    expect(storedBest()).toBe(1500)
+    expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 1 })
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY)
+    expect(screen.getByTestId('overlay-submit-form')).toBeInTheDocument()
+  })
+
+  it('Replay Daily after the answer was revealed by a loss puts nothing on the leaderboard', async () => {
+    renderEquate()
+    await loseDaily()
+    expect(screen.getByTestId('equate-answer')).toHaveTextContent(answerFor(DAY))
+
+    replayDaily()
+    await guess(answerFor(DAY)) // 본 답을 첫 줄에 — 고치기 전엔 1500점
+
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent('Solved!')
+    expect(storedBest()).toBe(0)
+    expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+    expect(screen.queryByTestId('overlay-submit')).toBeNull()
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+  })
+
+  it('a win on Replay Daily after a revealed loss does not raise the streak', async () => {
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-16', streak: 4 }))
+    renderEquate()
+    await loseDaily()
+
+    replayDaily()
+    await guess(answerFor(DAY))
+
+    expect(storedStreak()).toEqual({ lastDate: '2026-12-16', streak: 4 })
+  })
+
+  it('replaying an already-won daily cannot raise best', async () => {
+    renderEquate()
+    await guess(wrongFor(DAY))
+    await guess(answerFor(DAY))
+    expect(storedBest()).toBe(1400)
+
+    replayDaily()
+    await guess(answerFor(DAY))
+    expect(storedBest()).toBe(1400)
+  })
+
+  it('a replay does not inflate Win% stats', async () => {
+    renderEquate()
+    await loseDaily()
+    expect(JSON.parse(localStorage.getItem('stats:equate') ?? 'null')).toMatchObject({ plays: 1, wins: 0 })
+
+    replayDaily()
+    await guess(answerFor(DAY))
+    expect(JSON.parse(localStorage.getItem('stats:equate') ?? 'null')).toMatchObject({ plays: 1, wins: 0 })
+  })
+
+  it('a daily already finished today is still a replay after a reload', async () => {
+    const { unmount } = renderEquate()
+    await loseDaily()
+    unmount()
+
+    renderEquate()
+    await guess(answerFor(DAY))
+    expect(storedBest()).toBe(0)
+    expect(storedStreak()).toBeNull()
+  })
+
+  it('Practice boards still count toward best after the daily is done (guard unchanged for practice)', async () => {
+    renderEquate()
+    await loseDaily()
+
+    // freshSeed = (Date.now() ^ Math.random()·2^31) >>> 0 — Math.random을 0으로 두면 연습 판 답을 알 수 있다.
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const practiceAnswer = newGame(mulberry32((Date.now() ^ 0) >>> 0)).answer
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+    await guess(practiceAnswer)
+
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent('Solved!')
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    expect(storedBest()).toBe(1500)
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY)
+    vi.restoreAllMocks()
+  })
+
+  describe('existing players saved before equate:daily-done existed', () => {
+    it('loads without errors or retroactive cuts, and a daily already won today stays a replay', async () => {
+      // 키 도입 전 저장: 오늘 이긴 사실은 streak(lastDate = 오늘)에만 있다.
+      localStorage.setItem(STORAGE_KEY, '1200')
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: DAY, streak: 5 }))
+      renderEquate()
+      await act(async () => {})
+
+      expect(screen.getByTestId('best')).toHaveTextContent('1200')
+      expect(screen.getByTestId('streak')).toHaveTextContent('5')
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('1200')
+      expect(storedStreak()).toEqual({ lastDate: DAY, streak: 5 })
+
+      await guess(answerFor(DAY))
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('1200')
+      expect(storedStreak()).toEqual({ lastDate: DAY, streak: 5 })
+      expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+    })
+
+    it("still counts today's first finish when today was not played yet", async () => {
+      localStorage.setItem(STORAGE_KEY, '1200')
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-16', streak: 5 }))
+      renderEquate()
+      await guess(answerFor(DAY))
+
+      expect(storedBest()).toBe(1500)
+      expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 6 })
+      expect(localStorage.getItem(DONE_KEY)).toBe(DAY)
+    })
+  })
+
+  it("a daily finished after UTC midnight counts the streak for the board's date, so two straight days stay a streak", async () => {
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-15', streak: 4 }))
+    vi.setSystemTime(new Date('2026-12-16T23:59:00Z'))
+    const { unmount } = renderEquate()
+
+    vi.setSystemTime(new Date('2026-12-17T00:01:00Z'))
+    await guess(answerFor('2026-12-16'))
+    expect(storedStreak()).toMatchObject({ lastDate: '2026-12-16', streak: 5 }) // 고치기 전: 12-17로 세어 이틀 건너뜀 → 1
+    unmount()
+
+    renderEquate()
+    await guess(answerFor('2026-12-17'))
+    expect(storedStreak()).toMatchObject({ lastDate: '2026-12-17', streak: 6 })
+  })
+
+  it('a daily-done value ahead of today or malformed does not freeze later dailies', async () => {
+    for (const bad of ['2027-01-17', 'garbage']) {
+      localStorage.clear()
+      localStorage.setItem(DONE_KEY, bad) // 시계가 앞선 채 끝낸 뒤 바로잡음 / 손상
+      const { unmount } = renderEquate()
+      await guess(answerFor(DAY))
+      expect([bad, storedBest()]).toEqual([bad, 1500])
+      expect([bad, localStorage.getItem(DONE_KEY)]).toEqual([bad, DAY])
+      unmount()
+    }
+  })
+
+  it('the streak fallback for saves without the key is used once, then the key decides', async () => {
+    // 키가 없는 기기에 오늘 날짜 streak만 있다(옛 기록 — 또는 다른 기기에서 동기화된 연속).
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: DAY, streak: 2 }))
+    const { unmount } = renderEquate()
+    await guess(answerFor(DAY))
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY) // 폴백으로 판정한 날을 키로 남긴다
+    unmount()
+
+    // 다음 날, 이 기기에서 아직 안 풀었는데 streak가 다시 그날 날짜가 됐어도(동기화) 키가 정한다.
+    vi.setSystemTime(new Date('2026-12-18T12:00:00Z'))
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-18', streak: 3 }))
+    renderEquate()
+    await guess(answerFor('2026-12-18'))
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    expect(storedBest()).toBe(1500)
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-18')
+  })
+
+  it("two tabs across UTC midnight: finishing yesterday's board after another tab finished today's keeps the key and opens no best", async () => {
+    // 이 탭은 자정 전에 12-16 판을 열어 둔다.
+    vi.setSystemTime(new Date('2026-12-16T23:59:00Z'))
+    renderEquate()
+
+    // 자정 뒤 다른 탭이 오늘(12-17) 판을 끝냈다(그 탭이 쓴 값들).
+    vi.setSystemTime(new Date('2026-12-17T00:01:00Z'))
+    localStorage.setItem(DONE_KEY, '2026-12-17')
+    localStorage.setItem(STORAGE_KEY, '1300')
+    localStorage.setItem('submitted:equate', '1300') // 그 탭은 1300을 이미 제출했다
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-17', streak: 1 }))
+
+    // 이 탭이 어제 판을 첫 줄에 맞힌다 → Replay: 키는 어제로 물러나지 않고 best·연속·제출 칸 그대로.
+    await guess(answerFor('2026-12-16'))
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-17')
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('1300')
+    expect(storedStreak()).toEqual({ lastDate: '2026-12-17', streak: 1 })
+    expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+    expect(screen.queryByTestId('overlay-submit')).toBeNull()
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+  })
+
+  it('the FAQ states that only the first finish of each daily counts', () => {
+    const faq = gamePages.find((g) => g.slug === 'equate')!.faq.find((f) => f.q === 'Can I replay the daily puzzle?')!.a
+    expect(faq).toMatch(/only your first finish of each daily puzzle counts/)
+    expect(faq).toMatch(/does not change your best score, your streak or your stats/)
+  })
+
+  it("finishing yesterday's board after UTC midnight does not lock out today's daily", async () => {
+    vi.setSystemTime(new Date('2026-12-16T23:59:00Z'))
+    const { unmount } = renderEquate()
+
+    vi.setSystemTime(new Date('2026-12-17T00:01:00Z'))
+    await guess(answerFor('2026-12-16'))
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-16')
+    unmount()
+
+    renderEquate()
+    await guess(answerFor('2026-12-17'))
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-17')
+  })
+})

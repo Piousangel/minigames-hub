@@ -569,7 +569,7 @@ export const gamePages: GamePage[] = [
       { q: 'How many wrong guesses do I get?', a: 'Six. Each wrong letter adds a part to the drawing, and the game ends when it is complete.' },
       { q: 'Are there hints?', a: 'Yes. Every word comes with a category hint (like animals or food) to help you start.' },
       { q: 'How many words and categories are there?', a: '288 common English words (no proper nouns) across 11 categories: Animal, Food, Job, Nature, Household, Travel, Sport, Music, Clothing, Color and Body. Animal and Food are the largest, with about 50 words each.' },
-      { q: 'Does it save my streak?', a: 'Yes. Your wins and streak are stored in your browser between games on the same device.' },
+      { q: 'Does it save my streak?', a: 'Yes. Your wins and streak are stored in your browser between games on the same device. The streak counts words solved in a row: a word lost to the sixth wrong letter resets it to zero, while pressing New Game before a word is finished ends that round without counting it as a win or a loss.' },
     ],
   },
   {
@@ -1939,6 +1939,7 @@ export const gamePages: GamePage[] = [
       { q: 'Does order of operations matter?', a: 'Yes. Multiplication and division are applied before addition and subtraction, and division must come out to a whole number.' },
       { q: 'Is there a new puzzle every day?', a: 'Yes, a fresh draw every day. Equate is a daily puzzle — the same equation for everyone that day, picked by the date from a fixed list of 71 with no server needed, so now and then it matches the day before. Practice mode gives endless puzzles any time.' },
       { q: 'Can I share my result without spoilers?', a: 'Yes. Sharing sends a rank card with your points plus a text grid of colored squares showing how you did, with no digits of the equation revealed — just like the daily word games.' },
+      { q: 'Can I replay the daily puzzle?', a: 'Yes, but only your first finish of each daily puzzle counts. The answer is shown when a game ends, so replaying a daily you already won or lost is practice: it does not change your best score, your streak or your stats, and gives you nothing new to submit to the weekly leaderboard. Practice boards still count toward your best as usual.' },
     ],
   },
   {
