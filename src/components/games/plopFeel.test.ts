@@ -20,7 +20,10 @@ import {
   VW,
   boardWidthPx,
   charScreenX,
+  FLAG_CLOTH,
   failFall,
+  flagPoleX,
+  flagSize,
   landFeel,
   missLabel,
   nextCenterX,
@@ -143,6 +146,29 @@ describe('구도(화면 좌표만)', () => {
       for (let i = 0; i < 39; i++) {
         const d = st.islands[i + 1].cx - st.islands[i].cx
         expect(nextCenterX(d) + FLOWER_HALF).toBeLessThanOrEqual(VW)
+      }
+    }
+  })
+
+  it('바람 깃발: 천이 섬 바깥으로 나가 꽃과 안 겹치고, 그 자리가 판 밖이면 반대쪽에 세워 깃대가 늘 판 안이다(여러 시드)', () => {
+    // 가까운 섬: 바람 쪽 가장자리, 천(깃대 → 바람 방향) 전체가 꽃 반폭 바깥
+    for (const [cx, hw, w] of [[300, 100, -0.1], [250, 40, 0.1], [260, 32, -0.15]] as const) {
+      const x = flagPoleX(cx, hw, w)
+      const dir = w > 0 ? 1 : -1
+      expect(Math.sign(x - cx)).toBe(dir)
+      expect(Math.min(Math.abs(x - cx), Math.abs(x + dir * FLAG_CLOTH * flagSize(w, hw) - cx))).toBeGreaterThan(FLOWER_HALF)
+    }
+    // 먼 순풍 섬(진단 1366에서 깃발이 판 밖으로 사라질 뻔): 반대쪽 가장자리
+    expect(flagPoleX(nextCenterX(280), 104, 0.1)).toBeLessThan(nextCenterX(280))
+    for (const seed of [1, 7, 42, 20261217, 99999]) {
+      const st = newGame(seed)
+      ensureIslands(st, 40)
+      for (let i = 0; i < 39; i++) {
+        const nx = st.islands[i + 1]
+        if (nx.wind === 0) continue
+        const x = flagPoleX(nextCenterX(nx.cx - st.islands[i].cx), nx.halfW, nx.wind)
+        expect(x).toBeGreaterThanOrEqual(4)
+        expect(x).toBeLessThanOrEqual(VW - 4)
       }
     }
   })

@@ -40,6 +40,8 @@ import {
   boardWidthCss,
   charScreenX,
   failFall,
+  flagPoleX,
+  flagSize,
   landFeel,
   missLabel,
   popScale,
@@ -1199,16 +1201,16 @@ function drawIsland(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HT
 }
 
 /**
- * 바람 깃발. centerX = 섬 중심의 화면 x. 깃대는 바람이 부는 쪽 섬 가장자리(반폭 0.86)에 세우고 천은 섬 바깥으로 펄럭이게 해
- * 가운데 목표 꽃을 덮지 않는다(작은 섬에서 덮던 문제, 카드 759 P5). 작은 섬은 깃발도 줄인다.
+ * 바람 깃발(카드 759 P5). centerX = 섬 중심의 화면 x. 자리는 plopFeel.flagPoleX — 천이 섬 바깥으로 펄럭이는 가장자리가 기본이고,
+ * 그 자리가 판 밖이면 반대쪽 가장자리. 어느 쪽이든 꽃보다 먼저(뒤에) 그려 목표 꽃을 덮지 않는다. 작은 섬은 깃발도 줄인다.
  */
 function drawFlag(ctx: CanvasRenderingContext2D, im: Partial<Record<Sprite, HTMLImageElement>>, isl: Island, centerX: number, surfY: number, now: number, reduced: boolean) {
   const spr = im['plop-flag']
   if (!spr?.complete || !spr.naturalWidth) return
   const strength = Math.min(1, Math.abs(isl.wind) / 0.15)
-  const size = (64 + 12 * strength) * (isl.halfW < 70 ? 0.8 : 1)
+  const size = flagSize(isl.wind, isl.halfW)
   const dir = isl.wind > 0 ? 1 : -1 // 순풍(+)이면 오른쪽으로 펄럭
-  const x = centerX + dir * isl.halfW * 0.86
+  const x = flagPoleX(centerX, isl.halfW, isl.wind)
   const sway = reduced ? 0 : Math.sin(now / (260 - 120 * strength)) * (0.06 + 0.08 * strength)
   ctx.save()
   ctx.translate(x, surfY + 2)
