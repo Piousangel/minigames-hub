@@ -1,0 +1,161 @@
+import { createHash } from 'node:crypto'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { collectStar, dueBursts, endRun, newStarHud, settleFlights, type StarHud } from './hud'
+import { CREAM_RIBBON, JELLY_RIBBON, drawBead, drawFlights, drawInkStrip, drawMissedStar, drawRibbon, drawStarCounter, drawSwirl, drawTopBubble } from './hudDraw'
+import { BUBBLE_H } from './guide'
+import { BUBBLE2_H } from './hud'
+
+/**
+ * 판 위 HUD 그리기(카드 760 후속): 매 프레임 배열 할당을 줄인 뒤에도 캔버스에 내리는 호출이 글자 하나 다르지 않다.
+ * 캔버스가 없는 노드 환경이라 2D 컨텍스트 호출(메서드·인자·속성 대입)을 순서대로 적는 가짜 컨텍스트로 그리고,
+ * 장면마다 그 기록의 sha256 앞 16자와 호출 수를 고정한다. 기대값은 할당을 줄이기 전 코드(main 8e393ec)에서 뽑았다.
+ * 바뀌면 그림이 바뀐 것이다 — 일부러 바꾼 그림이면 전후 캡처로 확인한 뒤 값을 고친다.
+ */
+const IMG = { complete: true, naturalWidth: 64 } as HTMLImageElement
+
+function recorder() {
+  const log: string[] = []
+  const fmt = (v: unknown): string => {
+    if (typeof v === 'number') return Object.is(v, -0) ? '0' : String(v)
+    if (Array.isArray(v)) return `[${v.map(fmt).join(',')}]`
+    if (v === IMG) return 'img'
+    return String(v)
+  }
+  const props: Record<string, unknown> = {}
+  const g = new Proxy(props, {
+    get(t, k) {
+      if (typeof k !== 'string') return undefined
+      if (k in t) return t[k]
+      if (k === 'measureText') return (s: string) => ({ width: s.length * 7 })
+      return (...a: unknown[]) => {
+        log.push(`${k}(${a.map(fmt).join(',')})`)
+      }
+    },
+    set(t, k, v) {
+      log.push(`${String(k)}=${fmt(v)}`)
+      t[k as string] = v
+      return true
+    },
+  })
+  return { g: g as unknown as CanvasRenderingContext2D, log }
+}
+
+/** SlimeProto 렌더 루프와 같은 순서: 칸에 닿은 비행 → 3/3 터짐 → 카운터 → 나는 별. 돌려받은 칸 번호도 기록한다. */
+function frame(r: ReturnType<typeof recorder>, h: StarHud, t: number, calm: boolean, img: HTMLImageElement | null) {
+  r.log.push(`t=${t} settle:${settleFlights(h, t).join(',')} burst:${dueBursts(h, t).join(',')}`)
+  drawStarCounter(r.g, h, t, calm, img)
+  drawFlights(r.g, h, t, img)
+}
+
+const SCENES: Record<string, (r: ReturnType<typeof recorder>) => void> = {
+  'ink strip': (r) => {
+    for (const f of [1, 0.75, 0.3, 0.19, 0.01, 0, -0.5, 1.4]) drawInkStrip(r.g, f)
+  },
+  'counter idle': (r) => {
+    const h = newStarHud()
+    for (const t of [0, 16, 33]) frame(r, h, t, false, null)
+  },
+  'counter 3/3 run': (r) => {
+    const h = newStarHud()
+    collectStar(h, { x: 70, y: 144 }, 1000, false)
+    for (const t of [1000, 1100, 1300, 1519, 1520, 1600]) frame(r, h, t, false, null)
+    collectStar(h, { x: 180, y: 300 }, 1650, false)
+    frame(r, h, 1700, false, null)
+    collectStar(h, { x: 300, y: 420 }, 1750, false)
+    for (const t of [1800, 1900]) frame(r, h, t, false, null)
+    endRun(h, 'land', 2000, 3)
+    for (const t of [2000, 2100, 2200, 2300, 2390, 2450, 2590, 2700, 2790, 2900, 3200, 5000]) frame(r, h, t, false, null)
+  },
+  'counter 3/3 run (image)': (r) => {
+    const h = newStarHud()
+    collectStar(h, { x: 70, y: 144 }, 0, false)
+    collectStar(h, { x: 120, y: 185 }, 60, false)
+    for (const t of [0, 60, 200, 400, 520]) frame(r, h, t, false, IMG)
+    collectStar(h, { x: 250, y: 222 }, 600, false)
+    endRun(h, 'land', 700, 3)
+    for (const t of [700, 900, 1120, 1300, 1500, 1800]) frame(r, h, t, false, IMG)
+  },
+  'counter 1/3 land (missed grey)': (r) => {
+    const h = newStarHud()
+    collectStar(h, { x: 60, y: 134 }, 0, false)
+    for (const t of [0, 300, 520, 600]) frame(r, h, t, false, null)
+    endRun(h, 'land', 800, 1)
+    for (const t of [800, 900, 1000, 1080, 1200]) frame(r, h, t, false, null)
+  },
+  'counter hint cap (3 eaten, 2 shown)': (r) => {
+    const h = newStarHud()
+    for (const [i, t] of [0, 100, 200].entries()) collectStar(h, { x: 60 + i * 80, y: 200 }, t, false)
+    for (const t of [300, 720]) frame(r, h, t, false, null)
+    endRun(h, 'land', 800, 2)
+    for (const t of [800, 950, 1100, 1500]) frame(r, h, t, false, null)
+  },
+  'counter fail (lost)': (r) => {
+    const h = newStarHud()
+    collectStar(h, { x: 60, y: 134 }, 0, false)
+    collectStar(h, { x: 120, y: 185 }, 200, false)
+    for (const t of [0, 520, 600]) frame(r, h, t, false, null)
+    endRun(h, 'fail', 650, 0)
+    for (const t of [650, 720, 800, 900, 1000, 1400]) frame(r, h, t, false, null)
+  },
+  'counter calm': (r) => {
+    const h = newStarHud()
+    collectStar(h, { x: 70, y: 144 }, 0, false)
+    collectStar(h, { x: 120, y: 185 }, 100, true)
+    for (const t of [100, 300, 520]) frame(r, h, t, true, null)
+    collectStar(h, { x: 250, y: 222 }, 600, true)
+    endRun(h, 'land', 700, 3)
+    for (const t of [700, 820, 1020, 1220, 1500]) frame(r, h, t, true, null)
+  },
+  'missed star': (r) => {
+    for (const grey of [0, 0.4, 1]) drawMissedStar(r.g, { x: 120, y: 185 }, grey)
+  },
+  swirl: (r) => {
+    for (const [q, spin] of [
+      [0, 0],
+      [0.5, 2],
+      [1, 5],
+    ])
+      drawSwirl(r.g, { x: 200, y: 540 }, q, spin)
+  },
+  'ribbon·bead·bubble': (r) => {
+    drawRibbon(r.g, [{ x: 1, y: 1 }], CREAM_RIBBON)
+    const pts = [
+      { x: 60, y: 120 },
+      { x: 120, y: 180 },
+      { x: 240, y: 230 },
+    ]
+    drawRibbon(r.g, pts, CREAM_RIBBON)
+    drawRibbon(r.g, pts, JELLY_RIBBON)
+    drawBead(r.g, pts[2], 0, false, CREAM_RIBBON)
+    drawBead(r.g, pts[2], 100, false, JELLY_RIBBON)
+    drawBead(r.g, pts[2], 100, true, CREAM_RIBBON)
+    drawTopBubble(r.g, { cx: 220, cy: 40, w: 180, h: BUBBLE_H, lines: ['Wall! Draw over the top'] })
+    drawTopBubble(r.g, { cx: 230, cy: 49, w: 160, h: BUBBLE2_H, lines: ['Wall! Draw', 'over the top'] })
+  },
+}
+
+const fingerprint = (log: string[]) => `${log.length} ${createHash('sha256').update(log.join('\n')).digest('hex').slice(0, 16)}`
+
+describe('판 위 HUD 그리기 호출 고정(카드 760 후속)', () => {
+  it('장면마다 캔버스 호출 순서·인자가 할당을 줄이기 전과 같다', () => {
+    const got: Record<string, string> = {}
+    for (const [name, scene] of Object.entries(SCENES)) {
+      const r = recorder()
+      scene(r)
+      got[name] = fingerprint(r.log)
+    }
+    expect(got).toEqual({
+      'ink strip': '222 92276e11f59b7ee6',
+      'counter idle': '222 ff860693d68f9276',
+      'counter 3/3 run': '2396 9ee8c4210af8d592',
+      'counter 3/3 run (image)': '686 0386ddd0db6ba0c8',
+      'counter 1/3 land (missed grey)': '769 26299be9e1cd5bed',
+      'counter hint cap (3 eaten, 2 shown)': '652 e04ce2968d8a23d9',
+      'counter fail (lost)': '1046 8a62ac8fc1805fb2',
+      'counter calm': '757 26557165aaa47709',
+      'missed star': '60 45b3af697068788c',
+      swirl: '48 b1039f5c8a260601',
+      'ribbon·bead·bubble': '145 b95ed331d013ba1b',
+    })
+  })
+})
