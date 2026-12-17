@@ -61,6 +61,23 @@ describe('useGameSound warm·언마운트 정리 (카드 771)', () => {
     expect(ctxs.length).toBe(1)
   })
 
+  it('warm({ resume: false })는 사용자 입력이 있었어도 만들기만 하고 깨우지 않는다(쉬는 틈 경로) — 첫 play가 깨워 소리를 낸다', () => {
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } })
+    try {
+      const { result } = renderHook(() => useGameSound())
+      act(() => result.current.warm({ resume: false }))
+      expect(ctxs).toHaveLength(1)
+      expect(ctxs[0].state).toBe('suspended')
+      act(() => result.current.warm())
+      expect(ctxs[0].state).toBe('running')
+      act(() => result.current.play('move'))
+      expect(ctxs).toHaveLength(1)
+      expect(ctxs[0].oscillators).toBeGreaterThan(0)
+    } finally {
+      delete (navigator as unknown as { userActivation?: unknown }).userActivation
+    }
+  })
+
   it('음소거면 warm은 아무것도 만들지 않는다', () => {
     localStorage.setItem('minigames:muted', '1')
     const { result } = renderHook(() => useGameSound())

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * Synthesized sound effects for the game template.
@@ -15,15 +16,6 @@ const STORAGE_KEY = 'minigames:muted'
 const MASTER_GAIN = 0.14
 
 export type SoundName = 'move' | 'merge' | 'win' | 'lose' | 'eat' | 'flag' | 'error' | 'flip' | 'match' | 'mismatch' | 'tick'
-
-type AudioCtor = typeof AudioContext
-
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null
-  const Ctor: AudioCtor | undefined =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext
-  return Ctor ? new Ctor() : null
-}
 
 /** One synthesized tone with an attack/decay envelope. */
 function tone(
@@ -135,12 +127,7 @@ export function useGameSound() {
       const ctx = ctxRef.current
       ctxRef.current = null
       masterRef.current = null
-      if (!ctx || ctx.state === 'closed' || typeof ctx.close !== 'function') return
-      try {
-        void ctx.close().catch(() => {})
-      } catch {
-        // 정리일 뿐이라 무시한다
-      }
+      closeAudioContext(ctx)
     },
     [],
   )
@@ -149,7 +136,7 @@ export function useGameSound() {
   const ensure = useCallback((): AudioContext | null => {
     let ctx = ctxRef.current
     if (!ctx) {
-      ctx = getAudioContext()
+      ctx = createAudioContext()
       if (!ctx) return null
       ctxRef.current = ctx
       const master = ctx.createGain()
@@ -175,14 +162,17 @@ export function useGameSound() {
   /**
    * opt-in: 소리 없이 컨텍스트만 미리 만든다. 첫 play()가 게임 프레임 안에서 컨텍스트를 만들면 그 프레임이 멈춘다(카드 767).
    * 사용자 입력 전이면 suspended로 두고(자동재생 정책), 입력 핸들러에서 다시 부르면 resume한다. 음소거면 아무것도 하지 않는다.
+   * resume: false(쉬는 틈 useIdleWarm)면 만들어서 멈춰 둔다(settleWarm).
    */
-  const warm = useCallback(() => {
-    if (mutedRef.current) return
-    const ctx = ensure()
-    if (!ctx || ctx.state !== 'suspended') return
-    const ua = typeof navigator !== 'undefined' ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation : undefined
-    if (!ua || ua.hasBeenActive) void ctx.resume()
-  }, [ensure])
+  const warm = useCallback(
+    (opts?: WarmOptions) => {
+      if (mutedRef.current) return
+      const created = !ctxRef.current
+      const ctx = ensure()
+      if (ctx) settleWarm(ctx, created, opts)
+    },
+    [ensure],
+  )
 
   const toggleMuted = useCallback(() => {
     setMuted((prev) => {

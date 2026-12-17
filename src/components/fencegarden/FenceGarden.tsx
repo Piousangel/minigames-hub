@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordDoneInBrowser } from '@/lib/daily/result'
 import { todayUTC } from '@/lib/dailyDate'
@@ -252,16 +253,18 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     }
     return { newBest: prevBest === null || turns < prevBest, prevBest }
   }
-  // 소리(카드 768): 음소거는 공용 useGameSound(다른 게임과 같은 값), 효과음은 이 게임 것 — 첫 누름 전에는 소리 장치를 만들지 않는다
+  // 소리(카드 768): 음소거는 공용 useGameSound(다른 게임과 같은 값), 효과음은 이 게임 것 — 첫 누름 전에는 소리를 내지 않는다
   const { muted, toggleMuted } = useGameSound()
   const sfx = useFenceAudio(muted)
+  // 소리 장치 만들기가 첫 누름 프레임을 멈췄다(audioContext.ts). 화면을 여는 동안 쉬는 틈에 소리 없이 미리 만들고, 첫 누름의 unlock이 깨운다
+  useIdleWarm(sfx.warm, !muted)
   const sound = useMemo<PlaySound>(() => ({ muted, onMute: toggleMuted, sfx }), [muted, toggleMuted, sfx])
   const streakDays = storageKey ? currentStreak(streak, today) : 0
   // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
   const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
   const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
   return (
-    // 소리 장치는 이 게임 안의 첫 누름(시범 버튼 포함)에서 연다 — 만드는 데 드는 한 프레임이 판 위 첫 뛰기와 겹치지 않게(카드 768 성능)
+    // 소리 장치는 쉬는 틈(warm) 또는 이 게임 안의 첫 누름(시범 버튼 포함)에서 연다 — 만드는 데 드는 한 프레임이 판 위 첫 뛰기와 겹치지 않게(카드 768 성능)
     <div className="mx-auto w-full max-w-[440px] text-garden-ink md:max-w-[736px]" data-testid="fence-garden" onPointerDownCapture={sfx.unlock}>
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
       {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}

@@ -108,6 +108,17 @@ describe('SunflowerDrop 소리·진동(카드 761 D2)', () => {
     expect(screen.getByTestId('drop-status')).toHaveTextContent('Planted in 1 jump!')
   })
 
+  it('판을 여는 동안 쉬는 틈(warm)에 소리 없이 하나 미리 만들고, 첫 입력은 새로 만들지 않고 그 장치로 소리를 낸다', () => {
+    vi.useFakeTimers()
+    render(<SunflowerDrop />)
+    act(() => void vi.advanceTimersByTime(200))
+    expect(FakeCtx.made).toBe(1)
+    expect(FakeCtx.freqs).toEqual([])
+    bloomGardenOne()
+    expect(FakeCtx.made).toBe(1)
+    expect(FakeCtx.freqs).toContain(240) // launch
+  })
+
   it('공용 음소거(minigames:muted = 1): 같은 플레이에서 AudioContext 0 · 진동 0, 저장 키는 그 하나뿐', () => {
     localStorage.setItem('minigames:muted', '1')
     vi.useFakeTimers()

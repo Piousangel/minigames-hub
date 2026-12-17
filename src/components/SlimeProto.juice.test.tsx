@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * rAF·performance.now를 손으로 움직인다. 엔진 결과(착지·별 수)는 그대로이고 소리·카운터 연출만 붙었는지 본다.
  */
 const sfx = vi.hoisted(() => ({ calls: [] as [string, number | undefined][] }))
-vi.mock('@/lib/sound/useSlimeAudio', () => ({ useSlimeAudio: () => ({ unlock: () => null, play: (s: string, n?: number) => sfx.calls.push([s, n]) }) }))
+vi.mock('@/lib/sound/useSlimeAudio', () => ({ useSlimeAudio: () => ({ unlock: () => null, warm: () => {}, play: (s: string, n?: number) => sfx.calls.push([s, n]) }) }))
 vi.mock('@/lib/hit', () => ({ sendHit: () => {}, visitorId: () => 'v' }))
 
 import { SlimeProto } from './SlimeProto'

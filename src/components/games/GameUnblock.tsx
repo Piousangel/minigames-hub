@@ -41,6 +41,7 @@ import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStre
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
 import { useGameSound } from '@/lib/sound/useGameSound'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { BloomFlower, Chevron, GardenBed, Bomi, GardenGate, GardenPiece, INK, MapPlot, PATH_SOIL } from './UnblockGardenArt'
@@ -187,7 +188,9 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const [streak, setStreak] = useState(0)
   const [shareMsg, setShareMsg] = useState<string | null>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  // 첫 효과음이 AudioContext를 만들며 첫 놓기 프레임을 멈췄다(카드 769). 판을 여는 동안 쉬는 틈에 미리 만들고, 조각을 누르거나 키를 누를 때 깨운다
+  useIdleWarm(warm, !muted)
   const { reduced, reducedRef } = useReducedMotion()
 
   const stateRef = useRef<State | null>(null)
@@ -457,6 +460,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       const cur = stateRef.current
       const board = boardRef.current
       if (!cur || cur.status !== 'playing' || !board) return
+      warm() // 사용자 입력 안에서 오디오 resume(만들기는 쉬는 틈에 미리 해 둠)
       e.preventDefault()
       e.currentTarget.setPointerCapture?.(e.pointerId)
       const cellPx = board.getBoundingClientRect().width / GRID
@@ -478,7 +482,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         moved: false,
       }
     },
-    [],
+    [warm],
   )
 
   // 재렌더 없이 CSS 변수만 — 4배 CPU 감속에서도 long task 0(#364, e2e unblock-feedback).
@@ -589,6 +593,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
+      warm() // 사용자 입력 안에서 오디오 resume(만들기는 쉬는 틈에 미리 해 둠)
       const cur = stateRef.current
       // 카드 769 D6: 고른 조각이 없으면 Tab으로 포커스한 조각을 민다 — 밀 때 그 조각을 다시 골라 링이 어느 조각인지 보이게
       const focused = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-block]')?.dataset.block : undefined
@@ -645,7 +650,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           break
       }
     },
-    [applySlide, nextLevel, openDaily, resetLevel, sel, undo],
+    [applySlide, nextLevel, openDaily, resetLevel, sel, undo, warm],
   )
 
   /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 기존 /unblock 그대로 + 유입 태그 ?ref=share-<채널>(#344). */

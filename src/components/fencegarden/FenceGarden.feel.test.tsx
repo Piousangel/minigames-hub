@@ -407,6 +407,23 @@ describe('카드 768 소리·진동', () => {
     expect(FakeCtx.made).toBe(1)
   })
 
+  it('화면을 여는 동안 쉬는 틈(warm)에 소리 없이 하나 미리 만들고, 첫 누름은 새로 만들지 않고 그 장치로 소리를 낸다 · 음소거면 미리 만들지 않는다', () => {
+    const { unmount } = render(<FenceGarden storageKey={KEY} />)
+    wait(200)
+    expect(FakeCtx.made).toBe(1)
+    expect(FakeCtx.freqs).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    playLine(B1, ONE_LINE.slice(0, 1))
+    expect(FakeCtx.made).toBe(1)
+    expect(FakeCtx.freqs).toContain(HZ.hop)
+    unmount()
+    FakeCtx.made = 0
+    localStorage.setItem('minigames:muted', '1')
+    render(<FenceGarden storageKey={KEY} />)
+    wait(1000)
+    expect(FakeCtx.made).toBe(0)
+  })
+
   it('공용 음소거(minigames:muted)면 소리·진동 0, 새 저장 키 0 — 판마다 따로 두지 않는다', () => {
     toSet()
     fireEvent.click(screen.getByRole('button', { name: 'Mute sound' }))

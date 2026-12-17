@@ -1,20 +1,20 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
+import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
 import { BARS, BAR_BEATS, BEAT_S, barNotes, midiToHz } from './plopMusic'
 
 /**
  * 뿅 착지 오디오: 효과음 + 절차적 배경음악(Web Audio). 담당: PM·디자이너(docs/team/DESIGN-PROCESS 7번).
  * 규칙: 첫 사용자 입력 뒤에만 시작(unlock), 음소거면 아무 소리도 내지 않고 BGM은 페이드아웃, 탭이 숨겨지면 정지,
  * BGM은 효과음보다 훨씬 작게(마스터 0.14 × BGM 0.5), 시작 때 2초 페이드인.
+ * 컨텍스트는 unlock이 만들거나, 부르는 쪽이 opt-in warm()으로 쉬는 틈에 미리 만든다(소리·BGM은 여전히 unlock 뒤에만 — audioContext.ts).
  */
 export type PlopSfx = 'charge' | 'cancel' | 'launch' | 'good' | 'perfect' | 'warn' | 'splash' | 'sunk'
 
 const MASTER = 0.14
 const BGM_LEVEL = 0.5
 const LOOKAHEAD_S = 0.5
-
-type AudioCtor = typeof AudioContext
 
 function tone(ctx: AudioContext, dest: AudioNode, o: { freq: number; glideTo?: number; type?: OscillatorType; start?: number; dur: number; gain?: number; attack?: number }) {
   const t0 = ctx.currentTime + (o.start ?? 0)
@@ -93,13 +93,14 @@ export function usePlopAudio(muted: boolean) {
   const tintRef = useRef<0 | 1 | 2>(0)
   const wantBgm = useRef(false)
   const next = useRef({ bar: 0, time: 0 })
+  // unlock(첫 사용자 입력) 뒤에만 효과음·BGM을 낸다 — warm()이 미리 만든 컨텍스트로는 소리를 내지 않는다
+  const unlockedRef = useRef(false)
 
+  /** 컨텍스트·마스터·BGM 게인을 한 번만 만든다(이 훅에서 만드는 곳은 여기뿐). */
   const ensure = useCallback((): AudioContext | null => {
     if (ctxRef.current) return ctxRef.current
-    if (typeof window === 'undefined') return null
-    const Ctor: AudioCtor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext
-    if (!Ctor) return null
-    const ctx = new Ctor()
+    const ctx = createAudioContext()
+    if (!ctx) return null
     const master = ctx.createGain()
     master.gain.value = MASTER
     master.connect(ctx.destination)
@@ -163,7 +164,8 @@ export function usePlopAudio(muted: boolean) {
     (tint: 0 | 1 | 2) => {
       tintRef.current = tint
       if (mutedRef.current) return
-      const ctx = ctxRef.current // 첫 사용자 입력(unlock) 전에는 컨텍스트를 만들지 않는다(자동재생 정책)
+      if (!unlockedRef.current) return // 첫 사용자 입력(unlock) 전에는 시작하지 않는다(자동재생 정책)
+      const ctx = ctxRef.current
       const bgm = bgmGainRef.current
       if (!ctx || !bgm) return
       if (ctx.state === 'suspended') void ctx.resume()
@@ -196,15 +198,27 @@ export function usePlopAudio(muted: boolean) {
     (tint: 0 | 1 | 2) => {
       tintRef.current = tint
       const ctx = ensure()
-      if (ctx && ctx.state === 'suspended') void ctx.resume()
+      if (ctx) unlockedRef.current = true
+      if (ctx && ctx.state !== 'closed') void ctx.resume() // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다 — audioContext.ts resumeIfActivated
       if (!mutedRef.current && !wantBgm.current) startBgm(tint)
     },
     [ensure, startBgm],
   )
 
+  /** opt-in: 소리 없이 컨텍스트만 미리 만든다(BGM도 시작하지 않음). 음소거면 아무것도 하지 않고, 사용자 입력 전이면 suspended로 둔다. resume: false(쉬는 틈)면 만들어서 멈춰 둔다(settleWarm). */
+  const warm = useCallback(
+    (opts?: WarmOptions) => {
+      if (mutedRef.current) return
+      const created = !ctxRef.current
+      const ctx = ensure()
+      if (ctx) settleWarm(ctx, created, opts)
+    },
+    [ensure],
+  )
+
   const play = useCallback(
     (name: PlopSfx, arg?: number) => {
-      if (mutedRef.current) return
+      if (mutedRef.current || !unlockedRef.current) return // unlock 전에는 소리 없음
       const ctx = ctxRef.current
       const master = masterRef.current
       if (!ctx || !master) return
@@ -227,7 +241,8 @@ export function usePlopAudio(muted: boolean) {
       if (document.hidden) {
         const ctx = ctxRef.current
         if (ctx && ctx.state === 'running') void ctx.suspend()
-      } else if (!mutedRef.current) {
+      } else if (!mutedRef.current && unlockedRef.current) {
+        // warm만 한 컨텍스트는 첫 입력 전이라 깨우지 않는다
         const ctx = ctxRef.current
         if (ctx && ctx.state === 'suspended') void ctx.resume()
       }
@@ -241,10 +256,14 @@ export function usePlopAudio(muted: boolean) {
       stopTimer()
       const ctx = ctxRef.current
       ctxRef.current = null
-      if (ctx) void ctx.close().catch(() => {})
+      masterRef.current = null
+      bgmGainRef.current = null
+      unlockedRef.current = false
+      wantBgm.current = false
+      closeAudioContext(ctx)
     },
     [stopTimer],
   )
 
-  return { play, unlock, startBgm, stopBgm }
+  return { play, unlock, startBgm, stopBgm, warm }
 }

@@ -584,7 +584,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         // 카드 776: 승리 장면 중(결과 창 직후 RESULT_ARM_MS까지)은 판 안 탭·클릭을 삼킨다. 첫 탭 때 오디오를 깨운다.
         onClickCapture={swallowWhileBusy}
         onDoubleClickCapture={swallowWhileBusy}
-        onPointerDown={warm}
+        onPointerDown={() => warm()}
         className="relative rounded-xl bg-surface p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-3"
         data-testid="solitaire-board"
       >

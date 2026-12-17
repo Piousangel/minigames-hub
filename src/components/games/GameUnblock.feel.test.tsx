@@ -4,7 +4,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 // 소리는 이름·음높이만 본다(실제 Web Audio 없음). 음소거 키·저장은 공용 훅 몫이라 여기선 다루지 않는다.
 const play = vi.fn()
-vi.mock('@/lib/sound/useGameSound', () => ({ useGameSound: () => ({ play, muted: false, toggleMuted: vi.fn() }) }))
+const warm = vi.fn()
+vi.mock('@/lib/sound/useGameSound', () => ({ useGameSound: () => ({ play, warm, muted: false, toggleMuted: vi.fn() }) }))
 
 import { GameUnblock } from './GameUnblock'
 import { RESULT_ARM_MS, RESULT_DELAY_MS, RESULT_PEEK, RECOIL_MS, LAND_MS, bumpSound } from './unblockFeel'
@@ -50,6 +51,7 @@ function setReduced(on: boolean) {
 beforeEach(() => {
   localStorage.clear()
   play.mockClear()
+  warm.mockClear()
   vi.useFakeTimers()
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     width: CELL * 6, height: CELL * 6, top: 0, left: 0, right: CELL * 6, bottom: CELL * 6, x: 0, y: 0, toJSON: () => ({}),
@@ -315,6 +317,26 @@ describe('끌기 판정 불변 — 어느 칸으로 갔는지는 연출과 무�
       expect(moves(), `${id} ${dx},${dy}`).toBe(want)
       unmount()
     }
+  })
+})
+
+describe('첫 소리 멈칫 방지', () => {
+  it('판이 뜬 뒤 쉬는 틈에 warm({ resume: false })(만들기만), 조각을 누르거나 키를 누를 때 warm()(깨우기) — 소리(play)는 그대로 놓을 때만', () => {
+    render(<GameUnblock storageKey={KEY} />)
+    expect(warm).not.toHaveBeenCalled()
+    tick(199)
+    expect(warm).not.toHaveBeenCalled()
+    tick(1)
+    expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenLastCalledWith({ resume: false }) // 쉬는 틈엔 만들기만
+    expect(play).not.toHaveBeenCalled()
+    fireEvent.pointerDown(block('A'), { clientX: 100, clientY: 100, pointerId: 1 })
+    expect(warm).toHaveBeenCalledTimes(2)
+    expect(warm).toHaveBeenLastCalledWith() // 입력 안에서는 깨운다
+    expect(play).not.toHaveBeenCalled()
+    fireEvent.pointerUp(block('A'), { pointerId: 1 })
+    fireEvent.keyDown(block('A'), { key: 'Escape' })
+    expect(warm).toHaveBeenCalledTimes(3)
   })
 })
 
