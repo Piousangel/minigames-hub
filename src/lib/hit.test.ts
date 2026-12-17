@@ -171,6 +171,17 @@ describe('내부 점검 표시 (#391)', () => {
     expect(sent).toEqual([{ slug: 'snake', event: 'view', vid: expect.any(String), tag: 'threads-snake' }])
   })
 
+  it('#731 game_error는 오류 종류를 tag 칸에 싣는다(진입 이벤트가 아니라 ?ref 태그·referrer는 안 붙는다)', async () => {
+    visit('https://quickminigames.site/2048?ref=threads-2048')
+    sendHit('2048', 'game_error', undefined, 'ChunkLoadError')
+    sendHit('2048', 'view', undefined, 'ignored') // 진입 이벤트는 ?ref 태그가 이긴다(기존 유입 집계 그대로)
+    await flush()
+    expect(sent).toEqual([
+      { slug: '2048', event: 'game_error', vid: expect.any(String), tag: 'ChunkLoadError' },
+      { slug: '2048', event: 'view', vid: expect.any(String), tag: 'threads-2048' },
+    ])
+  })
+
   it('저장소가 막혀도 그 URL의 표시는 지킨다', async () => {
     const broken = { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') }, removeItem: () => { throw new Error('blocked') } }
     vi.stubGlobal('localStorage', broken)
