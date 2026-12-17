@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { dailySeed, mulberry32, newGame } from '@/lib/games/equate/engine'
 import { GameNavProvider } from '@/components/GameNav'
 import { gamePages } from '@/lib/games/registry'
@@ -453,6 +453,93 @@ describe('an unfinished daily resumes instead of restarting (카드 755)', () =>
     replayDaily()
     await guess(wrongFor(DAY))
     expect(progress()).toEqual(saved)
+  })
+
+  // 리뷰 B(카드 755): 같은 기기의 두 탭은 저장소를 나눠 쓴다. 먼저 열어 둔 탭의 빈 판이 다른 탭의 진행을 덮어쓰고
+  // 첫 줄 1500을 내면 안 된다. 두 화면이 창 keydown을 같이 받으므로 각 화면의 키패드로 입력한다.
+  // (시크릿 창은 저장소가 분리돼 범위 밖.)
+  describe('two tabs on one device', () => {
+    const KEY_ID: Record<string, string> = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '=': 'eq' }
+    const tab = () => {
+      const r = renderEquate()
+      return { ...r, ui: within(r.container) }
+    }
+    type Tab = ReturnType<typeof tab>
+    const rowsIn = (t: Tab) => t.ui.getAllByTestId('equate-row').filter((r) => (r.textContent ?? '').length === 8).length
+    async function guessIn(t: Tab, eq: string, ms = 2000) {
+      for (const ch of eq) fireEvent.click(t.ui.getByTestId(`equate-key-${KEY_ID[ch] ?? ch}`))
+      fireEvent.click(t.ui.getByTestId('equate-key-enter'))
+      await act(async () => {
+        vi.advanceTimersByTime(ms)
+      })
+    }
+
+    it("a tab opened earlier cannot score a first-row 1500 over the other tab's narrowed-down board, nor erase its rows", async () => {
+      const b = tab() // 먼저 열어 둔 탭(빈 판)
+      const a = tab()
+      for (let i = 0; i < 5; i++) await guessIn(a, wrongFor(DAY))
+      expect(rowsIn(a)).toBe(5)
+
+      await guessIn(b, answerFor(DAY), 100) // 고치기 전: 1500·제출 칸, 진행 키가 이 한 줄로 덮임
+      expect(b.ui.getByTestId('equate-error')).toHaveTextContent(/another tab/i)
+      await act(async () => {
+        vi.advanceTimersByTime(2000)
+      })
+      expect(storedBest()).toBe(0)
+      expect(localStorage.getItem(DONE_KEY)).toBeNull()
+      expect(b.ui.queryByTestId('overlay-submit-form')).toBeNull()
+      expect(b.ui.queryByTestId('overlay-submit')).toBeNull()
+      expect(rowsIn(b)).toBe(5) // 다른 탭의 진행으로 다시 맞춘다(이번 입력은 버림)
+      expect(progress()).toMatchObject({ date: DAY, recorded: false })
+      expect(progress().guesses).toHaveLength(5)
+
+      await guessIn(b, answerFor(DAY)) // 이어 받은 판의 6번째 줄 — 그날 첫 끝냄
+      expect(storedBest()).toBe(1000)
+      expect(storedStreak()).toMatchObject({ lastDate: DAY, streak: 1 })
+    })
+
+    it('after the other tab finished the daily, the stale tab becomes a replay and leaves the saved attempt alone', async () => {
+      const b = tab()
+      const a = tab()
+      for (let i = 0; i < 6; i++) await guessIn(a, wrongFor(DAY)) // a가 져서 답이 공개됨
+      const saved = progress()
+      expect(saved).toMatchObject({ recorded: true })
+
+      await guessIn(b, answerFor(DAY))
+      expect(storedBest()).toBe(0)
+      expect(progress()).toEqual(saved)
+      await guessIn(b, answerFor(DAY))
+      expect(b.ui.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+      expect(storedBest()).toBe(0)
+      expect(stats()).toMatchObject({ plays: 1, wins: 0 })
+    })
+
+    it("a tab left on yesterday's board after UTC midnight does not overwrite today's progress from another tab", async () => {
+      vi.setSystemTime(new Date('2026-12-16T23:50:00Z'))
+      const old = tab()
+      vi.setSystemTime(new Date('2026-12-17T00:05:00Z'))
+      const today = tab()
+      for (let i = 0; i < 3; i++) await guessIn(today, wrongFor(DAY))
+
+      await guessIn(old, wrongFor('2026-12-16'))
+      expect(progress()).toMatchObject({ date: DAY, recorded: false })
+      expect(progress().guesses).toHaveLength(3)
+      expect(rowsIn(old)).toBe(3) // 오늘 판(다른 탭의 진행)으로 옮겨 간다
+    })
+
+    it('with storage that refuses writes the daily still plays normally (no resync loop)', async () => {
+      const setItem = Storage.prototype.setItem
+      const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+        if (k === PROGRESS_KEY) throw new Error('QuotaExceededError')
+        return setItem.call(this, k, v)
+      })
+      const t = tab()
+      for (let i = 0; i < 3; i++) await guessIn(t, wrongFor(DAY))
+      expect(rowsIn(t)).toBe(3)
+      await guessIn(t, answerFor(DAY)) // 4번째 줄
+      expect(storedBest()).toBe(1200)
+      spy.mockRestore()
+    })
   })
 
   it('the FAQ says an unfinished daily picks up where you left off', () => {

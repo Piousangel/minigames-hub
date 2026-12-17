@@ -118,25 +118,56 @@ interface DailyRecord {
   recorded: boolean
 }
 
-/** The saved attempt for this exact board, or null when absent, unreadable, or for another day/board. */
-function readDaily(date: string, answer: string): DailyRecord | null {
+function rawDaily(): string | null {
   try {
-    const raw = localStorage.getItem(DAILY_KEY)
-    if (!raw) return null
-    const p = JSON.parse(raw) as Partial<DailyRecord>
-    if (p.date !== date || p.answer !== answer || !Array.isArray(p.guesses)) return null
-    return { date, answer, guesses: p.guesses as string[], recorded: p.recorded === true }
+    return localStorage.getItem(DAILY_KEY)
   } catch {
     return null
   }
 }
 
-function writeDaily(rec: DailyRecord) {
+/** A saved attempt of any day, or null when absent or unreadable. */
+function parseDaily(raw: string | null): DailyRecord | null {
   try {
-    localStorage.setItem(DAILY_KEY, JSON.stringify(rec))
+    if (!raw) return null
+    const p = JSON.parse(raw) as Partial<DailyRecord>
+    if (typeof p.date !== 'string' || typeof p.answer !== 'string' || !Array.isArray(p.guesses)) return null
+    return { date: p.date, answer: p.answer, guesses: p.guesses as string[], recorded: p.recorded === true }
   } catch {
-    /* storage may be unavailable — the daily simply won't resume */
+    return null
   }
+}
+
+/** The saved attempt for this exact board, or null when absent, unreadable, or for another day/board. */
+function readDaily(date: string, answer: string): DailyRecord | null {
+  const rec = parseDaily(rawDaily())
+  return rec && rec.date === date && rec.answer === answer ? rec : null
+}
+
+/** Saves the attempt; returns the stored string, or null when storage refused it. */
+function writeDaily(rec: DailyRecord): string | null {
+  const value = JSON.stringify(rec)
+  try {
+    localStorage.setItem(DAILY_KEY, value)
+    return value
+  } catch {
+    return null /* storage may be unavailable — the daily simply won't resume */
+  }
+}
+
+/**
+ * 카드 755 리뷰 B: tabs on one device share the saved attempt. Did another tab move the daily on — the same
+ * board with other rows (more guesses, or finished), or a later day up to today? Then this tab's board is stale.
+ * An older day's, unreplayable or garbled value is not another tab's live board and may be overwritten.
+ */
+function movedOnElsewhere(raw: string | null, board: GameState, boardDate: string, today: string): boolean {
+  const saved = parseDaily(raw)
+  if (!saved) return false
+  if (saved.date === boardDate && saved.answer === board.answer) {
+    const theirs = restoreGame({ answer: board.answer, guesses: [], status: 'playing' }, saved.guesses)
+    return theirs !== null && (theirs.guesses.length !== board.guesses.length || theirs.guesses.some((x, i) => x !== board.guesses[i]))
+  }
+  return /^\d{4}-\d{2}-\d{2}$/.test(saved.date) && saved.date > boardDate && saved.date <= today
 }
 
 function freshSeed(): number {
@@ -185,6 +216,8 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
   const pendingFinishRef = useRef<(() => void) | null>(null)
   // Mirrors dailyReplay for handleSubmit: a replay of a finished daily doesn't touch the saved first attempt.
   const dailyReplayRef = useRef(false)
+  // The saved-attempt value this tab last read or wrote — a different value at submit means another tab wrote it.
+  const seenDailyRef = useRef<string | null>(null)
 
   const bestKey = storageKey
   const streakKey = `${storageKey}:streak`
@@ -281,6 +314,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
         persistOutcome(restored)
         writeDaily({ ...rec, recorded: true })
       }
+      if (nextMode === 'daily') seenDailyRef.current = rawDaily()
     },
     [clearTimers, commitGuess, commitState, markReplay, persistOutcome, streakKey],
   )
@@ -316,12 +350,25 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
       return
     }
 
-    const next = submitGuess(s, g)
-    const row = next.guesses.length - 1
     // 카드 755: today's first attempt is saved row by row (not a replay of a finished daily, not Practice).
     const firstAttempt = modeRef.current === 'daily' && !dailyReplayRef.current
-    const saveDaily = (recorded: boolean) =>
-      writeDaily({ date: boardDateRef.current, answer: next.answer, guesses: next.guesses, recorded })
+    if (firstAttempt) {
+      // 리뷰 B: another tab moved this daily on since this tab last looked — take its board (or the finished
+      // daily's replay) instead of writing over it from a stale board, and drop this entry.
+      const raw = rawDaily()
+      if (raw !== seenDailyRef.current && movedOnElsewhere(raw, s, boardDateRef.current, todayUTC())) {
+        startBoard('daily')
+        flagError("Today's daily was updated in another tab")
+        return
+      }
+    }
+
+    const next = submitGuess(s, g)
+    const row = next.guesses.length - 1
+    const saveDaily = (recorded: boolean) => {
+      const written = writeDaily({ date: boardDateRef.current, answer: next.answer, guesses: next.guesses, recorded })
+      if (written !== null) seenDailyRef.current = written
+    }
     // Persist before the reveal so a reload mid-flip still resumes (and later records) this row.
     if (firstAttempt) saveDaily(false)
     commitState(next)
@@ -364,7 +411,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
         finishEnd()
       }, total),
     )
-  }, [commitGuess, commitState, flagError, play, persistOutcome, reducedRef])
+  }, [commitGuess, commitState, flagError, play, persistOutcome, reducedRef, startBoard])
 
   const typeSymbol = useCallback(
     (sym: string) => {
