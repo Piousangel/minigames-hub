@@ -21,11 +21,16 @@ const { nextDayUTC } = await import('./dailyStreak')
 /** 2026-12-02 main(#313 머지 뒤 후보 33개)이 보여 주던 선정 — 11-15부터 47일. 어제 예고·오늘·내일이 여기에 든다.
  * #388: Sprout Sums(dailySince 2026-12-05)가 실제 후보로 들어와 12-05부터의 선정만 바뀌었다(11-15~12-04 20일은 그대로 — 규칙대로).
  * #333: 꽃담 정원(dailySince 2026-12-16, 허브 회의 5회차)이 들어와 12-16부터의 선정만 바뀌었다(11-15~12-15 31일은 그대로).
- * #680: Moss Isle(dailySince 2026-12-21 = 12-19 공개 머지 + 2)이 들어와 12-21부터의 선정만 바뀌었다(11-15~12-20 36일은 그대로). */
+ * #704: Falling Blocks(dailySince 2026-12-19)가 들어와 12-19부터의 선정만 바뀌었다(11-15~12-18 34일은 그대로 — 아래 BEFORE_TETRIS 검사).
+ * #680: Moss Isle(dailySince 2026-12-21 = 12-19 공개 머지 + 2)이 들어와 12-21부터의 선정만 바뀌었다(11-15~12-20 36일은 #704 반영 main 그대로). */
 const MAIN_PICKS =
-  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata bankshot acorn-hop prismbox loopgrid unblock flapjack recoil acorn-hop stackpot hunch bankshot strata equate'.split(
+  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata flapjack hunch loopgrid moss-isle quarry stackpot splice quadle bearing word-guess prismbox fence-garden sonar'.split(
     ' ',
   )
+
+/** #704 오답 검사: Falling Blocks(dailySince 2026-12-19)를 넣기 전 main의 11-15~12-18 34일 — 편입일 전이라 한 글자도 안 바뀌어야 한다. */
+const BEFORE_TETRIS_THROUGH_1218 =
+  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata'.split(' ')
 
 function datesFrom(start: string, count: number): string[] {
   const dates: string[] = []
@@ -41,6 +46,12 @@ describe('스포트라이트 안정성 (#314)', () => {
   it('후보를 1개 추가해도 편입 날짜 전 47일(11-15~12-31) 선정이 main과 같다', () => {
     const dates = datesFrom('2026-11-15', MAIN_PICKS.length)
     expect(dates.map((date) => spotlightFor(date))).toEqual(MAIN_PICKS)
+  })
+
+  it('#704: Falling Blocks 편입(12-19) 전 34일(11-15~12-18) 선정이 편입 전 main과 같다', () => {
+    const dates = datesFrom('2026-11-15', BEFORE_TETRIS_THROUGH_1218.length)
+    expect(dates.at(-1)).toBe('2026-12-18')
+    expect(dates.map((date) => spotlightFor(date))).toEqual(BEFORE_TETRIS_THROUGH_1218)
   })
 
   it('편입 날짜부터는 새 후보도 뽑힌다(언젠가 나온다)', () => {

@@ -68,7 +68,8 @@ export const gameMeta: Record<string, GameMeta> = {
   minesweeper: { icon: '💣', accent: 'red', category: 'Puzzle', featured: true, controls: ['tap'] },
   'memory-game': { icon: '🧠', accent: 'purple', category: 'Skill', controls: ['tap'] },
   'typing-test': { icon: '⌨️', accent: 'cyan', category: 'Skill', controls: ['type'], endless: true },
-  tetris: { icon: '🧱', accent: 'blue', category: 'Arcade', featured: true, cover: '/art/tetris-cover.webp', controls: ['arrows'], endless: true },
+  // Falling Blocks 오늘의 화단(#422 B1 EPOCH 12-17): Play next 첫 칸·스포트라이트 편입 dailySince 12-19(#704 B2, D-1209-06 — 12-18까지 선정 변화 0).
+  tetris: { icon: '🧱', accent: 'blue', category: 'Arcade', featured: true, cover: '/art/tetris-cover.webp', controls: ['arrows'], endless: true, daily: true, dailySince: '2026-12-19' },
   'sliding-puzzle': { icon: '🔀', accent: 'cyan', category: 'Puzzle', controls: ['tap', 'arrows'] },
   breakout: { icon: '🧱', accent: 'magenta', category: 'Arcade', controls: ['point', 'arrows'] },
   'word-guess': { icon: '🔤', accent: 'lime', category: 'Puzzle', daily: true, controls: ['type'] },

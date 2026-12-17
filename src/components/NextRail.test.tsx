@@ -34,10 +34,17 @@ function sproutToday(done: boolean) {
   localStorage.setItem('sprout-sums:daily:v1', JSON.stringify({ date: d, found: [], tries: ['w', 'w', 'w'], done, won: false, startMs: 1, endMs: done ? 2 : null }))
 }
 
-/** 데일리 5종(12-05부터 Sprout Sums 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
+/** Falling Blocks 오늘의 화단 완료 기록(B1 #579가 남기는 공용 `garden:done:<UTC>:tetris`). */
+function blocksToday() {
+  const d = new Date().toISOString().slice(0, 10)
+  localStorage.setItem(`garden:done:${d}:tetris`, JSON.stringify({ slug: 'tetris', day: d, primary: { label: 'lines', value: 3 }, streak: 1, bloomed: true }))
+}
+
+/** 데일리 전부(12-05부터 Sprout Sums, 12-19부터 Falling Blocks #704 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
 function doneAllDailies() {
   doneFourDailies()
   sproutToday(true)
+  blocksToday()
 }
 
 function setup(show = true) {
@@ -224,6 +231,24 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     expect(cards[0].getAttribute('data-testid')).toBe('next-rail-today')
     expect(cards[0].getAttribute('href')).toBe('/sprout-sums?ref=next&daily=1')
     expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/sprout-sums?ref=next&daily=1')
+  })
+
+  it('#704 12-19 이후 Sprout Sums까지 끝내고 Falling Blocks를 안 끝낸 사람: 첫 칸·오버레이 Next가 Falling Blocks 오늘 판 · 12-18엔 기존 2장', () => {
+    vi.setSystemTime(new Date('2026-12-18T12:00:00Z'))
+    doneFourDailies()
+    sproutToday(true)
+    const r = render(ui())
+    expect(screen.queryByTestId('next-rail-today')).toBeNull()
+    r.unmount()
+    localStorage.clear()
+    vi.setSystemTime(new Date('2026-12-19T00:00:00Z'))
+    doneFourDailies()
+    sproutToday(true)
+    render(ui())
+    const cards = screen.getByTestId('next-rail').querySelectorAll('a')
+    expect(cards[0].getAttribute('data-testid')).toBe('next-rail-today')
+    expect(cards[0].getAttribute('href')).toBe('/tetris?ref=next&daily=1')
+    expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/tetris?ref=next&daily=1')
   })
 
   it('12-05 이후 Sprout Sums까지 끝낸 사람: 첫 칸 오늘 판 없음, 기존 2장', () => {
