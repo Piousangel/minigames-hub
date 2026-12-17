@@ -56,12 +56,13 @@ const SOL_BLACK = 'var(--garden-ink-deep)'
 const ink = (pct: number) => `color-mix(in srgb, var(--garden-ink-deep) ${pct}%, transparent)`
 
 /**
- * 이끼 탁자(3차) — leaf-deep 60%를 ink-deep과 섞고 크림 16%로 눅인 낮은 채도·명도의 이끼(≈ #647947, 채도 26%·명도 38% —
- * 2차 leaf-deep 39%·39%, Chess 어두운 칸 27%·38%). 아래로 ink-deep 18%만큼 짙어진다. 크림 카드와 가장 밝은 곳도 3:1 이상(e2e).
+ * 이끼 탁자(3차) — leaf-deep 60%를 ink-deep과 섞고 크림 14%로 눅인 낮은 채도·명도의 이끼. 위 ≈ #607643(채도 27%·명도 36%),
+ * 아래로 ink-deep 26%만큼 짙어져 ≈ #566036(28%·29%). 2차는 위 leaf-deep 39%·39% → 아래 39%·30%, Chess 어두운 칸 27%·38%.
+ * 크림 카드와 가장 밝은 곳도 3:1 이상(위 4.6:1, 고른 카드 4.3:1 — e2e).
  */
-const FELT = 'color-mix(in srgb, color-mix(in srgb, var(--garden-leaf-deep) 60%, var(--garden-ink-deep)) 84%, var(--garden-cream))'
+const FELT = 'color-mix(in srgb, color-mix(in srgb, var(--garden-leaf-deep) 60%, var(--garden-ink-deep)) 86%, var(--garden-cream))'
 export const TABLE_STYLE: CSSProperties = {
-  background: `linear-gradient(180deg, ${FELT}, color-mix(in srgb, ${FELT} 82%, var(--garden-ink-deep)))`,
+  background: `linear-gradient(180deg, ${FELT}, color-mix(in srgb, ${FELT} 74%, var(--garden-ink-deep)))`,
   boxShadow: `0 0 0 2px var(--garden-ink), 0 4px 0 var(--garden-ink-deep), inset 0 2px 0 color-mix(in srgb, var(--garden-cream) 16%, transparent)`,
 }
 
