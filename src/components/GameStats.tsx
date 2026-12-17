@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { loadStats, winRate, type GameStats as Stats } from '@/lib/gameStats'
 import { currentStreak, loadStreak } from '@/lib/dailyStreak'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { LEADERBOARD_GAMES, WINS_JSON_GAMES } from '@/lib/leaderboard'
+import { LEADERBOARD_GAMES, WINS_JSON_GAMES, formatBoardScore, toBoardScore } from '@/lib/leaderboard'
 import { LazyAccountTextLink } from '@/components/account/lazy'
 
 /** best:<slug>가 plain number가 아니라 {wins,...} JSON 블롭인 게임의 승수만 읽는다. */
@@ -55,9 +55,10 @@ export function GameStats({ slug }: { slug: string }) {
     setStats(loadStats(slug))
     const rawBest = localStorage.getItem(`best:${slug}`)
     const storedBest = Number(rawBest)
+    // 보드 점수(배율 게임은 ×배율 내림 — 에임 트레이너 t/s 0.1 단위, #720). 배율 없는 게임은 Math.floor 그대로.
     const best =
       Number.isFinite(storedBest) && storedBest > 0
-        ? Math.floor(storedBest)
+        ? toBoardScore(slug, storedBest)
         : readWinsFromJsonBlob(slug, rawBest)
     setBest(best)
     if (panelStreak) {
@@ -82,7 +83,7 @@ export function GameStats({ slug }: { slug: string }) {
     cells.push({ label: 'Streak', value: String(streak) })
     cells.push({ label: 'Max streak', value: String(maxStreak) })
   }
-  if (best > 0) cells.push({ label: scoreLabel, value: best.toLocaleString() })
+  if (best > 0) cells.push({ label: scoreLabel, value: formatBoardScore(slug, best) })
 
   return (
     <section aria-label="Your stats" className="mt-8" data-testid="game-stats">
