@@ -1,20 +1,23 @@
 'use client'
 
+import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { dayNumber } from '@/lib/games/seedplots/engine'
-import { useTodayUTC } from '@/lib/useTodayUTC'
+import { memoryProgress } from '@/lib/games/seedplots/progress'
 import { SeedPlots } from './SeedPlots'
+import { usePinnedToday } from './usePinnedToday'
 
 /**
  * /tools/seed-plots 전용 감싸개: 오늘(UTC)의 판, 내부 QA는 `?day=YYYY-MM-DD`로 다른 날 판을 연다(없는 날짜면 오늘).
- * key는 ?day 값만 — UTC 자정에 오늘이 바뀌어도 다시 마운트하지 않는다(하던 판 유지, SeedPlots가 처음 날짜를 고정).
- * 저장·계측 0 — 놓은 수 열은 이 탭 메모리에만 있다(새로 고치면 사라짐). 진행 저장·저장 키는 공개 PR-B 몫.
+ * 저장·계측 0 — 놓은 수 열은 이 탭 메모리에만 있다(새로 고치면 사라짐). 공개 /seed-plots(SeedPlotsGame)는 저장 키 best:seed-plots.
+ * 오늘은 처음 읽은 날로 고정(UTC 자정에 하던 판이 사라지지 않게, 빈 판·끝난 판은 새 날로 — #733 리뷰 ② 교훈).
+ * ?day를 바꾸면 그 날 판으로 다시 열고, ?day 판은 날짜가 바뀌어도 그대로다. 메모리 저장소는 감싸개가 들어 새 날로 넘어가도 연습 판이 남는다.
  */
 export function SeedPlotsTool() {
-  const today = useTodayUTC()
+  const { date: today, live, advance } = usePinnedToday()
+  const [store] = useState(() => memoryProgress())
   const day = useSearchParams().get('day')
-  const qa = day && dayNumber(day) !== null ? day : null
-  const date = qa ?? today
-  if (!date) return <div className="mx-auto aspect-square w-full max-w-[460px]" aria-hidden />
-  return <SeedPlots key={qa ?? 'today'} date={date} />
+  if (day && dayNumber(day) !== null) return <SeedPlots key={day} date={day} />
+  if (!today) return <div className="mx-auto aspect-square w-full max-w-[460px]" aria-hidden />
+  return <SeedPlots key={today} date={today} store={store} today={live} onNewDay={advance} />
 }

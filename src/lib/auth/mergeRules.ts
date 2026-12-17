@@ -75,6 +75,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'garden-turf': 'local',
   'sprout-sums': 'local',
   'sunflower-drop': 'local', // 저장 키 0(#655) — best:<slug>를 쓰지 않는다
+  'seed-plots': 'local', // #712 best:seed-plots = 진행(모드별 수 열 JSON {v,daily,practice}, 한 판 ≤24수) — 두 기기의 진행을 합칠 수 없어 로컬 유지
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */
