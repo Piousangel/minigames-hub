@@ -53,7 +53,8 @@ function run(pick: Picker) {
 export function measureHangman() {
   const lens = WORDS.map((e) => e.word.length)
   return {
-    words: WORDS.length,
+    // 서로 다른 단어 수(카드 757). olive가 Food·Color 두 범주에 있어 목록 항목은 하나 더 많다. 판은 항목마다 한 번씩 둔다.
+    words: new Set(WORDS.map((e) => e.word)).size,
     categories: new Set(WORDS.map((e) => e.category)).size,
     minLen: Math.min(...lens),
     maxLen: Math.max(...lens),

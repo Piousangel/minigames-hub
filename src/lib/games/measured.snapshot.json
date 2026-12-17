@@ -783,9 +783,9 @@
  },
  "hangman": {
   "script": "scripts/measure/hangman.mts",
-  "sha256": "37f9bc3463e7d7e71a476ad3f4ce448f1bb508cc2a763c9e90fcdbd1d392bff8",
+  "sha256": "d98972bbc377e55f29c82f6f598497e1997c726e2a821f57af3745f239a63470",
   "values": {
-   "words": 288,
+   "words": 287,
    "categories": 11,
    "minLen": 4,
    "maxLen": 9,
