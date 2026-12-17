@@ -1,0 +1,233 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { changeDir, newSnakeGame, tick, type Dir, type SnakeState } from '@/lib/games/snake/engine'
+import {
+  DIR_VEC,
+  FATAL_NUDGE,
+  NO_LEAD,
+  bulgePositions,
+  crashPoint,
+  eatCrumbs,
+  frameFor,
+  glideAt,
+  glideRetarget,
+  glideStart,
+  halfWidth,
+  headPose,
+  leadFor,
+  nextStep,
+  sampleSpine,
+  spinePoints,
+  tickProgress,
+} from './snakeFeel'
+
+// 카드 780: 화면 보간은 엔진을 읽기만 한다 — 순수 함수 검사.
+
+/** 결정적 rng(mulberry32) */
+function rng(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object') {
+    Object.freeze(o)
+    for (const v of Object.values(o as object)) deepFreeze(v)
+  }
+  return o
+}
+
+const DIRS: Dir[] = ['up', 'down', 'left', 'right']
+
+/** 사과를 쫓다 가끔 꺾는 판 — 상태 열(죽을 때까지). */
+function playRun(seed: number, maxTicks = 400): SnakeState[] {
+  const r = rng(seed)
+  const pick = rng(seed * 7 + 1)
+  let s = newSnakeGame(r)
+  const out = [s]
+  for (let i = 0; i < maxTicks && !s.over; i++) {
+    const h = s.snake[0]
+    const want: Dir = s.food.x > h.x ? 'right' : s.food.x < h.x ? 'left' : s.food.y > h.y ? 'down' : 'up'
+    s = changeDir(s, pick() < 0.25 ? DIRS[Math.floor(pick() * 4)] : want)
+    out.push(s)
+    s = tick(s, r)
+    out.push(s)
+  }
+  return out
+}
+
+const near = (a: { x: number; y: number }[], b: { x: number; y: number }[]) => {
+  expect(a.length).toBe(b.length)
+  a.forEach((p, i) => {
+    expect(p.x).toBeCloseTo(b[i].x, 9)
+    expect(p.y).toBeCloseTo(b[i].y, 9)
+  })
+}
+
+describe('nextStep: 엔진 tick과 같은 다음 칸·죽음·자람(읽기만)', () => {
+  it('수천 상태에서 엔진 결과와 일치', () => {
+    let checked = 0
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const s of playRun(seed)) {
+        const step = nextStep(s)
+        if (s.over) {
+          expect(step).toEqual({ dir: s.dir, fatal: true, grows: false })
+          continue
+        }
+        const n = tick(s, () => 0.5)
+        expect(step.dir).toBe(n.dir)
+        expect(step.fatal).toBe(n.over)
+        expect(step.grows).toBe(!n.over && n.score > s.score)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(2000)
+  })
+
+  it('얼린 상태로 돌려도(입력 불변) 같은 답 — 화면 함수는 엔진 상태를 바꾸지 않는다', () => {
+    for (const s of playRun(3).slice(0, 200)) {
+      const frozen = deepFreeze(structuredClone(s))
+      const step = nextStep(frozen)
+      const lead = leadFor(frozen.snake, step)
+      expect(() => frameFor({ snake: frozen.snake, dir: frozen.dir, lead, bulges: [0.5] })).not.toThrow()
+      expect(frozen).toEqual(s)
+    }
+  })
+})
+
+describe('틱 사이 보간', () => {
+  it('진행도 0이면 칸 중심 그대로(= 예전 칸 단위 그림), 머리는 엔진 dir을 본다', () => {
+    for (const s of playRun(5).slice(0, 120)) {
+      const pts = spinePoints(s.snake, glideAt(glideStart(leadFor(s.snake, nextStep(s))), 0))
+      const cells = s.snake.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }))
+      near(pts, cells)
+      const pose = headPose(sampleSpine(pts), s.dir)
+      const d = DIR_VEC[s.dir]
+      expect(Math.round(Math.cos((pose.angle * Math.PI) / 180))).toBe(d.x)
+      expect(Math.round(Math.sin((pose.angle * Math.PI) / 180))).toBe(d.y)
+    }
+  })
+
+  it('이음매 없음: 틱 N의 끝(진행도 1) 모습 = 틱 N+1의 처음(진행도 0) 모습 — 죽지 않는 모든 틱', () => {
+    let checked = 0
+    for (let seed = 11; seed <= 30; seed++) {
+      const r = rng(seed)
+      let s = newSnakeGame(r)
+      for (let i = 0; i < 300 && !s.over; i++) {
+        const h = s.snake[0]
+        s = changeDir(s, s.food.x > h.x ? 'right' : s.food.x < h.x ? 'left' : s.food.y > h.y ? 'down' : 'up')
+        const step = nextStep(s)
+        const end = frameFor({ snake: s.snake, dir: s.dir, lead: glideAt(glideStart(leadFor(s.snake, step)), 1) })
+        const n = tick(s, r)
+        if (n.over) break
+        const start = frameFor({ snake: n.snake, dir: n.dir, lead: glideAt(glideStart(leadFor(n.snake, nextStep(n))), 0) })
+        expect(end.body).toBe(start.body)
+        expect(end.bands).toBe(start.bands)
+        expect(end.len).toBeCloseTo(start.len, 9)
+        expect(end.head.x).toBeCloseTo(start.head.x, 9)
+        expect(end.head.y).toBeCloseTo(start.head.y, 9)
+        s = n
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(500)
+  })
+
+  it('먹지 않는 틱은 몸 길이가 틱 내내 같다(머리가 나간 만큼 꼬리가 들어온다), 먹는 틱은 1칸 늘어난다', () => {
+    const s = newSnakeGame(() => 0.99) // 사과가 오른쪽 아래 끝 — 첫 틱엔 안 먹는다
+    const g = glideStart(leadFor(s.snake, nextStep(s)))
+    const lens = [0, 0.25, 0.5, 0.75, 1].map((p) => sampleSpine(spinePoints(s.snake, glideAt(g, p))).len)
+    for (const l of lens) expect(l).toBeCloseTo(lens[0], 1)
+    // 바로 앞이 사과
+    const eat: SnakeState = { ...s, food: { x: s.snake[0].x + 1, y: s.snake[0].y } }
+    const st = nextStep(eat)
+    expect(st.grows).toBe(true)
+    const ge = glideStart(leadFor(eat.snake, st))
+    expect(sampleSpine(spinePoints(eat.snake, glideAt(ge, 1))).len - sampleSpine(spinePoints(eat.snake, glideAt(ge, 0))).len).toBeCloseTo(1, 6)
+  })
+
+  it('다음 칸이 벽·몸이면 머리는 FATAL_NUDGE만 내밀고 꼬리는 그대로', () => {
+    const s: SnakeState = { ...newSnakeGame(() => 0), snake: [{ x: 19, y: 5 }, { x: 18, y: 5 }, { x: 17, y: 5 }], dir: 'right', pendingDir: 'right', queue: [] }
+    const st = nextStep(s)
+    expect(st.fatal).toBe(true)
+    const lead = leadFor(s.snake, st)
+    expect(lead.head).toEqual({ x: FATAL_NUDGE, y: 0 })
+    expect(lead.tail).toEqual({ x: 0, y: 0 })
+    // 끝난 판: 부딪힌 방향(엔진이 over 때 dir에 남긴 방향) 쪽으로 같은 만큼
+    const over = tick(s, () => 0)
+    expect(over.over).toBe(true)
+    expect(leadFor(over.snake, nextStep(over)).head).toEqual({ x: FATAL_NUDGE, y: 0 })
+    expect(crashPoint(over)).toEqual({ x: 20, y: 5.5 })
+  })
+
+  it('틱 중간 방향 바꾸기: 그 순간 그려진 자리에서 이어서(순간이동 0) 새 칸 쪽으로, 진행도 1엔 정확히 새 칸', () => {
+    const s = newSnakeGame(() => 0.99)
+    const a = leadFor(s.snake, nextStep(s)) // 오른쪽
+    const turned = changeDir(s, 'up')
+    const b = leadFor(turned.snake, nextStep(turned)) // 위
+    expect(b.head).toEqual({ x: 0, y: -1 })
+    let g = glideStart(a)
+    const before = glideAt(g, 0.6)
+    g = glideRetarget(g, b, 0.6)
+    const after = glideAt(g, 0.6)
+    expect(after.head.x).toBeCloseTo(before.head.x, 12)
+    expect(after.head.y).toBeCloseTo(before.head.y, 12)
+    expect(glideAt(g, 1)).toEqual(b)
+    // 반응은 다음 프레임부터: 16ms 뒤 이미 위로 움직이고 있다
+    const p16 = 0.6 + 16 / 130
+    expect(glideAt(g, p16).head.y).toBeLessThan(after.head.y)
+    // 같은 목표로 다시 불러도 그대로
+    expect(glideRetarget(g, b, 0.8)).toBe(g)
+  })
+
+  it('진행도: 틱 시작 0 → 130ms 1, 늦게 오는 틱은 1에서 기다린다', () => {
+    expect(tickProgress(1000, 1000, 130)).toBe(0)
+    expect(tickProgress(1065, 1000, 130)).toBeCloseTo(0.5, 9)
+    expect(tickProgress(1200, 1000, 130)).toBe(1)
+    expect(tickProgress(900, 1000, 130)).toBe(0)
+  })
+})
+
+describe('몸 모양', () => {
+  it('꼬리 끝은 가늘고, 먹은 혹 자리는 굵다', () => {
+    expect(halfWidth(9.9, 10, [])).toBeLessThan(halfWidth(5, 10, []) * 0.45)
+    expect(halfWidth(4, 10, [4])).toBeGreaterThan(halfWidth(4, 10, []) * 1.3)
+  })
+
+  it('혹은 머리에서 꼬리로 내려가고 꼬리를 지나면 사라진다', () => {
+    const a = bulgePositions([1000], 1100, 8)
+    const b = bulgePositions([1000], 1200, 8)
+    expect(b[0]).toBeGreaterThan(a[0])
+    expect(bulgePositions([1000], 1000 + 20_000, 8)).toEqual([])
+    expect(bulgePositions([1000], 990, 8)).toEqual([])
+  })
+
+  it('꺾인 마디는 둥글게(중심선이 꼭짓점 칸 중심을 지나지 않는다)', () => {
+    const snake = [{ x: 5, y: 4 }, { x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }]
+    const sp = sampleSpine(spinePoints(snake, NO_LEAD))
+    const corner = { x: 5.5, y: 5.5 }
+    const closest = Math.min(...sp.pts.map((p) => Math.hypot(p.x - corner.x, p.y - corner.y)))
+    expect(closest).toBeGreaterThan(0.1)
+  })
+
+  it('먹기 입자는 먹은 수로 정해진다(Math.random 0 — 엔진 사과 순서를 건드리지 않게)', () => {
+    expect(eatCrumbs(3)).toEqual(eatCrumbs(3))
+    expect(eatCrumbs(3)).not.toEqual(eatCrumbs(4))
+  })
+})
+
+describe('소스 검사: 연출 파일은 엔진을 읽기만 한다', () => {
+  it.each(['snakeFeel.ts', 'SnakeFx.tsx'])('%s에 저장·기록·판 바꾸기 호출 없음', (file) => {
+    const src = readFileSync(join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    expect(src).not.toMatch(/localStorage|sessionStorage|storageKey|recordFinish|recordResult|sendHit|Math\.random/)
+    expect(src).not.toMatch(/\b(changeDir|newSnakeGame|placeFood|applyDailyFood|dailyStartGame|growGarden)\s*\(/)
+    expect(src).not.toMatch(/setRun|setInterval/)
+  })
+})

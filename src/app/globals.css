@@ -910,6 +910,107 @@ body {
   transform-origin: center;
   animation: snake-bloom 420ms var(--ease-pop) both;
 }
+/* Snake 카드 780: 먹은 자리 +1·사과 조각·고리, 부딪힌 자리 별·먼지, 판 흔들림. 판 위 SVG(1단위 = 1칸)라 px = 칸. */
+@keyframes snake-crumb {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 0deg)) scale(0.35);
+    opacity: 0;
+  }
+}
+.snake-crumb {
+  animation: snake-crumb 460ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes snake-plus {
+  0% {
+    transform: translateY(0.3px) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(0) scale(1.12);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-0.9px) scale(1);
+    opacity: 0;
+  }
+}
+.snake-plus {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snake-plus 650ms ease-out both;
+}
+@keyframes snake-eat-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.snake-eat-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snake-eat-ring 360ms ease-out both;
+}
+@keyframes snake-bonk {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+  55% {
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.snake-bonk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snake-bonk 240ms var(--ease-pop) both;
+}
+@keyframes snake-dust {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+.snake-dust {
+  animation: snake-dust 420ms ease-out both;
+}
+@keyframes snake-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-6px);
+  }
+  35% {
+    transform: translateX(5px);
+  }
+  55% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+.anim-snake-shake {
+  animation: snake-shake 300ms ease-out;
+}
 
 /* Mismatch: a gentle horizontal shake before the cards flip back. */
 @keyframes juice-shake {
@@ -1048,6 +1149,12 @@ body {
   .anim-shake,
   .anim-snake-gulp,
   .anim-snake-blink,
+  .anim-snake-shake,
+  .snake-crumb,
+  .snake-plus,
+  .snake-eat-ring,
+  .snake-bonk,
+  .snake-dust,
   .anim-bloom,
   .memory-bloom,
   .memory-bouquet-flower,

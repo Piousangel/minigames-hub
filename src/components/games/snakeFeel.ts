@@ -1,0 +1,379 @@
+/**
+ * Snake 움직임·손맛 연출(카드 780). 화면에만 쓰인다 — 엔진(src/lib/games/snake)·틱 간격·입력 처리·충돌 판정·점수·
+ * 데일리 사과 순서·저장 키·공유 문구와 무관하다. 엔진 상태는 읽기만 하고(배열을 바꾸지 않는다), 돌려주는 것은
+ * 판 위 좌표(칸 단위, 칸 중심 = i + 0.5)·SVG 경로 문자열뿐이다.
+ *
+ * 틱 사이 보간: 엔진은 예전처럼 130ms마다 한 칸 간다. 화면은 지금 엔진 상태(틱 N)에서 출발해 '다음 틱에 엔진이 갈 칸'
+ * 으로 머리를 내밀고 꼬리를 당긴다. 다음 틱이 오면 그 칸에 정확히 와 있다(틱 N+1의 0ms 모습 = 틱 N의 끝 모습).
+ * '다음 칸'은 엔진의 순수 tick을 고정 rng로 한 번 돌려 읽는다 — 그 결과는 화면 좌표로만 쓰고 버린다.
+ * 틱 중간에 방향을 바꾸면 그 프레임부터 머리가 새 칸 쪽으로 휘어 간다(지금 그려진 자리에서 남은 시간 동안) —
+ * 엔진 반영 시점은 그대로(다음 틱)이고, 화면 반응은 오히려 빨라진다.
+ *
+ * 움직임 줄이기: 진행도 0 고정 = 칸 단위 그대로. 출렁임·입 벌림·입자 없음. 정보(머리 방향 눈, 죽은 머리 ×, 부딪힌 자리, +1)는 그대로.
+ */
+import { tick, type Dir, type Point, type SnakeState } from '@/lib/games/snake/engine'
+
+export type Vec = { x: number; y: number }
+
+export const DIR_VEC: Record<Dir, Vec> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+}
+const ZERO: Vec = { x: 0, y: 0 }
+
+// ── 다음 틱 읽기 ──
+export interface NextStep {
+  /** 다음 틱에 엔진이 쓸 방향 */
+  dir: Dir
+  /** 다음 틱에 죽는다(벽·몸) — 머리는 조금만 내민다 */
+  fatal: boolean
+  /** 다음 틱에 사과를 먹는다 — 꼬리는 그대로 */
+  grows: boolean
+}
+
+const FIXED_RNG = () => 0
+
+/** 다음 틱에 엔진이 할 일. 순수 tick을 고정 rng로 돌려 본다(새 사과 자리 포함 결과는 버린다). 끝난 판이면 부딪힌 방향. */
+export function nextStep(s: SnakeState): NextStep {
+  if (s.over) return { dir: s.dir, fatal: true, grows: false }
+  const n = tick(s, FIXED_RNG)
+  return { dir: n.dir, fatal: n.over, grows: !n.over && n.snake.length > s.snake.length }
+}
+
+// ── 틱 진행도 ──
+/** 지난 틱(또는 출발)부터 지난 시간의 비율 0..1. 다음 틱이 늦게 오면 1에서 기다린다. */
+export function tickProgress(now: number, since: number, tickMs: number): number {
+  if (!(tickMs > 0)) return 0
+  const p = (now - since) / tickMs
+  return p <= 0 ? 0 : p >= 1 ? 1 : p
+}
+
+// ── 머리·꼬리 내밀기 ──
+/** 죽는 칸 쪽으로는 이만큼만 내민다(칸 비율) — 벽·몸에 코를 댄 모습. 끝난 판도 이 자리에 머문다. */
+export const FATAL_NUDGE = 0.3
+
+/** 이번 틱 끝에 머리·꼬리가 칸 중심에서 얼마나 밀려 있을지(칸 단위). */
+export interface Lead {
+  head: Vec
+  tail: Vec
+}
+export const NO_LEAD: Lead = { head: ZERO, tail: ZERO }
+
+export function leadFor(snake: readonly Point[], step: NextStep): Lead {
+  const d = DIR_VEC[step.dir]
+  if (step.fatal) return { head: { x: d.x * FATAL_NUDGE, y: d.y * FATAL_NUDGE }, tail: ZERO }
+  const n = snake.length
+  const tail = step.grows || n < 2 ? ZERO : { x: snake[n - 2].x - snake[n - 1].x, y: snake[n - 2].y - snake[n - 1].y }
+  return { head: d, tail }
+}
+
+/**
+ * 틱 안 미끄러짐. 처음엔 0 → to로 곧게. 틱 중간에 목표가 바뀌면(방향 입력) 그 순간 그려진 자리(from)에서 새 목표로
+ * 남은 진행도 동안 간다 — 머리가 순간이동하지 않고 휘어 가며, 다음 틱엔 정확히 새 칸에 닿는다.
+ */
+export interface Glide {
+  from: Lead
+  to: Lead
+  p0: number
+}
+export const glideStart = (to: Lead): Glide => ({ from: NO_LEAD, to, p0: 0 })
+
+const lerp = (a: Vec, b: Vec, k: number): Vec => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
+const sameVec = (a: Vec, b: Vec) => a.x === b.x && a.y === b.y
+
+export function glideAt(g: Glide, p: number): Lead {
+  if (g.p0 >= 1) return g.to
+  const k = Math.min(1, Math.max(0, (p - g.p0) / (1 - g.p0)))
+  return { head: lerp(g.from.head, g.to.head, k), tail: lerp(g.from.tail, g.to.tail, k) }
+}
+
+export function glideRetarget(g: Glide, to: Lead, p: number): Glide {
+  if (sameVec(g.to.head, to.head) && sameVec(g.to.tail, to.tail)) return g
+  return { from: glideAt(g, p), to, p0: Math.min(1, Math.max(0, p)) }
+}
+
+// ── 몸 중심선 ──
+/** 몸 중심선 꼭짓점(머리부터). 칸 중심을 잇고, 머리·꼬리만 lead만큼 밀린다. 겹친 점은 하나로. */
+export function spinePoints(snake: readonly Point[], lead: Lead): Vec[] {
+  const out: Vec[] = []
+  const push = (v: Vec) => {
+    const last = out[out.length - 1]
+    if (!last || Math.hypot(v.x - last.x, v.y - last.y) > 1e-6) out.push(v)
+  }
+  const n = snake.length
+  if (n === 0) return out
+  push({ x: snake[0].x + 0.5 + lead.head.x, y: snake[0].y + 0.5 + lead.head.y })
+  for (let i = 0; i < n - 1; i++) push({ x: snake[i].x + 0.5, y: snake[i].y + 0.5 })
+  push({ x: snake[n - 1].x + 0.5 + lead.tail.x, y: snake[n - 1].y + 0.5 + lead.tail.y })
+  return out
+}
+
+/** 꺾이는 마디의 둥근 반지름(칸). 이웃 마디와 반씩 나눠 쓴다(1칸 = 0.5 + 0.5). */
+export const CORNER_R = 0.5
+const ARC_STEPS = 6
+
+export interface Spine {
+  /** 머리부터 촘촘한 중심선 점 */
+  pts: Vec[]
+  /** 각 점까지의 길이(칸) */
+  at: number[]
+  len: number
+}
+
+/** 꼭짓점을 둥근 모서리로 이은 뒤 일정 간격(step 칸)으로 다시 찍는다. 같은 모양이면 같은 점(결정적). */
+export function sampleSpine(v: readonly Vec[], step = 0.25): Spine {
+  if (v.length < 2) return { pts: v.map((p) => ({ ...p })), at: v.map(() => 0), len: 0 }
+  const dense: Vec[] = [v[0]]
+  const m = v.length
+  const segLen = (i: number) => Math.hypot(v[i + 1].x - v[i].x, v[i + 1].y - v[i].y)
+  // 마디 i가 쓸 수 있는 반지름: 양 끝 마디(머리·꼬리)에 붙은 선분은 통째로, 가운데 선분은 반만
+  const allow = (seg: number) => (seg === 0 || seg === m - 2 ? segLen(seg) : segLen(seg) / 2)
+  for (let i = 1; i < m - 1; i++) {
+    const a = { x: v[i].x - v[i - 1].x, y: v[i].y - v[i - 1].y }
+    const b = { x: v[i + 1].x - v[i].x, y: v[i + 1].y - v[i].y }
+    const la = Math.hypot(a.x, a.y)
+    const lb = Math.hypot(b.x, b.y)
+    const cross = a.x * b.y - a.y * b.x
+    const r = Math.min(CORNER_R, allow(i - 1), allow(i))
+    if (Math.abs(cross) < 1e-9 * la * lb || r < 1e-6) {
+      dense.push(v[i])
+      continue
+    }
+    const p0 = { x: v[i].x - (a.x / la) * r, y: v[i].y - (a.y / la) * r }
+    const p2 = { x: v[i].x + (b.x / lb) * r, y: v[i].y + (b.y / lb) * r }
+    for (let k = 0; k <= ARC_STEPS; k++) {
+      const t = k / ARC_STEPS
+      const u = 1 - t
+      dense.push({ x: u * u * p0.x + 2 * u * t * v[i].x + t * t * p2.x, y: u * u * p0.y + 2 * u * t * v[i].y + t * t * p2.y })
+    }
+  }
+  dense.push(v[m - 1])
+  // 누적 길이 → 일정 간격으로 다시 찍기(끝점 포함)
+  const cum = [0]
+  for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y))
+  const len = cum[cum.length - 1]
+  const pts: Vec[] = []
+  const at: number[] = []
+  let j = 0
+  const count = Math.max(1, Math.ceil(len / step - 1e-9))
+  for (let k = 0; k <= count; k++) {
+    const s = k === count ? len : k * step
+    while (j < dense.length - 2 && cum[j + 1] < s) j++
+    const seg = cum[j + 1] - cum[j]
+    const t = seg > 0 ? (s - cum[j]) / seg : 0
+    pts.push(lerp(dense[j], dense[j + 1], Math.min(1, Math.max(0, t))))
+    at.push(s)
+  }
+  return { pts, at, len }
+}
+
+/** 중심선 위 길이 s(칸) 자리의 점. */
+export function pointAt(sp: Spine, s: number): Vec {
+  const { pts, at } = sp
+  if (pts.length === 0) return { ...ZERO }
+  if (s <= 0 || pts.length === 1) return { ...pts[0] }
+  if (s >= sp.len) return { ...pts[pts.length - 1] }
+  let i = 1
+  while (i < at.length - 1 && at[i] < s) i++
+  const t = (s - at[i - 1]) / (at[i] - at[i - 1] || 1)
+  return lerp(pts[i - 1], pts[i], t)
+}
+
+// ── 몸 굵기 ──
+/** 몸 반폭(칸). 머리 반폭은 HEAD_RY. */
+export const BODY_W = 0.39
+export const HEAD_RX = 0.53
+export const HEAD_RY = 0.48
+/** 먹은 사과가 목에서 꼬리로 내려가는 혹 — 반폭 배율·반경(칸)·속도(칸/ms) */
+export const BULGE_GAIN = 0.42
+export const BULGE_SPAN = 0.6
+export const BULGE_SPEED = 1 / 70
+export const BULGE_START = 0.45
+
+/** 꼬리 쪽 가늘어지는 길이(칸) — 짧은 뱀은 몸의 1/3까지만(첫 3칸 뱀이 당근처럼 보이지 않게). */
+export const taperLen = (len: number) => Math.min(1.8, len * 0.34)
+
+export function halfWidth(s: number, len: number, bulges: readonly number[]): number {
+  let w = BODY_W
+  const T = taperLen(len)
+  if (T > 0 && s > len - T) {
+    const u = Math.max(0, (len - s) / T)
+    w *= 0.32 + 0.68 * Math.pow(u, 0.75)
+  }
+  let bump = 0
+  for (const b of bulges) {
+    const d = Math.abs(s - b) / BULGE_SPAN
+    if (d < 1) bump = Math.max(bump, Math.pow(Math.cos((d * Math.PI) / 2), 2))
+  }
+  return w * (1 + BULGE_GAIN * bump)
+}
+
+/** 먹은 시각들 → 지금 혹 자리(중심선 길이). 꼬리를 지난 것은 뺀다. 움직임 줄이기면 없음. */
+export function bulgePositions(eatTimes: readonly number[], now: number, len: number): number[] {
+  const out: number[] = []
+  for (const t of eatTimes) {
+    const s = BULGE_START + (now - t) * BULGE_SPEED
+    if (now >= t && s < len + BULGE_SPAN) out.push(s)
+  }
+  return out
+}
+
+const f = (n: number) => (Math.round(n * 1000) / 1000).toString()
+
+/** 굵기가 변하는 몸 윤곽(머리부터 왼쪽 → 꼬리 둥근 끝 → 오른쪽 → 머리 둥근 끝). 비거나 점 하나면 원. */
+export function outlinePath(sp: Spine, bulges: readonly number[]): string {
+  const { pts, at, len } = sp
+  if (pts.length === 0) return ''
+  if (pts.length === 1 || len < 1e-6) {
+    const p = pts[0]
+    const w = BODY_W
+    return `M${f(p.x - w)} ${f(p.y)}a${f(w)} ${f(w)} 0 1 0 ${f(2 * w)} 0a${f(w)} ${f(w)} 0 1 0 ${f(-2 * w)} 0Z`
+  }
+  const L: string[] = []
+  const R: string[] = []
+  let w0 = 0
+  let wn = 0
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(pts.length - 1, i + 1)]
+    const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const nx = -(b.y - a.y) / tl
+    const ny = (b.x - a.x) / tl
+    const w = halfWidth(at[i], len, bulges)
+    if (i === 0) w0 = w
+    if (i === pts.length - 1) wn = w
+    L.push(`${f(pts[i].x + nx * w)} ${f(pts[i].y + ny * w)}`)
+    R.push(`${f(pts[i].x - nx * w)} ${f(pts[i].y - ny * w)}`)
+  }
+  R.reverse()
+  return `M${L.join('L')}A${f(wn)} ${f(wn)} 0 0 0 ${R[0]}L${R.join('L')}A${f(w0)} ${f(w0)} 0 0 0 ${L[0]}Z`
+}
+
+/** 중심선의 [from, to] 구간을 폴리라인 경로로(무늬·하이라이트용). offset이면 빛(왼쪽 위) 쪽으로 반폭 × offset만큼 비킨다. */
+export function centerPath(sp: Spine, from: number, to: number, offset = 0, bulges: readonly number[] = []): string {
+  const { pts, at, len } = sp
+  if (pts.length < 2 || to - from < 0.05) return ''
+  const out: string[] = []
+  const LX = -0.5
+  const LY = -0.85
+  const add = (p: Vec, i: number, s: number) => {
+    if (!offset) {
+      out.push(`${f(p.x)} ${f(p.y)}`)
+      return
+    }
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(pts.length - 1, i + 1)]
+    const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const nx = -(b.y - a.y) / tl
+    const ny = (b.x - a.x) / tl
+    const k = offset * halfWidth(s, len, bulges) * (nx * LX + ny * LY)
+    out.push(`${f(p.x + nx * k)} ${f(p.y + ny * k)}`)
+  }
+  const first = pointAt(sp, from)
+  let i0 = 1
+  while (i0 < at.length && at[i0] <= from) i0++
+  add(first, Math.max(0, i0 - 1), from)
+  for (let i = i0; i < at.length && at[i] < to; i++) add(pts[i], i, at[i])
+  let iEnd = 1
+  while (iEnd < at.length - 1 && at[iEnd] < to) iEnd++
+  add(pointAt(sp, to), iEnd, to)
+  return `M${out.join('L')}`
+}
+
+// ── 머리 ──
+export interface HeadPose {
+  x: number
+  y: number
+  /** 바라보는 방향(도, 오른쪽 0 · 시계 방향 +) */
+  angle: number
+}
+
+/** 머리 자리와 방향: 중심선 맨 앞 점, 그 뒤 0.45칸 점에서 머리로 향하는 방향(꺾는 중엔 그 사이로 돈다). */
+export function headPose(sp: Spine, fallback: Dir): HeadPose {
+  const h = sp.pts[0] ?? ZERO
+  const back = pointAt(sp, Math.min(0.45, sp.len))
+  const dx = h.x - back.x
+  const dy = h.y - back.y
+  const d = Math.hypot(dx, dy) > 1e-6 ? { x: dx, y: dy } : DIR_VEC[fallback]
+  return { x: h.x, y: h.y, angle: (Math.atan2(d.y, d.x) * 180) / Math.PI }
+}
+
+/** 먹은 뒤 머리 한 번 부풀기(배율). 0~GULP_MS. */
+export const GULP_MS = 160
+export function gulpScale(sinceEat: number): number {
+  if (!(sinceEat >= 0) || sinceEat >= GULP_MS) return 1
+  return 1 + 0.2 * Math.sin((sinceEat / GULP_MS) * Math.PI)
+}
+
+/** 입 벌림 0..1: 다음 칸이 사과면 다가가며 벌리고(진행도), 먹은 직후 닫힌다. */
+export function mouthOpen(step: NextStep, p: number): number {
+  return step.grows ? Math.min(1, Math.max(0, (p - 0.15) / 0.6)) : 0
+}
+
+// ── 한 프레임 ──
+export interface FrameInput {
+  snake: readonly Point[]
+  dir: Dir
+  lead: Lead
+  bulges?: readonly number[]
+}
+export interface Frame {
+  body: string
+  bands: string
+  shine: string
+  head: HeadPose
+  len: number
+}
+
+/** 엔진 몸 + 내밀기 → 그릴 경로들. 순수(입력을 바꾸지 않는다). */
+export function frameFor({ snake, dir, lead, bulges = [] }: FrameInput): Frame {
+  const sp = sampleSpine(spinePoints(snake, lead))
+  const T = taperLen(sp.len)
+  return {
+    body: outlinePath(sp, bulges),
+    // 무늬 띠: 머리 밑에서 시작해 꼬리 가늘어지기 전까지(머리에서 잰 길이라 몸과 같이 흘러간다)
+    bands: centerPath(sp, 0, Math.max(0, sp.len - T * 0.75)),
+    shine: centerPath(sp, 0.55, Math.max(0.55, sp.len - T * 0.55), 0.5, bulges),
+    head: headPose(sp, dir),
+    len: sp.len,
+  }
+}
+
+// ── 부딪힌 자리 ──
+/** 머리 칸과 부딪힌 칸(벽 밖 포함)의 경계 — 별이 터지는 자리. */
+export function crashPoint(s: SnakeState): Vec {
+  const h = s.snake[0]
+  const d = DIR_VEC[s.dir]
+  return { x: h.x + 0.5 + d.x * 0.5, y: h.y + 0.5 + d.y * 0.5 }
+}
+
+// ── 먹기 입자(결정적 — Math.random을 쓰지 않는다: 엔진 사과 rng 순서를 건드리지 않게) ──
+export const EAT_FX_MS = 650
+export interface Crumb {
+  dx: number
+  dy: number
+  r: number
+  kind: 'apple' | 'leaf' | 'spark'
+  rot: number
+}
+export function eatCrumbs(n: number, count = 9): Crumb[] {
+  const out: Crumb[] = []
+  const spin = ((n * 47) % 360) * (Math.PI / 180)
+  for (let i = 0; i < count; i++) {
+    const a = spin + (i / count) * Math.PI * 2
+    const dist = 0.85 + ((i * 37 + n * 13) % 5) * 0.12
+    const kind: Crumb['kind'] = i % 3 === 0 ? 'leaf' : i % 3 === 1 ? 'apple' : 'spark'
+    out.push({ dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: kind === 'spark' ? 0.12 : 0.17, kind, rot: ((i * 83 + n * 29) % 180) - 90 })
+  }
+  return out
+}
+
+/** 부딪힘 먼지(결정적). */
+export function crashDust(d: Dir): Vec[] {
+  const v = DIR_VEC[d]
+  // 부딪힌 방향 반대쪽(머리 쪽)으로 부채꼴 5개
+  const base = Math.atan2(-v.y, -v.x)
+  return [-1.1, -0.55, 0, 0.55, 1.1].map((o, i) => ({ x: Math.cos(base + o) * (0.55 + (i % 2) * 0.2), y: Math.sin(base + o) * (0.55 + (i % 2) * 0.2) }))
+}

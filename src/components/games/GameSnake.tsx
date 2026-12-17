@@ -1,10 +1,11 @@
 'use client'
 
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { changeDir, GRID, newSnakeGame, tick, type Dir, type SnakeState } from '@/lib/games/snake/engine'
 import { eatPitch, growGarden, newGarden, type Garden } from '@/lib/games/snake/garden'
 import { GardenMap, SnakeApple, SnakeBud } from './SnakeGardenArt'
+import { SnakeBody } from './SnakeFx'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -53,13 +54,6 @@ const STEP: Record<Dir, { x: number; y: number }> = {
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
 }
-// 머리 눈 2점 — 진행 방향 쪽으로 쏠린다(칸 크기 대비 %).
-const EYES: Record<Dir, { left: string; top: string }[]> = {
-  right: [{ left: '56%', top: '16%' }, { left: '56%', top: '62%' }],
-  left: [{ left: '22%', top: '16%' }, { left: '22%', top: '62%' }],
-  up: [{ left: '16%', top: '22%' }, { left: '62%', top: '22%' }],
-  down: [{ left: '16%', top: '56%' }, { left: '62%', top: '56%' }],
-}
 
 // #311 오늘의 사과: Classic(무작위 사과, best:snake)과 Daily(날짜로 정해진 사과 순서). Daily는 기존 best:snake를
 // 읽지도 쓰지도 않고 새 키 두 개(<storageKey>:daily · <storageKey>:streak)만 쓴다.
@@ -92,14 +86,15 @@ const smallBtn =
 export function GameSnake({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
   // 게임 상태 + 이번 판 정원(먹은 자리·연속 먹기 음 단계)을 한 상태로 — 한 틱에 같이 진행한다(메모리만, 저장 0).
-  const [run, setRun] = useState<{ game: SnakeState; garden: Garden } | null>(null)
+  // tickAt: 그 상태를 만든 엔진 틱이 돈 시각(화면 보간 기준만 — 엔진·저장과 무관, 카드 780)
+  const [run, setRun] = useState<{ game: SnakeState; garden: Garden; tickAt: number } | null>(null)
   const state = run?.game ?? null
   const garden = run?.garden ?? null
   const [running, setRunning] = useState(false)
   const [best, setBest] = useState(0)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const prevScore = useRef(0)
   const prevOver = useRef(false)
   // 죽는 순간에 score와 best를 비교하면 안 된다 — best는 그전에 이미 갱신돼 같아진다.
@@ -110,8 +105,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   // 죽는 순간 판을 바로 덮지 않는다: 충돌 칸이 깜빡이는 동안(DEATH_REVEAL_MS) 오버레이를 미룬다.
   const [overlayShown, setOverlayShown] = useState(false)
   const overlayTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // 먹은 직후 머리 칸 펄스 — 먹은 그 칸 좌표. 다음 틱에 머리가 옮겨 가면 자연히 꺼진다.
-  const [gulpAt, setGulpAt] = useState<string | null>(null)
+  // 이번에 달리기 시작한 시각(첫 틱 전 화면 보간 기준) — SnakeBody가 읽는다
+  const runStartRef = useRef(0)
 
   // #311 오늘의 사과
   const dailyKey = `${storageKey}:daily`
@@ -145,7 +140,6 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   const restart = useCallback(() => {
     clearOverlayTimer()
     setOverlayShown(false)
-    setGulpAt(null)
     setShareMsg(null)
     let game: SnakeState
     if (modeRef.current === 'daily') {
@@ -158,7 +152,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     } else {
       game = newSnakeGame(Math.random)
     }
-    setRun({ game, garden: newGarden() })
+    setRun({ game, garden: newGarden(), tickAt: 0 })
     setRunning(false)
     prevScore.current = 0
     prevOver.current = false
@@ -196,19 +190,27 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
 
   useEffect(() => {
     if (!running || over) return
-    const id = setInterval(
-      () =>
-        setRun((r) => {
-          if (!r || r.game.over) return r
-          const ticked = tick(r.game, Math.random)
-          // Daily: 먹은 틱이면 엔진의 무작위 사과를 그날 다음 순번 사과로 바꿔 끼운다(엔진 불변)
-          const game = modeRef.current === 'daily' ? applyDailyFood(r.game, ticked, dailyDateRef.current) : ticked
-          return { game, garden: growGarden(r.garden, r.game, game) }
-        }),
-      TICK_MS,
-    )
+    runStartRef.current = performance.now()
+    const id = setInterval(() => {
+      const at = performance.now()
+      setRun((r) => {
+        if (!r || r.game.over) return r
+        const ticked = tick(r.game, Math.random)
+        // Daily: 먹은 틱이면 엔진의 무작위 사과를 그날 다음 순번 사과로 바꿔 끼운다(엔진 불변)
+        const game = modeRef.current === 'daily' ? applyDailyFood(r.game, ticked, dailyDateRef.current) : ticked
+        return { game, garden: growGarden(r.garden, r.game, game), tickAt: at }
+      })
+    }, TICK_MS)
     return () => clearInterval(id)
   }, [running, over])
+
+  // 첫 사과에서 화면이 멈칫했다(390 보통 CPU 100ms) — 첫 eat 소리가 AudioContext를 그 프레임 안에서 만들었다(카드 780 프로파일:
+  // 긴 프레임 93ms 전부 AudioContext 생성자). 판이 뜬 뒤 한가할 때 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 닫음).
+  useEffect(() => {
+    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
+    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
+    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
+  }, [warm])
 
   useEffect(() => {
     const onVisibility = () => {
@@ -233,10 +235,6 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     if (state.score > prevScore.current) {
       // 연달아 먹으면 한 음씩 오른다(끊기면 처음 음). 음소거면 play가 아무것도 안 낸다.
       play('eat', { pitch: eatPitch(garden.step) })
-      setGulpAt(`${state.snake[0].x},${state.snake[0].y}`)
-    } else {
-      // 펄스는 먹은 그 틱에만. 남겨 두면 나중에 같은 칸을 지날 때 다시 재생된다.
-      setGulpAt((g) => (g === null ? g : null))
     }
     prevScore.current = state.score
     if (state.over && !prevOver.current) {
@@ -279,10 +277,14 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     prevOver.current = state.over
   }, [state, garden, play, storageKey, muted, reducedRef, dailyKey, streakKey])
 
-  const steer = useCallback((dir: Dir) => {
-    setRunning(true)
-    setRun((r) => (r && !r.game.over ? { ...r, game: changeDir(r.game, dir) } : r))
-  }, [])
+  const steer = useCallback(
+    (dir: Dir) => {
+      warm() // 입력 안에서 소리 장치를 깨운다(만들기는 판이 뜬 뒤 미리)
+      setRunning(true)
+      setRun((r) => (r && !r.game.over ? { ...r, game: changeDir(r.game, dir) } : r))
+    },
+    [warm],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -396,7 +398,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     return (
       <GameShell
         stats={[
-          { label: 'Score', value: 0, testId: 'score', float: true },
+          { label: 'Score', value: 0, testId: 'score' },
           { label: 'Best', value: best },
         ]}
         headerActions={dailyToggle}
@@ -424,14 +426,12 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   const blooms = garden?.blooms ?? []
   const bloomAt = new Map<string, number>()
   blooms.forEach((p, i) => bloomAt.set(`${p.x},${p.y}`, i))
-  const lawn = (x: number, y: number) => ((x + y) % 2 === 0 ? 'bg-[#eef5d6]' : 'bg-[#e6f0cc]')
-  // 몸통 셀 셰이딩: 아래 그늘 + 위 하이라이트(정원 틀의 2톤 면)
-  const shaded = 'shadow-[inset_0_-2px_0_rgb(58_36_16/0.28),inset_0_1.5px_0_rgb(255_250_240/0.35)]'
 
   return (
     <GameShell
       stats={[
-        { label: 'Score', value: state.score, testId: 'score', float: true },
+        // +1은 판 위 사과 자리에서 뜬다(SnakeBody) — 판 밖 점수 칩 float은 이 게임만 끈다(카드 780)
+        { label: 'Score', value: state.score, testId: 'score' },
         isDaily ? { label: 'Today', value: dailyBest ?? '–', testId: 'daily-best' } : { label: 'Best', value: best },
       ]}
       headerActions={dailyToggle}
@@ -441,6 +441,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       onToggleMute={toggleMuted}
       hint={hint}
     >
+      {/* 부딪힌 순간 짧은 흔들림(결과 창 전 · 움직임 줄이기면 없음). 판 자체엔 등장 애니메이션이 있어 감싼 상자를 흔든다(카드 780). */}
+      <div className={dying && !reduced ? 'anim-snake-shake' : undefined} data-testid="snake-shake" data-shaking={dying && !reduced ? '' : undefined}>
       {/* 폭 고정(.snake-board): 결과 패널이 판보다 길면 GameOverlay가 판 min-height를 늘린다 — 폭이 정해져 있지 않으면 aspect-square가
           그 높이를 폭으로 옮겨 390에서 판이 418px로 넓어지고 페이지가 가로로 밀렸다(리마스터 전부터, #272에서 고침). */}
       <div
@@ -448,6 +450,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GRID}, minmax(0, 1fr))` }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
+        onTouchEnd={warm}
         data-testid="snake-board"
       >
         <PlayZone />
@@ -456,56 +459,19 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
           const y = Math.floor(i / GRID)
           const key = `${x},${y}`
           const kind = occupied.get(key)
-          const isFood = state.food.x === x && state.food.y === y
-          if (kind === 'head') {
-            return (
-              <div
-                key={i}
-                data-testid="snake-head"
-                data-dir={state.dir}
-                className={`relative z-[1] rounded-[4px] ${shaded} ${state.over ? 'bg-garden-danger-text' : 'bg-garden-leaf-text'} ${
-                  dying ? 'anim-snake-blink' : !state.over && gulpAt === key ? 'anim-snake-gulp' : ''
-                }`}
-              >
-                {state.over ? (
-                  // 죽은 머리: 색만으로 구분하지 않도록 눈 대신 × (모션 줄이기에서도 보인다)
-                  <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[0.7rem] font-black leading-none text-garden-cream">
-                    ×
-                  </span>
-                ) : (
-                  EYES[state.dir].map((p, j) => (
-                    <span key={j} aria-hidden="true" className="absolute h-[24%] w-[24%] rounded-full bg-garden-cream" style={p} />
-                  ))
-                )}
-              </div>
-            )
-          }
-          const crashed = key === crashKey
-          if (kind === 'body') {
-            return (
-              <div
-                key={i}
-                data-testid={crashed ? 'snake-crash' : undefined}
-                className={`rounded-[3px] bg-garden-leaf-deep ${shaded} ${crashed ? `ring-[3px] ring-inset ring-garden-ink ${dying ? 'anim-snake-blink' : ''}` : ''}`}
-              />
-            )
-          }
-          if (isFood) {
-            return (
-              <div key={i} data-testid="snake-food" className={`anim-pop relative z-[1] rounded-[2px] ${lawn(x, y)}`}>
-                <span className="absolute -inset-[12%]">
-                  <SnakeApple />
-                </span>
-              </div>
-            )
-          }
-          const b = bloomAt.get(key)
           return (
-            <div key={i} className={`flex items-center justify-center rounded-[2px] ${lawn(x, y)}`}>
-              {b !== undefined && <SnakeBud palette={b} fresh={!reduced} testId="snake-bud" />}
-            </div>
+            <SnakeCell
+              key={i}
+              parity={(x + y) % 2}
+              kind={kind ?? (state.food.x === x && state.food.y === y ? 'food' : undefined)}
+              dir={kind === 'head' ? state.dir : undefined}
+              crashed={key === crashKey}
+              bud={kind ? undefined : bloomAt.get(key)}
+              fresh={!reduced}
+            />
           )
         })}
+        <SnakeBody game={state} tickAt={run?.tickAt ?? 0} runStartRef={runStartRef} tickMs={TICK_MS} running={running} reduced={reduced} />
         <GameOverlay
           show={state.over && overlayShown}
           variant={newBest ? 'win' : 'lose'}
@@ -605,6 +571,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
           )}
         </GameOverlay>
       </div>
+      </div>
 
       {/* 모바일 D-pad — 스와이프의 대체 조작(엄지 도달 범위) */}
       <div className="mt-4 flex justify-center sm:hidden">
@@ -628,3 +595,46 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     </GameShell>
   )
 }
+
+type CellKind = 'head' | 'body' | 'food'
+
+/**
+ * 판 한 칸(잔디·사과·꽃). 뱀이 있는 칸은 잔디만 그린다 — 뱀 그림은 위에 얹은 SnakeBody(SVG)가 맡고, 칸에는 엔진 상태 표지
+ * (data-snake·머리 data-dir·부딪힌 몸 칸)만 남긴다. memo: 틱마다 바뀐 칸만 다시 그린다(예전엔 400칸 전부, 카드 780).
+ */
+const SnakeCell = memo(function SnakeCell({
+  parity,
+  kind,
+  dir,
+  crashed,
+  bud,
+  fresh,
+}: {
+  parity: number
+  kind?: CellKind
+  dir?: Dir
+  crashed: boolean
+  bud?: number
+  fresh: boolean
+}) {
+  const lawn = parity === 0 ? 'bg-[#eef5d6]' : 'bg-[#e6f0cc]'
+  if (kind === 'food') {
+    return (
+      <div data-testid="snake-food" className={`anim-pop relative z-[1] rounded-[2px] ${lawn}`}>
+        <span className="absolute -inset-[12%]">
+          <SnakeApple />
+        </span>
+      </div>
+    )
+  }
+  return (
+    <div
+      data-testid={kind === 'head' ? 'snake-head' : crashed ? 'snake-crash' : undefined}
+      data-snake={kind}
+      data-dir={dir}
+      className={`flex items-center justify-center rounded-[2px] ${lawn}`}
+    >
+      {bud !== undefined && <SnakeBud palette={bud} fresh={fresh} testId="snake-bud" />}
+    </div>
+  )
+})
