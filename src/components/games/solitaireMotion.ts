@@ -12,6 +12,7 @@ import {
   type MotionPlan,
   SHAKE_FRAMES,
   SHAKE_MS,
+  SLIDE_EASE,
   WIN_HOP_FRAMES,
   WIN_HOP_MS,
   WIN_HOP_STAGGER_MS,
@@ -149,6 +150,89 @@ export function winHop(board: HTMLElement): void {
     const el = cards[cards.length - 1]
     if (canAnimate(el)) el.animate(WIN_HOP_FRAMES, { duration: WIN_HOP_MS, delay: i * WIN_HOP_STAGGER_MS, easing: 'cubic-bezier(.3,.7,.4,1)' })
   })
+}
+
+// ── 끌어 놓기(카드 776 3차 — D6) ──
+
+/** 끄는 카드의 복제본(연출 칸)과 그동안 숨긴 진짜 카드 */
+export interface DragGhost {
+  ghosts: HTMLElement[]
+  hidden: HTMLElement[]
+}
+
+/** 든 카드 그림자 — 정원 규칙대로 블러 없는 단단한 그림자, 탁자에서 더 떠 보이게 아래로 6px */
+export const LIFT_SHADOW =
+  '0 -1px 0 color-mix(in srgb, var(--garden-ink-deep) 22%, transparent), 0 6px 0 color-mix(in srgb, var(--garden-ink-deep) 32%, transparent)'
+
+/**
+ * 끌기 시작: 끄는 카드(줄이면 맨 앞부터)마다 그림만 복사해 연출 칸 같은 자리에 붙이고 진짜 카드는 숨긴다.
+ * 복제본은 data-fly를 달아 두어, 놓는 순간 captureMotion이 '지금 보이는 자리'(손가락 끝)를 출발점으로 잰다 —
+ * 놓은 카드는 손을 뗀 자리에서 도착 자리로 미끄러진다(탭 이동과 같은 runMotion).
+ */
+export function liftCards(board: HTMLElement, fx: HTMLElement, cards: { el: HTMLElement; id: string }[]): DragGhost {
+  const o = board.getBoundingClientRect()
+  const g: DragGhost = { ghosts: [], hidden: [] }
+  cards.forEach(({ el, id }, i) => {
+    const b = boxOf(el)
+    const ghost = flyer(el, id, { left: b.left - o.left, top: b.top - o.top, width: b.width, height: b.height })
+    ghost.setAttribute('data-drag-ghost', '')
+    ghost.style.zIndex = String(i + 1)
+    ghost.style.boxShadow = LIFT_SHADOW
+    fx.appendChild(ghost)
+    el.style.visibility = 'hidden'
+    g.ghosts.push(ghost)
+    g.hidden.push(el)
+  })
+  return g
+}
+
+/** 손가락(마우스)을 따라간다 — transform만 바꿔 레이아웃을 다시 하지 않는다 */
+export function moveGhost(g: DragGhost, dx: number, dy: number): void {
+  for (const el of g.ghosts) el.style.transform = `translate(${dx}px, ${dy}px)`
+}
+
+/** 숨긴 진짜 카드를 다시 보인다(놓기 직전 — 커밋하면 React가 도착 자리에 다시 그린다) */
+export function unhideCards(g: DragGhost): void {
+  for (const el of g.hidden) el.style.visibility = ''
+}
+
+/** 복제본을 지우고 진짜 카드를 보인다 */
+export function releaseGhost(g: DragGhost): void {
+  for (const el of g.ghosts) {
+    el.getAnimations?.().forEach((a) => a.cancel())
+    el.remove()
+  }
+  unhideCards(g)
+}
+
+/**
+ * 못 놓는 곳에 놓음: 복제본이 손을 뗀 자리에서 제자리로 미끄러져 돌아간 뒤 지워지고 진짜 카드가 보인다.
+ * ms가 0(움직임 줄이기)이거나 Web Animations가 없으면 바로 제자리. 돌려주는 finish()는 돌아가는 중 바로 끝낸다(다음 끌기·새 판).
+ */
+export function returnGhost(g: DragGhost, dx: number, dy: number, ms: number, onDone: () => void): () => void {
+  let done = false
+  const finish = () => {
+    if (done) return
+    done = true
+    releaseGhost(g)
+    onDone()
+  }
+  if (ms <= 0 || !g.ghosts.every(canAnimate) || Math.abs(dx) + Math.abs(dy) < 1) {
+    finish()
+    return finish
+  }
+  let left = g.ghosts.length
+  for (const el of g.ghosts) {
+    const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }], {
+      duration: ms,
+      easing: SLIDE_EASE,
+      fill: 'forwards',
+    })
+    a.onfinish = () => {
+      if (--left === 0) finish()
+    }
+  }
+  return finish
 }
 
 /** 새 판·언마운트: 날던 복제본을 지우고 진행 중인 카드 움직임을 멈춘다 */

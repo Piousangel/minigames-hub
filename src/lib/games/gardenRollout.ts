@@ -169,7 +169,9 @@ export const GARDEN_BATCHES = {
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
 // 12-02(#360): Unblock도 처음부터 garden 토큰(ink·크림·정원 조각)으로 그린 판이라 종이 판으로(#289 규칙).
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums', 'sunflower-drop'])
+// 12-18(카드 776 3차): Solitaire — 2차에서 탁자·카드를 처음부터 garden 토큰(이끼 탁자·크림 카드)으로 다시 그려, 밤 남보라 틀이
+// 이끼 탁자를 한 번 더 감싸 판이 두 겹으로 보였다. 종이 판으로 두면 크림 틀 위 탁자 한 겹(이 게임 페이지만 바뀐다).
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums', 'sunflower-drop', 'solitaire'])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [
