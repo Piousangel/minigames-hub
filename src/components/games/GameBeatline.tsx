@@ -12,7 +12,7 @@ import {
   type BeatlineState,
 } from '@/lib/games/beatline/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
-import { bumpStreak, currentStreak } from '@/lib/dailyStreak'
+import { currentStreak, recordDailyStreak } from '@/lib/dailyStreak'
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
 import { gradeRatio, barGlyph, resultSnippet } from '@/lib/dailyShare'
@@ -149,6 +149,8 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
 
   const stateRef = useRef<BeatlineState | null>(null)
   const modeRef = useRef<Mode>('daily')
+  // 지금 Daily 판의 UTC 날짜(판을 받은 날). Replay Daily(reset)는 같은 시드라 자정을 넘겨도 이 날짜 그대로다(카드 751).
+  const dailyDateRef = useRef('')
   const prevWon = useRef(false)
   const prevLost = useRef(false)
   const popupSeq = useRef(0)
@@ -208,9 +210,16 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
       const save = loadSave(storageKey)
       let nextSave: BeatlineSave = { ...save, score: Math.max(save.score, next.score) }
       if (next.won && modeRef.current === 'daily') {
-        const bumped = bumpStreak(save.daily) // 어제 완료면 +1, 아니면 1, 오늘 중복은 멱등
-        nextSave = { ...nextSave, daily: bumped }
-        setStreak(bumped.streak)
+        // 카드 751: 끝낸 시각이 아니라 판 날짜로 센다(공용 recordDailyStreak — Snake·Unblock과 같은 규칙).
+        // 자정을 넘겨 Replay Daily로 다시 깬 어제 판이 오늘 연속을 올리지 않는다. 그 밖(어제 완료면 +1, 같은 날 멱등)은 그대로.
+        const today = todayUTC()
+        const bumped = recordDailyStreak(save.daily, dailyDateRef.current, today)
+        if (bumped && bumped !== save.daily) {
+          nextSave = { ...nextSave, daily: bumped }
+          setStreak(bumped.streak)
+        } else {
+          setStreak(currentStreak(save.daily, today))
+        }
       }
       setBest(nextSave.score)
       saveAll(storageKey, nextSave)
@@ -255,6 +264,7 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
     setBest(save.score)
     setStreak(currentStreak(save.daily))
     const g = createGame(DEFAULT_CONFIG, dailySeed(new Date()))
+    dailyDateRef.current = todayUTC() // 카드 751: 이 Daily 판의 날짜(판 생성 줄은 그대로)
     prevWon.current = false
     prevLost.current = false
     lastTsRef.current = 0
@@ -268,6 +278,7 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
     (nextMode: Mode) => {
       modeRef.current = nextMode
       const g = nextMode === 'daily' ? createGame(DEFAULT_CONFIG, dailySeed(new Date())) : createGame(DEFAULT_CONFIG, freshSeed())
+      if (nextMode === 'daily') dailyDateRef.current = todayUTC() // 카드 751: 이 Daily 판의 날짜
       prevWon.current = false
       prevLost.current = false
       lastTsRef.current = 0
