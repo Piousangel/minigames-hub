@@ -1042,7 +1042,11 @@ test('게임 페이지: 댓글을 남기면 목록에 바로 나타난다', asyn
     route.fulfill({ json: { comments: [{ name: 'Anon', text: 'great game', createdAt: 1 }] } }),
   )
   await page.goto('/snake')
-  await expect(page.getByText('No comments yet — be the first!')).toBeVisible()
+  // 0건은 접힌 한 줄(#730): 빈 상태 문구 없이 버튼 하나 → 누르면 폼
+  const open = page.getByRole('button', { name: 'Leave a comment' })
+  await expect(open).toBeVisible()
+  await expect(page.getByText('No comments yet')).toHaveCount(0)
+  await open.click()
   await page.getByLabel('Your comment').fill('great game')
   await page.getByRole('button', { name: 'Post' }).click()
   await expect(page.getByText('great game')).toBeVisible()
