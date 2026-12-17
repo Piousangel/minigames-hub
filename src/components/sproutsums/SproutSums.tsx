@@ -51,6 +51,7 @@ import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
 import { tagShareUrl } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 
@@ -260,16 +261,8 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
 
   // 카드 771 D3(프로파일): 오답 순간 멈칫의 원인은 판정이 아니라 첫 화분 탭의 첫 소리였다 — AudioContext를 그 탭 안에서 만들며
   // CPU 4배에서 70~90ms 막혔다(음소거로 다시 재면 0). 판이 뜬 뒤 한가할 때 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 닫음).
-  useEffect(() => {
-    if (!choice) return
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => warm(), { timeout: 2000 })
-      return () => w.cancelIdleCallback?.(id)
-    }
-    const id = window.setTimeout(warm, 1200)
-    return () => window.clearTimeout(id)
-  }, [choice, warm])
+  // 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다. 시간은 예전 그대로(시간 제한 2초, requestIdleCallback이 없으면 1.2초 뒤).
+  useIdleWarm(warm, !muted && choice !== null, { timeout: 2000, fallbackMs: 1200 })
 
   const later = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, reducedRef.current ? Math.min(ms, 150) : ms)
