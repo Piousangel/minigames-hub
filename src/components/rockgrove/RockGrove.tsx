@@ -46,7 +46,7 @@ const NEXT_GAMES = [
   { href: '/sprout-sums', name: 'Sprout Sums' },
 ] as const
 /** 오늘의 판이 끝나기 전 기록 규칙 한 줄(#726 리뷰 ② 3 교훈 — 끝난 뒤에야 알게 하지 않는다) */
-export const RULE_LINE = "Every check counts toward today's score, and it stays after a reload."
+export const RULE_LINE = 'Every check counts today, even after a reload.'
 const ARROWS: Record<string, readonly [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
 const BODY_KEYS = new Set([...Object.keys(ARROWS), ' ', 'Enter'])
 
@@ -74,11 +74,11 @@ function RockShape({ size }: { size: number }) {
   )
 }
 
-/** 줄·칸 계수기: 2칸 점(찬 만큼 채움), 넘치면 위험색. 보조 기술에는 그림 하나 + 이름(#719 리뷰 ④). */
-function Counter({ n, label }: { n: number; label: string }) {
+/** 줄·칸 계수기: 2칸 점(찬 만큼 채움), 넘치면 위험색. 보조 기술에는 그림 하나 + 이름(#719 리뷰 ④). 줄 계수기는 세로로(판 폭 절약). */
+function Counter({ n, label, vertical = false }: { n: number; label: string; vertical?: boolean }) {
   const over = n > PER_LINE
   return (
-    <div role="img" className="flex items-center justify-center gap-[3px]" aria-label={`${label}: ${n} of ${PER_LINE} trees`} data-rg-count={n}>
+    <div role="img" className={`flex items-center justify-center gap-[3px] ${vertical ? 'flex-col' : ''}`} aria-label={`${label}: ${n} of ${PER_LINE} trees`} data-rg-count={n}>
       {[0, 1].map((i) => (
         <span
           key={i}
@@ -95,7 +95,7 @@ function Counter({ n, label }: { n: number; label: string }) {
 
 function RuleChip({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <li className="flex items-center gap-1 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-2 py-0.5 text-[11px] font-extrabold leading-tight">
+    <li className="flex items-center gap-1 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-2 text-[11px] font-extrabold leading-tight">
       {children}
       <span>{label}</span>
     </li>
@@ -273,7 +273,9 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
 
   return (
     <section
-      className="mx-auto flex w-full max-w-[460px] flex-col items-center gap-2 text-[var(--garden-ink)]"
+      // 첫 화면(#726 리뷰 '360×640 접힘' 교훈): 낮은 화면(높이 <720)에서는 모드 줄이 Check 아래로 내려가고 판 폭이 화면 높이에 맞춰 준다 —
+      // 360×640에서도 규칙 칩·기록 규칙 한 줄·판 전체가 첫 화면 안(e2e). 판 폭 하한 314px = 칸 44px.
+      className="mx-auto flex w-full max-w-[460px] flex-col items-center gap-1.5 text-[var(--garden-ink)] [@media(max-height:719px)]:gap-1"
       aria-label="Rock Grove"
       data-rock-grove
       data-rg-mode={inPractice ? 'practice' : 'daily'}
@@ -281,7 +283,7 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
       data-rg-state={stateHash(puzzle, game)}
       data-rg-status={game.status}
     >
-      <div className="flex w-full items-center justify-between gap-2">
+      <div className="order-1 flex w-full items-center justify-between gap-2 [@media(max-height:719px)]:order-6" data-rg-modes>
         <div className="flex gap-2" role="group" aria-label="Mode">
           {(['daily', 'practice'] as const).map((m) => (
             <button
@@ -303,21 +305,21 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
         </div>
       </div>
 
-      <ul className="flex flex-wrap justify-center gap-1.5" aria-label="Rules">
+      <ul className="order-2 flex flex-wrap justify-center gap-1" aria-label="Rules">
         <RuleChip label="2 per row & column">
           <span className="flex">
             <TreeIcon size={16} />
             <TreeIcon size={16} />
           </span>
         </RuleChip>
-        <RuleChip label="Never side by side">
+        <RuleChip label="No side by side">
           <svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true">
             <circle cx="7" cy="8" r="5.5" style={{ fill: 'var(--garden-leaf)', stroke: 'var(--garden-ink)', strokeWidth: 1.6 }} />
             <circle cx="23" cy="8" r="5.5" style={{ fill: 'var(--garden-leaf)', stroke: 'var(--garden-ink)', strokeWidth: 1.6 }} />
             <path d="M12 3l6 10M18 3l-6 10" style={{ stroke: 'var(--garden-danger-text)', strokeWidth: 2.2, strokeLinecap: 'round' }} />
           </svg>
         </RuleChip>
-        <RuleChip label="Rock = trees around it">
+        <RuleChip label="Rock = trees around">
           <span className="relative grid h-4 w-4 place-items-center text-[9px] font-black">
             <RockShape size={16} />
             <span className="relative">3</span>
@@ -325,10 +327,16 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
         </RuleChip>
       </ul>
 
+      {!inPractice && !solved && (
+        <p className="order-3 text-center text-[11px] font-bold leading-tight text-[var(--garden-ink-soft)]" data-rg-rule>
+          {RULE_LINE}
+        </p>
+      )}
+
       <div
         ref={gridRef}
-        className="grid w-full gap-1 rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-1.5"
-        style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr)) 22px` }}
+        className="order-4 grid w-full gap-[3px] rounded-[16px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-1 [--rg-top:425px] [@media(max-height:719px)]:[--rg-top:326px]"
+        style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr)) 14px`, maxWidth: 'max(314px, calc(100svh - var(--rg-top)))' }}
         role="group"
         aria-label="Grove, 6 by 6"
         data-rg-grid
@@ -384,13 +392,13 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
               )
             })}
             <div className="grid place-items-center">
-              <Counter n={rowCount(game.rows, r)} label={`Row ${r + 1}`} />
+              <Counter n={rowCount(game.rows, r)} label={`Row ${r + 1}`} vertical />
             </div>
           </div>
         ))}
         <div className="contents">
           {Array.from({ length: N }, (_, c) => (
-            <div key={c} className="grid h-5 place-items-center">
+            <div key={c} className="grid h-3.5 place-items-center">
               <Counter n={colCount(game.rows, c)} label={`Column ${c + 1}`} />
             </div>
           ))}
@@ -399,7 +407,7 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
       </div>
 
       {!solved && (
-        <div className="flex w-full flex-col items-center gap-1.5">
+        <div className="order-5 flex w-full flex-col items-center gap-1.5">
           <p className="min-h-5 text-center text-sm font-bold" aria-live="polite" data-rg-message>
             {message}
           </p>
@@ -412,16 +420,11 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
           >
             Check
           </button>
-          {!inPractice && (
-            <p className="text-center text-xs font-bold text-[var(--garden-ink-soft)]" data-rg-rule>
-              {RULE_LINE}
-            </p>
-          )}
         </div>
       )}
 
       {/* 완성 시트는 처음부터 있던 aria-live 영역 안에 뜬다(#719 리뷰 ④) */}
-      <div aria-live="polite" data-rg-live className="flex w-full justify-center">
+      <div aria-live="polite" data-rg-live className="order-7 flex w-full justify-center">
         {solved && (
           <div
             ref={sheetRef}
@@ -465,7 +468,7 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
         )}
       </div>
 
-      <p className="text-center text-xs font-semibold text-[var(--garden-ink-soft)]">
+      <p className="order-8 text-center text-xs font-semibold text-[var(--garden-ink-soft)]">
         Tap grass to plant a tree, tap again to clear. Each rock counts the trees in the 8 squares around it. Fewer checks is better.
       </p>
     </section>

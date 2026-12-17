@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { RockGroveTool } from '@/components/rockgrove/RockGroveTool'
 
 // 바위 셈 숲(가칭) 비공개 PR-A 화면(카드 #711) — registry·sitemap·홈·llms.txt·저장 키·계측 0. /tools/는 robots 차단 + noindex.
-// 공개(정식 slug·진행 저장·결과 시트 공유·best 저장·이벤트)는 PR-B에서. 엔진: src/lib/games/rockgrove/engine.ts.
+// 공개 화면은 /rock-grove(PR-B, RockGroveGame — 진행 저장·계측). 이 탭은 같은 RockGrove를 메모리 저장·계측 0으로 쓴다. 엔진: src/lib/games/rockgrove/engine.ts.
 export const metadata: Metadata = {
   title: 'Rock Grove prototype (internal)',
   robots: { index: false, follow: false },

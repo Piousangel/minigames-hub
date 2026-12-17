@@ -184,6 +184,10 @@ polarity: { icon: '🧲', accent: 'magenta', category: 'Arcade', addedDate: '202
 // Sunflower Drop(#655, D-1212-03 — #421 시제품의 공개판): addedDate = 실제 공개일 12-14(리뷰 #665 ①, 홈 'New' 칸 21일 창·NEW 뱃지의 기준).
 // 홈 New 칸은 #549 꽃담 덮어쓰기(~12-16 KST) 동안 꽃담 — #649 머지 뒤엔 sunflower-drop. NEW 뱃지·GameNav 새 게임 우선은 12-14부터.
 'sunflower-drop': { icon: '🌻', accent: 'amber', category: 'Skill', addedDate: '2026-12-14', cover: '/art/sunflower-drop-cover.webp', controls: ['drag'] },
+// Rock Grove(#711, D-1217-03 — 다음 주 신작 1번째): addedDate = 공개일 12-23(홈 New 칸 21일 창·NEW 뱃지의 기준). addedDate는 미래 날짜를 거르지 않으므로
+// 이 줄이 든 PR은 12-23 10:07 KST 전에 머지하지 않는다(카드 일정). 오늘의 판(UTC 날짜, 모두 같은 판)이 있어 daily, dailySince = 머지 예정일 + 2(12-25) —
+// 머지가 늦어지면 addedDate·dailySince를 함께 미룬다(Sprout Sums #388 규칙).
+'rock-grove': { icon: '🌲', accent: 'green', category: 'Puzzle', addedDate: '2026-12-23', daily: true, dailySince: '2026-12-25', cover: '/art/rock-grove-cover.webp', controls: ['tap', 'arrows'] },
 }
 
 export const CATEGORIES: GameCategory[] = ['Puzzle', 'Arcade', 'Classic', 'Skill']

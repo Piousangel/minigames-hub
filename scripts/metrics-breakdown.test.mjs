@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DAILY_EPOCH, DAILY_EVENTS, DAILY_SLUG } from '../src/lib/games/tetris/daily'
 import { DROP_RETRY, DROP_SLUG, DROP_START } from '../src/lib/games/sunflowerdrop/events'
+import { GROVE_EVENTS, GROVE_SLUG, GROVE_START } from '../src/lib/games/rockgrove/events'
 import {
   SELF_HOSTS,
   byDay,
@@ -25,6 +26,7 @@ import {
   postTimes,
   turfModes,
   WATCH_SLUGS,
+  END_EVENTS,
   withWatched,
   DWELL_MIN,
   EXTERNAL_ROW_FILTER,
@@ -374,9 +376,9 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'rock-grove', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
-    expect(t[3]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t[4]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
   })
 
@@ -546,7 +548,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop', 'rock-grove'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -728,6 +730,41 @@ describe('#655 감시 퍼널 Sunflower Drop — sunflower_start → win·lose, �
 
 // #642 외부 사람(D-1212-01). 오답 검사(카드): 내부 vid 2명 + 1이벤트 vid 3명 + 상호작용 vid 2명 → 외부 사람 = 2.
 // 내부 표식 기기의 이벤트가 1건이라도 섞이면(내부 vid가 상호작용까지 했으니 3 이상이 된다) 실패.
+// #711(D-1217-03): Rock Grove — 계측과 공개를 같은 배포로. publicAt은 12-23 공개 머지 뒤 deploy 성공 시각(지금 null).
+// 오답 검사: 공개 전(publicAt null)에 들어온 grove_start가 퍼널에 세어지면 실패 — 내부 확인이 공개 지표를 부풀린다.
+describe('#711 감시 퍼널 Rock Grove — grove_start → finish, 첫 확인·결과 시트·공유 열 (D-1217-03)', () => {
+  const W = WATCH_SLUGS.find((w) => w.slug === GROVE_SLUG)
+  it('항목: slug·start·열이 게임 코드 상수와 같고, end는 기본 END_EVENTS(finish 포함), publicAt은 공개 전 null', () => {
+    expect(W).toBeDefined()
+    expect(W.start).toBe(GROVE_START)
+    expect(W.cols).toEqual([...GROVE_EVENTS])
+    expect(W.end).toBeUndefined()
+    expect(END_EVENTS).toContain('finish')
+    expect(W.publicAt).toBeNull()
+    expect(W.measureFrom).toBe('#711 공개 배포')
+    for (const e of W.cols) expect(e.length).toBeLessThanOrEqual(20) // AE blob 20자
+  })
+
+  it('publicAt 미기입이면 블록은 측정 없음 1줄이고, 들어온 행은 전부 퍼널 밖(vid 원값 출력 0)', () => {
+    const G = (minute, event, vid) => ({ minute, slug: GROVE_SLUG, event, vid, n: 1 })
+    const rows = [G('2026-12-22 03:00:00', GROVE_START, 'v-qa'), G('2026-12-22 03:00:40', 'grove_first_check', 'v-qa'), G('2026-12-22 03:02:00', 'finish', 'v-qa')]
+    const asOf = Date.parse('2026-12-22T12:00:00Z')
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === GROVE_SLUG)
+    expect(f.beforePublic).toEqual({ vids: 1, events: 3 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).toContain('**rock-grove** — 측정 없음(계측 미배포 — publicAt 미기입, #711 공개 배포 전)')
+    expect(md).not.toMatch(/v-qa/)
+  })
+
+  it('이벤트 이름 근거: 공개 감싸개가 GROVE_SLUG로 sendHit하고, 게임 화면이 events.ts gameEvents·shareEvents를 쓴다', () => {
+    const wrap = readFileSync(new URL('../src/components/rockgrove/RockGroveGame.tsx', import.meta.url), 'utf8')
+    expect(wrap).toContain('sendHit(GROVE_SLUG, e)')
+    const game = readFileSync(new URL('../src/components/rockgrove/RockGrove.tsx', import.meta.url), 'utf8')
+    expect(game).toContain('gameEvents(')
+    expect(game).toContain('shareEvents(')
+  })
+})
+
 describe('#642 외부 사람 — 표식 vid·봇·1이벤트 제외', () => {
   const D = '2026-12-10'
   const h = (hh) => `${D} ${hh}:00:00`

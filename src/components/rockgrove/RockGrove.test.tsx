@@ -276,7 +276,7 @@ describe('⑤ 틀린 위치 0 — className 밖(style·자식·속성)까지(#71
 describe('#726 리뷰 함정을 처음부터: 시작 전 기록 규칙 한 줄 · 판 포커스 없을 때 키 · 공유 줄 구분', () => {
   it('시작 전 한 줄: 오늘의 판이 끝나기 전에만 보이고, 연습·끝난 판에는 없다', () => {
     render(<RockGrove date={GOLDEN.date} />)
-    expect(document.querySelector('[data-rg-rule]')).toHaveTextContent("Every check counts toward today's score, and it stays after a reload.")
+    expect(document.querySelector('[data-rg-rule]')).toHaveTextContent('Every check counts today, even after a reload.')
     fireEvent.click(modeBtn('Practice'))
     expect(document.querySelector('[data-rg-rule]')).toBeNull()
     fireEvent.click(modeBtn('Today'))

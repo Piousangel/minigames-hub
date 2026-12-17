@@ -135,8 +135,8 @@ describe('규칙표 등록', () => {
   it('접두사 밖 게임 키는 등록됐거나 never로 명시돼 있다', () => {
     const slugs = new Set(gamePages.map((g) => g.slug))
     const OUTSIDE = /(['"`])((?:[a-z0-9-]+|\$\{slug\}):[A-Za-z0-9${}._:-]+)\1/g
-    // 저장 키가 아닌 같은 모양(시드 문자열·날짜 표기) — 게임 엔진의 PRNG 시드
-    const SEEDS = /^(ricochet:\$\{isoDate\}|tetris:daily:\$\{date\}|snake:\$\{date\}:.*|slime-slide:\d{4}-\d{2}-\d{2}|sprout-sums:trial.*)$/
+    // 저장 키가 아닌 같은 모양(시드 문자열·날짜 표기) — 게임 엔진의 PRNG 시드(rock-grove: 대표 해별 판 시드 hash, #711 — 저장 키는 best:rock-grove 1개)
+    const SEEDS = /^(ricochet:\$\{isoDate\}|tetris:daily:\$\{date\}|snake:\$\{date\}:.*|slime-slide:\d{4}-\d{2}-\d{2}|sprout-sums:trial.*|rock-grove:rep:\$\{rep\}:\$\{got\.length\})$/
     const extraPrefixes = new Set(['plop', 'slime', 'save', 'minigames'])
     const missing: string[] = []
     let seen = 0
