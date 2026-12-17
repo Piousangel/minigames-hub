@@ -297,7 +297,7 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
 
   const count = noteCount(state.notes)
   const hint = state.over
-    ? 'You stamped on your own note. R to run it back.'
+    ? 'You stamped on a step that already held a note. R to run it back.'
     : count >= 12
       ? 'Loop is crowded. Fill all 16 to clear it.'
       : 'Tap to stamp a note where the head is. Land beside a note for ×2 — land on one and you’re out.'

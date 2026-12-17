@@ -183,7 +183,7 @@ export function GameStackpot({ storageKey }: { storageKey: string }) {
     restart()
   }
 
-  const hint = 'Tap a lane (or press 1–4) to drop the chip. D or the tray tosses it. Hit each target EXACTLY.'
+  const hint = 'Tap a lane (or press 1–4) to drop the chip. D or the Toss button tosses it. Hit each target EXACTLY.'
 
   if (!state) {
     return (

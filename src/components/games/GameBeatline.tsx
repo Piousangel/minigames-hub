@@ -398,9 +398,9 @@ export function GameBeatline({ storageKey }: { storageKey: string }) {
   const stages = state.config.stages.length
 
   const hint = won
-    ? "Cleared! Today's chart complete."
+    ? 'Cleared! Every stage of this run is complete.'
     : lost
-      ? 'Run over — hit New Game to try again.'
+      ? 'Run over — hit Try again (or press R) to go again.'
       : state.stageCleared
         ? 'Stage clear! Press to continue.'
         : phase === 'ready'
