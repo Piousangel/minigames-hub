@@ -4,7 +4,7 @@ import { GAME_INTROS } from '@/lib/games/gameIntros'
 import { OBJECTIVES } from '@/lib/games/objectives'
 import { gamePages } from '@/lib/games/registry'
 import { TABLE_DAYS, todayPuzzle } from './daily'
-import { blindCount, countSolutions, N, PER_LINE, SOLUTIONS, wrongCount, type Layout } from './engine'
+import { blindCount, countSolutions, isStructural, N, PER_LINE, practicePuzzle, SOLUTIONS, touchingCells, transformPuzzle, wrongCount, type Layout, type Puzzle } from './engine'
 
 // #726 리뷰 ② 2 교훈(소개·FAQ 문장이 엔진과 어긋남)을 처음부터: 공개 글(registry·소개·공략·목표 띠)의 수치·규칙 문장을 엔진과 대조한다.
 // 오답 검사: 글의 수치(722 · 12/93/319 · 바위 수 표 · 숫자 0~4)가 엔진 계산과 다르거나, '틀린 개수 1'·'군더더기 바위'처럼 글이 부정한 일이
@@ -99,4 +99,84 @@ describe('Rock Grove 공개 글 = 엔진 사실', () => {
     expect(twos).toBeGreaterThan(0)
     expect(guide.faq!.some((f) => f.a.includes('a count of 1 can never happen'))).toBe(true)
   })
+
+  // ── #733 마케팅 회의(12-17) 뒤 문장 대조: 수정안 몫 + 같은 종류 전수. 옛 문장이 돌아오면 빨강 ──
+
+  it("닿기 규칙: 'side by side'는 늘 위아래와 함께, 대각까지 금지로 읽히는 'none touch'·'never side by side' 0 (엔진: 위아래옆만 금지, 대각 허용)", () => {
+    // 엔진 사실: 규칙 판정·닿음 표시는 위아래옆만 본다 — 대각으로 맞닿은 해가 있고, 그 두 그루는 닿음 표시가 없다
+    const diag = SOLUTIONS.find((l) => l.some((row, r) => r < N - 1 && (row & (l[r + 1] << 1)) !== 0))!
+    expect(isStructural(diag)).toBe(true)
+    expect(touchingCells(diag)).toEqual([])
+    for (const m of allText.matchAll(/side by side/gi)) expect(allText.slice(m.index!, m.index! + 60), `…${allText.slice(m.index!, m.index! + 60)}`).toMatch(/above and below|one above the other/)
+    expect(allText).not.toMatch(/\bnone touch|\bno (two )?trees touch(?! side)|trees that touch\b|no-touching|never side by side/i)
+    expect(OBJECTIVES['rock-grove']).toContain('touching only at corners')
+  })
+
+  it("연습 판: 새 판은 지금 판을 끝낸 뒤 결과 시트에서 — 'whenever you like/want'·'any time' 0", () => {
+    expect(allText).not.toMatch(/whenever you (like|want)|any ?time you|fresh random grove/i)
+    const guideText = guide.sections.flatMap((x) => x.paragraphs).join(' ')
+    for (const t of [page.howToPlay.join(' '), GAME_INTROS['rock-grove'], guideText]) expect(t).toMatch(/Practice[^.]*result sheet/)
+  })
+
+  it("Check 열림: 같은 배치 다시 확인만 닫힘 — '같은 추측 두 번 0'·'나무를 옮기면 열림' 과장 0", () => {
+    expect(allText).not.toMatch(/pay twice for the same guess|until you move a tree/i)
+    expect(page.faq[0].a).toContain('never pay for the same guess twice in a row')
+    expect(page.faq[1].a).toContain('until your trees differ from the layout you checked')
+  })
+
+  it("찍기 주장 0: '몇 번 안에는 못 푼다'·'찍기는 느리다'·'아무것도 안 숨김' 없음(G1 위험 1 — 바위를 안 보는 거르기 봇 3확인 56%)", () => {
+    expect(allText).not.toMatch(/not in a few checks|guessing is slow|solved by reading, not by checking|nothing is hidden|can'?t (be )?guess/i)
+  })
+
+  it('0 바위: 364일 중 8일에만 있고 모두 가장자리 — 공략 문장, "둘레 8칸 전부"·"0부터 시작" 0', () => {
+    const zeros = puzzles.map((p) => p.rocks.filter((k) => k.n === 0))
+    expect(zeros.filter((z) => z.length > 0)).toHaveLength(8)
+    const edge = (c: number) => c % N === 0 || c % N === N - 1 || c < N || c >= N * (N - 1)
+    expect(zeros.flat().every((k) => edge(k.cell))).toBe(true)
+    expect(guide.sections[1].list!.join(' ')).toContain('only 8 of the first 364 daily groves have one')
+    expect(allText).not.toMatch(/all eight squares around it|start with the zeros|most useful rock/i)
+  })
+
+  it('수 문장: 나무 12그루 = 6×2, 가장자리 바위 둘레 5칸·모서리 3칸, 한 줄 연속 세 칸에는 많아야 두 그루(양 끝)', () => {
+    expect(N * PER_LINE).toBe(12)
+    expect(allText).toContain('twelve trees')
+    const ring = (c: number) => {
+      let n = 0
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          const r = ((c / N) | 0) + dr
+          const col = (c % N) + dc
+          if ((dr || dc) && r >= 0 && r < N && col >= 0 && col < N) n++
+        }
+      return n
+    }
+    expect([ring(2), ring(0), ring(14)]).toEqual([5, 3, 8])
+    expect(allText).toContain('only five neighbours, and a rock in a corner has three')
+    for (const l of SOLUTIONS)
+      for (let r = 0; r < N; r++)
+        for (let c = 0; c + 2 < N; c++) {
+          const row = [0, 1, 2].map((k) => (l[r] >> (c + k)) & 1)
+          const col = [0, 1, 2].map((k) => (l[c + k] >> r) & 1)
+          for (const t of [row, col]) {
+            expect(t[0] + t[1] + t[2]).toBeLessThanOrEqual(2)
+            if (t[0] + t[1] + t[2] === 2) expect(t[1]).toBe(0)
+          }
+        }
+  })
+
+  it('표지·썸네일 판(연습 판 시드 2027 — thumbs.ts·브리프 장면 alt): 바위 5개, 1~4행 나무 8그루, 오늘의 판 364일과 회전·반사 포함 겹침 0', () => {
+    const cover = practicePuzzle(2027)
+    expect(cover.rocks).toHaveLength(5)
+    expect(cover.solution.slice(0, 4).reduce((n, row) => n + bits(row), 0)).toBe(8)
+    const key = (p: Puzzle) => p.rocks.map((k) => `${k.cell}:${k.n}`).sort().join(',')
+    const days = new Set(puzzles.map(key))
+    for (let t = 0; t < 8; t++) expect(days.has(key(transformPuzzle(cover, t)))).toBe(false)
+  })
 })
+
+function bits(v: number): number {
+  let n = 0
+  for (let x = v; x; x &= x - 1) n++
+  return n
+}
+

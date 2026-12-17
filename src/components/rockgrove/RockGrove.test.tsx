@@ -313,6 +313,25 @@ describe('새 날: 빈 판은 바로 새 날 판, 끝난 판은 새 판 버튼, 
   })
 })
 
+// #733 마케팅 회의(12-17) 뒤 공개 글 대조: 글이 말하는 화면 사실을 화면에서 고정한다(copy.test.ts는 글 쪽)
+describe('공개 글 = 화면 사실(#733 회의 뒤 문장 대조)', () => {
+  it("규칙 칩: '2 per row & column' · 'Only corners touch'(위아래옆 금지·대각 허용 — 1366 첫 화면에서 칩 한 줄 폭 안) · 'Rock = trees around' — 'No side by side' 0", () => {
+    render(<RockGrove date={GOLDEN.date} />)
+    const chips = [...screen.getByRole('list', { name: 'Rules' }).querySelectorAll('li')].map((li) => li.lastElementChild?.textContent?.trim())
+    expect(chips).toEqual(['2 per row & column', 'Only corners touch', 'Rock = trees around'])
+  })
+
+  it("연습 판: 끝내기 전에는 새 판이 없다 — Practice는 하던 판을 다시 열고, 새 판 버튼은 끝낸 뒤 결과 시트에만", () => {
+    render(<RockGrove date={GOLDEN.date} />)
+    fireEvent.click(modeBtn('Practice'))
+    const first = root().dataset.rgPuzzle
+    fireEvent.click(modeBtn('Today'))
+    fireEvent.click(modeBtn('Practice'))
+    expect(root().dataset.rgPuzzle).toBe(first)
+    expect(screen.queryByRole('button', { name: /new practice grove/i })).toBeNull()
+  })
+})
+
 describe('④ 접근성(#719 리뷰 ④)', () => {
   it('줄·칸 계수기는 role=img + 이름(Row 1: 0 of 2 trees)', () => {
     render(<RockGrove date={GOLDEN.date} />)

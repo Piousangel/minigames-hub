@@ -352,7 +352,7 @@ export function RockGrove({
             <TreeIcon size={16} />
           </span>
         </RuleChip>
-        <RuleChip label="No side by side">
+        <RuleChip label="Only corners touch">
           <svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true">
             <circle cx="7" cy="8" r="5.5" style={{ fill: 'var(--garden-leaf)', stroke: 'var(--garden-ink)', strokeWidth: 1.6 }} />
             <circle cx="23" cy="8" r="5.5" style={{ fill: 'var(--garden-leaf)', stroke: 'var(--garden-ink)', strokeWidth: 1.6 }} />
