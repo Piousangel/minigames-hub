@@ -9,16 +9,24 @@ import { CREAM_RIBBON, JELLY_RIBBON, drawBead, drawFlights, drawInkStrip, drawMi
  * 캔버스가 없는 노드 환경이라 2D 컨텍스트 호출(메서드·인자·속성 대입)을 순서대로 적는 가짜 컨텍스트로 그리고,
  * 장면마다 그 기록의 sha256 앞 16자와 호출 수를 고정한다. 기대값은 할당을 줄이기 전 코드(main 8e393ec)에서 뽑았다.
  * 바뀌면 그림이 바뀐 것이다 — 일부러 바꾼 그림이면 전후 캡처로 확인한 뒤 값을 고친다.
+ *
+ * 숫자는 소수 넷째 자리(1/10000px)까지만 적는다(글자 안 숫자 — rgba 투명도 등 — 도 같다). Math.pow(`**`, 나는 별의 easeOut)가
+ * V8 판마다 마지막 비트가 달라서(Node 22 CI ↔ Node 26 로컬, 1e-14 크기) 전체 자릿수로 적으면 같은 그림도 지문이 갈렸다.
+ * 메서드 순서·이름·속성 대입·글자·색은 그대로 비교한다. 지문은 Node 22·24·26에서 같다(이 저장소 vitest는 Node 20에서 돌지 않는다).
  */
 const IMG = { complete: true, naturalWidth: 64 } as HTMLImageElement
 
 function recorder() {
   const log: string[] = []
+  const num = (v: number): string => {
+    const s = v.toFixed(4)
+    return s === '-0.0000' ? '0.0000' : s
+  }
   const fmt = (v: unknown): string => {
-    if (typeof v === 'number') return Object.is(v, -0) ? '0' : String(v)
+    if (typeof v === 'number') return num(v)
     if (Array.isArray(v)) return `[${v.map(fmt).join(',')}]`
     if (v === IMG) return 'img'
-    return String(v)
+    return String(v).replace(/-?\d+\.\d+(?:e[-+]?\d+)?/g, (m) => num(Number(m)))
   }
   const props: Record<string, unknown> = {}
   const g = new Proxy(props, {
@@ -144,17 +152,17 @@ describe('판 위 HUD 그리기 호출 고정(카드 760 후속)', () => {
       got[name] = fingerprint(r.log)
     }
     expect(got).toEqual({
-      'ink strip': '222 92276e11f59b7ee6',
-      'counter idle': '222 ff860693d68f9276',
-      'counter 3/3 run': '2396 9ee8c4210af8d592',
-      'counter 3/3 run (image)': '686 0386ddd0db6ba0c8',
-      'counter 1/3 land (missed grey)': '769 26299be9e1cd5bed',
-      'counter hint cap (3 eaten, 2 shown)': '652 e04ce2968d8a23d9',
-      'counter fail (lost)': '1046 8a62ac8fc1805fb2',
-      'counter calm': '757 26557165aaa47709',
-      'missed star': '60 45b3af697068788c',
-      swirl: '48 b1039f5c8a260601',
-      'ribbon·bead·bubble': '145 b95ed331d013ba1b',
+      'ink strip': '222 6912e19436922b5d',
+      'counter idle': '222 d60049cae7508172',
+      'counter 3/3 run': '2396 4135f7039fbb8a00',
+      'counter 3/3 run (image)': '686 a1c40adce013a5e4',
+      'counter 1/3 land (missed grey)': '769 3955e83067c3b9cb',
+      'counter hint cap (3 eaten, 2 shown)': '652 fa8947dcac99b371',
+      'counter fail (lost)': '1046 db853338a5f2d2e0',
+      'counter calm': '757 7c9f0640432b41b4',
+      'missed star': '60 e0b2225898e6f3f1',
+      swirl: '48 568567c337f6a12b',
+      'ribbon·bead·bubble': '145 4408f25534795daf',
     })
   })
 
