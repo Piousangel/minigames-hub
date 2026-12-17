@@ -2,9 +2,11 @@
  * 꽃담 정원 판 그림(SVG) — 시안 g3-3(mockup.html)의 아트를 JSX로 옮긴 것. 입력은 받지 않는다(FenceGarden이 감싼다).
  * 좌표: viewBox 0..B, 칸 한 변 C, 판 테두리(돌담) 두께 F. 판·수는 엔진 값만 받는다(시안 사본 하드코딩 없음).
  */
-import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
+import { forwardRef, useId, type CSSProperties, type ReactNode, type SVGProps } from 'react'
 import { edgeSegment, type Cell, type EdgeId, type HopPuzzle } from '@/lib/games/fencegarden/engine'
 import type { Side } from '@/lib/games/fencegarden/garden'
+import { waveDelay, waveEndMs, hopMotion } from './fenceFeel'
+import { Dust, FENCE_FX_CSS, FewestRibbon, Petals, Ring } from './GardenFx'
 
 export const N = 5
 export const C = 68
@@ -128,8 +130,8 @@ function Cells({ bad }: { bad: ReadonlySet<Cell> }) {
 
 export type FenceKind = 'fixed' | 'mine' | 'preview'
 
-/** 고정 울타리 = 돌담 조각 3개, 내가 친 것 = 덩굴 통나무(잎·꽃), 미리보기 = 노랑 통나무. */
-export function Fence({ e, kind }: { e: EdgeId; kind: FenceKind }) {
+/** 고정 울타리 = 돌담 조각 3개, 내가 친 것 = 덩굴 통나무(잎·꽃), 미리보기 = 노랑 통나무. grow = 방금 세움(카드 768: 말뚝이 떨어지고 통나무·덩굴이 자란다). */
+export function Fence({ e, kind, grow = false }: { e: EdgeId; kind: FenceKind; grow?: boolean }) {
   const s = edgeSegment(N, e)
   const X1 = px(s.x1)
   const Y1 = px(s.y1)
@@ -161,15 +163,19 @@ export function Fence({ e, kind }: { e: EdgeId; kind: FenceKind }) {
   }
   const preview = kind === 'preview'
   const col = preview ? '#ffc933' : '#b07a45'
+  const g = grow && !preview
+  const leaf = (i: number): CSSProperties | undefined => (g ? ({ '--d': `${120 + i * 25}ms` } as CSSProperties) : undefined)
   return (
-    <g data-fence={kind} data-edge={e}>
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={preview ? 14 : 11} strokeLinecap="round" />
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke={col} strokeWidth={preview ? 9 : 6.5} strokeLinecap="round" />
+    <g data-fence={kind} data-edge={e} className={g ? (h ? 'fgx-grow-h' : 'fgx-grow-v') : undefined}>
+      <g className={g ? 'fgx-log' : undefined}>
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={preview ? 14 : 11} strokeLinecap="round" />
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke={col} strokeWidth={preview ? 9 : 6.5} strokeLinecap="round" />
+      </g>
       {[
         [X1, Y1],
         [X2, Y2],
       ].map(([X, Y], i) => (
-        <circle key={i} cx={X} cy={Y} r={6} fill={col} stroke="#5b3a1e" strokeWidth={2} />
+        <circle key={i} className={g ? 'fgx-post' : undefined} cx={X} cy={Y} r={6} fill={col} stroke="#5b3a1e" strokeWidth={2} />
       ))}
       {!preview && (
         <>
@@ -179,9 +185,15 @@ export function Fence({ e, kind }: { e: EdgeId; kind: FenceKind }) {
             const y = Y1 + (Y2 - Y1) * t
             const a = h ? (i % 2 ? 30 : -30) : i % 2 ? 60 : 120
             const o = (i % 2 ? 1 : -1) * 5
-            return <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} />
+            return (
+              <g key={i} className={g ? 'fgx-leaf' : undefined} style={leaf(i)}>
+                <Leaf x={h ? x : x + o} y={h ? y + o : y} a={a} />
+              </g>
+            )
           })}
-          <Bloom x={(X1 + X2) / 2} y={(Y1 + Y2) / 2} r={4.2} />
+          <g className={g ? 'fgx-leaf' : undefined} style={leaf(4)}>
+            <Bloom x={(X1 + X2) / 2} y={(Y1 + Y2) / 2} r={4.2} />
+          </g>
         </>
       )}
     </g>
@@ -212,6 +224,23 @@ function sideLine(pos: Cell, side: Side): [number, number, number, number] {
 }
 
 export type Finger = { x: number; y: number; rings?: boolean; drag?: [number, number] }
+
+/**
+ * 연출(카드 768) — 화면만. 엔진 값(판·울타리·말랑 자리)은 view의 다른 칸이 그대로 정하고, 여기는 '어떻게 보여 줄지'만 고른다.
+ * 없으면 정지 그림(시범 그림·이전 동작). key가 바뀌면 같은 움직임을 다시 시작한다.
+ */
+export type BoardFx = {
+  /** 움직임 줄이기: 뛰기 궤적·흔들림·튀기·꽃잎·먼지 없이 결과 그림만 */
+  calm: boolean
+  /** 말랑이 뛰기: 출발 칸(도착 = pos) */
+  hop?: { from: Cell; key: number }
+  /** 방금 세운 울타리 */
+  grow?: { edge: EdgeId; key: number }
+  /** 막힌 변으로 끔 */
+  bump?: { side: Side; key: number }
+  /** 판 끝: 성공 = 말랑 영역 물결(칸 → 걸음 수)·꽃·점프·꽃잎(fewest면 금색 고리·리본), 실패 = 새는 길 흐름·모자란 변 깜빡·시무룩 */
+  finale?: { kind: 'win' | 'lose'; fewest: boolean; wave?: ReadonlyMap<Cell, number> }
+}
 
 /** 시범 그림용 손가락: 닿은 점 + 문턱 고리(12px 실선 = 탭, 24px 점선 = 끌기 시작), 끌기면 궤적 화살표. */
 function FingerMark({ x, y, rings, drag }: Finger) {
@@ -270,6 +299,7 @@ export type BoardView = {
   leaks?: readonly Cell[][]
   cut?: readonly EdgeId[]
   finger?: Finger
+  fx?: BoardFx
 }
 
 type SvgProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { view: BoardView; label: string }
@@ -281,8 +311,25 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
   const mineFences = [...fences].filter((e) => !fixed.has(e))
   const bad = new Set(view.bad ?? [])
   const face = view.face ?? 'wave'
+  const fx = view.fx
+  const calm = fx?.calm ?? true
+  const fin = fx?.finale
+  const wave = fin?.kind === 'win' ? fin.wave : undefined
+  const end = wave ? waveEndMs(wave) : 0
+  const hop = fx?.hop && !calm ? hopMotion(fx.hop.from, pos) : null
+  const hk = String((fx?.hop?.key ?? 0) % 2)
+  const bump = fx?.bump && !calm && !fin ? fx.bump : null
+  const moodCls = fin && !calm ? (fin.kind === 'win' ? 'fgx-cheer' : 'fgx-sulk') : bump ? 'fgx-bump' : undefined
+  const BUMP_DIR = [[0, -6], [6, 0], [0, 6], [-6, 0]] as const
+  const moodStyle = (fin && !calm
+    ? { '--at': `${fin.kind === 'win' ? end : 180}ms` }
+    : bump
+      ? { '--bx': `${BUMP_DIR[bump.side][0]}px`, '--by': `${BUMP_DIR[bump.side][1]}px` }
+      : undefined) as CSSProperties | undefined
+  const popAt = (c: Cell) => (wave && !calm && wave.has(c) ? ({ '--d': `${waveDelay(wave.get(c)!) + 40}ms` } as CSSProperties) : undefined)
   return (
-    <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} {...rest}>
+    <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} overflow="visible" {...rest}>
+      <style>{FENCE_FX_CSS}</style>
       <defs>
         <pattern id={`mine-${uid}`} width={10} height={10} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={10} height={10} fill="#ffe58a" fillOpacity={0.35} />
@@ -295,6 +342,8 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
         <rect
           key={`m${c}`}
           data-mine={c}
+          className={wave && !calm && wave.has(c) ? 'fgx-wave' : undefined}
+          style={wave && !calm && wave.has(c) ? ({ '--d': `${waveDelay(wave.get(c)!)}ms` } as CSSProperties) : undefined}
           x={F + (c % N) * C + 3}
           y={F + Math.floor(c / N) * C + 3}
           width={C - 6}
@@ -334,12 +383,37 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
           strokeLinejoin="round"
         />
       ))}
+      {fin?.kind === 'lose' &&
+        (view.leaks ?? []).map((path, i) => (
+          <polyline
+            key={`lf${i}`}
+            data-fx="leak-flow"
+            className={calm ? undefined : 'fgx-leak'}
+            style={calm ? undefined : ({ '--d': '180ms' } as CSSProperties)}
+            points={path.map((c) => `${cellCx(c)},${cellCy(c)}`).join(' ')}
+            fill="none"
+            stroke="#e8392b"
+            strokeWidth={7}
+            strokeDasharray="0 18"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        ))}
       {p.fixed.map((e) => (
         <Fence key={`f${e}`} e={e} kind="fixed" />
       ))}
       {mineFences.map((e) => (
-        <Fence key={`p${e}`} e={e} kind="mine" />
+        <Fence key={`p${e}`} e={e} kind="mine" grow={!calm && fx?.grow?.edge === e} />
       ))}
+      {fx?.grow && !calm && fences.has(fx.grow.edge) && (() => {
+        const s = edgeSegment(N, fx.grow.edge)
+        return <Dust key={`dust${fx.grow.key}`} seg={{ x1: px(s.x1), y1: px(s.y1), x2: px(s.x2), y2: px(s.y2) }} />
+      })()}
+      {bump && (() => {
+        const [x1, y1, x2, y2] = sideLine(pos, bump.side)
+        return <line key={`bf${bump.key}`} data-fx="bump" className="fgx-flash" data-k={String(bump.key % 2)} x1={px(x1)} y1={px(y1)} x2={px(x2)} y2={px(y2)} stroke="#ff5a4a" strokeWidth={8} strokeLinecap="round" pointerEvents="none" />
+      })()}
       {(view.open ?? []).map((side) => {
         const [x1, y1, x2, y2] = sideLine(pos, side)
         return view.preview === side ? null : (
@@ -357,24 +431,36 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
       })()}
       {(view.cut ?? []).map((e) => {
         const s = edgeSegment(N, e)
-        return <line key={`cut${e}`} data-cut={e} x1={px(s.x1)} y1={px(s.y1)} x2={px(s.x2)} y2={px(s.y2)} stroke="#ff5a4a" strokeWidth={6} strokeDasharray="8 6" strokeLinecap="round" />
+        return <line key={`cut${e}`} data-cut={e} className={fin?.kind === 'lose' && !calm ? 'fgx-blink' : undefined} style={fin?.kind === 'lose' && !calm ? ({ '--d': '260ms' } as CSSProperties) : undefined} x1={px(s.x1)} y1={px(s.y1)} x2={px(s.x2)} y2={px(s.y2)} stroke="#ff5a4a" strokeWidth={6} strokeDasharray="8 6" strokeLinecap="round" />
       })}
       {p.flowers
         .filter((f) => f !== pos)
         .map((f) => (
-          <image key={`fl${f}`} data-flower={f} href={`${ART}plop-flower.webp`} x={cellCx(f) - 24} y={cellCy(f) - 26} width={48} height={52} />
+          <image key={`fl${f}`} data-flower={f} className={popAt(f) ? 'fgx-pop' : undefined} style={popAt(f)} href={`${ART}plop-flower.webp`} x={cellCx(f) - 24} y={cellCy(f) - 26} width={48} height={52} />
         ))}
       {p.weeds.map((w) => (
         <image key={`w${w}`} data-weed={w} href={`${ART}bramble.webp`} x={cellCx(w) - 26} y={cellCy(w) - 26} width={52} height={52} />
       ))}
       <g data-mallang={pos}>
-        <ellipse cx={cellCx(pos)} cy={cellCy(pos) + 25} rx={20} ry={5} fill="#3a241033" />
-        <image href={`${ART}mallang-${face}.webp`} x={cellCx(pos) - 27} y={cellCy(pos) - 30} width={54} height={58} />
+        <g
+          className={hop ? 'fgx-move' : undefined}
+          data-k={hk}
+          style={hop ? ({ '--hx': `${hop.dx}px`, '--hy': `${hop.dy}px`, '--fly': `${hop.flightMs}ms` } as CSSProperties) : undefined}
+        >
+          <ellipse className={hop ? 'fgx-shadow' : undefined} data-k={hk} cx={cellCx(pos)} cy={cellCy(pos) + 25} rx={20} ry={5} fill="#3a241033" />
+          <g className={hop ? 'fgx-lift' : undefined} data-k={hk} style={hop ? ({ '--lift': `${-hop.lift}px` } as CSSProperties) : undefined}>
+            <g className={hop ? 'fgx-squash' : undefined} data-k={hk}>
+              <g className={moodCls} data-k={bump ? String(bump.key % 2) : undefined} style={moodStyle} data-mood={moodCls ? moodCls.slice(4) : undefined}>
+                <image href={`${ART}mallang-${face}.webp`} x={cellCx(pos) - 27} y={cellCy(pos) - 30} width={54} height={58} />
+              </g>
+            </g>
+          </g>
+        </g>
       </g>
       {p.flowers
         .filter((f) => f === pos)
         .map((f) => (
-          <g key={`badge${f}`} data-flower={f}>
+          <g key={`badge${f}`} data-flower={f} className={popAt(f) ? 'fgx-pop' : undefined} style={popAt(f)}>
             <circle cx={cellCx(f) + 20} cy={cellCy(f) - 20} r={14} fill="#fff3dc" stroke="#5b3a1e" strokeWidth={2} />
             <image href={`${ART}plop-flower.webp`} x={cellCx(f) + 8} y={cellCy(f) - 33} width={24} height={26} />
           </g>
@@ -385,6 +471,9 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
         return <circle key={`h${side}`} data-dot={side} cx={x} cy={y} r={on ? 9 : 7} fill={on ? '#ffc933' : '#fff3dc'} stroke="#5b3a1e" strokeWidth={2.2} />
       })}
       {view.finger && <FingerMark {...view.finger} />}
+      {fin?.kind === 'win' && !calm && <Ring x={cellCx(pos)} y={cellCy(pos)} at={end - 60} gold={fin.fewest} />}
+      {fin?.kind === 'win' && !calm && <Petals seed={pos * 31 + p.flowers.length} size={B} at={end} />}
+      {fin?.kind === 'win' && fin.fewest && <FewestRibbon cx={B / 2} at={end + 220} calm={calm} />}
     </svg>
   )
 })

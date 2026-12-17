@@ -235,6 +235,49 @@ test.describe('fence-garden 공개 페이지', () => {
   }
 })
 
+// 카드 768 D3·D4·D5: 결과 시트는 판 끝 연출 뒤(마지막 울타리 직후엔 없다), md 이상 판 ≥ 420px·첫 화면 안·끝나는 순간 판 이동 0(전: 336px, 끝날 때 두 칸으로 바뀌며 뜀),
+// 폰은 첫 화면과 끝 화면 모두 판 전체가 보인다(끝 화면: 판 아래끝 ≤ 시트 위끝, 판 위는 사이트 머리 아래).
+test.describe('fence-garden 카드 768 판 크기·결과 지연', () => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`${vp.width}×${vp.height}: 판 크기·첫 화면 안, 1번 판 3수 → 연출 중 시트 0 → 결과, 끝 화면에서 판 전체가 보임`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden')
+      await page.getByRole('button', { name: 'Skip' }).evaluate((b: HTMLButtonElement) => b.click())
+      const board = page.getByRole('img', { name: BOARD })
+      await expect(board).toBeVisible()
+      const first = (await board.boundingBox())!
+      expect(first.y).toBeGreaterThanOrEqual(0)
+      expect(first.y + first.height).toBeLessThanOrEqual(vp.height)
+      if (vp.width >= 768) expect(first.width).toBeGreaterThanOrEqual(420)
+      for (const m of ONE_LINE) await turn(page, BOARD, m)
+      const sheet = page.getByRole('dialog', { name: 'Result' })
+      await expect(sheet).toHaveCount(0) // 마지막 울타리 직후: 물결·꽃·점프를 보는 중
+      await expect(page.getByTestId('fg-status')).toHaveAttribute('data-result', 'fewest')
+      await expect(sheet).toBeVisible()
+      await page.waitForTimeout(700) // 시트 올라오기·판 올리기(부드러운 스크롤)가 끝나게
+      const end = (await board.boundingBox())!
+      const s = (await sheet.boundingBox())!
+      if (vp.width >= 768) {
+        expect(end).toEqual(first) // 끝나는 순간 판 이동 0
+        expect(s.x).toBeGreaterThanOrEqual(end.x + end.width) // 결과 카드는 판 오른쪽(판을 안 덮음)
+        expect(s.y + s.height).toBeLessThanOrEqual(vp.height)
+      } else {
+        expect(end.y).toBeGreaterThanOrEqual(56) // 사이트 머리(56px) 아래
+        expect(end.y + end.height).toBeLessThanOrEqual(s.y) // 시트가 판 아랫줄을 덮지 않음
+      }
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
+      expect(errors).toEqual([])
+    })
+  }
+})
+
 // 오늘의 정원(#322): 돌아온 사람(1번 판 깸) 기준 — Daily 버튼·판·Restart 첫 화면 안, 가로 넘침 0, 최소 해 → 결과·연속 1, 새로고침 뒤 완료 표시.
 // 시계를 2026-12-10 12:00 UTC(출시일 = DAILY_EPOCH, 목요일)로 고정 = Daily #1 = 풀 슬롯 3(ANCHOR 12-07 월 + 3). 최소 해는 solveHop으로.
 test.describe('fence-garden 오늘의 정원', () => {
