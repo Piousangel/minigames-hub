@@ -4,7 +4,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   type Card,
   type State,
-  type Suit,
   SUITS,
   autoToFoundation,
   canAutoFinish,
@@ -35,17 +34,22 @@ import {
   moveSounds,
   planMotion,
 } from './solitaireFeel'
-import { CARD_BACK_STYLE, type PendingMotion, captureMotion, runMotion, shakeSelected, stopMotion, winHop } from './solitaireMotion'
-
-// -- card presentation -------------------------------------------------------
-
-const SUIT_SYMBOL: Record<Suit, string> = { S: '♠', H: '♥', D: '♦', C: '♣' }
-const RANK_LABEL = (r: number): string =>
-  r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r)
-
-function isRedSuit(s: Suit): boolean {
-  return s === 'H' || s === 'D'
-}
+import { type PendingMotion, captureMotion, runMotion, shakeSelected, stopMotion, winHop } from './solitaireMotion'
+import {
+  CARD_H,
+  CARD_W,
+  CardBack,
+  CardFace,
+  PICKED_RING,
+  RANK_LABEL,
+  SLOT_STYLE,
+  SOL_VARS,
+  SUIT_SYMBOL,
+  SuitIcon,
+  TABLE_STYLE,
+  pileOffset,
+  upGap,
+} from './solitaireArt'
 
 /** Random-free seed for a "New deal": OK in the COMPONENT (never in the engine). */
 function freshSeed(): number {
@@ -60,34 +64,6 @@ function fmtTime(sec: number): string {
 
 // Selection: a source waiting for a destination click.
 type Sel = { kind: 'waste' } | { kind: 'tableau'; col: number; index: number } | null
-
-// Card face — light face so suit colours read; red suits red, black suits ink.
-function CardFace({ card, dim }: { card: Card; dim?: boolean }) {
-  const red = isRedSuit(card.suit)
-  return (
-    <div
-      className="flex h-full w-full flex-col justify-between rounded-[0.35rem] border px-1 py-0.5 leading-none"
-      style={{
-        background: dim ? '#c7c9d6' : '#f4f5fb',
-        borderColor: 'rgba(0,0,0,0.25)',
-        color: red ? '#d81f3a' : '#1b2130',
-        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.5)',
-      }}
-    >
-      <span className="text-[0.7rem] font-extrabold sm:text-sm">
-        {RANK_LABEL(card.rank)}
-        <span className="ml-[1px]">{SUIT_SYMBOL[card.suit]}</span>
-      </span>
-      <span className="self-end text-[0.7rem] sm:text-base" aria-hidden="true">
-        {SUIT_SYMBOL[card.suit]}
-      </span>
-    </div>
-  )
-}
-
-function CardBack() {
-  return <div className="h-full w-full rounded-[0.35rem] border" style={CARD_BACK_STYLE} />
-}
 
 /**
  * 버림 더미·기초의 맨 위 몇 장(기본 두 장)을 같은 자리에 겹쳐 그린다(보이는 건 맨 위 한 장 — 예전과 같다). 카드 776: 맨 위가
@@ -105,10 +81,6 @@ function TopCards({ pile, depth = 2 }: { pile: readonly Card[]; depth?: number }
     </>
   )
 }
-
-// A fixed card footprint. Tuned to fit 7 columns on small screens.
-const CARD_W = 'w-[2.6rem] sm:w-[3.4rem]'
-const CARD_H = 'h-[3.6rem] sm:h-[4.7rem]'
 
 export function GameSolitaire({ storageKey }: { storageKey: string }) {
   // SSR safety: build the deal on the client only (never Date/random in render).
@@ -585,24 +557,25 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         onClickCapture={swallowWhileBusy}
         onDoubleClickCapture={swallowWhileBusy}
         onPointerDown={() => warm()}
-        className="relative rounded-xl bg-surface p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-3"
+        // 카드 776 2차: 카드 크기·겹침 간격은 판의 CSS 변수(SOL_VARS) — 날아가는 복제본(연출 칸)도 같은 값을 물려받는다.
+        className={`relative rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${SOL_VARS}`}
         data-testid="solitaire-board"
       >
-        {/* Top row: stock + waste (left), foundations (right) */}
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <div className="flex gap-1.5 sm:gap-2">
+        {/* 이끼 탁자(정원 토큰). 윗줄과 줄 칸이 같은 7칸에 선다: 스톡·버림·빈칸·기초 넷 = 줄 일곱. */}
+        <div data-sol-table="" className="rounded-xl p-2 sm:p-3" style={TABLE_STYLE}>
+          <div className="mb-2 flex items-start justify-between sm:mb-3">
             {/* Stock */}
             <button
               type="button"
               onClick={onStock}
               aria-label={view.stock.length > 0 ? `Stock, ${view.stock.length} cards` : 'Recycle waste'}
               data-testid="stock"
-              className={`${CARD_W} ${CARD_H} btn-press rounded-md`}
+              className={`${CARD_W} ${CARD_H} btn-press rounded-[var(--sol-r)]`}
             >
               {view.stock.length > 0 ? (
                 <CardBack />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-[0.35rem] border border-dashed border-border text-lg text-fg-muted">
+                <div className="flex h-full w-full items-center justify-center text-xl font-bold" style={SLOT_STYLE}>
                   ↻
                 </div>
               )}
@@ -620,23 +593,18 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
               }
               data-testid="waste"
               data-selected={wasteSelected}
-              className={`${CARD_W} ${CARD_H} relative touch-manipulation rounded-md`}
+              className={`${CARD_W} ${CARD_H} relative touch-manipulation rounded-[var(--sol-r)]`}
               style={{
                 transform: wasteSelected && !reduced ? 'translateY(-4px)' : undefined,
-                boxShadow: wasteSelected ? '0 0 0 2px var(--neon-amber)' : undefined,
+                boxShadow: wasteSelected ? PICKED_RING : undefined,
                 transition: trans,
               }}
             >
-              {view.waste.length > 0 ? (
-                <TopCards pile={view.waste} />
-              ) : (
-                <div className="h-full w-full rounded-[0.35rem] border border-dashed border-border" />
-              )}
+              {view.waste.length > 0 ? <TopCards pile={view.waste} /> : <div className="h-full w-full" style={SLOT_STYLE} />}
             </button>
-          </div>
+            <div className={CARD_W} aria-hidden="true" />
 
-          {/* Foundations */}
-          <div className="flex gap-1.5 sm:gap-2">
+            {/* Foundations */}
             {SUITS.map((suit, fi) => {
               const pile = view.foundations[fi]
               const topCard = pile[pile.length - 1]
@@ -648,86 +616,86 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   aria-label={`${SUIT_SYMBOL[suit]} foundation${topCard ? `, top ${RANK_LABEL(topCard.rank)}` : ', empty'}`}
                   data-testid="foundation"
                   data-suit={suit}
-                  className={`${CARD_W} ${CARD_H} relative rounded-md`}
+                  className={`${CARD_W} ${CARD_H} relative rounded-[var(--sol-r)]`}
                 >
                   {topCard ? (
                     <TopCards pile={pile} depth={cascade ? PILE_DEPTH : 2} />
                   ) : (
-                    <div
-                      className="flex h-full w-full items-center justify-center rounded-[0.35rem] border border-dashed text-lg"
-                      style={{
-                        borderColor: 'var(--neon-purple)',
-                        color: isRedSuit(suit) ? '#d81f3a' : 'var(--neon-cyan)',
-                      }}
-                    >
-                      {SUIT_SYMBOL[suit]}
+                    <div className="flex h-full w-full items-center justify-center" style={SLOT_STYLE}>
+                      <SuitIcon suit={suit} className="h-[46%] w-[60%] opacity-80" />
                     </div>
                   )}
                 </button>
               )
             })}
           </div>
-        </div>
 
-        {/* Tableau — isolate: 줄 안 카드의 z(장 순서)가 판 밖으로 새지 않게(결과 창·날아가는 카드 아래에 머문다, 카드 776) */}
-        <div data-tableau-row className="isolate flex justify-between gap-1 sm:gap-2" style={{ minHeight: holdH ?? undefined }}>
-          {view.tableau.map((column, col) => {
-            let offset = 0
-            const positions = column.map((c) => {
-              const y = offset
-              offset += c.faceUp ? 20 : 11
-              return y
-            })
-            const height = (positions[positions.length - 1] ?? 0) + 76
-            return (
-              <div
-                key={col}
-                data-testid="tableau-col"
-                data-col={col}
-                className={`relative ${CARD_W}`}
-                style={{ minHeight: column.length === 0 ? undefined : height }}
-              >
-                {column.length === 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => onEmptyColumn(col)}
-                    aria-label={`Empty column ${col + 1}`}
-                    className={`${CARD_H} w-full rounded-[0.35rem] border border-dashed border-border`}
-                  />
-                ) : (
-                  column.map((card, index) => {
-                    const selectedRun = isSelectedTableau(col, index)
-                    return (
-                      <button
-                        key={cardId(card)}
-                        type="button"
-                        onClick={() => onTableauCard(col, index)}
-                        onDoubleClick={() => onTableauCardDouble(col, index)}
-                        aria-label={
-                          card.faceUp
-                            ? `${RANK_LABEL(card.rank)} of ${card.suit}`
-                            : 'Face-down card'
-                        }
-                        data-testid="tableau-card"
-                        data-card={card.faceUp ? cardId(card) : undefined}
-                        data-selected={selectedRun}
-                        className={`absolute left-0 ${CARD_W} ${CARD_H} touch-manipulation`}
-                        style={{
-                          top: positions[index],
-                          zIndex: index,
-                          transform: selectedRun && !reduced ? 'translateY(-4px)' : undefined,
-                          boxShadow: selectedRun ? '0 0 0 2px var(--neon-amber)' : undefined,
-                          transition: trans,
-                        }}
-                      >
-                        {card.faceUp ? <CardFace card={card} dim={selectedRun} /> : <CardBack />}
-                      </button>
-                    )
-                  })
-                )}
-              </div>
-            )
-          })}
+          {/* Tableau — isolate: 줄 안 카드의 z(장 순서)가 판 밖으로 새지 않게(결과 창·날아가는 카드 아래에 머문다, 카드 776).
+              겹침 간격은 앞면 --sol-up·뒷면 --sol-down(모서리 순위 한 줄이 다 보이는 높이). */}
+          <div data-tableau-row className="isolate flex min-h-[var(--sol-row-min)] justify-between" style={{ minHeight: holdH ?? undefined }}>
+            {view.tableau.map((column, col) => {
+              const downs = column.filter((c) => !c.faceUp).length
+              const gap = upGap(Math.max(0, column.length - 1 - downs), downs)
+              let up = 0
+              let down = 0
+              const positions = column.map((c) => {
+                const y = pileOffset(up, down, gap)
+                if (c.faceUp) up++
+                else down++
+                return y
+              })
+              const height = `calc(${positions[positions.length - 1] ?? '0px'} + var(--sol-h) + 4px)`
+              return (
+                <div
+                  key={col}
+                  data-testid="tableau-col"
+                  data-col={col}
+                  className={`relative ${CARD_W}`}
+                  style={{ minHeight: column.length === 0 ? undefined : height }}
+                >
+                  {column.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => onEmptyColumn(col)}
+                      aria-label={`Empty column ${col + 1}`}
+                      className={`${CARD_H} w-full`}
+                      style={SLOT_STYLE}
+                    />
+                  ) : (
+                    column.map((card, index) => {
+                      const selectedRun = isSelectedTableau(col, index)
+                      return (
+                        <button
+                          key={cardId(card)}
+                          type="button"
+                          onClick={() => onTableauCard(col, index)}
+                          onDoubleClick={() => onTableauCardDouble(col, index)}
+                          aria-label={
+                            card.faceUp
+                              ? `${RANK_LABEL(card.rank)} of ${card.suit}`
+                              : 'Face-down card'
+                          }
+                          data-testid="tableau-card"
+                          data-card={card.faceUp ? cardId(card) : undefined}
+                          data-selected={selectedRun}
+                          className={`absolute left-0 ${CARD_W} ${CARD_H} touch-manipulation rounded-[var(--sol-r)]`}
+                          style={{
+                            top: positions[index],
+                            zIndex: index,
+                            transform: selectedRun && !reduced ? 'translateY(-4px)' : undefined,
+                            boxShadow: selectedRun ? PICKED_RING : undefined,
+                            transition: trans,
+                          }}
+                        >
+                          {card.faceUp ? <CardFace card={card} dim={selectedRun} /> : <CardBack />}
+                        </button>
+                      )
+                    })
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         {/* Controls */}
@@ -750,17 +718,22 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           variant={won ? 'win' : 'lose'}
           title={won ? 'You win!' : 'Round ended'}
           testId="game-over"
+          // 카드 776 2차: 정원 크림 상자(cozy)·작은 간격(compact). keepSeat — 결과 창이 판을 늘리지 않는다(예전 390에서 270→470px로
+          // 늘어 아래 안내·다음 게임이 밀렸다). 줄 칸 최소 높이(--sol-row-min)로 다 비운 판에도 상자가 판 안에 든다.
+          tone="cozy"
+          compact
+          keepSeat
         >
-          <div className="flex flex-col items-center gap-1 text-sm">
+          <div className="flex flex-col items-center gap-1 text-sm text-garden-ink-soft">
             <p>
-              Score <span className="font-bold text-accent">{score}</span>
+              Score <span className="font-bold text-garden-ink">{score}</span>
             </p>
             <p>
-              Moves <span className="font-bold text-accent">{state.moves}</span> · Time{' '}
-              <span className="font-bold text-accent">{fmtTime(elapsed)}</span>
+              Moves <span className="font-bold text-garden-ink">{state.moves}</span> · Time{' '}
+              <span className="font-bold text-garden-ink">{fmtTime(elapsed)}</span>
             </p>
             <p>
-              Best <span className="font-bold text-accent">{Math.max(best, score)}</span>
+              Best <span className="font-bold text-garden-ink">{Math.max(best, score)}</span>
             </p>
           </div>
           <GameButton onClick={newDeal}>New deal</GameButton>

@@ -18,13 +18,9 @@ import {
   drawKeyframes,
   slideKeyframes,
 } from './solitaireFeel'
+// 카드 뒷면 그림(카드 776 2차) — 화면의 CardBack과 접히는 뒷면 복제가 같이 쓴다
+import { CARD_BACK_STYLE } from './solitaireArt'
 
-/** 카드 뒷면 색 — 화면의 CardBack과 접히는 뒷면 복제가 같이 쓴다 */
-export const CARD_BACK_STYLE = {
-  borderColor: 'var(--neon-cyan)',
-  background: 'repeating-linear-gradient(45deg, rgba(34,211,238,0.28) 0 6px, rgba(139,92,246,0.28) 6px 12px)',
-  boxShadow: 'inset 0 0 8px rgba(34,211,238,0.35)',
-} as const
 
 interface Box {
   left: number
@@ -85,7 +81,7 @@ function backGhost(at: Box): HTMLElement {
   const d = document.createElement('div')
   d.setAttribute('data-fly-back', '')
   place(d, at)
-  Object.assign(d.style, { borderWidth: '1px', borderStyle: 'solid', borderRadius: '0.35rem', ...CARD_BACK_STYLE })
+  Object.assign(d.style, { borderWidth: '1px', borderStyle: 'solid', ...CARD_BACK_STYLE })
   return d
 }
 
