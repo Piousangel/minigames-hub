@@ -77,6 +77,9 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
   const stateRef = useRef<GameState | null>(null)
   const bestRef = useRef(0)
   const busyRef = useRef(false)
+  // Bumped by every New Game. A tilt still animating when it changes belongs to the old round and
+  // must not commit onto the new board (#720).
+  const roundRef = useRef(0)
   const comboSeq = useRef(0)
   const dragRef = useRef<{ x: number; y: number } | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -96,6 +99,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
   )
 
   const restart = useCallback(() => {
+    roundRef.current += 1
     busyRef.current = false
     setTiltDir(0)
     setPopCells(new Set())
@@ -131,6 +135,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
       const s = stateRef.current
       if (!s || s.over || busyRef.current) return
       busyRef.current = true
+      const round = roundRef.current
       const prevBest = bestRef.current
 
       const sheared = shear(s, dir)
@@ -154,6 +159,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
         commit(sheared)
         if (firstWave) setPopCells(new Set(firstWave.matches.map(cellKey)))
         await sleep(SHEAR_MS)
+        if (roundRef.current !== round) return // New Game mid-animation: restart() already reset the board
         setTiltDir(0)
         setPopCells(new Set())
       }
@@ -179,18 +185,21 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
 
       if (!reducedRef.current && lastWave) {
         await sleep(SPAWN_MS)
-        setSpawnCells(new Set())
       }
+      // New Game during the spawn animation: this round's result was already on screen, so its best and
+      // play count are still saved, but the new round's board, overlay and busy flag are left alone.
+      const sameRound = roundRef.current === round
+      if (sameRound && !reducedRef.current && lastWave) setSpawnCells(new Set())
 
       if (resolved.over) {
         const beat = resolved.score > prevBest
-        setNewBest(beat)
+        if (sameRound) setNewBest(beat)
         if (beat) registerBest(resolved.score)
-        play('lose')
+        if (sameRound) play('lose')
         recordFinish(storageKey.replace(/^best:/, ''))
       }
 
-      busyRef.current = false
+      if (sameRound) busyRef.current = false
     },
     [commit, play, reducedRef, registerBest, sleep, storageKey],
   )
@@ -204,6 +213,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
       if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return
       if (isControlTarget(e.target)) return
       if (e.target instanceof Node && boardRef.current?.contains(e.target)) e.preventDefault()
+      if (e.repeat) return // a held key tilts once, not once per OS auto-repeat (#720)
       void onTilt(dir)
     }
     window.addEventListener('keydown', onKey)
