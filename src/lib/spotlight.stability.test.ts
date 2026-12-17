@@ -21,15 +21,20 @@ const { nextDayUTC } = await import('./dailyStreak')
 /** 2026-12-02 main(#313 머지 뒤 후보 33개)이 보여 주던 선정 — 11-15부터 47일. 어제 예고·오늘·내일이 여기에 든다.
  * #388: Sprout Sums(dailySince 2026-12-05)가 실제 후보로 들어와 12-05부터의 선정만 바뀌었다(11-15~12-04 20일은 그대로 — 규칙대로).
  * #333: 꽃담 정원(dailySince 2026-12-16, 허브 회의 5회차)이 들어와 12-16부터의 선정만 바뀌었다(11-15~12-15 31일은 그대로).
- * #704: Falling Blocks(dailySince 2026-12-19)가 들어와 12-19부터의 선정만 바뀌었다(11-15~12-18 34일은 그대로 — 아래 BEFORE_TETRIS 검사). */
+ * #704: Falling Blocks(dailySince 2026-12-19)가 들어와 12-19부터의 선정만 바뀌었다(11-15~12-18 34일은 그대로 — 아래 BEFORE_TETRIS 검사).
+ * #712: Seed Plots(dailySince 2026-12-28 = 12-26 공개 머지 + 2)가 들어와 12-28부터의 선정만 바뀌었다(11-15~12-27 43일은 그대로 — 아래 BEFORE_SEED_PLOTS 검사). */
 const MAIN_PICKS =
-  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata flapjack hunch quadle loopgrid unblock flapjack ricochet acorn-hop strata hunch bankshot tetris equate'.split(
+  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata flapjack hunch quadle loopgrid unblock flapjack ricochet acorn-hop strata word-guess quadle fence-garden sonar'.split(
     ' ',
   )
 
 /** #704 오답 검사: Falling Blocks(dailySince 2026-12-19)를 넣기 전 main의 11-15~12-18 34일 — 편입일 전이라 한 글자도 안 바뀌어야 한다. */
 const BEFORE_TETRIS_THROUGH_1218 =
   'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata'.split(' ')
+
+/** #712 오답 검사: Seed Plots(dailySince 2026-12-28)를 넣기 전 main의 11-15~12-27 43일 — 편입일 전이라 한 글자도 안 바뀌어야 한다. */
+const BEFORE_SEED_PLOTS_THROUGH_1227 =
+  'interlock strata turntile sonar slime-slide clusters quadle handful hogline acorn-hop word-guess deepdive bearing unblock stackpot grasp prismbox decant handful deepdive snake quarry acorn-hop gravwell plop-landing prismbox ricochet handful slime-slide overfold hogline quarry recoil strata flapjack hunch quadle loopgrid unblock flapjack ricochet acorn-hop strata'.split(' ')
 
 function datesFrom(start: string, count: number): string[] {
   const dates: string[] = []
@@ -51,6 +56,12 @@ describe('스포트라이트 안정성 (#314)', () => {
     const dates = datesFrom('2026-11-15', BEFORE_TETRIS_THROUGH_1218.length)
     expect(dates.at(-1)).toBe('2026-12-18')
     expect(dates.map((date) => spotlightFor(date))).toEqual(BEFORE_TETRIS_THROUGH_1218)
+  })
+
+  it('#712: Seed Plots 편입(12-28) 전 43일(11-15~12-27) 선정이 편입 전 main과 같다', () => {
+    const dates = datesFrom('2026-11-15', BEFORE_SEED_PLOTS_THROUGH_1227.length)
+    expect(dates.at(-1)).toBe('2026-12-27')
+    expect(dates.map((date) => spotlightFor(date))).toEqual(BEFORE_SEED_PLOTS_THROUGH_1227)
   })
 
   it('편입 날짜부터는 새 후보도 뽑힌다(언젠가 나온다)', () => {

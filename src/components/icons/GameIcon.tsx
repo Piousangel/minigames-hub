@@ -1114,6 +1114,20 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
 
+  // seed-plots — 3×3 화단 격자: 가운데 정원석, 윗줄 세 칸이 꽃(한 줄 수확), 아래 왼쪽 모종 한 칸
+  'seed-plots': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2.5" />
+      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" strokeOpacity={0.45} />
+      <circle cx="6" cy="6" r="1.7" {...soft} />
+      <circle cx="12" cy="6" r="1.7" {...soft} />
+      <circle cx="18" cy="6" r="1.7" {...soft} />
+      <circle cx="12" cy="6" r="0.6" {...solid} />
+      <path d="M9.8 13.4c-.3-1.3.6-2.6 2-2.9 1.3-.3 2.6.3 2.8 1.6.2 1.3-.5 2-2 2.2-1.3.2-2.5 0-2.8-.9z" {...softer} />
+      <rect x="4.2" y="16.2" width="3.6" height="3.6" rx="1.2" {...soft} />
+    </>
+  ),
+
   // slime-slide — 비스듬한 선 위의 젤리와 꽃
   'slime-slide': (
     <>

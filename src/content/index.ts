@@ -24,6 +24,7 @@ import { guide as guideTetris } from './guides/tetris'
 import { guide as guideFenceGarden } from './guides/fence-garden'
 import { guide as guideSproutSums } from './guides/sprout-sums'
 import { guide as guideSunflowerDrop } from './guides/sunflower-drop'
+import { guide as guideSeedPlots } from './guides/seed-plots'
 import { guide as guideSlimeSlide } from './guides/slime-slide'
 import { guide as guideReversi } from './guides/reversi'
 import { guide as guideSnake } from './guides/snake'
@@ -52,6 +53,7 @@ export const GUIDES: GameGuide[] = [
   guideFenceGarden,
   guideSproutSums,
   guideSunflowerDrop, // #655 Sunflower Drop 공략(12-14 공개)
+  guideSeedPlots, // #712 Seed Plots 공략(12-26 공개)
   // #494(D-1208-02 R3): 트래픽 상위 20 중 공략 없는 게임, 수치는 측정 스냅숏에서만
   guideSlimeSlide,
   guideReversi,

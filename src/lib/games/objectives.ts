@@ -103,4 +103,5 @@ export const OBJECTIVES: Record<string, string> = {
   bankshot: 'Bank the ball off cushion walls to reach the target.',
   'morse-relay': 'Hold to key dots and dashes, release for the right gaps.',
   'sunflower-drop': 'Bump the tower so the sunflower lands in the glowing pot.',
+  'seed-plots': 'Plant 24 seedlings on a 7×7 bed; full lines harvest, one color scores ×3.',
 }

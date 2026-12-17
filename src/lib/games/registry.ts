@@ -131,6 +131,7 @@ export type GamePage = GamePageBase &
     | { game: 'garden-turf' }
     | { game: 'sprout-sums' }
     | { game: 'sunflower-drop' }
+    | { game: 'seed-plots' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3382,6 +3383,35 @@ export const gamePages: GamePage[] = [
       { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result, but hitting the tower is not enough on its own. In the second garden, Two Tiles Over, 48 of the 2,093 possible jumps hit the tower; 43 of those would win if the flower could land in any column, but only 13 put it in the glowing pot. That is why your last paths stay on the board when you try again: they show exactly what to change. Our Sunflower Drop guide gives the same counts for all five gardens.' },
       { q: 'How many gardens are there?', a: 'Five, from a one-tile nudge to a heavy clay wall. You can pick any of them from the numbered buttons under the board.' },
       { q: 'Is anything saved?', a: 'No. Sunflower Drop keeps no record in your browser and needs no account. Each visit starts fresh at garden 1.' },
+    ],
+  },
+  {
+    slug: 'seed-plots',
+    game: 'seed-plots',
+    title: 'Seed Plots — Free Daily Puzzle: Plant Seedlings, Harvest Rows',
+    h1: 'Seed Plots',
+    metaDescription:
+      'Play Seed Plots free online: plant 24 flower seedlings on a 7×7 garden bed with 5 stones, harvest every row and column you fill, and score ×3 when a line is all one color. One new bed a day, the same for everyone.',
+    shortDescription: 'Plant seedlings on a 7×7 stone garden bed — full rows and columns are harvested, and a line of one color scores ×3.',
+    howToPlay: [
+      'Seed Plots is a 7×7 garden bed seen from above. Five stones sit in it, never two in the same row or column, and you plant 24 flower seedlings one at a time. Each seedling is a small shape of one to four squares in one of three flower colors: lavender, apricot or sunflower.',
+      'You see the seedling in your hand and the next one, up to the last seedling. Tap the seedling to turn it a quarter turn clockwise, then drag it onto the bed, or tap a square to preview it there and tap again to plant. It can go on any open soil square. Nothing falls, there is no timer, and a planted seedling stays where it is. With a keyboard, the arrow keys move it, R turns it and Enter plants it.',
+      'When a row or column is full, it is harvested: its seedlings bloom and the soil opens again. Stones count as filled squares and stay in place, so a row with a stone fills up with six squares of seedlings. A harvested line is worth 7 points, or 21 if every seedling in it is the same color, and lines finished by the same seedling multiply: two lines at once score their total ×2, three lines ×3.',
+      'The bed ends when all 24 seedlings are planted or when the seedling in your hand fits nowhere, in any turn. Your points stay either way. Today’s bed is the same for everyone each UTC day. Practice deals a random bed with its own progress, and when that bed ends, the result sheet offers a new one.',
+    ],
+    strategy: [
+      'Take the free harvest first. The first three seedlings of every bed are straight pieces of one color that exactly fill the open squares of one row or column, so your first 21 points come from planting them in that line.',
+      'Keep each row or column to one color when you can. A one-color line is worth three times a mixed one, and the next seedling is shown, so you can see whether the color you need is coming.',
+      'Finish two lines with one seedling. A seedling that completes a row and a column together doubles their total, and two one-color lines harvested together are worth 84 points.',
+      'Leave room for awkward shapes. Scattered single gaps cannot take a square or an S, and the bed ends as soon as the seedling in your hand has nowhere to go, so keep a few open two-by-two spaces until the end.',
+    ],
+    faq: [
+      { q: 'How are points counted?', a: 'Each harvested row or column is worth 7 points, or 21 if every seedling in it is the same color. Stones do not count against the color. When one seedling completes several lines, their total is multiplied by the number of lines, so two one-color lines at once score (21 + 21) × 2 = 84.' },
+      { q: 'Why did my bed end before all 24 seedlings?', a: 'The bed ends when the seedling in your hand fits nowhere on open soil, in any of its turns. Harvesting lines opens soil again, so keeping a few roomy spaces open is the best way to plant all 24.' },
+      { q: 'Is today’s bed the same for everyone?', a: 'Yes. Each UTC day has one bed: the same five stones and the same 24 seedlings in the same order for every player. A new bed is planted at 00:00 UTC.' },
+      { q: 'Does reloading reset my bed?', a: 'No. The seedlings you have planted are saved in this browser, for today’s bed and your practice bed separately, so reloading the page or switching between Today and Practice picks up where you left off. Every planting is final, with no undo, and there is no account.' },
+      { q: 'Can I flip a seedling?', a: 'No. You can turn a seedling a quarter turn at a time, but not mirror it, so an L stays an L and an S stays an S.' },
+      { q: 'Do I see every seedling in advance?', a: 'No. You see the seedling in your hand and the next one only. After the first three, every bed deals each of the nine shapes at least twice, in a shuffled order.' },
     ],
   },
 ]
