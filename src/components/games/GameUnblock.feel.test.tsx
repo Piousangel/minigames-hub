@@ -301,7 +301,7 @@ describe('끌기 판정 불변 — 어느 칸으로 갔는지는 연출과 무�
       expect(seen).toContain('X-220:0')
       expect(seen).toContain(`X319:${maxSlide(fromLevel(0), 'X', 1)}`)
       expect(seen.filter((s) => s.startsWith('A')).length).toBeGreaterThan(70)
-    })
+    }, 60_000) // 한 테스트에서 판을 156번 새로 그린다. CI 전체 실행에서 기본 15초를 넘겨 main 배포가 두 번 멈췄다(단언·표본은 그대로)
   }
 
   it('경계 표본 고정: X +29px → 0칸, +30px → 1칸(반 칸 올림), A −31px → −1칸', () => {
