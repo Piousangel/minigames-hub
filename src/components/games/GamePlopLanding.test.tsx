@@ -242,3 +242,14 @@ describe('GamePlopLanding — 2차(카드 759)', () => {
     expect(live()).toMatch(/10 islands! Clouds roll in/)
   })
 })
+
+describe('첫 판 그림의 자리(카드 759 2차)', () => {
+  it('그림은 게임 페이지가 서버에서 그려 넘기고, 모든 게임 페이지가 받는 GameRenderer는 그림 코드를 import하지 않는다', async () => {
+    const { readFileSync } = await import('node:fs')
+    const renderer = readFileSync('src/components/GameRenderer.tsx', 'utf8')
+    const page = readFileSync('src/app/[slug]/page.tsx', 'utf8')
+    expect(renderer).not.toMatch(/import[^\n]*PlopPoster/)
+    expect(renderer).toMatch(/GamePlopLanding'\)\.then\(\(m\) => m\.GamePlopLanding\), \{ ssr: false, loading: PosterLoading \}/)
+    expect(page).toMatch(/poster=\{page\.game === 'plop-landing' \? <PlopPoster \/> : undefined\}/)
+  })
+})

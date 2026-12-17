@@ -1,12 +1,20 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { PlopPoster } from '@/components/games/PlopPoster'
+import { createContext, useContext, type ReactNode } from 'react'
 
 // 게임별 코드 스플리팅: 각 게임 페이지가 자기 게임 청크만 로드(First Load JS 대폭 감소).
 // 보드는 원래 클라이언트 전용(useState(null))이라 ssr:false로 SSR 손실 없음.
 function Loading() {
   return <div className="min-h-[420px] w-full animate-pulse rounded-xl bg-surface/40" aria-hidden="true" />
+}
+/**
+ * 서버(페이지)가 그려 넘긴 로딩 그림(카드 759: 뿅 착지 첫 판). 게임 청크가 오는 동안 Loading 대신 보인다.
+ * 그림은 그 게임 페이지의 서버 HTML·RSC에만 실리고, 모든 게임 페이지가 받는 이 청크에는 자리(context)만 있다.
+ */
+const PosterSlot = createContext<ReactNode>(null)
+function PosterLoading() {
+  return useContext(PosterSlot) ?? <Loading />
 }
 
 const Game2048 = dynamic(() => import('@/components/games/Game2048').then((m) => m.Game2048), { ssr: false, loading: Loading })
@@ -85,8 +93,7 @@ const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGard
 const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
 const GameSunflowerDrop = dynamic(() => import('@/components/sunflowerdrop/SunflowerDrop').then((m) => m.SunflowerDrop), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
-// 뿅 착지는 서버 HTML부터 첫 판 그림을 보여 준다(느린 망에서 빈 상자 대신, 카드 759). 그림은 SVG뿐이라 엔진·스프라이트를 끌고 오지 않는다.
-const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: () => <PlopPoster /> })
+const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: PosterLoading })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
 const GameRecoil = dynamic(() => import('@/components/games/GameRecoil').then((m) => m.GameRecoil), { ssr: false, loading: Loading })
 const GameHunch = dynamic(() => import('@/components/games/GameHunch').then((m) => m.GameHunch), { ssr: false, loading: Loading })
@@ -129,7 +136,16 @@ const GameZeroHour = dynamic(() => import('@/components/games/GameZeroHour').the
 import { themes2048 } from '@/lib/games/g2048/themes'
 import type { GamePage } from '@/lib/games/registry'
 
-export function GameRenderer({ page }: { page: GamePage }) {
+export function GameRenderer({ page, poster }: { page: GamePage; poster?: ReactNode }) {
+  if (!poster) return <GameSwitch page={page} />
+  return (
+    <PosterSlot.Provider value={poster}>
+      <GameSwitch page={page} />
+    </PosterSlot.Provider>
+  )
+}
+
+function GameSwitch({ page }: { page: GamePage }) {
   switch (page.game) {
     case '2048':
       return <Game2048 theme={themes2048[page.themeKey]} storageKey={`best:${page.slug}`} />

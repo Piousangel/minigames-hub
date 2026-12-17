@@ -1,10 +1,11 @@
 import type { CSSProperties, Ref } from 'react'
 import { roundFont } from '@/app/roundFont'
-import { READY_X, RING_R, SURF_Y, VH, VW, boardWidthCss } from './plopBoard'
+import { READY_X, RING_R, SURF_Y, VH, VW, boardWidthCss } from './plopFeel'
 
 /**
  * Plop Landing 첫 판 그림(카드 759 2차). 게임 청크·스프라이트가 오는 동안 빈 상자 대신 보인다.
- * - 서버 HTML(GameRenderer의 dynamic loading)에 들어가 느린 망에서도 첫 화면부터 보인다. 그래서 엔진·캔버스·스프라이트 없이 SVG만 쓴다.
+ * - 게임 페이지(서버 컴포넌트)가 그려 GameRenderer의 dynamic loading 자리에 넘긴다 → 서버 HTML에 들어가 느린 망에서도 첫 화면부터 보이고,
+ *   그림 코드는 모든 게임 페이지가 받는 GameRenderer 청크에 들어가지 않는다. 캔버스·스프라이트 없이 SVG만 쓴다(훅 없음 — 서버·클라이언트 양쪽에서 그린다).
  * - 게임 컴포넌트도 스프라이트를 기다리는 동안 같은 그림을 보여 준다(바뀌는 순간 자리가 그대로).
  * - 위 줄·판·HUD의 클래스와 크기는 실제 화면과 같은 상수를 쓴다(PLOP_PILL·PLOP_BTN·PLOP_BOARD·PLOP_HUD).
  * 글자로 '불러오는 중'을 쓰지 않는다(서버 HTML 미완성 문구 검사) — 안내 알약 자리에 점 세 개만 둔다.
@@ -19,12 +20,18 @@ export const PLOP_TOP_ROW = 'mb-2 flex flex-wrap items-center justify-between ga
 export const PLOP_PILLS =
   'flex items-center gap-1.5 transition-opacity duration-300 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5'
 export const PLOP_BUTTONS = 'ml-auto flex shrink-0 items-center gap-1.5 @max-[400px]:gap-1'
+/** @container/plop: HUD가 판 폭(높이에 맞춰 줄어드는 판)에 따라 글자·시간대 표시를 고른다 */
 export const PLOP_BOARD =
-  'relative z-[41] select-none overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#ff9d7a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] [-webkit-touch-callout:none] [-webkit-user-select:none]'
+  '@container/plop relative z-[41] select-none overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#ff9d7a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] [-webkit-touch-callout:none] [-webkit-user-select:none]'
 export const PLOP_HUD = 'pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 rounded-2xl px-3 py-1'
 export const PLOP_HUD_STYLE: CSSProperties = { background: 'linear-gradient(#fff3dc, #f3d9aa)', border: '3px solid #5b3a1e', boxShadow: '0 3px 0 #3a2410, inset 0 0 0 2px #fbeccc', color: '#5b3a1e' }
-/** HUD 작은 글자(예전 12px → 14px) */
-export const PLOP_HUD_SMALL = 'text-sm font-bold uppercase tracking-wide text-[#6b4a28]'
+/**
+ * HUD 작은 글자(예전 12px → 14px). 판이 아주 좁으면(240px 미만 — 320×568처럼 높이가 판을 줄일 때) 예전 12px.
+ * 착지 수 묶음은 줄바꿈하지 않고, 시간대 이름은 판이 300px 미만이면 숨긴다(하늘 색이 같은 정보 — 예전엔 좁은 판에서 '12'가 아랫줄로 밀렸다).
+ */
+export const PLOP_HUD_SMALL = 'text-sm @max-[240px]/plop:text-xs font-bold uppercase tracking-wide text-[#6b4a28]'
+export const PLOP_HUD_COUNT = 'flex min-w-16 shrink-0 items-baseline gap-1 whitespace-nowrap text-lg font-bold tabular-nums'
+export const PLOP_HUD_TINT = `min-w-16 text-right ${PLOP_HUD_SMALL} @max-[300px]/plop:hidden`
 /** 첫 화면 안내 알약 자리(실제 화면의 'Hold, then let go'와 같은 곳) */
 export const PLOP_HINT_POS: CSSProperties = { left: 'max(64px, 18%)', top: `${((SURF_Y - 188) / VH) * 100}%` }
 
@@ -205,11 +212,11 @@ export function PlopPoster({ boardRef, top }: { boardRef?: Ref<HTMLDivElement>; 
       >
         <Scene />
         <div className={PLOP_HUD} style={PLOP_HUD_STYLE} aria-hidden="true">
-          <span className="flex min-w-16 items-baseline gap-1 text-lg font-bold tabular-nums">
+          <span className={PLOP_HUD_COUNT}>
             🏝 0<span className={PLOP_HUD_SMALL}>islands</span>
           </span>
-          <span className="rounded-full px-2 py-0.5 text-sm font-bold tabular-nums text-[#8a6a44]">×1</span>
-          <span className="min-w-16" />
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums text-[#8a6a44]">×1</span>
+          <span className={PLOP_HUD_TINT} />
         </div>
         <div className="pointer-events-none absolute z-[5] -translate-x-1/2" style={PLOP_HINT_POS} aria-hidden="true">
           <span className="flex items-center gap-1 rounded-full border-2 border-[#5b3a1e] bg-[#fff3dc] px-3 py-1.5">

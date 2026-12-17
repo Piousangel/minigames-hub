@@ -68,7 +68,7 @@ import {
   trailDot,
   type TrailPt,
 } from './plopProgress'
-import { PLOP_BOARD, PLOP_BTN, PLOP_BUTTONS, PLOP_HINT_POS, PLOP_HUD, PLOP_HUD_SMALL, PLOP_HUD_STYLE, PLOP_PILL, PLOP_PILLS, PLOP_ROOT, PLOP_TOP_ROW, PlopPoster } from './PlopPoster'
+import { PLOP_BOARD, PLOP_BTN, PLOP_BUTTONS, PLOP_HINT_POS, PLOP_HUD, PLOP_HUD_COUNT, PLOP_HUD_SMALL, PLOP_HUD_STYLE, PLOP_HUD_TINT, PLOP_PILL, PLOP_PILLS, PLOP_ROOT, PLOP_TOP_ROW, PlopPoster } from './PlopPoster'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { usePlopAudio } from '@/lib/sound/usePlopAudio'
@@ -1212,17 +1212,17 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
 
         {/* 단순 HUD: 착지 수, 콤보, 시간대. 작은 글자 14px(2차, 예전 12px), 1이면 단수 */}
         <div className={PLOP_HUD} style={PLOP_HUD_STYLE}>
-          <span className="flex min-w-16 items-baseline gap-1 text-lg font-bold tabular-nums" data-testid="plop-landed" aria-label={`${ui.landed} ${islandsWord(ui.landed)}`}>
+          <span className={PLOP_HUD_COUNT} data-testid="plop-landed" aria-label={`${ui.landed} ${islandsWord(ui.landed)}`}>
             🏝 {ui.landed}
             <span className={PLOP_HUD_SMALL}>{islandsWord(ui.landed)}</span>
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 text-sm font-bold tabular-nums transition-colors ${combo > 1 ? 'bg-[#ffc933] text-[#5b3a1e]' : 'text-[#8a6a44]'}`}
+            className={`shrink-0 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums transition-colors ${combo > 1 ? 'bg-[#ffc933] text-[#5b3a1e]' : 'text-[#8a6a44]'}`}
             aria-label={`Combo ${combo}`}
           >
             ×{combo.toFixed(2).replace(/\.?0+$/, '')}
           </span>
-          <span className={`min-w-16 text-right ${PLOP_HUD_SMALL}`}>{TINT_NAME[tint]}</span>
+          <span className={PLOP_HUD_TINT}>{TINT_NAME[tint]}</span>
         </div>
 
         {/* 첫 화면 조작 안내: 글자 없이 손가락 아이콘만(첫 누름 뒤 사라진다) */}
