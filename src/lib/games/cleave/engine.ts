@@ -152,14 +152,22 @@ export function roundRng(seed: number, round: number): Rng {
 // -- Bands ------------------------------------------------------------------
 
 /**
- * The public band a sealed value hides inside. Consumes no rng. The band never
- * pins the true value down (bucket width >= 2, except a narrowed edge bucket at
- * the maxVal boundary, which is accepted).
+ * The public band a sealed value hides inside. Consumes no rng. Values are cut
+ * into buckets of BAND_BUCKET from 1 up, and every value in a bucket gets the
+ * same band, so the band never pins the true value down: a bucket always holds
+ * at least two values. The top bucket is narrowed at maxVal, and when that
+ * would leave it holding maxVal alone (maxVal 7 and 10) it is folded into the
+ * bucket below — otherwise the band would read '7–7' and give the value away
+ * (카드 752). Folding only ever widens a band, so a quota taken from it can only
+ * stay the same or drop.
  */
 export function bandOf(theirValue: number, maxVal: number): { lo: number; hi: number } {
-  const bucket = Math.floor((theirValue - 1) / BAND_BUCKET)
+  const topBucket = Math.floor((maxVal - 1) / BAND_BUCKET)
+  const foldTop = topBucket > 0 && topBucket * BAND_BUCKET + 1 === maxVal
+  const lastBucket = foldTop ? topBucket - 1 : topBucket
+  const bucket = Math.min(Math.floor((theirValue - 1) / BAND_BUCKET), lastBucket)
   const lo = bucket * BAND_BUCKET + 1
-  const hi = Math.min(maxVal, lo + BAND_BUCKET - 1)
+  const hi = bucket === lastBucket ? maxVal : lo + BAND_BUCKET - 1
   return { lo, hi }
 }
 

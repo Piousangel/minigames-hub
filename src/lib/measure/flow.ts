@@ -51,6 +51,12 @@ function countSolutions(level: Level): { count: number; nodes: number } {
 }
 
 
+/** Median of an ascending list: the middle value, or the mean of the two middle values when the count is even (카드 752). */
+export function median(sorted: number[]): number {
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+}
+
 export function measureFlow() {
   const sols = LEVELS.map((lv) => countSolutions(lv).count).sort((a, b) => a - b)
   const sizes = new Map<number, number>()
@@ -71,7 +77,7 @@ export function measureFlow() {
     bySize: Object.fromEntries([...sizes].sort((a, b) => a[0] - b[0]).map(([s, n]) => [`${s}x${s}`, n])),
     uniqueSolutionLevels: sols.filter((n) => n === 1).length,
     minSolutions: sols[0],
-    medianSolutions: sols[Math.floor(sols.length / 2)],
+    medianSolutions: median(sols),
     maxSolutions: sols[sols.length - 1],
     borderEndpointPct: ((100 * border) / ends).toFixed(1),
     levelsWithTouchingPair: adjLevels,

@@ -273,6 +273,35 @@ describe('bands and optima', () => {
     expect(bandOf(4, 6)).not.toEqual(bandOf(1, 6))
   })
 
+  // 카드 752: maxVal 7(2판)·10(5판)에서 맨 위 칸이 한 값짜리 띠(7–7, 10–10)가 되어 봉인 값을 그대로 드러냈다.
+  // 띠는 값의 칸(bucket)에만 기대고, 한 띠에 들어가는 값이 늘 둘 이상이어야 정답을 되짚을 수 없다.
+  it('never shows a band that pins the sealed value, at any maxVal', () => {
+    for (let maxVal = 6; maxVal <= 12; maxVal++) {
+      const byBand = new Map<string, number[]>()
+      for (let v = 1; v <= maxVal; v++) {
+        const { lo, hi } = bandOf(v, maxVal)
+        expect(hi, `maxVal ${maxVal}, value ${v}: ${lo}–${hi}`).toBeGreaterThan(lo)
+        const key = `${lo}-${hi}`
+        byBand.set(key, [...(byBand.get(key) ?? []), v])
+      }
+      // 띠 lo–hi가 보이면 그 안의 값은 모두 같은 띠를 받는다 — 띠 안의 어느 값도 배제되지 않는다.
+      for (const [key, values] of byBand) {
+        const [lo, hi] = key.split('-').map(Number)
+        expect(values, `maxVal ${maxVal} band ${key}`).toEqual(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i))
+      }
+    }
+  })
+
+  it('round 2 and round 5 boards never show a sealed band like 7–7 (카드 752)', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      for (const round of [2, 5]) {
+        const b = generateBoard(round, roundRng(seed, round))
+        const sealed = b.items[b.sealedIndex]
+        expect(sealed.bandHi, `seed ${seed} round ${round}`).toBeGreaterThan(sealed.bandLo)
+      }
+    }
+  })
+
   it('collapses the band to a point for unsealed items', () => {
     const b = generateBoard(4, mulberry32(11))
     for (const it of b.items) {
