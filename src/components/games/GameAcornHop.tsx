@@ -712,7 +712,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           wrapRef.current?.focus({ preventScroll: true })
           tap(sideFromEvent(e.clientX))
         }}
-        onPointerUp={warm /* 터치는 pointerup이 사용자 활성화라 여기서 한 번 더 resume */}
+        onPointerUp={() => warm() /* 터치는 pointerup이 사용자 활성화라 여기서 한 번 더 resume */}
         className="relative overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#1d1b4a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]"
         // 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝 ≤ 화면, 390은 그대로 가로 100%). 카드 767
         style={{ aspectRatio: `${W} / ${VIEW_H}`, width: boardWidthCss(boardTop), marginInline: 'auto' }}

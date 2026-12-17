@@ -55,6 +55,7 @@ import {
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { usePlopAudio } from '@/lib/sound/usePlopAudio'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
 import { todayUTC } from '@/lib/dailyDate'
@@ -210,7 +211,9 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
   // 판 윗변의 문서 y — 1366×768에서 판 아래끝이 첫 화면에 들도록 판 폭을 남은 세로 공간에 맞춘다(P4)
   const [boardTop, setBoardTop] = useState<number | null>(null)
   const { muted, toggleMuted } = useGameSound()
-  const { play, unlock, startBgm } = usePlopAudio(muted)
+  const { play, unlock, startBgm, warm } = usePlopAudio(muted)
+  // 첫 누름의 unlock이 AudioContext를 만들며 그 프레임을 멈췄다(카드 759). 판을 여는 동안 쉬는 틈에 미리 만들고(소리·BGM 없음), 누를 때 unlock이 깨운다
+  useIdleWarm(warm, !muted)
   const { reduced, reducedRef } = useReducedMotion()
 
   const wrapRef = useRef<HTMLDivElement>(null)

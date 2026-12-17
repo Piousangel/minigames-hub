@@ -1,17 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
+import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * 말랑 미끄럼길 효과음(Web Audio, 절차 생성 — 파일 없음). 뿅 착지 오디오(usePlopAudio)와 같은 규칙:
- * 첫 사용자 입력(unlock) 전에는 AudioContext를 만들지 않고, 음소거면 아무 소리도 내지 않으며, 탭이 숨겨지면 멈춘다.
+ * 첫 사용자 입력(unlock) 전에는 소리를 내지 않고, 음소거면 아무 소리도 내지 않으며, 탭이 숨겨지면 멈춘다.
+ * 컨텍스트는 unlock이 만들거나, 부르는 쪽이 opt-in warm()으로 쉬는 틈에 미리 만든다(만들기가 무거워 첫 누름 프레임이 멈췄다 — audioContext.ts).
  * BGM은 시험판 반응을 본 뒤 추가한다.
  */
 export type SlimeSfx = 'draw' | 'release' | 'acorn' | 'nest' | 'spiked' | 'fell' | 'stalled' | 'invalid' | 'ink' | 'starFill' | 'perfect' | 'bump'
 
 const MASTER = 0.16
-
-type AudioCtor = typeof AudioContext
 
 /** n번째 도토리(1~3)의 음 높이(Hz): 도-미-솔로 올라가 '연속으로 먹는 쾌감'을 만든다. */
 export function acornFreq(n: number): number {
@@ -122,33 +122,52 @@ export function useSlimeAudio(muted: boolean) {
   const ctxRef = useRef<AudioContext | null>(null)
   const masterRef = useRef<GainNode | null>(null)
   const mutedRef = useRef(muted)
+  // unlock(첫 사용자 입력) 뒤에만 소리를 낸다 — warm()이 미리 만든 컨텍스트로는 소리를 내지 않는다
+  const unlockedRef = useRef(false)
 
   useEffect(() => {
     mutedRef.current = muted
   }, [muted])
 
-  // 첫 사용자 입력 뒤에만 컨텍스트를 만든다(자동재생 정책·불필요한 오디오 방지)
-  const unlock = useCallback((): AudioContext | null => {
-    if (typeof window === 'undefined') return null
+  /** 컨텍스트·마스터 게인을 한 번만 만든다(이 훅에서 만드는 곳은 여기뿐). */
+  const ensure = useCallback((): AudioContext | null => {
     if (!ctxRef.current) {
-      const Ctor: AudioCtor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext
-      if (!Ctor) return null
-      const ctx = new Ctor()
+      const ctx = createAudioContext()
+      if (!ctx) return null
       const master = ctx.createGain()
       master.gain.value = MASTER
       master.connect(ctx.destination)
       ctxRef.current = ctx
       masterRef.current = master
     }
-    if (ctxRef.current.state === 'suspended') void ctxRef.current.resume()
     return ctxRef.current
   }, [])
 
+  // 첫 사용자 입력에서 부른다: 컨텍스트를 깨우고(없으면 만들고) 이때부터 소리를 낸다(자동재생 정책·불필요한 오디오 방지)
+  const unlock = useCallback((): AudioContext | null => {
+    const ctx = ensure()
+    if (!ctx) return null
+    unlockedRef.current = true
+    if (ctx.state !== 'closed') void ctx.resume() // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다 — audioContext.ts resumeIfActivated
+    return ctx
+  }, [ensure])
+
+  /** opt-in: 소리 없이 컨텍스트만 미리 만든다. 음소거면 아무것도 하지 않고, 사용자 입력 전이면 suspended로 둔다. resume: false(쉬는 틈)면 만들어서 멈춰 둔다(settleWarm). */
+  const warm = useCallback(
+    (opts?: WarmOptions) => {
+      if (mutedRef.current) return
+      const created = !ctxRef.current
+      const ctx = ensure()
+      if (ctx) settleWarm(ctx, created, opts)
+    },
+    [ensure],
+  )
+
   const play = useCallback((sfx: SlimeSfx, n = 1) => {
-    if (mutedRef.current) return
+    if (mutedRef.current || !unlockedRef.current) return // unlock 전에는 소리 없음
     const ctx = ctxRef.current
     const master = masterRef.current
-    if (!ctx || !master || ctx.state === 'closed') return // unlock 전에는 소리 없음
+    if (!ctx || !master || ctx.state === 'closed') return
     playSfx(ctx, master, sfx, n)
   }, [])
 
@@ -158,15 +177,18 @@ export function useSlimeAudio(muted: boolean) {
       const ctx = ctxRef.current
       if (!ctx) return
       if (document.hidden) void ctx.suspend()
-      else if (!mutedRef.current) void ctx.resume()
+      else if (!mutedRef.current && unlockedRef.current) void ctx.resume() // warm만 한 컨텍스트는 첫 입력 전이라 깨우지 않는다
     }
     document.addEventListener('visibilitychange', onVis)
     return () => {
       document.removeEventListener('visibilitychange', onVis)
-      void ctxRef.current?.close()
+      const ctx = ctxRef.current
       ctxRef.current = null
+      masterRef.current = null
+      unlockedRef.current = false
+      closeAudioContext(ctx)
     }
   }, [])
 
-  return { unlock, play }
+  return { unlock, play, warm }
 }

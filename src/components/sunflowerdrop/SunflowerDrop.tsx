@@ -27,6 +27,7 @@ import {
 } from '@/lib/games/dusksling/engine'
 import { sendHit } from '@/lib/hit'
 import { useDropAudio } from '@/lib/sound/useDropAudio'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ART_CSS, BlockSprite, CloudDrift, GardenStage, SkyBackdrop, SunflowerSprite } from './art'
@@ -129,7 +130,9 @@ export function SunflowerDrop() {
   const padRef = useRef<HTMLDivElement>(null)
   const { reduced, reducedRef } = useReducedMotion()
   const { muted, toggleMuted } = useGameSound()
-  const { unlock, play, buzz } = useDropAudio(muted)
+  const { unlock, play, buzz, warm } = useDropAudio(muted)
+  // 첫 누름의 unlock이 AudioContext를 만들며 그 프레임을 멈췄다(카드 761). 판을 여는 동안 쉬는 틈에 미리 만들고, 누를 때 unlock이 깨운다
+  useIdleWarm(warm, !muted)
   const cueTimers = useRef<number[]>([])
   // 마지막으로 소리 낸 세기(0 = 조준 없음) — 세기가 바뀔 때만 틱
   const tickP = useRef(0)

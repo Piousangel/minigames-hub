@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
 import { useSlimeAudio } from '@/lib/sound/useSlimeAudio'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { simulate } from '@/lib/games/slime/engine'
 import { ghostMark } from '@/lib/games/slime/ghost'
 import { sendHit } from '@/lib/hit'
@@ -113,7 +114,9 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
   const [muted, setMuted] = useState(false)
   const [inApp, setInApp] = useState<InAppBrowser | null>(null) // 인앱 브라우저(카톡·인스타 등)면 안내 문구
   const [card, setCard] = useState(false) // 스테이지 진입 타이틀 카드(0.9초)
-  const { unlock, play } = useSlimeAudio(muted)
+  const { unlock, play, warm } = useSlimeAudio(muted)
+  // 첫 누름의 unlock이 AudioContext를 만들며 그 프레임을 멈췄다(보통 CPU 75~92ms, 카드 760). 판을 여는 동안 쉬는 틈에 미리 만들고, 누를 때 unlock이 깨운다
+  useIdleWarm(warm, !muted)
   const gotAcorns = useRef<Set<number>>(new Set())
   const lockScroll = useCallback((on: boolean) => {
     const root = document.documentElement
