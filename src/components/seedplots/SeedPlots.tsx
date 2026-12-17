@@ -204,6 +204,8 @@ export function SeedPlots({ date }: { date: string }) {
     setMode('practice')
     setRot(0)
   }
+  /** 하던 연습 판이 있으면(안 끝남) 오늘의 판 결과 시트에서 그 판으로 돌아간다 — 새 판으로 덮지 않는다. */
+  const practiceOpen = useMemo(() => (practice ? replay(practicePuzzle(practice.seed), practice.moves).status === 'play' : false), [practice])
 
   const cellFromPoint = (x: number, y: number, lift: number): number | null => {
     const el = boardRef.current
@@ -234,14 +236,25 @@ export function SeedPlots({ date }: { date: string }) {
       follow(e)
     }
   }
+  /**
+   * 끌어 놓기 끝: 놓은 자리는 이 이벤트의 좌표로 다시 계산한다(마지막 pointermove의 자리 갱신이 아직 화면에 안 붙었을 수
+   * 있어서 — 빠르게 던져 놓아도 손가락 밑에 심긴다). 화단 위에서 놓으면 심기, 화단 밖이면 자리만 남긴다.
+   */
   const onTrayUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
-    if (!d.moved) return // 안 끌고 뗀 탭 = click(회전)
+    const cell = cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0)
+    if (cell === null) {
+      if (d.moved) dragEndedAt.current = e.timeStamp
+      return // 안 끌고 뗀 탭 = click(회전)
+    }
     dragEndedAt.current = e.timeStamp
-    // 화단 위에서 놓으면 심기(끌기 = 의도). 화단 밖에서 놓으면 자리만 남긴다.
-    if (cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0) !== null) plant()
+    if (!held) return
+    const a = anchorAround(cell, held.kind, rot)
+    setAnchor(a)
+    const m = moveOf(rot, a)
+    if (applyMove(puzzle, game, m) !== game) pushMove(m)
   }
   const onTrayClick = (e: { timeStamp: number }) => {
     const ended = dragEndedAt.current
@@ -433,10 +446,10 @@ export function SeedPlots({ date }: { date: string }) {
           </p>
           <button
             type="button"
-            onClick={newPractice}
+            onClick={mode === 'daily' && practiceOpen ? () => switchMode('practice') : newPractice}
             className="min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-sun)] px-5 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
           >
-            {mode === 'daily' ? 'Play a practice bed' : 'New practice bed'}
+            {mode === 'practice' ? 'New practice bed' : practiceOpen ? 'Back to your practice bed' : 'Play a practice bed'}
           </button>
         </section>
       )}

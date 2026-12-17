@@ -155,6 +155,37 @@ describe('SeedPlots 화면(/tools 비공개)', () => {
     expect(heldRot()).toBe(0)
   })
 
+  it('빠르게 던져 놓기: pointermove 없이 화단 위에서 떼도 손가락 밑 자리에 심는다 · 화단 밖에서 뗀 탭은 회전', () => {
+    render(<SeedPlots date={GOLDEN.date} />)
+    board().getBoundingClientRect = () => ({ left: 0, top: 0, width: 350, height: 350, right: 350, bottom: 350, x: 0, y: 0, toJSON: () => ({}) })
+    const tray = () => screen.getByRole('button', { name: /^Seedling:/ })
+    fireEvent.pointerDown(tray(), { pointerId: 2, clientX: 200, clientY: 500, pointerType: 'mouse' })
+    fireEvent.pointerUp(tray(), { pointerId: 2, clientX: 325, clientY: 25, pointerType: 'mouse' })
+    fireEvent.click(tray())
+    expect(root().dataset.spPlaced).toBe('1')
+    expect(document.querySelector('[data-sp-cell="6"]')!.getAttribute('aria-label')).toBe('Row 1, column 7: lavender seedling')
+    expect(heldRot()).toBe(0)
+    // 화단 밖에서 눌렀다 뗀 탭 = 회전(2칸 조각)
+    fireEvent.pointerDown(tray(), { pointerId: 3, clientX: 200, clientY: 500, pointerType: 'mouse' })
+    fireEvent.pointerUp(tray(), { pointerId: 3, clientX: 201, clientY: 500, pointerType: 'mouse' })
+    fireEvent.click(tray())
+    expect(heldRot()).toBe(1)
+  })
+
+  it('오늘의 판 결과 시트: 하던 연습 판이 있으면 새 판으로 덮지 않고 그 판으로 돌아간다', () => {
+    render(<SeedPlots date={GOLDEN.date} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Practice' }))
+    key('Enter')
+    key('ArrowDown')
+    key('Enter')
+    const practice = { puzzle: root().dataset.spPuzzle, state: root().dataset.spState }
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    GOLDEN.validMoves.forEach(playByKeys)
+    fireEvent.click(screen.getByRole('button', { name: 'Back to your practice bed' }))
+    expect(root().dataset.spPuzzle).toBe(practice.puzzle)
+    expect(root().dataset.spState).toBe(practice.state)
+  })
+
   it('색은 var(--garden-*)만 — 색 문자열(#·rgb) 0, 한국어 문구 0', () => {
     const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
     const src = strip(readFileSync(join(__dirname, 'SeedPlots.tsx'), 'utf8'))
