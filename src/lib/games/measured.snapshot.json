@@ -419,7 +419,7 @@
  },
  "flow": {
   "script": "scripts/measure/flow.mts",
-  "sha256": "a54370fc598b50e5156a9a3f252ede804d6ea54cb0581ada8a82db71da4e2450",
+  "sha256": "fcf231e5b66ae6df6905dc169ca544a6ba09503b6300ea63a2820d946c911461",
   "values": {
    "levels": 26,
    "bySize": {
@@ -429,7 +429,7 @@
    },
    "uniqueSolutionLevels": 0,
    "minSolutions": 2,
-   "medianSolutions": 24,
+   "medianSolutions": 23,
    "maxSolutions": 352,
    "borderEndpointPct": "57.6",
    "levelsWithTouchingPair": 19

@@ -241,13 +241,37 @@ describe('collision resolution', () => {
     expect(s1.meter).toBe(5000 - n * REWIND_COST)
   })
 
-  it('is FATAL when the safety net cannot fund even one step (n === 0)', () => {
-    // meter funded but cursor 0 => n = min(20, 0, ...) = 0 => fatal.
+  // 카드 752: 예전엔 cursor 0(기록 맨 앞)에서 부딪히면 n = min(20, 0, …) = 0이라 미터가 남아도 끝났다.
+  // 공개 글대로 미터에 한 칸(REWIND_COST) 이상 남아 있으면 치명타가 아니어야 한다.
+  it('saves a funded crash at the start of the buffer (cursor 0) instead of ending the run', () => {
     const s = sessionWith(collisionTick(), { meter: 5000 }, 0)
     expect(s.cursor).toBe(0)
     const s1 = advance(s, FWD)
-    expect(s1.over).toBe(true)
-    expect(s1.events.crashed).toBe(true)
+    expect(s1.over).toBe(false)
+    expect(s1.events.crashed).toBe(false)
+    expect(s1.events.autoSaved).toBe(true)
+    expect(s1.mode).toBe('rewinding')
+    // 더 되감을 칸이 없으니 부딪히기 직전 상태에 머물고, 되감기 한 칸 값을 낸다. 부딪힌 상태는 기록에 넣지 않는다.
+    expect(s1.cursor).toBe(0)
+    expect(s1.history).toHaveLength(1)
+    expect(live(s1)).toEqual(live(s))
+    expect(s1.meter).toBe(5000 - REWIND_COST)
+    // 그 자리에서 빈 레인으로 옮기면 피한다.
+    const s2 = advance(s1, { move: 1, rewind: false })
+    expect(s2.over).toBe(false)
+    expect(s2.events.autoSaved).toBe(false)
+  })
+
+  it('still ends a run that keeps crashing at cursor 0 once the meter runs dry', () => {
+    let cur = sessionWith(collisionTick(), { meter: 350 }, 0)
+    let steps = 0
+    while (!cur.over && steps < 50) {
+      cur = advance(cur, FWD)
+      steps++
+    }
+    expect(cur.over).toBe(true)
+    expect(cur.events.crashed).toBe(true)
+    expect(steps).toBe(4) // 350 → 250 → 150 → 50, then 50 < REWIND_COST is fatal
   })
 
   it('lets a fork onto an open lane dodge the wall', () => {
