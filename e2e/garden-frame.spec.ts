@@ -449,7 +449,9 @@ test.describe('게임 칸 오류 경계(#731)', () => {
     await expect(fallback).toBeVisible()
     await expect(fallback).toHaveAttribute('role', 'alert')
     await expect(fallback).toContainText('This game failed to load')
-    await expect(fallback.getByRole('button', { name: 'Reload' })).toBeFocused()
+    // 포커스 조건(#736 F2 — 남의 포커스 안 뺏기·userActivation.hasBeenActive)은 컴포넌트 테스트가 본다. Playwright의 evaluate·locator 호출이
+    // 사용자 활성화로 잡혀 여기서는 로드 직후 상태를 재현할 수 없다.
+    await expect(fallback.getByRole('button', { name: 'Reload' })).toBeVisible()
     expect(blocked.length).toBeGreaterThan(0)
     await page.waitForTimeout(1500)
     expect(docs).toHaveLength(2) // 무한 새로고침 0

@@ -36,6 +36,27 @@ function Page({ error }: { error?: unknown }) {
   )
 }
 
+/** 처음엔 멀쩡하다가 플레이 중 깨지는 게임 + 경계 밖 댓글 칸(F2: 포커스를 빼앗지 않는지) */
+function Game({ broken }: { broken: boolean }) {
+  if (broken) throw new TypeError('boom')
+  return <button type="button">game cell</button>
+}
+function LivePage({ broken }: { broken: boolean }) {
+  return (
+    <main>
+      <GameErrorBoundary slug="2048">
+        <Game broken={broken} />
+      </GameErrorBoundary>
+      <textarea aria-label="Comment" />
+    </main>
+  )
+}
+
+/** navigator.userActivation 흉내(jsdom엔 없다). undefined면 API 없음 */
+function setActivation(value: { hasBeenActive: boolean } | undefined) {
+  Object.defineProperty(navigator, 'userActivation', { value, configurable: true })
+}
+
 describe('GameErrorBoundary (#731)', () => {
   const reload = vi.fn()
   let consoleError: ReturnType<typeof vi.spyOn>
@@ -47,11 +68,13 @@ describe('GameErrorBoundary (#731)', () => {
     vi.stubGlobal('location', { ...window.location, reload })
     // React는 경계가 잡은 오류도 console.error로 알린다 — 테스트 출력만 조용히
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    setActivation({ hasBeenActive: true }) // 사람이 이미 쪽을 만진 뒤(포커스 조건 F2) — 아래 F2 테스트가 바꾼다
   })
 
   afterEach(() => {
     consoleError.mockRestore()
     vi.unstubAllGlobals()
+    setActivation(undefined)
   })
 
   it('오류가 없으면 게임을 그대로 그리고 비콘·새로고침 0', () => {
@@ -66,7 +89,9 @@ describe('GameErrorBoundary (#731)', () => {
     const err = new TypeError("Cannot read properties of undefined (reading 'secret-user-input')")
     render(<Page error={err} />)
     const alert = screen.getByRole('alert')
-    expect(alert).toHaveTextContent('This game failed to load')
+    // F3: 일반 오류(플레이 중 멈춤)는 '로드 실패'가 아니다 — 제목도 다르게
+    expect(alert).toHaveTextContent('Something went wrong with this game')
+    expect(alert).not.toHaveTextContent('This game failed to load')
     // 일반 오류 문구(E4): '사이트가 막 바뀌었을 수 있다'는 청크 오류에서만
     expect(alert).toHaveTextContent(GENERAL)
     expect(alert).not.toHaveTextContent(UPDATED)
@@ -146,6 +171,33 @@ describe('GameErrorBoundary (#731)', () => {
       expect(sendHit).toHaveBeenCalledWith('2048', 'game_error', undefined, 'ChunkLoadError')
     } finally {
       online.mockRestore()
+    }
+  })
+
+  it('F2: 경계 밖(댓글 칸)에 포커스가 있으면 그대로 둔다 — 쓰던 글이 Space·Enter로 새로고침되지 않게', () => {
+    const view = render(<LivePage broken={false} />)
+    const comment = screen.getByRole('textbox', { name: 'Comment' })
+    comment.focus()
+    view.rerender(<LivePage broken />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong with this game')
+    expect(comment).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Reload' })).not.toHaveFocus()
+  })
+
+  it('F2: 게임 칸 안에 포커스가 있었으면 Reload로 옮긴다', () => {
+    const view = render(<LivePage broken={false} />)
+    screen.getByRole('button', { name: 'game cell' }).focus()
+    view.rerender(<LivePage broken />)
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus()
+  })
+
+  it('F2: 사람이 아직 쪽을 만지지 않았거나(hasBeenActive false) userActivation API가 없으면 포커스 0', () => {
+    for (const activation of [{ hasBeenActive: false }, undefined]) {
+      setActivation(activation)
+      const view = render(<Page error={new Error('x')} />)
+      expect(screen.getByRole('button', { name: 'Reload' })).not.toHaveFocus()
+      expect(document.body).toHaveFocus()
+      view.unmount()
     }
   })
 

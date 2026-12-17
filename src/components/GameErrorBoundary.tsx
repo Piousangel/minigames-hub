@@ -92,6 +92,13 @@ const MESSAGE: Record<Exclude<Failure, 'reloading'>, string> = {
   offline: `You appear to be offline. Reconnect, then reload. ${STILL_BELOW}`,
 }
 
+/** 일반 오류는 플레이 중 멈춤일 수 있어 '로드 실패'라 하지 않는다. 청크 오류·오프라인은 실제로 게임 코드를 못 받은 것 */
+const TITLE: Record<Exclude<Failure, 'reloading'>, string> = {
+  error: 'Something went wrong with this game',
+  chunk: 'This game failed to load',
+  offline: 'This game failed to load',
+}
+
 /** 높이 = GameRenderer 로딩 자리(min-h-[420px])와 같게 — 로딩 → 대체 화면으로 바뀌어도 아래 본문이 튀지 않는다(테스트가 대조) */
 const BOX = 'flex min-h-[420px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface/40 px-6 py-10 text-center'
 
@@ -116,9 +123,17 @@ export class GameErrorBoundary extends Component<Props, State> {
     if (prev.failure === 'reloading' && this.state.failure === 'chunk') this.focusReload()
   }
 
-  /** 대체 화면이 뜨면 Reload로 포커스(키보드·스크린리더가 바로 닿게). 스크롤은 옮기지 않는다 */
+  /**
+   * 대체 화면이 뜨면 Reload로 포커스(키보드·스크린리더가 바로 닿게, 스크롤은 옮기지 않는다). 단 남의 포커스는 빼앗지 않는다(#736 F2):
+   * 포커스가 없거나(body — 게임 칸 안에 있던 요소가 대체 화면으로 바뀌며 사라진 경우 포함) 경계 안일 때, 그리고 사람이 이미 쪽을
+   * 만진 뒤(navigator.userActivation.hasBeenActive, API가 없으면 안 함)만. 댓글을 쓰던 중이면 그대로 둬 Space·Enter가 새로고침이 되지 않게.
+   */
   private focusReload() {
-    this.box.current?.querySelector('button')?.focus({ preventScroll: true })
+    const box = this.box.current
+    const active = document.activeElement
+    const free = !active || active === document.body || Boolean(box?.contains(active))
+    const activated = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation?.hasBeenActive === true
+    if (free && activated) box?.querySelector('button')?.focus({ preventScroll: true })
   }
 
   render() {
@@ -133,7 +148,7 @@ export class GameErrorBoundary extends Component<Props, State> {
     }
     return (
       <div ref={this.box} role="alert" data-testid="game-error" className={BOX}>
-        <p className="text-lg font-semibold text-fg">This game failed to load</p>
+        <p className="text-lg font-semibold text-fg">{TITLE[failure]}</p>
         <p className="max-w-sm text-sm text-fg-muted">{MESSAGE[failure]}</p>
         <GameButton type="button" onClick={reloadPage} className="min-w-28 text-base">
           Reload

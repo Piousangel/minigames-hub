@@ -1033,3 +1033,27 @@ describe('유입 태그 SQL은 진입 이벤트만 읽는다(#731 E1)', () => {
     for (const q of qs) expect(q, q).toMatch(ENTRY)
   })
 })
+
+// #731 재리뷰 F1: game_error는 게임이 깨져 대체 화면이 뜬 것이지 사람 손이 아니다. 상호작용으로 세면 깨진 쪽에서 아무것도 안 하고
+// 나간 방문이 '외부 사람'(#642)에 오르고, '첫 화면 이탈'에서도 빠진다(Bing 봇성 판정도 낮아짐). 오답 검사: PASSIVE_EVENTS에서 빼면 빨강.
+describe('game_error는 수동 이벤트(#731 F1)', () => {
+  const H = '2026-12-16 10:00:00'
+  it('pageview + view + game_error뿐인 vid는 외부 사람 0명', () => {
+    const rows = [
+      { hour: H, vid: 'v-broken', event: 'pageview', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'view', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'game_error', n: 1, dwell: 0 },
+    ]
+    expect(isInteraction('game_error')).toBe(false)
+    expect(externalByDay(rows).get('2026-12-16').size).toBe(0)
+  })
+
+  it('dwell 3초 + game_error인 vid는 첫 화면 이탈 short(다른 이벤트로 치지 않는다)', () => {
+    const rows = [
+      { hour: H, vid: 'v-broken', event: 'pageview', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'game_error', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'dwell', n: 1, dwell: 3 },
+    ]
+    expect(exitKind(entryStats(rows).get('v-broken'))).toBe('short')
+  })
+})
