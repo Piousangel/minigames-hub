@@ -12,7 +12,7 @@
  *   수마다 15%로 차선을 고른다(정수 난수).
  * 모든 값은 정수(점수 × SCALE)다.
  */
-import { applyMove, fitMask, initialState, KINDS, legalMoves, LINE_POINTS, N, PURE_MULT, SOIL, STONE, type GameState, type Puzzle } from './engine'
+import { applyMove, fitMask, generate, initialState, KINDS, legalMoves, LINE_POINTS, N, PURE_MULT, seedOfDay, SOIL, STONE, type GameState, type Puzzle } from './engine'
 
 /**
  * 점수 셈법. 제품 = 엔진 점수 그대로. 변이 '배수 0'(FLAT) = 수확한 줄마다 7점(한 색 ×3·동시 ×n 없음) — 관문이 얕은 판을
@@ -190,3 +190,11 @@ export function median2(xs: readonly number[]): number {
 export function scores(puzzles: readonly Puzzle[], bot: Bot, sc: Scoring = PRODUCT): number[] {
   return puzzles.map((p, i) => sc.total(playGame(p, bot, 1000 + i, sc).state))
 }
+
+/** 관문 고정 60시드: 공개일(2026-12-26 = 날 수 20813)부터 60일의 날 수 — 시드 = seedOfDay(날 수). 20시드 → 60시드로 고정(D-1217-03). */
+export const GATE_DAYS: readonly number[] = Array.from({ length: 60 }, (_, i) => 20813 + i)
+export const gatePuzzles = (): Puzzle[] => GATE_DAYS.map((d) => generate(seedOfDay(d)).puzzle)
+/** 변이 '돌 0': 같은 판에서 돌만 뺀다(기록 테스트 전용). */
+export const noStones = (ps: readonly Puzzle[]): Puzzle[] => ps.map((p) => ({ ...p, stones: [] }))
+/** 봇 점수 중앙값 × 2(정수) */
+export const med = (ps: readonly Puzzle[], bot: Bot, sc: Scoring = PRODUCT): number => median2(scores(ps, bot, sc))

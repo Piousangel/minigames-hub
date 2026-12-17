@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { FLAT, fixedBot, greedyBot, greedyRandomTieBot, humanBot, median2, playGame, PRODUCT, randomBot, scores, unfitKinds, type Bot, type Scoring } from './bots'
+import { FLAT, fixedBot, GATE_DAYS, gatePuzzles, greedyBot, greedyRandomTieBot, humanBot, med, playGame, randomBot, unfitKinds } from './bots'
 import {
   anchorOfMove,
   applyMove,
@@ -40,8 +40,6 @@ import { GOLDEN } from './golden'
 
 /** 공개일(2026-12-26)부터 364일 */
 const DATES = Array.from({ length: 364 }, (_, i) => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10))
-/** 관문 고정 60시드: 공개일부터 60일의 날 수(정수) — 시드 = seedOfDay(날 수). 20시드 → 60시드로 고정(D-1217-03). */
-const GATE_DAYS = Array.from({ length: 60 }, (_, i) => 20813 + i)
 
 function stripComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
@@ -55,10 +53,6 @@ function deepFreeze<T>(o: T): T {
   return o
 }
 
-const gatePuzzles = () => GATE_DAYS.map((d) => generate(seedOfDay(d)).puzzle)
-const noStones = (ps: readonly Puzzle[]) => ps.map((p) => ({ ...p, stones: [] }))
-/** 봇 점수 중앙값 × 2(정수) */
-const med = (ps: readonly Puzzle[], bot: Bot, sc: Scoring = PRODUCT) => median2(scores(ps, bot, sc))
 
 describe('모종 화단 엔진 — 결정성·정수 재료', () => {
   it('엔진·봇·골든 코드에 난수·시계·삼각·거듭제곱 함수 0, 소수 리터럴 0 (주석 제외)', () => {
@@ -318,13 +312,6 @@ describe('퇴화 봇 vs 사람형 (고정 60시드 = 2026-12-26부터 60일, 점
     const greedy = med(ps, greedyBot, FLAT)
     expect({ human, greedy }).toEqual({ human: 126, greedy: 126 })
     expect(greedy * 2).toBeGreaterThan(human)
-  })
-
-  it("기록(관문 아님): '돌 0' 변이 탐욕 ÷ 사람형 = 154/350 = 0.44 — G0 0.56(빨강) 재현 안 됨, G1 4장 위험 1", () => {
-    const ps = noStones(gatePuzzles())
-    const human = med(ps, humanBot)
-    const greedy = med(ps, greedyBot)
-    expect({ human, greedy }).toEqual({ human: 350, greedy: 154 })
   })
 
   it('기록(관문 아님): 동점 무작위 탐욕 ÷ 사람형 = 126/413 = 0.31 (G0 탐욕 0.37과 같은 쪽)', () => {

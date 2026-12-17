@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   applyMove,
   cellOf,
@@ -133,6 +133,9 @@ function PiecePreview({ piece, rot, cell }: { piece: Piece; rot: number; cell: n
   )
 }
 
+/** 탭과 끌기를 가르는 거리(px, 가로 + 세로): 누른 자리에서 이만큼 넘게 움직여야 끌기로 친다. */
+const DRAG_SLOP = 10
+
 const pieceName = (p: Piece) => `${FLOWER[p.color].name} ${KINDS[p.kind].name}`
 
 /** 칸 (r, c)를 가운데로 두는 기준 칸(조각이 화단 안에 들어가게 자른다). */
@@ -157,11 +160,15 @@ export function SeedPlots({ date }: { date: string }) {
   const [practice, setPractice] = useState<{ seed: number; moves: number[] } | null>(null)
   const [rot, setRot] = useState(0)
   const [anchor, setAnchor] = useState(cellOf(2, 2))
-  /** 든 모종 끌기(포인터 id · 화단 위로 움직였나). 끌고 뗀 직후(500ms 안) 따라오는 click(회전)은 건너뛴다. */
-  const drag = useRef<{ id: number; moved: boolean } | null>(null)
+  /**
+   * 든 모종 끌기: 포인터 id · 누른 자리 · 끌기 시작했나(누른 자리에서 DRAG_SLOP 넘게) · 화단 위로 따라갔나.
+   * 끌고 뗀 직후(500ms 안) 따라오는 click(회전)은 건너뛴다.
+   */
+  const drag = useRef<{ id: number; x: number; y: number; dragging: boolean; moved: boolean } | null>(null)
   const dragEndedAt = useRef<number | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLHeadingElement>(null)
+  const cellId = `${useId()}-cell-`
 
   const moves = useMemo(() => (mode === 'daily' ? dailyMoves : (practice?.moves ?? [])), [mode, dailyMoves, practice?.moves])
   const puzzle: Puzzle = useMemo(() => (mode === 'daily' ? dailyPuzzle(dailyDate) : practicePuzzle(practice?.seed ?? 0)), [mode, dailyDate, practice?.seed])
@@ -207,6 +214,7 @@ export function SeedPlots({ date }: { date: string }) {
   /** 하던 연습 판이 있으면(안 끝남) 오늘의 판 결과 시트에서 그 판으로 돌아간다 — 새 판으로 덮지 않는다. */
   const practiceOpen = useMemo(() => (practice ? replay(practicePuzzle(practice.seed), practice.moves).status === 'play' : false), [practice])
 
+  /** 화면 좌표 → 칸. lift = 칸 수만큼 위로 띄워 읽는다(터치 끌기는 1 — 손가락이 모종을 가리지 않게). */
   const cellFromPoint = (x: number, y: number, lift: number): number | null => {
     const el = boardRef.current
     if (!el) return null
@@ -217,24 +225,27 @@ export function SeedPlots({ date }: { date: string }) {
     if (r < 0 || r >= N || c < 0 || c >= N) return null
     return cellOf(r, c)
   }
-  /** 끌기: 손가락이 모종을 가리지 않게 터치는 한 칸 위로 띄운다. */
-  const follow = (e: ReactPointerEvent) => {
-    if (!held) return
-    const cell = cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0)
-    if (cell !== null) setAnchor(anchorAround(cell, held.kind, rot))
-  }
   const onTrayDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!held) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    drag.current = { id: e.pointerId, moved: false }
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false, moved: false }
+  }
+  /**
+   * 놓기로 칠 칸: 누른 자리에서 DRAG_SLOP 넘게 끌었거나 보정 전 실제 좌표가 화단 안일 때만(아니면 null = 탭).
+   * 터치의 한 칸 위 보정 때문에, 화단 바로 아래 버튼 윗부분을 제자리에서 탭해도 7번째 줄로 읽히는 것을 막는다(#723 리뷰).
+   */
+  const dropCell = (d: { x: number; y: number; dragging: boolean }, e: ReactPointerEvent): number | null => {
+    if (!d.dragging && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > DRAG_SLOP) d.dragging = true
+    if (!d.dragging && cellFromPoint(e.clientX, e.clientY, 0) === null) return null
+    return cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0)
   }
   const onTrayMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current
-    if (!d || d.id !== e.pointerId) return
-    if (cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0) !== null) {
-      d.moved = true
-      follow(e)
-    }
+    if (!d || d.id !== e.pointerId || !held) return
+    const cell = dropCell(d, e)
+    if (cell === null) return
+    d.moved = true
+    setAnchor(anchorAround(cell, held.kind, rot))
   }
   /**
    * 끌어 놓기 끝: 놓은 자리는 이 이벤트의 좌표로 다시 계산한다(마지막 pointermove의 자리 갱신이 아직 화면에 안 붙었을 수
@@ -244,7 +255,7 @@ export function SeedPlots({ date }: { date: string }) {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
-    const cell = cellFromPoint(e.clientX, e.clientY, e.pointerType === 'touch' ? 1 : 0)
+    const cell = dropCell(d, e)
     if (cell === null) {
       if (d.moved) dragEndedAt.current = e.timeStamp
       return // 안 끌고 뗀 탭 = click(회전)
@@ -320,10 +331,8 @@ export function SeedPlots({ date }: { date: string }) {
           ))}
         </div>
         <div className="text-right leading-none">
-          <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--garden-ink-soft)]" id="sp-score-label">
-            Score
-          </div>
-          <div className="text-[28px] font-black text-[var(--garden-coral)]" aria-describedby="sp-score-label">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--garden-ink-soft)]">Score</div>
+          <div className="text-[28px] font-black text-[var(--garden-coral)]">
             {game.score}
           </div>
         </div>
@@ -339,6 +348,7 @@ export function SeedPlots({ date }: { date: string }) {
         tabIndex={0}
         aria-label="Garden bed, 7 by 7"
         aria-describedby="sp-keys"
+        aria-activedescendant={`${cellId}${at}`}
         onKeyDown={onBoardKey}
         className="grid w-full select-none gap-[3px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-leaf-deep)] p-1.5 outline-none focus-visible:ring-4 focus-visible:ring-[var(--garden-sun)]"
         style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}
@@ -364,6 +374,7 @@ export function SeedPlots({ date }: { date: string }) {
                 <div
                   key={cell}
                   role="gridcell"
+                  id={`${cellId}${cell}`}
                   aria-label={`Row ${r + 1}, column ${c + 1}: ${label}`}
                   data-sp-cell={cell}
                   data-sp-v={v}

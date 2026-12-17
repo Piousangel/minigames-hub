@@ -172,6 +172,37 @@ describe('SeedPlots 화면(/tools 비공개)', () => {
     expect(heldRot()).toBe(1)
   })
 
+  it('#723 리뷰: 터치로 든 모종 버튼 윗부분을 움직이지 않고 탭하면 회전 — 한 칸 위 보정으로 화단 7번째 줄로 읽혀 심어지지 않는다', () => {
+    render(<SeedPlots date={GOLDEN.date} />)
+    // 화단 상자 = (0,0)~(350,350), 칸 50px. y=380(화단 아래 30px, 버튼 윗부분)은 한 칸 위 보정하면 330 = 7번째 줄
+    board().getBoundingClientRect = () => ({ left: 0, top: 0, width: 350, height: 350, right: 350, bottom: 350, x: 0, y: 0, toJSON: () => ({}) })
+    const tray = () => screen.getByRole('button', { name: /^Seedling:/ })
+    fireEvent.pointerDown(tray(), { pointerId: 4, clientX: 200, clientY: 380, pointerType: 'touch' })
+    fireEvent.pointerMove(tray(), { pointerId: 4, clientX: 202, clientY: 381, pointerType: 'touch' })
+    fireEvent.pointerUp(tray(), { pointerId: 4, clientX: 202, clientY: 381, pointerType: 'touch' })
+    fireEvent.click(tray())
+    expect(root().dataset.spPlaced).toBe('0')
+    expect(heldRot()).toBe(1)
+    expect(anchor()).toBe(cellOf(2, 2))
+    // 같은 자리에서 시작해도 실제로 끌어 올리면(누른 자리에서 10px 넘게) 한 칸 위 보정으로 손가락 위 칸에 심는다
+    fireEvent.pointerDown(tray(), { pointerId: 5, clientX: 200, clientY: 380, pointerType: 'touch' })
+    fireEvent.pointerMove(tray(), { pointerId: 5, clientX: 175, clientY: 240, pointerType: 'touch' })
+    fireEvent.pointerUp(tray(), { pointerId: 5, clientX: 175, clientY: 240, pointerType: 'touch' })
+    fireEvent.click(tray())
+    expect(root().dataset.spPlaced).toBe('1')
+    expect(document.querySelector(`[data-sp-cell="${cellOf(3, 3)}"]`)!.getAttribute('aria-label')).toBe('Row 4, column 4: lavender seedling')
+  })
+
+  it('화단 격자: 키보드로 옮긴 기준 칸이 aria-activedescendant(칸 이름이 읽힌다)', () => {
+    render(<SeedPlots date={GOLDEN.date} />)
+    const active = () => document.getElementById(board().getAttribute('aria-activedescendant')!)!
+    expect(active().getAttribute('data-sp-cell')).toBe(String(cellOf(2, 2)))
+    expect(active().getAttribute('role')).toBe('gridcell')
+    key('ArrowRight')
+    key('ArrowDown')
+    expect(active().getAttribute('aria-label')).toBe('Row 4, column 4: soil')
+  })
+
   it('오늘의 판 결과 시트: 하던 연습 판이 있으면 새 판으로 덮지 않고 그 판으로 돌아간다', () => {
     render(<SeedPlots date={GOLDEN.date} />)
     fireEvent.click(screen.getByRole('button', { name: 'Practice' }))
