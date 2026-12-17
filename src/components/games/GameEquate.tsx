@@ -18,7 +18,7 @@ import {
   type TileState,
 } from '@/lib/games/equate/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
-import { bumpStreak, currentStreak, loadStreak, saveStreak } from '@/lib/dailyStreak'
+import { currentStreak, isBeforeUTC, loadStreak, recordDailyStreak, saveStreak } from '@/lib/dailyStreak'
 import { recordResult } from '@/lib/gameStats'
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
@@ -62,9 +62,16 @@ const OP_ROW = '+-*/='.split('')
  */
 const DAILY_DONE_KEY = 'equate:daily-done'
 
-function loadDailyDone(): string | null {
+/**
+ * The stored date, or null when it is absent, not a real 'YYYY-MM-DD', or later than today.
+ * A date written while the clock ran ahead (then fixed) must not freeze every later daily —
+ * the same rule as mergeDailyRecord/recordDailyStreak in dailyStreak.ts.
+ */
+function loadDailyDone(today: string): string | null {
   try {
-    return localStorage.getItem(DAILY_DONE_KEY)
+    const v = localStorage.getItem(DAILY_DONE_KEY)
+    if (v === null || !/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(`${v}T00:00:00Z`))) return null
+    return isBeforeUTC(today, v) ? null : v
   } catch {
     return null
   }
@@ -73,11 +80,12 @@ function loadDailyDone(): string | null {
 /**
  * Has the daily board dealt on `boardDate` already been finished? Saves from before
  * DAILY_DONE_KEY existed only know about a win through the streak's lastDate, so fall
- * back to that while the key is absent (once written, the key is authoritative — the
- * streak date can run a day ahead when a board is finished after UTC midnight).
+ * back to that while the key is absent. The replay path then writes the key, so the
+ * fallback is used at most once per device and the key decides from then on (a streak
+ * synced from another device can't keep blocking this one).
  */
-function isDailyDone(boardDate: string, streakKey: string): boolean {
-  const done = loadDailyDone()
+function isDailyDone(boardDate: string, streakKey: string, today: string): boolean {
+  const done = loadDailyDone(today)
   if (done !== null) return done >= boardDate
   return loadStreak(streakKey)?.lastDate === boardDate
 }
@@ -165,7 +173,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
       // 카드 751: 이 Daily 판의 날짜. 위 시드 줄(판 생성)은 그대로 두고 같은 todayUTC()를 한 번 더 읽는다.
       const today = todayUTC()
       if (nextMode === 'daily') boardDateRef.current = today
-      setDailyReplay(nextMode === 'daily' && isDailyDone(today, streakKey))
+      setDailyReplay(nextMode === 'daily' && isDailyDone(today, streakKey, today))
     },
     [clearTimers, commitGuess, commitState, streakKey],
   )
@@ -182,11 +190,13 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
 
   const persistOutcome = useCallback(
     (next: GameState) => {
+      const today = todayUTC()
       if (modeRef.current === 'daily') {
         const boardDate = boardDateRef.current
-        if (isDailyDone(boardDate, streakKey)) {
+        if (isDailyDone(boardDate, streakKey, today)) {
           // 카드 751: this daily board was already finished (a loss reveals the answer) — no best
           // (so nothing new to submit to the weekly board), no streak, no Win% entry.
+          if (loadDailyDone(today) === null) saveDailyDone(boardDate) // decided by the fallback → the key takes over
           setDailyReplay(true)
           return
         }
@@ -203,11 +213,13 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
         }
         setBest(s)
       }
-      // Day-streak only on a daily WIN.
+      // Day-streak only on a daily WIN, counted for the board's date (카드 751 — shared recordDailyStreak,
+      // as in Beatline·Snake·Unblock): a board opened before UTC midnight and won after it counts for its own day.
       if (next.status === 'won' && modeRef.current === 'daily') {
-        const bumped = bumpStreak(loadStreak(streakKey))
-        saveStreak(streakKey, bumped)
-        setStreak(bumped.streak)
+        const prevStreak = loadStreak(streakKey)
+        const bumped = recordDailyStreak(prevStreak, boardDateRef.current, today)
+        if (bumped && bumped !== prevStreak) saveStreak(streakKey, bumped)
+        setStreak(bumped && bumped !== prevStreak ? bumped.streak : currentStreak(prevStreak, today))
       }
       recordResult(bestKey.replace(/^best:/, ''), {
         won: next.status === 'won',

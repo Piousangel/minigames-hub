@@ -178,6 +178,52 @@ describe('GameEquate daily integrity (카드 751)', () => {
     })
   })
 
+  it("a daily finished after UTC midnight counts the streak for the board's date, so two straight days stay a streak", async () => {
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-15', streak: 4 }))
+    vi.setSystemTime(new Date('2026-12-16T23:59:00Z'))
+    const { unmount } = renderEquate()
+
+    vi.setSystemTime(new Date('2026-12-17T00:01:00Z'))
+    await guess(answerFor('2026-12-16'))
+    expect(storedStreak()).toMatchObject({ lastDate: '2026-12-16', streak: 5 }) // 고치기 전: 12-17로 세어 이틀 건너뜀 → 1
+    unmount()
+
+    renderEquate()
+    await guess(answerFor('2026-12-17'))
+    expect(storedStreak()).toMatchObject({ lastDate: '2026-12-17', streak: 6 })
+  })
+
+  it('a daily-done value ahead of today or malformed does not freeze later dailies', async () => {
+    for (const bad of ['2027-01-17', 'garbage']) {
+      localStorage.clear()
+      localStorage.setItem(DONE_KEY, bad) // 시계가 앞선 채 끝낸 뒤 바로잡음 / 손상
+      const { unmount } = renderEquate()
+      await guess(answerFor(DAY))
+      expect([bad, storedBest()]).toEqual([bad, 1500])
+      expect([bad, localStorage.getItem(DONE_KEY)]).toEqual([bad, DAY])
+      unmount()
+    }
+  })
+
+  it('the streak fallback for saves without the key is used once, then the key decides', async () => {
+    // 키가 없는 기기에 오늘 날짜 streak만 있다(옛 기록 — 또는 다른 기기에서 동기화된 연속).
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: DAY, streak: 2 }))
+    const { unmount } = renderEquate()
+    await guess(answerFor(DAY))
+    expect(screen.getByTestId('equate-game-over')).toHaveTextContent(/not counted/i)
+    expect(localStorage.getItem(DONE_KEY)).toBe(DAY) // 폴백으로 판정한 날을 키로 남긴다
+    unmount()
+
+    // 다음 날, 이 기기에서 아직 안 풀었는데 streak가 다시 그날 날짜가 됐어도(동기화) 키가 정한다.
+    vi.setSystemTime(new Date('2026-12-18T12:00:00Z'))
+    localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: '2026-12-18', streak: 3 }))
+    renderEquate()
+    await guess(answerFor('2026-12-18'))
+    expect(screen.getByTestId('equate-game-over')).not.toHaveTextContent(/not counted/i)
+    expect(storedBest()).toBe(1500)
+    expect(localStorage.getItem(DONE_KEY)).toBe('2026-12-18')
+  })
+
   it('the FAQ states that only the first finish of each daily counts', () => {
     const faq = gamePages.find((g) => g.slug === 'equate')!.faq.find((f) => f.q === 'Can I replay the daily puzzle?')!.a
     expect(faq).toMatch(/only your first finish of each daily puzzle counts/)
