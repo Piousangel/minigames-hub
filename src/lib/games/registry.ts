@@ -245,7 +245,7 @@ export const gamePages: GamePage[] = [
     howToPlay: [
       'Click any square to start — your first click is always safe.',
       'A number tells you how many mines touch that square, including diagonals.',
-      'Right-click (or turn on the 🚩 Flag toggle on mobile) to mark squares you think hide a mine.',
+      'Right-click or long-press a square (or pick Flag on the Dig / Flag switch under the board) to mark squares you think hide a mine.',
       'Reveal every safe square to win. Click a mine and the game is over.',
     ],
     strategy: [
@@ -266,7 +266,7 @@ export const gamePages: GamePage[] = [
       },
       {
         q: 'How do I flag mines on a phone?',
-        a: 'Tap the 🚩 Flag toggle above the board, then tap squares to flag them. Tap the toggle again to go back to revealing.',
+        a: 'Long-press a square to flag it. Or tap Flag on the Dig / Flag switch under the board: taps on covered squares then place or remove flags until you tap Dig to go back to revealing.',
       },
       {
         q: 'How many mines are there?',
@@ -1016,7 +1016,7 @@ export const gamePages: GamePage[] = [
       { q: 'How long is the number shown?', a: 'One second plus 0.3 seconds per digit: 1.3 seconds at level 1, 4 seconds at level 10, and capped at 6 seconds from level 17 onward. A shrinking bar under the number shows the time left.' },
       { q: 'What happens after a wrong answer?', a: 'The run ends immediately — the level you reached (the number of digits you correctly recalled) is your score for that run.' },
       { q: 'Can the number start with a zero?', a: 'No. The first digit is always 1 to 9 so the number you see always has exactly as many digits as the level; every later digit can be anything from 0 to 9.' },
-      { q: 'Does the answer have to match exactly?', a: 'Yes. Your entry must match every digit in order. One wrong, missing or extra digit counts as a miss and ends the run.' },
+      { q: 'Does the answer have to match exactly?', a: 'Yes. Your entry must match every digit in order. Input stops at the number’s length, so you cannot type an extra digit; one wrong or missing digit counts as a miss and ends the run.' },
     ],
   },
   {
