@@ -18,6 +18,7 @@ import {
 } from '@/lib/games/solitaire/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
@@ -178,19 +179,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   }, [playing])
 
   // 첫 효과음이 AudioContext를 만들며 그 프레임을 70~100ms 멈췄다(CPU 4배, 카드 776 진단). 판이 뜬 뒤 한가할 때
-  // 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 공용 훅이 닫음).
-  useEffect(() => {
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number
-      cancelIdleCallback?: (id: number) => void
-    }
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => warm(), { timeout: 2000 })
-      return () => w.cancelIdleCallback?.(id)
-    }
-    const id = window.setTimeout(warm, 1200)
-    return () => window.clearTimeout(id)
-  }, [warm])
+  // 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 공용 훅이 닫음). 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  // 시간은 예전 그대로(쉬는 틈 시간 제한 2초, requestIdleCallback이 없으면 1.2초 뒤).
+  useIdleWarm(warm, !muted, { timeout: 2000, fallbackMs: 1200 })
 
   // -- 연출(카드 776) -----------------------------------------------------------
 

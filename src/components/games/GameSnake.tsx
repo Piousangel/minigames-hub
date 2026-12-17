@@ -7,6 +7,7 @@ import { eatPitch, growGarden, newGarden, type Garden } from '@/lib/games/snake/
 import { GardenMap, SnakeApple, SnakeBud } from './SnakeGardenArt'
 import { SnakeBody } from './SnakeFx'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
@@ -206,11 +207,8 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
 
   // 첫 사과에서 화면이 멈칫했다(390 보통 CPU 100ms) — 첫 eat 소리가 AudioContext를 그 프레임 안에서 만들었다(카드 780 프로파일:
   // 긴 프레임 93ms 전부 AudioContext 생성자). 판이 뜬 뒤 한가할 때 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 닫음).
-  useEffect(() => {
-    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
-    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
-    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
-  }, [warm])
+  // 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
 
   useEffect(() => {
     const onVisibility = () => {
@@ -450,7 +448,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GRID}, minmax(0, 1fr))` }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
-        onTouchEnd={warm}
+        onTouchEnd={() => warm() /* 터치는 손을 뗄 때가 사용자 활성화 — 여기서 깨운다 */}
         data-testid="snake-board"
       >
         <PlayZone />

@@ -30,9 +30,10 @@ export function hasBeenActivated(): boolean {
 }
 
 /**
- * warm()의 깨우기: 사용자 입력이 있었던 뒤에만 resume한다. 입력 전이면 suspended로 둔다.
- * state가 아직 running이어도 부른다 — 쉬는 틈의 suspend()가 끝나기 전(상태가 아직 running)에 첫 입력이 오면 그 뒤에 멈춰 버리므로.
- * 돌고 있는 컨텍스트의 resume()은 아무 일도 하지 않는다.
+ * 깨우기(warm()·unlock·play 공통): 사용자 입력이 있었던 뒤에만 resume한다. 입력 전이면 suspended로 둔다 — 그때의 resume()은
+ * 자동재생 정책에 막혀 경고만 남긴다.
+ * state가 아직 running이어도 부른다 — 쉬는 틈의 suspend()가 끝나기 전(상태가 아직 running)에 첫 입력이 오면, state만 보고
+ * 건너뛴 깨우기 뒤에 suspend가 끝나 첫 소리가 묻히므로. 돌고 있는 컨텍스트의 resume()은 아무 일도 하지 않는다.
  */
 export function resumeIfActivated(ctx: AudioContext): void {
   if (ctx.state !== 'closed' && hasBeenActivated()) void ctx.resume()
@@ -68,18 +69,22 @@ export function closeAudioContext(ctx: AudioContext | null): void {
   }
 }
 
+/** 쉬는 틈 예약 시간: requestIdleCallback의 시간 제한, 그것이 없는 브라우저(Safari 등)에서 쓰는 타이머 ms. */
+export type IdleWarmTiming = { timeout?: number; fallbackMs?: number }
+
 /**
- * 판을 여는 동안 쉬는 틈(requestIdleCallback, 없으면 200ms 타이머)에 warm({ resume: false })를 한 번 부른다 — 만들어서 멈춰 둔다(settleWarm).
- * enabled가 false(음소거)면 예약하지 않고, 예약 뒤 false가 되거나 언마운트되면 취소한다.
+ * 판을 여는 동안 쉬는 틈(requestIdleCallback, 없으면 타이머 — 기본 600ms·200ms)에 warm({ resume: false })를 한 번 부른다 — 만들어서 멈춰 둔다(settleWarm).
+ * enabled가 false(음소거·판이 아직 없음)면 예약하지 않고, 예약 뒤 false가 되거나 언마운트되면 취소한다.
+ * 판 등장 연출과 겹치지 않게 늦게 만드는 게임은 timing으로 시간을 늘린다.
  */
-export function useIdleWarm(warm: (opts?: WarmOptions) => void, enabled = true): void {
+export function useIdleWarm(warm: (opts?: WarmOptions) => void, enabled = true, { timeout = 600, fallbackMs = 200 }: IdleWarmTiming = {}): void {
   useEffect(() => {
     if (!enabled) return
     if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(() => warm({ resume: false }), { timeout: 600 })
+      const id = window.requestIdleCallback(() => warm({ resume: false }), { timeout })
       return () => window.cancelIdleCallback(id)
     }
-    const id = window.setTimeout(() => warm({ resume: false }), 200)
+    const id = window.setTimeout(() => warm({ resume: false }), fallbackMs)
     return () => window.clearTimeout(id)
-  }, [warm, enabled])
+  }, [warm, enabled, timeout, fallbackMs])
 }

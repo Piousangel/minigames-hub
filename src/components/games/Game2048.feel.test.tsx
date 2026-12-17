@@ -321,13 +321,15 @@ describe('손맛: 큰 합치기 입자·새 단계·음 높이·warm', () => {
     expect(screen.getByTestId('merge-sparks')).toBeInTheDocument()
   })
 
-  it('warm: 판이 뜬 뒤 한가할 때 한 번, 방향키 입력마다 한 번(소리 없음)', () => {
+  it('warm: 판이 뜬 뒤 한가할 때 한 번(만들어 멈춰 둠 — resume: false), 방향키 입력마다 한 번(깨움 · 소리 없음)', () => {
     render(<Game2048 theme={classic} storageKey="best:2048" />)
     expect(sound.warm).not.toHaveBeenCalled()
     tick(600)
     expect(sound.warm).toHaveBeenCalledTimes(1)
+    expect(sound.warm).toHaveBeenLastCalledWith({ resume: false })
     key('ArrowLeft')
     expect(sound.warm).toHaveBeenCalledTimes(2)
+    expect(sound.warm).toHaveBeenLastCalledWith()
     key('a') // 방향키가 아니면 부르지 않는다
     expect(sound.warm).toHaveBeenCalledTimes(2)
   })
