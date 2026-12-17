@@ -37,6 +37,7 @@ export function GameOverlay({
   minimal = false,
   quietNext = false,
   noBoard = false,
+  peek = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -57,6 +58,9 @@ export function GameOverlay({
   /** opt-in: 주간 리더보드 제출·링크만 숨긴다(넛지·Next는 남김) — 이번 판 점수가 리더보드 점수(best:<slug>)와 다른 판
    * (Falling Blocks Daily #422 B1: 제출 칸은 Classic 최고점을 올린다)용. 기본 false = 기존 동작 그대로. */
   noBoard?: boolean
+  /** opt-in: 방금 푼 판이 보이게 — 덮개를 밝은 크림 35%(흐림 없음)로, 상자는 판 아래쪽에 붙인다(Unblock 카드 769: 밤색 덮개가
+   * 크림·초록 판을 통째로 가려 톤이 끊겼다). 기본 false = 기존 동작 그대로. */
+  peek?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -116,7 +120,12 @@ export function GameOverlay({
       aria-label={title}
       // justify-center-safe: 위 최소 높이로도 못 들어가는 경우(자리 높이가 고정 등) 위로는 넘치지 않게(제목·첫 버튼 보존).
       // 넘치지 않으면 예전 가운데와 같다. overflow는 건드리지 않는다(auto면 상자 발광이 덮개 경계에서 잘려 픽셀이 바뀐다 — R7f 리뷰).
-      className={`anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl ${cozy ? 'bg-[#14123a]/70' : 'bg-bg/75'}`}
+      className={
+        peek
+          ? 'absolute inset-0 z-10 flex flex-col items-center justify-end-safe gap-3 rounded-xl bg-[#fff3dc]/35 pb-2'
+          : `anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl ${cozy ? 'bg-[#14123a]/70' : 'bg-bg/75'}`
+      }
+      data-peek={peek ? '' : undefined}
     >
       {/* 승리 + 세션 RUN 마일스톤에 축하 — 세션 길이 자체를 보상해 '한 판 더'를 강화(체류↑). */}
       {(variant === 'win' || runMilestone) && <Confetti active={show} />}

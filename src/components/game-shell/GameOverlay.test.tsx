@@ -223,3 +223,38 @@ describe('GameOverlay — quietNext (#364)', () => {
     expect(next.textContent).toMatch(/^Next: /)
   })
 })
+
+// 카드 769: Unblock 전용 opt-in peek(밝은 덮개·아래쪽 상자). 다른 게임(기본값)의 덮개는 클래스 그대로여야 한다.
+describe('GameOverlay — peek (opt-in)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('기본값: 예전 덮개 그대로(흐림 애니메이션·가운데·cozy 밤색 70%), data-peek 없음', () => {
+    render(
+      <GameNavProvider slug="unblock">
+        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact />
+      </GameNavProvider>,
+    )
+    const root = screen.getByTestId('game-over')
+    expect(root.className).toBe(
+      'anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl bg-[#14123a]/70',
+    )
+    expect(root).not.toHaveAttribute('data-peek')
+  })
+
+  it('peek: 크림 35%·흐림 0·상자는 아래쪽, 상자·Next 링크는 그대로', () => {
+    render(
+      <GameNavProvider slug="unblock">
+        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek />
+      </GameNavProvider>,
+    )
+    const root = screen.getByTestId('game-over')
+    expect(root).toHaveAttribute('data-peek')
+    expect(root.className).toContain('bg-[#fff3dc]/35')
+    expect(root.className).toContain('justify-end-safe')
+    expect(root.className).not.toMatch(/anim-backdrop-in|14123a|blur/)
+    expect(root.querySelector('[data-overlay-panel]')!.className).toContain('anim-overlay-in')
+  })
+})
