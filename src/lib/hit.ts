@@ -92,11 +92,14 @@ export function isInternal(): boolean {
 /**
  * 1st-party 분석 비콘 — 같은 오리진 /api/hit로 게임별 조회·체류를 논블로킹 전송.
  * 외부 스크립트/CSP/토큰 불필요(DOMAIN §7 Workers Analytics Engine). 실패는 조용히 무시.
+ * `tag`: 진입 이벤트가 아닌 비콘의 분류 꼬리표(blob5, worker가 20자로 자른다) — 예: game_error의 오류 종류(#731).
+ * 진입 이벤트(view·pageview)는 아래에서 `?ref=` 유입 태그가 덮어쓴다(기존 유입 집계 그대로).
  */
-export function sendHit(slug: string, event: string, dwell?: number): void {
+export function sendHit(slug: string, event: string, dwell?: number, tag?: string): void {
   try {
     const payload: Record<string, unknown> = { slug, event, vid: visitorId() }
     if (dwell != null) payload.dwell = Math.round(dwell)
+    if (tag) payload.tag = tag
     if (isInternal()) payload.internal = 1
     // referrer는 진입 이벤트에만 의미가 있다. 'pageview'(비게임 페이지)도 진입이므로
     // 포함해야 외부 유입 캠페인(커뮤니티 배포 등)의 referrer를 실제로 잡을 수 있다.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { GamePageLayout } from '@/components/GamePageLayout'
+import { GameErrorBoundary } from '@/components/GameErrorBoundary'
 import { GameRenderer } from '@/components/GameRenderer'
 import { gamePages } from '@/lib/games/registry'
 import { siteConfig } from '@/lib/siteConfig'
@@ -85,7 +86,10 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
       <GamePageLayout page={page}>
-        <GameRenderer page={page} />
+        {/* 경계는 게임 칸만(#731) — 게임 예외·지운 청크에도 제목·About·FAQ는 경계 밖이라 남는다 */}
+        <GameErrorBoundary slug={page.slug}>
+          <GameRenderer page={page} />
+        </GameErrorBoundary>
       </GamePageLayout>
     </>
   )

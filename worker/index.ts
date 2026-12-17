@@ -633,7 +633,8 @@ export default {
           )
         }
         if (slug) {
-          // blobs: event, country, referrer, 익명 방문자 id(vid), 유입 태그(?ref=, 예: share).
+          // blobs: event, country, referrer, 익명 방문자 id(vid), 5번째 = event별 꼬리표(view·pageview: 유입 태그 ?ref=, 예: share ·
+          // game_error: 오류 종류 ChunkLoadError 등, #731 — 유입 태그 집계는 blob1 IN ('pageview','view')로 거른다).
           // vid로 재방문·방문당 플레이 계산.
           // 로그인 여부(0/1)는 AUTH_ENABLED일 때만 6번째 칸에 붙인다 — 계정 id·sub는 넣지 않는다(#418, 처리방침).
           // 내부 점검이면 7번째 칸 'internal'(D-1203-12: blob7 고정, 로그인 꺼짐이면 6번째는 빈 칸). 집계는 blob7 != 'internal'.

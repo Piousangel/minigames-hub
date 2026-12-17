@@ -491,8 +491,11 @@ export function markedVids(rows) {
   return s
 }
 
-/** 사람 손 없이 로드·노출·체류만으로 나가는 이벤트. 이 밖의 이벤트(클릭·판 시작·결과·공유·반응 등)는 상호작용이다. */
-export const PASSIVE_EVENTS = ['pageview', 'view', 'dwell']
+/**
+ * 사람 손 없이 로드·노출·체류만으로 나가는 이벤트. 이 밖의 이벤트(클릭·판 시작·결과·공유·반응 등)는 상호작용이다.
+ * game_error(#731)는 게임이 깨져 대체 화면이 뜬 것 — 상호작용으로 세면 깨진 쪽에서 그냥 나간 방문이 외부 사람에 오르고 첫 화면 이탈에서 빠진다.
+ */
+export const PASSIVE_EVENTS = ['pageview', 'view', 'dwell', 'game_error']
 /** 노출류 이름(sl_view·lb_board_view·next_seen·next_show·lb_rank_shown·sl_hint_seen_s2 …)도 수동으로 본다. */
 const PASSIVE_RE = /(^|_)(view|seen|show|shown)(_|$)/
 export function isInteraction(event) {
@@ -727,7 +730,7 @@ const hostOf = (ref) => {
 
 /**
  * 외부 사람 행(hour, vid, event, n, dwell) 중 시간 칸 시작이 [from, to)인 것 → vid → {pv, view, other, dwellN, dwellMax}.
- * other = pageview·view·dwell 밖 모든 이벤트 수. dwellMax는 dwell 이벤트 행의 값만 본다.
+ * other = pageview·view·dwell 밖 모든 이벤트 수(PASSIVE_EVENTS의 game_error는 빼고 — 깨진 쪽에서 그냥 나가면 첫 화면 이탈). dwellMax는 dwell 이벤트 행의 값만 본다.
  */
 export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
   const m = new Map()
@@ -743,7 +746,7 @@ export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
     else if (e === 'dwell') {
       g.dwellN += num(r.n)
       g.dwellMax = Math.max(g.dwellMax, num(r.dwell))
-    } else g.other += num(r.n)
+    } else if (!PASSIVE_EVENTS.includes(e)) g.other += num(r.n)
   }
   return m
 }

@@ -145,7 +145,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
       const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
       const tagRows = await ae(
         `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-         FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob5 != '' AND blob4 != ''
+         FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob1 IN ('pageview', 'view') AND blob5 != '' AND blob4 != ''
          GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
       )
       prePost = postTagSplit(excludeVids(tagRows, marked), posted).prePost
@@ -244,9 +244,10 @@ try {
     )
     console.log(`유입 경로 상위: ${refs.map((r) => `${r.ref}=${r.n}`).join(' · ') || '없음'}`)
     // 우리가 뿌린 링크의 ?ref= 태그(마케팅 게시는 ref=<채널>) — 마케터 성과 확인용.
+    // blob5는 진입 이벤트(pageview·view)에서만 유입 태그다 — game_error는 같은 칸에 오류 종류를 싣는다(#731).
     const tags = await ae(
       `SELECT blob5 AS tag, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob5 != '' GROUP BY tag ORDER BY n DESC LIMIT 10`,
+       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob1 IN ('pageview', 'view') AND blob5 != '' GROUP BY tag ORDER BY n DESC LIMIT 10`,
     )
     console.log(`유입 태그(?ref=, 7일): ${tags.map((r) => `${r.tag}=${r.n}`).join(' · ') || '없음'}`)
   }
@@ -310,7 +311,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
     posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
     tagRows = await ae(
       `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob5 != '' AND blob4 != ''
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob1 IN ('pageview', 'view') AND blob5 != '' AND blob4 != ''
        GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
     )
     postSplit = postTagSplit(excludeVids(tagRows, qa), posted)
