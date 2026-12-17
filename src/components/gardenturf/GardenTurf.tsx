@@ -550,7 +550,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   )
 }
 
-/** 끝난 판 표정: 이긴 편 웃음·진 편 울상, 무승부는 둘 다 보통. 실제 판과 첫 수 안내 예시 판이 같이 쓴다(#748 — 예시 판은 상수로 박혀 진 편이 웃었다). */
+/** 끝난 판 표정: 이긴 편 웃음·진 편 울상, 무승부는 둘 다 보통. 실제 판과 첫 수 안내 예시 판이 같이 쓴다(카드 748 — 예시 판은 상수로 박혀 진 편이 웃었다). */
 function resultFaces(winner: Player | null): [Face, Face] {
   if (winner === null) return ['idle', 'idle']
   return winner === 0 ? ['happy', 'sad'] : ['sad', 'happy']

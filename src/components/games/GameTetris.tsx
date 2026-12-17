@@ -420,7 +420,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   }
 
   const reduced = reducedRef.current
-  // 고스트는 착지 자리 정보라 reduced-motion이어도 보인다(#748 — 예전엔 움직임 줄이기에서 숨어 정보만 잃었다).
+  // 고스트는 착지 자리 정보라 reduced-motion이어도 보인다(카드 748 — 예전엔 움직임 줄이기에서 숨어 정보만 잃었다).
   const cells = composeCells(state, !state.over)
   const preview = previewCells(state.next)
   // 같은 조각 이음: 떨어지는 조각은 자기끼리만, 고정 칸은 같은 꽃끼리

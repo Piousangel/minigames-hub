@@ -76,7 +76,7 @@ function saveBest(storageKey: string, score: number): void {
 }
 
 // A miss with no error is one of two things: a tap before the start flash (false start — tapTick is
-// set) or no tap at all (timeout — tapTick stays null). #748: both used to read 'Timed out'.
+// set) or no tap at all (timeout — tapTick stays null). Card 748: both used to read 'Timed out'.
 function formatErrorMs(error: number | null, tapped: boolean): string {
   if (error === null) return tapped ? 'False start' : 'Timed out'
   const ms = Math.round(error * MS_PER_TICK)
@@ -212,7 +212,7 @@ export function GameBisect({ storageKey }: { storageKey: string }) {
   }, [applyNext, restart, startLoop])
 
   // Reduced motion: the flash is shown without an animation, so animationend never fires and the start
-  // disc used to stay for the whole live phase (#748). Clear it after the same time the animation takes.
+  // disc used to stay for the whole live phase (card 748). Clear it after the same time the animation takes.
   useEffect(() => {
     if (!flash || !reduced) return
     const id = window.setTimeout(() => setFlash((f) => (f?.seq === flash.seq ? null : f)), FLASH_MS)

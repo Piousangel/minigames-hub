@@ -483,7 +483,7 @@ function applyTick(state: MorseRelayState, t: number): MorseRelayState {
   if (elapsed >= ABANDON_MS) {
     // Abandon resolves only the letter that was left hanging. The next letter has had no input, so it
     // starts like the first letter of a word (lastUpT null): no gap is judged before its first press and
-    // the abandon timer does not run again until the player releases the key (#748).
+    // the abandon timer does not run again until the player releases the key (card 748).
     return resolveGap(state, elapsed, true, null)
   }
   return { ...state, lastEvent: 'none' }
