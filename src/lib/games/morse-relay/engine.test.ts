@@ -534,6 +534,59 @@ describe('timeout via ABANDON_MS while still mid-symbols (non-last letter)', () 
   })
 })
 
+// #748: ABANDON_MS resolves the letter that was left mid-way — nothing more. The next letter has not
+// been touched yet, so it must start clean (like the first letter of a word) instead of inheriting the
+// abandon tick as a fake "last release".
+describe('after an abandon timeout, the next letter starts fresh (#748)', () => {
+  /** SOS with S fully keyed (3 clean dots, unit 100ms), last release at t=400. */
+  function sKeyed(): MorseRelayState {
+    return run(createGame(14), [
+      { type: 'down', t: 0 },
+      { type: 'up', t: 100 },
+      { type: 'down', t: 200 },
+      { type: 'up', t: 300 },
+      { type: 'down', t: 350 },
+      { type: 'up', t: 400 },
+    ])
+  }
+
+  it('continued silence after a timeout costs no further lives (no life drain every 3 s)', () => {
+    let s = sKeyed()
+    expect(s.targetLabel).toBe('SOS')
+    // ~16 s of silence, ticking every 100ms like the rAF loop
+    for (let t = 500; t <= 16_400; t += 100) s = reduce(s, { type: 'tick', t })
+    expect(s.results).toEqual([{ char: 'S', correct: true, clean: true }]) // only the abandoned letter resolved
+    expect(s.letterIndex).toBe(1) // O is still waiting for its first press
+    expect(s.lives).toBe(STARTING_LIVES)
+    expect(s.lost).toBe(false)
+  })
+
+  it('a mid-letter abandon costs exactly one life, not one per 3 s of silence that follows', () => {
+    let s = run(createGame(14), [
+      { type: 'down', t: 0 },
+      { type: 'up', t: 100 }, // S: 1 of 3 dots
+    ])
+    for (let t = 200; t <= 15_100; t += 100) s = reduce(s, { type: 'tick', t })
+    expect(s.lives).toBe(STARTING_LIVES - 1)
+    expect(s.letterIndex).toBe(1)
+  })
+
+  it('the first press after a timeout is not judged against the timeout tick as a mid-letter pause', () => {
+    let s = reduce(sKeyed(), { type: 'tick', t: 400 + ABANDON_MS }) // S force-resolves
+    expect(s.lastEvent).toBe('timeout')
+    expect(s.letterIndex).toBe(1)
+    // the player comes back a second later and keys O's first dash
+    s = reduce(s, { type: 'down', t: 400 + ABANDON_MS + 1000 })
+    expect(s.lives).toBe(STARTING_LIVES)
+    expect(s.letterIndex).toBe(1)
+    s = reduce(s, { type: 'up', t: 400 + ABANDON_MS + 1300 })
+    expect(s.lastEvent).toBe('symbolOk')
+    expect(s.enteredPattern).toEqual(['-'])
+    expect(s.symbolIndex).toBe(1)
+    expect(s.lives).toBe(STARTING_LIVES)
+  })
+})
+
 describe('the last-letter early-resolve tick rule applies only to the final letter', () => {
   it('does NOT force-resolve a completed non-last letter at the (short) element-gap boundary', () => {
     let s = createGame(14) // SOS: letter 0 (S) is not the last letter
