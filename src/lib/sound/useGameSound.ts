@@ -123,6 +123,24 @@ export function useGameSound() {
     setMuted(value)
   }, [])
 
+  // 언마운트 때 만든 컨텍스트를 닫는다(카드 771). warm()은 입력 전에도 만들어서, 닫지 않으면 마운트마다 하나씩 쌓인다
+  // (모바일 Safari는 동시에 열 수 있는 개수가 적다). ref를 비우므로 다시 마운트하면 첫 warm()·play()가 새로 만든다.
+  // 컨텍스트를 만든 적 없으면 아무것도 하지 않고, close가 없거나 실패해도 언마운트를 막지 않는다.
+  useEffect(
+    () => () => {
+      const ctx = ctxRef.current
+      ctxRef.current = null
+      masterRef.current = null
+      if (!ctx || ctx.state === 'closed' || typeof ctx.close !== 'function') return
+      try {
+        void ctx.close().catch(() => {})
+      } catch {
+        // 정리일 뿐이라 무시한다
+      }
+    },
+    [],
+  )
+
   /** 컨텍스트·마스터 게인을 한 번만 만든다. 만들기가 무겁다(Chrome CPU 4배 감속에서 ~75ms — 출력 장치 정보를 동기로 묻는다, 카드 767 프로파일). */
   const ensure = useCallback((): AudioContext | null => {
     let ctx = ctxRef.current

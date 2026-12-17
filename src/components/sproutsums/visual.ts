@@ -12,10 +12,12 @@
  * | wrong | 기본 화분(회색) | 벽돌색 | ✕ 배지 | 방금 틀림(잠깐, 화분은 다시 쓸 수 있음) |
  * | found | 찾음 화분(새싹) | — | 새싹 | 찾은 덩굴에 든 화분 |
  * | missed | 기본 화분 | 잉크 | 글자 배지 A·B·C(흰 글자) | 끝난 판에서 놓친 덩굴(한 번에 하나) |
+ * | bloom | 찾음 화분 + 핀 꽃 | — | 꽃 | 이긴 판에서 찾은 덩굴에 든 화분(카드 771) |
+ * | dry | 마른 화분 | — | 마른 흙·회색 화분 | 진 판에서 찾지 못한 화분(카드 771) |
  * 놓친 덩굴은 정답·오답 색을 쓰지 않는다 — 잉크 물길 + 흰 글자 배지(같은 계열 색 혼동 제거).
  */
 
-export type VisualState = 'idle' | 'reachable' | 'faded' | 'picked' | 'right' | 'wrong' | 'found' | 'missed'
+export type VisualState = 'idle' | 'reachable' | 'faded' | 'picked' | 'right' | 'wrong' | 'found' | 'missed' | 'bloom' | 'dry'
 
 export const TOKENS = {
   ink: '#3a2410',
@@ -26,7 +28,9 @@ export const TOKENS = {
 } as const
 
 export interface PotLook {
-  sprite: 'sprout-pot-base' | 'sprout-pot-found'
+  sprite: 'sprout-pot-base' | 'sprout-pot-found' | 'sprout-pot-dry'
+  /** 화분 위에 핀 꽃(sprout-bloom) */
+  flower: boolean
   ring: { color: string; width: number } | null
   /** 바깥 잉크 보조선(금색이 테라코타 위에서 묻히지 않게) */
   outer: boolean
@@ -37,7 +41,7 @@ export interface PotLook {
 }
 
 export function potVisual(state: VisualState): PotLook {
-  const base: PotLook = { sprite: 'sprout-pot-base', ring: null, outer: false, gray: false, faded: false, lift: false, badge: null }
+  const base: PotLook = { sprite: 'sprout-pot-base', flower: false, ring: null, outer: false, gray: false, faded: false, lift: false, badge: null }
   switch (state) {
     case 'idle':
       return base
@@ -55,6 +59,10 @@ export function potVisual(state: VisualState): PotLook {
       return { ...base, sprite: 'sprout-pot-found' }
     case 'missed':
       return { ...base, ring: { color: TOKENS.ink, width: 3 }, badge: { shape: 'letter', bg: TOKENS.ink, fg: '#ffffff' } }
+    case 'bloom':
+      return { ...base, sprite: 'sprout-pot-found', flower: true }
+    case 'dry':
+      return { ...base, sprite: 'sprout-pot-dry' }
   }
 }
 
@@ -63,4 +71,4 @@ export function pathColor(state: 'picked' | 'right' | 'wrong' | 'missed'): strin
   return state === 'picked' ? TOKENS.gold : state === 'right' ? TOKENS.leaf : state === 'wrong' ? TOKENS.brick : TOKENS.ink
 }
 
-export const ALL_STATES: readonly VisualState[] = ['idle', 'reachable', 'faded', 'picked', 'right', 'wrong', 'found', 'missed']
+export const ALL_STATES: readonly VisualState[] = ['idle', 'reachable', 'faded', 'picked', 'right', 'wrong', 'found', 'missed', 'bloom', 'dry']

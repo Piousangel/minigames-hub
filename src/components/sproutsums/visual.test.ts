@@ -18,7 +18,15 @@ describe('상태 시각 문법(범례 스냅숏, D-1203-02 2)', () => {
       wrong: 'sprout-pot-base|#b5452b/3||gray|||cross:#b5452b',
       found: 'sprout-pot-found|-|||||-',
       missed: 'sprout-pot-base|#3a2410/3|||||letter:#3a2410',
+      // 카드 771: 끝난 판의 결과 — 이기면 찾은 화분에 핀 꽃(그림 + 꽃), 지면 남은 화분이 마른 화분(그림)
+      bloom: 'sprout-pot-found|-|||||-',
+      dry: 'sprout-pot-dry|-|||||-',
     })
+  })
+
+  it('카드 771: 핀 꽃은 이긴 판의 화분(bloom)에만 — 같은 새싹 그림인 found와는 꽃으로 구별된다', () => {
+    expect(ALL_STATES.filter((s) => potVisual(s).flower)).toEqual(['bloom'])
+    expect(potVisual('found').sprite).toBe(potVisual('bloom').sprite)
   })
 
   it('이중 부호: 색이 있는 상태는 모두 모양 부호(배지·흐림·들어 올림·그림)도 따로 가진다', () => {
