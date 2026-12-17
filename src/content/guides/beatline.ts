@@ -23,17 +23,17 @@ export const guide: GameGuide = {
         'I generated the charts for 1,000 seeds with the game’s own generator in my internal simulation script to see what a typical run looks like. Every chart hit its full note count, so a run is always 140 notes.',
       ],
       list: [
-        'Stage 1: 96 BPM, notes on a 320 ms grid, 20 notes, last note after 18.4 s on average, 1.09 notes per second.',
-        'Stage 2: 108 BPM, 280 ms grid, 24 notes, 16.7 s, 1.43 notes per second.',
-        'Stage 3: 120 BPM, 250 ms grid, 28 notes, 15.5 s, 1.81 notes per second.',
-        'Stage 4: 132 BPM, 150 ms grid, 32 notes, 10.7 s, 3.00 notes per second.',
-        'Stage 5: 144 BPM, 140 ms grid, 36 notes, 10.1 s, 3.56 notes per second.',
+        'Stage 1: 96 BPM, notes on a 320 ms grid, 20 notes, last note 19.5 s after the stage starts on average, 1.02 notes per second over that time.',
+        'Stage 2: 108 BPM, 280 ms grid, 24 notes, 18.0 s, 1.34 notes per second.',
+        'Stage 3: 120 BPM, 250 ms grid, 28 notes, 16.7 s, 1.67 notes per second.',
+        'Stage 4: 132 BPM, 150 ms grid, 32 notes, 12.0 s, 2.66 notes per second.',
+        'Stage 5: 144 BPM, 140 ms grid, 36 notes, 11.5 s, 3.14 notes per second.',
       ],
     },
     {
       heading: 'The real difficulty jump is stage 4',
       paragraphs: [
-        'Stages 1 to 3 speed up gradually; stage 4 does not. The grid switches from two slots per beat to three, the tightest gap between notes drops from 250 ms to 150 ms, and note density jumps from 1.81 to 3.00 per second. Stage 5 is only a small step beyond that.',
+        'Stages 1 to 3 speed up gradually; stage 4 does not. The grid switches from two slots per beat to three, the tightest gap between notes drops from 250 ms to 150 ms, and note density jumps from 1.67 to 2.66 per second. Stage 5 is only a small step beyond that.',
         'There is one more change hidden in those numbers. In stages 1 to 3, about a quarter of consecutive notes land in the same lane as the one before (24.8% to 25.1% in my charts). In stages 4 and 5 that drops to 13.9% and 12.4%, because a lane cannot be reused within 250 ms. Fast stages are therefore mostly runs that hop from lane to lane, and same-finger repeats only appear when they are slower. If your hands are going to break down, it will be on rapid alternation across D, F, J and K, so that is what to warm up.',
       ],
     },
@@ -77,7 +77,7 @@ export const guide: GameGuide = {
       heading: 'Habits that follow from the numbers',
       paragraphs: [
         'Never tap to be safe. A press with no note in range is a full miss, and an early guess can become two. If you lose the rhythm, let the note go and catch the next one: one miss is cheaper than two.',
-        'Consistency beats speed. If your hits land as Goods because you are always slightly late, you are already inside the window and simply need to shift your timing by a few tens of milliseconds, not by a big fraction of a beat — half a beat is between 210 and 315 ms here, more than double the whole Good window.',
+        'Consistency beats speed. If your hits land as Goods because you are always slightly late, you are already inside the window and simply need to shift your timing by a few tens of milliseconds, not by a big fraction of a beat — half a beat is between 210 and 315 ms here, well beyond the 120 ms that a Good allows on either side of the note.',
         'Protect the middle of the run. The expensive misses are the ones at full multiplier, in stages 3 to 5, and because lives never refill, a miss you shrug off in stage 1 is a life you will want back in stage 5. Stage 4 brings the biggest jump in density, so practise that pace specifically.',
       ],
     },
