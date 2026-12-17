@@ -4,9 +4,9 @@ import { GameSnake, DEATH_REVEAL_MS } from './GameSnake'
 import { loadStats } from '@/lib/gameStats'
 
 // 소리는 호출만 본다(연속 먹기 음 배율 확인). 음소거·AudioContext는 useGameSound 몫.
-const sound = vi.hoisted(() => ({ play: vi.fn() }))
+const sound = vi.hoisted(() => ({ play: vi.fn(), warm: vi.fn() }))
 vi.mock('@/lib/sound/useGameSound', () => ({
-  useGameSound: () => ({ play: sound.play, muted: false, toggleMuted: () => {} }),
+  useGameSound: () => ({ play: sound.play, warm: sound.warm, muted: false, toggleMuted: () => {} }),
 }))
 
 const TICK_MS = 130
@@ -36,7 +36,10 @@ describe('GameSnake 게임오버', () => {
     crashIntoWall()
     expect(loadStats('snake').plays).toBe(1) // recordFinish 타이밍은 그대로(즉시)
     expect(screen.queryByTestId('game-over')).toBeNull()
-    expect(screen.getByTestId('snake-head').className).toContain('anim-snake-blink')
+    // 충돌 자리를 먼저 보여 준다 — 카드 780부터 칸 깜빡임 대신 판 위 별(벽)·× 머리·판 흔들림
+    expect(screen.getByTestId('snake-crash-mark')).toHaveAttribute('data-crash', 'wall')
+    expect(screen.getByTestId('snake-head-art')).toHaveAttribute('data-dead')
+    expect(screen.getByTestId('snake-shake')).toHaveAttribute('data-shaking')
     act(() => {
       vi.advanceTimersByTime(DEATH_REVEAL_MS)
     })
