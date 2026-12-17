@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { gamePages } from './registry'
 import { GAME_INTROS } from './gameIntros'
 import snapshot from './measured.snapshot.json'
+import { guide as minesweeperGuide } from '@/content/guides/minesweeper'
 
 // #536·#537(#533 R4 표본 모순) 재발 방지: 같은 쪽 안에서 본문 주장이 측정값·실제 조작과 어긋나지 않게 한다.
 const snap = snapshot as Record<string, { values: Record<string, unknown> }>
@@ -51,6 +52,17 @@ describe('본문 주장 ↔ 측정·조작 대조', () => {
       expect(text).not.toMatch(/flag toggle|above the board|toggle again/i)
       expect(text).toMatch(/Dig \/ Flag switch under the board/)
       expect(text).toMatch(/tap Dig to go back to revealing/)
+    }
+  })
+
+  it('minesweeper 공략: 열린 숫자 칸 클릭이 chord()를 부르면 공략은 "no chording"·"ignores clicks on revealed squares"라 하지 않고 chord 조건을 쓴다', () => {
+    const ui = src('../../components/games/GameMinesweeper.tsx')
+    if (/revealed \? chord\(s, x, y\)/.test(ui)) {
+      const text = JSON.stringify(minesweeperGuide)
+      expect(text).not.toMatch(/no chording|ignores clicks on revealed squares|every safe square has to be opened with its own click/i)
+      expect(text).toMatch(/This build supports chording/)
+      expect(text).toMatch(/neighbouring flags already equal it/)
+      expect(text).not.toMatch(/flag toggle/i)
     }
   })
 
