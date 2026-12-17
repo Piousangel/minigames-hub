@@ -22,6 +22,12 @@ export interface BlockLook {
   mark: string
 }
 
+/** 블록 그림 안쪽 여백(칸 가장자리에서)과 외곽선 두께. 카드 761 D8: 여백 0.05 → 0.03 — 외곽선까지 그림이 칸을 꽉 채운다(1.0칸, 예전 0.96) */
+export const BLOCK_INSET = 0.03
+export const BLOCK_OUTLINE = 0.06
+/** 블록 그림 한 변(칸) = 칸 − 여백 둘 + 외곽선 */
+export const blockDrawn = (inset = BLOCK_INSET) => 1 - 2 * inset + BLOCK_OUTLINE
+
 /** 재질 → 블록 그림. 색 계열은 예전(분홍·갈색·토분색)과 같아 먼지 색·소리·힌트 글과 그대로 맞는다. */
 export const BLOCK_LOOK: Record<Mat, BlockLook> = {
   petal: { look: 'jelly', pattern: 'flower', radius: 0.3, fill: C.jelly, light: C.jellyLight, deep: C.jellyDeep, mark: C.jellyMark },
@@ -60,7 +66,7 @@ export function seedDots(cx: number, cy: number, rMax: number, n: number): { x: 
 }
 
 /** 정해진 씨앗의 가짜 난수(별·자갈 자리가 매번 같게) */
-function seeded(seed: number) {
+export function seeded(seed: number) {
   let s = seed >>> 0
   return () => {
     s = (s + 0x6d2b79f5) >>> 0

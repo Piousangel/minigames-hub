@@ -9,9 +9,15 @@ vi.mock('./artShapes', async (importOriginal) => {
   const m = await importOriginal<typeof import('./artShapes')>()
   return { ...m, skyShapes: vi.fn(m.skyShapes), cloudShapes: vi.fn(m.cloudShapes), stageShapes: vi.fn(m.stageShapes) }
 })
+// 가까운 배경(카드 761 D8)도 같은 방식: 정원이 바뀔 때만
+vi.mock('./decor', async (importOriginal) => {
+  const m = await importOriginal<typeof import('./decor')>()
+  return { ...m, decorShapes: vi.fn(m.decorShapes) }
+})
 
-import { BlockSprite, SunflowerSprite, type SunStage } from './art'
+import { ART_CSS, BlockSprite, SunflowerSprite, type SunStage } from './art'
 import { BLOCK_LOOK, cloudShapes, skyShapes, stageShapes } from './artShapes'
+import { decorShapes } from './decor'
 import { SunflowerDrop } from './SunflowerDrop'
 import { C } from './theme'
 
@@ -137,6 +143,7 @@ describe('정적 층은 판이 바뀔 때만 그린다(매 프레임 다시 그�
     vi.mocked(skyShapes).mockClear()
     vi.mocked(cloudShapes).mockClear()
     vi.mocked(stageShapes).mockClear()
+    vi.mocked(decorShapes).mockClear()
     // 움직임 켬 — 점프 동안 rAF마다 판이 다시 그려진다
     window.matchMedia = (query: string) =>
       ({ matches: false, media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) as MediaQueryList
@@ -147,10 +154,10 @@ describe('정적 층은 판이 바뀔 때만 그린다(매 프레임 다시 그�
     window.matchMedia = realMatchMedia
   })
 
-  it('정원 1 점프(비행·맞음·밀림·떨어짐·핌 160프레임) 동안 하늘·구름·무대 렌더 0회, 정원을 바꾸면 무대만 1회', () => {
+  it('정원 1 점프(비행·맞음·밀림·떨어짐·핌 160프레임) 동안 하늘·구름·무대·가까운 배경 렌더 0회, 정원을 바꾸면 무대·가까운 배경만 1회', () => {
     const { container } = render(<SunflowerDrop />)
-    const counts = () => [vi.mocked(skyShapes).mock.calls.length, vi.mocked(cloudShapes).mock.calls.length, vi.mocked(stageShapes).mock.calls.length]
-    expect(counts()).toEqual([1, 1, 1])
+    const counts = () => [vi.mocked(skyShapes).mock.calls.length, vi.mocked(cloudShapes).mock.calls.length, vi.mocked(stageShapes).mock.calls.length, vi.mocked(decorShapes).mock.calls.length]
+    expect(counts()).toEqual([1, 1, 1, 1])
     const pad = screen.getByTestId('drop-pad')
     pad.focus()
     for (let i = 0; i < 3; i++) fireEvent.keyDown(pad, { key: 'ArrowUp' })
@@ -158,12 +165,17 @@ describe('정적 층은 판이 바뀔 때만 그린다(매 프레임 다시 그�
     for (let i = 0; i < 160; i++) act(() => void vi.advanceTimersByTime(16))
     expect(screen.getByTestId('drop-status')).toHaveTextContent('Planted in 1 jump!')
     expect(container.querySelector('[data-kind="sun"]')).toHaveAttribute('data-stage', 'bloom')
-    expect(counts()).toEqual([1, 1, 1])
+    expect(counts()).toEqual([1, 1, 1, 1])
     fireEvent.click(screen.getByRole('button', { name: 'Garden 3: Tipping Pillar' }))
-    expect(counts()).toEqual([1, 1, 2])
-    // 판 뒤 층은 판 SVG보다 먼저(뒤에) 있고, 판 SVG는 relative라 그 위에 그려진다
-    const layers = [...container.querySelectorAll('[data-layer="sky"], [data-layer="clouds"], [data-testid="drop-board"]')]
-    expect(layers.map((e) => e.getAttribute('data-layer') ?? 'board')).toEqual(['sky', 'clouds', 'board'])
+    expect(counts()).toEqual([1, 1, 2, 2])
+    // 판 뒤 층은 판 SVG보다 먼저(뒤에) 있고, 판 SVG는 relative라 그 위에 그려진다. 가까운 배경은 구름 앞·판 뒤
+    const layers = [...container.querySelectorAll('[data-layer="sky"], [data-layer="clouds"], [data-layer="decor"], [data-testid="drop-board"]')]
+    expect(layers.map((e) => e.getAttribute('data-layer') ?? 'board')).toEqual(['sky', 'clouds', 'decor', 'board'])
+    // 가까운 배경은 판과 같은 카메라(viewBox), 판정 없음(누를 수 없음)
+    const decor = container.querySelector('[data-layer="decor"]')!
+    expect(decor.getAttribute('viewBox')).toBe(screen.getByTestId('drop-board').getAttribute('viewBox'))
+    expect(decor).toHaveClass('pointer-events-none')
+    expect(decor.querySelectorAll('[data-decor="butterfly"] .sfa-flap').length).toBeGreaterThanOrEqual(4)
     expect(screen.getByTestId('drop-board')).toHaveClass('relative')
     // 움직임 켬이면 구름이 흐른다(합성기 transform 애니메이션)
     expect(container.querySelectorAll('[data-layer="clouds"] .sfa-drift')).toHaveLength(2)
@@ -175,5 +187,8 @@ describe('정적 층은 판이 바뀔 때만 그린다(매 프레임 다시 그�
     const { container } = render(<SunflowerDrop />)
     expect(container.querySelectorAll('[data-layer="clouds"] svg')).toHaveLength(2)
     expect(container.querySelectorAll('.sfa-drift')).toHaveLength(0)
+    // 나비 날갯짓·떠다님은 CSS로 멈춘다(그림·자리는 그대로)
+    expect(ART_CSS).toMatch(/prefers-reduced-motion: reduce\)\{[^}]*\.sfa-bob[^}]*\.sfa-flap[^}]*animation:none/)
+    expect(container.querySelectorAll('[data-layer="decor"] [data-decor="butterfly"]').length).toBeGreaterThanOrEqual(2)
   })
 })

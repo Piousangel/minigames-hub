@@ -30,7 +30,7 @@ import { useDropAudio } from '@/lib/sound/useDropAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { ART_CSS, BlockSprite, CloudDrift, GardenStage, MallangFigure, SkyBackdrop, SunflowerSprite } from './art'
+import { ART_CSS, BlockSprite, CloudDrift, GardenDecor, GardenStage, MallangFigure, SkyBackdrop, SunflowerSprite } from './art'
 import { GRASS_TOP } from './artShapes'
 import { CAM_BOTTOM, camAt, facesLeft, flightCams, restCam, viewBoxOf } from './camera'
 import { FX_CSS, Particles, SettleFx, type SettleFxProps } from './DropFx'
@@ -557,6 +557,7 @@ export function SunflowerDrop() {
         {/* 판 뒤 정적 층(하늘·먼 정원)과 흐르는 구름 — 판 SVG는 relative라 DOM 순서대로 이 위에 그려진다 */}
         <SkyBackdrop viewBox={viewBox} />
         <CloudDrift still={reduced} />
+        <GardenDecor board={board} garden={bi} viewBox={viewBox} />
         <svg
           ref={svgRef}
           viewBox={viewBox}

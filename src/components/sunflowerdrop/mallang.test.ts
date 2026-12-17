@@ -116,8 +116,8 @@ describe('말랑이 순간마다 다른 모습', () => {
     expect(restPose('fail', 'wilt', false).sy).toBeLessThan(1)
   })
 
-  it('판 배율에 맞춰 커졌다: 집 자리 1.2 → 1.5칸, 비행 0.9 → 1.05칸', () => {
-    expect(HOME_SIZE).toBe(1.5)
-    expect(FLY_SIZE).toBe(1.05)
+  it('판 배율에 맞춰 커졌다: 집 자리 1.2 → 1.55칸, 비행 0.9 → 1.08칸(카드 761 D8 — 위 여유로 줄어든 배율만큼 키워 화면 크기 유지)', () => {
+    expect(HOME_SIZE).toBe(1.55)
+    expect(FLY_SIZE).toBe(1.08)
   })
 })

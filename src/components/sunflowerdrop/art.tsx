@@ -2,7 +2,8 @@
 
 import { memo, type CSSProperties } from 'react'
 import { H, W, type Board, type Kind, type Mat } from '@/lib/games/dusksling/engine'
-import { BLOCK_LOOK, cloudShapes, petalPath, POT_TOP, seedDots, skyShapes, sparklePath, stageShapes } from './artShapes'
+import { BLOCK_INSET, BLOCK_LOOK, BLOCK_OUTLINE, cloudShapes, petalPath, POT_TOP, seedDots, skyShapes, sparklePath, stageShapes } from './artShapes'
+import { ANTENNAE, decorShapes, WING, WING_SPOT } from './decor'
 import { CROP_TOP } from './layout'
 import { spriteHref, type Pose } from './mallang'
 import { C } from './theme'
@@ -22,10 +23,14 @@ import { C } from './theme'
 export const ART_CSS = `
 .sfa-drift{animation:sfa-drift var(--sfa-d) linear infinite;will-change:transform}
 @keyframes sfa-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion: reduce){.sfa-drift{animation:none}}
+.sfa-bob{animation:sfa-bob 3.4s ease-in-out infinite alternate}
+@keyframes sfa-bob{from{transform:translate(0,0)}to{transform:translate(.35px,-.45px)}}
+.sfa-flap{transform-box:fill-box;transform-origin:left center;animation:sfa-flap .42s ease-in-out infinite alternate}
+@keyframes sfa-flap{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
+@media (prefers-reduced-motion: reduce){.sfa-drift,.sfa-bob,.sfa-flap{animation:none}}
 `
 
-const OUT = 0.06
+const OUT = BLOCK_OUTLINE
 
 /** 하늘·먼 정원(정적) 그림 — 처음 한 번만 그린다 */
 const SkyArt = memo(function SkyArt() {
@@ -85,6 +90,84 @@ export const SkyBackdrop = memo(function SkyBackdrop({ viewBox }: { viewBox: str
   return (
     <svg viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full rounded-lg" data-layer="sky">
       <SkyArt />
+    </svg>
+  )
+})
+
+/** 가까운 배경 그림(정원마다 — 판이 바뀔 때만 다시 그린다) */
+const DecorArt = memo(function DecorArt({ board, garden }: { board: Board; garden: number }) {
+  const s = decorShapes(board, garden)
+  return (
+    <>
+      {s.hills.map((h, i) => (
+        <g key={i} data-decor="hill" data-hill={h.layer}>
+          <path d={h.d} fill={h.layer === 'back' ? C.hillNear : C.hillMid} />
+          <path d={h.rim} fill="none" stroke={C.hillMidRim} strokeWidth={0.05} strokeLinecap="round" opacity={h.layer === 'back' ? 0.5 : 0.8} />
+        </g>
+      ))}
+      {s.trees.map((t) =>
+        t.kind === 'round' ? (
+          <g key={t.x} data-decor="tree">
+            <path d={`M${t.x - 0.09} ${t.base}L${t.x - 0.06} ${t.base - 0.62}L${t.x + 0.06} ${t.base - 0.62}L${t.x + 0.1} ${t.base}Z`} fill={C.trunk} />
+            <g fill={C.treeMid}>
+              <circle cx={t.x - t.r * 0.55} cy={t.base - 0.5 - t.r * 0.62} r={t.r * 0.7} />
+              <circle cx={t.x + t.r * 0.55} cy={t.base - 0.5 - t.r * 0.66} r={t.r * 0.72} />
+              <circle cx={t.x} cy={t.base - 0.5 - t.r * 1.08} r={t.r * 0.82} />
+            </g>
+            <circle cx={t.x - t.r * 0.25} cy={t.base - 0.5 - t.r * 1.3} r={t.r * 0.36} fill={C.bushLight} />
+          </g>
+        ) : (
+          <g key={t.x} data-decor="tree">
+            <rect x={t.x - 0.05} y={t.base - 0.4} width={0.1} height={0.4} fill={C.trunk} />
+            <ellipse cx={t.x} cy={t.base - 0.35 - t.r * 1.5} rx={t.r} ry={t.r * 1.6} fill={C.treeMid} />
+            <rect x={t.x + t.r * 0.95} y={t.base - 0.3} width={0.08} height={0.3} fill={C.trunk} />
+            <ellipse cx={t.x + t.r * 1.0} cy={t.base - 0.28 - t.r * 1.05} rx={t.r * 0.62} ry={t.r * 1.05} fill={C.treeMid} />
+            <ellipse cx={t.x - t.r * 0.3} cy={t.base - 0.35 - t.r * 2.2} rx={t.r * 0.32} ry={t.r * 0.62} fill={C.bushLight} />
+          </g>
+        ),
+      )}
+      {s.bushes.map((b, i) => (
+        <g key={i} data-decor="bush">
+          <g fill={C.bush}>
+            {b.puffs.map((p, k) => (
+              <circle key={k} cx={p.cx} cy={p.cy} r={p.r} />
+            ))}
+          </g>
+          <circle cx={b.puffs[2].cx - b.puffs[2].r * 0.3} cy={b.puffs[2].cy - b.puffs[2].r * 0.35} r={b.puffs[2].r * 0.42} fill={C.bushLight} />
+        </g>
+      ))}
+      {s.flowers.map((fl, i) => (
+        <g key={i} data-decor="flower">
+          <path d={`M${fl.x} ${fl.y}V${f3(fl.y - fl.stem)}`} stroke={C.bush} strokeWidth={0.035} />
+          <circle cx={fl.x} cy={fl.y - fl.stem} r={0.085} fill={fl.tone === 'gold' ? C.flowerGold : C.flowerRose} />
+        </g>
+      ))}
+      {s.flies.map((fl, i) => (
+        <g key={i} data-decor="butterfly" transform={`translate(${fl.x} ${fl.y}) scale(${fl.s})`}>
+          <g className="sfa-bob" style={{ animationDelay: `${-fl.delay}s` }}>
+            {[1, -1].map((side) => (
+              <g key={side} transform={side < 0 ? 'scale(-1 1)' : undefined}>
+                <g className="sfa-flap" style={{ animationDelay: `${-fl.delay}s` }}>
+                  <path d={WING} fill={fl.tone === 'rose' ? C.wingRose : C.wingAmber} />
+                  <circle cx={WING_SPOT.cx} cy={WING_SPOT.cy} r={WING_SPOT.r} fill={C.flyBody} opacity={0.55} />
+                </g>
+              </g>
+            ))}
+            <path d={ANTENNAE} fill="none" stroke={C.flyBody} strokeWidth={0.05} strokeLinecap="round" />
+            <ellipse cx={0} cy={0.05} rx={0.08} ry={0.36} fill={C.flyBody} />
+          </g>
+        </g>
+      ))}
+    </>
+  )
+})
+const f3 = (n: number) => +n.toFixed(3)
+
+/** 가까운 배경 층(카드 761 D8): 구름과 판 사이. 판정 없음 — 판 SVG와 같은 viewBox(카메라). */
+export const GardenDecor = memo(function GardenDecor({ board, garden, viewBox }: { board: Board; garden: number; viewBox: string }) {
+  return (
+    <svg viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full rounded-lg" data-layer="decor">
+      <DecorArt board={board} garden={garden} />
     </svg>
   )
 })
@@ -317,7 +400,8 @@ function Marks({ mat, x, y, w, h }: { mat: Mat; x: number; y: number; w: number;
  */
 export const BlockSprite = memo(function BlockSprite({ mat, kind, x, y, w, h, alpha, transform, flash, cls }: BlockSpriteProps) {
   const L = BLOCK_LOOK[mat]
-  const i = 0.05
+  // 카드 761 D8: 0.05 → 0.03 — 외곽선까지 칸을 꽉 채운다(이웃 블록과는 외곽선 두 줄로 나뉨). 충돌 칸과 그림 크기가 같아진다
+  const i = BLOCK_INSET
   const bx = x + i
   const by = y + i
   const bw = w - 2 * i
