@@ -540,6 +540,31 @@ describe('an unfinished daily resumes instead of restarting (카드 755)', () =>
       expect(storedBest()).toBe(1200)
       spy.mockRestore()
     })
+
+    // 리뷰 A R2: 첫 진행 쓰기만 성공하고 그 뒤 쓰기가 거절되면(할당량) 저장값은 1줄에 머문다. 이 탭이 마지막으로 본 값과
+    // 같으므로 다른 탭이 쓴 것으로 보지 않는다 — '본 값' 관문·쓰기 성공 때 갱신이 없으면 1줄로 되돌리는 재맞춤이 반복된다.
+    it('when only the first progress write succeeds and later ones are refused, the board keeps its rows (no false resync)', async () => {
+      const setItem = Storage.prototype.setItem
+      let progressWrites = 0
+      const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+        if (k === PROGRESS_KEY && ++progressWrites > 1) throw new Error('QuotaExceededError')
+        return setItem.call(this, k, v)
+      })
+      const t = tab()
+      for (let i = 1; i <= 4; i++) {
+        await guessIn(t, wrongFor(DAY), 100)
+        expect([i, t.ui.queryByTestId('equate-error')]).toEqual([i, null])
+        await act(async () => {
+          vi.advanceTimersByTime(2000)
+        })
+        expect([i, rowsIn(t)]).toEqual([i, i])
+      }
+      expect(progress().guesses).toHaveLength(1) // 저장은 첫 줄에서 멈췄다
+      await guessIn(t, answerFor(DAY)) // 5번째 줄
+      expect(storedBest()).toBe(1100)
+      expect(t.ui.getByTestId('equate-game-over')).toHaveTextContent(/Solved in 5\/6/)
+      spy.mockRestore()
+    })
   })
 
   it('the FAQ says an unfinished daily picks up where you left off', () => {
