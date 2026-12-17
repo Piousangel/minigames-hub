@@ -118,4 +118,42 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
     expect(dailyHref('sprout-sums')).toBe('/sprout-sums?ref=next&daily=1')
     expect(gameMeta['sprout-sums']?.dailySince).toBe('2026-12-05')
   })
+
+  it('#704 Falling Blocks: dailySince(12-19) 전에는 후보 밖, 12-19부터 앞 5개를 다 끝낸 사람에게 첫 칸 · 끝낸 날(garden:done)만 빠진다', () => {
+    const sproutDone = (day: string) => ({ 'sprout-sums:daily:v1': JSON.stringify({ date: day, found: [], tries: ['w'], done: true, won: true, startMs: 1, endMs: 2 }) })
+    const front5 = (day: string) => ({ ...doneAll(day), ...sproutDone(day) })
+    // 오답 검사: 12-18(UTC) 시계 — 앞 5개를 다 끝냈어도 tetris가 끼어들면 실패(지난 날 첫 칸이 바뀜)
+    const before = store(front5('2026-12-18'))
+    for (const cur of all) expect(pickDailyFirst({ current: cur, storage: before.s, today: '2026-12-18', all })?.slug, cur).not.toBe('tetris')
+    expect(pickDailyFirst({ current: '2048', storage: before.s, today: '2026-12-18', all })).toBeNull()
+    // 12-18까지 아무 기록 없는 사람의 첫 칸은 그대로 unblock(기존 5개 순서 유지)
+    expect(pickDailyFirst({ current: '2048', storage: store().s, today: '2026-12-18', all })?.slug).toBe('unblock')
+    const day = '2026-12-19'
+    expect(pickDailyFirst({ current: '2048', storage: store().s, today: day, all })?.slug).toBe('unblock')
+    const on = store(front5(day))
+    const pick = pickDailyFirst({ current: '2048', storage: on.s, today: day, all })
+    expect(pick).toEqual({ slug: 'tetris', reason: 'Today’s blocks', original: false })
+    expect(dailyHref('tetris')).toBe('/tetris?ref=next&daily=1')
+    // 지금 게임이 tetris면 오지 않는다
+    expect(pickDailyFirst({ current: 'tetris', storage: on.s, today: day, all })).toBeNull()
+    // 어제 끝낸 기록은 오늘 안 한 것, 오늘 끝낸 기록(B1이 쓰는 garden:done:<UTC>:tetris)이면 빠진다
+    const doneRec = (d: string) => JSON.stringify({ slug: 'tetris', day: d, primary: { label: 'lines', value: 3 }, secondary: { label: 'points', value: '400' }, streak: 1, bloomed: true })
+    const yesterday = store({ ...front5(day), [doneKey('2026-12-18', 'tetris')]: doneRec('2026-12-18') })
+    expect(pickDailyFirst({ current: '2048', storage: yesterday.s, today: day, all })?.slug).toBe('tetris')
+    const finished = store({ ...front5(day), [doneKey(day, 'tetris')]: doneRec(day) })
+    expect(pickDailyFirst({ current: '2048', storage: finished.s, today: day, all })).toBeNull()
+    for (const x of [before, on, yesterday, finished]) expect(x.writes).toEqual([])
+    // 맨 끝 = 기존 5개 순서 diff 0
+    expect(DAILY_FIRST.map((d) => d.slug)).toEqual(['unblock', 'snake', 'acorn-hop', 'plop-landing', 'sprout-sums', 'tetris'])
+    expect(DAILY_FIRST.at(-1)?.from).toBe(gameMeta.tetris?.dailySince)
+    expect(gameMeta.tetris?.dailySince).toBe('2026-12-19')
+  })
+
+  it('#704 Falling Blocks: 읽는 키 = 게임이 쓰는 키(daily/result.ts doneKey, DAILY_SLUG)', async () => {
+    const { DAILY_SLUG, DAILY_LABEL } = await import('./tetris/daily')
+    expect(DAILY_SLUG).toBe('tetris')
+    const entry = DAILY_FIRST.find((d) => d.slug === DAILY_SLUG)
+    expect(entry?.label).toBe(DAILY_LABEL)
+    expect(doneKey('2026-12-19', DAILY_SLUG)).toBe('garden:done:2026-12-19:tetris')
+  })
 })

@@ -28,4 +28,15 @@ describe('GameStats (Your stats 패널)', () => {
     expect(screen.queryByText('Win %')).not.toBeInTheDocument()
     expect(screen.getByText('42')).toBeInTheDocument()
   })
+
+  it('#704 Falling Blocks(daily, 연속은 garden:streak:tetris 결과 시트에) — 패널은 main 그대로 Played + Best, Streak 0 칸을 붙이지 않는다', () => {
+    localStorage.setItem(statsKey('tetris'), JSON.stringify({ plays: 5, wins: 0 }))
+    localStorage.setItem('best:tetris', '1200')
+    localStorage.setItem('garden:streak:tetris', JSON.stringify({ last: '2026-12-19', n: 2 }))
+    render(<GameStats slug="tetris" />)
+    expect(screen.getByText('Played')).toBeInTheDocument()
+    expect(screen.getByText('1,200')).toBeInTheDocument()
+    expect(screen.queryByText('Streak')).not.toBeInTheDocument()
+    expect(screen.queryByText('Max streak')).not.toBeInTheDocument()
+  })
 })
