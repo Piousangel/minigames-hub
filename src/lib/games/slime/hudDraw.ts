@@ -5,6 +5,22 @@ import type { Pt } from './types'
 
 /** 판 위 HUD·젤리 리본 그리기(카드 760, 캔버스 전용). 상태·자리 계산은 hud.ts — 여기는 그 값대로 칠만 한다. */
 
+// 매 프레임 쓰는 고정값은 모듈을 읽을 때 한 번만 만든다(카드 760 후속 — 렌더 루프가 프레임마다 작은 배열·객체를 새로 만들지 않게).
+// setLineDash는 받은 배열을 복사해 쓰므로 같은 배열을 다시 넘겨도 된다. 그림은 그대로다(hudDraw.test.ts가 호출 순서·인자를 고정).
+const NO_DASH: readonly number[] = Object.freeze([])
+const MISSED_SLOT_DASH: readonly number[] = Object.freeze([3, 2.5])
+const MISSED_STAR_DASH: readonly number[] = Object.freeze([5, 4])
+const COUNTER_BOX = counterRect()
+const SLOT_CENTERS: readonly Pt[] = [slotCenter(0), slotCenter(1), slotCenter(2)]
+const COUNTER_LABELS: readonly string[] = ['0/3', '1/3', '2/3', '3/3']
+const COUNTER_TEXT_X = slotCenter(2).x + COUNTER.slot / 2 + 4
+/** 나는 별 뒤 잔상: [몇 ms 전 자리, 불투명도]. */
+const FLIGHT_TRAIL = [
+  [70, 0.25],
+  [35, 0.45],
+] as const
+const SWIRL_ARMS = [0, Math.PI] as const
+
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   const rr = Math.min(r, w / 2, h / 2)
   g.beginPath()
@@ -51,7 +67,7 @@ function starAt(g: CanvasRenderingContext2D, img: HTMLImageElement | null | unde
 
 /** 별 목표 카운터(왼쪽 위 알약): 칸 3개(빈 칸 = 갈색 윤곽, 찬 칸 = 금별, 못 먹은 칸 = 회색 윤곽, 실패 = 흐린 회색) + 'n/3'. */
 export function drawStarCounter(g: CanvasRenderingContext2D, h: StarHud, now: number, calm: boolean, img: HTMLImageElement | null | undefined): void {
-  const c = counterRect()
+  const c = COUNTER_BOX
   g.save()
   roundRect(g, c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0, (c.y1 - c.y0) / 2)
   g.fillStyle = 'rgba(255,243,220,0.94)'
@@ -60,7 +76,7 @@ export function drawStarCounter(g: CanvasRenderingContext2D, h: StarHud, now: nu
   g.strokeStyle = '#5b3a1e'
   g.stroke()
   for (let k = 0; k < 3; k++) {
-    const p = slotCenter(k)
+    const p = SLOT_CENTERS[k]
     const look = slotLook(h, k, now, calm)
     const r = (COUNTER.slot / 2 - 0.5) * look.scale
     if (look.glow > 0) {
@@ -82,18 +98,19 @@ export function drawStarCounter(g: CanvasRenderingContext2D, h: StarHud, now: nu
       g.lineWidth = 1.8
       g.strokeStyle = look.state === 'missed' ? `rgba(130,120,135,${0.55 + 0.45 * look.grey})` : 'rgba(91,58,30,0.55)'
       g.fillStyle = look.state === 'missed' ? `rgba(170,160,175,${0.35 * look.grey})` : 'rgba(91,58,30,0.08)'
-      if (look.state === 'missed') g.setLineDash([3, 2.5])
+      if (look.state === 'missed') g.setLineDash(MISSED_SLOT_DASH)
       starPath(g, p.x, p.y, r)
       g.fill()
       g.stroke()
-      g.setLineDash([])
+      g.setLineDash(NO_DASH)
     }
   }
   g.font = '800 13px sans-serif'
   g.textAlign = 'left'
   g.textBaseline = 'middle'
   g.fillStyle = h.end?.kind === 'fail' ? 'rgba(91,58,30,0.55)' : '#5b3a1e'
-  g.fillText(`${counterValue(h)}/3`, slotCenter(2).x + COUNTER.slot / 2 + 4, c.y0 + (c.y1 - c.y0) / 2 + 1)
+  const n = counterValue(h)
+  g.fillText(COUNTER_LABELS[n] ?? `${n}/3`, COUNTER_TEXT_X, c.y0 + (c.y1 - c.y0) / 2 + 1)
   g.restore()
 }
 
@@ -102,7 +119,7 @@ export function drawFlights(g: CanvasRenderingContext2D, h: StarHud, now: number
   if (!h.flights.length) return
   g.save()
   for (const f of h.flights) {
-    for (const [lag, a] of [[70, 0.25], [35, 0.45]] as const) {
+    for (const [lag, a] of FLIGHT_TRAIL) {
       const ghost = flightPos(f, now - lag)
       if (ghost.q <= 0) continue
       g.globalAlpha = a
@@ -122,7 +139,7 @@ export function drawFlights(g: CanvasRenderingContext2D, h: StarHud, now: number
 export function drawMissedStar(g: CanvasRenderingContext2D, p: Pt, grey: number): void {
   g.save()
   g.lineWidth = 2.6
-  g.setLineDash([5, 4])
+  g.setLineDash(MISSED_STAR_DASH)
   g.strokeStyle = `rgba(120,112,128,${0.35 + 0.6 * grey})`
   g.fillStyle = `rgba(235,230,240,${0.3 * grey})`
   starPath(g, p.x, p.y, 15)
@@ -199,7 +216,7 @@ export function drawSwirl(g: CanvasRenderingContext2D, p: Pt, q: number, spin: n
   g.lineCap = 'round'
   g.lineWidth = 3
   g.strokeStyle = `rgba(255,243,220,${0.85 * (1 - q * 0.6)})`
-  for (const a of [0, Math.PI]) {
+  for (const a of SWIRL_ARMS) {
     g.beginPath()
     g.arc(p.x, p.y, R, spin + a, spin + a + 1.9)
     g.stroke()
