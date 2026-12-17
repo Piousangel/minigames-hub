@@ -211,10 +211,14 @@ describe('자동 마무리·승리 (D2) — 엔진은 누른 순간, 화면은 �
     expect(over.textContent).toContain('Score 7200')
     expect(over.textContent).toContain('Moves 100')
     expect(num('score')).toBe(7200)
-    // 결과 창이 뜰 때 높이를 놓고, 끝 이벤트를 못 받은 복제본도 지운다(결과 창 위에 카드가 남지 않게)
-    expect(row.style.minHeight).toBe('')
+    // 끝 이벤트를 못 받은 복제본도 지운다(결과 창 위에 카드가 남지 않게).
+    // 카드 776 2차: 붙잡은 높이는 결과 창이 떠도 그대로(판 크기 결과 전후 같음) — New deal에서 놓는다
+    expect(row.style.minHeight).toBe('70px')
     expect(flyers()).toHaveLength(0)
     expect(recordResult).toHaveBeenCalledTimes(1)
+    tick(RESULT_ARM_MS)
+    fireEvent.click(screen.getAllByRole('button', { name: 'New deal' })[0])
+    expect(document.querySelector<HTMLElement>('[data-tableau-row]')!.style.minHeight).toBe('')
   })
 
   it('같은 무늬가 연달아 같은 기초로 날아와도(셋 다 숨김) 그 아래 카드가 보여 더미가 비지 않는다', () => {
