@@ -20,12 +20,12 @@ const KEY = 'best:solitaire'
 const up = (suit: Suit, rank: number): Card => ({ suit, rank, faceUp: true })
 const down = (suit: Suit, rank: number): Card => ({ suit, rank, faceUp: false })
 
-/** 줄 0: 엎은 2♠ + 8♥ 7♠ / 줄 1: 9♣ / 줄 2: 비었음 / 버림: 5♦ 8♦ */
+/** 줄 0: 엎은 2♠ + 8♥ 7♠ / 줄 1: 9♣ / 줄 2: 비었음 / 버림: 5♦ 8♦ / 스톡: 4♣ */
 function deal(): State {
   return {
     foundations: [[], [], [], []],
     tableau: [[down('S', 2), up('H', 8), up('S', 7)], [up('C', 9)], [], [], [], [], []],
-    stock: [down('D', 5)],
+    stock: [down('C', 4)],
     waste: [up('D', 5), up('D', 8)],
     status: 'playing',
     moves: 4,
@@ -159,6 +159,53 @@ describe('끌어 놓기 — 엔진 이동 함수 그대로', () => {
       window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 45, clientY: 145, bubbles: true }))
     })
     expect(el.style.visibility).toBe('')
+  })
+})
+
+describe('끄는 동안 판이 바뀌지 않는다(리뷰 반영)', () => {
+  it('버림 8♦를 끄는 중 스톡을 눌러도(두 번째 손가락·Space) 넘기지 않고, 놓으면 든 카드(8♦)가 간다', () => {
+    deals.push(deal())
+    render(<GameSolitaire storageKey={KEY} />)
+    const w = screen.getByTestId('waste')
+    fireEvent.pointerDown(w, { pointerId: 1, isPrimary: true, button: 0, clientX: 85, clientY: 30 })
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 85, clientY: 80, bubbles: true }))
+    })
+    fireEvent.click(screen.getByTestId('stock'))
+    fireEvent.keyDown(screen.getByTestId('solitaire-board'), { key: ' ' })
+    expect(moves()).toBe(4)
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 85, clientY: 130, bubbles: true }))
+    })
+    expect(colLabels(1)).toEqual(['9 of C', '8 of D'])
+    expect(moves()).toBe(5)
+  })
+})
+
+describe('날던 카드를 바로 끌기(리뷰 반영)', () => {
+  it('넘긴 4♣가 아직 날아오는 중(180ms 안)에 끌면 날던 복제본은 지우고 든 복제본 하나만 보인다', () => {
+    // Web Animations 흉내: 끝나지 않는 애니메이션(날던 복제본이 그대로 남는다)
+    ;(HTMLElement.prototype as unknown as { animate: unknown }).animate = function () {
+      return { cancel: vi.fn(), onfinish: null, oncancel: null }
+    }
+    try {
+      deals.push({ ...deal(), waste: [up('D', 5)], stock: [down('C', 4), down('H', 2), down('D', 8)] })
+      render(<GameSolitaire storageKey={KEY} />)
+      fireEvent.click(screen.getByTestId('stock')) // 8♦ 2♥ 4♣ 넘김 — 맨 위 4♣
+      expect(document.querySelectorAll('[data-fly="C4"]')).toHaveLength(1)
+      const w = screen.getByTestId('waste')
+      fireEvent.pointerDown(w, { pointerId: 1, isPrimary: true, button: 0, clientX: 85, clientY: 30 })
+      act(() => {
+        window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 85, clientY: 60, bubbles: true }))
+      })
+      expect(document.querySelectorAll('[data-fly="C4"]')).toHaveLength(1)
+      expect(document.querySelector('[data-fly="C4"]')!.hasAttribute('data-drag-ghost')).toBe(true)
+      act(() => {
+        window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 85, clientY: 30, bubbles: true }))
+      })
+    } finally {
+      delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate
+    }
   })
 })
 

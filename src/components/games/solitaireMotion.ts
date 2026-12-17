@@ -173,6 +173,13 @@ export function liftCards(board: HTMLElement, fx: HTMLElement, cards: { el: HTML
   const o = board.getBoundingClientRect()
   const g: DragGhost = { ghosts: [], hidden: [] }
   cards.forEach(({ el, id }, i) => {
+    // 아직 날아오던 카드(넘기기·탭 이동 180ms 안)를 바로 들면: 날던 복제본은 지우고 진짜 카드의 숨김 움직임도 멈춘다 —
+    // 두 장이 겹쳐 보이지 않고, 놓을 때 captureMotion이 날던 복제본이 아니라 든 복제본 자리를 잰다(카드 776 3차 리뷰)
+    fx.querySelectorAll(`[data-fly="${id}"]`).forEach((f) => {
+      f.getAnimations?.().forEach((a) => a.cancel())
+      f.remove()
+    })
+    el.getAnimations?.().forEach((a) => a.cancel())
     const b = boxOf(el)
     const ghost = flyer(el, id, { left: b.left - o.left, top: b.top - o.top, width: b.width, height: b.height })
     ghost.setAttribute('data-drag-ghost', '')

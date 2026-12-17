@@ -97,6 +97,8 @@ interface Drag {
   x0: number
   y0: number
   src: DragSrc
+  /** 든 카드 이름(맨 앞부터) — 놓을 때 출발 더미가 아직 이 카드들인지 확인한다 */
+  ids: string[]
   ghost: DragGhost | null
   zones: DropZone[]
   /** 끌기 시작 때 맨 앞 카드 자리(화면 좌표) */
@@ -465,7 +467,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     const d = draggedRef.current
     const afterDrag =
       !!d && performance.now() - d.at < CLICK_AFTER_DRAG_MS && d.els.some((el) => el.contains(e.target as Node))
-    if (!busyRef.current && !afterDrag) return
+    // 카드를 든 동안(3차)은 판 안 다른 탭(두 번째 손가락으로 스톡·더미)을 받지 않는다 — 든 카드가 놓이기 전에 판이 바뀌지 않게
+    if (!busyRef.current && !afterDrag && !dragRef.current?.ghost) return
     e.preventDefault()
     e.stopPropagation()
   }, [])
@@ -482,7 +485,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const onStock = useCallback(() => {
     const s = stateRef.current
-    if (!s) return
+    if (!s || dragRef.current?.ghost) return
     apply(drawFromStock(s), 'move')
   }, [apply])
 
@@ -569,6 +572,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       x0: e.clientX,
       y0: e.clientY,
       src,
+      ids: [],
       ghost: null,
       zones: [],
       lead: null,
@@ -611,6 +615,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           dragRef.current = null
           return
         }
+        d.ids = cards.map((c) => c.id)
         d.zones = readZones(board)
         d.lead = boxOf(cards[0].el)
         d.ghost = liftCards(board, fx, cards)
@@ -630,7 +635,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       draggedRef.current = { at: performance.now(), els: g.hidden.map((el) => el.closest('button') ?? el) }
       showHint(d, null)
       const s = stateRef.current
-      const t = drop ? pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src) : null
+      // 끄는 동안 출발 더미가 바뀌었으면(들 때와 다른 카드) 놓지 않고 제자리로 — 든 카드가 아닌 카드가 움직이지 않게
+      const same = !!s && draggedCards(s, d.src).map(cardId).join() === d.ids.join()
+      const t = drop && same ? pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src) : null
       const next = s && t ? dropOnto(s, d.src, t) : s
       if (s && next && next !== s) {
         unhideCards(g)
@@ -671,8 +678,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
-      // 카드 776: 승리 장면 중에는 N(새 판)만 받는다.
-      if (busyRef.current && e.key !== 'n' && e.key !== 'N') return
+      // 카드 776: 승리 장면 중·카드를 든 동안(3차)에는 N(새 판 — 든 카드는 내려놓는다)만 받는다.
+      if ((busyRef.current || dragRef.current?.ghost) && e.key !== 'n' && e.key !== 'N') return
       switch (e.key) {
         case ' ':
         case 'Enter':

@@ -210,6 +210,9 @@ async function dragTest(page: Page, how: (from: { x: number; y: number }, to: { 
   })
   await expect(page.locator(`[data-testid="tableau-col"][data-col="${mv!.to}"] [data-card="${mv!.lead}"]`)).toHaveCount(1)
   await expect(page.getByTestId('moves')).toHaveText(String(moves0 + 1))
+  // 손을 뗀 뒤 브라우저가 보내는 클릭이 놓은 자리 카드를 고르지 않는다
+  await page.waitForTimeout(100)
+  await expect(page.locator('[data-selected="true"]')).toHaveCount(0)
   // 손을 뗀 자리(도착 자리 근처)에서 미끄러져 들어간다 — 원래 줄(한 줄 이상 떨어짐)에서 다시 출발하지 않는다
   const slide = (await flown(page)).find((f) => f.id === mv!.lead && f.from.startsWith('translate'))
   const t = slide!.from.match(/translate\((-?\d+)px, (-?\d+)px\)/)!
@@ -225,6 +228,7 @@ async function dragTest(page: Page, how: (from: { x: number; y: number }, to: { 
   const target = (await page.locator(`[data-testid="tableau-col"][data-col="${bad.to}"]`).boundingBox())!
   await how({ x: before.x + before.width / 2, y: before.y + 8 }, { x: target.x + target.width / 2, y: target.y + 40 })
   await expect(page.locator('[data-drag-ghost]')).toHaveCount(0, { timeout: 2000 })
+  await expect(page.locator('[data-selected="true"]')).toHaveCount(0)
   const after = await boxOf(page, badSel)
   expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeLessThanOrEqual(1)
   expect(await page.locator(badSel).evaluate((e) => getComputedStyle(e).visibility)).toBe('visible')
