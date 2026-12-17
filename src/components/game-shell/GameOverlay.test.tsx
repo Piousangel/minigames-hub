@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { GameOverlay } from './GameOverlay'
 import { GameNavProvider } from '@/components/GameNav'
@@ -221,5 +221,66 @@ describe('GameOverlay — quietNext (#364)', () => {
     expect(next).toHaveAttribute('data-quiet')
     expect(next.getAttribute('href')).toMatch(/\?ref=next/)
     expect(next.textContent).toMatch(/^Next: /)
+  })
+})
+
+// 카드 769: Unblock 전용 opt-in peek(밝은 덮개·아래쪽 상자). 다른 게임(기본값)의 덮개는 클래스 그대로여야 한다.
+describe('GameOverlay — peek (opt-in)', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('기본값: 예전 덮개 그대로(흐림 애니메이션·가운데·cozy 밤색 70%), data-peek 없음', () => {
+    render(
+      <GameNavProvider slug="unblock">
+        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact />
+      </GameNavProvider>,
+    )
+    const root = screen.getByTestId('game-over')
+    expect(root.className).toBe(
+      'anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl bg-[#14123a]/70',
+    )
+    expect(root).not.toHaveAttribute('data-peek')
+  })
+
+  it('peek: 크림 35%·흐림 0·상자는 준 높이 아래부터, 상자 등장 애니메이션은 그대로', () => {
+    render(
+      <GameNavProvider slug="unblock">
+        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek="42%" />
+      </GameNavProvider>,
+    )
+    const root = screen.getByTestId('game-over')
+    expect(root).toHaveAttribute('data-peek')
+    expect(root.className).toContain('bg-[#fff3dc]/35')
+    expect(root.className).toContain('justify-start')
+    expect(root.style.paddingTop).toBe('42%')
+    expect(root.className).not.toMatch(/anim-backdrop-in|14123a|blur/)
+    expect(root.querySelector('[data-overlay-panel]')!.className).toContain('anim-overlay-in')
+  })
+
+  it('peek: 상자가 화면 아래로 넘치면 넘친 만큼만 윗여백을 줄인다(0까지), 넘치지 않으면 그대로', () => {
+    const h0 = window.innerHeight
+    Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(290)
+    const at = (top: number) => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect)
+      const { unmount } = render(
+        <GameNavProvider slug="unblock">
+          <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek="140px" />
+        </GameNavProvider>,
+      )
+      const pad = screen.getByTestId('game-over').style.paddingTop
+      unmount()
+      return pad
+    }
+    try {
+      expect(at(200)).toBe('140px') // 200 + 140 + 290 + 8 = 638 ≤ 700
+      expect(at(400)).toBe('2px') // 138px 넘침 → 140 − 138
+      expect(at(600)).toBe('0px') // 넘침이 여백보다 크면 판 위쪽부터(예전처럼)
+    } finally {
+      Object.defineProperty(window, 'innerHeight', { value: h0, configurable: true })
+      vi.restoreAllMocks()
+    }
   })
 })

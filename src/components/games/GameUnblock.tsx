@@ -44,12 +44,30 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { BloomFlower, Chevron, GardenBed, Bomi, GardenGate, GardenPiece, INK, MapPlot, PATH_SOIL } from './UnblockGardenArt'
+import { UnblockCelebration } from './UnblockCelebration'
+import {
+  BLOOM_PITCH,
+  BUZZ,
+  ESCAPE_TRANSFORM,
+  RESULT_PEEK,
+  LAND_MS,
+  RECOIL_MS,
+  animateLand,
+  bumpSound,
+  buzz,
+  contactAt,
+  escapeTransition,
+  landFrames,
+  pieceLabel,
+  pressContact,
+  scheduleResult,
+  spawnDust,
+} from './unblockFeel'
 
 // -- presentation ------------------------------------------------------------
 
 // #287 정원 길 트기: 네온 블록 → 손그림 정원 조각(통나무·자작나무·생울타리·꽃 상자), 목표 = 무당벌레.
-/** 꽃 평가 음(장조 1·3·5도) — 덮개가 뜰 때 핀 꽃 수만큼 한 음씩. */
-const BLOOM_PITCH = [1, 1.26, 1.5]
+// 카드 769: 푸는 순간·착지·막힘 연출은 unblockFeel.ts(순수)·UnblockCelebration.tsx(그림)에 — 엔진·저장과 분리.
 
 const pct = (n: number) => `${(n / GRID) * 100}%`
 /** #364 고른 조각 링(크림) — 바깥 잉크선과 함께 잔디(#9ccf72) 위에서 읽힌다 */
@@ -91,6 +109,7 @@ interface Drag {
   minPx: number // most-negative legal pixel offset (left/up)
   maxPx: number // most-positive legal pixel offset (right/down)
   legalPx: number // current clamped pixel offset along the axis (commit 기준)
+  rawPx: number // 마지막으로 끈 거리(고무줄 전) — 놓을 때 보이던 자리·막힌 쪽 판단(카드 769 착지·반동)
   moved: boolean // crossed the tap→drag threshold
 }
 
@@ -135,6 +154,12 @@ function useCountdown(active: boolean): string {
   return cd
 }
 
+/** 결과 창이 뜬 직후(RESULT_ARM_MS) 상자에 닿은 입력을 삼킨다 — 상자 밑으로 통과시키지도, 상자 버튼을 누르지도 않게(카드 769). */
+function swallowEarly(e: React.SyntheticEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
 export function GameUnblock({ storageKey }: { storageKey: string }) {
   const slug = storageKey.replace(/^best:/, '')
   const dailyKey = `${storageKey}:daily`
@@ -151,6 +176,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const dragRef = useRef<Drag | null>(null)
   const [escaping, setEscaping] = useState(false)
   const [overlayShown, setOverlayShown] = useState(false)
+  // 카드 769: 결과 창은 판 위 탈출을 본 뒤(RESULT_DELAY_MS) 뜨고, 그 뒤 RESULT_ARM_MS 동안은 버튼이 입력을 받지 않는다.
+  const [armed, setArmed] = useState(true)
   // A just-dropped block is already under the finger — commit WITHOUT a slide
   // animation (tap/keyboard moves, by contrast, animate for juice).
   const [justDragged, setJustDragged] = useState<string | null>(null)
@@ -170,10 +197,16 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   const modeRef = useRef<Mode>('levels')
   const dailyDateRef = useRef('')
   const timers = useRef<number[]>([])
+  const resultCancel = useRef<(() => void) | null>(null)
+  /** 먼지 칸 — React가 자식을 그리지 않는다(unblockFeel.spawnDust가 붙였다 스스로 지움) */
+  const fxRef = useRef<HTMLDivElement | null>(null)
 
+  // 새 판(openLevel·openDaily)·언마운트마다 — 늦게 뜨는 결과 창 예약도 함께 버린다(카드 769).
   const clearTimers = useCallback(() => {
     for (const t of timers.current) window.clearTimeout(t)
     timers.current = []
+    resultCancel.current?.()
+    resultCancel.current = null
   }, [])
 
   useEffect(() => () => clearTimers(), [clearTimers])
@@ -336,15 +369,22 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       }
       // stats:unblock(plays/wins)은 사이트 공통 의미 '이 게임에서 끝낸 판'이라 Daily 승리도 센다(#302 결정, DECISIONS 12-01).
       recordResult(slug, { won: true })
+      buzz(BUZZ.solve)
       // Satisfying escape: let the target slide out the right, THEN reveal the
       // win overlay (whose backdrop would otherwise hide the escape).
+      // 카드 769: 문 열림·꽃잎·길 꽃(UnblockCelebration)을 RESULT_DELAY_MS 동안 본 뒤 결과 창. 지연 중 새 판이면 clearTimers가 취소.
       if (reducedRef.current) {
         play('win')
+        setArmed(true)
         setOverlayShown(true)
       } else {
         setEscaping(true)
+        setArmed(false)
         timers.current.push(window.setTimeout(() => play('win'), 110))
-        timers.current.push(window.setTimeout(() => setOverlayShown(true), 470))
+        resultCancel.current = scheduleResult(
+          () => setOverlayShown(true),
+          () => setArmed(true),
+        )
       }
     },
     [dailyKey, persist, play, reducedRef, slug, streakKey],
@@ -360,7 +400,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       setHistory((h) => [...h, cur])
       commit(next)
       if (isSolved(next)) handleWin(next)
-      else play('move')
+      else {
+        play('move')
+        buzz(BUZZ.land)
+      }
       return true
     },
     [commit, handleWin, play],
@@ -394,17 +437,18 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
   }, [openLevel])
 
   // 덮개가 뜨면 핀 꽃 수만큼 한 음씩 오르는 소리(표시 전용 — 점수·저장과 무관).
+  // 카드 769: 움직임 있음이면 판 위 길 꽃이 필 때 이미 울렸다(UnblockCelebration) — 덮개는 움직임 줄이기에서만.
   const shownRating =
     state && state.status === 'won'
       ? bloomRating(state.moves, modeRef.current === 'daily' ? dailyPar(dailyDateRef.current) : LEVEL_PAR[state.levelIndex])
       : 0
   useEffect(() => {
-    if (!overlayShown || shownRating === 0) return
+    if (!overlayShown || shownRating === 0 || escaping) return
     const ids = BLOOM_PITCH.slice(0, shownRating).map((pitch, i) =>
       window.setTimeout(() => play('match', { pitch }), 260 + i * 170),
     )
     return () => ids.forEach((t) => window.clearTimeout(t))
-  }, [overlayShown, shownRating, play])
+  }, [overlayShown, shownRating, escaping, play])
 
   // -- pointer drag (axis-locked, clamps to the legal range) -----------------
 
@@ -430,6 +474,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         minPx: -maxNeg * cellPx,
         maxPx: maxPos * cellPx,
         legalPx: 0,
+        rawPx: 0,
         moved: false,
       }
     },
@@ -442,6 +487,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     if (!d) return
     const raw = d.axis === 'h' ? e.clientX - d.startX : e.clientY - d.startY
     d.legalPx = Math.max(d.minPx, Math.min(d.maxPx, raw))
+    d.rawPx = raw
     if (Math.abs(raw) > TAP_SLOP) d.moved = true
     setOff(d.el, rubberOffset(raw, d.minPx, d.maxPx))
   }, [])
@@ -466,14 +512,36 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     setDragId(null)
     if (!d.moved) return // A tap leaves the block selected for tap-to-destination.
     const cells = Math.round(d.legalPx / d.cellPx)
+    // 카드 769 착지·막힘: 놓을 때 보이던 자리(고무줄 포함) → 새 칸으로 붙으며 넘침, 막힌 쪽에 눌러 놓았으면 튕김·먼지·재질 소리.
+    // 판정(cells)은 위 한 줄 그대로 — 연출은 이미 정해진 수를 화면에만 옮긴다.
+    const shown = rubberOffset(d.rawPx, d.minPx, d.maxPx)
     if (cells !== 0) {
+      // 오프셋 0을 지금 확정(끄는 중이라 transition none) — 끌어서 푼 수의 탈출 트윈이 끌던 오프셋(몇 칸)에서 시작하지 않게(카드 769)
+      void getComputedStyle(d.el).transform
       setJustDragged(d.id) // suppress the slide tween for the dropped block
       timers.current.push(window.setTimeout(() => setJustDragged(null), 40))
       applySlide(d.id, cells)
+      const after = stateRef.current
+      if (after?.status === 'playing' && !reducedRef.current) {
+        const press = pressContact(after.blocks, d.id, d.rawPx, d.minPx, d.maxPx)
+        animateLand(d.el, d.axis, landFrames(shown - cells * d.cellPx, cells > 0 ? 1 : -1, press?.sign ?? 0), press ? RECOIL_MS : LAND_MS)
+        if (press) spawnDust(fxRef.current, press, d.axis)
+      }
     } else {
-      play('flip') // dragged but couldn't advance — a soft wall/neighbour bump
+      const cur = stateRef.current
+      const press = cur ? pressContact(cur.blocks, d.id, d.rawPx, d.minPx, d.maxPx) : null
+      if (!press) {
+        play('flip') // dragged but couldn't advance — a soft wall/neighbour bump
+        return
+      }
+      play(bumpSound(press.obstacle))
+      buzz(BUZZ.bump)
+      if (!reducedRef.current) {
+        animateLand(d.el, d.axis, landFrames(shown, press.sign, press.sign), RECOIL_MS)
+        spawnDust(fxRef.current, press, d.axis)
+      }
     }
-  }, [applySlide, play])
+  }, [applySlide, play, reducedRef])
 
   // -- tap a destination cell (fallback for the selected block) --------------
 
@@ -500,11 +568,15 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       const clamped = Math.max(-maxSlide(cur, sel, -1), Math.min(maxSlide(cur, sel, 1), delta))
       if (clamped === 0 || Math.sign(clamped) !== sign) {
         play('error') // an on-track move that's fully blocked — invalid
+        buzz(BUZZ.bump)
         // #364: 막힌 쪽으로 4px 밀렸다 돌아오는 bump(움직임 줄이기면 0 — 소리만)
+        // 카드 769: 닿은 곳에 먼지.
         if (!reducedRef.current) {
           const el = boardRef.current?.querySelector<HTMLElement>(`[data-block="${sel}"]`)
           setOff(el, BUMP_PX * sign)
           timers.current.push(window.setTimeout(() => setOff(el, 0), SETTLE_MS))
+          const hit = contactAt(cur.blocks, sel, sign)
+          if (hit) spawnDust(fxRef.current, hit, b.dir)
         }
         return
       }
@@ -518,7 +590,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
       const cur = stateRef.current
-      const b = sel && cur ? cur.blocks.find((x) => x.id === sel) : undefined
+      // 카드 769 D6: 고른 조각이 없으면 Tab으로 포커스한 조각을 민다 — 밀 때 그 조각을 다시 골라 링이 어느 조각인지 보이게
+      const focused = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-block]')?.dataset.block : undefined
+      const id = sel ?? focused
+      const b = id && cur ? cur.blocks.find((x) => x.id === id) : undefined
+      if (!sel && b && /^Arrow/.test(e.key) && cur?.status !== 'won') setSel(b.id)
       switch (e.key) {
         case 'ArrowLeft':
           if (b?.dir === 'h') {
@@ -814,18 +890,28 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             const isDragging = dragId === b.id
             // 끌기·bump 오프셋은 CSS 변수(--ub-off)로만 움직인다 — React가 쓰는 transform 문자열은 고정(#364).
             const dragT = b.dir === 'h' ? 'translateX(var(--ub-off, 0px))' : 'translateY(var(--ub-off, 0px))'
-            // The target's celebratory escape: slide out the gate and fade.
-            const escapeT = b.target && escaping && !reduced ? 'translateX(150%)' : undefined
+            // The target's celebratory escape: slide out the gate and fade. 카드 769: 문 위로 날아오르는 곡선(unblockFeel).
+            const escaping1 = b.target && escaping && !reduced
+            const escapeT = escaping1 ? ESCAPE_TRANSFORM : undefined
             return (
               <div
                 key={b.id}
                 data-testid={b.target ? 'target-block' : 'block'}
                 data-block={b.id}
+                // 카드 769 D6: Tab으로 조각을 고르고(포커스 = 고름) 화살표로 민다. 키보드 포커스는 잉크 테두리로도 보인다
+                // (Escape·Reset 뒤 고름이 풀려도 어느 조각에 포커스가 있는지 보이게).
+                role="button"
+                tabIndex={won ? -1 : 0}
+                aria-label={pieceLabel(b)}
+                aria-pressed={isSel}
+                onFocus={() => {
+                  if (!won) setSel(b.id)
+                }}
                 onPointerDown={(e) => onBlockPointerDown(e, b)}
                 onPointerMove={onBlockPointerMove}
                 onPointerUp={endDrag}
                 onPointerCancel={cancelDrag}
-                className="absolute flex items-center justify-center"
+                className="absolute flex items-center justify-center rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5b3a1e]"
                 style={{
                   left: pct(b.col),
                   top: pct(b.row),
@@ -837,13 +923,14 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                   touchAction: b.dir === 'h' ? 'pan-y' : 'pan-x',
                   zIndex: isDragging ? 30 : isSel ? 20 : 10,
                   transform: escapeT ?? dragT,
-                  opacity: b.target && escaping ? 0 : 1,
-                  transition:
-                    isDragging || justDragged === b.id
+                  // 카드 769: 움직임 줄이기면 날아가는 대신 끝 모습(문 열림·보미 나감·길 꽃)을 바로 보인다
+                  opacity: b.target && (escaping || (won && reduced)) ? 0 : 1,
+                  // 카드 769: 끌어서 푼 수(justDragged)도 탈출 트윈을 탄다 — 예전엔 'none'이 먼저라 보미가 그 프레임에 사라졌다.
+                  transition: escaping1
+                    ? escapeTransition(justDragged !== b.id)
+                    : isDragging || justDragged === b.id
                       ? 'none'
-                      : b.target && escaping && !reduced
-                        ? 'transform .4s cubic-bezier(.4,0,.9,.4), opacity .4s ease .12s'
-                        : settleTrans,
+                      : settleTrans,
                 }}
               >
                 <span
@@ -863,6 +950,15 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             )
           })}
 
+          {/* 카드 769 D1: 푸는 순간 판 위 보상(문빛·잔상·꽃잎·길 꽃) — 판이 바뀌면 빠지며 타이머·애니메이션 정리 */}
+          {won && <UnblockCelebration blocks={state.blocks} rating={rating} reduced={reduced} play={play} />}
+          {/* 먼지 칸: 고른 조각(z 20) 위·끄는 조각(z 30) 아래 — 닿은 끝이 조각에 가리지 않게 */}
+          <div ref={fxRef} className="pointer-events-none absolute inset-0" style={{ zIndex: 25 }} aria-hidden="true" />
+
+          {/* 카드 769 D2: 밝은 덮개, 상자는 출구 줄(3번째 줄) 꽃 머리 아래부터(판 아래로 넘쳐 Undo·Prev·Next 줄을 덮을 수 있다) —
+              푼 길·문·윗줄 조각이 보인다. 뜬 뒤 RESULT_ARM_MS까지는 상자에 닿은 탭·클릭·Enter를 여기서 삼킨다
+              (통과시키면 상자 밑 Prev·Next가 눌려 결과를 못 보고 판이 바뀐다) */}
+          <div onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
           <GameOverlay
             show={won && overlayShown}
             variant="win"
@@ -871,6 +967,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             tone="cozy"
             compact
             quietNext={!isDaily}
+            peek={RESULT_PEEK}
           >
             <div className="flex flex-col items-center gap-1 text-sm">
               <div data-testid="bloom-rating" data-rating={rating} role="img" aria-label={`${rating} of 3 flowers`} className="flex items-end gap-1">
@@ -977,6 +1074,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
               </div>
             )}
           </GameOverlay>
+          </div>
         </div>
 
         {/* 정원 문 — 출구 틈 바로 밖 */}
@@ -985,7 +1083,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           style={{ top: pct(EXIT_ROW), height: pct(1), right: 0 }}
           aria-hidden="true"
         >
-          <GardenGate pulse={!reduced && !won} arrow={!ending} />
+          <GardenGate pulse={!reduced && !won} arrow={!ending} open={won} swing={!reduced} />
         </div>
       </div>
 

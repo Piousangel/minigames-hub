@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { GameUnblock } from './GameUnblock'
+import { RESULT_ARM_MS, RESULT_DELAY_MS } from './unblockFeel'
 import { type Block, type State, LEVELS, fromLevel, slide, solvePath } from '@/lib/games/unblock/engine'
 import { DAILY_PAR, dailyLevel } from '@/lib/games/unblock/daily'
 
@@ -108,7 +109,8 @@ function solveDaily() {
     st = slide(st, step.id, step.delta)
   }
   act(() => {
-    vi.advanceTimersByTime(1000)
+    // 결과 창(카드 769: 판 위 보상 뒤 RESULT_DELAY_MS) + 버튼이 입력을 받기까지(RESULT_ARM_MS)
+    vi.advanceTimersByTime(RESULT_DELAY_MS + RESULT_ARM_MS)
   })
 }
 
@@ -387,7 +389,8 @@ function solveHandLevel(index: number) {
     st = slide(st, step.id, step.delta)
   }
   act(() => {
-    vi.advanceTimersByTime(1000)
+    // 결과 창(카드 769: 판 위 보상 뒤 RESULT_DELAY_MS) + 버튼이 입력을 받기까지(RESULT_ARM_MS)
+    vi.advanceTimersByTime(RESULT_DELAY_MS + RESULT_ARM_MS)
   })
 }
 
