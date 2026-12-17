@@ -8,7 +8,7 @@ import { GameSolitaire } from './GameSolitaire'
 import { CARD_BACK_STYLE, RANK_LABEL } from './solitaireArt'
 import { createGame, type State } from '@/lib/games/solitaire/engine'
 
-// 카드 776 2차(아트·읽기 쉬움) — 그림만 바뀌고 딜·판정·기록은 그대로인지, 결과 창이 판을 늘리지 않는지.
+// 카드 776 2차(아트·읽기 쉬움) — 그림만 바뀌고 딜·판정·기록은 그대로인지, 결과 창이 판 안에 드는지.
 const KEY = 'best:solitaire'
 const NOW = 1_766_000_000_000
 
@@ -80,19 +80,25 @@ describe('카드 그림', () => {
   })
 })
 
-describe('결과 창 — 판을 늘리지 않는다(keepSeat)', () => {
-  it('상자가 판보다 커도 판(덮개 자리) 최소 높이를 건드리지 않는다', () => {
-    // jsdom엔 레이아웃이 없다: 상자 500px · 덮개 200px로 흉내(공용 덮개 기본값이면 판을 524px로 늘린다)
+describe('결과 창 — 들어가면 판 그대로, 자라면 판이 늘어 넘치지 않는다', () => {
+  // jsdom엔 레이아웃이 없다: 판 안 덮개 374px(390 판 높이)와 상자 높이를 흉내 낸다
+  function endWithPanel(panelH: number) {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.hasAttribute('data-overlay-panel') ? 500 : 0
+      return this.hasAttribute('data-overlay-panel') ? panelH : 0
     })
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(374)
     vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockImplementation(function (this: HTMLElement) {
       return this.closest('[data-testid="solitaire-board"]')
     })
     render(<GameSolitaire storageKey={KEY} />)
     fireEvent.click(screen.getByTestId('end-round'))
     expect(screen.getByTestId('game-over')).toBeTruthy()
-    expect(screen.getByTestId('solitaire-board').style.minHeight).toBe('')
+    return screen.getByTestId('solitaire-board').style.minHeight
+  }
+  it('기본 상자(390 ≈ 361px)는 판 안에 들어 판 최소 높이를 건드리지 않는다', () => {
+    expect(endWithPanel(361)).toBe('')
+  })
+  it('점수 제출 칸·넛지로 상자가 판보다 커지면 판이 상자 + 24px로 늘어 상자가 판 밖으로 넘치지 않는다', () => {
+    expect(endWithPanel(500)).toBe('524px')
   })
 })

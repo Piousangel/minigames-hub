@@ -23,7 +23,7 @@ export function isRedSuit(s: Suit): boolean {
  * 판 크기 변수(판 요소 className). 390: 카드 폭 min(2.85rem, (화면폭 − 60px)/7) = 45.6px(320에서 37px — 7열 + 틈 2px 이상),
  * 640+: 4.75rem(76px). 세로는 폭 × 1.4. 겹친 앞면 간격 --sol-up은 모서리 한 줄(글자 14/17px + 여백)이 다 보이는 높이.
  * --sol-row-min: 줄 칸 최소 높이 — 다 비운 판(이긴 뒤)도 결과 상자(390 ≈ 361px, 1366 ≈ 347px)가 판 안에 들어가는 높이.
- * 결과 창이 판을 늘리지 않고(keepSeat) 첫 판부터 탁자 크기가 같아, 판이 결과 전후·수마다 덜 들썩인다.
+ * 기본 결과 상자로는 판이 늘지 않고 첫 판부터 탁자 크기가 같아, 판이 결과 전후·수마다 덜 들썩인다.
  */
 export const SOL_VARS =
   '[--sol-w:min(2.85rem,calc((100vw_-_60px)/7))] sm:[--sol-w:4.75rem] [--sol-h:calc(var(--sol-w)*1.4)] ' +

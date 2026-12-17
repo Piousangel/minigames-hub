@@ -711,11 +711,11 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           variant={won ? 'win' : 'lose'}
           title={won ? 'You win!' : 'Round ended'}
           testId="game-over"
-          // 카드 776 2차: 정원 크림 상자(cozy)·작은 간격(compact). keepSeat — 결과 창이 판을 늘리지 않는다(예전 390에서 270→470px로
-          // 늘어 아래 안내·다음 게임이 밀렸다). 줄 칸 최소 높이(--sol-row-min)로 다 비운 판에도 상자가 판 안에 든다.
+          // 카드 776 2차: 정원 크림 상자(cozy)·작은 간격(compact). 줄 칸 최소 높이(--sol-row-min)로 다 비운 판에도 기본 상자가
+          // 판 안에 들어(예전 390에서 판이 270→470px로 늘어 아래 안내·다음 게임이 밀렸다) 판이 늘지 않는다. keepSeat는 쓰지 않는다 —
+          // 상자가 자라면(점수 제출 칸·연속 넛지) 공용 덮개가 그만큼만 판을 늘려 상자가 판 밖으로 넘치지 않게.
           tone="cozy"
           compact
-          keepSeat
         >
           <div className="flex flex-col items-center gap-1 text-sm text-garden-ink-soft">
             <p>
