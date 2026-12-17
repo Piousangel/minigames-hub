@@ -123,22 +123,44 @@ export function useGameSound() {
     setMuted(value)
   }, [])
 
-  const play = useCallback((name: SoundName, opts?: PlayOptions) => {
-    if (mutedRef.current) return
+  /** 컨텍스트·마스터 게인을 한 번만 만든다. 만들기가 무겁다(Chrome CPU 4배 감속에서 ~75ms — 출력 장치 정보를 동기로 묻는다, 카드 767 프로파일). */
+  const ensure = useCallback((): AudioContext | null => {
     let ctx = ctxRef.current
     if (!ctx) {
       ctx = getAudioContext()
-      if (!ctx) return
+      if (!ctx) return null
       ctxRef.current = ctx
       const master = ctx.createGain()
       master.gain.value = MASTER_GAIN
       master.connect(ctx.destination)
       masterRef.current = master
     }
-    // Resume if the context was suspended by autoplay policy.
-    if (ctx.state === 'suspended') void ctx.resume()
-    if (masterRef.current) render(ctx, masterRef.current, name, opts?.pitch)
+    return ctx
   }, [])
+
+  const play = useCallback(
+    (name: SoundName, opts?: PlayOptions) => {
+      if (mutedRef.current) return
+      const ctx = ensure()
+      if (!ctx) return
+      // Resume if the context was suspended by autoplay policy.
+      if (ctx.state === 'suspended') void ctx.resume()
+      if (masterRef.current) render(ctx, masterRef.current, name, opts?.pitch)
+    },
+    [ensure],
+  )
+
+  /**
+   * opt-in: 소리 없이 컨텍스트만 미리 만든다. 첫 play()가 게임 프레임 안에서 컨텍스트를 만들면 그 프레임이 멈춘다(카드 767).
+   * 사용자 입력 전이면 suspended로 두고(자동재생 정책), 입력 핸들러에서 다시 부르면 resume한다. 음소거면 아무것도 하지 않는다.
+   */
+  const warm = useCallback(() => {
+    if (mutedRef.current) return
+    const ctx = ensure()
+    if (!ctx || ctx.state !== 'suspended') return
+    const ua = typeof navigator !== 'undefined' ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation : undefined
+    if (!ua || ua.hasBeenActive) void ctx.resume()
+  }, [ensure])
 
   const toggleMuted = useCallback(() => {
     setMuted((prev) => {
@@ -149,5 +171,5 @@ export function useGameSound() {
     })
   }, [])
 
-  return { muted, toggleMuted, play }
+  return { muted, toggleMuted, play, warm }
 }
