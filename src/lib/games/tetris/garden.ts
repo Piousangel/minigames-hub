@@ -36,7 +36,7 @@ export function nextGoal({ score, best, lines, newBest }: { score: number; best:
   if (!newBest && best > score) return `${best - score} more to beat your best`
   const level = 1 + Math.floor(lines / LINES_PER_LEVEL)
   const need = LINES_PER_LEVEL - (lines % LINES_PER_LEVEL)
-  return `Next goal: Level ${level + 1} · ${need} more lines`
+  return `Next goal: Level ${level + 1} · ${need} more ${need === 1 ? 'line' : 'lines'}`
 }
 
 /** 조각 id(1..7) → 꽃 이름(접근성 라벨·테스트용). 그림 무늬는 globals.css `.tetris-p1`~`.tetris-p7`. */

@@ -59,6 +59,11 @@ describe('결과 꽃밭', () => {
     expect(nextGoal({ score: 900, best: 900, lines: 10, newBest: true })).toBe('Next goal: Level 3 · 10 more lines')
     expect(nextGoal({ score: 500, best: 500, lines: 0, newBest: false })).toBe('Next goal: Level 2 · 10 more lines')
   })
+
+  it('#748: 한 줄 남으면 단수(1 more line)', () => {
+    expect(nextGoal({ score: 500, best: 500, lines: 9, newBest: true })).toBe('Next goal: Level 2 · 1 more line')
+    expect(nextGoal({ score: 900, best: 900, lines: 19, newBest: false })).toBe('Next goal: Level 3 · 1 more line')
+  })
 })
 
 describe('조각 7종 = 꽃 7종(색만으로 가르지 않게 무늬가 다 다르다)', () => {
