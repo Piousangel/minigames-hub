@@ -93,7 +93,7 @@ export function pathBlooms(blocks: readonly Block[], rating: number): PathBloom[
   return cols.map((col, i) => ({ row: EXIT_ROW, col, open: i < rating, at: BLOOM_MS[i] }))
 }
 
-// 판 위 노랑은 보미 몫(#360) — 꽃잎은 분홍·코랄·하늘·크림.
+// 판 위 노랑은 보미 몫(카드 360) — 꽃잎은 분홍·코랄·하늘·크림.
 const PETAL_COLORS = ['#f7b2c4', '#e8607a', '#8fa8ee', '#fff3dc']
 const PERFECT_COLORS = ['#fff3b0', '#f7b2c4', '#ffffff']
 

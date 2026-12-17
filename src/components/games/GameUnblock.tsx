@@ -569,7 +569,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       if (clamped === 0 || Math.sign(clamped) !== sign) {
         play('error') // an on-track move that's fully blocked — invalid
         buzz(BUZZ.bump)
-        // #364: 막힌 쪽으로 4px 밀렸다 돌아오는 bump(움직임 줄이기면 0 — 소리만). 카드 769: 닿은 곳에 먼지.
+        // #364: 막힌 쪽으로 4px 밀렸다 돌아오는 bump(움직임 줄이기면 0 — 소리만)
+        // 카드 769: 닿은 곳에 먼지.
         if (!reducedRef.current) {
           const el = boardRef.current?.querySelector<HTMLElement>(`[data-block="${sel}"]`)
           setOff(el, BUMP_PX * sign)
