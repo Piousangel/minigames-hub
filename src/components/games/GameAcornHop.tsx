@@ -22,6 +22,7 @@ import {
   type Side,
 } from '@/lib/games/acornhop/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
@@ -317,12 +318,8 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     )
   }, [over, storageKey])
 
-  // 첫 효과음이 AudioContext를 만들며 첫 점프 프레임을 ~75ms 멈췄다(CPU 4배, 카드 767 프로파일). 판을 여는 동안 쉬는 틈에 미리 만든다.
-  useEffect(() => {
-    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
-    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
-    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
-  }, [warm])
+  // 첫 효과음이 AudioContext를 만들며 첫 점프 프레임을 ~75ms 멈췄다(CPU 4배, 카드 767 프로파일). 판을 여는 동안 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
 
   // 판 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝이 첫 화면 안, 폰은 예전처럼 가로 100%). acornFeel.boardWidthCss
   const hasBoard = !!state

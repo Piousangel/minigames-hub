@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
+import { closeAudioContext, createAudioContext, resumeIfActivated, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * Synthesized sound effects for the game template.
@@ -152,8 +152,8 @@ export function useGameSound() {
       if (mutedRef.current) return
       const ctx = ensure()
       if (!ctx) return
-      // Resume if the context was suspended by autoplay policy.
-      if (ctx.state === 'suspended') void ctx.resume()
+      // 자동재생 정책으로 멈춘 컨텍스트를 깨운다 — 사용자 입력이 있었던 뒤에만, 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running).
+      resumeIfActivated(ctx)
       if (masterRef.current) render(ctx, masterRef.current, name, opts?.pitch)
     },
     [ensure],

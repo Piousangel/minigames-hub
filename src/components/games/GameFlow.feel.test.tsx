@@ -268,13 +268,15 @@ describe('선 긋기 손맛 (D3)', () => {
     expect(screen.getByTestId('flow-link-pop').getAttribute('data-color')).toBe('cyan')
   })
 
-  it('판이 뜬 뒤 쉬는 틈에 warm(), 첫 누름에서 한 번 더', () => {
+  it('판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 첫 누름의 warm()이 깨운다', () => {
     render(<GameFlow storageKey={KEY} />)
     expect(warm).not.toHaveBeenCalled()
     tick(600)
     expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenLastCalledWith({ resume: false })
     fireEvent.pointerDown(board(), at([4, 0]))
     expect(warm).toHaveBeenCalledTimes(2)
+    expect(warm).toHaveBeenLastCalledWith()
   })
 
   it('색 지우개: 누르는 칸 44px(h-11 w-11), 점은 24px', () => {

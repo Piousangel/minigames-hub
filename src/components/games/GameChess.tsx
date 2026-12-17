@@ -18,6 +18,7 @@ import {
   type State,
   KING,
 } from '@/lib/games/chess/engine'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
@@ -312,12 +313,8 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     commit({ states, moves })
   }, [clearTimer, commit])
 
-  // 첫 효과음이 AudioContext를 만들며 첫 수 프레임을 멈췄다(CPU 4배에서 73~100ms, 카드 777 진단). 판을 여는 동안 쉬는 틈에 미리 만든다.
-  useEffect(() => {
-    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
-    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
-    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
-  }, [warm])
+  // 첫 효과음이 AudioContext를 만들며 첫 수 프레임을 멈췄다(CPU 4배에서 73~100ms, 카드 777 진단). 판을 여는 동안 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
 
   // 결과 창은 메이트·비김 장면(쓰러지는 왕·마지막 수)을 보여 준 뒤 연다(움직임 줄이기면 바로). 승수 기록·소리는 resolve가 이미 했다.
   // 지연 중 새 게임·되돌리기·모드/색 바꾸기로 판(current)이 바뀌면 정리가 예약을 버리고, resultFor가 지금 판이 아니므로 창도 없다.

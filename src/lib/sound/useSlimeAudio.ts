@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
+import { closeAudioContext, createAudioContext, resumeIfActivated, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * 말랑 미끄럼길 효과음(Web Audio, 절차 생성 — 파일 없음). 뿅 착지 오디오(usePlopAudio)와 같은 규칙:
@@ -148,7 +148,7 @@ export function useSlimeAudio(muted: boolean) {
     const ctx = ensure()
     if (!ctx) return null
     unlockedRef.current = true
-    if (ctx.state !== 'closed') void ctx.resume() // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다 — audioContext.ts resumeIfActivated
+    resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다. 활성화 전(터치 pointerdown)이면 막힐 resume을 부르지 않는다
     return ctx
   }, [ensure])
 

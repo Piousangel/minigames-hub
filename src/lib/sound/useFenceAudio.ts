@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
+import { closeAudioContext, createAudioContext, hasBeenActivated, resumeIfActivated, settleWarm, type WarmOptions } from './audioContext'
 
 /**
  * Fence Garden 효과음·진동(카드 768). Web Audio 합성 — 소리 파일 0. Sunflower Drop(useDropAudio)·말랑 미끄럼길(useSlimeAudio)과 같은 규칙:
@@ -137,7 +137,7 @@ export function useFenceAudio(muted: boolean) {
     const ctx = ensure()
     if (!ctx) return
     unlockedRef.current = true
-    if (ctx.state !== 'closed') void ctx.resume() // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다 — audioContext.ts resumeIfActivated
+    resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다. 활성화 전(터치 pointerdown)이면 막힐 resume을 부르지 않는다
   }, [ensure])
 
   /** opt-in: 소리 없이 컨텍스트만 미리 만든다. 음소거면 아무것도 하지 않고, 사용자 입력 전이면 suspended로 둔다. resume: false(쉬는 틈)면 만들어서 멈춰 둔다(settleWarm). */
@@ -158,12 +158,9 @@ export function useFenceAudio(muted: boolean) {
     const ctx = ctxRef.current
     const master = masterRef.current
     if (!ctx || !master || ctx.state === 'closed') return
-    if (ctx.state === 'suspended') {
-      // 사용자 활성화 전(터치는 pointerdown이 활성화가 아님)이면 깨울 수 없다 — 쌓지 않고 버린다
-      const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation
-      if (ua && !ua.hasBeenActive) return
-      void ctx.resume()
-    }
+    // 사용자 활성화 전(터치는 pointerdown이 활성화가 아님)이면 깨울 수 없다 — 멈춘 컨텍스트에 쌓지 않고 버린다
+    if (ctx.state === 'suspended' && !hasBeenActivated()) return
+    resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다
     renderFenceSfx(ctx, master, sfx, arg)
   }, [])
 

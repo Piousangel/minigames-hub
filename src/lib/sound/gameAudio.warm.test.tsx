@@ -11,6 +11,7 @@ import { useSlimeAudio } from './useSlimeAudio'
 // 음소거면 안 만듦, 사용자 입력 전이면 suspended 그대로(쉬는 틈 경로 resume: false는 입력이 있었어도 깨우지 않고, 활성화된 문서에서
 // 만들자마자 running인 컨텍스트는 멈춰 둔다).
 // 소리는 예전처럼 unlock(첫 입력) 뒤에만 나고, 탭 복귀 깨우기도 unlock 뒤에만, 언마운트 때 닫는다.
+// 깨우기(unlock·play·입력 안의 warm())는 resumeIfActivated 하나로 — 활성화 전이면 부르지 않고, 쉬는 틈 suspend가 끝나기 전(상태 running)이어도 부른다.
 
 let ctxs: FakeCtx[] = []
 class FakeCtx {
@@ -260,6 +261,75 @@ describe.each(HOOKS)('$name warm·unlock·정리', ({ use }) => {
   })
 })
 
+/** play 경로에 깨우기가 있는 훅. useGameSound는 unlock이 없다(첫 play·입력 안의 warm()이 첫 입력). Slime play는 깨우지 않는다 — 깨우기는 누를 때마다 부르는 unlock 몫. */
+const PLAY_WAKERS: { name: string; use: () => { warm: (opts?: WarmOptions) => void; first: () => void; play: () => void } }[] = [
+  {
+    name: 'useGameSound',
+    use: () => {
+      const h = useGameSound()
+      return { warm: h.warm, first: () => {}, play: () => h.play('move') }
+    },
+  },
+  ...HOOKS.filter((h) => h.name !== 'useSlimeAudio').map(({ name, use }) => ({
+    name,
+    use: () => {
+      const h = use(false)
+      return { warm: h.warm, first: h.unlock, play: h.play }
+    },
+  })),
+]
+
+describe.each(PLAY_WAKERS)('$name 첫 입력 경합: play도 resumeIfActivated로 깨운다', ({ use }) => {
+  it('쉬는 틈 suspend가 끝나기 전(상태가 아직 running)에 play가 와도 resume을 불러 첫 소리가 묻히지 않는다', () => {
+    FakeCtx.startState = 'running'
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } })
+    const { result } = renderHook(() => use())
+    act(() => result.current.warm({ resume: false }))
+    expect(ctxs[0].suspends).toBe(1)
+    act(() => result.current.first())
+    ctxs[0].state = 'running' // suspend()가 아직 끝나지 않은 순간 — state만 보고 건너뛰면 그 뒤에 멈춘다
+    const resumes = ctxs[0].resumes
+    act(() => result.current.play())
+    expect(ctxs[0].resumes).toBe(resumes + 1)
+    expect(ctxs[0].sounds).toBeGreaterThan(0)
+    expect(ctxs).toHaveLength(1)
+  })
+})
+
+describe.each(HOOKS)('$name 활성화 전 unlock', ({ use }) => {
+  it('사용자 활성화 전(터치 pointerdown)의 unlock은 막힐 resume을 부르지 않고(자동재생 경고 0), 활성화 뒤 누르면 깨운다', () => {
+    const ua = { hasBeenActive: false }
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: ua })
+    const { result } = renderHook(() => use(false))
+    act(() => result.current.unlock())
+    expect(ctxs).toHaveLength(1)
+    expect(ctxs[0].resumes).toBe(0)
+    expect(ctxs[0].state).toBe('suspended')
+    ua.hasBeenActive = true
+    act(() => result.current.unlock())
+    expect(ctxs).toHaveLength(1)
+    expect(ctxs[0].resumes).toBe(1)
+    expect(ctxs[0].state).toBe('running')
+  })
+})
+
+describe('useGameSound 활성화 전 play', () => {
+  it('사용자 활성화 전 play는 막힐 resume을 부르지 않고(자동재생 경고 0), 활성화 뒤 play가 깨운다', () => {
+    const ua = { hasBeenActive: false }
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: ua })
+    const { result } = renderHook(() => useGameSound())
+    act(() => result.current.play('move'))
+    expect(ctxs).toHaveLength(1)
+    expect(ctxs[0].resumes).toBe(0)
+    expect(ctxs[0].state).toBe('suspended')
+    ua.hasBeenActive = true
+    act(() => result.current.play('move'))
+    expect(ctxs).toHaveLength(1)
+    expect(ctxs[0].resumes).toBe(1)
+    expect(ctxs[0].state).toBe('running')
+  })
+})
+
 describe('useGameSound 쉬는 틈 경로', () => {
   it('활성화된 문서에서 만들자마자 running이면 warm({ resume: false })가 멈춰 두고, 입력 안의 warm()·첫 play가 깨워 소리를 낸다', () => {
     FakeCtx.startState = 'running'
@@ -335,6 +405,29 @@ describe('useIdleWarm', () => {
     unmount()
     act(() => void vi.advanceTimersByTime(1000))
     expect(gone).not.toHaveBeenCalled()
+  })
+
+  it('timing을 주면 그 시간으로 예약한다(판 등장 연출 뒤로 미루는 게임: 시간 제한 2초·타이머 1.2초)', () => {
+    vi.useFakeTimers()
+    const warm = vi.fn()
+    renderHook(() => useIdleWarm(warm, true, { timeout: 2000, fallbackMs: 1200 }))
+    act(() => void vi.advanceTimersByTime(1199))
+    expect(warm).not.toHaveBeenCalled()
+    act(() => void vi.advanceTimersByTime(1))
+    expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenCalledWith({ resume: false })
+    const calls: { timeout?: number }[] = []
+    const w = window as unknown as { requestIdleCallback?: unknown; cancelIdleCallback?: unknown }
+    w.requestIdleCallback = (_cb: () => void, o?: { timeout: number }) => calls.push({ timeout: o?.timeout })
+    w.cancelIdleCallback = () => {}
+    try {
+      const { unmount } = renderHook(() => useIdleWarm(vi.fn(), true, { timeout: 2000, fallbackMs: 1200 }))
+      expect(calls).toEqual([{ timeout: 2000 }])
+      unmount()
+    } finally {
+      delete w.requestIdleCallback
+      delete w.cancelIdleCallback
+    }
   })
 
   it('requestIdleCallback이 있으면 쉬는 틈에 부르고(시간 제한 600ms), 언마운트 때 취소한다', () => {

@@ -12,15 +12,16 @@ import { FEEL, finalePlan, moveTimes, outcomeOf, sealedCells, stackSeals, type S
 // ⑤ 소리·진동 0, 음소거 무시 ⑥ 움직임 줄이기인데 움직임이 돌거나, 반대로 결과(땅·숫자)까지 사라짐.
 
 const snd = vi.hoisted(() => {
-  const st = { muted: false, warms: 0, calls: [] as { sfx: string; pitch?: number; t: number }[] }
+  const st = { muted: false, warms: 0, warmArgs: [] as unknown[], calls: [] as { sfx: string; pitch?: number; t: number }[] }
   return {
     st,
     // 같은 함수를 돌려준다(실제 훅의 useCallback처럼) — 렌더마다 바뀌면 컴퓨터 차례 effect가 다시 걸린다
     play: (sfx: string, o?: { pitch?: number }) => {
       if (!st.muted) st.calls.push({ sfx, pitch: o?.pitch, t: Date.now() })
     },
-    warm: () => {
+    warm: (o?: unknown) => {
       st.warms++
+      st.warmArgs.push(o)
     },
     toggleMuted: () => {
       st.muted = !st.muted
@@ -40,6 +41,7 @@ const setReduced = (reduce: boolean) => {
 beforeEach(() => {
   snd.st.muted = false
   snd.st.warms = 0
+  snd.st.warmArgs = []
   snd.st.calls = []
   vibrate.mockClear()
   Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true, writable: true })
@@ -268,6 +270,15 @@ describe('컴퓨터 수 열 불변(카드 770) — 같은 시드면 연출이 �
 })
 
 describe('연출과 엔진 분리·소리·진동(카드 770)', () => {
+  it('소리 장치: 모드 고르기 화면의 쉬는 틈에 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 모드 버튼의 warm()이 깨운다', () => {
+    render(<GardenTurf />)
+    expect(snd.st.warmArgs).toEqual([])
+    tick(200)
+    expect(snd.st.warmArgs).toEqual([{ resume: false }])
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    expect(snd.st.warmArgs).toEqual([{ resume: false }, undefined])
+    expect(snd.st.calls).toEqual([]) // 소리는 없다
+  })
   it('사람 수: 칸 탭 = 말이 바로 그 칸(뛰기는 그림만), 울타리 탭 = 울타리·턴 바로. 소리 flip → merge → move(착지) → flag, 진동 10·15', () => {
     render(<GardenTurf />)
     fireEvent.click(screen.getByRole('button', { name: /2 players/ }))

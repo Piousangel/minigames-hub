@@ -317,13 +317,17 @@ describe('시간 표시 (D5) — 표시 전용, 수마다 다시 시작하지 �
 })
 
 describe('첫 소리 멈춤 (D5) — 공용 warm()', () => {
-  it('판이 뜬 뒤 한가할 때 한 번, 판을 누를 때 한 번 더(소리 없이 컨텍스트만)', () => {
+  it('판이 뜬 뒤 한가할 때 한 번(만들어 멈춰 둠 — resume: false, 예전처럼 1.2초 뒤), 판을 누를 때 warm()이 깨운다(소리 없이 컨텍스트만)', () => {
     render(<GameSolitaire storageKey={KEY} />)
     expect(warm).not.toHaveBeenCalled()
-    tick(2000)
+    tick(1199)
+    expect(warm).not.toHaveBeenCalled()
+    tick(801)
     expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenLastCalledWith({ resume: false })
     fireEvent.pointerDown(screen.getByTestId('solitaire-board'))
     expect(warm).toHaveBeenCalledTimes(2)
+    expect(warm).toHaveBeenLastCalledWith()
     expect(play).not.toHaveBeenCalled()
   })
 })

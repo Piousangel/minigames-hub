@@ -267,13 +267,15 @@ describe('말이 움직인다(카드 777 D3)', () => {
     expect(pieceSpan('e4').className).toContain('cfx-lift')
   })
 
-  it('첫 소리 멈칫 방지: 판이 뜬 뒤 쉬는 틈에 warm(), 칸을 누를 때 한 번 더', () => {
+  it('첫 소리 멈칫 방지: 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 칸을 누를 때 warm()이 깨운다', () => {
     render(<GameChess storageKey={KEY} />)
     expect(sound.warm).not.toHaveBeenCalled()
     wait(200)
     expect(sound.warm).toHaveBeenCalledTimes(1)
+    expect(sound.warm).toHaveBeenLastCalledWith({ resume: false })
     tap('e2')
     expect(sound.warm).toHaveBeenCalledTimes(2)
+    expect(sound.warm).toHaveBeenLastCalledWith()
   })
 })
 
