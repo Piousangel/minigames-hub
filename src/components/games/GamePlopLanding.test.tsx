@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { GamePlopLanding } from './GamePlopLanding'
 import { RESULT_ARM_MS, RESULT_DELAY_MS } from './plopFeel'
+import { ensureIslands, newGame, pingOf, rangeMax, type PlopState } from '@/lib/games/plop/engine'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }), usePathname: () => '/plop-landing' }))
 vi.mock('@/app/roundFont', () => ({ roundFont: { className: 'font-round' } })) // next/font/local은 빌드 때만
@@ -129,5 +130,142 @@ describe('GamePlopLanding — 실패 장면 뒤 결과 창(카드 759)', () => {
     wait(1)
     expect(screen.getByTestId('daily-result-sheet')).toBeInTheDocument()
     expect(screen.getByTestId('plop-daily-done')).toBeInTheDocument()
+  })
+})
+
+// 카드 759 2차: 로딩 중 첫 판 그림, HUD 단수·복수, 10섬째 착지 알림(배너와 같은 조건).
+describe('GamePlopLanding — 2차(카드 759)', () => {
+  let images: { onload: null | (() => void); onerror: null | (() => void) }[] = []
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-17T03:00:00Z'))
+    localStorage.clear()
+    rafQueue = []
+    ts = 0
+    images = []
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafQueue.push(cb)
+      return rafQueue.length
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  /** 스프라이트: loadNow면 src를 넣는 순간 로드됨, 아니면 images에 모아 뒀다가 직접 부른다 */
+  function stubImages(loadNow: boolean) {
+    vi.stubGlobal(
+      'Image',
+      class {
+        onload: null | (() => void) = null
+        onerror: null | (() => void) = null
+        complete = true
+        naturalWidth = 0
+        naturalHeight = 0
+        constructor() {
+          images.push(this)
+        }
+        set src(_v: string) {
+          if (loadNow) this.onload?.()
+        }
+      },
+    )
+  }
+
+  it('스프라이트가 오는 동안 빈 상자 대신 첫 판 그림(위 줄·HUD·안내 자리)을 보이고, 다 오면 캔버스 판으로 바뀐다', () => {
+    stubImages(false)
+    render(<GamePlopLanding storageKey="best:plop-landing" />)
+    const poster = screen.getByTestId('plop-poster')
+    expect(poster.querySelector('svg')).not.toBeNull()
+    expect(poster).toHaveAccessibleName(/Plop Landing is getting ready/)
+    expect(document.body.textContent).not.toMatch(/Loading/) // 서버 HTML 미완성 문구 검사와 같은 기준
+    expect(screen.queryByTestId('plop-board')).toBeNull()
+    expect(document.querySelector('canvas')).toBeNull()
+    act(() => {
+      for (const im of images) im.onload?.()
+    })
+    expect(screen.queryByTestId('plop-poster')).toBeNull()
+    expect(screen.getByTestId('plop-board').querySelector('canvas')).not.toBeNull()
+  })
+
+  /** 연습 첫 판의 시드(freshSeed = Date.now() ^ random·2^31)를 고정한다 — 그 시드의 섬을 엔진으로 미리 알아 둔다 */
+  function startFixed(r = 0.5): PlopState {
+    vi.spyOn(Math, 'random').mockReturnValue(r)
+    const st = newGame((Date.now() ^ (r * 2 ** 31)) >>> 0)
+    stubImages(true)
+    render(<GamePlopLanding storageKey="best:plop-landing" />)
+    frames(1)
+    return st
+  }
+  /** 다음 섬 중심에 딱 맞는 홀드로 from → to까지 착지(실제 키 입력·프레임) */
+  function landTo(st: PlopState, from: number, to: number) {
+    ensureIslands(st, to + 6)
+    const board = screen.getByTestId('plop-board')
+    for (let k = from; k < to; k++) {
+      const hold = Math.round(((st.islands[k + 1].cx - st.islands[k].cx) / rangeMax(st.islands[k + 1].wind)) * pingOf(k + 1))
+      fireEvent.keyDown(board, { key: ' ' })
+      wait(hold)
+      fireEvent.keyUp(board, { key: ' ' })
+      const want = `${k + 1} ${k === 0 ? 'island' : 'islands'}`
+      for (let i = 0; i < 200 && screen.getByTestId('plop-landed').getAttribute('aria-label') !== want; i++) frames(1)
+      expect(screen.getByTestId('plop-landed')).toHaveAttribute('aria-label', want)
+      frames(4)
+    }
+  }
+
+  it('HUD: 0·2 이상은 islands, 1이면 island(글자·화면 읽기 이름 모두)', () => {
+    const st = startFixed()
+    expect(screen.getByTestId('plop-landed')).toHaveTextContent(/0\s*islands$/)
+    landTo(st, 0, 1)
+    expect(screen.getByTestId('plop-landed')).toHaveTextContent(/1\s*island$/)
+    landTo(st, 1, 2)
+    expect(screen.getByTestId('plop-landed')).toHaveTextContent(/2\s*islands$/)
+  })
+
+  it('10섬째 착지에서 배너와 같은 알림("10 islands!" + 새 하늘)이 화면 읽기 프로그램에 간다, 9섬째엔 없다', () => {
+    const st = startFixed()
+    const live = () => document.querySelector('p[aria-live]')?.textContent ?? ''
+    landTo(st, 0, 9)
+    expect(live()).not.toMatch(/islands!/)
+    landTo(st, 9, 10)
+    expect(live()).toMatch(/10 islands! Clouds roll in/)
+  })
+
+  it('10섬째가 별 섬 건너뛰기여도(같은 틱에 별 알림이 와도) "10 islands!" 알림을 잃지 않는다', () => {
+    const st = startFixed(0.2) // 이 시드는 11번 섬이 별 섬 — 9섬에서 10번을 건너 11번에 내린다
+    ensureIslands(st, 16)
+    expect(st.islands[11].star).toBe(true)
+    const live = () => document.querySelector('p[aria-live]')?.textContent ?? ''
+    landTo(st, 0, 9)
+    const board = screen.getByTestId('plop-board')
+    const hold = Math.round(((st.islands[11].cx - st.islands[9].cx) / rangeMax(st.islands[10].wind)) * pingOf(10))
+    fireEvent.keyDown(board, { key: ' ' })
+    wait(hold)
+    fireEvent.keyUp(board, { key: ' ' })
+    for (let i = 0; i < 200 && screen.getByTestId('plop-landed').getAttribute('aria-label') !== '10 islands'; i++) frames(1)
+    expect(screen.getByTestId('plop-landed')).toHaveAttribute('aria-label', '10 islands')
+    expect(live()).toMatch(/^Star island! Plus \d+, \d+ points\. .*10 islands! Clouds roll in$/)
+  })
+})
+
+describe('첫 판 그림의 자리(카드 759 2차)', () => {
+  it('그림은 게임 페이지가 서버에서 그려 넘기고, 모든 게임 페이지가 받는 GameRenderer는 그림 코드를 import하지 않는다', async () => {
+    const { readFileSync } = await import('node:fs')
+    const renderer = readFileSync('src/components/GameRenderer.tsx', 'utf8')
+    const page = readFileSync('src/app/[slug]/page.tsx', 'utf8')
+    expect(renderer).not.toMatch(/import[^\n]*PlopPoster/)
+    expect(renderer).toMatch(/GamePlopLanding'\)\.then\(\(m\) => m\.GamePlopLanding\), \{ ssr: false, loading: PosterLoading \}/)
+    expect(page).toMatch(/poster=\{page\.game === 'plop-landing' \? <PlopPoster \/> : undefined\}/)
   })
 })

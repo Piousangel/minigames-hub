@@ -52,6 +52,23 @@ import {
   stepFrame,
   wobbleAt,
 } from './plopFeel'
+import {
+  MILESTONE_CHIME,
+  bannerAt,
+  chimeDue,
+  dustPuffs,
+  islandsWord,
+  landShadow,
+  milestoneCrossed,
+  milestoneLine,
+  pushTrail,
+  skyDriftX,
+  skyLayerAlpha,
+  skyTierOf,
+  trailDot,
+  type TrailPt,
+} from './plopProgress'
+import { PLOP_BOARD, PLOP_BTN, PLOP_BUTTONS, PLOP_HINT_POS, PLOP_HUD, PLOP_HUD_COUNT, PLOP_HUD_SMALL, PLOP_HUD_STYLE, PLOP_HUD_TINT, PLOP_PILL, PLOP_PILLS, PLOP_ROOT, PLOP_TOP_ROW, PlopPoster } from './PlopPoster'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { usePlopAudio } from '@/lib/sound/usePlopAudio'
@@ -113,6 +130,20 @@ function outlined(img: HTMLImageElement): { cv: HTMLCanvasElement; pad: number }
   outlineCache.set(img, res)
   return res
 }
+/** 비행 잔상용 작은 사본(한 번만 만든다) — 큰 스프라이트를 프레임마다 여러 번 줄여 그리지 않게 */
+const ghostCache = new Map<HTMLImageElement, HTMLCanvasElement>()
+function ghost(img: HTMLImageElement): CanvasImageSource {
+  const hit = ghostCache.get(img)
+  if (hit) return hit
+  const cv = document.createElement('canvas')
+  cv.width = 96
+  cv.height = 96
+  const c = cv.getContext('2d')
+  if (!c) return img
+  c.drawImage(img, 0, 0, 96, 96)
+  ghostCache.set(img, cv)
+  return cv
+}
 const seedForDay = (iso: string) => dailySeedFor(Number(iso.replace(/-/g, '')))
 const freshSeed = () => (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
 /** 일일 번호(2026-11-18 = #1). */
@@ -136,7 +167,7 @@ function saveNum(key: string, v: number) {
 
 /** 이 게임만의 연출 조각(물결·섬광·꽃잎·떠오르는 글자). 반짝이·물방울·별은 Slime의 Fx(Particles)를 쓴다. 시간은 화면 시계(ms). */
 interface Bit {
-  kind: 'ripple' | 'flash' | 'petal' | 'pop'
+  kind: 'ripple' | 'flash' | 'petal' | 'pop' | 'dust'
   x: number // 세계 x
   y: number // 세계 y(위가 +)
   vx: number
@@ -145,7 +176,7 @@ interface Bit {
   life: number
   text?: string
   color?: string
-  /** pop: 글자 px, ripple: 퍼지는 반지름, petal: 꽃잎 반지름 */
+  /** pop: 글자 px, ripple: 퍼지는 반지름, petal: 꽃잎 반지름, dust: 처음 반지름 */
   size?: number
   rot?: number
   vr?: number
@@ -173,6 +204,16 @@ const freshVis = (cam: number) => ({
   /** 처음 바람 말풍선: 대상 섬 번호와 뜬 시각 */
   windTipFor: -1,
   windTipAt: -1e9,
+  /** 2차 진행감: 마지막으로 본 착지 수, 10섬 배너(뜬 시각·수), 효과음(시작 시각·울린 음 수), 하늘 레이어(단계·열린 시각) */
+  landedSeen: 0,
+  bannerAt: -1e9,
+  bannerM: 0,
+  chimeAt: -1e9,
+  chimeN: MILESTONE_CHIME.length as number,
+  skyTier: 0,
+  skyAt: -1e9,
+  /** 비행 잔상(세계 좌표) */
+  trail: [] as TrailPt[],
 })
 
 function buzz(ms: number) {
@@ -305,6 +346,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
       const f = s.flight
       const reducedNow = reducedRef.current
       parts.calm = reducedNow
+      // 같은 틱 착지 문장의 덧붙임(바람 안내·10섬 알림) — 별 섬 문장이 뒤에 와도 잃지 않게 이어 붙인다(카드 759)
+      let landedExtra = ''
       for (const e of events) {
         if (e === 'cancel') play('cancel')
         else if (e === 'launch') {
@@ -334,9 +377,12 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           v.punch = feel.punch
           v.wobble = feel.wobble
           v.squash = perfect ? 0.28 : 0.18
+          v.trail.length = 0
           if (!mutedRef.current) buzz(feel.vibrateMs)
           if (f) {
             v.punchX = f.landX
+            // 착지 먼지(2차): 발밑에서 양옆으로(움직임 줄이기면 1/3)
+            for (const d of dustPuffs(e, reducedNow)) fx.current.push({ kind: 'dust', x: f.landX + d.dx, y: 3, vx: d.vx, vy: d.vy, born: now, life: d.life, size: d.r })
             if (!reducedNow) {
               fx.current.push({ kind: 'ripple', x: f.landX, y: -6, vx: 0, vy: 0, born: now, life: 650, size: perfect ? 78 : 56 })
               fx.current.push({ kind: 'flash', x: f.landX, y: -4, vx: 0, vy: 0, born: now, life: perfect ? 200 : 140, size: perfect ? 1 : 0.6 })
@@ -364,16 +410,34 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
             }
             fx.current.push({ kind: 'pop', x: f.landX, y: 122, vx: 0, vy: 40, born: now, life: 950, text: perfect ? `Perfect +${s.score - (lastScore.current) - (f?.starBonus ?? 0)}` : '+1', color: perfect ? '#ffc933' : '#fff3dc', size: feel.textPx })
           }
-          let say = perfect ? `Perfect, ${s.score} points` : `Landed, ${s.score} points`
+          const head = perfect ? `Perfect, ${s.score} points` : `Landed, ${s.score} points`
+          let extra = ''
           // 처음 바람이 부는 섬 앞: 한 번만 말풍선(P5). 저장하지 않는다(이 페이지 메모리만).
           const nx = s.islands[s.cur + 1]
           if (!windTipDone.current && nx && nx.wind !== 0) {
             windTipDone.current = true
             v.windTipFor = s.cur + 1
             v.windTipAt = now
-            say += `. ${windTipText(nx.wind)}`
+            extra += `. ${windTipText(nx.wind)}`
           }
-          setAnnounce(say)
+          // 10섬마다(2차): 배너·효과음·하늘 레이어 하나 더. 착지 수만 본다(시드·tintOf·점수 그대로).
+          const m = milestoneCrossed(v.landedSeen, s.landed)
+          v.landedSeen = s.landed
+          if (m) {
+            v.bannerAt = now
+            v.bannerM = m
+            v.chimeAt = now
+            v.chimeN = 0
+            const tier = skyTierOf(s.landed)
+            if (tier !== v.skyTier) {
+              v.skyTier = tier
+              v.skyAt = now
+            }
+            const line = milestoneLine(m)
+            extra += `. ${line.title} ${line.sub}`
+          }
+          landedExtra = extra
+          setAnnounce(head + extra)
           lastScore.current = s.score
         } else if (e === 'star') {
           // 착지음(good/perfect)은 같은 틱에 이미 재생됐다 — 겹쳐 울리지 않게 별 전용 소리는 따로 없다
@@ -382,7 +446,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
             fx.current.push({ kind: 'pop', x: f.landX, y: 172, vx: 0, vy: 40, born: now, life: 1100, text: `⭐ Star +${STAR_BONUS}` })
             parts.stars(f.landX, SURF_Y - 40, 9)
           }
-          setAnnounce(`Star island! Plus ${STAR_BONUS}, ${s.score} points`)
+          setAnnounce(`Star island! Plus ${STAR_BONUS}, ${s.score} points${landedExtra}`)
         } else if (e === 'miss') {
           // 실패 장면(P1): 흔들림 → 떨어져 물보라(draw에서 물에 닿는 순간) → ✕·% → RESULT_DELAY_MS 뒤 결과 창
           play('splash')
@@ -455,6 +519,9 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.fillStyle = '#ff9d7a'
         ctx.fillRect(0, 0, VW, VH)
       }
+      // 하늘 레이어(2차): 10섬마다 하나씩 더해진다(구름 → 무지개 → 별 → 오로라). 시간대 틴트(tintOf)는 그대로 — 구름·무지개는 틴트 아래(같은 시간대 색),
+      // 스스로 빛나는 별·오로라는 틴트 위에 그린다.
+      if (v.skyTier > 0) drawSky(ctx, 'under', v.skyTier, now - v.skyAt, now, cam, reducedNow)
       const tint = tintOf(st.seed)
       if (tint > 0) {
         ctx.save()
@@ -463,6 +530,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.fillRect(0, 0, VW, VH)
         ctx.restore()
       }
+      if (v.skyTier > 2) drawSky(ctx, 'over', v.skyTier, now - v.skyAt, now, cam, reducedNow)
 
       // 실패하면 물에 닿는 순간 물보라·물결·작은 흔들림(한 번)
       if (fall?.under && f && !v.seaSplash) {
@@ -540,6 +608,20 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         }
       }
       const nxt = st.islands[st.cur + 1]
+
+      // 착지 예정 그림자(2차): 착지할 자리(빗나가면 물 위)에 내려올수록 진하고 좁게. 정보라 움직임 줄이기에서도 그린다.
+      if (fly && f) {
+        const shd = landShadow(f.tMs / f.durMs, f.kind)
+        ctx.save()
+        ctx.beginPath()
+        ctx.ellipse(sx(f.landX), shd.y, shd.rx, shd.ry, 0, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(58,36,16,${shd.alpha})`
+        ctx.fill()
+        ctx.lineWidth = 2
+        ctx.strokeStyle = `rgba(255,243,220,${shd.alpha})`
+        ctx.stroke()
+        ctx.restore()
+      }
 
       // 처음 바람이 부는 섬: 말풍선 한 번(그 섬으로 뛰기 전까지)
       if (nxt && v.windTipFor === st.cur + 1 && standing) drawWindTip(ctx, sx(nxt.cx), nxt.wind, now - v.windTipAt, font, reducedNow)
@@ -642,13 +724,27 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           sqx = 1 - b
         }
       }
+      const spr = im[sprite]
+      // 비행 잔상(2차): 지나온 자리에 흐린 말랑(오래될수록 작고 흐림). 움직임 줄이기면 남기지 않는다.
+      if (fly) pushTrail(v.trail, cx, cy, now, reducedNow)
+      else v.trail.length = 0
+      if (v.trail.length && spr?.complete && spr.naturalWidth) {
+        const g = ghost(spr)
+        ctx.save()
+        v.trail.forEach((pt, i) => {
+          const d = trailDot(i, v.trail.length)
+          const s = CHAR_S * d.scale
+          ctx.globalAlpha = d.alpha
+          ctx.drawImage(g, sx(pt.x) - s / 2, sy(pt.y) + 4 - s * 0.96, s, s)
+        })
+        ctx.restore()
+      }
       // 입자(Slime Fx — x는 세계 x, y는 화면 y로 넣었으니 카메라만큼만 옮긴다). 캐릭터 뒤에서 퍼진다.
       ctx.save()
       ctx.translate(-cam, 0)
       parts.draw(ctx)
       ctx.restore()
 
-      const spr = im[sprite]
       if (spr?.complete && spr.naturalWidth) {
         ctx.save()
         if (fall?.under) {
@@ -709,6 +805,18 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
           ctx.lineWidth = 1.2
           ctx.beginPath()
           ctx.ellipse(0, 0, r, r * 0.55, 0, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.stroke()
+        } else if (e.kind === 'dust') {
+          // 착지 먼지: 양옆으로 빠르게 퍼졌다가 멈추며 부풀고 사라진다
+          const damp = (1 - Math.exp(-4.5 * ts)) / 4.5
+          const r = (e.size ?? 6) * (1 + 1.2 * (t / e.life))
+          ctx.globalAlpha = Math.max(0, a) * 0.9
+          ctx.fillStyle = '#efd6a8'
+          ctx.strokeStyle = 'rgba(91,58,30,0.55)'
+          ctx.lineWidth = 1.5
+          ctx.beginPath()
+          ctx.arc(sx(e.x + e.vx * damp), sy(e.y + e.vy * damp), r, 0, Math.PI * 2)
           ctx.fill()
           ctx.stroke()
         } else if (e.kind === 'pop' && e.text) {
@@ -798,6 +906,15 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         ctx.restore()
       }
       ctx.restore() // 흔들림·펀치
+
+      // 10섬 배너(2차): 흔들림·펀치 밖, 판 위쪽. 움직임 줄이기면 내려오기·튕김 없이 나타났다 사라지기만.
+      const bp = bannerAt(now - v.bannerAt, reducedNow)
+      if (bp && v.bannerM) drawBanner(ctx, milestoneLine(v.bannerM), bp, font)
+      // 10섬 효과음: 오디오 훅의 기존 'charge' 소리로 올라가는 네 음(화면 시계 기준, 새 판이면 vis와 함께 사라진다)
+      if (v.chimeN < MILESTONE_CHIME.length) {
+        const due = chimeDue(now - v.chimeAt)
+        while (v.chimeN < due) play('charge', MILESTONE_CHIME[v.chimeN++].p)
+      }
     },
     [play, reducedRef, parts],
   )
@@ -856,9 +973,10 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
   }, [ready])
 
   // 판 폭(P4): 판 윗변의 문서 y를 재서 남은 세로 공간에 맞춘다. 위쪽 줄(제목·버튼)은 판 폭과 무관해 되먹임이 없다.
+  // 로딩 중 첫 판 그림(PlopPoster)도 같은 ref라 그때부터 재고, 실제 판이 뜨면(ready) 다시 잰다.
   useLayoutEffect(() => {
     const el = wrapRef.current
-    if (!ready || !el) return
+    if (!el) return
     const measure = () => {
       const top = el.getBoundingClientRect().top + window.scrollY
       setBoardTop((p) => (p !== null && Math.abs(p - top) < 1 ? p : top))
@@ -1022,28 +1140,23 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
     setShowShare((v) => !v)
   }, [resultText])
 
-  if (!ui || !ready) {
-    return (
-      <div className="mx-auto w-full max-w-100 select-none">
-        <div className="rounded-xl bg-surface" style={{ aspectRatio: `${VW} / ${VH}` }} data-testid="plop-board" />
-        <p className="mt-3 text-center text-sm text-fg-muted">Loading…</p>
-      </div>
-    )
-  }
+  // 스프라이트가 오는 동안: 빈 상자 대신 서버 HTML과 같은 첫 판 그림(2차). 판 윗변을 재서 실제 판과 같은 폭.
+  if (!ui || !ready) return <PlopPoster boardRef={wrapRef} top={boardTop} />
 
   const st = stRef.current!
   const playing = ui.phase === 'charging' || ui.phase === 'flying'
-  const pill = 'whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-center @max-[400px]:px-2 @max-[400px]:py-0 @max-[400px]:leading-4 text-xs font-bold text-[#5b3a1e] shadow-[0_2px_0_#3a2410]'
-  const btn = 'btn-press flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-[#5b3a1e] px-2 text-sm font-bold shadow-[0_3px_0_#3a2410] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]'
+  // 위 줄·판·HUD 클래스는 로딩 중 첫 판 그림(PlopPoster)과 같은 상수 — 바뀌는 순간 자리가 그대로다
+  const pill = PLOP_PILL
+  const btn = PLOP_BTN
   const combo = 1 + 0.25 * Math.max(0, ui.streak - 1)
   const tint = tintOf(st.seed)
 
   return (
-    <div className={`${roundFont.className} @container mx-auto w-full max-w-100 select-none`}>
+    <div className={`${roundFont.className} ${PLOP_ROOT}`}>
       {/* 컨테이너가 400px 미만(폰)이면 Score·Best를 세로로 쌓고 버튼 묶음 여백을 줄여(리눅스 글꼴 360에서도 여유 ≥12px), 310 미만(320 폰 — 컨테이너 288)은 어차피 줄이 바뀌니 알약을 다시 가로로 둔다(두 줄 높이 최소).
           이 줄이 넘치면 문서 폭이 뷰포트를 넘어 모바일이 축소 표시 → 헤더와 결과 시트 폭이 어긋나 보인다(11-22 오너 제보, e2e mobile-width). */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2" onMouseDown={preventPointerFocus} onClick={blurAfterPointerClick}>
-        <div className={`flex items-center gap-1.5 transition-opacity duration-300 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5 ${playing ? 'opacity-25' : ''}`}>
+      <div className={PLOP_TOP_ROW} onMouseDown={preventPointerFocus} onClick={blurAfterPointerClick}>
+        <div className={`${PLOP_PILLS} ${playing ? 'opacity-25' : ''}`}>
           <span className={pill}>
             Score <b data-testid="score">{ui.score}</b>
           </span>
@@ -1051,7 +1164,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
             Best <b data-testid="best">{best}</b>
           </span>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 @max-[400px]:gap-1">
+        <div className={PLOP_BUTTONS}>
           {firstDone && (
             <div className={`flex overflow-hidden rounded-full border-[3px] border-[#5b3a1e] shadow-[0_3px_0_#3a2410] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
               {(['daily', 'practice'] as Mode[]).map((x) => (
@@ -1091,7 +1204,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
         onContextMenu={(e) => e.preventDefault()}
-        className="relative z-[41] select-none overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#ff9d7a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933] [-webkit-touch-callout:none] [-webkit-user-select:none]"
+        className={PLOP_BOARD}
         // 컨테이너는 touch-action을 제한하지 않는다: 가운데 게임 구역만 none(조작 전용), 위·아래 가장자리 띠는 pan-y라 손가락을 얹고 세로로 밀면 페이지가 스크롤된다.
         // (touch-action은 조상과의 교집합이라 자식이 부모의 none을 풀 수 없어 구조를 이렇게 나눴다. 스크롤이 시작되면 브라우저가 pointercancel을 보내 충전은 취소 처리된다.)
         // 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝이 첫 화면 안, 폰은 예전처럼 가로 100%). plopFeel.boardWidthCss
@@ -1101,24 +1214,24 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
         {/* 게임 조작 구역(가운데): 여기서는 스크롤을 막고 누르기·끌기를 게임이 받는다. 위 14%·아래 16%는 비워 둬 스크롤 띠가 된다. */}
         <div className="absolute inset-x-0 z-[3]" style={{ top: '14%', bottom: '16%', touchAction: 'none' }} aria-hidden="true" data-testid="plop-play-zone" />
 
-        {/* 단순 HUD: 착지 수, 콤보, 시간대 */}
-        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 rounded-2xl px-3 py-1" style={{ background: 'linear-gradient(#fff3dc, #f3d9aa)', border: '3px solid #5b3a1e', boxShadow: '0 3px 0 #3a2410, inset 0 0 0 2px #fbeccc', color: '#5b3a1e' }}>
-          <span className="flex min-w-16 items-baseline gap-1 text-lg font-bold tabular-nums" data-testid="plop-landed" aria-label={`${ui.landed} islands`}>
+        {/* 단순 HUD: 착지 수, 콤보, 시간대. 작은 글자 14px(2차, 예전 12px), 1이면 단수 */}
+        <div className={PLOP_HUD} style={PLOP_HUD_STYLE}>
+          <span className={PLOP_HUD_COUNT} data-testid="plop-landed" aria-label={`${ui.landed} ${islandsWord(ui.landed)}`}>
             🏝 {ui.landed}
-            <span className="text-xs font-bold uppercase tracking-wide text-[#6b4a28]">islands</span>
+            <span className={PLOP_HUD_SMALL}>{islandsWord(ui.landed)}</span>
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 text-sm font-bold tabular-nums transition-colors ${combo > 1 ? 'bg-[#ffc933] text-[#5b3a1e]' : 'text-[#8a6a44]'}`}
+            className={`shrink-0 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums transition-colors ${combo > 1 ? 'bg-[#ffc933] text-[#5b3a1e]' : 'text-[#8a6a44]'}`}
             aria-label={`Combo ${combo}`}
           >
             ×{combo.toFixed(2).replace(/\.?0+$/, '')}
           </span>
-          <span className="min-w-16 text-right text-xs font-bold uppercase tracking-wide text-[#6b4a28]">{TINT_NAME[tint]}</span>
+          <span className={PLOP_HUD_TINT}>{TINT_NAME[tint]}</span>
         </div>
 
         {/* 첫 화면 조작 안내: 글자 없이 손가락 아이콘만(첫 누름 뒤 사라진다) */}
         {ui.phase === 'ready' && ui.landed === 0 && st.holds.length === 0 && (
-          <div className="pointer-events-none absolute z-[5] -translate-x-1/2" style={{ left: 'max(64px, 18%)', top: `${((SURF_Y - 188) / VH) * 100}%` }} aria-hidden="true">
+          <div className="pointer-events-none absolute z-[5] -translate-x-1/2" style={PLOP_HINT_POS} aria-hidden="true">
             <div className="flex flex-col items-center gap-0.5">
               <span className="whitespace-nowrap rounded-full border-2 border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-xs font-bold text-[#5b3a1e]">Hold, then let go</span>
               <span className={`text-3xl ${reduced ? '' : 'animate-bounce'}`} style={{ filter: 'drop-shadow(0 2px 0 #3a2410)' }}>
@@ -1138,7 +1251,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
               <p className="text-6xl font-bold leading-none tabular-nums" style={{ color: '#e8643f', textShadow: '0 3px 0 #fff3dc, 0 5px 0 rgba(91,58,30,0.25)' }}>
                 {ui.landed}
                 <span className="ml-1 text-2xl" style={{ color: '#5b3a1e', textShadow: 'none' }}>
-                  islands
+                  {islandsWord(ui.landed)}
                 </span>
               </p>
               <p className="text-base font-semibold tabular-nums">🌸 {ui.perfects} perfect</p>
@@ -1290,6 +1403,157 @@ function drawWindTip(ctx: CanvasRenderingContext2D, x: number, wind: number, t: 
   ctx.fillStyle = '#5b3a1e'
   ctx.textAlign = 'center'
   ctx.fillText(text, bx, by + 5)
+  ctx.restore()
+}
+
+// ── 하늘 레이어·10섬 배너(카드 759 2차) ──
+const SKY_CLOUDS = [
+  [70, 116, 1],
+  [250, 176, 0.8],
+  [420, 136, 1.1],
+] as const
+const CLOUD_PUFFS = [
+  [-26, 6, 15],
+  [-8, -6, 20],
+  [14, -2, 17],
+  [30, 7, 12],
+] as const
+const SKY_STARS = [
+  [34, 92], [96, 150], [150, 84], [210, 128], [268, 78], [330, 110], [372, 170],
+  [58, 228], [122, 262], [186, 206], [246, 244], [304, 214], [356, 268], [20, 300],
+] as const
+const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa'] as const
+
+/**
+ * 하늘 레이어. pass 'under' = 구름·무지개(시간대 틴트 아래), 'over' = 별·오로라(틴트 위, 스스로 빛남).
+ * tier = 열린 레이어 수, since = 마지막 레이어가 열린 뒤 화면 ms(그동안 서서히 나타난다). 섬·캐릭터 뒤, 흔들림·펀치 밖.
+ * 위치는 고정 상수(시드와 무관). 움직임 줄이기면 구름이 흐르지 않고 별·오로라가 반짝이거나 일렁이지 않는다(보이는 것은 같다).
+ */
+function drawSky(ctx: CanvasRenderingContext2D, pass: 'under' | 'over', tier: number, since: number, now: number, cam: number, reduced: boolean) {
+  ctx.save()
+  if (pass === 'under') drawSkyUnder(ctx, tier, since, now, cam, reduced)
+  else drawSkyOver(ctx, tier, since, now, reduced)
+  ctx.restore()
+}
+
+function drawSkyOver(ctx: CanvasRenderingContext2D, tier: number, since: number, now: number, reduced: boolean) {
+  // 4 오로라(가장 멀리, 위쪽)
+  const a4 = skyLayerAlpha(4, tier, since)
+  if (a4 > 0) {
+    const ph = reduced ? 0 : now / 1800
+    for (const [b, col] of [[0, 'rgba(120,255,200,0.26)'], [1, 'rgba(255,150,225,0.2)']] as const) {
+      ctx.globalAlpha = a4
+      ctx.fillStyle = col
+      ctx.beginPath()
+      for (let x = -20; x <= VW + 20; x += 20) {
+        const y = 84 + b * 34 + Math.sin(x / 70 + ph + b * 1.7) * 14
+        if (x === -20) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      for (let x = VW + 20; x >= -20; x -= 20) ctx.lineTo(x, 84 + b * 34 + 26 + Math.sin(x / 70 + ph + b * 1.7 + 0.6) * 10)
+      ctx.closePath()
+      ctx.fill()
+    }
+  }
+  // 3 별
+  const a3 = skyLayerAlpha(3, tier, since)
+  if (a3 > 0) {
+    ctx.fillStyle = '#fff8dc'
+    SKY_STARS.forEach(([x, y], i) => {
+      const tw = reduced ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(now / 600 + i * 1.3))
+      const r = 3 + (i % 3)
+      ctx.globalAlpha = a3 * tw
+      ctx.beginPath()
+      ctx.moveTo(x, y - r)
+      ctx.quadraticCurveTo(x, y, x + r, y)
+      ctx.quadraticCurveTo(x, y, x, y + r)
+      ctx.quadraticCurveTo(x, y, x - r, y)
+      ctx.quadraticCurveTo(x, y, x, y - r)
+      ctx.fill()
+    })
+  }
+}
+
+function drawSkyUnder(ctx: CanvasRenderingContext2D, tier: number, since: number, now: number, cam: number, reduced: boolean) {
+  // 2 무지개(수평선에서 솟는 큰 호)
+  const a2 = skyLayerAlpha(2, tier, since)
+  if (a2 > 0) {
+    ctx.globalAlpha = a2 * 0.34
+    ctx.lineWidth = 6
+    RAINBOW.forEach((c, i) => {
+      ctx.strokeStyle = c
+      ctx.beginPath()
+      ctx.arc(VW / 2, 470, 232 - i * 6, Math.PI, Math.PI * 2)
+      ctx.stroke()
+    })
+  }
+  // 1 구름(가장 가까이): 천천히 흐르고, 앞으로 나아가면 아주 조금 뒤로 밀린다
+  const a1 = skyLayerAlpha(1, tier, since)
+  if (a1 > 0) {
+    for (const [bx, by, s] of SKY_CLOUDS) {
+      const x = skyDriftX(bx, now, cam, reduced)
+      ctx.globalAlpha = a1 * 0.9
+      ctx.fillStyle = 'rgba(140,90,60,0.55)'
+      for (const [dx, dy, r] of CLOUD_PUFFS) {
+        ctx.beginPath()
+        ctx.arc(x + dx * s, by + dy * s, r * s + 2, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.fillStyle = '#fff3dc'
+      for (const [dx, dy, r] of CLOUD_PUFFS) {
+        ctx.beginPath()
+        ctx.arc(x + dx * s, by + dy * s, r * s, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+  }
+}
+
+/** 10섬 배너: 크림 알약 + 리본 꼬리, 큰 "10 islands!"와 새 하늘 이름. 판 위쪽 가운데(HUD 아래). */
+function drawBanner(ctx: CanvasRenderingContext2D, line: { title: string; sub: string }, pose: { alpha: number; dy: number; scale: number }, font: string) {
+  ctx.save()
+  ctx.globalAlpha = pose.alpha
+  ctx.translate(VW / 2, 124 + pose.dy)
+  ctx.scale(pose.scale, pose.scale)
+  ctx.font = `700 30px ${font}`
+  const tw = ctx.measureText(line.title).width
+  ctx.font = `700 15px ${font}`
+  const sw = ctx.measureText(line.sub).width
+  const w = Math.max(tw, sw) + 52
+  const h = 68
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#5b3a1e'
+  ctx.fillStyle = '#e8643f'
+  for (const dir of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(dir * (w / 2 - 8), -h / 2 + 16)
+    ctx.lineTo(dir * (w / 2 + 24), -h / 2 + 20)
+    ctx.lineTo(dir * (w / 2 + 12), 6)
+    ctx.lineTo(dir * (w / 2 + 24), h / 2 - 2)
+    ctx.lineTo(dir * (w / 2 - 8), h / 2 - 8)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  }
+  pillPath(ctx, -w / 2, -h / 2 + 4, w, h) // 아래 그림자(다른 알약들과 같은 0 4px 갈색)
+  ctx.fillStyle = '#3a2410'
+  ctx.fill()
+  pillPath(ctx, -w / 2, -h / 2, w, h)
+  ctx.fillStyle = '#fff3dc'
+  ctx.fill()
+  ctx.lineWidth = 4
+  ctx.stroke()
+  ctx.textAlign = 'center'
+  ctx.font = `700 30px ${font}`
+  ctx.lineWidth = 6
+  ctx.strokeStyle = '#7a3b24'
+  ctx.fillStyle = '#ffc933'
+  ctx.strokeText(line.title, 0, 3)
+  ctx.fillText(line.title, 0, 3)
+  ctx.font = `700 15px ${font}`
+  ctx.fillStyle = '#5b3a1e'
+  ctx.fillText(line.sub, 0, 24)
   ctx.restore()
 }
 
