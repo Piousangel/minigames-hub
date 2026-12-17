@@ -240,13 +240,18 @@ describe('틱 사이 보간(화면만)', () => {
 })
 
 describe('첫 사과 멈칫(warm)', () => {
-  it('판이 뜬 뒤 한가할 때(여기선 200ms) warm, 방향 입력 안에서 또 warm', () => {
+  it('판이 뜬 뒤 한가할 때(여기선 200ms) 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 방향 입력·손 뗌 안의 warm()이 깨운다', () => {
     render(<GameSnake storageKey="best:snake" />)
     expect(sound.warm).not.toHaveBeenCalled()
     wait(250)
     expect(sound.warm).toHaveBeenCalledTimes(1)
+    expect(sound.warm).toHaveBeenLastCalledWith({ resume: false })
     fireEvent.keyDown(window, { key: 'ArrowUp' })
     expect(sound.warm).toHaveBeenCalledTimes(2)
+    expect(sound.warm).toHaveBeenLastCalledWith()
+    fireEvent.touchEnd(screen.getByTestId('snake-board')) // 이벤트를 warm 선택 값으로 넘기지 않는다
+    expect(sound.warm).toHaveBeenCalledTimes(3)
+    expect(sound.warm).toHaveBeenLastCalledWith()
     expect(sound.play).not.toHaveBeenCalled()
   })
 })

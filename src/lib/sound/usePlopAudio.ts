@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { closeAudioContext, createAudioContext, settleWarm, type WarmOptions } from './audioContext'
+import { closeAudioContext, createAudioContext, hasBeenActivated, resumeIfActivated, settleWarm, type WarmOptions } from './audioContext'
 import { BARS, BAR_BEATS, BEAT_S, barNotes, midiToHz } from './plopMusic'
 
 /**
@@ -168,7 +168,7 @@ export function usePlopAudio(muted: boolean) {
       const ctx = ctxRef.current
       const bgm = bgmGainRef.current
       if (!ctx || !bgm) return
-      if (ctx.state === 'suspended') void ctx.resume()
+      if (ctx.state === 'suspended' && hasBeenActivated()) void ctx.resume() // 활성화 전(터치 pointerdown의 unlock)이면 막힐 resume을 부르지 않는다
       if (wantBgm.current && tintRef.current === tint && timerRef.current) return
       stopTimer()
       tintRef.current = tint
@@ -199,7 +199,7 @@ export function usePlopAudio(muted: boolean) {
       tintRef.current = tint
       const ctx = ensure()
       if (ctx) unlockedRef.current = true
-      if (ctx && ctx.state !== 'closed') void ctx.resume() // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다 — audioContext.ts resumeIfActivated
+      if (ctx) resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다. 활성화 전이면 막힐 resume을 부르지 않는다
       if (!mutedRef.current && !wantBgm.current) startBgm(tint)
     },
     [ensure, startBgm],
@@ -222,7 +222,7 @@ export function usePlopAudio(muted: boolean) {
       const ctx = ctxRef.current
       const master = masterRef.current
       if (!ctx || !master) return
-      if (ctx.state === 'suspended') void ctx.resume()
+      resumeIfActivated(ctx) // 쉬는 틈 suspend가 아직 끝나지 않았어도(상태 running) 깨운다
       sfx(ctx, master, name, arg)
     },
     [],

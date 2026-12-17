@@ -22,6 +22,7 @@ import {
 } from '@/lib/games/flow/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
@@ -137,12 +138,8 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
 
-  // 첫 칸 소리가 AudioContext를 만들며 첫 끌기 프레임을 멈췄다(CPU 4배 92ms, 카드 779 진단). 판이 뜬 뒤 쉬는 틈에 미리 만든다.
-  useEffect(() => {
-    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
-    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
-    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
-  }, [warm])
+  // 첫 칸 소리가 AudioContext를 만들며 첫 끌기 프레임을 멈췄다(CPU 4배 92ms, 카드 779 진단). 판이 뜬 뒤 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
 
   // -- pointer → cell mapping ------------------------------------------------
 
