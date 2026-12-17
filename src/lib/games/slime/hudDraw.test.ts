@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { collectStar, dueBursts, endRun, newStarHud, settleFlights, type StarHud } from './hud'
-import { CREAM_RIBBON, JELLY_RIBBON, drawBead, drawFlights, drawInkStrip, drawMissedStar, drawRibbon, drawStarCounter, drawSwirl, drawTopBubble } from './hudDraw'
+import { describe, expect, it } from 'vitest'
 import { BUBBLE_H } from './guide'
-import { BUBBLE2_H } from './hud'
+import { BUBBLE2_H, burstStart, collectStar, dueBursts, endRun, filledCount, newStarHud, settleFlights, slotLook, type StarHud } from './hud'
+import { CREAM_RIBBON, JELLY_RIBBON, drawBead, drawFlights, drawInkStrip, drawMissedStar, drawRibbon, drawStarCounter, drawSwirl, drawTopBubble } from './hudDraw'
 
 /**
  * 판 위 HUD 그리기(카드 760 후속): 매 프레임 배열 할당을 줄인 뒤에도 캔버스에 내리는 호출이 글자 하나 다르지 않다.
@@ -157,5 +156,65 @@ describe('판 위 HUD 그리기 호출 고정(카드 760 후속)', () => {
       swirl: '48 b1039f5c8a260601',
       'ribbon·bead·bubble': '145 b95ed331d013ba1b',
     })
+  })
+
+  it('평소 프레임(빈 판·3/3 연출이 끝난 뒤·못 먹은 칸)은 배열을 새로 만들지 않는다: 빈 결과·점선 배열은 미리 만든 것을 다시 쓰고 filter·map을 부르지 않는다', () => {
+    const dashes: unknown[] = []
+    const noop = () => {}
+    const g = new Proxy({}, { get: (_t, k) => (k === 'setLineDash' ? (d: unknown) => dashes.push(d) : noop), set: () => true }) as unknown as CanvasRenderingContext2D
+    const idle = newStarHud()
+    const done = newStarHud()
+    for (const t of [0, 50, 100]) collectStar(done, { x: 200, y: 300 }, t, false)
+    settleFlights(done, 700)
+    endRun(done, 'land', 700, 3)
+    dueBursts(done, 5000)
+    const missed = newStarHud()
+    collectStar(missed, { x: 200, y: 300 }, 0, false)
+    settleFlights(missed, 600)
+    endRun(missed, 'land', 600, 1)
+    const frames: [StarHud, number][] = [
+      [idle, 9000],
+      [idle, 9016],
+      [done, 9000],
+      [done, 9016],
+      [missed, 9000],
+      [missed, 9016],
+    ]
+    const proto = Array.prototype as unknown as Record<string, (...a: unknown[]) => unknown>
+    const watched = ['filter', 'map', 'flatMap', 'slice', 'concat'] as const
+    const orig = watched.map((m) => proto[m])
+    const used: string[] = []
+    watched.forEach((m, i) => {
+      proto[m] = function (this: unknown, ...a: unknown[]) {
+        used.push(m)
+        return orig[i].apply(this, a)
+      }
+    })
+    const empties: unknown[] = []
+    try {
+      for (const [h, t] of frames) {
+        empties.push(settleFlights(h, t), dueBursts(h, t))
+        filledCount(h)
+        burstStart(h)
+        slotLook(h, 2, t, false)
+        drawStarCounter(g, h, t, false, null)
+        drawFlights(g, h, t, null)
+        drawMissedStar(g, { x: 120, y: 185 }, 1)
+      }
+    } finally {
+      watched.forEach((m, i) => {
+        proto[m] = orig[i]
+      })
+    }
+    expect(used).toEqual([])
+    expect(new Set(empties).size, '돌려줄 칸이 없는 프레임은 같은 빈 배열').toBe(1)
+    expect(empties[0]).toEqual([])
+    const kinds = new Map<string, Set<unknown>>()
+    for (const d of dashes) {
+      const key = JSON.stringify(d)
+      kinds.set(key, (kinds.get(key) ?? new Set()).add(d))
+    }
+    expect([...kinds.keys()].sort()).toEqual(['[3,2.5]', '[5,4]', '[]'])
+    for (const [key, arrays] of kinds) expect(arrays.size, `점선 ${key}는 프레임마다 같은 배열`).toBe(1)
   })
 })
