@@ -37,6 +37,13 @@ const SPAWN_MS = 160
 
 const cellKey = (c: Cell) => `${c.row}-${c.col}`
 
+const TILT_KEYS: Record<string, -1 | 1> = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 }
+
+/** Focus is on a control with its own key handling (overlay buttons, links, the name field). */
+function isControlTarget(t: EventTarget | null): boolean {
+  return isTypingTarget(t) || (t instanceof HTMLElement && t.closest('button, a[href], [role="button"]') !== null)
+}
+
 // 컴포넌트 스코프 애니메이션(globals.css 미사용). transform/opacity만 사용.
 const STYLES = `
 @keyframes skPop { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.3); filter: brightness(1.9); } 100% { transform: scale(0.15); opacity: 0; } }
@@ -72,6 +79,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
   const busyRef = useRef(false)
   const comboSeq = useRef(0)
   const dragRef = useRef<{ x: number; y: number } | null>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
@@ -187,22 +195,38 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
     [commit, play, reducedRef, registerBest, sleep, storageKey],
   )
 
+  // ←/→ and A/D tilt from anywhere on the page, so they work right after load without clicking the
+  // board first (#708). Keys aimed at a control (name field, buttons, links) and browser shortcuts
+  // are left alone, and the scroll key's default is only prevented inside the game area.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const dir = TILT_KEYS[e.key]
+      if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return
+      if (isControlTarget(e.target)) return
+      if (e.target instanceof Node && boardRef.current?.contains(e.target)) e.preventDefault()
+      void onTilt(dir)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onTilt])
+
+  // R restarts only while the board has focus — page-wide it would be too easy to lose a run.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (isTypingTarget(e.target)) return
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        e.preventDefault()
-        void onTilt(-1)
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault()
-        void onTilt(1)
-      } else if (e.key === 'r' || e.key === 'R') {
+      if (e.key === 'r' || e.key === 'R') {
         e.preventDefault()
         restart()
       }
     },
-    [onTilt, restart],
+    [restart],
   )
+
+  // A mouse/touch press on a tilt button must not leave focus on it, or the arrow keys stop
+  // tilting (keys aimed at buttons are left to the button). Keyboard Tab + Enter still works.
+  const keepFocus = useCallback((e: React.MouseEvent) => {
+    if (e.button === 0) e.preventDefault()
+  }, [])
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     dragRef.current = { x: e.clientX, y: e.clientY }
@@ -258,6 +282,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
       <style>{STYLES}</style>
       <div className="anim-board-in relative w-full">
         <div
+          ref={boardRef}
           role="group"
           aria-label="Skew board"
           tabIndex={0}
@@ -331,6 +356,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
           <GameButton
             variant="ghost"
             onClick={() => void onTilt(-1)}
+            onMouseDown={keepFocus}
             disabled={over || !ready}
             aria-label="Tilt left"
             className="px-5 py-2.5 text-base"
@@ -340,6 +366,7 @@ export function GameSkew({ storageKey }: { storageKey: string }) {
           <GameButton
             variant="ghost"
             onClick={() => void onTilt(1)}
+            onMouseDown={keepFocus}
             disabled={over || !ready}
             aria-label="Tilt right"
             className="px-5 py-2.5 text-base"

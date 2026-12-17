@@ -1,0 +1,74 @@
+[
+ {
+  "w": 390,
+  "scene": "3lose",
+  "moves": 30,
+  "text": "Computer wins\n\n25–39 · Lost by 14 discs\n\nRecord 0W · 1L · 0D\n\nTry again\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 390,
+  "scene": "7lose2",
+  "moves": 30,
+  "text": "Computer wins\n\n25–39 · Lost by 14 discs\n\nSame gap as last game (lost by 14)\n\nRecord 0W · 2L · 0D\n\nTry again\nTry Medium\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 390,
+  "suggestVisible": true
+ },
+ {
+  "w": 390,
+  "pressed": "Medium"
+ },
+ {
+  "w": 390,
+  "scene": "4win",
+  "moves": 31,
+  "text": "You win!\n\n36–28 · Won by 8 discs\n\nLast game: lost by 14\n\nRecord 1W · 2L · 0D\n\nNew Game\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 390,
+  "scene": "5tie",
+  "moves": 31,
+  "text": "It's a tie\n\n32–32 · Dead even\n\nLast game: won by 8\n\nRecord 1W · 2L · 1D\n\nNew Game\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "w": 1440,
+  "scene": "3lose",
+  "moves": 30,
+  "text": "Computer wins\n\n25–39 · Lost by 14 discs\n\nRecord 0W · 1L · 0D\n\nTry again\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 1440,
+  "scene": "7lose2",
+  "moves": 30,
+  "text": "Computer wins\n\n25–39 · Lost by 14 discs\n\nSame gap as last game (lost by 14)\n\nRecord 0W · 2L · 0D\n\nTry again\nTry Medium\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 1440,
+  "suggestVisible": true
+ },
+ {
+  "w": 1440,
+  "pressed": "Medium"
+ },
+ {
+  "w": 1440,
+  "scene": "4win",
+  "moves": 31,
+  "text": "You win!\n\n36–28 · Won by 8 discs\n\nLast game: lost by 14\n\nRecord 1W · 2L · 0D\n\nNew Game\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 1440,
+  "scene": "5tie",
+  "moves": 31,
+  "text": "It's a tie\n\n32–32 · Dead even\n\nLast game: won by 8\n\nRecord 1W · 2L · 1D\n\nNew Game\n\n2 more games for Daily Three — one more?\n\nNext: Today’s Unblock"
+ },
+ {
+  "w": 1440,
+  "overflow": 0
+ }
+]

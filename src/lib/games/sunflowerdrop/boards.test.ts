@@ -3,6 +3,7 @@ import { PROTO_BOARDS } from '../dusksling/boards'
 import { allShots, fire, initialBodies, newGame, simulate } from '../dusksling/engine'
 import { oneShotStats } from '../dusksling/measure'
 import { guide } from '@/content/guides/sunflower-drop'
+import { gamePages } from '../registry'
 import { DROP_BOARDS } from './boards'
 
 const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/
@@ -40,6 +41,15 @@ describe('Sunflower Drop 공개 5판', () => {
       return [`${i + 1}. ${b.name}`, String(s.hits), String(s.blooms), String(s.wilts), String(v2.blooms)]
     })
     expect(guide.tables![0].rows).toEqual(rows)
+  })
+  // #693(#690 고칠 것 ①): 게임 FAQ의 정원 2 수치는 위에서 엔진에 묶인 공략 표 2행과 같아야 한다.
+  it('게임 FAQ "Is there any luck involved?"의 정원 2 수치 = 공략 표 2행(맞힘·아무 칸이나 핌·핌)', () => {
+    const [name, hits, blooms, , anyColumn] = guide.tables![0].rows[1]
+    const a = gamePages.find((p) => p.slug === 'sunflower-drop')!.faq.find((f) => f.q === 'Is there any luck involved?')!.a
+    expect(a).toContain(name.replace(/^\d+\. /, ''))
+    expect(a).toContain(`${hits} of the ${allShots().length.toLocaleString('en-US')} possible jumps hit the tower`)
+    expect(a).toContain(`${anyColumn} of those would win if the flower could land in any column`)
+    expect(a).toContain(`only ${blooms} put it in the glowing pot`)
   })
   // 리뷰 #665 ①③: 공략·힌트 문구가 엔진과 반대로 가지 않게 문구의 근거를 고정한다.
   it('문구 근거: Clay Wall 핌은 토분 옆면(밀림이 줄을 따라 전해짐)·꽃잎 옆면은 닿지 않음, Tipping Pillar 윗면은 아무 일 없음·핌은 기둥 옆면 위쪽', () => {

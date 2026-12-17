@@ -477,7 +477,7 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Take the centre when you can — it is part of the most winning lines.',
-      'If you go second, grab a corner rather than an edge.',
+      'You always move first as X. If you do not open in the centre, open in a corner rather than an edge — after a corner opening the centre is the computer’s only reply that does not lose.',
       'Create a "fork" — two ways to win at once — so your opponent cannot block both.',
       'Always block the computer when it has two in a row, or it will win next turn.',
       'Against the Hard AI, perfect play leads to a draw; look for a slip only the Easy AI will make.',
@@ -644,7 +644,7 @@ export const gamePages: GamePage[] = [
     strategy: [
       'Move and click in one motion instead of stopping over each target.',
       'Keep your eyes slightly ahead, anticipating where the next target may appear.',
-      'Accuracy matters as much as speed — wild clicking tanks your score.',
+      'Misses do not lower your score, which counts targets per second only; they lower the accuracy figure shown beside it. A miss still costs time, because the target stays put until you hit it.',
       'Use a comfortable, consistent grip or steady finger for repeatable aim.',
       'Warm up with a few runs; your targets-per-second usually climbs as you settle in.',
       'Targets never spawn in the outer 8% of the play area, so you never need to chase the very edge — keep your hand loose around the middle.',
@@ -652,7 +652,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'What does Aim Trainer measure?', a: 'Your click speed and accuracy: total time for 30 targets, your hit accuracy percentage, and targets cleared per second.' },
-      { q: 'Which number is my best score?', a: 'Targets per second — 30 divided by your total time. It is the one figure saved as your best, so a fast run with a few misses can still beat a slower perfect one.' },
+      { q: 'Which number is my best score?', a: 'Targets per second — 30 divided by your total time. It is the one figure saved as your best, so a fast run with a few misses can still beat a slower perfect one. It is shown to one decimal place, rounded down, which is exactly the figure the weekly leaderboard records.' },
       { q: 'How big are the targets?', a: 'Each target scales with your screen between 2.5rem and 3.5rem across (roughly 40 to 56 pixels), and only one is on screen at a time. The next appears at a random spot the moment you hit the current one.' },
       { q: 'Does it work on mobile?', a: 'Yes. Tap the targets instead of clicking; the play area is fully touch-friendly.' },
       { q: 'What counts as a miss?', a: "Clicking anywhere that isn't a target counts as a miss and lowers your accuracy percentage — the target itself doesn't disappear until you hit it." },
@@ -778,23 +778,23 @@ export const gamePages: GamePage[] = [
     title: 'Play Code Breaker Online — Free Code Breaking Game',
     h1: 'Code Breaker',
     metaDescription:
-      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using black and white peg clues. A classic logic puzzle. No download, on mobile.',
+      'Play Code Breaker online for free. Crack the hidden 4-colour code in ten guesses using solid and hollow peg clues. A classic logic puzzle. No download, on mobile.',
     shortDescription: 'Crack the hidden colour code.',
     howToPlay: [
       'A secret code of four colours (from six, repeats allowed) is hidden.',
       'Build a guess from the colour palette and submit it.',
-      'A black peg means a colour is right and in the right spot; a white peg means a colour is right but in the wrong spot.',
+      'A solid dot (●) means a colour is right and in the right spot; a hollow ring (○) means a colour is right but in the wrong spot.',
       'Use the clues to crack the code within ten guesses.',
     ],
     strategy: [
       'Start with a guess that uses two different colours to learn which are in the code.',
-      'Track black versus white pegs carefully — black is position-perfect, white is right-colour-wrong-place.',
+      'Track solid versus hollow pegs carefully — solid is position-perfect, hollow is right-colour-wrong-place.',
       'Change one thing at a time between guesses so each clue tells you something specific.',
       'Remember colours can repeat, so a low peg count does not rule a colour out entirely.',
       'Use elimination: rule colours in or out before worrying about their exact positions.',
     ],
     faq: [
-      { q: 'How does the feedback work?', a: 'Each guess returns black pegs (right colour, right spot) and white pegs (right colour, wrong spot), never double-counting a peg.' },
+      { q: 'How does the feedback work?', a: 'Each guess returns solid dots (right colour, right spot) and hollow rings (right colour, wrong spot), never double-counting a peg.' },
       { q: 'Can colours repeat in the code?', a: 'Yes. The secret can contain the same colour more than once, which makes the puzzle trickier.' },
       { q: 'How many guesses do I get?', a: 'Ten. Crack the four-colour code before you run out to win.' },
     ],
@@ -1052,7 +1052,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Reversi Online — Free Disc-Flipping Game vs Computer',
     h1: 'Reversi',
     metaDescription:
-      'Play Reversi online for free against the computer. Flank your opponent’s discs to flip them and own the most of the 8x8 board. Easy and Hard AI. No download.',
+      'Play Reversi online for free against the computer. Flank your opponent’s discs to flip them and own the most of the 8x8 board. Easy, Medium and Hard AI. No download.',
     shortDescription: 'Flip discs, own the board.',
     howToPlay: [
       'Place a disc so it traps a line of the computer’s discs between your new disc and another of yours.',
@@ -1717,7 +1717,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'What is a polyrhythm?', a: 'Two rhythms of different lengths running at the same time — here one key every 3 beats against another every 4. They line up only now and then, and those moments are the game.' },
-      { q: 'Do I need musical training?', a: 'No. The first cycle is a warm-up that does not count against you, and the window stays the same width for the whole run.' },
+      { q: 'Do I need musical training?', a: 'No. Every run opens with a warm-up on the J key alone that never costs a life: four cycles of a single four-beat clock, each cleared by landing its J beat, before the second clock joins. The window stays the same width for the whole run.' },
       { q: 'Why did my run end at full lives?', a: 'Missing a collision beat is an instant loss. It is the one thing lives do not cover.' },
     ],
   },
@@ -2312,7 +2312,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Flow Online — Free Connect the Dots Pipe Puzzle',
     h1: 'Flow',
     metaDescription:
-      'Play Flow free online — connect each pair of coloured dots with a pipe and fill the whole grid without crossing. 26 hand-made levels from 5×5 to 7×7. No download, no sign-up.',
+      'Play Flow online for free — connect each pair of coloured dots with a pipe and fill the whole grid without crossing. 26 hand-made levels from 5×5 to 7×7. No download, no sign-up.',
     shortDescription: 'Connect the dots, fill the grid.',
     howToPlay: [
       'Drag from a coloured dot to its matching twin to lay a pipe of that colour.',
@@ -2513,7 +2513,7 @@ export const gamePages: GamePage[] = [
       'Play Skew free online — tilt the whole board instead of swiping tiles, shear the grid diagonally, and match 5 colours in cascading waves. No download, no sign-up.',
     shortDescription: 'Tilt the board, let the colours line up.',
     howToPlay: [
-      'Tap the left or right tilt button (or press ←/→) to shear the whole board diagonally, one row at a time.',
+      'Tap the left or right tilt button (or press ←/→ or A/D) to shear the whole board diagonally, one row at a time.',
       'Tilting scatters and realigns colours across the diagonal — matching 3 or more in a row or column clears them.',
       'Cleared tiles drop and refill, and a fresh match can cascade into another for a wave bonus.',
       'You have a limited number of tilts — score as high as you can before they run out.',
@@ -2922,7 +2922,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you play Strata?', a: 'Query slices along the X, Y, or Z axis to reveal flat cross-sections of the hidden 3D shape, then paint your guess onto the voxel grid layer by layer and submit it.' },
       { q: 'What happens if I run out of slices?', a: 'You can still submit your best guess or give up — either way you score partial credit based on how close your guess is to the actual hidden shape.' },
-      { q: 'Can I play a fresh puzzle every day?', a: 'Yes — Daily mode gives everyone the same seeded shape each day, with a streak counter for playing on consecutive days. Practice mode gives you a fresh random shape at any difficulty.' },
+      { q: 'Can I play a fresh puzzle every day?', a: 'Yes — Daily mode gives everyone the same seeded shape each day, with a streak counter that grows when you solve the daily on consecutive days; giving up or running out of submissions does not add to it. Practice mode gives you a fresh random shape at any difficulty.' },
     ],
   },
   {
@@ -3379,7 +3379,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do I make Mallang jump?', a: 'Press anywhere on the dashed pull pad under the board, drag back and let go. Pulling straight down sends Mallang straight up; pulling down and to the left sends it up and to the right. A very short pull is cancelled, so you can let go to change your mind. With a keyboard, focus the pad, aim with the arrow keys and press Enter.' },
       { q: 'Why did my sunflower wilt?', a: 'It came to rest in the garden strip but not in the glowing pot column. Only the glowing column counts, so the flower has to be moved the right number of tiles before it drops.' },
-      { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result. That is why your last paths stay on the board when you try again: they show exactly what to change.' },
+      { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result, but hitting the tower is not enough on its own. In the second garden, Two Tiles Over, 48 of the 2,093 possible jumps hit the tower; 43 of those would win if the flower could land in any column, but only 13 put it in the glowing pot. That is why your last paths stay on the board when you try again: they show exactly what to change. Our Sunflower Drop guide gives the same counts for all five gardens.' },
       { q: 'How many gardens are there?', a: 'Five, from a one-tile nudge to a heavy clay wall. You can pick any of them from the numbered buttons under the board.' },
       { q: 'Is anything saved?', a: 'No. Sunflower Drop keeps no record in your browser and needs no account. Each visit starts fresh at garden 1.' },
     ],
