@@ -200,9 +200,9 @@ describe('GamePlopLanding — 2차(카드 759)', () => {
   })
 
   /** 연습 첫 판의 시드(freshSeed = Date.now() ^ random·2^31)를 고정한다 — 그 시드의 섬을 엔진으로 미리 알아 둔다 */
-  function startFixed(): PlopState {
-    vi.spyOn(Math, 'random').mockReturnValue(0.5)
-    const st = newGame((Date.now() ^ (0.5 * 2 ** 31)) >>> 0)
+  function startFixed(r = 0.5): PlopState {
+    vi.spyOn(Math, 'random').mockReturnValue(r)
+    const st = newGame((Date.now() ^ (r * 2 ** 31)) >>> 0)
     stubImages(true)
     render(<GamePlopLanding storageKey="best:plop-landing" />)
     frames(1)
@@ -240,6 +240,22 @@ describe('GamePlopLanding — 2차(카드 759)', () => {
     expect(live()).not.toMatch(/islands!/)
     landTo(st, 9, 10)
     expect(live()).toMatch(/10 islands! Clouds roll in/)
+  })
+
+  it('10섬째가 별 섬 건너뛰기여도(같은 틱에 별 알림이 와도) "10 islands!" 알림을 잃지 않는다', () => {
+    const st = startFixed(0.2) // 이 시드는 11번 섬이 별 섬 — 9섬에서 10번을 건너 11번에 내린다
+    ensureIslands(st, 16)
+    expect(st.islands[11].star).toBe(true)
+    const live = () => document.querySelector('p[aria-live]')?.textContent ?? ''
+    landTo(st, 0, 9)
+    const board = screen.getByTestId('plop-board')
+    const hold = Math.round(((st.islands[11].cx - st.islands[9].cx) / rangeMax(st.islands[10].wind)) * pingOf(10))
+    fireEvent.keyDown(board, { key: ' ' })
+    wait(hold)
+    fireEvent.keyUp(board, { key: ' ' })
+    for (let i = 0; i < 200 && screen.getByTestId('plop-landed').getAttribute('aria-label') !== '10 islands'; i++) frames(1)
+    expect(screen.getByTestId('plop-landed')).toHaveAttribute('aria-label', '10 islands')
+    expect(live()).toMatch(/^Star island! Plus \d+, \d+ points\. .*10 islands! Clouds roll in$/)
   })
 })
 

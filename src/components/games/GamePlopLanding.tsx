@@ -346,6 +346,8 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
       const f = s.flight
       const reducedNow = reducedRef.current
       parts.calm = reducedNow
+      // 같은 틱 착지 문장의 덧붙임(바람 안내·10섬 알림) — 별 섬 문장이 뒤에 와도 잃지 않게 이어 붙인다(카드 759)
+      let landedExtra = ''
       for (const e of events) {
         if (e === 'cancel') play('cancel')
         else if (e === 'launch') {
@@ -408,14 +410,15 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
             }
             fx.current.push({ kind: 'pop', x: f.landX, y: 122, vx: 0, vy: 40, born: now, life: 950, text: perfect ? `Perfect +${s.score - (lastScore.current) - (f?.starBonus ?? 0)}` : '+1', color: perfect ? '#ffc933' : '#fff3dc', size: feel.textPx })
           }
-          let say = perfect ? `Perfect, ${s.score} points` : `Landed, ${s.score} points`
+          const head = perfect ? `Perfect, ${s.score} points` : `Landed, ${s.score} points`
+          let extra = ''
           // 처음 바람이 부는 섬 앞: 한 번만 말풍선(P5). 저장하지 않는다(이 페이지 메모리만).
           const nx = s.islands[s.cur + 1]
           if (!windTipDone.current && nx && nx.wind !== 0) {
             windTipDone.current = true
             v.windTipFor = s.cur + 1
             v.windTipAt = now
-            say += `. ${windTipText(nx.wind)}`
+            extra += `. ${windTipText(nx.wind)}`
           }
           // 10섬마다(2차): 배너·효과음·하늘 레이어 하나 더. 착지 수만 본다(시드·tintOf·점수 그대로).
           const m = milestoneCrossed(v.landedSeen, s.landed)
@@ -431,9 +434,10 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
               v.skyAt = now
             }
             const line = milestoneLine(m)
-            say += `. ${line.title} ${line.sub}`
+            extra += `. ${line.title} ${line.sub}`
           }
-          setAnnounce(say)
+          landedExtra = extra
+          setAnnounce(head + extra)
           lastScore.current = s.score
         } else if (e === 'star') {
           // 착지음(good/perfect)은 같은 틱에 이미 재생됐다 — 겹쳐 울리지 않게 별 전용 소리는 따로 없다
@@ -442,7 +446,7 @@ export function GamePlopLanding({ storageKey }: { storageKey: string }) {
             fx.current.push({ kind: 'pop', x: f.landX, y: 172, vx: 0, vy: 40, born: now, life: 1100, text: `⭐ Star +${STAR_BONUS}` })
             parts.stars(f.landX, SURF_Y - 40, 9)
           }
-          setAnnounce(`Star island! Plus ${STAR_BONUS}, ${s.score} points`)
+          setAnnounce(`Star island! Plus ${STAR_BONUS}, ${s.score} points${landedExtra}`)
         } else if (e === 'miss') {
           // 실패 장면(P1): 흔들림 → 떨어져 물보라(draw에서 물에 닿는 순간) → ✕·% → RESULT_DELAY_MS 뒤 결과 창
           play('splash')
