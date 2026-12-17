@@ -254,6 +254,15 @@ test.describe('sunflower-drop', () => {
           // 블록은 예전보다 크다(정원 3·4 ≥1.08배, 나머지 ≥1.15배). 블록 그림 상자 = 칸 0.9 + 외곽선 0.06 = 0.96칸
           const blk = (await page.locator('[data-testid="drop-board"] [data-kind="block"]').first().boundingBox())!
           expect(blk.height / (cell0 * 0.96), `정원 ${g} 블록 확대`).toBeGreaterThanOrEqual(g === 3 || g === 4 ? 1.075 : 1.145)
+          // 카드 761 D8: 블록 화면 크기는 D7(정원 1·2 1.176·3·4 1.085·5 1.284배) 아래로 줄지 않는다, 탑 꼭대기 꽃 위로 판 높이 5% 넘게 빈다
+          expect(blk.height / (cell0 * 0.96), `정원 ${g} 블록 D7 이상`).toBeGreaterThanOrEqual(g === 3 || g === 4 ? 1.09 : g === 5 ? 1.29 : 1.18)
+          const sun = (await page.locator('[data-testid="drop-board"] [data-kind="sun"]').first().boundingBox())!
+          expect((sun.y - box.y) / box.height, `정원 ${g} 꽃 위 여백`).toBeGreaterThanOrEqual(0.05)
+          // 가까운 배경: 판과 같은 카메라, 판 뒤(구름 앞), 나비 둘 이상, 누름을 가로채지 않음
+          const decor = page.locator('[data-layer="decor"]')
+          expect(await decor.getAttribute('viewBox')).toBe(await board.getAttribute('viewBox'))
+          expect(await decor.locator('[data-decor="butterfly"]').count()).toBeGreaterThanOrEqual(2)
+          expect(await decor.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none')
         }
         expect(views.size, '카메라가 정원마다 실제로 다르다(1·2만 같은 탑)').toBe(4)
         for (let g = 1; g < 5; g++) expect(reads[g], `정원 ${g + 1} 끌기 = 정원 1 끌기`).toEqual(reads[0])

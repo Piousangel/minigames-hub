@@ -34,10 +34,10 @@ export interface Pose {
   dir?: readonly [number, number]
 }
 
-/** 집 자리 말랑이 크기(판 칸) — 예전 1.2. 카메라 확대와 함께 화면에서 더 크다 */
-export const HOME_SIZE = 1.5
-/** 날아가는·튕겨 나오는 말랑이 크기 — 예전 0.9 */
-export const FLY_SIZE = 1.05
+/** 집 자리 말랑이 크기(판 칸) — 예전 1.2, D7 1.5. D8은 위 여유로 배율이 2~3% 줄어든 만큼 1.55로(화면 크기 유지) */
+export const HOME_SIZE = 1.55
+/** 날아가는·튕겨 나오는 말랑이 크기 — 예전 0.9, D7 1.05 */
+export const FLY_SIZE = 1.08
 /** 이 세기부터 조준할 때 땀방울 */
 export const SWEAT_POWER = 12
 /** 집 자리에서 차지하는 가로 반폭·높이(카메라가 담을 영역): 가장 세게 당긴 찌그러짐·당김 쏠림·반짝임, 통통 뛰기·별까지 */

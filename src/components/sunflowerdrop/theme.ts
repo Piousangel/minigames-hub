@@ -76,4 +76,16 @@ export const C = {
   wiltStem: '#8f9a5e',
   // 말랑이 덧그림(카드 761 D7) — 땀방울
   sweat: '#bfe8ff',
+  // 가까운 배경(카드 761 D8, decor.ts) — 외곽선 없는 노을 실루엣. 조준 점·경로(흰 점선)와 3:1 넘게, 언덕·나무·풀숲은 조준 화살표와도 3:1 넘게(decor.test)
+  hillMid: '#643e60',
+  hillMidRim: '#9c6789',
+  treeMid: '#58365a',
+  trunk: '#4a2c47',
+  bush: '#4f304c',
+  bushLight: '#5f3b5c',
+  flowerRose: '#b35b82',
+  flowerGold: '#9c6a2e',
+  wingRose: '#c45c8a',
+  wingAmber: '#b8662f',
+  flyBody: '#3f2440',
 }

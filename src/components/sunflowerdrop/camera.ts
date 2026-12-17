@@ -31,10 +31,14 @@ export interface Box {
 export const ASPECT = W / VIEW_ROWS
 /** 예전 고정 화면(카드 761 D4: 위쪽 4줄만 덜어 낸 15×14) */
 export const BASE_CAM: Cam = { x: 0, y: CROP_TOP, w: W, h: VIEW_ROWS }
-/** 카메라 아래 끝 — 풀 윗면(16.95) 아래 흙 띠를 조금 남긴다(화분 아래쪽 0.3칸은 흙 속이라 덜어도 된다) */
-export const CAM_BOTTOM = 17.6
-/** 가장 높은 몸·턱 위 여유 — 맞음 찌그러짐(1.1배)·봉오리 꽃잎이 닿지 않게 */
-export const HEADROOM = 0.3
+/** 카메라 아래 끝 — 풀 윗면(16.95) 아래 흙 띠를 조금 남긴다(화분 아래쪽은 흙 속이라 덜어도 된다 — 띠 무늬 17.36까지는 보인다). 카드 761 D8: 17.6 → 17.5 */
+export const CAM_BOTTOM = 17.5
+/**
+ * 가장 높은 몸·턱 위 여유. 카드 761 D7은 0.3(맞음 찌그러짐·봉오리 꽃잎만 겨우)이라 탑 꼭대기 꽃이 위 테두리에 붙어 보였다.
+ * D8: 0.7 — 봉오리 꽃잎 끝(칸 윗변)에서 화면 위 끝까지 화면 높이의 5% 넘게 빈다(camera.test). 그만큼 줄어든 배율은 CAM_BOTTOM과
+ * 블록 그림 크기(art.tsx 안쪽 여백 0.05 → 0.03)로 되찾는다.
+ */
+export const HEADROOM = 0.7
 /** 쉬는 카메라는 정원 안(0~W), 비행 카메라는 그림이 깔린 데까지(땅·하늘·정원 띠는 −1~W+1에 그린다) */
 export const REST_X: readonly [number, number] = [0, W]
 export const FLY_X: readonly [number, number] = [-1, W + 1]
