@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
 import { useSlimeAudio } from '@/lib/sound/useSlimeAudio'
 import { simulate } from '@/lib/games/slime/engine'
@@ -15,6 +16,8 @@ import { KO, type SlimeText } from '@/lib/games/slime/strings'
 import { bubbleY, failPointOf, failReason, guideView, hintCapsStars, shownHintLine, shownStars, titleCardSpot, type FailReason } from '@/lib/games/slime/guide'
 import { drawBubble, drawFailMark, drawFlowerGoal, drawGoalGlow, drawIslandFloors, drawPoisonFlower, drawSky, drawStar, drawTerrain } from '@/lib/games/slime/draw'
 import { Fx, starPath } from '@/lib/games/slime/fx'
+import { collectStar, dueBursts, endRun, inkTick, newPress, newStarHud, onLine, pressedLine, settleFlights, slotCenter, stepPress, suckLook, topBubbleLayout, wallImpacts, type Impact, type InkTick, type Press, type StarHud } from '@/lib/games/slime/hud'
+import { CREAM_RIBBON, JELLY_RIBBON, drawBead, drawFlights, drawInkStrip, drawMissedStar, drawRibbon, drawStarCounter, drawSwirl, drawTopBubble } from '@/lib/games/slime/hudDraw'
 import { planForDay } from '@/lib/games/slime/plan'
 import { todayLocal } from '@/lib/dailyDate'
 import { capInk, dist, dropClose, playerLine, polyLength, segmentHitsSpawnBan } from '@/lib/games/slime/strokePipeline'
@@ -56,6 +59,13 @@ export interface SlimeBoardProps {
   initialFailStreak?: number
   /** 저장된 마지막 실패 선(좌표×2 정수). 새로고침 뒤에도 1차 힌트의 실패 지점 ✕를 다시 찍는다. */
   lastFailLine?: number[][] | null
+  /**
+   * 판 위 크롬 압축(카드 760): 잉크 %·소리 버튼을 넣을 바깥 자리(정식 게임의 단계 막대 줄). 넘기면(null이어도) 보드 위 자기 줄을 그리지 않고,
+   * 자리가 생기면 그곳에 그린다. 안 넘기면(시험판) 예전처럼 보드 위에 자기 줄을 둔다. 잉크 막대는 어느 쪽이든 판 윗변 안쪽 띠로 그린다.
+   */
+  hudSlot?: HTMLElement | null
+  /** 연습: 별 3개 못 받고 착지하면 Redraw 자리에 'Redraw for 3★' 칩(일일은 깬 단계를 다시 못 해 뜨지 않는다). */
+  chaseStars?: boolean
 }
 
 /**
@@ -76,7 +86,7 @@ function SlimeProtoToday(props: SlimeBoardProps) {
   return <SlimeBoard {...props} plan={plan} />
 }
 
-function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null }: SlimeBoardProps & { plan: Stage[] }) {
+function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null, hudSlot, chaseStars = false }: SlimeBoardProps & { plan: Stage[] }) {
   const SLUG = slug
   const onRunEndRef = useRef(onRunEnd)
   useEffect(() => {
@@ -140,6 +150,14 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
   const vel = useRef<Pt>({ x: 0, y: 0 })
   const prevSpeed = useRef(0)
   const squash = useRef(0)
+  const squashDir = useRef(Math.PI / 2) // 찌그러지는 방향(부딪힌 진행 방향, 기본 = 위에서 아래)
+  const prevAng = useRef(Math.PI / 2)
+  // 카드 760: 별 목표 카운터·선 눌림·그리기 틱·벽 충돌(화면 전용, hud.ts)
+  const hud = useRef<StarHud>(newStarHud())
+  const press = useRef<Press>(newPress())
+  const inkTickS = useRef<InkTick>({ len: 0, at: 0 })
+  const impacts = useRef<Impact[]>([])
+  const impactsFired = useRef(0)
   const ringFlash = useRef(0)
   const failStreak = useRef(initialFailStreak) // 현재 스테이지에서 연속 실패 수(1회 = 1차 힌트, 2회 이상 = 전체 추천 길, guide.ts)
   const memory = useRef<{ pts: Pt[]; x: Pt | null } | null>(null)
@@ -276,6 +294,9 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     vel.current = { x: 0, y: 0 }
     prevSpeed.current = 0
     squash.current = 0
+    hud.current = newStarHud()
+    press.current = newPress()
+    impactsFired.current = 0
   }, [])
 
   const reset = useCallback((next?: number) => {
@@ -290,6 +311,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     raw.current = []
     line.current = null
     trace.current = []
+    impacts.current = []
     result.current = null
     landed.current = null
     failWhy.current = null
@@ -383,10 +405,17 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       drawFlowerGoal(g, imgFlower.current, stage.nest, t, celebrate)
       const alarm = failAt.current ? Math.max(0, 1 - (t - failAt.current) / 900) : 0
       stage.spikes.forEach((s, i) => drawPoisonFlower(g, imgFlower.current, s, t, i, result.current?.outcome === 'spiked' ? alarm : 0))
+      const landedRun = phase === 'done' && result.current?.outcome === 'nest' && celebrateAt.current > 0
       stage.acorns.forEach((a, i) => {
         const pop = popAt.current.get(i)
-        if (pop === undefined) drawStar(g, imgStar.current, a, t, i)
-        else {
+        if (pop === undefined) {
+          // 카드 760: 착지 뒤 못 먹은 별은 회색 점선 윤곽으로 남는다(무엇을 놓쳤는지 보인다)
+          if (landedRun) {
+            const grey = fx.current.calm ? 1 : Math.min(1, (t - celebrateAt.current) / 280)
+            if (grey < 1) drawStar(g, imgStar.current, a, t, i, 1, 1 - grey)
+            drawMissedStar(g, a, grey)
+          } else drawStar(g, imgStar.current, a, t, i)
+        } else {
           const q = (t - pop) / 380 // 먹으면 커지며 사라진다
           if (q < 1) drawStar(g, imgStar.current, a, t, i, 1 + 0.9 * q, 1 - q)
         }
@@ -416,12 +445,11 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       if (ghost.current && phase !== 'run') drawLine(g, ghost.current, 'rgba(91,58,30,0.28)', 5)
       const cur = line.current ?? (raw.current.length > 1 ? capInk(dropClose(raw.current), stage.ink) : null)
       if (cur) {
-        drawLine(g, cur, '#5b3a1e', 10)
-        if (stage.bouncyLines) {
-          // 젤리 선(6단계): 튕기는 벽과 같은 산호색 몸통 + 밝은 결 — '이 선은 튕긴다'가 보이게
-          drawLine(g, cur, '#ff7f6b', 7)
-          drawLine(g, cur, '#ffc1b3', 2.5)
-        } else drawLine(g, cur, '#fff3dc', 5.5)
+        // 카드 760: 젤리 리본(외곽선·몸통·그늘·광택). 6단계 젤리 선은 예전처럼 산호색 — '이 선은 튕긴다'가 보이게.
+        // 재생 중엔 말랑이가 지나간 자리가 눌렸다 출렁인다 — 그림만 바꾼 복사본이고 충돌선(line.current)·시뮬은 그대로
+        const pal = stage.bouncyLines ? JELLY_RIBBON : CREAM_RIBBON
+        drawRibbon(g, line.current ? pressedLine(cur, press.current) : cur, pal)
+        if (drawingNow && !line.current) drawBead(g, cur[cur.length - 1], t, fx.current.calm, pal) // 그리는 끝점 방울
       }
       // 기억 고스트: 아직 안 그어 본 스테이지에서만(앞에서 내가 쓴 길이 어디서 막히는지 보인다)
       const mem = memory.current
@@ -491,22 +519,19 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
         g.fillText('👆', hp.x + 6, hp.y + 14)
         g.restore()
       }
+      const rd = phase === 'done' ? redrawBtn.current : null
+      const rdLeft = rd ? (rd.offsetLeft * BOARD_W) / w - 6 : undefined // Redraw(판 오른쪽 위) 왼쪽 끝(보드 좌표)
       if (guide?.bubble) {
         const intro = tx.stageBubble[stage.id] ?? (stage.bouncyLines ? tx.jellyBubble : tx.startBubble)
-        const rd = redrawBtn.current
         if (failedShown && rd) {
           // 실패 화면엔 오른쪽 위에 Redraw 버튼이 있다 → 말풍선을 버튼 왼쪽에 붙이고, 1차 힌트는 짧은 문구(#380)
           const text = guide.bubble === 'hint1' ? tx.hint1BubbleShort : tx.hintBubble
-          const room = (rd.offsetLeft * BOARD_W) / w - 14
-          g.save()
-          g.font = '700 15px sans-serif'
-          const bw = Math.min(room, g.measureText(text).width + 28)
-          g.restore()
-          drawBubble(g, text, 8 + bw / 2, bubbleY(stage), room)
-        } else drawBubble(g, guide.bubble === 'intro' ? intro : guide.bubble === 'hint1' ? tx.hint1Bubble : tx.hintBubble, BOARD_W / 2, bubbleY(stage))
+          topBubble(g, text, { right: rdLeft, center: false, wrap: true })
+        } else if (guide.bubble === 'intro') topBubble(g, intro)
+        else topBubble(g, guide.bubble === 'hint1' ? tx.hint1Bubble : tx.hintBubble, { wrap: true })
       }
-      // 착지 성공: 판 안 위쪽 말풍선(판 아래 상태줄은 첫 화면 밖일 수 있다)
-      if (phase === 'done' && landed.current) drawBubble(g, tx.landedBubble(landed.current.stars, landed.current.total), BOARD_W / 2, bubbleY(stage))
+      // 착지 성공: 판 안 위쪽 말풍선(판 아래 상태줄은 첫 화면 밖일 수 있다). 연습의 Redraw(별 3개 다시 도전) 칩과 겹치지 않게 그 왼쪽까지
+      if (phase === 'done' && landed.current) topBubble(g, tx.landedBubble(landed.current.stars, landed.current.total), { right: rdLeft, wrap: true })
       // 말랑이
       let sp: Pt = stage.spawn
       let moving = false
@@ -529,7 +554,9 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       if (failedNow) {
         sp = clampPt(sp) // 보드 밖으로 떨어져도 어지러운 얼굴과 ✕가 보이게 가장자리에 남긴다
         if (failAt.current && t - failAt.current < 2400) {
-          drawFailMark(g, { x: sp.x, y: sp.y + 4 }, (t - failAt.current) / 1000)
+          // 카드 760: 판 밖으로 떨어지면 가장자리에서 빨려 든 뒤에 ✕(움직임 줄이기면 바로 ✕). 끝나는 시각은 그대로 2.4초(failAnim과 같다)
+          const markAge = result.current?.outcome === 'fell' ? suckLook(t - failAt.current, fx.current.calm).markAge : t - failAt.current
+          if (markAge >= 0) drawFailMark(g, { x: sp.x, y: sp.y + 4 }, markAge / 1000)
           // 이유 + 다음 행동(#380). 폰에선 판 아래 상태줄이 첫 화면 밖이라 판 위에서 말한다
           const why = failWhy.current ?? 'fell'
           drawBubble(g, why === 'ink' && stage.bouncyLines ? tx.failBubbleJellyInk : tx.failBubble[why], Math.max(134, Math.min(BOARD_W - 134, sp.x)), Math.max(30, sp.y - 54), 260)
@@ -543,18 +570,55 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
             play('acorn', gotAcorns.current.size)
             fx.current.sparks(a.x, a.y, 14, '#ffd86b', 150, 0.6)
             fx.current.ring(a.x, a.y, '#ffe9a0', 34, 0.45)
-            fx.current.text(a.x, a.y - 16, '+100', '#ffe27a', 20, 0.9)
+            fx.current.text(a.x + 24, a.y - 12, '+100', '#ffe27a', 20, 0.9) // 별이 카운터로 날아가는 길(위·왼쪽)을 비켜 오른쪽에
+            const filledNow = collectStar(hud.current, a, t, fx.current.calm) // 카드 760: 판 위 카운터로 날아간다
+            if (filledNow !== null) play('starFill', filledNow + 1) // 움직임 줄이기: 날지 않고 바로 찬다(소리는 그대로)
             if (typeof navigator !== 'undefined') navigator.vibrate?.(12)
           }
         })
+        // 카드 760: 벽·기둥에 부딪힌 순간(엔진 궤적에서 미리 찾음) — 찌그러짐·먼지·낮은 쿵·짧은 흔들림
+        const el = t - runStart.current
+        while (impactsFired.current < impacts.current.length && impacts.current[impactsFired.current].ms <= el) {
+          const im = impacts.current[impactsFired.current++]
+          play('bump')
+          fx.current.dust(im.p.x + im.dir.x * CONST.R, im.p.y + im.dir.y * CONST.R, 12, 'rgba(128,92,58,0.8)')
+          squash.current = 1
+          squashDir.current = Math.atan2(im.dir.y, im.dir.x)
+          if (!fx.current.calm) shakeUntil.current = Math.max(shakeUntil.current, t + 150 + 150 * im.hard)
+          if (typeof navigator !== 'undefined') navigator.vibrate?.(15)
+        }
       }
       const speed = Math.sqrt(vel.current.x ** 2 + vel.current.y ** 2)
       if (moving && speed > 140 && !fx.current.calm) fx.current.trail(sp.x, sp.y + 4)
-      if (prevSpeed.current - speed > 160) squash.current = 1 // 부딪히거나 확 느려지면 찌그러진다
+      if (prevSpeed.current - speed > 160) {
+        squash.current = 1 // 부딪히거나 확 느려지면 찌그러진다(부딪히기 전 진행 방향으로)
+        squashDir.current = prevAng.current
+      }
       squash.current *= 0.86
       prevSpeed.current = moving ? speed : 0
+      if (moving && speed > 30) prevAng.current = Math.atan2(vel.current.y, vel.current.x)
       drawSlime(g, sp, t, moving, speed)
+      // 선 눌림(다음 프레임 선 그림에 쓰인다): 재생 중 말랑이가 선 위에 있으면 눌리고, 떠나면 출렁이며 돌아온다
+      stepPress(press.current, phase === 'run' && moving && line.current && onLine(sp, line.current) ? sp : null, dt, fx.current.calm)
       fx.current.draw(g)
+      // 카드 760: 카운터에 닿은 별(음이 오른다)·3/3 착지 때 칸이 차례로 터짐 → 판 위 HUD(잉크 띠·별 카운터·나는 별)
+      const calmNow = fx.current.calm
+      for (const k of settleFlights(hud.current, t)) {
+        play('starFill', k + 1)
+        const c = slotCenter(k)
+        if (!calmNow) fx.current.ring(c.x, c.y, '#ffe27a', 18, 0.35)
+      }
+      for (const k of dueBursts(hud.current, t)) {
+        play('perfect', k + 1)
+        const c = slotCenter(k)
+        if (!calmNow) {
+          fx.current.sparks(c.x, c.y, 10, '#ffd86b', 120, 0.5)
+          fx.current.ring(c.x, c.y, '#fff3dc', 26, 0.4)
+        }
+      }
+      drawInkStrip(g, 1 - (cur ? polyLength(cur) : 0) / stage.ink)
+      drawStarCounter(g, hud.current, t, calmNow, imgStar.current)
+      drawFlights(g, hud.current, t, imgStar.current)
       if (flashUntil.current > t && !fx.current.calm) {
         g.fillStyle = `rgba(255,70,70,${0.28 * ((flashUntil.current - t) / 300)})`
         g.fillRect(0, 0, BOARD_W, BOARD_H)
@@ -565,6 +629,10 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       const happy = out === 'nest'
       const dizzy = phase === 'done' && !happy
       const im = (happy ? imgHappy.current : dizzy ? imgDizzy.current : img.current) ?? img.current
+      // 카드 760: 판 밖으로 떨어진 실패는 가장자리에서 작아지며 돌아 사라진다(빨려 듦, 움직임 줄이기면 그대로 남는다)
+      const suck = dizzy && out === 'fell' && failAt.current && !fx.current.calm ? suckLook(t - failAt.current, false) : null
+      if (suck?.gone) return
+      if (suck) drawSwirl(g, p, 1 - suck.scale, suck.spin)
       let hop = 0
       let wob = 0
       if (happy && celebrateAt.current && !fx.current.calm) {
@@ -591,8 +659,17 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
         g.rotate(Math.max(-0.4, Math.min(0.4, vel.current.x / 500))) // 굴러가듯 기울어진다
       }
       g.rotate(wob)
-      const sq = squash.current
-      g.scale(1 + sq * 0.28, 1 - sq * 0.28)
+      if (suck) {
+        g.rotate(suck.spin)
+        g.scale(suck.scale, suck.scale)
+      }
+      // 찌그러짐: 부딪힌 방향으로 눌리고 옆으로 퍼진다(기본 = 위에서 아래). 움직임 줄이기면 없음
+      const sq = calm ? 0 : squash.current
+      if (sq > 0.01) {
+        g.rotate(squashDir.current)
+        g.scale(1 - sq * 0.28, 1 + sq * 0.24)
+        g.rotate(-squashDir.current)
+      }
       if (!moving && phase !== 'done') g.scale(1 + Math.sin(t / 380) * 0.025, 1 - Math.sin(t / 380) * 0.025) // 대기 중 숨쉬듯 말랑
       if (im?.complete && im.naturalWidth) g.drawImage(im, -22, -26, 44, 44)
       else {
@@ -602,7 +679,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
         g.fill()
       }
       g.restore()
-      if (dizzy && failAt.current && t - failAt.current < 1800) {
+      if (dizzy && !suck && failAt.current && t - failAt.current < 1800) {
         // 어지러워서 머리 위에 별이 돈다
         g.fillStyle = '#ffe27a'
         for (let q = 0; q < 3; q++) {
@@ -611,6 +688,14 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
           g.fill()
         }
       }
+    }
+    /** 판 위쪽 말풍선(카드 760): 별 카운터와 같은 높이면 카운터 오른쪽으로 비켜 서고, 그 자리가 좁으면 두 줄(hud.topBubbleLayout). */
+    const topBubble = (g: CanvasRenderingContext2D, text: string, o: { right?: number; center?: boolean; wrap?: boolean } = {}) => {
+      g.save()
+      g.font = '700 15px sans-serif'
+      const b = topBubbleLayout(text, (q) => g.measureText(q).width, { cy: bubbleY(stage), ...o })
+      g.restore()
+      drawTopBubble(g, b)
     }
     const drawLine = (g: CanvasRenderingContext2D, pts: Pt[], col: string, wd: number) => {
       if (pts.length < 2) return
@@ -656,6 +741,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       // 판에 '3/3 stars · Perfect!', 아래 줄에 'capped at 2'가 같이 떠 서로 달랐다). 저장·제출하는 별 개수(onAttempt)는 그대로 실제 개수
       const capped = hintCapsStars(failStreak.current) // 전체 추천 길을 본 시도만(1차 힌트는 아님)
       const stars = shownStars(r.acorns, capped, HINT_STAR_CAP)
+      endRun(hud.current, r.outcome === 'nest' ? 'land' : 'fail', now, stars) // 카드 760: 카운터 — 못 먹은 칸 회색·3/3 터짐·실패면 흐림
       const starPts = stars * 100
       failWhy.current = failReason(stage, r.outcome, trace.current, line.current ?? [])
       const why = failWhy.current
@@ -705,6 +791,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     e.currentTarget.setPointerCapture(e.pointerId)
     raw.current = [p]
     line.current = null
+    inkTickS.current = { len: 0, at: 0 }
     activePointer.current = e.pointerId
     downAt.current = performance.now()
     sendHit(SLUG, 'sl_draw_start')
@@ -714,9 +801,14 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     if (phaseNow.current !== 'draw' || !raw.current.length || e.pointerId !== activePointer.current) return
     const p = pt(e)
     // 스폰 금지 반경: 점이 안이거나 직전 점과의 선분이 원을 지나가도 못 긋는다(빠른 선이 점 사이를 건너뛰는 경우 포함)
-    if (segmentHitsSpawnBan(raw.current[raw.current.length - 1], p, stage.spawn)) return
-    if (polyLength(raw.current) >= stage.ink) return // 잉크 한도에서 멈춤
+    const prev = raw.current[raw.current.length - 1]
+    if (segmentHitsSpawnBan(prev, p, stage.spawn)) return
+    const used = polyLength(raw.current)
+    if (used >= stage.ink) return // 잉크 한도에서 멈춤
     raw.current.push(p)
+    // 카드 760: 선이 자랄수록 오르는 그리기 틱(쓴 잉크 비율 = 음 높이). 표시용 — 잉크 한도·선 모양은 그대로
+    const q = inkTick(inkTickS.current, used + dist(prev, p), stage.ink, performance.now())
+    if (q !== null) play('ink', q)
     force((n) => n + 1)
   }
   const onUp = (e: React.PointerEvent) => {
@@ -750,6 +842,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     const tr: Pt[] = []
     const res = simulate(stage, [l], DEFAULT_PHYSICS, tr)
     trace.current = tr.length ? tr : [stage.spawn]
+    impacts.current = wallImpacts(stage, trace.current, TRACE_MS, START_VIS_MS) // 카드 760: 벽에 부딪히는 순간(화면 연출 시각만)
     result.current = { outcome: res.outcome, acorns: res.acorns }
     // 시도는 놓는 순간 기록한다: 결과가 이미 확정이라, 재생 중 탭을 닫아도 시도·해금이 남는다(공짜 재시도 방지, PR-0)
     onAttemptRef.current?.({ stageId: stage.id, outcome: res.outcome, stars: res.acorns, score: attemptScore(res.outcome, res.acorns, polyLength(l), stage.ink, hintCapsStars(failStreak.current)), hint: hintCapsStars(failStreak.current), line: l.map((q) => [Math.round(q.x * 2), Math.round(q.y * 2)]) })
@@ -785,6 +878,33 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
   const left = Math.max(0, Math.round(100 * (1 - used / stage.ink)))
   const success = phase === 'done' && result.current?.outcome === 'nest'
   const cardSpot = titleCardSpot(stage)
+  // 잉크 %·소리 버튼: 보드 위 자기 줄(시험판) 또는 바깥 자리(정식 게임의 단계 막대 줄)에 둔다. 잉크 막대는 판 윗변 안쪽 띠(렌더 루프)
+  const inkAndMute = (
+    <>
+      <span className="whitespace-nowrap" data-testid="slime-ink">{tx.ink(left)}</span>
+      <button
+        type="button"
+        aria-label={muted ? tx.soundOn : tx.soundOff}
+        aria-pressed={muted}
+        // 보이는 크기는 작게(줄 높이 32px 안) 두고 투명 ::before(테두리 밖 8px)로 터치 영역만 48×44 이상으로 넓힌다(보드를 밀어내지 않게)
+        className="relative z-10 rounded-lg border border-white/15 px-2 py-0.5 text-sm leading-6 before:absolute before:-inset-[8px] before:content-['']"
+        onClick={() => {
+          const m = !muted
+          setMuted(m)
+          try {
+            localStorage.setItem('slime:muted', m ? '1' : '0')
+          } catch {
+            /* 무시 */
+          }
+          if (!m) unlock()
+        }}
+      >
+        {muted ? '🔇' : '🔊'}
+      </button>
+    </>
+  )
+  // 연습에서 별 3개 못 받고 착지: Redraw 자리에 'Redraw for 3★' 칩(카드 760)
+  const chase = chaseStars && success && (landed.current?.stars ?? 3) < 3
   // 도착하면 축하를 보여 준 뒤 3.2초 후 자동으로 다음 스테이지(버튼으로 바로 넘길 수도 있다). 마지막 스테이지는 넘기지 않는다
   useEffect(() => {
     if (fixedStage !== undefined || !success || si + 1 >= plan.length) return
@@ -801,51 +921,32 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
           {inApp === 'kakaotalk' ? tx.kakaoNote : tx.inAppNote}<b>{tx.kakaoBold}</b>{tx.kakaoTail}
         </p>
       )}
-      <div className="mb-2 flex items-center justify-between text-sm">
-        <span className="flex items-center gap-1.5" role="group" aria-label={tx.stageGroup} hidden={fixedStage !== undefined}>
-          {plan.map((st, i) => (
-            <button
-              key={st.id}
-              type="button"
-              aria-label={tx.stageLabel(i + 1)}
-              aria-current={i === si ? 'true' : undefined}
-              disabled={phase === 'run'}
-              onClick={() => {
-                sendHit(SLUG, 'sl_pick_stage')
-                reset(i)
-              }}
-              className={`h-11 w-11 rounded-full border-2 text-sm font-bold ${i === si ? 'border-[#5b3a1e] bg-[#fff3dc] text-[#5b3a1e]' : 'border-white/20 text-fg-muted'}`}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </span>
-        <span className="flex items-center gap-3 text-fg-muted">
-          {tx.ink(left)}
-          <button
-            type="button"
-            aria-label={muted ? tx.soundOn : tx.soundOff}
-            aria-pressed={muted}
-            // 보이는 크기(38×34)는 그대로 두고 투명 ::before(테두리 밖 5px)로 터치 영역만 48×44로 넓힌다(보드를 밀어내지 않게)
-            className="relative z-10 rounded-lg border border-white/15 px-2 py-1 text-base before:absolute before:-inset-[6px] before:content-['']"
-            onClick={() => {
-              const m = !muted
-              setMuted(m)
-              try {
-                localStorage.setItem('slime:muted', m ? '1' : '0')
-              } catch {
-                /* 무시 */
-              }
-              if (!m) unlock()
-            }}
-          >
-            {muted ? '🔇' : '🔊'}
-          </button>
-        </span>
-      </div>
-      <div className="mb-2 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-        <div className="h-full rounded-full bg-[#f4f0ff] transition-[width]" style={{ width: `${left}%` }} />
-      </div>
+      {hudSlot === undefined ? (
+        <div className="mb-2 flex items-center justify-between text-sm">
+          <span className="flex items-center gap-1.5" role="group" aria-label={tx.stageGroup} hidden={fixedStage !== undefined}>
+            {plan.map((st, i) => (
+              <button
+                key={st.id}
+                type="button"
+                aria-label={tx.stageLabel(i + 1)}
+                aria-current={i === si ? 'true' : undefined}
+                disabled={phase === 'run'}
+                onClick={() => {
+                  sendHit(SLUG, 'sl_pick_stage')
+                  reset(i)
+                }}
+                className={`h-11 w-11 rounded-full border-2 text-sm font-bold ${i === si ? 'border-[#5b3a1e] bg-[#fff3dc] text-[#5b3a1e]' : 'border-white/20 text-fg-muted'}`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </span>
+          <span className="flex items-center gap-3 text-fg-muted">{inkAndMute}</span>
+        </div>
+      ) : hudSlot ? (
+        // 정식 게임: 단계 막대 줄(GameSlimeSlide)에 잉크 %·소리 버튼을 넣는다 — 판 위 크롬 한 줄 압축(카드 760)
+        createPortal(inkAndMute, hudSlot)
+      ) : null}
       <div className="relative mx-auto" style={{ width: w, height: Math.round(w * (BOARD_H / BOARD_W)) }}>
         <canvas ref={canvas} style={{ width: w, height: Math.round(w * (BOARD_H / BOARD_W)), touchAction: 'pan-y' }} className="garden-frame block" role="img" aria-label={tx.canvasLabel} data-testid="slime-canvas" />
         {/* 그리기 구역: 가로 90%·세로 84%. 스크롤용 띠는 위·아래 8%·좌우 5%만 남긴다(오너 11-19: 띠가 넓어 선이 안 그려지는 곳이 많았음). 위로 빠르게 쓸어올리는 스크롤 손짓은 onUp 필터가 선으로 세지 않는다 */}
@@ -861,7 +962,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
         {phase === 'done' && !attemptsLocked && (
           <button
             type="button"
-            className="absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center gap-1 rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-3 text-sm font-bold text-[#5b3a1e] shadow-[0_3px_0_#3a2410]"
+            className={`absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center gap-1 rounded-full border-[3px] border-[#5b3a1e] px-3 text-sm font-bold text-[#5b3a1e] shadow-[0_3px_0_#3a2410] ${chase ? 'bg-[#ffc933]' : 'bg-[#fff3dc]'}`}
             onClick={() => {
               sendHit(SLUG, 'sl_retry')
               reset()
@@ -870,7 +971,7 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
             ref={redrawBtn}
           >
             <span aria-hidden="true">↺</span>
-            {tx.retry}
+            {chase ? tx.retryForStars : tx.retry}
           </button>
         )}
       </div>

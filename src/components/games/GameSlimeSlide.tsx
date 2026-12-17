@@ -115,6 +115,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   const plan = useMemo(() => planForDay(day ?? ''), [day])
   const finishedNow = useRef(false) // 이번 방문에 마지막 시도로 하루를 끝냈다(그때만 시트를 자동으로 올린다)
   const [resetFrom, setResetFrom] = useState<number | null>(null) // 판이 바뀌어 저장 시도를 버린 첫 칸(#456 ② — 중립 안내 한 줄)
+  const [hudSlot, setHudSlot] = useState<HTMLSpanElement | null>(null) // 보드의 잉크 %·소리 버튼이 들어올 자리(단계 막대 줄 끝, 카드 760)
 
   useEffect(() => {
     const d = todayLocal()
@@ -224,10 +225,22 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
     },
   }
 
+  // 판 위 크롬(카드 760): 폰 = 2줄(모드 탭 / 단계 막대·시도 수·잉크 %·소리), lg = 판 양옆(왼쪽 모드 탭, 오른쪽 단계·시도·잉크·소리)이라 판이 탭 줄 높이에서 바로 시작한다.
+  // 진단(12-17): 390에서 4줄(탭·단계·잉크 %·잉크 막대)이라 판이 y 306, 1366 판 307px. 잉크 막대는 판 윗변 안쪽 띠로 옮겼다(SlimeProto)
+  const tries =
+    mode === 'daily' &&
+    (dailyOver(seen)
+      ? clearedCount(seen) === TOTAL
+        ? 'All stages cleared!'
+        : 'Done for today'
+      : // 깬 단계에 남은 시도 수를 보여 주면 '다음 단계도 1번 남았다'로 읽힌다(#338 지적) → 깼다고만 말한다. 다음 단계는 3번으로 새로 시작
+        stageState(seen, view) === 'cleared'
+        ? `Stage ${view + 1} cleared ✓`
+        : `${shownLeft} ${shownLeft === 1 ? 'try' : 'tries'} left`)
   return (
-    <div className="mx-auto w-full max-w-[480px]">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div role="tablist" aria-label="Mode" className="flex gap-1">
+    <div className="relative mx-auto w-full max-w-[480px]">
+      <div className="mb-2 flex flex-wrap items-center gap-y-2 lg:mb-0">
+        <div role="tablist" aria-label="Mode" className="flex gap-1 lg:absolute lg:right-full lg:top-0 lg:mr-4 lg:w-32 lg:flex-col">
           {(['daily', 'practice'] as Mode[]).map((m) => (
             <button
               key={m}
@@ -249,18 +262,19 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
             </button>
           ))}
         </div>
-        {mode === 'daily' && (
-          <p className="text-sm text-fg-muted" aria-live="polite">
-            {dailyOver(seen)
-              ? clearedCount(seen) === TOTAL
-                ? 'All stages cleared!'
-                : 'Done for today'
-              : // 깬 단계에 남은 시도 수를 보여 주면 '다음 단계도 1번 남았다'로 읽힌다(#338 지적) → 깼다고만 말한다. 다음 단계는 3번으로 새로 시작
-                stageState(seen, view) === 'cleared'
-                ? `Stage ${view + 1} cleared ✓`
-                : `${shownLeft} ${shownLeft === 1 ? 'try' : 'tries'} left`}
-          </p>
-        )}
+        <div data-testid="slime-hud" className="flex h-8 w-full min-w-0 items-center gap-2 text-xs text-fg-muted lg:absolute lg:left-full lg:top-0 lg:ml-4 lg:h-auto lg:w-36 lg:flex-col lg:items-start lg:gap-3">
+          {mode === 'daily' ? (
+            <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((s, i) => stageName(i, s.id))} />
+          ) : (
+            <span className="min-w-0 flex-1 truncate font-semibold">Practice · Stage {practiceIdx + 1}</span>
+          )}
+          {tries && (
+            <p className="max-w-[5.5rem] shrink-0 text-right leading-tight min-[400px]:max-w-[6.5rem] lg:max-w-none lg:text-left lg:text-sm" aria-live="polite">
+              {tries}
+            </p>
+          )}
+          <span ref={setHudSlot} className="flex shrink-0 items-center gap-2 lg:text-sm" />
+        </div>
       </div>
 
       {mode === 'daily' && resetFrom !== null && (
@@ -269,7 +283,6 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
           Today’s Stage {resetFrom + 1} changed — continue from Stage {resetFrom + 1}.
         </p>
       )}
-      {mode === 'daily' && <SlimeJourney states={plan.map((_, i) => stageState(seen, i))} current={view} names={plan.map((s, i) => stageName(i, s.id))} />}
 
       <SlimeProto
         key={mode === 'daily' ? `daily-${day}-${view}` : `practice-${day}-${practiceIdx}`}
@@ -284,6 +297,8 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         initialFailStreak={mode === 'daily' ? failStreakOf(progress[view] ?? []) : 0}
         lastFailLine={mode === 'daily' ? lastFailLineOf(progress[view] ?? []) : null}
         devTools={false}
+        hudSlot={hudSlot}
+        chaseStars={mode === 'practice'}
       />
 
       {mode === 'daily' && (

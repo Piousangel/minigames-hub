@@ -47,4 +47,40 @@ test('1366×768: 보드 바닥이 첫 화면 안이고, 보드가 가운데에 �
   expect(b.y + b.height).toBeLessThanOrEqual(768)
   expect(Math.abs(b.x + b.width / 2 - 683)).toBeLessThanOrEqual(4)
   await expect(page.getByText('3 tries left')).toBeInViewport()
+  // 카드 760: 모드 탭·단계 막대를 판 양옆으로 옮겨 판이 커졌다(진단 12-17: 307px)
+  expect(b.width).toBeGreaterThanOrEqual(400)
+  for (const el of [page.getByRole('tablist', { name: 'Mode' }), page.getByTestId('slime-hud')]) {
+    const r = (await el.boundingBox())!
+    expect(r.x + r.width <= b.x || r.x >= b.x + b.width, '판 옆(판을 덮지 않는다)').toBe(true)
+    await expect(el).toBeInViewport()
+  }
+})
+
+for (const [w, cleared] of [[390, 0], [360, 0], [360, 6], [390, 6]] as const)
+test(`${w}×844: 판 위 크롬 2줄 — 판이 y 230 안에서 시작하고, 잉크 %·소리 버튼이 단계 막대 줄에 겹침 없이 있다(카드 760${cleared ? ', 다 깬 날' : ''})`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 844 })
+  if (cleared) await seedCleared(page, cleared)
+  await page.goto('/slime-slide')
+  const canvas = page.getByTestId('slime-canvas')
+  await expect(canvas).toBeVisible()
+  await page.waitForTimeout(800)
+  const top = await canvas.evaluate((c) => c.getBoundingClientRect().top + window.scrollY)
+  expect(top, '진단 12-17(390): y 306').toBeLessThanOrEqual(230)
+  const hud = page.getByTestId('slime-hud')
+  await expect(hud.getByText(/^Ink \d+%$/)).toBeVisible()
+  await expect(hud.getByRole('button', { name: /Turn sound/ })).toBeVisible()
+  await expect(hud.getByText(cleared ? 'All stages cleared!' : '3 tries left')).toBeVisible()
+  const h = (await hud.boundingBox())!
+  const c = (await canvas.boundingBox())!
+  expect(h.y + h.height).toBeLessThanOrEqual(c.y) // 단계 막대 줄은 판 위, 판과 겹치지 않는다
+  // 한 줄 안의 마디·시도 수·잉크·소리 버튼이 서로 겹치지 않고 줄 밖으로 나가지 않는다(360px 폭 포함 — 리뷰)
+  const boxes = await hud.evaluate((el) => {
+    const parts = [...el.querySelectorAll('ol > li'), el.querySelector('p'), el.querySelector('[data-testid=slime-ink]'), el.querySelector('button')]
+    return { row: el.getBoundingClientRect().toJSON(), parts: parts.map((p) => p!.getBoundingClientRect().toJSON()) }
+  })
+  for (let i = 1; i < boxes.parts.length; i++) expect(boxes.parts[i].left + 0.5, `칸 ${i}`).toBeGreaterThanOrEqual(boxes.parts[i - 1].right)
+  expect(boxes.parts.at(-1)!.right).toBeLessThanOrEqual(boxes.row.right + 0.5)
+  expect(boxes.parts[0].left).toBeGreaterThanOrEqual(boxes.row.left - 0.5)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBe(0)
 })
