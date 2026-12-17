@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { PlopPoster } from '@/components/games/PlopPoster'
 
 // 게임별 코드 스플리팅: 각 게임 페이지가 자기 게임 청크만 로드(First Load JS 대폭 감소).
 // 보드는 원래 클라이언트 전용(useState(null))이라 ssr:false로 SSR 손실 없음.
@@ -84,7 +85,8 @@ const GameFenceGarden = dynamic(() => import('@/components/fencegarden/FenceGard
 const GameSproutSums = dynamic(() => import('@/components/sproutsums/SproutSums').then((m) => m.SproutSums), { ssr: false, loading: Loading })
 const GameSunflowerDrop = dynamic(() => import('@/components/sunflowerdrop/SunflowerDrop').then((m) => m.SunflowerDrop), { ssr: false, loading: Loading })
 const GameSlimeSlide = dynamic(() => import('@/components/games/GameSlimeSlide').then((m) => m.GameSlimeSlide), { ssr: false, loading: Loading })
-const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: Loading })
+// 뿅 착지는 서버 HTML부터 첫 판 그림을 보여 준다(느린 망에서 빈 상자 대신, 카드 759). 그림은 SVG뿐이라 엔진·스프라이트를 끌고 오지 않는다.
+const GamePlopLanding = dynamic(() => import('@/components/games/GamePlopLanding').then((m) => m.GamePlopLanding), { ssr: false, loading: () => <PlopPoster /> })
 const GameAcornHop = dynamic(() => import('@/components/games/GameAcornHop').then((m) => m.GameAcornHop), { ssr: false, loading: Loading })
 const GameRecoil = dynamic(() => import('@/components/games/GameRecoil').then((m) => m.GameRecoil), { ssr: false, loading: Loading })
 const GameHunch = dynamic(() => import('@/components/games/GameHunch').then((m) => m.GameHunch), { ssr: false, loading: Loading })
