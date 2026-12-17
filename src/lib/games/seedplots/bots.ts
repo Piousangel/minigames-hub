@@ -12,7 +12,7 @@
  *   수마다 15%로 차선을 고른다(정수 난수).
  * 모든 값은 정수(점수 × SCALE)다.
  */
-import { applyMove, CELLS, fitMask, colOf, initialState, KINDS, legalMoves, LINE_POINTS, LINES, N, PURE_MULT, rowOf, SOIL, STONE, type GameState, type Puzzle } from './engine'
+import { applyMove, fitMask, initialState, KINDS, legalMoves, LINE_POINTS, N, PURE_MULT, SOIL, STONE, type GameState, type Puzzle } from './engine'
 
 /**
  * 점수 셈법. 제품 = 엔진 점수 그대로. 변이 '배수 0'(FLAT) = 수확한 줄마다 7점(한 색 ×3·동시 ×n 없음) — 관문이 얕은 판을
@@ -79,32 +79,50 @@ export function unfitKinds(cells: readonly number[]): number {
   return n
 }
 
-/** 판 평가(정수, 점수 × SCALE 단위). */
+/** 줄 하나의 기대 점수: (찬 비율)² × 받을 점수(80%). 모종이 없는 줄은 0. */
+function lineValue(planted: number, free: number, colors: number, pure: number, mixed: number): number {
+  if (planted === 0) return 0
+  const t = planted + free
+  return (((colors & (colors - 1)) === 0 ? pure : mixed) * planted * planted / (t * t)) | 0
+}
+
+/**
+ * 판 평가(정수, 점수 × SCALE 단위). 칸 49개를 한 번 훑어 줄마다 모종 수·흙 수·색 비트를 모으고, 사방이 막힌 흙 칸은
+ * 줄 비트 연산으로 센다. 사람형 2수 전수에서 한 판에 수만 번 불리는 곳이라, 엔진 상수는 함수 지역 값으로 받아 쓴다
+ * (vitest는 import 바인딩을 접근마다 getter로 읽어, 고리 안에서 그대로 쓰면 이 함수가 약 3배 느려진다 — CI 시간 15초).
+ */
 export function boardValue(cells: readonly number[], sc: Scoring = PRODUCT): number {
-  let v = 0
-  for (const line of LINES) {
-    let planted = 0
-    let free = 0
-    let mask = 0
-    for (const c of line) {
+  const n = N
+  const soilCell = SOIL
+  const stoneCell = STONE
+  const pure = sc.pureLine * POTENTIAL
+  const mixed = sc.mixedLine * POTENTIAL
+  const soil = [0, 0, 0, 0, 0, 0, 0]
+  const rowPlanted = [0, 0, 0, 0, 0, 0, 0]
+  const rowFree = [0, 0, 0, 0, 0, 0, 0]
+  const rowColors = [0, 0, 0, 0, 0, 0, 0]
+  const colPlanted = [0, 0, 0, 0, 0, 0, 0]
+  const colFree = [0, 0, 0, 0, 0, 0, 0]
+  const colColors = [0, 0, 0, 0, 0, 0, 0]
+  for (let r = 0, c = 0; r < n; r++)
+    for (let k = 0; k < n; k++, c++) {
       const x = cells[c]
-      if (x === SOIL) free++
-      else if (x !== STONE) {
-        planted++
-        mask |= 1 << x
+      if (x === soilCell) {
+        soil[r] |= 1 << k
+        rowFree[r]++
+        colFree[k]++
+      } else if (x !== stoneCell) {
+        rowPlanted[r]++
+        colPlanted[k]++
+        rowColors[r] |= 1 << x
+        colColors[k] |= 1 << x
       }
     }
-    if (planted === 0) continue
-    const pay = ((mask & (mask - 1)) === 0 ? sc.pureLine : sc.mixedLine) * POTENTIAL
-    const t = planted + free
-    v += ((pay * planted * planted) / (t * t)) | 0
-  }
-  for (let c = 0; c < CELLS; c++) {
-    if (cells[c] !== SOIL) continue
-    const r = rowOf(c)
-    const k = colOf(c)
-    const open = (r > 0 && cells[c - N] === SOIL) || (r < N - 1 && cells[c + N] === SOIL) || (k > 0 && cells[c - 1] === SOIL) || (k < N - 1 && cells[c + 1] === SOIL)
-    if (!open) v -= W_HOLE
+  let v = 0
+  for (let i = 0; i < n; i++) v += lineValue(rowPlanted[i], rowFree[i], rowColors[i], pure, mixed) + lineValue(colPlanted[i], colFree[i], colColors[i], pure, mixed)
+  for (let r = 0; r < n; r++) {
+    const open = (soil[r] << 1) | (soil[r] >> 1) | (r > 0 ? soil[r - 1] : 0) | (r < n - 1 ? soil[r + 1] : 0)
+    for (let hole = soil[r] & ~open; hole; hole &= hole - 1) v -= W_HOLE
   }
   return v - W_UNFIT * unfitKinds(cells)
 }
