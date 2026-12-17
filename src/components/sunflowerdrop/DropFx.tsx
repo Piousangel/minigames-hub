@@ -3,6 +3,7 @@
 import { memo, type CSSProperties } from 'react'
 import { H, W } from '@/lib/games/dusksling/engine'
 import type { Verdict } from '@/lib/games/dusksling/engine'
+import type { Cam } from './camera'
 import type { Particle } from './juice'
 import { C } from './theme'
 
@@ -99,15 +100,17 @@ export interface SettleFxProps {
   pot: { x: number; top: number; cx: number; cy: number } | null
   particles: readonly Particle[]
   reduced: boolean
-  /** 판 위 빈 줄을 덜고 남은 첫 줄(큰 글자 자리) */
-  top: number
+  /** 지금 화면(쉬는 카메라, 카드 761 D7) — 큰 글자·짧은 말은 이 안에, 화면 크기 그대로(카메라 배율만큼 줄여) 그린다 */
+  cam: Cam
 }
 
-/** 큰 글자 가운데 — 오른쪽 위 음소거 버튼(44px ≈ 판 1.5~1.9칸)을 비켜 판 가운데보다 조금 왼쪽 */
-const CHEER_X = (W - 1.6) / 2
-
-export const SettleFx = memo(function SettleFx({ verdict, cheer, word, wordAt, pot, particles, reduced, top }: SettleFxProps) {
-  const wx = Math.min(W - 2.4, Math.max(2.4, wordAt.x))
+export const SettleFx = memo(function SettleFx({ verdict, cheer, word, wordAt, pot, particles, reduced, cam }: SettleFxProps) {
+  // k = 카메라 1칸이 예전 화면 몇 칸인가(확대하면 1보다 작다) — 글자는 예전과 같은 화면 크기
+  const k = cam.w / W
+  const top = cam.y
+  // 큰 글자 가운데 — 오른쪽 위 음소거 버튼(44px ≈ 예전 판 1.5~1.9칸)을 비켜 화면 가운데보다 조금 왼쪽
+  const cheerX = cam.x + (cam.w - 1.6 * k) / 2
+  const wx = Math.min(cam.x + cam.w - 2.4 * k, Math.max(cam.x + 2.4 * k, wordAt.x))
   return (
     <g aria-hidden="true" pointerEvents="none" data-testid="drop-fx" data-verdict={verdict}>
       {pot && (
@@ -125,15 +128,15 @@ export const SettleFx = memo(function SettleFx({ verdict, cheer, word, wordAt, p
       {!reduced && <Particles list={particles} />}
       {cheer && (
         <text
-          x={CHEER_X}
-          y={top + 1.3}
+          x={cheerX}
+          y={top + 1.3 * k}
           textAnchor="middle"
           dominantBaseline="middle"
-          fontSize={0.95}
+          fontSize={0.95 * k}
           fontWeight={800}
           fill={C.sunPetal}
           stroke={C.ink}
-          strokeWidth={0.2}
+          strokeWidth={0.2 * k}
           paintOrder="stroke"
           strokeLinejoin="round"
           className={reduced ? undefined : 'dfx-cheer'}
@@ -145,14 +148,14 @@ export const SettleFx = memo(function SettleFx({ verdict, cheer, word, wordAt, p
       {word && (
         <text
           x={wx}
-          y={Math.max(top + 1, wordAt.y)}
+          y={Math.min(cam.y + cam.h - 1.2 * k, Math.max(top + 1 * k, wordAt.y))}
           textAnchor="middle"
           dominantBaseline="middle"
-          fontSize={0.72}
+          fontSize={0.72 * k}
           fontWeight={800}
           fill={C.word}
           stroke={C.ink}
-          strokeWidth={0.16}
+          strokeWidth={0.16 * k}
           paintOrder="stroke"
           strokeLinejoin="round"
           className={reduced ? 'dfx-calm' : 'dfx-word'}

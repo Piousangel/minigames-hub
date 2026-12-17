@@ -30,11 +30,15 @@ import { useDropAudio } from '@/lib/sound/useDropAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { ART_CSS, BlockSprite, CloudDrift, GardenStage, SkyBackdrop, SunflowerSprite } from './art'
+import { ART_CSS, BlockSprite, CloudDrift, GardenStage, MallangFigure, SkyBackdrop, SunflowerSprite } from './art'
 import { GRASS_TOP } from './artShapes'
+import { CAM_BOTTOM, camAt, facesLeft, flightCams, restCam, viewBoxOf } from './camera'
 import { FX_CSS, Particles, SettleFx, type SettleFxProps } from './DropFx'
+import { GardenCurtain, GardenFinale, SCENE_CSS } from './DropScenes'
 import { burst, cheerText, dustColor, fellIds, hitMat, missWord, movedIds, REDUCED_TIMING, shotCues, type Cue, type Particle } from './juice'
-import { BOARD_MAX_W, CROP_TOP, VIEW_BOX } from './layout'
+import { BOARD_MAX_W, pullUnit, VIEW_ROWS } from './layout'
+import { aimPose, arrival, FLY_SIZE, flyPose, hitPose, HOME_SIZE, restPose, spriteHref } from './mallang'
+import { completes, CURTAIN_MS, curtainFor, emptyRecord, recordBloom, type BloomRecord, type Curtain } from './scenes'
 import { C } from './theme'
 
 /**
@@ -47,6 +51,9 @@ import { C } from './theme'
  * 해바라기·꽃잎·빛 링·말랑 통통·큰 글자, 시들면 천천히 숙임·잎 떨어짐, 빗나가면 판 위 짧은 말, 조준은 고무줄·화살표·세기 틱,
  * 소리·진동(useDropAudio, 음소거는 공용 minigames:muted). 전부 표시만 — 엔진 결과(frames)·점수·저장 키는 그대로다.
  * 그림(카드 761 D6, art.tsx): 하늘·먼 정원·흐르는 구름은 판 뒤 층, 땅·화분·빛기둥·구름 턱은 판마다 한 번(memo), 블록·해바라기는 스프라이트.
+ * 카드 761 D7: 정원마다 쓰이는 영역에 맞춘 카메라(camera.ts, viewBox만)로 블록·말랑이를 크게 그리고, 높게 나는 점프는 카메라가 따라
+ * 물러난다. 말랑이는 순간마다 표정·자세가 다르고(mallang.ts), 정원을 옮기면 구름이 걷히며 정원 번호가 뜨고, 다섯 정원을 다 피우면
+ * 꽃밭 마무리 장면(DropScenes.tsx). 끌기 입력은 판 요소 폭으로만 환산해(layout.pullUnit) 카메라와 무관하다.
  */
 
 const TICK_MS = 1000 / 60
@@ -54,9 +61,9 @@ const STEP_MS = 300
 const PREVIEW_TICKS = 14
 const GHOSTS = 3
 const KEY_AIM: Shot = { a: 80, p: 9 }
-// 터치 끌기: 손가락이 화면 맨 끝 몇 px까지는 잘 안 닿으니 그만큼 덜 끌어도 세기 15. 1세기 하한은 아주 좁은 자리에서 손떨림이 세기를 흔들지 않게.
-const PULL_EDGE_PX = 8
-const MIN_UNIT_PX = 2
+const NAMES = DROP_BOARDS.map((b) => b.name)
+// 말랑이 발 자리(풀 윗면)
+const HOME_Y = H - LAUNCH_Y / S + 0.45
 // 맞은 뒤 말랑이가 튕겨 나와 사라지는 시간, 맞은 블록이 흔들리는 시간(ms)
 const REBOUND_MS = 360
 const HIT_FX_MS = 320
@@ -136,6 +143,18 @@ export function SunflowerDrop() {
   const cueTimers = useRef<number[]>([])
   // 마지막으로 소리 낸 세기(0 = 조준 없음) — 세기가 바뀔 때만 틱
   const tickP = useRef(0)
+  // 정원 사이 전환 덮개(카드 761 D7) — 표시만, CURTAIN_MS 뒤 뗀다
+  const [curtain, setCurtain] = useState<Curtain | null>(null)
+  const curtainSeq = useRef(0)
+  const curtainTimer = useRef(0)
+  // 이번 방문의 정원별 핌 기록(저장 안 함 — 새 저장 키 0)과 다섯 정원을 처음 다 채운 점프(그 판정 화면에만 마무리 장면)
+  const [record, setRecord] = useState<BloomRecord>(() => emptyRecord(DROP_BOARDS.length))
+  const [finaleKey, setFinaleKey] = useState<string | null>(null)
+  useEffect(() => () => window.clearTimeout(curtainTimer.current), [])
+  // 새로 쓰는 표정(우는 얼굴·손 흔들기)과 핌·어지러움 스프라이트를 미리 받아 둔다 — 처음 보일 때 한 프레임 비지 않게
+  useEffect(() => {
+    for (const k of ['happy', 'dizzy', 'sad', 'wave'] as const) new Image().src = spriteHref(k)
+  }, [])
 
   const clearCues = useCallback(() => {
     for (const id of cueTimers.current) window.clearTimeout(id)
@@ -168,14 +187,20 @@ export function SunflowerDrop() {
   }
 
   const reset = useCallback(
-    (i: number) => {
+    (i: number, fresh = false) => {
       const same = i === bi
       for (const e of resetEvents(mark.current, same)) sendHit(DROP_SLUG, e)
       mark.current = FRESH
       const g = newGame(DROP_BOARDS[i])
       // 같은 정원 다시: 지난 궤적을 남겨 조준을 고치게 한다(실패가 정보가 되는 루프). 다른 정원으로 가면 지운다.
-      if (!same) setGhosts([])
+      if (!same || fresh) setGhosts([])
+      // 다른 정원(또는 처음부터 다시)이면 구름이 걷히며 정원 번호 — 상태는 바로 바뀌고 덮개는 표시만(입력을 막지 않는다)
+      const c = curtainFor(bi, i, NAMES, reducedRef.current, ++curtainSeq.current, fresh)
+      window.clearTimeout(curtainTimer.current)
+      setCurtain(c)
+      if (c) curtainTimer.current = window.setTimeout(() => setCurtain(null), CURTAIN_MS)
       clearCues()
+      setFinaleKey(null)
       setRun((n) => n + 1)
       setBi(i)
       setGame(g)
@@ -183,8 +208,12 @@ export function SunflowerDrop() {
       setAnim(null)
       setAim(null)
     },
-    [bi, clearCues],
+    [bi, clearCues, reducedRef],
   )
+  const replayAll = useCallback(() => {
+    setRecord(emptyRecord(DROP_BOARDS.length))
+    reset(0, true)
+  }, [reset])
 
   useEffect(() => {
     if (!anim) return
@@ -212,6 +241,12 @@ export function SunflowerDrop() {
       mark.current = ev.mark
       for (const e of ev.events) sendHit(DROP_SLUG, e)
       setGame(next)
+      if (next.status === 'bloom') {
+        const rec = recordBloom(record, bi, next.shots.length)
+        setRecord(rec)
+        // 이 핌으로 다섯 정원이 처음 다 찼다 → 이 판정 화면(run:점프 수)에 마무리 장면
+        if (completes(record, rec)) setFinaleKey(`${run}:${next.shots.length}`)
+      }
       setGhosts((g) => [r.trace.slice(0, cut + 1), ...g].slice(0, GHOSTS))
       const flightMs = Math.min(cut, 240) * TICK_MS
       const t0 = performance.now()
@@ -219,22 +254,19 @@ export function SunflowerDrop() {
       else setAnim({ r, t0, flightMs })
       runCues(shotCues(r, reducedRef.current ? REDUCED_TIMING : { flightMs, stepMs: STEP_MS }, next.status !== 'aim'))
     },
-    [anim, game, reducedRef, runCues],
+    [anim, bi, game, record, reducedRef, run, runCues],
   )
 
   // 1세기 = 칸 크기 비례(26px 칸에서 10px) — 시제품과 같은 손맛. 끌기마다 누를 때 한 번 정해 끝까지 쓴다(미리보기 = 실제 점프).
   // 터치·펜은 화면 끝 밖으로 못 나가는데 띠가 첫 화면 맨 아래에 있어, 가운데를 누르면 아래로 46~109px밖에 못 당겼다(최대 세기 7~12, 리뷰 #665 ②).
   // 그래서 누른 곳에서 화면 아래 끝까지 남은 거리가 세기 15에 닿도록 1세기를 줄인다(자리가 넉넉하면 원래 값 그대로). 마우스는 창 밖까지 끌리니 원래 값.
   // 바꾸는 건 끌기 거리 → 세기 환산뿐 — 같은 각도·세기는 엔진에서 늘 같은 결과다. 취소 문턱은 1세기와 떼어 픽셀 고정(drag.ts, #678 ②).
-  // 판 폭은 여전히 15칸이라(위쪽 빈 줄만 덜었다, 카드 761) 칸 크기 = 판 폭 ÷ W 그대로다.
+  // 카드 761 D7: 칸 크기는 판 '요소' 폭 ÷ W(layout.pullUnit) — 카메라가 정원마다 확대해도 요소 크기는 같아 같은 손가락 = 같은 점프다.
   const unitFor = (e: React.PointerEvent) => {
     const w = svgRef.current?.getBoundingClientRect().width ?? 390
-    const base = (10 * (w / W)) / 26
-    if (e.pointerType === 'mouse') return base
     const vv = window.visualViewport // 핀치 확대·주소창이 있어도 '보이는' 아래 끝
     const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight
-    const room = bottom - e.clientY - PULL_EDGE_PX
-    return Math.min(base, Math.max(MIN_UNIT_PX, room / P_MAX))
+    return pullUnit(w, e.pointerType === 'mouse', e.clientY, bottom)
   }
   useEffect(() => {
     const el = padRef.current
@@ -308,7 +340,11 @@ export function SunflowerDrop() {
     }
   }
 
-  // 점프 한 번의 화면 전용 계산(맞은 재질·떨어진 몸·먼지) — 점프마다 한 번만
+  // 정원 카메라(카드 761 D7): 쉬는 화면과 말랑이가 볼 쪽 — 판이 바뀔 때만
+  const rest = useMemo(() => restCam(board), [board])
+  const faceLeft = useMemo(() => facesLeft(board), [board])
+
+  // 점프 한 번의 화면 전용 계산(맞은 재질·떨어진 몸·먼지·틱별 비행 카메라) — 점프마다 한 번만
   const animFx = useMemo(() => {
     if (!anim) return null
     const r = anim.r
@@ -318,8 +354,16 @@ export function SunflowerDrop() {
     const moved = new Set(movedIds(r.frames[0], r.frames[1]))
     const dust = mat ? burst('dust', sx(at.x), sy(at.y), { color: dustColor(mat) }) : NO_PARTICLES
     const big = mat === 'clay' || (r.hit?.type === 'body' && r.hit.impact >= 14)
-    return { cut, at, mat, moved, dust, big }
-  }, [anim])
+    return { cut, at, mat, moved, dust, big, cams: flightCams(rest, r.trace, cut) }
+  }, [anim, rest])
+
+  // 지금 카메라: 비행 중엔 그 틱의 비행 카메라, 길이 끝나면 쉬는 카메라로 돌아온다. 줄인 움직임은 비행 연출이 없어 늘 쉬는 카메라.
+  const cam = useMemo(() => {
+    if (!anim || !animFx) return rest
+    const ms = now - anim.t0
+    return camAt(rest, animFx.cams, Math.floor(ms / TICK_MS), ms - animFx.cut * TICK_MS)
+  }, [anim, animFx, now, rest])
+  const viewBox = viewBoxOf(cam)
 
   const drawBodies = useMemo((): Drawn[] => {
     if (!anim || !animFx) return shown.bodies.map((b) => ({ b, cells: b.cells.map((c) => [c[0], c[1]] as [number, number]), alpha: 1 }))
@@ -355,7 +399,16 @@ export function SunflowerDrop() {
     return anim.r.trace[Math.max(0, i)]
   }, [anim, animFx, now])
 
-  // 맞은 뒤: 말랑이가 맞은 자리에서 뒤로 튕겨 나오며 사라지고, 집 자리에 다시 나타난다(예전엔 그냥 사라졌다)
+  // 비행 중 말랑이 모습: 날아가는 쪽으로 늘어나며 기울고 속도선(카드 761 D7)
+  const flyerPose = useMemo(() => {
+    if (!anim || !flyer) return null
+    const i = Math.max(1, Math.min(anim.r.trace.length - 1, Math.floor((now - anim.t0) / TICK_MS)))
+    const a = anim.r.trace[i - 1]
+    const b = anim.r.trace[i]
+    return flyPose(b.x - a.x, b.y - a.y)
+  }, [anim, flyer, now])
+
+  // 맞은 뒤: 말랑이가 맞은 자리에서 어지러운 얼굴로 구르며 튕겨 나와 사라지고(머리 위 별), 집 자리에 위에서 떨어져 내려앉는다
   const rebound = useMemo(() => {
     if (!anim || !animFx || flyer || !anim.r.hit) return null
     const since = now - anim.t0 - animFx.cut * TICK_MS
@@ -368,10 +421,10 @@ export function SunflowerDrop() {
     const up = !vert || h.vy < 0
     const x = sx(animFx.at.x) + back * (vert ? 0.3 : 0.9) * p
     const y = sy(animFx.at.y) + (up ? -0.9 : 0.4) * p + 2.2 * p * p
-    const sq = 0.3 * (1 - p) ** 3
-    return { x, y, alpha: 1 - p, sx: 1 - sq * (vert ? -0.6 : 1), sy: 1 + sq * (vert ? -1 : 0.6) }
+    return { x, y, alpha: 1 - p, pose: hitPose(p, vert, back) }
   }, [anim, animFx, flyer, now])
-  const homeAlpha = !anim || !animFx ? 1 : clamp01((now - anim.t0 - animFx.cut * TICK_MS - 160) / 240)
+  // 집 자리로 돌아오기(떨어짐 → 납작 착지·먼지). 다 내려앉았으면 null → 쉬는 모습
+  const arrive = !anim || !animFx ? null : arrival(now - anim.t0 - animFx.cut * TICK_MS, faceLeft)
 
   // 판 흔들림: 맞는 순간 짧게(세게 맞거나 토분이면 더). 줄인 움직임에서는 애니메이션 자체가 없다.
   const shake = useMemo(() => {
@@ -390,10 +443,11 @@ export function SunflowerDrop() {
   const left = SHOTS_PER_BOARD - shown.shots.length
   const band = ledgeMin(board)
   const done = settled && shown.status !== 'aim'
-  const mallang = done ? (shown.status === 'bloom' ? 'happy' : 'dizzy') : 'idle'
-  // 당기는 동안 말랑이가 반대쪽으로 눌려 찌그러진다(스스로 튀어 오르는 젤리 — 발사 장치 그림 없음).
+  // 집 자리 말랑이 모습(카드 761 D7): 조준(눌림·기울기·눈썹·땀) > 돌아오는 중(떨어짐·착지) > 판정 뒤(핌·시듦·판 밖·다 씀) > 평소
+  const homePose = aim ? aimPose(aim) : arrive ? arrive.pose : restPose(settled ? shown.status : 'aim', settled ? last?.verdict : undefined, faceLeft)
+  // 당기는 동안 말랑이가 반대쪽으로 눌려 찌그러진다(스스로 튀어 오르는 젤리 — 발사 장치 그림 없음). 눌림 식은 aimPose와 같다.
   const squish = aim ? Math.min(0.28, aim.p * 0.018) : 0
-  const pull = aim ? { dx: -Math.cos((aim.a * Math.PI) / 180) * aim.p * 0.03, dy: Math.sin((aim.a * Math.PI) / 180) * aim.p * 0.03 } : { dx: 0, dy: 0 }
+  const pull = { dx: aim ? -Math.cos((aim.a * Math.PI) / 180) * aim.p * 0.03 : 0 }
   const lastGarden = bi === DROP_BOARDS.length - 1
   const runKey = `${run}:${shown.shots.length}`
 
@@ -424,9 +478,9 @@ export function SunflowerDrop() {
     return {
       key: runKey,
       landed,
-      props: { verdict: last.verdict, cheer: last.verdict === 'bloom' ? cheerText(shown.shots.length) : null, word, wordAt, pot, particles: parts, reduced, top: CROP_TOP },
+      props: { verdict: last.verdict, cheer: last.verdict === 'bloom' ? cheerText(shown.shots.length) : null, word, wordAt, pot, particles: parts, reduced, cam: rest },
     }
-  }, [band, last, reduced, runKey, settled, shown])
+  }, [band, last, reduced, rest, runKey, settled, shown])
 
   // 조준 고무줄·화살표(카드 761 D5): 말랑이에서 손가락 쪽으로 늘어나는 고무줄, 발사 방향 화살표는 세기만큼 길고 붉어진다
   const sling = useMemo(() => {
@@ -434,16 +488,18 @@ export function SunflowerDrop() {
     const rad = (aim.a * Math.PI) / 180
     const ux = Math.cos(rad)
     const uy = -Math.sin(rad)
+    // 고무줄은 말랑이 몸 가운데에서(카드 761 D7: 말랑이는 발을 땅에 붙인 채 눌리고 옆으로만 쏠린다 — 커진 몸이 땅에 묻히지 않게)
     const cx = sx(LAUNCH_X) + pull.dx
-    const cy = sy(LAUNCH_Y) - 0.15 + pull.dy
+    const cy = HOME_Y - (HOME_SIZE / 2) * (1 - squish)
     const k = (aim.p - P_MIN) / (P_MAX - P_MIN)
     let len = 0.55 + aim.p * 0.075
-    if (uy < 0) len = Math.min(len, (H - 0.12 - cy) / -uy) // 땅 아래로 나가지 않게
+    if (uy < 0) len = Math.min(len, (CAM_BOTTOM - 0.15 - cy) / -uy) // 땅 띠(화면 아래 끝) 밖으로 나가지 않게
     const kx = cx - ux * len
     const ky = cy - uy * len
     const px = -uy * 0.34
     const py = ux * 0.34
-    const a0 = 0.62
+    // 말랑이가 커져(1.2 → 1.5칸, 카드 761 D7) 화살표도 몸 밖에서 시작한다
+    const a0 = 0.78
     const a1 = a0 + 0.55 + k * 0.85
     const tipX = cx + ux * a1
     const tipY = cy + uy * a1
@@ -459,7 +515,7 @@ export function SunflowerDrop() {
       head: `${tipX},${tipY} ${tipX - ux * head + px * 0.55},${tipY - uy * head + py * 0.55} ${tipX - ux * head - px * 0.55},${tipY - uy * head - py * 0.55}`,
       color: mixHex(C.arrowLow, C.arrowHigh, k),
     }
-  }, [aim, pull.dx, pull.dy])
+  }, [aim, pull.dx, squish])
 
   const status =
     shown.status === 'bloom' && settled
@@ -474,9 +530,11 @@ export function SunflowerDrop() {
           ? `Angle ${aim.a}° · Power ${aim.p}`
           : 'Press here, pull back and let go to make Mallang jump.'
 
-  const homeY = sy(LAUNCH_Y) + 0.45
   const hop = !reduced && settled && shown.status === 'bloom'
-  const offTop = flyer && sy(flyer.y) < CROP_TOP + 0.1 ? sx(flyer.x) : null
+  // 비행 카메라가 끝(FLY_X)까지 물러나도 모자라면 화면 위 끝에 작은 화살표(실제로는 거의 없다 — camera.test)
+  const offTop = flyer && sy(flyer.y) < cam.y + 0.1 ? sx(flyer.x) : null
+  const homeAlpha = arrive ? arrive.alpha : 1
+  const finale = finaleKey !== null && finaleKey === runKey && done && shown.status === 'bloom'
 
   return (
     // 폭 상한 = 화면 높이에서 판 위 틀(제목·목표 ≈250px)과 당김 띠를 뺀 만큼(layout.ts) — 390·1366 첫 화면에 판·띠가 다 들어온다(#655 기준 3).
@@ -484,7 +542,7 @@ export function SunflowerDrop() {
     // 높이 = --drop-vh: svh(주소창이 보이는 첫 화면 높이)를 지원하면 100svh, 아니면 100vh. 100vh는 주소창이 숨은 높이라 실제 폰 첫 화면에서 띠가 밀렸다(리뷰 #665 ①).
     // 카드 761: 위쪽 빈 하늘 4줄을 덜어(15:14) 같은 높이에 판이 1.29배 넓어진다 — 1366 판 307 → 426px, 390은 폭이 먼저 차서 판이 96px 낮아져 정원 번호 줄까지 첫 화면에 든다.
     <div className="mx-auto w-full [--drop-vh:100vh] supports-[height:100svh]:[--drop-vh:100svh] text-fg" style={{ maxWidth: BOARD_MAX_W }} data-testid="drop-root">
-      <style>{FX_CSS + ART_CSS}</style>
+      <style>{FX_CSS + ART_CSS + SCENE_CSS}</style>
       <div className="mb-1 flex items-center justify-between gap-2 text-sm">
         <span className="min-w-0 truncate font-semibold" data-testid="drop-label">
           Garden {bi + 1} of {DROP_BOARDS.length} · {board.name}
@@ -497,16 +555,16 @@ export function SunflowerDrop() {
       </div>
       <div className="relative">
         {/* 판 뒤 정적 층(하늘·먼 정원)과 흐르는 구름 — 판 SVG는 relative라 DOM 순서대로 이 위에 그려진다 */}
-        <SkyBackdrop />
+        <SkyBackdrop viewBox={viewBox} />
         <CloudDrift still={reduced} />
         <svg
           ref={svgRef}
-          viewBox={VIEW_BOX}
+          viewBox={viewBox}
           role="img"
           aria-label={`Garden ${bi + 1}, ${board.name}: a sunflower on a block tower above a glowing pot`}
           data-testid="drop-board"
           className="drop-board relative mx-auto block w-full select-none rounded-lg"
-          style={{ aspectRatio: `${W} / ${H - CROP_TOP}` }}
+          style={{ aspectRatio: `${W} / ${VIEW_ROWS}` }}
         >
           {/* 하늘은 판 뒤 층(SkyBackdrop). 흔들림은 무대·몸·연출만 */}
           <g transform={shake ?? undefined}>
@@ -548,14 +606,29 @@ export function SunflowerDrop() {
               <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.15} fill={C.shine} stroke={C.rubber} strokeWidth={0.06} />
             </g>
           )}
-          {/* 말랑이 발밑 그림자(집 자리에 있을 때만) — 땅에 붙어 보이게 */}
-          {!flyer && <ellipse cx={sx(LAUNCH_X)} cy={GRASS_TOP + 0.01} rx={0.4 + squish * 0.5} ry={0.08} fill={C.outline} opacity={0.28 * homeAlpha} />}
+          {/* 말랑이 발밑 그림자(집 자리에 있을 때만) — 땅에 붙어 보이게. 떨어지는 동안은 작게 */}
           {!flyer && (
-            <g opacity={homeAlpha < 1 ? homeAlpha : undefined} transform={`translate(${sx(LAUNCH_X) + pull.dx} ${homeY + pull.dy}) scale(${1 + squish} ${1 - squish})`}>
-              <g key={hop ? `hop:${runKey}` : 'still'} className={hop ? 'dfx-hop' : undefined}>
-                <image href={`/art/mallang-${mallang}.webp`} x={-0.6} y={-1.2} width={1.2} height={1.2} />
-              </g>
-            </g>
+            <ellipse
+              cx={sx(LAUNCH_X)}
+              cy={GRASS_TOP + 0.01}
+              rx={(0.5 + squish * 0.6) * (1 - Math.min(0.5, homePose.lift * 0.3))}
+              ry={0.09}
+              fill={C.outline}
+              opacity={0.28 * homeAlpha}
+            />
+          )}
+          {!flyer && (
+            <MallangFigure
+              key={hop ? `hop:${runKey}` : 'still'}
+              pose={homePose}
+              x={sx(LAUNCH_X) + pull.dx}
+              y={HOME_Y}
+              size={HOME_SIZE}
+              anchor="feet"
+              alpha={homeAlpha}
+              cls={hop ? 'dfx-hop' : undefined}
+              testId="drop-mallang"
+            />
           )}
           {sling && (
             <g aria-hidden="true">
@@ -563,22 +636,20 @@ export function SunflowerDrop() {
               <polygon points={sling.head} fill={sling.color} />
             </g>
           )}
-          {flyer && <image href="/art/mallang-idle.webp" x={sx(flyer.x) - 0.45} y={sy(flyer.y) - 0.45} width={0.9} height={0.9} />}
-          {rebound && (
-            <g opacity={rebound.alpha} transform={`translate(${rebound.x} ${rebound.y}) scale(${rebound.sx} ${rebound.sy})`}>
-              <image href="/art/mallang-dizzy.webp" x={-0.45} y={-0.45} width={0.9} height={0.9} />
-            </g>
-          )}
-          {/* 아주 센 수직 점프가 덜어 낸 위쪽 줄로 나가면 판 위 끝에 작은 화살표 */}
-          {offTop !== null && <path d={`M${offTop} ${CROP_TOP + 0.12} l0.22 0.32 h-0.44 z`} fill={C.trail} />}
+          {flyer && flyerPose && <MallangFigure pose={flyerPose} x={sx(flyer.x)} y={sy(flyer.y)} size={FLY_SIZE} anchor="center" testId="drop-flyer" />}
+          {rebound && <MallangFigure pose={rebound.pose} x={rebound.x} y={rebound.y} size={FLY_SIZE} anchor="center" alpha={rebound.alpha} />}
+          {offTop !== null && <path d={`M${offTop} ${cam.y + 0.12} l0.22 0.32 h-0.44 z`} fill={C.trail} />}
         </svg>
+        {/* 다섯 정원을 다 피운 판정 화면에만 꽃밭 마무리(카드 761 D7) — 움직임 켬이면 핌 연출 뒤에 뜬다 */}
+        {finale && <GardenFinale record={record} reduced={reduced} onReplay={replayAll} />}
+        {curtain && <GardenCurtain key={curtain.key} garden={curtain.garden} total={curtain.total} name={curtain.name} />}
         {/* 음소거: 공용 minigames:muted(다른 게임과 같은 키 — 새 저장 키 0). 판 오른쪽 위 하늘 칸에 띄워 줄 높이를 늘리지 않는다. */}
         <button
           type="button"
           onClick={toggleMuted}
           aria-label={muted ? 'Unmute sound' : 'Mute sound'}
           aria-pressed={muted}
-          className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-full text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute right-0.5 top-0.5 z-10 flex h-11 w-11 items-center justify-center rounded-full text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           data-testid="drop-mute"
         >
           <SpeakerIcon muted={muted} />
