@@ -37,7 +37,7 @@ export const guide: GameGuide = {
       paragraphs: [
         `The share of landings that were Perfect hardly moved between the three players: ${v.jitter20.perfectPct}% for the steadiest, ${v.jitter40.perfectPct}% for the middle one and ${v.jitter80.perfectPct}% for the least steady. What changed was how often a jump missed the island altogether. A larger timing error does not mean fewer flower landings; it means more jumps that drop into the clouds once the islands are narrow and the gauge is fast.`,
         'The score leans the same way. Each Good adds a single point and knocks the Perfect streak back a step. A Perfect is worth 2 points times a streak multiplier that starts at 1 and rises by 0.25 with every consecutive Perfect, topping out at 3 after nine in a row. Long runs of steady Goods therefore beat short runs full of risky Perfects, and a Perfect streak only pays off once it has lasted several islands.',
-        `Runs were short in real time too. The median run lasted ${v.jitter20.medianSec} seconds for the 20-millisecond player, ${v.jitter40.medianSec} for the 40-millisecond player and ${v.jitter80.medianSec} for the 80-millisecond player. Most of the difference is made in the second half of a run, where the gauge is quick, the dotted preview is short and the islands are small.`,
+        `Runs were short in real time too. The median run lasted ${v.jitter20.medianSec} seconds for the 20-millisecond player, ${v.jitter40.medianSec} for the 40-millisecond player and ${v.jitter80.medianSec} for the 80-millisecond player. The difference grows as a run goes on, because the gauge sweeps faster, the dotted preview gets shorter and the islands get smaller with every island you pass.`,
       ],
     },
     {
@@ -50,7 +50,7 @@ export const guide: GameGuide = {
     {
       heading: 'A practice routine',
       list: [
-        'Pick one release cue and keep it: the same point on the ring on the way up, not sometimes up and sometimes down.',
+        'Pick one release habit and keep it: let go while the ring is filling on the way up, not sometimes on the way up and sometimes on the way down.',
         'Press the instant you land. Reading the wind while charging costs nothing; reading it before charging costs sinking time.',
         'On a headwind, release a touch later; on a tailwind, a touch earlier. Check the little flag ahead for its direction.',
         'After a miss, read the percentage the game shows and correct by that amount only. Large corrections turn one miss into two.',
@@ -82,7 +82,7 @@ export const guide: GameGuide = {
     steps: [
       'Press as soon as you land to stop the sinking timer.',
       'Read the wind flag and the dotted arc while the gauge sweeps.',
-      'Release at the same point on the ring every time, adjusted slightly for wind.',
+      'Release at the point on the ring that matches the gap, a fuller ring for a farther island, adjusted slightly for wind.',
       'After a miss, correct by the percentage shown and no more.',
     ],
   },

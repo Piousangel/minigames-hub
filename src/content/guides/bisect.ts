@@ -11,7 +11,7 @@ export const guide: GameGuide = {
     {
       heading: 'The one rule that changes everything',
       paragraphs: [
-        'Most people approach Bisect as "watch the start, watch the end, tap halfway." The code does not allow that. The halfway point always comes before the end signal, and the moment you tap, the round is judged and over. So in any round you score, you have seen the start flash and nothing else. The end flash only appears if you have not tapped yet when it fires — and by then every possible tap is already past the midpoint by at least half the interval, which grades as a miss.',
+        'It is tempting to approach Bisect as "watch the start, watch the end, tap halfway." The code does not allow that. The halfway point always comes before the end signal, and the moment you tap, the round is judged and over. So in any round you score, you have seen the start flash and nothing else. The end flash only appears if you have not tapped yet when it fires — and by then every possible tap is already past the midpoint by at least half the interval, which grades as a miss.',
         'In other words, Bisect is not a reaction game and not really a "split the interval" game. It is a prediction game: after the start flash, choose when to tap without knowing how long this round will be. Once you accept that, the right strategy becomes something you can calculate, and that is what this guide does. All figures come from my internal simulation script, which uses the game\'s real grading function.',
       ],
     },
@@ -60,7 +60,7 @@ export const guide: GameGuide = {
     {
       heading: 'How to actually hit 0.9 seconds',
       paragraphs: [
-        'Ninety-hundredths of a second is shorter than most people think. A useful anchor is that one second is 60 ticks in this game, so you are aiming for just under one beat of a 60-beats-per-minute pulse. The results screen shows a signed error in milliseconds after each tap, but be careful reading it: that number mixes your timing with the random length of the round, so a single result says little about you. The miss rate is the better gauge. A steady 0.9 s tap should land on about two rounds out of three (68.2% in the calculation above). If you are missing much more often than one round in three, your delay is drifting, and the sign of your errors on the misses tells you which way: positive means late, negative means early.',
+        'Ninety-hundredths of a second is a little short of one full second. A useful anchor is that one second is 60 ticks in this game, so you are aiming for just under one beat of a 60-beats-per-minute pulse. The results screen shows a signed error in milliseconds after each tap, but be careful reading it: that number mixes your timing with the random length of the round, so a single result says little about you. The miss rate is the better gauge. A steady 0.9 s tap should land on about two rounds out of three (68.2% in the calculation above). If you are missing much more often than one round in three, your delay is drifting, but the sign of a miss is only a one-way clue: even a steady 0.9 s tap misses late (a positive error) on every interval shorter than about 1.29 s, while a negative miss appears only once your delay slips under 0.9 s, so negative misses mean you are tapping early.',
         'A few habits help keep the delay steady:',
       ],
       list: [

@@ -172,7 +172,7 @@ export const EN: SlimeText = {
   landedBubble: (stars, total) => `${stars}/3 stars · ${total} pts`,
   running: 'Sliding…',
   banNear: 'You cannot draw inside the dotted circle',
-  scrollNote: 'To scroll the page, swipe on the strips outside the board',
+  scrollNote: 'To scroll the page, swipe on the thin strips along the edges of the board',
   tooShort: 'That line is too short (40px or more)',
   kakaoNote: 'The page may move while you draw inside KakaoTalk. Tap ⋮ (or Share) at the bottom right, then ',
   kakaoBold: 'Open in another browser',

@@ -336,7 +336,7 @@ export function GameBisect({ storageKey }: { storageKey: string }) {
           )}
         </div>
 
-        <GameOverlay show={phase === 'over'} variant={newBestRef.current ? 'win' : 'lose'} title={newBestRef.current ? 'New best!' : "Time's up"} testId="game-over">
+        <GameOverlay show={phase === 'over'} variant={newBestRef.current ? 'win' : 'lose'} title={newBestRef.current ? 'New best!' : 'Out of lives'} testId="game-over">
           <div className="flex flex-col items-center gap-1 text-sm">
             <p>
               Score <span className="font-bold text-accent">{state.score}</span>

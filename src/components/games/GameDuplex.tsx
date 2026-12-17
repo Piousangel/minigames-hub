@@ -574,7 +574,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
         <GameOverlay
           show={winOverlayVisible}
           variant="win"
-          title={isLastLevel ? 'All levels cleared!' : 'Solved!'}
+          title={isLastLevel ? 'Final level cleared!' : 'Solved!'}
           testId="duplex-win"
         >
           <p className="text-sm text-fg-muted">
@@ -684,7 +684,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
                     ? 'border-border bg-surface/70 text-fg-muted'
                     : 'border-border bg-surface/40 text-fg-muted'
               }`}
-              title={unlocked ? p.name : `Clear ${PACKS[i - 1]?.name} to unlock`}
+              title={unlocked ? p.name : `Clear the last ${PACKS[i - 1]?.name} level to unlock`}
             >
               {unlocked ? '' : '🔒 '}
               {p.name}
