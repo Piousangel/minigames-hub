@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CHECK, dailyPuzzle } from '@/lib/games/rockgrove/engine'
+import { todayPuzzle } from '@/lib/games/rockgrove/daily'
+import { CHECK, dailyPuzzle, puzzleHash } from '@/lib/games/rockgrove/engine'
 import { GOLDEN } from '@/lib/games/rockgrove/golden'
 import { browserProgress, RG_KEY } from '@/lib/games/rockgrove/progress'
 import { RockGrove } from './RockGrove'
@@ -208,6 +209,107 @@ describe('② UTC 자정에 하던 판이 사라지지 않음(#719 리뷰 RockGr
     render(<RockGroveGame />)
     expect(checks()).toBe('1')
     expect(Object.keys(localStorage)).toEqual([RG_KEY])
+  })
+})
+
+// #711 PR-B 리뷰(/code-review high ①): 두 탭이 키 하나를 통째로 쓰면, 마운트 때 사본을 든 옛 탭의 저장이 다른 탭의 오늘 진행(확인 횟수)을 지웠다.
+describe('두 탭: 한 탭의 저장이 다른 탭의 오늘 진행을 지우지 않는다(리뷰 ①)', () => {
+  const tab = (el: HTMLElement) => ({
+    root: () => el.querySelector('[data-rg-state]') as HTMLElement,
+    checks: () => el.querySelector('[data-rg-checks]')?.getAttribute('data-rg-checks'),
+    press: (m: number) => {
+      if (m === CHECK) {
+        const b = el.querySelector('[data-rg-check]') as HTMLButtonElement | null
+        if (b) fireEvent.click(b)
+      } else {
+        const c = el.querySelector(`[data-rg-cell="${m}"]`)
+        if (c) fireEvent.click(c)
+      }
+    },
+    mode: (name: string) => fireEvent.click(within(el).getByRole('button', { name: new RegExp(`^${name}$`) })),
+  })
+  const two = (dateA: string = GOLDEN.date, dateB: string = GOLDEN.date) => {
+    const { m, kv } = fakeKV()
+    const ca = document.body.appendChild(document.createElement('div'))
+    const cb = document.body.appendChild(document.createElement('div'))
+    render(<RockGrove date={dateA} store={browserProgress(() => kv)} />, { container: ca })
+    render(<RockGrove date={dateB} store={browserProgress(() => kv)} />, { container: cb })
+    return { m, a: tab(ca), b: tab(cb) }
+  }
+  const stored = (m: Map<string, string>) => JSON.parse(m.get(RG_KEY)!) as { daily: { date: string; moves: number[] } | null; practice: unknown }
+
+  it('B가 오늘의 판을 확인한 뒤 A가 연습에 나무를 심어도 저장된 오늘 진행(B의 확인 1번)은 그대로', () => {
+    const { m, a, b } = two()
+    GOLDEN.moves.slice(0, 17).forEach(b.press)
+    expect(b.checks()).toBe('1')
+    a.mode('Practice')
+    a.press(Number(a.root().querySelector('[data-rg-cell]')!.getAttribute('data-rg-cell')))
+    expect(stored(m).daily?.moves.filter((x) => x === CHECK)).toHaveLength(1)
+    expect(stored(m).practice).not.toBeNull()
+  })
+
+  it('A(확인 0번 사본)가 오늘의 판에 심어도 B의 확인 횟수를 덮지 않고, A는 저장된 진행으로 따라간다', () => {
+    const { m, a, b } = two()
+    GOLDEN.moves.slice(0, 17).forEach(b.press)
+    const bState = b.root().dataset.rgState
+    a.press(GOLDEN.moves[2]) // 풀 칸(골든 첫 수 14는 바위)
+    expect(stored(m).daily?.moves.filter((x) => x === CHECK), '저장된 확인 횟수 그대로').toHaveLength(1)
+    expect(a.checks()).toBe('1')
+    expect(a.root().dataset.rgState).toBe(bState)
+  })
+
+  it('다른 탭이 저장하면(storage 이벤트) 열린 탭이 그 진행으로 바뀐다 — 확인 횟수·놓은 칸', () => {
+    const { m, a, b } = two()
+    GOLDEN.moves.slice(0, 17).forEach(b.press)
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: RG_KEY, newValue: m.get(RG_KEY)! }))
+    })
+    expect(a.checks()).toBe('1')
+    expect(a.root().dataset.rgState).toBe(b.root().dataset.rgState)
+  })
+
+  it('지난 날(12-23)에 고정된 탭이 심어도 새 날(12-24) 저장 진행을 덮지 않는다', () => {
+    const { m, a, b } = two(GOLDEN.date, '2026-12-24')
+    b.press(Number(b.root().querySelector('[data-rg-cell]')!.getAttribute('data-rg-cell')))
+    a.press(GOLDEN.moves[2]) // 풀 칸(골든 첫 수 14는 바위)
+    expect(stored(m).daily?.date).toBe('2026-12-24')
+  })
+})
+
+// #711 PR-B 리뷰(/code-review high ②): 날짜 고정이 끝없이 이어져, 판이 비었거나 이미 끝났어도 자정 뒤 어제 판이 'Today'로 남았다.
+// 고정은 '시작했고 안 끝난' 오늘의 판만 지킨다. 빈 판은 새 날 판으로 바로, 끝난 판은 결과 시트에 새 판 버튼.
+describe('새 날: 빈 판은 바로 새 날 판, 끝난 판은 새 판 버튼, 하던 판만 고정(리뷰 ②)', () => {
+  it('공개 감싸개: 아무것도 안 심은 판은 자정 뒤 새 날 판으로 바뀐다', () => {
+    const r = render(<RockGroveGame />)
+    expect(root().dataset.rgPuzzle).toBe(GOLDEN.puzzleHash)
+    clock.today = '2026-12-24'
+    r.rerender(<RockGroveGame />)
+    expect(root().dataset.rgPuzzle).toBe(puzzleHash(todayPuzzle('2026-12-24')))
+    expect(checks()).toBe('0')
+  })
+
+  it('공개 감싸개: 끝난 판은 자정 뒤에도 결과 시트 그대로 + "Play today\'s grove" 버튼 → 새 날 판(확인 0)', () => {
+    const r = render(<RockGroveGame />)
+    GOLDEN.moves.forEach(press)
+    expect(root().dataset.rgStatus).toBe('solved')
+    expect(screen.queryByRole('button', { name: "Play today's grove" })).toBeNull()
+    clock.today = '2026-12-24'
+    r.rerender(<RockGroveGame />)
+    expect(root().dataset.rgStatus).toBe('solved')
+    fireEvent.click(screen.getByRole('button', { name: "Play today's grove" }))
+    expect(root().dataset.rgPuzzle).toBe(puzzleHash(todayPuzzle('2026-12-24')))
+    expect(root().dataset.rgMode).toBe('daily')
+    expect(checks()).toBe('0')
+  })
+
+  it('/tools ?day= 판은 날짜가 바뀌어도 그대로(QA용 고정 날)', () => {
+    search.day = '2026-12-30'
+    const r = render(<RockGroveTool />)
+    const hash = root().dataset.rgPuzzle
+    clock.today = '2026-12-24'
+    r.rerender(<RockGroveTool />)
+    expect(root().dataset.rgPuzzle).toBe(hash)
+    search.day = ''
   })
 })
 

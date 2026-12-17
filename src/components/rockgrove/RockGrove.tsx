@@ -104,7 +104,23 @@ function RuleChip({ children, label }: { children: ReactNode; label: string }) {
 
 const trees = (n: number) => `${n} ${n === 1 ? 'tree' : 'trees'}`
 
-export function RockGrove({ date, store: given, onEvent }: { date: string; store?: ProgressStore; onEvent?: (event: string) => void }) {
+/**
+ * today·onNewDay(공개·/tools 오늘 판 감싸개): 지금 UTC 날짜와 '새 날 판으로 다시 열기'. 날짜 고정은 시작했고 안 끝난 오늘의 판만 지킨다 —
+ * 빈 판은 새 날이 되면 바로 새 날 판으로, 끝난 판은 결과 시트에 새 판 버튼(#711 PR-B 리뷰 ②). 없으면(?day QA 판·테스트) 날짜 그대로.
+ */
+export function RockGrove({
+  date,
+  store: given,
+  onEvent,
+  today = null,
+  onNewDay,
+}: {
+  date: string
+  store?: ProgressStore
+  onEvent?: (event: string) => void
+  today?: string | null
+  onNewDay?: () => void
+}) {
   const [store] = useState<ProgressStore>(() => given ?? memoryProgress())
   const [init] = useState<Saved>(() => store.load())
   const dailyP = useMemo(() => todayPuzzle(date), [date])
@@ -124,13 +140,14 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
   const same = useMemo(() => sameAsLastCheck(puzzle, moves), [puzzle, moves])
   const solved = game.status === 'solved'
   const ready = canCheck(game) && !same
+  const newDay = onNewDay !== undefined && today !== null && today > date
+  // 새 날 + 아직 안 시작한 오늘의 판 = 지킬 진행이 없다 → 새 날 판으로 바로(연습 중이면 Today로 돌아올 때)
+  useEffect(() => {
+    if (newDay && mode === 'daily' && daily.length === 0) onNewDay?.()
+  }, [newDay, mode, daily.length, onNewDay])
 
-  // 저장: 두 모드 값을 같이 들고 있다가 바뀐 쪽만 갈아 끼워 통째로 쓴다(키 하나)
-  const savedRef = useRef<Saved>({ daily: init.daily && init.daily.date === date ? { date, moves: daily } : null, practice: init.practice })
-  const persist = (next: Partial<Saved>) => {
-    savedRef.current = { ...savedRef.current, ...next }
-    store.save(savedRef.current)
-  }
+  // 저장: 바뀐 모드만 넘긴다 — 저장소가 저장된 값에 갈아 끼운다(다른 탭이 쓴 다른 모드를 지우지 않음, #711 PR-B 리뷰 ①)
+  const persist = (next: Partial<Saved>) => store.save(next)
 
   // 계측: 판마다 한 번씩(events.ts). 이어 연 판은 이미 지난 일을 보낸 것으로 본다.
   const onEventRef = useRef(onEvent)
@@ -141,6 +158,23 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
   if (marksRef.current === null)
     marksRef.current = { daily: markFor(replay(dailyP, daily)), practice: practice && practiceP ? markFor(replay(practiceP, practice.moves)) : FRESH }
   const marks = marksRef.current
+  /** 다른 탭이 저장한 오늘의 판 진행으로 따라간다(이미 보낸 계측은 다시 보내지 않게 표시도 맞춘다). */
+  const adoptDaily = (moves: readonly number[]) => {
+    setDaily(moves)
+    marks.daily = markFor(replay(dailyP, moves))
+  }
+  useEffect(
+    () =>
+      store.subscribe?.((s) => {
+        if (s.daily && s.daily.date === date) adoptDaily(compactMoves(dailyP, s.daily.moves))
+        if (s.practice) {
+          setPractice(s.practice)
+          marks.practice = markFor(replay(practicePuzzle(s.practice.seed), s.practice.moves))
+        }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- adoptDaily·marks는 렌더마다 새로 만들지만 dailyP·date에만 기댄다
+    [store, date, dailyP],
+  )
   const emit = (events: string[]) => {
     for (const e of events) onEventRef.current?.(e)
   }
@@ -178,6 +212,12 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
       setPractice(p)
       persist({ practice: p })
     } else {
+      // 다른 탭이 이 판을 더 많이 확인해 뒀으면(이 탭이 옛 사본) 덮지 않고 그 진행으로 따라간다 — 점수(확인 횟수)는 줄지 않는다
+      const theirs = store.load().daily
+      if (theirs && theirs.date === date && replay(dailyP, theirs.moves).checks > game.checks) {
+        adoptDaily(compactMoves(dailyP, theirs.moves))
+        return
+      }
       setDaily(next)
       persist({ daily: { date, moves: next } })
     }
@@ -440,8 +480,18 @@ export function RockGrove({ date, store: given, onEvent }: { date: string; store
             <div className="mb-1 text-sm font-bold">{game.checks === 1 ? 'check — solved on the first try' : 'checks'}</div>
             {!inPractice && (
               <p className="mb-2 text-xs font-bold text-[var(--garden-ink-soft)]" data-rg-record>
-                Saved as today&apos;s score. A new grove grows each day at 00:00 UTC.
+                {newDay ? `Saved as your score for ${date}. A new grove is ready.` : "Saved as today's score. A new grove grows each day at 00:00 UTC."}
               </p>
+            )}
+            {!inPractice && newDay && (
+              <button
+                type="button"
+                onClick={onNewDay}
+                className="mb-2 min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-sun)] px-5 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
+                data-rg-new-day
+              >
+                Play today&apos;s grove
+              </button>
             )}
             <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--garden-paper)] px-2 py-1 text-sm font-extrabold">
               <span data-rg-share>{line}</span>

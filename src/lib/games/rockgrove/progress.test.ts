@@ -60,12 +60,46 @@ describe('수 열 압축 — replay(압축) = replay(원래)', () => {
       }
       const c = compactMoves(puzzle, moves)
       expect(stateHash(puzzle, replay(puzzle, c))).toBe(stateHash(puzzle, replay(puzzle, moves)))
+      expect(sameAsLastCheck(puzzle, c), 'Check 열림(같은 배치 다시 확인)도 같다').toBe(sameAsLastCheck(puzzle, moves))
+      expect(c.length, '압축 길이 ≤ 확인 수 + 48').toBeLessThanOrEqual(replay(puzzle, moves).checks + 48)
       const tail = [rnd(36), CHECK, rnd(36)]
       expect(stateHash(puzzle, replay(puzzle, [...c, ...tail]))).toBe(stateHash(puzzle, replay(puzzle, [...moves, ...tail])))
+      expect(sameAsLastCheck(puzzle, [...c, ...tail])).toBe(sameAsLastCheck(puzzle, [...moves, ...tail]))
       expect(compactMoves(puzzle, c)).toEqual(c)
       checks += replay(puzzle, moves).checks
     }
     expect(checks, '유효한 확인이 실제로 많이 든 상태에서 돈다').toBeGreaterThan(300)
+  })
+
+  // #711 PR-B 리뷰(/code-review high ③): 확인 사이에 나무를 많이 옮기는 긴 판은 옛 압축(확인 구간마다 바뀐 칸 홀짝)으로 확인 100번대에
+  // MAX_MOVES를 넘어 저장 값이 '깨진 값'이 되고 새로 고치면 점수가 0으로 돌아갔다. 압축은 확인 횟수 + 48 안이어야 한다.
+  it('긴 판(확인 150번, 확인마다 다른 배치로 크게 옮김): 압축 길이 ≤ 확인 수 + 48, 상태·Check 열림 그대로, 저장 값이 다시 읽힌다', () => {
+    const open = SOLUTIONS.filter((l) => p.rocks.every((r) => !((l[(r.cell / 6) | 0] >> r.cell % 6) & 1)) && l.some((v, i) => v !== p.solution[i]))
+    const cellsOf = (l: readonly number[]) => Array.from({ length: 36 }, (_, c) => c).filter((c) => (l[(c / 6) | 0] >> c % 6) & 1)
+    const moves: number[] = []
+    let cur = new Set<number>()
+    for (let k = 0; k < 150; k++) {
+      const want = new Set(cellsOf(open[(k * 37) % open.length]))
+      for (let c = 0; c < 36; c++) if (cur.has(c) !== want.has(c)) moves.push(c)
+      moves.push(CHECK)
+      cur = want
+    }
+    moves.push(0, 7, 7, 11)
+    const c = compactMoves(p, moves)
+    expect(replay(p, moves).checks).toBe(150)
+    expect(c.length).toBeLessThanOrEqual(150 + 48)
+    expect(stateHash(p, replay(p, c))).toBe(stateHash(p, replay(p, moves)))
+    expect(sameAsLastCheck(p, c)).toBe(sameAsLastCheck(p, moves))
+    const { kv } = fakeKV()
+    browserProgress(() => kv).save({ daily: { date: GOLDEN.date, moves: c } })
+    expect(stateHash(p, replay(p, browserProgress(() => kv).load().daily!.moves))).toBe(stateHash(p, replay(p, moves)))
+  })
+
+  it('끝난 판 압축: 확인 k번 끝 = 틀린 배치로 k−1번 + 답 확인 1번, 상태 해시 그대로', () => {
+    const c = compactMoves(p, GOLDEN.moves)
+    expect(c.filter((m) => m === CHECK)).toHaveLength(GOLDEN.checks)
+    expect(replay(p, c).status).toBe('solved')
+    expect(replay(p, c.slice(0, -1)).status).toBe('play')
   })
 
   it('같은 배치 다시 확인 감지: 틀린 확인 직후 = true, 나무를 옮기면 false, 되돌리면 다시 true, 확인 전 = false', () => {
@@ -113,6 +147,34 @@ describe('저장 키 best:rock-grove 1개 — 읽기·쓰기', () => {
       expect(store.load()).toEqual(EMPTY)
       expect(() => store.save({ daily: { date: GOLDEN.date, moves: [1] }, practice: null })).not.toThrow()
     }
+  })
+
+  // #711 PR-B 리뷰 ③: 저장 값 하나가 동기화 상한(syncSchema MAX_VALUE_CHARS 16 KB)을 넘으면 계정 동기화 묶음 전체가 bad-shape로 거절된다.
+  it('최악 저장 값(두 모드 모두 MAX_MOVES, 가장 긴 수 표기) < 16 KB, MAX_MOVES 넘는 모드는 쓰지 않고 저장돼 있던 값을 둔다', () => {
+    const { m, kv } = fakeKV()
+    const store = browserProgress(() => kv)
+    const long = Array.from({ length: MAX_MOVES }, (_, i) => (i % 2 ? CHECK : 35))
+    store.save({ daily: { date: GOLDEN.date, moves: long }, practice: { seed: 0xffffffff, moves: long } })
+    expect(m.get(RG_KEY)!.length).toBeLessThan(16 * 1024)
+    expect(store.load().daily!.moves).toHaveLength(MAX_MOVES)
+    store.save({ daily: { date: GOLDEN.date, moves: [...long, 0] } })
+    expect(store.load().daily!.moves, '넘는 값은 쓰지 않음 — 읽을 수 없는 값을 남기지 않는다').toHaveLength(MAX_MOVES)
+  })
+
+  // #711 PR-B 리뷰 ①: 두 탭이 키 하나를 통째로 쓰면 한 탭의 연습 저장이 다른 탭의 오늘 진행을 지웠다. 저장은 바뀐 모드만 갈아 끼운다.
+  it('부분 저장: 바뀐 모드만 갈아 끼운다(다른 모드는 저장된 값 그대로), 지난 날짜 오늘의 판은 새 날 진행을 덮지 않는다', () => {
+    const { kv } = fakeKV()
+    const a = browserProgress(() => kv)
+    const b = browserProgress(() => kv)
+    b.save({ daily: { date: GOLDEN.date, moves: [1, 2] } })
+    a.save({ practice: { seed: 7, moves: [3] } })
+    expect(a.load()).toEqual({ daily: { date: GOLDEN.date, moves: [1, 2] }, practice: { seed: 7, moves: [3] } })
+    a.save({ daily: { date: '2026-12-22', moves: [5] } })
+    expect(a.load().daily, '지난 날 판으로 덮지 않음').toEqual({ date: GOLDEN.date, moves: [1, 2] })
+    const mem = memoryProgress()
+    mem.save({ daily: { date: GOLDEN.date, moves: [1] } })
+    mem.save({ practice: { seed: 1, moves: [] } })
+    expect(mem.load().daily).toEqual({ date: GOLDEN.date, moves: [1] })
   })
 
   it('메모리 저장소(/tools): 저장 키 0, 쓴 값을 그대로 돌려준다', () => {
