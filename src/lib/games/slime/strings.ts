@@ -48,6 +48,8 @@ export interface SlimeText {
   soundOn: string
   soundOff: string
   retry: string
+  /** 연습에서 별 3개 못 받고 착지했을 때 Redraw 자리 칩(카드 760 — 일일은 깬 단계를 다시 못 해 뜨지 않는다) */
+  retryForStars: string
   next: string
   allClear: string
   copy: (n: number) => string
@@ -116,6 +118,7 @@ export const KO: SlimeText = {
   soundOn: '소리 켜기',
   soundOff: '소리 끄기',
   retry: '다시 그리기',
+  retryForStars: '별 3개 다시 도전',
   next: '다음 스테이지',
   allClear: '모두 클리어! 🎉',
   copy: (n) => `플레이 기록 복사 (${n}판)`,
@@ -184,6 +187,7 @@ export const EN: SlimeText = {
   soundOn: 'Turn sound on',
   soundOff: 'Turn sound off',
   retry: 'Redraw',
+  retryForStars: 'Redraw for 3★',
   next: 'Next stage',
   allClear: 'All clear! 🎉',
   copy: (n) => `Copy play log (${n})`,

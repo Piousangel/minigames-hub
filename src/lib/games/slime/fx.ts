@@ -1,5 +1,5 @@
 /** 말랑 미끄럼길 연출(파티클·떠오르는 글자). 화면 전용이라 Math.random을 써도 된다(엔진은 결정적). 단위: 초. */
-type Kind = 'spark' | 'confetti' | 'star' | 'ring'
+type Kind = 'spark' | 'confetti' | 'star' | 'ring' | 'dust'
 interface P {
   kind: Kind
   x: number
@@ -75,6 +75,14 @@ export class Fx {
   trail(x: number, y: number, color = '#9bf0ff'): void {
     this.ps.push({ kind: 'spark', x: x + rnd(-3, 3), y: y + rnd(-3, 3), vx: rnd(-12, 12), vy: rnd(-12, 12), ay: 0, age: 0, life: 0.35, size: rnd(2, 3.2), color, rot: 0, vr: 0 })
   }
+  /** 벽에 부딪힌 자리의 먼지(카드 760): 느리게 퍼지며 부풀다 사라지는 둥근 연기. */
+  dust(x: number, y: number, count: number, color = 'rgba(236,214,180,0.9)'): void {
+    for (let i = 0; i < this.n(count); i++) {
+      const a = rnd(-Math.PI, 0) // 위쪽 반원으로 퍼진다
+      const v = rnd(30, 95)
+      this.ps.push({ kind: 'dust', x: x + rnd(-4, 4), y: y + rnd(-3, 3), vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, ay: -20, age: 0, life: rnd(0.45, 0.8), size: rnd(4, 7.5), color, rot: 0, vr: 0 })
+    }
+  }
   ring(x: number, y: number, color: string, maxR = 40, life = 0.5): void {
     this.ps.push({ kind: 'ring', x, y, vx: 0, vy: 0, ay: 0, age: 0, life, size: maxR, color, rot: 0, vr: 0 })
   }
@@ -103,8 +111,13 @@ export class Fx {
   draw(g: CanvasRenderingContext2D): void {
     for (const p of this.ps) {
       const k = Math.max(0, 1 - p.age / p.life)
-      g.globalAlpha = p.kind === 'ring' ? k * 0.8 : Math.min(1, k * 1.6)
-      if (p.kind === 'spark') {
+      g.globalAlpha = p.kind === 'ring' ? k * 0.8 : p.kind === 'dust' ? k * 0.7 : Math.min(1, k * 1.6)
+      if (p.kind === 'dust') {
+        g.fillStyle = p.color
+        g.beginPath()
+        g.arc(p.x, p.y, p.size * (1 + (1 - k) * 1.4), 0, Math.PI * 2)
+        g.fill()
+      } else if (p.kind === 'spark') {
         g.fillStyle = p.color
         g.beginPath()
         g.arc(p.x, p.y, p.size * (0.4 + k * 0.6), 0, Math.PI * 2)
