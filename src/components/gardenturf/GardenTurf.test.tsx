@@ -119,6 +119,14 @@ describe('Garden Turf 결과 이벤트 배선(#343, D-1203-06) — sendHit 직�
       })
     }
     expect(writeText).toHaveBeenCalledTimes(3)
+    // #344 오답 검사: 복사 = 화면의 공유 한 줄 그대로 + 공개 주소 /garden-turf?ref=share-copy(경로가 다르거나 ref가 entryTag로 안 읽히면 실패)
+    const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
+    const shown = screen.getByTestId('gt-share').textContent
+    expect(shown).toMatch(/^Garden Turf · Mallang \d+–\d+ Tori$/)
+    expect(writeText.mock.calls[1][0]).toBe(`${shown}\nhttps://quickminigames.site/garden-turf?ref=share-copy`)
+    const copied = new URL(writeText.mock.calls[1][0].split('\n').at(-1))
+    expect(copied.pathname).toBe('/garden-turf')
+    expect(entryTag(copied.search)).toBe('share-copy')
     expect(events()).toEqual(['garden-turf:share_copy'])
     fireEvent.click(screen.getByRole('button', { name: 'Again' }))
     playMove(initialState(), scriptedGame(0)[0])

@@ -9,13 +9,13 @@ export const guide: GameGuide = {
   slug: 'reversi',
   title: 'Reversi Strategy: Corners, Quiet Moves and Why the Score Lies Until the End',
   seoTitle: 'Reversi Strategy: Corners and Mobility',
-  description: `${v.mixedGames} games between the two computer levels and ${v.easyGames.toLocaleString('en-US')} more of the light level against itself. What decides a game on this 8x8 board, and how to beat the Hard computer at its own priorities.`,
-  updated: '2026-12-08',
+  description: `${v.mixedGames} games between the Easy and Hard computer levels and ${v.easyGames.toLocaleString('en-US')} more of the light level against itself. What decides a game on this 8x8 board, and how to beat the Hard computer at its own priorities.`,
+  updated: '2026-12-16',
   sections: [
     {
       heading: 'How the computer thinks',
       paragraphs: [
-        'You play dark and move first; the computer plays light. On Easy it chooses uniformly among whatever moves are legal. Its Hard level searches three moves ahead and scores each position with a fixed map of the board plus a small bonus for having more legal moves than you. The map is the useful part to know, because it tells you exactly what Hard is trying to do.',
+        'You play dark and move first; the computer plays light, and there are three computer levels — Easy, Medium and Hard. On Easy it chooses uniformly among whatever moves are legal. Medium uses the same board map as Hard but looks only one move ahead, so it grabs a corner it can see yet walks into traps a deeper search would avoid. Its Hard level searches three moves ahead and scores each position with a fixed map of the board plus a small bonus for having more legal moves than you. The map is the useful part to know, because it tells you exactly what Hard is trying to do.',
         'On that map a corner is worth 120, the most valuable square by far. The square diagonally inside each corner is worth minus 40 and the two edge squares beside a corner minus 20, because occupying them early tends to give the corner away. The rest of the edge is mildly positive, the four squares diagonally two steps in from each corner are worth 15, and the middle of the board is worth almost nothing. When Hard has a choice, it takes corners, avoids the squares next to empty corners and tries to leave you with few options.',
       ],
     },
@@ -26,7 +26,7 @@ export const guide: GameGuide = {
       ],
     },
     {
-      heading: 'What the two levels did against each other',
+      heading: 'What Easy and Hard did against each other',
       paragraphs: [
         `Over ${v.mixedGames} games with colours alternated, Hard beat Easy in ${v.hardWinPct}% of them, with ${v.hardDrawPct}% drawn. Its average final margin was ${v.hardMeanMargin} discs, and it owned ${v.hardMeanCorners} corners per game out of a possible four. That is close to every corner every time, and it shows how much of Hard’s strength is simply corner discipline: a random mover walks into the squares beside a corner, and Hard collects.`,
         'The lesson for a human is the mirror image. Hard will not hand you a corner for free, so your chances come from positions where it has no safe move left and must play next to a corner itself. That happens when you keep your own options open and its options few.',
@@ -81,7 +81,7 @@ export const guide: GameGuide = {
     },
   ],
   faq: [
-    { q: 'How far ahead does the Hard computer look?', a: 'Three moves, scoring each position with a fixed corner-heavy board map and a small bonus for having more legal moves than you.' },
+    { q: 'How far ahead does the computer look?', a: 'Easy does not look ahead at all, Medium looks one move ahead and Hard three moves, scoring each position with a fixed corner-heavy board map and a small bonus for having more legal moves than you.' },
     { q: 'Is a big lead in the middle of the game safe?', a: `Not really. In the self-play games the disc leader at move ${v.midPly} failed to win ${v.midLeaderNotWinPct}% of the time, because whole lines keep changing hands until the end.` },
     { q: 'Which squares should I avoid early?', a: 'The diagonal square next to each empty corner first, then the two edge squares beside that corner. Playing there tends to give your opponent the corner.' },
   ],

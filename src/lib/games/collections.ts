@@ -23,16 +23,16 @@ export interface Collection {
 export const COLLECTIONS: Record<string, Collection> = {
   'games-like-wordle': {
     slug: 'games-like-wordle',
-    h1: 'Games Like Wordle',
-    title: 'Games Like Wordle — Free Daily Word Puzzles, No App',
+    h1: 'Daily Word Guessing Games',
+    title: 'Daily Word Guessing Games — Free Word Puzzles, No App',
     metaDescription:
-      'Love Wordle? Play free games like it — daily word-guessing puzzles you solve in a few tries, with color clues and a shareable grid. Quadle, word guess, Clusters and more, in your browser, no account.',
+      'Love a daily word puzzle? Play free word-guessing games — hidden words you solve in a few tries, with color clues and a shareable grid. Quadle, word guess, Clusters and more, in your browser, no account.',
     intro:
-      'If you finish Wordle every morning and want more of the same itch, this is the shelf for you. These are free browser games built on the same loop that made Wordle a habit: a small, fair puzzle with one right answer, color clues after every guess, and a spoiler-free grid you can share to compare with friends. Some stick close to the original one-word format, while others stretch it — solve four words at once, group sixteen tiles into hidden sets, or crack a hidden equation. Every one has a fresh daily board that is the same for everyone that day, so there is a new reason to come back tomorrow, and a streak to protect once you get going. No app, no account, no paywall — they load instantly and remember your streak right in your browser. Start with the closest cousins below and work outward as you get hooked.',
+      'If you finish a five-letter word puzzle every morning and want more of the same itch, this is the shelf for you. These are free browser games built on the same loop that made the daily word guess a habit: a small, fair puzzle with one right answer, color clues after every guess, and a spoiler-free grid you can share to compare with friends. Some stick close to the original one-word format, while others stretch it — solve four words at once, group sixteen tiles into hidden sets, or crack a hidden equation. Every one has a fresh daily board that is the same for everyone that day, so there is a new reason to come back tomorrow, and a streak to protect once you get going. No app, no account, no paywall — they load instantly and remember your streak right in your browser. Start with the closest cousins below and work outward as you get hooked.',
     games: ['quadle', 'word-guess', 'clusters', 'hangman', 'equate', 'word-search'],
     faq: [
-      { q: 'Are these really free like Wordle?', a: 'Yes. Every game here is free in your browser with no account and no download. Your daily streak and stats save locally.' },
-      { q: 'Which one is closest to Wordle?', a: 'The one-word guessing games are closest. Quadle takes it further — four hidden words solved with a shared set of guesses.' },
+      { q: 'Are these word puzzles really free?', a: 'Yes. Every game here is free in your browser with no account and no download. Your daily streak and stats save locally.' },
+      { q: 'Which one keeps the classic one-word format?', a: 'The one-word guessing games keep it. Quadle takes it further — four hidden words solved with a shared set of guesses.' },
       { q: 'Is there a new puzzle every day?', a: 'Yes. Each of these has a daily board generated from the date, so everyone gets the same puzzle that day, plus a practice mode for unlimited plays.' },
       { q: 'Can I share my result without spoilers?', a: 'Yes. Each daily game makes a colored-square grid that shows how you did without revealing the answer.' },
     ],
@@ -41,15 +41,15 @@ export const COLLECTIONS: Record<string, Collection> = {
 
   'games-like-connections': {
     slug: 'games-like-connections',
-    h1: 'Games Like Connections',
-    title: 'Games Like Connections — Free Daily Grouping Puzzles',
+    h1: 'Daily Grouping Puzzles',
+    title: 'Daily Grouping Puzzles — Free Sort-the-Words Games, No App',
     metaDescription:
-      'Enjoy NYT Connections? Play free games like it — daily grouping and word puzzles where you sort tiles into hidden sets. Clusters and more, in your browser, no account, no app.',
+      'Enjoy sorting sixteen words into four hidden groups? Play free daily grouping and word puzzles where you sort tiles into hidden sets. Clusters and more, in your browser, no account, no app.',
     intro:
-      'Connections turned a simple idea — sort sixteen words into four secret groups — into a daily ritual, and the satisfying part is spotting the trap tiles that look like they belong in two places at once. If that is the puzzle you crave, these free browser games scratch it. The headliner is a daily grouping puzzle with four hidden sets, four mistakes to spend, and a trickiest group that is deliberately misleading. Around it sit word games that reward the same kind of lateral thinking: guessing games, word searches, and grid puzzles where the answer hides in plain sight. All of them are free, run instantly with no download, and keep a streak in your browser so a missed day stings a little — which is the whole point. Everyone plays the same daily board, so you can compare how you did with a spoiler-free share grid. Begin with the grouping puzzle below, then branch into the wider word-puzzle set.',
+      'The daily grouping puzzle turned a simple idea — sort sixteen words into four secret groups — into a morning ritual, and the satisfying part is spotting the trap tiles that look like they belong in two places at once. If that is the puzzle you crave, these free browser games scratch it. The headliner is a daily grouping puzzle with four hidden sets, four mistakes to spend, and a trickiest group that is deliberately misleading. Around it sit word games that reward the same kind of lateral thinking: guessing games, word searches, and grid puzzles where the answer hides in plain sight. All of them are free, run instantly with no download, and keep a streak in your browser so a missed day stings a little — which is the whole point. Everyone plays the same daily board, so you can compare how you did with a spoiler-free share grid. Begin with the grouping puzzle below, then branch into the wider word-puzzle set.',
     games: ['clusters', 'quadle', 'word-guess', 'word-search', 'hangman', 'equate'],
     faq: [
-      { q: 'Which game is most like Connections?', a: 'The grouping puzzle, Clusters — sixteen tiles, four hidden groups of four, four mistakes allowed, with a deliberately tricky purple group.' },
+      { q: 'Which game is the sixteen-tile grouping puzzle?', a: 'The grouping puzzle, Clusters — sixteen tiles, four hidden groups of four, four mistakes allowed, with a deliberately tricky purple group.' },
       { q: 'Do I get a new puzzle daily?', a: 'Yes. The daily games generate the same board for everyone each day from the date, and practice mode gives endless fresh boards.' },
       { q: 'Are they free and account-free?', a: 'Yes. Free in the browser, no sign-up, no download. Streaks and stats save locally.' },
       { q: 'Can I share without spoiling the answer?', a: 'Yes. The share card is a grid of colored squares — it shows your path, not the solution.' },
@@ -167,15 +167,15 @@ export const COLLECTIONS: Record<string, Collection> = {
 
   'games-like-nerdle': {
     slug: 'games-like-nerdle',
-    h1: 'Games Like Nerdle',
-    title: 'Games Like Nerdle — Free Daily Math & Number Puzzles',
+    h1: 'Daily Math Puzzles',
+    title: 'Daily Math Puzzles — Free Equation & Number Games, No App',
     metaDescription:
-      'Enjoy Nerdle? Play free games like it — daily math and number puzzles that reward logic, not luck. Equate, Sudoku, 2048 and more, in your browser, no download, no sign-up.',
+      'Enjoy guessing a hidden equation? Play free daily math and number puzzles that reward logic, not luck. Equate, Sudoku, 2048 and more, in your browser, no download, no sign-up.',
     intro:
-      'Nerdle proved that the daily-puzzle habit works just as well with numbers as with words: a hidden equation, a handful of guesses, and colour clues that turn arithmetic into deduction. If you like puzzles where the answer is a matter of logic rather than luck, this collection is your kind of maths. The centrepiece is a daily equation-guessing game — crack the hidden sum in six tries using standard order of operations — surrounded by other number and logic puzzles that reward the same careful thinking. Fill a Sudoku grid without a contradiction, slide tiles to build ever-bigger numbers, crack a secret code, or push your recall in a number-memory test. Every one is free, runs instantly with no download or account, and the daily puzzle keeps a streak in your browser to bring you back tomorrow. Whether you want a strict logic grind or a quick numbers warm-up, there is a puzzle here that adds up. Start with the daily equation below and branch out from there.',
+      'The daily equation puzzle proved that the guess-a-day habit works just as well with numbers as with words: a hidden equation, a handful of guesses, and colour clues that turn arithmetic into deduction. If you like puzzles where the answer is a matter of logic rather than luck, this collection is your kind of maths. The centrepiece is a daily equation-guessing game — crack the hidden sum in six tries using standard order of operations — surrounded by other number and logic puzzles that reward the same careful thinking. Fill a Sudoku grid without a contradiction, slide tiles to build ever-bigger numbers, crack a secret code, or push your recall in a number-memory test. Every one is free, runs instantly with no download or account, and the daily puzzle keeps a streak in your browser to bring you back tomorrow. Whether you want a strict logic grind or a quick numbers warm-up, there is a puzzle here that adds up. Start with the daily equation below and branch out from there.',
     games: ['equate', 'sudoku', '2048', 'number-memory', 'mastermind', 'minesweeper'],
     faq: [
-      { q: 'Which game is most like Nerdle?', a: 'Equate — a daily puzzle where you guess a hidden eight-character equation in six tries, with green/purple/grey colour clues after each guess.' },
+      { q: 'Which game is the daily equation puzzle?', a: 'Equate — a daily puzzle where you guess a hidden eight-character equation in six tries, with green/purple/grey colour clues after each guess.' },
       { q: 'Do these need maths skills?', a: 'Basic arithmetic and logic, not advanced maths. They reward careful reasoning and pattern-spotting more than calculation speed.' },
       { q: 'Is there a daily puzzle?', a: 'Yes. The equation game has a daily board that is the same for everyone that day, with a streak, plus a practice mode for endless puzzles.' },
       { q: 'Are they free and account-free?', a: 'Yes. Free in your browser, no download and no sign-up. Progress saves locally.' },
@@ -226,7 +226,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     metaDescription:
       'Play free family games online — the classic tabletop games everyone knows: Yacht Dice, Mancala, dominoes, four in a row, checkers and chess. Simple rules, quick rounds, in your browser, no download or sign-up.',
     intro:
-      'These are the games that come out at the kitchen table — the ones with rules simple enough for a kid and enough bite to keep a grown-up hooked. This collection gathers the timeless tabletop classics in one place, no box to dig out and no pieces to lose down the sofa. Roll for a full house in Yahtzee, sow and capture your way around a Mancala board, match the ends in dominoes, drop discs to line up four in a row, jump for a double in checkers, or settle it over a game of chess. They are the kind of games that turn ten spare minutes into a proper round, whether you are passing a phone back and forth on a car trip or playing the computer while you wait. Every one is free, loads instantly in the browser with nothing to install, keeps your record or best score locally, and scales cleanly to a phone, tablet or laptop. Pick a game below and deal everyone in.',
+      'These are the games that come out at the kitchen table — the ones with rules simple enough for a kid and enough bite to keep a grown-up hooked. This collection gathers the timeless tabletop classics in one place, no box to dig out and no pieces to lose down the sofa. Roll for a full house in Yacht Dice, sow and capture your way around a Mancala board, match the ends in dominoes, drop discs to line up four in a row, jump for a double in checkers, or settle it over a game of chess. They are the kind of games that turn ten spare minutes into a proper round, whether you are passing a phone back and forth on a car trip or playing the computer while you wait. Every one is free, loads instantly in the browser with nothing to install, keeps your record or best score locally, and scales cleanly to a phone, tablet or laptop. Pick a game below and deal everyone in.',
     games: ['yahtzee', 'mancala', 'battleship', 'dominoes', 'connect-four', 'checkers', 'chess', 'gomoku', 'jigsaw'],
     faq: [
       { q: 'Which of these is best for younger players?', a: 'Four in a row, dominoes and Mancala have the simplest rules and quick rounds, so they are easy for kids to pick up while still fun for adults.' },

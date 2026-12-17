@@ -3,6 +3,10 @@ import { applyMove, hopGoal, initialState, legalMoves, solveHop, type HopPuzzle,
 import { boxLimit, flowerSpan, gardenArea, solveBox } from './boxbot'
 import { GATE, R3_OPTS, generateHop, gradeBoxGate, passesBoxGate } from './generator'
 import { GARDEN_SET, gardenPuzzleAt } from './garden'
+import { V1_MINS, V1_SEEDS } from './progress'
+
+/** 옛 12판(#289, 판 번호 i) = 그때 gardenPuzzleAt(i)와 같은 판(R3 이전 생성기 옵션, 턴 한도 = 최소 + 2). 관문이 옛 판을 잡는지 보는 대조용. */
+const v1Puzzle = (i: number): HopPuzzle => ({ ...generateHop(V1_SEEDS[i]), turns: V1_MINS[i] + 2, min: V1_MINS[i] })
 
 /** 가지치기 없는 상자 솔버(대조용): solveHop과 같은 너비 우선, 목표만 '정원 ≤ limit'. */
 function bruteBox(p: HopPuzzle, maxTurns: number, limit: number): number | null {
@@ -53,13 +57,13 @@ describe('꽃담 #371 상자 봇', () => {
     expect(boxLimit({ n: 5, flowers: [7] })).toBe(2) // 꽃 1송이면 '≤2칸 상자'
   })
 
-  it('오답 검사: 현 12판(FENCE_SET_SEEDS)을 새 관문에 넣으면 8판 이상 탈락(12-02 main 측정과 일치)', () => {
+  it('오답 검사: 옛 12판(V1_SEEDS, #289)을 새 관문에 넣으면 8판 이상 탈락(12-02 main 측정과 일치) — 관문이 상자 꼼수 판을 실제로 잡는다', () => {
     let failed = 0
     let boxed = 0
     let tinyAtMin = 0
-    for (let i = 0; i < GARDEN_SET.length; i++) {
-      const g = gradeBoxGate(generateHop(GARDEN_SET[i].seed), { botTrials: 100, botSeed: 7 })
-      expect(g.min, `#${i + 1}`).toBe(GARDEN_SET[i].min)
+    for (let i = 0; i < V1_SEEDS.length; i++) {
+      const g = gradeBoxGate(generateHop(V1_SEEDS[i]), { botTrials: 100, botSeed: 7 })
+      expect(g.min, `#${i + 1}`).toBe(V1_MINS[i])
       if (!g.pass) failed++
       if (g.reason === 'box') {
         boxed++
@@ -67,11 +71,30 @@ describe('꽃담 #371 상자 봇', () => {
         expect(g.boxTurns!).toBeGreaterThanOrEqual(g.min!)
       }
       // 회의 측정 정의 그대로: 정원 ≤2칸 상자가 최소 턴 이하로 풀리는 판
-      if (solveBox(gardenPuzzleAt(i), GARDEN_SET[i].min, 2).line) tinyAtMin++
+      if (solveBox(v1Puzzle(i), V1_MINS[i], 2).line) tinyAtMin++
     }
     expect(failed).toBeGreaterThanOrEqual(8)
     expect(boxed).toBeGreaterThanOrEqual(8)
     expect(tinyAtMin).toBe(8)
+  }, 120_000)
+
+  it('#372 오답 검사: 새 12판(GARDEN_SET)은 모두 새 관문 통과 — 상자 봇 한도 안 해 0, ≤2칸 상자가 최소 턴에 푸는 판 0(12-13 회의 라이브 꼼수 8판 → 0)', () => {
+    let failed = 0
+    let boxed = 0
+    let tinyAtMin = 0
+    for (let i = 0; i < GARDEN_SET.length; i++) {
+      const g = gradeBoxGate(generateHop(GARDEN_SET[i].seed, R3_OPTS), { botTrials: 100, botSeed: 7 })
+      expect(g.min, `#${i + 1}`).toBe(GARDEN_SET[i].min)
+      expect({ ...g.puzzle }, `#${i + 1}`).toEqual({ ...gardenPuzzleAt(i) })
+      if (!g.pass) failed++
+      if (g.reason === 'box') boxed++
+      expect(g.boxLine, `#${i + 1} 상자 봇`).toBeNull()
+      expect(solveBox(gardenPuzzleAt(i), gardenPuzzleAt(i).turns).line, `#${i + 1} 상자 봇(한도)`).toBeNull()
+      if (solveBox(gardenPuzzleAt(i), GARDEN_SET[i].min, 2).line) tinyAtMin++
+    }
+    expect(failed).toBe(0)
+    expect(boxed).toBe(0)
+    expect(tinyAtMin).toBe(0)
   }, 120_000)
 
   it('오답 검사: 거꾸로 둔 판(꽃 1송이 모서리, 덤불 멀리)은 상자 봇이 풀어 관문 실패', () => {
@@ -85,7 +108,8 @@ describe('꽃담 #371 상자 봇', () => {
   })
 
   it('가지치기는 해를 잃지 않는다: 가지치기 없는 솔버와 최단 턴이 같다', () => {
-    const boards = [...[0, 2, 4, 9].map((i) => gardenPuzzleAt(i)), ...[5058, 5107, 5202].map((s) => ({ ...generateHop(s, R3_OPTS), turns: 4 }))]
+    // 옛 판 0·2·4·9번(상자 해가 있는 판 — 가지치기가 해를 잃는지 보려면 해가 있어야 한다) + R3 판 3개
+    const boards = [...[0, 2, 4, 9].map((i) => v1Puzzle(i)), ...[5058, 5107, 5202].map((s) => ({ ...generateHop(s, R3_OPTS), turns: 4 }))]
     for (const p of boards) {
       for (const limit of [2, boxLimit(p), boxLimit(p) + 3]) {
         const cap = Math.min(p.turns, 4)

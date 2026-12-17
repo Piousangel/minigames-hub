@@ -572,13 +572,29 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       const intros = "export const GAME_INTROS = {\n  '2048':\n    'x',\n  snake:\n    'y',\n}"
       expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['snake'])
     })
-    it('실제 표본 파일(consistency-sample.md) = #533 R 15쪽 판정(판정 SHA 기준 결과 고정) → L 0이라 R4 계산 NOT(비활성)', () => {
+    it('#703 slugsInDiff: gameIntros 큰따옴표 키("tic-tac-toe":)도 항목 시작 — 바뀐 줄이 앞 항목(snake)에 붙지 않는다', () => {
+      const intros = "export const GAME_INTROS = {\n  snake:\n    'y',\n  \"tic-tac-toe\":\n    \"z\",\n  '2048':\n    'w',\n}"
+      expect([...m.slugsInDiff('@@ -5 +5 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['tic-tac-toe'])
+      expect([...m.slugsInDiff('@@ -7 +7 @@\n', intros, intros, m.EDITORIAL_SOURCES[1][1])]).toEqual(['2048'])
+    })
+    it('#703 실제 gameIntros.ts: 정규식이 잡는 키 = registry slug 전부(큰따옴표 키 포함, 하나도 안 빠짐)', () => {
+      const re = m.EDITORIAL_SOURCES.find(([f]) => f === 'src/lib/games/gameIntros.ts')[1]
+      const keys = new Set()
+      for (const line of readFileSync(path.join(ROOT, 'src/lib/games/gameIntros.ts'), 'utf8').split('\n')) {
+        const hit = line.match(re)
+        if (hit) keys.add(hit[1])
+      }
+      const slugs = m.registrySlugs(readFileSync(path.join(ROOT, 'src/lib/games/registry.ts'), 'utf8'))
+      expect([...slugs].filter((s) => !keys.has(s))).toEqual([])
+      expect(keys.has('tic-tac-toe') && keys.has('aim-trainer')).toBe(true)
+    })
+    it('실제 표본 파일(consistency-sample.md) = #533 R 15 + L 5쪽 판정(판정 SHA 기준 결과 고정) → 모순 7쪽이라 R4 계산 NOT(비활성)', () => {
       const rows = m.parseSample(readFileSync(path.join(ROOT, 'docs/team/quality/consistency-sample.md'), 'utf8'))
-      expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector'])
+      expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector', 'skew', 'aim-trainer', 'carousel', 'strata', 'number-memory'])
       // 판정 뒤 본문 변경(SHA 무효화)은 git 상태에 달려 있어 check:ready가 본다. 여기서는 판정 SHA 시점 결과만 고정한다.
-      // 판정 SHA는 추출 시드 48f6b5c 하나만 유효(그 밖 SHA = 무효) — git 없이 고정 대응표로 본다. 재판정 PR은 이 SHA·단언값을 함께 바꾼다.
-      const e = m.evaluateSample(rows, { changedSince: (sha) => (sha === '48f6b5c' ? new Set() : null), bottom10: new Set() })
-      expect(e).toEqual({ judged: 15, judgedBad: ['lights-out', 'nonogram'], R: 15, L: 0, invalid: [], stale: [], pending: [], lOutside: [] })
+      // 판정 SHA는 12-16 판정 main a6f0cf5 하나만 유효(그 밖 SHA = 무효), bottom10은 그 SHA 빌드의 check:thin 하위 10 — git 없이 고정 대응표로 본다. 재판정 PR은 이 SHA·단언값을 함께 바꾼다.
+      const e = m.evaluateSample(rows, { changedSince: (sha) => (sha === 'a6f0cf5' ? new Set() : null), bottom10: new Set(['skew', 'aim-trainer', 'carousel', 'strata', 'number-memory', 'bearing', 'bankshot', 'loopgrid', 'kakuro', 'pong']) })
+      expect(e).toEqual({ judged: 20, judgedBad: ['reversi', 'stakehouse', 'polytap', 'interlock', 'skew', 'aim-trainer', 'strata'], R: 15, L: 5, invalid: [], stale: [], pending: [], lOutside: [] })
       const f = structuredClone(allGood())
       Object.assign(f.consistency, e, { sample: true })
       expect(computedOf(f, 'R4')).toBe('NOT')

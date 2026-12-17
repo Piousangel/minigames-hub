@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { GameSnake } from './GameSnake'
+import { dailyShareText } from '@/lib/games/snake/daily'
 
 const KEY = 'best:snake'
 const DAILY = 'best:snake:daily'
@@ -119,6 +120,38 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
     runRightToWall()
     expect(JSON.parse(localStorage.getItem(DAILY)!).date).toBe('2026-12-02')
     expect(JSON.parse(localStorage.getItem(STREAK)!).streak).toBe(1)
+  })
+
+  // 오답 검사(#344): 데일리 결과 공유 링크에 유입 태그. 경로가 /snake가 아니거나 ref가 entryTag로 읽히지 않으면 실패.
+  it('#344 결과 공유: 복사 = 글 그대로 + /snake?ref=share-copy, 시스템 공유 = ?ref=share-native', async () => {
+    const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
+    render(<GameSnake storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    runRightToWall()
+    const text = dailyShareText('2026-12-02', JSON.parse(localStorage.getItem(DAILY)!).score, 1)
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('daily-share'))
+    })
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText.mock.calls[0][0]).toBe(`${text}\nhttps://quickminigames.site/snake?ref=share-copy`)
+    const copied = new URL(writeText.mock.calls[0][0].split('\n').at(-1))
+    expect(copied.pathname).toBe('/snake')
+    expect(entryTag(copied.search)).toBe('share-copy')
+
+    const share = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('daily-share'))
+      })
+    } finally {
+      Reflect.deleteProperty(navigator, 'share')
+    }
+    expect(share).toHaveBeenCalledWith({ text, url: 'https://quickminigames.site/snake?ref=share-native' })
+    expect(entryTag(new URL(share.mock.calls[0][0].url).search)).toBe('share-native')
+    expect(writeText).toHaveBeenCalledTimes(1)
   })
 
   it('같은 날 Daily 첫 사과 자리는 두 번 열어도 같다', () => {

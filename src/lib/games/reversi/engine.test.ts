@@ -16,8 +16,10 @@ import {
   type Cell,
   type Color,
   type Coord,
+  type Difficulty,
   type GameState,
 } from './engine'
+import { mulberry32 } from '@/lib/measure/rng'
 
 // Build an 8x8 board from 8 rows of 8 chars:
 //   '.' empty   'D' dark disc   'L' light disc
@@ -235,4 +237,68 @@ describe('AI', () => {
     expect(aiMove(st(rows, 'L'), 'hard', () => 0)).toBeNull()
     expect(aiMove(st(rows, 'L'), 'easy', () => 0)).toBeNull()
   })
+})
+
+// #696 Medium — Easy·Hard 수 선택은 main(7a1ef3c)과 한 수도 다르지 않아야 한다(시드 고정 전체 기보 + 끝 디스크 수).
+function trace(dark: Difficulty, light: Difficulty, seed: number): string {
+  const rng = mulberry32(seed)
+  let s = newGame()
+  let t = ''
+  while (!isGameOver(s.board)) {
+    const m = aiMove(s, s.turn === 'D' ? dark : light, rng)
+    t += m ? `${m[0]}${m[1]}` : 'p'
+    s = m ? applyMove(s, m) : pass(s)
+  }
+  const c = counts(s.board)
+  return `${t}|${c.D}-${c.L}`
+}
+
+/** a(색 번갈아) 대 b, n판: a의 승·무 */
+function versus(a: Difficulty, b: Difficulty, n: number, seed: number) {
+  let w = 0
+  let d = 0
+  for (let i = 0; i < n; i++) {
+    const aDark = i % 2 === 0
+    const rng = mulberry32(seed + i)
+    let s = newGame()
+    while (!isGameOver(s.board)) {
+      const m = aiMove(s, (s.turn === 'D') === aDark ? a : b, rng)
+      s = m ? applyMove(s, m) : pass(s)
+    }
+    const c = counts(s.board)
+    const mine = aDark ? c.D : c.L
+    const theirs = aDark ? c.L : c.D
+    if (mine > theirs) w++
+    else if (mine === theirs) d++
+  }
+  return { w, d }
+}
+
+describe('AI levels (#696)', () => {
+  it.each([
+    ['hard', 'easy', 1, '453525556526546627755336773252150514246342170731726474132051500676462273036170233716575647110004026762122171p41400130p60p10|45-19'],
+    ['easy', 'hard', 2, '455332256356242335545552415162505765747566711377152236027605212003420137610406701000271731076064407273462614473016121167|23-41'],
+    ['easy', 'easy', 3, '453524133253362212371402543152652651304061465504751750642566111574000542677057734762034127772321561671762010076306720160|23-41'],
+    ['hard', 'hard', 4, '543525152652222742326253362305211224140263555673455772712004640603510746313050100113406041747576651647376611006770p77p61p17|57-7'],
+  ] as const)('%s vs %s seed %i: 기보가 main과 같다', (dark, light, seed, expected) => {
+    expect(trace(dark, light, seed)).toBe(expected)
+  })
+
+  it('medium returns a legal move and grabs a visible corner', () => {
+    const rows = [...EMPTY]
+    rows[0] = '.LD.....'
+    rows[1] = '..LD....'
+    const s = st(rows, 'D')
+    expect(aiMove(s, 'medium', () => 0)).toEqual([0, 0])
+    const legalKeys = new Set(legalMovesFor(newGame().board, 'D').map(key))
+    expect(legalKeys.has(key(aiMove(newGame(), 'medium', () => 0.5) as Coord))).toBe(true)
+    expect(aiMove(st(['.....LDD', ...EMPTY.slice(1)], 'L'), 'medium', () => 0)).toBeNull()
+  })
+
+  it('medium sits between: beats Easy > 60% and Hard < 40% (200 games each, colours alternated)', () => {
+    const vsEasy = versus('medium', 'easy', 200, 7)
+    const vsHard = versus('medium', 'hard', 200, 7)
+    expect(vsEasy.w / 200).toBeGreaterThan(0.6)
+    expect(vsHard.w / 200).toBeLessThan(0.4)
+  }, 120_000)
 })

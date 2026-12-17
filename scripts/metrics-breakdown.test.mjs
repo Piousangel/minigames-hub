@@ -673,29 +673,51 @@ describe('#654 감시 퍼널 노을 새총 시제품 — start pageview (D-1212-
   })
 })
 
-// #655(D-1212-03): #421 시제품의 공개판 Sunflower Drop — 계측과 공개를 같은 배포로. publicAt은 공개 머지 뒤 deploy 성공 시각(지금 null).
-// 오답 검사: 공개 전(publicAt null)에 들어온 sunflower_start가 퍼널에 세어지면 실패 — 사람 테스트·내부 확인이 공개 지표를 부풀린다.
+// #655(D-1212-03): #421 시제품의 공개판 Sunflower Drop — 계측과 공개를 같은 배포로. publicAt = 공개 머지 e7666e8의 deploy 성공 분 칸
+// (Actions run 49192989206, `pnpm run deploy` 스텝 성공 2026-12-14T01:43:19Z → 01:43:00Z, 다른 항목과 같은 분 내림).
+// 오답 검사: 공개 전에 들어온 sunflower_start가 퍼널에 세어지면 실패 — 사람 테스트·내부 확인이 공개 지표를 부풀린다.
+// 반대로 publicAt이 비어 공개 뒤 행까지 퍼널 밖으로 빠져도 실패 — D+7 판정이 '측정 없음'으로 남는다.
 describe('#655 감시 퍼널 Sunflower Drop — sunflower_start → win·lose, 재시도 열 (D-1212-03)', () => {
   const W = WATCH_SLUGS.find((w) => w.slug === DROP_SLUG)
-  it('항목: slug·start가 게임 코드 상수와 같고, 열 = 시작·끝(win·lose)·재시도, end는 기본 END_EVENTS, publicAt은 공개 전 null', () => {
+  it('항목: slug·start가 게임 코드 상수와 같고, 열 = 시작·끝(win·lose)·재시도, end는 기본 END_EVENTS, publicAt = 공개 deploy 분 칸', () => {
     expect(W).toBeDefined()
     expect(W.start).toBe(DROP_START)
     expect(W.cols).toEqual([DROP_START, 'win', 'lose', DROP_RETRY])
     expect(W.end).toBeUndefined()
-    expect(W.publicAt).toBeNull()
+    expect(W.publicAt).toBe('2026-12-14T01:43:00Z')
     expect(W.measureFrom).toBe('#655 공개 배포')
     for (const e of W.cols) expect(e.length).toBeLessThanOrEqual(20) // AE blob 20자
   })
 
+  const S2 = (minute, event, vid) => ({ minute, slug: DROP_SLUG, event, vid, n: 1 })
+  const asOf = Date.parse('2026-12-16T12:00:00Z')
+
   it('publicAt 미기입이면 블록은 측정 없음 1줄이고, 들어온 행은 전부 퍼널 밖(vid 원값 출력 0)', () => {
-    const S2 = (minute, event, vid) => ({ minute, slug: DROP_SLUG, event, vid, n: 1 })
     const rows = [S2('2026-12-14 03:00:00', DROP_START, 'v-pt'), S2('2026-12-14 03:01:00', 'win', 'v-pt'), S2('2026-12-14 03:02:00', DROP_RETRY, 'v-pt')]
-    const asOf = Date.parse('2026-12-16T12:00:00Z')
-    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === DROP_SLUG)
+    const watch = WATCH_SLUGS.map((w) => (w.slug === DROP_SLUG ? { ...w, publicAt: null } : w))
+    const f = funnelBySlug(rows, { asOf, watch }).find((x) => x.slug === DROP_SLUG)
     expect(f.beforePublic).toEqual({ vids: 1, events: 3 })
-    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    const md = formatFunnel(funnelBySlug(rows, { asOf, watch }), { asOf })
     expect(md).toContain('**sunflower-drop** — 측정 없음(계측 미배포 — publicAt 미기입, #655 공개 배포 전)')
     expect(md).not.toMatch(/v-pt/)
+  })
+
+  it('저장소 publicAt 경계: deploy 분 칸(01:43)부터 공개 뒤, 01:42 내부 확인 행은 퍼널 밖 — 블록은 측정 시작 줄과 표', () => {
+    const rows = [
+      S2('2026-12-14 01:42:00', DROP_START, 'v-qa'), // 머지 직후·deploy 전 내부 확인
+      S2('2026-12-14 01:43:00', DROP_START, 'v-edge'),
+      S2('2026-12-14 03:00:00', DROP_START, 'v-pt'),
+      S2('2026-12-14 03:01:00', 'win', 'v-pt'),
+      S2('2026-12-14 03:02:00', DROP_RETRY, 'v-pt'),
+    ]
+    const f = funnelBySlug(rows, { asOf }).find((x) => x.slug === DROP_SLUG)
+    expect(f.pending).toBeFalsy()
+    expect(f.beforePublic).toEqual({ vids: 1, events: 1 })
+    expect(f.days.find((x) => x.day === '2026-12-14').counts).toMatchObject({ [DROP_START]: 2, win: 1, [DROP_RETRY]: 1 })
+    const md = formatFunnel(funnelBySlug(rows, { asOf }), { asOf })
+    expect(md).not.toContain('**sunflower-drop** — 측정 없음')
+    expect(md).toContain('측정 시작 2026-12-14 01:43 UTC(#655 공개 배포)')
+    expect(md).not.toMatch(/v-qa|v-edge|v-pt/)
   })
 
   it('이벤트 이름 근거: 공개 컴포넌트가 events.ts의 shotEvents·resetEvents를 DROP_SLUG로 보낸다', () => {

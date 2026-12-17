@@ -26,6 +26,7 @@ import { todayUTC } from '@/lib/dailyDate'
 import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
 import { sendHit } from '@/lib/hit'
 import { siteConfig } from '@/lib/siteConfig'
+import { tagShareUrl } from '@/lib/share'
 import { FlowerIcon } from '@/components/site-chrome/GardenIcons'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
@@ -326,7 +327,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
   }
 
-  /** 결과 공유: 번호·점수·꽃·연속 글만(사과 자리 없음). 주소는 기존 /snake 그대로. */
+  /** 결과 공유: 번호·점수·꽃·연속 글만(사과 자리 없음). 주소는 기존 /snake 그대로 + 유입 태그 ?ref=share-<채널>(#344). */
   const shareDaily = useCallback(async () => {
     if (!state) return
     const text = dailyShareText(dailyDateRef.current, state.score, streak)
@@ -334,10 +335,10 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     let msg = 'Copied!'
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ text, url })
+        await navigator.share({ text, url: tagShareUrl(url, 'native') })
         msg = 'Shared!'
       } else {
-        await navigator.clipboard.writeText(`${text}\n${url}`)
+        await navigator.clipboard.writeText(`${text}\n${tagShareUrl(url, 'copy')}`)
       }
       sendHit('snake', 'share_copy')
     } catch {

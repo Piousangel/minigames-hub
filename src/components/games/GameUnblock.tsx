@@ -36,6 +36,7 @@ import {
 } from '@/lib/games/unblock/daily'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
+import { tagShareUrl } from '@/lib/share'
 import { currentStreak, formatCountdown, loadStreak, msUntilNextUTCDay, saveStreak } from '@/lib/dailyStreak'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
@@ -571,7 +572,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     [applySlide, nextLevel, openDaily, resetLevel, sel, undo],
   )
 
-  /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 기존 /unblock 그대로. */
+  /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 기존 /unblock 그대로 + 유입 태그 ?ref=share-<채널>(#344). */
   const shareDaily = useCallback(async () => {
     const cur = stateRef.current
     if (!cur || modeRef.current !== 'daily') return
@@ -582,10 +583,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     let msg = 'Copied!'
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ text, url })
+        await navigator.share({ text, url: tagShareUrl(url, 'native') })
         msg = 'Shared!'
       } else {
-        await navigator.clipboard.writeText(`${text}\n${url}`)
+        await navigator.clipboard.writeText(`${text}\n${tagShareUrl(url, 'copy')}`)
       }
     } catch {
       msg = 'Could not share'

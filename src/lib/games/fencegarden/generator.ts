@@ -185,8 +185,13 @@ export function difficultyOrder(a: SetRow, b: SetRow): number {
   return a.min - b.min || b.greedy - a.greedy || b.sets - a.sets || a.seed - b.seed
 }
 
-/** 선정 세트(시드 목록, 쉬움 → 어려움). scripts/fence-g3-bots.mts 출력과 같아야 한다 — 테스트가 지킨다. */
-export const FENCE_SET_SEEDS: number[] = [141, 88, 55, 66, 122, 145, 152, 91, 164, 155, 52, 144]
+/**
+ * 선정 세트(시드 목록, 쉬움 → 어려움, 판 = generateHop(seed, R3_OPTS)) — #372·#668(12-13 회의).
+ * scripts/fence-r3-gate.mts r3 5000~6999(봇 1,000회·시드 7) 중 #371 관문 통과 47판 → '한도 안 판을 잃는 첫 수' ≤10%(D-1203-17 ②) 40판 → pickSet.
+ * 그 출력의 6번 6418(두 수 앞 탐욕 봇 77%)만 관문 v2(D-1202-25)를 통과하는 3턴 판 5525로 바꿨다. 옛 세트(#289)는 progress.ts V1_SEEDS.
+ * 12판 모두 상자 봇(boxbot) 한도 안 해 0 — boxbot.test·gardenSet.test가 지킨다.
+ */
+export const FENCE_SET_SEEDS: number[] = [6211, 6391, 5107, 5962, 5714, 5525, 6428, 6029, 5222, 5532, 5548, 6126]
 
 /** 한 수 앞 봇이 이만큼 이상 풀면 '계획 없이도 풀린다' → 아하가 없어 세트에서 뺀다. */
 export const MAX_GREEDY = 0.25
