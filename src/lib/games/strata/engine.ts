@@ -69,10 +69,6 @@ export interface StrataState {
   submitsLeft: number
   submitsUsed: number
   score: number
-  /** Points owed for wrong submissions so far (WRONG_SUBMIT_PENALTY each). Comes off the
-   * final score when the game ends, never taking it below 0 (#708 — taking it off the
-   * in-play score did nothing, because that score is 0 until the game ends). */
-  penalty: number
   result: StrataResult
   activeLayer: { axis: Axis; index: number }
   lastEvent: StrataEvent
@@ -264,7 +260,6 @@ export function createGame(cfg: StrataConfig, seed: number): StrataState {
     submitsLeft: cfg.maxSubmits,
     submitsUsed: 0,
     score: 0,
-    penalty: 0,
     result: 'playing',
     activeLayer: { axis: 'z', index: 0 },
     lastEvent: 'none',
@@ -347,7 +342,7 @@ export function reduce(state: StrataState, action: StrataAction): StrataState {
           ...state,
           submitsUsed,
           submitsLeft,
-          score: Math.max(0, state.score + WIN_BASE + efficiencyBonus - state.penalty),
+          score: state.score + WIN_BASE + efficiencyBonus,
           result: 'won',
           lastSubmit,
           lastEvent: 'win',
@@ -359,7 +354,7 @@ export function reduce(state: StrataState, action: StrataAction): StrataState {
           ...state,
           submitsUsed,
           submitsLeft,
-          penalty: state.penalty + WRONG_SUBMIT_PENALTY,
+          score: Math.max(0, state.score - WRONG_SUBMIT_PENALTY),
           lastSubmit,
           lastEvent: 'submit-wrong',
         }
@@ -369,7 +364,7 @@ export function reduce(state: StrataState, action: StrataAction): StrataState {
         ...state,
         submitsUsed,
         submitsLeft,
-        score: Math.max(0, state.score + Math.round(LOSS_PARTIAL_MAX * acc.iou) - state.penalty),
+        score: state.score + Math.round(LOSS_PARTIAL_MAX * acc.iou),
         result: 'lost',
         lastSubmit,
         lastEvent: 'lose',
@@ -382,7 +377,7 @@ export function reduce(state: StrataState, action: StrataAction): StrataState {
       const lastSubmit: SubmitResult = { correct: false, ...acc }
       return {
         ...state,
-        score: Math.max(0, state.score + Math.round(LOSS_PARTIAL_MAX * acc.iou) - state.penalty),
+        score: state.score + Math.round(LOSS_PARTIAL_MAX * acc.iou),
         result: 'lost',
         lastSubmit,
         lastEvent: 'lose',

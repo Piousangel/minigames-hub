@@ -2921,7 +2921,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How do you play Strata?', a: 'Query slices along the X, Y, or Z axis to reveal flat cross-sections of the hidden 3D shape, then paint your guess onto the voxel grid layer by layer and submit it.' },
-      { q: 'What happens if I run out of slices?', a: 'You can still submit your best guess or give up — either way you score partial credit based on how close your guess is to the actual hidden shape, minus 150 for each earlier wrong submission (never below zero).' },
+      { q: 'What happens if I run out of slices?', a: 'You can still submit your best guess or give up — either way you score partial credit based on how close your guess is to the actual hidden shape.' },
       { q: 'Can I play a fresh puzzle every day?', a: 'Yes — Daily mode gives everyone the same seeded shape each day, with a streak counter that grows when you solve the daily on consecutive days; giving up or running out of submissions does not add to it. Practice mode gives you a fresh random shape at any difficulty.' },
     ],
   },
