@@ -123,9 +123,10 @@ export function formatBoardScore(slug: string, score: number): string {
   return scale === 1 ? score.toLocaleString() : (score / scale).toFixed(1)
 }
 
-// 게임이 best:<slug>에 쓰는 원값(소수 가능)을 리더보드 정수 점수로 — 배율을 곱해 내림. 없거나 0 이하면 0.
-// 제출(OverlayScoreSubmit·Leaderboard)과 게임 화면 표시가 모두 이 한 곳을 거친다
-// (#708: 에임 트레이너 결과 화면은 반올림 8.9, 제출 덮개는 내림 8.8로 같은 판이 다르게 보였다).
+// 게임이 쓰는 원값(소수 가능)을 리더보드 정수 점수로 — 배율을 곱해 내림. 없거나 0 이하면 0.
+// 제출 쪽(OverlayScoreSubmit.readBestScore·Leaderboard)과 같은 계산이다. 게임 화면 표시는 이 함수를 거친다
+// (#708: 에임 트레이너 결과 화면은 반올림 8.9, 제출 덮개는 내림 8.8로 같은 판이 다르게 보였다.
+//  GameAimTrainer.test가 화면 글자 = formatBoardScore(readBestScore())를 지킨다).
 export function toBoardScore(slug: string, raw: number): number {
   const scale = SCORE_SCALE[slug] ?? 1
   return Number.isFinite(raw) && raw > 0 ? Math.floor(raw * scale) : 0

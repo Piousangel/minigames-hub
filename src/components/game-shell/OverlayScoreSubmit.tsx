@@ -7,18 +7,20 @@ import { parseRankInfo, rankLine, type RankInfo } from '@/lib/leaderboardOrder'
 import {
   LEADERBOARD_GAMES,
   MAX_NAME_LEN,
+  SCORE_SCALE,
   formatBoardScore,
   loadPlayerName,
   loadSubmittedScore,
   saveSubmittedScore,
   savePlayerName,
-  toBoardScore,
 } from '@/lib/leaderboard'
 
 /** best:<slug>(게임이 쓰는 숫자)를 리더보드 정수 점수로. 없거나 0이면 0. */
 export function readBestScore(slug: string): number {
   try {
-    return toBoardScore(slug, Number(localStorage.getItem(`best:${slug}`)))
+    const raw = Number(localStorage.getItem(`best:${slug}`))
+    const scale = SCORE_SCALE[slug] ?? 1
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw * scale) : 0
   } catch {
     return 0
   }

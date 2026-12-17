@@ -46,6 +46,8 @@ const AIM_STYLE = `
 }`
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+// Leaderboard slug (SCORE_SCALE 10): t/s is shown the way the board records it (#708).
+const BOARD_SLUG = 'aim-trainer'
 
 export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성
@@ -189,9 +191,9 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
   const hits = state?.hits ?? 0
   const accuracy = state ? accuracyOf(state) : 0
-  // t/s is shown the way the leaderboard records it (0.1 floor), so the result line, Best and
-  // the score-submit button agree. The raw value stays in best:<slug> (#708).
-  const showTps = (tps: number) => formatBestForBoard(storageKey.replace(/^best:/, ''), tps)
+  // 0.1 floor, like the score-submit button, so the result line and Best agree with it. The raw
+  // value is still what gets saved (#708).
+  const showTps = (tps: number) => formatBestForBoard(BOARD_SLUG, tps)
   const seconds = round1(elapsed / 1000)
 
   const hint =
