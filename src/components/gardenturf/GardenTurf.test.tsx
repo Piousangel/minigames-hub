@@ -106,7 +106,8 @@ describe('Garden Turf 결과 이벤트 배선(#343, D-1203-06) — sendHit 직�
     const { rerender } = render(ui)
     fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
     playDuo(scriptedGame(0))
-    expect(screen.getByTestId('gt-result').textContent).toBe('Mallang wins!')
+    // 카드 770: 결과 머리는 판의 승패 연출 뒤에 뜬다(지연·취소는 GardenTurf.feel.test). 결과 이벤트는 끝난 수에서 바로.
+    expect((await screen.findByTestId('gt-result', undefined, { timeout: 4000 })).textContent).toBe('Mallang wins!')
     rerender(ui)
     expect(events()).toEqual(['garden-turf:turf_start', 'garden-turf:finish', 'garden-turf:turf_2p_first_win'])
     sendHit.mockClear()
