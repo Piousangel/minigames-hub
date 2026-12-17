@@ -11,6 +11,7 @@ import {
   keyStates as keyStatesOf,
   mulberry32,
   newGame,
+  restoreGame,
   score as scoreOf,
   scoreRow,
   submitGuess,
@@ -98,6 +99,77 @@ function saveDailyDone(date: string): void {
   }
 }
 
+/**
+ * Today's first daily attempt, persisted so a reload, Replay Daily or a Practice round-trip
+ * resumes it instead of dealing the same board empty (카드 755) — same shape as Word Guess's
+ * DailyRecord (best:word-guess:daily). Without it, narrowing the answer down with wrong rows
+ * and then taking a blank board let the first row score 1500 as the day's first finish.
+ * `recorded` marks that the finish was counted (persistOutcome): a daily that ended mid-reveal
+ * (reload before the flip ends) is counted on the next restore instead of being lost or counted
+ * twice. Device-only like DAILY_DONE_KEY (mergeRules NOT_SYNCED_KEYS) — named outside the `<slug>:daily`
+ * sync pattern on purpose, so it can never be uploaded.
+ */
+const DAILY_KEY = 'equate:daily-progress'
+
+interface DailyRecord {
+  date: string
+  answer: string
+  guesses: string[]
+  recorded: boolean
+}
+
+function rawDaily(): string | null {
+  try {
+    return localStorage.getItem(DAILY_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** A saved attempt of any day, or null when absent or unreadable. */
+function parseDaily(raw: string | null): DailyRecord | null {
+  try {
+    if (!raw) return null
+    const p = JSON.parse(raw) as Partial<DailyRecord>
+    if (typeof p.date !== 'string' || typeof p.answer !== 'string' || !Array.isArray(p.guesses)) return null
+    return { date: p.date, answer: p.answer, guesses: p.guesses as string[], recorded: p.recorded === true }
+  } catch {
+    return null
+  }
+}
+
+/** The saved attempt for this exact board, or null when absent, unreadable, or for another day/board. */
+function readDaily(date: string, answer: string): DailyRecord | null {
+  const rec = parseDaily(rawDaily())
+  return rec && rec.date === date && rec.answer === answer ? rec : null
+}
+
+/** Saves the attempt; returns the stored string, or null when storage refused it. */
+function writeDaily(rec: DailyRecord): string | null {
+  const value = JSON.stringify(rec)
+  try {
+    localStorage.setItem(DAILY_KEY, value)
+    return value
+  } catch {
+    return null /* storage may be unavailable — the daily simply won't resume */
+  }
+}
+
+/**
+ * 카드 755 리뷰 B: tabs on one device share the saved attempt. Did another tab move the daily on — the same
+ * board with other rows (more guesses, or finished), or a later day up to today? Then this tab's board is stale.
+ * An older day's, unreplayable or garbled value is not another tab's live board and may be overwritten.
+ */
+function movedOnElsewhere(raw: string | null, board: GameState, boardDate: string, today: string): boolean {
+  const saved = parseDaily(raw)
+  if (!saved) return false
+  if (saved.date === boardDate && saved.answer === board.answer) {
+    const theirs = restoreGame({ answer: board.answer, guesses: [], status: 'playing' }, saved.guesses)
+    return theirs !== null && (theirs.guesses.length !== board.guesses.length || theirs.guesses.some((x, i) => x !== board.guesses[i]))
+  }
+  return /^\d{4}-\d{2}-\d{2}$/.test(saved.date) && saved.date > boardDate && saved.date <= today
+}
+
 function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
 }
@@ -139,6 +211,13 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
   const revealingRef = useRef(false)
   const prevOverRef = useRef(false)
   const timers = useRef<number[]>([])
+  // 카드 755: records a board that ended on the row still being revealed. Run (silently) if the board
+  // is replaced mid-reveal, so leaving via Practice / Replay Daily can't skip the finish (Word Guess).
+  const pendingFinishRef = useRef<(() => void) | null>(null)
+  // Mirrors dailyReplay for handleSubmit: a replay of a finished daily doesn't touch the saved first attempt.
+  const dailyReplayRef = useRef(false)
+  // The saved-attempt value this tab last read or wrote — a different value at submit means another tab wrote it.
+  const seenDailyRef = useRef<string | null>(null)
 
   const bestKey = storageKey
   const streakKey = `${storageKey}:streak`
@@ -157,37 +236,12 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
     timers.current = []
   }, [])
 
-  const startBoard = useCallback(
-    (nextMode: Mode) => {
-      clearTimers()
-      modeRef.current = nextMode
-      prevOverRef.current = false
-      revealingRef.current = false
-      setRevealing(false)
-      setRevealRow(-1)
-      setShakeKey(0)
-      setErrorMsg('')
-      commitGuess('')
-      const seed = nextMode === 'daily' ? dailySeed(todayUTC()) : freshSeed()
-      commitState(newGame(mulberry32(seed)))
-      // 카드 751: 이 Daily 판의 날짜. 위 시드 줄(판 생성)은 그대로 두고 같은 todayUTC()를 한 번 더 읽는다.
-      const today = todayUTC()
-      if (nextMode === 'daily') boardDateRef.current = today
-      setDailyReplay(nextMode === 'daily' && isDailyDone(today, streakKey, today))
-    },
-    [clearTimers, commitGuess, commitState, streakKey],
-  )
+  const markReplay = useCallback((v: boolean) => {
+    dailyReplayRef.current = v
+    setDailyReplay(v)
+  }, [])
 
-  // Bootstrap (client only).
-  useEffect(() => {
-    const storedBest = Number(localStorage.getItem(bestKey))
-    setBest(Number.isFinite(storedBest) && storedBest > 0 ? Math.floor(storedBest) : 0)
-    setStreak(currentStreak(loadStreak(streakKey)))
-    startBoard('daily')
-    return () => clearTimers()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey])
-
+  // 카드 755: startBoard가 이어 받은 판의 끝냄을 기록하므로 startBoard보다 먼저 둔다(본문은 그대로).
   const persistOutcome = useCallback(
     (next: GameState) => {
       const today = todayUTC()
@@ -197,7 +251,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
           // 카드 751: this daily board was already finished (a loss reveals the answer) — no best
           // (so nothing new to submit to the weekly board), no streak, no Win% entry.
           if (loadDailyDone(today) === null) saveDailyDone(boardDate) // decided by the fallback → the key takes over
-          setDailyReplay(true)
+          markReplay(true)
           return
         }
         saveDailyDone(boardDate)
@@ -226,8 +280,55 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
         bucket: next.status === 'won' ? guessesUsed(next) : 'X',
       })
     },
-    [bestKey, streakKey],
+    [bestKey, markReplay, streakKey],
   )
+
+  const startBoard = useCallback(
+    (nextMode: Mode) => {
+      const pending = pendingFinishRef.current
+      pendingFinishRef.current = null
+      clearTimers()
+      pending?.() // 카드 755: a finish still revealing is recorded on the board it belongs to (before modeRef changes)
+      modeRef.current = nextMode
+      prevOverRef.current = false
+      revealingRef.current = false
+      setRevealing(false)
+      setRevealRow(-1)
+      setShakeKey(0)
+      setErrorMsg('')
+      commitGuess('')
+      const seed = nextMode === 'daily' ? dailySeed(todayUTC()) : freshSeed()
+      const fresh = newGame(mulberry32(seed))
+      // 카드 751: 이 Daily 판의 날짜. 위 시드 줄(판 생성)은 그대로 두고 같은 todayUTC()를 한 번 더 읽는다.
+      const today = todayUTC()
+      if (nextMode === 'daily') boardDateRef.current = today
+      const done = nextMode === 'daily' && isDailyDone(today, streakKey, today)
+      // 카드 755: today's unfinished first attempt resumes (Replay Daily, reload, mode switch) — one attempt
+      // per day like Word Guess. A daily already finished stays a fresh practice replay (카드 751).
+      const rec = nextMode === 'daily' && !done ? readDaily(today, fresh.answer) : null
+      const restored = rec ? restoreGame(fresh, rec.guesses) : null
+      commitState(restored ?? fresh)
+      markReplay(done)
+      if (rec && restored && restored.status !== 'playing' && !rec.recorded) {
+        // Ended mid-reveal and left before it was counted: count it now, once (its first finish).
+        persistOutcome(restored)
+        writeDaily({ ...rec, recorded: true })
+      }
+      if (nextMode === 'daily') seenDailyRef.current = rawDaily()
+    },
+    [clearTimers, commitGuess, commitState, markReplay, persistOutcome, streakKey],
+  )
+
+  // Bootstrap (client only).
+  useEffect(() => {
+    // Best/streak first: restoring a daily that finished mid-reveal records it on top of these.
+    const storedBest = Number(localStorage.getItem(bestKey))
+    setBest(Number.isFinite(storedBest) && storedBest > 0 ? Math.floor(storedBest) : 0)
+    setStreak(currentStreak(loadStreak(streakKey)))
+    startBoard('daily')
+    return () => clearTimers()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey])
 
   const flagError = useCallback((msg: string) => {
     play('error')
@@ -249,19 +350,43 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
       return
     }
 
+    // 카드 755: today's first attempt is saved row by row (not a replay of a finished daily, not Practice).
+    const firstAttempt = modeRef.current === 'daily' && !dailyReplayRef.current
+    if (firstAttempt) {
+      // 리뷰 B: another tab moved this daily on since this tab last looked — take its board (or the finished
+      // daily's replay) instead of writing over it from a stale board, and drop this entry.
+      const raw = rawDaily()
+      if (raw !== seenDailyRef.current && movedOnElsewhere(raw, s, boardDateRef.current, todayUTC())) {
+        startBoard('daily')
+        flagError("Today's daily was updated in another tab")
+        return
+      }
+    }
+
     const next = submitGuess(s, g)
     const row = next.guesses.length - 1
+    const saveDaily = (recorded: boolean) => {
+      const written = writeDaily({ date: boardDateRef.current, answer: next.answer, guesses: next.guesses, recorded })
+      if (written !== null) seenDailyRef.current = written
+    }
+    // Persist before the reveal so a reload mid-flip still resumes (and later records) this row.
+    if (firstAttempt) saveDaily(false)
     commitState(next)
     commitGuess('')
     setRevealRow(row)
     setErrorMsg('')
 
+    const recordBoardEnd = () => {
+      persistOutcome(next)
+      if (firstAttempt) saveDaily(true)
+    }
     const finishEnd = () => {
+      pendingFinishRef.current = null
       const over = next.status !== 'playing'
       if (over && !prevOverRef.current) {
         if (next.status === 'won') play('win')
         else play('lose')
-        persistOutcome(next)
+        recordBoardEnd()
       }
       prevOverRef.current = over
     }
@@ -271,6 +396,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
       finishEnd()
       return
     }
+    if (next.status !== 'playing') pendingFinishRef.current = recordBoardEnd
 
     revealingRef.current = true
     setRevealing(true)
@@ -285,7 +411,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
         finishEnd()
       }, total),
     )
-  }, [commitGuess, commitState, flagError, play, persistOutcome, reducedRef])
+  }, [commitGuess, commitState, flagError, play, persistOutcome, reducedRef, startBoard])
 
   const typeSymbol = useCallback(
     (sym: string) => {

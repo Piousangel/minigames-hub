@@ -13,6 +13,7 @@ import {
   mulberry32,
   newGame,
   resetGame,
+  restoreGame,
   score,
   scoreRow,
   submitGuess,
@@ -361,5 +362,38 @@ describe('score', () => {
     expect(scoreFast).toBeGreaterThan(scoreSlow)
     expect(scoreFast).toBe(1000 + (MAX_GUESSES - 1) * 100)
     expect(scoreSlow).toBe(1000 + (MAX_GUESSES - 3) * 100)
+  })
+})
+
+// -- restoreGame (카드 755: 그날 Daily에 낸 식을 다시 적용해 이어 하기 — Word Guess restoreGame과 같은 모양) --
+
+describe('restoreGame', () => {
+  const answer = '2*8+9=25'
+  const base = (): GameState => ({ answer, guesses: [], status: 'playing' })
+
+  it('replays saved guesses into the same state submitGuess would produce', () => {
+    let live = base()
+    for (const g of ['13+27=40', '48+24=72']) live = submitGuess(live, g)
+    expect(restoreGame(base(), ['13+27=40', '48+24=72'])).toEqual(live)
+    expect(restoreGame(base(), ['13+27=40', answer])!.status).toBe('won')
+    const five = ['13+27=40', '48+24=72', '85-27=58', '36+45=81', '120/8=15']
+    expect(restoreGame(base(), [...five, '4*25=100'])!.status).toBe('lost')
+  })
+
+  it('an empty list restores the fresh board', () => {
+    expect(restoreGame(base(), [])).toEqual(base())
+  })
+
+  it('rejects corrupt saves (invalid equation, too many guesses, guesses after the end, non-strings)', () => {
+    expect(restoreGame(base(), ['12345678'])).toBeNull()
+    expect(restoreGame(base(), [answer, '13+27=40'])).toBeNull() // guess after a win
+    expect(restoreGame(base(), Array.from({ length: MAX_GUESSES + 1 }, () => '13+27=40'))).toBeNull()
+    expect(restoreGame(base(), [42 as unknown as string])).toBeNull()
+  })
+
+  it('consumes no rng and leaves the fresh board untouched', () => {
+    const fresh = base()
+    restoreGame(fresh, ['13+27=40'])
+    expect(fresh).toEqual(base())
   })
 })
