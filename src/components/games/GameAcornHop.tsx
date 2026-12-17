@@ -1,10 +1,12 @@
 'use client'
 
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   AMMO_MAX,
   ISLAND_W,
+  R,
+  STAR_PTS,
   VIEW_H,
   W,
   cameraTop,
@@ -30,6 +32,22 @@ import { DailyResultSheet } from '@/components/daily/DailyResultSheet'
 import { recordDoneInBrowser, type DailyResult } from '@/lib/daily/result'
 import { hasLeaderboard } from '@/lib/leaderboard'
 import { roundFont } from '@/app/roundFont'
+import {
+  HIT_STOP_MS,
+  boardWidthCss,
+  dangerLevel,
+  drawDanger,
+  drawFailBack,
+  drawFailFront,
+  drawFailTori,
+  drawPops,
+  failScene,
+  failShake,
+  scheduleResult,
+  starPitch,
+  type FailScene,
+  type Pop,
+} from './acornFeel'
 
 type Mode = 'daily' | 'practice'
 type Sprite = 'bg-sky' | 'cloud-a' | 'cloud-b' | 'star' | 'acorn' | 'bramble' | 'storm' | 'island' | 'tori-idle' | 'tori-aim' | 'tori-fire' | 'tori-happy' | 'tori-dizzy'
@@ -59,6 +77,13 @@ function saveBest(key: string, v: number) {
 }
 const seedForDay = (iso: string) => dailySeedFor(Number(iso.replace(/-/g, '')))
 const freshSeed = () => (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
+function buzz(ms: number) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms)
+  } catch {
+    // ignore
+  }
+}
 
 interface Fx {
   kind: 'acorn' | 'puff' | 'spark' | 'flash' | 'trail'
@@ -84,8 +109,12 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   // Daily 판의 결과 시트(R5). 연습 판은 예전 오버레이 그대로.
   const [daily, setDaily] = useState<DailyResult | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  // 결과 창(연습 오버레이·데일리 시트·판 아래 버튼)은 실패 장면 뒤에 뜬다(카드 767, Plop 카드 759와 같은 방식)
+  const [resultShown, setResultShown] = useState(false)
+  // 판 윗변의 문서 y — 1366×768에서 판 아래끝이 첫 화면 안에 들도록 판 폭을 남은 세로 공간에 맞춘다
+  const [boardTop, setBoardTop] = useState<number | null>(null)
   const dayRef = useRef('')
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
 
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -98,6 +127,18 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   const vis = useRef({ cam: 0, tapAt: -99, happyAt: -99, shake: 0, lastSide: 1 as Side, squash: 0, trailTick: -1 })
   const bestRef = useRef(0)
   const doneRef = useRef(false)
+  /** 판 번호: 새 판이면 늘어 늦게 온 결과 창 예약을 무시한다 */
+  const genRef = useRef(0)
+  /** 실패 장면(화면 전용 — 엔진 상태는 읽기만) */
+  const failRef = useRef<FailScene | null>(null)
+  /** 착지 먼지·떠오르는 글자·주머니로 가는 도토리(시간 기준) */
+  const pops = useRef<Pop[]>([])
+  const nowRef = useRef(0)
+  const fontRef = useRef('')
+  const mutedRef = useRef(false)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
 
   const commit = useCallback((s: HopState) => {
     stateRef.current = s
@@ -113,6 +154,10 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       fx.current = []
       vis.current = { cam: cameraTop({ minY: 0 }), tapAt: -99, happyAt: -99, shake: 0, lastSide: 1, squash: 0, trailTick: -1 }
       doneRef.current = false
+      genRef.current += 1
+      failRef.current = null
+      pops.current = []
+      setResultShown(false)
       setArmed(true)
       setNewBest(false)
       setDaily(null)
@@ -146,8 +191,9 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   }, [storageKey])
 
   const emit = useCallback(
-    (s: HopState) => {
+    (s: HopState, prev: HopState) => {
       const v = vis.current
+      const now = nowRef.current
       for (const e of s.events) {
         if (e === 'tap') {
           play('move')
@@ -160,22 +206,35 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
             for (let i = 0; i < 4; i++) fx.current.push({ kind: 'puff', x: s.x + dir * 6, y: s.y + 10, vx: dir * (0.6 + i * 0.35), vy: 0.7 + i * 0.25, life: 0, max: 22 + i * 4, rot: 0 })
           }
         } else if (e === 'star') {
-          play('eat')
+          // 카드 767: 한 판 안에서 별마다 음이 오르고, 먹은 자리에 '+15'가 떠오른다
+          play('eat', { pitch: starPitch(s.stars) })
           v.happyAt = s.tick
           if (!reducedRef.current) for (let i = 0; i < 7; i++) fx.current.push({ kind: 'spark', x: s.x, y: s.y, vx: Math.cos(i * 0.9) * 1.8, vy: Math.sin(i * 0.9) * 1.8 - 0.6, life: 0, max: 26, rot: 0 })
+          pops.current.push({ kind: 'text', at: now, x: s.x, y: s.y, text: `+${STAR_PTS}`, color: '#ffd84a' })
+          if (!mutedRef.current) buzz(15)
           setAnnounce(`${s.stars} stars`)
         } else if (e === 'acorn') {
+          // 주운 도토리가 HUD 주머니로 날아가고, 늘어난 탄 수가 떠오른다
           play('match')
           v.happyAt = s.tick
+          pops.current.push({ kind: 'fly', at: now, x: s.x, y: s.y })
+          if (s.ammo > prev.ammo) pops.current.push({ kind: 'text', at: now, x: s.x, y: s.y, text: `+${s.ammo - prev.ammo}`, acorn: true })
           setAnnounce('Acorns refilled')
         } else if (e === 'land') {
-          play('flag')
+          // 쉼터 섬 착지: 통통 튀는 소리·발밑 먼지·찌그러짐·채워진 탄 수
+          play('merge', { pitch: 0.9 })
+          if (!reducedRef.current) v.squash = 0.9
+          pops.current.push({ kind: 'dust', at: now, x: s.x, y: s.y + R })
+          if (s.ammo > prev.ammo) pops.current.push({ kind: 'text', at: now, x: s.x, y: s.y - 12, text: `+${s.ammo - prev.ammo}`, acorn: true })
+          if (!mutedRef.current) buzz(12)
           setAnnounce('Landed on a rest island')
         } else if (e === 'dry') play('error')
         else if (e === 'bounce') v.shake = Math.max(v.shake, reducedRef.current ? 0 : 3)
         else if (e === 'hit' || e === 'fall') {
+          // 흔들림·✕·거리·떨어지는 토리는 실패 장면(failScene)이 그린다. 화면 읽기 프로그램엔 바로 알린다.
           play('lose')
-          v.shake = reducedRef.current ? 0 : 8
+          if (!mutedRef.current) buzz(30)
+          if (s.endReason) setAnnounce(`${END_TEXT[s.endReason]}. ${heightM(s.minY)} m`)
         }
       }
     },
@@ -192,17 +251,19 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       if (last === null) last = ts
       acc += Math.min(ts - last, 100)
       last = ts
+      nowRef.current = ts
       let s = stateRef.current
       if (s && !isOver(s)) {
         let n = 0
         let changed = false
         while (acc >= TICK_MS && n < 4) {
           const side = queueRef.current.shift()
+          const prev: HopState = s
           s = step(s, side ? { tap: side } : null)
           acc -= TICK_MS
           n++
           changed = true
-          if (s.events.length) emit(s)
+          if (s.events.length) emit(s, prev)
           if (isOver(s)) break
         }
         if (n === 4) acc = Math.min(acc, TICK_MS)
@@ -210,9 +271,11 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           stateRef.current = s
           // 점수·탄 HUD는 상태로, 매 프레임 setState는 부담이라 틱마다만
           setState(s)
+          // 실패 장면: 끝난 순간의 카메라·자리로 고정해 그린다(화면 전용, 카드 767)
+          if (isOver(s) && !failRef.current) failRef.current = failScene(s, vis.current.cam, ts, heightM(s.minY))
         }
       } else acc = 0
-      draw()
+      draw(ts)
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -227,7 +290,6 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     if (!s || !isOver(s) || doneRef.current) return
     doneRef.current = true
     setArmed(false)
-    const t = setTimeout(() => setArmed(true), 800)
     recordFinish(storageKey.replace(/^best:/, ''))
     if (s.score > bestRef.current) {
       bestRef.current = s.score
@@ -235,17 +297,46 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       setBest(s.score)
       setNewBest(true)
     }
-    // Daily 한 판이 끝남 = 오늘의 정원 완료(R5). 날짜 = 그 판을 받은 UTC 날짜. 연타 중 죽어도 마지막 탭이 시트 버튼을 누르지 않게 잠깐 있다 올린다
-    let open: ReturnType<typeof setTimeout> | undefined
-    if (modeRef.current === 'daily' && dayRef.current) {
+    // Daily 한 판이 끝남 = 오늘의 정원 완료(R5). 날짜 = 그 판을 받은 UTC 날짜. 기록은 지금, 창은 실패 장면 뒤에.
+    const isDaily = modeRef.current === 'daily' && !!dayRef.current
+    if (isDaily) {
       setDaily(recordDoneInBrowser({ slug: 'acorn-hop', day: dayRef.current, primary: { label: 'points', value: s.score }, secondary: { label: 'height', value: `${heightM(s.minY)} m` } }))
-      open = setTimeout(() => setSheetOpen(true), 800)
     }
-    return () => {
-      clearTimeout(t)
-      clearTimeout(open)
-    }
+    // 결과 창(연습 오버레이·데일리 시트·판 아래 버튼)은 RESULT_DELAY_MS 동안 실패 장면(✕·거리·떨어지는 토리)을 보여 준 뒤 띄운다.
+    // 그 사이 ↻·모드 전환·R 키로 새 판이 되면 cleanup이 예약을 버리고, 판 번호가 다르면 늦게 온 콜백도 무시한다.
+    const gen = genRef.current
+    return scheduleResult(
+      () => {
+        if (genRef.current !== gen) return
+        setResultShown(true)
+        if (isDaily) setSheetOpen(true)
+      },
+      () => {
+        if (genRef.current === gen) setArmed(true)
+      },
+    )
   }, [over, storageKey])
+
+  // 첫 효과음이 AudioContext를 만들며 첫 점프 프레임을 ~75ms 멈췄다(CPU 4배, 카드 767 프로파일). 판을 여는 동안 쉬는 틈에 미리 만든다.
+  useEffect(() => {
+    const ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null
+    const id = ric ? ric(() => warm(), { timeout: 600 }) : window.setTimeout(warm, 200)
+    return () => (ric ? window.cancelIdleCallback(id) : window.clearTimeout(id))
+  }, [warm])
+
+  // 판 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝이 첫 화면 안, 폰은 예전처럼 가로 100%). acornFeel.boardWidthCss
+  const hasBoard = !!state
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!hasBoard || !el) return
+    const measure = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY
+      setBoardTop((p) => (p !== null && Math.abs(p - top) < 1 ? p : top))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [hasBoard])
 
   const sideFromEvent = (clientX: number): Side => {
     const r = wrapRef.current?.getBoundingClientRect()
@@ -255,10 +346,11 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   const tap = useCallback((side: Side) => {
     const s = stateRef.current
     if (!s || isOver(s)) return
+    warm() // 사용자 입력 안에서 오디오 resume(만들기는 미리 해 둠)
     vis.current.lastSide = side
     if (queueRef.current.length < QUEUE_MAX) queueRef.current.push(side)
     setFlash((f) => ({ side, n: (f?.n ?? 0) + 1 }))
-  }, [])
+  }, [warm])
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -279,7 +371,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     [tap, deal],
   )
 
-  function draw() {
+  function draw(now: number) {
     const cv = canvasRef.current
     const s = stateRef.current
     if (!cv || !s) return
@@ -298,12 +390,19 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     const im = imgs.current
     const target = cameraTop(s)
     v.cam += (target - v.cam) * 0.18
-    const cam = v.cam
+    // 실패 장면(카드 767): 끝난 순간의 카메라로 고정하고, 흔들림·정지는 장면 시각(ms)으로 정한다
+    const sc = failRef.current
+    const ft = sc ? now - sc.at : 0
+    const red = reducedRef.current
+    const frozen = !!sc && sc.kind === 'hit' && ft < HIT_STOP_MS && !red
+    if (!fontRef.current) fontRef.current = getComputedStyle(cv).fontFamily || 'sans-serif'
+    const cam = sc ? sc.cam : v.cam
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, cv.width, cv.height)
     const sh = v.shake > 0.2 ? (Math.random() - 0.5) * v.shake : 0
     v.shake *= 0.85
-    ctx.setTransform(k, 0, 0, k, sh * k, sh * k)
+    const fs = sc ? failShake(sc, ft, red) : { x: 0, y: 0 }
+    ctx.setTransform(k, 0, 0, k, (sh + fs.x) * k, (sh + fs.y) * k)
     const img = (n: Sprite) => {
       const i = im[n]
       return i && i.complete && i.naturalWidth ? i : null
@@ -404,13 +503,15 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       v.trailTick = s.tick
       fx.current.push({ kind: 'trail', x: s.x, y: s.y + 6, vx: 0, vy: 0.2, life: 0, max: 16, rot: 0 })
     }
+    if (sc) drawFailBack(ctx, sc, ft, red)
     // 토리
     const tapAge = tNow - v.tapAt
     const happyAge = tNow - v.happyAt
     const over = s.phase === 'over'
     const pose: Sprite = over ? 'tori-dizzy' : tapAge < 9 ? 'tori-fire' : happyAge < 26 ? 'tori-happy' : s.grounded || s.phase === 'ready' ? 'tori-idle' : 'tori-aim'
     const t = img(pose)
-    if (t) {
+    if (sc) drawFailTori(ctx, sc, ft, red, img('tori-dizzy'), s.facing)
+    else if (t) {
       const size = 66
       const flip = pose === 'tori-fire' ? s.facing > 0 : s.facing < 0
       v.squash *= 0.86
@@ -430,17 +531,20 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     const list = fx.current
     for (let i = list.length - 1; i >= 0; i--) {
       const f = list[i]
-      f.life++
-      if (f.life > f.max) {
-        list.splice(i, 1)
-        continue
-      }
-      f.x += f.vx
-      f.y += f.vy
-      if (f.kind === 'acorn') f.vy += 0.16
-      if (f.kind === 'puff') {
-        f.vx *= 0.94
-        f.vy *= 0.94
+      // 맞은 순간 정지(HIT_STOP_MS) 동안은 이펙트도 멈춘다
+      if (!frozen) {
+        f.life++
+        if (f.life > f.max) {
+          list.splice(i, 1)
+          continue
+        }
+        f.x += f.vx
+        f.y += f.vy
+        if (f.kind === 'acorn') f.vy += 0.16
+        if (f.kind === 'puff') {
+          f.vx *= 0.94
+          f.vy *= 0.94
+        }
       }
       const a = 1 - f.life / f.max
       const y = f.y - cam
@@ -534,6 +638,10 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       ctx.fillStyle = g
       ctx.fillRect(0, VIEW_H - 60, W, 60)
     }
+    // 떨어지는 토리가 판 아래끝에 가까워지면 붉은 띠와 ▼(표시만 — 끝 판정선은 엔진 그대로)
+    if (!over) drawDanger(ctx, dangerLevel(s, cam), s.x, now, red)
+    drawPops(ctx, pops.current, now, cam, red, fontRef.current, img('acorn'))
+    if (sc) drawFailFront(ctx, sc, ft, red, img('cloud-a'), fontRef.current)
   }
 
   if (!state) {
@@ -604,8 +712,10 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           wrapRef.current?.focus({ preventScroll: true })
           tap(sideFromEvent(e.clientX))
         }}
+        onPointerUp={warm /* 터치는 pointerup이 사용자 활성화라 여기서 한 번 더 resume */}
         className="relative overflow-hidden rounded-2xl border-[4px] border-[#5b3a1e] bg-[#1d1b4a] shadow-[0_5px_0_#3a2410] outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]"
-        style={{ aspectRatio: `${W} / ${VIEW_H}` }}
+        // 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝 ≤ 화면, 390은 그대로 가로 100%). 카드 767
+        style={{ aspectRatio: `${W} / ${VIEW_H}`, width: boardWidthCss(boardTop), marginInline: 'auto' }}
       >
         <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
 
@@ -620,13 +730,16 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           <span className="min-w-12 text-lg font-bold tabular-nums" data-testid="acornhop-height">
             {m} m
           </span>
-          <span className="flex items-center gap-px" aria-label={`${s.ammo} acorns left`} role="img" data-testid="acornhop-ammo">
+          {/* 주운 도토리(카드 767)·먹은 별이 HUD 칸을 한 번 튀긴다(움직임 줄이기면 없음) */}
+          <span key={`a${s.acorns}`} className="flex items-center gap-px" aria-label={`${s.ammo} acorns left`} role="img" data-testid="acornhop-ammo" style={s.acorns && !reduced ? { animation: 'ah-bump-sm 0.32s ease-out 0.3s' } : undefined}>
             {Array.from({ length: AMMO_MAX }, (_, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={i} src="/art/acorn.webp" alt="" width={18} height={18} draggable={false} style={i < s.ammo ? undefined : { filter: 'brightness(0)', opacity: 0.38 }} />
             ))}
           </span>
-          <span className="min-w-12 text-right text-lg font-bold tabular-nums">★ {s.stars}</span>
+          <span key={`s${s.stars}`} className="min-w-12 text-right text-lg font-bold tabular-nums" style={s.stars && !reduced ? { animation: 'ah-bump 0.32s ease-out' } : undefined}>
+            ★ {s.stars}
+          </span>
         </div>
 
         {/* 첫 화면 조작 안내: 글자 대신 중앙 점선과 좌우 탭 아이콘. 첫 탭 뒤 사라진다. */}
@@ -657,14 +770,14 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
             }}
           />
         )}
-        <style>{'@keyframes ah-flash { from { opacity: 1 } to { opacity: 0 } }'}</style>
+        <style>{'@keyframes ah-flash { from { opacity: 1 } to { opacity: 0 } } @keyframes ah-bump { 0% { transform: scale(1) } 40% { transform: scale(1.3) } 100% { transform: scale(1) } } @keyframes ah-bump-sm { 0% { transform: scale(1) } 40% { transform: scale(1.08) } 100% { transform: scale(1) } }'}</style>
 
         <p aria-live="polite" className="sr-only">
           {announce}
         </p>
 
         <div style={{ pointerEvents: armed ? 'auto' : 'none' }}>
-          <GameOverlay show={over && mode !== 'daily'} variant="lose" title={s.endReason ? END_TEXT[s.endReason] : 'Run over'} testId="game-over" tone="cozy">
+          <GameOverlay show={over && resultShown && mode !== 'daily'} variant="lose" title={s.endReason ? END_TEXT[s.endReason] : 'Run over'} testId="game-over" tone="cozy">
             <div className="flex flex-col items-center gap-1">
               <p className="text-5xl font-bold leading-none tabular-nums">
                 {m}
@@ -688,7 +801,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           </GameOverlay>
         </div>
       </div>
-      {over && daily && (
+      {over && daily && resultShown && (
         <div className="mt-3 flex items-center justify-center gap-2" data-testid="acornhop-daily-done">
           <button onClick={() => setSheetOpen(true)} className={`${btn} bg-[#fff3dc] px-4 text-[#5b3a1e]`} data-testid="open-result-sheet">
             Today’s result
