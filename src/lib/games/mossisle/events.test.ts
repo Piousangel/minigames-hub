@@ -64,6 +64,13 @@ describe('Moss Isle 공유 한 줄 — 최고 단계 이모지 + 점수', () => 
     expect(g.best).toBe(GOLDEN.best)
     expect(shareLine(g)).toBe(`Moss Isle ${GOLDEN.date} · ${STAGE_EMOJI[GOLDEN.best]} ${GOLDEN.score}`)
   })
+  // #726 리뷰 ② 1: 다시 하기 판(기록 아님)의 공유가 기록 판과 같은 꼴이면 '그날 첫 끝만 기록'이 공유에서 깨진다.
+  it('다시 하기 판은 끝에 (replay) — 기록 판·연습은 그대로', () => {
+    const g = runAngles(createGame({ mode: 'daily', date: GOLDEN.date }), GOLDEN.angles)
+    expect(shareLine(g, { replay: true })).toBe(`Moss Isle ${GOLDEN.date} · ${STAGE_EMOJI[GOLDEN.best]} ${GOLDEN.score} (replay)`)
+    expect(shareLine(g, { replay: false })).toBe(`Moss Isle ${GOLDEN.date} · ${STAGE_EMOJI[GOLDEN.best]} ${GOLDEN.score}`)
+    expect(shareLine({ mode: 'practice', date: null, best: 2, score: 8 }, { replay: false })).toBe('Moss Isle practice · 🍀 8')
+  })
   it('연습은 날짜 대신 practice, 합치기 0(best -1)은 씨앗 이모지', () => {
     expect(shareLine({ mode: 'practice', date: null, best: -1, score: 0 })).toBe('Moss Isle practice · 🌰 0')
     expect(shareLine({ mode: 'practice', date: null, best: 6, score: 512 })).toBe('Moss Isle practice · 🪵 512')

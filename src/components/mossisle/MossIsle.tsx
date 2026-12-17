@@ -238,6 +238,29 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     }
   }, [kick, stop])
 
+  // 판에 포커스가 없을 때(문서 본문) Space = 놓기 — howToPlay 'Space drops'인데 페이지가 648px 스크롤되던 것(#726 리뷰 ② 사소).
+  // 판 가운데가 화면 안일 때만(글을 읽으려고 내렸으면 Space는 페이지 스크롤 그대로). 입력·버튼·링크에 포커스가 있으면 그쪽 몫(target이 본문이 아니면 손대지 않음).
+  // 놓은 뒤 판에 포커스를 줘 화살표 조준·Space가 판의 onKeyDown으로 이어진다.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.defaultPrevented || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.target !== document.body && e.target !== document.documentElement) return
+      const c = canvasRef.current
+      if (!c || gameRef.current.status !== 'play') return
+      const r = c.getBoundingClientRect()
+      const cy = r.top + r.height / 2
+      if (cy < 0 || cy > window.innerHeight) return
+      e.preventDefault()
+      c.focus({ preventScroll: true })
+      if (!e.repeat && release(gameRef.current, aimRef.current)) {
+        syncHud()
+        kick()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [kick, syncHud])
+
   const restart = useCallback(
     (m: Mode) => {
       stop()
@@ -312,12 +335,17 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
   const over = hud.status !== 'play'
   // 오늘의 판 기록 한 줄(연습은 없음): 첫 끝 = 그날 기록, 그 뒤 = 다시 하기(기록 안 됨)
   const rec = hud.rec
+  // 오늘의 판 첫 판(아직 기록 없음) 동안 '첫 끝만 기록' 한 줄(#726 리뷰 ② 3 — 끝난 뒤 시트에서야 알던 것). 끝나면 시트의 기록 줄이, 다시 하기는 replay 칩이 맡는다.
+  // 판을 밀어내지 않게 폰은 판 아래, ≥1024(lg)는 모드 줄 가운데(판 아래는 1366×768 첫 화면 밖).
+  const ruleLine = mode === 'daily' && !replay && !over ? 'Only your first finished game today counts.' : null
   const recLine =
     rec === null || (!rec.recorded && rec.reason === 'practice')
       ? null
       : rec.recorded
         ? "Today's score is set — only your first finished game each day counts."
         : `Replay — not recorded. Today's score: ${rec.record?.score ?? 0}.`
+  // 다시 하기 판(그날 기록 아님)의 공유 줄·Copy에는 (replay)를 붙인다 — 기록 판과 같은 꼴로 공유되지 않게(#726 리뷰 ② 1)
+  const shareOpts = { replay: rec !== null && !rec.recorded && rec.reason === 'replay' }
   // 결과 시트는 판을 덮지 않게 판 아래(≥1024는 판 오른쪽 옆 — 리뷰 #685 ④)에 둔다. 화면 밖이면 시트가 보이게 내리되,
   // 판 위 끝(고리 위쪽 = 끝 원인 물체가 자주 있는 곳)이 sticky 헤더 밑으로 들어가기 전까지만 내린다. 헤더 몫은 html scroll-padding-top
   // (globals.css: 56px 헤더 → 4rem, lg 64px → 5rem)을 그대로 읽는다. 시트 아래쪽이 첫 화면 밖에 남으면 사람이 내려서 본다.
@@ -335,7 +363,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     if (dy !== 0) window.scrollBy({ top: dy, behavior: 'instant' })
   }, [over])
   const copy = () => {
-    const text = `${shareLine(gameRef.current)}\n${SHARE_URL}`
+    const text = `${shareLine(gameRef.current, shareOpts)}\n${SHARE_URL}`
     void navigator.clipboard?.writeText(text).then(
       () => {
         setCopied(true)
@@ -346,7 +374,8 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       () => setCopied(false),
     )
   }
-  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지거나 같은 오늘의 판을 무제한 다시 하지 않게.
+  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지거나 같은 탭으로 오늘의 판을 다시 시작하지 않게
+  // (Today→Practice→Today 왕복·새로 고침으로 다시 하기는 남는다 — 이어 하기 #710).
   // 다른 탭으로 전환·끝난 뒤의 탭·결과 시트 버튼은 그대로 새 판.
   const tab = (m: Mode, label: string) => (
     <button
@@ -376,6 +405,11 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
           {tab('daily', 'Today')}
           {tab('practice', 'Practice')}
         </div>
+        {ruleLine !== null && (
+          <p data-moss-rule className="hidden flex-1 px-1 text-center text-[11px] font-bold leading-tight text-[var(--garden-ink-soft)] lg:block">
+            {ruleLine}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <div className="text-right leading-none">
             <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--garden-ink-soft)]">Score</div>
@@ -428,6 +462,12 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         )}
       </div>
 
+      {ruleLine !== null && (
+        <p data-moss-rule className="text-center text-xs font-bold text-[var(--garden-ink-soft)] lg:hidden">
+          {ruleLine}
+        </p>
+      )}
+
       {over && (
         <div
           ref={sheetRef}
@@ -461,7 +501,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
             </p>
           )}
           <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--garden-paper)] px-2 py-1 text-sm font-extrabold">
-            <span data-moss-share>{shareLine(gameRef.current)}</span>
+            <span data-moss-share>{shareLine(gameRef.current, shareOpts)}</span>
             <button
               type="button"
               onClick={copy}

@@ -25,7 +25,7 @@ export const guide: GameGuide = {
         'A piece starts on the outer orbit at your aim point and falls straight toward the centre along the guide line. The pull is the same for every piece, big or small.',
         'Pieces do not bounce. They push each other apart and roll, and friction lets a piece rest on a slope of up to about 27 degrees, so a steep side of the pile slides down while a gentle one holds.',
         'Two pieces of the same stage that touch merge at once. The new piece appears between them and grows to its full size; if it then touches another piece of its new stage, they merge again.',
-        'A merged piece is given only a gentle push, so a merge cannot throw a piece out of the ring. The ring is checked only after the whole board has stopped.',
+        'A merged piece starts slowly, but as it grows to its new size it pushes its neighbours aside, and a small piece at the edge of the pile can end up past the dashed ring. The ring is checked only after the whole board has stopped, so a piece that is still moving never ends the game.',
         'More than 99% of drops come to rest within a second and a half. If you let go while the board is still moving, your angle is kept and the piece drops the moment everything settles.',
       ],
     },

@@ -9,6 +9,9 @@ import { GOLDEN } from '../src/lib/games/mossisle/golden'
 // ⑧ 오늘의 판 기록이 새로 고침에 사라짐(하루 1회 정책이 저장 없이 돎) ⑨ 이벤트가 판마다 한 번이 아님 ⑩ 서버 HTML에 'Loading…'
 // ⑪ 끝 화면 자동 스크롤이 필요 이상 끌어내림 ⑫ 낮은 화면에서 판이 사라짐.
 // ⑬ 기록 문구가 '첫 판'만 말함 — 실제 기록은 그날 처음 '끝낸' 판(D-1217-01) ⑭ 진행 중 Today를 다시 누르면 끝나지 않은 판이 새 판으로 바뀜(D-1217-01).
+// ⑮ 다시 하기 판의 공유 줄이 기록 판과 같은 꼴(#726 리뷰 ② 1) ⑯ 오늘의 판 시작 전에 '첫 끝만 기록' 안내가 없음(리뷰 ② 3)
+// ⑰ 판에 포커스가 없을 때 Space가 페이지를 스크롤(howToPlay 'Space drops' — 리뷰 ② 사소).
+const RULE = 'Only your first finished game today counts.'
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/
 const DEBUG = ['비공개', 'prototype', '(internal)', '?day=', 'PR-A']
 const DAY = new Date(`${GOLDEN.date}T12:00:00Z`) // 골든 날짜(UTC) 한낮 — 오늘의 판 = 골든 큐
@@ -99,6 +102,18 @@ test.describe('moss-isle', () => {
       expect(b.x).toBeGreaterThanOrEqual(0)
       expect(b.x + b.width).toBeLessThanOrEqual(vp.width)
       expect(b.width, '판 폭').toBeGreaterThanOrEqual(300)
+      // ⑯ 시작 전 '첫 끝만 기록' 한 줄 — 판을 밀어내지 않음(판 아래, ≥1024는 모드 줄 가운데), 판·버튼과 겹침 0
+      const rule = page.locator('[data-moss-rule]:visible') // 폰 = 판 아래 · ≥1024 = 모드 줄 가운데(둘 중 하나만 보임)
+      await expect(rule).toHaveText(RULE)
+      await expect(rule).toBeVisible()
+      const r = (await rule.boundingBox())!
+      const overlaps = (a: { x: number; y: number; width: number; height: number }) =>
+        r.x < a.x + a.width && a.x < r.x + r.width && r.y < a.y + a.height && a.y < r.y + r.height
+      expect(overlaps(b), '안내 줄이 판과 겹치지 않음').toBe(false)
+      for (const name of ['Today', 'Practice']) expect(overlaps((await page.getByRole('button', { name, exact: true }).boundingBox())!), `안내 줄이 ${name}와 겹치지 않음`).toBe(false)
+      if (vp.width < 1024) expect(r.y, '폰: 판 아래(판을 밀어내지 않음)').toBeGreaterThanOrEqual(b.y + b.height)
+      else expect(r.y + r.height, '≥1024: 판 위 모드 줄 안(판을 밀어내지 않음)').toBeLessThanOrEqual(b.y)
+      if (vp.height >= 768) expect(r.y + r.height, '안내 줄 첫 화면 안').toBeLessThanOrEqual(vp.height)
       await expect(board(page)).toHaveCSS('touch-action', 'none')
       await controls44(page)
       const text = await page.locator('main').innerText()
@@ -158,7 +173,50 @@ test.describe('moss-isle', () => {
     await page.reload()
     await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
     await expect(page.locator('[data-moss-isle]').getByText('30 left · replay, not recorded')).toBeVisible()
+    await expect(page.locator('[data-moss-rule]'), '다시 하기 판에는 첫 끝 안내 대신 replay 칩').toHaveCount(0)
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!).score).toBe(GOLDEN.score)
+  })
+
+  // ⑮ 리뷰 ② 재현: Today 끝냄 → Replay today → 끝냄 → Copy. 기록 판 공유는 그대로, 다시 하기 판 공유·클립보드에는 (replay).
+  test('moss-isle 다시 하기 판 공유(390): 기록 판 줄은 그대로, 다시 하기 판 줄·Copy에 (replay), 기록은 첫 끝 그대로', async ({ page, context }) => {
+    test.setTimeout(90_000)
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    await spamUntilOver(page)
+    const sheet = page.locator('[data-moss-sheet]')
+    await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'recorded')
+    const first = await sheet.locator('[data-moss-share]').innerText()
+    expect(first).toMatch(new RegExp(`^Moss Isle ${GOLDEN.date} · \\S+ \\d+$`))
+    const recorded = JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)
+    await sheet.getByRole('button', { name: 'Replay today' }).click()
+    await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+    await expect(page.locator('[data-moss-rule]')).toHaveCount(0)
+    await spamUntilOver(page)
+    await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'replay')
+    const score = await root(page).getAttribute('data-moss-score')
+    await expect(sheet.locator('[data-moss-share]')).toHaveText(new RegExp(`^Moss Isle ${GOLDEN.date} · \\S+ ${score} \\(replay\\)$`))
+    await sheet.getByRole('button', { name: 'Copy' }).click()
+    await expect(sheet.getByRole('button', { name: 'Copied' })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
+      new RegExp(`^Moss Isle ${GOLDEN.date} · \\S+ ${score} \\(replay\\)\\nhttps://quickminigames\\.site/moss-isle\\?ref=share-copy$`),
+    )
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!), '기록은 첫 끝 그대로').toEqual(recorded)
+  })
+
+  // ⑰ 판에 포커스가 없을 때 Space = 놓기(페이지 스크롤 0). 버튼에 포커스가 있으면 Space는 그 버튼 몫 그대로.
+  test('moss-isle Space(390): 포커스 없음 → 놓기·스크롤 0, 버튼 포커스 → 버튼 동작 그대로', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
+    const y0 = await page.evaluate(() => window.scrollY)
+    await page.keyboard.press('Space')
+    await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(1)
+    expect(await page.evaluate(() => window.scrollY), 'Space로 페이지가 스크롤되지 않음').toBe(y0)
+    await page.getByRole('button', { name: 'Practice', exact: true }).focus()
+    await page.keyboard.press('Space')
+    await expect(root(page)).toHaveAttribute('data-moss-mode', 'practice')
+    expect(await drops(page), '버튼 Space는 놓기로 가로채지 않음').toBe(0)
   })
 
   // ⑭ D-1217-01: 오늘의 판을 하다가 Today를 다시 눌러도 판이 그대로(실수 탭에 진행이 사라지지 않음 · 같은 탭 무제한 다시 하기 0).

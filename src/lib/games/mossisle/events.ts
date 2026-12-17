@@ -54,10 +54,11 @@ export const STAGE_EMOJI = ['🌰', '🍃', '🍀', '🌲', '🍄', '🌼', '�
 
 /**
  * 공유 한 줄(카드: 최고 단계 이모지 + 점수). 오늘의 판은 날짜를, 연습은 'practice'를 붙인다. 합치기 0이면 씨앗 이모지.
- * 예: 'Moss Isle 2026-12-19 · 🌼 268' / 'Moss Isle practice · 🍄 96'
+ * 오늘의 판 다시 하기(그날 기록 아님)는 끝에 ' (replay)' — 기록 판과 같은 꼴로 공유되지 않게(#726 리뷰 ② 1).
+ * 예: 'Moss Isle 2026-12-19 · 🌼 268' / 'Moss Isle 2026-12-19 · 🍀 8 (replay)' / 'Moss Isle practice · 🍄 96'
  */
-export function shareLine(g: Pick<Game, 'mode' | 'date' | 'best' | 'score'>): string {
+export function shareLine(g: Pick<Game, 'mode' | 'date' | 'best' | 'score'>, opts: { replay?: boolean } = {}): string {
   const stage = Math.min(Math.max(g.best, 0), STAGE_EMOJI.length - 1)
   const when = g.mode === 'daily' && g.date ? g.date : 'practice'
-  return `Moss Isle ${when} · ${STAGE_EMOJI[stage]} ${g.score}`
+  return `Moss Isle ${when} · ${STAGE_EMOJI[stage]} ${g.score}${opts.replay ? ' (replay)' : ''}`
 }
