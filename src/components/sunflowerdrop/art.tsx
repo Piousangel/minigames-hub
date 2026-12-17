@@ -2,15 +2,17 @@
 
 import { memo, type CSSProperties } from 'react'
 import { H, W, type Board, type Kind, type Mat } from '@/lib/games/dusksling/engine'
-import { BLOCK_LOOK, cloudShapes, petalPath, POT_TOP, seedDots, skyShapes, stageShapes } from './artShapes'
-import { CROP_TOP, VIEW_BOX } from './layout'
+import { BLOCK_LOOK, cloudShapes, petalPath, POT_TOP, seedDots, skyShapes, sparklePath, stageShapes } from './artShapes'
+import { CROP_TOP } from './layout'
+import { spriteHref, type Pose } from './mallang'
 import { C } from './theme'
 
 /**
  * Sunflower Drop 그림(카드 761 D6 아트 패스). 전부 코드로 그린 SVG다 — 이미지 파일 0, 캔버스 0(gardenRollout.test),
  * 블러 필터 0(그라데이션 몇 개만). 톤은 Plop Landing에 맞춘다: 갈색 외곽선, 밝은 윗면·어두운 아랫면 셀 명암, 손그림 같은 둥근 모양.
  * 층:
- * - SkyBackdrop: 하늘·별·지는 해·먼 언덕·나무·울타리. 판 SVG 뒤 별도 SVG, 인자 없는 memo라 처음 한 번만 그린다.
+ * - SkyBackdrop: 하늘·별·지는 해·먼 언덕·나무·울타리. 판 SVG 뒤 별도 SVG — viewBox는 판 카메라와 같고(카드 761 D7, 땅 선이 맞게),
+ *   그림(SkyArt)은 인자 없는 memo라 처음 한 번만 그린다. 카메라가 움직여도 바뀌는 건 바깥 svg의 viewBox 속성뿐이다.
  * - CloudDrift: 구름 두 겹이 다른 빠르기로 흐른다(시차). HTML 요소 transform 애니메이션이라 합성기에서 돌고 React·페인트를 건드리지 않는다.
  * - GardenStage: 정원 띠·빛기둥·땅·화분·구름 턱. 판(board)이 바뀔 때만 그린다(memo) — 점프 중 매 프레임 판을 다시 그려도 건너뛴다.
  * - BlockSprite·SunflowerSprite: 움직이는 몸. 원시값 인자만 받는 memo라 그 프레임에 안 움직인 몸은 건너뛴다.
@@ -25,13 +27,14 @@ export const ART_CSS = `
 
 const OUT = 0.06
 
-/** 하늘·먼 정원(정적). 판 SVG와 같은 viewBox로 판 뒤에 깐다. */
-export const SkyBackdrop = memo(function SkyBackdrop() {
+/** 하늘·먼 정원(정적) 그림 — 처음 한 번만 그린다 */
+const SkyArt = memo(function SkyArt() {
   const s = skyShapes()
   return (
-    <svg viewBox={VIEW_BOX} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full rounded-lg" data-layer="sky">
+    <>
       <defs>
-        <linearGradient id="sf-sky" x1="0" y1="0" x2="0" y2="1">
+        {/* 색 띠는 예전 화면(CROP_TOP−1 ~ H+1)에 고정 — 비행 카메라가 위로 물러나도 그 위는 맨 위 색이 이어진다 */}
+        <linearGradient id="sf-sky" gradientUnits="userSpaceOnUse" x1="0" y1={CROP_TOP - 1} x2="0" y2={H + 1}>
           <stop offset="0" stopColor={C.skyTop} />
           <stop offset="0.55" stopColor={C.skyMid} />
           <stop offset="1" stopColor={C.skyLow} />
@@ -41,7 +44,7 @@ export const SkyBackdrop = memo(function SkyBackdrop() {
           <stop offset="1" stopColor={C.sunset} stopOpacity={0} />
         </radialGradient>
       </defs>
-      <rect x={-1} y={CROP_TOP - 1} width={W + 2} height={H - CROP_TOP + 2} fill="url(#sf-sky)" />
+      <rect x={-2} y={-2} width={W + 4} height={H + 4} fill="url(#sf-sky)" />
       <g fill={C.star}>
         {s.stars.map((p, i) => (
           <circle key={i} cx={p.x} cy={p.y} r={p.r} opacity={p.o} />
@@ -73,6 +76,15 @@ export const SkyBackdrop = memo(function SkyBackdrop() {
       </g>
       <path d={s.nearRidge} fill={C.hillNear} />
       <path d={s.fence} fill={C.fence} opacity={0.9} />
+    </>
+  )
+})
+
+/** 하늘·먼 정원 층. 판 SVG와 같은 viewBox(카메라)로 판 뒤에 깐다 — 먼 언덕·울타리 밑동이 판 땅 선과 맞는다. */
+export const SkyBackdrop = memo(function SkyBackdrop({ viewBox }: { viewBox: string }) {
+  return (
+    <svg viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full rounded-lg" data-layer="sky">
+      <SkyArt />
     </svg>
   )
 })
@@ -437,3 +449,92 @@ export const SunflowerSprite = memo(function SunflowerSprite({ x, top, stage, al
     </g>
   )
 })
+
+/** 덧그림 좌표: 스프라이트 상자(1×1, 발 가운데가 원점, 위가 −)에서. 눈썹은 평소 얼굴(idle)의 두 눈 위에 맞췄다. */
+const BROWS = 'M-0.03 -0.79L0.09 -0.752M0.19 -0.757L0.31 -0.8'
+const SWEAT = 'M0.41 -1.03Q0.5 -0.92 0.47 -0.88Q0.41 -0.83 0.36 -0.89Q0.34 -0.93 0.41 -1.03Z'
+const SPARKLES = [
+  [-0.62, -1.02, 0.11],
+  [0.6, -1.1, 0.14],
+  [-0.72, -0.42, 0.09],
+  [0.7, -0.5, 0.1],
+] as const
+
+function starPath(x: number, y: number, r: number): string {
+  let d = ''
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5
+    const rr = k % 2 ? r * 0.45 : r
+    d += `${k ? 'L' : 'M'}${(x + Math.cos(a) * rr).toFixed(3)} ${(y + Math.sin(a) * rr).toFixed(3)}`
+  }
+  return `${d}Z`
+}
+
+export interface MallangFigureProps {
+  pose: Pose
+  /** 발 가운데(anchor feet) 또는 몸 가운데(anchor center), 판 좌표 */
+  x: number
+  y: number
+  size: number
+  anchor: 'feet' | 'center'
+  alpha?: number
+  /** 통통 뛰기 등 CSS 클래스(바깥 g) — key는 부르는 쪽 */
+  cls?: string
+  testId?: string
+}
+
+/**
+ * 말랑이(카드 761 D7): 기존 webp 스프라이트 + 변형(기울기·좌우 뒤집기·찌그러짐·띄움) + SVG 덧그림. 덧그림은 스프라이트와 같은
+ * 변형 안이라 눌리고 뒤집혀도 얼굴에 붙어 있다. 속도선만 판 좌표(비행 반대쪽)로 그린다.
+ */
+export function MallangFigure({ pose, x, y, size, anchor, alpha = 1, cls, testId }: MallangFigureProps) {
+  const fx = pose.flip ? -pose.sx : pose.sx
+  const shift = anchor === 'center' ? 0.5 : 0
+  const has = (e: string) => pose.extras.includes(e as never)
+  const ph = pose.phase
+  return (
+    <g opacity={alpha < 1 ? alpha : undefined} transform={`translate(${x.toFixed(3)} ${(y - pose.lift).toFixed(3)})`} data-testid={testId} data-moment={pose.moment} data-sprite={pose.sprite}>
+      {has('speed') && pose.dir && (
+        <g stroke={C.trail} strokeWidth={0.05} strokeLinecap="round" aria-hidden="true">
+          {[-0.2, 0, 0.2].map((o) => {
+            const [ux, uy] = pose.dir!
+            const px = -uy * o
+            const py = ux * o
+            const a = size * (0.55 + Math.abs(o))
+            const b = a + size * 0.38
+            return <line key={o} x1={(-ux * a + px).toFixed(3)} y1={(-uy * a + py).toFixed(3)} x2={(-ux * b + px).toFixed(3)} y2={(-uy * b + py).toFixed(3)} />
+          })}
+        </g>
+      )}
+      <g className={cls}>
+        <g transform={`rotate(${pose.rot.toFixed(2)}) scale(${fx.toFixed(3)} ${pose.sy.toFixed(3)}) scale(${size}) translate(0 ${shift})`}>
+          <image href={spriteHref(pose.sprite)} x={-0.5} y={-1} width={1} height={1} />
+          {has('brows') && <path d={BROWS} fill="none" stroke={C.ink} strokeWidth={0.042} strokeLinecap="round" data-extra="brows" />}
+          {has('sweat') && <path d={SWEAT} fill={C.sweat} stroke={C.outline} strokeWidth={0.018} data-extra="sweat" />}
+          {has('stars') && (
+            <g fill={C.sunPetal} stroke={C.outline} strokeWidth={0.02} data-extra="stars">
+              {[0, 1, 2].map((k) => {
+                const a = ph * Math.PI * 3 + (k * Math.PI * 2) / 3
+                return <path key={k} d={starPath(Math.cos(a) * 0.42, -1.02 + Math.sin(a) * 0.1, 0.1)} />
+              })}
+            </g>
+          )}
+          {has('sparkles') && (
+            <g fill={C.spark} stroke={C.sunPetalDeep} strokeWidth={0.015} data-extra="sparkles">
+              {SPARKLES.map(([sx0, sy0, r], k) => (
+                <path key={k} d={sparklePath(sx0, sy0, r)} />
+              ))}
+            </g>
+          )}
+          {has('dust') && (
+            <g fill={C.haze} opacity={0.75 * (1 - ph)} data-extra="dust">
+              {[-1, 1].map((k) => (
+                <circle key={k} cx={k * (0.36 + 0.3 * ph)} cy={-0.06 - 0.06 * ph} r={0.08 + 0.08 * ph} />
+              ))}
+            </g>
+          )}
+        </g>
+      </g>
+    </g>
+  )
+}

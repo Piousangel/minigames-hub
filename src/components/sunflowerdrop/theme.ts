@@ -74,4 +74,6 @@ export const C = {
   leafLight: '#a6dc7c',
   wiltCore: '#6e5030',
   wiltStem: '#8f9a5e',
+  // 말랑이 덧그림(카드 761 D7) — 땀방울
+  sweat: '#bfe8ff',
 }
