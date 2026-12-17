@@ -72,9 +72,18 @@ test.describe('sunflower-drop', () => {
         const box = (await page.getByTestId(id).boundingBox())!
         expect(box.y + box.height, `${id} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
       }
+      // 카드 761 D4: 위쪽 빈 하늘 줄을 viewBox에서 덜어 판을 키웠다 — 1366 판 폭 420px 이상(전 307), 390은 정원 번호 줄까지 첫 화면 안(전엔 밖)
+      const board = (await page.getByTestId('drop-board').boundingBox())!
+      if (vp.width === 1366) expect(board.width, '1366 판 폭').toBeGreaterThanOrEqual(420)
+      else {
+        const nav = (await page.getByTestId('drop-gardens').boundingBox())!
+        expect(nav.y + nav.height, '390 정원 번호 줄 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      }
       await pull(page, 80, 12)
       await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
       await expect(page.locator('[data-testid="drop-board"] [data-kind="sun"]')).toHaveAttribute('data-verdict', 'bloom')
+      // 카드 761 D1: 핀 순간 판 위 큰 글자(상태 줄 문구는 그대로)
+      await expect(page.getByTestId('drop-cheer')).toHaveText('Bloomed in 1 jump!')
       const next = (await page.getByRole('button', { name: 'Next garden' }).boundingBox())!
       expect(next.height).toBeGreaterThanOrEqual(44)
       // ⑧ 핀 뒤 다음 행동 버튼이 스크롤 없이 보인다(리뷰 #665 ② 비차단 1 — 1366×768에서 757~801로 잘렸다)

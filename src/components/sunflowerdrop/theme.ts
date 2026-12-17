@@ -13,7 +13,8 @@ export const C = {
   band: 'rgba(255,236,190,0.10)',
   pot: '#d7774a',
   potRim: '#a9532d',
-  potGlow: 'rgba(255,214,102,0.22)',
+  // 빛나는 화분 칸 — 0.22는 잘 안 보였다(카드 761 진단). 연출 색은 아래 '연출' 묶음.
+  potGlow: 'rgba(255,214,102,0.34)',
   petal: '#f7a8c4',
   petalEdge: '#d9789c',
   earth: '#9a6b43',
@@ -26,4 +27,17 @@ export const C = {
   trail: 'rgba(255,255,255,0.85)',
   ghost: 'rgba(255,255,255,0.28)',
   shine: '#fff',
+  // 연출(카드 761 D1·D3·D5) — 판 안 SVG 전용
+  sunPetalDeep: '#f39a1d',
+  sunSeed: '#4a2a10',
+  stem: '#4f9a3c',
+  leaf: '#78c35a',
+  flash: '#fff4c2',
+  ring: '#ffe27a',
+  spark: '#fffbe8',
+  ink: '#4a2a12',
+  word: '#ffffff',
+  rubber: '#ff9fc3',
+  arrowLow: '#ffe08a',
+  arrowHigh: '#ff6a3d',
 }
