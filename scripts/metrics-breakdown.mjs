@@ -664,3 +664,213 @@ export function gscLine(text, { asOf = Date.now() } = {}) {
   const age = Math.floor((asOf - Date.parse(`${last.date}T00:00:00Z`)) / 86_400_000)
   return age > GSC_STALE_DAYS ? `${GSC_LABEL}: 오너 입력 없음(이번 주) · 마지막 ${value}` : `${GSC_LABEL}: ${value}`
 }
+
+// ───────────────────────── #248 유입 출처 분류 · 첫 화면 이탈 · Bing 판정 (D-1125-04 측정 1단계, D-1210-02 ⑤) ─────────────────────────
+// 새 조회 0: daily-metrics.mjs가 이미 받는 refs 행(ref, vid, n — 외부 referrer 진입 이벤트, 7일)과 외부 사람 15일 행(hour, vid, event, n, dwell)을 다시 쓴다.
+
+/** 출처 칸(출력 순서). */
+export const SOURCE_KINDS = ['search', 'ai', 'social', 'direct', 'other']
+const SOURCE_LABELS = { search: '검색', ai: 'AI', social: '소셜', direct: '직접', other: '기타' }
+const SOURCE_HEAD = '유입 출처(7일)'
+
+/** 호스트 규칙: 문자열 = 그 도메인과 하위 도메인(점 경계 — box.com은 x.com이 아니다), RegExp = 호스트 전체. */
+const AI_RULES = [
+  'chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'claude.ai', 'gemini.google.com', 'bard.google.com', 'copilot.microsoft.com',
+  'chat.deepseek.com', 'grok.com', 'you.com', 'poe.com', 'meta.ai', 'chat.mistral.ai',
+]
+const SEARCH_RULES = [
+  /^(www\.|m\.)?google(\.[a-z]{2,3}){1,2}$/, // google.com·www.google.co.kr·google.com.ph — news.google.com 등 다른 서비스는 아님
+  'com.google.android.googlequicksearchbox', // 안드로이드 구글 앱(android-app:// referrer)
+  'bing.com', // bing.com·www.bing.com 분리는 호스트 내역·이탈 표에서(D-1210-02 ⑤)
+  'search.naver.com', /^(www\.|m\.)?naver\.com$/, // blog·cafe.naver.com은 검색이 아니다(기타)
+  'search.daum.net', /^(www\.|m\.)?daum\.net$/,
+  'duckduckgo.com', 'search.yahoo.com', 'search.yahoo.co.jp', 'ecosia.org',
+]
+const SOCIAL_RULES = [
+  'bsky.app', 'threads.net', 'threads.com', 'x.com', 't.co', 'twitter.com', 'reddit.com', 'youtube.com', 'youtu.be',
+  'facebook.com', 'instagram.com', // 카드 목록 밖이지만 지표에 실제로 온다(m.facebook.com 등)
+]
+const matchHost = (host, rule) => (typeof rule === 'string' ? host === rule || host.endsWith(`.${rule}`) : rule.test(host))
+const anyRule = (host, rules) => rules.some((r) => matchHost(host, r))
+
+/**
+ * referrer 문자열 → 'search' | 'ai' | 'social' | 'direct' | 'other'.
+ * 빈 값·자기 주소(worker가 referrer 없는 진입을 referer 헤더 = 지금 페이지 주소로 채운다)는 직접. `utm_source`가 AI 도메인이면
+ * 어느 주소든 AI(AI 앱은 링크에 utm_source=chatgpt.com을 붙인다). AI를 검색보다 먼저 본다(gemini.google.com). 주소가 아니면 기타.
+ */
+export function classifySource(ref) {
+  const s = String(ref ?? '').trim()
+  if (!s) return 'direct'
+  let u
+  try {
+    u = new URL(s)
+  } catch {
+    return 'other'
+  }
+  const utm = (u.searchParams.get('utm_source') ?? '').trim().toLowerCase()
+  if (utm && anyRule(utm, AI_RULES)) return 'ai'
+  const host = u.hostname.toLowerCase().replace(/\.$/, '')
+  if (!host || SELF_HOSTS.includes(host)) return 'direct'
+  if (anyRule(host, AI_RULES)) return 'ai'
+  if (anyRule(host, SEARCH_RULES)) return 'search'
+  if (anyRule(host, SOCIAL_RULES)) return 'social'
+  return 'other'
+}
+
+const hostOf = (ref) => {
+  try {
+    return new URL(String(ref ?? '').trim()).hostname.toLowerCase() || '(호스트 없음)'
+  } catch {
+    return '(주소 아님)'
+  }
+}
+
+/**
+ * 외부 사람 행(hour, vid, event, n, dwell) 중 시간 칸 시작이 [from, to)인 것 → vid → {pv, view, other, dwellN, dwellMax}.
+ * other = pageview·view·dwell 밖 모든 이벤트 수. dwellMax는 dwell 이벤트 행의 값만 본다.
+ */
+export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
+  const m = new Map()
+  for (const r of rows ?? []) {
+    const vid = r.vid ? String(r.vid) : ''
+    const t = toMs(r.hour)
+    if (!vid || !(t >= from && t < to)) continue
+    let g = m.get(vid)
+    if (!g) m.set(vid, (g = { pv: 0, view: 0, other: 0, dwellN: 0, dwellMax: 0 }))
+    const e = String(r.event ?? '')
+    if (e === 'pageview') g.pv += num(r.n)
+    else if (e === 'view') g.view += num(r.n)
+    else if (e === 'dwell') {
+      g.dwellN += num(r.n)
+      g.dwellMax = Math.max(g.dwellMax, num(r.dwell))
+    } else g.other += num(r.n)
+  }
+  return m
+}
+
+/**
+ * 첫 화면 이탈(한 vid, 7일): pageview 1건(같은 착지 게임 페이지의 view 1건까지 진입으로 본다)·다른 이벤트 0일 때
+ * dwell 이벤트가 없으면 'none', 있고 최댓값 < DWELL_MIN이면 'short'(0초도 short). 다른 slug로 옮기면 pageview·view가 2건 이상이라 null.
+ * 외부 사람 행이 없으면 'missing'.
+ */
+export function exitKind(g) {
+  if (!g) return 'missing'
+  if (g.pv !== 1 || g.view > 1 || g.other > 0) return null
+  if (!g.dwellN) return 'none'
+  return g.dwellMax < DWELL_MIN ? 'short' : null
+}
+
+/**
+ * refs 행 → 출처별 distinct vid(vids)·이벤트(events), 검색·AI 호스트 내역(hosts), 출처·호스트별 vid 집합(sets·hostSets — 이탈 표용).
+ * entry(entryStats 결과)가 있으면 직접 = (진입 vid ∪ 자기 주소 refs vid) 중 외부 출처 행이 하나도 없는 vid, 없으면 null(측정 없음).
+ * 한 vid가 두 출처로 오면 두 칸에 다 센다.
+ */
+export function sourceSplit(refRows, { entry = null } = {}) {
+  const sets = Object.fromEntries(SOURCE_KINDS.map((k) => [k, new Set()]))
+  const events = Object.fromEntries(SOURCE_KINDS.map((k) => [k, 0]))
+  const byKind = Object.fromEntries(SOURCE_KINDS.map((k) => [k, []]))
+  for (const r of refRows ?? []) {
+    const kind = classifySource(r.ref)
+    events[kind] += num(r.n)
+    if (r.vid) sets[kind].add(String(r.vid))
+    byKind[kind].push(r)
+  }
+  const hostSets = new Map()
+  for (const kind of ['search', 'ai'])
+    for (const r of byKind[kind]) {
+      if (!r.vid) continue
+      const key = `${kind} ${hostOf(r.ref)}`
+      if (!hostSets.has(key)) hostSets.set(key, new Set())
+      hostSets.get(key).add(String(r.vid))
+    }
+  const external = new Set(['search', 'ai', 'social', 'other'].flatMap((k) => [...sets[k]]))
+  let direct = null
+  if (entry) {
+    const cand = new Set(sets.direct)
+    for (const [v, g] of entry) if (g.pv + g.view > 0) cand.add(v)
+    direct = [...cand].filter((v) => !external.has(v)).length
+  }
+  const vids = Object.fromEntries(SOURCE_KINDS.map((k) => [k, sets[k].size]))
+  vids.direct = direct
+  const detail = (kind) => groupCount(byKind[kind], (r) => hostOf(r.ref)).sort(byVidsDesc)
+  return { vids, events, hosts: { search: detail('search'), ai: detail('ai') }, sets, hostSets }
+}
+
+/** Bing 판정 문턱(%, D-1210-02 ⑤ 사전 등록): bing.com vid 중 이 비율 이상이 'dwell 없음' 이탈이면 봇성. 정수 비교(소수 오차 0). */
+export const BING_BOT_PCT = 70
+const BING_HEAD = `Bing 판정(D-1210-02 ⑤ 사전 등록 — bing.com vid의 ≥${BING_BOT_PCT}%가 pageview 1건·dwell 없음·다른 이벤트 0이면 봇성)`
+const NO_EXT = '측정 없음(외부 사람 행 없음)'
+
+function exitCounts(vids, stats) {
+  const c = { n: vids.size, missing: 0, none: 0, short: 0 }
+  for (const v of vids) {
+    const k = exitKind(stats.get(v))
+    if (k) c[k]++
+  }
+  return c
+}
+
+function bingLine(s, stats) {
+  const bing = s.hostSets.get('search bing.com') ?? new Set()
+  const www = s.hostSets.get('search www.bing.com') ?? new Set()
+  let den = 0
+  let bot = 0
+  let strict = 0
+  for (const v of bing) {
+    const g = stats.get(v)
+    if (!g) continue
+    den++
+    if (exitKind(g) === 'none') bot++
+    if (g.pv === 1 && g.view === 0 && g.other === 0 && !g.dwellN) strict++
+  }
+  if (!den) return `${BING_HEAD}: bing.com 진입 vid ${bing.size}명${bing.size ? '(외부 사람 행 없음)' : ''} — 판정 없음`
+  const missing = bing.size - den ? ` (행 없음 ${bing.size - den}명 뺌)` : ''
+  const share = `${bot}/${den} (${Math.round((bot / den) * 100)}%${den < MIN_SAMPLE ? ', 표본 부족' : ''})${missing}`
+  if (bot * 100 >= den * BING_BOT_PCT) {
+    const otherSearch = new Set([...s.hostSets].filter(([k]) => k.startsWith('search ') && k !== 'search bing.com').flatMap(([, vs]) => [...vs]))
+    const bingOnly = [...bing].filter((v) => !otherSearch.has(v)).length
+    return `${BING_HEAD}: ${share} → 봇성: Bing 사람 기준선은 www.bing.com만(${www.size}명) · 검색 사람 기준 ${s.vids.search - bingOnly}명(bing.com으로만 온 vid 뺌) · 엄격 셈(view까지 0) ${strict}/${den}`
+  }
+  return `${BING_HEAD}: ${share} → 봇성 기준 미달: bing.com도 사람 기준선에 남는다 · 엄격 셈(view까지 0) ${strict}/${den}`
+}
+
+/**
+ * 지표 파일 절(#248): 유입 출처 줄 · 검색/AI 호스트 내역 · 정의 → 첫 화면 이탈 표(검색·AI는 호스트별 + 출처 합) · Bing 판정 · 정의.
+ * refRows = refs 행(표식·게시 전 태그 vid를 뺀 것, 조회 실패면 null) · extRows = 외부 사람 15일 행(표식·게시 전 태그 vid를 뺀 것, 없으면 null).
+ * 자기 실패는 '측정 없음' 1줄(throw 0). AI는 0이어도 줄·행을 찍는다(기준선). vid·경로 원값은 쓰지 않는다(호스트만).
+ */
+export function sourceSection(refRows, { extRows = null, asOf = Date.now(), err = '' } = {}) {
+  try {
+    if (!refRows) return `${SOURCE_HEAD}: 측정 없음(${err || '외부 referrer 행 없음'})`
+    const stats = extRows ? entryStats(extRows, { from: asOf - 7 * 86_400_000 }) : null
+    const s = sourceSplit(refRows, { entry: stats })
+    const cell = (k) => (s.vids[k] == null ? `${SOURCE_LABELS[k]} 측정 없음` : `${SOURCE_LABELS[k]} ${s.vids[k]}`)
+    const out = [
+      `${SOURCE_HEAD}: ${SOURCE_KINDS.map(cell).join(' · ')}`,
+      `검색 내역(7일, 사람/이벤트): ${list(s.hosts.search.slice(0, 10))}`,
+      `AI 내역(7일, 사람/이벤트): ${list(s.hosts.ai.slice(0, 10))}`,
+      `- 유입 출처 = 위 외부 referrer 행의 distinct vid(한 사람이 두 출처면 두 칸). 직접 = 같은 7일 외부 사람 행(#642)의 진입(pageview·view) vid 중 외부 referrer가 한 번도 없는 vid. 자기 주소 착지의 utm_source=chatgpt.com은 refs 조회가 자기 주소를 빼서 지금은 직접에 남는다.`,
+    ]
+    if (!stats) {
+      out.push(`첫 화면 이탈: ${NO_EXT}`, `${BING_HEAD}: ${NO_EXT}`)
+      return out.join('\n')
+    }
+    out.push(`\n### 첫 화면 이탈 — 외부 referrer 진입 vid, 7일 (#248, D-1210-02 ⑤)\n`)
+    out.push('| 출처 | 사람(vid) | 행 없음 | 이탈: dwell 없음 | 이탈: dwell <10초 | 이탈 비율 |\n|---|---:|---:|---:|---:|---|')
+    const row = (label, vids) => {
+      const c = exitCounts(vids, stats)
+      return `| ${label} | ${c.n} | ${c.missing} | ${c.none} | ${c.short} | ${rateCell(ratio(c.none + c.short, c.n - c.missing))} |`
+    }
+    for (const kind of ['search', 'ai', 'social', 'other']) {
+      if (s.hosts[kind]) for (const h of s.hosts[kind].slice(0, 10)) out.push(row(`${SOURCE_LABELS[kind]} · ${h.key}`, s.hostSets.get(`${kind} ${h.key}`) ?? new Set()))
+      out.push(row(`${SOURCE_LABELS[kind]} 합`, s.sets[kind]))
+    }
+    out.push('', bingLine(s, stats))
+    out.push(
+      `- 첫 화면 이탈 = 7일 안 pageview 1건(같은 착지 게임 페이지의 view 1건까지 진입)·다른 이벤트 0. dwell 이벤트가 없으면 'dwell 없음', 있고 최댓값 <${DWELL_MIN}초면 'dwell <${DWELL_MIN}초'. 다른 slug로 옮기면 pageview·view가 2건 이상이라 이탈이 아니다. 외부 사람 행에 없는 vid는 '행 없음'으로 따로 세고 비율 분모에서 뺀다.`,
+    )
+    return out.join('\n')
+  } catch (e) {
+    return `${SOURCE_HEAD}: 측정 없음(${e?.name ?? 'Error'})`
+  }
+}
