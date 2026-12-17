@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 const STORAGE_KEY = 'minigames:muted'
 const MASTER_GAIN = 0.14
 
-export type SoundName = 'move' | 'merge' | 'win' | 'lose' | 'eat' | 'flag' | 'error' | 'flip' | 'match' | 'mismatch'
+export type SoundName = 'move' | 'merge' | 'win' | 'lose' | 'eat' | 'flag' | 'error' | 'flip' | 'match' | 'mismatch' | 'tick'
 
 type AudioCtor = typeof AudioContext
 
@@ -105,6 +105,10 @@ export function render(ctx: AudioContext, master: AudioNode, name: SoundName, pi
     }
     case 'lose':
       tone(ctx, master, { freq: 300, glideTo: 90, type: 'sawtooth', duration: 0.4, gain: 0.6 })
+      break
+    case 'tick':
+      // 아주 짧고 가벼운 '똑' — 칸 하나에 들어갈 때(Flow 카드 779). pitch로 색·줄 길이마다 음을 바꾼다. 새 이름이라 다른 게임 소리는 그대로.
+      tone(ctx, master, { freq: 300 * pitch, type: 'triangle', duration: 0.045, gain: 0.45 })
       break
   }
 }
