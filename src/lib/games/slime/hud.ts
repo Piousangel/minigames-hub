@@ -114,28 +114,47 @@ export function collectStar(h: StarHud, from: Pt, now: number, calm: boolean): n
   h.flights.push({ slot, from: { x: from.x, y: from.y }, t0: now })
   return null
 }
+/**
+ * 돌려줄 칸 번호가 없는 프레임(거의 모든 프레임)은 이 빈 배열을 다시 쓴다 — 렌더 루프가 매 프레임 부르는 함수들이 새 배열을 만들지 않게(카드 760 후속).
+ * 얼려 두어 받는 쪽이 고칠 수 없다.
+ */
+const NO_SLOTS: readonly number[] = Object.freeze([])
+
 /** 칸에 닿은 비행을 채우고, 이번에 찬 칸 번호들을 돌려준다(효과음·고리용). */
-export function settleFlights(h: StarHud, now: number): number[] {
+export function settleFlights(h: StarHud, now: number): readonly number[] {
+  let due = false
+  for (let i = 0; i < h.flights.length && !due; i++) due = now - h.flights[i].t0 >= FLY_MS
+  if (!due) return NO_SLOTS
   const done = h.flights.filter((f) => now - f.t0 >= FLY_MS)
-  if (!done.length) return []
   h.flights = h.flights.filter((f) => now - f.t0 < FLY_MS)
   for (const f of done.sort((a, b) => a.slot - b.slot)) h.filledAt[f.slot] = f.t0 + FLY_MS
   return done.map((f) => f.slot)
 }
-const filledTimes = (h: StarHud): number[] => h.filledAt.filter((x): x is number => x !== undefined)
-export const filledCount = (h: StarHud): number => filledTimes(h).length
+/** 찬 칸 수(빈자리는 세지 않는다). 매 프레임 불려서 배열을 만들지 않고 센다. */
+export function filledCount(h: StarHud): number {
+  let n = 0
+  for (let k = 0; k < h.filledAt.length; k++) if (h.filledAt[k] !== undefined) n++
+  return n
+}
 export function endRun(h: StarHud, kind: 'land' | 'fail', now: number, shown: number): void {
   h.end = { kind, at: now, shown }
 }
 /** 3/3 연출 시작 시각: 착지했고 날던 별이 모두 칸에 닿은 뒤. 3/3이 아니면 null. */
 export function burstStart(h: StarHud): number | null {
   if (!h.end || h.end.kind !== 'land' || h.end.shown < 3) return null
-  return Math.max(h.end.at, ...h.flights.map((f) => f.t0 + FLY_MS), ...filledTimes(h)) + 120
+  // 착지·날던 별 도착·칸이 찬 시각 중 가장 늦은 때(착지 뒤 매 프레임 칸마다 불려서 펼친 배열 없이 고른다)
+  let s = h.end.at
+  for (let i = 0; i < h.flights.length; i++) s = Math.max(s, h.flights[i].t0 + FLY_MS)
+  for (let k = 0; k < h.filledAt.length; k++) {
+    const at = h.filledAt[k]
+    if (at !== undefined) s = Math.max(s, at)
+  }
+  return s + 120
 }
 /** 이번 프레임에 터질 칸 번호들(차례로 한 번씩). */
-export function dueBursts(h: StarHud, now: number): number[] {
+export function dueBursts(h: StarHud, now: number): readonly number[] {
   const s = burstStart(h)
-  if (s === null) return []
+  if (s === null || h.burstsFired >= 3 || now < s + h.burstsFired * PERFECT_STEP_MS) return NO_SLOTS
   const out: number[] = []
   while (h.burstsFired < 3 && now >= s + h.burstsFired * PERFECT_STEP_MS) out.push(h.burstsFired++)
   return out

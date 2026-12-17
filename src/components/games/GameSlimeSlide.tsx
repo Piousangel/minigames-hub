@@ -269,7 +269,8 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
             <span className="min-w-0 flex-1 truncate font-semibold">Practice · Stage {practiceIdx + 1}</span>
           )}
           {tries && (
-            <p className="max-w-[5.5rem] shrink-0 text-right leading-tight min-[400px]:max-w-[6.5rem] lg:max-w-none lg:text-left lg:text-sm" aria-live="polite">
+            // 400px 미만은 5rem: 360 '다 깬 날'(All stages cleared!)에 단계 막대 여유가 0.1px뿐이라 글꼴이 조금만 넓어도 마디가 이 글자 상자로 들어갔다 → 8px 여유(카드 760 후속, e2e slime-guide)
+            <p className="max-w-[5rem] shrink-0 text-right leading-tight min-[400px]:max-w-[6.5rem] lg:max-w-none lg:text-left lg:text-sm" aria-live="polite">
               {tries}
             </p>
           )}

@@ -17,6 +17,8 @@ import { planIds } from './slime/plan'
 import { DAILY_ATTEMPTS } from './slime/daily'
 import { GATE_STAGES, STAGE_HINTS } from './slime/stages'
 import { EN as slimeEN } from './slime/strings'
+import { INK_STRIP } from './slime/hud'
+import { BOARD_H } from './slime/types'
 import { LEVELS, RECOMMENDED_PATH, isPathEnd, solvePath } from './unblock/engine'
 import { shakeSolveRate } from './unblock/difficulty'
 import { DELTAS, LEVELS as DUPLEX_LEVELS, MIRROR, PACKS } from './duplex/engine'
@@ -231,6 +233,10 @@ describe('공개 글 ↔ 코드 대조 1차분(12-17)', () => {
     codeIs(/<PlayZone top=\{0\.08\} bottom=\{0\.08\} left=\{0\.05\} right=\{0\.05\}/.test(proto), 'slime-slide 스크롤 띠')
     expect(slimeEN.scrollNote).not.toMatch(/outside the board/)
     expect(slimeEN.scrollNote).toMatch(/edges of the board/)
+    // 카드 760: 잉크 막대는 판 위 별도 줄이 아니라 판 윗변 안쪽 띠(hud.INK_STRIP), 남은 양 %는 단계 막대 줄(GameSlimeSlide hudSlot)
+    codeIs(/drawInkStrip\(g, 1 - /.test(proto) && /createPortal\(inkAndMute, hudSlot\)/.test(proto) && INK_STRIP.y0 >= 0 && INK_STRIP.y1 < BOARD_H * 0.08, 'slime-slide 잉크 띠·잉크 %')
+    expect(text + g).not.toMatch(/bar above the board/i)
+    expect(text).toMatch(/thin bar along the top edge of the board drains as you draw/)
   })
 
   it('unblock: 추천 경로 앞 3판·빠진 판·경로 끝·벌 이동 수는 엔진에서 계산, 한 수 비용·엔딩 문구', () => {
