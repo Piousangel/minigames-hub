@@ -8,6 +8,7 @@ import { GOLDEN } from '../src/lib/games/mossisle/golden'
 // ⑥ 판 안 버튼·링크 44px 미만 ⑦ 끝 화면에서 끝 원인 물체가 sticky 헤더 밑에 숨음(리뷰 #685 ④ — 1024×768에서 시트 때문에 판을 196px 끌어올림)
 // ⑧ 오늘의 판 기록이 새로 고침에 사라짐(하루 1회 정책이 저장 없이 돎) ⑨ 이벤트가 판마다 한 번이 아님 ⑩ 서버 HTML에 'Loading…'
 // ⑪ 끝 화면 자동 스크롤이 필요 이상 끌어내림 ⑫ 낮은 화면에서 판이 사라짐.
+// ⑬ 기록 문구가 '첫 판'만 말함 — 실제 기록은 그날 처음 '끝낸' 판(D-1217-01) ⑭ 진행 중 Today를 다시 누르면 끝나지 않은 판이 새 판으로 바뀜(D-1217-01).
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/
 const DEBUG = ['비공개', 'prototype', '(internal)', '?day=', 'PR-A']
 const DAY = new Date(`${GOLDEN.date}T12:00:00Z`) // 골든 날짜(UTC) 한낮 — 오늘의 판 = 골든 큐
@@ -136,6 +137,8 @@ test.describe('moss-isle', () => {
     await expect(sheet).toBeVisible()
     await expect(sheet.locator('[data-moss-share]')).toHaveText(`Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}`)
     await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'recorded')
+    // ⑬ 끝나기 전 그만둔 판은 세지 않는다 — 문구도 '처음 끝낸 판'(FAQ registry 'Only your first finished game of the day'와 같은 뜻)
+    await expect(sheet.locator('[data-moss-record]')).toHaveText("Today's score is set — only your first finished game each day counts.")
     await sheet.getByRole('button', { name: 'Copy' }).click()
     await expect(sheet.getByRole('button', { name: 'Copied' })).toBeVisible()
     await sheet.getByRole('button', { name: 'Copied' }).click() // 두 번째 Copy는 이벤트 0
@@ -156,6 +159,30 @@ test.describe('moss-isle', () => {
     await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
     await expect(page.locator('[data-moss-isle]').getByText('30 left · replay, not recorded')).toBeVisible()
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!).score).toBe(GOLDEN.score)
+  })
+
+  // ⑭ D-1217-01: 오늘의 판을 하다가 Today를 다시 눌러도 판이 그대로(실수 탭에 진행이 사라지지 않음 · 같은 탭 무제한 다시 하기 0).
+  //    Practice → Today 전환은 그대로 새 오늘의 판.
+  test('moss-isle 진행 중 Today 다시 누름(390): 남은 개수·놓은 수·진행 상태 그대로, Practice → Today는 새 판', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    for (let i = 0; i < 3; i++) {
+      await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(i)
+      await tapAngle(page, GOLDEN.angles[i])
+    }
+    await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(3)
+    const today = page.getByRole('button', { name: 'Today', exact: true })
+    await today.click()
+    await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+    await expect(root(page)).toHaveAttribute('data-moss-mode', 'daily')
+    expect(await drops(page), 'Today 다시 누름 뒤 놓은 수 그대로').toBe(3)
+    await expect(root(page).getByText('27 left')).toBeVisible()
+    await page.getByRole('button', { name: 'Practice', exact: true }).click()
+    await expect(root(page)).toHaveAttribute('data-moss-mode', 'practice')
+    await today.click()
+    await expect(root(page)).toHaveAttribute('data-moss-mode', 'daily')
+    expect(await drops(page), 'Practice → Today는 새 오늘의 판').toBe(0)
+    await expect(root(page).getByText('30 left')).toBeVisible()
   })
 
   // ⑦ 리뷰 #685 ④: 위로만 쌓아 고리 위쪽에서 끝낸 판 — 끝 원인 물체(판 위쪽)가 sticky 헤더 밑으로 숨지 않고 첫 화면 안.

@@ -316,7 +316,7 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     rec === null || (!rec.recorded && rec.reason === 'practice')
       ? null
       : rec.recorded
-        ? "Today's score is set — only your first game each day counts."
+        ? "Today's score is set — only your first finished game each day counts."
         : `Replay — not recorded. Today's score: ${rec.record?.score ?? 0}.`
   // 결과 시트는 판을 덮지 않게 판 아래(≥1024는 판 오른쪽 옆 — 리뷰 #685 ④)에 둔다. 화면 밖이면 시트가 보이게 내리되,
   // 판 위 끝(고리 위쪽 = 끝 원인 물체가 자주 있는 곳)이 sticky 헤더 밑으로 들어가기 전까지만 내린다. 헤더 몫은 html scroll-padding-top
@@ -346,10 +346,15 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       () => setCopied(false),
     )
   }
+  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지거나 같은 오늘의 판을 무제한 다시 하지 않게.
+  // 다른 탭으로 전환·끝난 뒤의 탭·결과 시트 버튼은 그대로 새 판.
   const tab = (m: Mode, label: string) => (
     <button
       type="button"
-      onClick={() => restart(m)}
+      onClick={() => {
+        if (m === mode && gameRef.current.status === 'play') return
+        restart(m)
+      }}
       aria-pressed={mode === m}
       className={`min-h-11 rounded-full border-2 border-[var(--garden-ink)] px-4 text-sm font-extrabold text-[var(--garden-ink)] ${mode === m ? 'bg-[var(--garden-cream-shade)]' : 'bg-[var(--garden-paper)]'}`}
     >
