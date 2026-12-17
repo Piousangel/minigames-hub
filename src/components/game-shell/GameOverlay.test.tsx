@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { GameOverlay } from './GameOverlay'
 import { GameNavProvider } from '@/components/GameNav'
@@ -257,5 +257,30 @@ describe('GameOverlay — peek (opt-in)', () => {
     expect(root.style.paddingTop).toBe('42%')
     expect(root.className).not.toMatch(/anim-backdrop-in|14123a|blur/)
     expect(root.querySelector('[data-overlay-panel]')!.className).toContain('anim-overlay-in')
+  })
+
+  it('peek: 상자가 화면 아래로 넘치면 넘친 만큼만 윗여백을 줄인다(0까지), 넘치지 않으면 그대로', () => {
+    const h0 = window.innerHeight
+    Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(290)
+    const at = (top: number) => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect)
+      const { unmount } = render(
+        <GameNavProvider slug="unblock">
+          <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek="140px" />
+        </GameNavProvider>,
+      )
+      const pad = screen.getByTestId('game-over').style.paddingTop
+      unmount()
+      return pad
+    }
+    try {
+      expect(at(200)).toBe('140px') // 200 + 140 + 290 + 8 = 638 ≤ 700
+      expect(at(400)).toBe('2px') // 138px 넘침 → 140 − 138
+      expect(at(600)).toBe('0px') // 넘침이 여백보다 크면 판 위쪽부터(예전처럼)
+    } finally {
+      Object.defineProperty(window, 'innerHeight', { value: h0, configurable: true })
+      vi.restoreAllMocks()
+    }
   })
 })

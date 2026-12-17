@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { GameUnblock, RUBBER_MAX_PX, SEL_RING, rubberOffset } from './GameUnblock'
+import { RESULT_ARM_MS, RESULT_DELAY_MS } from './unblockFeel'
 
 // #364 막힘 피드백·손 레벨 결과 CTA 위계.
 // 레벨 1 'First Steps': X(목표) row 2 col 0–1 가로, A col 3 row 2–3 세로. X는 오른쪽 1칸만, 왼쪽 0칸.
@@ -33,9 +34,10 @@ function tap(id: string, row: number, col: number) {
   fireEvent.click(screen.getByLabelText(`Cell row ${row} column ${col}`))
 }
 
+// 결과 창(카드 769: 판 위 보상 뒤 RESULT_DELAY_MS) + 버튼이 입력을 받기까지(RESULT_ARM_MS)
 const settle = () =>
   act(() => {
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(RESULT_DELAY_MS + RESULT_ARM_MS)
   })
 
 describe('GameUnblock 막힘 피드백 (#364)', () => {

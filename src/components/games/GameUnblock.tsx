@@ -154,6 +154,12 @@ function useCountdown(active: boolean): string {
   return cd
 }
 
+/** 결과 창이 뜬 직후(RESULT_ARM_MS) 상자에 닿은 입력을 삼킨다 — 상자 밑으로 통과시키지도, 상자 버튼을 누르지도 않게(카드 769). */
+function swallowEarly(e: React.SyntheticEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
 export function GameUnblock({ storageKey }: { storageKey: string }) {
   const slug = storageKey.replace(/^best:/, '')
   const dailyKey = `${storageKey}:daily`
@@ -583,9 +589,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
       const cur = stateRef.current
-      // 카드 769 D6: 고른 조각이 없으면 Tab으로 포커스한 조각을 민다
-      const id = sel ?? (e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-block]')?.dataset.block : undefined)
+      // 카드 769 D6: 고른 조각이 없으면 Tab으로 포커스한 조각을 민다 — 밀 때 그 조각을 다시 골라 링이 어느 조각인지 보이게
+      const focused = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-block]')?.dataset.block : undefined
+      const id = sel ?? focused
       const b = id && cur ? cur.blocks.find((x) => x.id === id) : undefined
+      if (!sel && b && /^Arrow/.test(e.key) && cur?.status !== 'won') setSel(b.id)
       switch (e.key) {
         case 'ArrowLeft':
           if (b?.dir === 'h') {
@@ -889,7 +897,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 key={b.id}
                 data-testid={b.target ? 'target-block' : 'block'}
                 data-block={b.id}
-                // 카드 769 D6: Tab으로 조각을 고르고(포커스 = 고름) 화살표로 민다. 고른 조각 링이 포커스 표시를 맡는다.
+                // 카드 769 D6: Tab으로 조각을 고르고(포커스 = 고름) 화살표로 민다. 키보드 포커스는 잉크 테두리로도 보인다
+                // (Escape·Reset 뒤 고름이 풀려도 어느 조각에 포커스가 있는지 보이게).
                 role="button"
                 tabIndex={won ? -1 : 0}
                 aria-label={pieceLabel(b)}
@@ -901,7 +910,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
                 onPointerMove={onBlockPointerMove}
                 onPointerUp={endDrag}
                 onPointerCancel={cancelDrag}
-                className="absolute flex items-center justify-center outline-none"
+                className="absolute flex items-center justify-center rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5b3a1e]"
                 style={{
                   left: pct(b.col),
                   top: pct(b.row),
@@ -945,9 +954,10 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           {/* 먼지 칸: 고른 조각(z 20) 위·끄는 조각(z 30) 아래 — 닿은 끝이 조각에 가리지 않게 */}
           <div ref={fxRef} className="pointer-events-none absolute inset-0" style={{ zIndex: 25 }} aria-hidden="true" />
 
-          {/* 카드 769 D2: 밝은 덮개, 상자는 출구 줄(3번째 줄) 꽃 머리 아래부터(판 아래로 넘침) — 푼 길·문·윗줄 조각이 보인다.
-              뜬 뒤 RESULT_ARM_MS까지는 버튼 입력 0 */}
-          <div style={{ pointerEvents: armed ? undefined : 'none' }}>
+          {/* 카드 769 D2: 밝은 덮개, 상자는 출구 줄(3번째 줄) 꽃 머리 아래부터(판 아래로 넘쳐 Undo·Prev·Next 줄을 덮을 수 있다) —
+              푼 길·문·윗줄 조각이 보인다. 뜬 뒤 RESULT_ARM_MS까지는 상자에 닿은 탭·클릭·Enter를 여기서 삼킨다
+              (통과시키면 상자 밑 Prev·Next가 눌려 결과를 못 보고 판이 바뀐다) */}
+          <div onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
           <GameOverlay
             show={won && overlayShown}
             variant="win"

@@ -81,9 +81,18 @@ describe('결과 창 지연·취소 (D1)', () => {
     expect(screen.queryByTestId('game-over')).toBeNull()
     tick(1)
     expect(screen.getByTestId('game-over')).toBeTruthy()
-    expect(overlayGate().style.pointerEvents).toBe('none')
-    tick(RESULT_ARM_MS)
+    // 상자는 처음부터 입력을 받아(통과 0 — 밑의 Prev·Next가 눌리지 않게) RESULT_ARM_MS 동안은 삼킨다
     expect(overlayGate().style.pointerEvents).toBe('')
+    const nextLevel = () => screen.getByRole('button', { name: /Next level/ })
+    fireEvent.pointerDown(nextLevel())
+    fireEvent.click(nextLevel())
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    tick(RESULT_ARM_MS - 1)
+    fireEvent.click(nextLevel())
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    tick(1)
+    fireEvent.click(nextLevel())
+    expect(screen.queryByTestId('game-over')).toBeNull()
   })
 
   it('밝은 덮개(peek): 밤색 덮개·흐림 대신 크림 35%, 상자는 출구 줄 꽃 머리 아래부터(43%)', () => {
@@ -319,6 +328,17 @@ describe('키보드로 조각 고르기 (D6)', () => {
     expect(block('X').getAttribute('aria-label')).toBe('Bomi the bee, row 3, column 1')
     act(() => a.focus())
     expect(a.getAttribute('aria-pressed')).toBe('true')
+    expect(a.className).toMatch(/focus-visible:outline-2/) // 고름이 풀려도 키보드 포커스는 보인다
+  })
+
+  it('Escape로 고름을 풀어도 포커스는 남는다 — 화살표는 그 조각을 다시 골라(링) 민다, 안 보이는 조각이 움직이지 않게', () => {
+    render(<GameUnblock storageKey={KEY} />)
+    act(() => block('A').focus())
+    fireEvent.keyDown(block('A'), { key: 'Escape' })
+    expect(block('A').getAttribute('aria-pressed')).toBe('false')
+    fireEvent.keyDown(block('A'), { key: 'ArrowDown' })
+    expect(moves()).toBe('1')
+    expect(block('A').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('키보드만으로 1판: A 포커스 → ↓, 보미 포커스 → → ×4 → 풀림(화살표는 한 칸 = 한 수, 꽃은 엔진 평가 그대로)', () => {

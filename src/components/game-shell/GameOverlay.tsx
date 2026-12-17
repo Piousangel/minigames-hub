@@ -17,6 +17,8 @@ const INLINE_GLYPH = 'mr-1.5 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]'
 
 /** 덮개 자리(offsetParent)별: 덮개 전 min-height와 지금 떠 있는 덮개 수(R7f 짧은 판 최소 높이). */
 const seats = new WeakMap<HTMLElement, { prev: string; open: number }>()
+/** peek 상자 아래끝과 화면 아래끝 사이 최소 여백(px) */
+const PEEK_SCREEN_GAP = 8
 
 /**
  * Shared win/lose/draw overlay: blurred backdrop, entrance animation, optional
@@ -107,6 +109,23 @@ export function GameOverlay({
       }
     }
   }, [show])
+  // peek: 상자가 화면 아래로 넘치면 넘친 만큼 윗여백을 줄인다(0까지 — 짧은 화면은 예전처럼 판 위쪽부터 덮는다).
+  // 375×667 같은 폰에서 Daily Three·다음 게임 링크가 접힌 아래로 가지 않게(카드 769). peek 없는 게임은 이 효과가 아무것도 안 한다.
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const panel = root?.querySelector<HTMLElement>('[data-overlay-panel]')
+    if (!show || !peek || !root || !panel) return
+    const fit = () => {
+      root.style.paddingTop = peek
+      const pad = parseFloat(getComputedStyle(root).paddingTop) || 0
+      const over = root.getBoundingClientRect().top + pad + panel.offsetHeight + PEEK_SCREEN_GAP - window.innerHeight
+      if (over > 0) root.style.paddingTop = `${Math.max(0, Math.round(pad - over))}px`
+    }
+    fit()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    ro?.observe(panel)
+    return () => ro?.disconnect()
+  }, [show, peek])
   if (!show) return null
   // 승/패/무에 따른 색 — 컨테이너 currentColor 로 .neon-box 발광. 무승부는 중립(본문색).
   const neon = variant === 'win' ? 'var(--neon-green)' : variant === 'lose' ? 'var(--neon-red)' : 'var(--fg-muted)'
