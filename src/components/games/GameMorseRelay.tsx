@@ -110,7 +110,7 @@ const LETTER_STYLE: Record<LetterStatus, string> = {
 }
 
 function hintFor(state: MorseRelayState): string {
-  if (state.lost) return 'Line went dead — press Try again to relay another word.'
+  if (state.lost) return 'Line went dead — press Try again (Rematch in a challenge) to relay another word.'
   if (state.unitMs === null) {
     return 'Hold to key dots/dashes, release for gaps — the game learns your speed from your first press.'
   }

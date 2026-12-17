@@ -646,7 +646,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
           ? 'Today’s garden is done — a new one grows at midnight UTC.'
           : 'Today’s garden: the same puzzle for everyone, new every day. Mondays are gentle, weekends are tough.'
         : ending
-          ? 'Bomi delivered every letter on the path! Come back for a new garden every day.'
+          ? 'Bomi reached the end of the garden path! Come back for a new garden every day.'
           : won
           ? 'Bomi is out with the post! Pick the next level to keep going.'
           : 'Help Bomi the bee out through the garden gate on the right. Drag a piece (or tap it, then tap where to go) — pieces only slide along their length.'}

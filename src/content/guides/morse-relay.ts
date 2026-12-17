@@ -19,7 +19,7 @@ export const guide: GameGuide = {
       heading: 'The thresholds, in units',
       paragraphs: [
         "Once the unit is set, the boundaries never move. A hold of up to 2 units is a dot, and anything longer is a dash. Release times work the same way. A silence of up to 2 units means the next symbol belongs to the same letter. More than 2 and up to 5 units means a new letter. Longer than 5 units means a new word. The ideal lengths sit well inside those bands: 1 unit for a dot, 3 for a dash, and 1, 3 and 7 units for the three kinds of gap.",
-        "The hold bar under the key draws a marker at the 2-unit point once you are calibrated, so you can see the dot/dash boundary while you hold. There is no such display for gaps, so they have to be counted in your head.",
+        "The key itself fills from left to right as a hold bar while you press, and once you are calibrated it draws a marker at the 2-unit point, so you can see the dot/dash boundary while you hold. There is no such display for gaps, so they have to be counted in your head.",
       ],
       list: [
         'Hold up to 2 units: dot. Over 2 units: dash.',
@@ -65,7 +65,7 @@ export const guide: GameGuide = {
       heading: 'How wrong can the first press be?',
       paragraphs: [
         "In a second test, the keyer was perfect except for its first press, which I stretched or shrank by a factor f, and I checked every word in each level's list. A word still went through without mistakes for f from 0.60 to 1.49 on levels 1–3. From level 4 the upper limit falls to 1.39, because a true 7-unit word gap has to stay above 5 of the inflated units. To keep every symbol clean as well, the window narrows to 0.77–1.39 at level 4, 0.82–1.29 at level 5 and 0.87–1.17 from level 6.",
-        "In practice, an over-long first press is the most common way to wreck a phrase on the later levels. Make the opening symbol the most ordinary press of the word, rather than a deliberate, heavy one, and count every gap in multiples of that same press. Why the first press is used as the ruler at all is explained in my design notes at /guides/designing-morse-relay.",
+        "In practice, an over-long first press can wreck a phrase on the later levels: it stretches the unit, so a word gap you key at your normal pace can be read as a mere letter gap. Make the opening symbol the most ordinary press of the word, rather than a deliberate, heavy one, and count every gap in multiples of that same press. Why the first press is used as the ruler at all is explained in my design notes at /guides/designing-morse-relay.",
       ],
     },
   ],

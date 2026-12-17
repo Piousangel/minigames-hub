@@ -30,7 +30,7 @@ export const guide: GameGuide = {
       heading: 'How Mallang moves',
       paragraphs: [
         'Once the stroke ends, Mallang pauses briefly, falls straight down and slides along whatever it lands on. It cannot climb a post, it slows when it bumps a wall, and a steep line throws it far. Lines cannot begin inside the small ring drawn around the jelly, and ink is limited, so a long detour costs bonus points at the end. Stars along the way are worth 100 each, and ink left over adds up to 100 more.',
-        'Most failed tries come from three mistakes: starting the line beside Mallang so it misses the line entirely, ending the line in mid-air above the flower so Mallang flies over it, and wobbling the line so it has small bumps that kick Mallang off at speed. The board shows where Mallang stopped after a failure, which usually tells you which of the three it was.',
+        'Three easy mistakes to watch out for are these: starting the line beside Mallang so it misses the line entirely, ending the line in mid-air above the flower so Mallang flies over it, and wobbling the line so it has small bumps that kick Mallang off at speed. The board shows where Mallang stopped after a failure, and a short message names what went wrong, such as missing the line, sliding off its end or getting blocked by a wall.',
         'Two habits follow from that. Start the line just below or just behind Mallang so it lands on the line instead of next to it, and plan for the spot where the slime picks up the most speed, because that is where a gentle curve matters most.',
       ],
     },
@@ -40,7 +40,7 @@ export const guide: GameGuide = {
       list: [
         `Stage 1, ${NAMES[0]}: a plain slope from Mallang to the flower. Steady tracings succeeded ${S[0].steady6Pct}% of the time and wobbly ones ${S[0].wobbly20Pct}%. Keep the slope gentle and finish close to the flower rather than above it.`,
         `Stage 2, ${NAMES[1]}: purple flowers end the try on contact. Random lines got through ${S[1].randomPct}% of the time; steady tracings ${S[1].steady6Pct}%. Draw the curve wide around the poison rather than threading close to it, because a fast slime drifts outward on bends.`,
-        `Stage 3, ${NAMES[2]}: a post blocks the way and Mallang cannot climb it. The line has to lift Mallang over the top, so build speed before the post and curve upward just in front of it. Steady tracings managed ${S[2].steady6Pct}%; wobbly ones ${S[2].wobbly20Pct}%.`,
+        `Stage 3, ${NAMES[2]}: a post blocks the way and Mallang cannot climb it. Mallang starts far above the top of the post, so the line does not need to climb: slope it downhill to a point just above the post top and the speed Mallang builds on the way carries it over toward the flower. Steady tracings managed ${S[2].steady6Pct}%; wobbly ones ${S[2].wobbly20Pct}%.`,
         `Stage 4, ${NAMES[3]}: Mallang drops onto a high stone and rolls down onto a lower one by itself, and a wide gap separates the second stone from the flower ledge. The ink covers less than half the straight distance from Mallang to the flower, so the line alone cannot get there: let the steps do the first part and spend the ink on a short bridge across the gap. Steady tracings succeeded ${S[3].steady6Pct}% of the time but wobbly ones only ${S[3].wobbly20Pct}%, so draw the bridge slowly.`,
         `Stage 5, ${NAMES[4]}: the flower sits in a cave inside a rock island that is closed on the left and on top and open only on the right. Once Mallang is moving right, the teal pad below the island's right side is the only thing that turns it back. A short line drops Mallang onto the island's roof; it slides off the right end, lands on the pad and bounces up into the cave mouth. Steady tracings reached the flower ${S[4].steady6Pct}% of the time and wobbly ones ${S[4].wobbly20Pct}%, so aim the short line at the roof and let the pad do the turning.`,
         `Stage 6, ${NAMES[5]}: the line itself is jelly, so the slime rebounds from it rather than gliding, and the ink bar only stretches to a stubby pad. Lay a short, almost flat pad over the hollow beneath Mallang. Steady tracings scored ${S[5].steady6Pct}%, wobbly ones ${S[5].wobbly20Pct}%.`,
@@ -50,7 +50,7 @@ export const guide: GameGuide = {
       heading: 'Using your three tries',
       paragraphs: [
         'In the Daily, each stage gives you three tries, and the day total adds up the top result from every stage. One failure leaves a marker where the slime came to rest plus a suggested starting ring; after two in a row the dotted route appears, but a clear that follows it is capped at two stars and flagged when you share the result. That makes the first try the one to spend on a clear idea, and the second the one to adjust using the marker.',
-        'If a stage still feels out of reach, Practice lets you replay it without touching the Daily, the least costly way to learn the bounce on stage 5 or the pad on stage 6.',
+        'If a stage still feels out of reach, Practice is the least costly way to learn the bounce on stage 5 or the pad on stage 6 once today\'s Daily has opened them: it deals a random stage from the ones today\'s Daily has already opened, tapping Practice again rolls another, and nothing you do there touches the Daily.',
       ],
     },
     {

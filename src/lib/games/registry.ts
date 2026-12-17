@@ -365,14 +365,14 @@ export const gamePages: GamePage[] = [
       'Move the falling piece left or right with the arrow keys (or the on-screen buttons on mobile).',
       'Press up to rotate the piece and down to soft-drop it faster; press space to hard-drop it instantly.',
       'Fill a full horizontal row and it clears, keeping your stack low.',
-      'Clear four rows at once with the I-piece for a "Quad" and a big bonus. The game ends when the stack reaches the top.',
+      'Clear four rows at once with the I-piece for a "Quad" and a big bonus. The game ends when a new piece has no room to appear at the top of the board.',
     ],
     strategy: [
       'Keep your stack flat and low — a bumpy surface leaves gaps you cannot fill later.',
       'Leave one column empty on the side and feed it I-pieces to score Quads (four-line clears) for maximum points.',
       'Use the ghost outline and next-piece preview to plan two moves ahead, not just the current piece.',
       'Rotate against the wall — pieces kick away from the edge, so you can squeeze into tight spots.',
-      'The gravity speeds up every ten lines, so bank clears early while the pace is still slow.',
+      'The gravity speeds up every ten lines until it hits its fastest pace at level 13 (120 lines), so bank clears early while the pace is still slow.',
     ],
     faq: [
       { q: 'Are the pieces completely random?', a: 'Not quite. Pieces are dealt from a shuffled bag of all seven shapes, so every shape appears exactly once in each set of seven. That means an I-piece never waits more than 12 other pieces.' },
@@ -2359,7 +2359,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until Bomi the bee has a clear path, then slide Bomi out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
-      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling or greedy play can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
+      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert; after its first three warm-ups it skips the boards that random shuffling or greedy play solved a quarter of the time or more in testing, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
       { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
@@ -2775,7 +2775,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bisect Online — Free Midpoint Timing Game',
     h1: 'Bisect',
     metaDescription:
-      'Play Bisect free online — a pure timing game with no clock and no countdown. Watch for a start signal and an end signal, then tap the exact halfway point between them. No download, no sign-up.',
+      'Play Bisect free online — a pure timing game with no clock and no countdown. Watch for the start signal, then tap the exact halfway point before the end signal arrives — once it flashes, you are already too late. No download, no sign-up.',
     shortDescription: 'No clock, no countdown — tap the exact midpoint between two signals.',
     howToPlay: [
       'Press Space, tap, or click to arm a round — after a short random pause a start flash fires, and an interval of unknown length begins.',
@@ -2784,7 +2784,7 @@ export const gamePages: GamePage[] = [
       'You have three lives — a false start, a miss, or a badly-timed tap costs one. The run ends when you run out.',
     ],
     strategy: [
-      'The screen stays completely blank between flashes on purpose — resist the urge to count out loud and instead judge the gap by feel.',
+      'Between flashes the board shows no timer, no bar and no moving cue on purpose — the length of the gap is never revealed before you tap, so rather than trying to judge it, hold one steady, practised delay after the start flash.',
       'Because the end flash only comes after the midpoint, waiting for it never works — a steady, practised delay from the start flash scores better than reacting.',
       'A streak of good taps in a row builds a growing bonus, so consistency across rounds is worth more than one lucky perfect hit.',
       'Tapping too early is treated the same as tapping too late — aim to feel the gap shrink rather than guessing towards either end.',
@@ -2858,18 +2858,18 @@ export const gamePages: GamePage[] = [
     howToPlay: [
       'Cars approach a single shared intersection continuously from all four directions.',
       'Use the arrow keys (or WASD) to grant right-of-way to one lane at a time — only that lane may enter the intersection.',
-      'Switching to a lane while another car is still crossing causes a crash and ends the run.',
+      'If a car at the stop line of the lane you open tries to enter while another car is still crossing, the two crash and the run ends.',
       'Leaving a waiting car stuck too long at the stop line also ends the run — the wait timer shows as amber, then red.',
     ],
     strategy: [
-      'Watch every lane at once, not just the active one — a car turning red while you are focused elsewhere is the most common way runs end.',
+      'Watch every lane at once, not just the active one — a car that turns red while you are focused elsewhere ends the run about two seconds later unless you switch to it.',
       'Switch lanes proactively before a car reaches a critical wait, rather than reacting only once it starts flashing red.',
       'Traffic spawns faster as your score climbs, so a rotation rhythm that works early will need to tighten up later.',
       'When two lanes are both getting urgent, prioritize whichever has waited longer — a fresh arrival can usually wait one more cycle.',
     ],
     faq: [
       { q: 'How do you play Gridlock?', a: 'Use the arrow keys or WASD to grant right-of-way to one lane (N/S/E/W) at a time. Only cars in the active lane may enter the intersection.' },
-      { q: 'What ends a run?', a: 'Either a crash (switching lanes while a car is still crossing the intersection) or a timeout (a waiting car left too long at the stop line).' },
+      { q: 'What ends a run?', a: 'Either a crash (a car at the stop line of the lane you opened tries to enter while another car is still crossing the intersection) or a timeout (a waiting car left too long at the stop line).' },
       { q: 'Does the game ever end on its own?', a: 'No — Gridlock is an endless survival run. Your score is how many vehicles you safely processed before a crash or timeout.' },
     ],
   },
@@ -2968,13 +2968,13 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Your first press sets the pace for the whole word, so commit to a comfortable, repeatable rhythm from the very first symbol.',
-      'Dashes and long gaps both take roughly three times as long as a dot or a short gap — count in multiples of your own unit, not the clock.',
+      'Dashes and letter gaps both take roughly three times as long as a dot or a gap between symbols, while a word gap must run past five units — count in multiples of your own unit, not the clock.',
       'A clean run of correct symbols builds a combo multiplier, so consistency is worth more than rushing through individual letters.',
       'Harder levels tighten the timing tolerance, so as your run goes on, aim for your cleanest, most deliberate taps yet.',
     ],
     faq: [
       { q: 'How do you play Morse Relay?', a: 'Hold the telegraph key (on-screen or Spacebar) for a dot or a dash and release, resting between presses for the right gap length. The game calibrates to your own tapping speed from the first press of each word.' },
-      { q: 'What happens if I mistime a press?', a: 'A press read as the wrong symbol, or a pause that cuts a letter short, costs one of your five lives. A wrong-length gap after a finished letter only breaks your combo. Lose all five lives and the run ends.' },
+      { q: 'What happens if I mistime a press?', a: 'A press read as the wrong symbol, or a pause that cuts a letter short, costs one of your five lives. A wrong-length gap after a finished letter costs no life, but it breaks your combo and forfeits the clean-word bonus. Lose all five lives and the run ends.' },
       { q: 'Does the game ever end on its own?', a: 'No — Morse Relay is an endless survival run. You score points for cleanly keyed letters (boosted by your combo multiplier) and for each word you finish, with a bonus for mistake-free words.' },
     ],
   },
@@ -3201,8 +3201,8 @@ export const gamePages: GamePage[] = [
       'Collect gold stars for bonus points, and steer clear of the round bramble balls and the grumpy storm clouds that drift side to side. Touching either ends the run on the spot.',
     ],
     strategy: [
-      'Tap once and wait. A single hop carries Tori about 78 pixels straight up, and the dotted preview shows exactly where the next tap on the side you last used would take you, so use it before you commit.',
-      'Treat acorns as fuel, not points. An acorn buys you four more hops, so a small detour for one is almost always worth it, especially when the pouch is down to two.',
+      'Tap once and wait. A single hop lifts Tori about 76 pixels and also drifts it toward the side you tapped, roughly 54 pixels by the top of the hop from a standstill, and whenever Tori stands on an island the dotted preview shows exactly where the next tap on the side you last used would take you, so use it before you commit.',
+      'Treat acorns as fuel, not points. An acorn buys you up to four more hops, since the pouch tops out at ten, so a small detour for one is almost always worth it, especially when the pouch is down to two.',
       'Let the walls help. Bouncing off the side of the sky costs no acorns and turns your sideways speed around, which is the cheapest way to line up with a star or slip past a bramble.',
       'Plan the next rest island. They come about every seven stretches of sky, so when the pouch is half empty, stop wandering after stars and aim straight for the next green island.',
     ],
@@ -3221,7 +3221,7 @@ export const gamePages: GamePage[] = [
       'Play Plop Landing free online: press and hold to squash Mallang the jelly, release to spring across a sunset sea of clouds, read the wind and land on the flower before the island sinks.',
     shortDescription: 'Hold to charge, release to boing. Read the wind, land on the flower, and hop on before the island sinks.',
     howToPlay: [
-      'Press and hold anywhere on the board (or hold Space). Mallang squashes down and a ring at the bottom fills up and drains again, over and over. Release and Mallang springs to the right along a dotted arc.',
+      'Press and hold anywhere on the board (or hold Space). Mallang squashes down and a ring around Mallang fills up and drains again, over and over. Release and Mallang springs to the right along a dotted arc.',
       'The gauge is distance: half full lands about half as far. Aim for the golden flower in the middle of the next island. A landing close to the flower is a Perfect, anywhere else on the grass is Good, and landing in the gap drops you into the clouds.',
       'To cancel a charge, drag your finger up about 48 pixels before letting go. The ring turns grey and nothing happens. Releasing with a nearly empty gauge does not jump either.',
       'From the fifth island the wind blows and islands start to sink. The dotted arc bends with the wind, the flag on the next island shows its direction, and a ring around your island drains until you start charging.',
@@ -3233,7 +3233,7 @@ export const gamePages: GamePage[] = [
       'Learn from the splash. When a jump fails, the game marks where you landed and how far off you were as a percentage of the gauge, so you know whether to release earlier or later next time.',
     ],
     faq: [
-      { q: 'How is Plop Landing scored?', a: 'Each Good landing is worth 1 point and each Perfect is worth 2, multiplied by a streak bonus that starts at ×1 and climbs by 0.25 for every Perfect in a row, up to ×3. A Good landing lowers the streak by one step instead of wiping it.' },
+      { q: 'How is Plop Landing scored?', a: 'Each Good landing is worth 1 point and each Perfect is worth 2, multiplied by a streak bonus that starts at ×1 and climbs by 0.25 for every Perfect in a row, up to ×3. A Good landing lowers the streak by one step instead of wiping it. Clearing the middle island in one jump and landing on a star island, marked by a floating star, adds 4 bonus points on top of the points for the landing.' },
       { q: 'What is the difference between Daily and Practice?', a: 'Daily gives everyone the same chain of islands, winds and sky colours each UTC day, so scores are comparable with friends. Practice deals a new random course every run. Your first run on a new device is always Practice, and your best score is shared between the two.' },
       { q: 'Why did my island sink?', a: 'From the fifth island on, an island starts sinking if you have not begun charging within a few seconds of landing. The timer pauses the moment you press, and the time limit shrinks slowly as you go further, so start charging earlier rather than rushing the release.' },
     ],
@@ -3244,7 +3244,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Slime Slide Online — Draw One Line to the Flower',
     h1: 'Slime Slide',
     metaDescription:
-      'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. A new daily stage every day.',
+      'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. Six daily stages with three tries each, reset at your local midnight.',
     shortDescription: 'Draw one line, watch Mallang slide to the flower. Grab the stars, dodge the poison flowers, save ink.',
     howToPlay: [
       'Draw a slide for Mallang to drop onto: start your line just under or behind the jelly and lead it down to the flower. When you lift your finger, Mallang drops straight down after a very short pause, lands on your line and slides along it. If you start right under Mallang, the game adds a tiny backstop behind it so the jelly lands instead of rolling off the top of your line.',
@@ -3260,7 +3260,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
-      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice lets you replay any stage you have unlocked without affecting your score.' },
+      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice deals you a random stage from the ones today’s Daily has opened so far, and tapping Practice again rolls a new random pick, without affecting your score.' },
       { q: 'How do I beat stage 6, Jelly Hollow?', a: 'In Jelly Hollow your ink turns to jelly, so Mallang bounces off your line instead of sliding along it, and you only get enough ink for a short pad. A slide all the way to the flower is impossible here; draw a short, nearly flat pad below Mallang over the hollow and let the fall bounce Mallang up onto the high ledge.' },
       { q: 'How do hints work?', a: 'Fail once and the board marks where Mallang fell and rings a good place to start your line; fail twice and a dotted path appears, but a hinted clear scores at most two stars. A clear that used the dotted path is marked in your shared result so friends know.' },
     ],
