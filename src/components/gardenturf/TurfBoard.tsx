@@ -6,7 +6,7 @@
 import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
 import { PIECE_OWNER, edgeSegment, isFlower, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
 import type { RegionLabel } from '@/lib/games/gardenturf/summary'
-import { hopMotion, waveDelay, type Finale, type HopMotion } from './turfFeel'
+import { hopMotion, waveDelay, type Finale, type HopMotion, type SealLayer } from './turfFeel'
 import { Dust, GainTag, Petals, TURF_FX_CSS, type Vars } from './TurfFx'
 
 export const N = 7
@@ -345,8 +345,8 @@ export type TurfFx = {
   grow?: { edge: EdgeId; at: number; key: number }
   /** 막 둔 수의 이동 흔적을 at ms 뒤에(컴퓨터 말이 내려앉은 뒤) */
   trailAt?: number
-  /** 새로 확정된 땅: 칸 → 물결 시각(ms), 얻은 꽃 '+N' */
-  seal?: { at: ReadonlyMap<Cell, number>; gains: readonly { cell: Cell; n: number; owner: Player; at: number }[]; key: number }
+  /** 새로 확정된 땅(직전 수 겹 + 이번 수 겹): 칸 → 물결 시각(ms), 얻은 꽃 '+N'. 겹마다 key가 있어 다음 겹이 얹혀도 앞 겹은 그대로 돈다 */
+  seal?: readonly SealLayer[]
   /** 판 끝: 이김 = 땅이 꽃으로 피고 꽃잎·점프, 짐 = 내 땅이 시들고 판이 흐려짐 */
   finale?: Finale
 }
@@ -434,7 +434,9 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
   const fx = view.fx
   const calm = fx?.calm ?? true
   const fin = view.over && !calm ? fx?.finale : undefined
-  const seal = !view.over && !calm ? fx?.seal : undefined
+  const layers = !view.over && !calm ? fx?.seal : undefined
+  /** 칸 → 물결 시각: 겹마다 그 수의 시각 그대로(앞 겹 칸의 class·--d가 바뀌지 않아 애니메이션이 이어진다) */
+  const seal = layers && layers.length > 0 ? { at: new Map(layers.flatMap((l) => [...l.at])) } : undefined
   /** 말마다 움직임: 뛰기(출발 칸 → 지금 자리) + 판 끝 점프·시무룩 */
   const motionOf = (i: number, cell: Cell): PieceMotion | undefined => {
     if (calm) return undefined
@@ -664,7 +666,7 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           )
         })}
       {/* 새 땅에서 얻은 꽃 '+N'(카드 770) */}
-      {seal?.gains.map((g) => <GainTag key={`gain${seal.key}-${g.cell}`} x={cellCx(g.cell)} y={cellCy(g.cell)} size={B} n={g.n} stroke={SIDES[g.owner].stroke} at={g.at} />)}
+      {layers?.flatMap((l) => l.gains.map((g) => <GainTag key={`gain${l.key}-${g.cell}`} x={cellCx(g.cell)} y={cellCy(g.cell)} size={B} n={g.n} stroke={SIDES[g.owner].stroke} at={g.at} />))}
       {fin?.kind === 'win' && <Petals seed={s.ply * 7 + 3} size={B} at={fin.waveEnd - 100} />}
       {view.finger && <FingerMark {...view.finger} />}
     </svg>

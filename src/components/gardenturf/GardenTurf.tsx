@@ -39,7 +39,7 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useTurfEvents } from './useTurfEvents'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfFx, type TurfView } from './TurfBoard'
-import { FEEL, finaleCues, finalePlan, hopMotion, moveCues, moveTimes, newSeals, outcomeOf, runCues, scheduleSheet, sealView, sealedCells, type Cue, type Outcome, type SealView } from './turfFeel'
+import { FEEL, finaleCues, finalePlan, hopMotion, moveCues, moveTimes, newSeals, outcomeOf, runCues, scheduleSheet, sealView, sealedCells, stackSeals, type Cue, type Outcome, type SealLayer } from './turfFeel'
 
 export const RULES = [
   ['Move', 'one of your 2 pieces up to 2 tiles in a straight line (or stay).'],
@@ -218,7 +218,7 @@ type Feel = {
   hops?: Record<number, { from: Cell; n: number; lead: number }>
   grow?: { edge: number; at: number; key: number }
   trailAt?: number
-  seal?: SealView & { key: number }
+  seal?: SealLayer[]
   lead?: number
   prior?: ReadonlySet<Cell>
 }
@@ -277,8 +277,8 @@ function Play({ mode, track, sound, onMenu, onAgain }: { mode: Mode; track: bool
         hops: who === 'cpu' ? { ...f.hops, [m.piece]: { from, n: (f.hops?.[m.piece]?.n ?? 0) + 1, lead: FEEL.cueMs } } : f.hops,
         grow: { edge: m.fence, at: t.fenceAt, key },
         trailAt: who === 'cpu' ? t.landAt : undefined,
-        // 새 땅이 없으면 앞 수의 물결·'+N'을 그대로 둔다(컴퓨터가 450ms 뒤에 두면 큰 땅 물결·'+N'이 중간에 잘렸다)
-        seal: seals.length > 0 ? { ...sealView(seals, t.sealAt), key } : f.seal,
+        // 앞 수의 물결·'+N'은 이번 수가 땅을 얻든 말든 그대로 둔다(컴퓨터가 450ms 뒤에 두면 큰 땅 물결·'+N'이 중간에 잘렸다)
+        seal: seals.length > 0 ? stackSeals(f.seal, { ...sealView(seals, t.sealAt), key }) : f.seal,
         lead: t.sealAt,
         prior: ended ? sealedCells(before) : undefined,
       }))
@@ -850,10 +850,10 @@ function FinalScore({ p, name, score, win }: { p: Player; name: string; score: n
   )
 }
 
-/** 결과 머리 색(카드 770): 이김 = 해바라기 노랑, 짐 = 저녁 보라 회색(판의 시든 땅·흐림과 짝), 비김 = 크림. */
+/** 결과 머리 색(카드 770): 이김 = 해바라기 노랑, 짐 = 저녁 라벤더(판의 시든 땅·흐림과 짝), 비김 = 크림. 정원 토큰만(하드코딩 색 0). */
 const HEAD_TONE: Record<Outcome['kind'], string> = {
-  win: 'border-[#e0a200] bg-[#fff1b8]',
-  lose: 'border-[#8a7fa3] bg-[#ebe6f2]',
+  win: 'border-garden-ink/35 bg-garden-sunflower/45',
+  lose: 'border-garden-ink/35 bg-garden-lavender/35',
   draw: 'border-garden-ink/30 bg-garden-cream',
 }
 
@@ -876,7 +876,7 @@ function ResultHead({ names, res, outcome, calm }: { names: [string, string]; re
           </span>
         )}
         <div className={`min-w-0 ${outcome.kind === 'lose' ? 'pl-2' : ''}`}>
-          <h3 className={`text-[24px] font-black leading-none ${outcome.kind === 'lose' ? 'text-[#4a3f63]' : ''}`} data-testid="gt-result">
+          <h3 className={`text-[24px] font-black leading-none ${outcome.kind === 'lose' ? 'text-garden-ink-soft' : ''}`} data-testid="gt-result">
             {title}
           </h3>
           <p className="mt-0.5 text-[13.5px] font-bold leading-snug" data-testid="gt-verdict">

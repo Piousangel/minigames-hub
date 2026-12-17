@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyMove, cellSides, initialState, isOver, result, type Player, type Side, type TurfMove, type TurfState } from '@/lib/games/gardenturf/engine'
 import { chooseMove, mulberry32, type Difficulty } from '@/lib/games/gardenturf/ai'
-import { B, C, N, cellCx, cellCy, faceSrc, sideMid } from './TurfBoard'
-import { FEEL, finalePlan, moveTimes, outcomeOf, sealedCells } from './turfFeel'
+import { B, C, F, N, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type TurfView } from './TurfBoard'
+import { FEEL, finalePlan, moveTimes, outcomeOf, sealedCells, stackSeals, type SealLayer } from './turfFeel'
 
 // 카드 770 — 실제 컴포넌트·실제 AI로 '그럴듯하지만 틀린 결과'를 떨어뜨린다:
 // ① 끝나는 순간 판 SVG를 새로 만들어 말·꽃 그림이 한 프레임 빔(진단: GardenTurf.tsx 끝 분기가 다른 트리를 돌려줌)
@@ -391,5 +391,45 @@ describe('움직임 줄이기(카드 770) — 큰 움직임만 빼고 정보는 
     expect(board().querySelectorAll('[data-fx="wilt"]')).toHaveLength(result(s).tiles[0] > 0 ? 1 : 0)
     expect(motionClasses()).toEqual([])
     expect(sounds()).toContain('lose')
+  })
+})
+
+describe('새 땅 물결·+N 겹(카드 770) — 다음 수가 땅을 얻어도 앞 수의 연출이 잘리지 않는다', () => {
+  // 컴퓨터는 450ms 뒤에 응수한다 — 내 물결(칸마다 25ms)·'+N'(1초 넘게)이 도는 중에 컴퓨터도 땅을 닫으면 내 것이 끊겼다(리뷰 지적).
+  const turf: (Player | null)[] = Array.from({ length: N * N }, (_, c) => (c < 2 ? 0 : c >= N * N - 2 ? 1 : null))
+  const layer = (key: number, owner: Player, cells: number[]): SealLayer => ({
+    key,
+    at: new Map(cells.map((c, i) => [c, FEEL.sealLeadMs + i * FEEL.waveStepMs])),
+    gains: [{ cell: cells[0], n: 1, owner, at: 300 }],
+  })
+  const view = (seal: SealLayer[]): TurfView => ({ s: initialState(), turf, fx: { calm: false, seal } })
+  const rectOf = (c: number) => [...document.querySelectorAll('rect[data-turf]')].find((r) => Number(r.getAttribute('x')) === F + (c % N) * C + 2 && Number(r.getAttribute('y')) === F + Math.floor(c / N) * C + 2)!
+  const gains = () => [...document.querySelectorAll('[data-fx="gain"]')]
+
+  it('내 겹 위에 컴퓨터 겹이 얹혀도 내 칸·+N은 같은 요소·같은 class·같은 시각, 두 수 전 겹만 내린다', () => {
+    const mine = layer(1, 0, [0, 1])
+    const { rerender } = render(<TurfBoard view={view([mine])} label="Garden Turf board" />)
+    const myCell = rectOf(1)
+    const myGain = gains()[0]
+    expect(myCell.getAttribute('class')).toBe('gtx-seal')
+    expect((myCell as SVGElement).style.getPropertyValue('--d')).toBe(`${FEEL.sealLeadMs + FEEL.waveStepMs}ms`)
+
+    const cpu = layer(2, 1, [N * N - 1, N * N - 2])
+    const two = stackSeals([mine], cpu)
+    rerender(<TurfBoard view={view(two)} label="Garden Turf board" />)
+    expect(rectOf(1)).toBe(myCell)
+    expect(myCell.getAttribute('class')).toBe('gtx-seal')
+    expect((myCell as SVGElement).style.getPropertyValue('--d')).toBe(`${FEEL.sealLeadMs + FEEL.waveStepMs}ms`)
+    expect(gains()).toHaveLength(2)
+    expect(gains()[0]).toBe(myGain)
+    expect(rectOf(N * N - 2).getAttribute('class')).toBe('gtx-seal')
+
+    // 내 다음 수가 또 땅을 얻으면 두 수 전(내 첫) 겹은 내린다 — 칸은 같은 최종 모습, '+N'은 사라짐
+    const cpuGain = gains()[1]
+    rerender(<TurfBoard view={view(stackSeals(two, layer(3, 0, [7])))} label="Garden Turf board" />)
+    expect(rectOf(1)).toBe(myCell)
+    expect(myCell.getAttribute('class')).toBeNull()
+    expect(myGain.isConnected).toBe(false)
+    expect(gains()[0]).toBe(cpuGain)
   })
 })

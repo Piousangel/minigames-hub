@@ -125,6 +125,19 @@ export const waveDelay = (at: number, step: number) => at + step * FEEL.waveStep
 /** 새 땅 그림: 칸 → 칠해지는 시각(ms), 얻은 꽃 '+N'(그 편 말 위, 물결이 다 퍼질 때). 꽃 없는 땅은 '+N' 없음. */
 export type SealView = { at: Map<Cell, number>; gains: { cell: Cell; n: number; owner: Player; at: number }[] }
 
+/**
+ * 판에 걸어 둔 새 땅 연출 한 겹(수 하나 몫). key는 그 수에서 정해져 끝까지 간다 — 바뀌면 '+N'이 다시 마운트돼 처음부터 돈다.
+ */
+export type SealLayer = SealView & { key: number }
+
+/**
+ * 새 땅 연출 겹 쌓기: 직전 수의 겹(컴퓨터가 450ms 뒤 응수하면 내 물결·'+N'이 아직 도는 중)은 남기고 이번 수 겹을 얹는다.
+ * 두 수 전 겹은 내린다(그때쯤 물결·'+N'은 끝났고, 내려도 칸은 같은 최종 모습).
+ */
+export function stackSeals(prev: readonly SealLayer[] | undefined, next: SealLayer): SealLayer[] {
+  return [...(prev ?? []).slice(-1), next]
+}
+
 export function sealView(seals: readonly Seal[], at: number): SealView {
   const times = new Map<Cell, number>()
   const gains: SealView['gains'] = []
