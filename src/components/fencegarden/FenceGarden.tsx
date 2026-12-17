@@ -3,7 +3,7 @@
 /**
  * 꽃담 정원 — 공개 게임 /fence-garden(#289). slice-1(#281) 프로토에 12판 세트를 잇는다.
  * 흐름: 시범 1/2(뛰기) → 시범 2/2(울타리) → 'Try it' 1턴 판(HOP_PROTO_PUZZLES[0]) → 'Garden N of 12'(FENCE_SET_SEEDS 순).
- * 저장(storageKey가 있을 때만): `${storageKey}:sets`(v2, 시드에 묶임 — 옛 `:set`은 읽기만, #372 이관은 progress.ts). 연 판이 있으면 시범을 건너뛴다.
+ * 저장(storageKey가 있을 때만): `${storageKey}:set` 한 키 = 지금 판·판별 최고 턴(progress.ts). 깬 판이 있으면 시범을 건너뛴다.
  * /tools/fence-garden(비공개·noindex)은 storageKey 없이 같은 화면 — 저장 없음(오늘의 정원 버튼도 없음).
  * 오늘의 정원(#322): 진행 띠 오른쪽 'Today' → 날짜(UTC)로 정해진 하루 한 판. 새 키 `${storageKey}:daily`(그날 최소 턴)·`:streak`(공용 연속).
  *   EPOCH(UTC 12-10) 전에는 칩이 '여는 날·남은 시간'만 보이고 열리지 않는다(isDailyOpen — 기록·연속·승수 0).
@@ -48,7 +48,7 @@ import {
   type HopPress,
   type Side,
 } from '@/lib/games/fencegarden/garden'
-import { NEW_SET_NOTE, clearGarden, emptyProgress, isOpen, isReturning, loadSetProgress, openGarden, saveSetProgress, seeNotice, type GardenProgress } from '@/lib/games/fencegarden/progress'
+import { clearGarden, emptyProgress, isOpen, openGarden, parseProgress, progressKey, serializeProgress, type GardenProgress } from '@/lib/games/fencegarden/progress'
 import { B, C, F, GardenBoard, N, cellCx, cellCy, sideMid, type BoardView } from './GardenBoard'
 
 export const GOAL_LINE = 'Fence Mallang the jelly in with every flower — burrs stay out'
@@ -77,7 +77,7 @@ const SLUG = 'fence-garden'
 function loadProgress(storageKey: string | undefined): GardenProgress {
   if (!storageKey) return emptyProgress()
   try {
-    return loadSetProgress(localStorage, storageKey)
+    return parseProgress(localStorage.getItem(progressKey(storageKey)))
   } catch {
     return emptyProgress()
   }
@@ -86,7 +86,7 @@ function loadProgress(storageKey: string | undefined): GardenProgress {
 function saveProgress(storageKey: string | undefined, p: GardenProgress) {
   if (!storageKey) return
   try {
-    saveSetProgress(localStorage, storageKey, p)
+    localStorage.setItem(progressKey(storageKey), serializeProgress(p))
   } catch {
     // 저장 불가(사파리 비공개 등) — 이번 방문 안에서는 그대로 이어진다
   }
@@ -135,8 +135,8 @@ export type ClearInfo = { newBest: boolean; prevBest: number | null; streak?: nu
 
 export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
-  /** 깬 판이나 연 판(v1 이관 포함)이 있으면 돌아온 사람 — 시범 없이 저장된 판부터(#372 isReturning). */
-  const returning = isReturning(prog)
+  /** 한 번이라도 깬 판이 있으면 돌아온 사람 — 시범 없이 저장된 판부터. */
+  const returning = prog.best.some((b) => b !== null)
   /** `?daily=1`로 왔고 오늘의 정원이 열려 있으면 그 날짜(#643). 저장 키가 있을 때만(/tools 제외), EPOCH 전은 null(#333 가드). */
   const [linkDaily] = useState<string | null>(() => {
     if (!storageKey || typeof window === 'undefined') return null
@@ -157,8 +157,6 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     setProg(next)
     saveProgress(storageKey, next)
   }
-  const [note] = useState(prog.notice) // '새 정원 12판'(#372): 이번 방문의 세트 화면에만 — 처음 보일 때 v2 값 안의 표시를 끈다(새로고침 뒤 0회)
-  useEffect(() => { if (screen === 'play' && prog.notice) commit(seeNotice(prog)) })
   const toPlay = () => {
     setPlayOpened(true)
     if (dailyAfterDemo.current) {
@@ -259,7 +257,6 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
             onPick={pick}
             extra={dailyChip}
             onOver={onPlayOver}
-            note={note && screen === 'play' ? NEW_SET_NOTE : undefined}
           />
         </div>
       )}
@@ -453,10 +450,9 @@ type PlayProps = {
   daily?: { date: string; best: number | null }
   /** 판이 끝났는지(결과·실패 시트가 떴는지)가 바뀔 때 — 바깥 폭을 두 칸으로 넓히는 데 쓴다. */
   onOver?: (over: boolean) => void
-  note?: string // 머리 부제 자리 안내(#372 새 세트, 이번 방문 한 번)
 }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver, note }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, onOver }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -609,7 +605,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   }
 
   const title = mode === 'trial' ? 'Try it · 1 turn' : mode === 'daily' ? `Daily garden #${no}` : `Garden ${no} of ${GARDEN_SET.length}`
-  const sub = won ? 'Solved' : lost ? 'Out of turns' : (note ?? GOAL_LINE)
+  const sub = won ? 'Solved' : lost ? 'Out of turns' : GOAL_LINE
   const idx = (no ?? 1) - 1
   const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
