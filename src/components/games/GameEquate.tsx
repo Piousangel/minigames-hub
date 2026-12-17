@@ -54,6 +54,42 @@ const EMOJI: Record<TileState, string> = { green: '🟩', purple: '🟪', grey: 
 const DIGIT_ROWS = ['12345'.split(''), '67890'.split('')] as const
 const OP_ROW = '+-*/='.split('')
 
+/**
+ * UTC date of the last daily board that reached an end (won OR lost) — same key shape as
+ * bearing:daily-done (카드 751). Only the first finish of a daily board counts toward best
+ * (the weekly leaderboard score), streak and stats: a loss reveals the answer, so a Replay
+ * Daily on the same board (or a replay after a win) is practice, not a record.
+ */
+const DAILY_DONE_KEY = 'equate:daily-done'
+
+function loadDailyDone(): string | null {
+  try {
+    return localStorage.getItem(DAILY_DONE_KEY)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Has the daily board dealt on `boardDate` already been finished? Saves from before
+ * DAILY_DONE_KEY existed only know about a win through the streak's lastDate, so fall
+ * back to that while the key is absent (once written, the key is authoritative — the
+ * streak date can run a day ahead when a board is finished after UTC midnight).
+ */
+function isDailyDone(boardDate: string, streakKey: string): boolean {
+  const done = loadDailyDone()
+  if (done !== null) return done >= boardDate
+  return loadStreak(streakKey)?.lastDate === boardDate
+}
+
+function saveDailyDone(date: string): void {
+  try {
+    localStorage.setItem(DAILY_DONE_KEY, date)
+  } catch {
+    // ignore storage failures
+  }
+}
+
 function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
 }
@@ -82,6 +118,8 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
   const [errorMsg, setErrorMsg] = useState('')
   const [revealRow, setRevealRow] = useState(-1)
   const [revealing, setRevealing] = useState(false)
+  // Daily board already finished once (카드 751) — this run is practice and won't count.
+  const [dailyReplay, setDailyReplay] = useState(false)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -89,6 +127,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
   const stateRef = useRef<GameState | null>(null)
   const guessRef = useRef('')
   const modeRef = useRef<Mode>('daily')
+  const boardDateRef = useRef('') // UTC date the current daily board was dealt for
   const revealingRef = useRef(false)
   const prevOverRef = useRef(false)
   const timers = useRef<number[]>([])
@@ -123,8 +162,12 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
       commitGuess('')
       const seed = nextMode === 'daily' ? dailySeed(todayUTC()) : freshSeed()
       commitState(newGame(mulberry32(seed)))
+      // 카드 751: 이 Daily 판의 날짜. 위 시드 줄(판 생성)은 그대로 두고 같은 todayUTC()를 한 번 더 읽는다.
+      const today = todayUTC()
+      if (nextMode === 'daily') boardDateRef.current = today
+      setDailyReplay(nextMode === 'daily' && isDailyDone(today, streakKey))
     },
-    [clearTimers, commitGuess, commitState],
+    [clearTimers, commitGuess, commitState, streakKey],
   )
 
   // Bootstrap (client only).
@@ -139,6 +182,16 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
 
   const persistOutcome = useCallback(
     (next: GameState) => {
+      if (modeRef.current === 'daily') {
+        const boardDate = boardDateRef.current
+        if (isDailyDone(boardDate, streakKey)) {
+          // 카드 751: this daily board was already finished (a loss reveals the answer) — no best
+          // (so nothing new to submit to the weekly board), no streak, no Win% entry.
+          setDailyReplay(true)
+          return
+        }
+        saveDailyDone(boardDate)
+      }
       const s = scoreOf(next)
       const storedBest = Number(localStorage.getItem(bestKey))
       const prevBest = Number.isFinite(storedBest) && storedBest > 0 ? Math.floor(storedBest) : 0
@@ -274,8 +327,10 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
   )
 
   const hint =
-    'Guess the hidden equation. Type an 8-tile equation that computes, then Enter. ' +
-    'Green = right spot, purple = wrong spot.'
+    dailyReplay && mode === 'daily'
+      ? "Today's daily is done — this replay is practice and won't count."
+      : 'Guess the hidden equation. Type an 8-tile equation that computes, then Enter. ' +
+        'Green = right spot, purple = wrong spot.'
 
   if (!state) {
     return (
@@ -441,7 +496,12 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
               Solved in <span className="font-bold text-accent">{guessesUsed(state)}</span>/{MAX_GUESSES}
             </p>
           ) : null}
-          {mode === 'daily' && (
+          {mode === 'daily' && dailyReplay && (
+            <p className="text-fg-muted" data-testid="equate-replay-note">
+              Replay — not counted toward streak, best or stats.
+            </p>
+          )}
+          {mode === 'daily' && !dailyReplay && (
             <p>
               Streak <span className="font-bold text-accent">{streak}</span>
             </p>
@@ -453,7 +513,7 @@ export function GameEquate({ storageKey }: { storageKey: string }) {
           )}
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          {mode === 'daily' && (
+          {mode === 'daily' && !dailyReplay && (
             <DailyShareButton
               payload={() => {
                 const grade = gradeFor(state)
