@@ -572,6 +572,7 @@ describe('공개 글 ↔ 코드 대조 2차분(12-17)', () => {
     codeIs(
       /dailySeed\(todayUTC\(\)\)/.test(ui('Equate')) &&
         /const fresh = newGame\(mulberry32\(seed\)\)/.test(ui('Equate')) &&
+        /restoreGame\(fresh, rec\.guesses\)/.test(ui('Equate')) &&
         /commitState\(restored \?\? fresh\)/.test(ui('Equate')),
       'equate 날짜 시드',
     )
