@@ -29,6 +29,8 @@ import { sendHit } from '@/lib/hit'
 import { useDropAudio } from '@/lib/sound/useDropAudio'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { ART_CSS, BlockSprite, CloudDrift, GardenStage, SkyBackdrop, SunflowerSprite } from './art'
+import { GRASS_TOP } from './artShapes'
 import { FX_CSS, Particles, SettleFx, type SettleFxProps } from './DropFx'
 import { burst, cheerText, dustColor, fellIds, hitMat, missWord, movedIds, REDUCED_TIMING, shotCues, type Cue, type Particle } from './juice'
 import { BOARD_MAX_W, CROP_TOP, VIEW_BOX } from './layout'
@@ -43,6 +45,7 @@ import { C } from './theme'
  * 손맛(카드 761): 맞은 블록 번쩍임·찌그러짐·먼지·판 흔들림, 밀림은 가속·감속, 떨어짐은 가속 뒤 착지 반동, 피면 화분 번쩍임·튀며 커지는
  * 해바라기·꽃잎·빛 링·말랑 통통·큰 글자, 시들면 천천히 숙임·잎 떨어짐, 빗나가면 판 위 짧은 말, 조준은 고무줄·화살표·세기 틱,
  * 소리·진동(useDropAudio, 음소거는 공용 minigames:muted). 전부 표시만 — 엔진 결과(frames)·점수·저장 키는 그대로다.
+ * 그림(카드 761 D6, art.tsx): 하늘·먼 정원·흐르는 구름은 판 뒤 층, 땅·화분·빛기둥·구름 턱은 판마다 한 번(memo), 블록·해바라기는 스프라이트.
  */
 
 const TICK_MS = 1000 / 60
@@ -96,60 +99,6 @@ function boxOf(cells: readonly (readonly [number, number])[]) {
   const y0 = Math.min(...ys)
   const y1 = Math.max(...ys) + 1
   return { x0, x1, top: H - y1, bottom: H - y0 }
-}
-
-function BodyShape({ b, cells, alpha, verdict, fx, cls }: { b: Body; cells: [number, number][]; alpha: number; verdict: 'bloom' | 'wilt' | null; fx?: Squash; cls?: string }) {
-  const squash = fx ? `translate(${fx.ox} ${fx.oy}) scale(${fx.sx} ${fx.sy}) translate(${-fx.ox} ${-fx.oy})` : undefined
-  if (b.kind === 'sun') {
-    const [x, y] = cells[0]
-    const cx = x + 0.5
-    const bloom = verdict === 'bloom'
-    const wilted = verdict === 'wilt'
-    // 핀 꽃은 줄기·잎이 보이게 반 칸 올려 그리고 머리도 키운다(표시만 — 엔진 칸은 그대로)
-    const cy = H - y - 0.5 - (bloom ? 0.32 : 0)
-    const r = bloom ? 0.6 : 0.47
-    const petals = Array.from({ length: 10 }, (_, i) => (i * Math.PI) / 5)
-    const petal = (a: number, k: number, fill: string, key: string, className?: string) => {
-      const px = cx + Math.cos(a) * r * 0.62 * k
-      const py = cy + Math.sin(a) * r * 0.62 * k
-      return <ellipse key={key} className={className} cx={px} cy={py} rx={r * 0.36 * k} ry={r * 0.19 * k} transform={`rotate(${(a * 180) / Math.PI} ${px} ${py})`} fill={fill} />
-    }
-    // 시듦: 줄인 움직임이면 예전처럼 바로 숙인 모습, 아니면 CSS(dfx-wilt)가 천천히 숙인다
-    const tilt = wilted && !cls ? `rotate(35 ${cx} ${cy})` : undefined
-    return (
-      <g opacity={alpha} transform={squash ?? tilt} className={cls} data-kind="sun" data-verdict={verdict ?? undefined}>
-        {bloom && (
-          <g>
-            {/* 줄기는 제 칸 바닥(화분 테두리 또는 아래 블록 윗면)까지만 */}
-            <path d={`M${cx} ${cy + r * 0.3} L${cx} ${H - y - 0.02}`} stroke={C.stem} strokeWidth={0.11} strokeLinecap="round" />
-            <ellipse cx={cx - 0.19} cy={H - y - 0.2} rx={0.2} ry={0.08} transform={`rotate(-28 ${cx - 0.19} ${H - y - 0.2})`} fill={C.leaf} />
-            <ellipse cx={cx + 0.19} cy={H - y - 0.27} rx={0.2} ry={0.08} transform={`rotate(28 ${cx + 0.19} ${H - y - 0.27})`} fill={C.leaf} />
-          </g>
-        )}
-        {!wilted && petals.map((a, i) => petal(a + Math.PI / 10, 0.92, C.sunPetalDeep, `b${i}`))}
-        {petals.map((a, i) => petal(a, 1, wilted ? C.wilt : C.sunPetal, `f${i}`, 'dfx-petal'))}
-        <circle cx={cx} cy={cy} r={r * 0.36} fill={C.sunCore} />
-        <circle cx={cx - r * 0.1} cy={cy - r * 0.08} r={r * 0.06} fill={C.sunSeed} />
-        <circle cx={cx + r * 0.11} cy={cy + r * 0.04} r={r * 0.06} fill={C.sunSeed} />
-        <circle cx={cx - r * 0.02} cy={cy + r * 0.14} r={r * 0.05} fill={C.sunSeed} />
-      </g>
-    )
-  }
-  const { x0, x1, top, bottom } = boxOf(cells)
-  const fill = b.mat === 'petal' ? C.petal : b.mat === 'earth' ? C.earth : C.clay
-  const edge = b.mat === 'petal' ? C.petalEdge : b.mat === 'earth' ? C.earthEdge : C.clayEdge
-  const isPillar = b.kind === 'pillar' || b.kind === 'lying'
-  return (
-    <g opacity={alpha} transform={squash} className={cls} data-kind={b.kind}>
-      <rect x={x0 + 0.06} y={top + 0.06} width={x1 - x0 - 0.12} height={bottom - top - 0.12} rx={b.mat === 'petal' ? 0.28 : 0.12} fill={fill} stroke={edge} strokeWidth={0.06} />
-      {b.mat === 'petal' && !isPillar && <path d={`M${x0 + 0.5} ${bottom - 0.78} q0.22 0.28 0 0.56 q-0.22 -0.28 0 -0.56`} fill={C.shine} opacity={0.7} />}
-      {b.mat === 'earth' && cells.map((c, i) => <circle key={i} cx={c[0] + 0.32} cy={H - c[1] - 0.4} r={0.07} fill={edge} />)}
-      {b.mat === 'clay' && <line x1={x0 + 0.1} x2={x1 - 0.1} y1={top + 0.3} y2={top + 0.3} stroke={edge} strokeWidth={0.07} />}
-      {fx && fx.flash > 0 && (
-        <rect x={x0 + 0.06} y={top + 0.06} width={x1 - x0 - 0.12} height={bottom - top - 0.12} rx={b.mat === 'petal' ? 0.28 : 0.12} fill={C.shine} opacity={fx.flash * 0.85} />
-      )}
-    </g>
-  )
 }
 
 function SpeakerIcon({ muted }: { muted: boolean }) {
@@ -532,7 +481,7 @@ export function SunflowerDrop() {
     // 높이 = --drop-vh: svh(주소창이 보이는 첫 화면 높이)를 지원하면 100svh, 아니면 100vh. 100vh는 주소창이 숨은 높이라 실제 폰 첫 화면에서 띠가 밀렸다(리뷰 #665 ①).
     // 카드 761: 위쪽 빈 하늘 4줄을 덜어(15:14) 같은 높이에 판이 1.29배 넓어진다 — 1366 판 307 → 426px, 390은 폭이 먼저 차서 판이 96px 낮아져 정원 번호 줄까지 첫 화면에 든다.
     <div className="mx-auto w-full [--drop-vh:100vh] supports-[height:100svh]:[--drop-vh:100svh] text-fg" style={{ maxWidth: BOARD_MAX_W }} data-testid="drop-root">
-      <style>{FX_CSS}</style>
+      <style>{FX_CSS + ART_CSS}</style>
       <div className="mb-1 flex items-center justify-between gap-2 text-sm">
         <span className="min-w-0 truncate font-semibold" data-testid="drop-label">
           Garden {bi + 1} of {DROP_BOARDS.length} · {board.name}
@@ -544,44 +493,21 @@ export function SunflowerDrop() {
         </span>
       </div>
       <div className="relative">
+        {/* 판 뒤 정적 층(하늘·먼 정원)과 흐르는 구름 — 판 SVG는 relative라 DOM 순서대로 이 위에 그려진다 */}
+        <SkyBackdrop />
+        <CloudDrift still={reduced} />
         <svg
           ref={svgRef}
           viewBox={VIEW_BOX}
           role="img"
           aria-label={`Garden ${bi + 1}, ${board.name}: a sunflower on a block tower above a glowing pot`}
           data-testid="drop-board"
-          className="drop-board mx-auto block w-full select-none rounded-lg"
+          className="drop-board relative mx-auto block w-full select-none rounded-lg"
           style={{ aspectRatio: `${W} / ${H - CROP_TOP}` }}
         >
-          <defs>
-            <linearGradient id="drop-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={C.skyTop} />
-              <stop offset="0.55" stopColor={C.skyMid} />
-              <stop offset="1" stopColor={C.skyLow} />
-            </linearGradient>
-            <linearGradient id="drop-glow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={C.potGlow} stopOpacity={0.2} />
-              <stop offset="1" stopColor={C.potGlow} stopOpacity={1} />
-            </linearGradient>
-          </defs>
-          {/* 흔들려도 가장자리가 비지 않게 하늘은 판보다 조금 넓게 */}
-          <rect x={-1} y={CROP_TOP - 1} width={W + 2} height={H - CROP_TOP + 2} fill="url(#drop-sky)" />
+          {/* 하늘은 판 뒤 층(SkyBackdrop). 흔들림은 무대·몸·연출만 */}
           <g transform={shake ?? undefined}>
-            <rect x={-1} y={H - band} width={W + 2} height={band - 1} fill={C.band} />
-            {board.pots.map((px) => (
-              <rect key={px} data-pot={px} x={px + 0.1} y={H - band} width={0.8} height={band - 1} fill="url(#drop-glow)" />
-            ))}
-            <rect x={-1} y={H - 1} width={W + 2} height={1.5} fill={C.soil} />
-            <rect x={-1} y={H - 1} width={W + 2} height={0.12} fill={C.grass} />
-            {board.pots.map((px) => (
-              <path key={`p${px}`} d={`M${px + 0.08} ${H - 1.02} h0.84 l-0.12 0.9 h-0.6 z`} fill={C.pot} stroke={C.potRim} strokeWidth={0.06} />
-            ))}
-            {board.fixed.map(([x, y]) => (
-              <g key={`${x},${y}`}>
-                <rect x={x} y={H - y - 1 + 0.25} width={1} height={0.6} rx={0.3} fill={C.ledgeShade} />
-                <rect x={x} y={H - y - 1 + 0.15} width={1} height={0.55} rx={0.28} fill={C.ledge} />
-              </g>
-            ))}
+            <GardenStage board={board} />
             {ghosts.map((g, gi) => (
               <polyline key={gi} points={g.map((p) => `${sx(p.x)},${sy(p.y)}`).join(' ')} fill="none" stroke={C.ghost} strokeWidth={0.06} strokeDasharray="0.15 0.2" />
             ))}
@@ -598,7 +524,14 @@ export function SunflowerDrop() {
                       : settleFx?.landed.has(b.id)
                         ? 'dfx-land'
                         : undefined
-              return <BodyShape key={cls ? `${b.id}:${runKey}` : b.id} b={b} cells={cells} alpha={alpha} verdict={v} fx={fx} cls={cls} />
+              const key = cls ? `${b.id}:${runKey}` : b.id
+              const squash = fx ? `translate(${fx.ox} ${fx.oy}) scale(${fx.sx} ${fx.sy}) translate(${-fx.ox} ${-fx.oy})` : undefined
+              if (b.kind === 'sun' || !b.mat) {
+                const [x, y] = cells[0]
+                return <SunflowerSprite key={key} x={x} top={H - y - 1} stage={v ?? 'bud'} alpha={alpha} transform={squash} cls={cls} />
+              }
+              const { x0, x1, top, bottom } = boxOf(cells)
+              return <BlockSprite key={key} mat={b.mat} kind={b.kind} x={x0} y={top} w={x1 - x0} h={bottom - top} alpha={alpha} transform={squash} flash={fx?.flash ?? 0} cls={cls} />
             })}
             {settleFx && <SettleFx key={settleFx.key} {...settleFx.props} />}
             <Particles list={dustOn && animFx ? animFx.dust : NO_PARTICLES} />
@@ -612,6 +545,8 @@ export function SunflowerDrop() {
               <circle cx={sling.knob[0]} cy={sling.knob[1]} r={0.15} fill={C.shine} stroke={C.rubber} strokeWidth={0.06} />
             </g>
           )}
+          {/* 말랑이 발밑 그림자(집 자리에 있을 때만) — 땅에 붙어 보이게 */}
+          {!flyer && <ellipse cx={sx(LAUNCH_X)} cy={GRASS_TOP + 0.01} rx={0.4 + squish * 0.5} ry={0.08} fill={C.outline} opacity={0.28 * homeAlpha} />}
           {!flyer && (
             <g opacity={homeAlpha < 1 ? homeAlpha : undefined} transform={`translate(${sx(LAUNCH_X) + pull.dx} ${homeY + pull.dy}) scale(${1 + squish} ${1 - squish})`}>
               <g key={hop ? `hop:${runKey}` : 'still'} className={hop ? 'dfx-hop' : undefined}>
