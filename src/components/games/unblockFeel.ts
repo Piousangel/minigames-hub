@@ -17,6 +17,8 @@ import type { SoundName } from '@/lib/sound/useGameSound'
 export const RESULT_DELAY_MS = 1000
 /** 결과 창이 뜬 뒤 버튼이 입력을 받기까지(ms) — 마지막 탭이 'Next level'에 꽂히지 않게 */
 export const RESULT_ARM_MS = 250
+/** 결과 창 상자를 판 위 이 높이(판 폭 대비)부터 — 출구 줄(EXIT_ROW) 꽃 머리까지는 보이게. 상자는 판 아래로 넘칠 수 있다. */
+export const RESULT_PEEK = `${Math.round(((EXIT_ROW + 0.55) / GRID) * 100)}%`
 
 /**
  * 판을 푼 뒤 결과 창 예약. RESULT_DELAY_MS 전에는 onShow를 부르지 않고, 그 뒤 RESULT_ARM_MS에 onArm.
@@ -122,7 +124,7 @@ export function gatePetals(perfect: boolean): Petal[] {
       dx: Math.cos(ang) * dist,
       dy: -Math.sin(ang) * dist * 0.8 + 0.25, // 끝에 살짝 떨어진다
       rot: ((i * 73) % 300) - 150,
-      size: 0.15 + ((i * 29) % 5) / 50,
+      size: 0.22 + ((i * 29) % 5) / 40,
       color: pal[i % pal.length],
       delay: (i % 4) * 18,
     })
@@ -219,26 +221,29 @@ export function animateLand(el: Animatable | null | undefined, axis: 'h' | 'v', 
 }
 
 // ── 먼지 ──
+// 잔디·흙길 위에서 읽히게 밝은 톤 + 잉크 테두리
 const DUST_COLORS: Record<Obstacle, string> = {
-  hedge: '#6fae5a',
-  oak: '#e8c48c',
-  birch: '#efe6d2',
-  crate: '#e2aa70',
-  wall: '#d9b47c',
+  hedge: '#8fd16c',
+  oak: '#f0cf98',
+  birch: '#fffaf0',
+  crate: '#f3c088',
+  wall: '#fff3dc',
   bee: '#fff3dc',
 }
-export const DUST_MS = 320
+export const DUST_MS = 360
 const DUST = [
-  { along: -0.5, across: -1, size: 7 },
-  { along: -0.9, across: -0.45, size: 5 },
-  { along: -0.7, across: 0.1, size: 6 },
-  { along: -0.9, across: 0.55, size: 5 },
-  { along: -0.5, across: 1, size: 7 },
+  { along: -0.45, across: -1.1, size: 9 },
+  { along: -0.85, across: -0.65, size: 7 },
+  { along: -1.05, across: -0.15, size: 8 },
+  { along: -1, across: 0.35, size: 6 },
+  { along: -0.8, across: 0.8, size: 8 },
+  { along: -0.4, across: 1.15, size: 10 },
+  { along: -0.6, across: 0.05, size: 5 },
 ]
 
 /** 먼지 한 알의 끝 위치(px, 닿은 점 기준). 눌린 쪽 반대로 튀고 축에 수직으로 퍼진다. */
 export function dustOffsets(axis: 'h' | 'v', sign: 1 | -1, cellPx: number): { x: number; y: number; size: number }[] {
-  const k = cellPx * 0.22
+  const k = cellPx * 0.32
   return DUST.map((d) => {
     const a = d.along * k * sign
     const b = d.across * k
@@ -247,7 +252,7 @@ export function dustOffsets(axis: 'h' | 'v', sign: 1 | -1, cellPx: number): { x:
 }
 
 /**
- * 닿은 점에 먼지 한 번(작은 동그라미 5개가 퍼지며 사라진다). layer = React가 자식을 그리지 않는 빈 칸(판 위 absolute inset-0).
+ * 닿은 점에 먼지 한 번(작은 동그라미 7개가 퍼지며 사라진다). layer = React가 자식을 그리지 않는 빈 칸(판 위 absolute inset-0).
  * 끝나면 스스로 지운다. el.animate가 없으면 아무것도 안 한다.
  */
 export function spawnDust(layer: HTMLElement | null, c: Contact, axis: 'h' | 'v'): void {
@@ -256,7 +261,7 @@ export function spawnDust(layer: HTMLElement | null, c: Contact, axis: 'h' | 'v'
   const color = DUST_COLORS[c.obstacle]
   for (const d of dustOffsets(axis, c.sign, cellPx)) {
     const s = document.createElement('span')
-    s.style.cssText = `position:absolute;left:${c.x * 100}%;top:${c.y * 100}%;width:${d.size}px;height:${d.size}px;margin:${-d.size / 2}px 0 0 ${-d.size / 2}px;border-radius:50%;background:${color};border:1px solid rgba(91,58,30,.45)`
+    s.style.cssText = `position:absolute;left:${c.x * 100}%;top:${c.y * 100}%;width:${d.size}px;height:${d.size}px;margin:${-d.size / 2}px 0 0 ${-d.size / 2}px;border-radius:50%;background:${color};border:1.5px solid rgba(91,58,30,.7)`
     layer.appendChild(s)
     const a = s.animate(
       [

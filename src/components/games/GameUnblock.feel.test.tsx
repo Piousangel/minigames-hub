@@ -7,7 +7,7 @@ const play = vi.fn()
 vi.mock('@/lib/sound/useGameSound', () => ({ useGameSound: () => ({ play, muted: false, toggleMuted: vi.fn() }) }))
 
 import { GameUnblock } from './GameUnblock'
-import { RESULT_ARM_MS, RESULT_DELAY_MS, RECOIL_MS, LAND_MS, bumpSound } from './unblockFeel'
+import { RESULT_ARM_MS, RESULT_DELAY_MS, RESULT_PEEK, RECOIL_MS, LAND_MS, bumpSound } from './unblockFeel'
 import { LEVEL_PAR, bloomRating, fromLevel, maxSlide, pieceKind } from '@/lib/games/unblock/engine'
 
 // 카드 769 Unblock 1차 — 실제 컴포넌트로: 결과 창 지연·취소, 판 위 보상, 착지·막힘, 움직임 줄이기, 끌기 판정 불변, 진동, 키보드.
@@ -86,14 +86,15 @@ describe('결과 창 지연·취소 (D1)', () => {
     expect(overlayGate().style.pointerEvents).toBe('')
   })
 
-  it('밝은 덮개(peek): 밤색 덮개·흐림 대신 크림 35%, 상자는 판 아래쪽', () => {
+  it('밝은 덮개(peek): 밤색 덮개·흐림 대신 크림 35%, 상자는 출구 줄 꽃 머리 아래부터(43%)', () => {
     render(<GameUnblock storageKey={KEY} />)
     solvePerfect()
     tick(RESULT_DELAY_MS)
     const over = screen.getByTestId('game-over')
     expect(over.hasAttribute('data-peek')).toBe(true)
     expect(over.className).toContain('bg-[#fff3dc]/35')
-    expect(over.className).toContain('justify-end-safe')
+    expect(RESULT_PEEK).toBe('43%') // 출구 줄(3번째 줄) 시작 33% + 꽃 머리 반 칸
+    expect(over.style.paddingTop).toBe(RESULT_PEEK)
     expect(over.className).not.toMatch(/14123a|anim-backdrop-in/)
   })
 
@@ -202,7 +203,7 @@ describe('착지·막힘 (D3)', () => {
     expect(frames.map((f: Keyframe) => f.transform)).toEqual(['translateX(10px)', 'translateX(-2px)', 'translateX(0px)'])
     expect(opts.duration).toBe(RECOIL_MS)
     const dust = document.querySelectorAll('[data-testid="unblock-board"] span[style*="border-radius: 50%"]')
-    expect(dust.length).toBe(5)
+    expect(dust.length).toBe(7)
     expect((dust[0] as HTMLElement).style.left).toBe(`${(3 / 6) * 100}%`) // A의 왼쪽 끝(col 3)
   })
 
@@ -243,7 +244,7 @@ describe('착지·막힘 (D3)', () => {
     expect(sounds()).toEqual(['error'])
     expect(block('X').style.getPropertyValue('--ub-off')).toBe('4px')
     expect(vibrate).toHaveBeenLastCalledWith(20)
-    expect(document.querySelectorAll('[data-testid="unblock-board"] span[style*="border-radius: 50%"]').length).toBe(5)
+    expect(document.querySelectorAll('[data-testid="unblock-board"] span[style*="border-radius: 50%"]').length).toBe(7)
   })
 
   it('풀었을 때 진동 패턴', () => {

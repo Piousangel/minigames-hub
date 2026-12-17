@@ -244,16 +244,17 @@ describe('GameOverlay — peek (opt-in)', () => {
     expect(root).not.toHaveAttribute('data-peek')
   })
 
-  it('peek: 크림 35%·흐림 0·상자는 아래쪽, 상자·Next 링크는 그대로', () => {
+  it('peek: 크림 35%·흐림 0·상자는 준 높이 아래부터, 상자 등장 애니메이션은 그대로', () => {
     render(
       <GameNavProvider slug="unblock">
-        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek />
+        <GameOverlay show variant="win" title="Escaped!" testId="game-over" tone="cozy" compact peek="42%" />
       </GameNavProvider>,
     )
     const root = screen.getByTestId('game-over')
     expect(root).toHaveAttribute('data-peek')
     expect(root.className).toContain('bg-[#fff3dc]/35')
-    expect(root.className).toContain('justify-end-safe')
+    expect(root.className).toContain('justify-start')
+    expect(root.style.paddingTop).toBe('42%')
     expect(root.className).not.toMatch(/anim-backdrop-in|14123a|blur/)
     expect(root.querySelector('[data-overlay-panel]')!.className).toContain('anim-overlay-in')
   })

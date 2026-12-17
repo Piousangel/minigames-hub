@@ -49,6 +49,7 @@ import {
   BLOOM_PITCH,
   BUZZ,
   ESCAPE_TRANSFORM,
+  RESULT_PEEK,
   LAND_MS,
   RECOIL_MS,
   animateLand,
@@ -509,6 +510,8 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     // 판정(cells)은 위 한 줄 그대로 — 연출은 이미 정해진 수를 화면에만 옮긴다.
     const shown = rubberOffset(d.rawPx, d.minPx, d.maxPx)
     if (cells !== 0) {
+      // 오프셋 0을 지금 확정(끄는 중이라 transition none) — 끌어서 푼 수의 탈출 트윈이 끌던 오프셋(몇 칸)에서 시작하지 않게(카드 769)
+      void getComputedStyle(d.el).transform
       setJustDragged(d.id) // suppress the slide tween for the dropped block
       timers.current.push(window.setTimeout(() => setJustDragged(null), 40))
       applySlide(d.id, cells)
@@ -939,9 +942,11 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
 
           {/* 카드 769 D1: 푸는 순간 판 위 보상(문빛·잔상·꽃잎·길 꽃) — 판이 바뀌면 빠지며 타이머·애니메이션 정리 */}
           {won && <UnblockCelebration blocks={state.blocks} rating={rating} reduced={reduced} play={play} />}
-          <div ref={fxRef} className="pointer-events-none absolute inset-0" style={{ zIndex: 11 }} aria-hidden="true" />
+          {/* 먼지 칸: 고른 조각(z 20) 위·끄는 조각(z 30) 아래 — 닿은 끝이 조각에 가리지 않게 */}
+          <div ref={fxRef} className="pointer-events-none absolute inset-0" style={{ zIndex: 25 }} aria-hidden="true" />
 
-          {/* 카드 769 D2: 밝은 덮개·아래쪽 상자(peek)로 푼 판이 보이게. 뜬 뒤 RESULT_ARM_MS까지는 버튼 입력 0 */}
+          {/* 카드 769 D2: 밝은 덮개, 상자는 출구 줄(3번째 줄) 꽃 머리 아래부터(판 아래로 넘침) — 푼 길·문·윗줄 조각이 보인다.
+              뜬 뒤 RESULT_ARM_MS까지는 버튼 입력 0 */}
           <div style={{ pointerEvents: armed ? undefined : 'none' }}>
           <GameOverlay
             show={won && overlayShown}
@@ -951,7 +956,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             tone="cozy"
             compact
             quietNext={!isDaily}
-            peek
+            peek={RESULT_PEEK}
           >
             <div className="flex flex-col items-center gap-1 text-sm">
               <div data-testid="bloom-rating" data-rating={rating} role="img" aria-label={`${rating} of 3 flowers`} className="flex items-end gap-1">
