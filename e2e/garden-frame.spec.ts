@@ -319,3 +319,88 @@ test.describe('정원 틀 배치(R7)', () => {
     }
   })
 })
+
+/**
+ * 빈 리더보드·댓글 접기(#730). 7일 점수 등록 1·댓글 0인데 게임 쪽마다 본문(About) 앞에 빈 칸 2개가 있었다.
+ * 기록·댓글 0 → 머리 줄 하나씩(누르면 펼침), 1건 이상 → 지금 화면 그대로. 블록 순서·광고 표식은 그대로.
+ * 기준값: 바꾸기 전 main 빌드, 390×844 /2048(기록 0·댓글 0 목) — Share 머리 1295px · About 머리 1843px(차 548px).
+ */
+const SHARE_TO_ABOUT_BEFORE = 548
+const ORDER_2048 = ['Share this game', 'Weekly Top 10', 'Comments', 'About 2048', 'How to play', 'Strategy & tips', 'FAQ', 'ad-after:game-incontent', 'More games']
+
+async function mockWidgets(page: Page, data: { top: { name: string; score: number }[]; comments: { name: string; text: string; createdAt: number }[] }) {
+  // /api/** 라이브 호출 0 — 이 쪽이 부르는 것을 전부 목으로 받는다(정적 서버엔 Worker가 없다)
+  await page.route('**/api/leaderboard**', (route) => route.fulfill({ json: { week: '2026-W51', top: data.top } }))
+  await page.route('**/api/comments**', (route) => route.fulfill({ json: { comments: data.comments } }))
+  await page.route('**/api/reactions**', (route) => route.fulfill({ json: { counts: { '🔥': 0, '😂': 0, '😭': 0, '💀': 0 } } }))
+}
+
+/** main 안 h2 + 광고 표식의 문서 순서, Share·About 머리 위치(문서 기준), 가로 넘침 */
+async function widgetLayout(page: Page) {
+  return page.evaluate(() => {
+    const top = (el: Element | undefined) => (el ? Math.round(el.getBoundingClientRect().top + scrollY) : NaN)
+    const nodes = [...document.querySelectorAll('main h2, main [data-ad-after], main ins.adsbygoogle')]
+    const label = (el: Element) => (el.matches('h2') ? el.textContent!.trim() : el.matches('[data-ad-after]') ? `ad-after:${el.getAttribute('data-ad-after')}` : 'ad-slot')
+    const h2s = nodes.filter((el) => el.matches('h2'))
+    return {
+      order: nodes.map(label),
+      share: top(h2s.find((h) => h.textContent!.startsWith('Share'))),
+      about: top(h2s.find((h) => h.textContent!.startsWith('About'))),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }
+  })
+}
+
+test.describe('빈 리더보드·댓글 접기(#730)', () => {
+  test('기록 0·댓글 0: 머리 줄 하나씩, 390 About이 200px 넘게 위로, 가로 넘침 0, 블록·광고 표식 순서 그대로', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }) // Reveal 이동 애니메이션 없이 제자리 위치를 잰다
+    await mockWidgets(page, { top: [], comments: [] })
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 768 })
+      const lb = page.waitForResponse('**/api/leaderboard**')
+      await page.goto('/2048')
+      await lb
+      const board = page.locator('section[aria-labelledby="leaderboard"]')
+      const comments = page.getByTestId('comments')
+      await expect(board).toHaveAttribute('data-board', 'collapsed')
+      await expect(comments).toHaveAttribute('data-comments', 'collapsed')
+      await expect(board.getByRole('button', { name: 'Show board' })).toHaveAttribute('aria-expanded', 'false')
+      await expect(comments.getByRole('button', { name: 'Leave a comment' })).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByText('No comments yet')).toHaveCount(0)
+      await expect(page.getByText(/then submit it to the board/)).toHaveCount(0)
+      // 접힌 칸은 한 줄(누르는 자리 44px)
+      for (const sec of [board, comments]) expect((await sec.boundingBox())!.height, `${width} 접힌 칸 높이`).toBeLessThanOrEqual(48)
+      await settle(page)
+      const m = await widgetLayout(page)
+      expect(m.overflow, `${width} 가로 넘침`).toBe(false)
+      expect(m.order, `${width} 블록·광고 표식 순서`).toEqual(ORDER_2048)
+      if (width === 390) expect(m.about - m.share, '390 Share 머리 → About 머리').toBeLessThanOrEqual(SHARE_TO_ABOUT_BEFORE - 200)
+      expect(await adGap(page), `${width} 게임판 ↔ 광고`).toBeGreaterThanOrEqual(AD_GAP)
+      for (const root of ['section[aria-labelledby="leaderboard"]', '[data-testid="comments"]']) {
+        const { checked, fails } = await contrastFailures(page, root)
+        expect(checked, `${width} ${root} 검사한 글자`).toBeGreaterThanOrEqual(2) // 머리 + 버튼
+        expect(fails, `${width} ${root} 접힌 칸 대비`).toEqual([])
+      }
+    }
+  })
+
+  test('기록·댓글 1건 이상이면 지금 화면 그대로(표·안내·폼·목록, 접기 버튼 없음)', async ({ page }) => {
+    await mockWidgets(page, {
+      top: [{ name: 'Ann', score: 4096 }, { name: 'Bo', score: 2048 }],
+      comments: [{ name: 'Cy', text: 'merge corners first', createdAt: 1 }],
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/2048')
+    const board = page.locator('section[aria-labelledby="leaderboard"]')
+    await expect(board.getByRole('listitem')).toHaveCount(2)
+    await expect(board).not.toHaveAttribute('data-board')
+    await expect(board.getByText('Play to set a score, then submit it to the board.')).toBeVisible()
+    await expect(board.getByRole('button', { name: /board/ })).toHaveCount(0)
+    const comments = page.getByTestId('comments')
+    await expect(comments.getByText('merge corners first')).toBeVisible()
+    await expect(comments.getByLabel('Your comment')).toBeVisible()
+    await expect(comments).not.toHaveAttribute('data-comments')
+    await expect(comments.getByRole('button', { name: 'Leave a comment' })).toHaveCount(0)
+    expect((await widgetLayout(page)).order).toEqual(ORDER_2048)
+  })
+})

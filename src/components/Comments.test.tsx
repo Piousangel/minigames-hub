@@ -43,6 +43,9 @@ describe('Comments', () => {
     render(<Comments slug="snake" />)
     await screen.findByTestId('comments')
     expect(screen.getByText('fun game')).toBeInTheDocument()
+    // 댓글 1건 이상 = 지금 화면 그대로(폼이 펼쳐져 있고 접기 버튼 없음, #730)
+    expect(screen.getByLabelText('Your comment')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Leave a comment/ })).toBeNull()
 
     const user = userEvent.setup()
     await user.type(screen.getByLabelText('Your name'), 'Bob')
@@ -64,6 +67,7 @@ describe('Comments', () => {
     await screen.findByTestId('comments')
 
     const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Leave a comment/ })) // 0건은 접힌 한 줄(#730)
     await user.type(screen.getByLabelText('Your comment'), 'again')
     await user.click(screen.getByRole('button', { name: 'Post' }))
 
@@ -81,11 +85,55 @@ describe('Comments', () => {
     await screen.findByTestId('comments')
 
     const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Leave a comment/ })) // 0건은 접힌 한 줄(#730)
     await user.type(screen.getByLabelText('Your comment'), 'visit www.spam.com')
     await user.click(screen.getByRole('button', { name: 'Post' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Links aren’t allowed')
+  })
+
+  it('0건이면 목록·폼을 접고 버튼 한 줄만 둔다(No comments yet 없음, #730)', async () => {
+    mockFetchSequence([() => jsonResponse({ comments: [] })])
+    render(<Comments slug="snake" />)
+    const section = await screen.findByTestId('comments')
+    expect(screen.getByRole('heading', { level: 2, name: 'Comments' })).toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: /Leave a comment/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText('Your comment')).toBeNull()
+    expect(screen.queryByLabelText('Your name')).toBeNull()
+    expect(screen.queryByRole('list')).toBeNull()
+    expect(section).not.toHaveTextContent('No comments yet')
+  })
+
+  it('버튼을 누르면 폼이 열리고(글 칸에 포커스) 첫 댓글을 올리면 목록이 보인다', async () => {
+    let posted: RequestInit | undefined
+    mockFetchSequence([
+      () => jsonResponse({ comments: [] }),
+      (_url, init) => {
+        posted = init
+        return jsonResponse({ comments: [{ name: 'Anon', text: 'first!', createdAt: 1 }] })
+      },
+    ])
+    render(<Comments slug="snake" />)
+    await screen.findByTestId('comments')
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Leave a comment/ }))
+    expect(screen.getByRole('button', { name: /Leave a comment/ })).toHaveAttribute('aria-expanded', 'true')
+    const box = screen.getByLabelText('Your comment')
+    expect(box).toHaveFocus()
+    expect(screen.queryByText(/No comments yet/)).toBeNull()
+
+    await user.type(box, 'first!')
+    await user.click(screen.getByRole('button', { name: 'Post' }))
+    await waitFor(() => expect(screen.getByText('first!')).toBeInTheDocument())
+    // /api/comment 요청 계약 그대로
+    expect(posted?.method).toBe('POST')
+    expect(JSON.parse(String(posted?.body))).toEqual({ game: 'snake', name: '', text: 'first!', hp: '' })
+    // 1건이 생기면 지금 화면(폼 + 목록), 접기 버튼 없음
+    expect(screen.getByLabelText('Your comment')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: /Leave a comment/ })).toBeNull()
   })
 
   it('does not render when the comments API is unavailable', async () => {
