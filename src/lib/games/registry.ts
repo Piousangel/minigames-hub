@@ -568,7 +568,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How many wrong guesses do I get?', a: 'Six. Each wrong letter adds a part to the drawing, and the game ends when it is complete.' },
       { q: 'Are there hints?', a: 'Yes. Every word comes with a category hint (like animals or food) to help you start.' },
-      { q: 'How many words and categories are there?', a: '288 common English words (no proper nouns) across 11 categories: Animal, Food, Job, Nature, Household, Travel, Sport, Music, Clothing, Color and Body. Animal and Food are the largest, with about 50 words each.' },
+      { q: 'How many words and categories are there?', a: '287 common English words (no proper nouns) across 11 categories: Animal, Food, Job, Nature, Household, Travel, Sport, Music, Clothing, Color and Body. Animal and Food are the largest, with about 50 words each.' },
       { q: 'Does it save my streak?', a: 'Yes. Your wins and streak are stored in your browser between games on the same device. The streak counts words solved in a row: a word lost to the sixth wrong letter resets it to zero, while pressing New Game before a word is finished ends that round without counting it as a win or a loss.' },
     ],
   },

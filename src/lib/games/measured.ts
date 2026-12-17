@@ -356,10 +356,10 @@ export const MEASURED: Record<string, MeasuredBlock> = {
     values: vMem,
   },
   hangman: {
-    title: `Every word in the list played out: ${vHang.words} games, three guessers`,
+    title: `Every word in the list played out: ${vHang.words} words, three guessers`,
     body: [
-      `We played every one of the ${vHang.words} words in this game's list to the end with its own guessing rules and ${vHang.maxMisses} allowed misses, so these figures are exact. Words run from ${vHang.minLen} to ${vHang.maxLen} letters across ${vHang.categories} categories. Calling letters in a fixed order of common English usage (E, T, A, O, I, N and so on) solved only ${vHang.frequency.winPct}% of words and averaged ${vHang.frequency.meanMisses} misses, because that order ignores everything the board has already revealed.`,
-      `Using the board changes everything. A player who keeps track of which listed words still fit the revealed letters and the misses so far, and calls the letter found in the most of them, solved ${vHang.candidates.winPct}% of words with ${vHang.candidates.meanMisses} misses on average. Narrowing the list by the category hint as well cut that to ${vHang.category.meanMisses} misses per word. Read the hint and the word length first, think of words that fit both, and call the letter most of them share.`,
+      `We played every one of the ${vHang.words} words in this game's list to the end with its own guessing rules and ${vHang.maxMisses} allowed misses, so these figures are exact. Olive is listed under both Food and Color, so it was played once under each hint. Words run from ${vHang.minLen} to ${vHang.maxLen} letters across ${vHang.categories} categories. Calling letters in a fixed order of common English usage (E, T, A, O, I, N and so on) solved only ${vHang.frequency.winPct}% of games and averaged ${vHang.frequency.meanMisses} misses, because that order ignores everything the board has already revealed.`,
+      `Using the board changes everything. A player who keeps track of which listed words still fit the revealed letters and the misses so far, and calls the letter found in the most of them, solved ${vHang.candidates.winPct}% of games with ${vHang.candidates.meanMisses} misses on average. Narrowing the list by the category hint as well cut that to ${vHang.category.meanMisses} misses per game. Read the hint and the word length first, think of words that fit both, and call the letter most of them share.`,
     ],
     method: 'Three guessers played every word in the list to the end, so each figure is an exact count with no randomness involved.',
     script: 'scripts/measure/hangman.mts',

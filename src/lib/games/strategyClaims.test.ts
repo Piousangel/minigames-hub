@@ -402,6 +402,19 @@ describe('공개 글 ↔ 코드 대조 2차분(12-17)', () => {
     for (const x of ['er', 'le', 'et', 'ing']) expect(ends(x), `-${x.toUpperCase()}`).toBeGreaterThanOrEqual(5)
   })
 
+  it('hangman(카드 757): FAQ·측정 블록이 말하는 단어 수는 목록의 서로 다른 단어 수다(olive 중복 — 항목 수가 아니다)', () => {
+    const distinct = new Set(HANGMAN_WORDS.map((e) => e.word)).size
+    codeIs(HANGMAN_WORDS.length === distinct + 1, 'hangman 목록 항목 수와 서로 다른 단어 수의 차이')
+    const faq = page('hangman').faq.find((f) => /How many words/.test(f.q))
+    expect(faq?.a).toMatch(new RegExp(`^${distinct} common English words`))
+    const m = MEASURED.hangman
+    expect(m.title).toMatch(new RegExp(`: ${distinct} words, `))
+    expect(m.body.join('\n')).toMatch(new RegExp(`every one of the ${distinct} words`))
+    expect(snap.hangman.values.words).toBe(distinct)
+    const text = all('hangman') + '\n' + JSON.stringify(m)
+    expect(text).not.toMatch(new RegExp(`\\b${HANGMAN_WORDS.length} (common English )?words\\b`))
+  })
+
   it('overdub: 두 배는 그 음표 점수만, 속도는 상한에서 멈춘다, 고스트를 쳐도 끝난다', () => {
     const text = all('overdub')
     codeIs(/const gain = NOTE_BASE \* count \* mult \+ CHAIN_BONUS \* chain/.test(src('overdub/engine.ts')), 'overdub 한 음표 점수 식')
