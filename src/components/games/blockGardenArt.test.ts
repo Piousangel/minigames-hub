@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CORAL_TEXT, CREAM, FB_CSS, INK, INK_DEEP, INK_SOFT, LEAF_TEXT, MATERIALS, NEON_ON_PAPER, PAPER, SOIL, SOIL_ALT } from './blockGardenArt'
+import { CORAL_TEXT, CREAM, FB_CSS, INK, INK_DEEP, INK_SOFT, LEAF_TEXT, MATERIALS, NEON_ON_PAPER, PAPER, SOIL, SOIL_ALT, SOIL_GAP } from './blockGardenArt'
 
 // 카드 800 2차 그림 — 대비 하한(판 요소 ≥3:1, 글자 ≥4.5:1)과 '색만으로 가르지 않는다'를 값으로 고정한다.
 
@@ -14,29 +14,48 @@ const contrast = (a: string, b: string) => {
   const [x, y] = [lum(a), lum(b)]
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
-function hue(hex: string): number {
+function hsl(hex: string): { h: number; s: number } {
   const h = hex.replace('#', '')
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
   const mx = Math.max(r, g, b)
-  const d = mx - Math.min(r, g, b)
-  if (!d) return 0
+  const mn = Math.min(r, g, b)
+  const d = mx - mn
+  if (!d) return { h: 0, s: 0 }
   const raw = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return (raw * 60 + 360) % 360
+  return { h: (raw * 60 + 360) % 360, s: d / (1 - Math.abs(mx + mn - 1)) }
 }
+const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
+/** CIE Lab(D65) 거리(ΔE76) — 같은 밝기 층 안의 재료가 색으로 충분히 갈리는지 본다 */
+function lab(hex: string): [number, number, number] {
+  const h = hex.replace('#', '')
+  const [r, g, b] = [0, 2, 4]
+    .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116)
+  const [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883].map(f)
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+}
+const deltaE = (a: string, b: string) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]))
 
 const ids = [1, 2, 3, 4, 5, 6, 7]
 
 describe('대비 — 판 요소 ≥3:1', () => {
-  it('재료 면은 흙 2톤 어느 칸 위에서도 3:1 이상(벽돌이 가장 낮은 3.31)', () => {
+  it('재료 면은 흙 2톤·다음 조각 흙판 어느 위에서도 3:1 이상(벽돌이 가장 낮은 3.07)', () => {
     for (const id of ids) {
       const m = MATERIALS[id]
       expect(contrast(m.base, SOIL), `${m.name}/흙`).toBeGreaterThanOrEqual(3)
       expect(contrast(m.base, SOIL_ALT), `${m.name}/흙 2`).toBeGreaterThanOrEqual(3)
     }
-    expect(Math.min(...ids.map((id) => contrast(MATERIALS[id].base, SOIL_ALT)))).toBeCloseTo(3.31, 1)
+    expect(Math.min(...ids.flatMap((id) => [SOIL, SOIL_ALT].map((s) => contrast(MATERIALS[id].base, s))))).toBeCloseTo(3.07, 1)
+    expect(FB_CSS).toContain(`.fb-patch{background:${SOIL};`)
   })
-  it('재료끼리 맞닿아도 윤곽(ink-deep)이 3:1 이상으로 가른다', () => {
-    for (const id of ids) expect(contrast(MATERIALS[id].base, INK_DEEP), MATERIALS[id].name).toBeGreaterThanOrEqual(3)
+  it('흙 화단은 예전 화단 빛(밝은 갈색) 이상으로 밝다 — 짙은 회갈색으로 돌아가지 않는다', () => {
+    for (const s of [SOIL, SOIL_ALT, SOIL_GAP]) expect(lum(s), s).toBeGreaterThanOrEqual(lum('#7a4c29') - 1e-9)
+    expect(lum(SOIL)).toBeGreaterThanOrEqual(lum('#8d5c32') - 1e-9)
+  })
+  it('조각 경계: 맞닿은 다른 조각 사이 윤곽(ink-deep)은 재료 면과 7:1 이상', () => {
+    for (const id of ids) expect(contrast(MATERIALS[id].base, INK_DEEP), MATERIALS[id].name).toBeGreaterThanOrEqual(7)
+    expect(FB_CSS).toContain(`.fb-tile{--fb-hi:rgb(255 250 235/.55);--fb-lip:rgb(58 36 16/.38);position:relative;border:2px solid ${INK_DEEP}`)
   })
   it('떨어질 자리(고스트) 크림 점선은 흙 위 3:1 이상', () => {
     expect(contrast(CREAM, SOIL)).toBeGreaterThanOrEqual(3)
@@ -73,7 +92,7 @@ describe('공용 시작·멈춤 판이 짙은 흙 위에서도 읽힌다', () =>
       return `#${a.map((v, i) => Math.round(v * t + b[i] * (1 - t)).toString(16).padStart(2, '0')).join('')}`
     }
     expect(FB_CSS).toContain('.fb-bed [data-testid=gate-ready],.fb-bed [data-testid=gate-paused]{background-color:rgb(255 250 240/.9)}')
-    for (const soil of [SOIL, SOIL_ALT, '#4a2e18']) expect(contrast(INK_SOFT, mix(PAPER, soil, 0.9)), soil).toBeGreaterThanOrEqual(4.5)
+    for (const soil of [SOIL, SOIL_ALT, SOIL_GAP]) expect(contrast(INK_SOFT, mix(PAPER, soil, 0.9)), soil).toBeGreaterThanOrEqual(4.5)
     expect(FB_CSS).toContain(`.fb-bed [data-testid=gate-countdown] span{color:${CREAM}}`)
   })
 })
@@ -86,10 +105,28 @@ describe('조각 7종은 색만이 아니라 결·무늬로 갈린다', () => {
     expect(textures.every(Boolean)).toBe(true)
     expect(new Set(textures).size).toBe(7)
   })
-  it('일곱 조각이 무지개 일곱 색으로 갈리지 않는다 — 다섯 이상이 흙·나무 색상대(0~60°), 보라·자홍(250~330°)은 없다', () => {
-    const hues = ids.map((id) => hue(MATERIALS[id].base))
-    expect(hues.filter((h) => h <= 60).length).toBeGreaterThanOrEqual(5)
-    expect(hues.some((h) => h >= 250 && h <= 330)).toBe(false)
+  it('재료 색은 밝기 두 층으로 벌어진다 — 층이 다르면 명도비 1.5 이상(21쌍 중 12쌍), 같은 층은 색차 ΔE76 34 이상', () => {
+    const light = ids.filter((id) => lum(MATERIALS[id].base) >= 0.8)
+    const mid = ids.filter((id) => lum(MATERIALS[id].base) < 0.8)
+    expect(light).toEqual([1, 2, 6])
+    for (const a of light) for (const b of mid) expect(contrast(MATERIALS[a].base, MATERIALS[b].base), `${a}-${b}`).toBeGreaterThanOrEqual(1.5)
+    for (const tier of [light, mid])
+      for (const a of tier) for (const b of tier) if (a < b) expect(deltaE(MATERIALS[a].base, MATERIALS[b].base), `${a}-${b}`).toBeGreaterThanOrEqual(34)
+  })
+  it('채도가 있다 — 크림 자작 한 종을 빼면 모두 채도 50% 이상(저채도 회색·베이지로 돌아가지 않는다)', () => {
+    for (const id of [2, 3, 4, 5, 6, 7]) expect(hsl(MATERIALS[id].base).s, MATERIALS[id].name).toBeGreaterThanOrEqual(0.5)
+  })
+  it('조각↔색 배정이 널리 알려진 표준 배정, 이 게임 예전(카드 339) 꽃 배정과 한 조각도 겹치지 않는다(색상 45° 이상)', () => {
+    // 조각 id 1..7 = I·O·T·S·Z·J·L. 표준 배정: 하늘·노랑·보라·초록·빨강·파랑·주황. 예전 꽃: 아래 값.
+    const standard: Record<number, number> = { 1: 185, 2: 55, 3: 285, 4: 120, 5: 0, 6: 230, 7: 30 }
+    const before: Record<number, string> = { 1: '#5ea8ec', 2: '#ffe25a', 3: '#b08ae6', 4: '#7cc75c', 5: '#e8402e', 6: '#ff9fc6', 7: '#ff8f3a' }
+    for (const id of ids) {
+      const [, a, b] = lab(MATERIALS[id].base)
+      if (Math.hypot(a, b) < 8) continue // 크림(채도 거의 0)은 어떤 색상 배정과도 다르다 — 자작 한 종
+      const c = hsl(MATERIALS[id].base)
+      expect(hueGap(c.h, standard[id]), `${MATERIALS[id].name}/표준`).toBeGreaterThanOrEqual(45)
+      expect(hueGap(c.h, hsl(before[id]).h), `${MATERIALS[id].name}/예전`).toBeGreaterThanOrEqual(45)
+    }
   })
 })
 

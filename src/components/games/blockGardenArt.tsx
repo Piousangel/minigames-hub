@@ -1,15 +1,18 @@
 /**
  * Falling Blocks 그림(카드 800 2차 — 톤·그림). 화면에만 쓰인다: 엔진·시드·점수·저장과 무관하다.
  *
- * - 판: 종이 정원 판(GARDEN_PAPER_BOARD) 안의 나무 화단. 칸 = 짙은 흙(바둑판 2톤 + 조약돌·새싹·고랑·씨앗 자국).
+ * - 판: 종이 정원 판(GARDEN_PAPER_BOARD) 안의 나무 화단. 칸 = 밝은 갈색 흙(예전 화단과 같은 빛, 바둑판 2톤 + 조약돌·새싹·고랑·씨앗 자국).
  * - 블록 = 정원 재료 7종. 조각마다 재료가 다르고, 재료는 색만이 아니라 결·무늬로도 갈린다:
- *   통나무(나뭇결·옹이) · 이끼 바위(이끼 모자·금) · 벽돌(줄눈) · 조약돌(타원 돌) · 뗏장(풀잎 + 흙 띠) · 짚단(빗금 + 끈) · 장밋빛 화강암(점박이).
- *   색 배치는 이 게임이 새로 정한 흙·나무·돌 빛이다(일곱 조각이 무지개 일곱 색으로 갈리지 않는다 — 다섯이 흙·나무 색상대).
+ *   자작 통나무(껍질 무늬·눈) · 이끼 바위(이끼 모자·금) · 벽돌(줄눈) · 조약돌(타원 돌) · 뗏장(풀잎 + 흙 띠) · 짚단(빗금 + 끈) · 장밋빛 화강암(점박이).
+ *   색은 두 층으로 벌렸다 — 밝은 층(자작 크림·박하빛 이끼 바위·레몬 짚단)과 중간 층(살구 벽돌·청회 조약돌·풀빛 뗏장·장밋빛 화강암).
+ *   층이 다르면 명도비 ≥1.5, 같은 층은 색상(hue)이 멀다. 널리 알려진 조각↔색 배정과도, 이 게임 예전(카드 339) 꽃 배정과도 한 조각도 겹치지 않는다.
  * - 떨어질 자리(고스트) = 크림 점선 + 가운데 그 재료 빛 씨앗 점. 다음 조각 = 크림 식물 이름표 위 작은 흙판.
  * - 줄 지움 꽃 7종(블루벨·해바라기·라벤더·클로버·양귀비·벚꽃·금잔화)은 이 게임의 예전 정원 그림을 그대로 옮겼다(결과 꽃밭도 같은 꽃).
  * - 이 게임의 판 그림 CSS는 여기 한 곳(<style> 한 장) — 다른 페이지 CSS에 싣지 않는다.
  *
- * 대비(판 요소 ≥3:1, 흙 2톤 기준 낮은 쪽): 재료 면 3.31(벽돌)~5.64(짚단) · 고스트 크림 점선 7.96 · 재료 윤곽(ink-deep)/재료 5.51~9.41.
+ * 대비(판 요소 ≥3:1, 흙 2톤 기준 낮은 쪽): 재료 면 3.07(벽돌)~5.30(자작) · 고스트 크림 점선 5.15 · 조각 경계 윤곽(ink-deep)/재료 7.92~13.66.
+ * 재료끼리: 명도비 ≥1.5가 21쌍 중 12쌍(밝은 층×중간 층 전부), 같은 층 9쌍은 색차 ΔE00 ≥22.8(벽돌·화강암이 가장 가깝다).
+ * 흙 위 3:1을 지키면 재료 명도는 0.50~1.0 폭 안이라 일곱 모두 서로 1.5:1은 수학적으로 안 된다 — 그래서 경계는 윤곽선이 맡는다.
  * 글자(≥4.5:1, 크림 위): 옆 칸·이름표 라벨 ink-soft 5.95 · 숫자 leaf-text 5.73 · 여러 줄 이름표·'Blocked!' coral-text 5.11 · 넛지 네온 대체색 5.52~6.09.
  * blockGardenArt.test.ts가 같은 값으로 다시 잰다.
  */
@@ -25,20 +28,20 @@ export const PAPER = '#fffaf0'
 export const LEAF_TEXT = '#2f6b4f'
 export const CORAL_TEXT = '#b3431f'
 
-/** 화단 흙(바둑판 2톤)·흙 틈 */
-export const SOIL = '#5f3d22'
-export const SOIL_ALT = '#66432a'
-const SOIL_GAP = '#4a2e18'
+/** 화단 흙(바둑판 2톤)·흙 틈 — 예전 화단 빛(밝은 갈색) */
+export const SOIL = '#8d5c32'
+export const SOIL_ALT = '#845530'
+export const SOIL_GAP = '#7a4c29'
 
 /** 재료 7종 — 조각 id(1..7) 순. name은 data-piece(접근성·테스트), base는 면 빛. */
 export const MATERIALS: Record<number, { name: string; base: string }> = {
-  1: { name: 'log', base: '#d8a468' },
-  2: { name: 'mossy-stone', base: '#c3bdaf' },
-  3: { name: 'brick', base: '#df8a5f' },
-  4: { name: 'pebbles', base: '#a8bccb' },
-  5: { name: 'turf', base: '#9cc873' },
-  6: { name: 'straw', base: '#e9cd86' },
-  7: { name: 'rose-granite', base: '#d9a7a3' },
+  1: { name: 'log', base: '#fbf7f0' },
+  2: { name: 'mossy-stone', base: '#9bffd0' },
+  3: { name: 'brick', base: '#ffaa90' },
+  4: { name: 'pebbles', base: '#a7c1ec' },
+  5: { name: 'turf', base: '#8ed254' },
+  6: { name: 'straw', base: '#ffed74' },
+  7: { name: 'rose-granite', base: '#ffa3d1' },
 }
 
 const svg = (body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${body}</svg>`)}")`
@@ -46,62 +49,62 @@ const rot = (n: number, step: number, start: number, f: (a: number) => string) =
 
 // ---------- 재료 결(24×24, 칸 하나) ----------
 const TEXTURE: Record<number, string> = {
-  // 통나무: 위 빛줄 + 물결 나뭇결 셋 + 옹이
+  // 자작 통나무: 위 빛줄 + 옅은 결 + 짙은 껍질 무늬(가로 토막) + 눈 하나
   1: svg(
-    `<path d='M0 3.6h24' stroke='#f4d3a1' stroke-width='1.4'/>` +
-      `<path d='M0 8.6c5-1.6 9 1.4 14 0s7-1 10 .2M0 14.2c4 1.2 8-1 12 .2s8 1.3 12-.4' fill='none' stroke='#94592b' stroke-width='1.3' stroke-linecap='round'/>` +
-      `<path d='M0 19.4c6-1 10 1 15 0s6-.6 9 0' fill='none' stroke='#b07640' stroke-width='1.1'/>` +
-      `<ellipse cx='16.6' cy='11.4' rx='2.7' ry='1.7' fill='#c08a50' stroke='#7f4c22' stroke-width='1'/><ellipse cx='16.6' cy='11.4' rx='1' ry='.55' fill='#7f4c22'/>`,
+    `<path d='M0 3.4h24' stroke='#ffffff' stroke-width='1.4'/>` +
+      `<path d='M0 10.2c6-.9 12 .7 24-.2M0 16.4c8 .7 16-.7 24 .2' fill='none' stroke='#d8ccb6' stroke-width='1'/>` +
+      `<path d='M2.4 7.2h5.2M12.6 6.6h6.6M4.6 13.2h3.4M15 12.8h5.6M1.6 19h6M12.8 19.6h4.4' stroke='#4a3626' stroke-width='1.6' stroke-linecap='round'/>` +
+      `<path d='M17.2 16.2q2.1-1.7 4.2 0q-2.1 1.5-4.2 0z' fill='#4a3626'/>`,
   ),
-  // 이끼 바위: 왼위 이끼 모자 + 금 + 점박이 + 오른위 빛
+  // 이끼 바위: 왼위 짙은 이끼 모자 + 금 + 점박이 + 오른위 빛
   2: svg(
-    `<path d='M0 0h13.6c-.4 2.6-2.6 4.2-5 4-1.4 1.6-4 2.4-6 1.6L0 7.2z' fill='#7fb35a' stroke='#4f8a3c' stroke-width='1' stroke-linejoin='round'/>` +
-      `<circle cx='4' cy='2.8' r='1.1' fill='#b3db8c'/><circle cx='8.6' cy='1.8' r='.8' fill='#b3db8c'/>` +
-      `<path d='M13 10.4l2.8 2.4-.9 3.1 3 2.3' fill='none' stroke='#7f786b' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/>` +
-      `<circle cx='6.6' cy='15' r='1.2' fill='#968f81'/><circle cx='19.4' cy='7' r='1' fill='#968f81'/><circle cx='5.4' cy='20.2' r='.9' fill='#968f81'/><circle cx='12' cy='20.6' r='.7' fill='#968f81'/>` +
-      `<path d='M18.4 3.8c1.5.2 2.6 1.1 3 2.4' stroke='#ebe7dc' stroke-width='1.2' fill='none' stroke-linecap='round'/>`,
+    `<path d='M0 0h13.6c-.4 2.6-2.6 4.2-5 4-1.4 1.6-4 2.4-6 1.6L0 7.2z' fill='#3f9a5a' stroke='#256b3c' stroke-width='1' stroke-linejoin='round'/>` +
+      `<circle cx='4' cy='2.8' r='1.1' fill='#a8e88a'/><circle cx='8.6' cy='1.8' r='.8' fill='#a8e88a'/>` +
+      `<path d='M13 10.4l2.8 2.4-.9 3.1 3 2.3' fill='none' stroke='#2f8a62' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/>` +
+      `<circle cx='6.6' cy='15' r='1.2' fill='#4fbf8a'/><circle cx='19.4' cy='7' r='1' fill='#4fbf8a'/><circle cx='5.4' cy='20.2' r='.9' fill='#4fbf8a'/><circle cx='12' cy='20.6' r='.7' fill='#4fbf8a'/>` +
+      `<path d='M18.4 3.8c1.5.2 2.6 1.1 3 2.4' stroke='#ffffff' stroke-width='1.2' fill='none' stroke-linecap='round'/>`,
   ),
   // 벽돌: 엇갈린 줄눈(크림) + 줄눈 아래 그늘 + 작은 흠
   3: svg(
-    `<path d='M0 7.6h24M0 16h24' stroke='#b85d33' stroke-width='1' transform='translate(0 1.2)'/>` +
-      `<path d='M0 7.6h24M0 16h24M12 0v7.6M5 7.6V16M19 7.6V16M12 16v8' stroke='#f7cfae' stroke-width='1.5'/>` +
-      `<circle cx='16.4' cy='3.8' r='.8' fill='#b85d33'/><circle cx='7.6' cy='20.4' r='.8' fill='#b85d33'/><circle cx='12.6' cy='11.6' r='.7' fill='#b85d33'/>`,
+    `<path d='M0 7.6h24M0 16h24' stroke='#d9603f' stroke-width='1' transform='translate(0 1.2)'/>` +
+      `<path d='M0 7.6h24M0 16h24M12 0v7.6M5 7.6V16M19 7.6V16M12 16v8' stroke='#fff0e4' stroke-width='1.5'/>` +
+      `<circle cx='16.4' cy='3.8' r='.8' fill='#d9603f'/><circle cx='7.6' cy='20.4' r='.8' fill='#d9603f'/><circle cx='12.6' cy='11.6' r='.7' fill='#d9603f'/>`,
   ),
   // 조약돌: 둥근 돌 셋(윤곽 + 빛)
   4: svg(
-    `<ellipse cx='7' cy='7.4' rx='4.7' ry='3.4' fill='#d5dfe6' stroke='#617a8a' stroke-width='1.2'/>` +
-      `<ellipse cx='17' cy='12.6' rx='4.8' ry='3.5' fill='#c5d2dc' stroke='#617a8a' stroke-width='1.2'/>` +
-      `<ellipse cx='8' cy='18.6' rx='3.9' ry='2.9' fill='#d5dfe6' stroke='#617a8a' stroke-width='1.2'/>` +
+    `<ellipse cx='7' cy='7.4' rx='4.7' ry='3.4' fill='#dde7fa' stroke='#3d5796' stroke-width='1.2'/>` +
+      `<ellipse cx='17' cy='12.6' rx='4.8' ry='3.5' fill='#cbd9f4' stroke='#3d5796' stroke-width='1.2'/>` +
+      `<ellipse cx='8' cy='18.6' rx='3.9' ry='2.9' fill='#dde7fa' stroke='#3d5796' stroke-width='1.2'/>` +
       `<path d='M4.4 6.4c.8-1 1.8-1.4 2.9-1.4M14.4 11.6c.8-1 1.9-1.5 3-1.5' stroke='#fff' stroke-width='1.1' fill='none' stroke-linecap='round'/>`,
   ),
-  // 뗏장: 아래 흙 띠 + 풀잎 다섯(짙은 잎·밝은 잎)
+  // 뗏장: 아래 얇은 흙 띠 + 풀잎 다섯(짙은 잎·밝은 잎)
   5: svg(
-    `<path d='M0 16.6h24V24H0z' fill='#8a5b33'/><path d='M0 16.6h24' stroke='#5b3a1e' stroke-width='.9' stroke-opacity='.55'/>` +
-      `<circle cx='5' cy='20.4' r='.9' fill='#6b4224'/><circle cx='15' cy='21.2' r='.8' fill='#6b4224'/><circle cx='20.4' cy='19.6' r='.7' fill='#b98a5a'/>` +
-      `<path d='M3 17c-.4-3 .2-5.6 1.4-8M7 17c0-2.6.8-4.6 2.2-6.2M11.4 17c-.2-3.4.6-6.4 2-9M16 17c.2-2.4 1-4.4 2.4-5.8M20.4 17c-.4-3 .3-5.4 1.6-7.4' stroke='#3f7a3a' stroke-width='1.5' fill='none' stroke-linecap='round'/>` +
-      `<path d='M5 16.6c0-2 .5-3.6 1.4-5M13.6 16.6c.1-2 .7-3.8 1.6-5' stroke='#d2eeb0' stroke-width='1' fill='none' stroke-linecap='round'/>`,
+    `<path d='M0 19.4h24V24H0z' fill='#8a5b33'/><path d='M0 19.4h24' stroke='#5b3a1e' stroke-width='.9' stroke-opacity='.55'/>` +
+      `<circle cx='5' cy='21.8' r='.8' fill='#6b4224'/><circle cx='15' cy='22.2' r='.7' fill='#6b4224'/><circle cx='20.4' cy='21.4' r='.6' fill='#b98a5a'/>` +
+      `<path d='M3 19.6c-.4-3 .2-5.6 1.4-8M7 19.6c0-2.6.8-4.6 2.2-6.2M11.4 19.6c-.2-3.4.6-6.4 2-9M16 19.6c.2-2.4 1-4.4 2.4-5.8M20.4 19.6c-.4-3 .3-5.4 1.6-7.4' stroke='#2f6a2a' stroke-width='1.5' fill='none' stroke-linecap='round'/>` +
+      `<path d='M5 19.2c0-2 .5-3.6 1.4-5M13.6 19.2c.1-2 .7-3.8 1.6-5' stroke='#e6ffc6' stroke-width='1' fill='none' stroke-linecap='round'/>`,
   ),
   // 짚단: 빗금 짚 + 가운데 끈
   6: svg(
-    `<path d='M-2 6 6-2M-2 14 14-2M-2 22 22-2M4 26 26 4M12 26 26 12M20 26l6-6' stroke='#c49a45' stroke-width='1.3'/>` +
-      `<path d='M2 2.5 7 -2.5M10 10.5 18 2.5' stroke='#f8e8b8' stroke-width='.9'/>` +
-      `<path d='M0 11.6h24' stroke='#8d6526' stroke-width='2.2'/><path d='M0 10.4h24' stroke='#f3dc9e' stroke-width='.8'/>`,
+    `<path d='M-2 6 6-2M-2 14 14-2M-2 22 22-2M4 26 26 4M12 26 26 12M20 26l6-6' stroke='#d9a520' stroke-width='1.3'/>` +
+      `<path d='M2 2.5 7 -2.5M10 10.5 18 2.5' stroke='#fffbe0' stroke-width='.9'/>` +
+      `<path d='M0 11.6h24' stroke='#8d6526' stroke-width='2.2'/><path d='M0 10.4h24' stroke='#fff3b8' stroke-width='.8'/>`,
   ),
-  // 장밋빛 화강암: 짙은·흰·회 점박이
+  // 장밋빛 화강암: 짙은·흰·중간 점박이
   7: svg(
-    `<g fill='#7a4a4e'><circle cx='4' cy='5' r='1'/><circle cx='15' cy='3.6' r='.8'/><circle cx='9' cy='11' r='1.1'/><circle cx='19.6' cy='10' r='.9'/><circle cx='5.6' cy='17.4' r='.8'/><circle cx='13.4' cy='19.4' r='1'/><circle cx='20' cy='18.6' r='.7'/></g>` +
-      `<g fill='#fbebe8'><circle cx='10.4' cy='4.6' r='.9'/><circle cx='3.6' cy='11.6' r='.8'/><circle cx='16' cy='14' r='.9'/><circle cx='9.6' cy='21' r='.7'/></g>` +
-      `<g fill='#a8787a'><circle cx='19' cy='4.4' r='1.4'/><circle cx='12.6' cy='14.6' r='1.3'/><circle cx='3.8' cy='21' r='1.2'/></g>`,
+    `<g fill='#8a2f5c'><circle cx='4' cy='5' r='1'/><circle cx='15' cy='3.6' r='.8'/><circle cx='9' cy='11' r='1.1'/><circle cx='19.6' cy='10' r='.9'/><circle cx='5.6' cy='17.4' r='.8'/><circle cx='13.4' cy='19.4' r='1'/><circle cx='20' cy='18.6' r='.7'/></g>` +
+      `<g fill='#fff5fa'><circle cx='10.4' cy='4.6' r='.9'/><circle cx='3.6' cy='11.6' r='.8'/><circle cx='16' cy='14' r='.9'/><circle cx='9.6' cy='21' r='.7'/></g>` +
+      `<g fill='#e0609e'><circle cx='19' cy='4.4' r='1.4'/><circle cx='12.6' cy='14.6' r='1.3'/><circle cx='3.8' cy='21' r='1.2'/></g>`,
   ),
 }
 
 // ---------- 흙 칸 자국 ----------
 const MARK: Record<string, string> = {
-  a: svg(`<ellipse cx='15.5' cy='16' rx='3.2' ry='2.3' fill='#8d7660' stroke='#3a2410' stroke-opacity='.6' stroke-width='1'/><path d='M13.7 15.2q1.4-1 3-.6' fill='none' stroke='#c9b59c' stroke-width='.9' stroke-linecap='round'/>`),
+  a: svg(`<ellipse cx='15.5' cy='16' rx='3.2' ry='2.3' fill='#c9a77a' stroke='#3a2410' stroke-opacity='.6' stroke-width='1'/><path d='M13.7 15.2q1.4-1 3-.6' fill='none' stroke='#f0dcb8' stroke-width='.9' stroke-linecap='round'/>`),
   b: svg(
     `<path d='M12 19v-3.6' stroke='#6fa451' stroke-width='1.3' stroke-linecap='round'/><path d='M12 15.6c-.6-2-2.4-2.8-4-2.4.3 1.8 1.9 2.8 4 2.4zM12 15.2c.6-2 2.4-3 4.1-2.6-.3 1.9-2 2.9-4.1 2.6z' fill='#8fcf6a' stroke='#3f7a3a' stroke-width='.9' stroke-linejoin='round'/>`,
   ),
-  c: svg(`<path d='M4 9q4-2 8 0t8 0M6 16q3-1.4 6 0' fill='none' stroke='#3e2613' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'/>`),
+  c: svg(`<path d='M4 9q4-2 8 0t8 0M6 16q3-1.4 6 0' fill='none' stroke='#5e3b1d' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/>`),
   d: svg(`<ellipse cx='12' cy='13' rx='2' ry='1.3' transform='rotate(-30 12 13)' fill='#d9b27a' stroke='#3a2410' stroke-opacity='.5' stroke-width='.8'/><circle cx='6' cy='7' r='.8' fill='#3e2613' fill-opacity='.6'/>`),
 }
 
@@ -157,7 +160,7 @@ const CROSS = svg(`<path d='M6 6l12 12M18 6 6 18' stroke='${CORAL_TEXT}' stroke-
 
 /** 꽃잎 색(알갱이 k = 0..4): 분홍·크림·살구·라벤더·해바라기 */
 const PETAL = ['#ffc6e0', CREAM, '#ffb27a', '#c9b6f2', '#ffd966']
-const DUST = ['#d9bb91', '#c4a079', '#ead6b4']
+const DUST = ['#f0dcb8', '#e0c093', '#fbecd0']
 
 /**
  * 종이 판 위 공용 칸(넛지·점수 제출·리더보드 줄)의 네온 글자색 → 크림에서 읽히는 정원 색(이 게임 fb-root 안에서만).
@@ -202,7 +205,7 @@ ${Object.entries(MATERIALS).map(([id, m]) => `.fb-m${id}{background-color:${m.ba
 ${Object.entries(MATERIALS).map(([id, m]) => `.fb-g${id}{--fb-seed:${m.base}}`).join('\n')}
 .fb-f{background-repeat:no-repeat;background-position:center;background-size:contain}
 ${Object.entries(FLOWER).map(([id, u]) => `.fb-f${id}{background-image:${u}}`).join('\n')}
-.fb-wilt{filter:saturate(.45) brightness(.88);transition:filter .6s ease-out}
+.fb-wilt{filter:saturate(.72);transition:filter .6s ease-out}
 .fb-tag{position:relative;border:2px solid ${INK};border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,${PAPER},${CREAM});color:${INK_SOFT};box-shadow:0 2px 0 ${INK_DEEP}}
 .fb-tag::before{content:'';position:absolute;left:7px;top:7px;width:7px;height:7px;border-radius:50%;border:1.5px solid ${INK};background:#f3d9aa}
 .fb-patch{background:${SOIL};border-radius:6px;box-shadow:inset 0 2px 0 rgb(0 0 0/.25),0 0 0 1.5px ${INK_DEEP}}
