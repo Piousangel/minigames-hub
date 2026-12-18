@@ -13,7 +13,7 @@ import {
   savePlayerName,
   type ScoreRow,
 } from '@/lib/leaderboard'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { siteConfig } from '@/lib/siteConfig'
 
 /**
@@ -28,7 +28,7 @@ export function Leaderboard({ slug }: { slug: string }) {
   const meta = LEADERBOARD_GAMES[slug]
   const scale = SCORE_SCALE[slug] ?? 1
   const fmt = (score: number) => formatBoardScore(slug, score)
-  const title = gamePages.find((g) => g.slug === slug)?.h1 ?? slug
+  const title = gameIndex.find((g) => g.slug === slug)?.h1 ?? slug
   const [rows, setRows] = useState<ScoreRow[] | null>(null)
   const [week, setWeek] = useState('')
   const [available, setAvailable] = useState(true)
