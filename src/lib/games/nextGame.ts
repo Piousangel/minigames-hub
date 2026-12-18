@@ -1,4 +1,4 @@
-import { COLLECTIONS } from '@/lib/games/collections'
+import { collectionIndex } from '@/lib/games/collectionIndex'
 import { DEFAULT_META, gameMeta, type GameMeta } from '@/lib/games/gameMeta'
 
 /**
@@ -6,13 +6,16 @@ import { DEFAULT_META, gameMeta, type GameMeta } from '@/lib/games/gameMeta'
  * 설계: docs/team/specs/2026-11-18-next-game-rail.md. 같은 장르 1 + 다른 입력 1, 오리지널 우선.
  */
 
-/** 컬렉션 'original-games'(우리가 만든 게임) + 그 뒤 출시된 오리지널(컬렉션 미반영분). */
+/**
+ * 컬렉션 'original-games'(우리가 만든 게임) + 그 뒤 출시된 오리지널(컬렉션 미반영분).
+ * 컬렉션 멤버는 collections.ts 대신 가벼운 사본 collectionIndex에서 읽는다(카드 808 — 이 모듈은 Play next 레일·GameNav로 게임 쪽 첫 JS에 실린다).
+ */
 const EXTRA_ORIGINALS = [
   'recoil', 'lagline', 'hunch', 'fizzbeat', 'siteswap', 'shadowfit', 'slosh', 'polarity',
   'bisect', 'plop-landing', 'acorn-hop', 'slime-slide', 'fence-garden', 'garden-turf', 'sprout-sums', 'sunflower-drop',
 ]
 export const ORIGINAL_SLUGS: ReadonlySet<string> = new Set([
-  ...(COLLECTIONS['original-games']?.games ?? []),
+  ...(collectionIndex['original-games']?.games ?? []),
   ...EXTRA_ORIGINALS,
 ])
 

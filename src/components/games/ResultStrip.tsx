@@ -91,12 +91,13 @@ export function ResultNudge({ show }: { show: boolean }) {
 
 const INLINE_GLYPH = 'mr-1.5 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]'
 
-export function LeaderboardStrip({ show }: { show: boolean }) {
+/** tone 'garden' = 크림 종이 판(GARDEN_PAPER_BOARD) 위 — 점수 제출 칸을 정원 글자색으로(네온 cyan은 크림에서 1.6:1, 카드 797 2차). 기본 'neon'은 예전 그대로. */
+export function LeaderboardStrip({ show, tone = 'neon' }: { show: boolean; tone?: 'neon' | 'garden' }) {
   const { slug } = useGameNav()
   if (!hasLeaderboard(slug)) return null
   return (
     <>
-      <OverlayScoreSubmit slug={slug} show={show} />
+      <OverlayScoreSubmit slug={slug} show={show} tone={tone} />
       <a
         href="#leaderboard"
         data-testid="overlay-leaderboard"
@@ -104,7 +105,7 @@ export function LeaderboardStrip({ show }: { show: boolean }) {
           e.preventDefault()
           document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }}
-        className="inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-neon-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+        className={`inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted underline decoration-dotted underline-offset-2 transition-colors ${tone === 'garden' ? 'hover:text-garden-coral-text' : 'hover:text-neon-amber'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current`}
       >
         <GardenGlyph name="trophy" />
         <span>See this week&apos;s leaderboard</span>

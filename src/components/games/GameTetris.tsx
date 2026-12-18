@@ -720,7 +720,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
             {nextGoal({ score: state.score, best, lines: state.lines, newBest })}
           </p>
           <ResultNudge show={shown} />
-          <LeaderboardStrip show={shown} />
+          <LeaderboardStrip show={shown} tone="garden" />
         </ResultStrip>
       ) : (
         <div className="mx-auto mt-3 grid max-w-sm grid-cols-5 gap-2">

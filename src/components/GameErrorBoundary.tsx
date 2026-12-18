@@ -1,8 +1,9 @@
 'use client'
 
-import { Component, createRef, type ReactNode } from 'react'
+import { Component, createRef, type CSSProperties, type ReactNode } from 'react'
 import { GameButton } from '@/components/game-shell/GameButton'
 import { sendHit } from '@/lib/hit'
+import { LOADING_BOX_MIN_H } from '@/lib/games/loadingBoxClass'
 
 /**
  * 게임 칸 오류 경계(#731). 게임 하나의 렌더 예외나 지운 청크(배포 사이 옛 런타임이 받는 404 — ChunkLoadError)가
@@ -82,7 +83,8 @@ function reloadPage() {
 
 /** error = 일반 예외 · chunk = 청크 오류인데 자동 새로고침 안 함(두 번째 실패 등) · offline · reloading = 자동 새로고침 직전 */
 type Failure = 'error' | 'chunk' | 'offline' | 'reloading'
-type Props = { slug: string; children: ReactNode }
+/** box = 게임별 로딩 자리 높이 변수(loadingBoxVars, 카드 807) — 쪽(서버)이 넘긴다. 없으면 420px */
+type Props = { slug: string; box?: CSSProperties | null; children: ReactNode }
 type State = { failure: Failure | null }
 
 const STILL_BELOW = 'How to play and the FAQ are still below.'
@@ -99,8 +101,11 @@ const TITLE: Record<Exclude<Failure, 'reloading'>, string> = {
   offline: 'This game failed to load',
 }
 
-/** 높이 = GameRenderer 로딩 자리(min-h-[420px])와 같게 — 로딩 → 대체 화면으로 바뀌어도 아래 본문이 튀지 않는다(테스트가 대조) */
-const BOX = 'flex min-h-[420px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface/40 px-6 py-10 text-center'
+/** 높이 = 로딩 자리와 같게 — 로딩 → 대체 화면으로 바뀌어도 아래 본문이 튀지 않는다(테스트가 대조).
+ *  기본은 GameRenderer 로딩 자리(min-h-[420px]), 게임별 높이(box)를 받으면 GameLoadingBox와 같은 변수·클래스(카드 807) */
+const BOX_BODY = 'flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface/40 px-6 py-10 text-center'
+const BOX = `${BOX_BODY} min-h-[420px]`
+const BOX_SIZED = `${BOX_BODY} ${LOADING_BOX_MIN_H}`
 
 export class GameErrorBoundary extends Component<Props, State> {
   state: State = { failure: null }
@@ -139,15 +144,16 @@ export class GameErrorBoundary extends Component<Props, State> {
   render() {
     const { failure } = this.state
     if (!failure) return this.props.children
+    const sized = this.props.box ? { className: BOX_SIZED, style: this.props.box } : { className: BOX }
     if (failure === 'reloading') {
       return (
-        <div ref={this.box} role="status" data-testid="game-error" className={BOX}>
+        <div ref={this.box} role="status" data-testid="game-error" {...sized}>
           <p className="text-sm text-fg-muted">Loading the latest version…</p>
         </div>
       )
     }
     return (
-      <div ref={this.box} role="alert" data-testid="game-error" className={BOX}>
+      <div ref={this.box} role="alert" data-testid="game-error" {...sized}>
         <p className="text-lg font-semibold text-fg">{TITLE[failure]}</p>
         <p className="max-w-sm text-sm text-fg-muted">{MESSAGE[failure]}</p>
         <GameButton type="button" onClick={reloadPage} className="min-w-28 text-base">

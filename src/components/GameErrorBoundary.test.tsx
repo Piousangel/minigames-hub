@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import type { CSSProperties } from 'react'
 import { CHUNK_RELOAD_KEY, GameErrorBoundary, errorKind, isChunkLoadError } from './GameErrorBoundary'
+import { LOADING_BOX_MIN_H } from '@/lib/games/loadingBoxClass'
 
 const sendHit = vi.fn()
 vi.mock('@/lib/hit', () => ({ sendHit: (...a: unknown[]) => sendHit(...a) }))
@@ -114,6 +116,22 @@ describe('GameErrorBoundary (#731)', () => {
     expect(loading?.[1]).toBeTruthy()
     render(<Page error={new Error('x')} />)
     expect(screen.getByTestId('game-error').className.split(/\s+/)).toContain(loading![1])
+  })
+
+  it('게임별 로딩 자리 높이(카드 807)를 받으면 대체 화면도 같은 변수·클래스 — GameLoadingBox와 같은 높이', () => {
+    const box = { '--lb-m': '308px', '--lb-d': '256px', '--lb-l': '256px' } as CSSProperties
+    render(
+      <GameErrorBoundary slug="slotter" box={box}>
+        <Boom error={new Error('x')} />
+      </GameErrorBoundary>,
+    )
+    const el = screen.getByTestId('game-error')
+    const loadingBox = readFileSync('src/components/GameLoadingBox.tsx', 'utf8')
+    expect(loadingBox).toMatch(/\$\{vars \? LOADING_BOX_MIN_H : ''\}/)
+    expect(el.className).toContain(LOADING_BOX_MIN_H)
+    expect(el.className).not.toContain('min-h-[420px]')
+    expect(el.style.getPropertyValue('--lb-m')).toBe('308px')
+    expect(el.style.getPropertyValue('--lb-l')).toBe('256px')
   })
 
   it('Reload 버튼은 쪽을 다시 불러온다', () => {

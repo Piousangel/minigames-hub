@@ -265,7 +265,9 @@ describe('첫 판 그림의 자리(카드 759 2차)', () => {
     const renderer = readFileSync('src/components/GameRenderer.tsx', 'utf8')
     const page = readFileSync('src/app/[slug]/page.tsx', 'utf8')
     expect(renderer).not.toMatch(/import[^\n]*PlopPoster/)
-    expect(renderer).toMatch(/GamePlopLanding'\)\.then\(\(m\) => m\.GamePlopLanding\), \{ ssr: false, loading: PosterLoading \}/)
-    expect(page).toMatch(/poster=\{page\.game === 'plop-landing' \? <PlopPoster \/> : undefined\}/)
+    // 로딩 자리(Loading)는 서버가 넘긴 것(PosterSlot)을 먼저 쓴다 — 카드 807부터 다른 게임은 판 칸 높이 상자를 넘긴다
+    expect(renderer).toMatch(/GamePlopLanding'\)\.then\(\(m\) => m\.GamePlopLanding\), \{ ssr: false, loading: Loading \}/)
+    expect(renderer).toMatch(/function Loading\(\) \{\n {2}return useContext\(PosterSlot\) \?\?/)
+    expect(page).toMatch(/poster=\{page\.game === 'plop-landing' \? <PlopPoster \/> : <GameLoadingBox slug=\{page\.slug\} \/>\}/)
   })
 })
