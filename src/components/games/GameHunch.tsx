@@ -49,7 +49,7 @@ import {
   waveDelay,
   type FeelKind,
 } from './hunchFeel'
-import { Bits, CardBack, CardFace, HN_BOARD_SHADOW, HN_KEYFRAMES, LINE_STYLE, LifeHeart, Seal, StreakSprout } from './hunchArt'
+import { BackArrow, Bits, CardBack, CardFace, HN_BOARD_SHADOW, HN_KEYFRAMES, LINE_STYLE, LifeHeart, Seal, StreakSprout } from './hunchArt'
 
 type Mode = 'daily' | 'practice'
 type SoundName = Parameters<ReturnType<typeof useGameSound>['play']>[0]
@@ -1021,7 +1021,10 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                       onClick={() => dispatch({ type: 'cancelPredict' })}
                       className="flex h-14 shrink-0 flex-col items-center justify-center rounded-xl px-2 text-sm leading-tight text-fg-muted underline-offset-4 hover:text-fg hover:underline"
                     >
-                      <span aria-hidden="true">↩ Back</span>
+                      <span aria-hidden="true" className="inline-flex items-center gap-1">
+                        <BackArrow />
+                        Back
+                      </span>
                     </button>
                   </>
                 )}

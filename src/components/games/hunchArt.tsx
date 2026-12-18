@@ -253,6 +253,19 @@ const SAW_SEAL = Array.from({ length: 24 }, (_, i) => {
   return `${(15 + r * Math.cos(a)).toFixed(2)} ${(15 + r * Math.sin(a)).toFixed(2)}`
 }).join(' ')
 
+/**
+ * '돌아가기' 굽은 화살표 — 글꼴의 ↩ 대신 그린다. 종이 판 글꼴(Figtree)에는 ↩가 없어 처음 예측에 들어갈 때
+ * 대체 글꼴을 찾느라 레이아웃이 한 번 길어졌다(390 CPU 4배 41ms → 50ms 넘는 프레임 1개).
+ */
+export function BackArrow({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" className="inline-block shrink-0 align-[-2px]">
+      <path d="M6 3.5 2.5 7 6 10.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 7h6.5a4 4 0 0 1 0 8H8" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** 카드 위 판정 도장(30px) — 모양: 둥근 ✓ / 둥근 ✗ / 해바라기 별 ✓ / 톱니 ✗ */
 export function Seal({ kind, size = 30 }: { kind: SealKind; size?: number }) {
   return (
@@ -284,12 +297,12 @@ const BIT_TINTS: Record<FeelKind, readonly string[]> = {
   crack: [SUN, APRICOT, CLOVER, LAVENDER, 'var(--garden-coral)'],
   miss: [ink(28)],
 }
-const BIT_SHAPE: Record<FeelKind, { w: number; h: number; radius: string; clip?: string; outline: boolean }> = {
+const BIT_SHAPE: Record<FeelKind, { w: number; h: number; radius: string; path?: string; outline: boolean }> = {
   // 잎(한쪽이 뾰족한 잎 모양)
   accept: { w: 7, h: 10, radius: '0 80% 0 80%', outline: true },
   reject: { w: 5, h: 5, radius: '50%', outline: false },
-  // 4갈래 반짝이
-  correct: { w: 11, h: 11, radius: '0', clip: 'polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)', outline: false },
+  // 4갈래 반짝이 — SVG로 그린다(clip-path 다각형은 처음 그릴 때 마스크를 만드느라 390 CPU 4배에서 한 프레임 35~43ms)
+  correct: { w: 11, h: 11, radius: '0', path: 'M5.5 0 6.8 4.2 11 5.5 6.8 6.8 5.5 11 4.2 6.8 0 5.5 4.2 4.2Z', outline: false },
   wrong: { w: 5, h: 5, radius: '50%', outline: false },
   // 꽃잎(위가 둥글고 아래가 좁은 잎)
   crack: { w: 9, h: 13, radius: '50% 50% 50% 50% / 62% 62% 38% 38%', outline: true },
@@ -328,9 +341,8 @@ export function Bits({
               height: sh.h * b.s,
               left: (-sh.w * b.s) / 2,
               top: (-sh.h * b.s) / 2,
-              background: tints[b.tint % tints.length],
+              background: sh.path ? undefined : tints[b.tint % tints.length],
               borderRadius: sh.radius,
-              clipPath: sh.clip,
               boxShadow: sh.outline ? `inset 0 0 0 1px ${ink(55)}` : undefined,
               '--dx': `${b.dx}px`,
               '--dy': `${b.dy}px`,
@@ -338,7 +350,13 @@ export function Bits({
               animation: `hn-bit .62s cubic-bezier(.2,.8,.3,1) ${b.delay + delay}ms both`,
             } as CSSProperties
           }
-        />
+        >
+          {sh.path && (
+            <svg viewBox={`0 0 ${sh.w} ${sh.h}`} width="100%" height="100%" className="block">
+              <path d={sh.path} fill={tints[b.tint % tints.length]} />
+            </svg>
+          )}
+        </span>
       ))}
     </span>
   )
