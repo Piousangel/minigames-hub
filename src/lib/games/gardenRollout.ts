@@ -174,6 +174,7 @@ export const GARDEN_BATCHES = {
 // 12-18(카드 796 2차): Recoil — 판을 garden 토큰(크림 카드·낮 하늘 상자·ink 윤곽, recoilArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-18(카드 797 2차): Lagline — 판을 garden 토큰(크림 씨앗 칸·흙밭·ink 윤곽, laglineArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-18(카드 798 2차): Hunch — 판·카드·HUD를 garden 토큰(크림 카드·괘선 공책·정원 무늬, hunchArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 799 2차): FizzBeat — 판을 garden 토큰(크림 카드·정원 북·꽃 화단 패드, fizzbeatArt)으로 다시 그려 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -184,6 +185,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'recoil',
   'lagline',
   'hunch',
+  'fizzbeat',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
