@@ -1840,8 +1840,7 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
    넘치지 않게 판 안에서 스크롤한다 — 390×844·1366×768은 가장 긴 상자(기록·제출 칸·Daily 권유)도 판 안에 들어 스크롤 없음(e2e). */
 .snake-board > [role='alertdialog'] > [data-overlay-panel] {
   max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto; /* overscroll-behavior는 두지 않는다 — 상자 위를 밀어도 끝에 닿으면 페이지가 스크롤된다(PLAY NEXT·리더보드로) */
 }
 
 /* #287 Unblock 정원 길 트기: 결과 덮개의 꽃 평가가 한 송이씩 핀다(지연은 인라인 animation-delay). 모션 줄이기면 최종 상태. */

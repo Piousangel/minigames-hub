@@ -249,6 +249,20 @@ for (const vp of [
     expect(fit.btnBottom).toBeLessThanOrEqual(fit.panelH) // Try again은 스크롤 없이 보인다
     if (vp.width !== 360) expect(fit.scroll).toBeLessThanOrEqual(1) // 390·1366은 상자가 판 안에 다 든다
     await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused()
+    if (vp.mobile) {
+      // 상자 위를 손가락으로 밀어도 페이지가 내려간다(상자가 넘치는 360은 상자 안이 먼저, 끝에 닿으면 페이지) — 결과 뒤 PLAY NEXT·리더보드로
+      const cdp = await ctx.newCDPSession(page)
+      const p = (await over.locator('[data-overlay-panel]').boundingBox())!
+      const ys: number[] = [await page.evaluate(() => window.scrollY)]
+      for (let i = 0; i < 3; i++) {
+        await cdp.send('Input.synthesizeScrollGesture', { x: Math.round(p.x + p.width / 2), y: Math.round(p.y + p.height / 2), xDistance: 0, yDistance: -150, gestureSourceType: 'touch', speed: 800 })
+        await page.waitForTimeout(250)
+        ys.push(await page.evaluate(() => window.scrollY))
+      }
+      expect(ys[0]).toBe(0)
+      expect(ys.at(-1), `상자 위 터치 밀기 scrollY ${ys.join('→')}`).toBeGreaterThan(100)
+      if (vp.width !== 360) expect(ys[1], '넘치지 않는 상자는 첫 밀기부터 페이지가 내려간다').toBeGreaterThan(50)
+    }
     await ctx.close()
   })
 }
