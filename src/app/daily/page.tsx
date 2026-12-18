@@ -4,10 +4,12 @@ import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf } from '@/components/garden-hub/GardenHub'
 import { DailyHubGrid } from '@/components/garden-hub/DailyHubGrid'
+import { DailyTodayRow } from '@/components/garden-hub/DailyTodayRow'
 import { dailyHubWindows } from '@/lib/games/dailyHubFirst'
 import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
 import { DAILY_URL_SLUGS } from '@/lib/games/dailyFirst'
 import { DailyCountdown } from '@/components/DailyCountdown'
+import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { siteConfig } from '@/lib/siteConfig'
 
 // 데일리 허브 — "daily puzzle games / daily word game" 같은 고의도·습관성 검색을 잡는 SEO
@@ -47,6 +49,11 @@ export const metadata: Metadata = {
 
 export default function DailyHub() {
   const games = gamePages.filter((g) => (gameMeta[g.slug] ?? DEFAULT_META).daily)
+  const windows = dailyHubWindows(gameMeta, ORIGINAL_SLUGS)
+  const builtAt = Date.now()
+  // 맨 위 줄(카드 823)이 쓰는 이름만 — 정원 3종 + 첫 칸 후보(windows)
+  const rowSlugs = new Set<string>([...GARDEN_SLUGS, ...windows.map((w) => w.slug)])
+  const rowTitles = Object.fromEntries(gamePages.filter((g) => rowSlugs.has(g.slug)).map((g) => [g.slug, g.h1]))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -88,6 +95,9 @@ export default function DailyHub() {
         title={H1}
         art={{ mascot: 'haessi-cheer', wash: HAESSI_SKY }}
       >
+        {/* 카드 823: 헤더 pill(Today x/3)을 눌러 온 사람이 첫 화면에서 남은 정원 판을 본다 — 390에서 카운트다운 아래는 첫 화면(844) 밖이라
+            제목 바로 아래(소개 문단 위)에 둔다. 판정은 pill과 같은 훅, 정적 HTML은 first 모양(같은 크기 칸) */}
+        <DailyTodayRow titles={rowTitles} windows={windows} builtAt={builtAt} dailyParamSlugs={DAILY_URL_SLUGS} />
         <p>{INTRO}</p>
       </GardenHubHead>
       <DailyCountdown />
@@ -97,8 +107,8 @@ export default function DailyHub() {
       <DailyHubGrid
         games={games.map((g) => ({ slug: g.slug, h1: g.h1, shortDescription: g.shortDescription, category: categoryOf(g.slug) }))}
         label="Daily games"
-        windows={dailyHubWindows(gameMeta, ORIGINAL_SLUGS)}
-        builtAt={Date.now()}
+        windows={windows}
+        builtAt={builtAt}
         dailyParamSlugs={DAILY_URL_SLUGS}
       />
 
