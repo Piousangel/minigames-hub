@@ -1,7 +1,8 @@
 /**
  * Solitaire 카드·판 그림(카드 776 2차 — 아트·읽기 쉬움). 화면에만 쓰인다: 엔진·딜 시드·점수·저장과 무관하다.
  *
- * - 판: 밤 정원 틀(data-garden-board) 안의 이끼 탁자. 색은 정원 토큰(--garden-*)으로만 칠한다.
+ * - 판: 종이 정원 판(GARDEN_PAPER_BOARD — 크림 종이 틀, 3차) 위 한 겹의 이끼 탁자. 색은 정원 토큰(--garden-*)으로만 칠한다.
+ *   3차: 탁자 초록을 Chess 칸(#5c7b46)처럼 채도·명도를 낮춘 이끼로(고전 카드 탁자 초록 대신), 밤 보라 틀은 없앴다(두 겹 → 한 겹).
  * - 카드 앞면: 크림 종이 + 얇은 ink 테두리 + 위·아래 1~2px 단단한 그림자(정원 규칙: 블러·글로우 없음) — 겹친 더미에서 장 경계가 보인다.
  *   모서리 순위는 390에서 14px(--sol-rank), 무늬는 직접 그린 SVG(글꼴·이모지 글리프 차이 없음). 빨강·검정은 색에 더해 모양(♥♦ / ♠♣)과
  *   밝기(빨강 L 0.12 · 검정 L 0.02)로 갈린다. J·Q·K 가운데는 정원 그림(새싹 화분·튤립·해바라기 — 기존 카드 세트의 인물 그림이 아니다).
@@ -29,7 +30,9 @@ export const SOL_VARS =
   '[--sol-w:min(2.85rem,calc((100vw_-_60px)/7))] sm:[--sol-w:4.75rem] [--sol-h:calc(var(--sol-w)*1.4)] ' +
   '[--sol-up:21px] sm:[--sol-up:24px] [--sol-down:10px] sm:[--sol-down:11px] ' +
   '[--sol-rank:14px] sm:[--sol-rank:17px] [--sol-r:5px] sm:[--sol-r:7px] [--sol-row-min:240px] sm:[--sol-row-min:190px] ' +
-  '[--sol-col-max:9999px] sm:[--sol-col-max:max(220px,calc(100svh_-_480px))] [--sol-up-min:21px] sm:[--sol-up-min:19px]'
+  '[--sol-col-max:9999px] sm:[--sol-col-max:max(220px,calc(100svh_-_480px))] [--sol-up-min:21px] sm:[--sol-up-min:19px] ' +
+  // 버림 더미 펼침 간격(3차) — 아래 두 장의 모서리 순위가 보이는 폭. 펼친 폭 2 × 0.45 = 0.9장이 버림 옆 빈칸(1장)에 든다.
+  '[--sol-fan:calc(var(--sol-w)*0.45)]'
 export const CARD_W = 'w-[var(--sol-w)]'
 export const CARD_H = 'h-[var(--sol-h)]'
 
@@ -52,12 +55,20 @@ const SOL_RED = '#b8283c'
 const SOL_BLACK = 'var(--garden-ink-deep)'
 const ink = (pct: number) => `color-mix(in srgb, var(--garden-ink-deep) ${pct}%, transparent)`
 
-/** 이끼 탁자 — 위 leaf-deep에서 아래로 짙어진다. 크림 카드와 가장 밝은 곳도 3:1 이상(PR 본문 수치) */
+/**
+ * 이끼 탁자(3차) — leaf-deep 60%를 ink-deep과 섞고 크림 14%로 눅인 낮은 채도·명도의 이끼. 위 ≈ #607643(채도 27%·명도 36%),
+ * 아래로 ink-deep 26%만큼 짙어져 ≈ #566036(28%·29%). 2차는 위 leaf-deep 39%·39% → 아래 39%·30%, Chess 어두운 칸 27%·38%.
+ * 크림 카드와 가장 밝은 곳도 3:1 이상(위 4.6:1, 고른 카드 4.3:1 — e2e).
+ */
+const FELT = 'color-mix(in srgb, color-mix(in srgb, var(--garden-leaf-deep) 60%, var(--garden-ink-deep)) 86%, var(--garden-cream))'
 export const TABLE_STYLE: CSSProperties = {
-  background:
-    'linear-gradient(180deg, var(--garden-leaf-deep), color-mix(in srgb, var(--garden-leaf-deep) 68%, var(--garden-ink-deep)))',
-  boxShadow: `0 0 0 2px var(--garden-ink), 0 4px 0 var(--garden-ink-deep), inset 0 2px 0 color-mix(in srgb, var(--garden-leaf) 45%, transparent)`,
+  background: `linear-gradient(180deg, ${FELT}, color-mix(in srgb, ${FELT} 74%, var(--garden-ink-deep)))`,
+  boxShadow: `0 0 0 2px var(--garden-ink), 0 4px 0 var(--garden-ink-deep), inset 0 2px 0 color-mix(in srgb, var(--garden-cream) 16%, transparent)`,
 }
+
+/** 끌어 놓기(3차): 든 카드를 놓을 수 있는 줄·기초에 해바라기 테두리(못 놓는 자리는 표시 없음) */
+export const DROP_HINT =
+  'data-[drop-hint]:outline-2 data-[drop-hint]:outline-offset-2 data-[drop-hint]:outline-[var(--garden-sunflower)]'
 
 /** 빈 자리(기초·스톡·버림·빈 열): 탁자보다 살짝 파인 홈 + 크림 점선 */
 export const SLOT_STYLE: CSSProperties = {

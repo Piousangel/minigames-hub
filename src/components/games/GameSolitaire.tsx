@@ -35,12 +35,37 @@ import {
   moveSounds,
   planMotion,
 } from './solitaireFeel'
-import { type PendingMotion, captureMotion, runMotion, shakeSelected, stopMotion, winHop } from './solitaireMotion'
+import {
+  type DragGhost,
+  type PendingMotion,
+  captureMotion,
+  liftCards,
+  moveGhost,
+  releaseGhost,
+  returnGhost,
+  runMotion,
+  shakeSelected,
+  stopMotion,
+  unhideCards,
+  winHop,
+} from './solitaireMotion'
+import {
+  type DragSrc,
+  type DropTarget,
+  type DropZone,
+  type Rect,
+  canDrag,
+  draggedCards,
+  dropOnto,
+  isDragStart,
+  pickDropTarget,
+} from './solitaireDrag'
 import {
   CARD_H,
   CARD_W,
   CardBack,
   CardFace,
+  DROP_HINT,
   PICKED_RING,
   RANK_LABEL,
   SLOT_STYLE,
@@ -65,6 +90,67 @@ function fmtTime(sec: number): string {
 
 // Selection: a source waiting for a destination click.
 type Sel = { kind: 'waste' } | { kind: 'tableau'; col: number; index: number } | null
+
+/** 끌기 한 번(카드 776 3차 — D6). ghost가 null이면 아직 DRAG_SLOP_PX 전(떼면 탭). */
+interface Drag {
+  pointerId: number
+  x0: number
+  y0: number
+  src: DragSrc
+  /** 든 카드 이름(맨 앞부터) — 놓을 때 출발 더미가 아직 이 카드들인지 확인한다 */
+  ids: string[]
+  ghost: DragGhost | null
+  zones: DropZone[]
+  /** 끌기 시작 때 맨 앞 카드 자리(화면 좌표) */
+  lead: Rect | null
+  /** 놓을 수 있는 자리 표시를 단 요소·그 자리 열쇠 */
+  hint: Element | null
+  hintKey: string
+  /** 마지막으로 따라간 손가락 이동량 */
+  dx: number
+  dy: number
+}
+
+/** 끌기 뒤 이 시간(ms) 안에 끈 카드로 오는 클릭은 삼킨다 — 마우스로 끌다 같은 카드 위에서 떼면 브라우저가 클릭을 보내 고르기가 켜지지 않게
+ * (Undo 같은 다른 버튼은 그대로 눌린다) */
+const CLICK_AFTER_DRAG_MS = 400
+
+/** 버림 더미에서 펼쳐 보이는 장 수(뽑기 3장 — 엔진 drawFromStock이 3장씩 넘긴다). 맨 위 한 장만 쓸 수 있다. */
+const WASTE_FAN = 3
+
+const boxOf = (el: Element): Rect => {
+  const r = el.getBoundingClientRect()
+  return { left: r.left, top: r.top, width: r.width, height: r.height }
+}
+const shifted = (r: Rect, dx: number, dy: number): Rect => ({ ...r, left: r.left + dx, top: r.top + dy })
+const targetKey = (t: DropTarget | null) => (!t ? '' : t.kind === 'tableau' ? `t${t.col}` : 'f')
+
+/** 놓는 자리(화면 좌표): 줄은 줄 칸 바닥까지(빈 줄·짧은 줄 아래에 놓아도 그 줄), 기초는 네 칸 각각 */
+function readZones(board: HTMLElement): DropZone[] {
+  const row = board.querySelector('[data-tableau-row]')
+  const bottom = row ? row.getBoundingClientRect().bottom : 0
+  const zones: DropZone[] = []
+  board.querySelectorAll<HTMLElement>('[data-testid="tableau-col"]').forEach((el) => {
+    const r = boxOf(el)
+    zones.push({ target: { kind: 'tableau', col: Number(el.dataset.col) }, rect: { ...r, height: Math.max(r.height, bottom - r.top) } })
+  })
+  board.querySelectorAll('[data-testid="foundation"]').forEach((el) => zones.push({ target: { kind: 'foundation' }, rect: boxOf(el) }))
+  return zones
+}
+
+/** 끄는 카드의 화면 요소(맨 앞부터) — 버림은 펼친 더미의 맨 위 카드, 줄은 그 카드부터 맨 아래까지 */
+function sourceEls(board: HTMLElement, s: State, src: DragSrc): { el: HTMLElement; id: string }[] | null {
+  const out: { el: HTMLElement; id: string }[] = []
+  for (const c of draggedCards(s, src)) {
+    const id = cardId(c)
+    const el = board.querySelector<HTMLElement>(
+      src.kind === 'waste' ? `[data-testid="waste"] [data-card="${id}"]` : `[data-testid="tableau-card"][data-card="${id}"]`,
+    )
+    if (!el) return null
+    out.push({ el, id })
+  }
+  return out.length ? out : null
+}
 
 /**
  * 버림 더미·기초의 맨 위 몇 장(기본 두 장)을 같은 자리에 겹쳐 그린다(보이는 건 맨 위 한 장 — 예전과 같다). 카드 776: 맨 위가
@@ -116,6 +202,10 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const timers = useRef<number[]>([])
   // 승리 장면(자동 마무리·킹 뛰기)부터 결과 창이 뜬 뒤 RESULT_ARM_MS까지 판 안 입력을 받지 않는다(New deal만 된다).
   const busyRef = useRef(false)
+  // 카드 776 3차 끌어 놓기: 지금 끄는 카드, 제자리로 돌아가는 중인 복제본(끝내기), 마지막 끌기를 끝낸 때
+  const dragRef = useRef<Drag | null>(null)
+  const returningRef = useRef<(() => void) | null>(null)
+  const draggedRef = useRef<{ at: number; els: Element[] } | null>(null)
   const slug = storageKey.replace(/^best:/, '')
 
   const commit = useCallback((next: State) => {
@@ -162,7 +252,19 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   }, [])
 
   /** 예약한 소리·장면·결과 창과 날던 카드를 모두 버린다(새 판·언마운트). 엔진 판·기록은 건드리지 않는다. */
+  /** 끌던 카드·돌아가던 복제본을 그 자리에서 끝낸다(진짜 카드를 다시 보인다) — 새 판·되돌리기·언마운트 */
+  const abortDrag = useCallback(() => {
+    const d = dragRef.current
+    dragRef.current = null
+    if (d?.ghost) {
+      d.hint?.removeAttribute('data-drop-hint')
+      releaseGhost(d.ghost)
+    }
+    returningRef.current?.()
+  }, [])
+
   const cancelFx = useCallback(() => {
+    abortDrag()
     for (const t of timers.current) window.clearTimeout(t)
     timers.current = []
     pendingRef.current = null
@@ -170,7 +272,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     setCascade(null)
     setHoldH(null)
     stopMotion(boardRef.current, fxRef.current)
-  }, [])
+  }, [abortDrag])
 
   useEffect(
     () => () => {
@@ -304,6 +406,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const undo = useCallback(() => {
     if (busyRef.current) return
+    abortDrag()
     // 카드 776: 되돌린 카드도 지금 자리에서 예전 자리로 미끄러진다(엎어지는 카드는 바로 뒷면).
     const target = history[history.length - 1]
     if (target && stateRef.current) stage(stateRef.current, target, SLIDE_MS)
@@ -319,7 +422,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       play('flip')
       return h.slice(0, -1)
     })
-  }, [commit, play, history, stage])
+  }, [commit, play, history, stage, abortDrag])
 
   const doAutoFinish = useCallback(() => {
     const s = stateRef.current
@@ -361,7 +464,11 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   }, [apply, commit, play, persistWin, stage, later, celebrate, reducedRef])
 
   const swallowWhileBusy = useCallback((e: React.SyntheticEvent) => {
-    if (!busyRef.current) return
+    const d = draggedRef.current
+    const afterDrag =
+      !!d && performance.now() - d.at < CLICK_AFTER_DRAG_MS && d.els.some((el) => el.contains(e.target as Node))
+    // 카드를 든 동안(3차)은 판 안 다른 탭(두 번째 손가락으로 스톡·더미)을 받지 않는다 — 든 카드가 놓이기 전에 판이 바뀌지 않게
+    if (!busyRef.current && !afterDrag && !dragRef.current?.ghost) return
     e.preventDefault()
     e.stopPropagation()
   }, [])
@@ -378,7 +485,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const onStock = useCallback(() => {
     const s = stateRef.current
-    if (!s) return
+    if (!s || dragRef.current?.ghost) return
     apply(drawFromStock(s), 'move')
   }, [apply])
 
@@ -451,12 +558,128 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     [apply, sel],
   )
 
+  // -- 끌어 놓기(카드 776 3차 — D6) ----------------------------------------------
+  // 탭 이동은 그대로다: 누르고 DRAG_SLOP_PX 전에 떼면 클릭(고르기·놓기). 그 이상 움직이면 카드(줄)가 손가락을 따라오고,
+  // 놓은 자리(solitaireDrag.pickDropTarget)에 엔진의 기존 이동 함수(dropOnto)로 놓는다. 못 놓으면 제자리로 미끄러져 돌아간다.
+
+  const beginDrag = useCallback((e: React.PointerEvent, src: DragSrc) => {
+    if (e.button !== 0 || !e.isPrimary || busyRef.current || dragRef.current) return
+    const s = stateRef.current
+    if (!s || !canDrag(s, src)) return
+    returningRef.current?.() // 돌아가던 카드는 바로 제자리
+    dragRef.current = {
+      pointerId: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      src,
+      ids: [],
+      ghost: null,
+      zones: [],
+      lead: null,
+      hint: null,
+      hintKey: '',
+      dx: 0,
+      dy: 0,
+    }
+  }, [])
+
+  useEffect(() => {
+    /** 놓을 수 있는 자리에만 해바라기 테두리(못 놓는 줄은 표시 없음) */
+    const showHint = (d: Drag, t: DropTarget | null) => {
+      const key = targetKey(t)
+      if (key === d.hintKey) return
+      d.hintKey = key
+      d.hint?.removeAttribute('data-drop-hint')
+      d.hint = null
+      const board = boardRef.current
+      const s = stateRef.current
+      if (!t || !board || !s || dropOnto(s, d.src, t) === s) return
+      d.hint =
+        t.kind === 'tableau'
+          ? board.querySelector(`[data-testid="tableau-col"][data-col="${t.col}"]`)
+          : board.querySelector(`[data-testid="foundation"][data-suit="${draggedCards(s, d.src)[0]?.suit}"]`)
+      d.hint?.setAttribute('data-drop-hint', '')
+    }
+    const move = (e: PointerEvent) => {
+      const d = dragRef.current
+      if (!d || e.pointerId !== d.pointerId) return
+      const dx = e.clientX - d.x0
+      const dy = e.clientY - d.y0
+      if (!d.ghost) {
+        if (!isDragStart(dx, dy)) return
+        const board = boardRef.current
+        const fx = fxRef.current
+        const s = stateRef.current
+        const cards = board && s && !busyRef.current ? sourceEls(board, s, d.src) : null
+        if (!board || !fx || !cards) {
+          dragRef.current = null
+          return
+        }
+        d.ids = cards.map((c) => c.id)
+        d.zones = readZones(board)
+        d.lead = boxOf(cards[0].el)
+        d.ghost = liftCards(board, fx, cards)
+        setSel(null)
+      }
+      if (e.cancelable) e.preventDefault()
+      d.dx = dx
+      d.dy = dy
+      moveGhost(d.ghost, dx, dy)
+      showHint(d, pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src))
+    }
+    /** 손을 뗌(drop = 놓기) 또는 취소(pointercancel·창 떠남 — 제자리로) */
+    const finish = (d: Drag, dx: number, dy: number, drop: boolean) => {
+      dragRef.current = null
+      const g = d.ghost
+      if (!g) return // 탭 — 클릭이 고르기·놓기를 한다
+      draggedRef.current = { at: performance.now(), els: g.hidden.map((el) => el.closest('button') ?? el) }
+      showHint(d, null)
+      const s = stateRef.current
+      // 끄는 동안 출발 더미가 바뀌었으면(들 때와 다른 카드) 놓지 않고 제자리로 — 든 카드가 아닌 카드가 움직이지 않게
+      const same = !!s && draggedCards(s, d.src).map(cardId).join() === d.ids.join()
+      const t = drop && same ? pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src) : null
+      const next = s && t ? dropOnto(s, d.src, t) : s
+      if (s && next && next !== s) {
+        unhideCards(g)
+        apply(next) // stage()가 복제본(data-fly) 자리 = 손을 뗀 자리를 출발점으로 잰다
+        releaseGhost(g) // 움직임 줄이기(잰 것 없음)면 여기서 바로 도착 자리
+        return
+      }
+      if (t) play('error') // 줄·기초 위에 놓았는데 못 놓는 카드
+      returningRef.current = returnGhost(g, dx, dy, reducedRef.current ? 0 : SLIDE_MS, () => {
+        returningRef.current = null
+      })
+    }
+    const end = (e: PointerEvent) => {
+      const d = dragRef.current
+      if (!d || e.pointerId !== d.pointerId) return
+      finish(d, e.clientX - d.x0, e.clientY - d.y0, e.type === 'pointerup')
+    }
+    // 창을 떠나면(알림·앱 전환) 손을 뗀 것으로 — 들던 카드는 마지막 자리에서 제자리로
+    const blur = () => {
+      const d = dragRef.current
+      if (d) finish(d, d.dx, d.dy, false)
+    }
+    window.addEventListener('pointermove', move, { passive: false })
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      window.removeEventListener('blur', blur)
+    }
+  }, [apply, play, reducedRef])
+
+  useEffect(() => abortDrag, [abortDrag])
+
   // Keyboard: draw on Space/Enter, N = new deal, U = undo.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
-      // 카드 776: 승리 장면 중에는 N(새 판)만 받는다.
-      if (busyRef.current && e.key !== 'n' && e.key !== 'N') return
+      // 카드 776: 승리 장면 중·카드를 든 동안(3차)에는 N(새 판 — 든 카드는 내려놓는다)만 받는다.
+      if ((busyRef.current || dragRef.current?.ghost) && e.key !== 'n' && e.key !== 'N') return
       switch (e.key) {
         case ' ':
         case 'Enter':
@@ -507,7 +730,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     ? 'Solved! Every card is home.'
     : autoReady
       ? 'All cards are up — hit Auto-finish to sweep them home.'
-      : 'Tap a card to pick it up, tap a pile to drop it. Double-tap sends a card to its foundation. Tap the stock to deal.'
+      : 'Drag a card onto a pile — or tap it, then tap the pile. Double-tap sends a card to its foundation. Tap the stock to deal.'
 
   const headerExtra = (
     <>
@@ -554,7 +777,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         className={`relative rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${SOL_VARS}`}
         data-testid="solitaire-board"
       >
-        {/* 이끼 탁자(정원 토큰). 윗줄과 줄 칸이 같은 7칸에 선다: 스톡·버림·빈칸·기초 넷 = 줄 일곱. */}
+        {/* 이끼 탁자(정원 토큰) — 종이 정원 판(크림 틀) 위 한 겹. 윗줄과 줄 칸이 같은 7칸에 선다: 스톡·버림(펼침)·빈칸·기초 넷 = 줄 일곱. */}
         <div data-sol-table="" className="rounded-xl p-2 sm:p-3" style={TABLE_STYLE}>
           <div className="mb-2 flex items-start justify-between">
             {/* Stock */}
@@ -573,11 +796,13 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 </div>
               )}
             </button>
-            {/* Waste */}
+            {/* Waste — 카드 776 3차: 뽑기 3장이라 위 세 장을 오른쪽으로 살짝 펼친다(맨 위 = 맨 오른쪽, 그 카드만 쓴다).
+                펼친 폭(--sol-fan × 2)만큼 오른쪽 빈칸이 줄어 기초 넷은 예전처럼 줄 3~6 위에 선다. 더미 어디를 눌러도 버림 맨 위. */}
             <button
               type="button"
               onClick={onWaste}
               onDoubleClick={onWasteDouble}
+              onPointerDown={(e) => beginDrag(e, { kind: 'waste' })}
               disabled={view.waste.length === 0}
               aria-label={
                 view.waste.length > 0
@@ -586,16 +811,35 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
               }
               data-testid="waste"
               data-selected={wasteSelected}
-              className={`${CARD_W} ${CARD_H} relative touch-manipulation rounded-[var(--sol-r)]`}
-              style={{
-                transform: wasteSelected && !reduced ? 'translateY(-4px)' : undefined,
-                boxShadow: wasteSelected ? PICKED_RING : undefined,
-                transition: trans,
-              }}
+              className={`${CARD_H} relative w-[calc(var(--sol-w)_+_2_*_var(--sol-fan))] rounded-[var(--sol-r)] ${
+                view.waste.length > 0 ? 'touch-none' : 'touch-manipulation'
+              }`}
             >
-              {view.waste.length > 0 ? <TopCards pile={view.waste} /> : <div className="h-full w-full" style={SLOT_STYLE} />}
+              {view.waste.length > 0 ? (
+                view.waste.slice(-WASTE_FAN).map((c, i, fan) => {
+                  const isTop = i === fan.length - 1
+                  return (
+                    <div
+                      key={cardId(c)}
+                      data-card={cardId(c)}
+                      className={`absolute top-0 ${CARD_W} ${CARD_H} rounded-[var(--sol-r)]`}
+                      style={{
+                        left: `calc(${i} * var(--sol-fan))`,
+                        zIndex: i,
+                        transform: isTop && wasteSelected && !reduced ? 'translateY(-4px)' : undefined,
+                        boxShadow: isTop && wasteSelected ? PICKED_RING : undefined,
+                        transition: reduced ? undefined : 'left .16s ease, transform .12s ease, box-shadow .12s ease',
+                      }}
+                    >
+                      <CardFace card={c} dim={isTop && wasteSelected} />
+                    </div>
+                  )
+                })
+              ) : (
+                <div className={`${CARD_W} h-full`} style={SLOT_STYLE} />
+              )}
             </button>
-            <div className={CARD_W} aria-hidden="true" />
+            <div className="w-[calc(var(--sol-w)_-_2_*_var(--sol-fan))]" aria-hidden="true" />
 
             {/* Foundations */}
             {SUITS.map((suit, fi) => {
@@ -609,7 +853,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   aria-label={`${SUIT_SYMBOL[suit]} foundation${topCard ? `, top ${RANK_LABEL(topCard.rank)}` : ', empty'}`}
                   data-testid="foundation"
                   data-suit={suit}
-                  className={`${CARD_W} ${CARD_H} relative rounded-[var(--sol-r)]`}
+                  className={`${CARD_W} ${CARD_H} relative rounded-[var(--sol-r)] ${DROP_HINT}`}
                 >
                   {topCard ? (
                     <TopCards pile={pile} depth={cascade ? PILE_DEPTH : 2} />
@@ -643,7 +887,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   key={col}
                   data-testid="tableau-col"
                   data-col={col}
-                  className={`relative ${CARD_W}`}
+                  className={`relative ${CARD_W} rounded-[var(--sol-r)] ${DROP_HINT}`}
                   style={{ minHeight: column.length === 0 ? undefined : height }}
                 >
                   {column.length === 0 ? (
@@ -663,6 +907,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                           type="button"
                           onClick={() => onTableauCard(col, index)}
                           onDoubleClick={() => onTableauCardDouble(col, index)}
+                          onPointerDown={card.faceUp ? (e) => beginDrag(e, { kind: 'tableau', col, index }) : undefined}
                           aria-label={
                             card.faceUp
                               ? `${RANK_LABEL(card.rank)} of ${card.suit}`
@@ -671,7 +916,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                           data-testid="tableau-card"
                           data-card={card.faceUp ? cardId(card) : undefined}
                           data-selected={selectedRun}
-                          className={`absolute left-0 ${CARD_W} ${CARD_H} touch-manipulation rounded-[var(--sol-r)]`}
+                          // 앞면(끌 수 있는 카드)만 touch-none — 손가락 끌기가 페이지 스크롤로 넘어가지 않게. 엎은 카드·빈 자리·탁자에서는
+                          // 예전처럼 쓸어 올리면 페이지가 스크롤된다(390 e2e).
+                          className={`absolute left-0 ${CARD_W} ${CARD_H} ${card.faceUp ? 'touch-none' : 'touch-manipulation'} rounded-[var(--sol-r)]`}
                           style={{
                             top: positions[index],
                             zIndex: index,
@@ -714,8 +961,10 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           // 카드 776 2차: 정원 크림 상자(cozy)·작은 간격(compact). 줄 칸 최소 높이(--sol-row-min)로 다 비운 판에도 기본 상자가
           // 판 안에 들어(예전 390에서 판이 270→470px로 늘어 아래 안내·다음 게임이 밀렸다) 판이 늘지 않는다. keepSeat는 쓰지 않는다 —
           // 상자가 자라면(점수 제출 칸·연속 넛지) 공용 덮개가 그만큼만 판을 늘려 상자가 판 밖으로 넘치지 않게.
+          // 3차: 종이 판 위라 밤색 덮개(남색 70%)가 크림 틀 안에 어두운 판을 한 겹 더 만들었다 → peek(크림 35%·흐림 없음, 상자는 판 위쪽 8px부터).
           tone="cozy"
           compact
+          peek="8px"
         >
           <div className="flex flex-col items-center gap-1 text-sm text-garden-ink-soft">
             <p>
