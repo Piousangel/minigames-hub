@@ -149,9 +149,15 @@ describe('손맛: 소리·알갱이·떨어질 줄', () => {
     expect(hurdlePitch(2)).toBeGreaterThan(hurdlePitch(1))
 
     waitBeat(11)
+    // 부딪히기 직전 박 12 줄(돌담) 모양 — 부딪힌 뒤 맨 아래 줄이 같은 모양이어야 한다(돌 모양·흙 빛이 바뀌지 않게)
+    const rowLook = (el: Element) => [(el as HTMLElement).style.background, el.querySelector('[data-testid="lagline-wall"]')?.innerHTML]
+    const before = rowLook(document.querySelector('[data-lagline-row="12"]')!)
     sound.play.mockClear()
     waitBeat(12) // 박 12 돌담
     expect(over()).toBe(true)
+    const bottom = document.querySelector('[data-lagline-row="11"]')!
+    expect(bottom).toHaveAttribute('data-art-beat', '12')
+    expect(rowLook(bottom)).toEqual(before)
     expect(document.querySelectorAll('[data-fx="crash"]')).toHaveLength(1)
     expect(player().dataset.pose).toBe('dead-wall')
     expect(screen.getByTestId('lagline-death-mark')).toHaveTextContent('Bonk! Stone wall')

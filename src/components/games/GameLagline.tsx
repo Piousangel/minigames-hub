@@ -170,6 +170,7 @@ const FxBurst = memo(function FxBurst({ seq, kind, lane, landAt }: { seq: number
 const FieldRow = memo(function FieldRow({
   row,
   absBeat,
+  artBeat,
   top,
   lag4,
   landing,
@@ -181,6 +182,8 @@ const FieldRow = memo(function FieldRow({
 }: {
   row: readonly Cell[]
   absBeat: number
+  /** 흙 빛·자갈·마디 선·돌 모양을 정하는 박(보통 absBeat). 부딪힌 박엔 맨 아래 줄이 위 줄 내용을 다시 그리므로 그 줄의 박을 받는다. */
+  artBeat: number
   top: number
   lag4: boolean
   landing: boolean
@@ -193,15 +196,16 @@ const FieldRow = memo(function FieldRow({
   return (
     <div
       data-lagline-row={absBeat}
+      data-art-beat={artBeat}
       className="absolute inset-x-0 grid grid-cols-5"
       style={{
         top,
         height: ROW_H,
-        background: rowSoil({ alt: absBeat % 2 === 1, lag4 }),
+        background: rowSoil({ alt: artBeat % 2 === 1, lag4 }),
       }}
     >
       {/* 자갈 두 알(줄이 내려오는 게 보이게)·4박 마디 선 */}
-      {pebbles(absBeat).map((p, i) => (
+      {pebbles(artBeat).map((p, i) => (
         <span
           key={i}
           aria-hidden="true"
@@ -209,7 +213,7 @@ const FieldRow = memo(function FieldRow({
           style={{ left: `${p.x}%`, top: `${p.y}%`, width: 3.5, height: 3, background: PEBBLE_INK }}
         />
       ))}
-      {absBeat % 4 === 0 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: 1.5, background: MEASURE_INK }} />}
+      {artBeat % 4 === 0 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: 1.5, background: MEASURE_INK }} />}
       {lag4 && (
         // 4박 지연 구간: 라벤더 흙 + 빗금(색 없이도 보이게)
         <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'repeating-linear-gradient(135deg, rgba(90,63,148,.16) 0 3px, transparent 3px 9px)' }} />
@@ -230,7 +234,7 @@ const FieldRow = memo(function FieldRow({
             className="relative flex items-center justify-center px-1 py-1"
             style={hit && !reduced ? { animation: 'lg-jolt .32s ease-out both' } : undefined}
           >
-            {cell === 'wall' && <StoneWall variant={stoneVariant(absBeat, lane)} />}
+            {cell === 'wall' && <StoneWall variant={stoneVariant(artBeat, lane)} />}
             {cell === 'hurdle' && (
               <div className="w-full" style={{ height: '46%' }}>
                 <LogHurdle />
@@ -889,12 +893,15 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           >
             {rows.map(({ row, k }, idx) => {
               const absBeat = state.beat + 1 + k
+              // 부딪힌 박: 엔진은 박을 넘기지 않고 맨 아래 줄(current)에 위 줄(ahead[0])을 다시 넣는다 — 그 줄 모양 그대로 그린다
+              const artBeat = dead && k === -1 && deathTick ? deathTick.beat : absBeat
               const ghost = k >= 0 ? path[k] : undefined
               return (
                 <FieldRow
                   key={absBeat}
                   row={row}
                   absBeat={absBeat}
+                  artBeat={artBeat}
                   top={idx * ROW_H}
                   lag4={k >= 0 && delayForBeat(absBeat) === 4}
                   landing={k === landK}
@@ -1101,6 +1108,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         </span>
 
         <style>{`
+          /* 버튼 그림자는 포커스가 없을 때만 — 포커스 링(focus-visible:ring-2)도 box-shadow라 덮지 않게 */
+          [data-lagline-control]:not(:focus-visible) { box-shadow: ${CARD_SHADOW} }
           @keyframes lg-slot-in { from { transform: translateX(18%) } to { transform: none } }
           @keyframes lg-hit {
             0%, 100% { transform: none }
@@ -1189,7 +1198,6 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
                 borderColor: 'var(--garden-ink)',
                 background: cmd === 'jump' ? '#ffe9a6' : 'var(--garden-cream)',
                 color: 'var(--garden-ink)',
-                boxShadow: CARD_SHADOW,
               }}
               onPointerDown={(e) => {
                 e.preventDefault()
