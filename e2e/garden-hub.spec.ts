@@ -214,9 +214,12 @@ for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1440', widt
 
     await page.clock.setFixedTime(new Date('2026-12-20T03:00:00Z'))
     await page.goto('/daily')
-    await expect(first).toHaveAttribute('href', '/fence-garden?ref=daily-hub')
+    await expect(first).toHaveAttribute('href', '/fence-garden?ref=daily-hub&daily=1')
     await expect(first.locator('h3')).toHaveText('Fence Garden')
     await expect(page.locator('main a[href*="ref=daily-hub"]')).toHaveCount(1)
+    // 카드 819: ?daily=1을 읽는 4개(꽃담·Snake·Falling Blocks·Unblock)에만 daily=1 — 처음 온 사람도 오늘 판으로 연다
+    for (const h of ['/snake?daily=1', '/tetris?daily=1', '/unblock?daily=1']) await expect(grid.locator(`a[href="${h}"]`)).toHaveCount(1)
+    await expect(grid.locator('a[href*="daily=1"]')).toHaveCount(4)
     const n = await grid.locator('li').count()
     expect(n).toBeGreaterThan(10)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)

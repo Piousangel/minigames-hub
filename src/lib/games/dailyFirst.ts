@@ -94,10 +94,18 @@ export function dailyFirstOrder(today: string): readonly DailyFirstEntry[] {
   return today >= FENCE_FIRST_WINDOW.from && today <= FENCE_FIRST_WINDOW.until ? [FENCE_FIRST, ...DAILY_FIRST] : DAILY_FIRST
 }
 
-/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 Unblock·Snake·Fence Garden이 읽는다. */
+/** 오늘 판으로 바로 여는 링크. `?ref=next`(유입 태그)는 그대로, `daily=1`은 DAILY_URL_SLUGS 게임이 읽는다. */
 export const dailyHref = (slug: string): string => `/${slug}?ref=next&daily=1`
 
-/** 오늘 판 링크로 들어왔나(`?daily=1` — Play next·홈 '오늘의 퍼즐' #643). Unblock·Snake·Fence Garden이 첫 화면을 Daily로 연다. 저장과 무관. */
+/**
+ * `?daily=1`로 들어와야 첫 화면이 오늘 판인 게임(카드 819) — 쿼리가 없으면 연습·Classic·손 레벨로 연다.
+ * Unblock·Snake·Fence Garden은 아래 wantsDailyFromUrl, Falling Blocks는 tetris/daily.ts dailyAccess(출시일 전엔 무시 → Classic)로 읽는다.
+ * /daily 카드 링크는 이 게임들에만 `daily=1`을 붙인다. 새 게임이 `?daily=1`을 읽게 되면 여기에 한 줄 더한다
+ * (DailyHubGrid.test의 착지 표·읽는 곳 검사가 어긋나면 빨강).
+ */
+export const DAILY_URL_SLUGS: readonly string[] = ['unblock', 'snake', 'fence-garden', 'tetris']
+
+/** 오늘 판 링크로 들어왔나(`?daily=1` — Play next·홈 '오늘의 퍼즐' 카드 643·/daily 카드). Unblock·Snake·Fence Garden이 첫 화면을 Daily로 연다. 저장과 무관. */
 export function wantsDailyFromUrl(search: string): boolean {
   try {
     return new URLSearchParams(search).get('daily') === '1'
