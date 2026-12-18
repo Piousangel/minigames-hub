@@ -160,7 +160,7 @@ describe('Falling Blocks Daily(#422)', () => {
       expect(document.body.textContent).not.toMatch(/Daily|Today’s blocks|Preview/)
       playToEnd()
       act(() => void vi.advanceTimersByTime(2000))
-      // 'Game Trio'(옛 Daily Three, 기존 3판 목표 문구)는 이 PR과 무관 — Daily 판 흔적만 본다
+      // 'Daily Three'(기존 3판 목표 문구, main에도 있음)는 이 PR과 무관 — Daily 판 흔적만 본다
       expect(screen.getByTestId('game-over').textContent).not.toMatch(/Daily #|Daily ✓|Today’s blocks|Preview|bloomed/)
       expect(screen.queryByTestId('daily-toggle')).toBeNull()
       expect(Object.keys(localStorage).filter((k) => k.startsWith('garden:'))).toEqual([])

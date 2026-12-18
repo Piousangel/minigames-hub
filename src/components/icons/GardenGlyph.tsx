@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
 export type GardenGlyphName =
   | 'next' // 다음 게임 — 오른쪽을 가리키는 나무 팻말
   | 'trophy' // 리더보드·Champion — 금빛 화분 트로피
-  | 'calendar' // Game Trio(옛 Daily Three) — 새싹 달력
+  | 'calendar' // Daily Three — 새싹 달력
   | 'flame' // 연속 판(RUN)·연속 일 — 손그림 불꽃
   | 'compass' // Explorer — 잎 바늘 나침반
   | 'bolt' // Marathon — 번개

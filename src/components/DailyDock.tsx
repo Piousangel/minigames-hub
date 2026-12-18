@@ -27,7 +27,8 @@ import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
  * 카드 821 — 글이 실제 규칙을 말한다(규칙은 그대로):
  * - 연속 = 'Visit streak'. RecordPlay가 게임 쪽을 여는 것만으로 하루 한 번 올린다(UTC 날짜·프리즈 있음).
  *   게임별 결과 시트의 'days in a row'(게임마다 따로, 정원 데일리는 프리즈 없음)와 이름을 나눈다.
- * - 오늘 진행 = 'Game Trio'(오늘 연 서로 다른 게임 수). 머리 pill 'Today x/3'(정원 3종 핀 수)과 이름을 나눈다.
+ * - 오늘 진행 = 'Daily Three'(오늘 연 서로 다른 게임 수 — 결과 덮개 넛지와 같은 업적·같은 이름, D-1209-06 ③).
+ *   머리 pill 'Today x/3'(정원 3종 핀 수)과 이름을 나눈다.
  * - 'Next daily' = 이 쪽 게임의 다음 판. 말랑 미끄럼길은 현지 자정(D3, garden.ts gardenDay와 같은 규칙), 나머지는 UTC 자정.
  */
 export function DailyDock() {
@@ -92,9 +93,9 @@ export function DailyDock() {
           {process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' && streak >= 3 && <LazyAccountTextLink text="Keep your streak" className="self-center text-xs text-neon-cyan" />}
         </div>
 
-        {/* 오늘 연 서로 다른 게임 수(결과 덮개 넛지와 같은 이름) — 머리 pill 'Today x/3'(정원)과 다른 이름 */}
+        {/* 오늘 연 서로 다른 게임 수 = 결과 덮개 넛지의 Daily Three(같은 업적·같은 이름) — 머리 pill 'Today x/3'(정원)과 다른 이름 */}
         <div className="flex items-center gap-2" title="Different games you opened today">
-          <span className="text-xs text-fg-muted">Game Trio</span>
+          <span className="text-xs text-fg-muted">Daily Three</span>
           <span className="font-bold tabular-nums text-neon-cyan" data-testid="dock-quest">
             {done}/{QUEST_TARGET}
           </span>
@@ -129,7 +130,7 @@ export function DailyDock() {
         {milestone
           ? `${milestone}-day visit streak! Open any game tomorrow to keep it going.`
           : questComplete
-            ? 'Game Trio done — 3 different games today. Open any game tomorrow to keep your visit streak.'
+            ? 'Daily Three done — 3 different games today. Open any game tomorrow to keep your visit streak.'
             : doneToday
               ? 'Opening a game counts as today’s visit — your visit streak is safe. '
               : 'Open any game today to keep your visit streak. '}

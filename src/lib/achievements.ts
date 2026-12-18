@@ -83,8 +83,7 @@ export const GOALS: Goal[] = [
   { id: 'champion', label: 'Champion — games won', icon: 'trophy', tiers: [10, 50, 150], value: totalWins, unit: 'win' },
   {
     id: 'daily-three',
-    // 카드 821: 오늘 '연' 서로 다른 게임 수 — 머리 pill 'Today x/3'(정원 3종 핀 수)과 다른 이름. DailyDock과 같은 이름
-    label: 'Game Trio — different games opened today',
+    label: "Daily Three — different games today",
     icon: 'calendar',
     tiers: [3],
     value: () => {

@@ -65,11 +65,11 @@ describe('DailyDock — 카드 821 문구·이름표·카운트다운', () => {
     expect(dock.textContent).not.toMatch(/in a row/)
   })
 
-  it('실측 4: 오늘 연 게임 수는 "Game Trio" — 머리 pill의 "Today x/3"(정원)과 다른 이름', () => {
+  it('실측 4: 오늘 연 게임 수는 "Daily Three"(결과 넛지와 같은 업적 이름, D-1209-06 ③) — 머리 pill의 "Today x/3"(정원)과 다른 이름', () => {
     at('2026-12-18T04:20:00Z')
     dockAt('acorn-hop')
     expect(screen.getByTestId('dock-quest').textContent).toBe('1/3')
-    expect(labelOf('dock-quest')).toBe('Game Trio')
+    expect(labelOf('dock-quest')).toBe('Daily Three')
   })
 
   it('방문하지 않은 날 문구: 아무 게임이나 열면 이어진다', () => {
@@ -83,11 +83,11 @@ describe('DailyDock — 카드 821 문구·이름표·카운트다운', () => {
     expect(screen.getByTestId('daily-dock')).toHaveTextContent('Open any game today to keep your visit streak.')
   })
 
-  it('Game Trio를 채운 날 문구', () => {
+  it('Daily Three를 채운 날 문구', () => {
     at('2026-12-18T04:20:00Z')
     localStorage.setItem('quest:2026-12-18', JSON.stringify(['a', 'b']))
     dockAt('snake')
-    expect(screen.getByTestId('daily-dock')).toHaveTextContent('Game Trio done — 3 different games today.')
+    expect(screen.getByTestId('daily-dock')).toHaveTextContent('Daily Three done — 3 different games today.')
   })
 
   // 실측 3: 말랑 쪽 'Next daily'가 말랑의 실제 다음 판(현지 자정)을 센다. 다른 게임 쪽은 UTC 자정 그대로.

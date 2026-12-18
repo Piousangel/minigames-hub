@@ -115,7 +115,7 @@ export function GameOverlay({
     }
   }, [show, keepSeat])
   // peek: 상자가 화면 아래로 넘치면 넘친 만큼 윗여백을 줄인다(0까지 — 짧은 화면은 예전처럼 판 위쪽부터 덮는다).
-  // 375×667 같은 폰에서 Game Trio 넛지·다음 게임 링크가 접힌 아래로 가지 않게(카드 769). peek 없는 게임은 이 효과가 아무것도 안 한다.
+  // 375×667 같은 폰에서 Daily Three·다음 게임 링크가 접힌 아래로 가지 않게(카드 769). peek 없는 게임은 이 효과가 아무것도 안 한다.
   useLayoutEffect(() => {
     const root = rootRef.current
     const panel = root?.querySelector<HTMLElement>('[data-overlay-panel]')

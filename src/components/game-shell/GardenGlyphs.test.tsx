@@ -71,14 +71,14 @@ describe('결과 덮개 — 이모지 0·접근성 이름 유지 (#291)', () => 
     vi.useRealTimers()
   })
 
-  it('Game Trio 넛지(카드 821, 옛 Daily Three) + Next + 리더보드 + 점수 칸: 글자에 이모지·글리프 0, 아이콘은 정원 SVG', async () => {
+  it('Daily Three 넛지 + Next + 리더보드 + 점수 칸: 글자에 이모지·글리프 0, 아이콘은 정원 SVG', async () => {
     localStorage.setItem(`quest:${todayUTC()}`, JSON.stringify(['tetris']))
     localStorage.setItem('best:snake', '12')
     localStorage.setItem('lb:name', 'Bo')
     overlay(0)
     const over = screen.getByTestId('game-over')
     const hint = await screen.findByTestId('overlay-goal-hint')
-    expect(hint).toHaveTextContent(/more games? for Game Trio — one more\?/)
+    expect(hint).toHaveTextContent(/more games? for Daily Three — one more\?/)
     expect(hint.querySelector('svg[data-glyph="calendar"]')).not.toBeNull()
     await screen.findByTestId('overlay-submit')
     expect(over.textContent).not.toMatch(PICTO)
@@ -95,7 +95,7 @@ describe('결과 덮개 — 이모지 0·접근성 이름 유지 (#291)', () => 
   })
 
   it('RUN 마일스톤(25판째, 가까운 목표 없음): 불꽃·찻잔 글리프, 글자는 이모지 없이', () => {
-    localStorage.setItem(`quest:${todayUTC()}`, JSON.stringify(['a', 'b', 'c'])) // Game Trio 달성
+    localStorage.setItem(`quest:${todayUTC()}`, JSON.stringify(['a', 'b', 'c'])) // Daily Three 달성
     localStorage.setItem('played:all', JSON.stringify(Array.from({ length: 30 }, (_, i) => `g${i}`))) // Explorer 달성
     overlay(24) // provider가 25로 올린다(RUN 마일스톤), Marathon은 이미 달성
     const over = screen.getByTestId('game-over')

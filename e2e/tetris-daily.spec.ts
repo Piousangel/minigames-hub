@@ -31,7 +31,7 @@ for (const vp of VIEWPORTS) {
 // #422 B1(D-1209-06 ②(b)(c)) — 공개일(12-17 UTC) 시계로 운영 빌드 공개 경로 /tetris?daily=1 한 판을 실제로 끝낸다.
 // 덮개 관문: 360·390·1366에서 결과 덮개 아래 끝이 조작 버튼 줄 위, Play again·Share는 첫 화면 안, 가로 넘침 0.
 // 결과 시트는 Falling Blocks 전용 문구(정원 3칸·'of 3 bloomed' 0), 공유 꼬리는 'Today's blocks · No. N'.
-// Game Trio(공용 업적 — 옛 이름 Daily Three, 카드 821에서 머리 pill 'Today x/3'과 이름을 나눔): 오늘 처음 연 게임이 Falling Blocks면 덮개 넛지가 3 → 2.
+// Daily Three(공용 업적, 문구 그대로 D-1209-06 ③): 오늘 처음 연 게임이 Falling Blocks면 덮개 넛지가 3 → 2.
 const PUBLIC_NOW = process.env.E2E_TETRIS_NOW ?? '2026-12-17T03:00:00Z'
 const GATE_VIEWPORTS = [
   { width: 360, height: 740, mobile: true },
@@ -43,7 +43,7 @@ for (const vp of GATE_VIEWPORTS) {
   test.describe(`tetris-daily 공개일 결과 ${vp.width}×${vp.height}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.mobile, isMobile: vp.mobile })
 
-    test('tetris-daily: 판 끝 → 전용 결과 시트, 덮개가 조작 버튼을 가리지 않음, Game Trio 3 → 2', async ({ page, context }) => {
+    test('tetris-daily: 판 끝 → 전용 결과 시트, 덮개가 조작 버튼을 가리지 않음, Daily Three 3 → 2', async ({ page, context }) => {
       test.setTimeout(90_000)
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       await page.clock.setFixedTime(new Date(PUBLIC_NOW))
@@ -91,8 +91,8 @@ for (const vp of GATE_VIEWPORTS) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
 
-      // Game Trio(공용 업적, 옛 Daily Three): 오늘 처음 연 게임 = Falling Blocks → 넛지 3 → 2
-      await expect(page.getByTestId('overlay-goal-hint')).toContainText('2 more games for Game Trio')
+      // Daily Three(공용 업적 문구 그대로): 오늘 처음 연 게임 = Falling Blocks → 넛지 3 → 2
+      await expect(page.getByTestId('overlay-goal-hint')).toContainText('2 more games for Daily Three')
       if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/tetris-daily-cover-${vp.width}.png` })
     })
   })
