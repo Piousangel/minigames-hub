@@ -1,4 +1,4 @@
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { hashSeed, mulberry32 } from '@/lib/today'
 import { MILLISECONDS_PER_DAY, nextDayUTC, prevDayUTC } from '@/lib/dailyStreak'
@@ -126,7 +126,7 @@ export const FOUNDING_SPOTLIGHT_POOL: readonly string[] = [
 
 /** 데일리 모드가 있는 게임 slug(registry 순서). */
 export function dailyGameSlugs(): string[] {
-  return gamePages.map((page) => page.slug).filter((slug) => gameMeta[slug]?.daily === true)
+  return gameIndex.map((page) => page.slug).filter((slug) => gameMeta[slug]?.daily === true)
 }
 
 /**

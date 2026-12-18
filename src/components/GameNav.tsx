@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { pickNextGames, type NextPick, type NextPicks } from '@/lib/games/nextGame'
 import { withNewFirst } from '@/lib/games/nextNew'
 import { dailyHref, pickDailyFirst } from '@/lib/games/dailyFirst'
@@ -48,7 +48,7 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
     } catch {
       recent = []
     }
-    const input = { current: slug, all: gamePages.map((g) => g.slug), exclude: [...played, ...recent], run }
+    const input = { current: slug, all: gameIndex.map((g) => g.slug), exclude: [...played, ...recent], run }
     // 세션 첫 추천은 같은 장르의 NEW 오리지널을 먼저(#326) — run ≥ 2·NEW 창 밖은 원래 규칙 그대로
     const base = withNewFirst(pickNextGames(input), input, newSlugs(Date.now()))
     // #392 첫 칸 = 아직 안 한 데일리의 오늘 판(저장은 읽기만). 없으면(다 했거나 저장소 막힘) 기존 추천 그대로.
@@ -66,7 +66,7 @@ export function GameNavProvider({ slug, children }: { slug: string; children: Re
       picks = { ...other, today }
     }
     const nextSlug = today?.slug ?? picks.same?.slug ?? picks.diff?.slug ?? null
-    const g = nextSlug ? gamePages.find((p) => p.slug === nextSlug) : null
+    const g = nextSlug ? gameIndex.find((p) => p.slug === nextSlug) : null
     const nextHref = !nextSlug ? null : today ? dailyHref(nextSlug) : `/${nextSlug}?ref=next`
     // 오늘 판이면 덮개·시트 버튼도 그렇게 말한다('Next: Today’s Unblock' — 좁은 덮개에서 한 줄, #405 리뷰 ④). 폰에선 레일이 접힘선 아래라 덮개가 주 경로
     const nextTitle = g ? (today ? `Today’s ${g.h1}` : g.h1) : null
