@@ -11,11 +11,15 @@ import {
   type Player,
   type State,
 } from '@/lib/games/gomoku/engine'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { LeaderboardStrip, ResultStrip } from './ResultStrip'
+import { LINE_DELAY_MS, LINE_MS, RESULT_DELAY_MS, lineEnds, stoneDelay } from './gomokuFeel'
 
 type Mode = 'cpu' | 'two'
 
@@ -36,9 +40,13 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
   const [difficulty, setDifficulty] = useState<Difficulty>('medium')
   const [wins, setWins] = useState(0)
   const [thinking, setThinking] = useState(false)
+  // 판 번호 — 결과 창 예약 키가 판마다 다르게(새 판·모드·색 바꾸기면 예약을 버린다)
+  const [round, setRound] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
+  // 카드 828: 첫 수 프레임이 AudioContext 생성으로 82~93ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<State | null>(null)
   const historyRef = useRef<State[]>([])
@@ -159,6 +167,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
     thinkingRef.current = false
     setThinking(false)
     recordedRef.current = false
+    setRound((r) => r + 1)
     const fresh = newGame()
     commit(fresh, [])
     // If the human chose White in vs-CPU, the computer (Black) opens.
@@ -255,6 +264,8 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
   }
 
   const winSet = useMemo(() => new Set(state?.winLine ?? []), [state])
+  // 카드 828: 다섯 줄이 켜지고 선이 그어지는 장면을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 새 판이면 예약을 버린다.
+  const reveal = useEndReveal(state && state.status !== 'playing' ? `${state.status}:${round}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   const controls = (
     <div className="flex flex-wrap items-center gap-1.5 text-sm">
@@ -343,6 +354,11 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
         : `Your move (${playerColor === 1 ? 'Black' : 'White'}) — tap an intersection.`
 
   const canPlay = !over && (mode === 'two' || (state.turn === playerColor && !thinking))
+  const shown = over && reveal.shown
+  const winOrder = state.winLine ?? []
+  const ends = state.status === 'won' && state.winLine ? lineEnds(state.winLine, SIZE) : null
+  // 컴퓨터가 이긴 줄은 붉은 선, 내 줄(2인용은 이긴 쪽)은 호박색
+  const lineColor = mode === 'cpu' && state.status === 'won' && !humanWon ? 'var(--neon-red)' : 'var(--neon-amber)'
 
   return (
     <GameShell
@@ -357,7 +373,8 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
       hint={hint}
       maxWidthClassName="max-w-lg"
     >
-      <div className="anim-board-in relative">
+      {/* 카드 828: 1366×768에서 판 아래끝이 853이라 첫 화면 밖이었다 — 판 폭을 화면 높이에 맞춰 줄인다(비율 그대로, 모바일은 그대로) */}
+      <div className="anim-board-in relative mx-auto w-full max-w-[max(18rem,calc(100svh_-_22rem))]" onPointerDownCapture={() => warm()}>
         <div
           data-testid="gomoku-board"
           className="relative mx-auto aspect-square w-full touch-manipulation rounded-lg border border-border bg-[#1a1830] p-[3.33%] shadow-[inset_0_0_24px_rgba(0,0,0,0.5)]"
@@ -426,6 +443,8 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                   {stone !== 0 && (
                     <span
                       aria-hidden="true"
+                      // 카드 828 끝 장면: 다섯 돌이 줄 한쪽 끝부터 하나씩 커졌다 돌아온다
+                      style={isWin && !reducedRef.current ? { animation: `gm-win 420ms ease-out ${stoneDelay(winOrder.indexOf(i))}ms both` } : undefined}
                       className={`absolute h-[78%] w-[78%] rounded-full ${
                         reducedRef.current ? '' : 'anim-pop'
                       } ${
@@ -434,9 +453,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                           : 'bg-[radial-gradient(circle_at_32%_28%,#ffffff,#c9c2e0_78%)] shadow-[0_1px_3px_rgba(0,0,0,0.6),0_0_8px_rgba(255,120,220,0.6)]'
                       } ${
                         isWin
-                          ? 'z-10 ring-2 ring-neon-amber ' +
-                            (reducedRef.current ? '' : 'anim-pulse') +
-                            ' shadow-[0_0_14px_rgba(255,235,120,0.95)]'
+                          ? 'z-10 ring-2 ring-neon-amber shadow-[0_0_14px_rgba(255,235,120,0.95)]'
                           : isLast
                             ? 'ring-2 ring-neon-cyan/70'
                             : ''
@@ -447,35 +464,71 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
               )
             })}
           </div>
+
+          {/* 카드 828 끝 장면: 이긴 줄 위로 선을 긋는다(돌 위에 — 아래에 그리면 돌에 가려 토막만 보인다).
+              z-10 = 이긴 돌(z-10)·결과 창 덮개(z-10)와 같은 층 — 문서 순서로 돌 위, 결과 창 아래 */}
+          {ends && (
+            <svg
+              viewBox={`0 0 ${SIZE} ${SIZE}`}
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-[3.33%] z-10 h-[93.33%] w-[93.33%]"
+              aria-hidden="true"
+            >
+              <line
+                data-testid="gomoku-win-line"
+                x1={ends.x1 + 0.5}
+                y1={ends.y1 + 0.5}
+                x2={ends.x2 + 0.5}
+                y2={ends.y2 + 0.5}
+                pathLength={1}
+                stroke={lineColor}
+                strokeWidth={0.16}
+                strokeLinecap="round"
+                strokeDasharray={1}
+                strokeDashoffset={reduced ? 0 : 1}
+                style={{ animation: reduced ? undefined : `gm-line ${LINE_MS}ms ease-out ${LINE_DELAY_MS}ms forwards` }}
+              />
+            </svg>
+          )}
         </div>
 
-        <GameOverlay
-          show={over && (mode === 'two' ? state.status === 'won' : humanWon)}
-          variant="win"
-          title={mode === 'two' ? `${state.winner === 1 ? 'Black' : 'White'} wins!` : 'You win!'}
-          testId="gomoku-result-win"
-        >
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
+        {/* 카드 828: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 리더보드 제출 칸은 판 아래 줄로 옮겨
+            상자가 판 안에 든다(예전: 이름 칸이 붙으면 상자 211 → 370px이라 390에서 판 자리가 358 → 394로 늘었다). */}
+        <div {...armGuard(reveal.armed)}>
+          <GameOverlay
+            show={shown && (mode === 'two' ? state.status === 'won' : humanWon)}
+            variant="win"
+            title={mode === 'two' ? `${state.winner === 1 ? 'Black' : 'White'} wins!` : 'You win!'}
+            testId="gomoku-result-win"
+            noBoard
+          >
+            <GameButton onClick={restart} className="px-4 py-2">
+              New Game
+            </GameButton>
+          </GameOverlay>
 
-        <GameOverlay
-          show={over && mode === 'cpu' && state.status === 'won' && !humanWon}
-          variant="lose"
-          title="Computer wins"
-          testId="gomoku-result-lose"
-        >
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay
+            show={shown && mode === 'cpu' && state.status === 'won' && !humanWon}
+            variant="lose"
+            title="Computer wins"
+            testId="gomoku-result-lose"
+            noBoard
+          >
+            <GameButton onClick={restart} className="px-4 py-2">
+              Try again
+            </GameButton>
+          </GameOverlay>
 
-        <GameOverlay show={over && state.status === 'draw'} variant="lose" title="Draw" testId="gomoku-result-draw">
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay show={shown && state.status === 'draw'} variant="lose" title="Draw" testId="gomoku-result-draw" noBoard>
+            <GameButton onClick={restart} className="px-4 py-2">
+              New Game
+            </GameButton>
+          </GameOverlay>
+        </div>
+        <style>{`
+          @keyframes gm-win { 0%, 100% { transform: scale(1); filter: brightness(1) } 45% { transform: scale(1.28); filter: brightness(1.5) } }
+          @keyframes gm-line { to { stroke-dashoffset: 0 } }
+        `}</style>
       </div>
 
       <div className="mt-3 flex justify-center gap-2">
@@ -483,6 +536,12 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
           Undo
         </GameButton>
       </div>
+      {/* 카드 828: 결과 창이 뜨면 판 아래(Undo 줄 밑)에 주간 리더보드 줄 — 예전 결과 상자 안 두 줄과 같은 부품·조건 */}
+      {shown && (
+        <ResultStrip armed={reveal.armed}>
+          <LeaderboardStrip show={shown} />
+        </ResultStrip>
+      )}
     </GameShell>
   )
 }

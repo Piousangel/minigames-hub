@@ -22,6 +22,7 @@ import {
   type MirrorMode,
 } from '@/lib/games/duplex/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { todayUTC as localISODate } from '@/lib/dailyDate'
@@ -30,6 +31,9 @@ import { DailyShareButton } from '@/components/DailyShareButton'
 import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ResultNudge, ResultStrip } from './ResultStrip'
+import { HOME_MS, RESULT_DELAY_MS } from './duplexFeel'
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -116,9 +120,13 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   const [flipKey, setFlipKey] = useState(0)
   const [solvedSet, setSolvedSet] = useState<Set<number>>(() => new Set())
   const [, forceHistory] = useState(0)
+  // 판 번호 — 같은 레벨을 다시 해도 결과 창 예약 키가 판마다 다르게(Replay·레벨 이동·Daily면 예약을 버린다)
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
+  // 카드 826: 첫 입력 프레임이 AudioContext 생성으로 83~100ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   // Ambient echo-ghosts (touch): where Echo would land for each direction.
   const echoGhosts = useMemo(() => {
@@ -165,6 +173,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       setNewBest(false)
       setNudge(null)
       setHoverDir(null)
+      setRun((r) => r + 1)
       if (LEVEL_INTRO(s.levelIndex)) setFlipKey((k) => k + 1)
       commit(s)
       refreshBest(s, false, '')
@@ -188,6 +197,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
     setNewBest(false)
     setNudge(null)
     setHoverDir(null)
+    setRun((r) => r + 1)
     setFlipKey((k) => k + 1)
     commit(s)
     refreshBest(s, true, date)
@@ -344,12 +354,16 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       const dir = KEY_DIRS[e.key]
       if (dir) {
         e.preventDefault()
+        warm()
         doMove(dir)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doMove, undo, restart])
+  }, [doMove, undo, restart, warm])
+
+  // 카드 826: 두 토큰이 목표에 함께 앉은 판을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 다시 하기·레벨 이동이면 예약을 버린다.
+  const reveal = useEndReveal(solved ? `solved:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   const onTouchStart = (e: React.TouchEvent) => {
     if (!inPlayZone(e)) {
@@ -383,7 +397,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   }
 
   const s = state
-  const winOverlayVisible = solved && !solvedSeen
+  const winOverlayVisible = solved && !solvedSeen && reveal.shown
   const isLastLevel = !isDaily && s.levelIndex === levelCount - 1
   const canUndo = historyRef.current.length > 0 && !solved
   const packIdx = PACKS.indexOf(packOf(s.levelIndex))
@@ -459,15 +473,24 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       <style>{keyframes}</style>
       {/* 3D 뒤집기 등장(dux-flip)이 원근 때문에 판보다 넓어져 390에서 잠깐 가로 스크롤이 생긴다(R7c 게이트) — 가로만 자른다 */}
       <div className="w-full overflow-x-clip">
+      {/* 카드 826: 판 자리 최소 높이 = 결과 상자 + 여백. 결과 창이 떠도 판이 늘지 않고(예전 390 +100~+231px), 레벨마다 달랐던
+          판 자리(129~358px)도 짧은 판끼리는 같은 높이라 방향 패드가 오르내리지 않는다. 판은 자리 가운데. */}
       <div
         key={flipKey}
-        className={`anim-board-in relative w-full rounded-xl bg-surface p-2 ${
+        className={`anim-board-in relative flex min-h-[var(--dux-seat)] w-full flex-col justify-center rounded-xl bg-surface p-2 [--dux-seat:17.5rem] ${
           !reducedRef.current ? 'dux-flip' : ''
         }`}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onPointerDownCapture={() => warm()}
         data-testid="duplex-board"
+        data-end={solved ? '' : undefined}
       >
+        {/* 카드 826 끝 장면: 판 테두리 빛남은 따로 얹은 띠에 건다 — 판 요소의 animation(dux-flip)을 바꾸면 빛남이 빠질 때
+            (Replay·Undo) 같은 판이 처음부터 다시 뒤집힌다 */}
+        {solved && !reducedRef.current && (
+          <span aria-hidden="true" className="dux-solved pointer-events-none absolute inset-0 rounded-xl" />
+        )}
         <ShakeLayer shakeKey={shakeKey} reduced={reducedRef.current}>
           <div
             className="grid w-full gap-px overflow-hidden rounded-lg"
@@ -500,8 +523,8 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
                     {kind === 'ice' && (
                       <span aria-hidden="true" className="pointer-events-none absolute inset-0 dux-ice" />
                     )}
-                    {kind === 'you-goal' && <GoalRing color="var(--neon-blue)" active={youHere && sat.you} />}
-                    {kind === 'echo-goal' && <GoalRing color="var(--neon-amber)" active={echoHere && sat.echo} />}
+                    {kind === 'you-goal' && <GoalRing color="var(--neon-blue)" active={youHere && sat.you} home={solved} />}
+                    {kind === 'echo-goal' && <GoalRing color="var(--neon-amber)" active={echoHere && sat.echo} home={solved} />}
                     {arrow && (
                       <span aria-hidden="true" className="pointer-events-none text-sm text-neon-cyan/70">
                         {ARROW_GLYPH[arrow]}
@@ -571,11 +594,16 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
           </div>
         </ShakeLayer>
 
+        {/* 카드 826: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판 자리(--dux-seat) 안에 든다 —
+            넛지는 판 아래 줄로(minimal). */}
+        <div {...armGuard(reveal.armed)}>
         <GameOverlay
           show={winOverlayVisible}
           variant="win"
           title={isLastLevel ? 'Final level cleared!' : 'Solved!'}
           testId="duplex-win"
+          compact
+          minimal
         >
           <p className="text-sm text-fg-muted">
             Solved in <span className="font-bold text-accent">{s.moves}</span> moves (par {s.par})
@@ -619,11 +647,17 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
             </GameButton>
           </div>
         </GameOverlay>
+        </div>
       </div>
       </div>
 
-      {/* Controls */}
-      <div className="mt-3 flex items-center justify-between gap-3">
+      {/* 카드 826: 결과 창이 뜨면(푼 판이라 이동·되돌리기는 어차피 막힘) 조작 줄 자리에 넛지 줄 */}
+      {winOverlayVisible ? (
+        <ResultStrip armed={reveal.armed}>
+          <ResultNudge show={winOverlayVisible} />
+        </ResultStrip>
+      ) : (
+      <div className="mt-3 flex items-center justify-between gap-3" onPointerDownCapture={() => warm()}>
         <div className="flex items-center gap-2">
           <GameButton
             variant="ghost"
@@ -668,6 +702,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
           </DpadButton>
         </div>
       </div>
+      )}
 
       {/* Pack progress strip */}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs">
@@ -732,12 +767,17 @@ function ShakeLayer({
   )
 }
 
-function GoalRing({ color, active }: { color: string; active: boolean }) {
+/** home: 푼 순간(카드 826 끝 장면) — 두 고리가 함께 커졌다 돌아오며 강하게 빛난다(dux-home, 움직임 줄이기면 꺼짐) */
+function GoalRing({ color, active, home = false }: { color: string; active: boolean; home?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-[15%] rounded-full border-2 ${active ? 'dux-pop' : ''}`}
-      style={{ borderColor: color, boxShadow: `inset 0 0 8px ${color}, 0 0 6px ${color}` }}
+      data-home={home ? '' : undefined}
+      className={`pointer-events-none absolute inset-[15%] rounded-full border-2 ${home ? 'dux-home' : active ? 'dux-pop' : ''}`}
+      style={{
+        borderColor: color,
+        boxShadow: home ? `inset 0 0 10px ${color}, 0 0 14px ${color}, 0 0 4px ${color}` : `inset 0 0 8px ${color}, 0 0 6px ${color}`,
+      }}
     />
   )
 }
@@ -811,6 +851,8 @@ const keyframes = `
 .dux-shake { animation: dux-shake 220ms ease-in-out; }
 .dux-flip { animation: dux-flip 480ms ease-out; }
 .dux-ghost { animation: dux-ghost 1.4s ease-in-out infinite; }
+.dux-home { animation: dux-home ${HOME_MS}ms ease-out both; }
+.dux-solved { animation: dux-solved ${HOME_MS}ms ease-out both; }
 .dux-ice { background: repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(34,211,238,0.18) 3px, rgba(34,211,238,0.18) 5px); }
 @keyframes dux-step-up { from { transform: translateY(38%); } to { transform: translateY(0); } }
 @keyframes dux-step-down { from { transform: translateY(-38%); } to { transform: translateY(0); } }
@@ -820,7 +862,9 @@ const keyframes = `
 @keyframes dux-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 @keyframes dux-flip { 0% { transform: perspective(600px) rotateX(88deg); opacity: 0.2; } 60% { transform: perspective(600px) rotateX(-8deg); opacity: 1; } 100% { transform: perspective(600px) rotateX(0deg); } }
 @keyframes dux-ghost { 0%,100% { opacity: 0.35; transform: scale(0.86); } 50% { opacity: 0.85; transform: scale(1.05); } }
+@keyframes dux-home { 0% { transform: scale(1); } 25% { transform: scale(1.45); } 50% { transform: scale(1); } 72% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes dux-solved { 0% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 3px var(--neon-lime), 0 0 22px var(--neon-lime); } 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--neon-lime) 55%, transparent); } }
 @media (prefers-reduced-motion: reduce) {
-  .dux-step-up, .dux-step-down, .dux-step-left, .dux-step-right, .dux-pop, .dux-shake, .dux-flip, .dux-ghost { animation: none; }
+  .dux-step-up, .dux-step-down, .dux-step-left, .dux-step-right, .dux-pop, .dux-shake, .dux-flip, .dux-ghost, .dux-home, .dux-solved { animation: none; }
 }
 `

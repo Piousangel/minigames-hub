@@ -39,7 +39,11 @@ describe('GameGomoku record integrity', { timeout: 20000 }, () => {
       await waitFor(() => expect((cell(1, c) as HTMLButtonElement).disabled).toBe(false))
       fireEvent.click(cell(1, c))
     }
-    await screen.findByTestId('gomoku-result-win')
+    // 카드 828: 끝난 순간엔 판 위 다섯 줄 선만 — 결과 창은 그 뒤(기록은 끝난 순간 그대로)
+    expect(screen.getByTestId('gomoku-win-line')).toBeTruthy()
+    expect(screen.queryByTestId('gomoku-result-win')).toBeNull()
+    expect(wins()).toContain('1')
+    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 }) // 카드 828: 결과 창은 다섯 줄 장면(1초) 뒤
     expect(wins()).toContain('1')
     expect(loadStats('gomoku').plays).toBe(1)
 
@@ -63,7 +67,7 @@ describe('GameGomoku record integrity', { timeout: 20000 }, () => {
       fireEvent.click(cell(1, c)) // Black
       if (c < 5) fireEvent.click(cell(SIZE, c)) // White, far away
     }
-    await screen.findByTestId('gomoku-result-win')
+    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 }) // 카드 828: 결과 창은 다섯 줄 장면(1초) 뒤
     expect(wins()).toContain('0')
     expect(localStorage.getItem('best:gomoku')).toBeNull()
     expect(loadStats('gomoku').plays).toBe(0)

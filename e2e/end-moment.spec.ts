@@ -173,6 +173,161 @@ for (const vp of [
   })
 }
 
+/**
+ * 카드 824~828 공통 1차(5차 진단 다섯 게임): 같은 규칙 — 끝 장면이 먼저, 결과 창은 그 뒤, 판 자리 그대로, 결과 상자는 판 안, 가로 넘침 0.
+ * 예전: 결과 창이 0~9ms에 판을 덮었고, 판이 Morse 255→582·Duplex 162→360·Gomoku(390) 358→394·Strata(1366) 382→524로 늘었다.
+ */
+for (const vp of [
+  { width: 390, height: 844 },
+  { width: 1366, height: 768 },
+]) {
+  test.describe(`${vp.width} 5차`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize(vp)
+      await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+    })
+
+    test('duplex: 두 고리 빛남 → 결과 창, 판 자리 그대로', async ({ page }) => {
+      await page.goto('/duplex')
+      const board = page.getByTestId('duplex-board')
+      await expect(board).toBeVisible()
+      await armWatch(page, '[data-testid=duplex-board][data-end]', '[data-testid=duplex-board]')
+      await page.locator('body').click({ position: { x: 2, y: 2 } })
+      await page.keyboard.press('ArrowRight') // L1(par 1): 오른쪽 한 번이면 둘 다 목표에
+      await checkEnd(page, '[data-testid=duplex-board]', page.getByTestId('duplex-win').locator(PANEL), board)
+    })
+
+    test('gomoku: 다섯 줄 선 → 결과 창, 판 자리 그대로(리더보드 줄은 판 아래)', async ({ page }) => {
+      await page.goto('/gomoku')
+      const board = page.getByTestId('gomoku-board')
+      await expect(board).toBeVisible()
+      if (vp.width === 1366) {
+        const b = await box(board)
+        expect(b.y + b.height, '1366 첫 화면 판 아래끝 ≤ 768(예전 853)').toBeLessThanOrEqual(768)
+      }
+      await page.getByRole('button', { name: '2 Player' }).click()
+      await armWatch(page, '[data-testid=gomoku-win-line]', '[data-testid=gomoku-board]')
+      const cell = (r: number, c: number) => page.locator(`button[aria-label^="Row ${r}, column ${c},"]`)
+      for (let c = 3; c <= 7; c++) {
+        await cell(7, c).click() // Black
+        if (c < 7) await cell(12, c).click() // White, 멀리
+      }
+      await checkEnd(page, '[data-testid=gomoku-board]', page.getByTestId('gomoku-result-win').locator(PANEL), board)
+      const strip = await box(page.getByTestId('result-strip'))
+      const b = await box(board)
+      expect(strip.y, '리더보드 줄은 판 아래').toBeGreaterThanOrEqual(b.y + b.height)
+    })
+
+    test('strata: 진 판 정답 표시 → 결과 창, 판 자리 그대로', async ({ page }) => {
+      await page.goto('/strata')
+      const board = page.getByTestId('strata-board')
+      await expect(board).toBeVisible()
+      await page.getByTestId('submit-guess').click() // 빈 추측 한 번 — 결과에 일치 줄이 붙는 판
+      await armWatch(page, '[data-testid=strata-end-mark]', '[data-testid=strata-board]')
+      await page.getByRole('button', { name: 'Give Up' }).click()
+      await checkEnd(page, '[data-testid=strata-board]', page.getByTestId('game-over').locator(PANEL), board)
+    })
+
+    test('sliding: 완성 판 물결 → 결과 창, 판 자리 그대로', async ({ page }) => {
+      // 섞기를 고정한다: 난수가 늘 0.99면 빈칸이 아래 두 줄을 8칸 고리로 25바퀴 돈다 → 같은 방향 3바퀴(24수)면 풀린다
+      await page.addInitScript(() => {
+        Math.random = () => 0.99
+      })
+      await page.goto('/sliding-puzzle')
+      const board = page.getByTestId('sliding-board')
+      await expect(board.locator('button')).toHaveCount(15)
+      await armWatch(page, '[data-testid=sliding-board][data-end]', '[data-testid=sliding-board]')
+      await page.locator('body').click({ position: { x: 2, y: 2 } })
+      const loop = ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']
+      for (let k = 0; k < 3; k++) for (const key of loop) await page.keyboard.press(key)
+      await checkEnd(page, '[data-testid=sliding-board]', page.getByTestId('you-win').locator(PANEL), board)
+    })
+
+    test('morse relay: 꺼진 키 이름표 → 결과 창, 판·전신 키 자리 그대로', async ({ page }) => {
+      test.setTimeout(90_000)
+      await page.goto('/morse-relay')
+      const board = page.getByTestId('morse-relay-board')
+      const key = page.getByTestId('telegraph-key')
+      await expect(key).toBeVisible()
+      const keyY0 = (await box(key)).y
+      await armWatch(page, '[data-testid=morse-end-mark]', '[data-testid=morse-relay-board]')
+      await page.locator('body').click({ position: { x: 2, y: 2 } })
+      // 단위 300ms로 맞춘 뒤 글자마다 일부러 틀린 길이로 눌러 목숨 5개를 쓴다(점 ≤ 600ms < 선). 판 상태는 화면에서 읽는다.
+      const U = 300
+      const hold = async (ms: number) => {
+        await page.keyboard.down('Space')
+        await page.waitForTimeout(ms)
+        await page.keyboard.up('Space')
+      }
+      const read = () =>
+        page.evaluate(() => {
+          const sym = (t: string | null | undefined) => [...(t ?? '')].filter((c) => c === '•' || c === '—').map((c) => (c === '•' ? '.' : '-'))
+          const letters = [...document.querySelectorAll<HTMLElement>('[data-testid=target-letter]')]
+          const cur = letters.findIndex((l) => l.dataset.status === 'current')
+          const pat = (i: number) => sym(letters[i]?.nextElementSibling?.textContent)
+          return {
+            word: document.querySelector('[data-testid=target-label]')?.textContent ?? '',
+            // 단어마다 첫 누름 전엔 0(엔진이 속도를 아직 모름) — 같은 단어가 연달아 나와도 구분된다
+            wpm: Number(document.querySelector('[data-testid=wpm]')?.textContent ?? 0),
+            cur,
+            n: letters.length,
+            pattern: cur >= 0 ? pat(cur) : [],
+            next: cur >= 0 ? pat(cur + 1) : [],
+            entered: sym(document.querySelector('[data-testid=entered-pattern]')?.textContent).length,
+          }
+        })
+      const wrong = (expected: '.' | '-' | undefined) => hold(expected === '.' ? 3 * U : 200)
+      let failed = ''
+      const keyYs: number[] = []
+      for (let i = 0; i < 60; i++) {
+        if (await page.getByTestId('morse-end-mark').isVisible()) break
+        const s = await read()
+        keyYs.push((await box(key)).y)
+        if (s.cur < 0) {
+          await page.waitForTimeout(200) // 단어 끝 → 다음 단어
+          continue
+        }
+        if (s.wpm === 0) {
+          await hold(s.pattern[0] === '.' ? U : 3 * U) // 단어 첫 누름이 속도를 정한다(틀릴 수 없다)
+          failed = ''
+          await page.waitForTimeout(150)
+          continue
+        }
+        const here = `${s.word}:${s.cur}`
+        if (failed === here || s.entered >= s.pattern.length) {
+          await page.waitForTimeout(3 * U) // 글자 간격 → 다음 누름이 다음 글자의 첫 기호
+          await wrong(s.next[0])
+          failed = `${s.word}:${s.cur + 1}`
+        } else {
+          await wrong(s.pattern[s.entered])
+          failed = here
+          await page.waitForTimeout(150)
+        }
+      }
+      for (const y of keyYs) expect(Math.abs(y - keyY0), '콤보·단어·진행과 무관하게 전신 키 자리 그대로').toBeLessThanOrEqual(1)
+      await checkEnd(page, '[data-testid=morse-relay-board]', page.getByTestId('game-over').locator(PANEL), board)
+    })
+  })
+}
+
+test('strata 360×740: 진 판 결과 상자가 판 안, 가로 넘침 0(예전 문서 폭 414)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.goto('/strata')
+  const board = page.getByTestId('strata-board')
+  await expect(board).toBeVisible()
+  await page.getByTestId('submit-guess').click()
+  await page.getByRole('button', { name: 'Give Up' }).click()
+  const panel = page.getByTestId('game-over').locator(PANEL)
+  await expect(panel).toBeVisible({ timeout: 5000 })
+  await expect(page.getByTestId('answer-preview')).toBeVisible()
+  const o = await box(panel)
+  const b = await box(board)
+  expect(o.x, '상자 왼끝 ≥ 판 왼끝').toBeGreaterThanOrEqual(b.x - 1)
+  expect(o.x + o.width, '상자 오른끝 ≤ 판 오른끝').toBeLessThanOrEqual(b.x + b.width + 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), '가로 넘침').toBeLessThanOrEqual(360)
+})
+
 test('hunch 360×740: 시험 버튼이 첫 화면 안, 예측에 들어가도 판 높이 그대로', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))

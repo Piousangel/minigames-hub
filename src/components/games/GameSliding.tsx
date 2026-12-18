@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { move, newGame, SIZE, type Direction, type SlidingState } from '@/lib/games/sliding/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { RESULT_DELAY_MS, WAVE_MS, waveDelay } from './slidingFeel'
 
 const GAP = 8 // px — matches the board's gap-2 background grid
 const VALUES = Array.from({ length: SIZE * SIZE - 1 }, (_, i) => i + 1) // 1..15
@@ -34,8 +37,10 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
   const [cell, setCell] = useState(0)
   const [gen, setGen] = useState(0) // bumps on New Game to replay the entrance
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced: reducedMotion, reducedRef } = useReducedMotion()
+  // 카드 827: 첫 이동 프레임이 AudioContext 생성으로 75~100ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const boardInnerRef = useRef<HTMLDivElement | null>(null)
   const stateRef = useRef<SlidingState | null>(null)
@@ -100,12 +105,16 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
       const dir = KEY_DIRS[e.key]
       if (dir) {
         e.preventDefault()
+        warm()
         doMove(dir)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doMove])
+  }, [doMove, warm])
+
+  // 카드 827: 다 맞춘 판(마지막 타일 도착 → 1~15 물결)을 먼저 보이고 결과 창은 그 뒤. New Game이면 예약을 버린다(판 번호 gen).
+  const reveal = useEndReveal(state?.solved ? `solved:${gen}` : null, resultDelay(RESULT_DELAY_MS, reducedMotion))
 
   const hint = 'Click a tile next to the gap — or use arrow keys — to slide it. Order 1–15 to win.'
 
@@ -144,6 +153,8 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
       <div
         className="anim-board-in relative aspect-square w-full rounded-xl bg-surface p-2"
         data-testid="sliding-board"
+        data-end={state.solved ? '' : undefined}
+        onPointerDownCapture={() => warm()}
       >
         {/* Background grid — the empty slots (depth) */}
         <div className="grid h-full w-full grid-cols-4 gap-2">
@@ -182,7 +193,14 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
                 <div
                   key={`${gen}`}
                   className={`anim-spawn flex h-full w-full items-center justify-center rounded-lg text-2xl font-bold tabular-nums transition-[filter] ${tileFace(value, correct)} ${clickable ? 'hover:brightness-110' : ''}`}
-                  style={{ animationDelay: reduced ? undefined : `${index * 22}ms` }}
+                  style={
+                    reduced
+                      ? undefined
+                      : state.solved
+                        ? // 카드 827 끝 장면: 마지막 타일이 자리에 든 뒤 1→15 차례로 한 번씩 밝아진다(완성 그림을 결과 창 전에 본다)
+                          { animation: `sl-wave ${WAVE_MS}ms ease-out ${waveDelay(value)}ms both` }
+                        : { animationDelay: `${index * 22}ms` }
+                  }
                 >
                   {value}
                 </div>
@@ -191,14 +209,23 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
           })}
         </div>
 
-        <GameOverlay show={state.solved} variant="win" title="Solved!" testId="you-win">
-          <p className="text-fg-muted">
-            Finished in <span className="font-bold text-fg">{state.moves}</span> moves
-          </p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
+        {/* 카드 827: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판 안에 든다(판 자리 그대로). */}
+        <div {...armGuard(reveal.armed)}>
+          <GameOverlay show={state.solved && reveal.shown} variant="win" title="Solved!" testId="you-win">
+            <p className="text-fg-muted">
+              Finished in <span className="font-bold text-fg">{state.moves}</span> moves
+            </p>
+            <GameButton onClick={restart} className="px-4 py-2">
+              New Game
+            </GameButton>
+          </GameOverlay>
+        </div>
+        <style>{`
+          @keyframes sl-wave {
+            0%, 100% { filter: brightness(1); transform: scale(1) }
+            45% { filter: brightness(1.35); transform: scale(1.07) }
+          }
+        `}</style>
       </div>
     </GameShell>
   )
