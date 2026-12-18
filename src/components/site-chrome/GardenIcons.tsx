@@ -118,6 +118,22 @@ export function BudIcon({ className }: IconProps) {
   )
 }
 
+/**
+ * 방문 연속 불꽃 — GardenGlyph 'flame'(DailyDock 'Visit streak' 옆) 단순판과 같은 모양. 홈 오늘 카드 재방문 줄(카드 822) 전용.
+ * GardenGlyph는 글리프 표 전체를 싣기 때문에, 홈 번들에는 이 불꽃 하나만 옮겨 둔다. 안쪽 불은 해바라기색(#ffd966) —
+ * 홈 카드에서 행동 색 sun(#ffc933)은 노란 Play 하나만 쓴다(꽃 아이콘과 같은 규칙).
+ */
+export function FlameIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...svgProps}>
+      <g stroke="#5b3a1e" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M12 2.8c.6 3.2 5.8 5.2 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-2.6 1.2-4.2 2.4-5.4.2 1.6.8 2.6 1.8 3.2-.2-3.6.4-6.2 1.6-8.4z" fill="#e8643f" />
+        <path d="M12 12.2c1.8 1.6 3 3 3 4.6a3 3 0 0 1-6 0c0-1.6 1.2-3 3-4.6z" fill="#ffd966" strokeWidth="1.5" />
+      </g>
+    </svg>
+  )
+}
+
 /** 재생 삼각형(시안 #play). 노란 Play 버튼 전용. */
 export function PlayIcon({ className }: IconProps) {
   return (

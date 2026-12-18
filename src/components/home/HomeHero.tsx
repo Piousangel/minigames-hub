@@ -30,7 +30,8 @@ export const HERO_ART = {
  *   1440 넘는 화면은 1440 틀 안에 두고 바깥은 그림 색에 맞춘 하늘 그라데이션으로 잇는다.
  * - 숫자(게임 수)는 gamePages에서 계산(D4).
  */
-// 티켓 세 번째 칸 'Continue'가 최근 게임 이름을 찾는 목록(slug·제목만, 약 4KB)
+// 티켓 세 번째 칸 'Continue'와 오늘 카드 재방문 줄(카드 822)이 최근 게임 이름을 찾는 목록(slug·제목만, 약 4KB).
+// 두 컴포넌트에 같은 배열을 넘긴다 — RSC 페이로드는 같은 객체를 한 번만 싣는다.
 const ticketGames: TicketGame[] = gamePages.map((g) => ({ slug: g.slug, title: g.h1 }))
 const dailyCount = gamePages.filter((g) => gameMeta[g.slug]?.daily).length
 // 마스트헤드 'New' 슬롯(#326): addedDate가 가장 늦은 게임. 새 게임을 등록하면 손대지 않아도 이 자리가 바뀐다.
@@ -92,7 +93,7 @@ export function HomeHero() {
         </div>
 
         <div className="home-hero__card">
-          <TodayCard games={games} />
+          <TodayCard games={games} titles={ticketGames} />
         </div>
 
         {/* 1280 이상: 바닥 라벤더 띠 위 '오늘 호' 티켓 3장(R5, R4 이월). 그 아래 폭에선 display:none */}

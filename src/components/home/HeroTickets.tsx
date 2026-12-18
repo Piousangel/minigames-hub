@@ -62,11 +62,10 @@ function status(slot: GardenSlot): string {
 }
 
 /**
- * 데스크톱 히어로 바닥 '오늘 호 티켓' 줄(리디자인 v2 R5, R4 이월). 1280 이상에서만 보인다(globals.css).
- * 칸 3개·크기 고정 — 상태가 바뀌어도 높이가 같아 CLS 0. 정적 HTML = first 모양.
+ * 최근 플레이(RecordPlay의 `recent:games`, 최신이 앞) — 읽기만. 첫 렌더(정적 HTML·하이드레이션)는 빈 배열이고 마운트 뒤 채운다.
+ * 아래 티켓 세 번째 칸 Continue와 오늘 카드 재방문 줄(카드 822)이 같은 읽기를 쓴다. 저장소가 막혔거나 값이 깨졌으면 빈 배열.
  */
-export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyCount: number }) {
-  const { garden, leadDone } = useTodayLead()
+export function useRecentGames(): string[] {
   const [recent, setRecent] = useState<string[]>([])
   useEffect(() => {
     try {
@@ -76,6 +75,16 @@ export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyC
       setRecent([])
     }
   }, [])
+  return recent
+}
+
+/**
+ * 데스크톱 히어로 바닥 '오늘 호 티켓' 줄(리디자인 v2 R5, R4 이월). 1280 이상에서만 보인다(globals.css).
+ * 칸 3개·크기 고정 — 상태가 바뀌어도 높이가 같아 CLS 0. 정적 HTML = first 모양.
+ */
+export function HeroTickets({ games, dailyCount }: { games: TicketGame[]; dailyCount: number }) {
+  const { garden, leadDone } = useTodayLead()
+  const recent = useRecentGames()
   const titles = Object.fromEntries(games.map((g) => [g.slug, g.title]))
   const tickets = pickTickets(garden, cardPick(garden, leadDone), titles, recent)
 
