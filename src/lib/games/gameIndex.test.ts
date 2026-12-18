@@ -9,7 +9,8 @@ import { gamePages } from './registry'
 
 describe('gameIndex = registry의 slug·h1 사본', () => {
   it('순서·개수·slug·h1이 registry와 같고, 그 밖의 필드는 없다', () => {
-    expect(gameIndex).toStrictEqual(gamePages.map(({ slug, h1 }) => ({ slug, h1 })))
+    const why = '새 게임·이름 변경이면 gameIndex.ts에도 registry와 같은 자리에 { slug, h1 } 한 줄을 고친다'
+    expect(gameIndex, why).toStrictEqual(gamePages.map(({ slug, h1 }) => ({ slug, h1 })))
   })
 
   it('오답 검사: 게임 하나를 빼거나 이름이 다르면 같지 않다', () => {
@@ -81,7 +82,8 @@ describe('클라이언트 번들에 registry 본문이 실리지 않는다', () 
   const graph = clientGraph()
 
   it('어떤 클라이언트 모듈도 registry를 값으로 import하지 않는다(정적·동적·전이 포함)', () => {
-    expect(graph.get(REGISTRY)?.join(' → ') ?? null).toBeNull()
+    const why = "클라이언트 쪽은 '@/lib/games/gameIndex'를 쓴다(registry를 값으로 import하면 117게임 본문이 첫 JS에 실린다). 타입만이면 import type"
+    expect(graph.get(REGISTRY)?.join(' → ') ?? null, why).toBeNull()
   })
 
   it('이 검사가 실제로 클라이언트 그래프를 따라간다(색인은 닿고, 예전 경로는 색인으로 바뀌었다)', () => {
