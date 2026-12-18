@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
-import { doneKey } from '@/lib/daily/result'
+import { doneKey, recordDone } from '@/lib/daily/result'
 import { DAILY_KEY_SUFFIX as UNBLOCK_SUFFIX } from '@/lib/games/unblock/daily'
 import { NEXT_EVENTS, pickNextGames } from './nextGame'
 import { withNewFirst } from './nextNew'
-import { DAILY_FIRST, FIRST_SLOT_HOLD, dailyHref, pickDailyFirst } from './dailyFirst'
+import { DAILY_FIRST, FENCE_FIRST, FENCE_FIRST_WINDOW, FIRST_SLOT_HOLD, dailyFirstOrder, dailyHref, pickDailyFirst } from './dailyFirst'
 
 const all = gamePages.map((g) => g.slug)
 const TODAY = '2026-12-02'
@@ -121,7 +121,9 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
 
   it('#704 Falling Blocks: dailySince(12-19) 전에는 후보 밖, 12-19부터 앞 5개를 다 끝낸 사람에게 첫 칸 · 끝낸 날(garden:done)만 빠진다', () => {
     const sproutDone = (day: string) => ({ 'sprout-sums:daily:v1': JSON.stringify({ date: day, found: [], tries: ['w'], done: true, won: true, startMs: 1, endMs: 2 }) })
-    const front5 = (day: string) => ({ ...doneAll(day), ...sproutDone(day) })
+    // 카드 593: 12-19~01-01에는 꽃담이 맨 앞 후보 — 꽃담 오늘 판을 끝낸 사람으로 두어 이 테스트는 기존 순서만 본다(기간 동작은 아래 카드 593 묶음)
+    const fenceDone = (day: string) => ({ [doneKey(day, 'fence-garden')]: JSON.stringify({ slug: 'fence-garden', day, primary: { label: 'gardens fenced', value: 1 }, streak: 1, bloomed: true }) })
+    const front5 = (day: string) => ({ ...doneAll(day), ...sproutDone(day), ...fenceDone(day) })
     // 오답 검사: 12-18(UTC) 시계 — 앞 5개를 다 끝냈어도 tetris가 끼어들면 실패(지난 날 첫 칸이 바뀜)
     const before = store(front5('2026-12-18'))
     for (const cur of all) expect(pickDailyFirst({ current: cur, storage: before.s, today: '2026-12-18', all })?.slug, cur).not.toBe('tetris')
@@ -129,7 +131,7 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
     // 12-18까지 아무 기록 없는 사람의 첫 칸은 그대로 unblock(기존 5개 순서 유지)
     expect(pickDailyFirst({ current: '2048', storage: store().s, today: '2026-12-18', all })?.slug).toBe('unblock')
     const day = '2026-12-19'
-    expect(pickDailyFirst({ current: '2048', storage: store().s, today: day, all })?.slug).toBe('unblock')
+    expect(pickDailyFirst({ current: '2048', storage: store(fenceDone(day)).s, today: day, all })?.slug).toBe('unblock')
     const on = store(front5(day))
     const pick = pickDailyFirst({ current: '2048', storage: on.s, today: day, all })
     expect(pick).toEqual({ slug: 'tetris', reason: 'Today’s blocks', original: false })
@@ -155,5 +157,76 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
     const entry = DAILY_FIRST.find((d) => d.slug === DAILY_SLUG)
     expect(entry?.label).toBe(DAILY_LABEL)
     expect(doneKey('2026-12-19', DAILY_SLUG)).toBe('garden:done:2026-12-19:tetris')
+  })
+})
+
+describe('카드 593: 꽃담 정원 기간 한정 첫 칸(12-19~01-01, today = UTC 날짜)', () => {
+  const OUT = ['2026-12-02', '2026-12-18', '2027-01-02', '2027-03-01']
+  const IN = ['2026-12-19', '2026-12-25', '2027-01-01']
+  const fenceRec = (d: string) => JSON.stringify({ slug: 'fence-garden', day: d, primary: { label: 'gardens fenced', value: 1 }, streak: 1, bloomed: true })
+  const sproutDone = (d: string) => ({ 'sprout-sums:daily:v1': JSON.stringify({ date: d, found: [], tries: ['w'], done: true, won: true, startMs: 1, endMs: 2 }) })
+  const blocksDone = (d: string) => ({ [doneKey(d, 'tetris')]: JSON.stringify({ slug: 'tetris', day: d, primary: { label: 'lines', value: 3 }, streak: 1, bloomed: true }) })
+  /** 기존 6개(꽃담 밖)를 그날 다 끝낸 저장값 */
+  const front6 = (d: string) => ({ ...doneAll(d), ...sproutDone(d), ...blocksDone(d) })
+
+  it('오답 검사: 12-18이면 꽃담이 앞에 오지 않고(지금 순서 그대로), 12-19면 맨 앞, 01-01까지 맨 앞, 01-02면 다시 지금 순서', () => {
+    expect(FENCE_FIRST_WINDOW).toEqual({ from: '2026-12-19', until: '2027-01-01' })
+    expect(dailyFirstOrder('2026-12-18')).toBe(DAILY_FIRST)
+    for (const d of IN) expect(dailyFirstOrder(d).map((e) => e.slug), d).toEqual(['fence-garden', ...DAILY_FIRST.map((e) => e.slug)])
+    expect(dailyFirstOrder('2027-01-02')).toBe(DAILY_FIRST)
+    // 처음 온 사람(기록 0)의 첫 칸
+    const fresh = (d: string) => pickDailyFirst({ current: '2048', storage: store().s, today: d, all })
+    expect(fresh('2026-12-18')?.slug).toBe('unblock')
+    expect(fresh('2026-12-19')).toEqual({ slug: 'fence-garden', reason: 'Daily garden', original: true })
+    expect(fresh('2027-01-01')?.slug).toBe('fence-garden')
+    expect(fresh('2027-01-02')?.slug).toBe('unblock')
+  })
+
+  it('기간 밖 diff 0: 후보 목록이 DAILY_FIRST 그 자체이고, 어떤 저장 상태·지금 게임에서도 꽃담을 고르지 않는다', () => {
+    for (const d of OUT) {
+      expect(dailyFirstOrder(d), d).toBe(DAILY_FIRST)
+      for (const init of [{}, doneAll(d), front6(d), { ...front6(d), [doneKey(d, 'fence-garden')]: fenceRec(d) }]) {
+        const { s, writes } = store(init)
+        for (const cur of all) expect(pickDailyFirst({ current: cur, storage: s, today: d, all })?.slug, `${d} ${cur}`).not.toBe('fence-garden')
+        expect(writes).toEqual([])
+      }
+      // 6개를 다 끝낸 사람은 예전처럼 오늘 판 없음(null → 기존 2장)
+      expect(pickDailyFirst({ current: '2048', storage: store(front6(d)).s, today: d, all }), d).toBeNull()
+    }
+  })
+
+  it('기간 안: 꽃담 오늘 판을 끝냈으면(garden:done 오늘) 빠지고 지금 순서(unblock), 어제 기록은 안 한 것, 꽃담 화면에서는 자기 제외, 쓰기 0', () => {
+    const d = '2026-12-20'
+    const today = store({ [doneKey(d, 'fence-garden')]: fenceRec(d) })
+    expect(pickDailyFirst({ current: '2048', storage: today.s, today: d, all })?.slug).toBe('unblock')
+    const yesterday = store({ [doneKey('2026-12-19', 'fence-garden')]: fenceRec('2026-12-19') })
+    expect(pickDailyFirst({ current: '2048', storage: yesterday.s, today: d, all })?.slug).toBe('fence-garden')
+    expect(pickDailyFirst({ current: 'fence-garden', storage: store().s, today: d, all })?.slug).toBe('unblock')
+    // 다른 6개를 다 끝냈어도 꽃담을 안 했으면 꽃담
+    const rest = store(front6(d))
+    expect(pickDailyFirst({ current: '2048', storage: rest.s, today: d, all })?.slug).toBe('fence-garden')
+    const all7 = store({ ...front6(d), [doneKey(d, 'fence-garden')]: fenceRec(d) })
+    expect(pickDailyFirst({ current: '2048', storage: all7.s, today: d, all })).toBeNull()
+    for (const x of [today, yesterday, rest, all7]) expect(x.writes).toEqual([])
+  })
+
+  it('라벨은 Unblock(Today’s garden)과 겹치지 않고 게임 안 이름(Daily garden #N)과 같은 말, 링크는 오늘 판 직행(?daily=1)', () => {
+    const labels = dailyFirstOrder('2026-12-19').map((e) => e.label)
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(FENCE_FIRST.label).toBe('Daily garden')
+    expect(DAILY_FIRST.find((e) => e.slug === 'unblock')?.label).toBe('Today’s garden')
+    expect(dailyHref('fence-garden')).toBe('/fence-garden?ref=next&daily=1')
+    expect(gameMeta['fence-garden']?.daily).toBe(true)
+    expect(all).toContain('fence-garden')
+    expect(FIRST_SLOT_HOLD.has('fence-garden')).toBe(false)
+  })
+
+  it('읽는 키 = 게임이 쓰는 키: 오늘의 정원 한 판 끝 기록(recordDone)을 done이 읽는다', () => {
+    const mem = new Map<string, string>()
+    const s = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) }
+    expect(FENCE_FIRST.done(s, '2026-12-21')).toBe(false)
+    recordDone(s, { slug: 'fence-garden', day: '2026-12-21', primary: { label: 'gardens fenced', value: 0 } })
+    expect(FENCE_FIRST.done(s, '2026-12-21')).toBe(true)
+    expect(FENCE_FIRST.done(s, '2026-12-22')).toBe(false)
   })
 })

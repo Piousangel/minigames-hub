@@ -2,7 +2,10 @@ import { ogImage } from '@/lib/og/ogImage'
 import type { Metadata } from 'next'
 import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { GardenChipNav, GardenFaq, GardenGameGrid, GardenHubHead, GardenHubPage, HAESSI_SKY } from '@/components/garden-hub/GardenHub'
+import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf } from '@/components/garden-hub/GardenHub'
+import { DailyHubGrid } from '@/components/garden-hub/DailyHubGrid'
+import { dailyHubWindows } from '@/lib/games/dailyHubFirst'
+import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
 import { DailyCountdown } from '@/components/DailyCountdown'
 import { siteConfig } from '@/lib/siteConfig'
 
@@ -86,7 +89,13 @@ export default function DailyHub() {
       </GardenHubHead>
       <DailyCountdown />
 
-      <GardenGameGrid games={games} label="Daily games" />
+      {/* 새 오리지널 데일리 1개를 기간 동안 첫 칸에(카드 593) — 기간 밖이면 위 순서 그대로. 구조화 데이터 순서는 그대로 둔다 */}
+      <DailyHubGrid
+        games={games.map((g) => ({ slug: g.slug, h1: g.h1, shortDescription: g.shortDescription, category: categoryOf(g.slug) }))}
+        label="Daily games"
+        windows={dailyHubWindows(gameMeta, ORIGINAL_SLUGS)}
+        builtAt={Date.now()}
+      />
 
       <GardenFaq id="daily-faq" items={FAQ} />
 
