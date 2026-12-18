@@ -2,7 +2,7 @@
  * 정원 테트리스(#358) 판 장식 — 나무 화단 테두리를 타고 도는 덩굴(왼위·오른아래 모서리) + 작은 꽃.
  * 꽃담 정원 판(GardenBoard Frame)과 같은 결: 잉크 외곽선(#5b3a1e) + 잎 2톤. 장식이라 aria-hidden·pointer-events 없음.
  * 판 크기와 무관하게 모서리에 고정 크기로 붙는다(늘이지 않음 — 선 굵기·잎 모양 그대로).
- * 블록 꽃 7종·흙 결·씨앗 고스트는 DOM 칸이 200개라 SVG 요소 대신 globals.css 배경(data URI)으로 그린다.
+ * 재료 블록 7종·흙 결·씨앗 고스트는 DOM 칸이 200개라 SVG 요소 대신 blockGardenArt의 CSS 배경(data URI)으로 그린다(카드 800 2차).
  */
 
 const INK = '#5b3a1e'

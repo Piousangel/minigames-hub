@@ -91,7 +91,7 @@ for (const vp of [
     await page.setViewportSize(vp)
     await page.goto('/tetris')
     const board = page.getByTestId('tetris-board')
-    await expect(board).toHaveClass(/tetris-bed/)
+    await expect(board).toHaveClass(/fb-bed/)
     await page.locator('body').click({ position: { x: 2, y: 2 } })
     await page.keyboard.press('Space') // 시작
     await expect(board.locator('[data-piece]').first()).toBeVisible()
