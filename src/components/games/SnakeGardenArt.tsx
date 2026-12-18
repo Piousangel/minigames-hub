@@ -1,8 +1,10 @@
+'use client'
+
 /**
  * Snake 정원 그림(#272): 꽃·사과·결과 정원 지도. 정원 틀과 같은 갈색 잉크 외곽선 + 2톤 셀 셰이딩
  * (그림자 면 위에 왼쪽 위로 비킨 밝은 면을 얹어 오른쪽 아래에 그늘 테가 남는다). 에셋 파일 없이 SVG.
  */
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { GRID, type Point } from '@/lib/games/snake/engine'
 
 const INK = '#5b3a1e'
@@ -43,19 +45,50 @@ export function FlowerShape({ palette = 0 }: { palette?: number }) {
   )
 }
 
-/** 판 위 한 칸 크기 꽃(먹은 자리). */
-export function SnakeBud({ palette, fresh, testId }: { palette: number; fresh: boolean; testId?: string }) {
+/** 판 위 꽃 상자: 칸의 145%(가운데 맞춤) — 390에서 칸 88%(≈14px)는 점처럼 보였다(카드 780 D4). 이웃 칸으로 넘쳐 꽃밭처럼 겹친다. */
+export const BUD_INSET = '-inset-[22.5%]'
+/** 처음 필 때 튀는 꽃잎 수 */
+const BURST = 6
+
+/**
+ * 판 위 먹은 자리 꽃. 꼬리가 비켜 처음 필 때(first)는 크게 톡 터지며 꽃잎 6장이 튀고 빛 고리가 퍼진다(카드 780 D4) —
+ * 뱀이 다시 지나간 뒤 다시 필 때는 꽃만 톡. first는 처음 붙을 때의 값만 쓴다(그 뒤 바뀌어도 진행 중인 연출을 끊지 않는다).
+ * fresh=false(움직임 줄이기)면 정지 그림.
+ */
+export function SnakeBud({ palette, fresh, first = false, testId }: { palette: number; fresh: boolean; first?: boolean; testId?: string }) {
+  const [burst] = useState(first)
+  const petal = PALETTES[((palette % PALETTES.length) + PALETTES.length) % PALETTES.length][0]
+  const boom = fresh && burst
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" data-testid={testId} className={`h-[88%] w-[88%] ${fresh ? 'anim-bloom' : ''}`}>
-      <FlowerShape palette={palette} />
-    </svg>
+    <span aria-hidden="true" className={`pointer-events-none absolute ${BUD_INSET}`}>
+      <svg viewBox="0 0 24 24" data-testid={testId} data-first={boom ? '' : undefined} className="h-full w-full overflow-visible">
+        <g className={fresh ? (boom ? 'snake-bloom-first' : 'anim-bloom') : undefined}>
+          <FlowerShape palette={palette} />
+        </g>
+        {/* 꽃 위에 그린다 — 꽃이 1.32배로 부풀 때 그 밑에 깔려 안 보이지 않게(꽃잎은 꽃 밖 22단위 ≈ 1.3칸까지 튄다) */}
+        {boom && (
+          <g data-testid="snake-bloom-burst">
+            <circle cx={12} cy={12} r={9} fill="none" className="snake-bloom-ring stroke-garden-sun" strokeWidth={2.4} />
+            {Array.from({ length: BURST }, (_, i) => {
+              const a = ((i + 0.5) / BURST) * Math.PI * 2 + palette
+              const style = { '--dx': `${(Math.cos(a) * 22).toFixed(1)}px`, '--dy': `${(Math.sin(a) * 22).toFixed(1)}px`, '--rot': `${(i * 67) % 180}deg` } as CSSProperties
+              return (
+                <g key={i} transform="translate(12 12)">
+                  <ellipse rx={2.7} ry={4.1} fill={petal} stroke={INK} strokeWidth={0.9} className="snake-bloom-petal" style={style} />
+                </g>
+              )
+            })}
+          </g>
+        )}
+      </svg>
+    </span>
   )
 }
 
-/** 판 위 사과(먹이). 둥근 몸 + 꼭지 + 잎, 셀 셰이딩. */
-export function SnakeApple() {
+/** 사과 한 알(24×24 좌표의 <g>) — 판 칸 사과와, 엔진이 먹었지만 화면 머리가 닿기 전 그 칸에 그려 두는 사과(SnakeFx)가 같이 쓴다. */
+export function AppleShape() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-full w-full overflow-visible">
+    <g>
       <path d="M12.4 7.6 C12.6 5.4 13.4 3.8 15 2.6" fill="none" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
       <path d="M13.6 5.2 C15.6 2.6 19.6 2.8 20.6 4.2 C18.8 6.6 15.6 6.8 13.6 5.2 Z" fill="#7cc26a" stroke={INK} strokeWidth={1.3} strokeLinejoin="round" />
       <path
@@ -70,6 +103,15 @@ export function SnakeApple() {
         fill="#e8643f"
       />
       <ellipse cx={7.9} cy={11.2} rx={1.3} ry={2.3} transform="rotate(25 7.9 11.2)" fill="#fff3dc" opacity={0.9} />
+    </g>
+  )
+}
+
+/** 판 위 사과(먹이). 둥근 몸 + 꼭지 + 잎, 셀 셰이딩. */
+export function SnakeApple() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-full w-full overflow-visible">
+      <AppleShape />
     </svg>
   )
 }

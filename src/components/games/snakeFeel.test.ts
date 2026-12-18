@@ -10,16 +10,17 @@ import {
   crashPoint,
   eatCrumbs,
   frameFor,
-  glideAt,
-  glideRetarget,
-  glideStart,
+  angleDiff,
   halfWidth,
   headPose,
   leadFor,
   nextStep,
   sampleSpine,
+  scaleLead,
   spinePoints,
   tickProgress,
+  transitOf,
+  turnSign,
 } from './snakeFeel'
 
 // 카드 780: 화면 보간은 엔진을 읽기만 한다 — 순수 함수 검사.
@@ -105,7 +106,7 @@ describe('nextStep: 엔진 tick과 같은 다음 칸·죽음·자람(읽기만)'
 describe('틱 사이 보간', () => {
   it('진행도 0이면 칸 중심 그대로(= 예전 칸 단위 그림), 머리는 엔진 dir을 본다', () => {
     for (const s of playRun(5).slice(0, 120)) {
-      const pts = spinePoints(s.snake, glideAt(glideStart(leadFor(s.snake, nextStep(s))), 0))
+      const pts = spinePoints(s.snake, scaleLead(leadFor(s.snake, nextStep(s)), 0))
       const cells = s.snake.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }))
       near(pts, cells)
       const pose = headPose(sampleSpine(pts), s.dir)
@@ -124,10 +125,10 @@ describe('틱 사이 보간', () => {
         const h = s.snake[0]
         s = changeDir(s, s.food.x > h.x ? 'right' : s.food.x < h.x ? 'left' : s.food.y > h.y ? 'down' : 'up')
         const step = nextStep(s)
-        const end = frameFor({ snake: s.snake, dir: s.dir, lead: glideAt(glideStart(leadFor(s.snake, step)), 1) })
+        const end = frameFor({ snake: s.snake, dir: s.dir, lead: scaleLead(leadFor(s.snake, step), 1) })
         const n = tick(s, r)
         if (n.over) break
-        const start = frameFor({ snake: n.snake, dir: n.dir, lead: glideAt(glideStart(leadFor(n.snake, nextStep(n))), 0) })
+        const start = frameFor({ snake: n.snake, dir: n.dir, lead: scaleLead(leadFor(n.snake, nextStep(n)), 0) })
         expect(end.body).toBe(start.body)
         expect(end.bands).toBe(start.bands)
         expect(end.len).toBeCloseTo(start.len, 9)
@@ -142,15 +143,15 @@ describe('틱 사이 보간', () => {
 
   it('먹지 않는 틱은 몸 길이가 틱 내내 같다(머리가 나간 만큼 꼬리가 들어온다), 먹는 틱은 1칸 늘어난다', () => {
     const s = newSnakeGame(() => 0.99) // 사과가 오른쪽 아래 끝 — 첫 틱엔 안 먹는다
-    const g = glideStart(leadFor(s.snake, nextStep(s)))
-    const lens = [0, 0.25, 0.5, 0.75, 1].map((p) => sampleSpine(spinePoints(s.snake, glideAt(g, p))).len)
+    const g = leadFor(s.snake, nextStep(s))
+    const lens = [0, 0.25, 0.5, 0.75, 1].map((p) => sampleSpine(spinePoints(s.snake, scaleLead(g, p))).len)
     for (const l of lens) expect(l).toBeCloseTo(lens[0], 1)
     // 바로 앞이 사과
     const eat: SnakeState = { ...s, food: { x: s.snake[0].x + 1, y: s.snake[0].y } }
     const st = nextStep(eat)
     expect(st.grows).toBe(true)
-    const ge = glideStart(leadFor(eat.snake, st))
-    expect(sampleSpine(spinePoints(eat.snake, glideAt(ge, 1))).len - sampleSpine(spinePoints(eat.snake, glideAt(ge, 0))).len).toBeCloseTo(1, 6)
+    const ge = leadFor(eat.snake, st)
+    expect(sampleSpine(spinePoints(eat.snake, scaleLead(ge, 1))).len - sampleSpine(spinePoints(eat.snake, scaleLead(ge, 0))).len).toBeCloseTo(1, 6)
   })
 
   it('다음 칸이 벽·몸이면 머리는 FATAL_NUDGE만 내밀고 꼬리는 그대로', () => {
@@ -167,24 +168,49 @@ describe('틱 사이 보간', () => {
     expect(crashPoint(over)).toEqual({ x: 20, y: 5.5 })
   })
 
-  it('틱 중간 방향 바꾸기: 그 순간 그려진 자리에서 이어서(순간이동 0) 새 칸 쪽으로, 진행도 1엔 정확히 새 칸', () => {
+  it('뒤따라 그리기(2차): 직전 몸 → 지금 엔진 상태 한 칸, 진행도 1의 모습 = 지금 엔진 몸 그대로(칸 중심), 머리는 엔진 칸을 넘지 않는다', () => {
+    let checked = 0
+    for (let seed = 31; seed <= 70; seed++) {
+      const run = playRun(seed)
+      for (let i = 2; i < run.length; i += 2) {
+        const before = run[i - 1] // 입력까지 받은 틱 전 상태
+        const cur = run[i]
+        if (cur.over) {
+          expect(transitOf(before.snake, cur)).toBeNull() // 끝난 판은 이동 없음(부딪힌 칸에서 코만 댄다)
+          continue
+        }
+        const tr = transitOf(before.snake, cur)
+        expect(tr).not.toBeNull()
+        expect(tr!.step).toEqual({ dir: cur.dir, fatal: false, grows: cur.snake.length > before.snake.length })
+        const at = (p: number) => spinePoints(tr!.from, scaleLead(leadFor(tr!.from, tr!.step), p))
+        near(at(1), cur.snake.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5 })))
+        // 머리는 직전 칸 중심 → 엔진 칸 중심 선분 위만
+        const a = { x: before.snake[0].x + 0.5, y: before.snake[0].y + 0.5 }
+        for (const p of [0, 0.3, 0.7, 1]) {
+          const h = at(p)[0]
+          expect(h.x).toBeCloseTo(a.x + DIR_VEC[cur.dir].x * p, 9)
+          expect(h.y).toBeCloseTo(a.y + DIR_VEC[cur.dir].y * p, 9)
+        }
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(500)
+    // 새 판(직전 몸 없음)·한 번에 두 칸은 이동 없음
     const s = newSnakeGame(() => 0.99)
-    const a = leadFor(s.snake, nextStep(s)) // 오른쪽
-    const turned = changeDir(s, 'up')
-    const b = leadFor(turned.snake, nextStep(turned)) // 위
-    expect(b.head).toEqual({ x: 0, y: -1 })
-    let g = glideStart(a)
-    const before = glideAt(g, 0.6)
-    g = glideRetarget(g, b, 0.6)
-    const after = glideAt(g, 0.6)
-    expect(after.head.x).toBeCloseTo(before.head.x, 12)
-    expect(after.head.y).toBeCloseTo(before.head.y, 12)
-    expect(glideAt(g, 1)).toEqual(b)
-    // 반응은 다음 프레임부터: 16ms 뒤 이미 위로 움직이고 있다
-    const p16 = 0.6 + 16 / 130
-    expect(glideAt(g, p16).head.y).toBeLessThan(after.head.y)
-    // 같은 목표로 다시 불러도 그대로
-    expect(glideRetarget(g, b, 0.8)).toBe(g)
+    expect(transitOf(null, s)).toBeNull()
+    const two = tick(tick(s, () => 0.99), () => 0.99)
+    expect(transitOf(s.snake, two)).toBeNull()
+  })
+
+  it('고개 돌리기: 도는 쪽(시계 +1·반시계 −1·같거나 반대 0)과 가장 짧은 각', () => {
+    expect(turnSign('up', 'right')).toBe(1)
+    expect(turnSign('up', 'left')).toBe(-1)
+    expect(turnSign('left', 'down')).toBe(-1)
+    expect(turnSign('right', 'down')).toBe(1)
+    expect(turnSign('up', 'up')).toBe(0)
+    expect(turnSign('up', 'down')).toBe(0)
+    expect(angleDiff(-90, 180)).toBe(-90)
+    expect(angleDiff(170, -170)).toBe(20)
   })
 
   it('진행도: 틱 시작 0 → 130ms 1, 늦게 오는 틱은 1에서 기다린다', () => {
