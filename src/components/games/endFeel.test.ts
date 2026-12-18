@@ -155,8 +155,8 @@ describe('Lagline deathMark', () => {
     expect(deathMark('dead', 'wall', null, 3)).toBeNull()
   })
   it('부딪힌 칸·무엇·몇 박 전 명령', () => {
-    expect(deathMark('dead', 'wall', { to: 4, cmd: 'right' }, 3)).toEqual({ lane: 4, label: 'Wall!', cause: 'right · queued 3 beats ago' })
-    expect(deathMark('dead', 'hurdle', { to: 0, cmd: 'stay' }, 4)).toMatchObject({ lane: 0, label: 'Hurdle!' })
+    expect(deathMark('dead', 'wall', { to: 4, cmd: 'right' }, 3)).toEqual({ lane: 4, label: 'Bonk! Stone wall', cause: 'right · queued 3 beats ago' })
+    expect(deathMark('dead', 'hurdle', { to: 0, cmd: 'stay' }, 4)).toMatchObject({ lane: 0, label: 'Tripped on a log!', cause: 'stay · queued 4 beats ago' })
   })
   it('실제 죽은 판에서 칸은 0..LANES-1', () => {
     for (const seed of [1, 7, 4242]) {

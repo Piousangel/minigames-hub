@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import { GAME_INTROS } from '@/lib/games/gameIntros'
-import { ARTICLES, GUIDES, guideForGame } from './index'
+import { ARTICLES, GUIDES, allContent, guideForGame, publishedOn } from './index'
 import type { Article, GameGuide } from './types'
 
 describe('content registry', () => {
@@ -112,5 +112,29 @@ describe('#494 새 공략 6편', () => {
   // 래칫(D-1208-02 R3 /guides ≥30 충족): 하한을 30으로 올린다. 줄이면 실패.
   it('공략·기사 합계 ≥30(24 → +6, R3)', () => {
     expect(GUIDES.length + ARTICLES.length).toBeGreaterThanOrEqual(30)
+  })
+})
+
+describe('발행일 고정(카드 809)', () => {
+  // datePublished = 처음 낸 날. 고친 날은 빌드 때 git 이력(sitemap lastmod)이 내므로 이 값은 올리지 않는다.
+  // 12-18 라이브 JSON-LD datePublished 31쪽 그대로. 새로 내는 공략·기사는 여기 넣지 않아도 된다.
+  const at = (date: string, ...slugs: string[]) => slugs.map((s) => [s, date] as const)
+  const LIVE_1218 = Object.fromEntries([
+    ...at('2026-10-09', 'minesweeper', 'morse-relay', 'reactor', 'sudoku', '2048', 'beatline', 'flow', 'mahjong', 'quarry', 'bisect', 'clusters', 'overfold', 'prismbox', 'tetris', 'designing-morse-relay', 'designing-polytap', 'designing-pinwheel', 'connect-four-first-player-vs-our-ai', 'word-guess-best-opening-words', 'yahtzee-300000-games-three-strategies'),
+    ...at('2026-11-13', 'battleship'),
+    ...at('2026-12-03', 'sprout-sums'),
+    ...at('2026-12-07', 'unblock'),
+    ...at('2026-12-08', 'snake', 'plop-landing', 'overload'),
+    ...at('2026-12-09', 'ricochet'),
+    ...at('2026-12-12', 'sunflower-drop'),
+    ...at('2026-12-13', 'slime-slide'),
+    ...at('2026-12-14', 'fence-garden'),
+    ...at('2026-12-16', 'reversi'),
+  ])
+
+  it('이미 낸 31쪽의 발행일이 12-18 라이브 값과 같다', () => {
+    const now = Object.fromEntries(allContent().filter((c) => c.entry.slug in LIVE_1218).map((c) => [c.entry.slug, publishedOn(c)]))
+    expect(Object.keys(LIVE_1218)).toHaveLength(31)
+    expect(now).toEqual(LIVE_1218)
   })
 })

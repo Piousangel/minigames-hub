@@ -5,10 +5,11 @@
 // h1 정확히 1개·JSON-LD 파싱·og:image(파일 존재)·og:site_name·twitter:card 큰 카드. 홈은 WebSite 마크업(name = 브랜드) 1개.
 // 수정 전 main(63fa1be) 빌드에 돌리면 36건 실패했다(가이드 22편 og:image 없음, 홈 브랜드만 title 등).
 // 12-02: sitemap 오답 검사 추가(checks/sitemap.mjs) — lastmod 없음·미래 0, loc = canonical, sitemap URL 집합 = 색인 대상 집합.
+// 12-18 카드 809: 공략·기사 쪽 화면 날짜·JSON-LD dateModified = 그 쪽 sitemap lastmod(날짜 부분).
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { titleLengthWarnings } from './checks/seo-title.mjs'
-import { checkSitemap } from './checks/sitemap.mjs'
+import { checkSitemap, contentDateErrors } from './checks/sitemap.mjs'
 
 const OUT = 'out'
 const BRAND = 'Quick MiniGames'
@@ -38,6 +39,8 @@ const titleList = []
 let indexable = 0
 /** 색인 대상 URL → canonical (sitemap 대조용) */
 const indexableUrls = new Map()
+/** 공략·기사 쪽 URL → 화면 날짜·JSON-LD datePublished·dateModified (sitemap lastmod 대조용, 카드 809) */
+const contentDates = new Map()
 
 for (const file of htmlFiles(OUT)) {
   const html = readFileSync(file, 'utf8')
@@ -93,6 +96,16 @@ for (const file of htmlFiles(OUT)) {
       err(`JSON-LD 파싱 실패: ${e.message}`)
     }
   }
+  if (/^\/guides\/[^/]+\.html$/.test(rel)) {
+    const shown = [...html.replace(/<!-- -->/g, '').matchAll(/(Published|Updated) <time[^>]*>([^<]*)<\/time>/g)]
+    const article = types.find((n) => n['@type'] === 'Article')
+    contentDates.set(expected[0], {
+      shown: (shown.find((m) => m[1] === 'Updated') ?? shown[0])?.[2],
+      shownPublished: shown.find((m) => m[1] === 'Published')?.[2],
+      published: article?.datePublished,
+      modified: article?.dateModified,
+    })
+  }
   if (rel === '/index.html') {
     const sites = types.filter((n) => n['@type'] === 'WebSite')
     if (sites.length !== 1) err(`홈 WebSite 마크업 ${sites.length}개(1개여야)`)
@@ -105,6 +118,8 @@ for (const [d, pages] of descs) if (pages.length > 1) errors.push(`description �
 
 const sitemap = checkSitemap({ outDir: OUT, origin: ORIGIN, indexable: indexableUrls })
 for (const e of sitemap.errors) errors.push(`sitemap: ${e}`)
+if (contentDates.size === 0) errors.push('공략·기사 쪽(/guides/<slug>) 0개 — 날짜 대조를 못 했다')
+for (const e of contentDateErrors(contentDates, sitemap.lastmods)) errors.push(`날짜: ${e}`)
 
 if (indexable < 100) errors.push(`색인 대상 HTML ${indexable}개뿐(빌드 확인)`)
 
