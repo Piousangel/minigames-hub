@@ -17,6 +17,7 @@ import {
   difficultyOfSeed,
   dirFromVector,
   isOver,
+  SHIP_R,
   predictPath,
   rotateDir,
   seedWithDifficulty,
@@ -46,7 +47,43 @@ import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
 import { armGuard, resultDelay, useEndReveal } from './endReveal'
 import { ChallengeShareRow, ResultStrip } from './ResultStrip'
-import { RESULT_DELAY_MS, endMark } from './recoilFeel'
+import {
+  AIM_TICK_PITCH,
+  BOUNCE_PITCH,
+  BUZZ,
+  FEEL_MS,
+  PULL,
+  RESULT_DELAY_MS,
+  bounceAxis,
+  buzz,
+  clientToArena,
+  contactPoint,
+  contactSquish,
+  dirDeg,
+  endMark,
+  floatText,
+  lookVector,
+  spray,
+  starPitch,
+  type FeelEvent,
+} from './recoilFeel'
+import {
+  ArenaBackdrop,
+  FxView,
+  JELLY_R,
+  JellyArt,
+  LOSE_INK,
+  MOTION_INK,
+  Nozzle,
+  PATH_INK,
+  RC_BOARD_SHADOW,
+  RC_KEYFRAMES,
+  StarArt,
+  WIN_INK,
+  WallLayer,
+  type Fx,
+  type JellyMood,
+} from './recoilArt'
 
 type Mode = 'daily' | 'practice'
 type SoundName = Parameters<ReturnType<typeof useGameSound>['play']>[0]
@@ -107,7 +144,7 @@ function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
 }
 
-const SOUND_PRIORITY: Array<[RecoilEvent, SoundName]> = [
+const SOUND_PRIORITY: Array<[RecoilEvent & FeelEvent, SoundName]> = [
   ['win', 'win'],
   ['lose', 'lose'],
   ['bank', 'match'],
@@ -117,32 +154,27 @@ const SOUND_PRIORITY: Array<[RecoilEvent, SoundName]> = [
   ['dry', 'error'],
 ]
 
-/** 5-point star polygon, outer radius 7, inner 3, tip up. Static geometry (render-safe). */
-const STAR_POINTS = Array.from({ length: 10 }, (_, i) => {
-  const r = i % 2 === 0 ? 7 : 3
-  const a = -Math.PI / 2 + (i * Math.PI) / 5
-  return `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`
-}).join(' ')
-
 const u = (v: number) => v / FP
 
-interface Badge {
+/** 먹은 자리 '+100'(은행이면 'BANK +150') */
+interface FloatTag {
   seq: number
   x: number
   y: number
   text: string
+  bank: boolean
+  /** 아래로 띄운다(승리 이름표가 위에 붙을 때) */
+  down: boolean
 }
-interface Tracer {
+/** 몸 스쿼시 한 번(seq가 바뀌면 처음부터) — axis = 누르는 축(도) */
+interface Pulse {
   seq: number
-  x: number
-  y: number
-  dir: Dir
+  kind: 'fire' | 'bounce'
+  axis: number
 }
-interface Burst {
-  seq: number
-  x: number
-  y: number
-}
+const FX_MAX = 10
+/** 결과 상자를 판 위쪽 몇 px부터(공용 GameOverlay peek — Solitaire 3차와 같은 값) */
+const RESULT_PEEK = '8px'
 
 export function GameRecoil({ storageKey }: { storageKey: string }) {
   const [state, setState] = useState<RecoilState | null>(null)
@@ -150,9 +182,11 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const [difficulty, setDifficulty] = useState<Difficulty>('normal')
   const [best, setBest] = useState(0)
   const [streak, setStreak] = useState(0)
-  const [badges, setBadges] = useState<Badge[]>([])
-  const [tracers, setTracers] = useState<Tracer[]>([])
-  const [bursts, setBursts] = useState<Burst[]>([])
+  const [floats, setFloats] = useState<FloatTag[]>([])
+  const [fx, setFx] = useState<Fx[]>([])
+  const [pulse, setPulse] = useState<Pulse | null>(null)
+  // 누르고 끄는 중(당김) — 몸이 조준 축으로 눌리고 분사구가 당겨진다
+  const [pulling, setPulling] = useState(false)
   const [kickSeq, setKickSeq] = useState(0)
   const [announce, setAnnounce] = useState('')
   // 1:1 도전(?vs=...) — 있으면 모든 판(Retry/New Game 포함)을 도전자의 시드로 시작한다.
@@ -171,6 +205,11 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
 
   const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
+  // 진동도 소리와 같이 음소거를 따른다(react()는 프레임 루프 안이라 ref로 읽는다)
+  const mutedRef = useRef(muted)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
 
   const stateRef = useRef<RecoilState | null>(null)
   const modeRef = useRef<Mode>('daily')
@@ -203,9 +242,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     trailRef.current = []
     inputQueueRef.current = []
     pressedRef.current = false
-    setBadges([])
-    setTracers([])
-    setBursts([])
+    setFloats([])
+    setFx([])
+    setPulse(null)
+    setPulling(false)
     setAnnounce('')
   }, [])
 
@@ -285,36 +325,47 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     [commit, resetCosmetics, setDay],
   )
 
-  const addBadge = useCallback(
-    (x: number, y: number, text: string) => {
+  /** 먹은 자리 '+100'. 움직임 줄이기면 떠오르지 않고 제자리에 보였다가 FEEL_MS.float 뒤 사라진다(애니메이션 끝 이벤트가 없어서 타이머로). */
+  const addFloat = useCallback(
+    (x: number, y: number, bank: boolean, down = false) => {
       const seq = ++seqRef.current
-      setBadges((b) => [...b, { seq, x, y, text }])
+      setFloats((b) => [...b, { seq, x, y, bank, down, text: floatText(STAR_PTS, BANK_PTS, bank) }])
       if (reducedRef.current) {
         const t = setTimeout(() => {
           timersRef.current.delete(t)
-          setBadges((b) => b.filter((x) => x.seq !== seq))
-        }, 800)
+          setFloats((b) => b.filter((x) => x.seq !== seq))
+        }, FEEL_MS.float)
         timersRef.current.add(t)
       }
     },
     [reducedRef],
   )
 
+  const addFx = useCallback((items: Fx[]) => {
+    if (items.length) setFx((cur) => [...cur, ...items].slice(-FX_MAX))
+  }, [])
+
   /** Cosmetic + audio reaction to a batch of engine events (one call per frame). */
   const react = useCallback(
     (prev: RecoilState, next: RecoilState, evs: Set<RecoilEvent>) => {
+      // 카드 796 2차: 사건 하나에 소리 하나(예전 우선순위 그대로) — 별은 이번 판 몇 번째인지로 음이 오르고, 튕김은 낮고 둥글게.
       for (const [ev, sound] of SOUND_PRIORITY) {
         if (evs.has(ev)) {
-          play(sound)
+          const pitch = ev === 'star' || ev === 'bank' ? starPitch(next.collected - 1) : ev === 'bounce' ? BOUNCE_PITCH : undefined
+          play(sound, pitch === undefined ? undefined : { pitch })
+          if (!mutedRef.current) buzz(BUZZ[ev])
           break
         }
       }
       const rm = reducedRef.current
+      const fresh = evs.has('star') ? next.stars.filter((st, i) => st.taken && !prev.stars[i].taken) : []
       if (evs.has('fire') && next.lastShot) {
         if (!rm) {
-          const seq = ++seqRef.current
           const shot = next.lastShot
-          setTracers((t) => [...t.slice(-5), { seq, x: prev.x, y: prev.y, dir: shot.dir }])
+          const deg = dirDeg(shot.dir)
+          const seq = ++seqRef.current
+          addFx([{ seq, kind: 'puff', x: u(prev.x), y: u(prev.y), angle: deg, dx: 0, dy: 0, parts: spray(seq, 7, 0, 80, 26, 2.2) }])
+          setPulse({ seq, kind: 'fire', axis: deg })
           setKickSeq((k) => k + 1)
           const el = shakeRef.current
           if (el) {
@@ -324,25 +375,36 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           }
         }
         if (next.ammo === 0 && prev.ammo > 0) setAnnounce('Out of ammo')
+      } else if (evs.has('bounce') && !rm) {
+        const axis = bounceAxis(prev, next, ARENA_W * FP, ARENA_H * FP)
+        const at = contactPoint(axis, u(next.x), u(next.y), prev, SHIP_R) // 벽 면(판정 반지름) — 먼지가 벽돌 안에서 일지 않게
+        const seq = ++seqRef.current
+        // 먼지는 벽을 따라(축에 수직으로) 양쪽으로 퍼진다
+        const side = axis === 0 ? Math.sign(prev.vx || 1) : Math.sign(prev.vy || 1)
+        addFx([{ seq, kind: 'dust', x: at.x, y: at.y, angle: axis, dx: 0, dy: 0, parts: spray(seq, 5, side > 0 ? 180 : 0, 150, 9, 1.1) }])
+        setPulse({ seq, kind: 'bounce', axis })
       }
-      if (evs.has('star')) {
-        const fresh = next.stars.filter((st, i) => st.taken && !prev.stars[i].taken)
+      if (fresh.length) {
         if (!rm) {
-          setBursts((b) => [...b, ...fresh.map((st) => ({ seq: ++seqRef.current, x: st.x, y: st.y }))])
+          addFx(
+            fresh.map((st) => {
+              const seq = ++seqRef.current
+              return { seq, kind: 'pop' as const, x: u(st.x), y: u(st.y), angle: 0, dx: u(next.x - st.x), dy: u(next.y - st.y), parts: spray(seq, 8, -90, 360, 18, 1.6) }
+            }),
+          )
         }
-        if (next.bankShots > prev.bankShots) {
-          // bank badges for stars taken this frame — the engine flags bank per star; mark the last ones
-          const banked = next.bankShots - prev.bankShots
-          fresh.slice(-banked).forEach((st) => addBadge(st.x, st.y, `BANK +${BANK_PTS}`))
-          setAnnounce('Bank shot')
-        } else {
-          setAnnounce(`Star ${next.collected} of ${next.stars.length}`)
-        }
+        // the engine flags bank per star; mark the last ones taken this frame
+        const banked = next.bankShots - prev.bankShots
+        // 마지막 별(승리)이면 끝 이름표(★ 5/5)가 배 위(또는 아래)에 붙는다 — '+100'은 그 반대쪽으로 띄워 겹치지 않게
+        const end = endMark(next.phase, next.endReason, u(next.x), u(next.y), next.collected, next.stars.length)
+        const flip = end ? !end.below : false
+        fresh.forEach((st, i) => addFloat(st.x, st.y, i >= fresh.length - banked, flip))
+        setAnnounce(banked > 0 ? 'Bank shot' : `Star ${next.collected} of ${next.stars.length}`)
       }
       if (evs.has('win')) setAnnounce('All stars collected')
       if (evs.has('lose')) setAnnounce(next.endReason === 'stalled' ? 'Lost: stalled' : 'Lost: drifted')
     },
-    [play, reducedRef, addBadge],
+    [play, reducedRef, addFloat, addFx],
   )
 
   // Real-time loop: fixed 60Hz ticks, runs only while flying. Frame time only decides *how many*
@@ -417,14 +479,17 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     if (challengeRef.current) sendHit(slug, 'challenge-done')
   }, [phase, storageKey])
 
+  /** tick = 끄는 중·키보드로 조준이 한 칸 바뀔 때 작은 '똑'(카드 796 2차 — 당김 손맛). 마우스를 올려만 둔 조준은 소리 없음. */
   const aimTo = useCallback(
-    (d: Dir) => {
+    (d: Dir, tick = false) => {
       const s = stateRef.current
       if (!s) return
       const next = setAim(s, d)
-      if (next !== s) commit(next)
+      if (next === s) return
+      commit(next)
+      if (tick) play('tick', { pitch: AIM_TICK_PITCH })
     },
-    [commit],
+    [commit, play],
   )
 
   const fire = useCallback(() => {
@@ -467,25 +532,25 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         case 'a':
         case 'A':
           if (e.key === 'ArrowLeft') e.preventDefault()
-          aimTo(rotateDir(s.aim, e.shiftKey ? -4 : -1))
+          aimTo(rotateDir(s.aim, e.shiftKey ? -4 : -1), true)
           break
         case 'ArrowRight':
         case 'd':
         case 'D':
           if (e.key === 'ArrowRight') e.preventDefault()
-          aimTo(rotateDir(s.aim, e.shiftKey ? 4 : 1))
+          aimTo(rotateDir(s.aim, e.shiftKey ? 4 : 1), true)
           break
         case 'ArrowUp':
         case 'w':
         case 'W':
           if (e.key === 'ArrowUp') e.preventDefault()
-          aimTo(12)
+          aimTo(12, true)
           break
         case 'ArrowDown':
         case 's':
         case 'S':
           if (e.key === 'ArrowDown') e.preventDefault()
-          aimTo(4)
+          aimTo(4, true)
           break
         case ' ':
         case 'Enter':
@@ -506,12 +571,11 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       const s = stateRef.current
       const svg = svgRef.current
       if (!s || !svg) return
-      const rect = svg.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) return
-      const px = ((e.clientX - rect.left) * ARENA_W) / rect.width
-      const py = ((e.clientY - rect.top) * ARENA_H) / rect.height
-      const d = dirFromVector(Math.round(px * FP) - s.x, Math.round(py * FP) - s.y)
-      if (d !== null) aimTo(d)
+      // 판 SVG의 화면 사각형 비율로만 바꾼다 — 화면 배율·판 크기가 달라도 같은 상대 위치면 같은 조준(recoilFeel.clientToArena)
+      const p = clientToArena(e.clientX, e.clientY, svg.getBoundingClientRect(), ARENA_W, ARENA_H)
+      if (!p) return
+      const d = dirFromVector(Math.round(p.x * FP) - s.x, Math.round(p.y * FP) - s.y)
+      if (d !== null) aimTo(d, pressedRef.current)
     },
     [aimTo],
   )
@@ -529,6 +593,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         // ignore
       }
       pressedRef.current = true
+      setPulling(true)
       pointerAim(e)
     },
     [pointerAim, warm],
@@ -542,10 +607,12 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const onPointerUp = useCallback(() => {
     if (!pressedRef.current) return
     pressedRef.current = false
+    setPulling(false)
     fire()
   }, [fire])
   const onPointerCancel = useCallback(() => {
     pressedRef.current = false
+    setPulling(false)
   }, [])
 
   const switchMode = useCallback(
@@ -622,11 +689,16 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const tBonus = won ? timeBonus(s.ticks) : 0
   const shipX = u(s.x)
   const shipY = u(s.y)
-  const aimDeg = s.aim * 22.5
+  const aimDeg = dirDeg(s.aim)
   const preview = !over && s.ammo > 0 ? predictPath(s, s.aim, PREVIEW_TICKS) : []
   const previewPts = [`${shipX},${shipY}`, ...preview.map((p) => `${u(p.x)},${u(p.y)}`)].join(' ')
   const trailPts = trailRef.current.map((p) => `${u(p.x)},${u(p.y)}`).join(' ')
-  const [adx, ady] = DIRS[s.aim]
+  // 젤리 눈: 움직이면 갈 쪽, 멈춰 있으면 쏘면 갈 쪽(조준 반대)
+  const look = lookVector(s.vx, s.vy, DIRS[s.aim])
+  const mood: JellyMood = won ? 'win' : lost ? 'lose' : 'idle'
+  const pull = pulling && !over && !reduced
+  // 벽·틀에 닿아 있으면 닿은 쪽으로 눌린 몸(그림 반지름 > 판정 반지름이라 그냥 그리면 벽에 박혀 보인다)
+  const squish = contactSquish(shipX, shipY, s.walls, ARENA_W, ARENA_H, JELLY_R, FP)
 
   const outcome = challenge && over ? compareChallenge(s.score, challenge.score) : null
   const challengeTitle = !outcome
@@ -750,7 +822,8 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   return (
     <GameShell
       stats={[
-        { label: 'Score', value: s.score, testId: 'score', float: true },
+        // 카드 796 2차: '+100'은 먹은 별 자리에서 뜬다(판 안) — 점수 칸의 공용 float은 이 게임만 끈다(칸 위로 잘리던 것)
+        { label: 'Score', value: s.score, testId: 'score' },
         { label: 'Ammo', value: s.ammo, testId: 'ammo' },
         { label: 'Stars', value: `${s.collected}/${total}` },
         { label: 'Best', value: best, testId: 'best' },
@@ -773,14 +846,14 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           <span>
             ⚔️ <span className="font-bold">{challenge.name}</span> scored{' '}
             <span className="font-bold text-accent">{challenge.score}</span> on this exact run. Beat it!
-            <span className="block text-xs text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
+            <span className="block text-[13px] text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
           </span>
           {/* 비행 중엔 숨긴다 — 보드 바로 위라 모바일 오탭 한 번에 판이 날아간다. */}
           {(s.phase === 'ready' || over) && (
             <button
               type="button"
               onClick={leaveChallenge}
-              className="text-xs text-fg-muted underline hover:text-fg"
+              className="text-sm text-fg-muted underline hover:text-fg"
               data-testid="challenge-leave"
             >
               Play solo
@@ -795,11 +868,11 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         aria-label="Recoil arena"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="relative select-none rounded-xl bg-surface p-3 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className={`relative select-none rounded-xl bg-surface p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-3 ${RC_BOARD_SHADOW}`}
         style={reduced ? undefined : { animation: 'rc-board-in .3s ease-out both' }}
       >
-        {/* Magazine */}
-        <div className="mb-2 flex items-center gap-3">
+        {/* 탄창 = 꽃가루 알(해바라기 알 + ink 테두리, 쓴 알은 빈 고리) */}
+        <div className="mb-2 flex items-center gap-3 px-1">
           <div
             data-testid="recoil-ammo"
             aria-label={`Ammo ${s.ammo} of ${cfg.ammo}`}
@@ -813,32 +886,32 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                 <span
                   key={i}
                   aria-hidden="true"
-                  className="block rounded-sm"
+                  data-live={live || undefined}
+                  className="block rounded-full"
                   style={{
-                    width: 6,
-                    height: 10,
-                    background: live ? 'var(--neon-magenta)' : 'transparent',
-                    border: '1px solid var(--neon-magenta)',
-                    opacity: live ? 1 : 0.35,
-                    boxShadow: live ? '0 0 4px var(--neon-magenta)' : undefined,
+                    width: 9,
+                    height: 9,
+                    background: live ? 'var(--garden-sunflower)' : 'transparent',
+                    border: `1.5px solid ${live ? 'var(--garden-ink)' : 'color-mix(in srgb, var(--garden-ink) 32%, transparent)'}`,
+                    boxShadow: live ? 'inset 0 -1.5px 0 color-mix(in srgb, var(--garden-ink-deep) 22%, transparent)' : undefined,
                     animation: last ? 'rc-pip .6s ease-in-out infinite alternate' : undefined,
                   }}
                 />
               )
             })}
           </div>
-          <span className="ml-auto text-xs font-semibold tabular-nums text-fg-muted">
+          <span className="ml-auto whitespace-nowrap text-sm font-semibold tabular-nums text-fg-muted">
             {s.shotsFired} / par {cfg.parShots}
           </span>
         </div>
 
         {/* Drift bar */}
         {s.ammo === 0 && s.phase === 'flying' && (
-          <div className="mb-2 h-1 w-full overflow-hidden rounded-full bg-border/40" aria-hidden="true">
+          <div className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-border/40" aria-hidden="true">
             <div
               className="h-full w-full rounded-full"
               style={{
-                background: 'var(--neon-red)',
+                background: 'var(--garden-coral-text)',
                 transformOrigin: 'left',
                 transform: `scaleX(${Math.max(0, 1 - s.driftTicks / DRIFT_LIMIT)})`,
               }}
@@ -857,48 +930,9 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             onPointerCancel={onPointerCancel}
             aria-hidden="true"
           >
-            <defs>
-              <filter id="rc-glow" x="-10%" y="-10%" width="120%" height="120%">
-                <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor="#22d3ee" floodOpacity="0.7" />
-              </filter>
-            </defs>
             <g ref={shakeRef}>
-              {/* grid */}
-              <g stroke="currentColor" strokeOpacity={0.08} strokeWidth={0.5}>
-                {Array.from({ length: ARENA_W / 16 - 1 }, (_, i) => (
-                  <line key={`v${i}`} x1={(i + 1) * 16} y1={0} x2={(i + 1) * 16} y2={ARENA_H} />
-                ))}
-                {Array.from({ length: ARENA_H / 16 - 1 }, (_, i) => (
-                  <line key={`h${i}`} x1={0} y1={(i + 1) * 16} x2={ARENA_W} y2={(i + 1) * 16} />
-                ))}
-              </g>
-              <rect
-                x={0.75}
-                y={0.75}
-                width={ARENA_W - 1.5}
-                height={ARENA_H - 1.5}
-                rx={3}
-                fill="none"
-                stroke="var(--neon-cyan)"
-                strokeWidth={1.5}
-                filter="url(#rc-glow)"
-              />
-
-              {s.walls.map((w, i) => (
-                <rect
-                  key={i}
-                  data-testid="recoil-wall"
-                  x={u(w.x)}
-                  y={u(w.y)}
-                  width={u(w.w)}
-                  height={u(w.h)}
-                  rx={1.5}
-                  fill="var(--neon-purple)"
-                  fillOpacity={0.25}
-                  stroke="var(--neon-purple)"
-                  strokeWidth={1}
-                />
-              ))}
+              {/* 카드 796 2차: 낮 하늘 상자(점 격자·구름) + 테라코타 벽돌 — recoilArt */}
+              <ArenaBackdrop />
 
               {s.stars.map((st) => (
                 <g
@@ -912,28 +946,12 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                       style={
                         reduced
                           ? undefined
-                          : {
-                              transformBox: 'fill-box',
-                              transformOrigin: 'center',
-                              animation: `rc-twinkle 1.6s ease-in-out ${(st.id * 0.37) % 1.6}s infinite alternate`,
-                            }
+                          : { animation: `rc-bob 1.6s ease-in-out ${((st.id * 0.37) % 1.6).toFixed(2)}s infinite alternate` }
                       }
                     >
-                      <polygon points={STAR_POINTS} fill="var(--neon-amber)" stroke="var(--neon-amber)" strokeWidth={0.5} />
+                      <StarArt />
                     </g>
                   )}
-                </g>
-              ))}
-
-              {bursts.map((b) => (
-                <g key={b.seq} transform={`translate(${u(b.x)} ${u(b.y)})`} pointerEvents="none">
-                  <g
-                    style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'rc-burst .4s ease-out both' }}
-                    onAnimationEnd={() => setBursts((cur) => cur.filter((x) => x.seq !== b.seq))}
-                  >
-                    <polygon points={STAR_POINTS} fill="var(--neon-amber)" />
-                    <circle r={9} fill="none" stroke="var(--neon-lime)" strokeWidth={1.2} />
-                  </g>
                 </g>
               ))}
 
@@ -941,35 +959,24 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                 <polyline
                   points={trailPts}
                   fill="none"
-                  stroke="var(--neon-cyan)"
-                  strokeOpacity={0.3}
-                  strokeWidth={2}
+                  stroke="var(--garden-apricot)"
+                  strokeOpacity={0.75}
+                  strokeWidth={2.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}
 
+              {/* 예고 길: ink-soft 점(하늘 위 5.12:1 이상). 끄는 중이면 조금 굵게 */}
               {preview.length > 0 && (
                 <polyline
+                  data-testid="recoil-preview"
                   points={previewPts}
                   fill="none"
-                  stroke="var(--neon-cyan)"
-                  strokeOpacity={0.5}
-                  strokeWidth={1}
-                  strokeDasharray="1 3"
+                  stroke={PATH_INK}
+                  strokeWidth={pull ? 2 : 1.5}
+                  strokeDasharray="0.01 4"
                   strokeLinecap="round"
-                />
-              )}
-
-              {!over && (
-                <line
-                  x1={shipX}
-                  y1={shipY}
-                  x2={shipX + (adx * 14) / 256}
-                  y2={shipY + (ady * 14) / 256}
-                  stroke="var(--neon-magenta)"
-                  strokeWidth={1}
-                  strokeDasharray="2 2"
                 />
               )}
 
@@ -979,28 +986,11 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                   y1={shipY}
                   x2={shipX + (s.vx * 8) / 256}
                   y2={shipY + (s.vy * 8) / 256}
-                  stroke="var(--neon-lime)"
-                  strokeOpacity={0.7}
-                  strokeWidth={1.2}
+                  stroke={MOTION_INK}
+                  strokeWidth={1.3}
                   strokeLinecap="round"
                 />
               )}
-
-              {tracers.map((t) => (
-                <g key={t.seq} transform={`translate(${u(t.x)} ${u(t.y)}) rotate(${t.dir * 22.5})`} pointerEvents="none">
-                  <line
-                    x1={6}
-                    y1={0}
-                    x2={46}
-                    y2={0}
-                    stroke="var(--neon-magenta)"
-                    strokeWidth={1.5}
-                    strokeLinecap="round"
-                    style={{ animation: 'rc-tracer .25s ease-out both' }}
-                    onAnimationEnd={() => setTracers((cur) => cur.filter((x) => x.seq !== t.seq))}
-                  />
-                </g>
-              ))}
 
               {/* 카드 796 끝 장면: 이기면 배 자리(마지막 별)에서 고리 두 겹이 번지고, 지면 멈춘 배가 붉게 깜빡인다 */}
               {mark && (
@@ -1008,10 +998,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                   {(reduced ? [0] : [0, 1]).map((i) => (
                     <circle
                       key={i}
-                      r={reduced ? 12 : 9}
+                      r={reduced ? 13 : 10}
                       fill="none"
-                      stroke={mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)'}
-                      strokeWidth={1.6}
+                      stroke={mark.kind === 'win' ? WIN_INK : LOSE_INK}
+                      strokeWidth={1.8}
                       style={
                         reduced
                           ? undefined
@@ -1022,24 +1012,63 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                 </g>
               )}
 
+              {/* 주인공 살구 젤리 새싹(recoilArt). 분사구 = 조준, 눈 = 갈 쪽. 몸 스쿼시는 쏘기·튕김마다 처음부터(키 = seq). */}
               <g
                 data-testid="recoil-ship"
+                data-aim={s.aim}
+                data-mood={mood}
                 transform={`translate(${shipX} ${shipY})`}
                 style={mark && mark.kind !== 'win' && !reduced ? { animation: 'rc-end-blink .2s steps(2, jump-none) 3' } : undefined}
               >
-                <circle
-                  r={5}
-                  fill={mark && mark.kind !== 'win' ? 'rgba(248, 113, 113, .25)' : 'rgba(34, 211, 238, .15)'}
-                  stroke={mark && mark.kind !== 'win' ? 'var(--neon-red)' : 'var(--neon-cyan)'}
-                  strokeWidth={1.2}
-                />
-                <g transform={`rotate(${aimDeg})`}>
-                  <g key={kickSeq} style={reduced || kickSeq === 0 ? undefined : { animation: 'rc-kick .12s ease-out both' }}>
-                    <line x1={0} y1={0} x2={9} y2={0} stroke="var(--neon-cyan)" strokeWidth={2} strokeLinecap="round" />
+                {!over && (
+                  <g transform={`rotate(${aimDeg})`}>
+                    <g key={kickSeq} style={reduced || kickSeq === 0 ? undefined : { animation: 'rc-kick .14s ease-out both' }}>
+                      <g transform={pull ? `translate(${-PULL.nozzleBack} 0)` : undefined}>
+                        <Nozzle />
+                      </g>
+                    </g>
+                  </g>
+                )}
+                <g
+                  data-contact={squish ? Math.round(squish.deg) : undefined}
+                  transform={squish ? `rotate(${squish.deg.toFixed(1)}) scale(${squish.k.toFixed(3)} ${squish.spread.toFixed(3)}) rotate(${(-squish.deg).toFixed(1)})` : undefined}
+                >
+                <g data-testid="recoil-jelly" data-pulse={pulse?.kind} transform={pulse ? `rotate(${pulse.axis})` : undefined}>
+                  <g
+                    key={pulse?.seq ?? 0}
+                    style={
+                      reduced || !pulse
+                        ? undefined
+                        : { animation: `${pulse.kind === 'fire' ? 'rc-sq-fire' : 'rc-sq-bounce'} ${(pulse.kind === 'fire' ? FEEL_MS.fire : FEEL_MS.bounce) / 1000}s ease-out both` }
+                    }
+                  >
+                    <g transform={pulse ? `rotate(${-pulse.axis})` : undefined}>
+                      <g transform={pull ? `rotate(${aimDeg}) scale(${PULL.along} ${PULL.across}) rotate(${-aimDeg})` : undefined}>
+                        <g
+                          style={
+                            reduced
+                              ? undefined
+                              : won
+                                ? { animation: 'rc-jelly-win .7s ease-out .1s both' }
+                                : s.phase === 'ready' && !pull
+                                  ? { animation: 'rc-breathe 1.8s ease-in-out infinite alternate' }
+                                  : undefined
+                          }
+                        >
+                          <JellyArt look={look} mood={mood} />
+                        </g>
+                      </g>
+                    </g>
                   </g>
                 </g>
-                <circle r={1.5} fill="var(--neon-cyan)" />
+                </g>
               </g>
+
+              {/* 벽은 젤리 위 겹 — 닿아 있을 때 새싹·분사구 끝이 벽돌 위로 그려지지 않고 뒤로 가려진다. 먼지·꽃가루는 그 위 */}
+              <WallLayer walls={s.walls} />
+              {fx.map((f) => (
+                <FxView key={f.seq} f={f} onDone={() => setFx((cur) => cur.filter((x) => x.seq !== f.seq))} />
+              ))}
             </g>
           </svg>
           {/* 조작 구역: 위·아래 14%는 페이지 스크롤 띠(조준은 플레이어 기준 방향이라 가운데에서 충분). 같은 핸들러, 좌표는 svgRef rect로 계산. 취소(pointercancel)는 발사하지 않는다. */}
@@ -1053,18 +1082,26 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             onPointerCancel={onPointerCancel}
           />
 
-          {badges.map((b) => (
+          {/* 먹은 자리 '+100'(은행이면 'BANK +150') — 크림 알약 위 coral 글자(5.11:1), 14px */}
+          {floats.map((b) => (
             <span
               key={b.seq}
-              data-testid="recoil-bank"
+              data-testid={b.bank ? 'recoil-bank' : 'recoil-float'}
+              data-dir={b.down ? 'down' : 'up'}
               aria-hidden="true"
-              onAnimationEnd={() => setBadges((cur) => cur.filter((x) => x.seq !== b.seq))}
-              className="pointer-events-none absolute whitespace-nowrap rounded-full border border-accent/60 bg-accent/15 px-2 py-0.5 text-xs font-bold text-accent"
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setFloats((cur) => cur.filter((x) => x.seq !== b.seq))
+              }}
+              className="pointer-events-none absolute z-[4] whitespace-nowrap rounded-full border px-2 py-0.5 text-sm font-bold tabular-nums"
               style={{
-                left: `${(u(b.x) / ARENA_W) * 100}%`,
+                left: `${Math.min(90, Math.max(10, (u(b.x) / ARENA_W) * 100))}%`,
                 top: `${(u(b.y) / ARENA_H) * 100}%`,
-                transform: 'translate(-50%, -150%)',
-                animation: reduced ? undefined : 'rc-badge .9s ease-out both',
+                transform: b.down ? 'translate(-50%, 60%)' : 'translate(-50%, -150%)',
+                color: 'var(--garden-coral-text)',
+                background: 'var(--garden-cream)',
+                borderColor: 'var(--garden-ink)',
+                boxShadow: '0 2px 0 color-mix(in srgb, var(--garden-ink-deep) 30%, transparent)',
+                animation: reduced ? undefined : `${b.down ? 'rc-float-down' : 'rc-float'} ${FEEL_MS.float / 1000}s ease-out both`,
               }}
             >
               {b.text}
@@ -1075,13 +1112,15 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             <span
               data-testid="recoil-end-label"
               aria-hidden="true"
-              className="pointer-events-none absolute whitespace-nowrap rounded-full border bg-bg-2/90 px-2.5 py-0.5 text-sm font-bold"
+              className="pointer-events-none absolute z-[4] whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-sm font-bold"
               style={{
                 left: `${Math.min(88, Math.max(12, (mark.x / ARENA_W) * 100))}%`,
                 top: `${(mark.y / ARENA_H) * 100}%`,
                 transform: mark.below ? 'translate(-50%, 70%)' : 'translate(-50%, -170%)',
-                color: mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)',
-                borderColor: mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)',
+                color: mark.kind === 'win' ? WIN_INK : LOSE_INK,
+                background: 'var(--garden-cream)',
+                borderColor: mark.kind === 'win' ? WIN_INK : LOSE_INK,
+                boxShadow: '0 2px 0 color-mix(in srgb, var(--garden-ink-deep) 30%, transparent)',
                 animation: reduced ? undefined : 'rc-end-label .3s ease-out both',
               }}
             >
@@ -1097,7 +1136,17 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         {/* 카드 796: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 판을 두드리던 누름을 삼킨다.
             상자는 판 안에 든다(compact·제목·합계·버튼) — 판 크기·아래 Play next 자리가 결과 전후로 같다. */}
         <div data-recoil-result="" {...armGuard(reveal.armed)}>
-          <GameOverlay show={won && shown} variant="win" title={challengeTitle ?? 'All stars!'} testId="you-win" compact>
+          {/* 카드 796 2차: 종이 판 위라 정원 크림 상자(cozy). 밤 남색 덮개 대신 크림 35%(peek) — 하늘 상자 위쪽이 비쳐 끝 장면과 이어진다.
+              네온 상자는 종이 판에서 꽃색 글자(제목·넛지·Next)가 크림 위 1.5~2:1로 흐려졌다. */}
+          <GameOverlay
+            show={won && shown}
+            variant="win"
+            title={challengeTitle ?? 'All stars!'}
+            testId="you-win"
+            tone="cozy"
+            compact
+            peek={RESULT_PEEK}
+          >
             <p className="text-base tabular-nums">
               Total <span className="font-bold text-accent">{s.score}</span>
               <span className="text-fg-muted">
@@ -1147,7 +1196,9 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             variant={outcome?.kind === 'win' ? 'win' : 'lose'}
             title={challengeTitle ?? (s.endReason === 'stalled' ? 'Dead in space' : 'Drifted out')}
             testId="game-over"
+            tone="cozy"
             compact
+            peek={RESULT_PEEK}
           >
             <p className="text-sm">
               {s.collected}/{total} stars — {left} left ·{' '}
@@ -1160,29 +1211,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           </GameOverlay>
         </div>
 
-        <style>{`
-          @keyframes rc-board-in { from { opacity: 0; transform: scale(.98) } to { opacity: 1; transform: none } }
-          @keyframes rc-twinkle { from { opacity: .7; transform: scale(.88) } to { opacity: 1; transform: scale(1.08) } }
-          @keyframes rc-burst { from { opacity: 1; transform: scale(1) } to { opacity: 0; transform: scale(2.2) } }
-          @keyframes rc-tracer { from { opacity: 1; transform: translateX(0) } to { opacity: 0; transform: translateX(24px) } }
-          @keyframes rc-kick { from { transform: translateX(-2px) } to { transform: translateX(0) } }
-          @keyframes rc-badge {
-            0% { transform: translate(-50%, -110%) scale(.7); opacity: 0 }
-            25% { transform: translate(-50%, -150%) scale(1.1); opacity: 1 }
-            100% { transform: translate(-50%, -260%) scale(1); opacity: 0 }
-          }
-          @keyframes rc-pip { from { opacity: 1 } to { opacity: .35 } }
-          @keyframes rc-end-ring { from { opacity: 1; transform: scale(.6) } to { opacity: 0; transform: scale(3) } }
-          @keyframes rc-end-blink { from { opacity: 1 } to { opacity: .25 } }
-          @keyframes rc-end-label { from { opacity: 0; scale: .7 } to { opacity: 1; scale: 1 } }
-          @keyframes rc-shake {
-            0% { transform: translate(0, 0) }
-            25% { transform: translate(-1.5px, 1px) }
-            50% { transform: translate(1.5px, -1px) }
-            75% { transform: translate(-1px, -1.5px) }
-            100% { transform: translate(0, 0) }
-          }
-        `}</style>
+        <style>{RC_KEYFRAMES}</style>
       </div>
       {resultStrip}
     </GameShell>

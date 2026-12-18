@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { GameIcon } from '@/components/icons/GameIcon'
 import { RECENT_KEY } from '@/components/RecordPlay'
 
@@ -23,7 +23,7 @@ export function GameSwitcher({ currentSlug }: { currentSlug: string }) {
     }
   }, [currentSlug])
 
-  const bySlug = new Map(gamePages.map((g) => [g.slug, g]))
+  const bySlug = new Map(gameIndex.map((g) => [g.slug, g]))
   const games = slugs.map((s) => bySlug.get(s)).filter((g): g is NonNullable<typeof g> => Boolean(g))
   if (games.length === 0) return null
 

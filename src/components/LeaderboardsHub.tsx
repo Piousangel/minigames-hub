@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
 import { LEADERBOARD_GAMES, formatBoardScore, type ScoreRow } from '@/lib/leaderboard'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { GameIcon } from '@/components/icons/GameIcon'
 import { NewBadge } from '@/components/NewBadge'
 import { CATEGORY_TINT } from '@/components/home/SeedCard'
@@ -13,7 +13,7 @@ import { orderBoards } from '@/lib/leaderboardOrder'
 import { weekLabel } from '@/lib/leaderboardWeek'
 import { sendHit } from '@/lib/hit'
 
-const titleOf = (slug: string) => gamePages.find((g) => g.slug === slug)?.h1 ?? slug
+const titleOf = (slug: string) => gameIndex.find((g) => g.slug === slug)?.h1 ?? slug
 /** 허브는 게임별 Top 3(`/api/leaderboards`). 카드마다 3칸을 늘 그려 높이가 같다(빈 칸 = Open spot, 로딩 = 막대). */
 const PODIUM = 3
 
