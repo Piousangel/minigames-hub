@@ -18,14 +18,16 @@ const TITLE = 'Daily Puzzle Games — A New Puzzle Every Day, Free Online'
 const META_DESC =
   'Play a new puzzle every day — daily word, logic and number games, free in your browser. Build a streak, beat the daily challenge, and share your spoiler-free result. No download, no sign-up.'
 const INTRO =
-  'A fresh set of puzzles, every single day — free in your browser with no download and no sign-up. Everyone gets the same daily board, so you and your friends can compare how you did, and each solve builds a day streak you will not want to break. From daily word games and grouping puzzles to logic and number challenges, there is a new reason to come back every morning. Your streak, best scores and stats all save right in your browser, and a countdown ticks down to the next day’s puzzle. Miss a single day? A streak freeze, if you have earned one, keeps your streak alive. Solve today’s, share the spoiler-free grid, and come back tomorrow for the next one.'
+  'A fresh set of puzzles, every single day — free in your browser with no download and no sign-up. Everyone gets the same daily board, so you and your friends can compare how you did, and each daily game keeps its own day streak you will not want to break. From daily word games and grouping puzzles to logic and number challenges, there is a new reason to come back every morning. Your streaks, best scores and stats all save right in your browser, and a countdown ticks down to the next day’s puzzles. Miss a single day? In most games a streak freeze, if you have earned one, keeps your streak alive. Solve today’s, share the spoiler-free grid, and come back tomorrow for the next one.'
 
+// 연속·프리즈·자정 글은 실제 규칙대로(카드 821): 연속은 게임마다 따로, 프리즈는 bumpStreak를 쓰는 게임과 방문 연속에만
+// (정원 결과 시트를 쓰는 말랑·뿅·도토리·Falling Blocks는 nextStreak — 프리즈 없음), 말랑만 현지 자정(D3). 규칙을 바꾸면 이 글도 바꾼다.
 const FAQ: { q: string; a: string }[] = [
   { q: 'What is a daily game?', a: 'A daily game gives everyone the same puzzle for that calendar day, generated from the date. You get one board per day per game — solve it, then come back tomorrow for a fresh one.' },
-  { q: 'Do my streaks and stats save?', a: 'Yes, in your browser. Every daily solve extends your day streak, and your best score, longest streak and (for games with a win condition) your win rate are kept locally — no account needed.' },
-  { q: 'What happens if I miss a day?', a: 'A streak freeze can bridge a single missed day so your streak survives. You earn one each time your streak reaches a multiple of five days, and you can hold up to two. Miss two days in a row and the streak starts over.' },
+  { q: 'Do my streaks and stats save?', a: 'Yes, in your browser. Each daily game keeps its own day streak: finish that game’s daily board (some games count only a win) to extend it. Your best score, longest streak and (for games with a win condition) your win rate are kept locally — no account needed. The visit streak under each game is separate: it grows on any day you open at least one game.' },
+  { q: 'What happens if I miss a day?', a: 'In most daily games, and in the visit streak, a streak freeze can bridge a single missed day so your streak survives. You earn one each time that streak reaches a multiple of five days, and you can hold up to two. Miss two days in a row and the streak starts over. Slime Slide, Plop Landing, Acorn Hop and Falling Blocks have no streak freezes: miss a day there and that streak starts over at 1.' },
   { q: 'Can I share my result without spoiling it?', a: 'Yes. Daily games make a spoiler-free result card — a grid of colored squares that shows how you did without revealing the answer.' },
-  { q: 'Is there a new puzzle every day?', a: 'Yes. Each daily game rolls over to a new board at midnight UTC, and a countdown on the home page shows the time until the next one.' },
+  { q: 'Is there a new puzzle every day?', a: 'Yes. Most daily games roll over to a new board at midnight UTC, and the countdown at the top of this page shows the time until then. Slime Slide is the exception: it rolls over at midnight in your own time zone.' },
 ]
 
 export const metadata: Metadata = {

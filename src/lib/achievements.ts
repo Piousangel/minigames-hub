@@ -59,7 +59,8 @@ export const GOALS: Goal[] = [
   { id: 'explorer', label: 'Explorer — play different games', icon: 'compass', tiers: [5, 15, 30], value: distinctPlayed, unit: 'game' },
   {
     id: 'streak',
-    label: 'Streak — days in a row',
+    // 카드 821: site:streak는 게임 쪽을 연 날을 센다(방문 연속) — 게임별 결과 시트 'days in a row'와 다른 이름
+    label: 'Visit streak — days you opened any game',
     icon: 'flame',
     tiers: [3, 7, 30],
     value: () => currentStreak(loadStreak('site:streak')),
