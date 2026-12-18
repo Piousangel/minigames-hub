@@ -18,6 +18,21 @@ import {
   type Rng,
   type TetrisState,
 } from '@/lib/games/tetris/engine'
+import { BlockGardenStyle, LockFxLayer, MATERIALS, PadIcon, type PadKind } from './blockGardenArt'
+import {
+  FEEL_MS,
+  buzzFor,
+  dropTrail,
+  inputCue,
+  joinEdges,
+  lockFx,
+  pieceKey,
+  soilClass,
+  tierChime,
+  type DropTrail,
+  type InputKind,
+  type LockFx,
+} from './blockGardenFeel'
 import { DAILY_EVENTS, DAILY_LABEL, DAILY_SLUG, dailyAccess, dailyNumber, dailyRng, dailyShareText, dailySheetCopy } from '@/lib/games/tetris/daily'
 import { todayUTC } from '@/lib/dailyDate'
 import { sendHit } from '@/lib/hit'
@@ -31,28 +46,22 @@ import { recordFinish } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { GatePanel, PauseButton } from '@/components/game-shell/GatePanel'
 import { useGameGate, type GatePhase } from '@/lib/useGameGate'
-import { PIECE_FLOWER, bloomPitch, clearedRows, harvest, joinClasses, nextBloom, nextGoal, soilClass } from '@/lib/games/tetris/garden'
+import { bloomPitch, harvest, nextBloom, nextGoal } from '@/lib/games/tetris/garden'
 import { GardenStageGlyph } from './Garden2048Art'
 import { BedVines } from './TetrisGardenArt'
 import { armGuard, resultDelay, useEndReveal } from './endReveal'
 import { LeaderboardStrip, ResultNudge, ResultStrip } from './ResultStrip'
 import { CLASSIC_SEAT_TOP, RESULT_DELAY_MS, blockedCells } from './tetrisFeel'
 
-// 조각 id(1..7) → 정원 꽃 7종(#339·#358). 꽃잎 타일 색·큰 손그림 꽃·잉크 테두리는 globals.css `.tetris-p1`~`.tetris-p7` 한 곳
-// (색만으로 가르지 않게 종류마다 꽃 모양이 다르다). 이름은 PIECE_FLOWER.
-const pieceClass = (id: number) => `tetris-cell tetris-p${id}`
+// 카드 800 2차: 조각 id(1..7) → 정원 재료 7종(통나무·이끼 바위·벽돌·조약돌·뗏장·짚단·장밋빛 화강암). 면 빛·결 그림은
+// blockGardenArt(이 게임 판 안 <style> 한 장), 착지·줄 지움·회전 실패 손맛 자료는 blockGardenFeel.
 
-type CellView = { id: number; ghost?: boolean; lock?: boolean; active?: boolean }
+type CellView = { id: number; ghost?: boolean; active?: boolean }
 
-/** 보드 + 활성 조각 + 고스트 + 락 플래시를 하나의 렌더 그리드로 합성. */
+/** 보드 + 활성 조각 + 고스트를 하나의 렌더 그리드로 합성. */
 function composeCells(state: TetrisState, showGhost: boolean): CellView[] {
   const cells: CellView[] = state.board.flat().map((v) => ({ id: v }))
   const at = (r: number, c: number) => r * WIDTH + c
-
-  // 락 플래시(방금 고정된 셀)
-  for (const { r, c } of state.lastLockedCells) {
-    if (r >= 0 && r < HEIGHT && c >= 0 && c < WIDTH) cells[at(r, c)] = { id: cells[at(r, c)].id, lock: true }
-  }
 
   // 고스트(착지 미리보기) — 빈 칸에만
   if (showGhost) {
@@ -135,11 +144,16 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   const [dailyDay, setDailyDay] = useState('')
   const newBestRef = useRef(false)
   const [newBest, setNewBest] = useState(false)
-  // 줄 지우기 꽃 피움(#358): 지운 행 자리(고정 전 좌표)에 꽃 한 줄이 피어오른다. key로 연출을 다시 튼다.
-  // (예전 판 전체 scale 1.22 펄스는 판이 통째로 출렁여 보여 뺐다.)
-  const [blooming, setBlooming] = useState<{ key: number; rows: number[] }>({ key: 0, rows: [] })
-  const prevBoardRef = useRef<TetrisState['board'] | null>(null)
-  // 정원 테트리스(#339): 이어 지우기 사슬 — 고정 때 줄을 지우면 지운 줄 수만큼 오르고, 줄 없이 고정하면 0.
+  // 카드 800 2차 손맛: 고정 한 번의 연출(착지 눌림·흙먼지·내려찍기 자국·줄 지움 꽃·여러 줄 이름표). seq로 연출을 다시 튼다.
+  // 판·점수와 무관한 화면 자료 — commit에서 직전 상태와 비교해 blockGardenFeel.lockFx가 만든다.
+  const [fx, setFx] = useState<LockFx | null>(null)
+  const fxSeqRef = useRef(0)
+  // 내려찍기: 그 입력이 만든 상태와 지나온 자국(같은 상태가 화면에 올 때만 자국·쿵 소리)
+  const dropRef = useRef<{ state: TetrisState; trail: DropTrail } | null>(null)
+  // 회전 실패 떨림: 막힌 그 자리의 조각에만(조각이 움직이면 사라진다)
+  const [nudge, setNudge] = useState({ seq: 0, key: '' })
+  const chimeRef = useRef<number | null>(null)
+  // 이어 지우기 사슬 — 고정 때 줄을 지우면 지운 줄 수만큼 오르고, 줄 없이 고정하면 0.
   // 점수·속도·저장과 무관한 표시·음 전용(엔진 그대로, 새 저장 키 0).
   const bloomRef = useRef(0)
   const longestRef = useRef(0)
@@ -147,6 +161,8 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   const [bloom, setBloom] = useState({ n: 0, longest: 0 })
 
   const { play, muted, toggleMuted, warm } = useGameSound()
+  const mutedRef = useRef(muted)
+  mutedRef.current = muted
   const { reduced: reducedPref, reducedRef } = useReducedMotion()
   const stateRef = useRef<TetrisState | null>(null)
   // 판 번호 — 결과 창 예약 키가 판마다 다르게(Play again·모드 전환이면 지난 예약을 버린다)
@@ -167,6 +183,13 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
     if (next === s) return
     // 카드 800 끝 장면: 엔진은 막힌 판에서 active를 비운다 — 나오지 못한 조각(직전 판의 next)을 기억해 겹친 칸을 짚는다
     if (next.over && !s.over) setBlockedType(s.next)
+    // 카드 800 2차 손맛: 고정이면 연출 자료를 같은 갱신에 싣는다(effect에서 따로 setState하면 고정마다 판을 두 번 그린다)
+    const drop = dropRef.current?.state === next ? dropRef.current.trail : null
+    const lock = lockFx(s, next, fxSeqRef.current + 1, drop)
+    if (lock) {
+      fxSeqRef.current = lock.seq
+      setFx(lock)
+    }
     stateRef.current = next
     setState(next)
   }, [])
@@ -192,9 +215,10 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
     bloomRef.current = 0
     longestRef.current = 0
     lockedRef.current = null
-    prevBoardRef.current = null
+    dropRef.current = null
     setBloom({ n: 0, longest: 0 })
-    setBlooming({ key: 0, rows: [] })
+    setFx(null)
+    setNudge({ seq: 0, key: '' })
     setBlockedType(null)
     setRun((r) => r + 1)
   }, [])
@@ -269,10 +293,9 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       if (state.lastClearedCount > 0) {
         // 이어 지우면 장조 5음 음계로 한 단계씩(상한 한 옥타브), 끊기면 처음 음
         play('merge', { pitch: bloomPitch(bloomRef.current) })
-        const rows = clearedRows(prevBoardRef.current, state.lastLockedCells, state.lastClearedCount)
-        setBlooming((b) => ({ key: b.key + 1, rows }))
       } else {
-        play('move')
+        // 카드 800 2차: 내려찍기 착지는 낮은 '쿵', 저절로·한 칸씩 내려 놓이면 예전 '톡'
+        play(dropRef.current?.state === state ? 'bump' : 'move')
       }
     }
     if (state.over && !prevOver.current) {
@@ -286,8 +309,31 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       }
     }
     prevOver.current = state.over
-    prevBoardRef.current = state.board
   }, [state, play, storageKey, internal])
+
+  // 카드 800 2차 손맛: 고정 연출 하나마다 — 여러 줄이면 줄 지움 소리 뒤 두 번째 차임 + 진동, 내려찍기 착지·막힘은 짧은 진동.
+  // 화면·소리만 — 엔진 상태·점수·저장은 읽기만(같은 입력이면 움직임 줄이기와 무관하게 같은 판).
+  const buzz = useCallback((pattern: number | number[] | null) => {
+    if (pattern && !mutedRef.current && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern)
+  }, [])
+  useEffect(() => {
+    if (!fx) return
+    if (fx.tier >= 2) {
+      if (chimeRef.current !== null) clearTimeout(chimeRef.current)
+      const pitch = tierChime(fx.tier)
+      chimeRef.current = window.setTimeout(() => play('match', { pitch }), FEEL_MS.chime)
+      buzz(buzzFor('clear', fx.tier))
+    } else if (fx.trail) buzz(buzzFor('hard'))
+  }, [fx, play, buzz])
+  useEffect(() => {
+    if (over) buzz(buzzFor('over'))
+  }, [over, buzz])
+  useEffect(
+    () => () => {
+      if (chimeRef.current !== null) clearTimeout(chimeRef.current)
+    },
+    [],
+  )
 
   // Daily 시작 이벤트: 판마다 첫 'running'에서 한 번(로드만 한 화면은 세지 않는다).
   useEffect(() => {
@@ -318,29 +364,48 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   }, [over, reducedRef])
 
   // --- 액션(사운드 즉시 반응) ---
+  // 엔진 호출은 예전과 같다(종류마다 같은 함수·같은 rng). 카드 800 2차: 옆 이동 '똑'·회전 '휙'·회전 막힘 떨림+낮은 소리,
+  // 내려찍기는 지나온 자국을 그 결과 상태와 함께 기억한다(착지 연출·'쿵'은 고정 effect가 같은 상태를 볼 때만).
   const act = useCallback(
-    (fn: (s: TetrisState) => TetrisState, sound?: boolean) => {
+    (kind: InputKind) => {
       const p = gatePhaseRef.current
       if (p === 'paused' || p === 'countdown') return // 멈춘 동안의 입력은 버린다(재개는 Resume·P만)
       warm() // 카드 800: 첫 입력 프레임의 AudioContext 멈춤(83~93ms) — 만들기는 쉬는 틈에, 여기선 깨우기만
       if (p === 'ready') gate.start() // 첫 입력은 시작이면서 그대로 조작이다(Space·Enter 제외, 아래)
-      let changed = false
+      const io: { prev?: TetrisState; next?: TetrisState } = {}
       commit((s) => {
         if (s.over) return s
-        const next = fn(s)
-        changed = next !== s
+        let next: TetrisState
+        if (kind === 'left' || kind === 'right') next = moveHorizontal(s, kind === 'left' ? -1 : 1)
+        else if (kind === 'rotate') next = rotate(s)
+        else if (kind === 'soft') next = softDrop(s, rngRef.current)
+        else {
+          const landed = ghostPiece(s)
+          next = hardDrop(s, rngRef.current)
+          if (s.active && landed && next !== s) dropRef.current = { state: next, trail: dropTrail(s.active, landed.row) }
+        }
+        io.prev = s
+        io.next = next
         return next
       })
-      if (changed && sound) play('move')
+      if (!io.prev || !io.next) return
+      const cue = inputCue(kind, io.prev, io.next)
+      if (cue === 'tick') play('tick')
+      else if (cue === 'turn') play('turn')
+      else if (cue === 'nudge') {
+        play('mismatch')
+        const key = pieceKey(io.next.active)
+        setNudge((n) => ({ seq: n.seq + 1, key }))
+      }
     },
     [commit, gate, gatePhaseRef, play, warm],
   )
 
-  const doMoveLeft = useCallback(() => act((s) => moveHorizontal(s, -1), true), [act])
-  const doMoveRight = useCallback(() => act((s) => moveHorizontal(s, 1), true), [act])
-  const doRotate = useCallback(() => act((s) => rotate(s), true), [act])
-  const doSoftDrop = useCallback(() => act((s) => softDrop(s, rngRef.current)), [act])
-  const doHardDrop = useCallback(() => act((s) => hardDrop(s, rngRef.current)), [act])
+  const doMoveLeft = useCallback(() => act('left'), [act])
+  const doMoveRight = useCallback(() => act('right'), [act])
+  const doRotate = useCallback(() => act('rotate'), [act])
+  const doSoftDrop = useCallback(() => act('soft'), [act])
+  const doHardDrop = useCallback(() => act('hard'), [act])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -396,8 +461,8 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
           aria-label={isDaily ? 'Daily mode on — tap for classic Falling Blocks' : `Play ${DAILY_LABEL}`}
           title={isDaily ? 'Back to classic' : DAILY_LABEL}
           data-testid="daily-toggle"
-          className={`btn-press min-h-11 shrink-0 rounded-lg border-2 border-[#3a2410] px-2 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            isDaily ? 'bg-[#f3d9aa] text-[#3a2410] shadow-[inset_0_2px_0_rgb(58_36_16/0.35)]' : 'bg-[#fff3dc] text-[#3a2410]'
+          className={`btn-press min-h-11 shrink-0 rounded-lg border-2 border-garden-ink-deep px-2 py-1.5 text-sm font-semibold text-garden-ink-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            isDaily ? 'bg-garden-cream-shade shadow-[inset_0_2px_0_color-mix(in_srgb,var(--garden-ink-deep)_35%,transparent)]' : 'bg-garden-cream shadow-garden-button'
           }`}
         >
           {isDaily ? 'Daily ✓' : 'Daily'}
@@ -415,7 +480,8 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
 
   // 헤더에는 Score만(compactHeader 한 줄·고정 높이). Best·Lines·Level은 판 옆 고정 폭 칸으로 — 4칸이 헤더에 있으면
   // 좁은 폰에서 헤더가 2~4줄로 접혀 조작 버튼이 첫 화면 밖으로 밀리고, 자릿수가 늘 때마다 판이 내려갔다(#253).
-  const stats = [{ label: 'Score', value: state?.score ?? 0, testId: 'score', float: true }]
+  // 카드 800 2차: 줄 지움 점수 '+N'은 판 안 지운 줄 자리에서 뜬다 — 헤더 점수 칸의 공용 float은 이 게임만 끈다(제목 칸 위로 겹치던 것)
+  const stats = [{ label: 'Score', value: state?.score ?? 0, testId: 'score' }]
   const sideStats = [
     isDaily && canRecord ? { label: 'Daily #', value: dailyNumber(dailyDay) } : isDaily ? { label: 'Preview', value: '–' } : { label: 'Best', value: best },
     { label: 'Lines', value: state?.lines ?? 0 },
@@ -447,18 +513,26 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   // 고스트는 착지 자리 정보라 reduced-motion이어도 보인다(카드 748 — 예전엔 움직임 줄이기에서 숨어 정보만 잃었다).
   const cells = composeCells(state, !state.over)
   const preview = previewCells(state.next)
-  // 같은 조각 이음: 떨어지는 조각은 자기끼리만, 고정 칸은 같은 꽃끼리
-  const joins = joinClasses(
+  // 같은 조각 이음: 떨어지는 조각은 자기끼리만, 고정 칸은 같은 재료끼리
+  const joins = joinEdges(
     cells.map((c) => (c.id === 0 || c.ghost ? null : c.active ? `a${c.id}` : String(c.id))),
     WIDTH,
   )
-  const previewJoins = joinClasses(preview.map((v) => (v ? String(v) : null)), 4)
+  const previewJoins = joinEdges(preview.map((v) => (v ? String(v) : null)), 4)
   const shown = reveal.shown
   // 카드 800 끝 장면: 새 조각이 나오자마자 겹친 칸(막힌 이유)
   const blocked = state.over && blockedType ? blockedCells(state.board, TETROMINOES[blockedType]) : []
   const classicResult = state.over && shown && !isDaily
+  // 카드 800 2차 손맛(움직임 줄이기면 클래스를 붙이지 않는다): 줄 없이 놓인 칸은 눌렸다 돌아오고(내려찍기면 더 세게),
+  // 내려찍기면 판 전체가 2~3px 눌린다. 회전이 막히면 그 자리 조각만 떤다. a/b 번갈아 같은 칸에서도 다시 튼다.
+  const ab = (n: number) => (n % 2 ? 'a' : 'b')
+  const landing = fx && !reduced && fx.rows.length === 0 ? new Set(fx.cells.map((p) => p.r * WIDTH + p.c)) : null
+  const landCls = fx ? `${fx.trail ? 'fb-slam' : 'fb-land'}-${ab(fx.seq)}` : ''
+  const nudgeCls = !reduced && nudge.seq > 0 && nudge.key === pieceKey(state.active) ? `fb-nudge-${ab(nudge.seq)}` : ''
 
+  // 카드 800 2차: 종이 판 위에서 공용 넛지·점수 제출 칸의 네온 글자색(밤 판 기준 밝은 색)을 크림에서 읽히는 정원 색으로(fb-root, 이 게임만)
   return (
+    <div className="fb-root">
     <GameShell
       stats={stats}
       headerActions={pauseBtn}
@@ -470,7 +544,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
           <span
             key={bloom.n}
             data-testid="tetris-bloom"
-            className={`tetris-bloom inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
+            className={`fb-chip inline-flex h-5 items-center gap-1 rounded-full border-2 px-2 align-top text-[13px] leading-none font-bold tabular-nums ${reduced ? '' : 'anim-garden-chain'}`}
           >
             <GardenStageGlyph stage="flower" className="h-3.5 w-3.5" />
             Bloom ×{bloom.n}
@@ -483,19 +557,20 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       }
       compactHeader
     >
+      <BlockGardenStyle />
       <div className="flex items-start justify-center gap-3">
         {/* 보드 */}
         <div
-          className="tetris-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-2 shadow-garden-island"
+          className="fb-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-2 shadow-garden-island"
           style={{ width: BOARD_W }}
           data-testid="tetris-board"
         >
           <div className="relative">
             <div
-              className="tetris-grid isolate grid aspect-[1/2] w-full gap-px overflow-hidden rounded-md"
+              className={`fb-grid isolate grid aspect-[1/2] w-full gap-px overflow-hidden rounded-md ${state.over ? 'fb-wilt' : ''}`}
               // 행도 열처럼 고정 등분(#358): 행이 auto면 테두리 있는 칸(블록·고스트)이 든 행만 몇 px 커지고
               // 나머지가 줄어, 조각이 한 칸 내려올 때마다 모든 행 경계가 출렁였다(e2e tetris-jitter).
-              // 칸 연출도 위치·크기를 바꾸지 않는다(고정 = 밝기만, 줄 지우기 = 위에 겹친 꽃 줄).
+              // 칸 연출은 transform 애니메이션뿐이라 칸 자리·크기(레이아웃)는 그대로다(줄 지우기 = 위에 겹친 연출 층).
               style={{
                 gridTemplateColumns: `repeat(${WIDTH}, minmax(0, 1fr))`,
                 gridTemplateRows: `repeat(${HEIGHT}, minmax(0, 1fr))`,
@@ -504,49 +579,27 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
             >
               {cells.map((cell, i) => {
                 if (cell.id === 0) {
-                  // 흙 칸: 바둑판 2톤 + 칸마다 정해진 흙·풀 결
+                  // 흙 칸: 바둑판 2톤 + 칸마다 정해진 조약돌·새싹·고랑·씨앗 자국
                   return <div key={i} className={`${soilClass(i, WIDTH)} rounded-[2px]`} />
                 }
                 if (cell.ghost) {
-                  // 고스트 = 씨앗 자리(점선 + 씨앗) — 착지 미리보기
-                  return <div key={i} className={`tetris-ghost tetris-g${cell.id} rounded-[4px]`} />
+                  // 고스트 = 떨어질 자리(크림 점선 + 그 재료 빛 씨앗 점)
+                  return <div key={i} className={`fb-ghost fb-g${cell.id}`} />
                 }
-                return (
-                  <div
-                    key={i}
-                    data-piece={PIECE_FLOWER[cell.id]}
-                    className={`rounded-[4px] ${pieceClass(cell.id)} ${joins[i]} ${cell.lock && !reduced ? 'tetris-settle' : ''}`}
-                  />
-                )
+                const motion = cell.active ? nudgeCls : landing?.has(i) ? landCls : ''
+                return <div key={i} data-piece={MATERIALS[cell.id]?.name} className={`fb-tile fb-m${cell.id} ${joins[i]} ${motion}`} />
               })}
             </div>
-            {/* 줄 지우기 꽃 피움 — 지운 행 자리마다 꽃 5송이(종류 번갈아). 판 칸 위에 겹칠 뿐 격자는 그대로. reduced-motion이면 없음. */}
-            {!reduced &&
-              blooming.rows.map((r) => (
-                <div
-                  key={`${blooming.key}-${r}`}
-                  data-testid="tetris-bloom-row"
-                  aria-hidden="true"
-                  className="tetris-bloom-row pointer-events-none absolute inset-x-0 flex items-center justify-around"
-                  style={{ top: `${(r / HEIGHT) * 100}%`, height: `${100 / HEIGHT}%` }}
-                >
-                  {[0, 1, 2, 3, 4].map((k) => (
-                    <span
-                      key={k}
-                      className={`tetris-f tetris-f${((r + k * 2) % 7) + 1} block aspect-square h-[180%]`}
-                      style={{ animationDelay: `${k * 45}ms` }}
-                    />
-                  ))}
-                </div>
-              ))}
-            {/* 카드 800 끝 장면: 막힌 칸에 붉은 고리 + 화단 위끝 'Blocked!' 이름표 — 결과 덮개(판 위쪽 36% 아래)가 떠도 보인다 */}
+            {/* 카드 800 2차: 고정 연출 층(착지 흙먼지·내려찍기 자국·줄 지움 꽃·여러 줄 이름표). 칸 위에 겹칠 뿐 격자는 그대로 */}
+            {fx && <LockFxLayer fx={fx} reduced={reduced} height={HEIGHT} />}
+            {/* 카드 800 끝 장면: 막힌 칸에 X 고리 + 화단 위끝 'Blocked!' 이름표 — 결과 덮개(판 위쪽 36% 아래)가 떠도 보인다 */}
             {state.over && (
               <div className="pointer-events-none absolute inset-0" aria-hidden="true" data-testid="tetris-blocked">
                 {blocked.map((i) => (
                   <span
                     key={i}
                     data-blocked-cell=""
-                    className={`tetris-blocked-cell absolute rounded-[4px] border-2 ${reduced ? '' : 'tetris-blocked-in'}`}
+                    className={`fb-blocked-cell absolute rounded-[4px] ${reduced ? '' : 'fb-blocked-in'}`}
                     style={{
                       left: `${((i % WIDTH) / WIDTH) * 100}%`,
                       top: `${(Math.floor(i / WIDTH) / HEIGHT) * 100}%`,
@@ -556,7 +609,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
                   />
                 ))}
                 <span
-                  className={`tetris-blocked-label absolute left-1/2 top-[11%] -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-garden-ink px-3 py-0.5 text-sm font-bold shadow-garden-button ${reduced ? '' : 'tetris-blocked-label-in'}`}
+                  className={`fb-blocked-label absolute left-1/2 top-[11%] -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-garden-ink px-3 py-0.5 text-sm font-bold shadow-garden-button ${reduced ? '' : 'fb-blocked-label-in'}`}
                 >
                   Blocked!
                 </span>
@@ -595,6 +648,10 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
                 variant={isDaily ? 'win' : newBest ? 'win' : 'lose'}
                 title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : newBest ? 'New best!' : 'Game over'}
                 testId="game-over"
+                tone="cozy"
+                // 카드 800 2차: 크림 35% 덮개(흐림 없음)로 막힌 화단이 비친다. Classic 자리는 이미 판 위쪽 36% 아래라 8px,
+                // Daily 자리는 판 전체라 'Blocked!' 이름표·꼭대기 줄 아래(96px)부터 상자
+                peek={isDaily ? '96px' : '8px'}
                 compact
                 minimal={!isDaily}
                 noBoard={isDaily}
@@ -628,23 +685,22 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
           )}
         </div>
 
-        {/* 사이드바: 다음 조각 미리보기 + Best·Lines·Level(고정 폭·tabular-nums — 자릿수가 늘어도 판이 움직이지 않는다) */}
+        {/* 사이드바: 다음 조각(크림 식물 이름표 위 작은 흙판) + Best·Lines·Level(고정 폭·tabular-nums — 자릿수가 늘어도 판이 움직이지 않는다) */}
         <div className="flex w-20 shrink-0 flex-col gap-2">
-          <div className="tetris-side rounded-lg p-1.5">
-            <p className="mb-1 text-center text-xs font-bold">Next</p>
-            <div className="isolate grid grid-cols-4 gap-px" style={{ width: 64 }} data-testid="tetris-next" data-piece={state.next}>
-              {preview.map((v, i) => (
-                <div
-                  key={i}
-                  className={`aspect-square rounded-[3px] ${v ? `${pieceClass(v)} ${previewJoins[i]}` : 'tetris-hole'}`}
-                />
-              ))}
+          <div className="fb-tag px-1 pb-1.5 pt-1">
+            <p className="mb-1 text-center text-[13px] font-bold leading-4">Next</p>
+            <div className="fb-patch mx-auto p-[3px]" style={{ width: 70 }}>
+              <div className="isolate grid grid-cols-4 gap-px" style={{ width: 64 }} data-testid="tetris-next" data-piece={state.next}>
+                {preview.map((v, i) => (
+                  <div key={i} className={`aspect-square ${v ? `fb-tile fb-m${v} ${previewJoins[i]}` : ''}`} />
+                ))}
+              </div>
             </div>
           </div>
           {sideStats.map((s) => (
-            <div key={s.label} className="tetris-side rounded-lg px-2 py-1 text-center">
-              <p className="text-xs font-bold">{s.label}</p>
-              <p className="tetris-side-num font-bold tabular-nums" data-tetris-stat={s.label.toLowerCase()}>
+            <div key={s.label} className="fb-stat rounded-lg px-2 py-1 text-center">
+              <p className="text-[13px] font-bold leading-4">{s.label}</p>
+              <p className="fb-stat-num font-bold tabular-nums" data-tetris-stat={s.label.toLowerCase()}>
                 {s.value}
               </p>
             </div>
@@ -667,11 +723,11 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
         </ResultStrip>
       ) : (
         <div className="mx-auto mt-3 grid max-w-sm grid-cols-5 gap-2">
-          <TouchButton phase={gate.phase} label="◀" aria="Move left" onPress={doMoveLeft} repeat />
-          <TouchButton phase={gate.phase} label="⟳" aria="Rotate" onPress={doRotate} />
-          <TouchButton phase={gate.phase} label="▶" aria="Move right" onPress={doMoveRight} repeat />
-          <TouchButton phase={gate.phase} label="▼" aria="Soft drop" onPress={doSoftDrop} repeat />
-          <TouchButton phase={gate.phase} label="⤓" aria="Hard drop" onPress={doHardDrop} />
+          <TouchButton phase={gate.phase} icon="left" aria="Move left" onPress={doMoveLeft} repeat />
+          <TouchButton phase={gate.phase} icon="rotate" aria="Rotate" onPress={doRotate} />
+          <TouchButton phase={gate.phase} icon="right" aria="Move right" onPress={doMoveRight} repeat />
+          <TouchButton phase={gate.phase} icon="soft" aria="Soft drop" onPress={doSoftDrop} repeat />
+          <TouchButton phase={gate.phase} icon="hard" aria="Hard drop" onPress={doHardDrop} />
         </div>
       )}
 
@@ -687,6 +743,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
         />
       )}
     </GameShell>
+    </div>
   )
 }
 
@@ -702,13 +759,13 @@ function TetrisHarvest({ lines, longest }: { lines: number; longest: number }) {
         data-testid="tetris-harvest"
         role="img"
         aria-label={lines > 0 ? `Your garden: ${lines} ${lines === 1 ? 'flower' : 'flowers'}, one per line cleared` : 'No flowers yet — clear a line to grow one'}
-        className="tetris-harvest flex min-h-7 max-w-60 flex-wrap items-center justify-center gap-0.5 rounded-lg border-2 px-1.5 py-1"
+        className="fb-harvest flex min-h-7 max-w-60 flex-wrap items-center justify-center gap-0.5 rounded-lg border-2 px-1.5 py-1"
       >
         {Array.from({ length: shown }, (_, i) => (
-          <span key={i} data-flower="" className={`tetris-f tetris-f${(i % 7) + 1} inline-block h-4 w-4`} />
+          <span key={i} data-flower="" className={`fb-f fb-f${(i % 7) + 1} inline-block h-4 w-4`} />
         ))}
-        {extra > 0 && <span className="ml-0.5 text-xs font-bold tabular-nums text-garden-ink">+{extra}</span>}
-        {shown === 0 && <span className="text-xs font-bold text-garden-ink">Clear a line to grow a flower</span>}
+        {extra > 0 && <span className="ml-0.5 text-[13px] font-bold tabular-nums text-garden-ink">+{extra}</span>}
+        {shown === 0 && <span className="text-[13px] font-bold text-garden-ink">Clear a line to grow a flower</span>}
       </div>
       <p data-testid="tetris-longest" className="text-sm font-bold tabular-nums text-fg-muted">
         {lines} {lines === 1 ? 'line' : 'lines'} · Longest bloom ×{longest}
@@ -719,14 +776,14 @@ function TetrisHarvest({ lines, longest }: { lines: number; longest: number }) {
 
 function TouchButton({
   phase,
-  label,
+  icon,
   aria,
   onPress,
   className = '',
   repeat = false,
 }: {
   phase: GatePhase
-  label: string
+  icon: PadKind
   aria: string
   onPress: () => void
   className?: string
@@ -735,7 +792,13 @@ function TouchButton({
   const timeoutRef = useRef<number | null>(null)
   const intervalRef = useRef<number | null>(null)
   // 정원 나무 패드(#358): 잉크 테두리 2px만큼 py를 줄여 버튼 높이(48px)·첫 화면 안 위치는 그대로
-  const cls = `tetris-pad btn-press touch-none rounded-lg py-2.5 text-xl font-bold ${className}`
+  // 카드 800 2차: 아이콘은 직접 그린 SVG(PadIcon). 글자 줄 높이(text-xl 28px) 칸에 그대로 넣어 버튼 높이가 같다.
+  const cls = `fb-pad btn-press touch-none rounded-lg py-2.5 text-xl font-bold ${className}`
+  const label = (
+    <span aria-hidden="true" className="flex h-7 items-center justify-center">
+      <PadIcon kind={icon} />
+    </span>
+  )
 
   const clear = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -758,7 +821,7 @@ function TouchButton({
   if (!repeat) {
     return (
       <button aria-label={aria} onClick={onPress} className={cls}>
-        <span aria-hidden="true">{label}</span>
+        {label}
       </button>
     )
   }
@@ -782,7 +845,7 @@ function TouchButton({
       onPointerLeave={clear}
       className={cls}
     >
-      <span aria-hidden="true">{label}</span>
+      {label}
     </button>
   )
 }
