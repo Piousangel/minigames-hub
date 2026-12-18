@@ -591,7 +591,8 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
               })}
             </div>
             {/* 카드 800 2차: 고정 연출 층(착지 흙먼지·내려찍기 자국·줄 지움 꽃·여러 줄 이름표). 칸 위에 겹칠 뿐 격자는 그대로 */}
-            {fx && <LockFxLayer fx={fx} reduced={reduced} height={HEIGHT} />}
+            {/* key = 연출 번호: 고정마다 새 노드라 먼지·자국·꽃잎·이름표 애니메이션이 매번 다시 돈다 */}
+            {fx && <LockFxLayer key={fx.seq} fx={fx} reduced={reduced} height={HEIGHT} />}
             {/* 카드 800 끝 장면: 막힌 칸에 X 고리 + 화단 위끝 'Blocked!' 이름표 — 결과 덮개(판 위쪽 36% 아래)가 떠도 보인다 */}
             {state.over && (
               <div className="pointer-events-none absolute inset-0" aria-hidden="true" data-testid="tetris-blocked">

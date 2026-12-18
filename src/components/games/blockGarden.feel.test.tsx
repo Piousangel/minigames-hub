@@ -160,6 +160,21 @@ describe('손맛 — 상태 전이에서 한 번씩', () => {
     expect(grid.querySelectorAll('[class*="fb-land-"]').length).toBe(4)
   })
 
+  it('고정마다 연출 층이 새 노드(먼지·자국·이름표 애니메이션이 매번 다시 돈다)', () => {
+    render(<GameTetris storageKey="best:tetris" />)
+    key(' ')
+    key(' ')
+    const first = screen.getByTestId('fb-fx')
+    const firstDust = first.querySelector('.fb-dust')
+    expect(firstDust).not.toBeNull()
+    key(' ') // 같은 자리에 한 번 더 내려찍기
+    const second = screen.getByTestId('fb-fx')
+    expect(second).not.toBe(first)
+    expect(Number(second.getAttribute('data-fx-seq'))).toBe(Number(first.getAttribute('data-fx-seq')) + 1)
+    expect(second.querySelector('.fb-dust')).not.toBe(firstDust)
+    expect(first.isConnected).toBe(false)
+  })
+
   it('4줄 지움: 줄 지움 음 뒤 두 번째 차임(줄 수만큼 높게) + Full bloom! 이름표 + 오른 점수, 지운 자리에 꽃 줄', () => {
     render(<GameTetris storageKey="best:tetris" />)
     key(' ')

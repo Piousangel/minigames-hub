@@ -243,6 +243,8 @@ ${kf('fb-nudge', '0%,100%{transform:none}20%{transform:translateX(-14%) rotate(-
 @keyframes fb-rain{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 .fb-band{background:linear-gradient(90deg,transparent,rgb(255 243 220/.85) 12%,rgb(255 243 220/.85) 88%,transparent);animation:fb-band ${FEEL_MS.clear}ms ease-out both}
 @keyframes fb-band{0%{opacity:1}55%{opacity:.8}100%{opacity:0}}
+/* 지운 줄 재료 칸: .fb-tile(position:relative)과 같은 층(층 없는 <style>)에서 자리를 잡는다 — Tailwind absolute(@layer utilities)는 여기서 진다 */
+.fb-tile.fb-crumble{position:absolute;inset:0;display:block}
 .fb-crumble{animation:fb-crumble ${Math.round(FEEL_MS.clear * 0.6)}ms cubic-bezier(.5,0,.8,.4) both}
 @keyframes fb-crumble{0%{transform:none;opacity:1}35%{transform:scale(1.08);opacity:1}100%{transform:scale(.1) rotate(25deg);opacity:0}}
 .fb-sprout{animation:fb-sprout ${FEEL_MS.clear}ms cubic-bezier(.34,1.56,.64,1) both}
@@ -299,7 +301,8 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`
 /**
  * 판 격자 위에 겹치는 연출 층. 격자 칸의 자리·크기는 건드리지 않는다(그 위에 그릴 뿐).
  * 움직임 줄이기면 알갱이·오므라듦·꽃 없이 점수와 여러 줄 이름표만 제자리에 잠깐(fb-quiet) 보인다.
- * fx가 바뀔 때만 다시 그린다(memo — 중력 한 칸마다 다시 그리지 않음).
+ * fx가 바뀔 때만 다시 그린다(memo — 중력 한 칸마다 다시 그리지 않음). 부르는 쪽이 key={fx.seq}로 고정마다 새로 붙여
+ * 먼지·자국·꽃잎·이름표 노드가 재사용되지 않게 한다(같은 노드면 CSS 애니메이션이 다시 돌지 않는다).
  */
 export const LockFxLayer = memo(function LockFxLayer({ fx, reduced, height }: { fx: LockFx; reduced: boolean; height: number }) {
   const label = tierLabel(fx.tier)
@@ -343,7 +346,7 @@ export const LockFxLayer = memo(function LockFxLayer({ fx, reduced, height }: { 
         >
           {(fx.rowTiles[ri] ?? []).map((m, c) => (
             <span key={c} className="relative">
-              {m > 0 && <span className={`fb-tile fb-m${m} fb-crumble absolute inset-0`} style={{ animationDelay: `${crumbleDelay(c, fx.rowTiles[ri].length)}ms` }} />}
+              {m > 0 && <span className={`fb-tile fb-m${m} fb-crumble`} style={{ animationDelay: `${crumbleDelay(c, fx.rowTiles[ri].length)}ms` }} />}
               <span
                 className={`fb-f fb-f${bloomKind(r, c)} fb-sprout absolute left-1/2 top-1/2 -ml-[85%] -mt-[85%] block h-[170%] w-[170%]`}
                 style={{ animationDelay: `${60 + crumbleDelay(c, fx.rowTiles[ri].length)}ms` }}

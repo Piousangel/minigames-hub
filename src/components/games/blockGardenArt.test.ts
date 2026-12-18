@@ -93,6 +93,15 @@ describe('조각 7종은 색만이 아니라 결·무늬로 갈린다', () => {
   })
 })
 
+describe('층 없는 <style> 안의 자리 잡기', () => {
+  it('지운 줄 재료 칸은 .fb-tile(relative) 뒤에 같은 층 규칙으로 absolute — Tailwind absolute(@layer)에 기대지 않는다', () => {
+    const tile = FB_CSS.indexOf('.fb-tile{')
+    const crumble = FB_CSS.indexOf('.fb-tile.fb-crumble{position:absolute;inset:0;display:block}')
+    expect(tile).toBeGreaterThanOrEqual(0)
+    expect(crumble).toBeGreaterThan(tile)
+  })
+})
+
 describe('움직임 줄이기', () => {
   it('착지·떨림·막힘 연출 클래스가 prefers-reduced-motion에서 꺼진다', () => {
     const block = FB_CSS.slice(FB_CSS.indexOf('@media (prefers-reduced-motion:reduce)'))
