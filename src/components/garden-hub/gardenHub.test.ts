@@ -29,6 +29,7 @@ const HUB_PAGES = [
 const HUB_PARTS = [
   'src/components/garden-hub/GardenHub.tsx',
   'src/components/garden-hub/DailyHubGrid.tsx',
+  'src/components/garden-hub/DailyTodayRow.tsx',
   'src/components/ProsePage.tsx',
   'src/components/ContentBody.tsx',
   'src/components/DailyCountdown.tsx',
