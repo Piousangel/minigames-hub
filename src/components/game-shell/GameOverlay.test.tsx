@@ -79,7 +79,7 @@ describe('GameOverlay — noBoard (opt-in, #422 B1)', () => {
     )
     expect(screen.queryByTestId('overlay-leaderboard')).not.toBeInTheDocument()
     expect(screen.queryByText(/put it on the board/)).not.toBeInTheDocument()
-    expect(screen.getByTestId('overlay-goal-hint')).toHaveTextContent('Daily Three')
+    expect(screen.getByTestId('overlay-goal-hint')).toHaveTextContent('Game Trio')
   })
 
   it('default (no noBoard) still shows the submit row and link', () => {

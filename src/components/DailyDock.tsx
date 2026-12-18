@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { LazyAccountTextLink } from '@/components/account/lazy'
 import { SpotlightTeaser } from '@/components/SpotlightTeaser'
+import { useGameNav } from '@/components/GameNav'
 import { GardenGlyph } from '@/components/icons/GardenGlyph'
 import {
   currentStreak,
@@ -12,7 +13,7 @@ import {
   milestoneReached,
   msUntilNextUTCDay,
 } from '@/lib/dailyStreak'
-import { todayUTC } from '@/lib/dailyDate'
+import { msUntilNextLocalDay, todayUTC } from '@/lib/dailyDate'
 import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
 
 /**
@@ -22,8 +23,15 @@ import { loadPlayedToday, QUEST_TARGET } from '@/lib/today'
  *
  * 기존 헬퍼만 조립(신규 로직 없음). 클라이언트 전용·하이드레이션 안전(준비 전 렌더 안 함).
  * above-the-fold를 밀지 않게 보드 아래에만 둔다.
+ *
+ * 카드 821 — 글이 실제 규칙을 말한다(규칙은 그대로):
+ * - 연속 = 'Visit streak'. RecordPlay가 게임 쪽을 여는 것만으로 하루 한 번 올린다(UTC 날짜·프리즈 있음).
+ *   게임별 결과 시트의 'days in a row'(게임마다 따로, 정원 데일리는 프리즈 없음)와 이름을 나눈다.
+ * - 오늘 진행 = 'Game Trio'(오늘 연 서로 다른 게임 수). 머리 pill 'Today x/3'(정원 3종 핀 수)과 이름을 나눈다.
+ * - 'Next daily' = 이 쪽 게임의 다음 판. 말랑 미끄럼길은 현지 자정(D3, garden.ts gardenDay와 같은 규칙), 나머지는 UTC 자정.
  */
 export function DailyDock() {
+  const localRollover = useGameNav().slug === 'slime-slide'
   const [ready, setReady] = useState(false)
   const [streak, setStreak] = useState(0)
   const [freezes, setFreezes] = useState(0)
@@ -42,11 +50,12 @@ export function DailyDock() {
   }, [])
 
   useEffect(() => {
-    const tick = () => setCountdown(formatCountdown(msUntilNextUTCDay(Date.now())))
+    const untilNext = localRollover ? msUntilNextLocalDay : msUntilNextUTCDay
+    const tick = () => setCountdown(formatCountdown(untilNext(Date.now())))
     tick()
     const id = setInterval(tick, 1000)
     return () => clearInterval(id)
-  }, [])
+  }, [localRollover])
 
   if (!ready) return null
 
@@ -61,8 +70,9 @@ export function DailyDock() {
       data-testid="daily-dock"
     >
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        {/* 사이트 day-streak */}
+        {/* 사이트 방문 연속(게임 쪽을 연 날) — 게임별 'days in a row'와 다른 이름 */}
         <div className="flex items-baseline gap-2">
+          <span className="text-xs text-fg-muted">Visit streak</span>
           <span className="inline-flex items-center gap-1.5 self-center text-xl font-bold text-neon-amber" data-testid="dock-streak">
             <GardenGlyph name="flame" size="md" className="h-5 w-5 shrink-0" />
             {streak}
@@ -71,7 +81,7 @@ export function DailyDock() {
           {freezes > 0 && (
             <span
               className="inline-flex items-center gap-1 rounded-full border border-neon-cyan/40 px-1.5 py-0.5 text-[10px] font-semibold text-neon-cyan"
-              title="A freeze protects your streak if you miss a day"
+              title="A freeze covers one missed day of your visit streak"
             >
               <GardenGlyph name="frost" className="h-3 w-3 shrink-0" />
               <span className="sr-only">Streak freezes: </span>
@@ -82,9 +92,9 @@ export function DailyDock() {
           {process.env.NEXT_PUBLIC_AUTH_ENABLED === 'true' && streak >= 3 && <LazyAccountTextLink text="Keep your streak" className="self-center text-xs text-neon-cyan" />}
         </div>
 
-        {/* 오늘 퀘스트 진행 */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-fg-muted">Today</span>
+        {/* 오늘 연 서로 다른 게임 수(결과 덮개 넛지와 같은 이름) — 머리 pill 'Today x/3'(정원)과 다른 이름 */}
+        <div className="flex items-center gap-2" title="Different games you opened today">
+          <span className="text-xs text-fg-muted">Game Trio</span>
           <span className="font-bold tabular-nums text-neon-cyan" data-testid="dock-quest">
             {done}/{QUEST_TARGET}
           </span>
@@ -101,7 +111,12 @@ export function DailyDock() {
         {/* 다음 데일리 카운트다운 */}
         {countdown && (
           <div className="ml-auto flex items-baseline gap-2">
-            <span className="text-[10px] uppercase tracking-wide text-fg-muted">Next daily</span>
+            <span
+              className="text-[10px] uppercase tracking-wide text-fg-muted"
+              title={localRollover ? 'This game’s next daily arrives at midnight your time' : 'Most daily games roll over at midnight UTC'}
+            >
+              Next daily
+            </span>
             <span className="tabular-nums font-bold text-neon-amber" data-testid="dock-countdown">
               {countdown}
             </span>
@@ -112,12 +127,12 @@ export function DailyDock() {
       <p className="mt-2 text-xs text-fg-muted">
         {milestone && <GardenGlyph name="bloom" className="mr-1 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]" />}
         {milestone
-          ? `${milestone}-day milestone! Come back tomorrow to keep it going.`
+          ? `${milestone}-day visit streak! Open any game tomorrow to keep it going.`
           : questComplete
-            ? "Daily goal done — nice run. Come back tomorrow to keep your streak."
+            ? 'Game Trio done — 3 different games today. Open any game tomorrow to keep your visit streak.'
             : doneToday
-              ? 'Streak safe for today. '
-              : 'Play a daily game today to keep your streak alive. '}
+              ? 'Opening a game counts as today’s visit — your visit streak is safe. '
+              : 'Open any game today to keep your visit streak. '}
         {!questComplete && !milestone && (
           <Link href="/daily" className="hit-44 inline-flex items-center text-neon-cyan hover:underline">
             See today&apos;s daily games

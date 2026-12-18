@@ -35,7 +35,7 @@ describe('ResultNudge', () => {
     const { box, strip } = both(0)
     const want = await box.findByTestId('overlay-goal-hint')
     const got = await strip.findByTestId('overlay-goal-hint')
-    expect(got).toHaveTextContent(/more games? for Daily Three — one more\?/)
+    expect(got).toHaveTextContent(/more games? for Game Trio — one more\?/)
     expect(got.textContent).toBe(want.textContent)
     expect(got.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   })

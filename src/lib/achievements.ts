@@ -59,7 +59,8 @@ export const GOALS: Goal[] = [
   { id: 'explorer', label: 'Explorer — play different games', icon: 'compass', tiers: [5, 15, 30], value: distinctPlayed, unit: 'game' },
   {
     id: 'streak',
-    label: 'Streak — days in a row',
+    // 카드 821: site:streak는 게임 쪽을 연 날을 센다(방문 연속) — 게임별 결과 시트 'days in a row'와 다른 이름
+    label: 'Visit streak — days you opened any game',
     icon: 'flame',
     tiers: [3, 7, 30],
     value: () => currentStreak(loadStreak('site:streak')),
@@ -82,7 +83,8 @@ export const GOALS: Goal[] = [
   { id: 'champion', label: 'Champion — games won', icon: 'trophy', tiers: [10, 50, 150], value: totalWins, unit: 'win' },
   {
     id: 'daily-three',
-    label: "Daily Three — different games today",
+    // 카드 821: 오늘 '연' 서로 다른 게임 수 — 머리 pill 'Today x/3'(정원 3종 핀 수)과 다른 이름. DailyDock과 같은 이름
+    label: 'Game Trio — different games opened today',
     icon: 'calendar',
     tiers: [3],
     value: () => {
