@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGame, judge, prevCard, reduce, type HunchAction, type HunchState, type Verdict } from '@/lib/games/hunch/engine'
-import { BUZZ, FEEL_MS, boardStamp, buzz, endStamp, feelKind, resultPeek, scatter, sealOf, streakPitch, waveDelay, type FeelKind } from './hunchFeel'
+import { BUZZ, FEEL_MS, boardStamp, buzz, cardBits, endStamp, feelKind, resultPeek, scatter, sealOf, streakPitch, waveDelay, type FeelKind } from './hunchFeel'
 
 // 카드 798 2차 — 판정·예측·규칙 깸 순간의 판 위 반응(화면 전용 순수 함수)
 
@@ -154,5 +154,16 @@ describe('resultPeek — 결과 상자는 줄 아래, 판 안에', () => {
     expect(136 + 250 + 8).toBeLessThanOrEqual(394)
     // 상자가 판보다 크면 8px(예전 자리)
     expect(resultPeek(210, 300, 320)).toBe(8)
+  })
+})
+
+describe('cardBits — 카드에 붙는 입자는 카드 크기', () => {
+  it('깸·놓침은 맞힘·틀림 크기로 줄여, 카드 둘레(34px) 밖으로 안 튄다', () => {
+    expect(cardBits('crack')).toBe('correct')
+    expect(cardBits('miss')).toBe('wrong')
+    for (const k of ['accept', 'reject', 'correct', 'wrong'] as const) expect(cardBits(k)).toBe(k)
+    for (const k of ['crack', 'miss'] as const) {
+      for (const b of scatter(9, cardBits(k))) expect(Math.hypot(b.dx, b.dy)).toBeLessThanOrEqual(34)
+    }
   })
 })

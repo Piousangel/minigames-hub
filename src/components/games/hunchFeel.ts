@@ -187,3 +187,8 @@ export function scatter(seq: number, kind: FeelKind): Bit[] {
 export function resultPeek(lineBottom: number, boardH: number, panelH: number, gap = 8): number {
   return Math.max(8, Math.round(Math.min(lineBottom + gap, boardH - panelH - gap)))
 }
+
+/** 카드 한 장에 붙는 입자 — 규칙 깸·놓침은 판 가운데 도장이 큰 폭발을 맡으니, 카드에는 맞힘·틀림 크기만 남긴다(줄 밖으로 안 튄다). */
+export function cardBits(kind: FeelKind): FeelKind {
+  return kind === 'crack' ? 'correct' : kind === 'miss' ? 'wrong' : kind
+}

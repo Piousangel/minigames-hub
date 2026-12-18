@@ -40,6 +40,7 @@ import {
   RESULT_DELAY_MS,
   boardStamp,
   buzz,
+  cardBits,
   feelKind,
   resultPeek,
   scatter,
@@ -771,7 +772,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                         <Seal kind={seal} />
                       </span>
                     )}
-                    {here && <Bits key={`b${here.seq}`} kind={here.kind === 'crack' ? 'correct' : here.kind} bits={scatter(here.seq, here.kind === 'crack' ? 'correct' : here.kind)} left="50%" top="50%" />}
+                    {here && <Bits key={`b${here.seq}`} kind={cardBits(here.kind)} bits={scatter(here.seq, cardBits(here.kind))} left="50%" top="50%" />}
                   </div>
                   {entry.rejects.length > 0 && (
                     <div className="mt-1 flex flex-col items-center">
@@ -798,8 +799,8 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                             {rHere && (
                               <Bits
                                 key={`b${rHere.seq}`}
-                                kind={rHere.kind === 'crack' ? 'correct' : rHere.kind}
-                                bits={scatter(rHere.seq, rHere.kind === 'crack' ? 'correct' : rHere.kind)}
+                                kind={cardBits(rHere.kind)}
+                                bits={scatter(rHere.seq, cardBits(rHere.kind))}
                                 left="50%"
                                 top="50%"
                               />
