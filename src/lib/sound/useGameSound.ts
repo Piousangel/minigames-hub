@@ -15,7 +15,7 @@ import { closeAudioContext, createAudioContext, resumeIfActivated, settleWarm, t
 const STORAGE_KEY = 'minigames:muted'
 const MASTER_GAIN = 0.14
 
-export type SoundName = 'move' | 'merge' | 'win' | 'lose' | 'eat' | 'flag' | 'error' | 'flip' | 'match' | 'mismatch' | 'tick'
+export type SoundName = 'move' | 'merge' | 'win' | 'lose' | 'eat' | 'flag' | 'error' | 'flip' | 'match' | 'mismatch' | 'tick' | 'turn' | 'bump'
 
 /** One synthesized tone with an attack/decay envelope. */
 function tone(
@@ -101,6 +101,15 @@ export function render(ctx: AudioContext, master: AudioNode, name: SoundName, pi
     case 'tick':
       // 아주 짧고 가벼운 '똑' — 칸 하나에 들어갈 때(Flow 카드 779). pitch로 색·줄 길이마다 음을 바꾼다. 새 이름이라 다른 게임 소리는 그대로.
       tone(ctx, master, { freq: 300 * pitch, type: 'triangle', duration: 0.045, gain: 0.45 })
+      break
+    case 'turn':
+      // 방향을 받은 순간 짧게 오르는 '휙'(Snake 카드 780). pitch로 방향마다 음을 조금 바꾼다. 새 이름이라 다른 게임 소리는 그대로.
+      tone(ctx, master, { freq: 360 * pitch, glideTo: 470 * pitch, type: 'sine', duration: 0.04, gain: 0.35 })
+      break
+    case 'bump':
+      // 벽·몸에 부딪힌 순간 낮은 '쿵' + 짧은 딱(Snake 카드 780) — 끝 소리(win/lose)와 따로. pitch를 받지 않는다.
+      tone(ctx, master, { freq: 150, glideTo: 55, type: 'sine', duration: 0.16, gain: 0.95 })
+      tone(ctx, master, { freq: 92, type: 'square', duration: 0.035, gain: 0.3 })
       break
   }
 }

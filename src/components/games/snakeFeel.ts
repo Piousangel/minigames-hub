@@ -3,13 +3,14 @@
  * 데일리 사과 순서·저장 키·공유 문구와 무관하다. 엔진 상태는 읽기만 하고(배열을 바꾸지 않는다), 돌려주는 것은
  * 판 위 좌표(칸 단위, 칸 중심 = i + 0.5)·SVG 경로 문자열뿐이다.
  *
- * 틱 사이 보간: 엔진은 예전처럼 130ms마다 한 칸 간다. 화면은 지금 엔진 상태(틱 N)에서 출발해 '다음 틱에 엔진이 갈 칸'
- * 으로 머리를 내밀고 꼬리를 당긴다. 다음 틱이 오면 그 칸에 정확히 와 있다(틱 N+1의 0ms 모습 = 틱 N의 끝 모습).
- * '다음 칸'은 엔진의 순수 tick을 고정 rng로 한 번 돌려 읽는다 — 그 결과는 화면 좌표로만 쓰고 버린다.
- * 틱 중간에 방향을 바꾸면 그 프레임부터 머리가 새 칸 쪽으로 휘어 간다(지금 그려진 자리에서 남은 시간 동안) —
- * 엔진 반영 시점은 그대로(다음 틱)이고, 화면 반응은 오히려 빨라진다.
+ * 틱 사이 이어 그리기(2차): 엔진은 예전처럼 130ms마다 한 칸 가고, 틱 N에 머리를 새 칸에 둔 뒤 그 칸에서 틱 N+1의 방향을 정한다.
+ * 화면은 틱 N 동안 '직전 칸 → 엔진이 방금 둔 칸'을 이어 그려 틱 N+1에 그 칸 중심에 정확히 닿는다(뒤따라 그리기).
+ * 그래서 화면 머리는 엔진이 다음 방향을 정하는 칸을 절대 지나치지 않는다 — 틱 안 어느 때 꺾어도(두 번 꺾어도) 머리가
+ * 지금 가고 있는 칸 중심에서 꺾이고, 부딪히는 자리도 보이는 그 칸이다. 입력은 그 프레임에 고개(머리 기울기·눈)로 받는다.
+ * (1차는 머리를 다음 칸 쪽으로 앞서 그려서, 틱 뒤쪽에 꺾으면 이미 반 칸 넘게 지난 머리가 튀어 돌아와 꺾였다 — 카드 780 리뷰.)
  *
- * 움직임 줄이기: 진행도 0 고정 = 칸 단위 그대로. 출렁임·입 벌림·입자 없음. 정보(머리 방향 눈, 죽은 머리 ×, 부딪힌 자리, +1)는 그대로.
+ * 움직임 줄이기: 엔진 칸 그대로(이어 그리기·고개 기울기 없음). 출렁임·입 벌림·입자 없음. 정보(머리 방향 눈, 꺾을 쪽 눈동자,
+ * 죽은 머리 ×, 부딪힌 자리, +1)는 그대로.
  */
 import { tick, type Dir, type Point, type SnakeState } from '@/lib/games/snake/engine'
 
@@ -53,6 +54,13 @@ export function tickProgress(now: number, since: number, tickMs: number): number
 // ── 머리·꼬리 내밀기 ──
 /** 죽는 칸 쪽으로는 이만큼만 내민다(칸 비율) — 벽·몸에 코를 댄 모습. 끝난 판도 이 자리에 머문다. */
 export const FATAL_NUDGE = 0.3
+/** 부딪힌 틱부터 코를 대는 데 걸리는 ms — 마지막 칸까지 오던 빠르기(1칸/130ms) 그대로 들어가 멈춘다(한 프레임에 0.3칸 튀지 않게) */
+export const CRASH_NUDGE_MS = 60
+/** 부딪힌 뒤 경과 ms → 코 대기 진행도 0..1(처음 빠르게, 끝에 멈춤) */
+export const crashNudge = (ms: number) => {
+  const u = Math.min(1, Math.max(0, ms / CRASH_NUDGE_MS))
+  return 1 - (1 - u) * (1 - u)
+}
 
 /** 이번 틱 끝에 머리·꼬리가 칸 중심에서 얼마나 밀려 있을지(칸 단위). */
 export interface Lead {
@@ -69,32 +77,60 @@ export function leadFor(snake: readonly Point[], step: NextStep): Lead {
   return { head: d, tail }
 }
 
+/** lead를 진행도만큼(0 = 직전 칸 그대로, 1 = 끝까지). */
+export function scaleLead(l: Lead, k: number): Lead {
+  return { head: { x: l.head.x * k, y: l.head.y * k }, tail: { x: l.tail.x * k, y: l.tail.y * k } }
+}
+
+// ── 방금 돈 틱 한 번(뒤따라 그리기) ──
+/** 직전 몸(from)에서 엔진이 방금 한 일(step) — 화면은 이번 틱 동안 from + scaleLead(leadFor(from, step), p)를 그린다. */
+export interface Transit {
+  from: readonly Point[]
+  step: NextStep
+}
+
 /**
- * 틱 안 미끄러짐. 처음엔 0 → to로 곧게. 틱 중간에 목표가 바뀌면(방향 입력) 그 순간 그려진 자리(from)에서 새 목표로
- * 남은 진행도 동안 간다 — 머리가 순간이동하지 않고 휘어 가며, 다음 틱엔 정확히 새 칸에 닿는다.
+ * 직전 엔진 몸 → 지금 엔진 상태가 한 칸 전진(먹기 포함)이면 그 이동, 아니면 null(새 판·끝난 판·한 번에 여러 칸 — 그때는 엔진 칸 그대로).
+ * 진행도 1의 모습 = 지금 엔진 몸 그대로라서, 다음 틱의 진행도 0과 이음매가 없다.
  */
-export interface Glide {
-  from: Lead
-  to: Lead
-  p0: number
-}
-export const glideStart = (to: Lead): Glide => ({ from: NO_LEAD, to, p0: 0 })
-
-const lerp = (a: Vec, b: Vec, k: number): Vec => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
-const sameVec = (a: Vec, b: Vec) => a.x === b.x && a.y === b.y
-
-export function glideAt(g: Glide, p: number): Lead {
-  if (g.p0 >= 1) return g.to
-  const k = Math.min(1, Math.max(0, (p - g.p0) / (1 - g.p0)))
-  return { head: lerp(g.from.head, g.to.head, k), tail: lerp(g.from.tail, g.to.tail, k) }
+export function transitOf(from: readonly Point[] | null, cur: SnakeState): Transit | null {
+  if (!from || from.length === 0 || cur.over) return null
+  const n = from.length
+  const m = cur.snake.length
+  const d = DIR_VEC[cur.dir]
+  const h = cur.snake[0]
+  if (h.x !== from[0].x + d.x || h.y !== from[0].y + d.y) return null
+  if (m !== n && m !== n + 1) return null
+  if (m > 1 && (cur.snake[1].x !== from[0].x || cur.snake[1].y !== from[0].y)) return null
+  return { from, step: { dir: cur.dir, fatal: false, grows: m === n + 1 } }
 }
 
-export function glideRetarget(g: Glide, to: Lead, p: number): Glide {
-  if (sameVec(g.to.head, to.head) && sameVec(g.to.tail, to.tail)) return g
-  return { from: glideAt(g, p), to, p0: Math.min(1, Math.max(0, p)) }
+// ── 고개 돌리기(입력을 그 프레임에 받는 표시) ──
+/** 다음 틱에 꺾을 쪽으로 머리를 미리 기울이는 최대 각(도)과 걸리는 시간. 꺾은 뒤에는 몸이 그만큼 돌 때까지 남겨 둔다(되돌아가지 않게). */
+export const LOOK_DEG = 30
+export const LOOK_MS = 70
+/** 진행 방향(from)에서 다음 방향(to)으로 도는 쪽: 시계(화면 y 아래) +1, 반시계 −1, 같거나 반대면 0. */
+export function turnSign(from: Dir, to: Dir): -1 | 0 | 1 {
+  const a = DIR_VEC[from]
+  const b = DIR_VEC[to]
+  const c = a.x * b.y - a.y * b.x
+  return c > 0 ? 1 : c < 0 ? -1 : 0
+}
+export const DIR_DEG: Record<Dir, number> = { right: 0, down: 90, left: 180, up: -90 }
+/** a에서 b로 가장 짧게 도는 각(도, −180..180). */
+export function angleDiff(a: number, b: number): number {
+  return ((((b - a) % 360) + 540) % 360) - 180
+}
+/** 고개 기울기 0..1: 입력 그 프레임에 바로 LOOK_FLICK만큼 돌고(받았다는 표시), 남은 만큼은 LOOK_MS 동안 빠르게 → 천천히. */
+export const LOOK_FLICK = 0.35
+export const lookEase = (u: number) => {
+  const t = Math.min(1, Math.max(0, u))
+  return LOOK_FLICK + (1 - LOOK_FLICK) * (1 - (1 - t) * (1 - t))
 }
 
 // ── 몸 중심선 ──
+const lerp = (a: Vec, b: Vec, k: number): Vec => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
+
 /** 몸 중심선 꼭짓점(머리부터). 칸 중심을 잇고, 머리·꼬리만 lead만큼 밀린다. 겹친 점은 하나로. */
 export function spinePoints(snake: readonly Point[], lead: Lead): Vec[] {
   const out: Vec[] = []

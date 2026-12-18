@@ -45,3 +45,19 @@ describe("render('tick') — 칸 하나 '똑'(Flow 카드 779, 새 이름이라 
     expect(freqs).toEqual([180])
   })
 })
+
+describe("render('turn')·render('bump') — Snake 방향 바꾸기·부딪힘(카드 780, 새 이름이라 다른 소리 그대로)", () => {
+  it("'turn'은 360Hz에서 시작하고 pitch만큼 오른다", () => {
+    const a = fakeCtx()
+    render(a.ctx, {} as AudioNode, 'turn')
+    expect(a.freqs).toEqual([360])
+    const b = fakeCtx()
+    render(b.ctx, {} as AudioNode, 'turn', 1.12)
+    expect(b.freqs[0]).toBeCloseTo(403.2, 6)
+  })
+  it("'bump'은 낮은 쿵(150Hz)과 딱(92Hz) 두 음, pitch를 받지 않는다", () => {
+    const a = fakeCtx()
+    render(a.ctx, {} as AudioNode, 'bump', 2)
+    expect(a.freqs).toEqual([150, 92])
+  })
+})
