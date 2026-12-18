@@ -34,7 +34,7 @@ export function lastmodError(lastmod, now = Date.now()) {
  * @param {string} o.origin https://quickminigames.site
  * @param {Map<string,string|undefined>} o.indexable 색인 대상 HTML의 URL → canonical(check-seo가 모은 것)
  * @param {number} [o.now]
- * @returns {{ errors: string[], urls: number }}
+ * @returns {{ errors: string[], urls: number, lastmods: Map<string, string> }}
  */
 export function checkSitemap({ outDir, origin, indexable, now = Date.now() }) {
   const errors = []
@@ -43,11 +43,13 @@ export function checkSitemap({ outDir, origin, indexable, now = Date.now() }) {
     return existsSync(p) ? readFileSync(p, 'utf8') : undefined
   }
   const index = read('sitemap.xml')
-  if (!index) return { errors: ['sitemap.xml 없음'], urls: 0 }
-  if (!/<sitemapindex[\s>]/.test(index)) return { errors: ['sitemap.xml이 sitemap index가 아님'], urls: 0 }
+  if (!index) return { errors: ['sitemap.xml 없음'], urls: 0, lastmods: new Map() }
+  if (!/<sitemapindex[\s>]/.test(index)) return { errors: ['sitemap.xml이 sitemap index가 아님'], urls: 0, lastmods: new Map() }
 
   const seen = new Set()
   const lastmods = []
+  /** URL → lastmod(공략·기사 쪽 날짜 대조용) */
+  const byUrl = new Map()
   for (const block of tagAll(index, 'sitemap')) {
     const loc = unesc(tag(block, 'loc') ?? '')
     const indexLastmod = tag(block, 'lastmod')
@@ -79,7 +81,10 @@ export function checkSitemap({ outDir, origin, indexable, now = Date.now() }) {
       if (seen.has(url)) errors.push(`${where}: loc 중복`)
       seen.add(url)
       const le = lastmodError(lastmod, now)
-      if (lastmod) lastmods.push(lastmod)
+      if (lastmod) {
+        lastmods.push(lastmod)
+        byUrl.set(url, lastmod)
+      }
       if (le) errors.push(`${where}: ${le}`)
       else if (Date.parse(lastmod) > Date.parse(newest || '1970-01-01')) newest = lastmod
       if (!indexable.has(url)) errors.push(`${where}: 색인 대상 HTML이 아님(noindex이거나 없는 쪽)`)
@@ -99,7 +104,23 @@ export function checkSitemap({ outDir, origin, indexable, now = Date.now() }) {
 
   const ue = uniformLastmodError(lastmods)
   if (ue) errors.push(ue)
-  return { errors, urls: seen.size }
+  return { errors, urls: seen.size, lastmods: byUrl }
+}
+
+/**
+ * 카드 809: 공략·기사 쪽의 고친 날 세 값 — 화면 날짜·JSON-LD dateModified·sitemap lastmod(날짜 부분, UTC) — 이 같아야 한다.
+ * @param {Map<string, { shown?: string, modified?: string }>} pages URL → 화면 'Updated'(없으면 'Published') 날짜·dateModified
+ * @param {Map<string, string>} lastmods URL → sitemap lastmod
+ */
+export function contentDateErrors(pages, lastmods) {
+  const errors = []
+  for (const [url, { shown, modified }] of pages) {
+    const day = lastmods.get(url)?.slice(0, 10)
+    if (!day) continue // sitemap에 없거나 lastmod 없음은 checkSitemap이 이미 실패로 낸다
+    if (modified !== day) errors.push(`${url}: JSON-LD dateModified ${modified ?? '없음'} ≠ sitemap lastmod ${day}`)
+    if (shown !== day) errors.push(`${url}: 화면 날짜 ${shown ?? '없음'} ≠ sitemap lastmod ${day}`)
+  }
+  return errors
 }
 
 /** 모든 URL lastmod가 한 값이면 빌드 날짜로 덮은 것으로 본다. */

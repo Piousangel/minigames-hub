@@ -2,11 +2,12 @@ import { ogImage } from '@/lib/og/ogImage'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { allContent, contentBySlug, readingMinutes } from '@/content'
+import { allContent, contentBySlug, publishedOn, readingMinutes } from '@/content'
 import { moreGuidesForGuide } from '@/content/related'
 import { ContentBody } from '@/components/ContentBody'
 import { GardenHubHead, GardenHubPage, gardenLink, gardenPlayButton, gardenProse } from '@/components/garden-hub/GardenHub'
 import { gamePages } from '@/lib/games/registry'
+import { lastmodOf } from '@/lib/seo/sitemapXml'
 import { siteConfig } from '@/lib/siteConfig'
 
 export const dynamicParams = false
@@ -38,7 +39,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!c) notFound()
 
   const { entry } = c
-  const date = c.type === 'guide' ? c.entry.updated : c.entry.published
+  // 발행일은 처음 낸 날로 고정, 고친 날은 이 쪽 sitemap lastmod의 날짜 부분(UTC) — 화면·JSON-LD·sitemap이 한 출처(카드 809)
+  const published = publishedOn(c)
+  const modified = lastmodOf(`/guides/${slug}`).slice(0, 10)
   const gameSlugs = c.type === 'guide' ? [c.entry.slug] : c.entry.relatedGames
   const games = gameSlugs
     .map((s) => gamePages.find((g) => g.slug === s))
@@ -52,8 +55,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     '@type': 'Article',
     headline: entry.title,
     description: entry.description,
-    datePublished: date,
-    dateModified: date,
+    datePublished: published,
+    dateModified: modified,
     author: { '@type': 'Person', name: siteConfig.author },
     publisher: { '@type': 'Organization', name: siteConfig.name },
     mainEntityOfPage: `${siteConfig.url}/guides/${slug}`,
@@ -84,7 +87,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <GardenHubHead crumbs={[{ href: '/guides', label: 'Guides' }, { label }]} title={entry.title}>
         <p className="text-garden-ink">{entry.description}</p>
         <p className="text-[13px] leading-5 text-garden-ink-soft sm:text-[14px]">
-          By {siteConfig.author} · {c.type === 'guide' ? 'Updated' : 'Published'} {date} · {readingMinutes(entry)} min read
+          By {siteConfig.author} ·{' '}
+          {c.type === 'article' && (
+            <>
+              Published <time dateTime={published}>{published}</time>
+              {modified !== published && ' · '}
+            </>
+          )}
+          {(c.type === 'guide' || modified !== published) && (
+            <>
+              Updated <time dateTime={modified}>{modified}</time>
+            </>
+          )}{' '}
+          · {readingMinutes(entry)} min read
         </p>
         {games.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-2">

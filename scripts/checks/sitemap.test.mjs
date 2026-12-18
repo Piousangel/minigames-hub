@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkSitemap, lastmodError, uniformLastmodError } from './sitemap.mjs'
+import { checkSitemap, contentDateErrors, lastmodError, uniformLastmodError } from './sitemap.mjs'
 
 const O = 'https://example.test'
 const NOW = Date.parse('2026-12-02T03:00:00Z')
@@ -76,6 +76,24 @@ describe('sitemap 오답 검사', () => {
     expect(r.errors).toContain('index sitemap-a.xml: lastmod 2026-11-01T00:00:00Z ≠ 하위 최신 2026-12-01T00:00:00Z')
     expect(r.errors).toContain(`sitemap-b.xml ${O}/x: loc 중복`)
     expect(r.errors).toContain('index: 하위 sitemap sitemap-c.xml 파일 없음')
+  })
+
+  it('URL별 lastmod를 돌려준다(공략 쪽 날짜 대조용)', () => {
+    const r = checkSitemap({ outDir: out(good()), origin: O, indexable: indexable(O, `${O}/x`, `${O}/y`), now: NOW })
+    expect(r.lastmods.get(`${O}/x`)).toBe('2026-10-09T07:14:37Z')
+    expect(r.lastmods.size).toBe(3)
+  })
+
+  // 카드 809: 12-18 라이브 /guides/tetris — 화면·dateModified 2026-10-09, sitemap lastmod 2026-12-17T11:27:09Z
+  it('공략 쪽 화면 날짜·JSON-LD dateModified가 sitemap lastmod(날짜 부분)와 다르면 실패한다', () => {
+    const lastmods = new Map([[`${O}/guides/tetris`, '2026-12-17T11:27:09Z']])
+    const page = (shown, modified) => new Map([[`${O}/guides/tetris`, { shown, modified }]])
+    expect(contentDateErrors(page('2026-12-17', '2026-12-17'), lastmods)).toEqual([])
+    expect(contentDateErrors(page('2026-10-09', '2026-10-09'), lastmods)).toEqual([
+      `${O}/guides/tetris: JSON-LD dateModified 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
+      `${O}/guides/tetris: 화면 날짜 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
+    ])
+    expect(contentDateErrors(page(undefined, '2026-12-17'), lastmods)).toEqual([`${O}/guides/tetris: 화면 날짜 없음 ≠ sitemap lastmod 2026-12-17`])
   })
 
   it('모든 lastmod가 한 값이면(빌드 날짜로 덮음) 실패한다', () => {

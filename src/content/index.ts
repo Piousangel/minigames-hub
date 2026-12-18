@@ -85,6 +85,11 @@ export function contentBySlug(slug: string): ContentEntry | undefined {
   return allContent().find((c) => c.entry.slug === slug)
 }
 
+/** 처음 낸 날(JSON-LD datePublished). 공략은 예전 이름 그대로 `updated` 칸에 있다(types.ts). 고친 날은 sitemap lastmod. */
+export function publishedOn(c: ContentEntry): string {
+  return c.type === 'guide' ? c.entry.updated : c.entry.published
+}
+
 export function guideForGame(gameSlug: string): GameGuide | undefined {
   return GUIDES.find((g) => g.slug === gameSlug)
 }

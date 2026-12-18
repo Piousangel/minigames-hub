@@ -22,6 +22,11 @@ export interface GameGuide {
   /** 검색 결과용 짧은 제목(≤47자 — ' — Quick MiniGames' 접미사 포함 65자). h1·OG는 title 그대로. */
   seoTitle?: string
   description: string
+  /**
+   * 처음 낸 날(YYYY-MM-DD, JSON-LD datePublished) — 이름만 예전 그대로다. 글을 고쳐도 올리지 않는다:
+   * 화면 'Updated'·dateModified는 빌드 때 git 이력(sitemap lastmod)이 낸다(카드 809). 칸 이름을 바꾸면
+   * 그 커밋이 공략 25쪽의 lastmod를 한꺼번에 올리므로 바꾸지 않는다.
+   */
   updated: string
   sections: ContentSection[]
   tables?: ContentTable[]
