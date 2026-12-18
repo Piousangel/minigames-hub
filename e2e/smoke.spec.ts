@@ -1705,6 +1705,29 @@ for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1366', widt
   })
 }
 
+// 카드 593: Play next 첫 칸 꽃담 기간(12-19~01-01, UTC 날짜) — 데일리를 안 한 첫 방문자가 snake를 끝내면 첫 칸·오버레이 Next가 꽃담 오늘 판.
+for (const [iso, to] of [['2026-12-18T12:00:00Z', 'unblock'], ['2026-12-20T03:00:00Z', 'fence-garden'], ['2027-01-02T00:00:00Z', 'unblock']] as const) {
+  test(`Play next 꽃담 기간(카드 593) ${iso.slice(0, 10)}: snake 첫 방문자 첫 칸 = ${to} 오늘 판`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(iso))
+    await page.goto('/snake')
+    await expect(page.getByTestId('snake-board')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 10_000 })
+    const today = page.getByTestId('next-rail-today')
+    await expect(today).toHaveAttribute('href', `/${to}?ref=next&daily=1`)
+    await expect(page.getByTestId('overlay-next-game')).toHaveAttribute('href', `/${to}?ref=next&daily=1`)
+    if (to === 'fence-garden') {
+      await expect(today).toContainText('Daily garden')
+      await today.click()
+      await expect(page).toHaveURL(/\/fence-garden\?ref=next&daily=1$/)
+      // 처음 온 사람은 시범 1/2가 먼저, Skip 한 번이면 세트 판이 아니라 오늘의 정원(홈 '오늘 호'와 같은 착지 — '오늘 판' 약속)
+      await expect(page.getByTestId('fg-demo1')).toBeVisible()
+      await page.getByRole('button', { name: 'Skip' }).click()
+      await expect(page.getByTestId('fg-daily').getByRole('heading', { name: /^Daily garden #\d+$/ })).toBeVisible()
+    }
+  })
+}
+
 test('Slime Slide: 일일/연습 탭과 시도 수가 보이고 캔버스가 뜬다', async ({ page }) => {
   await page.goto('/slime-slide')
   await expect(page.getByRole('tab', { name: /Daily #/ })).toBeVisible()

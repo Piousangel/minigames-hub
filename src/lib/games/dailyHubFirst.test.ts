@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+import { entryTag } from '@/lib/hit'
+import { gameMeta } from '@/lib/games/gameMeta'
+import { gamePages } from '@/lib/games/registry'
+import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
+import { DAILY_HUB_DAYS, DAILY_HUB_REF, dailyHubFirst, dailyHubOrder, dailyHubWindows } from './dailyHubFirst'
+
+const at = (iso: string) => Date.parse(iso)
+const windows = dailyHubWindows(gameMeta, ORIGINAL_SLUGS)
+/** /daily 목록(page.tsx와 같은 거름) */
+const dailyGames = gamePages.filter((g) => gameMeta[g.slug]?.daily).map((g) => ({ slug: g.slug }))
+
+describe('/daily 첫 칸 = 새 오리지널 데일리(카드 593)', () => {
+  it('지금 main 기준: dailySince가 가장 최근인 데일리는 Falling Blocks(12-19, 오리지널 아님) → 대상은 오리지널 중 최근인 꽃담(12-16)', () => {
+    expect(gameMeta.tetris?.dailySince).toBe('2026-12-19')
+    expect(ORIGINAL_SLUGS.has('tetris')).toBe(false)
+    expect(gameMeta['fence-garden']?.dailySince).toBe('2026-12-16')
+    expect(windows.map((w) => w.slug)).not.toContain('tetris')
+    expect(windows[0]).toEqual({ slug: 'fence-garden', from: at('2026-12-16T00:00:00Z'), until: at('2027-01-07T00:00:00Z') })
+    expect(DAILY_HUB_DAYS).toBe(21)
+  })
+
+  it('오답 검사: 기간(12-16 ~ 12-16+21일 = 01-06 끝) 안이면 꽃담이 첫 칸, now=2027-01-07이면 고정이 풀린다', () => {
+    for (const iso of ['2026-12-18T15:00:00Z', '2026-12-19T00:00:00Z', '2027-01-01T12:00:00Z', '2027-01-06T23:59:59Z'])
+      expect(dailyHubFirst(windows, at(iso)), iso).toBe('fence-garden')
+    expect(dailyHubFirst(windows, at('2027-01-07T00:00:00Z'))).toBeNull()
+    expect(dailyHubFirst(windows, at('2027-02-01T00:00:00Z'))).toBeNull()
+    const order = dailyHubOrder(dailyGames, dailyHubFirst(windows, at('2026-12-20T00:00:00Z')))
+    expect(order[0].slug).toBe('fence-garden')
+    expect(order.map((g) => g.slug).sort()).toEqual(dailyGames.map((g) => g.slug).sort())
+    expect(order.slice(1)).toEqual(dailyGames.filter((g) => g.slug !== 'fence-garden'))
+  })
+
+  it('기간 밖 diff 0: 목록은 같은 배열 그대로(registry 순서)', () => {
+    expect(dailyHubOrder(dailyGames, dailyHubFirst(windows, at('2027-01-07T00:00:00Z')))).toBe(dailyGames)
+    expect(dailyHubOrder(dailyGames, null)).toBe(dailyGames)
+    expect(dailyHubOrder(dailyGames, 'not-a-game')).toBe(dailyGames)
+  })
+
+  it('dailySince가 아직 안 온 오리지널은 그날까지 후보가 아니고, 그날부터 21일 동안 앞 후보를 이긴다', () => {
+    const meta = {
+      a: { daily: true, dailySince: '2026-12-16' },
+      b: { daily: true, dailySince: '2026-12-25' },
+      c: { daily: true, dailySince: '2026-12-30' }, // 오리지널 아님
+      d: { daily: false, dailySince: '2026-12-28' }, // 데일리 아님
+      e: { daily: true }, // dailySince 없음
+    }
+    const w = dailyHubWindows(meta, new Set(['a', 'b', 'd', 'e']))
+    expect(w.map((x) => x.slug)).toEqual(['b', 'a'])
+    expect(dailyHubFirst(w, at('2026-12-24T23:59:59Z'))).toBe('a')
+    expect(dailyHubFirst(w, at('2026-12-25T00:00:00Z'))).toBe('b')
+    expect(dailyHubFirst(w, at('2027-01-15T23:59:59Z'))).toBe('b')
+    expect(dailyHubFirst(w, at('2027-01-16T00:00:00Z'))).toBeNull()
+    expect(dailyHubFirst(w, at('2026-12-15T23:59:59Z'))).toBeNull()
+  })
+
+  it('유입 태그 daily-hub는 entryTag 20자 규칙을 통과한다(분석이 버리지 않는다)', () => {
+    expect(DAILY_HUB_REF).toBe('daily-hub')
+    expect(entryTag(`?ref=${DAILY_HUB_REF}`)).toBe('daily-hub')
+    expect(DAILY_HUB_REF.length).toBeLessThanOrEqual(20)
+  })
+})
