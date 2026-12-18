@@ -137,8 +137,10 @@ test('reversi 390: Hard 2연패 뒤 Try Medium → Medium 새 판, 저장 키 �
   expect(keys).toEqual(['best:reversi', 'stats:reversi'])
 })
 
-// #786 끝난 판 복기 — 오답 검사: 같은 시드 Hard 한 판(패 규칙)을 끝까지 둔 뒤 덮개를 접으면 판 64칸이 전부 보이고
+// 카드 786 끝난 판 복기 — 오답 검사: 같은 시드 Hard 한 판(패 규칙)을 끝까지 둔 뒤 덮개를 접으면 판 64칸이 전부 보이고
 // 판 위 디스크 수 = 결과 숫자(25–39), 다시 열 수 있다. 360·390은 결과·접은 판 모두 가로 넘침 0, 390은 판 전체가 첫 화면 안.
+// 접은 덮개는 DOM에 남고(공용 덮개의 판당 1회 효과를 되풀이하지 않게) 감싸개만 hidden이라 '안 보임'으로 확인한다.
+// 포커스(리뷰 B): 접으면 Show result, 다시 열면 덮개 첫 버튼(Try again).
 for (const width of [360, 390, 1366] as const) {
   test(`reversi ${width}: View board로 덮개 접기 → 64칸·디스크 수 = 결과 숫자 → 다시 열기(#786)`, async ({ page }) => {
     test.setTimeout(60_000)
@@ -149,7 +151,8 @@ for (const width of [360, 390, 1366] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await noOverflow()
     await page.getByRole('button', { name: 'View board' }).click()
-    await expect(page.locator('[data-testid^="reversi-result-"]')).toHaveCount(0)
+    await expect(page.locator('[data-testid^="reversi-result-"]')).toBeHidden()
+    await expect(page.getByTestId('reversi-show-result')).toBeFocused()
     const board = page.getByTestId('reversi-board')
     await expect(board.locator('[role="gridcell"]')).toHaveCount(64)
     await expect(board.locator('[data-rv-disc="dark"]')).toHaveCount(25)
@@ -170,11 +173,26 @@ for (const width of [360, 390, 1366] as const) {
     }
     await page.getByTestId('reversi-show-result').click()
     await expect(page.getByTestId('reversi-result-lose')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused()
     await expect(page.getByTestId('reversi-margin')).toHaveText('25–39 · Lost by 14 discs')
   })
 }
 
-test('reversi 390: 모션 켬 — 마지막 수 뒤 판 위 세기가 먼저, ≥600ms 뒤 결과 덮개(#786)', async ({ page }) => {
+// 카드 786 메인 리뷰 후속: 390 결과 때 판 상자(덮개 자리) 높이 = 두는 중 높이. 'View board'를 세로로 쌓았을 때는
+// 결과 상자가 판보다 커져 판 상자가 약 45px 늘고 아래가 밀렸다 — 주 버튼 옆 한 줄로 두어 판 자리를 고정한다.
+for (const rule of ['lose', 'win', 'tie'] as const) {
+  test(`reversi 390: 결과 때 판 자리 그대로 — 첫 판 ${rule} 결과에서 판 상자 높이 ±1px(카드 786)`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await boot(page, 390)
+    const seat = page.getByTestId('reversi-board').locator('..')
+    const playing = (await seat.boundingBox())!.height
+    await playOut(page, rule)
+    const atResult = (await seat.boundingBox())!.height
+    expect(Math.abs(atResult - playing), `${playing} → ${atResult}`).toBeLessThanOrEqual(1)
+  })
+}
+
+test('reversi 390: 모션 켬 — 마지막 수 뒤 판 위 세기가 먼저, ≥600ms 뒤 결과 덮개(카드 786)', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -200,8 +218,8 @@ test('reversi 390: 모션 켬 — 마지막 수 뒤 판 위 세기가 먼저, �
   await expect(tally).toBeVisible()
   const t0 = Date.now()
   await expect(result).toHaveCount(0)
-  await expect(tally).toContainText('You 25')
-  await expect(tally).toContainText('CPU 39')
+  // 최종 숫자는 TALLY_HOLD(400ms) 동안만 보인다 — expect 재시도 간격(최대 1초)·두 단언 사이 틈에 놓치지 않게 한 번에, 프레임마다 확인
+  await page.waitForFunction(() => /You 25[\s\S]*CPU 39/.test(document.querySelector('[data-testid="reversi-tally"]')?.textContent ?? ''))
   await expect(page.getByTestId('reversi-result-lose')).toBeVisible()
   expect(Date.now() - t0).toBeGreaterThanOrEqual(500)
   await expect(tally).toHaveCount(0)

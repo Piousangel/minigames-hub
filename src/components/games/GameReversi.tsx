@@ -32,11 +32,17 @@ const CPU_DELAY = 620
 const CPU_DELAY_REDUCED = 220
 const PASS_DELAY = 900
 const PASS_DELAY_REDUCED = 300
-// 끝난 판 디스크 세기(#786): 행 우선으로 한 알씩 세어 TALLY_MS 안에 끝내고, TALLY_HOLD 동안 최종 숫자를 보여 준 뒤 결과 덮개.
+// 끝난 판 디스크 세기(카드 786): 행 우선으로 한 알씩 세어 TALLY_MS 안에 끝내고, TALLY_HOLD 동안 최종 숫자를 보여 준 뒤 결과 덮개.
 // 합계 1.3초(수락 기준 ≥600ms). reduced-motion이면 연출 0, 바로 결과.
 const TALLY_MS = 900
 const TALLY_HOLD = 400
 const TALLY_TICK = 30
+// 놓기·뒤집기 애니메이션 길이(아래 rv-place·rv-flip). 카드 786: 마지막 수는 이 애니메이션이 끝난 뒤에 세기 시작.
+const PLACE_MS = 260
+const FLIP_MS = 320
+// 결과 덮개 버튼 줄(카드 786): 'View board'를 주 버튼 옆에 둔다 — 세로로 쌓으면 390에서 상자가 판보다 커져
+// 판 상자가 약 45px 늘고 아래 Play next가 밀렸다. 좁으면 줄바꿈(연패 제안 'Try Medium'이 붙은 판).
+const RESULT_BUTTONS = 'flex flex-wrap items-center justify-center gap-2'
 
 interface WinRecord {
   w: number // player wins
@@ -118,7 +124,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const [prevMargin, setPrevMargin] = useState<number | null>(null)
   // 연패 뒤 '한 단계 쉽게' 제안(#696) — 탭 메모리만, 새 저장 키 0.
   const [suggest, setSuggest] = useState<Difficulty | null>(null)
-  // #786 끝난 판 복기: 세기 연출 중 센 디스크 수(null = 연출 없음) · 결과 덮개를 띄웠는지 · 덮개를 접었는지.
+  // 카드 786 끝난 판 복기: 세기 연출 중 센 디스크 수(null = 연출 없음) · 결과 덮개를 띄웠는지 · 덮개를 접었는지.
   const [tallyN, setTallyN] = useState<number | null>(null)
   const [revealed, setRevealed] = useState(false)
   const [peek, setPeek] = useState(false)
@@ -134,6 +140,13 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const lastMarginRef = useRef<number | null>(null)
   const streakRef = useRef<LossStreak>({ diff: 'hard', n: 0 })
   const tallyTimerRef = useRef<number | null>(null)
+  // 카드 786: 마지막 수 애니메이션이 끝나는 시각(Date.now 기준)과 그때까지 세기 시작을 미루는 타이머
+  const animEndRef = useRef(0)
+  const tallyDelayRef = useRef<number | null>(null)
+  // 카드 786: 덮개 접기/열기로 누른 버튼이 사라질 때 포커스를 옮길 곳(덮개 감싸개·Show result 줄)
+  const overlaysRef = useRef<HTMLDivElement>(null)
+  const reopenRef = useRef<HTMLDivElement>(null)
+  const focusNextRef = useRef<'reopen' | 'overlay' | null>(null)
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
@@ -148,36 +161,50 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   }, [])
 
   const clearTally = useCallback(() => {
+    if (tallyDelayRef.current !== null) {
+      window.clearTimeout(tallyDelayRef.current)
+      tallyDelayRef.current = null
+    }
     if (tallyTimerRef.current !== null) {
       window.clearInterval(tallyTimerRef.current)
       tallyTimerRef.current = null
     }
   }, [])
 
-  // 끝난 판 디스크 세기 → 결과 덮개(#786). 기록·소리·집계는 resolve가 마지막 수에 바로 한다 — 연출은 보이는 것만.
+  // 끝난 판 디스크 세기 → 결과 덮개(카드 786). 기록·소리·집계는 resolve가 마지막 수에 바로 한다 — 연출은 보이는 것만.
+  // 세기는 마지막 수의 놓기·뒤집기가 끝난 뒤에 시작한다(같은 렌더에서 세면 마지막 포획이 애니메이션 없이 바뀌었다).
   const startTally = useCallback(
     (s: GameState) => {
       clearTally()
       setPeek(false)
+      setTallyN(null)
       if (reducedRef.current) {
-        setTallyN(null)
         setRevealed(true)
         return
       }
-      const total = discTotal(s.board)
-      const started = Date.now()
       setRevealed(false)
-      setTallyN(0)
-      let elapsed = 0
-      tallyTimerRef.current = window.setInterval(() => {
-        elapsed = Math.max(elapsed + TALLY_TICK, Date.now() - started)
-        setTallyN(Math.min(total, Math.round((total * elapsed) / TALLY_MS)))
-        if (elapsed >= TALLY_MS + TALLY_HOLD) {
-          clearTally()
-          setTallyN(null)
-          setRevealed(true)
-        }
-      }, TALLY_TICK)
+      const total = discTotal(s.board)
+      const begin = () => {
+        tallyDelayRef.current = null
+        // 마지막 수 애니메이션 표시는 여기서 지운다 — 남겨 두면 세기가 끝나 흐림이 풀릴 때 같은 애니메이션이 다시 돈다.
+        setFlips(new Map())
+        setPlaced(null)
+        setTallyN(0)
+        const started = Date.now()
+        let elapsed = 0
+        tallyTimerRef.current = window.setInterval(() => {
+          elapsed = Math.max(elapsed + TALLY_TICK, Date.now() - started)
+          setTallyN(Math.min(total, Math.round((total * elapsed) / TALLY_MS)))
+          if (elapsed >= TALLY_MS + TALLY_HOLD) {
+            clearTally()
+            setTallyN(null)
+            setRevealed(true)
+          }
+        }, TALLY_TICK)
+      }
+      const wait = animEndRef.current - Date.now()
+      if (wait > 0) tallyDelayRef.current = window.setTimeout(begin, wait)
+      else begin()
     },
     [clearTally, reducedRef],
   )
@@ -234,10 +261,13 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const animateMove = useCallback((prev: GameState, cell: Coord, flipped: Coord[]) => {
     const [pr, pc] = cell
     const map = new Map<string, FlipInfo>()
+    let last = PLACE_MS
     for (const [fr, fc] of flipped) {
       const dist = Math.max(Math.abs(fr - pr), Math.abs(fc - pc))
       map.set(keyOf(fr, fc), { color: prev.turn, delay: dist * 55 })
+      last = Math.max(last, dist * 55 + FLIP_MS)
     }
+    animEndRef.current = Date.now() + last
     setFlips(map)
     setPlaced(keyOf(pr, pc))
     setAnimKey((k) => k + 1)
@@ -380,11 +410,20 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     return set
   }, [state, over])
 
+  // 카드 786: ending = 마지막 수부터 결과 덮개까지(애니메이션 마무리 + 세기), counting = 그중 판 위 세기
+  const ending = over && !revealed
   const counting = over && tallyN !== null
   const tally = counting && state ? tallyAt(state.board, tallyN) : null
-  const showResult = over && revealed && !peek
+  // 결과 덮개는 한 판에 한 번 켜고 끝까지 둔다 — 접기(peek)는 감싸개만 hidden(아래 덮개 감싸개 주석)
+  const showResult = over && revealed
+  // 스크린리더용 한 줄(상시 마운트 role=status): 세는 중 한 번, 최종 숫자 한 번. 30ms마다 바뀌는 알약 숫자는 낭독하지 않는다.
+  const liveMsg = !ending
+    ? ''
+    : tally && tallyN === discs.D + discs.L
+      ? `Final count: You ${tally.D}, CPU ${tally.L}`
+      : 'Counting discs…'
 
-  const hint = counting
+  const hint = ending
     ? 'Counting discs…'
     : over
     ? win === PLAYER
@@ -414,12 +453,23 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     restart()
   }
 
-  // #786 결과 덮개 접기 — 끝난 판 64칸을 다시 본다(공용 GameOverlay는 그대로, show만 끈다).
+  // 카드 786 결과 덮개 접기 — 끝난 판 64칸을 다시 본다(공용 GameOverlay는 그대로). 누른 버튼이 사라지므로
+  // 접으면 'Show result'로, 다시 열면 덮개의 첫 버튼으로 포커스를 옮긴다(안 옮기면 BODY로 빠진다).
   const viewBoard = () => {
+    focusNextRef.current = 'reopen'
     setPeek(true)
     sendHit('reversi', 'rv_view_board')
   }
-  const showAgain = () => setPeek(false)
+  const showAgain = () => {
+    focusNextRef.current = 'overlay'
+    setPeek(false)
+  }
+  useEffect(() => {
+    const want = focusNextRef.current
+    focusNextRef.current = null
+    if (want === 'reopen') reopenRef.current?.querySelector('button')?.focus()
+    else if (want === 'overlay') overlaysRef.current?.querySelector<HTMLElement>('[data-overlay-panel] button')?.focus()
+  }, [peek])
 
   // 칩 높이 44px(Hc) — 52×28이던 칩.
   const difficultyToggle = (
@@ -550,7 +600,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
               const flip = flips.get(k)
               const justPlaced = placed === k && !reduced
               // 끝판 다수 쪽 디스크: 해바라기 테두리(정원 판은 번지는 빛 대신 단단한 선)
-              const glow = over && !counting && !!cell && majorityColor === cell
+              const glow = over && revealed && !!cell && majorityColor === cell
               const idx = cell ? order++ : -1
               const uncounted = counting && cell !== null && idx >= (tallyN ?? 0)
 
@@ -606,14 +656,14 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
                       style={{
                         ...discStyle(cell),
                         ...(uncounted ? { opacity: 0.35, transform: 'scale(0.86)' } : {}),
-                        // 세기 중엔 놓기·뒤집기 애니메이션을 끈다 — fill 'both'가 '안 센 디스크' 흐림을 덮어쓰지 않게
-                        ...(flip && !reduced && !counting
+                        // 세기가 시작되면 flips·placed를 비우므로(startTally) 놓기·뒤집기 애니메이션이 '안 센 디스크' 흐림과 겹치지 않는다
+                        ...(flip && !reduced
                           ? ({
-                              animation: `rv-flip 320ms ease-in-out ${flip.delay}ms both`,
+                              animation: `rv-flip ${FLIP_MS}ms ease-in-out ${flip.delay}ms both`,
                               transformStyle: 'preserve-3d',
                             } as React.CSSProperties)
-                          : justPlaced && !counting
-                            ? { animation: 'rv-place 260ms cubic-bezier(0.34,1.2,0.64,1) both' }
+                          : justPlaced
+                            ? { animation: `rv-place ${PLACE_MS}ms cubic-bezier(0.34,1.2,0.64,1) both` }
                             : {}),
                       }}
                     />
@@ -628,10 +678,11 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
           })()}
         </div>
 
+        {/* 낭독은 아래 role=status 한 줄이 맡는다 — 알약 숫자는 0.9초에 30번 바뀌어 aria-live면 낭독이 줄줄이 이어졌다 */}
         {tally && (
           <div
             data-testid="reversi-tally"
-            aria-live="polite"
+            aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-1/2 z-10 mx-auto flex w-max -translate-y-1/2 items-center gap-3 rounded-full border-2 px-4 py-2 text-lg font-extrabold tabular-nums shadow-garden-button"
             style={{ backgroundColor: RV_COLORS.light, borderColor: RV_COLORS.bed, color: RV_COLORS.bed }}
           >
@@ -654,43 +705,58 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
           </div>
         )}
 
-        <GameOverlay show={showResult && win === PLAYER} variant="win" title="You win!" testId="reversi-result-win">
-          {resultLines}
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
-            View board
-          </GameButton>
-        </GameOverlay>
+        <p role="status" className="sr-only" data-testid="reversi-status">
+          {liveMsg}
+        </p>
 
-        <GameOverlay show={showResult && win === CPU} variant="lose" title="Computer wins" testId="reversi-result-lose">
-          {resultLines}
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-          {suggest && (
-            <GameButton variant="ghost" onClick={() => takeSuggestion(suggest)} className="px-4 py-2" data-testid="reversi-suggest">
-              Try {cap(suggest)}
-            </GameButton>
-          )}
-          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
-            View board
-          </GameButton>
-        </GameOverlay>
+        {/* 카드 786: 접어도 덮개를 언마운트하지 않고(show는 켠 채) 이 감싸개만 hidden — 공용 GameOverlay의 '판마다 1회'
+            (next_show 집계·승리 Confetti·점수 제출 칸 상태)가 다시 열 때 되풀이되지 않는다. 감싸개는 position이 없어
+            덮개 자리(offsetParent)는 그대로 판 상자이고, 숨은 동안 덮개 상자 높이가 0이라 판 최소 높이도 원래대로 돌아간다. */}
+        <div ref={overlaysRef} hidden={peek}>
+          <GameOverlay show={showResult && win === PLAYER} variant="win" title="You win!" testId="reversi-result-win">
+            {resultLines}
+            <div className={RESULT_BUTTONS}>
+              <GameButton onClick={restart} className="px-4 py-2">
+                New Game
+              </GameButton>
+              <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+                View board
+              </GameButton>
+            </div>
+          </GameOverlay>
 
-        <GameOverlay show={showResult && win === 'tie'} variant="draw" title="It's a tie" testId="reversi-result-tie">
-          {resultLines}
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
-            View board
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay show={showResult && win === CPU} variant="lose" title="Computer wins" testId="reversi-result-lose">
+            {resultLines}
+            <div className={RESULT_BUTTONS}>
+              <GameButton onClick={restart} className="px-4 py-2">
+                Try again
+              </GameButton>
+              {suggest && (
+                <GameButton variant="ghost" onClick={() => takeSuggestion(suggest)} className="px-4 py-2" data-testid="reversi-suggest">
+                  Try {cap(suggest)}
+                </GameButton>
+              )}
+              <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+                View board
+              </GameButton>
+            </div>
+          </GameOverlay>
+
+          <GameOverlay show={showResult && win === 'tie'} variant="draw" title="It's a tie" testId="reversi-result-tie">
+            {resultLines}
+            <div className={RESULT_BUTTONS}>
+              <GameButton onClick={restart} className="px-4 py-2">
+                New Game
+              </GameButton>
+              <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+                View board
+              </GameButton>
+            </div>
+          </GameOverlay>
+        </div>
       </div>
       {over && revealed && peek && (
-        <div className="mt-2 flex justify-center">
+        <div ref={reopenRef} className="mt-2 flex justify-center">
           <GameButton onClick={showAgain} className="px-4 py-2" data-testid="reversi-show-result">
             Show result · {discs.D}–{discs.L}
           </GameButton>
