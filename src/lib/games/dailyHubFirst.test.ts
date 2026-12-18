@@ -3,7 +3,7 @@ import { entryTag } from '@/lib/hit'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { gamePages } from '@/lib/games/registry'
 import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
-import { DAILY_HUB_DAYS, DAILY_HUB_REF, dailyHubFirst, dailyHubOrder, dailyHubWindows } from './dailyHubFirst'
+import { DAILY_HUB_DAYS, DAILY_HUB_REF, dailyHubFirst, dailyHubHref, dailyHubOrder, dailyHubWindows } from './dailyHubFirst'
 
 const at = (iso: string) => Date.parse(iso)
 const windows = dailyHubWindows(gameMeta, ORIGINAL_SLUGS)
@@ -58,5 +58,13 @@ describe('/daily 첫 칸 = 새 오리지널 데일리(카드 593)', () => {
     expect(DAILY_HUB_REF).toBe('daily-hub')
     expect(entryTag(`?ref=${DAILY_HUB_REF}`)).toBe('daily-hub')
     expect(DAILY_HUB_REF.length).toBeLessThanOrEqual(20)
+  })
+
+  it('카드 링크(카드 819): 첫 칸이면 ref=daily-hub 먼저, daily=1은 그 뒤 — 둘 다 아니면 undefined(SeedCard 기본 /slug)', () => {
+    expect(dailyHubHref('fence-garden', true, true)).toBe('/fence-garden?ref=daily-hub&daily=1')
+    expect(entryTag('?ref=daily-hub&daily=1')).toBe('daily-hub')
+    expect(dailyHubHref('clusters', true, false)).toBe('/clusters?ref=daily-hub')
+    expect(dailyHubHref('snake', false, true)).toBe('/snake?daily=1')
+    expect(dailyHubHref('clusters', false, false)).toBeUndefined()
   })
 })
