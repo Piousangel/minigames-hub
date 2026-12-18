@@ -39,6 +39,15 @@ export function dailyHubFirst(windows: readonly DailyHubWindow[], nowMs: number)
   return windows.find((w) => nowMs >= w.from && nowMs < w.until)?.slug ?? null
 }
 
+/**
+ * /daily 카드 링크(카드 819). 첫 칸이면 `ref=daily-hub`, `?daily=1`을 읽는 게임(dailyFirst DAILY_URL_SLUGS)이면 `daily=1`.
+ * 둘 다 아니면 undefined → SeedCard 기본 `/slug`(예전 href 그대로).
+ */
+export function dailyHubHref(slug: string, first: boolean, dailyParam: boolean): string | undefined {
+  const q = [first ? `ref=${DAILY_HUB_REF}` : '', dailyParam ? 'daily=1' : ''].filter(Boolean)
+  return q.length ? `/${slug}?${q.join('&')}` : undefined
+}
+
 /** 첫 칸 게임을 맨 앞으로, 나머지는 원래 순서. first가 null이거나 목록에 없으면 같은 배열을 그대로 돌려준다. */
 export function dailyHubOrder<T extends { slug: string }>(games: readonly T[], first: string | null): readonly T[] {
   const i = first ? games.findIndex((g) => g.slug === first) : -1
