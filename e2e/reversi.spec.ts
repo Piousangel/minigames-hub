@@ -136,3 +136,73 @@ test('reversi 390: Hard 2연패 뒤 Try Medium → Medium 새 판, 저장 키 �
   const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('reversi')).sort())
   expect(keys).toEqual(['best:reversi', 'stats:reversi'])
 })
+
+// #786 끝난 판 복기 — 오답 검사: 같은 시드 Hard 한 판(패 규칙)을 끝까지 둔 뒤 덮개를 접으면 판 64칸이 전부 보이고
+// 판 위 디스크 수 = 결과 숫자(25–39), 다시 열 수 있다. 360·390은 결과·접은 판 모두 가로 넘침 0, 390은 판 전체가 첫 화면 안.
+for (const width of [360, 390, 1366] as const) {
+  test(`reversi ${width}: View board로 덮개 접기 → 64칸·디스크 수 = 결과 숫자 → 다시 열기(#786)`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await boot(page, width)
+    await playOut(page, 'lose')
+    await expect(page.getByTestId('reversi-margin')).toHaveText('25–39 · Lost by 14 discs')
+    const noOverflow = async () =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    await noOverflow()
+    await page.getByRole('button', { name: 'View board' }).click()
+    await expect(page.locator('[data-testid^="reversi-result-"]')).toHaveCount(0)
+    const board = page.getByTestId('reversi-board')
+    await expect(board.locator('[role="gridcell"]')).toHaveCount(64)
+    await expect(board.locator('[data-rv-disc="dark"]')).toHaveCount(25)
+    await expect(board.locator('[data-rv-disc="light"]')).toHaveCount(39)
+    // 판 위를 덮는 것이 없다: 네 모서리 칸 중심을 찍으면 그 칸 자신이 나온다
+    for (const i of [0, 7, 56, 63]) {
+      const hit = await board.locator('[role="gridcell"]').nth(i).evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return !!top && (top === el || el.contains(top))
+      })
+      expect(hit, `cell ${i}`).toBe(true)
+    }
+    await noOverflow()
+    if (width === 390) {
+      const box = await board.boundingBox()
+      expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    }
+    await page.getByTestId('reversi-show-result').click()
+    await expect(page.getByTestId('reversi-result-lose')).toBeVisible()
+    await expect(page.getByTestId('reversi-margin')).toHaveText('25–39 · Lost by 14 discs')
+  })
+}
+
+test('reversi 390: 모션 켬 — 마지막 수 뒤 판 위 세기가 먼저, ≥600ms 뒤 결과 덮개(#786)', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    Math.random = () => 0
+  })
+  await page.goto('/reversi?ref=qa')
+  await expect(page.getByTestId('reversi-board')).toBeVisible()
+  const result = page.locator('[data-testid^="reversi-result-"]')
+  const tally = page.getByTestId('reversi-tally')
+  // 모션 켬: CPU 수마다 620ms라 대기 고리가 길다 — 상한을 넉넉히(시간은 test.setTimeout이 막는다)
+  for (let guard = 0; guard < 1000; guard++) {
+    if ((await tally.count()) || (await result.count())) break
+    const cells = page.locator('[data-testid="reversi-board"] [role="gridcell"][aria-label$="play here"]:not([disabled])')
+    const len = await cells.count()
+    if (len === 0) {
+      await page.waitForTimeout(100)
+      continue
+    }
+    await cells.nth(0).click()
+    await page.waitForTimeout(60)
+  }
+  await expect(tally).toBeVisible()
+  const t0 = Date.now()
+  await expect(result).toHaveCount(0)
+  await expect(tally).toContainText('You 25')
+  await expect(tally).toContainText('CPU 39')
+  await expect(page.getByTestId('reversi-result-lose')).toBeVisible()
+  expect(Date.now() - t0).toBeGreaterThanOrEqual(500)
+  await expect(tally).toHaveCount(0)
+})

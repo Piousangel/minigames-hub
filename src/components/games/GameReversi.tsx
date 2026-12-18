@@ -21,7 +21,7 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { compareLine, marginLine, marginOf, outcomeOf, recordLine, RV_COLORS } from '@/lib/games/reversi/garden'
+import { compareLine, discTotal, marginLine, marginOf, outcomeOf, recordLine, RV_COLORS, tallyAt } from '@/lib/games/reversi/garden'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 
 // Player is dark ('D') and moves first; the computer is light ('L').
@@ -32,6 +32,11 @@ const CPU_DELAY = 620
 const CPU_DELAY_REDUCED = 220
 const PASS_DELAY = 900
 const PASS_DELAY_REDUCED = 300
+// 끝난 판 디스크 세기(#786): 행 우선으로 한 알씩 세어 TALLY_MS 안에 끝내고, TALLY_HOLD 동안 최종 숫자를 보여 준 뒤 결과 덮개.
+// 합계 1.3초(수락 기준 ≥600ms). reduced-motion이면 연출 0, 바로 결과.
+const TALLY_MS = 900
+const TALLY_HOLD = 400
+const TALLY_TICK = 30
 
 interface WinRecord {
   w: number // player wins
@@ -113,6 +118,10 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const [prevMargin, setPrevMargin] = useState<number | null>(null)
   // 연패 뒤 '한 단계 쉽게' 제안(#696) — 탭 메모리만, 새 저장 키 0.
   const [suggest, setSuggest] = useState<Difficulty | null>(null)
+  // #786 끝난 판 복기: 세기 연출 중 센 디스크 수(null = 연출 없음) · 결과 덮개를 띄웠는지 · 덮개를 접었는지.
+  const [tallyN, setTallyN] = useState<number | null>(null)
+  const [revealed, setRevealed] = useState(false)
+  const [peek, setPeek] = useState(false)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
@@ -124,6 +133,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
   const timerRef = useRef<number | null>(null)
   const lastMarginRef = useRef<number | null>(null)
   const streakRef = useRef<LossStreak>({ diff: 'hard', n: 0 })
+  const tallyTimerRef = useRef<number | null>(null)
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
@@ -136,6 +146,41 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
       timerRef.current = null
     }
   }, [])
+
+  const clearTally = useCallback(() => {
+    if (tallyTimerRef.current !== null) {
+      window.clearInterval(tallyTimerRef.current)
+      tallyTimerRef.current = null
+    }
+  }, [])
+
+  // 끝난 판 디스크 세기 → 결과 덮개(#786). 기록·소리·집계는 resolve가 마지막 수에 바로 한다 — 연출은 보이는 것만.
+  const startTally = useCallback(
+    (s: GameState) => {
+      clearTally()
+      setPeek(false)
+      if (reducedRef.current) {
+        setTallyN(null)
+        setRevealed(true)
+        return
+      }
+      const total = discTotal(s.board)
+      const started = Date.now()
+      setRevealed(false)
+      setTallyN(0)
+      let elapsed = 0
+      tallyTimerRef.current = window.setInterval(() => {
+        elapsed = Math.max(elapsed + TALLY_TICK, Date.now() - started)
+        setTallyN(Math.min(total, Math.round((total * elapsed) / TALLY_MS)))
+        if (elapsed >= TALLY_MS + TALLY_HOLD) {
+          clearTally()
+          setTallyN(null)
+          setRevealed(true)
+        }
+      }, TALLY_TICK)
+    },
+    [clearTally, reducedRef],
+  )
 
   const bumpRecord = useCallback(
     (key: keyof WinRecord) => {
@@ -179,9 +224,10 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
       recordResult(storageKey.replace(/^best:/, ''), { won: win === PLAYER })
       busyRef.current = false
       setThinking(false)
+      startTally(s)
       return true
     },
-    [bumpRecord, play, storageKey],
+    [bumpRecord, play, startTally, storageKey],
   )
 
   // Register the flip animation for a move's flipped discs + the placed disc.
@@ -280,6 +326,10 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
 
   const restart = useCallback(() => {
     clearTimer()
+    clearTally()
+    setTallyN(null)
+    setRevealed(false)
+    setPeek(false)
     busyRef.current = false
     setThinking(false)
     setPassNote(null)
@@ -287,7 +337,7 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     setFlips(new Map())
     setPlaced(null)
     commit(newGame())
-  }, [clearTimer, commit])
+  }, [clearTally, clearTimer, commit])
 
   // Init on client + hydrate the wins record.
   useEffect(() => {
@@ -307,8 +357,11 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     } catch {
       // ignore malformed storage
     }
-    return clearTimer
-  }, [restart, storageKey, clearTimer])
+    return () => {
+      clearTimer()
+      clearTally()
+    }
+  }, [restart, storageKey, clearTimer, clearTally])
 
   useEffect(() => {
     difficultyRef.current = difficulty
@@ -327,7 +380,13 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     return set
   }, [state, over])
 
-  const hint = over
+  const counting = over && tallyN !== null
+  const tally = counting && state ? tallyAt(state.board, tallyN) : null
+  const showResult = over && revealed && !peek
+
+  const hint = counting
+    ? 'Counting discs…'
+    : over
     ? win === PLAYER
       ? 'You win! Start a new game.'
       : win === CPU
@@ -354,6 +413,13 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
     sendHit('reversi', `rv_diff_${d}`)
     restart()
   }
+
+  // #786 결과 덮개 접기 — 끝난 판 64칸을 다시 본다(공용 GameOverlay는 그대로, show만 끈다).
+  const viewBoard = () => {
+    setPeek(true)
+    sendHit('reversi', 'rv_view_board')
+  }
+  const showAgain = () => setPeek(false)
 
   // 칩 높이 44px(Hc) — 52×28이던 칩.
   const difficultyToggle = (
@@ -469,10 +535,14 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
           role="grid"
           aria-label="Reversi board"
           data-rv-board="garden"
-          className="grid aspect-square w-full grid-cols-8 gap-[2px] overflow-hidden rounded-xl border-[3px] p-[2px] shadow-garden-button"
-          style={{ backgroundColor: RV_COLORS.bed, borderColor: RV_COLORS.bed }}
+          data-rv-counting={counting ? 'true' : undefined}
+          className="grid aspect-square w-full grid-cols-8 gap-[2px] overflow-hidden rounded-xl border-[4px] p-[2px] shadow-garden-button"
+          style={{ backgroundColor: RV_COLORS.bed, borderColor: RV_COLORS.frame }}
         >
-          {rows.map((r) =>
+          {(() => {
+            // 세기 연출: 행 우선 순서로 디스크마다 번호를 매겨, 아직 안 센 디스크는 흐리게(센 순간 또렷해진다).
+            let order = 0
+            return rows.map((r) =>
             cols.map((c) => {
               const k = keyOf(r, c)
               const cell = state.board[r][c]
@@ -480,7 +550,9 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
               const flip = flips.get(k)
               const justPlaced = placed === k && !reduced
               // 끝판 다수 쪽 디스크: 해바라기 테두리(정원 판은 번지는 빛 대신 단단한 선)
-              const glow = over && !!cell && majorityColor === cell
+              const glow = over && !counting && !!cell && majorityColor === cell
+              const idx = cell ? order++ : -1
+              const uncounted = counting && cell !== null && idx >= (tallyN ?? 0)
 
               const label = cell
                 ? `Row ${r + 1}, column ${c + 1}, ${discLabel(cell)}`
@@ -503,7 +575,10 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
                   aria-label={label}
                   disabled={!clickable}
                   onClick={() => onCell(r, c)}
-                  style={{ backgroundColor: clickable && hoverKey === k ? RV_COLORS.cellHover : RV_COLORS.cell }}
+                  style={{
+                    backgroundColor:
+                      clickable && hoverKey === k ? RV_COLORS.cellHover : (r + c) % 2 === 1 ? RV_COLORS.cellAlt : RV_COLORS.cell,
+                  }}
                   onPointerEnter={clickable ? () => setHoverKey(k) : undefined}
                   onPointerLeave={clickable ? () => setHoverKey(null) : undefined}
                   className={`relative flex aspect-square w-full items-center justify-center transition-colors disabled:cursor-default ${
@@ -527,15 +602,17 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
                       key={flip && !reduced ? `flip-${animKey}` : justPlaced ? `place-${animKey}` : 'static'}
                       aria-hidden="true"
                       data-rv-disc={cell === PLAYER ? 'dark' : 'light'}
-                      className={`absolute inset-[12%] rounded-full ${glow ? 'ring-2 ring-garden-sunflower' : ''}`}
+                      className={`absolute inset-[12%] rounded-full transition-[opacity,transform] duration-150 ${glow ? 'ring-2 ring-garden-sunflower' : ''}`}
                       style={{
                         ...discStyle(cell),
-                        ...(flip && !reduced
+                        ...(uncounted ? { opacity: 0.35, transform: 'scale(0.86)' } : {}),
+                        // 세기 중엔 놓기·뒤집기 애니메이션을 끈다 — fill 'both'가 '안 센 디스크' 흐림을 덮어쓰지 않게
+                        ...(flip && !reduced && !counting
                           ? ({
                               animation: `rv-flip 320ms ease-in-out ${flip.delay}ms both`,
                               transformStyle: 'preserve-3d',
                             } as React.CSSProperties)
-                          : justPlaced
+                          : justPlaced && !counting
                             ? { animation: 'rv-place 260ms cubic-bezier(0.34,1.2,0.64,1) both' }
                             : {}),
                       }}
@@ -547,17 +624,47 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
                 </button>
               )
             }),
-          )}
+            )
+          })()}
         </div>
 
-        <GameOverlay show={over && win === PLAYER} variant="win" title="You win!" testId="reversi-result-win">
+        {tally && (
+          <div
+            data-testid="reversi-tally"
+            aria-live="polite"
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-10 mx-auto flex w-max -translate-y-1/2 items-center gap-3 rounded-full border-2 px-4 py-2 text-lg font-extrabold tabular-nums shadow-garden-button"
+            style={{ backgroundColor: RV_COLORS.light, borderColor: RV_COLORS.bed, color: RV_COLORS.bed }}
+          >
+            {([PLAYER, CPU] as const).map((color, i) => (
+              <span key={color} className="flex items-center gap-1.5">
+                {i > 0 && (
+                  <span aria-hidden="true" className="pr-1.5">
+                    ·
+                  </span>
+                )}
+                {/* 크림 알약 위 크림 디스크가 묻히지 않게 흙색 테두리 */}
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-4 w-4 rounded-full"
+                  style={{ backgroundColor: color === PLAYER ? RV_COLORS.dark : RV_COLORS.light, boxShadow: `0 0 0 1.5px ${RV_COLORS.bed}` }}
+                />
+                {color === PLAYER ? `You ${tally.D}` : `CPU ${tally.L}`}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <GameOverlay show={showResult && win === PLAYER} variant="win" title="You win!" testId="reversi-result-win">
           {resultLines}
           <GameButton onClick={restart} className="px-4 py-2">
             New Game
           </GameButton>
+          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+            View board
+          </GameButton>
         </GameOverlay>
 
-        <GameOverlay show={over && win === CPU} variant="lose" title="Computer wins" testId="reversi-result-lose">
+        <GameOverlay show={showResult && win === CPU} variant="lose" title="Computer wins" testId="reversi-result-lose">
           {resultLines}
           <GameButton onClick={restart} className="px-4 py-2">
             Try again
@@ -567,15 +674,28 @@ export function GameReversi({ storageKey }: { storageKey: string }) {
               Try {cap(suggest)}
             </GameButton>
           )}
+          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+            View board
+          </GameButton>
         </GameOverlay>
 
-        <GameOverlay show={over && win === 'tie'} variant="draw" title="It's a tie" testId="reversi-result-tie">
+        <GameOverlay show={showResult && win === 'tie'} variant="draw" title="It's a tie" testId="reversi-result-tie">
           {resultLines}
           <GameButton onClick={restart} className="px-4 py-2">
             New Game
           </GameButton>
+          <GameButton variant="ghost" onClick={viewBoard} className="px-4 py-2" data-testid="reversi-view-board">
+            View board
+          </GameButton>
         </GameOverlay>
       </div>
+      {over && revealed && peek && (
+        <div className="mt-2 flex justify-center">
+          <GameButton onClick={showAgain} className="px-4 py-2" data-testid="reversi-show-result">
+            Show result · {discs.D}–{discs.L}
+          </GameButton>
+        </div>
+      )}
     </GameShell>
   )
 }
