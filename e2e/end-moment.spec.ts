@@ -165,6 +165,10 @@ for (const vp of [
       const o = await box(page.getByTestId('game-over').locator(PANEL))
       expect(o.y + o.height, '결과 상자가 아래 줄을 덮지 않는다').toBeLessThanOrEqual(strip.y + 1)
       await expect(page.getByTestId('tetris-next-goal')).toBeVisible()
+      // 'Blocked!' 이름표는 연출이 끝난 뒤에도 판 가운데(이름표 애니메이션이 -translate-x-1/2를 덮어 오른쪽으로 밀리던 것)
+      const mk = await box(mark)
+      const label = await box(mark.locator('.tetris-blocked-label'))
+      expect(Math.abs(label.x + label.width / 2 - (mk.x + mk.width / 2)), "'Blocked!' 이름표 가운데").toBeLessThanOrEqual(3)
     })
   })
 }

@@ -71,4 +71,27 @@ describe('armGuard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('잠긴 동안 누르고 풀린 뒤 뗀 탭의 클릭도 삼킨다 — 그다음 새 탭은 통과', () => {
+    const onClick = vi.fn()
+    const view = (armed: boolean) => (
+      <div {...armGuard(armed)}>
+        <button onClick={onClick}>Play again</button>
+      </div>
+    )
+    const { rerender } = render(view(false))
+    const button = () => screen.getByRole('button', { name: 'Play again' })
+    fireEvent.pointerDown(button())
+    rerender(view(true))
+    fireEvent.pointerUp(button())
+    fireEvent.click(button())
+    expect(onClick).not.toHaveBeenCalled()
+    fireEvent.pointerDown(button())
+    fireEvent.pointerUp(button())
+    fireEvent.click(button())
+    expect(onClick).toHaveBeenCalledTimes(1)
+    // 키보드 클릭(누름 없음)도 통과
+    fireEvent.click(button())
+    expect(onClick).toHaveBeenCalledTimes(2)
+  })
 })

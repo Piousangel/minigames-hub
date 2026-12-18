@@ -49,7 +49,34 @@ function swallow(e: SyntheticEvent) {
   e.stopPropagation()
 }
 
-/** 결과 창을 감싼 요소에 펼친다: armed 전에는 창에 닿은 누름·클릭을 삼킨다. */
+/** 잠금 중에 삼킨 누름이 아직 클릭으로 끝나지 않은 감싼 요소 — 잠금이 풀린 뒤 떼어도 그 클릭까지 삼킨다. */
+const heldPress = new WeakSet<EventTarget>()
+
+const LOCKED = {
+  onPointerDownCapture(e: SyntheticEvent) {
+    heldPress.add(e.currentTarget)
+    swallow(e)
+  },
+  onClickCapture(e: SyntheticEvent) {
+    heldPress.delete(e.currentTarget)
+    swallow(e)
+  },
+}
+
+const ARMED = {
+  // 새 누름은 잠금 뒤에 시작됐다 — 그대로 통과
+  onPointerDownCapture(e: SyntheticEvent) {
+    heldPress.delete(e.currentTarget)
+  },
+  onClickCapture(e: SyntheticEvent) {
+    if (heldPress.delete(e.currentTarget)) swallow(e)
+  },
+}
+
+/**
+ * 결과 창을 감싼 요소에 펼친다: armed 전에는 창에 닿은 누름·클릭을 삼킨다.
+ * armed 전에 눌러 armed 뒤에 뗀 탭의 클릭도 삼킨다(누름만 막으면 그 클릭은 그대로 버튼에 간다).
+ */
 export function armGuard(armed: boolean) {
-  return armed ? {} : { onPointerDownCapture: swallow, onClickCapture: swallow }
+  return armed ? ARMED : LOCKED
 }

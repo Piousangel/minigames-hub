@@ -661,7 +661,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const mark = endMark(s.phase, s.endReason, shipX, shipY, s.collected, total)
   // 카드 796: 결과 상자는 판(390 282px) 안에 들게 제목·합계·버튼만 — 점수 내역·도전 링크·안내는 판 아래 줄로(판이 늘지 않는다).
   const resultStrip = over && shown && (
-    <ResultStrip>
+    <ResultStrip armed={reveal.armed}>
       {won && (
         <p data-testid="recoil-breakdown" className="max-w-sm tabular-nums text-fg-muted">
           Stars {s.collected} × {STAR_PTS} = <span className="font-bold text-accent">{starPts}</span> · Bank {s.bankShots} ×{' '}

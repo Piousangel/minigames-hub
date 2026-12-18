@@ -878,7 +878,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
 
       {/* 카드 797: 결과 창이 뜨면 쓸 일 없는 조작 버튼 자리에 도전 링크·리더보드 줄 */}
       {dead && shown ? (
-        <ResultStrip>
+        <ResultStrip armed={reveal.armed}>
           {state.beat > 0 && (
             <ChallengeShareRow
               name={name}

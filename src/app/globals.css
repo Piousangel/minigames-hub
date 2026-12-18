@@ -798,13 +798,14 @@ body {
     opacity: 1;
   }
 }
+/* 이름표는 -translate-x-1/2로 가운데 — 같은 translate 속성을 움직이므로 -50%를 키프레임에도 둔다 */
 @keyframes tetris-blocked-label {
   0% {
-    translate: 0 -8px;
+    translate: -50% -8px;
     opacity: 0;
   }
   100% {
-    translate: 0 0;
+    translate: -50% 0;
     opacity: 1;
   }
 }

@@ -566,7 +566,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
   const stamp = endStamp(state.phase, rule.name, exhausted)
   // 카드 798: 결과 상자는 판 안에 들게 — 도전 링크는 판 아래 줄로
   const resultStrip = ended && shown && state.score > 0 && (
-    <ResultStrip>
+    <ResultStrip armed={reveal.armed}>
       <ChallengeShareRow
         name={name}
         onName={setName}

@@ -35,7 +35,7 @@ import { PIECE_FLOWER, bloomPitch, clearedRows, harvest, joinClasses, nextBloom,
 import { GardenStageGlyph } from './Garden2048Art'
 import { BedVines } from './TetrisGardenArt'
 import { armGuard, resultDelay, useEndReveal } from './endReveal'
-import { LeaderboardStrip, ResultStrip } from './ResultStrip'
+import { LeaderboardStrip, ResultNudge, ResultStrip } from './ResultStrip'
 import { CLASSIC_SEAT_TOP, RESULT_DELAY_MS, blockedCells } from './tetrisFeel'
 
 // 조각 id(1..7) → 정원 꽃 7종(#339·#358). 꽃잎 타일 색·큰 손그림 꽃·잉크 테두리는 globals.css `.tetris-p1`~`.tetris-p7` 한 곳
@@ -596,8 +596,8 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
                 title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : newBest ? 'New best!' : 'Game over'}
                 testId="game-over"
                 compact
-                noBoard={isDaily}
                 minimal={!isDaily}
+                noBoard={isDaily}
               >
                 {isDaily ? (
                   <>
@@ -653,15 +653,16 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       </div>
 
       {/* 모바일 터치 컨트롤 — 5칸 같은 폭(320 폭에서도 칸마다 44px 이상).
-          카드 800: Classic 결과 덮개가 뜨면 쓸 일 없는 이 자리에 점수·다음 목표·리더보드 줄(덮개는 판 안에만 든다). */}
+          카드 800: Classic 결과 덮개가 뜨면 쓸 일 없는 이 자리에 점수·다음 목표·넛지·리더보드 줄(덮개는 판 안에만 든다). */}
       {classicResult ? (
-        <ResultStrip testId="tetris-result-strip">
+        <ResultStrip testId="tetris-result-strip" armed={reveal.armed}>
           <p className="text-fg-muted tabular-nums">
             Score: {state.score} · Best: {best}
           </p>
           <p data-testid="tetris-next-goal" className="font-bold tabular-nums text-accent">
             {nextGoal({ score: state.score, best, lines: state.lines, newBest })}
           </p>
+          <ResultNudge show={shown} />
           <LeaderboardStrip show={shown} />
         </ResultStrip>
       ) : (

@@ -858,7 +858,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
         `}</style>
       </div>
       {over && shown && state.score > 0 && (
-        <ResultStrip>
+        <ResultStrip armed={reveal.armed}>
           <ChallengeShareRow
             name={name}
             onName={setName}
