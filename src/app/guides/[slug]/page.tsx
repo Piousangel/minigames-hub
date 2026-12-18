@@ -39,9 +39,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!c) notFound()
 
   const { entry } = c
-  // 발행일은 처음 낸 날로 고정, 고친 날은 이 쪽 sitemap lastmod의 날짜 부분(UTC) — 화면·JSON-LD·sitemap이 한 출처(카드 809)
+  // 발행일은 처음 낸 날로 고정, 고친 날은 이 쪽 sitemap lastmod의 날짜 부분(UTC) — 화면·JSON-LD·sitemap이 한 출처(카드 809).
+  // 발행일(한국 날짜로 적는다)보다 이르면 발행일로 본다: 한국 오전(UTC 전날)에 머지한 새 글이 '발행 전에 고침'으로 보이지 않게
   const published = publishedOn(c)
-  const modified = lastmodOf(`/guides/${slug}`).slice(0, 10)
+  const lastmodDay = lastmodOf(`/guides/${slug}`).slice(0, 10)
+  const modified = lastmodDay < published ? published : lastmodDay
   const gameSlugs = c.type === 'guide' ? [c.entry.slug] : c.entry.relatedGames
   const games = gameSlugs
     .map((s) => gamePages.find((g) => g.slug === s))

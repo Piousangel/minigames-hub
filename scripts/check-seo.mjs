@@ -39,7 +39,7 @@ const titleList = []
 let indexable = 0
 /** 색인 대상 URL → canonical (sitemap 대조용) */
 const indexableUrls = new Map()
-/** 공략·기사 쪽 URL → 화면 날짜·JSON-LD dateModified (sitemap lastmod 대조용, 카드 809) */
+/** 공략·기사 쪽 URL → 화면 날짜·JSON-LD datePublished·dateModified (sitemap lastmod 대조용, 카드 809) */
 const contentDates = new Map()
 
 for (const file of htmlFiles(OUT)) {
@@ -98,9 +98,12 @@ for (const file of htmlFiles(OUT)) {
   }
   if (/^\/guides\/[^/]+\.html$/.test(rel)) {
     const shown = [...html.replace(/<!-- -->/g, '').matchAll(/(Published|Updated) <time[^>]*>([^<]*)<\/time>/g)]
+    const article = types.find((n) => n['@type'] === 'Article')
     contentDates.set(expected[0], {
       shown: (shown.find((m) => m[1] === 'Updated') ?? shown[0])?.[2],
-      modified: types.find((n) => n['@type'] === 'Article')?.dateModified,
+      shownPublished: shown.find((m) => m[1] === 'Published')?.[2],
+      published: article?.datePublished,
+      modified: article?.dateModified,
     })
   }
   if (rel === '/index.html') {

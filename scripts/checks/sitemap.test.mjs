@@ -85,15 +85,34 @@ describe('sitemap 오답 검사', () => {
   })
 
   // 카드 809: 12-18 라이브 /guides/tetris — 화면·dateModified 2026-10-09, sitemap lastmod 2026-12-17T11:27:09Z
+  const T = `${O}/guides/tetris`
+  const at = (lastmod) => new Map([[T, lastmod]])
+  const page = (p) => new Map([[T, { published: '2026-10-09', ...p }]])
+
   it('공략 쪽 화면 날짜·JSON-LD dateModified가 sitemap lastmod(날짜 부분)와 다르면 실패한다', () => {
-    const lastmods = new Map([[`${O}/guides/tetris`, '2026-12-17T11:27:09Z']])
-    const page = (shown, modified) => new Map([[`${O}/guides/tetris`, { shown, modified }]])
-    expect(contentDateErrors(page('2026-12-17', '2026-12-17'), lastmods)).toEqual([])
-    expect(contentDateErrors(page('2026-10-09', '2026-10-09'), lastmods)).toEqual([
-      `${O}/guides/tetris: JSON-LD dateModified 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
-      `${O}/guides/tetris: 화면 날짜 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
+    const lm = at('2026-12-17T11:27:09Z')
+    expect(contentDateErrors(page({ shown: '2026-12-17', modified: '2026-12-17' }), lm)).toEqual([])
+    expect(contentDateErrors(page({ shown: '2026-10-09', modified: '2026-10-09' }), lm)).toEqual([
+      `${T}: JSON-LD dateModified 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
+      `${T}: 화면 날짜 2026-10-09 ≠ sitemap lastmod 2026-12-17`,
     ])
-    expect(contentDateErrors(page(undefined, '2026-12-17'), lastmods)).toEqual([`${O}/guides/tetris: 화면 날짜 없음 ≠ sitemap lastmod 2026-12-17`])
+    expect(contentDateErrors(page({ modified: '2026-12-17' }), lm)).toEqual([`${T}: 화면 날짜 없음 ≠ sitemap lastmod 2026-12-17`])
+    expect(contentDateErrors(page({ published: undefined, shown: '2026-12-17', modified: '2026-12-17' }), lm)).toEqual([`${T}: JSON-LD datePublished 없음`])
+  })
+
+  it('lastmod 날(UTC)이 발행일보다 이르면 고친 날은 발행일이다 — 한국 오전 머지, 고친 날 < 발행일 금지', () => {
+    const lm = at('2026-12-18T23:30:00Z') // 한국 12-19 08:30
+    const fresh = (p) => page({ published: '2026-12-19', shownPublished: '2026-12-19', ...p })
+    expect(contentDateErrors(fresh({ shown: '2026-12-19', modified: '2026-12-19' }), lm)).toEqual([])
+    expect(contentDateErrors(fresh({ shown: '2026-12-18', modified: '2026-12-18' }), lm)).toEqual([
+      `${T}: JSON-LD dateModified 2026-12-18 ≠ 발행일 2026-12-19(lastmod 2026-12-18이 더 이름)`,
+      `${T}: 화면 날짜 2026-12-18 ≠ 발행일 2026-12-19(lastmod 2026-12-18이 더 이름)`,
+    ])
+  })
+
+  it('기사 화면 Published가 JSON-LD datePublished와 다르면 실패한다', () => {
+    const p = page({ shown: '2026-12-17', shownPublished: '2026-10-10', modified: '2026-12-17' })
+    expect(contentDateErrors(p, at('2026-12-17T11:27:09Z'))).toEqual([`${T}: 화면 Published 2026-10-10 ≠ JSON-LD datePublished 2026-10-09`])
   })
 
   it('모든 lastmod가 한 값이면(빌드 날짜로 덮음) 실패한다', () => {

@@ -109,16 +109,25 @@ export function checkSitemap({ outDir, origin, indexable, now = Date.now() }) {
 
 /**
  * 카드 809: 공략·기사 쪽의 고친 날 세 값 — 화면 날짜·JSON-LD dateModified·sitemap lastmod(날짜 부분, UTC) — 이 같아야 한다.
- * @param {Map<string, { shown?: string, modified?: string }>} pages URL → 화면 'Updated'(없으면 'Published') 날짜·dateModified
+ * lastmod 날이 발행일(한국 날짜로 적는다)보다 이르면(한국 오전에 머지한 새 글) 고친 날은 발행일이다 — 고친 날 < 발행일은 없다.
+ * @param {Map<string, { shown?: string, shownPublished?: string, published?: string, modified?: string }>} pages
+ *   URL → 화면 고친 날('Updated', 없으면 'Published')·화면 'Published'·JSON-LD datePublished·dateModified
  * @param {Map<string, string>} lastmods URL → sitemap lastmod
  */
 export function contentDateErrors(pages, lastmods) {
   const errors = []
-  for (const [url, { shown, modified }] of pages) {
+  for (const [url, { shown, shownPublished, published, modified }] of pages) {
     const day = lastmods.get(url)?.slice(0, 10)
     if (!day) continue // sitemap에 없거나 lastmod 없음은 checkSitemap이 이미 실패로 낸다
-    if (modified !== day) errors.push(`${url}: JSON-LD dateModified ${modified ?? '없음'} ≠ sitemap lastmod ${day}`)
-    if (shown !== day) errors.push(`${url}: 화면 날짜 ${shown ?? '없음'} ≠ sitemap lastmod ${day}`)
+    if (!published) {
+      errors.push(`${url}: JSON-LD datePublished 없음`)
+      continue
+    }
+    const want = published > day ? published : day
+    const why = want === day ? `sitemap lastmod ${day}` : `발행일 ${published}(lastmod ${day}이 더 이름)`
+    if (modified !== want) errors.push(`${url}: JSON-LD dateModified ${modified ?? '없음'} ≠ ${why}`)
+    if (shown !== want) errors.push(`${url}: 화면 날짜 ${shown ?? '없음'} ≠ ${why}`)
+    if (shownPublished !== undefined && shownPublished !== published) errors.push(`${url}: 화면 Published ${shownPublished} ≠ JSON-LD datePublished ${published}`)
   }
   return errors
 }
