@@ -35,14 +35,18 @@ import { bumpStreak, currentStreak, loadStreak, saveStreak } from '@/lib/dailySt
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
 import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, ResultStrip } from './ResultStrip'
+import { RESULT_DELAY_MS, endMark } from './recoilFeel'
 
 type Mode = 'daily' | 'practice'
 type SoundName = Parameters<ReturnType<typeof useGameSound>['play']>[0]
@@ -162,8 +166,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const [boardDay, setBoardDay] = useState<string | null>(null)
   // false when the finished run was a replay of an already-finished board (didn't count toward best).
   const [countedBest, setCountedBest] = useState(true)
+  // 판 번호 — 같은 시드를 다시 해도(Retry) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
 
   const stateRef = useRef<RecoilState | null>(null)
@@ -244,6 +250,8 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (hasBoard) boardRef.current?.focus({ preventScroll: true })
   }, [hasBoard])
+  // 카드 796: 첫 발사 프레임이 AudioContext 생성으로 75~92ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && hasBoard)
 
   const startBoard = useCallback(
     (nextMode: Mode, diff: Difficulty, sameSeed: boolean) => {
@@ -268,6 +276,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       resetCosmetics()
       setShareStatus('idle')
       setCountedBest(true)
+      setRun((r) => r + 1)
       prevPhaseRef.current = 'ready'
       commit(g)
       // Keep keyboard play working after clicking Retry / mode buttons (the overlay button unmounts).
@@ -452,6 +461,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       }
       const s = stateRef.current
       if (!s) return
+      warm()
       switch (e.key) {
         case 'ArrowLeft':
         case 'a':
@@ -488,7 +498,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           break
       }
     },
-    [aimTo, fire, retry],
+    [aimTo, fire, retry, warm],
   )
 
   const pointerAim = useCallback(
@@ -511,6 +521,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       if (e.pointerType === 'mouse' && e.button !== 0) return
       // 터치는 가운데 조작 구역에서 시작해야 한다(위·아래 가장자리는 페이지 스크롤 띠).
       if (e.pointerType === 'touch' && !inPlayZone(e)) return
+      warm()
       boardRef.current?.focus({ preventScroll: true })
       try {
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -520,7 +531,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       pressedRef.current = true
       pointerAim(e)
     },
-    [pointerAim],
+    [pointerAim, warm],
   )
   const onPointerMove = useCallback(
     (e: React.PointerEvent<Element>) => {
@@ -585,6 +596,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     [name, storageKey],
   )
 
+  // 카드 796: 마지막 별·멈춘 배를 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작·모드 전환이면 예약을 버린다.
+  const endPhase = state && isOver(state) ? state.phase : null
+  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+
   if (!state) {
     return (
       <div className="mx-auto w-full max-w-150 select-none">
@@ -622,8 +637,8 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         ? `Dead even with ${challenge!.name}`
         : `${challenge!.name} still leads`
 
-  /** Shared by both result overlays: challenge verdict + Rematch + "challenge a friend". */
-  const challengeBlock = (
+  /** Shared by both result overlays: challenge verdict (the share row lives in the strip under the board). */
+  const challengeVerdict = (
     <>
       {outcome && (
         <p data-testid="challenge-result" className="text-base font-bold">
@@ -640,27 +655,40 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           )}
         </p>
       )}
+    </>
+  )
+  const shown = reveal.shown
+  const mark = endMark(s.phase, s.endReason, shipX, shipY, s.collected, total)
+  // 카드 796: 결과 상자는 판(390 282px) 안에 들게 제목·합계·버튼만 — 점수 내역·도전 링크·안내는 판 아래 줄로(판이 늘지 않는다).
+  const resultStrip = over && shown && (
+    <ResultStrip armed={reveal.armed}>
+      {won && (
+        <p data-testid="recoil-breakdown" className="max-w-sm tabular-nums text-fg-muted">
+          Stars {s.collected} × {STAR_PTS} = <span className="font-bold text-accent">{starPts}</span> · Bank {s.bankShots} ×{' '}
+          {BANK_PTS} = <span className="font-bold text-accent">{bankPts}</span> · Win{' '}
+          <span className="font-bold text-accent">+{WIN_BONUS}</span> · Ammo left {s.ammo} × {AMMO_PTS} ={' '}
+          <span className="font-bold text-accent">{ammoPts}</span> · Time bonus <span className="font-bold text-accent">+{tBonus}</span>
+        </p>
+      )}
+      {lost && left === 1 && <p className="font-bold text-accent">One star away — try saving a shot.</p>}
+      {!challenge && !countedBest && (
+        <p className="text-fg-muted">Replays of the same board don&apos;t count toward your best.</p>
+      )}
       {s.score > 0 && (
-        <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={MAX_NAME_LEN}
-            placeholder="Your name"
-            aria-label="Your name for the challenge link"
-            className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-          />
-          <GameButton variant="ghost" onClick={() => void shareChallenge(s.seed, s.score)}>
-            {shareStatus === 'copied'
+        <ChallengeShareRow
+          name={name}
+          onName={setName}
+          onShare={() => void shareChallenge(s.seed, s.score)}
+          label={
+            shareStatus === 'copied'
               ? 'Link copied!'
               : outcome?.kind === 'win'
                 ? `Send it back to ${challenge!.name}`
-                : 'Challenge a friend'}
-          </GameButton>
-        </div>
+                : 'Challenge a friend'
+          }
+        />
       )}
-    </>
+    </ResultStrip>
   )
 
   const hint = won
@@ -974,8 +1002,37 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
                 </g>
               ))}
 
-              <g data-testid="recoil-ship" transform={`translate(${shipX} ${shipY})`}>
-                <circle r={5} fill="rgba(34, 211, 238, .15)" stroke="var(--neon-cyan)" strokeWidth={1.2} />
+              {/* 카드 796 끝 장면: 이기면 배 자리(마지막 별)에서 고리 두 겹이 번지고, 지면 멈춘 배가 붉게 깜빡인다 */}
+              {mark && (
+                <g data-testid="recoil-end-mark" data-kind={mark.kind} transform={`translate(${mark.x} ${mark.y})`} pointerEvents="none">
+                  {(reduced ? [0] : [0, 1]).map((i) => (
+                    <circle
+                      key={i}
+                      r={reduced ? 12 : 9}
+                      fill="none"
+                      stroke={mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)'}
+                      strokeWidth={1.6}
+                      style={
+                        reduced
+                          ? undefined
+                          : { transformBox: 'fill-box', transformOrigin: 'center', animation: `rc-end-ring .6s ease-out ${i * 0.18}s both` }
+                      }
+                    />
+                  ))}
+                </g>
+              )}
+
+              <g
+                data-testid="recoil-ship"
+                transform={`translate(${shipX} ${shipY})`}
+                style={mark && mark.kind !== 'win' && !reduced ? { animation: 'rc-end-blink .2s steps(2, jump-none) 3' } : undefined}
+              >
+                <circle
+                  r={5}
+                  fill={mark && mark.kind !== 'win' ? 'rgba(248, 113, 113, .25)' : 'rgba(34, 211, 238, .15)'}
+                  stroke={mark && mark.kind !== 'win' ? 'var(--neon-red)' : 'var(--neon-cyan)'}
+                  strokeWidth={1.2}
+                />
                 <g transform={`rotate(${aimDeg})`}>
                   <g key={kickSeq} style={reduced || kickSeq === 0 ? undefined : { animation: 'rc-kick .12s ease-out both' }}>
                     <line x1={0} y1={0} x2={9} y2={0} stroke="var(--neon-cyan)" strokeWidth={2} strokeLinecap="round" />
@@ -1013,99 +1070,95 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
               {b.text}
             </span>
           ))}
+
+          {mark && (
+            <span
+              data-testid="recoil-end-label"
+              aria-hidden="true"
+              className="pointer-events-none absolute whitespace-nowrap rounded-full border bg-bg-2/90 px-2.5 py-0.5 text-sm font-bold"
+              style={{
+                left: `${Math.min(88, Math.max(12, (mark.x / ARENA_W) * 100))}%`,
+                top: `${(mark.y / ARENA_H) * 100}%`,
+                transform: mark.below ? 'translate(-50%, 70%)' : 'translate(-50%, -170%)',
+                color: mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)',
+                borderColor: mark.kind === 'win' ? 'var(--neon-lime)' : 'var(--neon-red)',
+                animation: reduced ? undefined : 'rc-end-label .3s ease-out both',
+              }}
+            >
+              {mark.label}
+            </span>
+          )}
         </div>
 
         <p aria-live="polite" className="sr-only">
           {announce}
         </p>
 
-        <GameOverlay show={won} variant="win" title={challengeTitle ?? 'All stars!'} testId="you-win">
-          <div className="flex flex-col items-center gap-0.5 text-sm tabular-nums">
-            <p>
-              Stars {s.collected} × {STAR_PTS} = <span className="font-bold text-accent">{starPts}</span>
-            </p>
-            <p>
-              Bank {s.bankShots} × {BANK_PTS} = <span className="font-bold text-accent">{bankPts}</span>
-            </p>
-            <p>
-              Win <span className="font-bold text-accent">+{WIN_BONUS}</span>
-            </p>
-            <p>
-              Ammo left {s.ammo} × {AMMO_PTS} = <span className="font-bold text-accent">{ammoPts}</span>
-            </p>
-            <p>
-              Time bonus <span className="font-bold text-accent">+{tBonus}</span>
-            </p>
-            <p className="mt-1 text-base">
+        {/* 카드 796: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 판을 두드리던 누름을 삼킨다.
+            상자는 판 안에 든다(compact·제목·합계·버튼) — 판 크기·아래 Play next 자리가 결과 전후로 같다. */}
+        <div data-recoil-result="" {...armGuard(reveal.armed)}>
+          <GameOverlay show={won && shown} variant="win" title={challengeTitle ?? 'All stars!'} testId="you-win" compact>
+            <p className="text-base tabular-nums">
               Total <span className="font-bold text-accent">{s.score}</span>
+              <span className="text-fg-muted">
+                {' '}
+                · {s.shotsFired} shots · par {cfg.parShots}
+              </span>
             </p>
-            <p className="text-fg-muted">
-              Shots used {s.shotsFired} / {cfg.ammo}
-            </p>
-            {!challenge && !countedBest && (
-              <p className="text-xs text-fg-muted">Replays of the same board don&apos;t count toward your best.</p>
-            )}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            {mode === 'daily' && !challenge && (
-              <DailyShareButton
-                payload={() => {
-                  const used = s.shotsFired
-                  const par = cfg.parShots
-                  const grade = gradeFewer(used, par)
-                  const glyph = barGlyph(used, par, `${used} SHOTS · PAR ${par}`)
-                  return {
-                    gameName: 'Recoil',
-                    dateISO: boardDay ?? todayUTC(),
-                    accent: '#22d3ee',
-                    lines: [],
-                    streak,
-                    url: `${window.location.origin}/recoil`,
-                    isDaily: true,
-                    grade,
-                    scoreLine: `${s.score} PTS`,
-                    glyph,
-                    textSnippet: resultSnippet(
-                      'Recoil',
-                      boardDay ?? todayUTC(),
-                      true,
+            {challengeVerdict}
+            <div className="flex flex-wrap justify-center gap-2">
+              {mode === 'daily' && !challenge && (
+                <DailyShareButton
+                  payload={() => {
+                    const used = s.shotsFired
+                    const par = cfg.parShots
+                    const grade = gradeFewer(used, par)
+                    const glyph = barGlyph(used, par, `${used} SHOTS · PAR ${par}`)
+                    return {
+                      gameName: 'Recoil',
+                      dateISO: boardDay ?? todayUTC(),
+                      accent: '#22d3ee',
+                      lines: [],
+                      streak,
+                      url: `${window.location.origin}/recoil`,
+                      isDaily: true,
                       grade,
-                      glyph.cells,
-                      par,
-                      `all ${total} stars in ${used} shots`,
-                    ),
-                  }
-                }}
-              />
-            )}
-            <GameButton onClick={onNewGame}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
-          </div>
-          {challengeBlock}
-        </GameOverlay>
+                      scoreLine: `${s.score} PTS`,
+                      glyph,
+                      textSnippet: resultSnippet(
+                        'Recoil',
+                        boardDay ?? todayUTC(),
+                        true,
+                        grade,
+                        glyph.cells,
+                        par,
+                        `all ${total} stars in ${used} shots`,
+                      ),
+                    }
+                  }}
+                />
+              )}
+              <GameButton onClick={onNewGame}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
+            </div>
+          </GameOverlay>
 
-        <GameOverlay
-          show={lost}
-          variant={outcome?.kind === 'win' ? 'win' : 'lose'}
-          title={challengeTitle ?? (s.endReason === 'stalled' ? 'Dead in space' : 'Drifted out')}
-          testId="game-over"
-        >
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              {s.collected}/{total} stars — {left} left
+          <GameOverlay
+            show={lost && shown}
+            variant={outcome?.kind === 'win' ? 'win' : 'lose'}
+            title={challengeTitle ?? (s.endReason === 'stalled' ? 'Dead in space' : 'Drifted out')}
+            testId="game-over"
+            compact
+          >
+            <p className="text-sm">
+              {s.collected}/{total} stars — {left} left ·{' '}
+              <span className="text-fg-muted">
+                Score <span className="font-bold text-accent">{s.score}</span>
+              </span>
             </p>
-            {left === 1 && <p className="font-bold text-accent">One star away — try saving a shot.</p>}
-            <p className="text-fg-muted">
-              Score <span className="font-bold text-accent">{s.score}</span>
-            </p>
-            {!challenge && !countedBest && (
-              <p className="text-xs text-fg-muted">Replays of the same board don&apos;t count toward your best.</p>
-            )}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
+            {challengeVerdict}
             <GameButton onClick={retry}>{challenge ? 'Rematch' : 'Retry'}</GameButton>
-          </div>
-          {challengeBlock}
-        </GameOverlay>
+          </GameOverlay>
+        </div>
 
         <style>{`
           @keyframes rc-board-in { from { opacity: 0; transform: scale(.98) } to { opacity: 1; transform: none } }
@@ -1119,6 +1172,9 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             100% { transform: translate(-50%, -260%) scale(1); opacity: 0 }
           }
           @keyframes rc-pip { from { opacity: 1 } to { opacity: .35 } }
+          @keyframes rc-end-ring { from { opacity: 1; transform: scale(.6) } to { opacity: 0; transform: scale(3) } }
+          @keyframes rc-end-blink { from { opacity: 1 } to { opacity: .25 } }
+          @keyframes rc-end-label { from { opacity: 0; scale: .7 } to { opacity: 1; scale: 1 } }
           @keyframes rc-shake {
             0% { transform: translate(0, 0) }
             25% { transform: translate(-1.5px, 1px) }
@@ -1128,6 +1184,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
           }
         `}</style>
       </div>
+      {resultStrip}
     </GameShell>
   )
 }

@@ -19,13 +19,17 @@ import {
   type LagState,
 } from '@/lib/games/lagline/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, LeaderboardStrip, ResultStrip } from './ResultStrip'
+import { RESULT_DELAY_MS, deathMark } from './laglineFeel'
 
 /** rAF frame delta cap (ms) — a background-tab catch-up must not fire a burst of beats. */
 const MAX_FRAME_MS = 100
@@ -104,9 +108,13 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const challengeRef = useRef<Challenge | null>(null)
   const [name, setName] = useState('')
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle')
+  // 판 번호 — 같은 시드로 다시 해도(도전 Rematch) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
+  // 카드 797: 첫 입력 프레임이 AudioContext 생성으로 67~75ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 입력 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<LagState | null>(null)
   const pausedRef = useRef(false)
@@ -163,6 +171,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     setBanner(null)
     setAnnounce('')
     setShareStatus('idle')
+    setRun((r) => r + 1)
     commit(createGame(challengeRef.current?.seed ?? freshSeed()))
   }, [commit])
 
@@ -259,13 +268,14 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     (cmd: Cmd) => {
       const s = stateRef.current
       if (!s || s.status === 'dead') return
+      warm()
       if (pausedRef.current) {
         setPausedBoth(false)
         return
       }
       dispatch({ type: 'input', cmd })
     },
-    [dispatch, setPausedBoth],
+    [dispatch, setPausedBoth, warm],
   )
 
   // rAF beat driver: accumulate real ms, fire one tick per beat length.
@@ -405,11 +415,15 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         return
       }
       // tap
+      warm()
       if (pausedRef.current) setPausedBoth(false)
       else if (s.status === 'ready') dispatch({ type: 'start' })
     },
-    [dispatch, sendCmd, setPausedBoth],
+    [dispatch, sendCmd, setPausedBoth, warm],
   )
+
+  // 카드 797: 부딪힌 칸을 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작이면 예약을 버린다.
+  const reveal = useEndReveal(state?.status === 'dead' ? `dead:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   if (!state) {
     return (
@@ -427,6 +441,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const cleared = isCleared(state)
   const path = state.status === 'running' && !paused ? predictPath(state) : []
   const deathTick = dead ? state.lastTick : null
+  const mark = deathMark(state.status, state.deathCause, deathTick, lag)
+  const shown = reveal.shown
 
   const hint = ready
     ? 'Your moves land 3 beats late. ←/→ change lane, ↑ jumps amber hurdles, red walls must be dodged.'
@@ -717,6 +733,38 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
             />
           )}
 
+          {/* 카드 797 끝 장면: 부딪힌 칸에 고리가 조여들고, 위에 무엇에·어떤 명령으로 부딪혔는지 이름표 */}
+          {mark && (
+            <div
+              data-testid="lagline-death-mark"
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0"
+              style={{ left: `${mark.lane * 20}%`, width: '20%', height: ROW_H }}
+            >
+              <div
+                className="absolute inset-0 rounded-md border-2"
+                style={{
+                  borderColor: 'var(--neon-red)',
+                  boxShadow: `0 0 12px ${tint('--neon-red', 70)}`,
+                  animation: reduced ? undefined : 'lg-mark .45s ease-out both',
+                }}
+              />
+              <div
+                className="absolute bottom-full left-1/2 mb-1.5 flex flex-col items-center whitespace-nowrap rounded-lg border px-2 py-0.5 text-center leading-tight"
+                style={{
+                  transform: `translateX(${mark.lane === 0 ? '-20%' : mark.lane === LANES - 1 ? '-80%' : '-50%'})`,
+                  color: 'var(--neon-red)',
+                  borderColor: 'var(--neon-red)',
+                  background: 'rgba(10,10,20,.85)',
+                  animation: reduced ? undefined : 'lg-mark-label .3s ease-out .1s both',
+                }}
+              >
+                <span className="text-sm font-extrabold">{mark.label}</span>
+                <span className="text-[13px] font-semibold text-fg-muted">{mark.cause}</span>
+              </div>
+            </div>
+          )}
+
           {/* lag / stage banner */}
           {banner && (
             <div
@@ -763,57 +811,43 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           )}
         </div>
 
-        <GameOverlay
-          show={dead}
-          variant={outcome ? (outcome.kind === 'win' ? 'win' : 'lose') : cleared ? 'win' : 'lose'}
-          title={overlayTitle}
-          testId="game-over"
-        >
-          {outcome && (
-            <p data-testid="challenge-result" className="text-base font-bold">
-              {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
-              {outcome.kind === 'tie' && <>Both survived {challenge!.score} beats — break the tie</>}
-              {outcome.kind === 'lose' && (
-                <>
-                  {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
-                </>
-              )}
-            </p>
-          )}
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Beats <span className="font-bold text-accent">{state.beat}</span> · Best{' '}
-              <span className="font-bold text-accent">{best}</span>
-            </p>
-            {newBest && <p className="font-bold text-neon-amber">New best!</p>}
-            {deathTick && (
-              <p className="text-fg-muted">
-                {state.deathCause === 'hurdle' ? 'Hurdle' : 'Wall'} at lane {deathTick.to + 1} — queued {lag} beats ago
+        {/* 카드 797: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판(367px) 안에 든다 —
+            도전 링크·리더보드는 판 아래 줄(조작 버튼 자리)로 옮겨 판이 늘지 않는다(예전 367 → 558). */}
+        <div data-lagline-result="" {...armGuard(reveal.armed)}>
+          <GameOverlay
+            show={dead && shown}
+            variant={outcome ? (outcome.kind === 'win' ? 'win' : 'lose') : cleared ? 'win' : 'lose'}
+            title={overlayTitle}
+            testId="game-over"
+            compact
+            noBoard
+          >
+            {outcome && (
+              <p data-testid="challenge-result" className="text-base font-bold">
+                {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
+                {outcome.kind === 'tie' && <>Both survived {challenge!.score} beats — break the tie</>}
+                {outcome.kind === 'lose' && (
+                  <>
+                    {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
+                  </>
+                )}
               </p>
             )}
-          </div>
-          <GameButton onClick={startNew}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
-          {state.beat > 0 && (
-            <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={MAX_NAME_LEN}
-                placeholder="Your name"
-                aria-label="Your name for the challenge link"
-                className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-              />
-              <GameButton variant="ghost" onClick={() => void shareChallenge(state.seed, state.beat)}>
-                {shareStatus === 'copied'
-                  ? 'Link copied!'
-                  : outcome?.kind === 'win'
-                    ? `Send it back to ${challenge!.name}`
-                    : 'Challenge a friend'}
-              </GameButton>
+            <div className="flex flex-col items-center gap-1 text-sm">
+              <p>
+                Beats <span className="font-bold text-accent">{state.beat}</span> · Best{' '}
+                <span className="font-bold text-accent">{best}</span>
+              </p>
+              {newBest && <p className="font-bold text-neon-amber">New best!</p>}
+              {deathTick && (
+                <p className="text-fg-muted">
+                  {state.deathCause === 'hurdle' ? 'Hurdle' : 'Wall'} at lane {deathTick.to + 1} — queued {lag} beats ago
+                </p>
+              )}
             </div>
-          )}
-        </GameOverlay>
+            <GameButton onClick={startNew}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
+          </GameOverlay>
+        </div>
 
         <span className="sr-only" aria-live="polite">
           {announce}
@@ -831,6 +865,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           @keyframes lg-flash { from { opacity: 1 } to { opacity: 0 } }
           @keyframes lg-beat { 0% { transform: scale(1.18); opacity: 1 } 100% { transform: scale(1); opacity: .88 } }
           @keyframes lg-jump { 0% { transform: scale(1) } 45% { transform: scale(1.25) } 100% { transform: scale(1) } }
+          @keyframes lg-mark { 0% { transform: scale(1.9); opacity: 0 } 60% { opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+          @keyframes lg-mark-label { from { opacity: 0; translate: 0 6px } to { opacity: 1; translate: 0 0 } }
           @keyframes lg-banner {
             0% { transform: translateY(10px) scale(.9); opacity: 0 }
             18% { transform: none; opacity: 1 }
@@ -840,36 +876,56 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         `}</style>
       </div>
 
-      {/* touch controls */}
-      <div className="mt-3 flex justify-center gap-2">
-        {(
-          [
-            ['left', '◀', 'Queue left'],
-            ['jump', '▲', 'Queue jump'],
-            ['stay', '▼', 'Queue stay'],
-            ['right', '▶', 'Queue right'],
-          ] as const
-        ).map(([cmd, glyph, label]) => (
-          <GameButton
-            key={cmd}
-            data-lagline-control=""
-            variant="ghost"
-            aria-label={label}
-            className="min-h-11 min-w-11 text-lg"
-            style={{ touchAction: 'none' }}
-            onPointerDown={(e) => {
-              e.preventDefault()
-              sendCmd(cmd)
-            }}
-            onKeyDown={(e) => {
-              // keyboard activation of the buttons themselves is handled by the window listener
-              if (e.key === 'Enter') e.preventDefault()
-            }}
-          >
-            {glyph}
-          </GameButton>
-        ))}
-      </div>
+      {/* 카드 797: 결과 창이 뜨면 쓸 일 없는 조작 버튼 자리에 도전 링크·리더보드 줄 */}
+      {dead && shown ? (
+        <ResultStrip armed={reveal.armed}>
+          {state.beat > 0 && (
+            <ChallengeShareRow
+              name={name}
+              onName={setName}
+              onShare={() => void shareChallenge(state.seed, state.beat)}
+              label={
+                shareStatus === 'copied'
+                  ? 'Link copied!'
+                  : outcome?.kind === 'win'
+                    ? `Send it back to ${challenge!.name}`
+                    : 'Challenge a friend'
+              }
+            />
+          )}
+          <LeaderboardStrip show={shown} />
+        </ResultStrip>
+      ) : (
+        <div className="mt-3 flex justify-center gap-2">
+          {(
+            [
+              ['left', '◀', 'Queue left'],
+              ['jump', '▲', 'Queue jump'],
+              ['stay', '▼', 'Queue stay'],
+              ['right', '▶', 'Queue right'],
+            ] as const
+          ).map(([cmd, glyph, label]) => (
+            <GameButton
+              key={cmd}
+              data-lagline-control=""
+              variant="ghost"
+              aria-label={label}
+              className="min-h-11 min-w-11 text-lg"
+              style={{ touchAction: 'none' }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                sendCmd(cmd)
+              }}
+              onKeyDown={(e) => {
+                // keyboard activation of the buttons themselves is handled by the window listener
+                if (e.key === 'Enter') e.preventDefault()
+              }}
+            >
+              {glyph}
+            </GameButton>
+          ))}
+        </div>
+      )}
     </GameShell>
   )
 }

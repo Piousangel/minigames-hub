@@ -1,13 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { GameTetris } from './GameTetris'
+import { RESULT_DELAY_MS } from './tetrisFeel'
 import { sendHit } from '@/lib/hit'
 
 // #422 Falling Blocks Daily — 오답 검사: 출시 전 공개 경로(운영 빌드)엔 Daily 흔적 0, 미리보기는 /tools·비운영 빌드에서만(기록 0),
 // Daily 판은 best:tetris를 읽지도 쓰지도 않고(Classic 최고점 불변) 공용 완료 키만 남긴다. 같은 날짜면 같은 판.
 vi.mock('@/lib/sound/useGameSound', () => {
   const play = () => {}
-  return { useGameSound: () => ({ play, muted: false, toggleMuted: () => {} }) }
+  const warm = () => {}
+  return { useGameSound: () => ({ play, muted: false, toggleMuted: () => {}, warm }) }
 })
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }) }))
@@ -18,10 +20,12 @@ const at = (iso: string, search = '') => {
   vi.setSystemTime(new Date(`${iso}T09:00:00Z`))
   window.history.pushState({}, '', `/tetris${search}`)
 }
-/** 하드드롭만 반복해 판을 끝낸다. */
+/** 하드드롭만 반복해 판을 끝낸다. 카드 800: 막힌 장면(tetris-blocked)이 먼저, 결과 덮개는 RESULT_DELAY_MS 뒤. */
 function playToEnd() {
   key(' ') // 시작
-  for (let i = 0; i < 120 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+  for (let i = 0; i < 120 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+  expect(screen.queryByTestId('game-over')).toBeNull()
+  act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
 }
 
 beforeEach(() => {
@@ -110,7 +114,7 @@ describe('Falling Blocks Daily(#422)', () => {
       const read = () => screen.getByTestId('tetris-next').getAttribute('data-piece') ?? ''
       key(' ')
       seq.push(read())
-      for (let i = 0; i < 30 && !screen.queryByTestId('game-over'); i++) {
+      for (let i = 0; i < 30 && !screen.queryByTestId('tetris-blocked'); i++) {
         if (messy) {
           act(() => void key('ArrowUp'))
           act(() => void key(i % 2 ? 'ArrowLeft' : 'ArrowRight'))

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { GameTetris } from './GameTetris'
+import { RESULT_DELAY_MS } from './tetrisFeel'
 import { HEIGHT, TETROMINOES, WIDTH, type Board, type TetrisState } from '@/lib/games/tetris/engine'
 import { chainPitch } from '@/lib/games/g2048/garden'
 
@@ -48,6 +49,7 @@ vi.mock('@/lib/sound/useGameSound', () => ({
     play: sound.play,
     muted: false,
     toggleMuted: () => {},
+    warm: () => {},
   }),
 }))
 
@@ -120,7 +122,10 @@ describe('정원 테트리스(#339)', () => {
     dropInWell()
     dropInWell()
     // 이제 가로 I를 계속 떨어뜨려 꼭대기까지 쌓는다
-    for (let i = 0; i < 80 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    // 카드 800: 막힌 장면 뒤에 결과 덮개
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
     const bed = screen.getByTestId('tetris-harvest')
     expect(bed.querySelectorAll('[data-flower]').length).toBe(8)
@@ -185,7 +190,8 @@ describe('정원 테트리스 보강(#358)', () => {
     key(' ')
     dropInWell()
     dropInWell()
-    for (let i = 0; i < 80 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
     const flowers = Array.from(screen.getByTestId('tetris-harvest').querySelectorAll('[data-flower]'))
     expect(new Set(flowers.map((f) => f.className.match(/tetris-f(\d)/)?.[1])).size).toBe(7)
   })

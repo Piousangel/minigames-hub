@@ -27,6 +27,8 @@ const ONE_STAR: Layout = {
 }
 
 const STORAGE_KEY = 'best:recoil'
+/** 카드 796: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에 뜬다 — 기다림 한도를 넉넉히 */
+const END = { timeout: 3000 }
 const SEED = seedWithDifficulty(49380, 'normal')
 
 // rAF를 수동 큐로 바꿔 틱을 결정적으로 돌린다(17ms ≈ 1틱).
@@ -100,7 +102,7 @@ describe('GameRecoil', () => {
 
     playToStall(board)
 
-    expect(await screen.findByTestId('challenge-result')).toHaveTextContent('900 short of 900')
+    expect(await screen.findByTestId('challenge-result', {}, END)).toHaveTextContent('900 short of 900')
     expect(screen.getByTestId('game-over')).toHaveTextContent('Ana still leads')
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     expect(localStorage.getItem('recoil:daily')).toBeNull()
@@ -123,7 +125,7 @@ describe('GameRecoil', () => {
     const board = await screen.findByTestId('recoil-board')
     expect(screen.queryByTestId('challenge-banner')).toBeNull()
     playToStall(board)
-    await screen.findByTestId('game-over')
+    await screen.findByTestId('game-over', {}, END)
     expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
     expect(sendHit).not.toHaveBeenCalledWith('recoil', 'challenge-done')
   })
@@ -132,7 +134,7 @@ describe('GameRecoil', () => {
     render(<GameRecoil storageKey={STORAGE_KEY} />)
     const board = await screen.findByTestId('recoil-board')
     playToStall(board)
-    const over = await screen.findByTestId('game-over')
+    const over = await screen.findByTestId('game-over', {}, END)
     const retryBtn = within(over).getByRole('button', { name: 'Retry' })
     // fireEvent returns false when the handler called preventDefault (which blocks native activation)
     expect(fireEvent.keyDown(retryBtn, { key: 'Enter' })).toBe(true)
@@ -145,7 +147,7 @@ describe('GameRecoil', () => {
     render(<GameRecoil storageKey={STORAGE_KEY} />)
     const board = await screen.findByTestId('recoil-board')
     playToStall(board)
-    await screen.findByTestId('game-over')
+    await screen.findByTestId('game-over', {}, END)
     fireEvent.keyDown(board, { key: 'r', ctrlKey: true })
     fireEvent.keyDown(board, { key: 'r', metaKey: true })
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
@@ -162,7 +164,7 @@ describe('GameRecoil', () => {
     render(<GameRecoil storageKey={STORAGE_KEY} />)
     const board = await screen.findByTestId('recoil-board')
     playToWin(board)
-    await screen.findByTestId('you-win')
+    await screen.findByTestId('you-win', {}, END)
     // streak 5 → +1 freeze (capped at 2); maxStreak preserved
     expect(JSON.parse(localStorage.getItem('recoil:daily')!)).toEqual({
       lastDate: '2026-10-09',
@@ -191,7 +193,7 @@ describe('GameRecoil', () => {
     const board = await screen.findByTestId('recoil-board')
     vi.setSystemTime(new Date('2026-10-10T00:01:00Z'))
     playToWin(board)
-    await screen.findByTestId('you-win')
+    await screen.findByTestId('you-win', {}, END)
     expect(localStorage.getItem('recoil:daily')).toBeNull()
   })
 
@@ -200,7 +202,7 @@ describe('GameRecoil', () => {
     render(<GameRecoil storageKey={STORAGE_KEY} />)
     const board = await screen.findByTestId('recoil-board')
     playToWin(board)
-    await screen.findByTestId('you-win')
+    await screen.findByTestId('you-win', {}, END)
     const first = Number(localStorage.getItem(STORAGE_KEY))
     expect(first).toBeGreaterThan(0)
     // Make the record beatable, then win the same board again via Retry (R).
@@ -208,9 +210,10 @@ describe('GameRecoil', () => {
     fireEvent.keyDown(board, { key: 'r' })
     expect(screen.queryByTestId('you-win')).toBeNull()
     playToWin(board)
-    await screen.findByTestId('you-win')
+    await screen.findByTestId('you-win', {}, END)
     expect(localStorage.getItem(STORAGE_KEY)).toBe('1')
-    expect(screen.getByTestId('you-win')).toHaveTextContent("Replays of the same board don't count toward your best.")
+    // 카드 796: 안내 글은 결과 상자(판 안)에서 판 아래 결과 줄로 옮겼다 — 같은 화면, 같은 문구
+    expect(screen.getByTestId('result-strip')).toHaveTextContent("Replays of the same board don't count toward your best.")
   })
 
   it('recoil is not on the weekly leaderboard (difficulty/retry farming)', () => {

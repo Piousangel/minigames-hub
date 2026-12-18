@@ -6,6 +6,7 @@ vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 
 import { sendHit } from '@/lib/hit'
 import { GameFizzBeat } from './GameFizzBeat'
+import { RESULT_ARM_MS } from './endReveal'
 
 const STORAGE_KEY = 'best:fizzbeat'
 /**
@@ -19,10 +20,14 @@ const advance = (ms: number) =>
     vi.advanceTimersByTime(ms)
   })
 
+/** 결과 창이 뜰 때까지(카드 799: 끝 장면 RESULT_DELAY_MS 뒤), 그리고 뜬 직후 누름을 삼키는 RESULT_ARM_MS가 지날 때까지 */
 function runUntilOver() {
   for (let i = 0; i < 200; i++) {
     advance(100)
-    if (screen.queryByTestId('game-over')) return
+    if (screen.queryByTestId('game-over')) {
+      advance(RESULT_ARM_MS)
+      return
+    }
   }
 }
 

@@ -10,6 +10,8 @@ import { GameHunch } from './GameHunch'
 
 const STORAGE_KEY = 'best:hunch'
 const SEED = 424242
+/** 카드 798: 결과 창은 끝 장면(규칙 이름 도장, RESULT_DELAY_MS) 뒤에 뜬다 — 기다림 한도를 넉넉히 */
+const END = { timeout: 3000 }
 
 /**
  * Drives the UI and a mirror engine in lockstep — the mirror (same seed) tells
@@ -62,7 +64,7 @@ describe('GameHunch challenge links', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it('?vs= shows the banner, replays the seed and a lost run never writes best', () => {
+  it('?vs= shows the banner, replays the seed and a lost run never writes best', async () => {
     openChallenge(50)
     render(<GameHunch storageKey={STORAGE_KEY} />)
     const banner = screen.getByTestId('challenge-banner')
@@ -82,7 +84,7 @@ describe('GameHunch challenge links', () => {
     d.answer(false)
     expect(d.state.phase).toBe('lost')
 
-    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(await screen.findByTestId('game-over', {}, END)).toBeInTheDocument()
     expect(screen.getByTestId('challenge-result')).toHaveTextContent('40 short of 50')
     expect(screen.getByTestId('challenge-share')).toHaveTextContent('Challenge a friend')
     expect(screen.getAllByRole('button', { name: 'Rematch' }).length).toBeGreaterThan(0)
@@ -90,7 +92,7 @@ describe('GameHunch challenge links', () => {
     expect(sendHit).toHaveBeenCalledWith('hunch', 'challenge-done')
   })
 
-  it('a won challenge run beats the link score but bumps neither best nor the daily streak', () => {
+  it('a won challenge run beats the link score but bumps neither best nor the daily streak', async () => {
     openChallenge(100)
     render(<GameHunch storageKey={STORAGE_KEY} />)
     const d = driver()
@@ -102,7 +104,7 @@ describe('GameHunch challenge links', () => {
       } else d.answer(true)
     }
     expect(d.state.phase).toBe('won')
-    const overlay = screen.getByTestId('you-win')
+    const overlay = await screen.findByTestId('you-win', {}, END)
     expect(overlay).toHaveTextContent('You beat Ana!')
     expect(screen.getByTestId('challenge-share')).toHaveTextContent('Send it back to Ana')
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
@@ -184,20 +186,20 @@ describe('GameHunch daily date boundary', () => {
     vi.useRealTimers()
   })
 
-  it("Replay Daily after UTC midnight starts today's board and a win bumps today's streak", () => {
+  it("Replay Daily after UTC midnight starts today's board and a win bumps today's streak", async () => {
     render(<GameHunch storageKey={STORAGE_KEY} />)
     vi.setSystemTime(new Date('2026-10-09T00:01:00Z'))
     fireEvent.click(screen.getByRole('button', { name: 'Replay Daily' }))
     winRun(driver(20261009))
-    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+    expect(await screen.findByTestId('you-win', {}, END)).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('hunch:daily')!)).toMatchObject({ lastDate: '2026-10-09', streak: 1 })
   })
 
-  it("winning yesterday's board after UTC midnight does not bump today's streak", () => {
+  it("winning yesterday's board after UTC midnight does not bump today's streak", async () => {
     render(<GameHunch storageKey={STORAGE_KEY} />)
     vi.setSystemTime(new Date('2026-10-09T00:01:00Z'))
     winRun(driver(20261008))
-    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+    expect(await screen.findByTestId('you-win', {}, END)).toBeInTheDocument()
     expect(localStorage.getItem('hunch:daily')).toBeNull()
   })
 })
