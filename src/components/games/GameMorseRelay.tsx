@@ -13,11 +13,12 @@ import {
   type Symbol as MorseSymbol,
 } from '@/lib/games/morse-relay/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordFinish } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import {
   challengeUrl,
   clearChallengeParams,
@@ -26,6 +27,9 @@ import {
   type Challenge,
 } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, LeaderboardStrip, ResultNudge, ResultStrip } from './ResultStrip'
+import { RESULT_DELAY_MS, deadLetterIndex } from './morseFeel'
 
 // Small celebratory pause after a word completes before the next target
 // appears — long enough to read the "word complete" flash, short enough to
@@ -77,7 +81,7 @@ function patternText(pattern: MorseSymbol[]): string {
 function LivesHearts({ lives }: { lives: number }) {
   return (
     <span
-      className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm"
+      className="rounded-lg border border-border bg-bg-2/60 px-2.5 py-1 text-sm leading-none"
       data-testid="lives"
       aria-label={`Lives: ${lives}`}
     >
@@ -87,14 +91,18 @@ function LivesHearts({ lives }: { lives: number }) {
   )
 }
 
+/**
+ * 카드 824: 콤보가 0이어도 자리를 비워 둔다(보이지 않게). 판 안 HUD 줄(고정 높이)에 있어서 콤보가 0↔1로 바뀌어도 아무것도 밀지 않는다.
+ */
 function ComboBadge({ combo }: { combo: number }) {
-  if (combo <= 0) return null
+  const on = combo > 0
   return (
     <span
-      data-testid="combo"
-      className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-sm font-bold text-accent"
+      data-testid={on ? 'combo' : undefined}
+      aria-hidden={on ? undefined : true}
+      className={`rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-sm font-bold leading-none text-accent ${on ? '' : 'invisible'}`}
     >
-      Combo {combo} · ×{multiplierFor(combo)}
+      Combo {on ? combo : 0} · ×{multiplierFor(on ? combo : 0)}
     </span>
   )
 }
@@ -126,9 +134,13 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
   const challengeRef = useRef<Challenge | null>(null)
   const [name, setName] = useState('')
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle')
+  // 판 번호 — 같은 시드로 다시 해도(도전 Rematch) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced } = useReducedMotion()
+  // 카드 824: 첫 누름 프레임이 AudioContext 생성으로 75~100ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<MorseRelayState | null>(null)
   const bestRef = useRef(0)
@@ -228,6 +240,7 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
     overPersistedRef.current = false
     lastFrameTRef.current = elapsedMs()
     setShareStatus('idle')
+    setRun((r) => r + 1)
     commit(createGame(challengeRef.current?.seed ?? freshSeed()))
     startLoop()
   }, [commit, elapsedMs, startLoop])
@@ -295,9 +308,10 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
     (e: React.PointerEvent<HTMLButtonElement>) => {
       e.preventDefault()
       e.currentTarget.setPointerCapture?.(e.pointerId)
+      warm()
       onDown()
     },
-    [onDown],
+    [onDown, warm],
   )
 
   // Keyboard: Spacebar is the shared telegraph key, guarded against typing
@@ -308,6 +322,7 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
       if (isTypingTarget(e.target)) return
       e.preventDefault()
       if (e.repeat) return
+      warm()
       onDown()
     }
     const onKeyUp = (e: KeyboardEvent) => {
@@ -321,7 +336,11 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
     }
-  }, [onDown, onUp])
+  }, [onDown, onUp, warm])
+
+  // 카드 824: 마지막 글자(빨강)·꺼진 키를 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 다시 하기면 예약을 버린다.
+  // 결과 창이 마지막 누름보다 한참 뒤에 뜨므로, 그 탭의 click이 막 뜬 'Try again'에 떨어지던 390 유령 클릭이 없어진다.
+  const reveal = useEndReveal(state?.lost ? `lost:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   if (!state) {
     return (
@@ -340,6 +359,8 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
     state.unitMs !== null ? Math.min(1, (SYMBOL_BOUNDARY_UNITS * state.unitMs) / maxBarMs) : null
 
   const outcome = challenge && state.lost ? compareChallenge(state.score, challenge.score) : null
+  const shown = state.lost && reveal.shown
+  const deadIdx = deadLetterIndex(state)
   const overlayTitle = !outcome
     ? 'Line went dead'
     : outcome.kind === 'win'
@@ -348,21 +369,17 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
         ? `Dead even with ${challenge!.name}`
         : `${challenge!.name} holds the line`
 
-  const headerExtra = (
-    <>
-      <LivesHearts lives={state.lives} />
-      <ComboBadge combo={state.combo} />
-    </>
-  )
-
   return (
     <GameShell
+      // 카드 824: 머리 줄은 점수·WPM·최고만(공용 compactHeader — 한 줄·고정 높이). 예전엔 목숨·콤보까지 머리 줄에 있어, 첫 누름에
+      // 점수·WPM 자릿수가 늘거나 콤보가 0↔1로 바뀌면 줄이 접혔다 펴지며 판과 전신 키가 손가락 밑에서 42px(1366 32px) 움직였다.
+      // 목숨·콤보는 판 안 HUD 줄(고정 높이)로 옮겼다.
       stats={[
         { label: 'Score', value: state.score, testId: 'score', float: true },
         { label: 'WPM', value: state.wpm, testId: 'wpm' },
         { label: 'Best', value: best, testId: 'best' },
       ]}
-      headerExtra={headerExtra}
+      compactHeader
       onNewGame={resetGame}
       newGameLabel={state.lost ? 'Play again' : 'New Game'}
       muted={muted}
@@ -394,30 +411,39 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
         </div>
       )}
       <div className="relative rounded-xl bg-surface p-4" data-testid="morse-relay-board">
+        <div className="mb-2 flex h-7 items-center justify-between gap-2" data-testid="morse-hud">
+          <LivesHearts lives={state.lives} />
+          <ComboBadge combo={state.combo} />
+        </div>
         <div className="mb-3 flex items-center justify-center gap-2 text-xs text-fg-muted">
           <span data-testid="level">Level {state.level}</span>
           <span aria-hidden="true">·</span>
           <span data-testid="target-label">Transmit &ldquo;{state.targetLabel}&rdquo;</span>
         </div>
 
+        {/* 카드 824: 글자 줄 높이 고정 — 좁은 화면(sm 미만)은 두 줄(9자 단어가 접힌다), 넓은 화면은 한 줄. 글자 칸마다 입력 줄 자리도
+            늘 잡아 둬서, 단어 길이·진행(지금 글자가 몇째 줄인지)·단어 끝과 상관없이 전신 키 y가 같다(예전 4자↔9자 113px). */}
         <div
           role="group"
           aria-label={`Target word ${state.targetLabel}`}
-          className="mb-4 flex flex-wrap items-start justify-center gap-x-2 gap-y-3"
+          className="mb-4 flex min-h-[178px] flex-wrap content-center items-start justify-center gap-x-2 gap-y-3 sm:min-h-[83px]"
           data-testid="target-word"
         >
           {state.target.map((letter, i) => {
             const result = state.results[i]
             const isCurrent = i === state.letterIndex
-            const status: LetterStatus = result
-              ? !result.correct
-                ? 'mistake'
-                : result.clean
-                  ? 'clean'
-                  : 'correct'
-              : isCurrent
-                ? 'current'
-                : 'upcoming'
+            const dead = i === deadIdx
+            const status: LetterStatus = dead
+              ? 'mistake'
+              : result
+                ? !result.correct
+                  ? 'mistake'
+                  : result.clean
+                    ? 'clean'
+                    : 'correct'
+                : isCurrent
+                  ? 'current'
+                  : 'upcoming'
             return (
               <div
                 key={i}
@@ -427,15 +453,29 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
                 <div
                   data-testid="target-letter"
                   data-status={status}
+                  data-dead={dead ? '' : undefined}
                   className={`flex h-10 w-10 items-center justify-center rounded-lg border text-lg font-extrabold transition-colors ${LETTER_STYLE[status]}`}
-                  style={status === 'current' && !reduced ? { animation: 'mr-current-pulse 1.1s ease-in-out infinite' } : undefined}
+                  style={
+                    reduced
+                      ? undefined
+                      : dead
+                        ? { animation: 'mr-dead .5s ease-out both' }
+                        : status === 'current'
+                          ? { animation: 'mr-current-pulse 1.1s ease-in-out infinite' }
+                          : undefined
+                  }
                 >
                   {letter.char}
                 </div>
                 <span className="font-mono text-[10px] text-fg-muted">{patternText(letter.pattern)}</span>
-                {isCurrent && (
+                {isCurrent ? (
                   <span className="min-h-[1em] font-mono text-sm text-accent" data-testid="entered-pattern">
                     {patternText(state.enteredPattern)}
+                  </span>
+                ) : (
+                  // 입력 줄 자리만(보이지 않음) — 지금 글자가 다른 줄로 넘어가도 줄 높이가 같게
+                  <span aria-hidden="true" className="invisible min-h-[1em] font-mono text-sm">
+                    {'\u00a0'}
                   </span>
                 )}
               </div>
@@ -472,11 +512,37 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
           </span>
         </button>
 
+        {/* 카드 824 끝 장면: 꺼진 키 위에 이름표(키와 같은 자리 — 판 p-4 맨 아래 h-24) */}
+        {deadIdx !== null && (
+          <div
+            data-testid="morse-end-mark"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 bottom-4 flex h-24 items-center justify-center"
+          >
+            <span
+              className="rounded-lg border-2 px-3 py-1 text-sm font-extrabold uppercase tracking-widest"
+              style={{
+                color: 'var(--neon-red)',
+                borderColor: 'var(--neon-red)',
+                background: 'rgba(10,10,20,.88)',
+                animation: reduced ? undefined : 'mr-dead-label .35s ease-out .1s both',
+              }}
+            >
+              Line went dead
+            </span>
+          </div>
+        )}
+
+        {/* 카드 824: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판 안에 든다 —
+            도전 링크·넛지·리더보드는 판 아래 줄로 옮겨 판이 늘지 않는다(예전 390 255 → 582px). */}
+        <div {...armGuard(reveal.armed)}>
         <GameOverlay
-          show={state.lost}
+          show={shown}
           variant={outcome?.kind === 'win' ? 'win' : 'lose'}
           title={overlayTitle}
           testId="game-over"
+          compact
+          minimal
         >
           {outcome && (
             <p data-testid="challenge-result" className="text-base font-bold">
@@ -489,7 +555,8 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
               )}
             </p>
           )}
-          <div className="flex flex-col items-center gap-1 text-sm">
+          {/* 같은 네 줄을 두 칸씩 — 상자 높이를 줄여 판 안에 든다 */}
+          <div className="flex max-w-[18rem] flex-wrap justify-center gap-x-3 gap-y-0.5 text-sm">
             <p>
               Score <span className="font-bold text-accent">{state.score}</span>
             </p>
@@ -504,35 +571,44 @@ export function GameMorseRelay({ storageKey }: { storageKey: string }) {
             </p>
           </div>
           <GameButton onClick={resetGame}>{challenge ? 'Rematch' : 'Try again'}</GameButton>
-          {state.score > 0 && (
-            <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={MAX_NAME_LEN}
-                placeholder="Your name"
-                aria-label="Your name for the challenge link"
-                className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-              />
-              <GameButton variant="ghost" onClick={() => void shareChallenge(state.seed, state.score)}>
-                {shareStatus === 'copied'
-                  ? 'Link copied!'
-                  : outcome?.kind === 'win'
-                    ? `Send it back to ${challenge!.name}`
-                    : 'Challenge a friend'}
-              </GameButton>
-            </div>
-          )}
         </GameOverlay>
+        </div>
 
         <style>{`
           @keyframes mr-current-pulse {
             0%, 100% { box-shadow: 0 0 0 rgba(0,0,0,0); }
             50% { box-shadow: 0 0 12px var(--accent); }
           }
+          @keyframes mr-dead {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(0,0,0,0); }
+            35% { transform: scale(1.22); box-shadow: 0 0 16px var(--neon-red); }
+            100% { transform: scale(1); box-shadow: 0 0 8px var(--neon-red); }
+          }
+          @keyframes mr-dead-label { from { opacity: 0; transform: scale(1.2); } to { opacity: 1; transform: scale(1); } }
         `}</style>
       </div>
+
+      {/* 카드 824: 결과 창이 뜨면 판 아래에 도전 링크·넛지·주간 리더보드 줄(예전 결과 상자 안 줄과 같은 부품·문구·testid·조건) */}
+      {shown && (
+        <ResultStrip armed={reveal.armed}>
+          {state.score > 0 && (
+            <ChallengeShareRow
+              name={name}
+              onName={setName}
+              onShare={() => void shareChallenge(state.seed, state.score)}
+              label={
+                shareStatus === 'copied'
+                  ? 'Link copied!'
+                  : outcome?.kind === 'win'
+                    ? `Send it back to ${challenge!.name}`
+                    : 'Challenge a friend'
+              }
+            />
+          )}
+          <ResultNudge show={shown} />
+          <LeaderboardStrip show={shown} />
+        </ResultStrip>
+      )}
     </GameShell>
   )
 }

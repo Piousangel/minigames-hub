@@ -21,10 +21,14 @@ import { bumpStreak, currentStreak } from '@/lib/dailyStreak'
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
 import { barGlyph, gradeRatio, resultSnippet } from '@/lib/dailyShare'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { LeaderboardStrip, ResultNudge, ResultStrip } from './ResultStrip'
+import { END_CELL_STEP_MS, RESULT_DELAY_MS, answerLayer, endStamp } from './strataFeel'
 
 type Mode = 'daily' | 'practice'
 type Difficulty = 'easy' | 'normal' | 'hard'
@@ -125,10 +129,14 @@ function cellToVoxel(axis: Axis, layerIndex: number, row: number, col: number): 
 
 const AXIS_LABEL: Record<Axis, string> = { x: 'X', y: 'Y', z: 'Z' }
 
-/** Compact static preview of the full solved shape, one z-layer at a time — used on the lose overlay. */
+/**
+ * Compact static preview of the full solved shape, one z-layer at a time — used on the lose overlay.
+ * 카드 825: 한 줄 가로 스크롤이던 것을 줄바꿈으로 — 390·360에서 상자가 438px가 되어 판(358)과 문서 폭(414)을 넘쳤다.
+ * 좁은 화면(sm 미만)은 칸 10px·폭 16.5rem 안에서 접고, 넓은 화면은 예전처럼 한 줄·칸 12px.
+ */
 function AnswerPreview({ voxels, size }: { voxels: boolean[]; size: number }) {
   return (
-    <div className="flex max-w-full gap-2 overflow-x-auto pb-1" data-testid="answer-preview">
+    <div className="flex max-w-[16.5rem] flex-wrap justify-center gap-1.5 pb-1 sm:max-w-none sm:gap-2" data-testid="answer-preview">
       {Array.from({ length: size }, (_, z) => {
         const grid = sliceAt(voxels, size, 'z', z)
         return (
@@ -142,7 +150,7 @@ function AnswerPreview({ voxels, size }: { voxels: boolean[]; size: number }) {
                 row.map((v, c) => (
                   <span
                     key={`${r}-${c}`}
-                    className="block h-3 w-3"
+                    className="block h-2.5 w-2.5 sm:h-3 sm:w-3"
                     style={{ background: v ? 'var(--neon-cyan)' : 'transparent' }}
                   />
                 )),
@@ -166,9 +174,13 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
   const [shakeSeq, setShakeSeq] = useState(0)
   // True when the finished board was a repeat of an already-finished daily (doesn't count).
   const [dailyReplay, setDailyReplay] = useState(false)
+  // 판 번호 — Daily 다시 하기(같은 시드)여도 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced } = useReducedMotion()
+  // 카드 825: 첫 입력 프레임이 AudioContext 생성으로 85~117ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<StrataState | null>(null)
   const modeRef = useRef<Mode>('daily')
@@ -202,6 +214,7 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
           : createGame(DIFFICULTIES[diff], freshSeed())
       prevResult.current = 'playing'
       setGuessFocus({ row: 0, col: 0 })
+      setRun((r) => r + 1)
       commit(g)
     },
     [commit],
@@ -254,8 +267,10 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
   )
 
   const onNewGame = useCallback(() => {
-    if (mode === 'daily') dispatch({ type: 'reset' })
-    else startBoard('practice', difficulty)
+    if (mode === 'daily') {
+      setRun((r) => r + 1)
+      dispatch({ type: 'reset' })
+    } else startBoard('practice', difficulty)
   }, [mode, difficulty, dispatch, startBoard])
 
   const switchMode = useCallback(
@@ -280,6 +295,7 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
       if (isTypingTarget(e.target)) return
       const s = stateRef.current
       if (!s) return
+      if (/^[\[\]123gGsSrR]$/.test(e.key)) warm()
       switch (e.key) {
         case '[': {
           e.preventDefault()
@@ -324,7 +340,13 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, onNewGame])
+  }, [dispatch, onNewGame, warm])
+
+  // 카드 825: 맞힌 모양·진 판의 정답을 추측 칸 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 새 판이면 예약을 버린다.
+  const reveal = useEndReveal(
+    state && state.result !== 'playing' ? `${state.result}:${state.seed}:${run}` : null,
+    resultDelay(RESULT_DELAY_MS, reduced),
+  )
 
   // Roving focus inside the guess grid: arrow keys move, native Enter/Space activates.
   const onGuessGridKeyDown = useCallback(
@@ -373,6 +395,8 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
   const won = state.result === 'won'
   const lost = state.result === 'lost'
   const canAct = state.result === 'playing'
+  const shown = !canAct && reveal.shown
+  const stamp = endStamp(state.result)
 
   const hint = won
     ? 'Solved! Your guess matched the hidden shape exactly.'
@@ -443,6 +467,7 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
         className="relative rounded-xl bg-surface p-4"
         style={reduced ? undefined : { animation: 'st-board-in .3s ease-out both' }}
         data-testid="strata-board"
+        onPointerDownCapture={() => warm()}
       >
         <div className="flex flex-col gap-4 md:flex-row">
           {/* Query panel */}
@@ -530,6 +555,8 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
             {(() => {
               const key = layerKey(state.activeLayer.axis, state.activeLayer.index)
               const overlay = state.revealed[key]
+              // 카드 825 끝 장면: 진 판은 지금 층의 정답 칸에 호박색 테두리를, 맞힌 판은 칠한 칸에 라임 고리를 위 줄부터 차례로
+              const answer = lost ? answerLayer(state.voxels, size, state.activeLayer.axis, state.activeLayer.index) : null
               return (
                 <div
                   onKeyDown={onGuessGridKeyDown}
@@ -573,6 +600,18 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
                               }}
                             />
                           )}
+                          {((won && on) || answer?.[row]?.[col]) && (
+                            <span
+                              aria-hidden="true"
+                              data-end-cell=""
+                              className="pointer-events-none absolute -inset-px rounded border-[3px]"
+                              style={{
+                                borderColor: won ? 'var(--neon-lime)' : 'var(--neon-amber)',
+                                boxShadow: `0 0 8px ${won ? 'var(--neon-lime)' : 'var(--neon-amber)'}`,
+                                animation: reduced ? undefined : `st-end-cell .3s ease-out ${row * END_CELL_STEP_MS}ms both`,
+                              }}
+                            />
+                          )}
                         </button>
                       )
                     }),
@@ -581,14 +620,29 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
               )
             })()}
 
-            <button
-              type="button"
-              onClick={() => dispatch({ type: 'query', axis: state.activeLayer.axis, index: state.activeLayer.index })}
-              disabled={!canAct}
-              className="mt-2 w-full rounded border border-border bg-bg-2/60 py-1 text-xs font-semibold text-fg-muted hover:border-accent/50 disabled:opacity-40"
-            >
-              Check this layer
-            </button>
+            {stamp ? (
+              // 카드 825 끝 장면 이름표 — 끝난 판에선 쓸 일 없는 'Check this layer' 자리(같은 높이)에
+              <p
+                data-testid="strata-end-mark"
+                className="mt-2 flex h-[26px] w-full items-center justify-center rounded border text-sm font-bold"
+                style={{
+                  color: won ? 'var(--neon-lime)' : 'var(--neon-amber)',
+                  borderColor: won ? 'var(--neon-lime)' : 'var(--neon-amber)',
+                  animation: reduced ? undefined : 'st-end-stamp .35s ease-out both',
+                }}
+              >
+                {stamp}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => dispatch({ type: 'query', axis: state.activeLayer.axis, index: state.activeLayer.index })}
+                disabled={!canAct}
+                className="mt-2 h-[26px] w-full rounded border border-border bg-bg-2/60 text-xs font-semibold text-fg-muted hover:border-accent/50 disabled:opacity-40"
+              >
+                Check this layer
+              </button>
+            )}
           </div>
         </div>
 
@@ -612,7 +666,10 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
           )}
         </div>
 
-        <GameOverlay show={won} variant="win" title="Shape found!" testId="you-win">
+        {/* 카드 825: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 리더보드·넛지는 판 아래 줄로 옮겨
+            상자가 판 안에 든다(예전 1366: 판 382 → 480·524px). */}
+        <div {...armGuard(reveal.armed)}>
+        <GameOverlay show={won && shown} variant="win" title="Shape found!" testId="you-win" compact minimal>
           <div className="flex flex-col items-center gap-1 text-sm">
             <p>
               Score <span className="font-bold text-accent">{state.score}</span>
@@ -669,7 +726,7 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
           </div>
         </GameOverlay>
 
-        <GameOverlay show={lost} variant="lose" title="Out of attempts" testId="game-over">
+        <GameOverlay show={lost && shown} variant="lose" title="Out of attempts" testId="game-over" compact minimal>
           <div className="flex flex-col items-center gap-2 text-sm">
             <p>
               Final score <span className="font-bold text-accent">{state.score}</span>
@@ -684,10 +741,13 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
           </div>
           <GameButton onClick={onNewGame}>Play again</GameButton>
         </GameOverlay>
+        </div>
 
         <style>{`
           @keyframes st-board-in { from { opacity: 0; transform: scale(.98) } to { opacity: 1; transform: none } }
           @keyframes st-cell-pulse { from { transform: scale(.85) } to { transform: scale(1) } }
+          @keyframes st-end-cell { from { opacity: 0; transform: scale(1.5) } to { opacity: 1; transform: scale(1) } }
+          @keyframes st-end-stamp { from { opacity: 0; transform: scale(1.15) } to { opacity: 1; transform: scale(1) } }
           @keyframes st-shake {
             0%, 100% { transform: translateX(0) }
             25% { transform: translateX(-4px) }
@@ -695,6 +755,14 @@ export function GameStrata({ storageKey }: { storageKey: string }) {
           }
         `}</style>
       </div>
+
+      {/* 카드 825: 결과 창이 뜨면 판 아래에 넛지·주간 리더보드 줄(예전 결과 상자 안 줄과 같은 부품·문구·조건) */}
+      {shown && (
+        <ResultStrip armed={reveal.armed}>
+          <ResultNudge show={shown} />
+          <LeaderboardStrip show={shown} />
+        </ResultStrip>
+      )}
     </GameShell>
   )
 }
