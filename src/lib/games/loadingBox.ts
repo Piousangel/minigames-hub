@@ -123,7 +123,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   strata: { m: { a: 913, b: -0.542 }, d: 502 },
   bankshot: { m: { a: 902, b: -0.892 }, d: 626 },
   'morse-relay': { m: 395, d: 363 },
-  recoil: { m: 480, d: 596 },
+  recoil: { m: 485, d: 596 },
   lagline: { m: 563, d: 563 },
   hunch: { m: 700, d: 501 },
   siteswap: { m: { a: 621, b: -0.273 }, d: 555 },
