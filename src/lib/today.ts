@@ -1,4 +1,4 @@
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 
 /**
  * "오늘" 메타 — 사이트 전역 데일리 퀘스트("오늘 3게임")와 오늘의 픽.
@@ -63,7 +63,7 @@ export function mulberry32(seed: number): () => number {
  * 매일 회전(롱테일 게임 노출). date를 주입받아 테스트 가능.
  */
 export function pickDailyPicks(date: string, n = QUEST_TARGET, excludedSlugs: readonly string[] = []): string[] {
-  const pool = gamePages.map((g) => g.slug).filter((slug) => !excludedSlugs.includes(slug))
+  const pool = gameIndex.map((g) => g.slug).filter((slug) => !excludedSlugs.includes(slug))
   const rng = mulberry32(hashSeed(date))
   const out: string[] = []
   for (let i = 0; i < n && pool.length > 0; i++) {
