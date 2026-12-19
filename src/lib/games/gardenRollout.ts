@@ -176,6 +176,8 @@ export const GARDEN_BATCHES = {
 // 12-18(카드 798 2차): Hunch — 판·카드·HUD를 garden 토큰(크림 카드·괘선 공책·정원 무늬, hunchArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-18(카드 799 2차): FizzBeat — 판을 garden 토큰(크림 카드·정원 북·꽃 화단 패드, fizzbeatArt)으로 다시 그려 종이 판으로.
 // 12-18(카드 800 2차): Falling Blocks — 화단·재료 블록·HUD를 garden 토큰(blockGardenArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 828 2차): Gomoku — 판을 나무 틀·흙 바닥·광택 돌(gomokuArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 825 2차): Strata — 흙 칸·알뿌리 단면·질의 칩을 garden 토큰(strataArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-18(카드 826 2차): Duplex — 판을 garden 토큰(잔디·흙길·생울타리·연못 선·고슴도치·화분, duplexArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
@@ -189,6 +191,8 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'hunch',
   'fizzbeat',
   'tetris',
+  'gomoku',
+  'strata',
   'duplex',
 ])
 
