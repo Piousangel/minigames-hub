@@ -1,6 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ARENA_H, ARENA_W, BANK_PTS, DIRS, FP, SHIP_R, STAR_PTS, dirFromVector } from '@/lib/games/recoil/engine'
-import { BUZZ, FEEL_MS, bounceAxis, buzz, clientToArena, contactPoint, contactSquish, dirDeg, floatText, lookVector, spray, starPitch } from './recoilFeel'
+import {
+  BUZZ,
+  FEEL_MS,
+  RESULT_DELAY_MS,
+  bounceAxis,
+  buzz,
+  clientToArena,
+  contactPoint,
+  contactSquish,
+  dirDeg,
+  floatDown,
+  floatText,
+  lookVector,
+  newGameButtonLabel,
+  recoilResultDelay,
+  spray,
+  starPitch,
+} from './recoilFeel'
 import { JELLY_R, brickJoints } from './recoilArt'
 
 // 카드 796 2차 — Recoil 손맛·그림의 순수 함수. 화면 전용이라 엔진 값(반경·벽·점수)은 읽기만 한다.
@@ -183,5 +200,30 @@ describe('닿아 눌린 몸 — 그림 반지름(JELLY_R) > 판정 반지름(SHI
     // 위 틀까지 3, 벽까지 7 → 위 틀
     expect(contactSquish(30, 3, [wall], ARENA_W, ARENA_H, JELLY_R, FP)?.deg).toBe(-90)
     expect(contactSquish(30, 1, [], ARENA_W, ARENA_H, JELLY_R)?.k).toBe(0.55)
+  })
+})
+
+describe('카드 796 마감: 결과 지연(움직임 줄이기 0ms)·위끝 팝업 방향·첫 방문 헤더 문구', () => {
+  it('보통 움직임에서는 RESULT_DELAY_MS(≥600ms), 움직임 줄이기에서는 0ms', () => {
+    expect(recoilResultDelay(false)).toBe(RESULT_DELAY_MS)
+    expect(recoilResultDelay(false)).toBeGreaterThanOrEqual(600)
+    expect(recoilResultDelay(true)).toBe(0)
+  })
+
+  it('판 위끝 가까이(y < 34)에서 먹은 별 팝업은 아래로, 나머지는 위로 띄운다', () => {
+    expect(floatDown(12)).toBe(true)
+    expect(floatDown(33.9)).toBe(true)
+    expect(floatDown(34)).toBe(false)
+    expect(floatDown(112)).toBe(false)
+  })
+
+  it("R5: 아직 끝낸 Daily 판이 없으면 'Restart', 끝낸 뒤에는 'Replay Daily'(도전·끝남·Practice는 그대로)", () => {
+    expect(newGameButtonLabel({ challenge: false, over: false, mode: 'daily', dailyDone: false })).toBe('Restart')
+    expect(newGameButtonLabel({ challenge: false, over: false, mode: 'daily', dailyDone: true })).toBe('Replay Daily')
+    expect(newGameButtonLabel({ challenge: false, over: true, mode: 'daily', dailyDone: false })).toBe('Play again')
+    expect(newGameButtonLabel({ challenge: false, over: true, mode: 'daily', dailyDone: true })).toBe('Play again')
+    expect(newGameButtonLabel({ challenge: false, over: false, mode: 'practice', dailyDone: false })).toBe('New Board')
+    expect(newGameButtonLabel({ challenge: true, over: false, mode: 'practice', dailyDone: false })).toBe('Restart')
+    expect(newGameButtonLabel({ challenge: true, over: true, mode: 'practice', dailyDone: false })).toBe('Rematch')
   })
 })

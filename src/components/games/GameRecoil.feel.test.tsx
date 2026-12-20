@@ -33,7 +33,7 @@ vi.mock('@/lib/games/recoil/engine', async (importOriginal) => {
 })
 
 import { GameRecoil } from './GameRecoil'
-import { BUZZ, FEEL_MS, starPitch } from './recoilFeel'
+import { BUZZ, FEEL_MS, RESULT_DELAY_MS, starPitch } from './recoilFeel'
 
 const KEY = 'best:recoil'
 const DAY = new Date('2026-10-09T12:00:00Z')
@@ -70,6 +70,7 @@ beforeEach(() => {
   rafQueue = []
   now = 0
   sound.play.mockClear()
+  sound.warm.mockClear()
   sound.muted = false
   vibrate.mockClear()
   Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
@@ -256,10 +257,91 @@ describe('손맛 — 당김·쏘기·별 먹기', () => {
     fireEvent.keyDown(board(), { key: ' ' })
     expect(vibrate).not.toHaveBeenCalled()
   })
+
+  it('R1: 포인터 down·Space·Enter 입력에서 warm()을 호출해 첫 발사 멈칫을 막는다', () => {
+    render(<GameRecoil storageKey={KEY} />)
+    const svg = board().querySelector('svg')!
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 320,
+      height: 224,
+      x: 0,
+      y: 0,
+      right: 320,
+      bottom: 224,
+      toJSON: () => ({}),
+    } as DOMRect)
+    sound.warm.mockClear()
+    fireEvent.pointerDown(svg, { pointerId: 1, clientX: 200, clientY: 112 })
+    expect(sound.warm).toHaveBeenCalledTimes(1)
+    fireEvent.pointerCancel(svg, { pointerId: 1 })
+    fireEvent.keyDown(board(), { key: ' ' })
+    expect(sound.warm).toHaveBeenCalledTimes(2)
+    fireEvent.keyDown(board(), { key: 'Enter' })
+    expect(sound.warm).toHaveBeenCalledTimes(3)
+  })
+
+  it("R3: 판 위끝 가까이 별을 먹으면 '+100' 팝업이 탄창 줄과 겹치지 않게 아래로 뜬다", () => {
+    layout = {
+      walls: [],
+      stars: [
+        { id: 0, x: 160 * FP, y: 20 * FP, taken: false, takenAt: null },
+        { id: 1, x: 260 * FP, y: 180 * FP, taken: false, takenAt: null },
+      ],
+    }
+    render(<GameRecoil storageKey={KEY} />)
+    fireEvent.keyDown(board(), { key: 'ArrowDown' }) // 아래 조준 → 위로 발사
+    fireEvent.keyDown(board(), { key: ' ' })
+    flushFrame(0)
+    for (let i = 0; i < 120 && screen.queryAllByTestId('recoil-float').length === 0; i++) flushFrame()
+    const tag = screen.getByTestId('recoil-float')
+    expect(tag.textContent).toBe('+100')
+    expect(tag.getAttribute('data-dir')).toBe('down')
+  })
+
+  it("R2: 보통 움직임에서는 끝 표시가 먼저 뜨고 RESULT_DELAY_MS 뒤에 결과 창이 뜬다(저장은 끝나는 순간 즉시)", () => {
+    layout = { walls: [], stars: [{ id: 0, x: 180 * FP, y: 112 * FP, taken: false, takenAt: null }] }
+    render(<GameRecoil storageKey={KEY} />)
+    for (let i = 0; i < 8; i++) fireEvent.keyDown(board(), { key: 'ArrowRight' })
+    fireEvent.keyDown(board(), { key: ' ' })
+    flushFrame(0)
+    for (let i = 0; i < 20 && !screen.queryByTestId('recoil-end-label'); i++) flushFrame()
+    expect(screen.getByTestId('recoil-end-label')).toHaveTextContent('1/1')
+    expect(screen.queryByTestId('you-win')).toBeNull()
+    expect(Number(localStorage.getItem(KEY))).toBeGreaterThan(0)
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS - 50)
+    })
+    expect(screen.queryByTestId('you-win')).toBeNull()
+    act(() => {
+      vi.advanceTimersByTime(60)
+    })
+    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+  })
+
+  it("R5: 첫 방문 헤더는 'Restart', Daily 한 판을 끝낸 뒤에는 'Replay Daily'(새 저장 키 0)", () => {
+    layout = { walls: [], stars: [{ id: 0, x: 180 * FP, y: 112 * FP, taken: false, takenAt: null }] }
+    render(<GameRecoil storageKey={KEY} />)
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Replay Daily' })).toBeNull()
+    for (let i = 0; i < 8; i++) fireEvent.keyDown(board(), { key: 'ArrowRight' })
+    fireEvent.keyDown(board(), { key: ' ' })
+    flushFrame(0)
+    for (let i = 0; i < 20 && !screen.queryByTestId('recoil-end-label'); i++) flushFrame()
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS + 300)
+    })
+    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+    // 헤더 버튼 클릭으로 다시 시작하면 이제 오늘 판을 끝낸 적 있으므로 'Replay Daily'
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play again' })[0])
+    expect(screen.getByRole('button', { name: 'Replay Daily' })).toBeInTheDocument()
+    expect(localStorage.getItem('recoil:daily-tried')).toBe(String(DAILY))
+  })
 })
 
 describe('움직임 줄이기', () => {
-  it('꽃가루·별 조각·스쿼시 없음, 소리·진동은 그대로, +100은 제자리에 보였다가 사라진다', () => {
+  it('꽃가루·별 조각·스쿼시 없음, 소리·진동은 그대로, +100은 제자리에 보였다가 사라지고 승리 결과 창은 지연 0ms로 즉시 뜬다', () => {
     setReduced(true)
     layout = THREE
     render(<GameRecoil storageKey={KEY} />)
@@ -278,5 +360,24 @@ describe('움직임 줄이기', () => {
       vi.advanceTimersByTime(FEEL_MS.float)
     })
     expect(tag.isConnected).toBe(false)
+    // 나머지 별까지 먹으면 지연 0ms로 즉시 결과 창이 뜬다(타이머 전진 불필요)
+    for (let i = 0; i < 180 && !screen.queryByTestId('recoil-end-label'); i++) flushFrame()
+    expect(screen.getByTestId('recoil-end-label')).toHaveTextContent('3/3')
+    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+  })
+
+  it('움직임 줄이기에서는 멈춤 실패 결과 창도 지연 0ms로 즉시 뜬다', () => {
+    setReduced(true)
+    render(<GameRecoil storageKey={KEY} />)
+    const ammo = createGameForSeed(DAILY).config.ammo
+    for (let i = 0; i < ammo; i++) {
+      fireEvent.keyDown(board(), { key: i % 2 === 0 ? 'ArrowUp' : 'ArrowDown' })
+      fireEvent.keyDown(board(), { key: ' ' })
+      flushFrame(0)
+      flushFrame()
+    }
+    for (let i = 0; i < 3; i++) flushFrame()
+    expect(screen.getByTestId('recoil-end-label')).toHaveTextContent('Stalled')
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
   })
 })
