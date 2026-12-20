@@ -15,6 +15,7 @@ import { BUZZ, streakPitch } from './hunchFeel'
 
 const KEY = 'best:hunch'
 const SEED = 424242
+const END = { timeout: 3000 }
 
 const realMatchMedia = window.matchMedia
 function setReduced(on: boolean) {
@@ -27,6 +28,7 @@ const vibrate = vi.fn(() => true)
 beforeEach(() => {
   localStorage.clear()
   sound.play.mockClear()
+  sound.warm.mockClear()
   sound.muted = false
   vibrate.mockClear()
   Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
@@ -65,8 +67,8 @@ function driver() {
       fireEvent.click(screen.getByTestId(accept ? 'hunch-accept' : 'hunch-reject'))
       step({ type: 'answer', accept })
     },
-    nextStage() {
-      fireEvent.click(screen.getByRole('button', { name: /Next rule/ }))
+    async nextStage() {
+      fireEvent.click(await screen.findByRole('button', { name: /Next rule/ }, END))
       step({ type: 'nextStage' })
     },
   }
@@ -82,13 +84,13 @@ const snapshot = () => ({
 })
 
 /** 단계마다 시험 2장 → 예측(1단계 셋째 답은 일부러 틀림) → 판 끝까지. 걸음마다 화면 숫자·줄을 적는다. */
-function playScript(): { steps: ReturnType<typeof snapshot>[]; final: HunchState } {
+async function playScript(): Promise<{ steps: ReturnType<typeof snapshot>[]; final: HunchState }> {
   const r = render(<GameHunch storageKey={KEY} />)
   const d = driver()
   const steps: ReturnType<typeof snapshot>[] = []
   let wrongOnce = false
   for (let g = 0; g < 200 && d.state.phase !== 'won' && d.state.phase !== 'lost'; g++) {
-    if (d.state.phase === 'stageClear') d.nextStage()
+    if (d.state.phase === 'stageClear') await d.nextStage()
     else if (d.state.phase === 'test') {
       if (d.state.tests < 2) d.test(g % 4)
       else d.predict()
@@ -105,13 +107,13 @@ function playScript(): { steps: ReturnType<typeof snapshot>[]; final: HunchState
 }
 
 describe('같은 시드·같은 입력 = 같은 규칙·결과(그림·연출과 무관)', () => {
-  it('움직임 줄이기 켜고 끄고 걸음마다 같은 점수·시험 수·줄·목숨·연속, 엔진만 돌린 결과와도 같다', () => {
-    const a = playScript()
+  it('움직임 줄이기 켜고 끄고 걸음마다 같은 점수·시험 수·줄·목숨·연속, 엔진만 돌린 결과와도 같다', async () => {
+    const a = await playScript()
     expect(a.final.phase).toBe('won')
     expect(a.steps.at(-1)!.score).toContain(String(a.final.score))
     expect(a.final.wrong).toBe(1) // 일부러 틀린 한 번이 실제로 들어간 판
     setReduced(true)
-    const b = playScript()
+    const b = await playScript()
     expect(b.steps).toEqual(a.steps)
     expect(b.final).toEqual(a.final)
   })
@@ -168,7 +170,7 @@ describe('판정 순간 반응 — 카드 도장·알갱이·소리·진동', ()
     expect(sound.play).toHaveBeenLastCalledWith('error')
   })
 
-  it('규칙 깸(단계 클리어): 줄 위 규칙 도장이 잠깐 찍히고 꽃잎 + 진동, 다음 단계로 가면 사라진다', () => {
+  it('규칙 깸(단계 클리어): 수락 카드 반짝임과 줄 위 규칙 도장이 먼저 찍힌 뒤 클리어 상자가 뜨고, 다음 단계로 가면 사라진다', async () => {
     render(<GameHunch storageKey={KEY} />)
     const d = driver()
     d.test(0)
@@ -179,16 +181,57 @@ describe('판정 순간 반응 — 카드 도장·알갱이·소리·진동', ()
     expect(stamp).toHaveAttribute('data-brief')
     expect(stamp).toHaveTextContent('Rule cracked')
     expect(document.querySelector('[data-hn-bits="crack"]')).not.toBeNull()
+    expect(screen.getByTestId('hunch-line').querySelectorAll('[data-hn-shimmer="1"]').length).toBeGreaterThan(0)
+    // 도장·반짝임 직후(0ms)에는 클리어 상자가 아직 뜨지 않는다
+    expect(screen.queryByTestId('hunch-stage-clear')).not.toBeInTheDocument()
     expect(vibrate).toHaveBeenLastCalledWith(BUZZ.crack)
     expect(sound.play).toHaveBeenLastCalledWith('win')
-    d.nextStage()
+    expect(await screen.findByTestId('hunch-stage-clear', {}, END)).toHaveTextContent('Rule cracked')
+    await d.nextStage()
     expect(screen.queryByTestId('hunch-end-stamp')).not.toBeInTheDocument()
     expect(document.querySelector('[data-seal]')).toBeNull()
+  })
+
+  it('예측 맞힘: 예측 카드가 줄 제자리로 날아붙는 궤적(data-hn-fly)이 붙는다', () => {
+    render(<GameHunch storageKey={KEY} />)
+    const d = driver()
+    d.test(0)
+    d.predict()
+    d.answer(true)
+    const v = d.state.lastVerdict!
+    const landed = screen.getByTestId('hunch-line').querySelector(`[data-uid="${v.uid}"]`)!
+    expect(landed).toHaveAttribute('data-hn-fly', '1')
+    expect(landed.getAttribute('style')).toContain('--fly-y')
+  })
+
+  it('패배 시 규칙 공개와 함께 줄에서 규칙에 맞는 카드만 강조 표시한다', () => {
+    render(<GameHunch storageKey={KEY} />)
+    const d = driver()
+    d.test(0)
+    d.test(1)
+    for (let w = 0; w < 3 && d.state.phase !== 'lost'; w++) {
+      if (d.state.phase === 'test') d.predict()
+      d.answer(false)
+    }
+    expect(d.state.phase).toBe('lost')
+    expect(screen.getByTestId('hunch-end-stamp')).toHaveAttribute('data-tone', 'lose')
+    const matched = screen.getByTestId('hunch-line').querySelectorAll('[data-rule-match="true"]')
+    expect(matched.length).toBeGreaterThan(0)
+    expect(screen.getByTestId('hunch-line').querySelectorAll('[data-hn-match-badge]').length).toBe(matched.length)
+  })
+
+  it('카드 포인터 입력·키보드 탐색에서도 warm()이 호출된다', () => {
+    render(<GameHunch storageKey={KEY} />)
+    sound.warm.mockClear()
+    fireEvent.pointerDown(screen.getByTestId('hunch-board'))
+    expect(sound.warm).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(screen.getByTestId('hunch-board'), { key: 'ArrowRight' })
+    expect(sound.warm).toHaveBeenCalledTimes(2)
   })
 })
 
 describe('움직임 줄이기·음소거', () => {
-  it('움직임 줄이기: 카드 도장·알갱이·단계 클리어 도장 없음, 소리·진동은 그대로', () => {
+  it('움직임 줄이기: 카드 도장·알갱이·비행·반짝임·단계 클리어 도장 없음, 클리어 상자와 끝 결과 창은 0ms 즉시, 소리·진동은 그대로', () => {
     setReduced(true)
     render(<GameHunch storageKey={KEY} />)
     const d = driver()
@@ -201,9 +244,27 @@ describe('움직임 줄이기·음소거', () => {
     expect(d.state.phase).toBe('stageClear')
     expect(screen.queryByTestId('hunch-end-stamp')).not.toBeInTheDocument()
     expect(document.querySelector('[data-hn-bits]')).toBeNull()
+    expect(document.querySelector('[data-hn-fly]')).toBeNull()
+    expect(document.querySelector('[data-hn-shimmer]')).toBeNull()
     expect(screen.getByTestId('hunch-stage-clear')).toHaveTextContent('Rule cracked')
     expect(sound.play).toHaveBeenLastCalledWith('win')
     expect(vibrate).toHaveBeenLastCalledWith(BUZZ.crack)
+  })
+
+  it('움직임 줄이기 패배: 결과 창이 지연 없이 즉시 뜨고 규칙 일치 카드는 정적 강조를 유지한다', () => {
+    setReduced(true)
+    render(<GameHunch storageKey={KEY} />)
+    const d = driver()
+    d.test(0)
+    d.test(1)
+    for (let w = 0; w < 3 && d.state.phase !== 'lost'; w++) {
+      if (d.state.phase === 'test') d.predict()
+      d.answer(false)
+    }
+    expect(d.state.phase).toBe('lost')
+    // 지연 0ms로 즉시 표시
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(screen.getByTestId('hunch-line').querySelectorAll('[data-rule-match="true"]').length).toBeGreaterThan(0)
   })
 
   it('음소거면 진동도 없다(그림 반응은 그대로)', () => {

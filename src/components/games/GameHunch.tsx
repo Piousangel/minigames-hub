@@ -32,24 +32,41 @@ import { sendHit } from '@/lib/hit'
 import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { armGuard, useEndReveal } from './endReveal'
 import { ChallengeShareRow, ResultStrip } from './ResultStrip'
 import {
   BUZZ,
   FEEL_MS,
-  RESULT_DELAY_MS,
   boardStamp,
   buzz,
   cardBits,
   feelKind,
+  flyVector,
+  hunchResultDelay,
+  matchingLineUids,
   resultPeek,
   scatter,
   sealOf,
+  stageClearDelay,
   streakPitch,
   waveDelay,
   type FeelKind,
+  type FlyDelta,
+  type RectLike,
 } from './hunchFeel'
-import { BackArrow, Bits, CardBack, CardFace, HN_BOARD_SHADOW, HN_KEYFRAMES, LINE_STYLE, LifeHeart, Seal, StreakSprout } from './hunchArt'
+import {
+  BackArrow,
+  Bits,
+  CardBack,
+  CardFace,
+  HN_BOARD_SHADOW,
+  HN_KEYFRAMES,
+  LINE_STYLE,
+  LifeHeart,
+  MatchBadge,
+  Seal,
+  StreakSprout,
+} from './hunchArt'
 
 type Mode = 'daily' | 'practice'
 type SoundName = Parameters<ReturnType<typeof useGameSound>['play']>[0]
@@ -147,6 +164,16 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
   const { reduced } = useReducedMotion()
   // 카드 798 2차: 판정·예측·규칙 깸 순간의 판 위 반응(카드 도장·알갱이·물결). 진동은 소리와 같이 음소거를 따른다.
   const [feel, setFeel] = useState<Feel | null>(null)
+  const [fly, setFly] = useState<{
+    seq: number
+    uid: number
+    cardId: number
+    accepted: boolean
+    left: number
+    top: number
+    hasCoords: boolean
+    delta: FlyDelta
+  } | null>(null)
   const feelSeqRef = useRef(0)
   const mutedRef = useRef(muted)
   useEffect(() => {
@@ -165,6 +192,9 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
   const interactedRef = useRef(false)
   const boardRef = useRef<HTMLDivElement | null>(null)
   const lineRef = useRef<HTMLDivElement | null>(null)
+  const probeElRef = useRef<HTMLDivElement | null>(null)
+  const probeOriginRef = useRef<{ uid: number; rect: RectLike } | null>(null)
+  const stageClearShownRef = useRef(false)
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([])
   const acceptRef = useRef<HTMLButtonElement | null>(null)
   const nextRef = useRef<HTMLButtonElement | null>(null)
@@ -224,6 +254,13 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       if (!prev) return
       interactedRef.current = true
       warm()
+      // 카드 798: 예측 맞힘 시 예측 카드 자리에서 줄 제자리로 날아갈 시작 좌표를 판정 직전에 기록
+      if (action.type === 'answer' && prev.phase === 'predict' && prev.probe) {
+        const r = probeElRef.current?.getBoundingClientRect()
+        probeOriginRef.current = r
+          ? { uid: prev.probe.uid, rect: { left: r.left, top: r.top, width: r.width, height: r.height } }
+          : { uid: prev.probe.uid, rect: { left: 0, top: 0, width: 0, height: 0 } }
+      }
       const next = reduce(prev, action)
       commit(next)
 
@@ -239,7 +276,11 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
         feelSeqRef.current += 1
         setFeel({ seq: feelSeqRef.current, kind, uid: next.lastVerdict?.uid ?? null })
         if (!mutedRef.current) buzz(BUZZ[kind])
-      } else if (action.type === 'reset' || action.type === 'new' || next.lastEvent === 'nextStage') setFeel(null)
+      } else if (action.type === 'reset' || action.type === 'new' || next.lastEvent === 'nextStage') {
+        setFeel(null)
+        setFly(null)
+        probeOriginRef.current = null
+      }
 
       if (next.lastVerdict && next.lastVerdict !== prev.lastVerdict) setVerdictSeq((n) => n + 1)
       if (next.lastEvent === 'accept' || next.lastEvent === 'reject' || next.lastEvent === 'nextStage') {
@@ -248,6 +289,8 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       if (action.type === 'reset' || action.type === 'new' || next.lastEvent === 'nextStage') {
         setFocus(0)
         setSelected(null)
+        setFly(null)
+        probeOriginRef.current = null
       }
       if (next.hand.length > 0) setFocus((f) => Math.min(f, next.hand.length - 1))
 
@@ -269,6 +312,8 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       setFocus(0)
       setSelected(null)
       setFeel(null)
+      setFly(null)
+      probeOriginRef.current = null
       setShareStatus('idle')
       setRun((r) => r + 1)
       commit(g)
@@ -351,6 +396,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       const s = stateRef.current
       if (!s) return
       interactedRef.current = true
+      warm()
       const n = s.hand.length
       const t = e.target as HTMLElement
       const onOtherButton = t.tagName === 'BUTTON' && t.dataset.testid !== 'hunch-card'
@@ -374,7 +420,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
         case ' ':
           if (onOtherButton) return // let the focused button activate natively
           if (s.phase === 'stageClear') {
-            if (k === 'Enter') {
+            if (k === 'Enter' && stageClearShownRef.current) {
               e.preventDefault()
               dispatch({ type: 'nextStage' })
             }
@@ -416,7 +462,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           break
       }
     },
-    [dispatch, focus, playCard],
+    [dispatch, focus, playCard, warm],
   )
 
   const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => handleKey(e), [handleKey])
@@ -433,6 +479,25 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
     return () => window.removeEventListener('keydown', onWindowKey)
   }, [handleKey])
 
+  // 카드 798: 5번째 맞힘 시 수락 카드 반짝임과 규칙 도장이 먼저 찍힌 뒤 클리어 상자가 뜬다(움직임 줄이기면 0ms 즉시).
+  const stageClearKey = state?.phase === 'stageClear' ? `${state.stageIndex}:${run}` : null
+  const stageClearMs = stageClearDelay(reduced)
+  const [stageClearShownKey, setStageClearShownKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (stageClearKey === null) {
+      setStageClearShownKey(null)
+      return
+    }
+    if (stageClearMs === 0) {
+      setStageClearShownKey(stageClearKey)
+      return
+    }
+    const t = setTimeout(() => setStageClearShownKey(stageClearKey), stageClearMs)
+    return () => clearTimeout(t)
+  }, [stageClearKey, stageClearMs])
+  const stageClearShown = stageClearKey !== null && (stageClearMs === 0 || stageClearShownKey === stageClearKey)
+  stageClearShownRef.current = stageClearShown
+
   // Keep DOM focus in sync with the roving index / phase, but only after the
   // player has interacted (never steal focus on page load).
   const phase = state?.phase
@@ -447,10 +512,37 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
     } else if (phase === 'predict') {
       if (lostFocus || active === board || (active instanceof HTMLElement && active.dataset.testid === 'hunch-card'))
         acceptRef.current?.focus({ preventScroll: true })
-    } else if (phase === 'stageClear') {
+    } else if (phase === 'stageClear' && stageClearShown) {
       nextRef.current?.focus({ preventScroll: true })
     }
-  }, [focus, phase, state?.hand])
+  }, [focus, phase, state?.hand, stageClearShown])
+
+  // 카드 798: 예측 맞힘 시 예측 카드 자리에서 줄의 제자리로 날아붙는 FLIP 궤적 계산(움직임 줄이기면 생략).
+  useLayoutEffect(() => {
+    const verdict = stateRef.current?.lastVerdict
+    if (reduced || !verdict || verdict.via !== 'predict' || !verdict.correct) {
+      setFly(null)
+      return
+    }
+    const origin = probeOriginRef.current?.uid === verdict.uid ? probeOriginRef.current.rect : null
+    const lineEl = lineRef.current
+    if (lineEl) lineEl.scrollLeft = lineEl.scrollWidth
+    const targetEl = lineEl?.querySelector<HTMLElement>(`[data-uid="${verdict.uid}"]`) ?? null
+    const tr = targetEl?.getBoundingClientRect()
+    const br = boardRef.current?.getBoundingClientRect()
+    const toRect: RectLike | null = tr ? { left: tr.left, top: tr.top, width: tr.width, height: tr.height } : null
+    const hasCoords = !!tr && !!br && tr.width > 0 && br.width > 0
+    setFly({
+      seq: verdictSeq,
+      uid: verdict.uid,
+      cardId: verdict.id,
+      accepted: verdict.accepted,
+      left: hasCoords ? Math.round(tr.left - br.left) : 0,
+      top: hasCoords ? Math.round(tr.top - br.top) : 0,
+      hasCoords,
+      delta: flyVector(origin, toRect),
+    })
+  }, [verdictSeq, reduced])
 
   // Auto-scroll the main line to its newest entry.
   const lineLen = state ? state.line.length + state.line[state.line.length - 1].rejects.length : 0
@@ -461,15 +553,15 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
     else el.scrollLeft = el.scrollWidth
   }, [lineLen, state?.stageIndex, reduced])
 
-  // 카드 798: 규칙을 깬 순간(줄 위 도장)을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작·모드 전환이면 예약을 버린다.
+  // 카드 798: 규칙을 깬 순간(줄 위 도장)을 먼저 보이고 결과 창은 그 뒤. 움직임 줄이기에서는 결과 창 지연도 0.
   const endPhase = state && isEnded(state.phase) ? state.phase : null
-  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, hunchResultDelay(reduced))
 
   // 카드 798 2차: 결과 상자(정원 크림, 공용 peek)는 줄·규칙 도장 아래부터 — 판 안에 들어가는 만큼만 내린다(resultPeek).
   // 그리기 전(layout effect)에 재고, 상자·판 크기가 바뀌면(넛지 줄이 늦게 붙는 등) 다시 잰다.
   const lineWrapRef = useRef<HTMLDivElement | null>(null)
   const [peek, setPeek] = useState('8px')
-  const resultOpen = endPhase !== null && reveal.shown
+  const resultOpen = endPhase !== null && (reduced || reveal.shown)
   useLayoutEffect(() => {
     const board = boardRef.current
     const wrap = lineWrapRef.current
@@ -547,12 +639,24 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       )}
     </>
   )
-  const shown = reveal.shown
+  const shown = resultOpen
   // 카드 798 2차: 단계 클리어도 같은 도장을 잠깐(brief) — 움직임 줄이기면 끝난 판만
   const stamp = boardStamp(state.phase, rule.name, exhausted, reduced)
   // 방금 판정된 카드의 반응(움직임 줄이기면 도장·알갱이 없음 — 소리·진동은 그대로)
   const cardFeel = feel && !reduced && feel.uid !== null ? feel : null
   const cracking = !reduced && (state.phase === 'stageClear' || state.phase === 'won')
+  // 카드 798: 규칙 깸(반짝임 물결)·패배(규칙에 맞는 카드 강조)에 쓰는 줄의 규칙 일치 카드 집합
+  const matchingUids = cracking || state.phase === 'lost' ? matchingLineUids(state.line, rule) : null
+  const shimmerOrder = new Map<number, number>()
+  if (cracking && matchingUids) {
+    let idx = 0
+    for (const entry of state.line) {
+      if (matchingUids.has(entry.slot.uid)) {
+        shimmerOrder.set(entry.slot.uid, idx)
+        idx += 1
+      }
+    }
+  }
   // 카드 798: 결과 상자는 판 안에 들게 — 도전 링크는 판 아래 줄로
   const resultStrip = ended && shown && state.score > 0 && (
     <ResultStrip armed={reveal.armed}>
@@ -655,6 +759,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
         role="group"
         aria-label="Hunch board"
         tabIndex={-1}
+        onPointerDown={() => warm()}
         onKeyDown={onKeyDown}
         className={`relative rounded-xl bg-surface p-4 focus:outline-none ${HN_BOARD_SHADOW}`}
         style={anim('hn-board-in .3s ease-out both')}
@@ -737,27 +842,75 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
             ref={lineRef}
             data-testid="hunch-line"
             aria-label="Main line: accepted cards on top, rejected cards hang below"
-            className="flex min-h-36 items-start gap-2 overflow-x-auto rounded-lg p-2 pb-3"
+            className="flex min-h-36 items-start gap-2 overflow-x-auto rounded-lg p-2 pb-3 pt-3"
             style={{
               ...LINE_STYLE,
               ...(stamp && !reduced ? { animation: `hn-thump .3s ease-out ${FEEL_MS.thud}ms` } : undefined),
             }}
           >
-            {state.line.map((entry, li) => {
-              const fresh = lv?.uid === entry.slot.uid && lv.accepted
-              const here = cardFeel && cardFeel.uid === entry.slot.uid ? cardFeel : null
+            {state.line.map((entry) => {
+              const uid = entry.slot.uid
+              const isCorrectPredict = lv?.uid === uid && lv.via === 'predict' && lv.correct === true
+              const isFlying = !reduced && fly !== null && fly.uid === uid
+              const fresh = lv?.uid === uid && lv.accepted && !isCorrectPredict
+              const here = cardFeel && cardFeel.uid === uid ? cardFeel : null
               const seal = here && lv ? sealOf(here.kind, lv) : null
-              // 규칙 깸: 도장이 닿은 뒤 줄 카드가 차례로 뛴다(채우기 없음 — 막 붙은 카드의 뒤집힘을 덮지 않게)
-              const hop = cracking ? `hn-hop .5s ease-out ${waveDelay(li)}ms` : null
-              const land = fresh ? 'hn-land .34s ease-out both' : null
-              const motion = [land, hop].filter(Boolean).join(', ')
+              const shimmerIdx = shimmerOrder.get(uid)
+              const isShimmer = shimmerIdx !== undefined
+              const isRuleMatch = state.phase === 'lost' && !!matchingUids?.has(uid)
+              // 카드 798: 규칙 깸 시 줄의 수락 카드가 차례로 반짝이며 뛴다(예측 맞힘이면 예측 카드 자리에서 날아와 붙는다)
+              const flyAnim = isFlying
+                ? fly.hasCoords
+                  ? 'hn-fly-slot .34s ease-out both'
+                  : 'hn-fly-land .38s cubic-bezier(.2,.88,.25,1) both'
+                : null
+              const land = !flyAnim && fresh ? 'hn-land .34s ease-out both' : null
+              const hop = isShimmer ? `hn-hop .5s ease-out ${waveDelay(shimmerIdx)}ms` : null
+              const matchAnim = isRuleMatch && !reduced ? 'hn-match-reveal .35s ease-out both' : null
+              const motion = [flyAnim, land, hop, matchAnim].filter(Boolean).join(', ')
+              const flyVars: CSSProperties | undefined = isFlying
+                ? ({
+                    '--fly-x': `${fly.delta.dx}px`,
+                    '--fly-y': `${fly.delta.dy}px`,
+                    '--fly-s': String(fly.delta.scale),
+                  } as CSSProperties)
+                : undefined
               return (
-                <div key={entry.slot.uid} className="flex shrink-0 flex-col items-center">
-                  <div className="relative" data-uid={entry.slot.uid} style={motion ? anim(motion) : undefined}>
-                    <CardFace id={entry.slot.id} tone="line" />
+                <div key={uid} className="flex shrink-0 flex-col items-center">
+                  <div
+                    className={`relative ${isRuleMatch ? 'hn-rule-match' : ''}`}
+                    data-uid={uid}
+                    data-hn-fly={isFlying ? '1' : undefined}
+                    data-hn-shimmer={isShimmer ? '1' : undefined}
+                    data-rule-match={isRuleMatch ? 'true' : undefined}
+                    style={{
+                      ...flyVars,
+                      ...(motion ? anim(motion) : undefined),
+                    }}
+                  >
+                    <CardFace
+                      id={entry.slot.id}
+                      tone="line"
+                      style={isShimmer ? anim(`hn-shimmer-ring .55s ease-out ${waveDelay(shimmerIdx)}ms`) : undefined}
+                    />
+                    {isShimmer && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-[2] overflow-hidden rounded-[8px]"
+                      >
+                        <span
+                          className="absolute inset-y-0 left-0 w-1/2"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, transparent, color-mix(in srgb, var(--garden-sunflower) 75%, white), transparent)',
+                            animation: `hn-shimmer .52s ease-out ${waveDelay(shimmerIdx)}ms both`,
+                          }}
+                        />
+                      </span>
+                    )}
                     {entry.starter && (
                       <span
-                        className="absolute -top-2 left-1/2 -translate-x-1/2 rounded px-1 text-[13px] font-bold leading-none tracking-wide"
+                        className="absolute -top-2.5 left-1/2 z-[3] -translate-x-1/2 rounded px-1 text-[13px] font-bold leading-none tracking-wide"
                         style={{
                           color: 'var(--garden-ink)',
                           background: 'var(--garden-sunflower)',
@@ -765,6 +918,11 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                         }}
                       >
                         START
+                      </span>
+                    )}
+                    {isRuleMatch && (
+                      <span className="pointer-events-none absolute -right-1.5 -top-1.5 z-[3]">
+                        <MatchBadge />
                       </span>
                     )}
                     {here && seal && (
@@ -777,17 +935,37 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                   {entry.rejects.length > 0 && (
                     <div className="mt-1 flex flex-col items-center">
                       {entry.rejects.map((r, j) => {
-                        const freshRej = lv?.uid === r.uid && !lv.accepted
+                        const rIsCorrectPredict = lv?.uid === r.uid && lv.via === 'predict' && lv.correct === true
+                        const rFlying = !reduced && fly !== null && fly.uid === r.uid
+                        const freshRej = lv?.uid === r.uid && !lv.accepted && !rIsCorrectPredict
                         const rHere = cardFeel && cardFeel.uid === r.uid ? cardFeel : null
                         const rSeal = rHere && lv ? sealOf(rHere.kind, lv) : null
+                        const rFlyVars: CSSProperties | undefined = rFlying
+                          ? ({
+                              '--fly-x': `${fly.delta.dx}px`,
+                              '--fly-y': `${fly.delta.dy}px`,
+                              '--fly-s': String(fly.delta.scale),
+                            } as CSSProperties)
+                          : undefined
                         return (
                           <div
                             key={r.uid}
                             className="relative"
                             data-uid={r.uid}
+                            data-hn-fly={rFlying ? '1' : undefined}
                             style={{
                               marginTop: j === 0 ? 0 : -28,
-                              ...(freshRej ? anim('hn-reject .36s ease-out both') : undefined),
+                              opacity: state.phase === 'lost' ? 0.52 : undefined,
+                              ...rFlyVars,
+                              ...(rFlying
+                                ? anim(
+                                    fly.hasCoords
+                                      ? 'hn-fly-slot .34s ease-out both'
+                                      : 'hn-fly-land .38s cubic-bezier(.2,.88,.25,1) both',
+                                  )
+                                : freshRej
+                                  ? anim('hn-reject .36s ease-out both')
+                                  : undefined),
                             }}
                           >
                             <CardFace id={r.id} scale={0.75} tone="reject" />
@@ -896,10 +1074,10 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           )}
         </div>
 
-        {/* 4. Bottom zone — 카드 798: 시험·예측·끝 모두 같은 높이의 버튼 줄(h-14)이라 예측에 들어가도 판이 늘지 않는다(예전 +60px).
+        {/* 4. Bottom zone — 카드 798: 시험·예측·끝·클리어 연출 대기 모두 같은 높이의 버튼 줄(h-14)이라 예측에 들어가도 판이 늘지 않는다(예전 +60px).
             좁고 낮은 화면(360×740 등)에서는 버튼 줄을 손패 위로 올려 Test card·Predict가 첫 화면 안에 든다. */}
         <div className="mt-4">
-          {(state.phase === 'test' || state.phase === 'predict' || ended) && (
+          {(state.phase === 'test' || state.phase === 'predict' || ended || (state.phase === 'stageClear' && !stageClearShown)) && (
             <div className="flex flex-col gap-4">
               <div className="relative">
                 <div
@@ -947,7 +1125,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                 {state.phase === 'predict' && state.probe && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-surface/70 py-2 backdrop-blur-[2px]">
                     <div style={{ transform: 'perspective(600px)' }}>
-                      <div key={state.probe.uid} data-testid="hunch-probe" style={anim('hn-flip .3s ease-out both')}>
+                      <div ref={probeElRef} key={state.probe.uid} data-testid="hunch-probe" style={anim('hn-flip .3s ease-out both')}>
                         <CardFace id={state.probe.id} scale={1.4} tone="probe" className="hn-probe" />
                       </div>
                     </div>
@@ -1032,7 +1210,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
             </div>
           )}
 
-          {state.phase === 'stageClear' && (
+          {state.phase === 'stageClear' && stageClearShown && (
             <div
               data-testid="hunch-stage-clear"
               className="flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center"
@@ -1040,7 +1218,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                 borderColor: 'var(--garden-leaf-text)',
                 background: 'color-mix(in srgb, var(--garden-clover) 22%, var(--garden-cream))',
                 boxShadow: '0 3px 0 color-mix(in srgb, var(--garden-ink-deep) 22%, transparent)',
-                ...anim('hn-board-in .3s ease-out both'),
+                ...anim('hn-board-in .28s ease-out both'),
               }}
             >
               <p className="text-[13px] font-bold tracking-widest" style={{ color: 'var(--garden-leaf-text)' }}>
@@ -1158,6 +1336,28 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
             </GameButton>
           </GameOverlay>
         </div>
+
+        {/* 카드 798: 예측 맞힘 비행 카드 — 공책 줄 overflow에 잘리지 않게 판 레이어에서 제자리로 날아간다 */}
+        {fly && fly.hasCoords && !reduced && (
+          <div
+            key={`fly-${fly.seq}`}
+            aria-hidden="true"
+            data-hn-fly-ghost="1"
+            className="pointer-events-none absolute z-[8]"
+            style={
+              {
+                left: fly.left,
+                top: fly.top,
+                '--fly-x': `${fly.delta.dx}px`,
+                '--fly-y': `${fly.delta.dy}px`,
+                '--fly-s': String(fly.delta.scale),
+                animation: 'hn-fly-ghost .34s cubic-bezier(.2,.88,.25,1) forwards',
+              } as CSSProperties
+            }
+          >
+            <CardFace id={fly.cardId} scale={fly.accepted ? 1 : 0.75} tone={fly.accepted ? 'line' : 'reject'} />
+          </div>
+        )}
 
         <style>{HN_KEYFRAMES}</style>
       </div>

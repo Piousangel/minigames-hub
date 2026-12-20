@@ -288,6 +288,16 @@ export function Seal({ kind, size = 30 }: { kind: SealKind; size?: number }) {
   )
 }
 
+/** 카드 798: 패배 시 규칙에 맞는 줄 카드 모서리에 붙는 잎색 확인 표식(aria-hidden 그림 — 13px 미만 글자 0) */
+export function MatchBadge({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" data-hn-match-badge="">
+      <circle cx={10} cy={10} r={8.6} fill={LEAF} stroke={CREAM} strokeWidth={1.6} />
+      <path d="M6.2 10.2 8.9 12.8 14 7.4" fill="none" stroke={CREAM} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 /** 반응별 알갱이 색·모양 */
 const BIT_TINTS: Record<FeelKind, readonly string[]> = {
   accept: [CLOVER, 'var(--garden-leaf)', CLOVER],
@@ -381,6 +391,37 @@ export const HN_KEYFRAMES = `
     80% { transform: perspective(520px) translateY(1px) rotateY(-3deg) scale(.99) }
     100% { opacity: 1; transform: none }
   }
+  @keyframes hn-fly-land {
+    0% { opacity: .92; transform: translate(var(--fly-x, 0px), var(--fly-y, 120px)) scale(var(--fly-s, 1.35)) }
+    62% { opacity: 1; transform: translate(0, -7px) scale(1.07) }
+    84% { transform: translate(0, 1px) scale(.99) }
+    100% { opacity: 1; transform: none }
+  }
+  @keyframes hn-fly-ghost {
+    0% { opacity: 1; transform: translate(var(--fly-x, 0px), var(--fly-y, 120px)) scale(var(--fly-s, 1.35)) }
+    72% { opacity: 1; transform: translate(0, -5px) scale(1.05) }
+    92% { opacity: 1; transform: none }
+    100% { opacity: 0; transform: none }
+  }
+  @keyframes hn-fly-slot {
+    0%, 72% { opacity: 0 }
+    100% { opacity: 1 }
+  }
+  @keyframes hn-shimmer {
+    0% { opacity: 0; transform: translateX(-115%) skewX(-18deg) }
+    30% { opacity: .92 }
+    72% { opacity: .78 }
+    100% { opacity: 0; transform: translateX(135%) skewX(-18deg) }
+  }
+  @keyframes hn-shimmer-ring {
+    0%, 100% { box-shadow: 0 2px 0 ${ink(34)} }
+    40% { box-shadow: 0 0 0 2.5px var(--garden-sunflower), 0 0 0 4.5px var(--garden-leaf-text), 0 3px 0 ${ink(30)} }
+  }
+  @keyframes hn-match-reveal {
+    0% { transform: scale(.96) }
+    55% { transform: scale(1.04) translateY(-2px) }
+    100% { transform: none }
+  }
   @keyframes hn-reject {
     0% { opacity: 0; transform: perspective(520px) translateY(-30px) rotateY(-90deg) }
     55% { opacity: 1; transform: perspective(520px) translateY(2px) rotateY(0) }
@@ -410,8 +451,9 @@ export const HN_KEYFRAMES = `
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1) }
   }
   @keyframes hn-sprout {
-    0% { transform: scale(.2, .1) }
-    60% { transform: scale(1.15, 1.2) }
+    0% { transform: scale(.2, .1) translateY(2px) }
+    55% { transform: scale(1.22, 1.28) translateY(-3px) }
+    80% { transform: scale(.96, .95) translateY(0) }
     100% { transform: none }
   }
   @keyframes hn-heart-break {
@@ -463,4 +505,5 @@ export const HN_KEYFRAMES = `
   .hn-selected { transform: translateY(-8px); }
   .hn-selected .hn-card { box-shadow: 0 0 0 2.5px var(--garden-sunflower), 0 0 0 4px var(--garden-ink-deep), 0 4px 0 ${ink(30)} !important; }
   .hn-probe { box-shadow: 0 0 0 3px var(--garden-sunflower), 0 0 0 4.5px var(--garden-ink-deep), 0 5px 0 ${ink(30)} !important; }
+  .hn-rule-match .hn-card { box-shadow: 0 0 0 2.5px var(--garden-leaf-text), 0 0 0 4.5px var(--garden-sunflower), 0 3px 0 ${ink(28)} !important; }
 `

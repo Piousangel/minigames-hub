@@ -43,8 +43,8 @@ function driver(seed = SEED) {
       fireEvent.click(screen.getByTestId(accept ? 'hunch-accept' : 'hunch-reject'))
       step({ type: 'answer', accept })
     },
-    nextStage() {
-      fireEvent.click(screen.getByRole('button', { name: /Next rule/ }))
+    async nextStage() {
+      fireEvent.click(await screen.findByRole('button', { name: /Next rule/ }, END))
       step({ type: 'nextStage' })
     },
   }
@@ -97,7 +97,7 @@ describe('GameHunch challenge links', () => {
     render(<GameHunch storageKey={STORAGE_KEY} />)
     const d = driver()
     for (let guard = 0; guard < 100 && d.state.phase !== 'won'; guard++) {
-      if (d.state.phase === 'stageClear') d.nextStage()
+      if (d.state.phase === 'stageClear') await d.nextStage()
       else if (d.state.phase === 'test') {
         if (d.state.tests === 0) d.testFirstCard()
         else d.predict()
@@ -165,9 +165,9 @@ describe('GameHunch deck recycle', () => {
 
 describe('GameHunch daily date boundary', () => {
   /** Plays the mirrored board to a win with perfect answers. */
-  function winRun(d: ReturnType<typeof driver>) {
+  async function winRun(d: ReturnType<typeof driver>) {
     for (let guard = 0; guard < 100 && d.state.phase !== 'won'; guard++) {
-      if (d.state.phase === 'stageClear') d.nextStage()
+      if (d.state.phase === 'stageClear') await d.nextStage()
       else if (d.state.phase === 'test') {
         if (d.state.tests === 0) d.testFirstCard()
         else d.predict()
@@ -190,7 +190,7 @@ describe('GameHunch daily date boundary', () => {
     render(<GameHunch storageKey={STORAGE_KEY} />)
     vi.setSystemTime(new Date('2026-10-09T00:01:00Z'))
     fireEvent.click(screen.getByRole('button', { name: 'Replay Daily' }))
-    winRun(driver(20261009))
+    await winRun(driver(20261009))
     expect(await screen.findByTestId('you-win', {}, END)).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('hunch:daily')!)).toMatchObject({ lastDate: '2026-10-09', streak: 1 })
   })
@@ -198,7 +198,7 @@ describe('GameHunch daily date boundary', () => {
   it("winning yesterday's board after UTC midnight does not bump today's streak", async () => {
     render(<GameHunch storageKey={STORAGE_KEY} />)
     vi.setSystemTime(new Date('2026-10-09T00:01:00Z'))
-    winRun(driver(20261008))
+    await winRun(driver(20261008))
     expect(await screen.findByTestId('you-win', {}, END)).toBeInTheDocument()
     expect(localStorage.getItem('hunch:daily')).toBeNull()
   })
