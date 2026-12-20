@@ -167,6 +167,9 @@ for (const vp of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
     await play2048ToEnd(page)
     const over = page.getByTestId('game-over')
+    // 카드 778: 결과 창이 떠도 판은 정사각 그대로(전 390: 358→413으로 늘어 아래 칩·Play next가 밀렸다)
+    const ba = (await board.boundingBox())!
+    expect([ba.x, ba.y, ba.width, ba.height]).toEqual([b.x, b.y, b.width, b.height])
     await expect(over.getByTestId('growth-ladder').locator('[data-step]')).toHaveCount(11)
     await expect(over.getByTestId('next-goal')).toHaveText(/^Next goal: \d+$/)
     expect(await page.evaluate(() => localStorage.getItem('best:2048'))).toBe('2400')
@@ -203,6 +206,8 @@ for (const vp of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width)
     await play2048ToEnd(page)
     await expect(page.getByTestId('game-over').getByTestId('result-animal')).toBeVisible()
+    const ba = (await board.boundingBox())! // 카드 778: 결과 창이 떠도 판 크기·위치 그대로
+    expect([ba.x, ba.y, ba.width, ba.height]).toEqual([b.x, b.y, b.width, b.height])
     await expect(page.getByTestId('growth-ladder')).toHaveCount(0)
     expect(Number(await page.evaluate(() => localStorage.getItem('bestTile:2048-animals')))).toBeGreaterThanOrEqual(64)
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('2048')).sort())).toEqual([
@@ -1042,7 +1047,11 @@ test('게임 페이지: 댓글을 남기면 목록에 바로 나타난다', asyn
     route.fulfill({ json: { comments: [{ name: 'Anon', text: 'great game', createdAt: 1 }] } }),
   )
   await page.goto('/snake')
-  await expect(page.getByText('No comments yet — be the first!')).toBeVisible()
+  // 0건은 접힌 한 줄(#730): 빈 상태 문구 없이 버튼 하나 → 누르면 폼
+  const open = page.getByRole('button', { name: 'Leave a comment' })
+  await expect(open).toBeVisible()
+  await expect(page.getByText('No comments yet')).toHaveCount(0)
+  await open.click()
   await page.getByLabel('Your comment').fill('great game')
   await page.getByRole('button', { name: 'Post' }).click()
   await expect(page.getByText('great game')).toBeVisible()
@@ -1693,6 +1702,29 @@ for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1366', widt
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.getByTestId('next-rail-same').click()
     await expect(page).toHaveURL(/ref=next/)
+  })
+}
+
+// 카드 593: Play next 첫 칸 꽃담 기간(12-19~01-01, UTC 날짜) — 데일리를 안 한 첫 방문자가 snake를 끝내면 첫 칸·오버레이 Next가 꽃담 오늘 판.
+for (const [iso, to] of [['2026-12-18T12:00:00Z', 'unblock'], ['2026-12-20T03:00:00Z', 'fence-garden'], ['2027-01-02T00:00:00Z', 'unblock']] as const) {
+  test(`Play next 꽃담 기간(카드 593) ${iso.slice(0, 10)}: snake 첫 방문자 첫 칸 = ${to} 오늘 판`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(iso))
+    await page.goto('/snake')
+    await expect(page.getByTestId('snake-board')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 10_000 })
+    const today = page.getByTestId('next-rail-today')
+    await expect(today).toHaveAttribute('href', `/${to}?ref=next&daily=1`)
+    await expect(page.getByTestId('overlay-next-game')).toHaveAttribute('href', `/${to}?ref=next&daily=1`)
+    if (to === 'fence-garden') {
+      await expect(today).toContainText('Daily garden')
+      await today.click()
+      await expect(page).toHaveURL(/\/fence-garden\?ref=next&daily=1$/)
+      // 처음 온 사람은 시범 1/2가 먼저, Skip 한 번이면 세트 판이 아니라 오늘의 정원(홈 '오늘 호'와 같은 착지 — '오늘 판' 약속)
+      await expect(page.getByTestId('fg-demo1')).toBeVisible()
+      await page.getByRole('button', { name: 'Skip' }).click()
+      await expect(page.getByTestId('fg-daily').getByRole('heading', { name: /^Daily garden #\d+$/ })).toBeVisible()
+    }
   })
 }
 

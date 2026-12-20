@@ -13,7 +13,7 @@ import {
   savePlayerName,
   type ScoreRow,
 } from '@/lib/leaderboard'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { siteConfig } from '@/lib/siteConfig'
 
 /**
@@ -21,12 +21,14 @@ import { siteConfig } from '@/lib/siteConfig'
  * - GET /api/leaderboard?game=slug → 이번 주 톱10
  * - 플레이어의 최고기록(localStorage 'best:slug', 숫자)을 읽어 제출 가능
  * API가 없는 환경(정적 프리뷰/e2e)에서는 조용히 숨김(페이지 안 깨짐).
+ * 이번 주 기록이 없으면(서버 HTML 첫 상태 포함) 머리 한 줄로 접는다(#730 — 7일 점수 등록 1인데 85쪽마다 빈 표가 본문 앞을 막았다).
+ * 기록이 1건 이상이거나 이 기기에 올릴 기록이 있으면 지금 화면 그대로. 점수 제출은 결과 화면(lb_submit_overlay)도 그대로 맡는다.
  */
 export function Leaderboard({ slug }: { slug: string }) {
   const meta = LEADERBOARD_GAMES[slug]
   const scale = SCORE_SCALE[slug] ?? 1
   const fmt = (score: number) => formatBoardScore(slug, score)
-  const title = gamePages.find((g) => g.slug === slug)?.h1 ?? slug
+  const title = gameIndex.find((g) => g.slug === slug)?.h1 ?? slug
   const [rows, setRows] = useState<ScoreRow[] | null>(null)
   const [week, setWeek] = useState('')
   const [available, setAvailable] = useState(true)
@@ -36,6 +38,7 @@ export function Leaderboard({ slug }: { slug: string }) {
   const [submitted, setSubmitted] = useState(false)
   const [slowDown, setSlowDown] = useState(false) // 429(IP 쿨다운) — 조용히 실패하지 않게 안내
   const [shared, setShared] = useState(false)
+  const [open, setOpen] = useState(false) // 빈 보드를 사용자가 펼쳤는지(#730)
   const submittedRef = useRef(0) // 마지막으로 제출한 점수 — 이보다 높아졌을 때만 재제출 허용
 
   const load = useCallback(async () => {
@@ -116,89 +119,108 @@ export function Leaderboard({ slug }: { slug: string }) {
   if (!meta || !available) return null
 
   const canSubmit = best > 0 && !submitted
+  // 접을 수 있는 상태(#730): 이번 주 기록 0(또는 아직 모름 — 서버 HTML)이고 올릴 새 기록도 없음
+  const foldable = (rows === null || rows.length === 0) && !canSubmit
+  const collapsed = foldable && !open
 
   return (
     <section
       aria-labelledby="leaderboard"
       className="mx-auto mt-6 w-full max-w-100"
       style={{ color: 'var(--neon-cyan)' }}
+      data-board={foldable ? (open ? 'open' : 'collapsed') : undefined}
     >
-      <div className="mb-3 flex items-center gap-3">
+      <div className={`${collapsed ? '' : 'mb-3 '}flex items-center gap-3`}>
         <h2 id="leaderboard" className="neon-text text-sm font-bold uppercase tracking-[0.15em]">
           Weekly Top 10
         </h2>
         <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-neon-cyan/50 to-transparent" />
-        {week && <span className="font-pixel text-[9px] text-fg-muted">{week}</span>}
+        {week && !collapsed && <span className="font-pixel text-[9px] text-fg-muted">{week}</span>}
+        {foldable && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="btn-press min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold text-fg-muted hover:underline"
+          >
+            {open ? 'Hide board' : 'Show board'}
+            <span aria-hidden="true">{open ? ' ▴' : ' ▾'}</span>
+          </button>
+        )}
       </div>
 
-      <ol
-        aria-busy={rows === null}
-        className="overflow-hidden rounded-xl border border-border bg-surface/60 text-sm text-fg"
-      >
-        {rows === null ? (
-          // 서버 HTML에 남는 첫 상태(#489, D-1206-01 ④⑥): 'Loading…' 대신 게임 이름이 든 안내 한 줄. 같은 칸·한 줄(truncate)이라 높이 그대로.
-          <li className="truncate px-4 py-3 text-fg-muted">{title} — this week&apos;s top 10 players</li>
-        ) : rows.length === 0 ? (
-          <li className="px-4 py-3 text-fg-muted">No scores yet this week — be the first!</li>
-        ) : (
-          rows.map((r, i) => (
-            <li
-              key={i}
-              className="flex items-center justify-between border-b border-border/50 px-4 py-2 last:border-b-0"
-            >
-              <span className="flex items-center gap-3">
-                <span className="font-pixel w-6 text-[10px] text-neon-cyan">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="truncate">{r.name}</span>
-              </span>
-              <span className="font-bold text-neon-cyan">{fmt(r.score)}</span>
-            </li>
-          ))
-        )}
-      </ol>
-
-      {canSubmit ? (
-        <div className="mt-3 flex items-center gap-2">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={MAX_NAME_LEN}
-            placeholder="Your name"
-            aria-label="Your name for the leaderboard"
-            className="min-w-0 flex-1 rounded-lg border border-border bg-surface/80 px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:border-neon-cyan focus-visible:outline-none"
-          />
-          <button
-            onClick={submit}
-            disabled={submitting}
-            className="btn-press rounded-lg border border-neon-cyan/60 bg-neon-cyan/10 px-3 py-2 text-sm font-semibold text-neon-cyan disabled:opacity-50"
+      {collapsed ? null : (
+        <>
+          <ol
+            aria-busy={rows === null}
+            className="overflow-hidden rounded-xl border border-border bg-surface/60 text-sm text-fg"
           >
-            {submitting ? '…' : `Submit ${meta.label} ${fmt(best)}`}
-          </button>
-        </div>
-      ) : null}
-      {canSubmit && slowDown && (
-        <p className="mt-2 text-center text-xs text-neon-amber">
-          Too many submits from your network — try again in a few seconds.
-        </p>
-      )}
-      {canSubmit ? null : submitted ? (
-        <p className="mt-3 text-center text-xs text-neon-lime">Submitted! Beat your best to climb higher.</p>
-      ) : (
-        <p className="mt-3 text-center text-xs text-fg-muted">
-          Play to set a {meta.label.toLowerCase()}, then submit it to the board.
-        </p>
-      )}
+            {rows === null ? (
+              // 불러오기 전 펼친 상태(올릴 기록이 있거나 사용자가 펼침). 'Loading…' 대신 게임 이름이 든 안내 한 줄(#489 — 서버 HTML은 #730부터 접힌 머리 줄).
+              <li className="truncate px-4 py-3 text-fg-muted">{title} — this week&apos;s top 10 players</li>
+            ) : rows.length === 0 ? (
+              <li className="px-4 py-3 text-fg-muted">No scores yet this week — be the first!</li>
+            ) : (
+              rows.map((r, i) => (
+                <li
+                  key={i}
+                  className="flex items-center justify-between border-b border-border/50 px-4 py-2 last:border-b-0"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="font-pixel w-6 text-[10px] text-neon-cyan">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="truncate">{r.name}</span>
+                  </span>
+                  <span className="font-bold text-neon-cyan">{fmt(r.score)}</span>
+                </li>
+              ))
+            )}
+          </ol>
 
-      {best > 0 && (
-        <div className="mt-2 text-center">
-          <button
-            onClick={share}
-            className="btn-press rounded-lg border border-neon-magenta/50 px-3 py-1.5 text-xs font-semibold text-neon-magenta hover:bg-neon-magenta/10"
-          >
-            {shared ? 'Link copied!' : `📣 Share your ${meta.label.toLowerCase()}`}
-          </button>
-        </div>
+          {canSubmit ? (
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={MAX_NAME_LEN}
+                placeholder="Your name"
+                aria-label="Your name for the leaderboard"
+                className="min-w-0 flex-1 rounded-lg border border-border bg-surface/80 px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:border-neon-cyan focus-visible:outline-none"
+              />
+              <button
+                onClick={submit}
+                disabled={submitting}
+                className="btn-press rounded-lg border border-neon-cyan/60 bg-neon-cyan/10 px-3 py-2 text-sm font-semibold text-neon-cyan disabled:opacity-50"
+              >
+                {submitting ? '…' : `Submit ${meta.label} ${fmt(best)}`}
+              </button>
+            </div>
+          ) : null}
+          {canSubmit && slowDown && (
+            <p className="mt-2 text-center text-xs text-neon-amber">
+              Too many submits from your network — try again in a few seconds.
+            </p>
+          )}
+          {canSubmit ? null : submitted ? (
+            <p className="mt-3 text-center text-xs text-neon-lime">Submitted! Beat your best to climb higher.</p>
+          ) : (
+            <p className="mt-3 text-center text-xs text-fg-muted">
+              Play to set a {meta.label.toLowerCase()}, then submit it to the board.
+            </p>
+          )}
+
+          {best > 0 && (
+            <div className="mt-2 text-center">
+              <button
+                onClick={share}
+                className="btn-press rounded-lg border border-neon-magenta/50 px-3 py-1.5 text-xs font-semibold text-neon-magenta hover:bg-neon-magenta/10"
+              >
+                {shared ? 'Link copied!' : `📣 Share your ${meta.label.toLowerCase()}`}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   )

@@ -26,6 +26,8 @@ test.describe('결과 시트(R5)', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test('도토리: 한 판 끝 → 시트, Share 1개·노란색 1개, 광고 0, Next game 이동', async ({ page }) => {
+    // 고정 시계(아래 '다 한 사람'과 같은 날): 첫 방문자의 Next는 날짜로 바뀐다(카드 593 — 12-19~01-01 UTC에는 꽃담이 맨 앞).
+    await page.clock.setFixedTime(new Date(process.env.E2E_NOW ?? '2026-12-07T12:00:00Z'))
     await finishAcorn(page)
     const sheet = page.getByTestId('daily-result-sheet')
     await expect(sheet).toHaveAttribute('role', 'dialog')

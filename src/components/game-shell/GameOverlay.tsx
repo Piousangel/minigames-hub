@@ -17,6 +17,8 @@ const INLINE_GLYPH = 'mr-1.5 inline-block h-[1.15em] w-[1.15em] align-[-0.2em]'
 
 /** 덮개 자리(offsetParent)별: 덮개 전 min-height와 지금 떠 있는 덮개 수(R7f 짧은 판 최소 높이). */
 const seats = new WeakMap<HTMLElement, { prev: string; open: number }>()
+/** peek 상자 아래끝과 화면 아래끝 사이 최소 여백(px) */
+const PEEK_SCREEN_GAP = 8
 
 /**
  * Shared win/lose/draw overlay: blurred backdrop, entrance animation, optional
@@ -37,6 +39,8 @@ export function GameOverlay({
   minimal = false,
   quietNext = false,
   noBoard = false,
+  peek,
+  keepSeat = false,
 }: {
   show: boolean
   variant: 'win' | 'lose' | 'draw'
@@ -57,6 +61,14 @@ export function GameOverlay({
   /** opt-in: 주간 리더보드 제출·링크만 숨긴다(넛지·Next는 남김) — 이번 판 점수가 리더보드 점수(best:<slug>)와 다른 판
    * (Falling Blocks Daily #422 B1: 제출 칸은 Classic 최고점을 올린다)용. 기본 false = 기존 동작 그대로. */
   noBoard?: boolean
+  /** opt-in: 방금 푼 판의 윗부분이 보이게 — 값(CSS 길이, %는 판 폭 기준)까지는 상자를 두지 않고 그 아래부터 상자를 놓는다
+   * (판 아래로 넘칠 수 있다). 덮개는 밝은 크림 35%·흐림 없음. Unblock 카드 769: 밤색 덮개가 크림·초록 판을 통째로 가려
+   * 톤이 끊겼고, 푼 길(출구 줄)이 안 보였다. 기본(없음) = 기존 동작 그대로. */
+  peek?: string
+  /** opt-in: 상자가 덮개보다 커도 덮개 자리(판)의 최소 높이를 늘리지 않는다 — 판 크기·위치가 결과 전후로 같고, 상자는 판 아래로 넘친다.
+   * 2048 카드 778: 390에서 결과 상자(≈390px)가 정사각 판(358px)보다 커서 판이 358×413으로 늘어 나무 판이 깨지고 아래 칩·Play next가 밀렸다.
+   * 기본 false = 기존 동작 그대로(짧은 판 게임은 판이 늘어난다, R7f). */
+  keepSeat?: boolean
 }) {
   const cozy = tone === 'cozy'
   // 게임오버 = 최고 이탈 지점. 여기에 '다음 게임'을 꽂아 세션을 이어붙인다(DOMAIN §2, 체류↑).
@@ -81,7 +93,7 @@ export function GameOverlay({
     const root = rootRef.current
     const seat = root?.offsetParent
     const panel = root?.querySelector<HTMLElement>('[data-overlay-panel]')
-    if (!show || !root || !(seat instanceof HTMLElement) || !panel) return
+    if (!show || keepSeat || !root || !(seat instanceof HTMLElement) || !panel) return
     // 같은 자리에 덮개가 둘 이상 동시에 떠도 원래 값을 한 번만 기억하고, 마지막 덮개가 닫힐 때 되돌린다
     const entry = seats.get(seat) ?? { prev: seat.style.minHeight, open: 0 }
     entry.open++
@@ -101,7 +113,24 @@ export function GameOverlay({
         seats.delete(seat)
       }
     }
-  }, [show])
+  }, [show, keepSeat])
+  // peek: 상자가 화면 아래로 넘치면 넘친 만큼 윗여백을 줄인다(0까지 — 짧은 화면은 예전처럼 판 위쪽부터 덮는다).
+  // 375×667 같은 폰에서 Daily Three·다음 게임 링크가 접힌 아래로 가지 않게(카드 769). peek 없는 게임은 이 효과가 아무것도 안 한다.
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const panel = root?.querySelector<HTMLElement>('[data-overlay-panel]')
+    if (!show || !peek || !root || !panel) return
+    const fit = () => {
+      root.style.paddingTop = peek
+      const pad = parseFloat(getComputedStyle(root).paddingTop) || 0
+      const over = root.getBoundingClientRect().top + pad + panel.offsetHeight + PEEK_SCREEN_GAP - window.innerHeight
+      if (over > 0) root.style.paddingTop = `${Math.max(0, Math.round(pad - over))}px`
+    }
+    fit()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    ro?.observe(panel)
+    return () => ro?.disconnect()
+  }, [show, peek])
   if (!show) return null
   // 승/패/무에 따른 색 — 컨테이너 currentColor 로 .neon-box 발광. 무승부는 중립(본문색).
   const neon = variant === 'win' ? 'var(--neon-green)' : variant === 'lose' ? 'var(--neon-red)' : 'var(--fg-muted)'
@@ -116,7 +145,13 @@ export function GameOverlay({
       aria-label={title}
       // justify-center-safe: 위 최소 높이로도 못 들어가는 경우(자리 높이가 고정 등) 위로는 넘치지 않게(제목·첫 버튼 보존).
       // 넘치지 않으면 예전 가운데와 같다. overflow는 건드리지 않는다(auto면 상자 발광이 덮개 경계에서 잘려 픽셀이 바뀐다 — R7f 리뷰).
-      className={`anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl ${cozy ? 'bg-[#14123a]/70' : 'bg-bg/75'}`}
+      className={
+        peek
+          ? 'absolute inset-0 z-10 flex flex-col items-center justify-start gap-3 rounded-xl bg-[#fff3dc]/35'
+          : `anim-backdrop-in absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-3 rounded-xl ${cozy ? 'bg-[#14123a]/70' : 'bg-bg/75'}`
+      }
+      style={peek ? { paddingTop: peek } : undefined}
+      data-peek={peek ? '' : undefined}
     >
       {/* 승리 + 세션 RUN 마일스톤에 축하 — 세션 길이 자체를 보상해 '한 판 더'를 강화(체류↑). */}
       {(variant === 'win' || runMilestone) && <Confetti active={show} />}

@@ -246,7 +246,7 @@ export const gamePages: GamePage[] = [
     howToPlay: [
       'Click any square to start — your first click is always safe.',
       'A number tells you how many mines touch that square, including diagonals.',
-      'Right-click (or turn on the 🚩 Flag toggle on mobile) to mark squares you think hide a mine.',
+      'Right-click or long-press a square (or pick Flag on the Dig / Flag switch under the board) to mark squares you think hide a mine.',
       'Reveal every safe square to win. Click a mine and the game is over.',
     ],
     strategy: [
@@ -267,7 +267,7 @@ export const gamePages: GamePage[] = [
       },
       {
         q: 'How do I flag mines on a phone?',
-        a: 'Tap the 🚩 Flag toggle above the board, then tap squares to flag them. Tap the toggle again to go back to revealing.',
+        a: 'Long-press a square to flag it. Or tap Flag on the Dig / Flag switch under the board: taps on covered squares then place or remove flags until you tap Dig to go back to revealing.',
       },
       {
         q: 'How many mines are there?',
@@ -366,14 +366,14 @@ export const gamePages: GamePage[] = [
       'Move the falling piece left or right with the arrow keys (or the on-screen buttons on mobile).',
       'Press up to rotate the piece and down to soft-drop it faster; press space to hard-drop it instantly.',
       'Fill a full horizontal row and it clears, keeping your stack low.',
-      'Clear four rows at once with the I-piece for a "Quad" and a big bonus. The game ends when the stack reaches the top.',
+      'Clear four rows at once with the I-piece for a "Quad" and a big bonus. The game ends when a new piece has no room to appear at the top of the board.',
     ],
     strategy: [
       'Keep your stack flat and low — a bumpy surface leaves gaps you cannot fill later.',
       'Leave one column empty on the side and feed it I-pieces to score Quads (four-line clears) for maximum points.',
       'Use the ghost outline and next-piece preview to plan two moves ahead, not just the current piece.',
       'Rotate against the wall — pieces kick away from the edge, so you can squeeze into tight spots.',
-      'The gravity speeds up every ten lines, so bank clears early while the pace is still slow.',
+      'The gravity speeds up every ten lines until it hits its fastest pace at level 13 (120 lines), so bank clears early while the pace is still slow.',
     ],
     faq: [
       { q: 'Are the pieces completely random?', a: 'Not quite. Pieces are dealt from a shuffled bag of all seven shapes, so every shape appears exactly once in each set of seven. That means an I-piece never waits more than 12 other pieces.' },
@@ -561,7 +561,7 @@ export const gamePages: GamePage[] = [
       'Start with common vowels (E, A, O, I) to open up the word.',
       'Then try frequent consonants like R, S, T, N, and L.',
       'Use the category hint and revealed letters to guess likely word shapes.',
-      'Look for common endings (-ING, -ED, -TION) once you have a few letters.',
+      'Look for endings that recur in this word list, like -ER, -LE, -ET and -ING, once you have a few letters.',
       'Save risky letters until you are confident — every wrong guess costs you.',
       'In this game’s own word list, E appears in 60% of the words, A in 52%, R in 49% and O in 40% — so E, A, R and O are the strongest openers here, ahead of T and S.',
       'Count the blanks: most words are five or six letters long, and none is shorter than four or longer than nine, which narrows the shapes you need to consider.',
@@ -569,8 +569,8 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How many wrong guesses do I get?', a: 'Six. Each wrong letter adds a part to the drawing, and the game ends when it is complete.' },
       { q: 'Are there hints?', a: 'Yes. Every word comes with a category hint (like animals or food) to help you start.' },
-      { q: 'How many words and categories are there?', a: '288 common English words (no proper nouns) across 11 categories: Animal, Food, Job, Nature, Household, Travel, Sport, Music, Clothing, Color and Body. Animal and Food are the largest, with about 50 words each.' },
-      { q: 'Does it save my streak?', a: 'Yes. Your wins and streak are stored in your browser between games on the same device.' },
+      { q: 'How many words and categories are there?', a: '287 common English words (no proper nouns) across 11 categories: Animal, Food, Job, Nature, Household, Travel, Sport, Music, Clothing, Color and Body. Animal and Food are the largest, with about 50 words each.' },
+      { q: 'Does it save my streak?', a: 'Yes. Your wins and streak are stored in your browser between games on the same device. The streak counts words solved in a row: a word lost to the sixth wrong letter resets it to zero, while pressing New Game before a word is finished ends that round without counting it as a win or a loss.' },
     ],
   },
   {
@@ -656,7 +656,7 @@ export const gamePages: GamePage[] = [
       { q: 'Which number is my best score?', a: 'Targets per second — 30 divided by your total time. It is the one figure saved as your best, so a fast run with a few misses can still beat a slower perfect one. It is shown to one decimal place, rounded down, which is exactly the figure the weekly leaderboard records.' },
       { q: 'How big are the targets?', a: 'Each target scales with your screen between 2.5rem and 3.5rem across (roughly 40 to 56 pixels), and only one is on screen at a time. The next appears at a random spot the moment you hit the current one.' },
       { q: 'Does it work on mobile?', a: 'Yes. Tap the targets instead of clicking; the play area is fully touch-friendly.' },
-      { q: 'What counts as a miss?', a: "Clicking anywhere that isn't a target counts as a miss and lowers your accuracy percentage — the target itself doesn't disappear until you hit it." },
+      { q: 'What counts as a miss?', a: "Once the run has started, clicking anywhere in the play area that isn't a target counts as a miss and lowers your accuracy percentage — the target itself doesn't disappear until you hit it. Pressing Start is never counted." },
     ],
   },
   {
@@ -899,8 +899,8 @@ export const gamePages: GamePage[] = [
       'Early on, avoid drawing the third side of any box — it hands your opponent a free box.',
       'Chaining matters: completing one box lets you go again, so line up runs of boxes.',
       'Learn the "double-cross" — leaving the last two boxes of a chain forces your opponent to open the next one.',
-      'Count safe moves left; when they run out, whoever must "open" a chain usually loses it.',
-      'On Hard, the computer never gives away a free box, so set traps rather than hoping for mistakes.',
+      'Count safe moves left; when they run out, whoever must "open" a chain lets the other side take every box in it.',
+      'On Hard, the computer never gives away a free box while a safe line is still left, so set traps rather than hoping for mistakes.',
     ],
     faq: [
       { q: 'How do I win?', a: 'Own the most boxes when all the lines are drawn. Completing a box also earns you an extra turn.' },
@@ -1017,7 +1017,7 @@ export const gamePages: GamePage[] = [
       { q: 'How long is the number shown?', a: 'One second plus 0.3 seconds per digit: 1.3 seconds at level 1, 4 seconds at level 10, and capped at 6 seconds from level 17 onward. A shrinking bar under the number shows the time left.' },
       { q: 'What happens after a wrong answer?', a: 'The run ends immediately — the level you reached (the number of digits you correctly recalled) is your score for that run.' },
       { q: 'Can the number start with a zero?', a: 'No. The first digit is always 1 to 9 so the number you see always has exactly as many digits as the level; every later digit can be anything from 0 to 9.' },
-      { q: 'Does the answer have to match exactly?', a: 'Yes. Your entry must match every digit in order. One wrong, missing or extra digit counts as a miss and ends the run.' },
+      { q: 'Does the answer have to match exactly?', a: 'Yes. Your entry must match every digit in order. Input stops at the number’s length, so you cannot type an extra digit; one wrong or missing digit counts as a miss and ends the run.' },
     ],
   },
   {
@@ -1273,19 +1273,19 @@ export const gamePages: GamePage[] = [
     shortDescription: 'Land the pot exactly, or bust.',
     howToPlay: [
       'Four pots each have a target (15, 20, 25, 30). Each turn you are dealt one chip worth 1–9.',
-      'You must place the chip into a pot, adding its value to that pot’s total.',
+      'You must place the chip into a pot, adding its value to that pot’s total, unless you spend a toss to discard it.',
       'Hit a pot’s target exactly to LOCK it — bank the reward times your combo multiplier, then the lane returns with a bigger target.',
       'Overshoot a target and that pot busts, costing one of your three lives.',
     ],
     strategy: [
       'You cannot choose your chip, so spread risk: keep every pot able to accept a range of values.',
-      'Consecutive locks build a multiplier, so avoid busts to keep greed compounding.',
+      'Every lock adds one to your multiplier and only a bust resets it, so avoid busts to keep greed compounding.',
       'Watch each pot’s gap to target — a pot at 22 of 25 busts on any chip of 4 or more.',
-      'Use your one discard on a chip that would bust your safest lane.',
+      'Spend a discard — you start with one and earn another every fifth lock — on a chip that would bust your safest lane.',
       'Sometimes take a small safe add over chasing an exact lock that a bad chip would ruin.',
     ],
     faq: [
-      { q: 'Can I choose which number I get?', a: 'No — each chip is dealt at random and you must place it. The skill is triaging where a number you did not pick should go.' },
+      { q: 'Can I choose which number I get?', a: 'No — each chip is dealt at random and you must place it unless you spend a toss to discard it. The skill is triaging where a number you did not pick should go.' },
       { q: 'What ends a run?', a: 'Losing all three lives to busts. Your score is the total you have banked.' },
       { q: 'Can I get rid of a bad chip?', a: 'Sometimes. A toss discards the chip in your tray. You start with one and earn another for every five lanes you lock, so save them for chips that would otherwise force a bust.' },
     ],
@@ -1313,8 +1313,8 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'What makes Flywheel different?', a: 'Your timing accuracy sets the tempo: the wheel’s speed is your score, so playing well makes it faster and harder — you author your own difficulty.' },
-      { q: 'How does a run end?', a: 'When you miss the strike zone three times. Your score is how fast (and how long) you kept the wheel spinning.' },
-      { q: 'What counts as a perfect tap?', a: 'Tapping when the marker is dead-centre in the strike zone — a perfect tap adds the most momentum and speeds the wheel up the most.' },
+      { q: 'How does a run end?', a: 'When you miss the strike zone three times. Your score is the peak RPM you reached — the fastest you got the wheel spinning before that third miss.' },
+      { q: 'What counts as a perfect tap?', a: 'Tapping while the marker is inside the bright centre band of the strike zone, within 15 percent of the zone’s full width either side of centre. A perfect tap adds 2 RPM and is the only tap that speeds the wheel up; a good tap keeps the speed, and an early or late tap inside the zone takes 1 RPM away.' },
     ],
   },
   {
@@ -1524,7 +1524,7 @@ export const gamePages: GamePage[] = [
       'Rewind is a resource, not a free undo — spent meter is never refunded, so save it for gaps you genuinely cannot read.',
       'Scrub back just far enough to reach the fork you needed, then release. Over-rewinding burns meter and distance.',
       'Start a rewind just before a block reaches you to build your clutch multiplier; it slips back a step after four seconds without another clutch.',
-      'Commit to a lane early. Late lane changes at high speed are what fill the block wall in front of you.',
+      'Commit to a lane early. Rows are dealt the same way whichever lane you hold, so a late lane change at high speed does not change the wall ahead; it only leaves you less time to reach its gap.',
       'The world speeds up with distance — start planning two rows ahead before you need to.',
     ],
     faq: [
@@ -1542,7 +1542,7 @@ export const gamePages: GamePage[] = [
       'Play Duplex free online — one input moves two mirrored tokens at once. Use walls to break the symmetry and land both on their goals. 17 levels across five mirror axes, plus a daily puzzle. No download.',
     shortDescription: 'One move, two mirrored tokens.',
     howToPlay: [
-      'Press an arrow key (or WASD, or swipe) and both tokens move at once — You in blue, Echo in amber.',
+      'Press an arrow key (or WASD, or swipe) and both hedgehogs move at once — You in brown, Echo in blue.',
       'Echo moves along the level’s mirror axis, so it may travel the opposite way, or at right angles.',
       'A token blocked by a wall or edge stands still while its twin keeps going — that is how you break the symmetry lock.',
       'Collect the pellets and land both tokens on their goals to clear the level.',
@@ -1566,25 +1566,25 @@ export const gamePages: GamePage[] = [
     title: 'Play Overdub Online — Free Rhythm Loop Game',
     h1: 'Overdub',
     metaDescription:
-      'Play Overdub free online — tap to stamp notes onto a 16-step loop as the playhead circles. Notes are permanent, so your own past becomes the obstacle. Land beside them to double your score. No download.',
+      'Play Overdub free online — tap to stamp notes onto a 16-step loop as the playhead circles. Notes are permanent, so your own past becomes the obstacle. Land beside them to double the points for that note. No download.',
     shortDescription: 'Stamp the loop; dodge your own past.',
     howToPlay: [
       'A playhead circles a 16-step loop. Tap anywhere (or press Space) to stamp a note wherever the head is right now.',
       'Notes are permanent. Tap a step that already holds one and the run ends.',
       'Stamping next to an existing note doubles your points — beside two of them, quadruples.',
-      'Fill all 16 steps to clear the loop for a big bonus. The loop then comes back faster, forever.',
+      'Fill all 16 steps to clear the loop for a big bonus. The loop then comes back faster each time, until it reaches its top speed.',
     ],
     strategy: [
       'The board fills with your own decisions, so early notes decide how hard the late game is.',
       'Chase adjacency — a note stamped beside another is worth far more than an isolated one, and consecutive multiplied stamps build a chain bonus.',
       'Leave yourself an escape lane. Ringing the loop with notes early means nowhere safe to land later.',
       'You are never forced to tap. Idling never kills you and never scores, so wait for the head to reach the step you actually want.',
-      'Every clear speeds the loop up permanently, so bank the chain bonuses while the head is still slow.',
+      'Every clear speeds the loop up permanently until it reaches its top speed, so bank the chain bonuses while the head is still slow.',
     ],
     faq: [
       { q: 'How do I aim a note at a specific step?', a: 'You do not — you time it. The whole board is one button and the note lands wherever the playhead is, which is what makes it a rhythm game rather than a targeting game.' },
       { q: 'How does a run end?', a: 'Only by stamping a step that already has a note. Waiting never kills you, so every loss comes from your own last tap.' },
-      { q: 'What happens when the loop fills up?', a: 'It clears for a bonus, a fresh set of blocked steps appears, and the playhead gets permanently faster.' },
+      { q: 'What happens when the loop fills up?', a: 'It clears for a bonus, a fresh set of blocked steps appears, and the playhead gets permanently faster, up to its top speed.' },
     ],
   },
   {
@@ -1626,7 +1626,7 @@ export const gamePages: GamePage[] = [
       'Each round you split the loot into two piles by tapping items to move them across.',
       'Your rival then takes one pile by a rule you can see, and the pile it leaves behind is your score.',
       'The rival wants magenta; you score cyan. So the split, not the grab, is the whole game.',
-      'One item each round is sealed — you only see the range its value falls in, never the number.',
+      'One item each round is sealed — you see its cyan value, but only the range its magenta value falls in until you cleave.',
     ],
     strategy: [
       'You are not trying to build the best pile. You are trying to make the pile your rival wants be the one you want least.',
@@ -1636,9 +1636,9 @@ export const gamePages: GamePage[] = [
       'Miss the quota and you burn a life, so take the safe split when your lives are low.',
     ],
     faq: [
-      { q: 'How does the rival choose?', a: 'By a rule shown to you: it takes the pile with more magenta, breaking ties on cyan and then on the second pile. It never sees the sealed value either.' },
+      { q: 'How does the rival choose?', a: 'By a rule shown to you: it takes the pile with more magenta, breaking ties on cyan and then on the second pile. It does count the true magenta value of the sealed item, which you only see as a range until the reveal.' },
       { q: 'Is this luck?', a: 'No. Every round has a floor you can guarantee using only the visible ranges, so a loss always traces back to your own split.' },
-      { q: 'What is the sealed item?', a: 'One item per round shows only a range instead of its value. It shapes the risk without ever making the round unwinnable.' },
+      { q: 'What is the sealed item?', a: 'One item per round shows only a range instead of its magenta value, while its cyan value stays visible. It shapes the risk without ever making the round unwinnable.' },
     ],
   },
   {
@@ -1728,13 +1728,13 @@ export const gamePages: GamePage[] = [
     title: 'Play Deepdive Online — Free Push-Your-Luck Diving Game',
     h1: 'Deepdive',
     metaDescription:
-      'Play Deepdive free online — dive a vertical shaft grabbing richer treasure the deeper you go, but every step down is a breath you need to climb back. Run out of air before the surface and you lose it all. No download, no sign-up.',
+      'Play Deepdive free online — dive a vertical shaft grabbing richer treasure the deeper you go, but every step down is a breath you need to climb back. Get stranded below the surface without the air for another step and you lose everything you are carrying. No download, no sign-up.',
     shortDescription: 'Dive deep, but save the breath to climb back.',
     howToPlay: [
-      'Tap an adjacent cell to move there (or use the arrow keys / WASD on desktop). Each step costs air.',
+      'Tap an adjacent cell to move there (or use the arrow keys / WASD on desktop). Each step into the water costs air; moving onto or along the surface is free.',
       'The deeper you go, the more valuable the treasure — but you spend air getting there.',
       'You only bank treasure when you climb back to the surface. Reach it before your air runs out.',
-      'Run out of air below the surface and you drown, losing everything you were carrying.',
+      'Step into a cell from which you cannot afford any next step and you drown, losing everything you were carrying.',
     ],
     strategy: [
       'Air is a single tank that only ever goes down. Every step deeper is a step you must pay for again on the way up.',
@@ -1746,7 +1746,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'What happens if I run out of air?', a: 'If you cannot move to any affordable cell below the surface, you drown and lose all the treasure you were carrying. Your banked score stays.' },
       { q: 'When do I actually score?', a: 'Only when you reach the surface. Treasure you are carrying banks the moment you touch the top row.' },
-      { q: 'Does air refill?', a: 'No. Air is one tank for the whole dive and only decreases. Plan the whole round-trip around it.' },
+      { q: 'Does air refill?', a: 'No. Air is one tank for the whole game and only decreases — surfacing banks your treasure but returns no air. Plan every round-trip around what is left.' },
     ],
   },
   {
@@ -1920,12 +1920,12 @@ export const gamePages: GamePage[] = [
     title: 'Play Equate Online — Free Daily Math Equation Puzzle',
     h1: 'Equate',
     metaDescription:
-      'Play Equate free online — a daily math puzzle. Guess the hidden eight-character equation in six tries, with color clues after every guess. New puzzle every day, no download, no sign-up.',
+      'Play Equate free online — a daily math puzzle. Guess the hidden eight-character equation in six tries, with color clues after every guess. A fresh draw from 71 equations every day, no download, no sign-up.',
     shortDescription: 'Guess the hidden equation in six tries.',
     howToPlay: [
       'A hidden eight-character equation uses digits and the signs + - * / =.',
       'Type any valid equation — the left side must truly equal the right — and submit it.',
-      'Green means right symbol, right spot; purple means right symbol, wrong spot; grey means not in the equation.',
+      'Green means right symbol, right spot; purple means right symbol, wrong spot; grey means not in the equation, or every copy of it is already matched.',
       'Crack the equation within six guesses to win the day.',
     ],
     strategy: [
@@ -1936,10 +1936,11 @@ export const gamePages: GamePage[] = [
       'Fewer guesses score higher, so use your color clues before spending another try.',
     ],
     faq: [
-      { q: 'What counts as a valid guess?', a: 'Any eight-character equation where the left side genuinely equals the right, using digits and + - * / and exactly one =. Invalid math is rejected and does not cost a guess.' },
+      { q: 'What counts as a valid guess?', a: 'Any eight-character equation where the left side genuinely equals the right, using digits and + - * / and exactly one =, with just a plain whole number after the = and no leading zeros. Invalid math is rejected and does not cost a guess.' },
       { q: 'Does order of operations matter?', a: 'Yes. Multiplication and division are applied before addition and subtraction, and division must come out to a whole number.' },
-      { q: 'Is there a new puzzle every day?', a: 'Yes. Equate is a daily puzzle — the same equation for everyone that day, generated from the date so no server is needed. Practice mode gives endless puzzles any time.' },
-      { q: 'Can I share my result without spoilers?', a: 'Yes. The share card is a grid of colored squares showing how you did, with no numbers revealed — just like the daily word games.' },
+      { q: 'Is there a new puzzle every day?', a: 'Yes, a fresh draw every day. Equate is a daily puzzle — the same equation for everyone that day, picked by the date from a fixed list of 71 with no server needed, so now and then it matches the day before. Practice mode gives endless puzzles any time.' },
+      { q: 'Can I share my result without spoilers?', a: 'Yes. Sharing sends a rank card with your points plus a text grid of colored squares showing how you did, with no digits of the equation revealed — just like the daily word games.' },
+      { q: 'Can I replay the daily puzzle?', a: 'Yes, but only your first finish of each daily puzzle counts. An unfinished daily is saved on this device, so reloading the page, switching to Practice and back, or pressing Replay Daily before you finish brings back the same board with the guesses you already made. The answer is shown when a game ends, so replaying a daily you already won or lost is practice: it does not change your best score, your streak or your stats, and gives you nothing new to submit to the weekly leaderboard. Practice boards still count toward your best as usual.' },
     ],
   },
   {
@@ -2360,7 +2361,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you win at Unblock?', a: 'Slide the other blocks out of the way until Bomi the bee has a clear path, then slide Bomi out through the garden gate on the right edge.' },
       { q: 'Which way can blocks move?', a: 'Only along their own length. A horizontal block slides left and right; a vertical block slides up and down. They never rotate.' },
-      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert that skips the boards random shuffling or greedy play can solve, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
+      { q: 'How many levels are there?', a: 'There are 42 levels, each checked by a solver: 27 hand-made boards plus 15 added in December 2026. Next follows a recommended path from 2-move warm-ups to a 25-move expert; after its first three warm-ups it skips the boards that random shuffling or greedy play solved a quarter of the time or more in testing, and the path ends with a finale. Every level stays in the level menu, and your best move count per level is saved locally.' },
       { q: 'Is there a daily Unblock puzzle?', a: 'Yes. The Daily Garden is one new sliding-block puzzle every day, the same for everyone, and it rolls over at midnight UTC. It gets harder through the week: Monday boards take 6–7 moves at best, Sunday boards 14–17. Every daily board is checked by a solver, and solving on consecutive days builds a streak saved in your browser.' },
       { q: 'Does it work on mobile?', a: 'Yes. Drag blocks with your finger, or tap a block then tap where it should go. The board scales to fit any screen.' },
     ],
@@ -2493,7 +2494,7 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Watch the judgement line, not the falling note — let the note come to you instead of chasing it up the lane.',
-      'Perfect is ±50 ms and Good is ±120 ms, so if you are consistently early or late, correct by a few tens of milliseconds — not by a half beat, which is wider than the whole Good window.',
+      'Perfect is ±50 ms and Good is ±120 ms, so if you are consistently early or late, correct by a few tens of milliseconds — not by a half beat, which at 210 to 315 ms here is larger than the 120 ms a Good allows on either side of the note.',
       'Combo drives your score multiplier, so protecting an unbroken streak beats chasing one risky Perfect.',
       'Later stages layer more notes per beat — lock onto the rhythm rather than reacting note-by-note.',
       'Daily mode is the same chart for everyone that day; Practice deals a fresh random five-stage run every time, so use it to drill the faster stages without touching your streak.',
@@ -2501,7 +2502,7 @@ export const gamePages: GamePage[] = [
     faq: [
       { q: 'How do you play Beatline?', a: 'Press the lane key (D, F, J, K) exactly as the falling note crosses the judgement line. Hitting inside the tight window scores a Perfect; a wider window scores a Good.' },
       { q: 'What happens if I miss a note?', a: 'A miss breaks your combo and costs one of your four lives — and so does pressing a lane with no note in it. Lives carry across all five stages; run out and the run ends.' },
-      { q: 'How many stages are there?', a: 'Five stages, each with a denser note chart than the last. Clear all five to win the run.' },
+      { q: 'How many stages are there?', a: 'Five stages, each with a faster tempo and more notes than the last. Clear all five to win the run.' },
       { q: 'Does it work on mobile?', a: 'Yes. Tap a lane button as the note crosses the line — the four lanes span the width of the board on any screen.' },
     ],
   },
@@ -2776,7 +2777,7 @@ export const gamePages: GamePage[] = [
     title: 'Play Bisect Online — Free Midpoint Timing Game',
     h1: 'Bisect',
     metaDescription:
-      'Play Bisect free online — a pure timing game with no clock and no countdown. Watch for a start signal and an end signal, then tap the exact halfway point between them. No download, no sign-up.',
+      'Play Bisect free online — a pure timing game with no clock and no countdown. Watch for the start signal, then tap the exact halfway point before the end signal arrives — once it flashes, you are already too late. No download, no sign-up.',
     shortDescription: 'No clock, no countdown — tap the exact midpoint between two signals.',
     howToPlay: [
       'Press Space, tap, or click to arm a round — after a short random pause a start flash fires, and an interval of unknown length begins.',
@@ -2785,7 +2786,7 @@ export const gamePages: GamePage[] = [
       'You have three lives — a false start, a miss, or a badly-timed tap costs one. The run ends when you run out.',
     ],
     strategy: [
-      'The screen stays completely blank between flashes on purpose — resist the urge to count out loud and instead judge the gap by feel.',
+      'Between flashes the board shows no timer, no bar and no moving cue on purpose — the length of the gap is never revealed before you tap, so rather than trying to judge it, hold one steady, practised delay after the start flash.',
       'Because the end flash only comes after the midpoint, waiting for it never works — a steady, practised delay from the start flash scores better than reacting.',
       'A streak of good taps in a row builds a growing bonus, so consistency across rounds is worth more than one lucky perfect hit.',
       'Tapping too early is treated the same as tapping too late — aim to feel the gap shrink rather than guessing towards either end.',
@@ -2859,18 +2860,18 @@ export const gamePages: GamePage[] = [
     howToPlay: [
       'Cars approach a single shared intersection continuously from all four directions.',
       'Use the arrow keys (or WASD) to grant right-of-way to one lane at a time — only that lane may enter the intersection.',
-      'Switching to a lane while another car is still crossing causes a crash and ends the run.',
+      'If a car at the stop line of the lane you open tries to enter while another car is still crossing, the two crash and the run ends.',
       'Leaving a waiting car stuck too long at the stop line also ends the run — the wait timer shows as amber, then red.',
     ],
     strategy: [
-      'Watch every lane at once, not just the active one — a car turning red while you are focused elsewhere is the most common way runs end.',
+      'Watch every lane at once, not just the active one — a car that turns red while you are focused elsewhere ends the run about two seconds later unless you switch to it.',
       'Switch lanes proactively before a car reaches a critical wait, rather than reacting only once it starts flashing red.',
       'Traffic spawns faster as your score climbs, so a rotation rhythm that works early will need to tighten up later.',
       'When two lanes are both getting urgent, prioritize whichever has waited longer — a fresh arrival can usually wait one more cycle.',
     ],
     faq: [
       { q: 'How do you play Gridlock?', a: 'Use the arrow keys or WASD to grant right-of-way to one lane (N/S/E/W) at a time. Only cars in the active lane may enter the intersection.' },
-      { q: 'What ends a run?', a: 'Either a crash (switching lanes while a car is still crossing the intersection) or a timeout (a waiting car left too long at the stop line).' },
+      { q: 'What ends a run?', a: 'Either a crash (a car at the stop line of the lane you opened tries to enter while another car is still crossing the intersection) or a timeout (a waiting car left too long at the stop line).' },
       { q: 'Does the game ever end on its own?', a: 'No — Gridlock is an endless survival run. Your score is how many vehicles you safely processed before a crash or timeout.' },
     ],
   },
@@ -2969,13 +2970,13 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Your first press sets the pace for the whole word, so commit to a comfortable, repeatable rhythm from the very first symbol.',
-      'Dashes and long gaps both take roughly three times as long as a dot or a short gap — count in multiples of your own unit, not the clock.',
+      'Dashes and letter gaps both take roughly three times as long as a dot or a gap between symbols, while a word gap must run past five units — count in multiples of your own unit, not the clock.',
       'A clean run of correct symbols builds a combo multiplier, so consistency is worth more than rushing through individual letters.',
       'Harder levels tighten the timing tolerance, so as your run goes on, aim for your cleanest, most deliberate taps yet.',
     ],
     faq: [
       { q: 'How do you play Morse Relay?', a: 'Hold the telegraph key (on-screen or Spacebar) for a dot or a dash and release, resting between presses for the right gap length. The game calibrates to your own tapping speed from the first press of each word.' },
-      { q: 'What happens if I mistime a press?', a: 'A press read as the wrong symbol, or a pause that cuts a letter short, costs one of your five lives. A wrong-length gap after a finished letter only breaks your combo. Lose all five lives and the run ends.' },
+      { q: 'What happens if I mistime a press?', a: 'A press read as the wrong symbol, or a pause that cuts a letter short, costs one of your five lives. A wrong-length gap after a finished letter costs no life, but it breaks your combo and forfeits the clean-word bonus. Lose all five lives and the run ends.' },
       { q: 'Does the game ever end on its own?', a: 'No — Morse Relay is an endless survival run. You score points for cleanly keyed letters (boosted by your combo multiplier) and for each word you finish, with a bonus for mistake-free words.' },
     ],
   },
@@ -3202,8 +3203,8 @@ export const gamePages: GamePage[] = [
       'Collect gold stars for bonus points, and steer clear of the round bramble balls and the grumpy storm clouds that drift side to side. Touching either ends the run on the spot.',
     ],
     strategy: [
-      'Tap once and wait. A single hop carries Tori about 78 pixels straight up, and the dotted preview shows exactly where the next tap on the side you last used would take you, so use it before you commit.',
-      'Treat acorns as fuel, not points. An acorn buys you four more hops, so a small detour for one is almost always worth it, especially when the pouch is down to two.',
+      'Tap once and wait. A single hop lifts Tori about 76 pixels and also drifts it toward the side you tapped, roughly 54 pixels by the top of the hop from a standstill, and whenever Tori stands on an island the dotted preview shows exactly where the next tap on the side you last used would take you, so use it before you commit.',
+      'Treat acorns as fuel, not points. An acorn buys you up to four more hops, since the pouch tops out at ten, so a small detour for one is almost always worth it, especially when the pouch is down to two.',
       'Let the walls help. Bouncing off the side of the sky costs no acorns and turns your sideways speed around, which is the cheapest way to line up with a star or slip past a bramble.',
       'Plan the next rest island. They come about every seven stretches of sky, so when the pouch is half empty, stop wandering after stars and aim straight for the next green island.',
     ],
@@ -3222,7 +3223,7 @@ export const gamePages: GamePage[] = [
       'Play Plop Landing free online: press and hold to squash Mallang the jelly, release to spring across a sunset sea of clouds, read the wind and land on the flower before the island sinks.',
     shortDescription: 'Hold to charge, release to boing. Read the wind, land on the flower, and hop on before the island sinks.',
     howToPlay: [
-      'Press and hold anywhere on the board (or hold Space). Mallang squashes down and a ring at the bottom fills up and drains again, over and over. Release and Mallang springs to the right along a dotted arc.',
+      'Press and hold anywhere on the board (or hold Space). Mallang squashes down and a ring around Mallang fills up and drains again, over and over. Release and Mallang springs to the right along a dotted arc.',
       'The gauge is distance: half full lands about half as far. Aim for the golden flower in the middle of the next island. A landing close to the flower is a Perfect, anywhere else on the grass is Good, and landing in the gap drops you into the clouds.',
       'To cancel a charge, drag your finger up about 48 pixels before letting go. The ring turns grey and nothing happens. Releasing with a nearly empty gauge does not jump either.',
       'From the fifth island the wind blows and islands start to sink. The dotted arc bends with the wind, the flag on the next island shows its direction, and a ring around your island drains until you start charging.',
@@ -3234,7 +3235,7 @@ export const gamePages: GamePage[] = [
       'Learn from the splash. When a jump fails, the game marks where you landed and how far off you were as a percentage of the gauge, so you know whether to release earlier or later next time.',
     ],
     faq: [
-      { q: 'How is Plop Landing scored?', a: 'Each Good landing is worth 1 point and each Perfect is worth 2, multiplied by a streak bonus that starts at ×1 and climbs by 0.25 for every Perfect in a row, up to ×3. A Good landing lowers the streak by one step instead of wiping it.' },
+      { q: 'How is Plop Landing scored?', a: 'Each Good landing is worth 1 point and each Perfect is worth 2, multiplied by a streak bonus that starts at ×1 and climbs by 0.25 for every Perfect in a row, up to ×3. A Good landing lowers the streak by one step instead of wiping it. Clearing the middle island in one jump and landing on a star island, marked by a floating star, adds 4 bonus points on top of the points for the landing.' },
       { q: 'What is the difference between Daily and Practice?', a: 'Daily gives everyone the same chain of islands, winds and sky colours each UTC day, so scores are comparable with friends. Practice deals a new random course every run. Your first run on a new device is always Practice, and your best score is shared between the two.' },
       { q: 'Why did my island sink?', a: 'From the fifth island on, an island starts sinking if you have not begun charging within a few seconds of landing. The timer pauses the moment you press, and the time limit shrinks slowly as you go further, so start charging earlier rather than rushing the release.' },
     ],
@@ -3245,11 +3246,11 @@ export const gamePages: GamePage[] = [
     title: 'Play Slime Slide Online — Draw One Line to the Flower',
     h1: 'Slime Slide',
     metaDescription:
-      'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. A new daily stage every day.',
+      'Play Slime Slide free online: draw a single line and Mallang the jelly slides along it, collecting stars and avoiding poison flowers on the way to the golden flower. Six daily stages with three tries each, reset at your local midnight.',
     shortDescription: 'Draw one line, watch Mallang slide to the flower. Grab the stars, dodge the poison flowers, save ink.',
     howToPlay: [
       'Draw a slide for Mallang to drop onto: start your line just under or behind the jelly and lead it down to the flower. When you lift your finger, Mallang drops straight down after a very short pause, lands on your line and slides along it. If you start right under Mallang, the game adds a tiny backstop behind it so the jelly lands instead of rolling off the top of your line.',
-      'You have a limited amount of ink, shown as a bar above the board. A longer line uses more ink, and the ink you have left at the end is worth bonus points. You cannot draw inside the dotted circle around Mallang.',
+      'You have a limited amount of ink. A thin bar along the top edge of the board drains as you draw, and the Ink % readout shows exactly how much is left. A longer line uses more ink, and the ink you have left at the end is worth bonus points. You cannot draw inside the dotted circle around Mallang.',
       'Slide through the stars for 100 points each. Touching a purple poison flower, falling off the board or getting stuck ends the try, and the board shows where it went wrong.',
       'To scroll the page, swipe on the strips along the top, bottom and sides of the board. Each stage opens with a one-line tip about its new idea. Fail once and the board marks where Mallang stopped and rings a good place to start; fail twice in a row and a dotted path appears.',
     ],
@@ -3261,7 +3262,7 @@ export const gamePages: GamePage[] = [
     ],
     faq: [
       { q: 'How is Slime Slide scored?', a: 'Each star is worth 100 points, plus up to 100 bonus points for the ink you did not use. A try that does not reach the flower scores zero.' },
-      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice lets you replay any stage you have unlocked without affecting your score.' },
+      { q: 'What is the difference between Daily and Practice?', a: 'Daily is six stages played in order, with three tries on each; clearing a stage (or using up its tries) opens the next one, and your day total, the sum of your best score on each stage, goes to the leaderboard. The daily resets at your local midnight. Practice deals you a random stage from the ones today’s Daily has opened so far, and tapping Practice again rolls a new random pick, without affecting your score.' },
       { q: 'How do I beat stage 6, Jelly Hollow?', a: 'In Jelly Hollow your ink turns to jelly, so Mallang bounces off your line instead of sliding along it, and you only get enough ink for a short pad. A slide all the way to the flower is impossible here; draw a short, nearly flat pad below Mallang over the hollow and let the fall bounce Mallang up onto the high ledge.' },
       { q: 'How do hints work?', a: 'Fail once and the board marks where Mallang fell and rings a good place to start your line; fail twice and a dotted path appears, but a hinted clear scores at most two stars. A clear that used the dotted path is marked in your shared result so friends know.' },
     ],

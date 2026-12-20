@@ -11,9 +11,9 @@ export function FlowerIcon({ size }: { size: number }) {
   )
 }
 
-export function LeafIcon({ wilted, size = 26 }: { wilted?: boolean; size?: number }) {
+export function LeafIcon({ wilted, size = 26, className }: { wilted?: boolean; size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <path
         d={wilted ? 'M5 20c1-8 6-12 14-13-1 7-5 12-14 13z' : 'M4 20C5 11 10 5 20 4c0 9-6 15-16 16z'}
         fill={wilted ? '#c98a4b' : LEAF}

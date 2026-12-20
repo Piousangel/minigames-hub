@@ -383,20 +383,16 @@ export function advance(session: Session, input: AdvanceInput): Session {
     events.crashed = true
   } else if (hit) {
     // SAFETY NET — auto-rewind, drain meter, do NOT push the crashed state.
+    // The meter funds at least one step here, so n is 0 only at the start of
+    // the buffer (cursor 0), where nothing older is left to rewind to. The net
+    // then holds you on the pre-crash state and still charges one step, so a
+    // funded crash is never fatal and a crash repeated in place drains the
+    // meter until the fatal branch above takes over (카드 752).
     const n = Math.min(FORCED_REWIND, cursor, Math.floor(meter / REWIND_COST))
-    if (n === 0) {
-      // Can't fund a single step ⇒ FATAL.
-      history = pushRing(history, next)
-      cursor = history.length - 1
-      over = true
-      mode = 'over'
-      events.crashed = true
-    } else {
-      cursor -= n
-      meter -= n * REWIND_COST
-      events.autoSaved = true
-      mode = 'rewinding'
-    }
+    cursor -= n
+    meter -= Math.max(n, 1) * REWIND_COST
+    events.autoSaved = true
+    mode = 'rewinding'
   } else {
     // Clean survival: commit and refill.
     history = pushRing(history, next)

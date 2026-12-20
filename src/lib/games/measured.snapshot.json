@@ -419,7 +419,7 @@
  },
  "flow": {
   "script": "scripts/measure/flow.mts",
-  "sha256": "a54370fc598b50e5156a9a3f252ede804d6ea54cb0581ada8a82db71da4e2450",
+  "sha256": "fcf231e5b66ae6df6905dc169ca544a6ba09503b6300ea63a2820d946c911461",
   "values": {
    "levels": 26,
    "bySize": {
@@ -429,7 +429,7 @@
    },
    "uniqueSolutionLevels": 0,
    "minSolutions": 2,
-   "medianSolutions": 24,
+   "medianSolutions": 23,
    "maxSolutions": 352,
    "borderEndpointPct": "57.6",
    "levelsWithTouchingPair": 19
@@ -783,9 +783,9 @@
  },
  "hangman": {
   "script": "scripts/measure/hangman.mts",
-  "sha256": "37f9bc3463e7d7e71a476ad3f4ce448f1bb508cc2a763c9e90fcdbd1d392bff8",
+  "sha256": "d98972bbc377e55f29c82f6f598497e1997c726e2a821f57af3745f239a63470",
   "values": {
-   "words": 288,
+   "words": 287,
    "categories": 11,
    "minLen": 4,
    "maxLen": 9,

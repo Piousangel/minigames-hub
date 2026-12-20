@@ -37,6 +37,11 @@ import {
   gscLine,
   isInteraction,
   markedVids,
+  classifySource,
+  entryStats,
+  exitKind,
+  sourceSection,
+  sourceSplit,
 } from './metrics-breakdown.mjs'
 
 // AE 응답과 같은 모양(GROUP BY …, vid 뒤 SUM(_sample_interval) AS n). vid는 가짜 값이다.
@@ -871,5 +876,221 @@ describe('#642 GSC 색인·노출 — 오너 입력 칸', () => {
   it("7일 넘은 입력은 '오너 입력 없음(이번 주)' + 마지막 값, 모르는 칸(-)은 —", () => {
     const line = gscLine(`${HEAD}| 2026-12-01 | 40 | - | 120 | - | 3 | |\n`, { asOf })
     expect(line).toBe('GSC 색인·노출(오너 입력, 주 1회): 오너 입력 없음(이번 주) · 마지막 색인 40/— sitemap URL · 노출(7일) 120 · 노출>0 —/7일 · 클릭(7일) 3 — 2026-12-01 입력')
+  })
+})
+
+// #248 유입 출처 분류(D-1125-04 측정 1단계) + 회의 32(D-1210-02 ⑤) 열 2개: bing.com·www.bing.com 분리, 첫 화면 이탈 dwell 없음·<10초 분리.
+// 오답 검사: 카드 4건(google→검색·chatgpt→AI·threads→소셜·빈 값→직접) · 서브도메인·대소문자 · gemini.google.com은 검색 아님
+// · 자기 주소는 기타가 아니라 직접 · 다른 slug view가 있는 vid는 이탈 0 · dwell 0초는 'dwell 없음'이 아니다 · AI 0이어도 줄.
+describe('#248 유입 출처 분류 — classifySource', () => {
+  it('카드 오답 검사 4건: google → 검색, chatgpt → AI, l.threads.net → 소셜, 빈 문자열 → 직접', () => {
+    expect(classifySource('https://www.google.com/')).toBe('search')
+    expect(classifySource('https://chatgpt.com/')).toBe('ai')
+    expect(classifySource('https://l.threads.net/')).toBe('social')
+    expect(classifySource('')).toBe('direct')
+  })
+
+  it('서브도메인·대소문자·국가 도메인도 같은 칸 — 점 경계로만 맞춘다(box.com은 x.com이 아니다)', () => {
+    expect(classifySource('https://m.search.naver.com/search.naver?query=x')).toBe('search')
+    expect(classifySource('HTTPS://WWW.GOOGLE.COM/')).toBe('search')
+    expect(classifySource('https://www.google.co.kr/')).toBe('search')
+    expect(classifySource('https://M.SEARCH.NAVER.COM/')).toBe('search')
+    expect(classifySource('https://ph.search.yahoo.com/')).toBe('search')
+    expect(classifySource('https://search.daum.net/search?q=x')).toBe('search')
+    expect(classifySource('https://duckduckgo.com/')).toBe('search')
+    expect(classifySource('https://www.ecosia.org/')).toBe('search')
+    expect(classifySource('android-app://com.google.android.googlequicksearchbox/')).toBe('search')
+    expect(classifySource('https://ChatGPT.com/')).toBe('ai')
+    expect(classifySource('https://chat.openai.com/c/1')).toBe('ai')
+    expect(classifySource('https://www.perplexity.ai/search/x')).toBe('ai')
+    expect(classifySource('https://claude.ai/')).toBe('ai')
+    expect(classifySource('https://copilot.microsoft.com/')).toBe('ai')
+    expect(classifySource('https://go.bsky.app/')).toBe('social')
+    expect(classifySource('https://X.com/')).toBe('social')
+    expect(classifySource('https://t.co/abc')).toBe('social')
+    expect(classifySource('https://old.reddit.com/r/x')).toBe('social')
+    expect(classifySource('https://m.youtube.com/')).toBe('social')
+    expect(classifySource('https://box.com/')).toBe('other')
+    expect(classifySource('https://github.com/x/y')).toBe('other')
+  })
+
+  it('gemini.google.com은 검색이 아니라 AI, 구글 다른 서비스·블로그·카페는 검색이 아니다(기타)', () => {
+    expect(classifySource('https://gemini.google.com/app')).toBe('ai')
+    expect(classifySource('https://news.google.com/')).toBe('other')
+    expect(classifySource('https://blog.naver.com/x/1')).toBe('other')
+    expect(classifySource('https://cafe.daum.net/x')).toBe('other')
+  })
+
+  it('bing.com과 www.bing.com은 둘 다 검색이다(분리는 호스트 내역에서)', () => {
+    expect(classifySource('https://bing.com/')).toBe('search')
+    expect(classifySource('https://www.bing.com/search?q=x')).toBe('search')
+  })
+
+  it('utm_source=chatgpt.com이면 자기 주소 착지여도 AI, 그 밖의 자기 주소·null은 직접, 주소 아님은 기타', () => {
+    expect(classifySource('https://quickminigames.site/2048/?utm_source=chatgpt.com')).toBe('ai')
+    expect(classifySource('https://quickminigames.site/2048/?utm_source=ChatGPT.com')).toBe('ai')
+    expect(classifySource('https://quickminigames.site/2048/?ref=next')).toBe('direct')
+    expect(classifySource('https://www.quickminigames.site/')).toBe('direct')
+    expect(classifySource(null)).toBe('direct')
+    expect(classifySource(undefined)).toBe('direct')
+    expect(classifySource('   ')).toBe('direct')
+    expect(classifySource('not a url')).toBe('other')
+  })
+})
+
+describe('#248 유입 출처 줄 · 첫 화면 이탈(dwell 없음/<10초) · Bing 판정', () => {
+  const NOW = Date.UTC(2026, 11, 17, 12, 0)
+  const IN = '2026-12-16 03:00:00' // 7일 안
+  const OLD = '2026-12-09 03:00:00' // 7일 밖(시간 칸 시작 < NOW − 7일)
+  const ev = (vid, event, n = 1, dwell = 0, hour = IN) => ({ hour, vid, event, n, dwell })
+  const REFS = [
+    ...[1, 2, 3, 4].map((i) => ({ ref: 'https://bing.com/', vid: `v-bing-${i}`, n: 1 })),
+    { ref: 'https://www.bing.com/search?q=secret-query', vid: 'v-www-1', n: 2 },
+    { ref: 'https://chatgpt.com/', vid: 'v-ai-1', n: 1 },
+    { ref: 'https://l.threads.com/?u=x', vid: 'v-soc-1', n: 1 },
+    { ref: 'https://github.com/x/y', vid: 'v-oth-1', n: 1 },
+    // SQL이 https://quickminigames.site/%만 빼므로 www. 변형은 들어올 수 있다 — 외부가 아니라 직접
+    { ref: 'https://www.quickminigames.site/', vid: 'v-self-1', n: 3 },
+  ]
+  const EXT = [
+    ev('v-bing-1', 'pageview'), // pageview 1건뿐 — dwell 없음
+    ev('v-bing-2', 'pageview'),
+    ev('v-bing-3', 'pageview'), ev('v-bing-3', 'view'), // 게임 페이지 착지(같은 페이지 view 1건) — dwell 없음
+    ev('v-bing-4', 'pageview'), ev('v-bing-4', 'dwell', 1, 3), // dwell <10초
+    ev('v-www-1', 'pageview', 2), ev('v-www-1', 'win'), ev('v-www-1', 'dwell', 1, 60), // 사람
+    ev('v-ai-1', 'pageview'), ev('v-ai-1', 'view'), ev('v-ai-1', 'dwell', 1, 40), // 10초 넘게 봄 — 이탈 아님
+    ev('v-soc-1', 'pageview'), ev('v-soc-1', 'view', 2), ev('v-soc-1', 'dwell', 1, 4), // 다른 slug view — 이탈 아님
+    // v-oth-1: 외부 사람 행 없음
+    ev('v-dir-1', 'pageview'), ev('v-dir-2', 'view'), ev('v-dir-2', 'pageview'),
+    ev('v-dir-old', 'pageview', 1, 0, OLD), // 7일 밖 — 직접에 안 센다
+    ev('v-dir-dwell', 'dwell', 1, 30), // 진입 이벤트 없음 — 직접에 안 센다
+  ]
+
+  it('sourceSplit: 출처별 distinct vid, 검색 내역은 bing.com·www.bing.com을 따로, 직접 = 진입 vid 중 외부 referrer 0', () => {
+    const s = sourceSplit(REFS, { entry: entryStats(EXT, { from: NOW - 7 * 86_400_000 }) })
+    expect(s.vids).toEqual({ search: 5, ai: 1, social: 1, direct: 3, other: 1 })
+    expect(s.hosts.search).toEqual([
+      { key: 'bing.com', vids: 4, events: 4 },
+      { key: 'www.bing.com', vids: 1, events: 2 },
+    ])
+    expect(s.hosts.ai).toEqual([{ key: 'chatgpt.com', vids: 1, events: 1 }])
+    // 진입 행이 없으면 직접은 측정 없음(null) — 0으로 쓰지 않는다
+    expect(sourceSplit(REFS).vids.direct).toBeNull()
+  })
+
+  it('exitKind: dwell 이벤트가 없으면 none, 있으면 최댓값 <10초일 때만 short(0초도 short) — 둘은 다른 칸', () => {
+    const g = (o) => ({ pv: 1, view: 0, other: 0, dwellN: 0, dwellMax: 0, ...o })
+    expect(exitKind(g({}))).toBe('none')
+    expect(exitKind(g({ view: 1 }))).toBe('none')
+    expect(exitKind(g({ dwellN: 1, dwellMax: 0 }))).toBe('short')
+    expect(exitKind(g({ dwellN: 2, dwellMax: 9 }))).toBe('short')
+    expect(exitKind(g({ dwellN: 1, dwellMax: 10 }))).toBeNull()
+    expect(exitKind(undefined)).toBe('missing')
+  })
+
+  it('회의 29 오답 검사: 진입 뒤 다른 slug view가 있는 vid는 이탈 0(pageview 2건 또는 view 2건), 상호작용 1건도 이탈 0', () => {
+    const g = (o) => ({ pv: 1, view: 0, other: 0, dwellN: 0, dwellMax: 0, ...o })
+    expect(exitKind(g({ pv: 2, view: 1 }))).toBeNull()
+    expect(exitKind(g({ view: 2 }))).toBeNull()
+    expect(exitKind(g({ other: 1 }))).toBeNull()
+    expect(exitKind(g({ pv: 0, view: 1 }))).toBeNull()
+  })
+
+  it('sourceSection: 유입 출처 줄 · 검색/AI 내역 · 이탈 표(bing.com·www.bing.com 행, dwell 없음/<10초 열) · Bing 판정 · vid·경로 원값 0', () => {
+    const out = sourceSection(REFS, { extRows: EXT, asOf: NOW })
+    const lines = out.split('\n')
+    expect(lines[0]).toBe('유입 출처(7일): 검색 5 · AI 1 · 소셜 1 · 직접 3 · 기타 1')
+    expect(lines[1]).toBe('검색 내역(7일, 사람/이벤트): bing.com=4명/4 · www.bing.com=1명/2')
+    expect(lines[2]).toBe('AI 내역(7일, 사람/이벤트): chatgpt.com=1명/1')
+    expect(out).toContain('| 출처 | 사람(vid) | 행 없음 | 이탈: dwell 없음 | 이탈: dwell <10초 | 이탈 비율 |')
+    expect(out).toContain('| 검색 · bing.com | 4 | 0 | 3 | 1 | 4/4 (100%, 표본 부족) |')
+    expect(out).toContain('| 검색 · www.bing.com | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('| 검색 합 | 5 | 0 | 3 | 1 | 4/5 (80%, 표본 부족) |')
+    expect(out).toContain('| AI · chatgpt.com | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('| AI 합 | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('| 소셜 합 | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('| 기타 합 | 1 | 1 | 0 | 0 | 0/0 |')
+    expect(out).toContain(
+      'Bing 판정(D-1210-02 ⑤ 사전 등록 — bing.com vid의 ≥70%가 pageview 1건·dwell 없음·다른 이벤트 0이면 봇성): 3/4 (75%, 표본 부족) → 봇성: Bing 사람 기준선은 www.bing.com만(1명) · 검색 사람 기준 1명(bing.com으로만 온 vid 뺌) · 엄격 셈(view까지 0) 2/4',
+    )
+    // 표 뒤 판정 줄이 표 행으로 붙지 않게 빈 줄
+    expect(out).toMatch(/\| 기타 합 [^\n]*\n\nBing 판정/)
+    expect(out).not.toMatch(/v-(bing|www|ai|soc|oth|self|dir)/)
+    expect(out).not.toContain('secret-query')
+  })
+
+  it('Bing 판정 문턱: 7/10(70%)은 봇성, 6/10은 미달, bing.com 0명은 판정 없음', () => {
+    const refs = Array.from({ length: 10 }, (_, i) => ({ ref: 'https://bing.com/', vid: `v-b${i}`, n: 1 }))
+    const ext = (bots) => refs.map((r, i) => (i < bots ? ev(r.vid, 'pageview') : ev(r.vid, 'pageview', 3)))
+    expect(sourceSection(refs, { extRows: ext(7), asOf: NOW })).toContain('): 7/10 (70%, 표본 부족) → 봇성: Bing 사람 기준선은 www.bing.com만(0명)')
+    expect(sourceSection(refs, { extRows: ext(6), asOf: NOW })).toContain('): 6/10 (60%, 표본 부족) → 봇성 기준 미달: bing.com도 사람 기준선에 남는다')
+    expect(sourceSection([], { extRows: [], asOf: NOW })).toContain('): bing.com 진입 vid 0명 — 판정 없음')
+  })
+
+  it('AI 0이어도 줄을 찍는다(기준선): 유입 출처 줄 AI 0 · AI 내역 없음 · AI 합 행', () => {
+    const out = sourceSection([], { extRows: [ev('v-dir-1', 'pageview')], asOf: NOW })
+    const lines = out.split('\n')
+    expect(lines[0]).toBe('유입 출처(7일): 검색 0 · AI 0 · 소셜 0 · 직접 1 · 기타 0')
+    expect(lines[2]).toBe('AI 내역(7일, 사람/이벤트): 없음')
+    expect(out).toContain('| AI 합 | 0 | 0 | 0 | 0 | 0/0 |')
+  })
+
+  it("refs 조회 실패 → '측정 없음(코드)' 1줄, 외부 사람 행이 없으면 직접·이탈·판정만 측정 없음", () => {
+    expect(sourceSection(null, { err: 'AE 500' })).toBe('유입 출처(7일): 측정 없음(AE 500)')
+    const out = sourceSection(REFS, { extRows: null, asOf: NOW })
+    expect(out.split('\n')[0]).toBe('유입 출처(7일): 검색 5 · AI 1 · 소셜 1 · 직접 측정 없음 · 기타 1')
+    expect(out).toContain('첫 화면 이탈: 측정 없음(외부 사람 행 없음)')
+    expect(out).toContain('Bing 판정(D-1210-02 ⑤ 사전 등록')
+    expect(out).toContain('측정 없음(외부 사람 행 없음)')
+    expect(out).not.toContain('| 출처 |')
+  })
+})
+
+// #731 리뷰 E1: blob5는 진입 이벤트(view·pageview)에서는 ?ref= 유입 태그, game_error에서는 오류 종류(ChunkLoadError 등)다.
+// 태그를 읽는 SQL이 event로 거르지 않으면 오류 종류가 '유입 태그' 상위·게시 태그 조인·qa 표식 조회에 섞인다(행 상한도 잡아먹는다).
+// 오답 검사: 아래 SQL 하나에서 blob1 필터를 지우면 빨강.
+describe('유입 태그 SQL은 진입 이벤트만 읽는다(#731 E1)', () => {
+  const ENTRY = /blob1 IN \('pageview', 'view'\)/
+  /** 파일에서 `blob5 AS tag`를 담은 SQL 템플릿 문자열(앞뒤 백틱 사이)을 모두 꺼낸다 — SQL 안에는 백틱이 없다. */
+  const tagQueries = (file) => {
+    const src = readFileSync(new URL(file, import.meta.url), 'utf8')
+    const out = []
+    for (let i = src.indexOf('blob5 AS tag'); i >= 0; i = src.indexOf('blob5 AS tag', i + 1)) {
+      out.push(src.slice(src.lastIndexOf('`', i) + 1, src.indexOf('`', i)))
+    }
+    return out
+  }
+
+  it.each([
+    ['./daily-metrics.mjs', 4],
+    ['./metrics-unscored-rank.mjs', 2],
+  ])('%s: blob5 AS tag 조회 전부 blob1 IN (pageview, view)', (file, atLeast) => {
+    const qs = tagQueries(file)
+    expect(qs.length).toBeGreaterThanOrEqual(atLeast) // 추출이 비어 초록이 되지 않게
+    for (const q of qs) expect(q, q).toMatch(ENTRY)
+  })
+})
+
+// #731 재리뷰 F1: game_error는 게임이 깨져 대체 화면이 뜬 것이지 사람 손이 아니다. 상호작용으로 세면 깨진 쪽에서 아무것도 안 하고
+// 나간 방문이 '외부 사람'(#642)에 오르고, '첫 화면 이탈'에서도 빠진다(Bing 봇성 판정도 낮아짐). 오답 검사: PASSIVE_EVENTS에서 빼면 빨강.
+describe('game_error는 수동 이벤트(#731 F1)', () => {
+  const H = '2026-12-16 10:00:00'
+  it('pageview + view + game_error뿐인 vid는 외부 사람 0명', () => {
+    const rows = [
+      { hour: H, vid: 'v-broken', event: 'pageview', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'view', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'game_error', n: 1, dwell: 0 },
+    ]
+    expect(isInteraction('game_error')).toBe(false)
+    expect(externalByDay(rows).get('2026-12-16').size).toBe(0)
+  })
+
+  it('dwell 3초 + game_error인 vid는 첫 화면 이탈 short(다른 이벤트로 치지 않는다)', () => {
+    const rows = [
+      { hour: H, vid: 'v-broken', event: 'pageview', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'game_error', n: 1, dwell: 0 },
+      { hour: H, vid: 'v-broken', event: 'dwell', n: 1, dwell: 3 },
+    ]
+    expect(exitKind(entryStats(rows).get('v-broken'))).toBe('short')
   })
 })

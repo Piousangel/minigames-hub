@@ -88,6 +88,11 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
 
   const stateRef = useRef<OverdubState | null>(null)
   const bestRef = useRef(0)
+  /**
+   * 이번 판이 판 도중(클리어 때) 이미 최고점을 넘었는지. 클리어가 신기록을 먼저 저장하므로 그 직후 탈락하면
+   * 탈락 시점의 persistBest는 false다 — 이 값으로 그 판도 신기록 화면을 띄운다(카드 752).
+   */
+  const runBeatBestRef = useRef(false)
   const rafRef = useRef(0)
   const lastTsRef = useRef(0)
   const accRef = useRef(0)
@@ -120,6 +125,7 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
     setGains([])
     setMults(Array<number>(STEPS).fill(0))
     setNewBest(false)
+    runBeatBestRef.current = false
     commit(g)
   }, [commit])
 
@@ -199,7 +205,7 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
     if (next.event === 'out') {
       // persistBest가 갱신 여부를 알려주므로 그것으로 사운드를 결정한다(순서 중요:
       // 예전엔 play('lose')가 persistBest보다 먼저라 신기록에도 lose가 났다).
-      const isNew = persistBest(next.score)
+      const isNew = persistBest(next.score) || runBeatBestRef.current
       setNewBest(isNew)
       play(isNew ? 'win' : 'lose')
       recordFinish(storageKey.replace(/^best:/, ''))
@@ -227,7 +233,7 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
     if (next.event === 'clear') {
       play('win')
       setMults(Array<number>(STEPS).fill(0))
-      persistBest(next.score)
+      if (persistBest(next.score)) runBeatBestRef.current = true
     } else if (next.event === 'bonus') {
       play('merge')
     } else {
@@ -297,7 +303,7 @@ export function GameOverdub({ storageKey }: { storageKey: string }) {
 
   const count = noteCount(state.notes)
   const hint = state.over
-    ? 'You stamped on your own note. R to run it back.'
+    ? 'You stamped on a step that already held a note. R to run it back.'
     : count >= 12
       ? 'Loop is crowded. Fill all 16 to clear it.'
       : 'Tap to stamp a note where the head is. Land beside a note for ×2 — land on one and you’re out.'

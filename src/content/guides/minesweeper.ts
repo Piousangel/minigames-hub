@@ -57,8 +57,8 @@ export const guide: GameGuide = {
     {
       heading: 'Controls in this version, and what they mean for speed',
       paragraphs: [
-        "This build has no chording. Clicking a number that already touches enough flags does nothing, because the engine ignores clicks on revealed squares. Every safe square has to be opened with its own click. That changes the economics of flagging. You win the moment every non-mine square is revealed, and flags play no part in that check. Flags exist purely as notes to yourself.",
-        "For a fast clear, flag only where a flag stops you misclicking in a dense corner, and otherwise skip them. The timer starts on your first reveal, not when the board appears, and only a win records a best time, so take a moment to plan before the first click. On a phone, the Flag toggle switches every tap into flag mode until you turn it off. Many lost mobile games come from forgetting it is still on, or off.",
+        "This build supports chording. Click or tap a revealed number whose neighbouring flags already equal it, and every other covered neighbour opens at once. It works the same in Dig or Flag mode, and right-clicking the number does it too. If the flags around it do not match the number exactly, nothing happens, and if one of those flags is wrong, the chord uncovers the mine it missed and the game ends. That changes the economics of flagging. You win the moment every non-mine square is revealed, and flags play no part in that check, so a flag is either a note to yourself or the key that lets one chord open several squares.",
+        "For a fast clear, flag a proven mine when it lets a chord open several squares in one tap, and otherwise skip the flag and open the safe squares directly. The timer starts on your first reveal, not when the board appears, and only a win records a best time, so take a moment to plan before the first click. On a phone, picking Flag on the Dig / Flag switch under the board makes every tap on a covered square place or remove a flag until you tap Dig again. Many lost mobile games come from forgetting which side is still selected.",
       ],
     },
     {

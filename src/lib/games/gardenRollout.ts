@@ -171,7 +171,35 @@ export const GARDEN_BATCHES = {
  * 토큰을 크림으로 되돌린다. garden-frame e2e(대비·광고 150px)는 다른 정원 틀 게임과 똑같이 돈다.
  */
 // 12-02(#360): Unblock도 처음부터 garden 토큰(ink·크림·정원 조각)으로 그린 판이라 종이 판으로(#289 규칙).
-export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set(['fence-garden', 'garden-turf', 'unblock', 'sprout-sums', 'sunflower-drop', 'moss-isle'])
+// 12-18(카드 776 3차): Solitaire — 2차에서 탁자·카드를 처음부터 garden 토큰(이끼 탁자·크림 카드)으로 다시 그려, 밤 남보라 틀이
+// 이끼 탁자를 한 번 더 감싸 판이 두 겹으로 보였다. 종이 판으로 두면 크림 틀 위 탁자 한 겹(이 게임 페이지만 바뀐다).
+// 12-18(카드 796 2차): Recoil — 판을 garden 토큰(크림 카드·낮 하늘 상자·ink 윤곽, recoilArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 797 2차): Lagline — 판을 garden 토큰(크림 씨앗 칸·흙밭·ink 윤곽, laglineArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 798 2차): Hunch — 판·카드·HUD를 garden 토큰(크림 카드·괘선 공책·정원 무늬, hunchArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 799 2차): FizzBeat — 판을 garden 토큰(크림 카드·정원 북·꽃 화단 패드, fizzbeatArt)으로 다시 그려 종이 판으로.
+// 12-18(카드 800 2차): Falling Blocks — 화단·재료 블록·HUD를 garden 토큰(blockGardenArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 828 2차): Gomoku — 판을 나무 틀·흙 바닥·광택 돌(gomokuArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 825 2차): Strata — 흙 칸·알뿌리 단면·질의 칩을 garden 토큰(strataArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-18(카드 826 2차): Duplex — 판을 garden 토큰(잔디·흙길·생울타리·연못 선·고슴도치·화분, duplexArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-20(카드 827 2차): Sliding Puzzle — 나무 틀·흙 빈칸·정원 풍경 나무 조각(slidingArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
+  'fence-garden',
+  'garden-turf',
+  'unblock',
+  'sprout-sums',
+  'sunflower-drop',
+  'moss-isle',
+  'solitaire',
+  'recoil',
+  'lagline',
+  'hunch',
+  'fizzbeat',
+  'tetris',
+  'gomoku',
+  'strata',
+  'duplex',
+  'sliding-puzzle',
+])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
 export const GARDEN_CANVAS = [

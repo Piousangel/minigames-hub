@@ -11,10 +11,14 @@
 export const RV_COLORS = {
   /** 칸 사이 틈·판 테두리(흙) = --garden-ink-deep */
   bed: '#3a2410',
-  /** 칸 바탕(이끼 잔디) */
-  cell: '#558f41',
+  /** 칸 바탕(마른 이끼 — #786: 채도 높은 '당구대 초록' #558f41을 정원 세이지로) */
+  cell: '#7a8a4c',
+  /** 잔디 깎은 줄무늬 — (행+열) 홀수 칸. cell과 같은 대비 밴드 */
+  cellAlt: '#738446',
   /** 둘 수 있는 칸 hover */
-  cellHover: '#5f9a4a',
+  cellHover: '#84944f',
+  /** 판 바깥 테두리(크림 나무틀) — 칸 사이 틈은 흙(bed) 그대로 */
+  frame: '#e9cf9c',
   /** 플레이어 디스크(밤흙) */
   dark: '#2a1a0c',
   /** 컴퓨터 디스크(크림) = --garden-cream */
@@ -93,6 +97,33 @@ export function compareLine(prev: number | null, now: number): string | null {
   }
   if (a === 'd' && b === 'd') return 'Another draw — like last game'
   return `Last game: ${pastTense(prev)}`
+}
+
+/**
+ * 끝난 판 디스크 세기 순서(#786) — 행 우선으로 판 위 디스크를 하나씩 센다.
+ * `n`개까지 셌을 때 색별 개수. n ≥ 전체면 판의 최종 개수와 같다.
+ */
+export function tallyAt(board: readonly (readonly ('D' | 'L' | null)[])[], n: number): { D: number; L: number } {
+  let D = 0
+  let L = 0
+  let seen = 0
+  for (const row of board) {
+    for (const cell of row) {
+      if (!cell) continue
+      if (seen >= n) return { D, L }
+      seen++
+      if (cell === 'D') D++
+      else L++
+    }
+  }
+  return { D, L }
+}
+
+/** 판 위 디스크 개수 */
+export function discTotal(board: readonly (readonly ('D' | 'L' | null)[])[]): number {
+  let t = 0
+  for (const row of board) for (const cell of row) if (cell) t++
+  return t
 }
 
 /** 누적 전적 한 줄(읽기만): 'Record 3W · 2L · 1D' */

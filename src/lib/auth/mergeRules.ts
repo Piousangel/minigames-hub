@@ -119,7 +119,8 @@ export const KEY_RULES: readonly (readonly [RegExp, Rule])[] = [
 export const NOT_SYNCED_KEYS: readonly (readonly [RegExp, string])[] = [
   [/^flow:level$/, '지금 열린 레벨 포인터 — 기록은 best:flow(도달 레벨 max)'],
   [/^unblock:progress$/, '{ best, cur } 열린 판 포인터 섞임 — 기록은 best:unblock'],
-  [/^(bearing|strata):daily-done$/, '오늘 판 끝냄 표시 — 다른 기기로 옮기면 그 기기의 오늘 판을 막는다'],
+  [/^(bearing|strata|equate):daily-done$/, '오늘 판 끝냄 표시 — 다른 기기로 옮기면 그 기기의 오늘 판을 막는다'],
+  [/^equate:daily-progress$/, '오늘 Daily 첫 판 진행(낸 식·recorded, 카드 755) — 새로고침·Replay 꼼수 방지용 기기별 상태. 선례 best:word-guess:daily도 never'],
   [/^recoil:daily-tried$/, '오늘 판 시도 시드 — 기기별 진행'],
   [/^sprout-sums:daily:v1$/, '오늘 판 진행(실수·시도 순서) — 새로고침 꼼수 방지용 기기별 상태'],
   [/^slime:daily2:\d{4}-\d{2}-\d{2}$/, '하루 판 진행 — 결과는 garden:done'],

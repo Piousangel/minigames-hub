@@ -224,7 +224,8 @@ async function playLastMoveAs(t: typeof animals, key: string) {
   const r = render(<Game2048 theme={t} storageKey={key} />)
   await screen.findByTestId('board')
   fireEvent.keyDown(window, { key: 'ArrowLeft' })
-  const over = await screen.findByTestId('game-over')
+  // 카드 778: 막힌 판을 RESULT_DELAY_MS(1초) 보여 준 뒤 결과 창 — 기본 대기(1초)보다 길게 기다린다
+  const over = await screen.findByTestId('game-over', undefined, { timeout: 3000 })
   return { over, unmount: r.unmount }
 }
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { anchorOfMove, cellOf, colOf, dailyPuzzle, puzzleHash, rotOfMove, rowOf } from '@/lib/games/seedplots/engine'
 import { GOLDEN } from '@/lib/games/seedplots/golden'
 import { SeedPlots } from './SeedPlots'
@@ -29,7 +29,24 @@ function playByKeys(move: number) {
   key('Enter')
 }
 
+/**
+ * 연습 판 시드 고정(#738). 화면은 연습 판 시드를 crypto.getRandomValues로 뽑는데, 아무 시드나 나오면 '모드끼리'의
+ * Enter → ↓ → Enter가 두 번 다 돌에 막혀 하나도 못 심는 판이 약 4%(시드 20만 개 중 3.8%) 나와 그 테스트가 흔들렸다.
+ * 시드 2 = 기준 칸 (2,5)·(2,2) 어느 쪽에서 시작해도 두 수가 다 심기는 판.
+ */
+const PRACTICE_SEED = 2
+
 describe('SeedPlots 화면(/tools 비공개)', () => {
+  beforeEach(() => {
+    vi.spyOn(crypto, 'getRandomValues').mockImplementation((a) => {
+      if (a instanceof Uint32Array) a.fill(PRACTICE_SEED)
+      return a
+    })
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('첫 화면: 화단 7×7(격자·줄·칸 이름) · 돌 5(골든) · 든 모종 1 · 다음 1 · 점수 0', () => {
     render(<SeedPlots date={GOLDEN.date} />)
     expect(screen.getByRole('grid', { name: 'Garden bed, 7 by 7' })).toBeInTheDocument()

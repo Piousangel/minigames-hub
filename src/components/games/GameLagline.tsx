@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import {
   LANES,
   beatMs,
@@ -19,13 +19,38 @@ import {
   type LagState,
 } from '@/lib/games/lagline/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, LeaderboardStrip, ResultStrip } from './ResultStrip'
+import {
+  CROUCH_FROM,
+  FEEL_MS,
+  ON_BEAT_PITCH,
+  RESULT_DELAY_MS,
+  clearedHurdle,
+  deathMark,
+  hopperPose,
+  hurdlePitch,
+  isOnBeat,
+  jumpMs,
+  landingRow,
+  metronome,
+  nextHurdleStreak,
+  obstacleName,
+  particles,
+  pebbles,
+  stoneVariant,
+  type FxKind,
+  type HopperPose,
+} from './laglineFeel'
+import { DANGER_INK, GRASS_STRIPES, Hopper, LANDING_EDGE, LANDING_FILL, LogHurdle, MEASURE_INK, PATH_INK, PEBBLE_INK, SOIL, StoneWall, rowSoil } from './laglineArt'
 
 /** rAF frame delta cap (ms) — a background-tab catch-up must not fire a burst of beats. */
 const MAX_FRAME_MS = 100
@@ -35,6 +60,13 @@ const ROW_H = 32
 const VISIBLE_ROWS = 9
 /** Min pointer travel (px) that counts as a swipe. */
 const SWIPE_PX = 24
+/** 카드 797 2차: 결과 상자를 판 위쪽 몇 px부터(공용 GameOverlay peek — Recoil·Solitaire와 같은 값). 아래 흙밭의 부딪힌 칸이 비친다. */
+const RESULT_PEEK = '8px'
+/** 판 위 알갱이 묶음 최대 수(지난 것은 투명하게 끝나 있다) */
+const FX_MAX = 6
+/** 메뚜기 그림 크기(px) */
+const HOPPER_W = 34
+const HOPPER_H = 38
 
 const GLYPH: Record<Cmd, string> = { left: '←', right: '→', jump: '⤒', stay: '·' }
 const CMD_NAME: Record<Cmd, string> = { left: 'left', right: 'right', jump: 'jump', stay: 'stay' }
@@ -44,7 +76,7 @@ const SOUND: Record<LagEvent, SoundName | null> = {
   start: null,
   queued: 'flip',
   locked: 'error',
-  step: null, // metronome handled separately (every 4th beat)
+  step: null, // metronome handled separately (laglineFeel.metronome)
   move: 'move',
   bump: 'error',
   jump: 'eat',
@@ -54,7 +86,186 @@ const SOUND: Record<LagEvent, SoundName | null> = {
   dead: 'lose',
 }
 
-const tint = (v: string, pct: number) => `color-mix(in srgb, var(${v}) ${pct}%, transparent)`
+const ink = (pct: number) => `color-mix(in srgb, var(--garden-ink-deep) ${pct}%, transparent)`
+const CARD_SHADOW = `0 3px 0 ${ink(30)}`
+/** 4박 지연 글자색(라벤더 잉크 — 크림 위 7.42:1, 라벤더 위 4.45:1이라 라벤더 위엔 ink를 쓴다) */
+const LAG4_INK = '#5a3f94'
+
+/** 주인공 자세별 CSS 애니메이션(움직임 줄이기면 쓰지 않는다). beatLen·hop = 이번 박·점프 길이(ms). */
+function poseAnimation(pose: HopperPose, beatLen: number, hop: number): string | undefined {
+  switch (pose) {
+    case 'step':
+      return `lg-step ${FEEL_MS.step}ms ease-out both`
+    case 'move-left':
+      return `lg-lean-l ${FEEL_MS.lean}ms ease-out both`
+    case 'move-right':
+      return `lg-lean-r ${FEEL_MS.lean}ms ease-out both`
+    case 'bonk-left':
+      return `lg-bonk-l ${FEEL_MS.bonk}ms ease-out both`
+    case 'bonk-right':
+      return `lg-bonk-r ${FEEL_MS.bonk}ms ease-out both`
+    case 'crouch':
+      return `lg-crouch ${beatLen}ms linear both`
+    case 'jump':
+      return `lg-hop ${hop}ms linear both`
+    case 'dead-wall':
+      return `lg-squash ${FEEL_MS.crash}ms cubic-bezier(.2,.9,.3,1.2) both`
+    case 'dead-hurdle':
+      return `lg-trip ${FEEL_MS.crash}ms ease-out both`
+    default:
+      return undefined
+  }
+}
+
+/** 움직임 줄이기: 애니메이션 없이 그 박 동안 그대로인 자세(공중 = 조금 크게, 부딪힘 = 눌림/넘어짐) */
+const STILL_POSE: Partial<Record<HopperPose, string>> = {
+  jump: 'scale(1.14)',
+  'dead-wall': 'scale(1.12, .84)',
+  'dead-hurdle': 'rotate(-18deg) translateY(2px)',
+}
+
+interface Fx {
+  seq: number
+  kind: FxKind
+  lane: number
+  /** dust만: 착지까지 ms */
+  landAt: number
+}
+
+/** 알갱이 한 묶음(맨 아래 줄 그 칸에서). 한 번 그리면 다시 그리지 않는다(입력마다 다시 계산하지 않게). */
+const FxBurst = memo(function FxBurst({ seq, kind, lane, landAt }: { seq: number; kind: FxKind; lane: number; landAt: number }) {
+  const ms = kind === 'chips' ? FEEL_MS.chips : kind === 'dust' ? FEEL_MS.dust : FEEL_MS.crash
+  return (
+    <div
+      data-fx={kind}
+      aria-hidden="true"
+      className="pointer-events-none absolute"
+      style={{ left: `${lane * 20 + 10}%`, bottom: kind === 'dust' ? 6 : ROW_H / 2, width: 0, height: 0 }}
+    >
+      {particles(kind, seq, landAt).map((p, i) => (
+        <span
+          key={i}
+          className="absolute block"
+          style={
+            {
+              width: p.size,
+              height: p.size,
+              left: -p.size / 2,
+              top: -p.size / 2,
+              background: p.color,
+              borderRadius: p.round ? '50%' : 1.5,
+              border: kind === 'dust' ? undefined : `1px solid ${ink(55)}`,
+              '--dx': `${p.dx.toFixed(1)}px`,
+              '--dy': `${p.dy.toFixed(1)}px`,
+              animation: `${kind === 'dust' ? 'lg-puff' : 'lg-pt'} ${ms}ms ease-out ${p.delay}ms both`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+})
+
+/** 흙밭 한 줄(박 하나). 줄 내용(엔진 배열)·예고 고리·떨어질 줄이 같으면 다시 그리지 않는다. */
+const FieldRow = memo(function FieldRow({
+  row,
+  absBeat,
+  artBeat,
+  top,
+  lag4,
+  landing,
+  ghostLane,
+  ghostFatal,
+  ghostJump,
+  deathLane,
+  reduced,
+}: {
+  row: readonly Cell[]
+  absBeat: number
+  /** 흙 빛·자갈·마디 선·돌 모양을 정하는 박(보통 absBeat). 부딪힌 박엔 맨 아래 줄이 위 줄 내용을 다시 그리므로 그 줄의 박을 받는다. */
+  artBeat: number
+  top: number
+  lag4: boolean
+  landing: boolean
+  ghostLane: number | null
+  ghostFatal: boolean
+  ghostJump: boolean
+  deathLane: number | null
+  reduced: boolean
+}) {
+  return (
+    <div
+      data-lagline-row={absBeat}
+      data-art-beat={artBeat}
+      className="absolute inset-x-0 grid grid-cols-5"
+      style={{
+        top,
+        height: ROW_H,
+        background: rowSoil({ alt: artBeat % 2 === 1, lag4 }),
+      }}
+    >
+      {/* 자갈 두 알(줄이 내려오는 게 보이게)·4박 마디 선 */}
+      {pebbles(artBeat).map((p, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="pointer-events-none absolute rounded-full"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: 3.5, height: 3, background: PEBBLE_INK }}
+        />
+      ))}
+      {artBeat % 4 === 0 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: 1.5, background: MEASURE_INK }} />}
+      {lag4 && (
+        // 4박 지연 구간: 라벤더 흙 + 빗금(색 없이도 보이게)
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'repeating-linear-gradient(135deg, rgba(90,63,148,.16) 0 3px, transparent 3px 9px)' }} />
+      )}
+      {landing && (
+        <div
+          data-testid="lagline-landing"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 inset-y-0.5 rounded-md border-2 border-dashed"
+          style={{ background: LANDING_FILL, borderColor: LANDING_EDGE }}
+        />
+      )}
+      {row.map((cell, lane) => {
+        const hit = deathLane === lane
+        return (
+          <div
+            key={lane}
+            className="relative flex items-center justify-center px-1 py-1"
+            style={hit && !reduced ? { animation: 'lg-jolt .32s ease-out both' } : undefined}
+          >
+            {cell === 'wall' && <StoneWall variant={stoneVariant(artBeat, lane)} />}
+            {cell === 'hurdle' && (
+              <div className="w-full" style={{ height: '46%' }}>
+                <LogHurdle />
+              </div>
+            )}
+          </div>
+        )
+      })}
+      {ghostLane !== null && (
+        <div
+          data-testid="lagline-ghost"
+          className="pointer-events-none absolute top-0 flex items-center justify-center"
+          style={{ left: `${ghostLane * 20}%`, width: '20%', height: ROW_H }}
+        >
+          <div
+            className={`flex items-center justify-center rounded-full border-2 text-[13px] font-bold leading-none ${ghostFatal ? '' : 'border-dashed'}`}
+            style={{
+              width: ROW_H - 8,
+              height: ROW_H - 8,
+              borderColor: ghostFatal ? DANGER_INK : PATH_INK,
+              color: ghostFatal ? DANGER_INK : PATH_INK,
+              background: ghostFatal ? 'color-mix(in srgb, var(--garden-coral) 22%, transparent)' : 'color-mix(in srgb, var(--garden-cream) 45%, transparent)',
+            }}
+          >
+            {ghostFatal ? '✕' : ghostJump ? '⤒' : null}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
 
 function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
@@ -104,9 +315,16 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const challengeRef = useRef<Challenge | null>(null)
   const [name, setName] = useState('')
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle')
+  // 판 번호 — 같은 시드로 다시 해도(도전 Rematch) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
+  // 카드 797 2차: 판 위 알갱이(허들 넘기 나무 조각·착지 흙먼지·부딪힘 돌 부스러기)와 마지막 큐 입력(박에 맞았는지)
+  const [fx, setFx] = useState<Fx[]>([])
+  const [cue, setCue] = useState<{ seq: number; beat: number; onBeat: boolean } | null>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
+  // 카드 797: 첫 입력 프레임이 AudioContext 생성으로 67~75ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 입력 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<LagState | null>(null)
   const pausedRef = useRef(false)
@@ -117,6 +335,22 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const pointerRef = useRef<{ x: number; y: number; inField: boolean } | null>(null)
   const bannerSeq = useRef(0)
+  const fxSeq = useRef(0)
+  // 연달아 넘은 허들(음 높이) — 판이 바뀌면 처음부터
+  const hurdleRef = useRef<{ streak: number; beat: number | null }>({ streak: 0, beat: null })
+  // 신기록 'win'은 'lose' 뒤에(겹치지 않게). 재시작·언마운트면 취소
+  const chimeRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(
+    () => () => {
+      if (chimeRef.current) clearTimeout(chimeRef.current)
+    },
+    [],
+  )
+
+  const addFx = useCallback((kind: FxKind, lane: number, landAt = 0) => {
+    const seq = ++fxSeq.current
+    setFx((cur) => [...cur, { seq, kind, lane, landAt }].slice(-FX_MAX))
+  }, [])
 
   const commit = useCallback((next: LagState) => {
     stateRef.current = next
@@ -163,6 +397,12 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     setBanner(null)
     setAnnounce('')
     setShareStatus('idle')
+    setRun((r) => r + 1)
+    setFx([])
+    setCue(null)
+    hurdleRef.current = { streak: 0, beat: null }
+    if (chimeRef.current) clearTimeout(chimeRef.current)
+    chimeRef.current = null
     commit(createGame(challengeRef.current?.seed ?? freshSeed()))
   }, [commit])
 
@@ -197,16 +437,36 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     [name, storageKey],
   )
 
+  /** onBeat = 박 경계 가까이 들어온 입력(화면·소리만 — 엔진에는 같은 입력으로 간다) */
   const dispatch = useCallback(
-    (action: LagAction) => {
+    (action: LagAction, onBeat = false) => {
       const prev = stateRef.current
       if (!prev) return
       const next = reduce(prev, action)
       commit(next)
 
       const ev = next.lastEvent
+      const rm = reducedRef.current
+      const tick = action.type === 'tick' ? next.lastTick : null
+      // 카드 797 2차: 허들을 넘은 박 — 연달아 넘을수록 음이 오르고 나무 조각·잎이 튄다
+      const cleared = tick !== null && clearedHurdle(next.status, tick)
+      let streak = 0
+      if (cleared) {
+        streak = nextHurdleStreak(hurdleRef.current.streak, hurdleRef.current.beat, tick.beat)
+        hurdleRef.current = { streak, beat: tick.beat }
+        if (!rm) addFx('chips', tick.to)
+      }
+      if (tick && tick.jumped && next.status === 'running' && !rm) addFx('dust', tick.to, Math.round(jumpMs(beatMs(next.beat + 1)) * 0.84))
+      if (action.type === 'input' && ev === 'queued') setCue({ seq: ++fxSeq.current, beat: next.beat, onBeat })
+
+      // 소리는 사건 하나에 하나(예전 우선순위 그대로): 박 기준음은 매 박(4박마다 강세), 허들 넘기는 음이 오르고, 박에 맞춘 입력은 밝은 '팅'
       if (ev === 'step') {
-        if (next.beat % 4 === 0) play('flag')
+        const m = metronome(next.beat)
+        play(m.name, m.pitch === undefined ? undefined : { pitch: m.pitch })
+      } else if (ev === 'jump' && cleared) {
+        play('eat', { pitch: hurdlePitch(streak) })
+      } else if (ev === 'queued' && onBeat) {
+        play('tick', { pitch: ON_BEAT_PITCH })
       } else {
         const sound = SOUND[ev]
         if (sound) play(sound)
@@ -222,18 +482,19 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         }
         if (ev === 'delay-up') {
           parts.push('Lag 4!')
-          showBanner('LAG 4', 'var(--neon-purple)')
+          showBanner('LAG 4', LAG4_INK)
         } else if (ev === 'delay-down') {
           parts.push('Lag 3')
-          showBanner('LAG 3', 'var(--neon-cyan)')
+          showBanner('LAG 3', 'var(--garden-ink-soft)')
         } else if (stageUp) {
-          showBanner(`STAGE ${stageForBeat(n) + 1}`, 'var(--neon-amber)')
+          showBanner(`STAGE ${stageForBeat(n) + 1}`, 'var(--garden-leaf-text)')
         }
         if (parts.length) setAnnounce(parts.join(' — '))
       }
 
       if (ev === 'dead' && prev.status !== 'dead') {
         setShakeKey((k) => k + 1)
+        if (!rm) addFx('crash', next.lastTick?.to ?? next.lane)
         const score = next.beat
         const slug = storageKey.replace(/^best:/, '')
         // 도전 판은 같은 시드를 무한 Rematch할 수 있어(맵 암기) 최고기록에 넣지 않는다 —
@@ -243,15 +504,20 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           setBest(score)
           saveBest(storageKey, score)
           setNewBest(true)
-          play('win')
+          // 카드 797 2차: 'lose'(0.4초)와 겹치지 않게 그 뒤에
+          if (chimeRef.current) clearTimeout(chimeRef.current)
+          chimeRef.current = setTimeout(() => {
+            chimeRef.current = null
+            play('win')
+          }, FEEL_MS.bestChime)
         }
         recordResult(slug, { won: isCleared(next) })
         if (challengeRef.current) sendHit(slug, 'challenge-done')
         const lane = (next.lastTick?.to ?? next.lane) + 1
-        setAnnounce(`Out of sync after ${score} beats. ${next.deathCause === 'hurdle' ? 'Hurdle' : 'Wall'} at lane ${lane}.`)
+        setAnnounce(`Out of sync after ${score} beats. ${obstacleName(next.deathCause)} in lane ${lane}.`)
       }
     },
-    [commit, play, showBanner, storageKey],
+    [addFx, commit, play, reducedRef, showBanner, storageKey],
   )
 
   /** A command from any input source. Resumes (without queuing) when paused. */
@@ -259,13 +525,18 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     (cmd: Cmd) => {
       const s = stateRef.current
       if (!s || s.status === 'dead') return
+      warm()
       if (pausedRef.current) {
         setPausedBoth(false)
         return
       }
-      dispatch({ type: 'input', cmd })
+      // 카드 797 2차: 박 경계 가까이 누른 입력엔 작은 보상(소리·반짝임). 큐·판정은 그대로 — 같은 입력으로 엔진에 간다.
+      // 이번 박에서 지난 시간 = 지난 프레임까지 쌓인 값 + 그 프레임 뒤 지난 시간
+      const since = lastTsRef.current ? Math.max(0, performance.now() - lastTsRef.current) : 0
+      const onBeat = s.status === 'running' && isOnBeat(accRef.current + since, beatMs(s.beat + 1))
+      dispatch({ type: 'input', cmd }, onBeat)
     },
-    [dispatch, setPausedBoth],
+    [dispatch, setPausedBoth, warm],
   )
 
   // rAF beat driver: accumulate real ms, fire one tick per beat length.
@@ -405,11 +676,15 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         return
       }
       // tap
+      warm()
       if (pausedRef.current) setPausedBoth(false)
       else if (s.status === 'ready') dispatch({ type: 'start' })
     },
-    [dispatch, sendCmd, setPausedBoth],
+    [dispatch, sendCmd, setPausedBoth, warm],
   )
+
+  // 카드 797: 부딪힌 칸을 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작이면 예약을 버린다.
+  const reveal = useEndReveal(state?.status === 'dead' ? `dead:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   if (!state) {
     return (
@@ -427,14 +702,24 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const cleared = isCleared(state)
   const path = state.status === 'running' && !paused ? predictPath(state) : []
   const deathTick = dead ? state.lastTick : null
+  const mark = deathMark(state.status, state.deathCause, deathTick, lag)
+  const shown = reveal.shown
+
+  // 카드 797 2차: 지금 누르면 실행되는 줄(떨어질 줄), 주인공 자세, 이번 박·점프 길이
+  const landK = !dead && !paused ? landingRow(state.beat, lag) : null
+  const pose = hopperPose(state.status, paused, state.deathCause, state.lastTick, path[0]?.cmd ?? null)
+  const beatLen = beatMs(state.beat + 1)
+  const hop = jumpMs(beatLen)
+  const poseAnim = reduced ? undefined : poseAnimation(pose, beatLen, hop)
+  const onBeatCue = cue && cue.beat === state.beat && state.pending !== null && !locked ? cue : null
 
   const hint = ready
-    ? 'Your moves land 3 beats late. ←/→ change lane, ↑ jumps amber hurdles, red walls must be dodged.'
+    ? 'Your moves land 3 beats late, on the yellow row. ←/→ change lane, ↑ hops over logs, stone walls must be dodged.'
     : locked
       ? 'SYNC — lag shrinking, input locked this beat'
       : paused
         ? 'Paused — tap to resume'
-        : `Watch the row ${lag} ahead, not your feet. ↑ clears amber hurdles; dodge red walls.`
+        : `Your next press lands on the yellow row (lag ${lag}). ↑ hops logs; dodge stone walls.`
 
   const outcome = challenge && dead ? compareChallenge(state.beat, challenge.score) : null
   const overlayTitle = !outcome
@@ -450,11 +735,13 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const headerExtra = (
     <span
       data-testid="lagline-delay"
-      className="rounded-lg border bg-surface/80 px-3 py-1.5 text-sm font-semibold tabular-nums"
+      // 크기는 예전 칩 그대로(border 1px·py-1.5) — 머리 줄 높이가 바뀌면 결과 때 판이 움직인다. 두께는 그림자로.
+      className="rounded-lg border px-3 py-1.5 text-sm font-semibold tabular-nums"
       style={{
-        borderColor: lag === 4 ? 'var(--neon-purple)' : 'var(--color-border, rgba(140,140,200,.3))',
-        color: lag === 4 ? 'var(--neon-purple)' : undefined,
-        boxShadow: lag === 4 ? `0 0 10px ${tint('--neon-purple', 45)}` : undefined,
+        borderColor: 'var(--garden-ink)',
+        color: 'var(--garden-ink)',
+        background: lag === 4 ? 'var(--garden-lavender)' : 'var(--garden-cream)',
+        boxShadow: `inset 0 0 0 1px var(--garden-ink), ${CARD_SHADOW}`,
       }}
     >
       Lag {lag}
@@ -465,17 +752,6 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const rows = [...state.ahead.map((row, k) => ({ row, k })).reverse(), { row: state.current, k: -1 }]
   const fieldH = VISIBLE_ROWS * ROW_H
   const stackH = rows.length * ROW_H
-
-  const cellStyle = (cell: Cell, isDeathCell: boolean): React.CSSProperties | undefined => {
-    if (cell === 'wall') {
-      return {
-        background: isDeathCell ? 'var(--neon-red)' : tint('--neon-red', 70),
-        boxShadow: `0 0 8px ${tint('--neon-red', 55)}`,
-        borderRadius: 4,
-      }
-    }
-    return undefined
-  }
 
   return (
     <GameShell
@@ -500,14 +776,14 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           <span>
             ⚔️ <span className="font-bold">{challenge.name}</span> scored{' '}
             <span className="font-bold text-accent">{challenge.score}</span> on this exact run. Beat it!
-            <span className="block text-xs text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
+            <span className="block text-[13px] text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
           </span>
           {/* 진행 중인 판에선 숨긴다 — 보드 바로 위라 모바일 오탭 한 번에 판이 날아간다. */}
           {(ready || dead) && (
             <button
               type="button"
               onClick={leaveChallenge}
-              className="text-xs text-fg-muted underline hover:text-fg"
+              className="text-sm text-fg-muted underline hover:text-fg"
               data-testid="challenge-leave"
             >
               Play solo
@@ -526,12 +802,12 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         onPointerCancel={() => {
           pointerRef.current = null
         }}
-        className="relative rounded-xl bg-surface p-3 outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
+        className="relative rounded-xl bg-surface p-3 outline-none focus-visible:ring-2 focus-visible:ring-garden-ink"
         style={{
           animation: !reduced && shakeKey > 0 ? 'lg-hit .38s ease-out both' : undefined,
         }}
       >
-        {/* Queue strip */}
+        {/* Queue strip — 씨앗 봉투 칸: +1(다음 박)이 해바라기, 'now' = 이번 박에 넣은 명령 */}
         <div data-testid="lagline-queue" className="mb-3 flex items-stretch gap-1.5" aria-label="Command queue">
           <div className="flex flex-1 overflow-hidden">
             <div
@@ -546,18 +822,17 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
                     key={i}
                     data-testid="queue-slot"
                     aria-label={`In ${i + 1} beat${i ? 's' : ''}: ${CMD_NAME[c]}`}
-                    className="flex min-w-0 flex-1 flex-col items-center rounded-lg border py-1"
+                    className="flex min-w-0 flex-1 flex-col items-center rounded-lg py-0.5"
                     style={{
-                      borderColor: next ? 'var(--neon-cyan)' : tint('--neon-purple', 35),
-                      background: next ? tint('--neon-cyan', 12) : tint('--neon-purple', 6),
-                      boxShadow: next ? `0 0 10px ${tint('--neon-cyan', 50)}` : undefined,
+                      border: `${next ? 2 : 1.5}px solid ${next ? 'var(--garden-ink)' : 'color-mix(in srgb, var(--garden-ink) 30%, transparent)'}`,
+                      background: next ? '#ffe9a6' : 'var(--garden-cream)',
+                      boxShadow: next ? CARD_SHADOW : undefined,
                     }}
                   >
-                    <span className="text-[10px] font-semibold text-fg-muted tabular-nums">+{i + 1}</span>
-                    <span
-                      className="text-lg leading-none font-bold"
-                      style={{ color: next ? 'var(--neon-cyan)' : 'var(--neon-purple)' }}
-                    >
+                    <span className="text-[13px] font-semibold leading-4 tabular-nums" style={{ color: 'var(--garden-ink-soft)' }}>
+                      +{i + 1}
+                    </span>
+                    <span className="text-lg leading-none font-bold" style={{ color: 'var(--garden-ink)' }}>
                       {GLYPH[c]}
                     </span>
                   </div>
@@ -568,40 +843,47 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           <div aria-hidden="true" className="w-px self-stretch bg-border" />
           <div
             data-testid="queue-pending"
+            data-onbeat={onBeatCue ? (onBeatCue.onBeat ? '1' : '0') : undefined}
             aria-label={locked ? 'Input locked this beat' : `Queued now: ${state.pending ? CMD_NAME[state.pending] : 'nothing'}`}
-            className="flex w-14 flex-col items-center justify-center rounded-lg border border-dashed py-1"
+            className="relative flex w-14 flex-col items-center justify-center rounded-lg border-2 border-dashed py-0.5"
             style={{
-              borderColor: locked ? 'var(--neon-red)' : state.pending ? 'var(--neon-amber)' : 'var(--color-border, rgba(140,140,200,.35))',
+              borderColor: locked ? DANGER_INK : state.pending ? 'var(--garden-ink)' : 'color-mix(in srgb, var(--garden-ink) 40%, transparent)',
+              background: state.pending && !locked ? 'color-mix(in srgb, var(--garden-sunflower) 45%, var(--garden-cream))' : 'var(--garden-cream)',
             }}
           >
             {locked ? (
-              <span className="text-xs font-extrabold tracking-wider" style={{ color: 'var(--neon-red)' }}>
+              <span className="text-[13px] font-extrabold tracking-wider" style={{ color: DANGER_INK }}>
                 SYNC
               </span>
             ) : (
               <>
-                <span className="text-[10px] font-semibold text-fg-muted">now</span>
-                <span className="text-lg leading-none font-bold" style={{ color: 'var(--neon-amber)' }}>
+                <span className="text-[13px] font-semibold leading-4" style={{ color: 'var(--garden-ink-soft)' }}>
+                  now
+                </span>
+                <span className="text-lg leading-none font-bold" style={{ color: 'var(--garden-ink)' }}>
                   {state.pending ? GLYPH[state.pending] : ' '}
                 </span>
               </>
             )}
+            {/* 박에 맞춘 입력: 'now' 칸에서 해바라기 반짝임(움직임 줄이기면 없음 — 소리만) */}
+            {onBeatCue?.onBeat && !reduced && (
+              <span
+                key={onBeatCue.seq}
+                data-fx="sparkle"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-lg"
+                style={{ boxShadow: '0 0 0 3px var(--garden-sunflower), 0 0 0 5px var(--garden-ink)', animation: `lg-spark ${FEEL_MS.sparkle}ms ease-out both` }}
+              />
+            )}
           </div>
         </div>
 
-        {/* Field */}
+        {/* Field — 흙밭 다섯 고랑 */}
         <div
           data-lagline-field=""
           className="relative overflow-hidden rounded-lg"
-          style={{ height: fieldH, background: 'rgba(0,0,0,.18)', touchAction: 'none' }}
+          style={{ height: fieldH, background: SOIL, touchAction: 'none' }}
         >
-          {/* lane separators */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-5">
-            {Array.from({ length: LANES }, (_, i) => (
-              <div key={i} className={i ? 'border-l border-border/40' : ''} />
-            ))}
-          </div>
-
           {/* scrolling rows (bottom-aligned; translateY by the beat phase) */}
           <div
             ref={scrollRef}
@@ -611,110 +893,119 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           >
             {rows.map(({ row, k }, idx) => {
               const absBeat = state.beat + 1 + k
-              const longLag = k >= 0 && delayForBeat(absBeat) === 4
-              const ghosts = k >= 0 ? path.filter((_, pi) => pi === k) : []
+              // 부딪힌 박: 엔진은 박을 넘기지 않고 맨 아래 줄(current)에 위 줄(ahead[0])을 다시 넣는다 — 그 줄 모양 그대로 그린다
+              const artBeat = dead && k === -1 && deathTick ? deathTick.beat : absBeat
+              const ghost = k >= 0 ? path[k] : undefined
               return (
-                <div
+                <FieldRow
                   key={absBeat}
-                  className="absolute inset-x-0 grid grid-cols-5"
-                  style={{
-                    top: idx * ROW_H,
-                    height: ROW_H,
-                    background: longLag ? tint('--neon-purple', 10) : k === -1 ? tint('--neon-cyan', 6) : undefined,
-                  }}
-                >
-                  {longLag && (
-                    <span
-                      className="pointer-events-none absolute left-0.5 top-0.5 text-[9px] font-bold leading-none"
-                      style={{ color: 'var(--neon-purple)' }}
-                    >
-                      4
-                    </span>
-                  )}
-                  {row.map((cell, lane) => {
-                    const isDeathCell = dead && k === -1 && deathTick?.to === lane
-                    return (
-                      <div key={lane} className="relative flex items-center justify-center p-1">
-                        {cell === 'wall' && <div className="h-full w-full" style={cellStyle(cell, isDeathCell)} />}
-                        {cell === 'hurdle' && (
-                          <div
-                            className="w-full rounded-sm"
-                            style={{
-                              height: '40%',
-                              background: isDeathCell ? 'var(--neon-red)' : 'var(--neon-amber)',
-                              boxShadow: `0 0 8px ${tint('--neon-amber', 60)}`,
-                            }}
-                          />
-                        )}
-                      </div>
-                    )
-                  })}
-                  {ghosts.map((g) => (
-                    <div
-                      key={`g${k}`}
-                      data-testid="lagline-ghost"
-                      className="pointer-events-none absolute top-0 flex items-center justify-center"
-                      style={{ left: `${g.lane * 20}%`, width: '20%', height: ROW_H }}
-                    >
-                      <div
-                        className="flex items-center justify-center rounded-full border-2 text-xs font-bold"
-                        style={{
-                          width: ROW_H - 10,
-                          height: ROW_H - 10,
-                          borderColor: g.fatal ? 'var(--neon-red)' : 'var(--neon-purple)',
-                          color: 'var(--neon-red)',
-                          opacity: g.fatal ? 0.95 : 0.6,
-                          background: g.fatal ? tint('--neon-red', 18) : undefined,
-                        }}
-                      >
-                        {g.fatal ? '✕' : g.cmd === 'jump' ? <span style={{ color: 'var(--neon-purple)' }}>⤒</span> : null}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                  row={row}
+                  absBeat={absBeat}
+                  artBeat={artBeat}
+                  top={idx * ROW_H}
+                  lag4={k >= 0 && delayForBeat(absBeat) === 4}
+                  landing={k === landK}
+                  ghostLane={ghost ? ghost.lane : null}
+                  ghostFatal={!!ghost?.fatal}
+                  ghostJump={ghost?.cmd === 'jump'}
+                  deathLane={dead && k === -1 && deathTick ? deathTick.to : null}
+                  reduced={reduced}
+                />
               )
             })}
           </div>
 
-          {/* player (fixed on the bottom row) */}
+          {/* 고랑 사이 풀 띠(고정 한 겹) */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: GRASS_STRIPES }} />
+
+          {/* player — 정원 메뚜기(맨 아래 줄에 고정, 칸만 옆으로) */}
           <div
             data-testid="lagline-player"
+            data-pose={pose}
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 flex items-center justify-center"
+            className="pointer-events-none absolute bottom-0 left-0 flex items-end justify-center"
             style={{
               width: '20%',
               height: ROW_H,
               transform: `translateX(${state.lane * 100}%)`,
-              transition: reduced ? undefined : 'transform 120ms ease-out',
+              transition: reduced ? undefined : 'transform 140ms cubic-bezier(.3,1.35,.5,1)',
             }}
           >
-            <div
-              key={state.lastTick?.jumped ? `j${state.beat}` : 'p'}
-              style={{
-                animation: !reduced && state.lastTick?.jumped && !dead ? 'lg-jump .24s ease-out both' : undefined,
-              }}
-            >
+            {/* 몸은 줄보다 조금 크게(34×38) — 발은 이 줄 아래끝, 더듬이는 윗줄로 조금 나간다 */}
+            <div className="relative" style={{ width: HOPPER_W, height: HOPPER_H }}>
+              {/* 그림자: 뛰면 작아지고 몸과 떨어진다 */}
               <div
-                key={state.beat}
-                className="rounded-full"
+                key={pose === 'jump' ? `s${state.beat}` : 's'}
+                className="absolute left-1/2 rounded-full"
                 style={{
-                  width: ROW_H - 8,
-                  height: ROW_H - 8,
-                  background: dead ? 'var(--neon-red)' : 'var(--neon-cyan)',
-                  boxShadow: `0 0 14px ${dead ? tint('--neon-red', 70) : tint('--neon-cyan', 70)}`,
-                  animation: !reduced && state.status === 'running' && !paused ? 'lg-beat .3s ease-out both' : undefined,
+                  top: 26,
+                  width: 26,
+                  height: 9,
+                  marginLeft: -13,
+                  background: ink(24),
+                  animation: pose === 'jump' && !reduced ? `lg-hop-shadow ${hop}ms linear both` : undefined,
+                  transform: pose === 'jump' && reduced ? 'translateY(3px) scale(.62)' : undefined,
                 }}
               />
+              <div
+                key={dead ? 'dead' : `${pose}:${state.beat}`}
+                style={{ animation: poseAnim, transform: reduced ? STILL_POSE[pose] : undefined, transformOrigin: '50% 62%' }}
+              >
+                <Hopper w={HOPPER_W} h={HOPPER_H} legs={state.beat % 2 === 1 && !reduced ? 1 : 0} open={pose === 'jump'} wingMs={pose === 'jump' && !reduced ? hop : null} dizzy={dead} />
+              </div>
             </div>
           </div>
 
-          {/* death flash */}
+          {/* 판 위 알갱이(움직임 줄이기면 만들지 않는다) — 맨 아래 줄 그 칸에서 */}
+          {fx.map((f) => (
+            <FxBurst key={f.seq} seq={f.seq} kind={f.kind} lane={f.lane} landAt={f.landAt} />
+          ))}
+
+          {/* 흙밭 테두리(줄 위에 그려 가장자리가 늘 보이게) */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg" style={{ boxShadow: 'inset 0 0 0 2px var(--garden-ink)' }} />
+
+          {/* death flash — 산호빛 한 번 */}
           {dead && !reduced && (
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
-              style={{ background: tint('--neon-red', 35), animation: 'lg-flash .5s ease-out both' }}
+              style={{ background: 'color-mix(in srgb, var(--garden-coral) 28%, transparent)', animation: 'lg-flash .5s ease-out both' }}
             />
+          )}
+
+          {/* 카드 797 끝 장면: 부딪힌 칸에 고리가 조여들고, 위에 무엇에·어떤 명령으로 부딪혔는지 이름표 */}
+          {mark && (
+            <div
+              data-testid="lagline-death-mark"
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0"
+              style={{ left: `${mark.lane * 20}%`, width: '20%', height: ROW_H }}
+            >
+              <div
+                className="absolute inset-0 rounded-md"
+                style={{
+                  border: `3px solid ${DANGER_INK}`,
+                  boxShadow: '0 0 0 2px var(--garden-cream)',
+                  animation: reduced ? undefined : 'lg-mark .45s ease-out both',
+                }}
+              />
+              <div
+                className="absolute bottom-full left-1/2 mb-1.5 flex flex-col items-center whitespace-nowrap rounded-lg border-2 px-2 py-0.5 text-center leading-tight"
+                style={{
+                  transform: `translateX(${mark.lane === 0 ? '-20%' : mark.lane === LANES - 1 ? '-80%' : '-50%'})`,
+                  color: DANGER_INK,
+                  borderColor: 'var(--garden-ink)',
+                  background: 'var(--garden-cream)',
+                  boxShadow: CARD_SHADOW,
+                  animation: reduced ? undefined : 'lg-mark-label .3s ease-out .1s both',
+                }}
+              >
+                <span className="text-sm font-extrabold">{mark.label}</span>
+                <span className="text-[13px] font-semibold" style={{ color: 'var(--garden-ink-soft)' }}>
+                  {mark.cause}
+                </span>
+              </div>
+            </div>
           )}
 
           {/* lag / stage banner */}
@@ -725,12 +1016,12 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
               className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center"
             >
               <span
-                className="rounded-lg border px-4 py-1 text-lg font-extrabold tracking-widest"
+                className="rounded-xl border-2 px-4 py-1 text-lg font-extrabold tracking-widest"
                 style={{
                   color: banner.color,
-                  borderColor: banner.color,
-                  background: 'rgba(10,10,20,.75)',
-                  boxShadow: `0 0 16px ${banner.color}`,
+                  borderColor: 'var(--garden-ink)',
+                  background: 'var(--garden-cream)',
+                  boxShadow: CARD_SHADOW,
                   animation: reduced ? undefined : 'lg-banner 1.1s ease-out both',
                 }}
               >
@@ -741,12 +1032,15 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
 
           {/* ready card */}
           {ready && (
-            <div className="absolute inset-0 flex items-center justify-center bg-bg/40">
-              <div className="mx-4 rounded-xl border border-neon-cyan/50 bg-bg-2/90 px-5 py-4 text-center shadow-[0_0_18px_rgba(34,211,238,.25)]">
-                <p className="text-base font-bold text-neon-cyan">Press an arrow / swipe to start</p>
-                <p className="mt-1 text-xs text-fg-muted">
-                  Every move runs <span className="font-bold text-fg">3 beats later</span>. Ghost rings show where your queue
-                  is taking you.
+            <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--garden-paper) 35%, transparent)' }}>
+              <div
+                className="mx-4 rounded-xl border-2 px-5 py-3 text-center"
+                style={{ borderColor: 'var(--garden-ink)', background: 'var(--garden-cream)', boxShadow: CARD_SHADOW, color: 'var(--garden-ink)' }}
+              >
+                <p className="text-base font-bold">Press an arrow / swipe to start</p>
+                <p className="mt-1 text-[13px]" style={{ color: 'var(--garden-ink-soft)' }}>
+                  Every move runs <span className="font-bold" style={{ color: 'var(--garden-ink)' }}>3 beats later</span> — on the yellow row.
+                  Rings show where your queue is taking you.
                 </p>
               </div>
             </div>
@@ -754,72 +1048,68 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
 
           {/* paused card */}
           {paused && !dead && (
-            <div className="absolute inset-0 flex items-center justify-center bg-bg/55">
-              <div className="rounded-xl border border-border bg-bg-2/90 px-5 py-3 text-center">
+            <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--garden-paper) 55%, transparent)' }}>
+              <div
+                className="rounded-xl border-2 px-5 py-3 text-center"
+                style={{ borderColor: 'var(--garden-ink)', background: 'var(--garden-cream)', boxShadow: CARD_SHADOW, color: 'var(--garden-ink)' }}
+              >
                 <p className="text-base font-bold">Paused</p>
-                <p className="text-xs text-fg-muted">Tap or press any arrow to resume</p>
+                <p className="text-[13px]" style={{ color: 'var(--garden-ink-soft)' }}>
+                  Tap or press any arrow to resume
+                </p>
               </div>
             </div>
           )}
         </div>
 
-        <GameOverlay
-          show={dead}
-          variant={outcome ? (outcome.kind === 'win' ? 'win' : 'lose') : cleared ? 'win' : 'lose'}
-          title={overlayTitle}
-          testId="game-over"
-        >
-          {outcome && (
-            <p data-testid="challenge-result" className="text-base font-bold">
-              {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
-              {outcome.kind === 'tie' && <>Both survived {challenge!.score} beats — break the tie</>}
-              {outcome.kind === 'lose' && (
-                <>
-                  {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
-                </>
-              )}
-            </p>
-          )}
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Beats <span className="font-bold text-accent">{state.beat}</span> · Best{' '}
-              <span className="font-bold text-accent">{best}</span>
-            </p>
-            {newBest && <p className="font-bold text-neon-amber">New best!</p>}
-            {deathTick && (
-              <p className="text-fg-muted">
-                {state.deathCause === 'hurdle' ? 'Hurdle' : 'Wall'} at lane {deathTick.to + 1} — queued {lag} beats ago
+        {/* 카드 797: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판(367px) 안에 든다 —
+            도전 링크·리더보드는 판 아래 줄(조작 버튼 자리)로 옮겨 판이 늘지 않는다(예전 367 → 558).
+            2차: 종이 판 위라 정원 크림 상자(cozy) + 크림 35% 덮개(peek) — 흙밭 아래쪽 부딪힌 칸·메뚜기가 비친다. */}
+        <div data-lagline-result="" {...armGuard(reveal.armed)}>
+          <GameOverlay
+            show={dead && shown}
+            variant={outcome ? (outcome.kind === 'win' ? 'win' : 'lose') : cleared ? 'win' : 'lose'}
+            title={overlayTitle}
+            testId="game-over"
+            tone="cozy"
+            peek={RESULT_PEEK}
+            compact
+            noBoard
+          >
+            {outcome && (
+              <p data-testid="challenge-result" className="text-base font-bold">
+                {outcome.kind === 'win' && <>🏆 +{outcome.diff} over {challenge!.name}&apos;s {challenge!.score}</>}
+                {outcome.kind === 'tie' && <>Both survived {challenge!.score} beats — break the tie</>}
+                {outcome.kind === 'lose' && (
+                  <>
+                    {outcome.diff} short of {challenge!.score} ({outcome.pct}%) — one more?
+                  </>
+                )}
               </p>
             )}
-          </div>
-          <GameButton onClick={startNew}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
-          {state.beat > 0 && (
-            <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={MAX_NAME_LEN}
-                placeholder="Your name"
-                aria-label="Your name for the challenge link"
-                className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-              />
-              <GameButton variant="ghost" onClick={() => void shareChallenge(state.seed, state.beat)}>
-                {shareStatus === 'copied'
-                  ? 'Link copied!'
-                  : outcome?.kind === 'win'
-                    ? `Send it back to ${challenge!.name}`
-                    : 'Challenge a friend'}
-              </GameButton>
+            <div className="flex flex-col items-center gap-1 text-sm">
+              <p>
+                Beats <span className="font-bold text-accent">{state.beat}</span> · Best{' '}
+                <span className="font-bold text-accent">{best}</span>
+              </p>
+              {newBest && <p className="font-bold text-garden-leaf-text">New best!</p>}
+              {deathTick && (
+                <p className="text-fg-muted">
+                  {obstacleName(state.deathCause)} in lane {deathTick.to + 1} — queued {lag} beats ago
+                </p>
+              )}
             </div>
-          )}
-        </GameOverlay>
+            <GameButton onClick={startNew}>{challenge ? 'Rematch' : 'Play again'}</GameButton>
+          </GameOverlay>
+        </div>
 
         <span className="sr-only" aria-live="polite">
           {announce}
         </span>
 
         <style>{`
+          /* 버튼 그림자는 포커스가 없을 때만 — 포커스 링(focus-visible:ring-2)도 box-shadow라 덮지 않게 */
+          [data-lagline-control]:not(:focus-visible) { box-shadow: ${CARD_SHADOW} }
           @keyframes lg-slot-in { from { transform: translateX(18%) } to { transform: none } }
           @keyframes lg-hit {
             0%, 100% { transform: none }
@@ -829,47 +1119,100 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
             80% { transform: translateX(2px) }
           }
           @keyframes lg-flash { from { opacity: 1 } to { opacity: 0 } }
-          @keyframes lg-beat { 0% { transform: scale(1.18); opacity: 1 } 100% { transform: scale(1); opacity: .88 } }
-          @keyframes lg-jump { 0% { transform: scale(1) } 45% { transform: scale(1.25) } 100% { transform: scale(1) } }
+          @keyframes lg-mark { 0% { transform: scale(1.9); opacity: 0 } 60% { opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+          @keyframes lg-mark-label { from { opacity: 0; translate: 0 6px } to { opacity: 1; translate: 0 0 } }
           @keyframes lg-banner {
             0% { transform: translateY(10px) scale(.9); opacity: 0 }
             18% { transform: none; opacity: 1 }
             75% { opacity: 1 }
             100% { transform: translateY(-8px); opacity: 0 }
           }
+          @keyframes lg-step { 0% { transform: translateY(1px) scale(1.07, .93) } 100% { transform: none } }
+          @keyframes lg-lean-l { 0% { transform: rotate(-16deg) scale(1.04, .96) } 100% { transform: none } }
+          @keyframes lg-lean-r { 0% { transform: rotate(16deg) scale(1.04, .96) } 100% { transform: none } }
+          @keyframes lg-bonk-l { 0% { transform: translateX(-5px) scale(.88, 1.06) } 45% { transform: translateX(2px) } 100% { transform: none } }
+          @keyframes lg-bonk-r { 0% { transform: translateX(5px) scale(.88, 1.06) } 45% { transform: translateX(-2px) } 100% { transform: none } }
+          @keyframes lg-crouch { 0%, ${Math.round(CROUCH_FROM * 100)}% { transform: none } 100% { transform: translateY(2px) scale(1.14, .82) } }
+          @keyframes lg-hop {
+            0% { transform: translateY(2px) scale(1.14, .82) }
+            10% { transform: translateY(-4px) scale(.88, 1.16) }
+            48% { transform: translateY(-10px) scale(1.3) }
+            76% { transform: translateY(-3px) scale(1.08) }
+            84% { transform: translateY(1px) scale(1.18, .8) }
+            100% { transform: none }
+          }
+          @keyframes lg-hop-shadow {
+            0% { transform: scale(1.1) }
+            48% { transform: translateY(4px) scale(.55); opacity: .55 }
+            84% { transform: scale(1.12) }
+            100% { transform: none }
+          }
+          @keyframes lg-wings { 0%, 8% { opacity: 0 } 16%, 72% { opacity: 1 } 82%, 100% { opacity: 0 } }
+          @keyframes lg-squash { 0% { transform: translateY(-3px) scale(1.22, .7) } 40% { transform: scale(1.1, .86) } 100% { transform: scale(1.12, .84) } }
+          @keyframes lg-trip { 0% { transform: none } 55% { transform: rotate(-26deg) translateY(3px) } 100% { transform: rotate(-18deg) translateY(2px) } }
+          @keyframes lg-jolt { 0%, 100% { transform: none } 25% { transform: translateY(-3px) } 60% { transform: translateY(1px) } }
+          @keyframes lg-pt { 0% { transform: none; opacity: 1 } 65% { opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(.5) rotate(140deg); opacity: 0 } }
+          @keyframes lg-puff { 0% { transform: scale(.4); opacity: .9 } 100% { transform: translate(var(--dx), var(--dy)) scale(1.35); opacity: 0 } }
+          @keyframes lg-spark { 0% { transform: scale(.85); opacity: 1 } 100% { transform: scale(1.18); opacity: 0 } }
         `}</style>
       </div>
 
-      {/* touch controls */}
-      <div className="mt-3 flex justify-center gap-2">
-        {(
-          [
-            ['left', '◀', 'Queue left'],
-            ['jump', '▲', 'Queue jump'],
-            ['stay', '▼', 'Queue stay'],
-            ['right', '▶', 'Queue right'],
-          ] as const
-        ).map(([cmd, glyph, label]) => (
-          <GameButton
-            key={cmd}
-            data-lagline-control=""
-            variant="ghost"
-            aria-label={label}
-            className="min-h-11 min-w-11 text-lg"
-            style={{ touchAction: 'none' }}
-            onPointerDown={(e) => {
-              e.preventDefault()
-              sendCmd(cmd)
-            }}
-            onKeyDown={(e) => {
-              // keyboard activation of the buttons themselves is handled by the window listener
-              if (e.key === 'Enter') e.preventDefault()
-            }}
-          >
-            {glyph}
-          </GameButton>
-        ))}
-      </div>
+      {/* 카드 797: 결과 창이 뜨면 쓸 일 없는 조작 버튼 자리에 도전 링크·리더보드 줄 */}
+      {dead && shown ? (
+        <ResultStrip armed={reveal.armed}>
+          {state.beat > 0 && (
+            <ChallengeShareRow
+              name={name}
+              onName={setName}
+              onShare={() => void shareChallenge(state.seed, state.beat)}
+              label={
+                shareStatus === 'copied'
+                  ? 'Link copied!'
+                  : outcome?.kind === 'win'
+                    ? `Send it back to ${challenge!.name}`
+                    : 'Challenge a friend'
+              }
+            />
+          )}
+          <LeaderboardStrip show={shown} tone="garden" />
+        </ResultStrip>
+      ) : (
+        <div className="mt-3 flex justify-center gap-2">
+          {(
+            [
+              ['left', '◀', 'Queue left'],
+              ['jump', '▲', 'Queue jump'],
+              ['stay', '▼', 'Queue stay'],
+              ['right', '▶', 'Queue right'],
+            ] as const
+          ).map(([cmd, glyph, label]) => (
+            <GameButton
+              key={cmd}
+              data-lagline-control=""
+              variant="ghost"
+              aria-label={label}
+              className="min-h-11 min-w-11 text-lg"
+              style={{
+                touchAction: 'none',
+                borderWidth: 2,
+                borderColor: 'var(--garden-ink)',
+                background: cmd === 'jump' ? '#ffe9a6' : 'var(--garden-cream)',
+                color: 'var(--garden-ink)',
+              }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                sendCmd(cmd)
+              }}
+              onKeyDown={(e) => {
+                // keyboard activation of the buttons themselves is handled by the window listener
+                if (e.key === 'Enter') e.preventDefault()
+              }}
+            >
+              {glyph}
+            </GameButton>
+          ))}
+        </div>
+      )}
     </GameShell>
   )
 }

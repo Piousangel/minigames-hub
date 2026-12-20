@@ -31,7 +31,7 @@ export const guide: GameGuide = {
     {
       heading: 'Gravity: 65 ms faster every level, with a floor',
       paragraphs: [
-        'You start at level 1 and gain a level every 10 cleared lines. The fall interval is 800 ms per row at level 1 and drops by exactly 65 ms per level, but never below 80 ms. Measured through the game\'s own gravity function, the time it takes an unassisted piece to fall the 19 rows from spawn to floor is:',
+        'You start at level 1 and gain a level every 10 cleared lines. The fall interval is 800 ms per row at level 1 and drops by exactly 65 ms per level, but never below 80 ms. Measured through the game\'s own gravity function, the time from spawn until an unassisted piece locks on the floor — 18 rows of falling plus the final lock tick — is:',
       ],
       list: [
         'Level 1 (0–9 lines): 800 ms per row, 15.2 s for the full fall.',
@@ -65,7 +65,7 @@ export const guide: GameGuide = {
       heading: 'Locking, rotation and the moves that will not save you',
       paragraphs: [
         'This version has no lock delay. A piece that cannot move down any further locks on the very next gravity tick. You can still slide or rotate it while it rests, but only in the window before that tick arrives, and your inputs do not reset the timer. At level 1 that window can be most of a second; at level 13 it is at most 80 ms. Tucking a piece sideways under an overhang is therefore a low-level trick that disappears as you climb.',
-        'Pressing Down on a piece that is already resting locks it immediately instead of waiting for gravity. That is handy for speed, and a common way to lose a late adjustment you meant to make.',
+        'Pressing Down on a piece that is already resting locks it immediately instead of waiting for gravity. That is handy for speed, but it also means a single extra press of Down can lock the piece before a late adjustment you meant to make.',
         'Rotation is clockwise only on both keyboard (Up) and the touch button — there is no counter-clockwise key, so a three-quarter turn costs three presses. When a rotation would collide, the game tries shifting the piece 1 column left, then 1 right, then 2 left, then 2 right, and keeps the first position that fits. It never kicks upward, so a piece jammed under a ledge may refuse to rotate at all. There is also no hold slot: the Next preview is the only look-ahead you get.',
       ],
     },

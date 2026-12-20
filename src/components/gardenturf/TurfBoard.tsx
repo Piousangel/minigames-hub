@@ -6,6 +6,8 @@
 import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
 import { PIECE_OWNER, edgeSegment, isFlower, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
 import type { RegionLabel } from '@/lib/games/gardenturf/summary'
+import { hopMotion, waveDelay, type Finale, type HopMotion, type SealLayer } from './turfFeel'
+import { Dust, GainTag, Petals, TURF_FX_CSS, type Vars } from './TurfFx'
 
 export const N = 7
 export const C = 52
@@ -134,7 +136,7 @@ function Cells() {
  * 남긴다(혹평 r3 — 편 표시가 '내 울타리만 나를 막나?' 오해를 부름). 막 세운 것은 노랑 테두리로 반짝.
  * plain = 끝난 판: 땅이 주인공이라 잎·편 표 없이 가는 나무 선으로만 그린다(혹평 #1 '철조망').
  */
-function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean; plain: boolean }) {
+function Fence({ e, by, fresh, plain, grow }: { e: EdgeId; by: Player; fresh: boolean; plain: boolean; /** 방금 세움(카드 770): at ms 뒤 말뚝이 떨어지고 통나무·잎이 자란다 */ grow?: { at: number } }) {
   const s = edgeSegment(N, e)
   const X1 = px(s.x1)
   const Y1 = px(s.y1)
@@ -151,13 +153,17 @@ function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean;
       </g>
     )
   }
+  const g = grow !== undefined
+  const at = (ms: number) => (g ? ({ '--d': `${grow.at + ms}ms` } as Vars) : undefined)
   return (
-    <g data-fence={e} data-by={by} data-fresh={fresh ? '' : undefined}>
-      {fresh && <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={17} strokeLinecap="round" opacity={0.9} />}
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={10} strokeLinecap="round" />
-      <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={5.5} strokeLinecap="round" />
+    <g data-fence={e} data-by={by} data-fresh={fresh ? '' : undefined} className={g ? (h ? 'gtx-grow-h' : 'gtx-grow-v') : undefined} style={at(0)}>
+      {fresh && <line className={g ? 'gtx-fade' : undefined} style={at(60)} x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffc933" strokeWidth={17} strokeLinecap="round" opacity={0.9} />}
+      <g className={g ? 'gtx-log' : undefined} style={at(0)}>
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={10} strokeLinecap="round" />
+        <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#b07a45" strokeWidth={5.5} strokeLinecap="round" />
+      </g>
       {[X1, X2].map((X, i) => (
-        <circle key={i} cx={X} cy={i ? Y2 : Y1} r={4.5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
+        <circle key={i} className={g ? 'gtx-post' : undefined} style={at(i * 30)} cx={X} cy={i ? Y2 : Y1} r={4.5} fill="#b07a45" stroke="#5b3a1e" strokeWidth={1.8} />
       ))}
       {[0, 2].map((i) => {
         const t = 0.25 + i * 0.25
@@ -165,10 +171,14 @@ function Fence({ e, by, fresh, plain }: { e: EdgeId; by: Player; fresh: boolean;
         const y = Y1 + (Y2 - Y1) * t
         const a = h ? -30 : 120
         const o = -4.5
-        return <Leaf key={i} x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.8} />
+        return (
+          <g key={i} className={g ? 'gtx-leaf' : undefined} style={at(120 + i * 25)}>
+            <Leaf x={h ? x : x + o} y={h ? y + o : y} a={a} s={0.8} />
+          </g>
+        )
       })}
       {/* 누가 세웠나는 작은 점 하나로만(편 색) — 울타리는 두 편을 똑같이 막아 규칙상 주인이 없다(혹평 r3 #3 '내 울타리만 나를 막나?') */}
-      <circle cx={mx} cy={my} r={2.6} fill={SIDES[by].stroke} fillOpacity={0.7} />
+      <circle className={g ? 'gtx-fade' : undefined} style={at(100)} cx={mx} cy={my} r={2.6} fill={SIDES[by].stroke} fillOpacity={0.7} />
     </g>
   )
 }
@@ -242,24 +252,53 @@ const FACE_ART: Record<Player, Record<Face, string>> = {
 }
 export const faceSrc = (p: Player, f: Face) => `${ART}${FACE_ART[p][f]}.webp`
 
-/** 말 하나: 발판(말랑이 원 / 토리 마름모) + 캐릭터. */
-function Piece({ cell, owner, face, ring, halo }: { cell: Cell; owner: Player; face: Face; ring: 'none' | 'turn' | 'selected'; halo: boolean }) {
+/** 판 위 말 얼굴 묶음: 판에서 바뀔 수 있는 얼굴을 모두 미리 그려 두고 투명도만 바꾼다(카드 770).
+ *  <image> href를 바꾸거나 새로 만들면 그 그림을 다시 읽는 동안 한 프레임 빈 칸이 된다 — 컴퓨터 차례(생각 얼굴)·판 끝(웃음·울상)마다 깜빡였다. */
+const FACE_STACK: Record<Player, readonly Face[]> = { 0: ['idle', 'happy', 'sad'], 1: ['idle', 'think', 'happy', 'sad'] }
+
+/** 말 움직임(화면만): hop = 출발 칸에서 뛰어옴(lead ms 예고 뒤), mood = 판 끝 점프·시무룩. 없으면 정지 그림. */
+export type PieceMotion = { hop?: { m: HopMotion; lead: number; k: number }; mood?: { cls: 'gtx-cheer' | 'gtx-sulk'; at: number } }
+
+/** 말 하나: 발판(말랑이 원 / 토리 마름모) + 캐릭터. stack = 얼굴 묶음(게임 판), 아니면 그림 하나(예시 판). */
+function Piece({ cell, owner, face, ring, halo, motion, stack }: { cell: Cell; owner: Player; face: Face; ring: 'none' | 'turn' | 'selected'; halo: boolean; motion?: PieceMotion; stack?: boolean }) {
   const x = cellCx(cell)
   const y = cellCy(cell)
   const sd = SIDES[owner]
+  const hop = motion?.hop
+  const k = hop ? String(hop.k % 2) : undefined
+  const mood = motion?.mood
+  const imgs = stack ? FACE_STACK[owner] : [face]
+  const src = faceSrc(owner, face)
   return (
-    <g>
+    <g
+      className={hop ? 'gtx-move' : undefined}
+      data-k={k}
+      style={hop ? ({ '--hx': `${hop.m.dx * C}px`, '--hy': `${hop.m.dy * C}px`, '--fly': `${hop.m.flightMs}ms`, '--lead': `${hop.lead}ms` } as Vars) : undefined}
+    >
       {/* 끝난 판: 말 밑 칸도 편 땅 색으로(1칸짜리 땅이 말에 가려 '빈 땅에 선 말'처럼 보였다 — 혹평 r5 #3) */}
       {halo && <circle cx={x} cy={y} r={24} fill={sd.land} stroke={sd.stroke} strokeWidth={3.5} />}
       {ring !== 'none' && (
         <circle cx={x} cy={y} r={24} fill="none" stroke={ring === 'selected' ? '#ffc933' : '#5b3a1e'} strokeWidth={ring === 'selected' ? 5 : 2.5} strokeDasharray={ring === 'turn' ? '5 4' : undefined} />
       )}
-      {owner === 0 ? (
-        <ellipse cx={x} cy={y + 13} rx={17} ry={8} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
-      ) : (
-        <path d={`M${x} ${y + 3} L${x + 19} ${y + 13} L${x} ${y + 23} L${x - 19} ${y + 13}Z`} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
-      )}
-      <image href={faceSrc(owner, face)} x={x - 19} y={y - 22} width={38} height={40} />
+      <g className={hop ? 'gtx-shadow' : undefined} data-k={k}>
+        {owner === 0 ? (
+          <ellipse cx={x} cy={y + 13} rx={17} ry={8} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
+        ) : (
+          <path d={`M${x} ${y + 3} L${x + 19} ${y + 13} L${x} ${y + 23} L${x - 19} ${y + 13}Z`} fill={sd.fill} stroke={sd.stroke} strokeWidth={2.2} />
+        )}
+      </g>
+      <g className={hop ? 'gtx-lift' : undefined} data-k={k} style={hop ? ({ '--lift': `${-hop.m.lift}px` } as Vars) : undefined}>
+        <g className={hop ? 'gtx-squash' : undefined} data-k={k}>
+          <g className={hop && hop.lead > 0 ? 'gtx-cue' : undefined} data-k={k}>
+            <g className={mood?.cls} style={mood ? ({ '--at': `${mood.at}ms` } as Vars) : undefined} data-mood={mood ? mood.cls.slice(4) : undefined}>
+              {imgs.map((f) => {
+                const href = faceSrc(owner, f)
+                return <image key={f} data-face={stack ? f : undefined} href={href} x={x - 19} y={y - 22} width={38} height={40} opacity={href === src ? 1 : 0} />
+              })}
+            </g>
+          </g>
+        </g>
+      </g>
     </g>
   )
 }
@@ -289,6 +328,27 @@ export type TurfView = {
   finger?: Finger | null
   /** 진행 중: 꽃 칸마다 더 가까운 편(울타리를 따라) — 꽃 밑 고리 색. null = 같은 거리. */
   lean?: readonly (Player | null)[] | null
+  /** 연출(카드 770) — 화면만. 없으면 정지 그림(예시 판). */
+  fx?: TurfFx
+}
+
+/**
+ * 연출(카드 770) — '어떻게 보여 줄지'만. 엔진 값(말 자리·울타리·땅)은 view의 다른 칸이 그대로 정한다.
+ * 시각(ms)은 모두 그 수가 엔진에 들어간 순간(또는 칸을 고른 순간) 기준.
+ */
+export type TurfFx = {
+  /** 움직임 줄이기: 뛰기·자라기·물결·꽃잎·점프 없이 결과 그림만 */
+  calm: boolean
+  /** 말마다 마지막 뛰기: 출발 칸(도착 = 지금 그리는 자리), n = 그 말이 뛴 횟수(같은 움직임 다시 시작용), lead = 예고(컴퓨터) */
+  hops?: Readonly<Record<number, { from: Cell; n: number; lead: number }>>
+  /** 방금 세운 울타리: at ms 뒤 자란다 */
+  grow?: { edge: EdgeId; at: number; key: number }
+  /** 막 둔 수의 이동 흔적을 at ms 뒤에(컴퓨터 말이 내려앉은 뒤) */
+  trailAt?: number
+  /** 새로 확정된 땅(직전 수 겹 + 이번 수 겹): 칸 → 물결 시각(ms), 얻은 꽃 '+N'. 겹마다 key가 있어 다음 겹이 얹혀도 앞 겹은 그대로 돈다 */
+  seal?: readonly SealLayer[]
+  /** 판 끝: 이김 = 땅이 꽃으로 피고 꽃잎·점프, 짐 = 내 땅이 시들고 판이 흐려짐 */
+  finale?: Finale
 }
 
 /**
@@ -298,8 +358,11 @@ export type TurfView = {
 function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
   const turf = view.turf ?? []
   const region = view.region
+  const fin = view.fx && !view.fx.calm ? view.fx.finale : undefined
+  const calm = !!view.fx?.calm
   const out: ReactNode[] = []
   const edges: ReactNode[] = []
+  const wilt: ReactNode[] = []
   let k = 0
   turf.forEach((p, c) => {
     const x = F + (c % N) * C
@@ -308,13 +371,19 @@ function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
       out.push(<rect key={`e${c}`} data-empty={c} x={x} y={y} width={C} height={C} fill="#fffaf0" fillOpacity={0.5} />)
       return
     }
-    const delay = Math.min(k++ * 22, 900)
+    // 연출 판(카드 770): 각 편 말에서 바깥으로 물결 — 피는 편은 튀어 오르며, 다른 편은 번지듯. 예시 판·움직임 줄이기는 예전 그대로(읽는 순서 22ms / 바로)
+    const d = fin ? waveDelay(fin.at, fin.wave.get(c) ?? 0) : Math.min(k++ * 22, 900)
+    // 마지막 수 전에 이미 보이던 땅은 지우지 않는다(피는 편만 제자리에서 한 번 부푼다) — 끝 순간 판이 비지 않게
+    const cls = calm ? undefined : fin ? (fin.prior.has(c) ? (p === fin.bloom ? 'gtx-pulse' : undefined) : p === fin.bloom ? 'gtx-bloom' : 'gtx-land') : 'gt-land'
     out.push(
-      <g key={`t${c}`} className="gt-land" style={{ animationDelay: `${delay}ms` }}>
+      <g key={`t${c}`} className={cls} style={cls ? ({ animationDelay: fin ? undefined : `${d}ms`, '--d': `${d}ms` } as Vars) : undefined}>
         <rect data-turf={p} x={x} y={y} width={C} height={C} fill={SIDES[p].land} />
         <rect x={x} y={y} width={C} height={C} fill={`url(#p${p}-${uid})`} />
       </g>,
     )
+    // 짐(컴퓨터전): 내 땅이 물결 뒤에 시든다 — 탁한 갈색이 덮인다(정보라 움직임 줄이기에도 남는다)
+    const w = view.fx?.finale?.wilt
+    if (w === p) wilt.push(<rect key={`w${c}`} x={x} y={y} width={C} height={C} fill="#6f6553" fillOpacity={0.42} />)
     if (!region) return
     const r = Math.floor(c / N)
     const col = c % N
@@ -338,11 +407,19 @@ function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
       edges.push(<line key={`o${c}-${side}`} x1={x1 + ix} y1={y1 + iy} x2={x2 + ix} y2={y2 + iy} stroke={SIDES[p].stroke} strokeWidth={5} strokeLinecap="square" />)
     })
   })
+  const late = fin ? ({ '--d': `${Math.max(0, fin.waveEnd - 160)}ms` } as Vars) : undefined
   return (
     <g>
       <style>{`.gt-land{animation:gt-land-in .32s ease-out both}@keyframes gt-land-in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.gt-land{animation:none}}`}</style>
       {out}
-      <g aria-hidden>{edges}</g>
+      {wilt.length > 0 && (
+        <g data-fx="wilt" className={fin ? 'gtx-wilt' : undefined} style={fin ? ({ '--d': `${fin.waveEnd - 120}ms` } as Vars) : undefined} pointerEvents="none">
+          {wilt}
+        </g>
+      )}
+      <g aria-hidden className={late ? 'gtx-fade' : undefined} style={late}>
+        {edges}
+      </g>
     </g>
   )
 }
@@ -354,8 +431,39 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
   const { s } = view
   const pieces = s.pieces.map((c, i) => (view.pending?.piece === i ? view.pending.to : c))
   const faces = view.faces ?? ['idle', 'idle']
+  const fx = view.fx
+  const calm = fx?.calm ?? true
+  const fin = view.over && !calm ? fx?.finale : undefined
+  const layers = !view.over && !calm ? fx?.seal : undefined
+  /** 칸 → 물결 시각: 겹마다 그 수의 시각 그대로(앞 겹 칸의 class·--d가 바뀌지 않아 애니메이션이 이어진다) */
+  const seal = layers && layers.length > 0 ? { at: new Map(layers.flatMap((l) => [...l.at])) } : undefined
+  /** 말마다 움직임: 뛰기(출발 칸 → 지금 자리) + 판 끝 점프·시무룩 */
+  const motionOf = (i: number, cell: Cell): PieceMotion | undefined => {
+    if (calm) return undefined
+    const h = fx?.hops?.[i]
+    const hop = h ? { m: hopMotion(N, h.from, cell), lead: h.lead, k: h.n } : undefined
+    let mood: PieceMotion['mood']
+    if (fin && fin.kind !== 'draw') {
+      const winner = fin.kind === 'win' ? fin.bloom : (1 - (fin.wilt ?? 0)) as Player
+      mood = PIECE_OWNER[i] === winner ? { cls: 'gtx-cheer', at: fin.waveEnd } : { cls: 'gtx-sulk', at: fin.at + 200 }
+    }
+    return hop || mood ? { hop, mood } : undefined
+  }
+  /** 꽃 칸 연출: 새 땅·피는 땅이면 물결이 닿을 때 튀고, 시드는 땅이면 고개를 숙인다 */
+  const flowerFx = (c: Cell): { cls: string; style: Vars } | null => {
+    const at = seal?.at.get(c)
+    if (at !== undefined) return { cls: 'gtx-pop', style: { '--d': `${at + 40}ms` } as Vars }
+    if (!fin) return null
+    const owner = view.turf?.[c]
+    if (owner == null) return null
+    if (owner === fin.bloom && fin.wave.has(c)) return { cls: 'gtx-pop', style: { '--d': `${waveDelay(fin.at, fin.wave.get(c)!) + 40}ms` } as Vars }
+    if (owner === fin.wilt) return { cls: 'gtx-droop', style: { '--d': `${fin.waveEnd - 80}ms` } as Vars }
+    return null
+  }
+  const grow = !calm && fx?.grow && s.fences[fx.grow.edge] !== -1 ? fx.grow : undefined
   return (
     <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} {...rest}>
+      {fx && <style>{TURF_FX_CSS}</style>}
       <defs>
         <pattern id={`p0-${uid}`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={9} height={9} fill={SIDES[0].tint} fillOpacity={0.28} />
@@ -371,11 +479,16 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
       {view.over ? (
         <FinalLand view={view} uid={uid} />
       ) : (
-        (view.turf ?? []).map((p, c) =>
-          p === null ? null : (
+        (view.turf ?? []).map((p, c) => {
+          if (p === null) return null
+          // 새로 확정된 땅(카드 770): 말에서 바깥으로 물결치듯 칠한다
+          const at = seal?.at.get(c)
+          return (
             <rect
               key={`t${c}`}
               data-turf={p}
+              className={at !== undefined ? 'gtx-seal' : undefined}
+              style={at !== undefined ? ({ '--d': `${at}ms` } as Vars) : undefined}
               x={F + (c % N) * C + 2}
               y={F + Math.floor(c / N) * C + 2}
               width={C - 4}
@@ -386,8 +499,8 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
               strokeOpacity={0.7}
               strokeWidth={2}
             />
-          ),
-        )
+          )
+        })
       )}
       {(view.reach ?? []).map((c) => (
         <rect
@@ -416,16 +529,36 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           const lean = view.lean?.[c]
           // 끝난 판: 빈 땅(누구 것도 아님)의 꽃은 흐리게 — 점수에 안 들어간다
           const dead = view.over && view.turf?.[c] == null
+          const ff = flowerFx(c)
           return (
             <g key={`fl${c}`} data-flower={c} data-lean={lean ?? undefined} data-dead={dead ? '' : undefined} opacity={dead ? 0.35 : 1}>
               {!view.over && lean != null && !under && <circle cx={cellCx(c)} cy={cellCy(c)} r={21} fill="none" stroke={SIDES[lean].stroke} strokeWidth={3} strokeDasharray="4 3" />}
-              <image href={`${ART}plop-flower.webp`} x={x} y={y} width={w} height={w * 1.08} />
+              <g className={ff?.cls} style={ff?.style}>
+                <image href={`${ART}plop-flower.webp`} x={x} y={y} width={w} height={w * 1.08} />
+              </g>
             </g>
           )
         })}
+      {/* 짐(카드 770): 판 전체가 한 단계 흐려진다(말·숫자는 위에 그대로). 정보라 움직임 줄이기에도 남는다 */}
+      {view.over && fx?.finale?.kind === 'lose' && (
+        <rect
+          data-fx="dim"
+          className={fin ? 'gtx-dim' : undefined}
+          style={fin ? ({ '--d': `${fin.at + 200}ms` } as Vars) : undefined}
+          x={F}
+          y={F}
+          width={N * C}
+          height={N * C}
+          fill="#2a2036"
+          fillOpacity={0.16}
+          pointerEvents="none"
+        />
+      )}
       {view.last && view.last.from !== view.last.to && (
         <line
           data-trail
+          className={!calm && fx?.trailAt ? 'gtx-fade' : undefined}
+          style={!calm && fx?.trailAt ? ({ '--d': `${fx.trailAt}ms` } as Vars) : undefined}
           x1={cellCx(view.last.from)}
           y1={cellCy(view.last.from)}
           x2={cellCx(view.last.to)}
@@ -449,9 +582,15 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
             // 빈 땅끼리의 울타리도 지운다 — 누구 것도 아닌 땅은 한 덩어리 크림으로
             if (view.turf && view.turf[a] == null && view.turf[b] == null) return null
           }
-          return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} />
+          return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} grow={!view.over && grow?.edge === e ? { at: grow.at } : undefined} />
         })}
       </g>
+      {grow &&
+        !view.over &&
+        (() => {
+          const g = edgeSegment(N, grow.edge)
+          return <Dust key={`dust${grow.key}`} at={grow.at} seg={{ x1: px(g.x1), y1: px(g.y1), x2: px(g.x2), y2: px(g.y2) }} />
+        })()}
       {view.pending &&
         (view.open ?? []).map((side) => {
           if (view.preview === side) return null
@@ -467,12 +606,32 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           </g>
         )
       })()}
+      {/* 컴퓨터 수 예고(카드 770): 고른 말 자리에 노란 고리 — 말이 들어 올려졌다 뛰는 동안 */}
+      {!calm &&
+        Object.entries(fx?.hops ?? {}).map(([i, h]) =>
+          h.lead > 0 ? (
+            <circle
+              key={`cue${i}-${h.n}`}
+              data-fx="cue"
+              className="gtx-cue-ring"
+              style={{ '--lead': `${h.lead}ms`, '--fly': `${hopMotion(N, h.from, pieces[Number(i)]).flightMs}ms` } as Vars}
+              cx={cellCx(h.from)}
+              cy={cellCy(h.from)}
+              r={25}
+              fill="#ffe58a"
+              fillOpacity={0.35}
+              stroke="#ffc933"
+              strokeWidth={4}
+              pointerEvents="none"
+            />
+          ) : null,
+        )}
       {pieces.map((cell, i) => {
         const owner = PIECE_OWNER[i]
         const ring = view.selected === i || view.pending?.piece === i ? 'selected' : view.turnOf === owner && !view.pending && view.selected == null ? 'turn' : 'none'
         return (
           <g key={`pc${i}`} data-piece={i} data-owner={owner} data-cell={cell}>
-            <Piece cell={cell} owner={owner} face={faces[owner]} ring={ring} halo={!!view.over} />
+            <Piece cell={cell} owner={owner} face={faces[owner]} ring={ring} halo={!!view.over} motion={motionOf(i, cell)} stack={!!fx} />
           </g>
         )
       })}
@@ -490,7 +649,15 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
           const y = onPiece ? F + Math.floor(l.cell / N) * C + 12 : cellCy(l.cell)
           const r = onPiece ? 12 : 15
           return (
-            <g key={`lb${l.region}`} data-region-label data-owner={l.owner} data-size={l.size} aria-hidden>
+            <g
+              key={`lb${l.region}`}
+              data-region-label
+              data-owner={l.owner}
+              data-size={l.size}
+              aria-hidden
+              className={fin ? 'gtx-label' : undefined}
+              style={fin ? ({ '--d': `${Math.max(0, fin.waveEnd - 120)}ms` } as Vars) : undefined}
+            >
               <circle cx={x} cy={y} r={r} fill="#fffaf0" stroke={SIDES[l.owner].stroke} strokeWidth={3} />
               <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={onPiece ? 14 : 17} fontWeight={900} fill="#3a2410" fontFamily="system-ui, sans-serif">
                 {l.size}
@@ -498,6 +665,9 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
             </g>
           )
         })}
+      {/* 새 땅에서 얻은 꽃 '+N'(카드 770) */}
+      {layers?.flatMap((l) => l.gains.map((g) => <GainTag key={`gain${l.key}-${g.cell}`} x={cellCx(g.cell)} y={cellCy(g.cell)} size={B} n={g.n} stroke={SIDES[g.owner].stroke} at={g.at} />))}
+      {fin?.kind === 'win' && <Petals seed={s.ply * 7 + 3} size={B} at={fin.waveEnd - 100} />}
       {view.finger && <FingerMark {...view.finger} />}
     </svg>
   )

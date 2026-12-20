@@ -1,11 +1,19 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { createContext, useContext, useRef, type ReactNode } from 'react'
+import { useHoldSlot } from '@/components/useHoldSlot'
 
 // 게임별 코드 스플리팅: 각 게임 페이지가 자기 게임 청크만 로드(First Load JS 대폭 감소).
 // 보드는 원래 클라이언트 전용(useState(null))이라 ssr:false로 SSR 손실 없음.
+/**
+ * 게임 청크가 오는 동안 서는 로딩 자리. 서버(페이지)가 그려 넘긴 것을 쓴다 — 게임별 판 칸 높이 상자(GameLoadingBox, 카드 807)
+ * 또는 뿅 착지 첫 판 그림(PlopPoster, 카드 759). 높이 표·그림은 그 게임 페이지의 서버 HTML·RSC에만 실리고,
+ * 모든 게임 페이지가 받는 이 청크에는 자리(context)만 있다. 넘긴 것이 없으면 예전 420px 상자.
+ */
+const PosterSlot = createContext<ReactNode>(null)
 function Loading() {
-  return <div className="min-h-[420px] w-full animate-pulse rounded-xl bg-surface/40" aria-hidden="true" />
+  return useContext(PosterSlot) ?? <div className="min-h-[420px] w-full animate-pulse rounded-xl bg-surface/40" aria-hidden="true" />
 }
 
 const Game2048 = dynamic(() => import('@/components/games/Game2048').then((m) => m.Game2048), { ssr: false, loading: Loading })
@@ -128,7 +136,20 @@ const GameZeroHour = dynamic(() => import('@/components/games/GameZeroHour').the
 import { themes2048 } from '@/lib/games/g2048/themes'
 import type { GamePage } from '@/lib/games/registry'
 
-export function GameRenderer({ page }: { page: GamePage }) {
+export function GameRenderer({ page, poster }: { page: GamePage; poster?: ReactNode }) {
+  // 판 칸(카드 807): 로딩 자리가 빠지고 게임이 첫 상태를 만드는 순간에도 칸 높이를 지킨다(useHoldSlot)
+  const slot = useRef<HTMLDivElement>(null)
+  useHoldSlot(slot)
+  const game = (
+    <div ref={slot} data-game-slot>
+      <GameSwitch page={page} />
+    </div>
+  )
+  if (!poster) return game
+  return <PosterSlot.Provider value={poster}>{game}</PosterSlot.Provider>
+}
+
+function GameSwitch({ page }: { page: GamePage }) {
   switch (page.game) {
     case '2048':
       return <Game2048 theme={themes2048[page.themeKey]} storageKey={`best:${page.slug}`} />

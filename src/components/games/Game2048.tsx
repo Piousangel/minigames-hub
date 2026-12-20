@@ -1,18 +1,34 @@
 'use client'
 
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react'
 import { applyMove, move, newGame, type Direction, type GameState } from '@/lib/games/g2048/engine'
 import type { Theme2048 } from '@/lib/games/g2048/themes'
 import { LADDER, collectionOf, friendMeet, shouldAnnounce, storyOf, type FriendMeet } from '@/lib/games/g2048/friends'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { findSpawn, planMove, tilesFromBoard, type Tile } from './tiles2048'
-import { STAGE_NAMES, chainPitch, gardenStage, growthLadder, isSecondOfStage, nextChain } from '@/lib/games/g2048/garden'
+import { STAGE_NAMES, gardenStage, growthLadder, isSecondOfStage, nextChain } from '@/lib/games/g2048/garden'
 import { GARDEN_TILE_STYLES, GardenStageGlyph } from './Garden2048Art'
+import {
+  SPARK_MS,
+  UNLOCK_CHIME_MS,
+  UNLOCK_MS,
+  UNLOCK_VIBRATE_MS,
+  mergePitch,
+  planMergeFx,
+  resultDelay,
+  scheduleResult,
+  unlockSound,
+  type MergeFx,
+  type MergedTile,
+  type PopKind,
+  type ResultKind,
+} from './g2048Feel'
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowLeft: 'left',
@@ -56,6 +72,22 @@ function vibrateMerge(maxValue: number) {
   } catch {
     // 일부 브라우저는 사용자 제스처 밖 호출이나 권한 정책으로 throw — 무시
   }
+}
+
+/** 새 단계 진동(카드 778) — vibrateMerge와 같이 미지원·throw는 조용히 넘긴다 */
+function buzz(ms: number) {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return
+    navigator.vibrate(ms)
+  } catch {
+    // 위와 같음
+  }
+}
+
+/** 결과 창이 뜬 직후(RESULT_ARM_MS) 상자에 닿은 탭·클릭·Enter를 삼킨다(카드 778) */
+function swallowEarly(e: SyntheticEvent) {
+  e.preventDefault()
+  e.stopPropagation()
 }
 
 const MAX_QUEUE = 3
@@ -341,8 +373,18 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
   const chainOn = garden || theme.chain === true // 이어 합치기 음·칩·꽃잎 고리(#461 Animals도)
   const chainRef = useRef(0)
   const [chain, setChain] = useState({ n: 0, bloomFrom: 0 })
+  // 카드 778 끝 장면·손맛(g2048Feel). 화면 상태만 — 엔진·점수·저장과 무관.
+  // round = 판 번호: 결과 예약 키(`over:3`)에 붙어, New Game·Try again이면 키가 바뀌어 늦게 온 예약이 새 판을 덮지 않는다.
+  const [round, setRound] = useState(0)
+  const [revealed, setRevealed] = useState<string | null>(null) // 결과 창을 띄운 예약 키
+  const [armedKey, setArmedKey] = useState<string | null>(null) // 결과 창 버튼이 입력을 받는 예약 키
+  const [pops, setPops] = useState<Record<string, PopKind>>({}) // 타일 얼굴(animKey)별 큰 튐 — 판이 끝날 때까지 유지(바뀌면 튐이 다시 돈다)
+  const [bursts, setBursts] = useState<{ seq: number; list: MergeFx['bursts'] } | null>(null)
+  const [unlock, setUnlock] = useState<(MergedTile & { seq: number }) | null>(null)
+  const fxSeqRef = useRef(0)
+  const chimeTimerRef = useRef<number | null>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
 
   const touchStart = useRef<{ x: number; y: number } | null>(null)
@@ -388,8 +430,19 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
 
   useEffect(() => cancelSlide, [cancelSlide])
 
+  const clearChime = useCallback(() => {
+    if (chimeTimerRef.current !== null) window.clearTimeout(chimeTimerRef.current)
+    chimeTimerRef.current = null
+  }, [])
+  useEffect(() => clearChime, [clearChime])
+
   const restart = useCallback(() => {
     cancelSlide()
+    clearChime()
+    setRound((r) => r + 1)
+    setPops({})
+    setBursts(null)
+    setUnlock(null)
     animatingRef.current = false
     queueRef.current = []
     wonSeenRef.current = false
@@ -404,7 +457,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     const s = newGame(Math.random)
     commitState(s)
     commitTiles(tilesFromBoard(s.board, nextId, true))
-  }, [cancelSlide, commitState, commitTiles, nextId])
+  }, [cancelSlide, clearChime, commitState, commitTiles, nextId])
 
   useEffect(() => {
     restart()
@@ -458,6 +511,62 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     return () => window.clearTimeout(t)
   }, [friend])
 
+  // 카드 778: 입자는 SPARK_MS, 단계 이름은 UNLOCK_MS 뒤 걷는다(다음 묶음이 오면 seq가 바뀌어 다시 센다)
+  useEffect(() => {
+    if (!bursts) return
+    const t = window.setTimeout(() => setBursts(null), SPARK_MS)
+    return () => window.clearTimeout(t)
+  }, [bursts])
+  useEffect(() => {
+    if (!unlock) return
+    const t = window.setTimeout(() => setUnlock(null), UNLOCK_MS)
+    return () => window.clearTimeout(t)
+  }, [unlock])
+
+  // 카드 778 D1: 판이 막히거나 2048을 만든 순간엔 판 위 장면부터 — 결과 창은 resultDelay 뒤, 버튼은 그 뒤 RESULT_ARM_MS.
+  // New Game·Try again(판 번호)·Keep going·언마운트면 키가 바뀌거나 사라져 cleanup이 예약을 버린다.
+  const phase: ResultKind | null = !state ? null : state.over ? 'over' : state.won && !wonSeen ? 'win' : null
+  const phaseKey = phase ? `${phase}:${round}` : null
+  useEffect(() => {
+    if (!phaseKey) return
+    const kind: ResultKind = phaseKey.startsWith('over') ? 'over' : 'win'
+    return scheduleResult(
+      resultDelay(kind, reducedRef.current),
+      () => setRevealed(phaseKey),
+      () => setArmedKey(phaseKey),
+    )
+  }, [phaseKey, reducedRef])
+
+  // 카드 778 D4: 첫 효과음이 AudioContext를 만들며 첫 스와이프 프레임을 ~75ms 멈췄다(CPU 4배). 판이 뜬 뒤 한가할 때 미리 만든다.
+  // 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  const hasBoard = state !== null
+  useIdleWarm(warm, !muted && hasBoard)
+
+  // 카드 778 손맛: 64 이상 합치기는 더 큰 튐·입자, 이번 판 첫 128+ 단계는 이름·종소리·진동. performMove 안에서 ref로 부른다.
+  const mergeFx = useCallback(
+    (merged: MergedTile[], prevMax: number) => {
+      const seq = ++fxSeqRef.current
+      const fx = planMergeFx(merged, prevMax, seq, reducedRef.current)
+      if (!fx) return
+      if (Object.keys(fx.pops).length) setPops((p) => ({ ...p, ...fx.pops }))
+      if (fx.bursts.length) setBursts({ seq, list: fx.bursts })
+      if (!fx.unlock) return
+      setUnlock({ ...fx.unlock, seq })
+      const chime = unlockSound(fx.unlock.value)
+      clearChime()
+      chimeTimerRef.current = window.setTimeout(() => {
+        chimeTimerRef.current = null
+        if (chime) play(chime.name, { pitch: chime.pitch })
+        if (!mutedRef.current) buzz(UNLOCK_VIBRATE_MS)
+      }, UNLOCK_CHIME_MS)
+    },
+    [clearChime, play, reducedRef],
+  )
+  const mergeFxRef = useRef(mergeFx)
+  useEffect(() => {
+    mergeFxRef.current = mergeFx
+  }, [mergeFx])
+
   // Measure the tile layer so tiles can be positioned with px transforms.
   useLayoutEffect(() => {
     const el = boardInnerRef.current
@@ -467,7 +576,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [state !== null])
+  }, [hasBoard])
 
   const performMove = useCallback(
     (dir: Direction): boolean => {
@@ -498,6 +607,15 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         }
         commitTiles(survivors)
         commitState(newEngine)
+        // 카드 778: 이번 밀기에서 합쳐진 타일(새 얼굴 키)의 값·자리만 넘긴다 — 엔진 값은 읽기만
+        if (plan.merges.length) {
+          mergeFxRef.current(
+            survivors
+              .filter((t) => t.animKey.startsWith('m') && Number(t.animKey.slice(1)) > bloomFrom)
+              .map((t) => ({ key: t.animKey, value: t.value, row: t.row, col: t.col })),
+            maxTileOf(s.board),
+          )
+        }
 
         // 기록 갱신을 동기적으로 latch — 아래 사운드가 이 값을 바로 읽는다.
         if (newEngine.score > bestRef.current) newBestRef.current = true
@@ -513,8 +631,8 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
           const meet = friendMeet(maxTileOf(s.board), Math.max(...plan.merges.map((m) => m.newValue)), bestTileRef.current)
           // #461 'Hi again'은 64 이상만(낮은 단계 반복 소음), 'New friend!'는 그대로 — 기록·저장과 무관한 화면 판정
           if (shouldAnnounce(meet)) setFriend({ ...meet, seq: ++friendSeqRef.current })
-          if (chainOn) play('merge', { pitch: chainPitch(chainRef.current) })
-          else play('merge')
+          // 카드 778: 음 높이 = 이어 합치기 × 합친 값(8 이하만 합치면 예전 음 그대로)
+          play('merge', { pitch: mergePitch(chainRef.current, Math.max(...plan.merges.map((m) => m.newValue)), chainOn) })
           if (!mutedRef.current) vibrateMerge(Math.max(...plan.merges.map((m) => m.newValue)))
         }
         if (newEngine.won && !s.won) play('win')
@@ -573,6 +691,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       if (!s || s.over) return
       if (s.won && !wonSeenRef.current) return // win overlay is blocking input
       setFriend(null) // #461·#477 리뷰 ②: 이름표는 다음 입력(막힌 방향 포함)에서 바로 접힌다 — 이번 이동이 새 친구를 만나면 다시 뜬다
+      setUnlock(null) // 카드 778 단계 이름도 같다
       if (animatingRef.current) {
         // 빠른 연타: 입력을 FIFO에 넣고 진행 중 슬라이드를 즉시 확정 → 다음 이동이 바로 시작된다.
         if (queueRef.current.length < MAX_QUEUE) queueRef.current.push(dir)
@@ -590,12 +709,13 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       const dir = KEY_DIRS[e.key]
       if (dir) {
         e.preventDefault()
+        warm() // 사용자 입력 안에서 오디오 resume(만들기는 미리 해 둠)
         doMove(dir)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doMove])
+  }, [doMove, warm])
 
   const onTouchStart = (e: React.TouchEvent) => {
     if (!inPlayZone(e)) {
@@ -609,6 +729,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     const dx = e.changedTouches[0].clientX - touchStart.current.x
     const dy = e.changedTouches[0].clientY - touchStart.current.y
     touchStart.current = null
+    warm() // 터치는 손을 뗄 때가 사용자 활성화 — 여기서 resume
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return
     doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
   }
@@ -660,8 +781,14 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     )
   }
 
-  const winOverlayVisible = state.won && !wonSeen && !state.over
+  // 카드 778: 결과 창은 예약이 이 판·이 장면에 닿았을 때만(판 위 장면 → 결과 창)
+  const resultShown = phaseKey !== null && revealed === phaseKey
+  const armed = phaseKey !== null && armedKey === phaseKey
+  const stuck = state.over
+  const winOverlayVisible = state.won && !wonSeen && !state.over && resultShown
   const maxTile = maxTileOf(state.board)
+  const step = cell + GAP
+  const span = cell * 4 + GAP * 3
 
   // 결과 오버레이의 '도달한 동물' 한 줄(names가 있는 테마만). 기록을 넘긴 판은 'New animal!'.
   const reachedLine = (() => {
@@ -699,6 +826,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         data-testid="board"
+        data-stuck={stuck ? '' : undefined}
       >
         <PlayZone />
         {/* Background grid — the empty slots (depth) */}
@@ -713,7 +841,9 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         </div>
 
         {/* Tile layer — absolutely positioned, animated */}
-        <div ref={boardInnerRef} className="pointer-events-none absolute inset-2">
+        <div ref={boardInnerRef} className={`pointer-events-none absolute inset-2${stuck && !reduced ? ' g2048-shake' : ''}`}>
+          {/* 카드 778 D1: 막힌 판은 흐려지고(가장 큰 타일만 위로) — 판 안쪽 면 전체를 덮는다 */}
+          {stuck && <div aria-hidden="true" data-testid="stuck-veil" className="g2048-veil" />}
           {tiles.map((tile) => {
             const label = theme.tiles[tile.value] ?? String(tile.value)
             const style = garden
@@ -724,6 +854,8 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               chainOn && !reduced && chain.n >= 2 && tile.animKey.startsWith('m') && Number(tile.animKey.slice(1)) > chain.bloomFrom
             const depth = tileDepth(tile.value)
             const emoji = theme.ladder === true
+            const top = stuck && tile.value === maxTile // 카드 778: 막힌 판에서 밝게 남는 이번 판 가장 큰 타일
+            const pop = reduced ? undefined : pops[tile.animKey]
             return (
               <div
                 key={tile.id}
@@ -734,11 +866,13 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
                   height: cell,
                   transform: `translate(${tile.col * (cell + GAP)}px, ${tile.row * (cell + GAP)}px)`,
                   visibility: cell > 0 ? 'visible' : 'hidden',
+                  zIndex: top ? 2 : undefined,
                 }}
+                data-top={top ? '' : undefined}
               >
                 <div
                   key={tile.animKey}
-                  className={`flex h-full w-full items-center justify-center rounded-lg border-2 border-garden-ink font-display font-bold leading-none tabular-nums ${emoji ? 'relative' : `${fontSize(label)}${garden ? ' relative' : ''}`} ${style} ${depth} ${faceAnimClass(tile.animKey)}`}
+                  className={`flex h-full w-full items-center justify-center rounded-lg border-2 border-garden-ink font-display font-bold leading-none tabular-nums ${emoji ? 'relative' : `${fontSize(label)}${garden ? ' relative' : ''}`} ${style} ${depth} ${pop === 'unlock' ? 'g2048-pop-unlock' : pop === 'big' ? 'g2048-pop-big' : faceAnimClass(tile.animKey)}`}
                   style={
                     emoji
                       ? { fontSize: Math.round(cell * 0.55), ...(tile.enterDelay ? { animationDelay: `${tile.enterDelay}ms` } : {}) }
@@ -781,53 +915,125 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
                     label
                   )}
                 </div>
+                {top && <span aria-hidden="true" data-testid="top-tile-ring" className={`g2048-top-ring${reduced ? '' : ' g2048-top-ring-pulse'}`} />}
               </div>
             )
           })}
+
+          {/* 카드 778 손맛: 64 이상 합치기 꽃잎 입자(움직임 줄이기면 만들지 않는다) */}
+          {bursts && (
+            <div key={`sparks-${bursts.seq}`} aria-hidden="true" data-testid="merge-sparks" className="absolute inset-0 z-[3]">
+              {bursts.list.map((b) =>
+                b.sparks.map((sp, i) => (
+                  <span
+                    key={`${b.key}-${i}`}
+                    className="g2048-spark"
+                    style={
+                      {
+                        left: b.col * step + cell / 2,
+                        top: b.row * step + cell / 2,
+                        width: Math.round(sp.size * cell),
+                        height: Math.round(sp.size * cell),
+                        background: sp.color,
+                        animationDelay: `${sp.delay}ms`,
+                        '--dx': `${Math.round(sp.dx * cell)}px`,
+                        '--dy': `${Math.round(sp.dy * cell)}px`,
+                        '--rot': `${sp.rot}deg`,
+                      } as CSSProperties
+                    }
+                  />
+                )),
+              )}
+            </div>
+          )}
+          {/* 카드 778: 이번 판 첫 128+ 단계 이름(classic). Animals는 'New friend!' 이름표가 같은 몫이라 끈다 */}
+          {unlock && !theme.names && (
+            <div
+              key={`unlock-${unlock.seq}`}
+              data-testid="stage-unlock"
+              role="status"
+              className="absolute z-[4]"
+              style={{
+                left: Math.min(Math.max(unlock.col * step + cell / 2, 56), Math.max(56, span - 56)),
+                top: unlock.row * step,
+              }}
+            >
+              <span
+                className={`g2048-unlock absolute left-0 top-0 whitespace-nowrap rounded-full border-2 border-garden-ink px-2.5 py-1 font-display text-base font-bold leading-none shadow-garden-button ${reduced ? '' : 'g2048-unlock-rise'}`}
+              >
+                {STAGE_NAMES[gardenStage(unlock.value)]} {unlock.value}!
+              </span>
+            </div>
+          )}
         </div>
 
-        {friend && theme.names && <FriendBanner key={friend.seq} theme={theme} meet={friend} reduced={reduced} />}
+        {friend && theme.names && !stuck && <FriendBanner key={friend.seq} theme={theme} meet={friend} reduced={reduced} />}
+        {/* 카드 778 D1: 막힌 판 윗변의 이름표 — 결과 창이 뜨면 접는다. 입력을 막지 않는다 */}
+        {stuck && !resultShown && (
+          <div
+            data-testid="no-moves"
+            role="status"
+            className="pointer-events-none absolute inset-x-0 -top-[3px] z-10 flex -translate-y-1/2 justify-center px-3"
+          >
+            <span
+              className={`g2048-no-moves flex h-8 items-center whitespace-nowrap rounded-full border-2 border-garden-ink px-3.5 font-display text-base font-bold leading-none shadow-garden-button ${reduced ? '' : 'g2048-no-moves-in'}`}
+            >
+              No moves left
+            </span>
+          </div>
+        )}
         {chainInBoard && chainChip && (
           <div className="pointer-events-none absolute inset-x-0 -bottom-[3px] z-10 flex translate-y-1/2 justify-center">{chainChip}</div>
         )}
 
-        <GameOverlay
-          show={state.over}
-          variant={newBest ? 'win' : 'lose'}
-          title={newBest ? 'New best!' : 'Game over'}
-          testId="game-over"
-          tone="cozy"
-          compact={theme.ladder === true || garden}
-        >
-          {garden && <GrowthLadder max={maxTile} />}
-          {reachedLine ? (
-            <div className="flex flex-col items-center gap-0.5">
-              {reachedLine}
-              <p className="text-sm font-semibold tabular-nums text-garden-ink-soft">
-                Score: {state.score} · Best: {best}
-              </p>
-            </div>
-          ) : (
-            <p className="font-semibold tabular-nums text-garden-ink-soft">
-              Score: {state.score} · Best: {best}
-            </p>
-          )}
-          <GameButton onClick={restart} className={garden ? 'w-full max-w-56 px-6 py-2.5 text-base' : 'px-4 py-2'}>
-            Try again
-          </GameButton>
-        </GameOverlay>
-
-        <GameOverlay show={winOverlayVisible} variant="win" title="You win!" testId="you-win" tone="cozy" compact={theme.ladder === true}>
-          {reachedLine}
-          <div className="flex gap-2">
-            <GameButton variant="ghost" onClick={keepGoing} className="px-4 py-2">
-              Keep going
-            </GameButton>
-            <GameButton onClick={restart} className="px-4 py-2">
-              New Game
-            </GameButton>
+        {/* 카드 778: 결과 창은 판 위 장면 뒤에만 뜨고(resultShown), 뜬 뒤 RESULT_ARM_MS까지는 상자에 닿은 입력을 삼킨다.
+            keepSeat — 상자가 판보다 커도 판을 늘리지 않는다(390에서 358→413, 상자는 판 아래로 넘친다) */}
+        {state.over && resultShown && (
+          <div data-g2048-result="" onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
+            <GameOverlay
+              show
+              variant={newBest ? 'win' : 'lose'}
+              title={newBest ? 'New best!' : 'Game over'}
+              testId="game-over"
+              tone="cozy"
+              compact={theme.ladder === true || garden}
+              keepSeat
+            >
+              {garden && <GrowthLadder max={maxTile} />}
+              {reachedLine ? (
+                <div className="flex flex-col items-center gap-0.5">
+                  {reachedLine}
+                  <p className="text-sm font-semibold tabular-nums text-garden-ink-soft">
+                    Score: {state.score} · Best: {best}
+                  </p>
+                </div>
+              ) : (
+                <p className="font-semibold tabular-nums text-garden-ink-soft">
+                  Score: {state.score} · Best: {best}
+                </p>
+              )}
+              <GameButton onClick={restart} className={garden ? 'w-full max-w-56 px-6 py-2.5 text-base' : 'px-4 py-2'}>
+                Try again
+              </GameButton>
+            </GameOverlay>
           </div>
-        </GameOverlay>
+        )}
+
+        {winOverlayVisible && (
+          <div data-g2048-result="" onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
+            <GameOverlay show variant="win" title="You win!" testId="you-win" tone="cozy" compact={theme.ladder === true} keepSeat>
+              {reachedLine}
+              <div className="flex gap-2">
+                <GameButton variant="ghost" onClick={keepGoing} className="px-4 py-2">
+                  Keep going
+                </GameButton>
+                <GameButton onClick={restart} className="px-4 py-2">
+                  New Game
+                </GameButton>
+              </div>
+            </GameOverlay>
+          </div>
+        )}
       </div>
       {theme.ladder && theme.names && <EvolutionLadder theme={theme} max={maxTile} />}
       {theme.ladder && theme.names && (

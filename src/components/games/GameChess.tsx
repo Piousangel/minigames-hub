@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   applyMove,
   bestMove,
@@ -18,11 +18,27 @@ import {
   type State,
   KING,
 } from '@/lib/games/chess/engine'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { BOARD_COLORS, boardFitVar, moveFx, resultDelayMs, scheduleResult, slideOffset, type Slide } from './chessFeel'
+import {
+  CHESS_FX_CSS,
+  ChessPiece,
+  CheckMark,
+  FALL_STYLE,
+  LastMoveFill,
+  MateGlow,
+  MoveHint,
+  POP_STYLE,
+  PIECE_NAME,
+  SelectCorners,
+  TAKEN_STYLE,
+  slideStyle,
+} from './ChessFx'
 
 type Mode = 'cpu' | 'two'
 
@@ -31,59 +47,10 @@ interface Stack {
   moves: Move[]
 }
 
-// Filled chess glyphs for BOTH colours (crisp, unmistakable shapes); colour +
-// outline distinguish white from black on the neon board. Each glyph carries U+FE0E
-// (text presentation) and a symbol-font stack so it never falls back to a colour emoji.
-// The pawn is the exception: U+265F is an Emoji codepoint, and colour-emoji fonts paint it
-// black whatever the CSS colour (White's pawns looked like Black's), so it is drawn as SVG.
-const TEXT_VS = '\uFE0E'
-const GLYPH: Record<number, string> = { 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6: '♚' }
-const SYMBOL_FONT = '"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", "Arial Unicode MS", serif'
+// Pieces are one SVG set (ChessFx) for both colours — the same shapes on every device font (card 777 replaced the
+// mixed system-font glyphs + SVG pawn). Cream body + ink outline for White, ink body + cream outline for Black.
 const PROMO_ORDER = [5, 4, 3, 2] as const // Q R B N
 const PROMO_NAME: Record<number, string> = { 5: 'Queen', 4: 'Rook', 3: 'Bishop', 2: 'Knight' }
-
-const WHITE_PIECE: React.CSSProperties = {
-  color: '#f1f5f9',
-  WebkitTextStroke: '0.6px rgba(0,0,0,0.7)',
-  textShadow: '0 1px 2px rgba(0,0,0,0.85)',
-}
-const BLACK_PIECE: React.CSSProperties = {
-  color: '#0b1120',
-  WebkitTextStroke: '0.7px rgba(255,255,255,0.7)',
-  textShadow: '0 0 2px rgba(255,255,255,0.55)',
-}
-
-const PAWN_FILL = { w: '#f1f5f9', b: '#0b1120' } as const
-const PAWN_STROKE = { w: 'rgba(0,0,0,0.7)', b: 'rgba(255,255,255,0.7)' } as const
-
-/** One chess piece (type 1..6) for the board, captured bars and promotion picker. */
-function Piece({ type, white }: { type: number; white: boolean }) {
-  if (type === 1) {
-    const c = white ? 'w' : 'b'
-    return (
-      <svg
-        data-piece="pawn"
-        viewBox="0 0 45 45"
-        width="1em"
-        height="1em"
-        aria-hidden="true"
-        fill={PAWN_FILL[c]}
-        stroke={PAWN_STROKE[c]}
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        style={{
-          filter: white ? 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.85))' : 'drop-shadow(0 0 1.5px rgba(255,255,255,0.55))',
-        }}
-      >
-        <path d="M15 37.5C15 31 18.6 27 20 22.5h5c1.4 4.5 5 8.5 5 15z" />
-        <rect x="17.5" y="19" width="10" height="3.5" rx="1.75" />
-        <circle cx="22.5" cy="13.5" r="5" />
-        <rect x="11.5" y="36" width="22" height="4" rx="1.5" />
-      </svg>
-    )
-  }
-  return <span style={{ ...(white ? WHITE_PIECE : BLACK_PIECE), fontFamily: SYMBOL_FONT }}>{GLYPH[type] + TEXT_VS}</span>
-}
 
 const CPU_DELAY = 380
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w')
@@ -103,9 +70,17 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   const [flipped, setFlipped] = useState(false)
   const [thinking, setThinking] = useState(false)
   const [wins, setWins] = useState(0)
+  // 연출(카드 777): 지금 미끄러지는 수(엔진이 돌려준 Move 그대로 — 판 위 마지막 수와 같은 객체일 때만 그린다).
+  // 되돌리기·새 게임·판 뒤집기면 비운다. 움직임 줄이기면 처음부터 넣지 않는다.
+  const [fx, setFx] = useState<Move | null>(null)
+  // 결과 창을 연 판(State). 판이 끝난 뒤 resultDelayMs 지나야 이 판으로 바뀐다 — 그 사이 판이 바뀌면 예약을 버린다.
+  const [resultFor, setResultFor] = useState<State | null>(null)
+  // md 이상: 판 윗변(문서 좌표). 판 아래끝이 첫 화면 안에 들도록 판 폭을 정한다(ChessFx .chess-board-col).
+  const [boardTop, setBoardTop] = useState<number | null>(null)
+  const boardColRef = useRef<HTMLDivElement>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
 
   const stackRef = useRef<Stack | null>(null)
   const modeRef = useRef<Mode>('cpu')
@@ -183,6 +158,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
       else play('move')
       const nextStack: Stack = { states: [...s.states, next], moves: [...s.moves, move] }
       commit(nextStack)
+      setFx(reducedRef.current ? null : move)
       setSelected(null)
       setPending(null)
       const oc = outcome(next)
@@ -192,7 +168,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         play('flag')
       }
     },
-    [commit, play, resolve],
+    [commit, play, reducedRef, resolve],
   )
 
   const startCpuTurn = useCallback(() => {
@@ -219,6 +195,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     setThinking(false)
     setSelected(null)
     setPending(null)
+    setFx(null)
     setFlipped(modeRef.current === 'cpu' && playerColorRef.current === 'b')
     commit({ states: [createGame()], moves: [] })
   }, [clearTimer, commit])
@@ -282,6 +259,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     (square: number) => {
       const s = stackRef.current
       if (!s || pending) return
+      warm() // 사용자 입력 안에서 오디오 resume(만들기는 쉬는 틈에 미리 해 둠 — 첫 수 프레임 멈춤 방지, 카드 777)
       const cur = s.states[s.states.length - 1]
       if (outcome(cur)) return
       const controllable = modeRef.current === 'two' || (cur.turn === playerColorRef.current && !thinkingRef.current)
@@ -308,7 +286,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         setSelected(null)
       }
     },
-    [doMove, pending, selected],
+    [doMove, pending, selected, warm],
   )
 
   const undo = useCallback(() => {
@@ -320,6 +298,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     setThinking(false)
     setSelected(null)
     setPending(null)
+    setFx(null)
     const states = [...s.states]
     const moves = [...s.moves]
     const pop = () => {
@@ -333,6 +312,38 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     }
     commit({ states, moves })
   }, [clearTimer, commit])
+
+  // 첫 효과음이 AudioContext를 만들며 첫 수 프레임을 멈췄다(CPU 4배에서 73~100ms, 카드 777 진단). 판을 여는 동안 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
+
+  // 결과 창은 메이트·비김 장면(쓰러지는 왕·마지막 수)을 보여 준 뒤 연다(움직임 줄이기면 바로). 승수 기록·소리는 resolve가 이미 했다.
+  // 지연 중 새 게임·되돌리기·모드/색 바꾸기로 판(current)이 바뀌면 정리가 예약을 버리고, resultFor가 지금 판이 아니므로 창도 없다.
+  useEffect(() => {
+    if (!current || !over) return
+    return scheduleResult(() => setResultFor(current), resultDelayMs(reducedRef.current))
+  }, [current, over, reducedRef])
+
+  // md 이상 판 폭: 판 윗변 아래 남은 세로 공간에 맞춘다(1366×768에서 판 아래끝이 첫 화면 안). 폰은 예전처럼 가로 100%.
+  const hasBoard = stack !== null
+  useLayoutEffect(() => {
+    const el = boardColRef.current
+    if (!hasBoard || !el) return
+    const measure = () => {
+      // offsetTop 사슬 = 레이아웃 자리(판 등장 애니메이션 anim-board-in의 transform에 흔들리지 않는다)
+      let top = 0
+      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop
+      setBoardTop((p) => (p !== null && Math.abs(p - top) < 1 ? p : top))
+    }
+    measure()
+    // 판 위 글자·묶음이 늦게 자리를 잡으면(웹 글꼴·하이드레이션) 윗변이 옮겨진다 — 문서 크기가 바뀔 때 다시 잰다
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(document.body)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [hasBoard])
 
   // Keyboard: N new, U undo, Esc deselect.
   useEffect(() => {
@@ -379,22 +390,33 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   // The move that produced the position on screen (human or CPU) — highlighted so a CPU reply
   // landing after its delay is visible. Undo pops it with the stack.
   const lastMove = stack && stack.moves.length > 0 ? stack.moves[stack.moves.length - 1] : null
+  const resultShown = over && resultFor === current
 
   const captured = current ? capturedPieces(current.board) : { white: [], black: [] }
   const balance = current ? materialBalance(current.board) : 0
 
+  // 연출(카드 777): 판 위 마지막 수가 방금 둔 그 수일 때만 미끄러짐·잡기·체크 맥박·메이트 그림을 건다(되돌리기·뒤집기 뒤엔 없음).
+  const animMove = !reduced && fx !== null && fx === lastMove ? fx : null
+  const fxKey = stack ? stack.moves.length : 0
+  const anim = useMemo(() => (animMove ? moveFx(animMove) : null), [animMove])
+  const slideTo = useMemo(() => {
+    const m = new Map<number, Slide>()
+    for (const sl of anim?.slides ?? []) m.set(sl.to, sl)
+    return m
+  }, [anim])
+  const mated = result === 'checkmate'
+
+  // 조작: 폰은 판 위 두 줄(버튼 높이 40px), md 이상은 판 오른쪽 칸에 세로로.
+  const seg = (on: boolean) =>
+    `btn-press min-h-10 rounded-md px-3 font-semibold md:flex-1 ${on ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'}`
   const controls = (
-    <div className="flex flex-wrap items-center gap-1.5 text-sm">
+    <div
+      data-testid="chess-controls"
+      className="mb-2 flex flex-wrap items-center gap-1.5 text-sm md:col-start-2 md:row-start-1 md:mb-0 md:flex-col md:items-stretch md:gap-2"
+    >
       <div className="flex rounded-lg bg-surface p-0.5" role="group" aria-label="Mode">
         {(['cpu', 'two'] as const).map((m) => (
-          <button
-            key={m}
-            onClick={() => changeMode(m)}
-            aria-pressed={mode === m}
-            className={`btn-press rounded-md px-2 py-1 font-semibold ${
-              mode === m ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'
-            }`}
-          >
+          <button key={m} onClick={() => changeMode(m)} aria-pressed={mode === m} className={seg(mode === m)}>
             {m === 'cpu' ? 'vs CPU' : '2 Player'}
           </button>
         ))}
@@ -403,34 +425,32 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         <>
           <div className="flex rounded-lg bg-surface p-0.5" role="group" aria-label="Your colour">
             {(['w', 'b'] as const).map((c) => (
-              <button
-                key={c}
-                onClick={() => changeColor(c)}
-                aria-pressed={playerColor === c}
-                className={`btn-press rounded-md px-2 py-1 font-semibold ${
-                  playerColor === c ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'
-                }`}
-              >
+              <button key={c} onClick={() => changeColor(c)} aria-pressed={playerColor === c} className={seg(playerColor === c)}>
                 {c === 'w' ? 'White' : 'Black'}
               </button>
             ))}
           </div>
           <div className="flex rounded-lg bg-surface p-0.5" role="group" aria-label="Difficulty">
             {(['easy', 'medium', 'hard'] as const).map((d) => (
-              <button
-                key={d}
-                onClick={() => setDifficulty(d)}
-                aria-pressed={difficulty === d}
-                className={`btn-press rounded-md px-2 py-1 font-semibold capitalize ${
-                  difficulty === d ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'
-                }`}
-              >
+              <button key={d} onClick={() => setDifficulty(d)} aria-pressed={difficulty === d} className={`${seg(difficulty === d)} capitalize`}>
                 {d}
               </button>
             ))}
           </div>
         </>
       )}
+      <div className="ml-auto flex gap-1.5 md:ml-0">
+        <GameButton onClick={() => { setFlipped((f) => !f); setFx(null) }} className="min-h-10 px-3 text-sm md:flex-1">
+          Flip
+        </GameButton>
+        <GameButton
+          onClick={undo}
+          disabled={!stack || stack.states.length <= 1 || thinking}
+          className="min-h-10 px-3 text-sm md:flex-1"
+        >
+          Undo
+        </GameButton>
+      </div>
     </div>
   )
 
@@ -445,9 +465,9 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         muted={muted}
         onToggleMute={toggleMuted}
         hint="Tap a piece to begin."
-        maxWidthClassName="max-w-md"
+        maxWidthClassName="max-w-md md:max-w-[44rem]"
       >
-        <div className="aspect-square w-full rounded-xl bg-surface" data-testid="chess-loading" />
+        <div className="aspect-square w-full rounded-xl bg-surface md:mx-auto md:w-[30.25rem]" data-testid="chess-loading" />
       </GameShell>
     )
   }
@@ -471,11 +491,20 @@ export function GameChess({ storageKey }: { storageKey: string }) {
 
   const capBar = (side: 'white' | 'black') => {
     const glyphs = captured[side] // pieces of this colour that were captured
+    // 방금 잡힌 말은 이 줄에 작아졌다 커지며 들어온다(같은 종류 중 마지막 자리)
+    const taken = anim?.taken && (anim.taken.piece > 0) === (side === 'white') ? Math.abs(anim.taken.piece) : 0
+    const popAt = taken ? glyphs.lastIndexOf(taken) : -1
     return (
-      <div className="flex min-h-5 items-center gap-0.5 text-lg leading-none" aria-hidden="true">
-        {glyphs.map((t, i) => (
-          <Piece key={i} type={t} white={side === 'white'} />
-        ))}
+      <div className="flex min-h-5 flex-wrap items-center gap-0.5 text-lg leading-none" aria-hidden="true" data-captured={side}>
+        {glyphs.map((t, i) =>
+          i === popAt ? (
+            <span key={`pop${fxKey}`} className="cfx-pop" style={POP_STYLE}>
+              <ChessPiece type={t} white={side === 'white'} />
+            </span>
+          ) : (
+            <ChessPiece key={i} type={t} white={side === 'white'} />
+          ),
+        )}
       </div>
     )
   }
@@ -483,182 +512,209 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   const advantage =
     balance === 0 ? '' : balance > 0 ? `White +${(balance / 100).toFixed(1)}` : `Black +${(-balance / 100).toFixed(1)}`
 
+  const winner = other(current.turn) === 'w' ? 'White' : 'Black'
+
   return (
     <GameShell
       stats={stats}
-      headerExtra={controls}
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={hint}
-      maxWidthClassName="max-w-md"
+      maxWidthClassName="max-w-md md:max-w-[44rem]"
     >
-      <div className="anim-board-in relative select-none">
-        {/* captured black pieces (taken by White) + advantage */}
-        <div className="mb-1 flex items-center justify-between">
+      <style>{CHESS_FX_CSS}</style>
+      <div className="anim-board-in select-none md:grid md:grid-cols-[auto_12.5rem] md:grid-rows-[auto_auto_auto_1fr] md:justify-center md:gap-x-5">
+        {controls}
+
+        {/* md 이상: 잡은 말·우세는 판 오른쪽 칸에(판이 그만큼 위로 커진다). 폰은 판 위아래 줄(아래)이 같은 정보를 보인다. */}
+        <div aria-hidden="true" className="hidden md:col-start-2 md:row-start-2 md:mt-4 md:flex md:flex-col md:gap-1.5">
           {capBar('black')}
-          {advantage && <span className="text-xs font-semibold text-fg-muted">{advantage}</span>}
+          {capBar('white')}
+          {advantage && <span className="text-sm font-semibold text-fg-muted">{advantage}</span>}
         </div>
 
         <div
-          data-testid="chess-board"
-          role="grid"
-          aria-label="Chess board"
-          className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-xl border border-border bg-surface shadow-[inset_0_0_18px_rgba(0,0,0,0.5)]"
+          ref={boardColRef}
+          className="chess-board-col relative md:col-start-1 md:row-span-4 md:row-start-1"
+          style={boardTop === null ? undefined : ({ '--chess-fit': boardFitVar(boardTop) } as CSSProperties)}
         >
-          {rows8.map((r) =>
-            rows8.map((c) => {
-              const rank = whiteBottom ? 7 - r : r
-              const file = whiteBottom ? c : 7 - c
-              const square = sq(rank, file)
-              const light = (rank + file) % 2 === 1
-              const piece = current.board[square]
-              const isSel = selected === square
-              const isDest = destTargets.has(square)
-              const isCheck = square === checkedKingSq
-              const isPickable = movableFrom.has(square)
-              const lastRole = lastMove ? (square === lastMove.from ? 'from' : square === lastMove.to ? 'to' : null) : null
-
-              const squareBg = light
-                ? 'bg-neon-cyan/12'
-                : 'bg-bg/50'
-              const name = squareName(square)
-              const pieceName = piece
-                ? `${piece > 0 ? 'white' : 'black'} ${['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'][Math.abs(piece)]}`
-                : 'empty'
-              const label = `${name}, ${pieceName}${isDest ? ' — move here' : ''}`
-              const clickable = humanToMove && (isDest || isPickable)
-
-              return (
-                <button
-                  key={`${r}-${c}`}
-                  role="gridcell"
-                  aria-label={label}
-                  data-last-move={lastRole ?? undefined}
-                  disabled={!clickable && !isSel}
-                  onClick={() => onSquare(square)}
-                  className={`relative aspect-square w-full ${squareBg} transition-colors disabled:cursor-default ${
-                    clickable ? 'cursor-pointer hover:brightness-125' : ''
-                  } ${isCheck ? 'ring-2 ring-inset ring-red-500' : ''} focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-cyan`}
-                >
-                  {lastRole && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-yellow-300/30" />
-                  )}
-                  {isSel && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-neon-cyan/25 ring-2 ring-inset ring-neon-cyan" />
-                  )}
-                  {isDest && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                        piece ? 'h-[88%] w-[88%] ring-[3px] ring-neon-green/80' : 'h-1/3 w-1/3 bg-neon-green/80'
-                      }`}
-                    />
-                  )}
-                  {piece !== 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 flex items-center justify-center text-[min(9vw,2.3rem)] leading-none"
-                    >
-                      <Piece type={Math.abs(piece)} white={piece > 0} />
-                    </span>
-                  )}
-                  {/* file / rank coordinate hints on the edge squares */}
-                  {c === 0 && (
-                    <span className="pointer-events-none absolute left-0.5 top-0 text-[10px] font-bold text-fg">
-                      {rank + 1}
-                    </span>
-                  )}
-                  {r === 7 && (
-                    <span className="pointer-events-none absolute bottom-0 right-0.5 text-[10px] font-bold text-fg">
-                      {'abcdefgh'[file]}
-                    </span>
-                  )}
-                </button>
-              )
-            }),
-          )}
-        </div>
-
-        {/* captured white pieces (taken by Black) */}
-        <div className="mt-1 flex items-center justify-between">
-          {capBar('white')}
-          <div className="flex gap-1.5">
-            <GameButton onClick={() => setFlipped((f) => !f)} className="px-2.5 py-1 text-sm">
-              Flip
-            </GameButton>
-            <GameButton
-              onClick={undo}
-              disabled={!stack || stack.states.length <= 1 || thinking}
-              className="px-2.5 py-1 text-sm"
-            >
-              Undo
-            </GameButton>
+          {/* captured black pieces (taken by White) + advantage — 폰만 */}
+          <div className="mb-1 flex items-center justify-between md:hidden">
+            {capBar('black')}
+            {advantage && <span className="text-xs font-semibold text-fg-muted">{advantage}</span>}
           </div>
-        </div>
 
-        {/* Promotion picker */}
-        {pending && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-bg/80 backdrop-blur-sm" data-testid="chess-promotion">
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4">
-              <p className="text-sm font-semibold text-fg">Promote to</p>
-              <div className="flex gap-2">
-                {PROMO_ORDER.map((t) => {
-                  const mv = pending.moves.find((m) => m.promotion === t)
-                  if (!mv) return null
-                  return (
-                    <button
-                      key={t}
-                      onClick={() => doMove(mv)}
-                      aria-label={`Promote to ${PROMO_NAME[t]}`}
-                      className="btn-press flex h-12 w-12 items-center justify-center rounded-lg bg-bg text-3xl leading-none ring-1 ring-border hover:ring-neon-cyan"
-                    >
-                      <Piece type={t} white={current.turn === 'w'} />
-                    </button>
-                  )
-                })}
+          {/* isolate: 판 안 z-index(미끄러지는 말 30 등)를 판 안에 가둔다 — 결과 창·승격 고르기(판 밖 형제)가 늘 위에 온다 */}
+          <div
+            data-testid="chess-board"
+            role="grid"
+            aria-label="Chess board"
+            className="isolate grid aspect-square w-full grid-cols-8 overflow-hidden rounded-lg border border-border shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+          >
+            {rows8.map((r) =>
+              rows8.map((c) => {
+                const rank = whiteBottom ? 7 - r : r
+                const file = whiteBottom ? c : 7 - c
+                const square = sq(rank, file)
+                const light = (rank + file) % 2 === 1
+                const piece = current.board[square]
+                const isSel = selected === square
+                const isDest = destTargets.has(square)
+                const isCheck = square === checkedKingSq
+                const isPickable = movableFrom.has(square)
+                const lastRole = lastMove ? (square === lastMove.from ? 'from' : square === lastMove.to ? 'to' : null) : null
+                const slide = slideTo.get(square)
+                const taken = anim?.taken && anim.taken.square === square ? anim.taken.piece : 0
+                const falling = mated && isCheck && animMove !== null
+
+                const name = squareName(square)
+                const pieceName = piece
+                  ? `${piece > 0 ? 'white' : 'black'} ${['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'][Math.abs(piece)]}`
+                  : 'empty'
+                const label = `${name}, ${pieceName}${isDest ? ' — move here' : ''}`
+                const clickable = humanToMove && (isDest || isPickable)
+
+                let pieceClass = 'cfx-piece pointer-events-none absolute inset-0 z-10 flex items-center justify-center'
+                let pieceStyle: CSSProperties | undefined
+                if (slide) {
+                  const o = slideOffset(slide, whiteBottom)
+                  pieceClass += ' cfx-slide'
+                  pieceStyle = slideStyle(o.dx, o.dy)
+                } else if (falling) {
+                  pieceClass += ' cfx-fall'
+                  pieceStyle = FALL_STYLE
+                } else if (isSel && !reduced) {
+                  pieceClass += ' cfx-lift'
+                }
+
+                return (
+                  <button
+                    key={`${r}-${c}`}
+                    role="gridcell"
+                    aria-label={label}
+                    data-last-move={lastRole ?? undefined}
+                    data-square={name}
+                    disabled={!clickable && !isSel}
+                    onClick={() => onSquare(square)}
+                    style={{ background: light ? BOARD_COLORS.light : BOARD_COLORS.dark }}
+                    className={`relative aspect-square w-full disabled:cursor-default ${
+                      clickable ? 'cursor-pointer hover:brightness-110' : ''
+                    } focus-visible:z-20 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-sky-900`}
+                  >
+                    {lastRole && <LastMoveFill />}
+                    {isCheck && <CheckMark key={animMove ? `c${fxKey}` : 'c'} pulse={animMove !== null} mate={mated} />}
+                    {mated && animMove && lastRole === 'to' && <MateGlow />}
+                    {isSel && <SelectCorners />}
+                    {taken !== 0 && (
+                      <span
+                        key={`t${fxKey}`}
+                        aria-hidden="true"
+                        className="cfx-taken pointer-events-none absolute inset-0 z-[8] flex items-center justify-center"
+                        style={TAKEN_STYLE}
+                      >
+                        <ChessPiece type={Math.abs(taken)} white={taken > 0} size="86%" />
+                      </span>
+                    )}
+                    {piece !== 0 && (
+                      <span key={slide ? `s${fxKey}` : 'p'} aria-hidden="true" className={pieceClass} style={pieceStyle}>
+                        <ChessPiece type={Math.abs(piece)} white={piece > 0} size="86%" />
+                      </span>
+                    )}
+                    {isDest && <MoveHint capture={piece !== 0} />}
+                    {/* file / rank coordinate hints on the edge squares */}
+                    {c === 0 && (
+                      <span
+                        className="pointer-events-none absolute left-[3px] top-[1px] z-[9] text-[11px] font-bold leading-tight md:text-xs"
+                        style={{ color: light ? BOARD_COLORS.coordOnLight : BOARD_COLORS.coordOnDark }}
+                      >
+                        {rank + 1}
+                      </span>
+                    )}
+                    {r === 7 && (
+                      <span
+                        className="pointer-events-none absolute bottom-0 right-[3px] z-[9] text-[11px] font-bold leading-tight md:text-xs"
+                        style={{ color: light ? BOARD_COLORS.coordOnLight : BOARD_COLORS.coordOnDark }}
+                      >
+                        {'abcdefgh'[file]}
+                      </span>
+                    )}
+                  </button>
+                )
+              }),
+            )}
+          </div>
+
+          {/* captured white pieces (taken by Black) — 폰만 */}
+          <div className="mt-1 md:hidden">{capBar('white')}</div>
+
+          {/* Promotion picker */}
+          {pending && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-bg/80 backdrop-blur-sm" data-testid="chess-promotion">
+              <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4">
+                <p className="text-sm font-semibold text-fg">Promote to</p>
+                <div className="flex gap-2">
+                  {PROMO_ORDER.map((t) => {
+                    const mv = pending.moves.find((m) => m.promotion === t)
+                    if (!mv) return null
+                    return (
+                      <button
+                        key={t}
+                        onClick={() => doMove(mv)}
+                        aria-label={`Promote to ${PROMO_NAME[t]}`}
+                        data-promo={PIECE_NAME[t]}
+                        className="btn-press flex h-12 w-12 items-center justify-center rounded-lg text-3xl leading-none ring-1 ring-border hover:ring-neon-cyan"
+                        style={{ background: BOARD_COLORS.light }}
+                      >
+                        <ChessPiece type={t} white={current.turn === 'w'} />
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <GameOverlay
-          show={over && result === 'checkmate' && (mode === 'two' || other(current.turn) === playerColor)}
-          variant="win"
-          title="Checkmate!"
-          testId="chess-result-win"
-        >
-          <p className="mb-3 text-sm text-fg-muted">
-            {other(current.turn) === 'w' ? 'White' : 'Black'} wins.
-          </p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay
+            show={resultShown && result === 'checkmate' && (mode === 'two' || other(current.turn) === playerColor)}
+            variant="win"
+            title="Checkmate!"
+            testId="chess-result-win"
+          >
+            <p className="mb-3 text-sm text-fg-muted">{mode === 'cpu' ? 'You win.' : `${winner} wins.`}</p>
+            <GameButton onClick={restart} className="px-4 py-2">
+              New Game
+            </GameButton>
+          </GameOverlay>
 
-        <GameOverlay
-          show={over && result === 'checkmate' && mode === 'cpu' && other(current.turn) !== playerColor}
-          variant="lose"
-          title="Checkmate"
-          testId="chess-result-lose"
-        >
-          <p className="mb-3 text-sm text-fg-muted">The computer wins.</p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay
+            show={resultShown && result === 'checkmate' && mode === 'cpu' && other(current.turn) !== playerColor}
+            variant="lose"
+            title="Checkmate"
+            testId="chess-result-lose"
+          >
+            <p className="mb-3 text-sm text-fg-muted">The computer wins.</p>
+            <GameButton onClick={restart} className="px-4 py-2">
+              Try again
+            </GameButton>
+          </GameOverlay>
 
-        <GameOverlay
-          show={over && result !== 'checkmate'}
-          variant="lose"
-          title={result === 'stalemate' ? 'Stalemate' : 'Draw'}
-          testId="chess-result-draw"
-        >
-          <p className="mb-3 text-sm text-fg-muted">The game is a draw.</p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
+          <GameOverlay
+            show={resultShown && result !== 'checkmate'}
+            variant="draw"
+            title={result === 'stalemate' ? 'Stalemate' : 'Draw'}
+            testId="chess-result-draw"
+          >
+            <p className="mb-3 text-sm text-fg-muted">The game is a draw.</p>
+            <GameButton onClick={restart} className="px-4 py-2">
+              New Game
+            </GameButton>
+          </GameOverlay>
+        </div>
+
+        {/* 상태 줄: 폰은 판 아래, md 이상은 오른쪽 칸(판 옆이라 첫 화면 안) */}
+        <p data-testid="chess-status" className="mt-3 text-center text-sm text-fg-muted md:col-start-2 md:row-start-3 md:mt-4 md:text-left">
+          {hint}
+        </p>
       </div>
     </GameShell>
   )

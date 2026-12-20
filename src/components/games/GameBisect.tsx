@@ -23,6 +23,9 @@ import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 const TICKS_PER_SECOND = 60
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND
 const MAX_DT_SEC = 0.05 // clamp huge dt spikes (tab-away, devtools pause)
+// How long a start/end flash stays on screen. With motion it is the bs-flash animation (cleared on
+// animationend); with reduced motion there is no animation, so a timer clears it after the same time.
+const FLASH_MS = 450
 
 const SOUND: Record<BisectEvent, SoundName | null> = {
   none: null,
@@ -72,8 +75,10 @@ function saveBest(storageKey: string, score: number): void {
   }
 }
 
-function formatErrorMs(error: number | null): string {
-  if (error === null) return 'Timed out'
+// A miss with no error is one of two things: a tap before the start flash (false start — tapTick is
+// set) or no tap at all (timeout — tapTick stays null). Card 748: both used to read 'Timed out'.
+function formatErrorMs(error: number | null, tapped: boolean): string {
+  if (error === null) return tapped ? 'False start' : 'Timed out'
   const ms = Math.round(error * MS_PER_TICK)
   if (ms === 0) return '±0ms'
   return ms > 0 ? `+${ms}ms` : `${ms}ms`
@@ -206,6 +211,14 @@ export function GameBisect({ storageKey }: { storageKey: string }) {
     }
   }, [applyNext, restart, startLoop])
 
+  // Reduced motion: the flash is shown without an animation, so animationend never fires and the start
+  // disc used to stay for the whole live phase (card 748). Clear it after the same time the animation takes.
+  useEffect(() => {
+    if (!flash || !reduced) return
+    const id = window.setTimeout(() => setFlash((f) => (f?.seq === flash.seq ? null : f)), FLASH_MS)
+    return () => window.clearTimeout(id)
+  }, [flash, reduced])
+
   // Init (client only, SSR-safe).
   useEffect(() => {
     const stored = loadBest(storageKey)
@@ -309,7 +322,7 @@ export function GameBisect({ storageKey }: { storageKey: string }) {
                 {GRADE_LABEL[state.lastGrade]}
               </p>
               <p className="text-sm text-fg-muted" data-testid="bisect-error">
-                {formatErrorMs(state.lastError)}
+                {formatErrorMs(state.lastError, state.tapTick !== null)}
               </p>
             </div>
           )}
@@ -329,14 +342,14 @@ export function GameBisect({ storageKey }: { storageKey: string }) {
                   } 0%, transparent 70%)`,
                   ...(reduced
                     ? { opacity: 0.9 }
-                    : { animation: 'bs-flash .45s ease-out both' }),
+                    : { animation: `bs-flash ${FLASH_MS}ms ease-out both` }),
                 }}
               />
             </span>
           )}
         </div>
 
-        <GameOverlay show={phase === 'over'} variant={newBestRef.current ? 'win' : 'lose'} title={newBestRef.current ? 'New best!' : "Time's up"} testId="game-over">
+        <GameOverlay show={phase === 'over'} variant={newBestRef.current ? 'win' : 'lose'} title={newBestRef.current ? 'New best!' : 'Out of lives'} testId="game-over">
           <div className="flex flex-col items-center gap-1 text-sm">
             <p>
               Score <span className="font-bold text-accent">{state.score}</span>

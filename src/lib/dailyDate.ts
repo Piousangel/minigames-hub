@@ -27,3 +27,13 @@ export function todayLocal(): string {
   return `${d.getFullYear()}-${m}-${day}`
 }
 
+/**
+ * 다음 현지 자정(todayLocal이 바뀌는 순간)까지 남은 ms. 시간대는 실행 환경의 것, 시각은 주입받는다(순수).
+ * 달력으로 다음 날 0시를 만들어 빼므로 서머타임이 바뀌는 날(23·25시간)도 맞다.
+ * 카드 821: 말랑 쪽 DailyDock 'Next daily'가 UTC 자정이 아니라 말랑이 실제로 바뀌는 시각을 센다.
+ */
+export function msUntilNextLocalDay(nowMs: number): number {
+  const d = new Date(nowMs)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - nowMs
+}
+

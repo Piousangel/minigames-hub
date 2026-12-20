@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { GamePageLayout } from '@/components/GamePageLayout'
+import { GameErrorBoundary } from '@/components/GameErrorBoundary'
+import { GameLoadingBox } from '@/components/GameLoadingBox'
+import { loadingBoxVars } from '@/lib/games/loadingBox'
 import { GameRenderer } from '@/components/GameRenderer'
+import { PlopPoster } from '@/components/games/PlopPoster'
 import { gamePages } from '@/lib/games/registry'
 import { siteConfig } from '@/lib/siteConfig'
 
@@ -85,7 +89,11 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
       <GamePageLayout page={page}>
-        <GameRenderer page={page} />
+        {/* 경계는 게임 칸만(#731) — 게임 예외·지운 청크에도 제목·About·FAQ는 경계 밖이라 남는다 */}
+        <GameErrorBoundary slug={page.slug} box={loadingBoxVars(page.slug)}>
+          {/* 로딩 자리는 서버 HTML부터 그 게임 판 칸 높이(카드 807), 뿅 착지는 첫 판 그림(카드 759) — 둘 다 이 페이지에만 실린다 */}
+          <GameRenderer page={page} poster={page.game === 'plop-landing' ? <PlopPoster /> : <GameLoadingBox slug={page.slug} />} />
+        </GameErrorBoundary>
       </GamePageLayout>
     </>
   )

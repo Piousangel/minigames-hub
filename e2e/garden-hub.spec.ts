@@ -203,3 +203,78 @@ test('garden-hub /daily: 카운트다운 밤 정원 판이 하이드레이션 �
   )
   expect(cls).toBeLessThanOrEqual(0.02)
 })
+
+// 카드 593: /daily 첫 칸 = 새 오리지널 데일리(꽃담, dailySince 12-16 + 21일 = 01-06까지). 정적 HTML은 빌드 시각, 마운트 뒤 클라이언트 시계로 다시 고른다.
+for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1440', width: 1440, height: 900 }]) {
+  test(`garden-hub /daily ${vp.name}: 기간 안(12-20)이면 첫 칸이 꽃담 ?ref=daily-hub(그 링크 하나만), 가로 넘침 0 · 01-07이면 고정이 풀린다`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height })
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+    const grid = page.getByRole('region', { name: 'Daily games' })
+    const first = grid.locator('li').first().locator('a').first()
+
+    await page.clock.setFixedTime(new Date('2026-12-20T03:00:00Z'))
+    await page.goto('/daily')
+    await expect(first).toHaveAttribute('href', '/fence-garden?ref=daily-hub&daily=1')
+    await expect(first.locator('h3')).toHaveText('Fence Garden')
+    await expect(page.locator('main a[href*="ref=daily-hub"]')).toHaveCount(1)
+    // 카드 819: ?daily=1을 읽는 4개(꽃담·Snake·Falling Blocks·Unblock)에만 daily=1 — 처음 온 사람도 오늘 판으로 연다
+    for (const h of ['/snake?daily=1', '/tetris?daily=1', '/unblock?daily=1']) await expect(grid.locator(`a[href="${h}"]`)).toHaveCount(1)
+    await expect(grid.locator('a[href*="daily=1"]')).toHaveCount(4)
+    const n = await grid.locator('li').count()
+    expect(n).toBeGreaterThan(10)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    // 첫 칸 카드는 다른 카드와 같은 크기(자리만 바뀐다)
+    const [a, b] = await Promise.all([grid.locator('li').nth(0).boundingBox(), grid.locator('li').nth(1).boundingBox()])
+    expect(Math.abs(a!.width - b!.width)).toBeLessThanOrEqual(1)
+
+    await page.clock.setFixedTime(new Date('2027-01-07T00:00:00Z'))
+    await page.goto('/daily')
+    await expect(page.locator('main a[href*="ref=daily-hub"]')).toHaveCount(0)
+    await expect(first).not.toHaveAttribute('href', /fence-garden/)
+    await expect(grid.locator('li')).toHaveCount(n)
+  })
+}
+
+// 카드 823: 헤더 pill(Today 1/3) → /daily 첫 화면 안에 오늘 남은 정원 판 링크. 판정은 pill과 같은 훅, 정적 HTML은 first 모양.
+// 정원 3칸 줄의 자리는 기록을 읽기 전(JS 끈 정적 HTML)과 읽은 뒤가 같다 — 마운트 뒤 같은 크기 칸에서 글자만 바뀐다(CLS 0).
+for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '1366', width: 1366, height: 768 }]) {
+  test(`garden-hub /daily ${vp.name}: 헤더 pill(Today 1/3)을 누르면 첫 화면 안에 남은 정원 판 2개 링크 · 정적 HTML과 줄 자리 같음(카드 823)`, async ({ page, browser, baseURL }) => {
+    const viewport = { width: vp.width, height: vp.height }
+    const off = await browser.newContext({ javaScriptEnabled: false, viewport, baseURL })
+    const p0 = await off.newPage()
+    await p0.goto('/daily')
+    await expect(p0.getByTestId('daily-today')).toHaveAttribute('data-state', 'first')
+    const staticBox = await p0.getByTestId('daily-today').locator('ul').boundingBox()
+    await off.close()
+
+    await page.setViewportSize(viewport)
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+    // 도토리 오늘(UTC) 완료 기록 하나 — 12-18 라이브 실측(.work/hub-retention-1218/data/daily-positions.json)과 같은 상태
+    await page.addInitScript(() => {
+      const day = new Date().toISOString().slice(0, 10)
+      localStorage.setItem(`garden:done:${day}:acorn-hop`, JSON.stringify({ slug: 'acorn-hop', day, primary: { label: 'points', value: 5 }, streak: 1, bloomed: true }))
+    })
+    await page.goto('/')
+    const pill = page.getByTestId('today-pill')
+    await expect(pill).toHaveText('Today 1/3')
+    await pill.click()
+    await page.waitForURL(/\/daily$/)
+
+    const row = page.getByTestId('daily-today')
+    await expect(row).toHaveAttribute('data-state', 'in-progress')
+    await expect(page.getByTestId('daily-today-summary')).toHaveText('Today 1/3 · 2 left today')
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(page.getByTestId('daily-today-acorn-hop')).toHaveAttribute('data-state', 'bloomed')
+    for (const slug of ['slime-slide', 'plop-landing']) {
+      const a = page.getByTestId(`daily-today-${slug}`)
+      await expect(a).toHaveAttribute('data-state', 'unplayed')
+      await expect(a).toHaveAttribute('href', `/${slug}?ref=daily-today`)
+      await expect(a).toBeInViewport({ ratio: 1 })
+    }
+    const liveBox = await row.locator('ul').boundingBox()
+    expect(liveBox).toEqual(staticBox)
+
+    await page.getByTestId('daily-today-slime-slide').click()
+    await page.waitForURL(/\/slime-slide\?ref=daily-today$/)
+  })
+}

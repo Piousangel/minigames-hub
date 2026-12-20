@@ -9,8 +9,9 @@
  *   - 일수: 조회 기간(기본 7). 예: node scripts/analytics.mjs 30
  *
  * mg_events 스키마(우리 worker writeDataPoint 기준):
- *   index1=slug, blob1=event(view|pageview|dwell|win|lose|finish|challenge-*), blob2=country, blob3=referrer, blob4=vid,
- *   blob5=유입 태그(?ref=, 예: share — 2026-10 추가, 이전 행은 ''), double1=dwell(초)
+ *   index1=slug, blob1=event(view|pageview|dwell|win|lose|finish|challenge-*|game_error …), blob2=country, blob3=referrer, blob4=vid,
+ *   blob5=event별 꼬리표 — view·pageview: 유입 태그(?ref=, 예: share — 2026-10 추가, 이전 행은 '') · game_error: 오류 종류
+ *   (ChunkLoadError·TypeError 등, #731). 유입 태그로 읽을 때는 blob1 IN ('pageview','view')로 거른다. double1=dwell(초)
  */
 
 const ACCOUNT = process.env.CF_ACCOUNT_ID || 'f9ca01fb346f810310bfb49234926972'

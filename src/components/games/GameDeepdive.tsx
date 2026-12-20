@@ -346,7 +346,7 @@ export function GameDeepdive({ storageKey }: { storageKey: string }) {
       stats={[
         { label: 'Air', value: state.air },
         { label: 'Haul', value: state.haul, float: true },
-        { label: 'Depth', value: state.deepest },
+        { label: 'Deepest', value: state.deepest },
         { label: 'Best', value: best, testId: 'score', float: true },
       ]}
       headerExtra={headerExtra}

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { GameTetris } from './GameTetris'
+import { RESULT_DELAY_MS } from './tetrisFeel'
 import { HEIGHT, TETROMINOES, WIDTH, type Board, type TetrisState } from '@/lib/games/tetris/engine'
 import { chainPitch } from '@/lib/games/g2048/garden'
 
@@ -48,6 +49,7 @@ vi.mock('@/lib/sound/useGameSound', () => ({
     play: sound.play,
     muted: false,
     toggleMuted: () => {},
+    warm: () => {},
   }),
 }))
 
@@ -106,12 +108,12 @@ describe('정원 테트리스(#339)', () => {
   it('세계관: 흙 화단 판 + 조각마다 꽃 무늬 클래스(색만으로 가르지 않음), 고스트는 씨앗 자리', () => {
     render(<GameTetris storageKey="best:tetris" />)
     const board = screen.getByTestId('tetris-board')
-    expect(board.className).toContain('tetris-bed')
+    expect(board.className).toContain('fb-bed')
     const grid = board.firstElementChild as HTMLElement
     const kinds = new Set(Array.from(grid.querySelectorAll('[data-piece]')).map((el) => el.getAttribute('data-piece')))
     expect(kinds.size).toBeGreaterThanOrEqual(7) // 우물 판에 7종 다 있음
-    expect(grid.querySelector('.tetris-p1')).not.toBeNull()
-    expect(grid.querySelector('.tetris-ghost')).not.toBeNull()
+    expect(grid.querySelector('.fb-m1')).not.toBeNull() // 재료(통나무) 결 클래스
+    expect(grid.querySelector('.fb-ghost')).not.toBeNull()
   })
 
   it('결과: 이번 판 꽃밭(지운 줄 수) + Longest bloom + 다음 목표, Play again 그대로', () => {
@@ -120,7 +122,10 @@ describe('정원 테트리스(#339)', () => {
     dropInWell()
     dropInWell()
     // 이제 가로 I를 계속 떨어뜨려 꼭대기까지 쌓는다
-    for (let i = 0; i < 80 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    // 카드 800: 막힌 장면 뒤에 결과 덮개
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
     const bed = screen.getByTestId('tetris-harvest')
     expect(bed.querySelectorAll('[data-flower]').length).toBe(8)
@@ -162,16 +167,32 @@ describe('정원 테트리스 보강(#358)', () => {
     }
   })
 
+  it('#748: reduced-motion이어도 고스트(착지 미리보기)는 보인다 — 움직임이 아니라 정보', () => {
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ ...real(q), matches: q.includes('reduce') })) as typeof window.matchMedia
+    try {
+      render(<GameTetris storageKey="best:tetris" />)
+      key(' ')
+      const grid = screen.getByTestId('tetris-grid')
+      expect(grid.querySelector('.fb-ghost')).not.toBeNull()
+      key('ArrowRight') // 조각을 옮겨도 고스트가 따라온다
+      expect(grid.querySelector('.fb-ghost')).not.toBeNull()
+    } finally {
+      window.matchMedia = real
+    }
+  })
+
   it('흙 칸은 결 클래스(바둑판 2톤 + 무늬), 결과 꽃밭은 꽃 7종을 번갈아 그린다', () => {
     render(<GameTetris storageKey="best:tetris" />)
     const grid = screen.getByTestId('tetris-grid')
-    expect(grid.querySelectorAll('.tetris-hole-alt').length).toBeGreaterThan(0)
-    expect(grid.querySelectorAll('[class*="tetris-soil-"]').length).toBeGreaterThan(0)
+    expect(grid.querySelectorAll('.fb-soil-alt').length).toBeGreaterThan(0)
+    expect(grid.querySelectorAll('[class*="fb-mark-"]').length).toBeGreaterThan(0)
     key(' ')
     dropInWell()
     dropInWell()
-    for (let i = 0; i < 80 && !screen.queryByTestId('game-over'); i++) act(() => void key(' '))
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
     const flowers = Array.from(screen.getByTestId('tetris-harvest').querySelectorAll('[data-flower]'))
-    expect(new Set(flowers.map((f) => f.className.match(/tetris-f(\d)/)?.[1])).size).toBe(7)
+    expect(new Set(flowers.map((f) => f.className.match(/fb-f(\d)/)?.[1])).size).toBe(7)
   })
 })

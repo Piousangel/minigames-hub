@@ -169,6 +169,22 @@ describe('규칙표 등록', () => {
     expect(m['jigsaw:solved']).toBe('7')
   })
 
+  // 카드 751: equate도 Bearing·Strata처럼 '오늘 판 끝냄' 표시를 둔다. 다른 기기로 옮기면 그 기기의 오늘 판을 막으므로 동기화하지 않는다.
+  it('카드 751 결정: <slug>:daily-done(bearing·strata·equate)은 동기화하지 않는다', () => {
+    for (const k of ['bearing:daily-done', 'strata:daily-done', 'equate:daily-done']) {
+      expect([k, isSyncKey(k), registeredRule(k)]).toEqual([k, false, undefined])
+      expect([k, NOT_SYNCED_KEYS.some(([re]) => re.test(k))]).toEqual([k, true])
+    }
+  })
+
+  // 카드 755: Equate 그날 Daily 진행(낸 식·recorded). Word Guess 진행 키(best:word-guess:daily → never)처럼 동기화하지 않는다.
+  // 이름을 '<slug>:daily'(동기화 화이트리스트 모양) 밖에 둬 아예 보낼 후보가 되지 않는다.
+  it('카드 755 결정: equate:daily-progress(그날 Daily 진행)는 동기화하지 않는다', () => {
+    expect([isSyncKey('equate:daily-progress'), registeredRule('equate:daily-progress')]).toEqual([false, undefined])
+    expect(NOT_SYNCED_KEYS.some(([re]) => re.test('equate:daily-progress'))).toBe(true)
+    expect(registeredRule('best:word-guess:daily')).toBe('never') // 선례
+  })
+
   it('감사에서 찾은 위험 키는 max가 아니다', () => {
     for (const k of ['best:memory-game', 'best:reaction-time', 'best:minesweeper:time', 'best:sokoban:lvl3', 'best:maze:easy:bestMs', 'best:duplex:daily:2026-12-01']) {
       expect([k, registeredRule(k)]).toEqual([k, 'minPositive'])

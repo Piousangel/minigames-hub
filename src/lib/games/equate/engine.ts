@@ -309,6 +309,24 @@ export function submitGuess(state: GameState, guess: string): GameState {
   return { ...state, guesses, status: won ? 'won' : lost ? 'lost' : 'playing' }
 }
 
+/**
+ * Rebuild a board from saved guesses (today's persisted daily, 카드 755) by replaying them
+ * through `submitGuess` — same shape as Word Guess's restoreGame. Returns null when the save
+ * cannot be a real game of this board (a non-string / invalid equation, or a guess after the
+ * game already ended), so the caller can discard it instead of showing a corrupt board.
+ * Consumes NO rng.
+ */
+export function restoreGame(fresh: GameState, guesses: readonly string[]): GameState | null {
+  let s = fresh
+  for (const g of guesses) {
+    if (typeof g !== 'string') return null
+    const next = submitGuess(s, g)
+    if (next === s) return null
+    s = next
+  }
+  return s
+}
+
 /** Reset to a fresh game with a new answer from the injected rng. */
 export function resetGame(rng: Rng): GameState {
   return newGame(rng)

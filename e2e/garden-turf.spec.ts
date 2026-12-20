@@ -162,14 +162,15 @@ test.describe('garden-turf', () => {
   })
 })
 
-/** 고정 시드 2인 한 판을 화면으로 끝까지 두고 엔진 결과를 돌려준다. */
-async function playDuoGame(page: Page, seed: number) {
+/** 고정 시드 2인 한 판을 화면으로 끝까지 두고 엔진 결과를 돌려준다. beforeLast = 마지막 수 직전에 부른다(카드 770 끝 순간 관찰). */
+async function playDuoGame(page: Page, seed: number, beforeLast?: () => Promise<void>) {
   const play = page.getByTestId('gt-play')
   const rng = mulberry32(seed)
   let s = initialState()
   let i = 0
   while (!isOver(s)) {
     const m = chooseMove(s, 'normal', { rng })!
+    if (beforeLast && isOver(applyMove(s, m))) await beforeLast()
     await playMove(page, s, m, i % 3 === 2)
     s = applyMove(s, m)
     i++
@@ -256,6 +257,39 @@ test.describe('garden-turf 공개 페이지', () => {
       await expect(page.getByTestId('gt-menu')).toBeVisible()
     })
   }
+
+  // 카드 770: 끝나는 순간 판 SVG가 새로 만들어져(끝 분기가 다른 트리) 말·꽃 그림이 한 프레임 비었다. 결과 머리는 승패 연출 뒤에 뜬다.
+  test('390 2인 한 판: 끝나는 순간 판 SVG·말·꽃 그림이 그대로(빠짐 0), 결과 머리는 마지막 수 600ms 뒤 이후', async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/garden-turf')
+    await page.getByRole('button', { name: '2 players · one device' }).click()
+    await playDuoGame(page, 5, () =>
+      page.evaluate(() => {
+        const w = { removed: 0, replaced: 0, lastUp: 0, resultAt: 0 }
+        ;(window as unknown as { __w: typeof w }).__w = w
+        document.addEventListener('pointerup', () => (w.lastUp = performance.now()), true)
+        const svg = document.querySelector('svg[aria-label="Garden Turf board"]')!
+        svg.setAttribute('data-mark', '770')
+        new MutationObserver((recs) => {
+          for (const r of recs) {
+            for (const n of r.removedNodes) {
+              if (!(n instanceof Element)) continue
+              if (n.matches('svg[aria-label="Garden Turf board"]') || n.querySelector('svg[aria-label="Garden Turf board"]')) w.replaced++
+              w.removed += [...(n.matches('image') ? [n] : []), ...n.querySelectorAll('image')].filter((i) => !i.closest('[data-fx]')).length
+            }
+            for (const n of r.addedNodes) if (!w.resultAt && n instanceof Element && (n.matches('[data-testid="gt-result"]') || n.querySelector('[data-testid="gt-result"]'))) w.resultAt = performance.now()
+          }
+        }).observe(document.body, { subtree: true, childList: true })
+      }),
+    )
+    await expect(page.getByTestId('gt-result')).toBeVisible()
+    const w = await page.evaluate(() => (window as unknown as { __w: { removed: number; replaced: number; lastUp: number; resultAt: number } }).__w)
+    expect(w.replaced).toBe(0)
+    expect(w.removed).toBe(0)
+    expect(w.resultAt - w.lastUp).toBeGreaterThanOrEqual(600)
+    await expect(page.locator('svg[aria-label="Garden Turf board"][data-mark="770"]')).toHaveCount(1)
+  })
 
   test('컴퓨터(보통): 내 첫 수에 2초 안에 응답, Restart는 확인을 거친다', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })

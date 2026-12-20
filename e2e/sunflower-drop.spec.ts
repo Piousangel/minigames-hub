@@ -74,9 +74,18 @@ test.describe('sunflower-drop', () => {
         const box = (await page.getByTestId(id).boundingBox())!
         expect(box.y + box.height, `${id} 첫 화면 안`).toBeLessThanOrEqual(vp.height)
       }
+      // 카드 761 D4: 위쪽 빈 하늘 줄을 viewBox에서 덜어 판을 키웠다 — 1366 판 폭 420px 이상(전 307), 390은 정원 번호 줄까지 첫 화면 안(전엔 밖)
+      const board = (await page.getByTestId('drop-board').boundingBox())!
+      if (vp.width === 1366) expect(board.width, '1366 판 폭').toBeGreaterThanOrEqual(420)
+      else {
+        const nav = (await page.getByTestId('drop-gardens').boundingBox())!
+        expect(nav.y + nav.height, '390 정원 번호 줄 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      }
       await pull(page, 80, 12)
       await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
       await expect(page.locator('[data-testid="drop-board"] [data-kind="sun"]')).toHaveAttribute('data-verdict', 'bloom')
+      // 카드 761 D1: 핀 순간 판 위 큰 글자(상태 줄 문구는 그대로)
+      await expect(page.getByTestId('drop-cheer')).toHaveText('Bloomed in 1 jump!')
       const next = (await page.getByRole('button', { name: 'Next garden' }).boundingBox())!
       expect(next.height).toBeGreaterThanOrEqual(44)
       // ⑧ 핀 뒤 다음 행동 버튼이 스크롤 없이 보인다(리뷰 #665 ② 비차단 1 — 1366×768에서 757~801로 잘렸다)
@@ -183,6 +192,159 @@ test.describe('sunflower-drop', () => {
       expect(await note.evaluate((el) => el.scrollWidth - el.clientWidth), '안내 글 잘림 0').toBeLessThanOrEqual(0)
       expect(await page.evaluate(() => window.scrollY), '스크롤 0').toBe(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+
+  // 카드 761 D7 — 정원별 카메라(viewBox만)·전환·마무리. ① 카메라가 바뀌면서 같은 손가락 끌기가 다른 각도·세기가 됨(판 요소 크기·위치가 정원마다 달라짐)
+  // ② 확대하다 가장 높은 블록·해바라기·화분·말랑이가 판 밖으로 잘림 ③ 정원 전환 덮개가 안 걷히거나 줄인 움직임에서도 덮음 ④ 마무리 장면 버튼이 판 밖·44px 미만.
+  for (const vp of [
+    { width: 390, height: 844, touch: true },
+    { width: 1366, height: 768, touch: false },
+  ]) {
+    test.describe(`카메라 ${vp.width}`, () => {
+      test.use({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.touch, isMobile: vp.touch })
+      test(`sunflower-drop 카메라 ${vp.width}: 정원마다 viewBox가 달라도 판 요소 상자·같은 끌기 → 같은 각도·세기, 가장 높은 블록·말랑이 잘림 0, 블록이 예전보다 크다`, async ({ page }) => {
+        await page.route('**/api/**', (r) => r.abort())
+        await page.emulateMedia({ reducedMotion: 'reduce' }) // 전환 덮개 없이 바로(입력 비교만)
+        await page.goto('/sunflower-drop?ref=qa')
+        const cdp = vp.touch ? await page.context().newCDPSession(page) : null
+        const drag = async (dx: number, dy: number) => {
+          const pad = (await page.getByTestId('drop-pad').boundingBox())!
+          const x = Math.round(pad.x + pad.width / 2)
+          const y = Math.round(pad.y + pad.height * 0.3)
+          if (cdp) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx / 2, y: y + dy / 2 }] })
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx, y: y + dy }] })
+          } else {
+            await page.mouse.move(x, y)
+            await page.mouse.down()
+            await page.mouse.move(x + dx, y + dy, { steps: 3 })
+          }
+          const text = await page.getByTestId('drop-status').innerText()
+          // 놓지 않고 Esc 대신 아주 짧게 되돌려 취소(점프 0)
+          if (cdp) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+          } else {
+            await page.mouse.move(x, y)
+            await page.mouse.up()
+          }
+          return text
+        }
+        const board = page.getByTestId('drop-board')
+        const box0 = (await board.boundingBox())!
+        const cell0 = box0.width / 15 // 예전(15칸 폭) 한 칸
+        const views = new Set<string>()
+        const reads: string[][] = []
+        for (let g = 1; g <= 5; g++) {
+          await page.getByRole('button', { name: new RegExp(`^Garden ${g}:`) }).click()
+          await page.evaluate(() => window.scrollTo(0, 0))
+          const box = (await board.boundingBox())!
+          expect([box.x, box.y, box.width, box.height], `정원 ${g} 판 요소 상자 그대로`).toEqual([box0.x, box0.y, box0.width, box0.height])
+          views.add((await board.getAttribute('viewBox'))!)
+          reads.push([await drag(-18, 70), await drag(30, 45), await drag(-55, 20)])
+          await expect(page.getByTestId('drop-jumps')).toHaveAttribute('aria-label', '3 of 3 jumps left')
+          // 잘림 0: 모든 블록·해바라기·말랑이 상자가 판 요소 안
+          for (const el of await page.locator('[data-testid="drop-board"] [data-kind], [data-testid="drop-mallang"] image').all()) {
+            const b = (await el.boundingBox())!
+            expect(b.y, `정원 ${g} 위 잘림`).toBeGreaterThanOrEqual(box.y - 0.5)
+            expect(b.y + b.height, `정원 ${g} 아래 잘림`).toBeLessThanOrEqual(box.y + box.height + 0.5)
+            expect(b.x).toBeGreaterThanOrEqual(box.x - 0.5)
+            expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5)
+          }
+          // 블록은 예전보다 크다(정원 3·4 ≥1.08배, 나머지 ≥1.15배). 블록 그림 상자 = 칸 0.9 + 외곽선 0.06 = 0.96칸
+          const blk = (await page.locator('[data-testid="drop-board"] [data-kind="block"]').first().boundingBox())!
+          expect(blk.height / (cell0 * 0.96), `정원 ${g} 블록 확대`).toBeGreaterThanOrEqual(g === 3 || g === 4 ? 1.075 : 1.145)
+          // 카드 761 D8: 블록 화면 크기는 D7(정원 1·2 1.176·3·4 1.085·5 1.284배) 아래로 줄지 않는다, 탑 꼭대기 꽃 위로 판 높이 5% 넘게 빈다
+          expect(blk.height / (cell0 * 0.96), `정원 ${g} 블록 D7 이상`).toBeGreaterThanOrEqual(g === 3 || g === 4 ? 1.09 : g === 5 ? 1.29 : 1.18)
+          const sun = (await page.locator('[data-testid="drop-board"] [data-kind="sun"]').first().boundingBox())!
+          expect((sun.y - box.y) / box.height, `정원 ${g} 꽃 위 여백`).toBeGreaterThanOrEqual(0.05)
+          // 가까운 배경: 판과 같은 카메라, 판 뒤(구름 앞), 나비 둘 이상, 누름을 가로채지 않음
+          const decor = page.locator('[data-layer="decor"]')
+          expect(await decor.getAttribute('viewBox')).toBe(await board.getAttribute('viewBox'))
+          expect(await decor.locator('[data-decor="butterfly"]').count()).toBeGreaterThanOrEqual(2)
+          expect(await decor.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none')
+        }
+        expect(views.size, '카메라가 정원마다 실제로 다르다(1·2만 같은 탑)').toBe(4)
+        for (let g = 1; g < 5; g++) expect(reads[g], `정원 ${g + 1} 끌기 = 정원 1 끌기`).toEqual(reads[0])
+        expect(reads[0].every((t) => /^Angle \d+° · Power \d+$/.test(t))).toBe(true)
+      })
+    })
+  }
+
+  test('sunflower-drop 정원 전환: 다른 정원 = 구름 덮개(정원 번호·이름) → 1.3초 안에 걷힘, 같은 정원 다시 = 없음, 줄인 움직임 = 없음(390)', async ({ page }) => {
+    await page.route('**/api/**', (r) => r.abort())
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/sunflower-drop?ref=qa')
+    await page.getByRole('button', { name: /^Garden 4:/ }).click()
+    const curtain = page.getByTestId('drop-curtain')
+    await expect(curtain).toHaveAttribute('data-garden', '4')
+    await expect(page.getByTestId('drop-curtain-number')).toHaveText('4')
+    await expect(curtain).toContainText('Layer Cake')
+    await expect(curtain).toHaveCount(0, { timeout: 2000 })
+    await page.getByRole('button', { name: /^Garden 4:/ }).click()
+    await expect(curtain).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.getByRole('button', { name: /^Garden 2:/ }).click()
+    await expect(page.getByTestId('drop-label')).toHaveText('Garden 2 of 5 · Two Tiles Over')
+    await expect(curtain).toHaveCount(0)
+  })
+
+  // 마무리: 다섯 정원을 키보드로 피운다(정원마다 한 번에 피는 조준). 줄인 움직임이라 바로 뜬다.
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`sunflower-drop 마무리 ${vp.width}×${vp.height}: 다섯 정원을 다 피우면 꽃밭·결과·Play again(44px, 판 안, 첫 화면 안), Play again → 정원 1`, async ({ page }) => {
+      await page.route('**/api/**', (r) => r.abort())
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize(vp)
+      await page.goto('/sunflower-drop?ref=qa')
+      const BLOOM: [number, number][] = [
+        [80, 12],
+        [76, 14],
+        [99, 13],
+        [80, 14],
+        [78, 12],
+      ]
+      const pad = page.getByTestId('drop-pad')
+      for (let g = 0; g < 5; g++) {
+        await page.getByRole('button', { name: new RegExp(`^Garden ${g + 1}:`) }).click()
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await pad.focus()
+        await page.keyboard.press('ArrowUp')
+        await page.keyboard.press('ArrowDown')
+        const m = /Angle (\d+)° · Power (\d+)/.exec(await page.getByTestId('drop-status').innerText())!
+        const [a0, p0] = [Number(m[1]), Number(m[2])]
+        const [a, p] = BLOOM[g]
+        for (let i = a0; i < a; i++) await page.keyboard.press('ArrowLeft')
+        for (let i = a0; i > a; i--) await page.keyboard.press('ArrowRight')
+        for (let i = p0; i < p; i++) await page.keyboard.press('ArrowUp')
+        for (let i = p0; i > p; i--) await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('Enter')
+        await expect(page.getByTestId('drop-status')).toHaveText('Planted in 1 jump! The sunflower is blooming.')
+      }
+      const fin = page.getByTestId('drop-finale')
+      await expect(fin).toBeVisible()
+      await expect(fin.getByRole('heading')).toHaveText('All 5 gardens in bloom!')
+      await expect(page.getByTestId('drop-finale-result')).toHaveText('5 jumps in all · 5 of 5 in one jump')
+      const b = (await page.getByRole('button', { name: 'Play again' }).boundingBox())!
+      const bd = (await page.getByTestId('drop-board').boundingBox())!
+      expect(b.height).toBeGreaterThanOrEqual(44)
+      expect(b.y).toBeGreaterThanOrEqual(bd.y)
+      expect(b.y + b.height).toBeLessThanOrEqual(Math.min(bd.y + bd.height, vp.height))
+      // 결과 글이 판 폭 안(넘침 0) · 꽃 다섯 송이 패가 판 안
+      expect(await page.getByTestId('drop-finale-result').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+      for (const t of await fin.locator('[data-finale-garden]').all()) {
+        const tb = (await t.boundingBox())!
+        expect(tb.y + tb.height).toBeLessThanOrEqual(bd.y + bd.height + 0.5)
+      }
+      expect(await page.evaluate(() => window.scrollY), '스크롤 0').toBe(0)
+      await page.getByRole('button', { name: 'Play again' }).click()
+      await expect(fin).toHaveCount(0)
+      await expect(page.getByTestId('drop-label')).toHaveText('Garden 1 of 5 · First Pot')
     })
   }
 

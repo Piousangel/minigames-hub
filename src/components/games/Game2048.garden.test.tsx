@@ -23,6 +23,7 @@ vi.mock('@/lib/sound/useGameSound', () => ({
     play: (name: string, opts?: { pitch?: number }) => sound.calls.push([name, opts]),
     muted: false,
     toggleMuted: () => {},
+    warm: () => {}, // 카드 778: 판이 뜬 뒤·입력 때 오디오를 미리 만든다(소리 없음)
   }),
 }))
 
@@ -143,6 +144,8 @@ describe('#461 2048 Animals 정원 판 — 흙 화단·이모지 타일 그대�
     await screen.findByTestId('board')
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
     const over = await screen.findByTestId('game-over')
+    // 카드 778: 결과 창은 판 위 장면 뒤 타이머로 뜬다 — 첫 커밋 뒤 공용 덮개의 넛지 이펙트까지 돈 다음 비교(스냅숏은 그대로)
+    await waitFor(() => expect(within(over).getByTestId('overlay-goal-hint')).toBeInTheDocument())
     expect(over.innerHTML).toMatchSnapshot()
   })
   it('판은 흙 화단·흙 구멍, 타일은 이모지·대비 원판·단계 값 그대로(정원 단계 그림 없음)', async () => {
@@ -222,6 +225,8 @@ describe('오답 검사: classic /2048 화면은 #461 전과 같다', () => {
     await screen.findByTestId('board')
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
     const over = await screen.findByTestId('game-over')
+    // 카드 778: 결과 창은 판 위 장면 뒤 타이머로 뜬다 — 첫 커밋 뒤 공용 덮개의 넛지 이펙트까지 돈 다음 비교(스냅숏은 그대로)
+    await waitFor(() => expect(within(over).getByTestId('overlay-goal-hint')).toBeInTheDocument())
     expect(over.innerHTML).toMatchSnapshot()
   })
   it('이어 합치기 칩·음 그대로(두 개 합치면 ×2)', async () => {

@@ -11,6 +11,8 @@
  *   - 미점검 게임 14일 사람 수 순위(#582, D-1210-01 ①): 같은 CF_ACCOUNT_ID·CF_API_TOKEN으로 AE view distinct vid(metrics-unscored-rank.mjs).
  *   - 외부 사람(#642, D-1212-01): AE 표식 vid(90일)·15일 시간×vid×이벤트 행 → 맨 위 표 첫 줄 + 주간·일별 줄(metrics-breakdown.mjs
  *     externalSummary). GSC 색인·노출은 오너가 docs/daily/seo/gsc.md에 주 1회 적은 마지막 줄(없으면 '오너 입력 없음').
+ *   - 유입 출처·첫 화면 이탈·Bing 판정(#248, D-1125-04·D-1210-02 ⑤): 방문 분해의 refs 행 + 외부 사람 15일 행을 다시 쓴다(새 조회 0,
+ *     metrics-breakdown.mjs sourceSection). 외부 referrer 호스트 줄 바로 뒤에 찍는다.
  *
  * 절 순서(뒤 두 절은 앞 절 출력을 바꾸지 않게 맨 끝에 덧붙인다 — 자기 실패는 '측정 없음' 1줄):
  *   표(외부 사람 + D1) → 외부 사람 주간·일별·GSC → 방문자 → 게임별 분해 → 사용자 댓글 → AE → 방문 분해(#390)·퍼널(#410)·꽃담 첫 주(#550) → 존 트래픽
@@ -37,6 +39,7 @@ import {
   gscLine,
   markedVids,
   postTagSplit,
+  sourceSection,
   turfModes,
   withWatched,
 } from './metrics-breakdown.mjs'
@@ -120,6 +123,7 @@ const code = (e) => one(e?.message ?? e).split(':')[0].slice(0, 60)
 let marked = null
 let markedErr = 'CF_ACCOUNT_ID·CF_API_TOKEN 없음'
 let external = { row: '| 외부 사람(#642) | 측정 없음 | CF_ACCOUNT_ID·CF_API_TOKEN 없음 |', lines: [] }
+let extKept = null // #248 유입 출처(직접)·첫 화면 이탈이 다시 쓴다 — 외부 사람 15일 행에서 표식·게시 전 태그 vid를 뺀 것
 if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   let markRows = []
   try {
@@ -141,7 +145,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
       const posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
       const tagRows = await ae(
         `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-         FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob5 != '' AND blob4 != ''
+         FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '15' DAY AND ${EXTERNAL_ROW_FILTER} AND blob1 IN ('pageview', 'view') AND blob5 != '' AND blob4 != ''
          GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
       )
       prePost = postTagSplit(excludeVids(tagRows, marked), posted).prePost
@@ -156,7 +160,9 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
        GROUP BY hour, vid, event LIMIT ${AE_ROW_CAP}`,
     )
     if (rows.length >= AE_ROW_CAP) notes.push(`_(외부 사람: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
-    external = formatExternal(externalSummary(rows, { drop: new Set([...marked, ...prePost]), asOf: now }))
+    const extDrop = new Set([...marked, ...prePost])
+    external = formatExternal(externalSummary(rows, { drop: extDrop, asOf: now }))
+    extKept = excludeVids(rows, extDrop)
     external.lines.push(...notes)
   } catch (e) {
     external = { row: `| 외부 사람(#642) | 실패 | ${code(e)} |`, lines: [`주간 외부 사람(#642): 측정 없음(${code(e)})`] }
@@ -238,9 +244,10 @@ try {
     )
     console.log(`유입 경로 상위: ${refs.map((r) => `${r.ref}=${r.n}`).join(' · ') || '없음'}`)
     // 우리가 뿌린 링크의 ?ref= 태그(마케팅 게시는 ref=<채널>) — 마케터 성과 확인용.
+    // blob5는 진입 이벤트(pageview·view)에서만 유입 태그다 — game_error는 같은 칸에 오류 종류를 싣는다(#731).
     const tags = await ae(
       `SELECT blob5 AS tag, SUM(_sample_interval) AS n FROM ${AE_DATASET}
-       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob5 != '' GROUP BY tag ORDER BY n DESC LIMIT 10`,
+       WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob1 IN ('pageview', 'view') AND blob5 != '' GROUP BY tag ORDER BY n DESC LIMIT 10`,
     )
     console.log(`유입 태그(?ref=, 7일): ${tags.map((r) => `${r.tag}=${r.n}`).join(' · ') || '없음'}`)
   }
@@ -304,7 +311,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
     posted = JSON.parse(await readFile(new URL('../docs/marketing/posted.json', import.meta.url), 'utf8'))
     tagRows = await ae(
       `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS minute, blob5 AS tag, blob4 AS vid, SUM(_sample_interval) AS n
-       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob5 != '' AND blob4 != ''
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '8' DAY AND ${NI} AND blob1 IN ('pageview', 'view') AND blob5 != '' AND blob4 != ''
        GROUP BY minute, tag, vid LIMIT ${AE_ROW_CAP}`,
     )
     postSplit = postTagSplit(excludeVids(tagRows, qa), posted)
@@ -315,13 +322,20 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
   }
   const drop = new Set([...qa, ...(postSplit?.prePost ?? [])])
   for (const [key, label, sql] of BREAKDOWN) {
+    let kept = null
+    let err = ''
     try {
       const rows = await ae(sql)
-      console.log(formatBreakdown({ [key]: excludeVids(rows, drop) }))
+      kept = excludeVids(rows, drop)
+      console.log(formatBreakdown({ [key]: kept }))
       if (rows.length >= AE_ROW_CAP) console.log(`_(${label}: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
     } catch (e) {
+      err = code(e)
       console.log(`\n${label}: 실패 (${one(e.message)})`)
     }
+    // #248 유입 출처·첫 화면 이탈·Bing 판정 — 외부 referrer 호스트 줄 바로 뒤. 위 refs 행과 외부 사람 행을 다시 쓴다(새 조회 0).
+    // 함수가 자기 실패를 '측정 없음' 1줄로 끝낸다(throw 0, 앞뒤 출력 영향 0). AI는 0이어도 줄을 찍는다.
+    if (key === 'refs') console.log(sourceSection(kept, { extRows: extKept, asOf: now, err }))
   }
   if (postSplit) console.log(formatPostTags(postSplit.rows))
 

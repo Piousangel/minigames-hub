@@ -213,10 +213,12 @@ test.describe('fence-garden 공개 페이지', () => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(String(e)))
       await page.setViewportSize(vp)
-      await page.goto('/fence-garden')
+      // v1 키는 게임이 없는 같은 출처 주소에서 심는다. 게임 페이지에서 심고 새로고침하면, 첫 마운트가 v2(:sets)를 먼저 쓴 경우 이관이 돌지 않아 안내가 안 뜬다(CI에서 흔들림).
+      await page.goto('/robots.txt')
       const v1Raw = JSON.stringify({ v: 1, cur: 1, best: [3, null, null, null, null, null, null, null, null, null, null, null] })
       await page.evaluate((raw) => localStorage.setItem('best:fence-garden:set', raw), v1Raw)
-      await page.reload()
+      expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:sets'))).toBeNull()
+      await page.goto('/fence-garden')
       await expect(page.getByTestId('fg-demo1')).toHaveCount(0)
       await expect(page.getByRole('button', { name: /Garden 2 of 12/ })).toBeVisible()
       const note = page.getByTestId('fg-goal')
@@ -230,6 +232,49 @@ test.describe('fence-garden 공개 페이지', () => {
       await expect(page.getByTestId('fg-goal')).not.toHaveText(NEW_SET_NOTE)
       await expect(page.getByText(NEW_SET_NOTE)).toHaveCount(0)
       expect(await page.evaluate(() => localStorage.getItem('best:fence-garden:set'))).toBe(v1Raw)
+      expect(errors).toEqual([])
+    })
+  }
+})
+
+// 카드 768 D3·D4·D5: 결과 시트는 판 끝 연출 뒤(마지막 울타리 직후엔 없다), md 이상 판 ≥ 420px·첫 화면 안·끝나는 순간 판 이동 0(전: 336px, 끝날 때 두 칸으로 바뀌며 뜀),
+// 폰은 첫 화면과 끝 화면 모두 판 전체가 보인다(끝 화면: 판 아래끝 ≤ 시트 위끝, 판 위는 사이트 머리 아래).
+test.describe('fence-garden 카드 768 판 크기·결과 지연', () => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`${vp.width}×${vp.height}: 판 크기·첫 화면 안, 1번 판 3수 → 연출 중 시트 0 → 결과, 끝 화면에서 판 전체가 보임`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.setViewportSize(vp)
+      await page.goto('/fence-garden')
+      await page.getByRole('button', { name: 'Skip' }).evaluate((b: HTMLButtonElement) => b.click())
+      const board = page.getByRole('img', { name: BOARD })
+      await expect(board).toBeVisible()
+      const first = (await board.boundingBox())!
+      expect(first.y).toBeGreaterThanOrEqual(0)
+      expect(first.y + first.height).toBeLessThanOrEqual(vp.height)
+      if (vp.width >= 768) expect(first.width).toBeGreaterThanOrEqual(420)
+      for (const m of ONE_LINE) await turn(page, BOARD, m)
+      const sheet = page.getByRole('dialog', { name: 'Result' })
+      await expect(sheet).toHaveCount(0) // 마지막 울타리 직후: 물결·꽃·점프를 보는 중
+      await expect(page.getByTestId('fg-status')).toHaveAttribute('data-result', 'fewest')
+      await expect(sheet).toBeVisible()
+      await page.waitForTimeout(700) // 시트 올라오기·판 올리기(부드러운 스크롤)가 끝나게
+      const end = (await board.boundingBox())!
+      const s = (await sheet.boundingBox())!
+      if (vp.width >= 768) {
+        expect(end).toEqual(first) // 끝나는 순간 판 이동 0
+        expect(s.x).toBeGreaterThanOrEqual(end.x + end.width) // 결과 카드는 판 오른쪽(판을 안 덮음)
+        expect(s.y + s.height).toBeLessThanOrEqual(vp.height)
+      } else {
+        expect(end.y).toBeGreaterThanOrEqual(56) // 사이트 머리(56px) 아래
+        expect(end.y + end.height).toBeLessThanOrEqual(s.y) // 시트가 판 아랫줄을 덮지 않음
+      }
+      await expect(page.locator('[data-garden-board] ins.adsbygoogle, [data-garden-board] [data-ad-slot]')).toHaveCount(0)
       expect(errors).toEqual([])
     })
   }

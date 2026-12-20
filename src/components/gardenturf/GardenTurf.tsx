@@ -8,8 +8,10 @@
  * 입력: ① 내 말 탭 → 하늘색 칸 탭(떼는 순간 확정, 끌면 취소) ② 손잡이 점 탭 또는 누른 채 끌어 변 고르기 → 떼면 울타리.
  * 배치: 폰은 한 줄(점수 → 안내 → 판 → 버튼), lg(1024+)는 판 왼쪽 + 오른쪽 칸(점수·안내·버튼·결과).
  * 결과는 판 아래(옆) 제자리 패널 — 고정 시트를 쓰지 않아 사이트 푸터가 겹치지 않는다(혹평 #2).
+ * 손맛(카드 770): 말 뛰기·컴퓨터 수 예고·울타리 자라기·새 땅 물결·소리·진동, 판 끝 승패 연출 뒤 결과(turfFeel·TurfFx). 연출 상태는 엔진 상태(hist)와 따로.
+ * 판 SVG는 끝나기 전후로 같은 자리(같은 요소)에 둔다 — 예전엔 끝나는 순간 다른 트리를 돌려줘 판이 새로 만들어지며 말·꽃 그림이 한 프레임 비었다.
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   PIECE_OWNER,
   applyMove,
@@ -33,8 +35,12 @@ import { GOAL_BOARD, PREVIEW_BOARD, decodeBoard } from '@/lib/games/gardenturf/d
 import { TURF_SLUG } from '@/lib/games/gardenturf/events'
 import { tagShareUrl } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
+import { useIdleWarm } from '@/lib/sound/audioContext'
+import { useGameSound } from '@/lib/sound/useGameSound'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useTurfEvents } from './useTurfEvents'
-import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfView } from './TurfBoard'
+import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfFx, type TurfView } from './TurfBoard'
+import { FEEL, finaleCues, finalePlan, hopMotion, moveCues, moveTimes, newSeals, outcomeOf, runCues, scheduleSheet, sealView, sealedCells, stackSeals, type Cue, type Outcome, type SealLayer } from './turfFeel'
 
 export const RULES = [
   ['Move', 'one of your 2 pieces up to 2 tiles in a straight line (or stay).'],
@@ -59,22 +65,29 @@ const LEFT = 'lg:col-start-1 lg:row-start-1 lg:row-span-4'
 const RIGHT = 'lg:col-start-2'
 
 export type Mode = { kind: 'duo' } | { kind: 'cpu'; level: Difficulty }
+type Sound = ReturnType<typeof useGameSound>
 
 export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
   const [mode, setMode] = useState<Mode | null>(null)
   const [game, setGame] = useState(0)
+  // 소리(카드 770): 공용 useGameSound(음소거 minigames:muted 공용 — 새 저장 키 0). 판(Play)이 바뀌어도 소리 장치는 하나.
+  // 소리 장치는 모드 고르기 화면의 쉬는 틈에 미리 만들어 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게),
+  // 모드 버튼을 누를 때 warm()이 깨운다(소리 없음, 음소거면 안 만듦). 효과음·버튼 프레임에서 만들면 CPU 4배에서 ~75ms 멈춘다(카드 767).
+  const sound = useGameSound()
+  useIdleWarm(sound.warm, !sound.muted)
   return (
     <div className="mx-auto w-full max-w-[440px] text-garden-ink lg:max-w-[736px]" data-testid="garden-turf">
       {mode === null ? (
         <ModeSelect
           internal={internal}
           onStart={(m) => {
+            sound.warm()
             setMode(m)
             setGame((g) => g + 1)
           }}
         />
       ) : (
-        <Play key={game} mode={mode} track={!internal} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
+        <Play key={game} mode={mode} track={!internal} sound={sound} onMenu={() => setMode(null)} onAgain={() => setGame((g) => g + 1)} />
       )}
     </div>
   )
@@ -200,9 +213,21 @@ function hintTile(s: TurfState, piece: number): Cell {
 }
 
 type Entry = { s: TurfState; m: TurfMove | null; from: Cell | null }
+/**
+ * 연출 상태(카드 770) — 엔진 상태(hist·pending)와 따로 둔다. '어떻게 보여 줄지'만 담고, 판정·컴퓨터 수·이벤트는 이 값을 읽지 않는다.
+ * lead = 마지막 수의 땅 물결 시작(ms, 판 끝 연출이 그때 시작), prior = 마지막 수 전에 이미 보이던 땅.
+ */
+type Feel = {
+  hops?: Record<number, { from: Cell; n: number; lead: number }>
+  grow?: { edge: number; at: number; key: number }
+  trailAt?: number
+  seal?: SealLayer[]
+  lead?: number
+  prior?: ReadonlySet<Cell>
+}
 type Press = { kind: 'tap'; id: number; x0: number; y0: number; cell: Cell; cancelled: boolean } | { kind: 'fence'; id: number; x0: number; y0: number; st: FencePress }
 
-function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; onMenu: () => void; onAgain: () => void }) {
+function Play({ mode, track, sound, onMenu, onAgain }: { mode: Mode; track: boolean; sound: Sound; onMenu: () => void; onAgain: () => void }) {
   const [hist, setHist] = useState<Entry[]>(() => [{ s: initialState(), m: null, from: null }])
   const [selected, setSelected] = useState<number | null>(null)
   const [pending, setPending] = useState<{ piece: number; to: Cell } | null>(null)
@@ -211,6 +236,59 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   const [confirm, setConfirm] = useState<'restart' | 'menu' | null>(null)
   const press = useRef<Press | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+  const [feel, setFeel] = useState<Feel>({})
+  const feelKey = useRef(0)
+  /** 결과 머리를 띄웠는가 — 판이 끝나면 연출 뒤(finale.sheetAt)에 켜진다. */
+  const [sheet, setSheet] = useState(false)
+  const { reduced, reducedRef } = useReducedMotion()
+  const { play, warm, muted, toggleMuted } = sound
+  const mutedRef = useRef(muted)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
+
+  /** 효과음 한 칸 + 진동(음소거면 진동도 0, 탭이 숨으면 둘 다 버린다 — 돌아올 때 한꺼번에 나지 않게). */
+  const fire = useCallback(
+    (c: Cue) => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      play(c.sfx, c.pitch !== undefined ? { pitch: c.pitch } : undefined)
+      if (c.buzz !== undefined && !mutedRef.current && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(c.buzz)
+    },
+    [play],
+  )
+  /** 걸어 둔 소리 시간표(되돌리기·언마운트면 남은 것을 버린다). */
+  const cueStops = useRef<(() => void)[]>([])
+  const stopCues = () => {
+    cueStops.current.forEach((f) => f())
+    cueStops.current = []
+  }
+  useEffect(() => () => cueStops.current.forEach((f) => f()), [])
+
+  /**
+   * 수 하나가 엔진에 들어간 뒤의 연출(화면·소리만): 울타리 자라기·새 땅 물결·'+N'·소리 시간표. 컴퓨터 수는 고른 말을 먼저 들어 올린 뒤 뛴다.
+   * before·after·m은 엔진이 이미 정한 값 — 여기서는 읽기만 한다.
+   */
+  const afterMove = useCallback(
+    (before: TurfState, after: TurfState, m: TurfMove, who: 'human' | 'cpu') => {
+      const calm = reducedRef.current
+      const from = before.pieces[m.piece]
+      const t = moveTimes(N, from, m.to, who, calm)
+      const ended = result(after).over
+      const seals = ended ? [] : newSeals(before, after)
+      const key = ++feelKey.current
+      setFeel((f) => ({
+        hops: who === 'cpu' ? { ...f.hops, [m.piece]: { from, n: (f.hops?.[m.piece]?.n ?? 0) + 1, lead: FEEL.cueMs } } : f.hops,
+        grow: { edge: m.fence, at: t.fenceAt, key },
+        trailAt: who === 'cpu' ? t.landAt : undefined,
+        // 앞 수의 물결·'+N'은 이번 수가 땅을 얻든 말든 그대로 둔다(컴퓨터가 450ms 뒤에 두면 큰 땅 물결·'+N'이 중간에 잘렸다)
+        seal: seals.length > 0 ? stackSeals(f.seal, { ...sealView(seals, t.sealAt), key }) : f.seal,
+        lead: t.sealAt,
+        prior: ended ? sealedCells(before) : undefined,
+      }))
+      cueStops.current.push(runCues(moveCues(t, who, seals, mode.kind === 'cpu', calm), fire))
+    },
+    [fire, mode.kind, reducedRef],
+  )
 
   const cur = hist[hist.length - 1]
   const s = cur.s
@@ -224,15 +302,18 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   // 분석 이벤트(#343): 판마다 시작·결과·Copy 1회 — useTurfEvents
   const copied = useTurfEvents({ track, mode, ply: s.ply, over, winner: res.winner })
 
-  // 컴퓨터 차례: '생각 중'을 먼저 그린 뒤 계산(수 ms) → 둔다.
+  // 컴퓨터 차례: '생각 중'을 먼저 그린 뒤 계산(수 ms) → 둔다. 수 고르기·두는 시각은 예전 그대로이고, 연출(afterMove)은 둔 뒤에 화면에만 얹는다.
   useEffect(() => {
     if (mode.kind !== 'cpu' || s.turn !== 1 || over) return
     const t = window.setTimeout(() => {
       const m = chooseMove(s, mode.level, { rng: Math.random })
-      if (m) setHist((h) => [...h, { s: applyMove(s, m), m, from: s.pieces[m.piece] }])
+      if (!m) return
+      const next = applyMove(s, m)
+      setHist((h) => [...h, { s: next, m, from: s.pieces[m.piece] }])
+      afterMove(s, next, m, 'cpu')
     }, CPU_DELAY_MS)
     return () => window.clearTimeout(t)
-  }, [s, mode, over])
+  }, [s, mode, over, afterMove])
 
   const movable = useMemo(() => {
     const set = new Set<number>()
@@ -252,9 +333,12 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     setBlocked(null)
     press.current = null
   }
-  const canUndo = cpu ? !cpuTurn && hist.some((e, i) => i < hist.length - 1 && e.s.turn === 0) : hist.length > 1
+  // 끝난 판은 되돌리지 않는다(예전처럼 — 연출 중에도 버튼은 보이되 꺼 둔다)
+  const canUndo = over ? false : cpu ? !cpuTurn && hist.some((e, i) => i < hist.length - 1 && e.s.turn === 0) : hist.length > 1
   const undo = () => {
     clearInput()
+    stopCues()
+    setFeel({})
     setHist((h) => {
       // 2인: 한 수만. 컴퓨터전: 내 마지막 수 직전(말랑이 차례였던 마지막 상태)으로
       if (!cpu) return h.length > 1 ? h.slice(0, -1) : h
@@ -263,13 +347,19 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     })
   }
   const moveBack = () => {
+    if (pending) {
+      // 말이 원래 칸으로 뛰어 돌아간다(화면만)
+      const back = { from: pending.to, lead: 0 }
+      setFeel((f) => ({ ...f, hops: { ...f.hops, [pending.piece]: { ...back, n: (f.hops?.[pending.piece]?.n ?? 0) + 1 } } }))
+      play('move')
+    }
     setPending(null)
     setPreview(null)
     setBlocked(null)
   }
-  /** Restart·Menu: 둔 수가 있으면 한 번 묻는다(혹평 #5). */
+  /** Restart·Menu: 둔 수가 있으면 한 번 묻는다(혹평 #5). 끝난 판(결과 연출 중)은 잃을 것이 없어 바로 — 예약된 결과·소리는 판이 사라지며 취소된다. */
   const ask = (what: 'restart' | 'menu') => {
-    if (s.ply === 0) {
+    if (s.ply === 0 || over) {
       if (what === 'restart') onAgain()
       else onMenu()
       return
@@ -290,6 +380,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   }
   const showSide = (side: Side | null) => {
     if (side !== null && !open.includes(side)) {
+      if (side !== blocked) play('mismatch') // 막힌 변: 낮게 내려가는 소리
       setPreview(null)
       setBlocked(side)
     } else {
@@ -300,17 +391,26 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
 
   const tapCell = (cell: Cell) => {
     if (selected !== null && reach.includes(cell)) {
+      const from = s.pieces[selected]
       setPending({ piece: selected, to: cell })
       setSelected(null)
+      // 뛰기(화면만): 출발 칸 → 고른 칸. 뜰 때 뿅, 내려앉을 때 쿵(움직임 줄이기면 뿅만)
+      setFeel((f) => ({ ...f, hops: { ...f.hops, [selected]: { from, n: (f.hops?.[selected]?.n ?? 0) + 1, lead: 0 } } }))
+      const landAt = reducedRef.current ? 0 : FEEL.squashMs + hopMotion(N, from, cell).flightMs
+      fire({ at: 0, sfx: 'merge', pitch: 0.8, buzz: 10 })
+      if (landAt > 0) cueStops.current.push(runCues([{ at: landAt, sfx: 'move' }], fire))
       return
     }
     const i = s.pieces.indexOf(cell)
-    if (i !== -1 && PIECE_OWNER[i] === s.turn && movable.has(i)) setSelected(i)
-    else setSelected(null)
+    if (i !== -1 && PIECE_OWNER[i] === s.turn && movable.has(i)) {
+      if (i !== selected) play('flip') // 말 집기: 작은 똑
+      setSelected(i)
+    } else setSelected(null)
   }
 
   const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!humanTurn || confirm !== null || press.current !== null) return
+    warm() // 사용자 입력 안에서 소리 장치를 깨운다(만들기는 모드 버튼에서 미리)
     const b = toBoard(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture?.(e.pointerId)
     if (!pending) {
@@ -367,6 +467,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     const m: TurfMove = { piece: pending.piece, to: pending.to, fence: cellSides(N, pending.to)[side]! }
     setHist((h) => [...h, { s: applyMove(h[h.length - 1].s, m), m, from: h[h.length - 1].s.pieces[m.piece] }])
     setPending(null)
+    afterMove(s, applyMove(s, m), m, 'human')
   }
   const onCancel = () => {
     press.current = null
@@ -378,12 +479,27 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
   const leanMap = useMemo(() => (s.ply > 0 ? flowerLean(s) : null), [s])
   const final = useMemo(() => (over ? { labels: regionLabels(s), region: territory(s).region } : null), [s, over])
 
+  // 판 끝(카드 770): 결과 이벤트는 끝난 수에서 바로(useTurfEvents), 승패 연출·소리·결과 머리는 시간표대로.
+  // 판이 다시 열리거나(Restart·Again·Menu = 이 Play가 사라짐) 연출 중 화면이 바뀌면 effect 정리가 남은 예약을 버린다.
+  const outcome: Outcome = useMemo(() => outcomeOf(cpu, res.winner), [cpu, res.winner])
+  const finale = useMemo(() => (over ? finalePlan(s, outcome, feel.lead ?? 0, reduced, feel.prior) : null), [over, s, outcome, feel.lead, feel.prior, reduced])
+  useEffect(() => {
+    if (!finale) {
+      setSheet(false)
+      return
+    }
+    const stop = runCues(finaleCues(finale), fire)
+    const stopSheet = scheduleSheet(() => setSheet(true), finale.sheetAt)
+    return () => {
+      stop()
+      stopSheet()
+    }
+  }, [finale, fire])
+  /** 결과 머리·발을 보이는가: 연출 뒤(움직임 줄이기면 바로). */
+  const showResult = over && (sheet || finale?.sheetAt === 0)
+
   const faces: [Face, Face] = over
-    ? res.winner === null
-      ? ['idle', 'idle']
-      : res.winner === 0
-        ? ['happy', 'sad']
-        : ['sad', 'happy']
+    ? resultFaces(res.winner)
     : cpuTurn
       ? ['idle', 'think']
       : ['idle', 'idle']
@@ -409,6 +525,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     }
   }
 
+  const fx: TurfFx = { calm: reduced, hops: feel.hops, grow: feel.grow, trailAt: feel.trailAt, seal: feel.seal, finale: finale ?? undefined }
   const view: TurfView = {
     s,
     turf,
@@ -425,6 +542,7 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     region: final?.region,
     finger,
     lean: over ? null : leanMap,
+    fx,
   }
 
   const who = names[s.turn]
@@ -443,14 +561,14 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
                 'Tap a yellow dot on the tile edge to fence it',
                 blocked !== null ? `The ${SIDE_NAMES[blocked]} side is already closed.` : preview !== null ? `Let go to fence the ${SIDE_NAMES[preview]} side · slide back to cancel` : '',
               ]
-            : ['', '']
+            : [outcome.kind === 'draw' ? 'Fenced apart — counting the flowers…' : cpu ? (outcome.kind === 'win' ? 'Fenced apart — your garden blooms!' : 'Fenced apart — Tori’s garden wins this time…') : 'Fenced apart — counting the flowers…', '']
 
   const board = (
     <TurfBoard
       ref={svgRef}
       view={view}
       label="Garden Turf board"
-      className={`block h-auto w-full touch-none select-none ${over ? '' : LEFT}`}
+      className="block h-auto w-full touch-none select-none"
       style={{ touchAction: 'none', WebkitUserSelect: 'none' }}
       data-phase={phase}
       onPointerDown={onDown}
@@ -463,95 +581,129 @@ function Play({ mode, track, onMenu, onAgain }: { mode: Mode; track: boolean; on
     />
   )
 
-  if (over) {
-    return (
-      <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_1fr]`}>
-        <ResultHead names={names} res={res} />
-        <div className={`mt-2 lg:mt-0 ${LEFT}`}>{board}</div>
-        <ResultFoot res={res} mode={mode} onCopied={copied} onAgain={onAgain} onMenu={onMenu} />
-      </section>
-    )
-  }
-
+  // 판(가운데 칸)은 끝나기 전후로 같은 자리·같은 요소다(key="board") — 끝나는 순간 판 SVG를 새로 만들면 말·꽃 그림이 한 프레임 비었다(카드 770).
+  // 위 칸: 진행 중 = 점수·안내, 끝난 뒤 연출 동안 = 점수·끝 안내, 연출 뒤 = 결과 머리. 아래 칸: 버튼 → 결과 발.
   return (
-    <section aria-label="Garden Turf game" data-testid="gt-play" data-phase={phase} data-turn={s.turn} data-ply={s.ply} className={`${GRID} lg:grid-rows-[auto_auto_1fr]`}>
-      <div className={RIGHT}>
-        <ScoreBar names={names} score={res.score} near={near} ply={s.ply} turn={s.turn} thinking={cpuTurn} cpuLevel={cpu ? mode.level : null} />
-      </div>
-      <div className={`${RIGHT} my-1.5 lg:my-3`}>
-        {coach ? (
-          <Coach phase={phase} cpu={cpu} />
+    <section
+      aria-label="Garden Turf game"
+      data-testid="gt-play"
+      data-phase={phase}
+      data-turn={s.turn}
+      data-ply={s.ply}
+      data-result={showResult ? '' : undefined}
+      className={`${GRID} lg:grid-rows-[auto_1fr]`}
+    >
+      <div key="top" className={RIGHT}>
+        {showResult ? (
+          <ResultHead names={names} res={res} outcome={outcome} calm={reduced} />
         ) : (
-          <div className="flex min-h-11 items-center gap-2" data-testid="gt-guide" aria-live="polite">
-            {(phase === 'pick' || phase === 'move' || phase === 'fence') && (
-              // 매 턴 두 걸음을 늘 함께 보인다(지금 걸음만 칠함) — 이동 뒤 울타리가 온다는 예고(혹평 r5 #1)
-              <span className="flex flex-none items-center gap-0.5" aria-label={phase === 'fence' ? 'Step 2 of 2: fence' : 'Step 1 of 2: move'}>
-                <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-transparent text-garden-ink-soft' : 'border-garden-ink bg-[#cfeeff]'}`}>1 Move</span>
-                <span aria-hidden className="text-[11px] font-black text-garden-ink-soft">→</span>
-                <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-garden-ink bg-garden-sun' : 'border-transparent text-garden-ink-soft'}`}>2 Fence</span>
-              </span>
-            )}
-            {/* 한 줄만(혹평 r3 #5): 울타리 단계에서 막힌 변·미리보기 피드백이 있을 때만 그 문장으로 바꾼다 */}
-            <p className="text-[15px] font-extrabold leading-tight">{phase === 'fence' && (blocked !== null || preview !== null) ? guide[1] : guide[0]}</p>
-          </div>
+          <>
+            <ScoreBar names={names} score={res.score} near={near} ply={s.ply} turn={over ? null : s.turn} thinking={cpuTurn} cpuLevel={cpu ? mode.level : null} />
+            <div className="my-1.5 lg:my-3">
+              {coach ? (
+                <Coach phase={phase} cpu={cpu} />
+              ) : (
+                <div className="flex min-h-11 items-center gap-2" data-testid="gt-guide" aria-live="polite">
+                  {(phase === 'pick' || phase === 'move' || phase === 'fence') && (
+                    // 매 턴 두 걸음을 늘 함께 보인다(지금 걸음만 칠함) — 이동 뒤 울타리가 온다는 예고(혹평 r5 #1)
+                    <span className="flex flex-none items-center gap-0.5" aria-label={phase === 'fence' ? 'Step 2 of 2: fence' : 'Step 1 of 2: move'}>
+                      <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-transparent text-garden-ink-soft' : 'border-garden-ink bg-[#cfeeff]'}`}>1 Move</span>
+                      <span aria-hidden className="text-[11px] font-black text-garden-ink-soft">→</span>
+                      <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-garden-ink bg-garden-sun' : 'border-transparent text-garden-ink-soft'}`}>2 Fence</span>
+                    </span>
+                  )}
+                  {/* 한 줄만(혹평 r3 #5): 울타리 단계에서 막힌 변·미리보기 피드백이 있을 때만 그 문장으로 바꾼다 */}
+                  <p className="text-[15px] font-extrabold leading-tight">{phase === 'fence' && (blocked !== null || preview !== null) ? guide[1] : guide[0]}</p>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
-      {board}
-      <div className={`${RIGHT} mt-2.5 lg:mt-0`}>
-        <details className="mb-3 hidden rounded-2xl border-2 border-garden-ink/30 bg-garden-cream/70 px-3 py-1.5 lg:block">
-          <summary className="cursor-pointer text-[13px] font-black">? How to play</summary>
-          <ol className="mt-1 space-y-1">
-            {RULES.map(([k, v], i) => (
-              <li key={k} className="text-[12.5px] font-bold leading-snug text-garden-ink-soft">
-                {i + 1}. <b className="font-black text-garden-ink">{k}</b> {v}
-              </li>
-            ))}
-          </ol>
-        </details>
-        {confirm ? (
-          <div role="dialog" aria-label={confirm === 'restart' ? 'Restart this game?' : 'Leave this game?'} className="rounded-2xl border-2 border-garden-ink bg-garden-cream p-2.5">
-            <p className="text-center text-[15px] font-black">{confirm === 'restart' ? 'Restart this game?' : 'Leave this game?'}</p>
-            <p className="text-center text-[12.5px] font-bold text-garden-ink-soft">The fences on this board will be lost.</p>
-            <div className="mt-2 flex gap-2">
-              <button type="button" className={`${BTN} flex-1 px-2`} onClick={() => setConfirm(null)}>
-                Keep playing
-              </button>
-              <button
-                type="button"
-                className={`${BTN} flex-1 border-garden-coral-text px-2 text-garden-coral-text`}
-                onClick={() => {
-                  setConfirm(null)
-                  if (confirm === 'restart') onAgain()
-                  else onMenu()
-                }}
-              >
-                {confirm === 'restart' ? 'Restart' : 'Leave'}
-              </button>
-            </div>
-          </div>
+      <div key="board" className={`${showResult ? 'mt-2 lg:mt-0' : ''} ${LEFT}`}>
+        {board}
+      </div>
+      <div key="foot" className={`${RIGHT} ${showResult ? '' : 'mt-2.5 lg:relative lg:mt-0'}`}>
+        {showResult ? (
+          <ResultFoot res={res} mode={mode} calm={reduced} onCopied={copied} onAgain={onAgain} onMenu={onMenu} />
         ) : (
-          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
-            {pending && (
-              <button type="button" className={PILL} onClick={moveBack}>
-                ↶ Move back
-              </button>
+          <>
+            {/* lg: 소리 버튼(아래 버튼 줄 끝)이 이 줄 오른쪽에 올라온다 — 오른쪽 칸이 좁아 버튼 줄에 두면 혼자 다음 줄로 떨어졌다 */}
+            <details className="mb-3 mr-[52px] hidden rounded-2xl border-2 border-garden-ink/30 bg-garden-cream/70 px-3 py-1.5 lg:block">
+              <summary className="cursor-pointer text-[13px] font-black">? How to play</summary>
+              <ol className="mt-1 space-y-1">
+                {RULES.map(([k, v], i) => (
+                  <li key={k} className="text-[12.5px] font-bold leading-snug text-garden-ink-soft">
+                    {i + 1}. <b className="font-black text-garden-ink">{k}</b> {v}
+                  </li>
+                ))}
+              </ol>
+            </details>
+            {confirm ? (
+              <div role="dialog" aria-label={confirm === 'restart' ? 'Restart this game?' : 'Leave this game?'} className="rounded-2xl border-2 border-garden-ink bg-garden-cream p-2.5">
+                <p className="text-center text-[15px] font-black">{confirm === 'restart' ? 'Restart this game?' : 'Leave this game?'}</p>
+                <p className="text-center text-[12.5px] font-bold text-garden-ink-soft">The fences on this board will be lost.</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className={`${BTN} flex-1 px-2`} onClick={() => setConfirm(null)}>
+                    Keep playing
+                  </button>
+                  <button
+                    type="button"
+                    className={`${BTN} flex-1 border-garden-coral-text px-2 text-garden-coral-text`}
+                    onClick={() => {
+                      setConfirm(null)
+                      if (confirm === 'restart') onAgain()
+                      else onMenu()
+                    }}
+                  >
+                    {confirm === 'restart' ? 'Restart' : 'Leave'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
+                {pending && (
+                  <button type="button" className={PILL} onClick={moveBack}>
+                    ↶ Move back
+                  </button>
+                )}
+                {!pending && (
+                  <button type="button" className={PILL} onClick={undo} disabled={!canUndo} aria-disabled={!canUndo}>
+                    ↶ Undo
+                  </button>
+                )}
+                <button type="button" className={PILL} onClick={() => ask('restart')}>
+                  ↺ Restart
+                </button>
+                <button type="button" className={PILL} onClick={() => ask('menu')}>
+                  Menu
+                </button>
+                <SoundToggle muted={muted} onClick={toggleMuted} />
+              </div>
             )}
-            {!pending && (
-              <button type="button" className={PILL} onClick={undo} disabled={!canUndo} aria-disabled={!canUndo}>
-                ↶ Undo
-              </button>
-            )}
-            <button type="button" className={PILL} onClick={() => ask('restart')}>
-              ↺ Restart
-            </button>
-            <button type="button" className={PILL} onClick={() => ask('menu')}>
-              Menu
-            </button>
-          </div>
+          </>
         )}
       </div>
     </section>
   )
+}
+
+/** 소리 켜기·끄기(공용 음소거 minigames:muted — 다른 게임과 같은 값, 새 저장 키 0). 음소거면 진동도 0. */
+function SoundToggle({ muted, onClick }: { muted: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className={`${PILL} px-0 lg:absolute lg:-top-1 lg:right-0`} onClick={onClick} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted} data-testid="gt-sound">
+      <svg aria-hidden viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+        {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.6 6.4a8 8 0 0 1 0 11.2" />}
+      </svg>
+    </button>
+  )
+}
+
+/** 끝난 판 표정: 이긴 편 웃음·진 편 울상, 무승부는 둘 다 보통. 실제 판과 첫 수 안내 예시 판이 같이 쓴다(카드 748 — 예시 판은 상수로 박혀 진 편이 웃었다). */
+function resultFaces(winner: Player | null): [Face, Face] {
+  if (winner === null) return ['idle', 'idle']
+  return winner === 0 ? ['happy', 'sad'] : ['sad', 'happy']
 }
 
 /** 첫 수 안내 띠: 세 걸음 중 지금 걸음을 칠한다. 판 위 손가락 그림과 짝. */
@@ -592,18 +744,19 @@ function Coach({ phase, cpu }: { phase: string; cpu: boolean }) {
 
 /** 첫 판 안내 그림(규칙 3번): 보통 대 보통 고정 시드로 끝까지 둔 판(상수 GOAL_BOARD) — 갈린 땅 색 + 넓이 숫자, 옆에 한 줄 설명.
  *  예전엔 여기서 AI로 56수를 동기 계산했다(≈183ms, 첫 판이 뜨는 순간 멈춤 — 리뷰 ②). 상수는 demoBoards.test가 재계산과 대조. */
-let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number] } | null = null
+let goalCache: { s: TurfState; turf: (Player | null)[]; region: Int32Array; labels: ReturnType<typeof regionLabels>; score: [number, number]; winner: Player | null } | null = null
 function goalBoard() {
   if (goalCache) return goalCache
   const s = decodeBoard(GOAL_BOARD)
-  goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: result(s).score }
+  const r = result(s)
+  goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: r.score, winner: r.winner }
   return goalCache
 }
 function GoalPicture() {
   const g = useMemo(goalBoard, [])
   return (
     <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
-      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: ['happy', 'sad'] }} label="Example of a finished garden" className="block h-auto w-[76px] flex-none lg:w-[110px]" />
+      <TurfBoard view={{ s: g.s, turf: g.turf, region: g.region, labels: g.labels, over: true, faces: resultFaces(g.winner) }} label="Example of a finished garden" className="block h-auto w-[76px] flex-none lg:w-[110px]" />
       <figcaption className="w-[92px] text-[11.5px] font-extrabold leading-tight lg:w-auto lg:text-[13px]">
         Fenced apart = game over. <span className="text-[#5a34a8]">Most flowers wins</span> — here {Math.max(...g.score)} beats {Math.min(...g.score)}.
       </figcaption>
@@ -700,16 +853,33 @@ function FinalScore({ p, name, score, win }: { p: Player; name: string; score: n
   )
 }
 
-/** 결과 머리(판 위 / lg 오른쪽 칸): 승패 + 한 줄 + 세어 올라가는 넓이. */
-function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<typeof result> }) {
+/** 결과 머리 색(카드 770): 이김 = 해바라기 노랑, 짐 = 저녁 라벤더(판의 시든 땅·흐림과 짝), 비김 = 크림. 정원 토큰만(하드코딩 색 0). */
+const HEAD_TONE: Record<Outcome['kind'], string> = {
+  win: 'border-garden-ink/35 bg-garden-sunflower/45',
+  lose: 'border-garden-ink/35 bg-garden-lavender/35',
+  draw: 'border-garden-ink/30 bg-garden-cream',
+}
+
+/** 결과 머리(판 위 / lg 오른쪽 칸): 승패 + 한 줄 + 세어 올라가는 넓이. 판의 승패 연출 뒤에 떠오른다. */
+function ResultHead({ names, res, outcome, calm }: { names: [string, string]; res: ReturnType<typeof result>; outcome: Outcome; calm: boolean }) {
   const { winner, score } = res
   const title = winner === null ? "It's a draw" : names[winner] === 'You' ? 'You win!' : `${names[winner]} wins!`
   return (
-    <div role="region" aria-label="Result" className={`${RIGHT} pt-2 lg:pt-0`}>
-      <div className="flex items-center gap-2">
-        {winner !== null && <Face p={winner} face="happy" size={36} />}
-        <div className="min-w-0">
-          <h3 className="text-[24px] font-black leading-none" data-testid="gt-result">
+    <div role="region" aria-label="Result" data-outcome={outcome.kind} className={`pt-1 lg:pt-0 ${calm ? '' : 'gtx-rise'}`}>
+      <div className={`-mx-1 flex items-center gap-2 rounded-2xl border-2 px-2 py-1 ${HEAD_TONE[outcome.kind]}`}>
+        {winner !== null && (
+          <span className="relative flex flex-none">
+            <Face p={winner} face="happy" size={36} />
+            {/* 컴퓨터에 졌으면 말랑이 시무룩한 얼굴을 곁에 — 누가 졌는지 얼굴로도 */}
+            {outcome.kind === 'lose' && (
+              <span className="absolute -bottom-1 -right-3">
+                <Face p={0} face="sad" size={22} />
+              </span>
+            )}
+          </span>
+        )}
+        <div className={`min-w-0 ${outcome.kind === 'lose' ? 'pl-2' : ''}`}>
+          <h3 className={`text-[24px] font-black leading-none ${outcome.kind === 'lose' ? 'text-garden-ink-soft' : ''}`} data-testid="gt-result">
             {title}
           </h3>
           <p className="mt-0.5 text-[13.5px] font-bold leading-snug" data-testid="gt-verdict">
@@ -730,11 +900,11 @@ function ResultHead({ names, res }: { names: [string, string]; res: ReturnType<t
 const SHARE_URL = tagShareUrl(`${siteConfig.url}/${TURF_SLUG}`, 'copy')
 
 /** 결과 발(판 아래 / lg 오른쪽 칸): 범례 + 공유 문구 + Copy·Again·Change mode. */
-function ResultFoot({ res, mode, onCopied, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; onCopied: () => void; onAgain: () => void; onMenu: () => void }) {
+function ResultFoot({ res, mode, calm, onCopied, onAgain, onMenu }: { res: ReturnType<typeof result>; mode: Mode; calm: boolean; onCopied: () => void; onAgain: () => void; onMenu: () => void }) {
   const [copied, setCopied] = useState(false)
   const share = shareLine(res.score, mode)
   return (
-    <div className={`${RIGHT} mt-2 lg:mt-3`}>
+    <div className={`mt-2 lg:mt-3 ${calm ? '' : 'gtx-rise'}`}>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] font-bold text-garden-ink-soft">
         <span className="flex items-center gap-1">
           <Swatch p={0} /> Mallang’s turf

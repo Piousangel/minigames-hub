@@ -1,7 +1,7 @@
 'use client'
 
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   PACKS,
   dailySeed,
@@ -22,6 +22,7 @@ import {
   type MirrorMode,
 } from '@/lib/games/duplex/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { todayUTC as localISODate } from '@/lib/dailyDate'
@@ -30,6 +31,51 @@ import { DailyShareButton } from '@/components/DailyShareButton'
 import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ResultNudge, ResultStrip } from './ResultStrip'
+import {
+  BLOOM_AT_MS,
+  BUMP_PITCH,
+  BUMP_REACH,
+  FEEL_MS,
+  GLIDE_EASE,
+  GLIDE_MS,
+  HOME_MS,
+  PETALS_AT_MS,
+  RESULT_DELAY_MS,
+  RIPPLE_GAP_MS,
+  cellTransform,
+  echoFacing,
+  facingAfter,
+  moveFeel,
+  reflectCss,
+  sproutCount,
+  type MoveFeel,
+  type TokenFeel,
+} from './duplexFeel'
+import {
+  ArriveFx,
+  BoardArt,
+  Bloom,
+  BumpMark,
+  CellBox,
+  DpadGlyph,
+  HOG,
+  Hedgehog,
+  LAWN,
+  LawnDecor,
+  MirrorKey,
+  POND_EDGE,
+  POND_SOFT,
+  NEON_ON_PAPER,
+  PetalBurst,
+  PotBack,
+  PotFront,
+  Seed,
+  SeedBurst,
+  TokenShadow,
+  type Who,
+} from './duplexArt'
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -46,16 +92,20 @@ const KEY_DIRS: Record<string, Direction> = {
   D: 'right',
 }
 
-const MODE_CHIP: Record<MirrorMode, string> = {
-  horizontal: '⇄ Horizontal',
-  vertical: '⇅ Vertical',
-  point: '⟳ Point',
-  diagonal: '⤢ Diagonal',
-  antidiagonal: '⤡ Anti-Diagonal',
+// 카드 826 2차: 칩 글자 앞 기호(⇄ 등) 대신 연못 선 그림(MirrorKey)이 축과 비친 방향을 보인다
+const MODE_NAME: Record<MirrorMode, string> = {
+  horizontal: 'Horizontal',
+  vertical: 'Vertical',
+  point: 'Point',
+  diagonal: 'Diagonal',
+  antidiagonal: 'Anti-Diagonal',
 }
 
 type CellKind = 'wall' | 'floor' | 'ice' | 'arrow' | 'you-goal' | 'echo-goal'
-const ARROW_GLYPH: Record<Direction, string> = { up: '▲', down: '▼', left: '◀', right: '▶' }
+
+/** 정원 종이 판 위 작은 버튼(칩·레벨 이동·Ghosts) — 크림 면·잉크 윤곽 */
+const PAPER_BTN =
+  'btn-press rounded-lg border-2 border-garden-ink/60 bg-garden-cream text-garden-ink hover:border-garden-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text'
 
 interface Snapshot {
   you: Cell
@@ -111,14 +161,22 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   const [solvedSeen, setSolvedSeen] = useState(false)
   const [showGhosts, setShowGhosts] = useState(true)
   const [hoverDir, setHoverDir] = useState<Direction | null>(null)
-  const [nudge, setNudge] = useState<{ dir: Direction; key: number } | null>(null)
-  const [shakeKey, setShakeKey] = useState(0)
+  // 카드 826 2차: 마지막 수의 연출 재료(미끄러짐·막힘·꽃씨·화분 도착) — 엔진 상태는 이미 commit됐고 이건 그림만 고른다
+  const [fx, setFx] = useState<MoveFeel | null>(null)
+  // 고슴도치가 보는 쪽(1 오른쪽, -1 왼쪽) — Echo는 이 그림을 거울 행렬로 비춘다
+  const [facing, setFacing] = useState<1 | -1>(1)
+  // 풀이 누름의 수 번호 — 꽃·꽃잎·물결·깡충은 그 누름이 그려진 다음 프레임에 붙인다(누름 → 첫 프레임을 가볍게, 애니메이션 지연이 있어 눈에는 같다)
+  const [lateSeq, setLateSeq] = useState(-1)
   const [flipKey, setFlipKey] = useState(0)
   const [solvedSet, setSolvedSet] = useState<Set<number>>(() => new Set())
   const [, forceHistory] = useState(0)
+  // 판 번호 — 같은 레벨을 다시 해도 결과 창 예약 키가 판마다 다르게(Replay·레벨 이동·Daily면 예약을 버린다)
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
+  // 카드 826: 첫 입력 프레임이 AudioContext 생성으로 83~100ms 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   // Ambient echo-ghosts (touch): where Echo would land for each direction.
   const echoGhosts = useMemo(() => {
@@ -133,10 +191,21 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
     return set
   }, [state, showGhosts, hoverDir])
 
+  useEffect(() => {
+    if (!fx?.won) return
+    const seq = fx.seq
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setLateSeq(seq))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [fx])
+
   const stateRef = useRef<GameState | null>(null)
   const solvedRef = useRef(false)
   const historyRef = useRef<Snapshot[]>([])
-  const nudgeSeq = useRef(0)
+  const feelSeq = useRef(0)
+  // 판 시작 때 꽃씨 수(주인별) — 화분 새싹 = 주운 수
+  const startPellets = useRef({ you: 0, echo: 0 })
   const isDailyRef = useRef(false)
   const dailyDateRef = useRef('')
   const touchStart = useRef<{ x: number; y: number } | null>(null)
@@ -156,6 +225,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   const startLevel = useCallback(
     (index: number) => {
       const s = loadLevel(index)
+      startPellets.current = { you: s.youPellets.size, echo: s.echoPellets.size }
       historyRef.current = []
       solvedRef.current = false
       isDailyRef.current = false
@@ -163,8 +233,10 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       setSolved(false)
       setSolvedSeen(false)
       setNewBest(false)
-      setNudge(null)
+      setFx(null)
+      setFacing(1)
       setHoverDir(null)
+      setRun((r) => r + 1)
       if (LEVEL_INTRO(s.levelIndex)) setFlipKey((k) => k + 1)
       commit(s)
       refreshBest(s, false, '')
@@ -176,6 +248,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   const startDaily = useCallback(() => {
     const date = localISODate()
     const s = generateDaily(makeRng(dailySeed(date)))
+    startPellets.current = { you: s.youPellets.size, echo: s.echoPellets.size }
     historyRef.current = []
     solvedRef.current = false
     isDailyRef.current = true
@@ -186,8 +259,10 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
     setSolved(false)
     setSolvedSeen(false)
     setNewBest(false)
-    setNudge(null)
+    setFx(null)
+    setFacing(1)
     setHoverDir(null)
+    setRun((r) => r + 1)
     setFlipKey((k) => k + 1)
     commit(s)
     refreshBest(s, true, date)
@@ -217,9 +292,15 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       const s = stateRef.current
       if (!s || solvedRef.current) return
       const next = step(s, dir)
+      // 카드 826 2차: 엔진 결과를 읽기만 해서 이번 수의 그림(미끄러짐·막힘·꽃씨·화분)을 고른다. 움직임 줄이기면 연출 없음.
+      // 상태는 아래에서 바로 commit — 연타는 밀리지 않고 매번 반영되고, 그림만 지금 자리에서 새 칸으로 다시 미끄러진다.
+      feelSeq.current += 1
+      const feel = moveFeel(s, next, dir, feelSeq.current)
+      setFx(reducedRef.current ? null : feel)
+      setFacing((f) => facingAfter(f, dir))
       if (next === s) {
-        play('error')
-        setShakeKey((k) => k + 1)
+        // 둘 다 막힘: 두 고슴도치가 벽에 코를 박고 낮은 '쿵'(수는 그대로 — 판 전체 흔들림 대신)
+        play('bump')
         return
       }
       historyRef.current.push({
@@ -232,8 +313,8 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       commit(next)
       forceHistory((n) => n + 1)
 
-      nudgeSeq.current += 1
-      if (!reducedRef.current) setNudge({ dir, key: nudgeSeq.current })
+      // 한쪽만 막혔으면 막힌 쪽 '톡'(움직인 쪽 소리와 함께)
+      if (feel.you.kind === 'bump' || feel.echo.kind === 'bump') play('tick', { pitch: BUMP_PITCH })
 
       const before = goalSatisfaction(s)
       const after = goalSatisfaction(next)
@@ -284,7 +365,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
     solvedRef.current = false
     setSolved(false)
     setSolvedSeen(false)
-    setNudge(null)
+    setFx(null)
     commit({
       ...s,
       you: snap.you,
@@ -344,12 +425,16 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       const dir = KEY_DIRS[e.key]
       if (dir) {
         e.preventDefault()
+        warm()
         doMove(dir)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doMove, undo, restart])
+  }, [doMove, undo, restart, warm])
+
+  // 카드 826: 두 토큰이 목표에 함께 앉은 판을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 다시 하기·레벨 이동이면 예약을 버린다.
+  const reveal = useEndReveal(solved ? `solved:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
 
   const onTouchStart = (e: React.TouchEvent) => {
     if (!inPlayZone(e)) {
@@ -369,8 +454,9 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
 
   // 목표를 먼저 말한다. 자체 창작 게임이라 방문자의 사전 지식이 0이고,
   // registry의 howToPlay는 첫 화면 밖(보드 아래 mt-12 섹션)에 있어 안 읽힌다.
+  // 카드 826 2차: You = 갈색 고슴도치, Echo = 연못에 비친 물빛 고슴도치, 목표 = 같은 색 화분
   const hint =
-    'Land both tokens on their goals to clear the level. Arrows / WASD / swipe move BOTH at once — amber Echo mirrors you. Use walls to split them. ↩ Undo · R restart.'
+    'Land both hedgehogs in their matching pots to clear the level. Arrows / WASD / swipe move BOTH at once — blue Echo mirrors you across the pond line. Use hedges to split them. ↩ Undo · R restart.'
 
   if (!state) {
     return (
@@ -383,7 +469,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
   }
 
   const s = state
-  const winOverlayVisible = solved && !solvedSeen
+  const winOverlayVisible = solved && !solvedSeen && reveal.shown
   const isLastLevel = !isDaily && s.levelIndex === levelCount - 1
   const canUndo = historyRef.current.length > 0 && !solved
   const packIdx = PACKS.indexOf(packOf(s.levelIndex))
@@ -391,12 +477,17 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
 
   // Ghost preview targets (hover/focus on a dpad direction).
   const hoverPreview = showGhosts && hoverDir ? preview(s, hoverDir) : null
+  const sat = goalSatisfaction(s)
+  // 끝 장면 꽃(풀이 누름이면 다음 프레임부터, 움직임 줄이기·연출 없는 풀림이면 바로)
+  const bloomNow = solved && (reduced || !fx?.won || lateSeq === fx.seq)
 
   const levelStat = isDaily
     ? { label: 'Daily', value: Number(dailyDate.slice(-2)) }
     : { label: 'Level', value: s.levelIndex + 1 }
 
   return (
+    // 카드 826 2차: 종이 판 위 공용 글자(결과 줄 넛지)의 네온 색을 크림에서 읽히는 정원 색으로(이 게임만)
+    <div style={NEON_ON_PAPER as CSSProperties}>
     <GameShell
       stats={[
         levelStat,
@@ -410,9 +501,11 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span
             data-testid="duplex-mirror"
-            className="rounded-lg border border-neon-purple/50 bg-surface/80 px-2 py-1.5 text-sm font-semibold text-neon-purple"
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-garden-ink px-2 py-1 text-sm font-semibold text-garden-ink"
+            style={{ background: POND_SOFT }}
           >
-            {MODE_CHIP[s.mode]}
+            <MirrorKey mode={s.mode} />
+            {MODE_NAME[s.mode]}
           </span>
           {!isDaily && (
             <div className="flex items-center gap-1">
@@ -421,7 +514,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
                 aria-label="Previous level"
                 onClick={() => gotoLevel(s.levelIndex - 1)}
                 disabled={!canGoTo(s.levelIndex - 1)}
-                className="btn-press disabled:cursor-not-allowed disabled:opacity-40 rounded-lg border border-border bg-surface/80 px-2 py-1.5 text-sm hover:border-neon-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
+                className={`${PAPER_BTN} disabled:cursor-not-allowed disabled:opacity-40 px-2 py-1 text-sm`}
               >
                 <span aria-hidden="true">◀</span>
               </button>
@@ -430,7 +523,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
                 aria-label="Next level"
                 onClick={() => gotoLevel(s.levelIndex + 1)}
                 disabled={!canGoTo(s.levelIndex + 1)}
-                className="btn-press disabled:cursor-not-allowed disabled:opacity-40 rounded-lg border border-border bg-surface/80 px-2 py-1.5 text-sm hover:border-neon-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
+                className={`${PAPER_BTN} disabled:cursor-not-allowed disabled:opacity-40 px-2 py-1 text-sm`}
               >
                 <span aria-hidden="true">▶</span>
               </button>
@@ -440,11 +533,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
             type="button"
             aria-pressed={isDaily}
             onClick={startDaily}
-            className={`btn-press rounded-lg border px-2 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan ${
-              isDaily
-                ? 'border-neon-amber/70 bg-neon-amber/15 text-neon-amber'
-                : 'border-border bg-surface/80 text-fg hover:border-neon-cyan/60'
-            }`}
+            className={`${PAPER_BTN} px-2 py-1 text-sm font-semibold ${isDaily ? 'border-garden-ink bg-garden-sunflower' : ''}`}
           >
             Daily
           </button>
@@ -459,123 +548,152 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
       <style>{keyframes}</style>
       {/* 3D 뒤집기 등장(dux-flip)이 원근 때문에 판보다 넓어져 390에서 잠깐 가로 스크롤이 생긴다(R7c 게이트) — 가로만 자른다 */}
       <div className="w-full overflow-x-clip">
+      {/* 카드 826: 판 자리 최소 높이 = 결과 상자 + 여백. 결과 창이 떠도 판이 늘지 않고(예전 390 +100~+231px), 레벨마다 달랐던
+          판 자리(129~358px)도 짧은 판끼리는 같은 높이라 방향 패드가 오르내리지 않는다. 판은 자리 가운데. */}
       <div
         key={flipKey}
-        className={`anim-board-in relative w-full rounded-xl bg-surface p-2 ${
-          !reducedRef.current ? 'dux-flip' : ''
+        className={`anim-board-in relative flex min-h-[var(--dux-seat)] w-full flex-col justify-center rounded-xl p-2 shadow-[inset_0_0_0_2px_rgb(91_58_30/0.45)] [--dux-seat:17.5rem] ${
+          !reduced ? 'dux-flip' : ''
         }`}
+        style={{ background: `radial-gradient(circle at 20% 15%, rgb(255 255 255 / 0.35), transparent 40%), ${LAWN}` }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onPointerDownCapture={() => warm()}
         data-testid="duplex-board"
+        data-end={solved ? '' : undefined}
       >
-        <ShakeLayer shakeKey={shakeKey} reduced={reducedRef.current}>
-          <div
-            className="grid w-full gap-px overflow-hidden rounded-lg"
-            style={{ gridTemplateColumns: `repeat(${s.width}, minmax(0, 1fr))` }}
-          >
-            {Array.from({ length: s.height }, (_, r) =>
-              Array.from({ length: s.width }, (_, c) => {
-                const kind = cellKind(s, r, c)
-                const arrow = s.arrows[r][c]
-                const youHere = s.you.row === r && s.you.col === c
-                const echoHere = s.echo.row === r && s.echo.col === c
-                const youPellet = s.youPellets.has(keyOf(r, c))
-                const echoPellet = s.echoPellets.has(keyOf(r, c))
-                const youGhost =
-                  (hoverPreview && hoverPreview.you.row === r && hoverPreview.you.col === c) || false
-                const echoGhost =
-                  (hoverPreview && hoverPreview.echo.row === r && hoverPreview.echo.col === c) ||
-                  echoGhosts.has(keyOf(r, c))
-                const sat = goalSatisfaction(s)
-                return (
-                  <div
-                    key={`${r}-${c}`}
-                    data-testid="duplex-cell"
-                    data-kind={kind}
-                    data-arrow={arrow ?? undefined}
-                    className={`relative flex aspect-square items-center justify-center text-lg leading-none ${cellBg(
-                      kind,
-                    )}`}
-                  >
-                    {kind === 'ice' && (
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-0 dux-ice" />
-                    )}
-                    {kind === 'you-goal' && <GoalRing color="var(--neon-blue)" active={youHere && sat.you} />}
-                    {kind === 'echo-goal' && <GoalRing color="var(--neon-amber)" active={echoHere && sat.echo} />}
-                    {arrow && (
-                      <span aria-hidden="true" className="pointer-events-none text-sm text-neon-cyan/70">
-                        {ARROW_GLYPH[arrow]}
-                      </span>
-                    )}
-                    {youPellet && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute h-1.5 w-1.5 rounded-full"
-                        style={{ background: 'var(--neon-blue)', boxShadow: '0 0 6px var(--neon-blue)' }}
-                      />
-                    )}
-                    {echoPellet && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute h-1.5 w-1.5 rounded-full"
-                        style={{ background: 'var(--neon-amber)', boxShadow: '0 0 6px var(--neon-amber)' }}
-                      />
-                    )}
-                    {/* Ghost previews of where the tokens will land. */}
-                    {youGhost && !youHere && (
-                      <span
-                        aria-hidden="true"
-                        className="dux-ghost pointer-events-none absolute h-2.5 w-2.5 rounded-full border"
-                        style={{ borderColor: 'var(--neon-blue)' }}
-                      />
-                    )}
-                    {echoGhost && !echoHere && (
-                      <span
-                        aria-hidden="true"
-                        className="dux-ghost pointer-events-none absolute h-2.5 w-2.5 rounded-full border"
-                        style={{ borderColor: 'var(--neon-amber)' }}
-                      />
-                    )}
-                    {youHere && (
-                      <span
-                        key={nudge?.key ?? 0}
-                        data-testid="duplex-you"
-                        className={`relative z-[1] h-[70%] w-[70%] rounded-full ${
-                          youHere && sat.you ? 'dux-pop' : ''
-                        } ${youHere && nudge ? nudgeAnim(nudge.dir) : ''}`}
-                        style={{
-                          background: 'radial-gradient(circle at 35% 30%, #9dc0ff, var(--neon-blue))',
-                          boxShadow: '0 0 10px var(--neon-blue)',
-                        }}
-                      />
-                    )}
-                    {echoHere && (
-                      <span
-                        key={`e${nudge?.key ?? 0}`}
-                        data-testid="duplex-echo"
-                        className={`absolute z-[1] h-[46%] w-[46%] rounded-full ${
-                          echoHere && sat.echo ? 'dux-pop' : ''
-                        }`}
-                        style={{
-                          background: 'radial-gradient(circle at 35% 30%, #ffe4a3, var(--neon-amber))',
-                          boxShadow: '0 0 8px var(--neon-amber)',
-                          right: '8%',
-                          bottom: '8%',
-                        }}
-                      />
-                    )}
-                  </div>
+        {/* 카드 826 끝 장면: 판 테두리 빛남은 따로 얹은 띠에 건다 — 판 요소의 animation(dux-flip)을 바꾸면 빛남이 빠질 때
+            (Replay·Undo) 같은 판이 처음부터 다시 뒤집힌다 */}
+        {solved && !reduced && (
+          <span aria-hidden="true" className="dux-solved pointer-events-none absolute inset-0 rounded-xl" />
+        )}
+        <LawnDecor />
+        {/* 카드 826 2차: 거울 연못 정원 — 판 그림(흙길·생울타리·연못 선) 위에 칸 층(화분 뒤·꽃씨·미리보기), 고슴도치 층, 앞 층(화분 앞·꽃·연출) */}
+        <div
+          className="relative w-full"
+          style={{ aspectRatio: `${s.width} / ${s.height}` }}
+          data-testid="duplex-grid"
+          data-mode={s.mode}
+        >
+          <BoardArt width={s.width} height={s.height} walls={s.walls} ice={s.ice} arrows={s.arrows} mode={s.mode} />
+          <CellLayer s={s} hoverPreview={hoverPreview} echoGhosts={echoGhosts} solved={solved} />
+          {/* 고슴도치 층: 칸 사이를 미끄러진다(순간이동 없음). 판마다 새로 그려 레벨 이동·다시 하기는 제자리에서 시작한다 */}
+          <div key={run} className="pointer-events-none absolute inset-0 z-[2]">
+            {(['you', 'echo'] as const).map((who) => {
+              const at = who === 'you' ? s.you : s.echo
+              const other = who === 'you' ? s.echo : s.you
+              const kind = cellKind(s, at.row, at.col)
+              return (
+                <Token
+                  key={who}
+                  who={who}
+                  at={at}
+                  w={s.width}
+                  h={s.height}
+                  feel={fx ? fx[who] : null}
+                  seq={fx?.seq ?? 0}
+                  facing={facing}
+                  mirror={reflectCss(s.mode)}
+                  potFacing={echoFacing(s.mode, facing)}
+                  inPot={kind === 'you-goal' || kind === 'echo-goal'}
+                  shared={at.row === other.row && at.col === other.col}
+                  home={bloomNow && !reduced}
+                  reduced={reduced}
+                />
+              )
+            })}
+          </div>
+          {/* 앞 층: 화분 앞(앉으면 아랫몸이 숨는다)·새싹·꽃·막힘·꽃씨·도착 연출 */}
+          <div className="pointer-events-none absolute inset-0 z-[3]">
+            {(['you', 'echo'] as const).map((who) => {
+              const goal = who === 'you' ? s.youGoal : s.echoGoal
+              if (!goal) return null
+              const left = who === 'you' ? s.youPellets.size : s.echoPellets.size
+              return (
+                <CellBox
+                  key={who}
+                  row={goal.row}
+                  col={goal.col}
+                  w={s.width}
+                  h={s.height}
+                  data-testid={`duplex-pot-${who}`}
+                  data-home={solved ? '' : undefined}
+                >
+                  <PotFront
+                    who={who}
+                    lit={sat[who]}
+                    sprouts={sproutCount(startPellets.current[who], left)}
+                    freshSprout={!!fx && fx.seeds[who].length > 0}
+                  />
+                  {bloomNow && <Bloom who={who} delayMs={BLOOM_AT_MS} animate={!reduced} />}
+                  {bloomNow && !reduced && <PetalBurst who={who} delayMs={PETALS_AT_MS} />}
+                  {fx && fx.arrived[who] && !fx.won && <ArriveFx key={fx.seq} />}
+                </CellBox>
+              )
+            })}
+            {fx &&
+              (['you', 'echo'] as const).flatMap((who) => {
+                const t = fx[who]
+                const out = fx.seeds[who].map((c) => (
+                  <CellBox key={`s${who}${fx.seq}-${c.row}-${c.col}`} row={c.row} col={c.col} w={s.width} h={s.height} data-fx="seed">
+                    <SeedBurst who={who} />
+                  </CellBox>
+                ))
+                if (t.kind !== 'bump') return out
+                out.push(
+                  <CellBox key={`b${who}${fx.seq}`} row={t.at.row} col={t.at.col} w={s.width} h={s.height} data-fx="bump" data-who={who}>
+                    <BumpMark dir={t.dir} />
+                  </CellBox>,
                 )
-              }),
+                if (t.blocker !== 'edge')
+                  out.push(
+                    <CellBox key={`w${who}${fx.seq}`} row={t.into.row} col={t.into.col} w={s.width} h={s.height} data-fx="wall">
+                      <span className="dux-rustle absolute inset-[4%] rounded-[22%]" />
+                    </CellBox>,
+                  )
+                return out
+              })}
+            {bloomNow && !reduced && (
+              <svg
+                viewBox={`0 0 ${s.width} ${s.height}`}
+                className="absolute inset-0 h-full w-full overflow-visible"
+                aria-hidden="true"
+                data-fx="ripple"
+              >
+                {[0, 1].map((k) => (
+                  <circle
+                    key={k}
+                    cx={s.width / 2}
+                    cy={s.height / 2}
+                    r="0.55"
+                    fill="none"
+                    stroke={POND_EDGE}
+                    strokeWidth="0.05"
+                    style={{
+                      transformBox: 'fill-box',
+                      transformOrigin: 'center',
+                      opacity: 0,
+                      animation: `dux-ripple ${FEEL_MS.ripple}ms ease-out ${PETALS_AT_MS + k * RIPPLE_GAP_MS}ms both`,
+                    }}
+                  />
+                ))}
+              </svg>
             )}
           </div>
-        </ShakeLayer>
+        </div>
 
+        {/* 카드 826: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판 자리(--dux-seat) 안에 든다 —
+            넛지는 판 아래 줄로(minimal). */}
+        <div {...armGuard(reveal.armed)}>
         <GameOverlay
           show={winOverlayVisible}
           variant="win"
-          title={isLastLevel ? 'All levels cleared!' : 'Solved!'}
+          title={isLastLevel ? 'Final level cleared!' : 'Solved!'}
           testId="duplex-win"
+          tone="cozy"
+          peek="8px"
+          compact
+          minimal
         >
           <p className="text-sm text-fg-muted">
             Solved in <span className="font-bold text-accent">{s.moves}</span> moves (par {s.par})
@@ -619,11 +737,17 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
             </GameButton>
           </div>
         </GameOverlay>
+        </div>
       </div>
       </div>
 
-      {/* Controls */}
-      <div className="mt-3 flex items-center justify-between gap-3">
+      {/* 카드 826: 결과 창이 뜨면(푼 판이라 이동·되돌리기는 어차피 막힘) 조작 줄 자리에 넛지 줄 */}
+      {winOverlayVisible ? (
+        <ResultStrip armed={reveal.armed}>
+          <ResultNudge show={winOverlayVisible} />
+        </ResultStrip>
+      ) : (
+      <div className="mt-3 flex items-center justify-between gap-3" onPointerDownCapture={() => warm()}>
         <div className="flex items-center gap-2">
           <GameButton
             variant="ghost"
@@ -638,11 +762,8 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
             type="button"
             aria-pressed={showGhosts}
             onClick={() => setShowGhosts((v) => !v)}
-            className={`btn-press rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan ${
-              showGhosts
-                ? 'border-neon-cyan/70 bg-neon-cyan/10 text-neon-cyan'
-                : 'border-border bg-surface/80 text-fg hover:border-neon-cyan/60'
-            }`}
+            className={`${PAPER_BTN} hit-44 px-3 py-2 text-sm font-semibold`}
+            style={showGhosts ? { borderColor: HOG.echo.edge, background: HOG.echo.face, color: HOG.echo.edge } : undefined}
           >
             Ghosts {showGhosts ? 'on' : 'off'}
           </button>
@@ -654,23 +775,17 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
           aria-label="Direction pad"
           data-testid="duplex-dpad"
         >
-          <DpadButton dir="up" label="Move up" onPress={doMove} onHover={setHoverDir} className="col-start-2 row-start-1">
-            ▲
-          </DpadButton>
-          <DpadButton dir="left" label="Move left" onPress={doMove} onHover={setHoverDir} className="col-start-1 row-start-2">
-            ◀
-          </DpadButton>
-          <DpadButton dir="down" label="Move down" onPress={doMove} onHover={setHoverDir} className="col-start-2 row-start-2">
-            ▼
-          </DpadButton>
-          <DpadButton dir="right" label="Move right" onPress={doMove} onHover={setHoverDir} className="col-start-3 row-start-2">
-            ▶
-          </DpadButton>
+          <DpadButton dir="up" mode={s.mode} label="Move up" onPress={doMove} onHover={setHoverDir} className="col-start-2 row-start-1" />
+          <DpadButton dir="left" mode={s.mode} label="Move left" onPress={doMove} onHover={setHoverDir} className="col-start-1 row-start-2" />
+          <DpadButton dir="down" mode={s.mode} label="Move down" onPress={doMove} onHover={setHoverDir} className="col-start-2 row-start-2" />
+          <DpadButton dir="right" mode={s.mode} label="Move right" onPress={doMove} onHover={setHoverDir} className="col-start-3 row-start-2" />
         </div>
       </div>
+      )}
 
       {/* Pack progress strip */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs">
+      {/* 카드 826 2차: 판 안 13px 미만 글자 0 — 팩 칩 12px → 13px, 정원 종이 색 */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[13px]">
         {PACKS.map((p, i) => {
           const unlocked = isPackUnlocked(i, solvedSet)
           const current = i === packIdx && !isDaily
@@ -679,12 +794,12 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
               key={p.name}
               className={`rounded-md border px-2 py-1 ${
                 current
-                  ? 'border-neon-purple/70 bg-neon-purple/15 text-neon-purple'
+                  ? 'border-2 border-garden-ink bg-garden-clover font-semibold text-garden-ink'
                   : unlocked
-                    ? 'border-border bg-surface/70 text-fg-muted'
-                    : 'border-border bg-surface/40 text-fg-muted'
+                    ? 'border-garden-ink/40 bg-garden-cream text-garden-ink'
+                    : 'border-garden-ink/25 bg-garden-cream text-garden-ink-soft'
               }`}
-              title={unlocked ? p.name : `Clear ${PACKS[i - 1]?.name} to unlock`}
+              title={unlocked ? p.name : `Clear the last ${PACKS[i - 1]?.name} level to unlock`}
             >
               {unlocked ? '' : '🔒 '}
               {p.name}
@@ -693,6 +808,7 @@ export function GameDuplex({ storageKey }: { storageKey: string }) {
         })}
       </div>
     </GameShell>
+    </div>
   )
 }
 
@@ -701,62 +817,166 @@ function LEVEL_INTRO(levelIndex: number): boolean {
   return PACKS.some((p) => p.start === levelIndex)
 }
 
-function useMemoGhosts(s: GameState, enabled: boolean): Set<string> {
-  return useMemo(() => {
-    if (!enabled) return new Set<string>()
-    const all = previewAll(s)
-    const set = new Set<string>()
-    for (const d of ['up', 'down', 'left', 'right'] as Direction[]) {
-      const cell = all[d].echo
-      // Skip if Echo would idle (destination equals current position).
-      if (cell.row === s.echo.row && cell.col === s.echo.col) continue
-      set.add(keyOf(cell.row, cell.col))
-    }
-    return set
-  }, [s, enabled])
-}
-
-function ShakeLayer({
-  shakeKey,
+/**
+ * 고슴도치 하나(카드 826 2차). 바깥 상자 = 한 칸 크기, transform으로 칸에 놓이고 transition으로 미끄러진다
+ * (연타: 상태는 이미 새 칸 — 그림이 지금 있는 자리에서 새 칸으로 다시 미끄러질 뿐, 입력이 밀리거나 쌓이지 않는다).
+ * 안쪽 층: 화분에 앉으면 살짝 위·작게(seat) → 푼 판이면 깡충(happy) → 이번 수 동작(hop·slide·bump, 수마다 새로) → 그림.
+ * Echo 그림은 You 그림(보는 쪽 포함)을 그 판의 거울 행렬로 비춘다.
+ */
+const Token = memo(function Token({
+  who,
+  at,
+  w,
+  h,
+  feel,
+  seq,
+  facing,
+  mirror,
+  potFacing,
+  inPot,
+  shared,
+  home,
   reduced,
-  children,
 }: {
-  shakeKey: number
+  who: Who
+  at: Cell
+  w: number
+  h: number
+  feel: TokenFeel | null
+  seq: number
+  facing: 1 | -1
+  mirror: string
+  /** 화분에 앉은 Echo가 보는 쪽(바로 선 그림) */
+  potFacing: 1 | -1
+  inPot: boolean
+  shared: boolean
+  home: boolean
   reduced: boolean
-  children: React.ReactNode
 }) {
+  const glide = feel && feel.kind === 'move' ? feel.ms : GLIDE_MS
+  const anim = reduced || !feel ? '' : feel.kind === 'move' ? (feel.cells > 1 ? 'dux-slide' : 'dux-hop') : `dux-bump-${feel.dir}`
+  const animMs = feel && feel.kind === 'move' ? feel.ms : FEEL_MS.bump
+  // 수마다 같은 동작을 처음부터: 층을 새로 만들지 않고(고슴도치 그림을 다시 그리지 않게) 같은 모양의 a·b 이름을 번갈아 건다
+  const animName = anim ? `${anim}-${seq % 2 ? 'a' : 'b'}` : ''
+  const animStyle: CSSProperties | undefined = animName
+    ? {
+        animationName: animName,
+        animationDuration: `${animMs}ms`,
+        animationTimingFunction: feel?.kind === 'bump' ? 'cubic-bezier(.3,.7,.4,1)' : 'ease-out',
+        animationFillMode: 'both',
+      }
+    : undefined
+  const seat = `${inPot ? 'translateY(-11%) scale(0.9)' : ''} ${shared ? `translateX(${who === 'you' ? -17 : 17}%) scale(0.78)` : ''}`.trim() || 'none'
   return (
-    <div key={reduced ? undefined : shakeKey} className={shakeKey > 0 && !reduced ? 'dux-shake' : ''}>
-      {children}
+    <div
+      data-testid={who === 'you' ? 'duplex-you' : 'duplex-echo'}
+      data-row={at.row}
+      data-col={at.col}
+      data-glide={reduced ? 0 : glide}
+      className="absolute left-0 top-0"
+      style={{
+        width: `${100 / w}%`,
+        height: `${100 / h}%`,
+        transform: cellTransform(at),
+        transition: reduced ? 'none' : `transform ${glide}ms ${GLIDE_EASE}`,
+      }}
+    >
+      <div className="absolute inset-0" style={{ transform: seat, transition: reduced ? 'none' : 'transform 180ms ease-out' }}>
+        <div className={`absolute inset-0 ${home ? 'dux-happy' : ''}`}>
+          <div className={`absolute inset-0 ${anim}`} data-anim={animName || undefined} style={animStyle}>
+            <TokenShadow who={who} />
+            <div
+              className="absolute inset-[5%]"
+              style={{
+                transform: who === 'you' ? `scaleX(${facing})` : inPot ? `scaleX(${potFacing})` : `${mirror} scaleX(${facing})`,
+                transition: reduced ? 'none' : 'transform 200ms ease-out',
+              }}
+            >
+              <Hedgehog who={who} />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
-}
+})
 
-function GoalRing({ color, active }: { color: string; active: boolean }) {
+/** 칸 층(화분 뒤·꽃씨·미리보기) — 막힌 누름(엔진 상태 그대로)에는 다시 그리지 않는다 */
+const CellLayer = memo(function CellLayer({
+  s,
+  hoverPreview,
+  echoGhosts,
+  solved,
+}: {
+  s: GameState
+  hoverPreview: { you: Cell; echo: Cell } | null
+  echoGhosts: Set<string>
+  solved: boolean
+}) {
+  return (
+    <div
+      className="absolute inset-0 grid"
+      style={{
+        gridTemplateColumns: `repeat(${s.width}, minmax(0, 1fr))`,
+        gridTemplateRows: `repeat(${s.height}, minmax(0, 1fr))`,
+      }}
+    >
+      {Array.from({ length: s.height }, (_, r) =>
+        Array.from({ length: s.width }, (_, c) => {
+          const kind = cellKind(s, r, c)
+          const arrow = s.arrows[r][c]
+          const k = keyOf(r, c)
+          const youHere = s.you.row === r && s.you.col === c
+          const echoHere = s.echo.row === r && s.echo.col === c
+          const youGhost =
+            (hoverPreview && hoverPreview.you.row === r && hoverPreview.you.col === c) || false
+          const echoGhost =
+            (hoverPreview && hoverPreview.echo.row === r && hoverPreview.echo.col === c) ||
+            echoGhosts.has(k)
+          return (
+            <div key={k} data-testid="duplex-cell" data-kind={kind} data-arrow={arrow ?? undefined} className="relative">
+              {kind === 'you-goal' && <PotBack who="you" />}
+              {kind === 'echo-goal' && <PotBack who="echo" />}
+              {s.youPellets.has(k) && <Seed who="you" />}
+              {s.echoPellets.has(k) && <Seed who="echo" />}
+              {youGhost && !youHere && <GhostRing who="you" />}
+              {echoGhost && !echoHere && !solved && <GhostRing who="echo" />}
+            </div>
+          )
+        }),
+      )}
+    </div>
+  )
+})
+
+/** 미리보기(Ghosts): 이 칸에 간다 — You 갈색·Echo 물빛 점선 고리 */
+function GhostRing({ who }: { who: Who }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-[15%] rounded-full border-2 ${active ? 'dux-pop' : ''}`}
-      style={{ borderColor: color, boxShadow: `inset 0 0 8px ${color}, 0 0 6px ${color}` }}
+      data-ghost={who}
+      className="dux-ghost pointer-events-none absolute inset-[24%] rounded-full border-[2.5px] border-dashed"
+      style={{ borderColor: HOG[who].spine }}
     />
   )
 }
 
 function DpadButton({
   dir,
+  mode,
   label,
   onPress,
   onHover,
   className,
-  children,
 }: {
   dir: Direction
+  mode: MirrorMode
   label: string
   onPress: (d: Direction) => void
   onHover: (d: Direction | null) => void
   className: string
-  children: React.ReactNode
 }) {
+  // 카드 826: 40px → 44px. 그림 = 큰 갈색 화살표(You) + 작은 물빛 화살표(같은 누름에 Echo가 가는 쪽)
   return (
     <button
       type="button"
@@ -766,9 +986,9 @@ function DpadButton({
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(dir)}
       onBlur={() => onHover(null)}
-      className={`btn-press flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface/80 text-sm text-fg hover:border-neon-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan ${className}`}
+      className={`${PAPER_BTN} flex h-11 w-11 items-center justify-center ${className}`}
     >
-      <span aria-hidden="true">{children}</span>
+      <DpadGlyph dir={dir} mode={mode} />
     </button>
   )
 }
@@ -782,45 +1002,48 @@ function cellKind(s: GameState, r: number, c: number): CellKind {
   return 'floor'
 }
 
-function cellBg(kind: CellKind): string {
-  if (kind === 'wall') return 'bg-white/10'
-  if (kind === 'ice') return 'bg-neon-cyan/10'
-  return 'bg-white/[0.03]'
+/** 고슴도치 이번 수 동작(hop·slide·bump) — 같은 모양을 -a·-b 두 이름으로(번갈아 걸어 처음부터 다시) */
+const TOKEN_MOTION: Record<string, string> = {
+  'dux-hop': '0% { transform: none; } 40% { transform: translateY(-13%) scale(1.03, 0.97); } 78% { transform: translateY(0) scale(1.08, 0.9); } 100% { transform: none; }',
+  'dux-slide': '0% { transform: scale(1.1, 0.9); } 85% { transform: scale(1.1, 0.9); } 100% { transform: none; }',
+  'dux-bump-up': `0% { transform: none; } 40% { transform: translateY(-${BUMP_REACH * 100}%) scale(1.08, 0.88); } 72% { transform: translateY(3%); } 100% { transform: none; }`,
+  'dux-bump-down': `0% { transform: none; } 40% { transform: translateY(${BUMP_REACH * 100}%) scale(1.08, 0.88); } 72% { transform: translateY(-3%); } 100% { transform: none; }`,
+  'dux-bump-left': `0% { transform: none; } 40% { transform: translateX(-${BUMP_REACH * 100}%) scale(0.88, 1.08); } 72% { transform: translateX(3%); } 100% { transform: none; }`,
+  'dux-bump-right': `0% { transform: none; } 40% { transform: translateX(${BUMP_REACH * 100}%) scale(0.88, 1.08); } 72% { transform: translateX(-3%); } 100% { transform: none; }`,
 }
+const TOKEN_KEYFRAMES = Object.entries(TOKEN_MOTION)
+  .flatMap(([name, body]) => [`@keyframes ${name}-a { ${body} }`, `@keyframes ${name}-b { ${body} }`])
+  .join('\n')
 
-function nudgeAnim(dir: Direction): string {
-  switch (dir) {
-    case 'up':
-      return 'dux-step-up'
-    case 'down':
-      return 'dux-step-down'
-    case 'left':
-      return 'dux-step-left'
-    case 'right':
-      return 'dux-step-right'
-  }
-}
-
-// Component-scoped keyframes — no shared globals touched.
+// Component-scoped keyframes — no shared globals touched. 길이는 duplexFeel(FEEL_MS·GLIDE) 값과 같다.
 const keyframes = `
-.dux-step-up { animation: dux-step-up 130ms ease-out; }
-.dux-step-down { animation: dux-step-down 130ms ease-out; }
-.dux-step-left { animation: dux-step-left 130ms ease-out; }
-.dux-step-right { animation: dux-step-right 130ms ease-out; }
-.dux-pop { animation: dux-pop 260ms ease-out; }
-.dux-shake { animation: dux-shake 220ms ease-in-out; }
+.dux-happy { animation: dux-happy 520ms ease-out ${BLOOM_AT_MS}ms both; }
 .dux-flip { animation: dux-flip 480ms ease-out; }
-.dux-ghost { animation: dux-ghost 1.4s ease-in-out infinite; }
-.dux-ice { background: repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(34,211,238,0.18) 3px, rgba(34,211,238,0.18) 5px); }
-@keyframes dux-step-up { from { transform: translateY(38%); } to { transform: translateY(0); } }
-@keyframes dux-step-down { from { transform: translateY(-38%); } to { transform: translateY(0); } }
-@keyframes dux-step-left { from { transform: translateX(38%); } to { transform: translateX(0); } }
-@keyframes dux-step-right { from { transform: translateX(-38%); } to { transform: translateX(0); } }
-@keyframes dux-pop { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
-@keyframes dux-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.dux-ghost { animation: dux-ghost 1.6s ease-in-out infinite; }
+.dux-solved { animation: dux-solved ${HOME_MS}ms ease-out both; }
+.dux-poof { animation: dux-poof 300ms ease-out 70ms both; }
+.dux-rustle { background: #c9ef9f; animation: dux-rustle ${FEEL_MS.wall}ms ease-out both; }
+.dux-seed-ring { animation: dux-seed-ring ${FEEL_MS.seed}ms ease-out both; }
+.dux-seed-leaf { animation: dux-seed-leaf ${FEEL_MS.seed}ms cubic-bezier(.2,.7,.3,1) both; }
+.dux-arrive { animation: dux-arrive ${FEEL_MS.sprout}ms ease-out both; }
+.dux-twinkle { animation: dux-twinkle ${FEEL_MS.sprout}ms ease-out both; }
+${TOKEN_KEYFRAMES}
+@keyframes dux-happy { 0%, 100% { transform: none; } 30% { transform: translateY(-16%); } 55% { transform: none; } 76% { transform: translateY(-7%); } }
 @keyframes dux-flip { 0% { transform: perspective(600px) rotateX(88deg); opacity: 0.2; } 60% { transform: perspective(600px) rotateX(-8deg); opacity: 1; } 100% { transform: perspective(600px) rotateX(0deg); } }
-@keyframes dux-ghost { 0%,100% { opacity: 0.35; transform: scale(0.86); } 50% { opacity: 0.85; transform: scale(1.05); } }
+@keyframes dux-ghost { 0%,100% { opacity: 0.45; transform: scale(0.88); } 50% { opacity: 0.95; transform: scale(1.04); } }
+@keyframes dux-solved { 0% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 3px #ffc933, 0 0 22px #ffd966; } 100% { box-shadow: 0 0 0 2px rgb(255 201 51 / 0.6); } }
+@keyframes dux-poof { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.2); } }
+@keyframes dux-rustle { 0% { opacity: 0; transform: none; } 30% { opacity: 0.6; transform: scale(1.05) rotate(-3deg); } 62% { opacity: 0.35; transform: rotate(3deg); } 100% { opacity: 0; transform: none; } }
+@keyframes dux-seed-ring { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes dux-seed-leaf { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes dux-arrive { 0% { opacity: 1; transform: scale(0.55); } 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes dux-twinkle { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1.2) rotate(30deg); } 100% { opacity: 0; transform: scale(0.6) rotate(60deg); } }
+@keyframes dux-sprout { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes dux-bloom { 0% { opacity: 0; transform: scale(0) rotate(-14deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes dux-petal { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(160deg) scale(1); } }
+@keyframes dux-ripple { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(3.4); } }
 @media (prefers-reduced-motion: reduce) {
-  .dux-step-up, .dux-step-down, .dux-step-left, .dux-step-right, .dux-pop, .dux-shake, .dux-flip, .dux-ghost { animation: none; }
+  [data-anim] { animation: none !important; }
+  .dux-happy, .dux-flip, .dux-ghost, .dux-solved, .dux-poof, .dux-rustle, .dux-seed-ring, .dux-seed-leaf, .dux-arrive, .dux-twinkle { animation: none; }
 }
 `

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
-import { gamePages } from '@/lib/games/registry'
+import { gameIndex } from '@/lib/games/gameIndex'
 import { gameMeta, DEFAULT_META } from '@/lib/games/gameMeta'
 import { sendHit } from '@/lib/hit'
 import { useGameNav } from '@/components/GameNav'
@@ -45,7 +45,7 @@ export function NextRail() {
   }
   const card = (pick: NextPick | null, kind: 'same' | 'diff') => {
     if (!pick) return null
-    const page = gamePages.find((p) => p.slug === pick.slug)
+    const page = gameIndex.find((p) => p.slug === pick.slug)
     if (!page) return null
     const m = gameMeta[pick.slug] ?? DEFAULT_META
     return (
@@ -83,7 +83,7 @@ export function NextRail() {
 
   // #392 첫 칸 '오늘 판'(아직 안 한 데일리): 72px 썸네일 카드(그림 없으면 게임 선 아이콘). 클릭은 next_daily.
   const todayCard = (pick: NextPick) => {
-    const page = gamePages.find((p) => p.slug === pick.slug)
+    const page = gameIndex.find((p) => p.slug === pick.slug)
     if (!page) return null
     const m = gameMeta[pick.slug] ?? DEFAULT_META
     return (

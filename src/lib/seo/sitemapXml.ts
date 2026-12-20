@@ -31,6 +31,14 @@ export function resolvedEntries(): ResolvedEntry[] {
   return cache
 }
 
+/** 한 쪽(경로)의 sitemap lastmod. 공략·기사 쪽의 화면 'Updated'·JSON-LD dateModified도 이 값을 쓴다(카드 809). */
+export function lastmodOf(pathname: string): string {
+  const url = `${siteConfig.url}${pathname}`
+  const hit = resolvedEntries().find((e) => e.url === url)
+  if (!hit) throw new Error(`lastmod: sitemap에 ${url} 없음`)
+  return hit.lastmod
+}
+
 export function groupXml(group: SitemapGroup): string {
   return urlsetXml(resolvedEntries().filter((e) => e.group === group))
 }

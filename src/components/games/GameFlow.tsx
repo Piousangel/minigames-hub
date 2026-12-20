@@ -22,24 +22,38 @@ import {
 } from '@/lib/games/flow/engine'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { PlayZone } from '@/components/game-shell/PlayZone'
+import { FlowCelebration, FlowFillNudge, FlowLinkPop } from './FlowFx'
+import { FILL_NUDGE_HINT, RESULT_PEEK, linkPitch, needsFillNudge, resultDelay, scheduleResult, tickPitch } from './flowFeel'
 
 const U = 100 // SVG units per cell
 const NEON = new Set(['cyan', 'magenta', 'lime', 'amber', 'purple', 'blue', 'red', 'green'])
 const cssColor = (c: string) => (NEON.has(c) ? `var(--neon-${c})` : c)
 
 const center = (cell: Cell): [number, number] => [cell[1] * U + U / 2, cell[0] * U + U / 2]
+/** 셸 폭: 폰·태블릿은 판 폭(26rem), lg는 판 + 간격 + 옆 칸(12rem) — 헤더가 한 줄이 된다(카드 779 D4) */
+const SHELL_W = 'max-w-[26rem] lg:max-w-[39.25rem]'
+/** 레벨에 적힌 색 순서(칸 'tick' 음을 색마다 다르게) */
+const colorIndex = (s: FlowState, color: string) => Math.max(0, s.pairs.findIndex((p) => p.color === color))
 
 export function GameFlow({ storageKey }: { storageKey: string }) {
   const [state, setState] = useState<FlowState | null>(null)
   const [history, setHistory] = useState<FlowState[]>([])
   const [best, setBest] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reduced } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
+  // 카드 779: 푸는 순간 판 위 보상(winFx) → resultDelay 뒤 결과 창(resultShown). 판이 바뀌면 둘 다 버린다.
+  const [winFx, setWinFx] = useState<{ id: number; lead: string; origin: Cell } | null>(null)
+  const [resultShown, setResultShown] = useState(false)
+  const resultCancel = useRef<(() => void) | null>(null)
+  const winSeq = useRef(0)
+  // 카드 779 D3: 한 줄을 이은 순간 그 줄이 빛나고 끝점이 튄다(이을 때마다 key로 다시)
+  const [linkFx, setLinkFx] = useState<{ id: number; color: string } | null>(null)
 
   const slug = storageKey.replace(/^best:/, '')
   const levelKey = `${slug}:level`
@@ -57,6 +71,16 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
     stateRef.current = next
     setState(next)
   }, [])
+
+  /** 지연 중인 결과 창 예약·판 위 보상을 버린다 — Undo·Clear·Restart·Prev/Next·레벨 바뀜 */
+  const clearWinFx = useCallback(() => {
+    resultCancel.current?.()
+    resultCancel.current = null
+    setWinFx(null)
+    setLinkFx(null)
+    setResultShown(false)
+  }, [])
+  useEffect(() => () => resultCancel.current?.(), [])
 
   const persistWin = useCallback(
     (s: FlowState) => {
@@ -80,6 +104,7 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
     (idx: number) => {
       const norm = ((idx % LEVEL_COUNT) + LEVEL_COUNT) % LEVEL_COUNT
       prevWonRef.current = false
+      clearWinFx()
       dragColorRef.current = null
       lastCellRef.current = null
       grabCellRef.current = null
@@ -93,7 +118,7 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       }
       commit(createLevel(norm))
     },
-    [commit, levelKey],
+    [commit, levelKey, clearWinFx],
   )
 
   // Bootstrap (client only — no Date/random in render).
@@ -112,6 +137,9 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
     loadLevel(lvl)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey])
+
+  // 첫 칸 소리가 AudioContext를 만들며 첫 끌기 프레임을 멈췄다(CPU 4배 92ms, 카드 779 진단). 판이 뜬 뒤 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted)
 
   // -- pointer → cell mapping ------------------------------------------------
 
@@ -139,6 +167,7 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       const color = endpointColorAt(s, cell) ?? ownerAt(s, cell)
       if (!color) return // pressed a blank cell — nothing to grab
       e.preventDefault()
+      warm() // 사용자 입력 안에서 오디오 resume(만들기는 미리 해 둠)
       try {
         e.currentTarget.setPointerCapture(e.pointerId)
       } catch {
@@ -152,7 +181,7 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       lastCellRef.current = cell
       startedRef.current = false
     },
-    [cellFromEvent],
+    [cellFromEvent, warm],
   )
 
   const onPointerMove = useCallback(
@@ -197,7 +226,7 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
             const retracted = startPath(s, color, target)
             if (retracted !== s) {
               commit(retracted)
-              play('move')
+              play('tick', { pitch: tickPitch(colorIndex(retracted, color), retracted.paths[color]?.length ?? 0) })
               return
             }
           }
@@ -248,15 +277,26 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       commit(s)
       if (s.status === 'won' && !prevWonRef.current) {
         prevWonRef.current = true
-        play('win')
         persistWin(s)
+        // 카드 779 D1: 결과 창은 판 위 보상(FlowCelebration — 'win'·반짝은 거기서) 뒤에. 움직임 줄이기면 연출 없이 짧게.
+        const path = s.paths[color] ?? []
+        const reducedNow = reducedRef.current
+        play(reducedNow ? 'win' : 'match', reducedNow ? undefined : { pitch: linkPitch(s.pairs.length) })
+        resultCancel.current?.()
+        setResultShown(false)
+        setWinFx({ id: ++winSeq.current, lead: color, origin: path[path.length - 1] ?? target })
+        resultCancel.current = scheduleResult(() => {
+          resultCancel.current = null
+          setResultShown(true)
+        }, resultDelay(reducedNow))
       } else if (!wasConnected && isConnected(s, color)) {
-        play('match')
+        play('match', { pitch: linkPitch(connectedCount(s)) })
+        setLinkFx({ id: ++winSeq.current, color })
       } else {
-        play('move')
+        play('tick', { pitch: tickPitch(colorIndex(s, color), s.paths[color]?.length ?? 0) })
       }
     },
-    [cellFromEvent, commit, play, persistWin],
+    [cellFromEvent, commit, play, persistWin, reducedRef],
   )
 
   const endStroke = useCallback(() => {
@@ -279,11 +319,14 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       if (h.length === 0) return h
       const prev = h[h.length - 1]
       prevWonRef.current = prev.status === 'won'
+      clearWinFx()
       commit(prev)
+      // 다 푼 판으로 되돌아오면(Clear 뒤 Undo) 보상 없이 결과 창 그대로
+      setResultShown(prev.status === 'won')
       play('flip')
       return h.slice(0, -1)
     })
-  }, [commit, play])
+  }, [commit, play, clearWinFx])
 
   const restart = useCallback(() => {
     const s = stateRef.current
@@ -292,9 +335,10 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
     if (next === s) return
     setHistory((h) => [...h, s])
     prevWonRef.current = false
+    clearWinFx()
     commit(next)
     play('flip')
-  }, [commit, play])
+  }, [commit, play, clearWinFx])
 
   const eraseColor = useCallback(
     (color: string) => {
@@ -348,8 +392,8 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
 
   if (!state) {
     return (
-      <div className="mx-auto w-full max-w-[26rem] select-none">
-        <div className="aspect-square rounded-xl bg-surface" data-testid="flow-board" />
+      <div className={`mx-auto w-full ${SHELL_W} select-none`}>
+        <div className="aspect-square rounded-xl bg-surface lg:w-[26rem]" data-testid="flow-board" />
         <p className="mt-3 text-center text-sm text-fg-muted">Loading…</p>
       </div>
     )
@@ -365,9 +409,13 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
   const coverage = Math.round((filled / total) * 100)
   const level = LEVELS[state.levelIndex]
 
+  // 카드 779 D2: 다 이었는데 빈 칸이 남으면 판 위 안내·빈 칸 표시·힌트 줄 문구·Filled 칩 한 번 튀기
+  const nudge = needsFillNudge(state)
   const hint = won
     ? 'Solved! Every dot linked and every square filled.'
-    : 'Drag from a coloured dot to its twin. Fill every square — pipes can’t cross.'
+    : nudge
+      ? FILL_NUDGE_HINT
+      : 'Drag from a coloured dot to its twin. Fill every square — pipes can’t cross.'
 
   const headerExtra = (
     <>
@@ -379,7 +427,11 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       </span>
       <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
         <span className="text-fg-muted">Filled</span>{' '}
-        <span className="font-bold text-accent" data-testid="coverage">
+        <span
+          key={nudge ? 'nudge' : 'calm'}
+          className={`font-bold text-accent ${nudge ? 'anim-pulse inline-block' : ''}`}
+          data-testid="coverage"
+        >
           {coverage}%
         </span>
       </span>
@@ -398,206 +450,235 @@ export function GameFlow({ storageKey }: { storageKey: string }) {
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
-      maxWidthClassName="max-w-[26rem]"
+      maxWidthClassName={SHELL_W}
     >
-      <div
-        role="group"
-        aria-label={`Flow level ${state.levelIndex + 1}, ${size} by ${size}`}
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        className="relative mx-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
+      {/* 카드 779 D4: lg(1366 등)에서는 판 옆에 레벨·Undo·Clear 칸 — 헤더가 한 줄로 줄고 판·버튼이 768 첫 화면 안에 든다.
+          그보다 좁으면 예전처럼 판 아래 */}
+      <div className="lg:flex lg:items-start lg:gap-5">
         <div
-          ref={boardRef}
-          data-testid="flow-board"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endStroke}
-          onPointerCancel={endStroke}
-          className="relative aspect-square w-full overflow-hidden rounded-xl border border-border bg-bg-2"
-          style={{
-            transition: reduced ? undefined : 'transform .2s ease',
-            transform: won && !reduced ? 'scale(1.01)' : undefined,
-          }}
+          role="group"
+          aria-label={`Flow level ${state.levelIndex + 1}, ${size} by ${size}`}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="relative mx-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:mx-0 lg:w-[26rem] lg:shrink-0"
         >
-          {/* 조작 구역: 가운데 줄은 touch-action none(경로 드래그). 위·아래 끝 줄은 칸마다 따로 — 끝점·파이프가 있는 칸만 none,
-              빈 칸은 auto라 거기서 손가락을 밀면 페이지가 스크롤된다. 핸들러는 board 에서 받고 좌표는 boardRef rect로 계산한다. */}
-          {size > 2 && (
-            <PlayZone top={1 / size} bottom={1 / size} />
-          )}
-          {[0, size - 1].flatMap((r) =>
-            Array.from({ length: size }, (_, c) => {
-              const grabbable = (endpointColorAt(state, [r, c]) ?? ownerAt(state, [r, c])) !== null
+          {/* 결과 덮개 자리: 판(overflow-hidden) 밖이라 peek 상자가 판 아래로 넘칠 수 있다. peek 덮개의 크림 35%는 크림 판(Unblock)용 —
+              밤 판에서는 판을 뿌옇게 지워서 옅은 남보라로, 상자는 판 아래 버튼 글자가 비치지 않게 불투명하게(이 판에서만) */}
+          <div className="relative [&>[data-peek]]:bg-bg/25 [&_[data-overlay-panel]]:bg-bg-2">
+            <div
+              ref={boardRef}
+              data-testid="flow-board"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endStroke}
+              onPointerCancel={endStroke}
+              className="relative aspect-square w-full overflow-hidden rounded-xl border border-border bg-bg-2"
+            >
+              {/* 조작 구역: 가운데 줄은 touch-action none(경로 드래그). 위·아래 끝 줄은 칸마다 따로 — 끝점·파이프가 있는 칸만 none,
+                  빈 칸은 auto라 거기서 손가락을 밀면 페이지가 스크롤된다. 핸들러는 board 에서 받고 좌표는 boardRef rect로 계산한다. */}
+              {size > 2 && (
+                <PlayZone top={1 / size} bottom={1 / size} />
+              )}
+              {[0, size - 1].flatMap((r) =>
+                Array.from({ length: size }, (_, c) => {
+                  const grabbable = (endpointColorAt(state, [r, c]) ?? ownerAt(state, [r, c])) !== null
+                  return (
+                    <div
+                      key={`strip-${r}-${c}`}
+                      aria-hidden="true"
+                      data-testid="flow-strip-cell"
+                      className="absolute"
+                      style={{
+                        left: `${(c / size) * 100}%`,
+                        top: `${(r / size) * 100}%`,
+                        width: `${100 / size}%`,
+                        height: `${100 / size}%`,
+                        touchAction: grabbable ? 'none' : 'auto',
+                        zIndex: 3,
+                      }}
+                    />
+                  )
+                }),
+              )}
+              {/* Cell tint + grid lines */}
+              <div
+                className="pointer-events-none absolute inset-0 grid"
+                style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
+                aria-hidden="true"
+              >
+                {Array.from({ length: size * size }, (_, i) => {
+                  const r = Math.floor(i / size)
+                  const c = i % size
+                  const o = ownerAt(state, [r, c])
+                  return (
+                    <div
+                      key={i}
+                      style={{
+                        borderRight: c < size - 1 ? '1px solid rgba(140,140,200,0.14)' : undefined,
+                        borderBottom: r < size - 1 ? '1px solid rgba(140,140,200,0.14)' : undefined,
+                        background: o
+                          ? `color-mix(in srgb, ${cssColor(o)} 15%, transparent)`
+                          : undefined,
+                        transition: reduced ? undefined : 'background .12s ease',
+                      }}
+                    />
+                  )
+                })}
+              </div>
+
+              {/* Pipes + endpoint dots */}
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox={`0 0 ${W} ${W}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {state.pairs.map((p) => {
+                  const path = state.paths[p.color]
+                  const color = cssColor(p.color)
+                  const pts = (path ?? []).map(center)
+                  const done = isConnected(state, p.color)
+                  const head = path && path.length > 0 ? path[path.length - 1] : null
+                  const showHead =
+                    head &&
+                    path.length > 1 &&
+                    endpointColorAt(state, head) !== p.color // not sitting on an endpoint
+                  return (
+                    <g key={p.color} style={{ filter: `drop-shadow(0 0 3px ${color})` }}>
+                      {pts.length >= 2 && (
+                        <polyline
+                          points={pts.map((pt) => `${pt[0]},${pt[1]}`).join(' ')}
+                          fill="none"
+                          stroke={color}
+                          strokeWidth={U * 0.36}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          opacity={0.95}
+                        />
+                      )}
+                      {/* the two endpoint dots — always visible so the puzzle reads instantly */}
+                      {[p.a, p.b].map((ep, i) => {
+                        const [x, y] = center(ep)
+                        return (
+                          <g key={i}>
+                            {done && (
+                              <circle
+                                cx={x}
+                                cy={y}
+                                r={U * 0.42}
+                                fill="none"
+                                stroke={color}
+                                strokeWidth={U * 0.06}
+                                opacity={0.5}
+                              />
+                            )}
+                            <circle cx={x} cy={y} r={U * 0.3} fill={color} />
+                            <circle cx={x} cy={y} r={U * 0.13} fill="rgba(255,255,255,0.55)" />
+                          </g>
+                        )
+                      })}
+                      {showHead && head && (
+                        <circle
+                          cx={center(head)[0]}
+                          cy={center(head)[1]}
+                          r={U * 0.17}
+                          fill={color}
+                          stroke="rgba(255,255,255,0.7)"
+                          strokeWidth={U * 0.03}
+                        />
+                      )}
+                    </g>
+                  )
+                })}
+              </svg>
+
+              {/* 카드 779 D1: 푸는 순간 판 위 보상(줄 빛·끝점·물결) — 판이 바뀌면 빠지며 타이머·애니메이션 정리 */}
+              {won && winFx && !reduced && (
+                <FlowCelebration key={winFx.id} state={state} lead={winFx.lead} origin={winFx.origin} paint={cssColor} play={play} />
+              )}
+              {linkFx && !won && !reduced && isConnected(state, linkFx.color) && (
+                <FlowLinkPop key={linkFx.id} state={state} color={linkFx.color} paint={cssColor} />
+              )}
+              {nudge && <FlowFillNudge state={state} reduced={reduced} />}
+            </div>
+
+            {/* 결과 창은 보상 뒤(resultDelay). 밝은 덮개(peek) — 다 채운 판 윗부분이 보이고 상자는 판 아래로 넘칠 수 있다 */}
+            <GameOverlay
+              show={won && resultShown}
+              variant="win"
+              title="Level solved!"
+              testId="game-over"
+              compact
+              quietNext
+              peek={RESULT_PEEK}
+            >
+              <div className="flex flex-col items-center gap-1 text-sm">
+                <p>
+                  Level <span className="font-bold text-accent">{state.levelIndex + 1}</span> ·{' '}
+                  {difficultyOf(level)}
+                </p>
+                <p>
+                  All <span className="font-bold text-accent">{totalPairs}</span> pipes linked ·{' '}
+                  <span className="font-bold text-accent">100%</span> filled
+                </p>
+              </div>
+              <GameButton onClick={() => goLevel(1)}>Next level ▶</GameButton>
+            </GameOverlay>
+          </div>
+
+          {/* Colour erasers — a quick tap-to-clear per pipe (also nice on touch). 카드 779 D4: 점은 24px, 누르는 칸은 44px */}
+          <div className="mt-1 flex flex-wrap items-center justify-center">
+            {state.pairs.map((p) => {
+              const active = (state.paths[p.color] ?? []).length > 0
               return (
-                <div
-                  key={`strip-${r}-${c}`}
-                  aria-hidden="true"
-                  data-testid="flow-strip-cell"
-                  className="absolute"
-                  style={{
-                    left: `${(c / size) * 100}%`,
-                    top: `${(r / size) * 100}%`,
-                    width: `${100 / size}%`,
-                    height: `${100 / size}%`,
-                    touchAction: grabbable ? 'none' : 'auto',
-                    zIndex: 3,
-                  }}
-                />
-              )
-            }),
-          )}
-          {/* Cell tint + grid lines */}
-          <div
-            className="pointer-events-none absolute inset-0 grid"
-            style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
-            aria-hidden="true"
-          >
-            {Array.from({ length: size * size }, (_, i) => {
-              const r = Math.floor(i / size)
-              const c = i % size
-              const o = ownerAt(state, [r, c])
-              return (
-                <div
-                  key={i}
-                  style={{
-                    borderRight: c < size - 1 ? '1px solid rgba(140,140,200,0.14)' : undefined,
-                    borderBottom: r < size - 1 ? '1px solid rgba(140,140,200,0.14)' : undefined,
-                    background: o
-                      ? `color-mix(in srgb, ${cssColor(o)} 15%, transparent)`
-                      : undefined,
-                    transition: reduced ? undefined : 'background .12s ease',
-                  }}
-                />
+                <button
+                  key={p.color}
+                  type="button"
+                  onClick={() => eraseColor(p.color)}
+                  disabled={!active || won}
+                  aria-label={`Clear ${p.color} pipe`}
+                  data-testid="flow-eraser"
+                  className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  title={`Clear ${p.color}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block h-6 w-6 rounded-full border border-border transition"
+                    style={{
+                      background: `color-mix(in srgb, ${cssColor(p.color)} ${active ? 85 : 25}%, transparent)`,
+                      boxShadow: active ? `0 0 6px ${cssColor(p.color)}` : undefined,
+                    }}
+                  />
+                </button>
               )
             })}
           </div>
-
-          {/* Pipes + endpoint dots */}
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            viewBox={`0 0 ${W} ${W}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {state.pairs.map((p) => {
-              const path = state.paths[p.color]
-              const color = cssColor(p.color)
-              const pts = (path ?? []).map(center)
-              const done = isConnected(state, p.color)
-              const head = path && path.length > 0 ? path[path.length - 1] : null
-              const showHead =
-                head &&
-                path.length > 1 &&
-                endpointColorAt(state, head) !== p.color // not sitting on an endpoint
-              return (
-                <g key={p.color} style={{ filter: `drop-shadow(0 0 3px ${color})` }}>
-                  {pts.length >= 2 && (
-                    <polyline
-                      points={pts.map((pt) => `${pt[0]},${pt[1]}`).join(' ')}
-                      fill="none"
-                      stroke={color}
-                      strokeWidth={U * 0.36}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      opacity={0.95}
-                    />
-                  )}
-                  {/* the two endpoint dots — always visible so the puzzle reads instantly */}
-                  {[p.a, p.b].map((ep, i) => {
-                    const [x, y] = center(ep)
-                    return (
-                      <g key={i}>
-                        {done && (
-                          <circle
-                            cx={x}
-                            cy={y}
-                            r={U * 0.42}
-                            fill="none"
-                            stroke={color}
-                            strokeWidth={U * 0.06}
-                            opacity={0.5}
-                          />
-                        )}
-                        <circle cx={x} cy={y} r={U * 0.3} fill={color} />
-                        <circle cx={x} cy={y} r={U * 0.13} fill="rgba(255,255,255,0.55)" />
-                      </g>
-                    )
-                  })}
-                  {showHead && head && (
-                    <circle
-                      cx={center(head)[0]}
-                      cy={center(head)[1]}
-                      r={U * 0.17}
-                      fill={color}
-                      stroke="rgba(255,255,255,0.7)"
-                      strokeWidth={U * 0.03}
-                    />
-                  )}
-                </g>
-              )
-            })}
-          </svg>
-
-          <GameOverlay show={won} variant="win" title="Level solved!" testId="game-over">
-            <div className="flex flex-col items-center gap-1 text-sm">
-              <p>
-                Level <span className="font-bold text-accent">{state.levelIndex + 1}</span> ·{' '}
-                {difficultyOf(level)}
-              </p>
-              <p>
-                All <span className="font-bold text-accent">{totalPairs}</span> pipes linked ·{' '}
-                <span className="font-bold text-accent">100%</span> filled
-              </p>
-            </div>
-            <GameButton onClick={() => goLevel(1)}>Next level ▶</GameButton>
-          </GameOverlay>
         </div>
 
-        {/* Colour erasers — a quick tap-to-clear per pipe (also nice on touch). */}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-          {state.pairs.map((p) => {
-            const active = (state.paths[p.color] ?? []).length > 0
-            return (
-              <button
-                key={p.color}
-                type="button"
-                onClick={() => eraseColor(p.color)}
-                disabled={!active || won}
-                aria-label={`Clear ${p.color} pipe`}
-                data-testid="flow-eraser"
-                className="h-5 w-5 rounded-full border border-border transition disabled:opacity-30"
-                style={{
-                  background: `color-mix(in srgb, ${cssColor(p.color)} ${active ? 85 : 25}%, transparent)`,
-                  boxShadow: active ? `0 0 6px ${cssColor(p.color)}` : undefined,
-                }}
-                title={`Clear ${p.color}`}
-              />
-            )
-          })}
+        {/* Level controls — lg에서는 판 옆 칸(레벨 칩 위, Prev·Next / Undo·Clear 두 칸씩) */}
+        <div data-testid="flow-controls" className="mt-3 flex flex-col items-center gap-2 lg:mt-0 lg:w-48 lg:shrink-0 lg:items-stretch">
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:grid lg:grid-cols-2">
+            <GameButton variant="ghost" onClick={() => goLevel(-1)} aria-label="Previous level" className="lg:order-2">
+              ◀ Prev
+            </GameButton>
+            <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-center text-sm lg:order-1 lg:col-span-2">
+              Level <span className="font-bold text-accent">{state.levelIndex + 1}</span>
+              <span className="text-fg-muted">/{LEVEL_COUNT}</span>{' '}
+              <span className="text-fg-muted">· {difficultyOf(level)}</span>
+            </span>
+            <GameButton variant="ghost" onClick={() => goLevel(1)} aria-label="Next level" className="lg:order-3">
+              Next ▶
+            </GameButton>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:grid lg:grid-cols-2">
+            <GameButton variant="ghost" onClick={undo} disabled={history.length === 0}>
+              Undo
+            </GameButton>
+            <GameButton variant="ghost" onClick={restart}>
+              Clear
+            </GameButton>
+          </div>
         </div>
-      </div>
-
-      {/* Level controls */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <GameButton variant="ghost" onClick={() => goLevel(-1)} aria-label="Previous level">
-          ◀ Prev
-        </GameButton>
-        <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-          Level <span className="font-bold text-accent">{state.levelIndex + 1}</span>
-          <span className="text-fg-muted">/{LEVEL_COUNT}</span>{' '}
-          <span className="text-fg-muted">· {difficultyOf(level)}</span>
-        </span>
-        <GameButton variant="ghost" onClick={() => goLevel(1)} aria-label="Next level">
-          Next ▶
-        </GameButton>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-        <GameButton variant="ghost" onClick={undo} disabled={history.length === 0}>
-          Undo
-        </GameButton>
-        <GameButton variant="ghost" onClick={restart}>
-          Clear
-        </GameButton>
       </div>
     </GameShell>
   )

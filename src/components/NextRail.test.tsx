@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { GameOverlay } from '@/components/game-shell/GameOverlay'
 import { GameNavProvider } from '@/components/GameNav'
 import { NextRail } from '@/components/NextRail'
+import { recordDoneInBrowser } from '@/lib/daily/result'
 
 const sendHit = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/hit', async (orig) => ({ ...(await orig<typeof import('@/lib/hit')>()), sendHit }))
@@ -40,11 +41,17 @@ function blocksToday() {
   localStorage.setItem(`garden:done:${d}:tetris`, JSON.stringify({ slug: 'tetris', day: d, primary: { label: 'lines', value: 3 }, streak: 1, bloomed: true }))
 }
 
+/** 꽃담 오늘의 정원 한 판 끝 기록 — 게임이 쓰는 함수 그대로(카드 593: 12-19~01-01에는 꽃담이 첫 칸 맨 앞 후보). */
+function fenceToday() {
+  recordDoneInBrowser({ slug: 'fence-garden', day: new Date().toISOString().slice(0, 10), primary: { label: 'gardens fenced', value: 1 } })
+}
+
 /** 데일리 전부(12-05부터 Sprout Sums, 12-19부터 Falling Blocks #704 포함) 오늘 판을 다 끝낸 저장값(#392 첫 칸 '오늘 판'이 안 뜨는 기존 2장 레일을 보려고). */
 function doneAllDailies() {
   doneFourDailies()
   sproutToday(true)
   blocksToday()
+  fenceToday()
 }
 
 function setup(show = true) {
@@ -225,6 +232,7 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
   it.each(['2026-12-05', '2026-12-07', '2026-12-21'])('%s: 4종을 끝내고 Sprout Sums를 안 끝낸 사람은 첫 칸·오버레이 Next가 Sprout 오늘 판', (day) => {
     vi.setSystemTime(new Date(`${day}T12:00:00Z`))
     doneFourDailies()
+    fenceToday() // 카드 593 기간(12-21 포함)에는 꽃담이 맨 앞 — 꽃담을 끝낸 사람으로 두고 Sprout 순서만 본다
     sproutToday(false) // 진행 중(done false)도 아직 안 한 것
     render(ui())
     const cards = screen.getByTestId('next-rail').querySelectorAll('a')
@@ -244,11 +252,34 @@ describe('Play next 첫 칸 = 오늘 판 (#392)', () => {
     vi.setSystemTime(new Date('2026-12-19T00:00:00Z'))
     doneFourDailies()
     sproutToday(true)
+    fenceToday() // 카드 593 기간 — 꽃담을 끝낸 사람으로 두고 Falling Blocks 순서만 본다
     render(ui())
     const cards = screen.getByTestId('next-rail').querySelectorAll('a')
     expect(cards[0].getAttribute('data-testid')).toBe('next-rail-today')
     expect(cards[0].getAttribute('href')).toBe('/tetris?ref=next&daily=1')
     expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe('/tetris?ref=next&daily=1')
+  })
+
+  it.each([
+    ['2026-12-18T23:59:59Z', null],
+    ['2026-12-19T00:00:00Z', 'fence-garden'],
+    ['2027-01-01T23:59:59Z', 'fence-garden'],
+    ['2027-01-02T00:00:00Z', null],
+  ])('카드 593 %s: 데일리 6종을 끝내고 꽃담을 안 한 사람 — 기간(12-19~01-01)엔 첫 칸·오버레이 Next가 꽃담 오늘 판(Daily garden), 밖엔 기존 2장', (iso, want) => {
+    vi.setSystemTime(new Date(iso))
+    doneFourDailies()
+    sproutToday(true)
+    blocksToday()
+    render(ui())
+    if (!want) {
+      expect(screen.queryByTestId('next-rail-today')).toBeNull()
+      return
+    }
+    const today = screen.getByTestId('next-rail-today')
+    expect(today.getAttribute('href')).toBe(`/${want}?ref=next&daily=1`)
+    expect(today.textContent).toContain('Daily garden')
+    expect(today.textContent).not.toContain('Today’s garden')
+    expect(screen.getByTestId('overlay-next-game').getAttribute('href')).toBe(`/${want}?ref=next&daily=1`)
   })
 
   it('12-05 이후 Sprout Sums까지 끝낸 사람: 첫 칸 오늘 판 없음, 기존 2장', () => {

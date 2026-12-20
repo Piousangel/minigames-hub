@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   MAX_TESTS,
   PAR_TOTAL,
@@ -13,11 +13,7 @@ import {
   createGame,
   currentRule,
   deckExhausted,
-  isRed,
-  rankLabel,
   reduce,
-  suitGlyph,
-  type CardId,
   type HunchAction,
   type HunchEvent,
   type HunchState,
@@ -28,13 +24,32 @@ import { bumpStreak, currentStreak, loadStreak, saveStreak } from '@/lib/dailySt
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
 import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
-import { MAX_NAME_LEN, loadPlayerName, savePlayerName } from '@/lib/leaderboard'
+import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { ChallengeShareRow, ResultStrip } from './ResultStrip'
+import {
+  BUZZ,
+  FEEL_MS,
+  RESULT_DELAY_MS,
+  boardStamp,
+  buzz,
+  cardBits,
+  feelKind,
+  resultPeek,
+  scatter,
+  sealOf,
+  streakPitch,
+  waveDelay,
+  type FeelKind,
+} from './hunchFeel'
+import { BackArrow, Bits, CardBack, CardFace, HN_BOARD_SHADOW, HN_KEYFRAMES, LINE_STYLE, LifeHeart, Seal, StreakSprout } from './hunchArt'
 
 type Mode = 'daily' | 'practice'
 type SoundName = Parameters<ReturnType<typeof useGameSound>['play']>[0]
@@ -100,75 +115,13 @@ const isEnded = (p: HunchState['phase']) => p === 'won' || p === 'lost'
 
 type KeyLike = Pick<KeyboardEvent, 'key' | 'target' | 'preventDefault' | 'ctrlKey' | 'metaKey' | 'altKey'>
 
-// ---------------------------------------------------------------------------
-// Card visuals (unicode suits + CSS only)
+// 카드 798 2차: 카드·목숨·연속·도장 그림은 hunchArt(정원 손그림 SVG), 판정 순간 반응은 hunchFeel.
 
-const CARD_W = 56
-const CARD_H = 80
-
-function suitStyle(id: CardId): CSSProperties {
-  const c = isRed(id) ? 'var(--neon-magenta)' : 'var(--neon-cyan)'
-  return {
-    color: c,
-    borderColor: `color-mix(in oklab, ${c} 60%, transparent)`,
-  }
-}
-
-function CardFace({
-  id,
-  scale = 1,
-  className = '',
-  style,
-}: {
-  id: CardId
-  scale?: number
-  className?: string
-  style?: CSSProperties
-}) {
-  const w = Math.round(CARD_W * scale)
-  const h = Math.round(CARD_H * scale)
-  const rank = rankLabel(id)
-  const suit = suitGlyph(id)
-  return (
-    <span
-      aria-hidden="true"
-      className={`hn-card relative block shrink-0 rounded-lg border-2 bg-bg font-bold leading-none ${className}`}
-      style={{ width: w, height: h, ...suitStyle(id), ...style }}
-    >
-      <span className="absolute left-1 top-1 flex flex-col items-center" style={{ fontSize: 13 * scale }}>
-        <span>{rank}</span>
-        <span style={{ fontSize: 11 * scale }}>{suit}</span>
-      </span>
-      <span
-        className="absolute inset-0 flex items-center justify-center"
-        style={{ fontSize: 28 * scale, textShadow: '0 0 10px currentColor' }}
-      >
-        {suit}
-      </span>
-      <span
-        className="absolute bottom-1 right-1 flex flex-col items-center"
-        style={{ fontSize: 13 * scale, transform: 'rotate(180deg)' }}
-      >
-        <span>{rank}</span>
-        <span style={{ fontSize: 11 * scale }}>{suit}</span>
-      </span>
-    </span>
-  )
-}
-
-function CardBack({ scale = 1 }: { scale?: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="block shrink-0 rounded-lg border-2 border-neon-purple/60 bg-bg"
-      style={{
-        width: Math.round(CARD_W * scale),
-        height: Math.round(CARD_H * scale),
-        backgroundImage: 'repeating-linear-gradient(45deg, var(--neon-purple) 0 4px, transparent 4px 10px)',
-        opacity: 0.6,
-      }}
-    />
-  )
+/** 판 위 반응 한 번(seq가 바뀌면 처음부터) — uid = 방금 줄에 붙은 카드 */
+interface Feel {
+  seq: number
+  kind: FeelKind
+  uid: number | null
 }
 
 // ---------------------------------------------------------------------------
@@ -187,9 +140,20 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
   const challengeRef = useRef<Challenge | null>(null)
   const [name, setName] = useState('')
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle')
+  // 판 번호 — 같은 시드로 다시 해도(Replay Daily·Rematch) 결과 창 예약 키가 판마다 다르게
+  const [run, setRun] = useState(0)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced } = useReducedMotion()
+  // 카드 798 2차: 판정·예측·규칙 깸 순간의 판 위 반응(카드 도장·알갱이·물결). 진동은 소리와 같이 음소거를 따른다.
+  const [feel, setFeel] = useState<Feel | null>(null)
+  const feelSeqRef = useRef(0)
+  const mutedRef = useRef(muted)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
+  // 카드 798: 첫 탭이 AudioContext 생성으로 133ms(CPU 4배 92ms) 멈췄다. 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고, 누를 때 warm()이 깨운다.
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<HunchState | null>(null)
   const modeRef = useRef<Mode>('daily')
@@ -259,11 +223,23 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       const prev = stateRef.current
       if (!prev) return
       interactedRef.current = true
+      warm()
       const next = reduce(prev, action)
       commit(next)
 
       const sound = SOUND[next.lastEvent]
-      if (sound) play(sound)
+      // 카드 798 2차: 연속으로 맞힐수록 '맞힘' 음이 한 단계씩 오른다(소리는 사건당 하나 그대로)
+      if (sound) {
+        if (next.lastEvent === 'correct') play(sound, { pitch: streakPitch(next.streak) })
+        else play(sound)
+      }
+
+      const kind = next === prev ? null : feelKind(next.lastEvent)
+      if (kind) {
+        feelSeqRef.current += 1
+        setFeel({ seq: feelSeqRef.current, kind, uid: next.lastVerdict?.uid ?? null })
+        if (!mutedRef.current) buzz(BUZZ[kind])
+      } else if (action.type === 'reset' || action.type === 'new' || next.lastEvent === 'nextStage') setFeel(null)
 
       if (next.lastVerdict && next.lastVerdict !== prev.lastVerdict) setVerdictSeq((n) => n + 1)
       if (next.lastEvent === 'accept' || next.lastEvent === 'reject' || next.lastEvent === 'nextStage') {
@@ -278,7 +254,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       if (isEnded(next.phase) && !isEnded(prevPhaseRef.current)) finish(next)
       prevPhaseRef.current = next.phase
     },
-    [commit, play, finish],
+    [commit, play, finish, warm],
   )
 
   const startRun = useCallback(
@@ -292,7 +268,9 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
       prevPhaseRef.current = g.phase
       setFocus(0)
       setSelected(null)
+      setFeel(null)
       setShareStatus('idle')
+      setRun((r) => r + 1)
       commit(g)
     },
     [commit],
@@ -300,6 +278,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
 
   const onNewGame = useCallback(() => {
     setShareStatus('idle')
+    setRun((r) => r + 1)
     // 도전 판은 같은 시드로 재시작(reset = 같은 규칙·덱·프로브).
     // 데일리는 항상 "오늘" 시드로 새로 연다 — UTC 자정을 넘긴 탭에서 reset하면 어제 판이 된다.
     if (challengeRef.current) dispatch({ type: 'reset' })
@@ -358,11 +337,12 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
   const onCardClick = useCallback(
     (i: number) => {
       interactedRef.current = true
+      warm() // 첫 탭(고르기)에서 깨워 두면 두 번째 탭(시험)의 첫 소리가 바로 난다
       setFocus(i)
       if (selected === i) playCard(i)
       else setSelected(i)
     },
-    [selected, playCard],
+    [selected, playCard, warm],
   )
 
   const handleKey = useCallback(
@@ -481,6 +461,27 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
     else el.scrollLeft = el.scrollWidth
   }, [lineLen, state?.stageIndex, reduced])
 
+  // 카드 798: 규칙을 깬 순간(줄 위 도장)을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작·모드 전환이면 예약을 버린다.
+  const endPhase = state && isEnded(state.phase) ? state.phase : null
+  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+
+  // 카드 798 2차: 결과 상자(정원 크림, 공용 peek)는 줄·규칙 도장 아래부터 — 판 안에 들어가는 만큼만 내린다(resultPeek).
+  // 그리기 전(layout effect)에 재고, 상자·판 크기가 바뀌면(넛지 줄이 늦게 붙는 등) 다시 잰다.
+  const lineWrapRef = useRef<HTMLDivElement | null>(null)
+  const [peek, setPeek] = useState('8px')
+  const resultOpen = endPhase !== null && reveal.shown
+  useLayoutEffect(() => {
+    const board = boardRef.current
+    const wrap = lineWrapRef.current
+    const panel = board?.querySelector<HTMLElement>('[data-hunch-result] [data-overlay-panel]')
+    if (!resultOpen || !board || !wrap || !panel) return
+    const fit = () => setPeek(`${resultPeek(wrap.offsetTop + wrap.offsetHeight, board.clientHeight, panel.offsetHeight)}px`)
+    fit()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    ro?.observe(panel)
+    return () => ro?.disconnect()
+  }, [resultOpen, run])
+
   if (!state) {
     return (
       <div className="mx-auto w-full max-w-160 select-none">
@@ -544,27 +545,30 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           )}
         </p>
       )}
-      {state.score > 0 && (
-        <div className="flex flex-col items-center gap-2" data-testid="challenge-share">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={MAX_NAME_LEN}
-            placeholder="Your name"
-            aria-label="Your name for the challenge link"
-            className="w-40 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-center text-sm text-fg"
-          />
-          <GameButton variant="ghost" className="min-h-11" onClick={() => void shareChallenge(state.seed, state.score)}>
-            {shareStatus === 'copied'
-              ? 'Link copied!'
-              : outcome?.kind === 'win'
-                ? `Send it back to ${challenge!.name}`
-                : 'Challenge a friend'}
-          </GameButton>
-        </div>
-      )}
     </>
+  )
+  const shown = reveal.shown
+  // 카드 798 2차: 단계 클리어도 같은 도장을 잠깐(brief) — 움직임 줄이기면 끝난 판만
+  const stamp = boardStamp(state.phase, rule.name, exhausted, reduced)
+  // 방금 판정된 카드의 반응(움직임 줄이기면 도장·알갱이 없음 — 소리·진동은 그대로)
+  const cardFeel = feel && !reduced && feel.uid !== null ? feel : null
+  const cracking = !reduced && (state.phase === 'stageClear' || state.phase === 'won')
+  // 카드 798: 결과 상자는 판 안에 들게 — 도전 링크는 판 아래 줄로
+  const resultStrip = ended && shown && state.score > 0 && (
+    <ResultStrip armed={reveal.armed}>
+      <ChallengeShareRow
+        name={name}
+        onName={setName}
+        onShare={() => void shareChallenge(state.seed, state.score)}
+        label={
+          shareStatus === 'copied'
+            ? 'Link copied!'
+            : outcome?.kind === 'win'
+              ? `Send it back to ${challenge!.name}`
+              : 'Challenge a friend'
+        }
+      />
+    </ResultStrip>
   )
 
   const liveText =
@@ -576,8 +580,10 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
 
   const headerExtra = (
     <>
+      {/* 카드 798 2차: 좁은 화면 머리 칸 줄바꿈을 고정하는 표시(hunchArt HN_KEYFRAMES) — 보이지 않는다 */}
+      <span data-hn-hud="" hidden />
       {!challenge && (
-        <div className="flex overflow-hidden rounded-lg border border-border">
+        <div className="flex overflow-hidden rounded-lg border border-border max-sm:order-1">
           <button
             onClick={() => switchMode('daily')}
             aria-pressed={mode === 'daily'}
@@ -629,14 +635,14 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           <span>
             ⚔️ <span className="font-bold">{challenge.name}</span> scored{' '}
             <span className="font-bold text-accent">{challenge.score}</span> on this exact run. Beat it!
-            <span className="block text-xs text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
+            <span className="block text-[13px] text-fg-muted">Challenge runs don&apos;t count toward your best.</span>
           </span>
           {/* 진행 중인 판에선 숨긴다 — 오탭 한 번에 판이 날아간다. */}
           {((state.stageIndex === 0 && state.totalTests === 0 && state.phase === 'test') || ended) && (
             <button
               type="button"
               onClick={leaveChallenge}
-              className="min-h-11 text-xs text-fg-muted underline hover:text-fg"
+              className="min-h-11 text-[13px] text-fg-muted underline hover:text-fg"
               data-testid="challenge-leave"
             >
               Play solo
@@ -650,11 +656,11 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
         aria-label="Hunch board"
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="relative rounded-xl bg-surface p-4 focus:outline-none"
+        className={`relative rounded-xl bg-surface p-4 focus:outline-none ${HN_BOARD_SHADOW}`}
         style={anim('hn-board-in .3s ease-out both')}
         data-testid="hunch-board"
       >
-        {/* 1. Status bar */}
+        {/* 1. Status bar — 카드 798 2차: 단계 팻말(지난 = 클로버 ✓, 지금 = 해바라기, 다음 = 점선), 딸기 하트 목숨, 씨앗 → 새싹 연속 칸 */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <ol className="flex flex-wrap gap-1.5" aria-label="Stages">
             {Array.from({ length: STAGES }, (_, i) => {
@@ -664,13 +670,26 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
                 <li
                   key={i}
                   aria-current={current ? 'step' : undefined}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  className="rounded-full px-2.5 py-1 text-[13px] font-semibold leading-tight"
+                  style={
                     cleared
-                      ? 'border-neon-lime text-neon-lime'
+                      ? {
+                          color: 'var(--garden-ink)',
+                          background: 'color-mix(in srgb, var(--garden-clover) 45%, var(--garden-cream))',
+                          border: '1.5px solid var(--garden-leaf-text)',
+                        }
                       : current
-                        ? 'border-neon-cyan text-neon-cyan'
-                        : 'border-border text-fg-muted'
-                  }`}
+                        ? {
+                            color: 'var(--garden-ink)',
+                            background: 'var(--garden-sunflower)',
+                            border: '1.5px solid var(--garden-ink)',
+                            boxShadow: '0 2px 0 color-mix(in srgb, var(--garden-ink-deep) 30%, transparent)',
+                          }
+                        : {
+                            color: 'var(--garden-ink-soft)',
+                            border: '1.5px dashed color-mix(in srgb, var(--garden-ink) 35%, transparent)',
+                          }
+                  }
                 >
                   {i + 1} {STAGE_LABELS[i]}
                   {cleared ? ' ✓' : ''}
@@ -683,7 +702,7 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
               key={`lives-${state.wrong}`}
               data-testid="hunch-lives"
               aria-label={`${state.lives} of ${LIVES} lives left`}
-              className="flex gap-0.5 text-lg leading-none"
+              className="flex gap-0.5 leading-none"
               style={
                 state.wrong > 0 && (state.lastEvent === 'wrong' || state.lastEvent === 'lose')
                   ? anim('hn-shake .3s ease-in-out both')
@@ -691,79 +710,101 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
               }
             >
               {Array.from({ length: LIVES }, (_, i) => (
-                <span
+                <LifeHeart
                   key={i}
-                  aria-hidden="true"
-                  style={{ color: 'var(--neon-red)', opacity: i < state.lives ? 1 : 0.25 }}
-                >
-                  ♥
-                </span>
+                  alive={i < state.lives}
+                  breaking={!reduced && i === state.lives && (state.lastEvent === 'wrong' || state.lastEvent === 'lose')}
+                />
               ))}
             </span>
             <span
               data-testid="hunch-streak"
               aria-label={`Prediction streak ${state.streak} of ${STREAK_TO_CLEAR}`}
-              className="flex items-center gap-1"
+              className="flex items-end gap-0.5"
             >
               {Array.from({ length: STREAK_TO_CLEAR }, (_, i) => {
                 const filled = i < state.streak
-                const fresh = filled && i === state.streak - 1 && state.lastEvent !== 'none'
-                return (
-                  <span
-                    key={`${i}-${filled ? state.streak : 0}`}
-                    aria-hidden="true"
-                    className="block h-3 w-3 rounded-full border"
-                    style={{
-                      borderColor: filled ? 'var(--neon-lime)' : 'var(--color-border, rgba(255,255,255,.2))',
-                      background: filled ? 'var(--neon-lime)' : 'transparent',
-                      boxShadow: filled ? '0 0 8px var(--neon-lime)' : undefined,
-                      ...(fresh ? anim('hn-pip .2s ease-out both') : undefined),
-                    }}
-                  />
-                )
+                const fresh = !reduced && filled && i === state.streak - 1 && state.lastEvent !== 'none'
+                return <StreakSprout key={`${i}-${filled ? state.streak : 0}`} filled={filled} fresh={fresh} />
               })}
             </span>
           </div>
         </div>
 
-        {/* 2. Main line (the lab notebook) */}
-        <div className="relative">
+        {/* 2. Main line (the lab notebook) — 카드 798 2차: 괘선 크림 공책. 판정된 카드는 뒤집히며 붙고 도장이 쿵, 잎·먼지가 튄다. */}
+        <div ref={lineWrapRef} className="relative">
           <div
             ref={lineRef}
             data-testid="hunch-line"
             aria-label="Main line: accepted cards on top, rejected cards hang below"
-            className="flex min-h-36 items-start gap-2 overflow-x-auto rounded-lg border border-border/60 p-2 pb-3"
-            style={{ background: 'rgba(255,255,255,0.02)' }}
+            className="flex min-h-36 items-start gap-2 overflow-x-auto rounded-lg p-2 pb-3"
+            style={{
+              ...LINE_STYLE,
+              ...(stamp && !reduced ? { animation: `hn-thump .3s ease-out ${FEEL_MS.thud}ms` } : undefined),
+            }}
           >
-            {state.line.map((entry) => {
+            {state.line.map((entry, li) => {
               const fresh = lv?.uid === entry.slot.uid && lv.accepted
+              const here = cardFeel && cardFeel.uid === entry.slot.uid ? cardFeel : null
+              const seal = here && lv ? sealOf(here.kind, lv) : null
+              // 규칙 깸: 도장이 닿은 뒤 줄 카드가 차례로 뛴다(채우기 없음 — 막 붙은 카드의 뒤집힘을 덮지 않게)
+              const hop = cracking ? `hn-hop .5s ease-out ${waveDelay(li)}ms` : null
+              const land = fresh ? 'hn-land .34s ease-out both' : null
+              const motion = [land, hop].filter(Boolean).join(', ')
               return (
                 <div key={entry.slot.uid} className="flex shrink-0 flex-col items-center">
-                  <div className="relative" style={fresh ? anim('hn-slide .26s ease-out both') : undefined}>
-                    <CardFace id={entry.slot.id} />
+                  <div className="relative" data-uid={entry.slot.uid} style={motion ? anim(motion) : undefined}>
+                    <CardFace id={entry.slot.id} tone="line" />
                     {entry.starter && (
-                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-neon-purple px-1 text-[9px] font-bold tracking-wider text-stone-900">
+                      <span
+                        className="absolute -top-2 left-1/2 -translate-x-1/2 rounded px-1 text-[13px] font-bold leading-none tracking-wide"
+                        style={{
+                          color: 'var(--garden-ink)',
+                          background: 'var(--garden-sunflower)',
+                          border: '1px solid var(--garden-ink)',
+                        }}
+                      >
                         START
                       </span>
                     )}
+                    {here && seal && (
+                      <span key={here.seq} className="pointer-events-none absolute -right-1.5 -top-1.5 z-[4]" style={{ animation: 'hn-seal 1.1s ease-out both' }}>
+                        <Seal kind={seal} />
+                      </span>
+                    )}
+                    {here && <Bits key={`b${here.seq}`} kind={cardBits(here.kind)} bits={scatter(here.seq, cardBits(here.kind))} left="50%" top="50%" />}
                   </div>
                   {entry.rejects.length > 0 && (
                     <div className="mt-1 flex flex-col items-center">
                       {entry.rejects.map((r, j) => {
                         const freshRej = lv?.uid === r.uid && !lv.accepted
+                        const rHere = cardFeel && cardFeel.uid === r.uid ? cardFeel : null
+                        const rSeal = rHere && lv ? sealOf(rHere.kind, lv) : null
                         return (
                           <div
                             key={r.uid}
+                            className="relative"
+                            data-uid={r.uid}
                             style={{
                               marginTop: j === 0 ? 0 : -28,
-                              ...(freshRej ? anim('hn-reject .32s ease-out both') : undefined),
+                              ...(freshRej ? anim('hn-reject .36s ease-out both') : undefined),
                             }}
                           >
-                            <CardFace
-                              id={r.id}
-                              scale={0.75}
-                              style={{ opacity: 0.55, borderColor: 'var(--neon-red)' }}
-                            />
+                            <CardFace id={r.id} scale={0.75} tone="reject" />
+                            {rHere && rSeal && (
+                              <span key={rHere.seq} className="pointer-events-none absolute -right-1.5 -top-1.5 z-[4]" style={{ animation: 'hn-seal 1.1s ease-out both' }}>
+                                <Seal kind={rSeal} size={24} />
+                              </span>
+                            )}
+                            {rHere && (
+                              <Bits
+                                key={`b${rHere.seq}`}
+                                kind={cardBits(rHere.kind)}
+                                bits={scatter(rHere.seq, cardBits(rHere.kind))}
+                                left="50%"
+                                top="50%"
+                              />
+                            )}
                           </div>
                         )
                       })}
@@ -780,11 +821,11 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
               key={`reshuffle-${state.recycles}`}
               data-testid="hunch-reshuffled"
               aria-hidden="true"
-              className="pointer-events-none absolute left-2 top-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wider"
+              className="pointer-events-none absolute left-2 top-2 rounded-full border-[1.5px] px-3 py-1 text-[13px] font-bold tracking-wide"
               style={{
-                color: 'var(--neon-cyan)',
-                borderColor: 'var(--neon-cyan)',
-                background: 'color-mix(in oklab, var(--color-bg, #000) 85%, transparent)',
+                color: 'var(--garden-ink-soft)',
+                borderColor: 'var(--garden-ink-soft)',
+                background: 'var(--garden-cream)',
                 ...anim('hn-badge .9s ease-out both'),
               }}
             >
@@ -797,11 +838,12 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
             <span
               key={verdictSeq}
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wider"
+              className="pointer-events-none absolute right-2 top-2 z-[6] rounded-full border-[1.5px] px-3 py-1 text-[13px] font-bold tracking-wide"
               style={{
-                color: lv.accepted ? 'var(--neon-lime)' : 'var(--neon-red)',
-                borderColor: lv.accepted ? 'var(--neon-lime)' : 'var(--neon-red)',
-                background: 'color-mix(in oklab, var(--color-bg, #000) 85%, transparent)',
+                color: lv.accepted ? 'var(--garden-leaf-text)' : 'var(--garden-coral-text)',
+                borderColor: 'currentColor',
+                background: 'var(--garden-cream)',
+                boxShadow: '0 2px 0 color-mix(in srgb, var(--garden-ink-deep) 25%, transparent)',
                 ...anim('hn-badge .9s ease-out both'),
               }}
             >
@@ -812,148 +854,212 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           <p className="sr-only" aria-live="polite">
             {liveText}
           </p>
-        </div>
 
-        {/* 4. Bottom zone */}
-        <div className="mt-4">
-          {(state.phase === 'test' || state.phase === 'predict' || ended) && (
-            <div className="relative">
+          {/* 카드 798 끝 장면: 줄 위에 규칙 이름 도장 — 깬 규칙(잎색) 또는 놓친 규칙(산호). 결과 창은 그 뒤.
+              2차: 단계 클리어도 잠깐 찍혔다 흐려진다(brief). 도장이 닿는 순간 줄이 눌리고 꽃잎(깸)·먼지(놓침)가 터진다. */}
+          {stamp && (
+            <div className="pointer-events-none absolute inset-0 z-[7] flex items-center justify-center" aria-hidden="true">
+              {!reduced && (
+                <Bits
+                  key={`crack-${feel?.seq ?? 0}`}
+                  kind={stamp.tone === 'win' ? 'crack' : 'miss'}
+                  bits={scatter(feel?.seq ?? 0, stamp.tone === 'win' ? 'crack' : 'miss')}
+                  left="50%"
+                  top="50%"
+                  delay={FEEL_MS.thud}
+                />
+              )}
               <div
-                className="grid grid-cols-4 justify-items-center gap-2 pt-2 sm:grid-cols-8"
-                inert={state.phase !== 'test'}
-                style={{ opacity: state.phase === 'test' ? 1 : 0.35 }}
-                aria-label="Your hand"
+                data-testid="hunch-end-stamp"
+                data-tone={stamp.tone}
+                data-brief={stamp.brief ? '' : undefined}
+                className="flex flex-col items-center rounded-xl border-[3px] px-4 py-2 text-center"
+                style={{
+                  color: stamp.tone === 'win' ? 'var(--garden-leaf-text)' : 'var(--garden-coral-text)',
+                  borderColor: 'currentColor',
+                  outline: '1.5px dashed currentColor',
+                  outlineOffset: '-7px',
+                  background: 'var(--garden-paper)',
+                  boxShadow: '0 4px 0 color-mix(in srgb, var(--garden-ink-deep) 28%, transparent)',
+                  rotate: '-4deg',
+                  ...anim(
+                    stamp.brief
+                      ? `hn-stamp-brief ${FEEL_MS.brief / 1000}s cubic-bezier(.2,1.4,.4,1) both`
+                      : 'hn-stamp .35s cubic-bezier(.2,1.4,.4,1) both',
+                  ),
+                }}
               >
-                {state.hand.map((slot: Slot, i) => {
-                  const isSel = selected === i
-                  return (
-                    <button
-                      key={slot.uid}
-                      ref={(el) => {
-                        cardRefs.current[i] = el
-                      }}
-                      type="button"
-                      data-testid="hunch-card"
-                      aria-label={`Test ${cardName(slot.id)}`}
-                      aria-pressed={isSel}
-                      tabIndex={i === focus ? 0 : -1}
-                      disabled={!playable}
-                      onFocus={() => setFocus(i)}
-                      onClick={() => onCardClick(i)}
-                      className={`hn-hand relative min-h-11 min-w-11 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-                        isSel ? 'hn-selected' : ''
-                      } ${reduced ? '' : 'hn-hand-motion'}`}
-                    >
-                      <CardFace id={slot.id} />
-                      <span className="absolute -bottom-1 -right-1 rounded bg-surface px-1 text-[10px] text-fg-muted">
-                        {i + 1}
-                      </span>
-                    </button>
-                  )
-                })}
+                <span className="text-[13px] font-bold uppercase tracking-widest">{stamp.kicker}</span>
+                <span className="text-xl font-extrabold text-fg">{stamp.name}</span>
               </div>
-
-              {state.phase === 'test' && (
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <GameButton
-                    variant="ghost"
-                    className="min-h-11"
-                    disabled={selected === null || !playable}
-                    onClick={() => selected !== null && playCard(selected)}
-                  >
-                    Test card
-                  </GameButton>
-                  <GameButton
-                    className="min-h-11"
-                    data-testid="hunch-predict"
-                    disabled={!predictable}
-                    onClick={() => dispatch({ type: 'predict' })}
-                  >
-                    Predict (P)
-                  </GameButton>
-                </div>
-              )}
-
-              {state.phase === 'predict' && state.probe && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-surface/70 py-2 backdrop-blur-[2px]">
-                  <div style={{ transform: 'perspective(600px)' }}>
-                    <div key={state.probe.uid} data-testid="hunch-probe" style={anim('hn-flip .3s ease-out both')}>
-                      <CardFace id={state.probe.id} scale={1.4} className="hn-probe" />
-                    </div>
-                  </div>
-                  <span className="sr-only" aria-live="polite">
-                    Probe card: {cardName(state.probe.id)}. Accept or reject?
-                  </span>
-                </div>
-              )}
             </div>
           )}
+        </div>
 
-          {state.phase === 'predict' && state.probe && (
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <div className="flex w-full max-w-sm gap-3">
-                <button
-                  ref={acceptRef}
-                  type="button"
-                  data-testid="hunch-accept"
-                  onClick={() => dispatch({ type: 'answer', accept: true })}
-                  className="btn-press min-h-14 flex-1 rounded-xl border-2 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                  style={{
-                    color: 'var(--neon-lime)',
-                    borderColor: 'var(--neon-lime)',
-                    background: 'color-mix(in oklab, var(--neon-lime) 12%, transparent)',
-                    boxShadow: '0 0 14px color-mix(in oklab, var(--neon-lime) 35%, transparent)',
-                  }}
+        {/* 4. Bottom zone — 카드 798: 시험·예측·끝 모두 같은 높이의 버튼 줄(h-14)이라 예측에 들어가도 판이 늘지 않는다(예전 +60px).
+            좁고 낮은 화면(360×740 등)에서는 버튼 줄을 손패 위로 올려 Test card·Predict가 첫 화면 안에 든다. */}
+        <div className="mt-4">
+          {(state.phase === 'test' || state.phase === 'predict' || ended) && (
+            <div className="flex flex-col gap-4">
+              <div className="relative">
+                <div
+                  className="grid grid-cols-4 justify-items-center gap-2 pt-2 sm:grid-cols-8"
+                  inert={state.phase !== 'test'}
+                  style={{ opacity: state.phase === 'test' ? 1 : 0.35 }}
+                  aria-label="Your hand"
                 >
-                  ✓ Accept (A)
-                </button>
-                <button
-                  type="button"
-                  data-testid="hunch-reject"
-                  onClick={() => dispatch({ type: 'answer', accept: false })}
-                  className="btn-press min-h-14 flex-1 rounded-xl border-2 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-red focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                  style={{
-                    color: 'var(--neon-red)',
-                    borderColor: 'var(--neon-red)',
-                    background: 'color-mix(in oklab, var(--neon-red) 12%, transparent)',
-                    boxShadow: '0 0 14px color-mix(in oklab, var(--neon-red) 35%, transparent)',
-                  }}
-                >
-                  ✗ Reject (X)
-                </button>
+                  {state.hand.map((slot: Slot, i) => {
+                    const isSel = selected === i
+                    return (
+                      <button
+                        key={slot.uid}
+                        ref={(el) => {
+                          cardRefs.current[i] = el
+                        }}
+                        type="button"
+                        data-testid="hunch-card"
+                        aria-label={`Test ${cardName(slot.id)}`}
+                        aria-pressed={isSel}
+                        tabIndex={i === focus ? 0 : -1}
+                        disabled={!playable}
+                        onFocus={() => setFocus(i)}
+                        onClick={() => onCardClick(i)}
+                        className={`hn-hand relative min-h-11 min-w-11 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+                          isSel ? 'hn-selected' : ''
+                        } ${reduced ? '' : 'hn-hand-motion'}`}
+                      >
+                        <CardFace id={slot.id} />
+                        <span
+                          className="absolute -bottom-1.5 -right-1.5 rounded px-1 text-[13px] font-semibold leading-tight"
+                          style={{
+                            color: 'var(--garden-ink-soft)',
+                            background: 'var(--garden-cream-2)',
+                            border: '1px solid color-mix(in srgb, var(--garden-ink) 30%, transparent)',
+                          }}
+                        >
+                          {i + 1}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {state.phase === 'predict' && state.probe && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-surface/70 py-2 backdrop-blur-[2px]">
+                    <div style={{ transform: 'perspective(600px)' }}>
+                      <div key={state.probe.uid} data-testid="hunch-probe" style={anim('hn-flip .3s ease-out both')}>
+                        <CardFace id={state.probe.id} scale={1.4} tone="probe" className="hn-probe" />
+                      </div>
+                    </div>
+                    <span className="sr-only" aria-live="polite">
+                      Probe card: {cardName(state.probe.id)}. Accept or reject?
+                    </span>
+                  </div>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'cancelPredict' })}
-                className="min-h-11 px-3 text-sm text-fg-muted underline underline-offset-4 hover:text-fg"
+
+              <div
+                data-testid="hunch-actions"
+                className="flex h-14 items-center justify-center gap-2 max-sm:[@media(max-height:800px)]:order-first"
               >
-                Back to testing (Esc)
-              </button>
+                {state.phase === 'test' && (
+                  <>
+                    <GameButton
+                      variant="ghost"
+                      className="min-h-11"
+                      disabled={selected === null || !playable}
+                      onClick={() => selected !== null && playCard(selected)}
+                    >
+                      Test card
+                    </GameButton>
+                    <GameButton
+                      className="min-h-11"
+                      data-testid="hunch-predict"
+                      disabled={!predictable}
+                      onClick={() => dispatch({ type: 'predict' })}
+                    >
+                      Predict (P)
+                    </GameButton>
+                  </>
+                )}
+                {state.phase === 'predict' && state.probe && (
+                  <>
+                    {/* 카드 798 2차: 클로버 ✓ / 살구 ✗ 정원 단추 — 글자·기호·자리로도 갈린다 */}
+                    <button
+                      ref={acceptRef}
+                      type="button"
+                      data-testid="hunch-accept"
+                      onClick={() => dispatch({ type: 'answer', accept: true })}
+                      className="btn-press h-14 min-w-0 flex-1 rounded-xl border-2 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:max-w-44"
+                      style={{
+                        color: 'var(--garden-ink)',
+                        borderColor: 'var(--garden-ink)',
+                        background: 'var(--garden-clover)',
+                        boxShadow: 'var(--garden-shadow-button)',
+                      }}
+                    >
+                      ✓ Accept<span className="max-[380px]:hidden"> (A)</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="hunch-reject"
+                      onClick={() => dispatch({ type: 'answer', accept: false })}
+                      className="btn-press h-14 min-w-0 flex-1 rounded-xl border-2 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:max-w-44"
+                      style={{
+                        color: 'var(--garden-ink)',
+                        borderColor: 'var(--garden-ink)',
+                        background: 'var(--garden-apricot)',
+                        boxShadow: 'var(--garden-shadow-button)',
+                      }}
+                    >
+                      ✗ Reject<span className="max-[380px]:hidden"> (X)</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Back to testing (Esc)"
+                      title="Back to testing (Esc)"
+                      onClick={() => dispatch({ type: 'cancelPredict' })}
+                      className="flex h-14 shrink-0 flex-col items-center justify-center rounded-xl px-2 text-sm leading-tight text-fg-muted underline-offset-4 hover:text-fg hover:underline"
+                    >
+                      <span aria-hidden="true" className="inline-flex items-center gap-1">
+                        <BackArrow />
+                        Back
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           )}
 
           {state.phase === 'stageClear' && (
             <div
               data-testid="hunch-stage-clear"
-              className="flex flex-col items-center gap-2 rounded-xl border-2 border-neon-lime/70 p-4 text-center"
+              className="flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center"
               style={{
-                background: 'color-mix(in oklab, var(--neon-lime) 8%, transparent)',
+                borderColor: 'var(--garden-leaf-text)',
+                background: 'color-mix(in srgb, var(--garden-clover) 22%, var(--garden-cream))',
+                boxShadow: '0 3px 0 color-mix(in srgb, var(--garden-ink-deep) 22%, transparent)',
                 ...anim('hn-board-in .3s ease-out both'),
               }}
             >
-              <p className="text-xs font-bold tracking-widest text-neon-lime">STAGE {state.stageIndex + 1} CLEAR</p>
+              <p className="text-[13px] font-bold tracking-widest" style={{ color: 'var(--garden-leaf-text)' }}>
+                STAGE {state.stageIndex + 1} CLEAR
+              </p>
               <p className="text-lg font-bold">Rule cracked: {rule.name}</p>
               <p className="text-sm text-fg-muted">{rule.text}</p>
               <p className="text-sm">
                 Tests used <span className="font-bold text-accent">{state.tests}</span>
                 <span className="mx-2 text-fg-muted">·</span>
-                <span className="font-bold text-neon-lime">+{stageBonusEarned}</span>
+                <span className="font-bold" style={{ color: 'var(--garden-leaf-text)' }}>
+                  +{stageBonusEarned}
+                </span>
               </p>
               <button
                 ref={nextRef}
                 type="button"
                 onClick={() => dispatch({ type: 'nextStage' })}
-                className="btn-press mt-1 min-h-11 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-stone-900 shadow-[0_0_14px_rgba(251,191,36,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="btn-press mt-1 min-h-11 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
                 Next rule (Enter)
               </button>
@@ -961,123 +1067,101 @@ export function GameHunch({ storageKey }: { storageKey: string }) {
           )}
         </div>
 
-        {/* 6. Overlays */}
-        <GameOverlay
-          show={state.phase === 'won'}
-          variant="win"
-          title={challengeTitle ?? 'Rules cracked!'}
-          testId="you-win"
-        >
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Score <span className="font-bold text-accent">{state.score}</span>
-            </p>
-            <p>
-              Total tests <span className="font-bold text-accent">{state.totalTests}</span> / Par{' '}
-              <span className="font-bold text-accent">{PAR_TOTAL}</span>
-            </p>
-            <p>
-              Lives left <span className="font-bold text-accent">{state.lives}</span>
-            </p>
-            {mode === 'daily' && !challenge && (
+        {/* 6. Overlays — 카드 798: 끝 장면(도장) 뒤에만 뜨고, 뜬 뒤 잠깐은 누름을 삼킨다. 상자는 판 안에 든다(compact).
+            2차: 종이 판이라 정원 크림 상자(cozy) + 옅은 크림 덮개(peek) — 기본 상자의 밝은 --neon-* 글자는 크림 위에서 안 읽힌다. */}
+        <div data-hunch-result="" {...armGuard(reveal.armed)}>
+          <GameOverlay
+            show={state.phase === 'won' && shown}
+            variant="win"
+            title={challengeTitle ?? 'Rules cracked!'}
+            testId="you-win"
+            compact
+            tone="cozy"
+            peek={peek}
+          >
+            <div className="flex flex-col items-center gap-0.5 text-sm tabular-nums">
               <p>
-                Streak <span className="font-bold text-accent">{streak}</span>
+                Score <span className="font-bold text-accent">{state.score}</span> · Tests{' '}
+                <span className="font-bold text-accent">{state.totalTests}</span> / Par{' '}
+                <span className="font-bold text-accent">{PAR_TOTAL}</span>
               </p>
-            )}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            {mode === 'daily' && !challenge && (
-              <DailyShareButton
-                payload={() => {
-                  const used = state.totalTests
-                  const par = PAR_TOTAL
-                  const grade = gradeFewer(used, par)
-                  const glyph = barGlyph(used, par, `${used} TESTS · PAR ${par}`)
-                  return {
-                    gameName: 'Hunch',
-                    dateISO: dailyDate ?? todayUTC(),
-                    accent: '#a855f7',
-                    lines: [],
-                    streak,
-                    url: `${window.location.origin}/${slug}`,
-                    isDaily: true,
-                    grade,
-                    scoreLine: `${state.score} PTS`,
-                    glyph,
-                    textSnippet: resultSnippet(
-                      'Hunch',
-                      dailyDate ?? todayUTC(),
-                      true,
+              <p>
+                Lives left <span className="font-bold text-accent">{state.lives}</span>
+                {mode === 'daily' && !challenge && (
+                  <>
+                    {' '}
+                    · Streak <span className="font-bold text-accent">{streak}</span>
+                  </>
+                )}
+              </p>
+            </div>
+            {challengeFooter}
+            <div className="flex flex-wrap justify-center gap-2">
+              {mode === 'daily' && !challenge && (
+                <DailyShareButton
+                  payload={() => {
+                    const used = state.totalTests
+                    const par = PAR_TOTAL
+                    const grade = gradeFewer(used, par)
+                    const glyph = barGlyph(used, par, `${used} TESTS · PAR ${par}`)
+                    return {
+                      gameName: 'Hunch',
+                      dateISO: dailyDate ?? todayUTC(),
+                      accent: '#a855f7',
+                      lines: [],
+                      streak,
+                      url: `${window.location.origin}/${slug}`,
+                      isDaily: true,
                       grade,
-                      glyph.cells,
-                      par,
-                      `cracked 3 rules in ${used} test cards`,
-                    ),
-                  }
-                }}
-              />
-            )}
+                      scoreLine: `${state.score} PTS`,
+                      glyph,
+                      textSnippet: resultSnippet(
+                        'Hunch',
+                        dailyDate ?? todayUTC(),
+                        true,
+                        grade,
+                        glyph.cells,
+                        par,
+                        `cracked 3 rules in ${used} test cards`,
+                      ),
+                    }
+                  }}
+                />
+              )}
+              <GameButton className="min-h-11" onClick={onNewGame}>
+                {challenge ? 'Rematch' : 'Play again'}
+              </GameButton>
+            </div>
+          </GameOverlay>
+
+          <GameOverlay
+            show={state.phase === 'lost' && shown}
+            variant={outcome?.kind === 'win' ? 'win' : 'lose'}
+            title={challengeTitle ?? (exhausted ? 'Deck ran dry' : 'Out of lives')}
+            testId="game-over"
+            compact
+            tone="cozy"
+            peek={peek}
+          >
+            <div className="flex max-w-xs flex-col items-center gap-0.5 text-center text-sm">
+              <p className="text-fg-muted">
+                The rule was <span className="text-base font-bold text-garden-ink">{rule.name}</span>
+              </p>
+              <p className="text-fg-muted">{rule.text}</p>
+              <p>
+                Score <span className="font-bold text-accent">{state.score}</span>
+              </p>
+            </div>
+            {challengeFooter}
             <GameButton className="min-h-11" onClick={onNewGame}>
               {challenge ? 'Rematch' : 'Play again'}
             </GameButton>
-          </div>
-          {challengeFooter}
-        </GameOverlay>
+          </GameOverlay>
+        </div>
 
-        <GameOverlay
-          show={state.phase === 'lost'}
-          variant={outcome?.kind === 'win' ? 'win' : 'lose'}
-          title={challengeTitle ?? (exhausted ? 'Deck ran dry' : 'Out of lives')}
-          testId="game-over"
-        >
-          <div className="flex max-w-xs flex-col items-center gap-1 text-center text-sm">
-            <p className="text-fg-muted">The rule was</p>
-            <p className="text-base font-bold text-neon-cyan">{rule.name}</p>
-            <p className="text-fg-muted">{rule.text}</p>
-            <p className="mt-1">
-              Score <span className="font-bold text-accent">{state.score}</span>
-            </p>
-          </div>
-          <GameButton className="min-h-11" onClick={onNewGame}>
-            {challenge ? 'Rematch' : 'Play again'}
-          </GameButton>
-          {challengeFooter}
-        </GameOverlay>
-
-        <style>{`
-          @keyframes hn-board-in { from { opacity: 0; transform: scale(.98) } to { opacity: 1; transform: none } }
-          @keyframes hn-slide { from { opacity: .3; transform: translateY(90px) scale(.85) } to { opacity: 1; transform: none } }
-          @keyframes hn-reject {
-            0% { opacity: 0; transform: translateY(-30px) }
-            60% { opacity: 1; transform: translateY(0) }
-            70% { transform: translateX(-4px) }
-            80% { transform: translateX(4px) }
-            90% { transform: translateX(-4px) }
-            100% { transform: translateX(0) }
-          }
-          @keyframes hn-flip { from { opacity: 0; transform: rotateY(90deg) } to { opacity: 1; transform: none } }
-          @keyframes hn-badge {
-            0% { opacity: 0; transform: translateY(0) scale(.7) }
-            25% { opacity: 1; transform: translateY(-4px) scale(1.1) }
-            60% { opacity: 1; transform: translateY(-8px) scale(1) }
-            100% { opacity: 0; transform: translateY(-12px) scale(1) }
-          }
-          @keyframes hn-pip { from { transform: scale(1.4) } to { transform: scale(1) } }
-          @keyframes hn-shake {
-            0%, 100% { transform: translateX(0) }
-            20% { transform: translateX(-5px) }
-            40% { transform: translateX(5px) }
-            60% { transform: translateX(-4px) }
-            80% { transform: translateX(3px) }
-          }
-          .hn-card { box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 10px rgba(255,255,255,.03); }
-          .hn-hand-motion { transition: transform .15s ease-out, filter .15s ease-out; }
-          .hn-hand:not(:disabled):hover .hn-card { filter: brightness(1.15); }
-          .hn-selected { transform: translateY(-8px); }
-          .hn-selected .hn-card { box-shadow: 0 0 16px rgba(251,191,36,.6), 0 0 0 2px var(--neon-amber); }
-          .hn-probe { box-shadow: 0 0 22px color-mix(in oklab, var(--neon-purple) 55%, transparent); }
-        `}</style>
+        <style>{HN_KEYFRAMES}</style>
       </div>
+      {resultStrip}
     </GameShell>
   )
 }

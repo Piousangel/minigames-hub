@@ -29,12 +29,19 @@ describe('GameChess', () => {
     expect(white!.getAttribute('fill')).not.toBe(black!.getAttribute('fill'))
   })
 
-  it('other piece glyphs carry the text-presentation selector (U+FE0E)', () => {
+  // 카드 777: 말 전부를 SVG 한 벌로 바꿨다 — 글리프(♔~♟)가 아예 없으니 컬러 이모지로 떨어질 길이 없다(예전 U+FE0E 검사보다 엄격).
+  it('no piece is a font glyph (no ♔–♟ at all, so no colour-emoji fallback); every piece is the right SVG in both colours', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    for (const name of ['a1', 'b1', 'c1', 'd1', 'e1', 'a8', 'e8']) {
-      const t = square(name).textContent ?? ''
-      expect(t).toMatch(/[♚-♞]︎/)
-    }
+    expect(screen.getByTestId('chess-board').textContent).not.toMatch(/[♔-♟]/)
+    const back = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook']
+    back.forEach((piece, i) => {
+      const file = 'abcdefgh'[i]
+      for (const [rank, color] of [['1', 'white'], ['8', 'black']] as const) {
+        const svg = square(file + rank).querySelector('svg[data-piece]')!
+        expect(svg.getAttribute('data-piece')).toBe(piece)
+        expect(svg.getAttribute('data-color')).toBe(color)
+      }
+    })
   })
 
   it('highlights the last move (from + to) and moves the highlight to the CPU reply', () => {

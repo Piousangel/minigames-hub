@@ -19,7 +19,7 @@ export const guide: GameGuide = {
     {
       heading: 'None of these puzzles has a single answer',
       paragraphs: [
-        'Commercial pipe puzzles are usually built so that exactly one arrangement fills the board. These are not. I wrote an internal simulation script that loads the game’s real level data and exhaustively counts every way to link all pairs while filling every square. Not one of the 26 levels has a unique solution.',
+        'A pipe puzzle can be designed on purpose so that exactly one arrangement fills the whole board. These are not. I wrote an internal simulation script that loads the game’s real level data and exhaustively counts every way to link all pairs while filling every square. Not one of the 26 levels has a unique solution.',
         'The spread is wide. Level 7 is the tightest board in the game with just 2 full-coverage solutions; level 23 is the loosest with 352. The 5×5 boards range from 2 to 33 solutions, the 6×6 boards from 8 to 212, and the 7×7 boards from 4 to 352.',
         'This matters for how you play. On a unique-solution puzzle you can reason “this cell can only belong to blue”, because the designer guaranteed it. Here, that kind of forced logic only takes you part of the way — at some point you will face a genuine choice where both options can work. When you hit that wall, pick the option that keeps the empty space in one connected piece and commit; you are not missing a hidden deduction.',
       ],
@@ -40,9 +40,9 @@ export const guide: GameGuide = {
       heading: 'How the drag rules really behave',
       paragraphs: [
         'A few rules in this version differ from what you might assume, and knowing them saves a lot of accidental damage.',
-        'Dragging your pipe into a square another colour already occupies does not stop you — it cuts that other pipe at the square you entered and throws away everything beyond it, then claims the square. That is handy for rerouting, but it is also the most common way to wreck a nearly finished board. The only thing a pipe cannot enter is another colour’s dot.',
+        'Dragging your pipe into a square another colour already occupies does not stop you — it cuts that other pipe at the square you entered and throws away everything beyond it, then claims the square. That is handy for rerouting, but it is also an easy way to wreck a nearly finished board by accident. The only thing a pipe cannot enter is another colour’s dot.',
         'A plain tap never changes anything; a pipe only moves once your finger or cursor actually slides to a new square. Pressing on the middle of an existing pipe and dragging trims it back to that point and continues from there, which is the quickest way to fix the second half of a route without redrawing the first. Dragging back over your own pipe retracts it. Once a pipe reaches its matching dot it is locked from growing further; you can only pull it back.',
-        'If you drag fast and skip squares, the game fills the gap for you one step at a time, moving along the longer direction first and then the shorter one. On cramped boards that automatic L-turn can take a route you did not intend, so on the 7×7 levels slow down around corners.',
+        'If you drag fast and skip squares, the game fills the gap for you one step at a time, each step going along whichever direction still has farther to go (or the other way if that square is blocked), so a long diagonal skip comes out as a staircase rather than one clean corner. On cramped boards that automatic fill-in can take a route you did not intend, so on the 7×7 levels slow down around corners.',
       ],
     },
     {
@@ -64,7 +64,7 @@ export const guide: GameGuide = {
       heading: 'Using Undo and Clear well',
       paragraphs: [
         'Undo takes back one whole drag at a time — everything from pressing down to letting go — and that includes any pipe you cut along the way, so a speculative route can be unwound exactly. Clear resets every pipe on the level; the small coloured buttons under the board clear one colour at a time.',
-        'A good rhythm on the 7×7 boards is to lay the two or three most constrained pipes from the edges, then make one exploratory choice in the open middle and play it out. If you reach an unfillable pocket, undo to the choice point, not to the beginning. Because every level has more than one solution, your first committed guess is often fine, and the cost of trying is only a few undos.',
+        'A good rhythm on the 7×7 boards is to lay the two or three most constrained pipes from the edges, then make one exploratory choice in the open middle and play it out. If you reach an unfillable pocket, undo to the choice point, not to the beginning. Because every level has more than one solution, your first committed guess does not have to match anyone else’s route to be right, and the cost of trying is only a few undos.',
       ],
       list: [
         'Keyboard, with the board focused: U undo, R clear the level, N or Right arrow next level, Left arrow previous level.',

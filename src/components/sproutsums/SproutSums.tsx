@@ -8,8 +8,9 @@
  * 결과 시트는 이 게임 전용이다(공용 DailyResultSheet는 홈 '오늘의 정원' 3칸을 보여 줘 이 게임 결과와 모순 — 혹평 1차 3명 공통 [상]).
  * 공용 모듈은 그대로 쓴다: 연속(dailyStreak)·완료 기록(daily/result)·카운트다운(daily/countdown)·공유 태그(share).
  */
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { ADJ, CELLS, MAX_WILTS, VINES, applyTag, isAdjacent, opSymbol, parseBoard, solve, type SproutBoard, type Tag, type Verdict } from '@/lib/games/sproutsums/engine'
+import { ADJ, MAX_WILTS, VINES, applyTag, isAdjacent, opSymbol, parseBoard, solve, type SproutBoard, type Tag, type Verdict } from '@/lib/games/sproutsums/engine'
 import { DAILY_EPOCH, dailyBoard, dailyDifficulty, dailyIndex, dailyK, dailyNumber, dateAt, daysSinceEpoch, isDailyOpen, kAt, weekdayAt } from '@/lib/games/sproutsums/daily'
 import {
   DAILY_KEY,
@@ -36,8 +37,13 @@ import {
 } from '@/lib/games/sproutsums/play'
 import { recordDoneInBrowser } from '@/lib/daily/result'
 import { TOKENS, pathColor, potVisual, type VisualState } from './visual'
-import { BADGE_HALO, BED, BLOOM, BTN_MAIN, FOCUS_RING, FOUND_FILL, FRAME_CSS, GOOD_TEXT, INK, INK_DEEP, INK_SOFT, PANEL, PAPER, PILL, SCRIM, SOFT_INK, WRONG, WRONG_TEXT } from './theme'
+import { BADGE_HALO, BED, BLOOM, BTN_MAIN, BTN_SOFT, FOCUS_RING, FOUND_FILL, FRAME_CSS, GOOD_TEXT, INK, INK_DEEP, INK_SOFT, PANEL, PAPER, PILL, SCRIM, SOFT_INK, WRONG, WRONG_TEXT } from './theme'
 import { DropIcon, FlowerIcon, LeafIcon, SpeakerIcon } from './icons'
+import { BED_H, HEX_H, HEX_W, W, potCenter } from './geometry'
+import { planFx, sheetDelay, verdictCues, type BedFx, type Cue } from './bloomFx'
+import { BloomLayer, FX_CSS, growClass } from './BloomLayer'
+import { useGameNav } from '@/components/GameNav'
+import { PlayIcon } from '@/components/site-chrome/GardenIcons'
 import { formatHMS, nextEditionLabel } from '@/lib/daily/countdown'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak } from '@/lib/dailyStreak'
 import { todayUTC } from '@/lib/dailyDate'
@@ -45,6 +51,7 @@ import { recordResult } from '@/lib/gameStats'
 import { sendHit } from '@/lib/hit'
 import { tagShareUrl } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 
@@ -55,16 +62,8 @@ const EPOCH_MS = Date.parse(`${DAILY_EPOCH}T00:00:00Z`)
 
 const MISS_LETTERS = ['A', 'B', 'C', 'D'] as const
 
-/** 화단 기하(판 너비 = 100 단위). 가운데 줄 4칸이 너비를 채운다. 벌집 세로 간격 = √3/2 × 칸 너비. */
-const W = 25
-const ROW_STEP = W * 0.866
-const HEX_W = W * 0.92
-const HEX_H = HEX_W * 1.1547
-const BED_H = 2 * ROW_STEP + HEX_H + 2
-export const potCenter = (k: number) => {
-  const { row, col } = CELLS[k]
-  return { x: row === 1 ? (col + 0.5) * W : (col + 1) * W, y: 1 + HEX_H / 2 + row * ROW_STEP }
-}
+/** 화단 기하는 geometry.ts(연출 층과 같은 좌표, 카드 771). */
+export { potCenter }
 
 type Flash = { kind: 'good' | 'bad' | 'info'; text: string } | null
 type PotState = 'idle' | 'picked' | 'wrong' | 'wrongFound' | 'right' | 'found'
@@ -120,6 +119,15 @@ function writeStorage(key: string, value: string) {
   }
 }
 
+/** 진동(카드 771): 정답 15ms · 오답 30ms · 끝 패턴. 지원하지 않는 기기(iOS 등)는 조용히 넘긴다. 음소거면 부르는 쪽이 부르지 않는다. */
+function buzz(pattern: number | readonly number[]) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(typeof pattern === 'number' ? pattern : [...pattern])
+  } catch {
+    /* 진동 없음 */
+  }
+}
+
 /** 열리기 전(EPOCH 이전) /tools에서 써 볼 날짜 — K=4·2·3 판을 고루(D-1202-19 3). */
 const TEST_DAYS = [2, 4, 6].map((i) => dateAt(i)) // 리뷰 ① 지적 4: 출시 슬롯(0·1번)은 열지 않는다 — 토 K=4 · 월 K=2 · 수 K=3
 
@@ -141,7 +149,12 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   const [locked, setLocked] = useState(false)
   const [last, setLast] = useState<Verdict | null>(null)
   const [flash, setFlash] = useState<Flash>(null)
-  const [shake, setShake] = useState(0)
+  // 판 위 연출(카드 771) — 화면 전용. 진행(progress)·저장과 따로 산다: 엔진 판정을 읽어 planFx가 만들고, 끝나면 지운다.
+  const [fx, setFx] = useState<BedFx | null>(null)
+  const fxSeq = useRef(0)
+  const bedRef = useRef<HTMLDivElement>(null)
+  const sheetTimer = useRef<number | null>(null)
+  const nextShown = useRef(false)
   const [tutorial, setTutorial] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [ending, setEnding] = useState<Ending | null>(null)
@@ -151,8 +164,13 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   const [focusMiss, setFocusMiss] = useState<number | null>(0)
   const [trialIdx, setTrialIdx] = useState(0)
   const orderTold = useRef(false)
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const mutedRef = useRef(false)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
   const { reducedRef } = useReducedMotion()
+  const nav = useGameNav()
   const dragging = useRef(false)
   const busy = useRef(false)
   const timers = useRef<number[]>([])
@@ -234,8 +252,63 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
     if (sheet && real) sendHit(SLUG, 'result_sheet')
   }, [sheet, real])
 
+  // 다음 게임 링크 노출(next_* 이동률의 분모, 다른 결과 시트와 같은 이름): 링크가 실제로 보일 때 판마다 1회 — 'See my result'로 다시 열어도 다시 세지 않는다
+  useEffect(() => {
+    if (!sheet || !nav.slug || !nav.nextSlug || nextShown.current) return
+    nextShown.current = true
+    sendHit(nav.slug, 'next_show')
+  }, [sheet, nav.slug, nav.nextSlug])
+
+  // 카드 771 D3(프로파일): 오답 순간 멈칫의 원인은 판정이 아니라 첫 화분 탭의 첫 소리였다 — AudioContext를 그 탭 안에서 만들며
+  // CPU 4배에서 70~90ms 막혔다(음소거로 다시 재면 0). 판이 뜬 뒤 한가할 때 공용 warm()으로 미리 만든다(소리 없음 · 음소거면 안 만듦 · 언마운트 때 닫음).
+  // 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다. 시간은 예전 그대로(시간 제한 2초, requestIdleCallback이 없으면 1.2초 뒤).
+  useIdleWarm(warm, !muted && choice !== null, { timeout: 2000, fallbackMs: 1200 })
+
   const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, reducedRef.current ? Math.min(ms, 150) : ms))
+    const id = window.setTimeout(fn, reducedRef.current ? Math.min(ms, 150) : ms)
+    timers.current.push(id)
+    return id
+  }
+
+  /** 효과음·진동 시간표(bloomFx.verdictCues)를 건다. 진동은 음소거면 보내지 않는다. */
+  const runCues = (cues: readonly Cue[]) => {
+    for (const c of cues) {
+      const fire = () => {
+        play(c.sfx, c.pitch ? { pitch: c.pitch } : undefined)
+        if (c.buzz && !mutedRef.current) buzz(c.buzz)
+      }
+      if (c.at <= 0) fire()
+      else later(fire, c.at)
+    }
+  }
+
+  /** 판 위 연출 시작 — 줄인 움직임이면 만들지 않는다(정보는 상태·문구 그대로). 끝나면 같은 연출일 때만 지운다. */
+  const startFx = (plan: BedFx | null) => {
+    if (!plan || reducedRef.current) return
+    setFx(plan)
+    later(() => setFx((f) => (f && f.id === plan.id ? null : f)), plan.endMs)
+  }
+
+  /** 화단 흔들기: 래퍼를 다시 만들지 않고(예전 key 교체 = 화단 전체 재마운트·포커스 잃음) Web Animations로 같은 200ms×2를 돈다. */
+  const shakeBed = () => {
+    const el = bedRef.current
+    if (!el || reducedRef.current || typeof el.animate !== 'function') return
+    el.animate(
+      [
+        { transform: 'translateX(0)', offset: 0 },
+        { transform: 'translateX(-5px)', offset: 0.25 },
+        { transform: 'translateX(5px)', offset: 0.75 },
+        { transform: 'translateX(0)', offset: 1 },
+      ],
+      { duration: 200, iterations: 2, easing: 'ease' },
+    )
+  }
+
+  /** 결과 시트를 지금 연다(예약된 지연 열기는 버린다 — 먼저 열고 닫은 뒤 늦은 예약이 다시 열지 않게). */
+  const openSheet = () => {
+    if (sheetTimer.current !== null) window.clearTimeout(sheetTimer.current)
+    sheetTimer.current = null
+    setSheet(true)
   }
 
   /** 오늘 기록 저장: 다른 탭 기록을 다시 읽어 병합(덜 진행한 쪽이 덮지 못함). */
@@ -263,11 +336,14 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
         recordDoneInBrowser({ slug: SLUG, day: date, primary: { label: 'vines found', value: p.found.length }, secondary: { label: 'wilts', value: `${wiltsOf(p)}/${MAX_WILTS}` } })
       }
       setEnding({ streak })
-      play(p.won ? 'win' : 'lose')
-      later(() => setSheet(true), p.won ? 1100 : 1600)
+      // 끝 소리는 판정 소리 뒤 FINAL_GAP_MS(verdictCues). 시트는 판 위 연출 뒤 — 이기면 판 전체 개화(1500ms), 지면 마르기(1600ms) (카드 771)
+      sheetTimer.current = later(() => {
+        sheetTimer.current = null
+        setSheet(true)
+      }, sheetDelay(p.won))
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, real, play],
+    [date, real],
   )
 
   const submit = useCallback(
@@ -293,20 +369,18 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       busy.current = true
       setLocked(true)
       setLast(verdict)
+      runCues(verdictCues(verdict, next))
+      startFx(planFx({ id: ++fxSeq.current, verdict, cells, before: progress, after: next }))
       if (verdict.kind === 'not-vine') {
-        play('error')
         setFlash({ kind: 'info', text: 'Those pots don’t touch — pick 3 neighbours.' })
-        setShake((n) => n + 1)
+        shakeBed()
       } else if (verdict.kind === 'again') {
-        play('flip')
         setFlash({ kind: 'info', text: 'Already found — try another vine.' })
       } else if (verdict.kind === 'found') {
-        play('match')
         const left = game.k - next.found.length
         setFlash({ kind: 'good', text: left ? `It sprouts! ${left} more to find.` : 'Every vine found!' })
         if (real) sendHit(SLUG, 'sprout_found')
       } else {
-        play('mismatch')
         const w = wiltsOf(next)
         const why =
           verdict.kind === 'no-divide'
@@ -315,7 +389,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
               ? `${verdict.eval.value} — ${-verdict.diff} short.`
               : `${verdict.eval.value} — ${verdict.diff} over.`
         setFlash({ kind: 'bad', text: `${why} A leaf wilts — ${MAX_WILTS - w} ${MAX_WILTS - w === 1 ? 'leaf' : 'leaves'} left.` })
-        setShake((n) => n + 1)
+        shakeBed()
         if (real) sendHit(SLUG, 'sprout_wilt')
       }
       if (verdict.kind !== 'not-vine' && verdict.kind !== 'again') {
@@ -388,6 +462,10 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   }
 
   const replayTrial = () => {
+    if (sheetTimer.current !== null) window.clearTimeout(sheetTimer.current)
+    sheetTimer.current = null
+    nextShown.current = false
+    setFx(null)
     setTrialIdx((i) => i + 1) // 다음 연습 판(같은 판 반복 금지)
     setFocusMiss(0)
     setProgress(freshProgress())
@@ -457,6 +535,9 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   }
   const ms = startMs !== null && endMs !== null ? endMs - startMs : null
   const mode: 'daily' | 'trial' | 'test' = choice.trial ? 'trial' : choice.override ? 'test' : 'daily'
+  const ended = progress.done ? (progress.won ? 'won' : 'lost') : null
+  // 다음 게임(공용 GameNav 픽 = Play next 레일·다른 결과 시트와 같은 곳). /tools처럼 GameNavProvider 밖이면 null(링크 없음)
+  const nextLink = nav.nextSlug && nav.nextTitle ? { href: nav.nextHref ?? `/${nav.nextSlug}?ref=next`, title: nav.nextTitle, onClick: () => sendHit(nav.slug, 'next_ovl') } : null
 
   const share = async () => {
     const text = shareText({ number: dailyNumber(date), k, tries: progress.tries, won: progress.won, found: progress.found.length, ms, streak: ending?.streak ?? 0 })
@@ -510,7 +591,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${ART}sprout-can.webp`} alt="" width={44} height={44} className="h-11 w-11" />
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
+            <p className="text-[13px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
               Start
             </p>
             <p className="text-[38px] leading-none font-black tabular-nums" data-testid="sprout-start">
@@ -523,7 +604,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
         </span>
         <div className="flex items-center justify-end gap-2">
           <div className="text-right">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
+            <p className="text-[13px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
               Bloom
             </p>
             <p className="text-[38px] leading-none font-black tabular-nums" style={{ color: BLOOM }} data-testid="sprout-target">
@@ -531,7 +612,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ART}sprout-bloom.webp`} alt="" width={44} height={44} className="h-11 w-11" />
+          <img src={`${ART}sprout-bloom.webp`} alt="" width={44} height={44} className={`h-11 w-11 ${fx?.pulseTarget ? 'ss-pulse' : ''}`} data-testid="sprout-target-flower" />
         </div>
       </div>
 
@@ -545,7 +626,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           {Array.from({ length: k }, (_, i) => (
             <span
               key={i}
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${fx?.counterFlower === i ? 'ss-bud' : ''}`}
               style={{ background: i < progress.found.length ? FOUND_FILL : 'transparent', opacity: i < progress.found.length ? 1 : 0.5, filter: i < progress.found.length ? undefined : 'grayscale(1)', outline: i < progress.found.length ? undefined : `1.5px dashed ${INK}`, outlineOffset: -2 }}
               aria-hidden="true"
             >
@@ -558,7 +639,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
             Leaves {MAX_WILTS - wilts}/{MAX_WILTS}
           </span>
           {Array.from({ length: MAX_WILTS }, (_, i) => (
-            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={18} />
+            <LeafIcon key={i} wilted={i >= MAX_WILTS - wilts} size={18} className={fx?.counterLeaf === i ? 'ss-leafdrop' : undefined} />
           ))}
         </div>
       </div>
@@ -566,9 +647,10 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       {/* 화단 — 정원 틀(/sprout-sums)의 종이 판(GamePageLayout `data-garden-board="paper"`) 안에 그대로 놓인다.
           여기에 `data-garden-board`를 다시 달면 globals.css 밤 정원 규칙(남보라 배경·margin -16px)을 받아 /tools와 달라진다(#432).
           font-sans: 종이 판의 Figtree 대신 /tools(본문 기본 산세리프)와 같은 글꼴로 고정 — 화분 꼬리표 '−4'가 가늘어지지 않게. */}
+      {/* 흔들기는 shakeBed(Web Animations) — 예전 key 교체는 화단 전체를 다시 만들어 포커스를 잃었다(카드 771) */}
       <div
-        className={`mt-2 select-none touch-none font-sans ${shake && !reducedRef.current ? 'sprout-shake' : ''}`}
-        key={`bed-${shake}`}
+        className="mt-2 select-none touch-none font-sans"
+        ref={bedRef}
         onPointerMove={onBedMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -584,6 +666,8 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           missing={missing}
           focus={focusMiss}
           potState={potState}
+          fx={fx}
+          ended={ended}
           potProps={(i) => ({
             'data-pot': i,
             'data-testid': `sprout-pot-${i}`,
@@ -609,7 +693,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       {/* 리뷰 ② 지적 4: 끝난 판은 결과 버튼을 놓친 덩굴 목록 위에(1366×768 첫 화면 안) */}
       {progress.done && !sheet && ending && missing.length > 0 && (
         <div className="mt-2 flex justify-center">
-          <button type="button" className={BTN_MAIN} onClick={() => setSheet(true)} data-testid="sprout-show-result">
+          <button type="button" className={BTN_MAIN} onClick={openSheet} data-testid="sprout-show-result">
             See my result
           </button>
         </div>
@@ -644,7 +728,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           </button>
         )}
         {progress.done && !sheet && ending && missing.length === 0 && (
-          <button type="button" className={BTN_MAIN} onClick={() => setSheet(true)} data-testid="sprout-show-result">
+          <button type="button" className={BTN_MAIN} onClick={openSheet} data-testid="sprout-show-result">
             See my result
           </button>
         )}
@@ -668,6 +752,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           onShare={share}
           onReplay={mode === 'trial' ? replayTrial : undefined}
           onClose={() => setSheet(false)}
+          next={nextLink}
         />
       )}
     </Frame>
@@ -685,7 +770,7 @@ function Frame({ children }: { children: ReactNode }) {
       style={{ borderColor: INK, background: BED, color: INK, boxShadow: `0 6px 0 ${INK}` }}
       data-testid="sprout-sums"
     >
-      <style>{FRAME_CSS}</style>
+      <style>{FRAME_CSS + FX_CSS}</style>
       {children}
     </div>
   )
@@ -695,11 +780,20 @@ function Frame({ children }: { children: ReactNode }) {
 const ART = '/art/sprout-sums/'
 const outline = (c: string, w: number) => `drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c}) drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c})`
 
+/** 화분 연출(카드 771): 튀기 시작 · 꽃 피기 시작 · 마르기 시작(ms). 없으면 정지 그림 — 결과(핀 꽃·마른 화분)는 상태(vs)가 그린다. */
+type PotFx = { id: number; pop?: number; flowerAt?: number; dryAt?: number }
+
 /** 화분 하나 — 모양·색은 potVisual(state) 한 곳에서만 정한다(visual.ts 범례 표). 배지는 Bed가 맨 위 층에 그린다. */
-function Pot({ tag, vs, small }: { tag: Tag; vs: VisualState; small?: boolean }) {
+function Pot({ tag, vs, small, fx }: { tag: Tag; vs: VisualState; small?: boolean; fx?: PotFx }) {
   const v = potVisual(vs)
   const w = small ? 2 : (v.ring?.width ?? 0)
   const filter = [v.gray ? 'grayscale(.7) brightness(1.05)' : '', v.ring ? outline(v.ring.color, small ? Math.min(2, w) : w) : '', v.outer ? outline(TOKENS.ink, 1.5) : ''].filter(Boolean).join(' ')
+  const pop = fx?.pop
+  // 마르기: 기본 화분 위에 마른 화분이 스며 나온다(연출 중에만 두 장, 끝나면 마른 화분 한 장)
+  const dryFade = v.sprite === 'sprout-pot-dry' && fx?.dryAt !== undefined
+  // 핀 꽃: 이긴 판의 찾은 화분(상태) — 개화 연출 중에는 방금 맞힌 화분(✓)에도 먼저 핀다
+  const flowerAt = fx?.flowerAt
+  const flower = v.flower || flowerAt !== undefined
   return (
     <span
       className={`relative block h-full w-full transition-[transform,opacity] ${v.lift ? '-translate-y-[6px]' : ''}`}
@@ -707,20 +801,37 @@ function Pot({ tag, vs, small }: { tag: Tag; vs: VisualState; small?: boolean })
       data-visual={vs}
     >
       {!small && <span className="absolute bottom-[3%] left-1/2 h-[12%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: INK, opacity: 0.18 }} />}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`${ART}${v.sprite}.webp`}
-        alt=""
-        draggable={false}
-        className="pointer-events-none absolute inset-x-0 top-[2%] h-[92%] w-full select-none object-contain"
-        style={filter ? { filter } : undefined}
-      />
-      <span
-        data-tag
-        className={`absolute inset-x-[20%] top-[50%] flex h-[33%] -rotate-2 items-center justify-center rounded-[9px] border-2 font-black leading-none tabular-nums ${small ? 'text-[13px] border-[1.5px]' : 'text-[clamp(23px,6.6vw,28px)]'}`}
-        style={{ borderColor: INK, background: PAPER, color: INK_DEEP }}
-      >
-        {tagText(tag)}
+      <span className={`absolute inset-0 ${pop !== undefined && fx ? growClass(fx.id) : ''}`} style={pop !== undefined ? { animationDelay: `${pop}ms` } : undefined}>
+        {dryFade && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`${ART}sprout-pot-base.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-x-0 top-[2%] h-[92%] w-full select-none object-contain" />
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${ART}${v.sprite}.webp`}
+          alt=""
+          draggable={false}
+          className={`pointer-events-none absolute inset-x-0 top-[2%] h-[92%] w-full select-none object-contain ${dryFade ? 'ss-dry' : ''}`}
+          style={filter || dryFade ? { ...(filter ? { filter } : {}), ...(dryFade ? { animationDelay: `${fx!.dryAt}ms` } : {}) } : undefined}
+        />
+        {flower && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`${ART}sprout-bloom.webp`}
+            alt=""
+            draggable={false}
+            data-flower
+            className={`pointer-events-none absolute left-1/2 top-[19%] w-[60%] -translate-x-1/2 -translate-y-1/2 select-none ${flowerAt !== undefined ? 'ss-flower' : ''}`}
+            style={flowerAt !== undefined ? { animationDelay: `${flowerAt}ms` } : undefined}
+          />
+        )}
+        <span
+          data-tag
+          className={`absolute inset-x-[20%] top-[50%] flex h-[33%] -rotate-2 items-center justify-center rounded-[9px] border-2 font-black leading-none tabular-nums ${small ? 'text-[13px] border-[1.5px]' : 'text-[clamp(23px,6.6vw,28px)]'}`}
+          style={{ borderColor: INK, background: PAPER, color: INK_DEEP }}
+        >
+          {tagText(tag)}
+        </span>
       </span>
     </span>
   )
@@ -803,6 +914,8 @@ function Bed({
   potProps,
   guide = [],
   onTap,
+  fx = null,
+  ended = null,
 }: {
   board: SproutBoard
   sel: number[]
@@ -817,6 +930,10 @@ function Bed({
   guide?: readonly number[]
   /** 튜토리얼: 작은 화단을 누를 수 있게 */
   onTap?: (i: number) => void
+  /** 판 위 연출(카드 771) — 화면 전용 */
+  fx?: BedFx | null
+  /** 끝난 판: 이기면 찾은 화분에 꽃, 지면 남은 화분이 마른다(상태 — 줄인 움직임에서도 그대로) */
+  ended?: 'won' | 'lost' | null
 }) {
   const order = [...sel].sort((a, b) => a - b)
   // 이웃 힌트: 1~2개 고른 동안, 고른 화분과 맞닿은 칸만 밝히고 나머지는 살짝 흐리게
@@ -828,11 +945,12 @@ function Bed({
     if (st === 'picked' || st === 'right' || st === 'wrong') return st
     if (st === 'wrongFound') return 'wrong'
     if (missVine?.includes(i)) return 'missed'
-    if (st === 'found') return 'found'
+    if (st === 'found') return ended === 'won' ? 'bloom' : 'found'
     if (small) return guide.includes(i) ? 'reachable' : 'idle'
     if (selecting) return near.has(i) ? 'reachable' : 'faded'
-    return 'idle'
+    return ended === 'lost' ? 'dry' : 'idle'
   }
+  const potFx = (i: number): PotFx | undefined => (fx ? { id: fx.id, pop: fx.pop[i], flowerAt: fx.bloom[i], dryAt: fx.dry[i] } : undefined)
   const selPath = selTone === 'right' ? 'right' : selTone === 'wrong' ? 'wrong' : 'picked'
   return (
     <div className="relative w-full" style={{ aspectRatio: `100 / ${BED_H}` }}>
@@ -856,7 +974,7 @@ function Bed({
           </button>
         ) : (
           <button key={i} type="button" className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[30%] outline-none focus-visible:ring-4 ${FOCUS_RING}`} style={style} {...potProps?.(i)}>
-            <Pot tag={t} vs={vsOf(i)} />
+            <Pot tag={t} vs={vsOf(i)} fx={potFx(i)} />
           </button>
         )
       })}
@@ -889,6 +1007,7 @@ function Bed({
           </span>
         )
       })}
+      {!small && <BloomLayer fx={fx} />}
     </div>
   )
 }
@@ -1115,6 +1234,8 @@ function ResultSheet(p: {
   onShare: () => void
   onReplay?: () => void
   onClose: () => void
+  /** 다음 게임(공용 GameNav 픽). 없으면 링크 없음 */
+  next?: { href: string; title: string; onClick: () => void } | null
 }) {
   const daily = p.mode === 'daily'
   const wilts = p.tries.filter((t) => t === 'w').length
@@ -1122,17 +1243,23 @@ function ResultSheet(p: {
   return (
     <Sheet onClose={p.onClose} label="Result" testId="sprout-result">
       <div className="flex flex-col items-center text-center">
-        <p className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
+        <p className="text-[13px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
           {kicker}
         </p>
         <p className="mt-1 text-[26px] font-black leading-tight" data-testid="sprout-result-title">
           {p.won ? (wilts === 0 ? 'Full bloom!' : 'Garden in bloom') : daily ? 'The garden rests today' : 'Out of leaves'}
         </p>
-        {/* 보상 장면: 오늘 찾은 덩굴 수만큼 싹 튼 화분 한 줄 */}
+        {/* 보상 장면: 오늘 찾은 덩굴 수만큼 꽃이 핀 화분 한 줄(카드 771: 새싹 → 핀 꽃, 차례로 핀다) */}
         <div className="mt-2 flex items-end justify-center gap-0.5 rounded-[18px] px-3 pt-2" style={{ background: BED }} aria-label={`${p.found} of ${p.k} vines found`}>
           {Array.from({ length: p.k }, (_, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={`${ART}${i < p.found ? 'sprout-pot-found' : 'sprout-pot-base'}.webp`} alt="" width={64} height={64} className="h-16 w-16" style={i < p.found ? undefined : { filter: 'grayscale(.5)', opacity: 0.7 }} />
+            <span key={i} className="relative block h-16 w-16" data-testid={i < p.found ? 'sprout-result-bloom' : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${ART}${i < p.found ? 'sprout-pot-found' : 'sprout-pot-base'}.webp`} alt="" width={64} height={64} className="h-16 w-16" style={i < p.found ? undefined : { filter: 'grayscale(.5)', opacity: 0.7 }} />
+              {i < p.found && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`${ART}sprout-bloom.webp`} alt="" width={40} height={40} className="ss-flower absolute left-1/2 top-[22%] h-10 w-10 -translate-x-1/2 -translate-y-1/2" style={{ animationDelay: `${180 + i * 140}ms` }} />
+              )}
+            </span>
           ))}
         </div>
         <p className="mt-1.5 text-[16px] font-extrabold" data-testid="sprout-result-vines">
@@ -1168,11 +1295,18 @@ function ResultSheet(p: {
               Play another practice garden
             </button>
           )}
+          {/* 막다른 길 없애기(카드 771): 다른 결과 시트와 같은 다음 게임 — href·집계(next_show·next_ovl)는 공용 규칙 그대로 */}
+          {p.next && (
+            <Link href={p.next.href} onClick={p.next.onClick} className={`${BTN_SOFT} w-full`} data-testid="sprout-next-game">
+              <PlayIcon className="h-5 w-5 shrink-0" />
+              <span className="truncate">Next game: {p.next.title}</span>
+            </Link>
+          )}
           <button type="button" className="min-h-11 text-[15px] font-extrabold underline underline-offset-4" style={{ color: INK }} onClick={p.onClose}>
             Back to the garden
           </button>
         </div>
-        <p className="mt-1 min-h-4 text-[12px] font-bold" style={{ color: INK_SOFT }} aria-live="polite">
+        <p className="mt-1 min-h-4 text-[13px] font-bold" style={{ color: INK_SOFT }} aria-live="polite">
           {p.shareMsg ?? ''}
         </p>
         {p.mode === 'trial' && (
@@ -1205,7 +1339,7 @@ function ResultSheet(p: {
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div className="flex flex-col-reverse rounded-[14px] border-2 py-1.5" style={{ borderColor: INK, background: BED }}>
-      <dt className="text-[11px] font-extrabold" style={{ color: INK_SOFT }}>
+      <dt className="text-[13px] font-extrabold" style={{ color: INK_SOFT }}>
         {label}
       </dt>
       <dd className="text-xl font-black tabular-nums" data-testid={testId}>

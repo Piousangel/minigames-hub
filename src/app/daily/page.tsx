@@ -2,8 +2,14 @@ import { ogImage } from '@/lib/og/ogImage'
 import type { Metadata } from 'next'
 import { gamePages } from '@/lib/games/registry'
 import { DEFAULT_META, gameMeta } from '@/lib/games/gameMeta'
-import { GardenChipNav, GardenFaq, GardenGameGrid, GardenHubHead, GardenHubPage, HAESSI_SKY } from '@/components/garden-hub/GardenHub'
+import { GardenChipNav, GardenFaq, GardenHubHead, GardenHubPage, HAESSI_SKY, categoryOf } from '@/components/garden-hub/GardenHub'
+import { DailyHubGrid } from '@/components/garden-hub/DailyHubGrid'
+import { DailyTodayRow } from '@/components/garden-hub/DailyTodayRow'
+import { dailyHubWindows } from '@/lib/games/dailyHubFirst'
+import { ORIGINAL_SLUGS } from '@/lib/games/nextGame'
+import { DAILY_URL_SLUGS } from '@/lib/games/dailyFirst'
 import { DailyCountdown } from '@/components/DailyCountdown'
+import { GARDEN_SLUGS } from '@/lib/home/garden'
 import { siteConfig } from '@/lib/siteConfig'
 
 // 데일리 허브 — "daily puzzle games / daily word game" 같은 고의도·습관성 검색을 잡는 SEO
@@ -14,14 +20,16 @@ const TITLE = 'Daily Puzzle Games — A New Puzzle Every Day, Free Online'
 const META_DESC =
   'Play a new puzzle every day — daily word, logic and number games, free in your browser. Build a streak, beat the daily challenge, and share your spoiler-free result. No download, no sign-up.'
 const INTRO =
-  'A fresh set of puzzles, every single day — free in your browser with no download and no sign-up. Everyone gets the same daily board, so you and your friends can compare how you did, and each solve builds a day streak you will not want to break. From daily word games and grouping puzzles to logic and number challenges, there is a new reason to come back every morning. Your streak, best scores and stats all save right in your browser, and a countdown ticks down to the next day’s puzzle. Miss a single day? A streak freeze, if you have earned one, keeps your streak alive. Solve today’s, share the spoiler-free grid, and come back tomorrow for the next one.'
+  'A fresh set of puzzles, every single day — free in your browser with no download and no sign-up. Everyone gets the same daily board, so you and your friends can compare how you did, and each daily game keeps its own day streak you will not want to break. From daily word games and grouping puzzles to logic and number challenges, there is a new reason to come back every morning. Your streaks, best scores and stats all save right in your browser, and a countdown ticks down to the next day’s puzzles. Miss a single day? In most games a streak freeze, if you have earned one, keeps your streak alive. Solve today’s, share the spoiler-free grid, and come back tomorrow for the next one.'
 
+// 연속·프리즈·자정 글은 실제 규칙대로(카드 821): 연속은 게임마다 따로, 프리즈는 bumpStreak를 쓰는 게임과 방문 연속에만
+// (정원 결과 시트를 쓰는 말랑·뿅·도토리·Falling Blocks는 nextStreak — 프리즈 없음), 말랑만 현지 자정(D3). 규칙을 바꾸면 이 글도 바꾼다.
 const FAQ: { q: string; a: string }[] = [
   { q: 'What is a daily game?', a: 'A daily game gives everyone the same puzzle for that calendar day, generated from the date. You get one board per day per game — solve it, then come back tomorrow for a fresh one.' },
-  { q: 'Do my streaks and stats save?', a: 'Yes, in your browser. Every daily solve extends your day streak, and your best score, longest streak and (for games with a win condition) your win rate are kept locally — no account needed.' },
-  { q: 'What happens if I miss a day?', a: 'A streak freeze can bridge a single missed day so your streak survives. You earn one each time your streak reaches a multiple of five days, and you can hold up to two. Miss two days in a row and the streak starts over.' },
+  { q: 'Do my streaks and stats save?', a: 'Yes, in your browser. Each daily game keeps its own day streak: finish that game’s daily board (some games count only a win) to extend it. Your best score, longest streak and (for games with a win condition) your win rate are kept locally — no account needed. The visit streak under each game is separate: it grows on any day you open at least one game.' },
+  { q: 'What happens if I miss a day?', a: 'In most daily games, and in the visit streak, a streak freeze can bridge a single missed day so your streak survives. You earn one each time that streak reaches a multiple of five days, and you can hold up to two. Miss two days in a row and the streak starts over. Slime Slide, Plop Landing, Acorn Hop and Falling Blocks have no streak freezes: miss a day there and that streak starts over at 1.' },
   { q: 'Can I share my result without spoiling it?', a: 'Yes. Daily games make a spoiler-free result card — a grid of colored squares that shows how you did without revealing the answer.' },
-  { q: 'Is there a new puzzle every day?', a: 'Yes. Each daily game rolls over to a new board at midnight UTC, and a countdown on the home page shows the time until the next one.' },
+  { q: 'Is there a new puzzle every day?', a: 'Yes. Most daily games roll over to a new board at midnight UTC, and the countdown at the top of this page shows the time until then. Slime Slide is the exception: it rolls over at midnight in your own time zone.' },
 ]
 
 export const metadata: Metadata = {
@@ -41,6 +49,11 @@ export const metadata: Metadata = {
 
 export default function DailyHub() {
   const games = gamePages.filter((g) => (gameMeta[g.slug] ?? DEFAULT_META).daily)
+  const windows = dailyHubWindows(gameMeta, ORIGINAL_SLUGS)
+  const builtAt = Date.now()
+  // 맨 위 줄(카드 823)이 쓰는 이름만 — 정원 3종 + 첫 칸 후보(windows)
+  const rowSlugs = new Set<string>([...GARDEN_SLUGS, ...windows.map((w) => w.slug)])
+  const rowTitles = Object.fromEntries(gamePages.filter((g) => rowSlugs.has(g.slug)).map((g) => [g.slug, g.h1]))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -82,11 +95,22 @@ export default function DailyHub() {
         title={H1}
         art={{ mascot: 'haessi-cheer', wash: HAESSI_SKY }}
       >
+        {/* 카드 823: 헤더 pill(Today x/3)을 눌러 온 사람이 첫 화면에서 남은 정원 판을 본다 — 390에서 카운트다운 아래는 첫 화면(844) 밖이라
+            제목 바로 아래(소개 문단 위)에 둔다. 판정은 pill과 같은 훅, 정적 HTML은 first 모양(같은 크기 칸) */}
+        <DailyTodayRow titles={rowTitles} windows={windows} builtAt={builtAt} dailyParamSlugs={DAILY_URL_SLUGS} />
         <p>{INTRO}</p>
       </GardenHubHead>
       <DailyCountdown />
 
-      <GardenGameGrid games={games} label="Daily games" />
+      {/* 새 오리지널 데일리 1개를 기간 동안 첫 칸에(카드 593) — 기간 밖이면 위 순서 그대로. 구조화 데이터 순서는 그대로 둔다.
+          `?daily=1`을 읽는 게임 링크에만 daily=1(카드 819) — 처음 온 사람도 오늘 판으로 연다 */}
+      <DailyHubGrid
+        games={games.map((g) => ({ slug: g.slug, h1: g.h1, shortDescription: g.shortDescription, category: categoryOf(g.slug) }))}
+        label="Daily games"
+        windows={windows}
+        builtAt={builtAt}
+        dailyParamSlugs={DAILY_URL_SLUGS}
+      />
 
       <GardenFaq id="daily-faq" items={FAQ} />
 

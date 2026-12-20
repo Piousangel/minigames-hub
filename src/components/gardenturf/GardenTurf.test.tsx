@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyMove, cellSides, initialState, result, type Player, type Side, type TurfMove, type TurfState } from '@/lib/games/gardenturf/engine'
 import type * as AI from '@/lib/games/gardenturf/ai'
-import { B, N, cellCx, cellCy, sideMid } from './TurfBoard'
+import { GOAL_BOARD, decodeBoard } from '@/lib/games/gardenturf/demoBoards'
+import { B, N, cellCx, cellCy, faceSrc, sideMid } from './TurfBoard'
 
 const sendHit = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/hit', () => ({ sendHit }))
@@ -105,7 +106,8 @@ describe('Garden Turf 결과 이벤트 배선(#343, D-1203-06) — sendHit 직�
     const { rerender } = render(ui)
     fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
     playDuo(scriptedGame(0))
-    expect(screen.getByTestId('gt-result').textContent).toBe('Mallang wins!')
+    // 카드 770: 결과 머리는 판의 승패 연출 뒤에 뜬다(지연·취소는 GardenTurf.feel.test). 결과 이벤트는 끝난 수에서 바로.
+    expect((await screen.findByTestId('gt-result', undefined, { timeout: 4000 })).textContent).toBe('Mallang wins!')
     rerender(ui)
     expect(events()).toEqual(['garden-turf:turf_start', 'garden-turf:finish', 'garden-turf:turf_2p_first_win'])
     sendHit.mockClear()
@@ -160,5 +162,23 @@ describe('Garden Turf 결과 이벤트 배선(#343, D-1203-06) — sendHit 직�
     playMove(initialState(), scriptedGame(0)[0])
     expect(screen.getByTestId('gt-play').getAttribute('data-ply')).toBe('1')
     expect(sendHit).not.toHaveBeenCalled()
+  })
+})
+
+describe('첫 수 안내의 예시 판 표정(#748)', () => {
+  it('이긴 편이 웃고 진 편이 운다 — 예시 판의 실제 결과(result)를 따른다', () => {
+    const { winner } = result(decodeBoard(GOAL_BOARD))
+    expect(winner).not.toBeNull()
+    const w = winner as Player
+    const l = (1 - w) as Player
+    render(<GardenTurf />)
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    const allFaces = new Set(([0, 1] as const).flatMap((p) => (['idle', 'happy', 'sad', 'think'] as const).map((f) => faceSrc(p, f))))
+    const faces = Array.from(screen.getByTestId('gt-goal').querySelectorAll('image'))
+      .map((el) => el.getAttribute('href'))
+      .filter((h): h is string => h !== null && allFaces.has(h))
+    expect(faces).toHaveLength(4) // 편마다 말 2개
+    expect(faces.filter((f) => f === faceSrc(w, 'happy'))).toHaveLength(2)
+    expect(faces.filter((f) => f === faceSrc(l, 'sad'))).toHaveLength(2)
   })
 })

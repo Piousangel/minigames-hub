@@ -124,7 +124,7 @@ describe('DailyDock — 이모지 0 (#291)', () => {
     localStorage.setItem('site:streak', JSON.stringify({ lastDate: todayUTC(), streak: 7, freezes: 1 }))
     render(<DailyDock />)
     const dock = await screen.findByTestId('daily-dock')
-    expect(dock).toHaveTextContent('7-day milestone! Come back tomorrow to keep it going.')
+    expect(dock).toHaveTextContent('7-day visit streak! Open any game tomorrow to keep it going.')
     expect(dock).toHaveTextContent('Streak freezes: 1')
     expect(dock.querySelector('svg[data-glyph="bloom"]')).not.toBeNull()
     expect(dock.textContent).not.toMatch(PICTO)
