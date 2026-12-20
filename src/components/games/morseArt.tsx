@@ -279,6 +279,8 @@ function SeedEnvelopeFx({ word, reduced }: { word: string; reduced: boolean }) {
 /**
  * 판 위 고정 높이(h-11) 크림 종이 리본: 친 기호를 씨앗(점)·새싹 줄기(대시) 도장으로 찍는다.
  * 높이가 고정이라 도장·잉크 얼룩·씨앗 봉투 연출 중에도 전신 키 y가 0px 움직인다.
+ * 오른쪽 정렬(justify-end)로 오래된 왼쪽 도장만 자연스럽게 밀려나고, 최신 도장과 실시간 hold preview는 390px에서도
+ * 항상 리본 안쪽에 온전히 남는다. hold preview 슬롯은 고정 폭(w-9 min-w-[36px])이라 점→대시 전환 시 흔들림이 없다.
  */
 export const PaperRibbon = memo(function PaperRibbon({
   stamps,
@@ -295,6 +297,8 @@ export const PaperRibbon = memo(function PaperRibbon({
   sentWord: { seq: number; word: string } | null
   reduced: boolean
 }) {
+  const showLegend = stamps.length === 0 && !holding && mistakeFxSeq === null && sentWord === null
+
   return (
     <div
       data-testid="morse-ribbon"
@@ -308,7 +312,10 @@ export const PaperRibbon = memo(function PaperRibbon({
         style={{ background: BRASS_TOP, borderColor: DESK_EDGE }}
       />
       <div
-        className="relative flex h-10 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-sm border-y-2 px-3"
+        data-part="ribbon-track"
+        className={`relative flex h-10 flex-1 items-center overflow-hidden rounded-sm border-y-2 px-3 ${
+          showLegend ? 'justify-center' : 'justify-end'
+        }`}
         style={{
           background: RIBBON_BG,
           borderColor: RIBBON_EDGE,
@@ -333,12 +340,12 @@ export const PaperRibbon = memo(function PaperRibbon({
           }}
         />
 
-        {stamps.length === 0 && !holding && mistakeFxSeq === null && sentWord === null ? (
+        {showLegend ? (
           <span className="text-[13px] font-medium" style={{ color: INK_SOFT }}>
             Seed = dot · Sprout = dash
           </span>
         ) : (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex shrink-0 items-center justify-end gap-1.5">
             {stamps.map((s, idx) => (
               <RibbonStampSvg
                 key={s.id}
@@ -348,21 +355,26 @@ export const PaperRibbon = memo(function PaperRibbon({
                 reduced={reduced}
               />
             ))}
-            {holding && (
-              <RibbonStampSvg
-                symbol={dashZone ? '-' : '.'}
-                kind="preview"
-                fresh={false}
-                reduced={reduced}
-              />
-            )}
+            <span
+              data-part="ribbon-preview-slot"
+              className="inline-flex h-6 w-9 min-w-[36px] shrink-0 items-center justify-center"
+            >
+              {holding && (
+                <RibbonStampSvg
+                  symbol={dashZone ? '-' : '.'}
+                  kind="preview"
+                  fresh={false}
+                  reduced={reduced}
+                />
+              )}
+            </span>
           </div>
         )}
 
         {mistakeFxSeq !== null && (
           <div
             key={`blot-${mistakeFxSeq}`}
-            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+            className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2"
           >
             <InkBlotSvg reduced={reduced} />
           </div>
@@ -506,7 +518,8 @@ export const TelegraphKeyArt = memo(function TelegraphKeyArt({
 
         <span
           data-part="key-label"
-          className="rounded-md border-2 px-3 py-1 text-sm font-extrabold leading-none tracking-wide"
+          aria-hidden={lost ? true : undefined}
+          className={`rounded-md border-2 px-3 py-1 text-sm font-extrabold leading-none tracking-wide ${lost ? 'invisible' : ''}`}
           style={{
             background: holding && dashZone && !lost ? LEAF_BG : CREAM,
             borderColor: holding && dashZone && !lost ? LEAF_EDGE : DESK_EDGE,

@@ -25,6 +25,8 @@ vi.mock('@/lib/useReducedMotion', () => ({
 }))
 
 import { GameMorseRelay } from './GameMorseRelay'
+import { PaperRibbon } from './morseArt'
+import { MAX_RIBBON_STAMPS, type RibbonStamp } from './morseFeel'
 
 function readCurrentPatterns(): ('.' | '-')[][] {
   const letters = [...document.querySelectorAll<HTMLElement>('[data-testid=target-letter]')]
@@ -230,7 +232,51 @@ describe('GameMorseRelay 2차 — 종이 리본·놋쇠 키·대시 경계·이�
     keySymbol(wrong, 100, 100)
 
     expect(screen.getByTestId('telegraph-key')).not.toHaveAttribute('data-fx')
-    // 정지 잉크 얼룩 그림은 유지
-    expect(document.querySelector('[data-fx=ink-blot]')).not.toBeNull()
+    // 정지 잉크 얼룩 그림은 유지하되 animation 스타일은 붙지 않는다
+    const blot = document.querySelector<HTMLElement>('[data-fx=ink-blot]')
+    expect(blot).not.toBeNull()
+    expect(blot?.style.animation).toBe('')
+    for (const stamp of document.querySelectorAll<HTMLElement>('[data-stamp]')) {
+      expect(stamp.style.animation).toBe('')
+    }
+  })
+
+  it('PaperRibbon: 12개 혼합 도장 + hold preview 시 우측 정렬(justify-end)과 고정 폭 preview 슬롯(min-w-[36px])을 유지한다', () => {
+    const stamps: RibbonStamp[] = Array.from({ length: MAX_RIBBON_STAMPS }, (_, i) => ({
+      id: i + 1,
+      symbol: i % 2 === 0 ? '.' : '-',
+      kind: 'ok',
+    }))
+    const { rerender } = render(
+      <PaperRibbon
+        stamps={stamps}
+        holding={true}
+        dashZone={false}
+        mistakeFxSeq={null}
+        sentWord={null}
+        reduced={false}
+      />,
+    )
+    const track = document.querySelector<HTMLElement>('[data-part=ribbon-track]')!
+    expect(track.className).toContain('justify-end')
+    expect(track.className).toContain('overflow-hidden')
+    expect(document.querySelectorAll('[data-stamp-kind=ok]')).toHaveLength(MAX_RIBBON_STAMPS)
+    const slot = document.querySelector<HTMLElement>('[data-part=ribbon-preview-slot]')!
+    expect(slot.className).toContain('min-w-[36px]')
+    expect(slot.querySelector('[data-stamp-kind=preview]')?.getAttribute('data-stamp')).toBe('seed')
+
+    // 점 → 대시 전환 시에도 같은 고정 폭 슬롯 안에서 도장만 바뀐다
+    rerender(
+      <PaperRibbon
+        stamps={stamps}
+        holding={true}
+        dashZone={true}
+        mistakeFxSeq={null}
+        sentWord={null}
+        reduced={false}
+      />,
+    )
+    expect(slot.className).toContain('min-w-[36px]')
+    expect(slot.querySelector('[data-stamp-kind=preview]')?.getAttribute('data-stamp')).toBe('sprout')
   })
 })

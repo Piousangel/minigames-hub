@@ -21,6 +21,7 @@ async function readBoardState(page: Page) {
       lives: document.querySelector('[data-testid=lives]')?.getAttribute('aria-label') ?? '',
       cur,
       n: letters.length,
+      patterns: letters.map((_, i) => pat(i)),
       pattern: cur >= 0 ? pat(cur) : [],
       next: cur >= 0 ? pat(cur + 1) : [],
       entered: sym(document.querySelector('[data-testid=entered-pattern]')?.textContent).length,
@@ -141,21 +142,24 @@ for (const vp of [
     await page.locator('body').click({ position: { x: 2, y: 2 } })
 
     // 1) 첫 단어를 바르게 쳐서 콤보 0→1→2+ 상승 + 종이 리본 도장 + 단어 완성 씨앗 봉투 확인
-    const U = 180
+    const U = 200
     const s0 = await readBoardState(page)
     for (let li = 0; li < s0.n; li++) {
-      const curState = await readBoardState(page)
-      const pat = curState.pattern
+      const pat = s0.patterns[li]
+      const isLastLetter = li === s0.n - 1
       for (let si = 0; si < pat.length; si++) {
         await holdSpace(page, pat[si] === '.' ? U : 3 * U)
         expect(Math.abs((await box(key)).y - keyY0), '콤보 증가 중 키 y 고정').toBeLessThanOrEqual(1)
         const isLastSym = si === pat.length - 1
-        await page.waitForTimeout(isLastSym ? 3 * U : U)
+        if (isLastLetter && isLastSym) break
+        await page.waitForTimeout(isLastSym ? 3 * U : U * 0.7)
       }
     }
     await expect(board.locator('[data-fx=seed-envelope]')).toBeVisible({ timeout: 3000 })
-    // 다음 단어로 넘어갈 때까지 대기
+    // 다음 단어로 넘어갈 때까지 대기(nextWord가 wpm을 0으로 초기화하고 봉투를 닫는다)
     await expect(page.getByTestId('level')).toHaveText('Level 2', { timeout: 3000 })
+    await expect(board.locator('[data-fx=seed-envelope]')).toHaveCount(0, { timeout: 3000 })
+    await expect(page.getByTestId('wpm')).toHaveText('0', { timeout: 3000 })
     expect(Math.abs((await box(key)).y - keyY0), '다음 단어(길이 변화) 후 키 y 고정').toBeLessThanOrEqual(1)
 
     // 2) 둘째 단어부터 일부러 틀려 잉크 얼룩·키 흔들림 + 끝 장면(≥700ms) → cozy 결과 창 + 판 높이 변화 0 확인
@@ -279,9 +283,15 @@ test('morse-relay 390 터치 유령 클릭 0/3: 마지막 목숨 틀린 터치 �
   await ctx.close()
 })
 
-test('morse-relay 움직임 줄이기: 키 흔들림 연출 0, 끝 장면·결과 창 정상 (카드 824 2차)', async ({ browser }) => {
+test('morse-relay 390 리본 12도장: 최신 도장·hold preview 우측 잘림 0, 점→대시 전환 시 좌우 흔들림 0 (카드 824 2차)', async ({
+  browser,
+}) => {
   test.setTimeout(60_000)
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
   const page = await ctx.newPage()
   await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
   await page.goto('/morse-relay')
@@ -290,15 +300,129 @@ test('morse-relay 움직임 줄이기: 키 흔들림 연출 0, 끝 장면·결�
   await expect(key).toBeVisible()
   await page.locator('body').click({ position: { x: 2, y: 2 } })
 
-  const U = 200
+  // 속도 맞춤(U=140ms) 후 혼합 점/대시 12개 도장을 연속으로 찍는다(첫 오답 뒤 failed 상태에서는 같은 글자 안에서 목숨 차감 없이 도장 누적)
+  const U = 140
   const s0 = await readBoardState(page)
   await holdSpace(page, s0.pattern[0] === '.' ? U : 3 * U)
-  await page.waitForTimeout(120)
+  await page.waitForTimeout(80)
   const s1 = await readBoardState(page)
-  const expected = s1.pattern[s1.entered] ?? '.'
-  await holdSpace(page, expected === '.' ? 3 * U : 120)
+  const firstWrong = (s1.pattern[s1.entered] ?? '.') === '.' ? '-' : '.'
+  await holdSpace(page, firstWrong === '.' ? 90 : 3 * U)
+  await page.waitForTimeout(80)
 
-  // 움직임 줄이기에서는 key-shake 연출이 붙지 않음
+  for (let i = 0; i < 10; i++) {
+    const sym: '.' | '-' = i % 2 === 0 ? '-' : '.'
+    await holdSpace(page, sym === '.' ? 90 : 3 * U)
+    await page.waitForTimeout(80)
+  }
+
+  const stamps = page.locator('[data-part=ribbon-track] [data-stamp]:not([data-stamp-kind=preview])')
+  await expect(stamps).toHaveCount(12)
+
+  // 누른 채(점 구간) → 마지막 도장과 hold preview가 모두 390px 리본 트랙 경계 안에 온전히 존재
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(70)
+  const track = page.locator('[data-part=ribbon-track]')
+  const lastStamp = stamps.nth(11)
+  const preview = page.locator('[data-part=ribbon-track] [data-stamp-kind=preview]')
+  await expect(preview).toHaveAttribute('data-stamp', 'seed')
+
+  const trackBox = await box(track)
+  const lastDotBox = await box(lastStamp)
+  const previewDotBox = await box(preview)
+  expect(lastDotBox.x, '12번째 도장 왼끝 ≥ 리본 왼끝').toBeGreaterThanOrEqual(trackBox.x - 0.5)
+  expect(lastDotBox.x + lastDotBox.width, '12번째 도장 오른끝 ≤ 리본 오른끝').toBeLessThanOrEqual(
+    trackBox.x + trackBox.width + 0.5,
+  )
+  expect(previewDotBox.x, '점 preview 왼끝 ≥ 리본 왼끝').toBeGreaterThanOrEqual(trackBox.x - 0.5)
+  expect(previewDotBox.x + previewDotBox.width, '점 preview 오른끝 ≤ 리본 오른끝').toBeLessThanOrEqual(
+    trackBox.x + trackBox.width + 0.5,
+  )
+
+  // 계속 눌러 대시 경계(2*U = 280ms)를 넘겨 sprout로 전환 → 여전히 리본 안 + 직전 도장 좌우 흔들림 0px
+  await page.waitForTimeout(2 * U + 60)
+  await expect(preview).toHaveAttribute('data-stamp', 'sprout')
+  const lastDashBox = await box(lastStamp)
+  const previewDashBox = await box(preview)
+  expect(previewDashBox.x, '대시 preview 왼끝 ≥ 리본 왼끝').toBeGreaterThanOrEqual(trackBox.x - 0.5)
+  expect(previewDashBox.x + previewDashBox.width, '대시 preview 오른끝 ≤ 리본 오른끝').toBeLessThanOrEqual(
+    trackBox.x + trackBox.width + 0.5,
+  )
+  expect(Math.abs(lastDashBox.x - lastDotBox.x), '점→대시 전환 시 리본 좌우 흔들림 0px').toBeLessThanOrEqual(0.5)
+
+  await page.keyboard.up('Space')
+  await ctx.close()
+})
+
+test('morse-relay 움직임 줄이기: stamp·envelope·ink-blot·key-shake 애니메이션 전부 꺼짐 (카드 824 2차)', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000)
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.goto('/morse-relay')
+
+  const board = page.getByTestId('morse-relay-board')
+  const key = page.getByTestId('telegraph-key')
+  await expect(key).toBeVisible()
+  await page.locator('body').click({ position: { x: 2, y: 2 } })
+
+  // 현재 글자 펄스 애니메이션 꺼짐 확인
+  const curAnim = await page
+    .locator('[data-testid=target-letter][data-status=current]')
+    .evaluate((el) => getComputedStyle(el).animationName)
+  expect(curAnim).toBe('none')
+
+  // 1) 첫 단어를 바르게 완성 → stamp 및 seed-envelope 애니메이션 모두 none
+  const U = 200
+  const s0 = await readBoardState(page)
+  for (let li = 0; li < s0.n; li++) {
+    const pat = s0.patterns[li]
+    const isLastLetter = li === s0.n - 1
+    for (let si = 0; si < pat.length; si++) {
+      await holdSpace(page, pat[si] === '.' ? U : 3 * U)
+      if (li === 0 && si === 0) {
+        const stamp = board.locator('[data-stamp]').first()
+        await expect(stamp).toBeVisible()
+        expect(await stamp.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+      }
+      const isLastSym = si === pat.length - 1
+      if (isLastLetter && isLastSym) break
+      await page.waitForTimeout(isLastSym ? 3 * U : U * 0.7)
+    }
+  }
+  const envAnim = await page.waitForFunction(
+    () => {
+      const el = document.querySelector<HTMLElement>('[data-testid=morse-relay-board] [data-fx=seed-envelope]')
+      return el ? getComputedStyle(el).animationName : null
+    },
+    undefined,
+    { timeout: 3000 },
+  )
+  expect(await envAnim.jsonValue()).toBe('none')
+
+  // 2) 다음 단어에서 오답 입력 → ink-blot 애니메이션 none, key-shake 미적용
+  await expect(page.getByTestId('level')).toHaveText('Level 2', { timeout: 3000 })
+  await expect(board.locator('[data-fx=seed-envelope]')).toHaveCount(0, { timeout: 3000 })
+  await expect(page.getByTestId('wpm')).toHaveText('0', { timeout: 3000 })
+  const s2 = await readBoardState(page)
+  await holdSpace(page, s2.patterns[0][0] === '.' ? U : 3 * U)
+  await page.waitForTimeout(120)
+  const expected = s2.patterns[0][1] ?? '.'
+  await holdSpace(page, expected === '.' ? 3 * U : 100)
+
+  const blotAnim = await page.waitForFunction(
+    () => {
+      const el = document.querySelector<HTMLElement>('[data-testid=morse-relay-board] [data-fx=ink-blot]')
+      return el ? getComputedStyle(el).animationName : null
+    },
+    undefined,
+    { timeout: 3000 },
+  )
+  expect(await blotAnim.jsonValue()).toBe('none')
   await expect(key).not.toHaveAttribute('data-fx', 'key-shake')
+  const keyInnerAnim = await key.locator('> div').evaluate((el) => getComputedStyle(el).animationName)
+  expect(keyInnerAnim).toBe('none')
   await ctx.close()
 })
