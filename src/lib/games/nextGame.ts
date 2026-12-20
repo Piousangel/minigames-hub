@@ -12,7 +12,7 @@ import { DEFAULT_META, gameMeta, type GameMeta } from '@/lib/games/gameMeta'
  */
 const EXTRA_ORIGINALS = [
   'recoil', 'lagline', 'hunch', 'fizzbeat', 'siteswap', 'shadowfit', 'slosh', 'polarity',
-  'bisect', 'plop-landing', 'acorn-hop', 'slime-slide', 'fence-garden', 'garden-turf', 'sprout-sums', 'sunflower-drop',
+  'bisect', 'plop-landing', 'acorn-hop', 'slime-slide', 'fence-garden', 'garden-turf', 'sprout-sums', 'sunflower-drop', 'moss-isle',
 ]
 export const ORIGINAL_SLUGS: ReadonlySet<string> = new Set([
   ...(collectionIndex['original-games']?.games ?? []),

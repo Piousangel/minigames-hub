@@ -4,8 +4,9 @@
  * (목록에 있는데 파일이 없거나, 파일이 있는데 목록에 없으면 실패).
  * 노을 정원 3종은 오너가 그린 아트(11-19), fence-garden은 게임 실제 화면 캡처(#326, 이미지 생성 API 아님).
  * sunflower-drop(#655)은 게임 판과 같은 색·도형 SVG 장면을 sharp로 래스터화(이미지 생성 API 아님, 표지와 같은 장면).
+ * moss-isle(#680)은 실제 게임 판 캔버스 캡처(연습 판 시드 329, 27개째 — 오늘의 판 순서는 안 보임)를 sharp로 줄인 것(이미지 생성 API 아님).
  */
-export const THUMB_SLUGS: ReadonlySet<string> = new Set(['slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden', 'garden-turf', 'tetris', 'snake', 'sunflower-drop'])
+export const THUMB_SLUGS: ReadonlySet<string> = new Set(['slime-slide', 'plop-landing', 'acorn-hop', 'fence-garden', 'garden-turf', 'tetris', 'snake', 'sunflower-drop', 'moss-isle'])
 
 export function hasThumb(slug: string): boolean {
   return THUMB_SLUGS.has(slug)

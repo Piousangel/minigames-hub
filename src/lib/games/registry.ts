@@ -131,6 +131,7 @@ export type GamePage = GamePageBase &
     | { game: 'garden-turf' }
     | { game: 'sprout-sums' }
     | { game: 'sunflower-drop' }
+    | { game: 'moss-isle' }
   )
 
 export const gamePages: GamePage[] = [
@@ -3383,6 +3384,35 @@ export const gamePages: GamePage[] = [
       { q: 'Is there any luck involved?', a: 'No. The blocks move tile by tile with whole-number physics, so the same angle and power always give the same result, but hitting the tower is not enough on its own. In the second garden, Two Tiles Over, 48 of the 2,093 possible jumps hit the tower; 43 of those would win if the flower could land in any column, but only 13 put it in the glowing pot. That is why your last paths stay on the board when you try again: they show exactly what to change. Our Sunflower Drop guide gives the same counts for all five gardens.' },
       { q: 'How many gardens are there?', a: 'Five, from a one-tile nudge to a heavy clay wall. You can pick any of them from the numbered buttons under the board.' },
       { q: 'Is anything saved?', a: 'No. Sunflower Drop keeps no record in your browser and needs no account. Each visit starts fresh at garden 1.' },
+    ],
+  },
+  {
+    slug: 'moss-isle',
+    game: 'moss-isle',
+    title: 'Moss Isle — Free Daily Merge Puzzle Game Online',
+    h1: 'Moss Isle',
+    metaDescription:
+      'Play Moss Isle free online, no download: drop garden pieces from the orbit ring onto a mossy island and two alike merge into the next stage. Today’s board gives everyone the same 30 pieces.',
+    shortDescription: 'Drop garden pieces onto a mossy island — two alike merge into the next stage. Keep the pile inside the dashed ring.',
+    howToPlay: [
+      'Moss Isle is a round merge puzzle seen from above. A mossy island sits in the middle and pulls every piece toward it. Pieces arrive from the outer orbit ring, and the dashed ring around the island is the line your pile has to stay inside.',
+      'Press anywhere on the board and drag: the aim point slides around the orbit one degree at a time, and a guide line shows the straight path the piece will fall. Let go to drop it. With a keyboard, Space drops; once the board has focus (after your first drop, or when you Tab to it), the left and right arrow keys move the aim.',
+      'Two pieces of the same kind that touch merge into the next stage: Seed, Leaf, Clover, Pinecone, Mushroom, Wildflower and Stump. Every new stage scores more — a Leaf is worth 2 points and a Stump 64 — and two Stumps that meet clear away for 128.',
+      'A game ends early when a piece comes to rest partly past the dashed ring and stays there for half a second after everything has stopped. Today’s board has the same 30 pieces in the same order for everyone and also ends once all 30 are placed; Practice deals a new random queue that never runs out.',
+    ],
+    strategy: [
+      'Build around the island, not up one side. The pull points to the centre from every direction, so a pile spread evenly around the island stays low, while dropping every piece in one spot stacks a tower that reaches the ring within a handful of pieces.',
+      'Drop next to a twin. The piece you hold sits on the orbit at your aim point and the Next box shows the one after it, so you can line up a pair before the second piece arrives.',
+      'Look for chains. A merged piece grows in place, and if it ends up touching another piece of its new stage they merge again straight away — and since each new stage scores double the one before, a chain adds up fast.',
+      'Take your time. Nothing is timed, and a piece released while the board is still moving waits and drops the moment everything settles, so the same angles always give the same result.',
+    ],
+    faq: [
+      { q: 'How do I drop a piece?', a: 'Press anywhere on the board and drag. The aim point follows your finger around the outer orbit, one degree at a time, and the guide line shows where the piece will fall. Let go to drop it. On a keyboard, Space drops. Once the board has focus (after your first drop, or when you Tab to it), the left and right arrow keys aim, and Enter or the down arrow drop too.' },
+      { q: 'When does the game end?', a: 'When a piece comes to rest partly outside the dashed ring and is still there half a second after everything has stopped moving, or, on today’s board, once all 30 pieces are placed. While pieces are still falling, sliding or being pushed aside by a merge, the ring does not count. The end screen marks the piece that crossed it.' },
+      { q: 'Is today’s board the same for everyone?', a: 'Yes. Each day (UTC) everyone gets the same 30 pieces in the same order. Only your first finished game of the day becomes your score for that day; replays and Practice games are not recorded.' },
+      { q: 'Can I win by dropping everything in the same spot?', a: 'No. In our engine tests, a bot that dropped every piece at one fixed angle crossed the ring within five to nine pieces and scored a median of 6 points, while a bot that chose where to drop scored a median of 318 across 20 daily boards.' },
+      { q: 'Is there any luck involved?', a: 'Only in which pieces you get, and on today’s board that is the same for everyone. The physics uses fixed steps and whole-degree aiming, so the same sequence of angles always gives exactly the same result.' },
+      { q: 'Is anything saved?', a: 'Moss Isle keeps one record in your browser: your first finished result on today’s board, until a later day’s first result replaces it. There is no account. Like every game page here, a visit also updates the site’s recently played list and daily streak in your browser.' },
     ],
   },
 ]

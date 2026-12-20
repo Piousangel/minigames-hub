@@ -236,6 +236,16 @@ interface Sweep {
   badCulprit: string[]
   /** 고리 끝 판을 한 번 깨워 다시 재웠더니 고리 밖 물체가 0이 된 판(시드) — 가짜 끝 */
   wokeBack: number[]
+  /** 고리 끝 판마다 끝 원인 물체가 판이 잠들기 직전(마지막으로 깨어 있던 틱 끝) 섬 쪽으로 움직이던 속도(px/틱, 바깥쪽이면 음수) */
+  inwardBeforeSleep: number[]
+  /** 잠들기 직전 기록에 끝 원인 물체가 없던 판(시드) — 측정 누락 */
+  noPreSleep: number[]
+}
+
+/** 섬 중심 쪽(안쪽) 속도 성분. 양수 = 안쪽으로 움직이는 중 */
+function inwardSpeed(b: { x: number; y: number; vx: number; vy: number }): number {
+  const d = Math.sqrt(b.x * b.x + b.y * b.y)
+  return d === 0 ? 0 : -(b.x * b.vx + b.y * b.vy) / d
 }
 
 /** 끝난 판을 한 번 깨워(끝 취소, 속도 그대로) 다시 잠들 때까지 돌린 사본. 원본은 그대로. */
@@ -269,12 +279,17 @@ function randomSweep(seeds: readonly number[]): Sweep {
     ringOvers: 0,
     badCulprit: [],
     wokeBack: [],
+    inwardBeforeSleep: [],
+    noPreSleep: [],
   }
+  // 마지막으로 깨어 있던 틱 끝의 고리 근처 물체 안쪽 속도(id → px/틱). 잠드는 틱은 속도를 0으로 지우므로 그 직전 틱 값이 '잠들기 직전'이다.
+  const preSleep = new Map<number, number>()
   for (const seed of seeds) {
     const g = createGame({ mode: 'practice', seed })
     const bot = randomBot(seed * 7919)
     let d = 0
     let guard = 0
+    preSleep.clear()
     while (g.status === 'play' && guard++ < 200_000) {
       if (d < 45 && canDrop(g)) {
         release(g, bot(g))
@@ -283,6 +298,11 @@ function randomSweep(seeds: readonly number[]): Sweep {
       }
       if (d >= 45 && !isBusy(g)) break
       step(g)
+      if (!g.asleep) {
+        preSleep.clear()
+        // 고리에 닿을 만큼 바깥(넘기 2px 전부터)인 물체만 — 잠든 판에서 끝 원인이 될 수 있는 후보
+        for (const b of g.bodies) if (Math.sqrt(b.x * b.x + b.y * b.y) + b.r > R_RING - 2) preSleep.set(b.id, inwardSpeed(b))
+      }
       for (const b of g.bodies) {
         if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx) || !Number.isFinite(b.vy)) s.nan++
         if (b.x * b.x + b.y * b.y > R_ESCAPE * R_ESCAPE) s.escaped++
@@ -302,6 +322,9 @@ function randomSweep(seeds: readonly number[]): Sweep {
         const c = overBody(g)
         if (!c || !isOutside(c) || c.out < OUT_TICKS) s.badCulprit.push(`${seed}:${g.overBy}`)
         if (!wakeOnce(g).bodies.some(isOutside)) s.wokeBack.push(seed)
+        const v = g.overBy === null ? undefined : preSleep.get(g.overBy)
+        if (v === undefined) s.noPreSleep.push(seed)
+        else s.inwardBeforeSleep.push(v)
       }
     } else if (g.overBy !== null) s.badCulprit.push(`${seed}:not-over`)
   }
@@ -339,6 +362,18 @@ describe('Moss Isle 엔진 — 무작위 1,000판', () => {
   it('끝난 판을 한 번 깨워 다시 재우면 고리 안으로 돌아오는 비율 ≤ 2%(가짜 끝 상한)', () => {
     expect(s.ringOvers).toBeGreaterThan(500)
     expect(s.wokeBack.length / s.ringOvers).toBeLessThanOrEqual(0.02)
+  })
+
+  // 리뷰(#685 issuecomment-7677911277) ⑤: 위 깨움 관문은 엔진 잠듦 문턱을 그대로 써서 문턱을 0.17 → 0.5로 늦춘 회귀도 0.8%로 통과했다.
+  // 끝 원인 물체가 '아직 안쪽으로 미끄러지던 중'에 판이 잠들었는지를 엔진 상수와 무관한 값(px/틱)으로 직접 잰다 — 지금 p99 0.088(1,000판 고리 끝 1,000),
+  // 잠듦 문턱 0.5 변이에서 0.232로 빨강(깨움 관문은 그 변이에서도 초록).
+  it('끝 원인 물체가 잠들기 직전 안쪽 속도 p99 ≤ 0.12px/틱(잠듦 문턱 완화 회귀 상한)', () => {
+    expect(s.ringOvers).toBeGreaterThan(500)
+    expect(s.noPreSleep).toEqual([])
+    expect(s.inwardBeforeSleep).toHaveLength(s.ringOvers)
+    const v = [...s.inwardBeforeSleep].sort((a, b) => a - b)
+    const p99 = v[Math.ceil(v.length * 0.99) - 1]
+    expect(p99).toBeLessThanOrEqual(0.12)
   })
 
   it("'합친 지 30틱 안 게임오버' 0", () => {
@@ -432,6 +467,13 @@ describe('Moss Isle 엔진 — 퇴화 관문(고리 너비)', () => {
 
   it('사람형 봇은 오늘의 판을 대부분 끝까지 간다(관문의 분모가 살아 있다)', () => {
     expect(median(human)).toBeGreaterThan(150)
+  })
+
+  // 공개 글(gameIntros·registry FAQ·가이드 moss-isle)이 이 두 값을 그대로 쓴다(#680 PR-B, H4 '우리만 줄 수 있는 사실'). 물리를 바꿔 값이 달라지면
+  // 여기서 먼저 깨진다 — 글 세 곳을 함께 고친다.
+  it('공개 글 수치: 사람형 봇 중앙 318 · 고정 각도 연타 중앙 6(20일, 4방향 모두)', () => {
+    expect(median(human)).toBe(318)
+    for (const a of [START_ANGLE, 0, 90, 180]) expect(vs(() => fixedBot(a)), `${a}°`).toBe(6)
   })
 
   it('고정 각도 연타 봇 중앙 점수 ≤ 사람형 봇 0.5배(20시드, 0·90·180·270°)', () => {
