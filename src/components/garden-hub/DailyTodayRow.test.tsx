@@ -26,8 +26,8 @@ const titles = Object.fromEntries(gamePages.filter((g) => rowSlugs.has(g.slug)).
 // page.tsx와 같은 props
 const row = (builtAt: number) => <DailyTodayRow titles={titles} windows={windows} builtAt={builtAt} dailyParamSlugs={DAILY_URL_SLUGS} />
 
-// 기간 밖(01-07 — 꽃담 dailySince 12-16 + 21일 다음 날): 새 데일리 칸 없이 정원 3칸만 보는 기본 시계
-const OUT = new Date('2027-01-07T12:00:00Z')
+// 기간 밖(01-12 — Moss Isle dailySince 12-21 + 21일 다음 날): 새 데일리 칸 없이 정원 3칸만 보는 기본 시계
+const OUT = new Date('2027-01-12T12:00:00Z')
 const IN = new Date('2026-12-20T03:00:00Z')
 
 /** 테스트 환경의 현지 날짜(말랑 키는 현지 자정 기준) */
@@ -106,7 +106,7 @@ describe('DailyTodayRow — 기록 0·1·3(마운트 뒤, 카드 823)', () => {
   })
 
   it('어제 기록·깨진 기록·페이지를 연 기록(quest)은 세지 않는다 — pill과 같은 R5 완료 기록만', () => {
-    markDone('acorn-hop', OUT, '2027-01-06')
+    markDone('acorn-hop', OUT, '2027-01-11')
     localStorage.setItem(doneKey(utcDay(OUT), 'plop-landing'), '{broken')
     localStorage.setItem(`quest:${utcDay(OUT)}`, JSON.stringify(['slime-slide', 'plop-landing', 'acorn-hop']))
     render(row(OUT.getTime()))
@@ -215,7 +215,7 @@ describe('DailyTodayRow — 기간 안 새 오리지널 데일리 한 칸(그리
     expect(screen.getByTestId('today-pill')).toHaveAttribute('data-state', 'first')
   })
 
-  it('칸 수는 빌드 시각으로만 정한다(마운트 뒤 칸을 넣거나 빼면 아래가 밀린다): 빌드 12-20·지금 01-07이면 칸이 남고, 빌드 01-07·지금 12-20이면 칸이 없다', () => {
+  it('칸 수는 빌드 시각으로만 정한다(마운트 뒤 칸을 넣거나 빼면 아래가 밀린다): 빌드 12-20·지금 01-12이면 칸이 남고, 빌드 01-12·지금 12-20이면 칸이 없다', () => {
     vi.setSystemTime(OUT)
     const { unmount } = render(row(IN.getTime()))
     expect(screen.getByTestId('daily-today-new')).toHaveAttribute('data-slug', 'fence-garden')
