@@ -23,6 +23,7 @@ import {
   planMergeFx,
   resultDelay,
   scheduleResult,
+  unlockBadgeLayout,
   unlockSound,
   type MergeFx,
   type MergedTile,
@@ -440,6 +441,8 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     cancelSlide()
     clearChime()
     setRound((r) => r + 1)
+    setRevealed(null)
+    setArmedKey(null)
     setPops({})
     setBursts(null)
     setUnlock(null)
@@ -544,13 +547,13 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
 
   // 카드 778 손맛: 64 이상 합치기는 더 큰 튐·입자, 이번 판 첫 128+ 단계는 이름·종소리·진동. performMove 안에서 ref로 부른다.
   const mergeFx = useCallback(
-    (merged: MergedTile[], prevMax: number) => {
+    (merged: MergedTile[], prevMax: number, isOver: boolean) => {
       const seq = ++fxSeqRef.current
       const fx = planMergeFx(merged, prevMax, seq, reducedRef.current)
       if (!fx) return
       if (Object.keys(fx.pops).length) setPops((p) => ({ ...p, ...fx.pops }))
       if (fx.bursts.length) setBursts({ seq, list: fx.bursts })
-      if (!fx.unlock) return
+      if (!fx.unlock || isOver) return
       setUnlock({ ...fx.unlock, seq })
       const chime = unlockSound(fx.unlock.value)
       clearChime()
@@ -614,6 +617,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               .filter((t) => t.animKey.startsWith('m') && Number(t.animKey.slice(1)) > bloomFrom)
               .map((t) => ({ key: t.animKey, value: t.value, row: t.row, col: t.col })),
             maxTileOf(s.board),
+            newEngine.over,
           )
         }
 
@@ -722,6 +726,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
       touchStart.current = null // 가장자리 스크롤 띠에서 시작한 터치는 게임 입력이 아니다
       return
     }
+    warm() // 터치가 판에 닿는 첫 제스처에서도 오디오를 깨운다(카드 778 D4)
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
   }
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -734,7 +739,14 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
     doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
   }
 
+  /** 사용자 클릭으로 새 판을 시작할 때는 오디오도 함께 깨운다(마운트 초기화 restart에는 넣지 않아 idle warm 경로 불변 — 카드 778 D4). */
+  const handleNewGame = useCallback(() => {
+    warm()
+    restart()
+  }, [warm, restart])
+
   const keepGoing = () => {
+    warm()
     wonSeenRef.current = true
     setWonSeen(true)
   }
@@ -815,7 +827,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         { label: 'Score', value: state.score, testId: 'score', float: true },
         { label: 'Best', value: best },
       ]}
-      onNewGame={restart}
+      onNewGame={handleNewGame}
       muted={muted}
       onToggleMute={toggleMuted}
       hint={!chainInBoard && chainChip ? chainChip : hint}
@@ -946,25 +958,28 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
               )}
             </div>
           )}
-          {/* 카드 778: 이번 판 첫 128+ 단계 이름(classic). Animals는 'New friend!' 이름표가 같은 몫이라 끈다 */}
-          {unlock && !theme.names && (
-            <div
-              key={`unlock-${unlock.seq}`}
-              data-testid="stage-unlock"
-              role="status"
-              className="absolute z-[4]"
-              style={{
-                left: Math.min(Math.max(unlock.col * step + cell / 2, 56), Math.max(56, span - 56)),
-                top: unlock.row * step,
-              }}
-            >
-              <span
-                className={`g2048-unlock absolute left-0 top-0 whitespace-nowrap rounded-full border-2 border-garden-ink px-2.5 py-1 font-display text-base font-bold leading-none shadow-garden-button ${reduced ? '' : 'g2048-unlock-rise'}`}
+          {/* 카드 778: 이번 판 첫 128+ 단계 이름(classic). Animals는 'New friend!' 이름표가 같은 몫이라 끈다.
+              막힌 판(stuck)이면 'No moves left'와 겹치지 않게 숨기고, 맨 윗줄(row 0)은 헤더 칩을 가리지 않게 타일 아래로 반전한다. */}
+          {unlock && !theme.names && !stuck && (() => {
+            const unlockText = `${STAGE_NAMES[gardenStage(unlock.value)]} ${unlock.value}!`
+            const pos = unlockBadgeLayout(unlock.row, unlock.col, cell, GAP, span, unlockText.length)
+            return (
+              <div
+                key={`unlock-${unlock.seq}`}
+                data-testid="stage-unlock"
+                data-placement={pos.below ? 'below' : 'above'}
+                role="status"
+                className="absolute z-[4]"
+                style={{ left: pos.left, top: pos.top }}
               >
-                {STAGE_NAMES[gardenStage(unlock.value)]} {unlock.value}!
-              </span>
-            </div>
-          )}
+                <span
+                  className={`${pos.below ? 'g2048-unlock-down' : 'g2048-unlock'} absolute left-0 top-0 whitespace-nowrap rounded-full border-2 border-garden-ink px-2.5 py-1 font-display text-base font-bold leading-none shadow-garden-button ${reduced ? '' : pos.below ? 'g2048-unlock-fall' : 'g2048-unlock-rise'}`}
+                >
+                  {unlockText}
+                </span>
+              </div>
+            )
+          })()}
         </div>
 
         {friend && theme.names && !stuck && <FriendBanner key={friend.seq} theme={theme} meet={friend} reduced={reduced} />}
@@ -989,7 +1004,12 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         {/* 카드 778: 결과 창은 판 위 장면 뒤에만 뜨고(resultShown), 뜬 뒤 RESULT_ARM_MS까지는 상자에 닿은 입력을 삼킨다.
             keepSeat — 상자가 판보다 커도 판을 늘리지 않는다(390에서 358→413, 상자는 판 아래로 넘친다) */}
         {state.over && resultShown && (
-          <div data-g2048-result="" onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
+          <div
+            data-g2048-result=""
+            onClickCapture={armed ? undefined : swallowEarly}
+            onPointerDownCapture={armed ? undefined : swallowEarly}
+            onKeyDownCapture={armed ? undefined : swallowEarly}
+          >
             <GameOverlay
               show
               variant={newBest ? 'win' : 'lose'}
@@ -1012,7 +1032,7 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
                   Score: {state.score} · Best: {best}
                 </p>
               )}
-              <GameButton onClick={restart} className={garden ? 'w-full max-w-56 px-6 py-2.5 text-base' : 'px-4 py-2'}>
+              <GameButton onClick={handleNewGame} className={garden ? 'w-full max-w-56 px-6 py-2.5 text-base' : 'px-4 py-2'}>
                 Try again
               </GameButton>
             </GameOverlay>
@@ -1020,14 +1040,19 @@ export function Game2048({ theme, storageKey }: { theme: Theme2048; storageKey: 
         )}
 
         {winOverlayVisible && (
-          <div data-g2048-result="" onClickCapture={armed ? undefined : swallowEarly} onPointerDownCapture={armed ? undefined : swallowEarly}>
-            <GameOverlay show variant="win" title="You win!" testId="you-win" tone="cozy" compact={theme.ladder === true} keepSeat>
+          <div
+            data-g2048-result=""
+            onClickCapture={armed ? undefined : swallowEarly}
+            onPointerDownCapture={armed ? undefined : swallowEarly}
+            onKeyDownCapture={armed ? undefined : swallowEarly}
+          >
+            <GameOverlay show variant="win" title="You win!" testId="you-win" tone="cozy" compact={theme.ladder === true || garden} keepSeat>
               {reachedLine}
               <div className="flex gap-2">
                 <GameButton variant="ghost" onClick={keepGoing} className="px-4 py-2">
                   Keep going
                 </GameButton>
-                <GameButton onClick={restart} className="px-4 py-2">
+                <GameButton onClick={handleNewGame} className="px-4 py-2">
                   New Game
                 </GameButton>
               </div>

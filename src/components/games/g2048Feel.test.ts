@@ -9,6 +9,7 @@ import {
   RESULT_DELAY_MS,
   SPARK_MIN,
   UNLOCK_MIN,
+  UNLOCK_MS,
   WIN_DELAY_MS,
   mergePitch,
   mergeSparks,
@@ -16,6 +17,7 @@ import {
   resultDelay,
   scheduleResult,
   stageUnlock,
+  unlockBadgeLayout,
   unlockSound,
   valuePitch,
   type MergedTile,
@@ -132,6 +134,25 @@ describe('큰 합치기·새 단계 계획', () => {
     expect(unlockSound(256)!.pitch).toBeGreaterThan(1)
     expect(unlockSound(1024)!.pitch).toBeGreaterThan(unlockSound(512)!.pitch)
     expect(unlockSound(2048)).toBeNull()
+  })
+
+  it('새 단계 이름표 자리·길이(카드 778 D3): ~0.6초 유지, row 0은 타일 아래 반전, 긴 이름도 좌우 판 안으로', () => {
+    expect(UNLOCK_MS).toBeGreaterThanOrEqual(550)
+    expect(UNLOCK_MS).toBeLessThanOrEqual(700)
+    const cell = 78
+    const gap = 8
+    const span = cell * 4 + gap * 3 // 336
+    const topLeft = unlockBadgeLayout(0, 0, cell, gap, span, 'Sunflower 2048!'.length)
+    expect(topLeft.below).toBe(true)
+    expect(topLeft.top).toBe(cell)
+    expect(topLeft.left).toBeGreaterThanOrEqual(90)
+    const topRight = unlockBadgeLayout(0, 3, cell, gap, span, 'Sunflower 2048!'.length)
+    expect(topRight.below).toBe(true)
+    expect(topRight.left).toBeLessThanOrEqual(span - 90)
+    const mid = unlockBadgeLayout(2, 1, cell, gap, span, 'Bud 128!'.length)
+    expect(mid.below).toBe(false)
+    expect(mid.top).toBe(2 * (cell + gap))
+    expect(mid.left).toBe(Math.round(1 * (cell + gap) + cell / 2))
   })
 })
 
