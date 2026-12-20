@@ -1,6 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createGame, judge, prevCard, reduce, type HunchAction, type HunchState, type Verdict } from '@/lib/games/hunch/engine'
-import { BUZZ, FEEL_MS, boardStamp, buzz, cardBits, endStamp, feelKind, resultPeek, scatter, sealOf, streakPitch, waveDelay, type FeelKind } from './hunchFeel'
+import { createGame, judge, prevCard, reduce, ruleById, type HunchAction, type HunchState, type Verdict } from '@/lib/games/hunch/engine'
+import {
+  BUZZ,
+  FEEL_MS,
+  RESULT_DELAY_MS,
+  STAGE_CLEAR_DELAY_MS,
+  boardStamp,
+  buzz,
+  cardBits,
+  endStamp,
+  feelKind,
+  flyVector,
+  hunchResultDelay,
+  matchingLineUids,
+  resultPeek,
+  scatter,
+  sealOf,
+  stageClearDelay,
+  streakPitch,
+  waveDelay,
+  type FeelKind,
+} from './hunchFeel'
 
 // 카드 798 2차 — 판정·예측·규칙 깸 순간의 판 위 반응(화면 전용 순수 함수)
 
@@ -165,5 +185,51 @@ describe('cardBits — 카드에 붙는 입자는 카드 크기', () => {
     for (const k of ['crack', 'miss'] as const) {
       for (const b of scatter(9, cardBits(k))) expect(Math.hypot(b.dx, b.dy)).toBeLessThanOrEqual(34)
     }
+  })
+})
+
+describe('카드 798 마감 — 클리어·결과 지연(reduced-motion 0ms), 규칙 일치 카드, 예측 비행 궤적', () => {
+  it('hunchResultDelay·stageClearDelay: 일반은 도장 뒤, 움직임 줄이기면 0ms', () => {
+    expect(hunchResultDelay(false)).toBe(RESULT_DELAY_MS)
+    expect(hunchResultDelay(true)).toBe(0)
+    expect(stageClearDelay(false)).toBe(STAGE_CLEAR_DELAY_MS)
+    expect(stageClearDelay(true)).toBe(0)
+  })
+
+  it('matchingLineUids: 수락 카드는 모두 포함, START는 1단계 규칙을 실제로 만족할 때만 포함', () => {
+    const evenRule = ruleById('t1-even') // 2, 4, 6, 8, 10, Q
+    // id=0은 A♠(홀수), id=1은 2♠(짝수), id=3은 4♠(짝수)
+    const line1 = [
+      { slot: { uid: 10, id: 0 }, rejects: [], starter: true },
+      { slot: { uid: 11, id: 1 }, rejects: [], starter: false },
+      { slot: { uid: 12, id: 3 }, rejects: [], starter: false },
+    ]
+    expect([...matchingLineUids(line1, evenRule)]).toEqual([11, 12])
+
+    const line2 = [
+      { slot: { uid: 20, id: 1 }, rejects: [], starter: true },
+      { slot: { uid: 21, id: 3 }, rejects: [], starter: false },
+    ]
+    expect([...matchingLineUids(line2, evenRule)]).toEqual([20, 21])
+
+    // 2단계 순서 규칙: START는 비교 기준일 뿐 수락 카드가 아니므로 line[1..]만 포함
+    const altColor = ruleById('t2-alt-color')
+    expect([...matchingLineUids(line2, altColor)]).toEqual([21])
+  })
+
+  it('flyVector: 예측 카드 자리에서 줄 카드 자리로 향하는 시작 변위·배율과 기본값', () => {
+    expect(flyVector(null, null)).toEqual({ dx: 0, dy: 120, scale: 1.35 })
+    expect(flyVector({ left: 0, top: 0, width: 0, height: 0 }, { left: 10, top: 20, width: 56, height: 80 })).toEqual({
+      dx: 0,
+      dy: 120,
+      scale: 1.35,
+    })
+    const v = flyVector(
+      { left: 160, top: 440, width: 78, height: 112 },
+      { left: 90, top: 240, width: 56, height: 80 },
+    )
+    expect(v.dx).toBe(81) // (160+39) - (90+28) = 199 - 118 = 81
+    expect(v.dy).toBe(216) // (440+56) - (240+40) = 496 - 280 = 216
+    expect(v.scale).toBeCloseTo(1.39, 2)
   })
 })

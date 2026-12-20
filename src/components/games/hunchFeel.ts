@@ -2,10 +2,22 @@
  * Hunch 끝나는 순간(카드 798): 규칙을 깬(또는 놓친) 순간 줄 위에 규칙 이름 도장을 찍고, 결과 창은 RESULT_DELAY_MS 뒤.
  * 화면 전용 순수 함수 — 엔진 상태를 읽기만 한다(엔진·점수·저장 diff 0).
  */
-import type { HunchEvent, Verdict } from '@/lib/games/hunch/engine'
+import type { HunchEvent, LineEntry, Rule, Verdict } from '@/lib/games/hunch/engine'
 
 /** 끝 → 결과 창(ms). 도장(0.35초)이 찍히고 줄을 한 번 읽을 틈 */
 export const RESULT_DELAY_MS = 1000
+/** 단계 클리어(5연속) → 클리어 상자(ms). 줄 수락 카드 반짝임과 규칙 도장이 먼저 찍힌 뒤 상자가 뜬다 */
+export const STAGE_CLEAR_DELAY_MS = 650
+
+/** 카드 798: 움직임 줄이기에서는 끝 결과 창 지연도 0으로 둔다(즉시 정적 전환). */
+export function hunchResultDelay(reduced: boolean): number {
+  return reduced ? 0 : RESULT_DELAY_MS
+}
+
+/** 카드 798: 단계 클리어 상자 지연 — 움직임 줄이기면 즉시(0ms), 아니면 도장·물결 뒤 STAGE_CLEAR_DELAY_MS. */
+export function stageClearDelay(reduced: boolean): number {
+  return reduced ? 0 : STAGE_CLEAR_DELAY_MS
+}
 
 export interface EndStamp {
   tone: 'win' | 'lose'
@@ -191,4 +203,53 @@ export function resultPeek(lineBottom: number, boardH: number, panelH: number, g
 /** 카드 한 장에 붙는 입자 — 규칙 깸·놓침은 판 가운데 도장이 큰 폭발을 맡으니, 카드에는 맞힘·틀림 크기만 남긴다(줄 밖으로 안 튄다). */
 export function cardBits(kind: FeelKind): FeelKind {
   return kind === 'crack' ? 'correct' : kind === 'miss' ? 'wrong' : kind
+}
+
+/**
+ * 카드 798: 줄(line)에서 현재 규칙에 맞는 수락 카드 uid 집합(화면 전용 — 엔진 상태 읽기만).
+ * - line[1..]는 모두 규칙을 통과해 줄에 붙은 수락 카드다.
+ * - line[0](START)는 무작위 시작 카드이므로, 속성 단독 규칙(tier 1)에서 실제로 규칙을 만족할 때만 포함한다.
+ */
+export function matchingLineUids(line: readonly LineEntry[], rule: Rule): ReadonlySet<number> {
+  const out = new Set<number>()
+  for (let i = 0; i < line.length; i++) {
+    const entry = line[i]
+    if (!entry.starter) out.add(entry.slot.uid)
+    else if (rule.tier === 1 && rule.test(entry.slot.id, entry.slot.id)) out.add(entry.slot.uid)
+  }
+  return out
+}
+
+export interface RectLike {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+export interface FlyDelta {
+  dx: number
+  dy: number
+  scale: number
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * 카드 798: 예측 맞힘 시 예측 카드 자리(from)에서 줄에 붙은 자리(to)까지 날아오는 시작 변위(FLIP).
+ * 측정값이 비었으면(테스트 환경·오프스크린) 아래에서 올라오는 기본 궤적을 돌려준다.
+ */
+export function flyVector(from: RectLike | null, to: RectLike | null): FlyDelta {
+  if (!from || !to || from.width <= 0 || from.height <= 0 || to.width <= 0 || to.height <= 0) {
+    return { dx: 0, dy: 120, scale: 1.35 }
+  }
+  const fromCx = from.left + from.width / 2
+  const fromCy = from.top + from.height / 2
+  const toCx = to.left + to.width / 2
+  const toCy = to.top + to.height / 2
+  return {
+    dx: Math.round(clamp(fromCx - toCx, -320, 320)),
+    dy: Math.round(clamp(fromCy - toCy, 36, 280)),
+    scale: +clamp(from.width / to.width, 1.08, 1.85).toFixed(2),
+  }
 }
