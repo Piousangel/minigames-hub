@@ -14,7 +14,7 @@ type Snap = {
   name: string
   streak: boolean
   rects: Record<string, { x: number; y: number; w: number; h: number }>
-  fx?: { transform: boolean; petals: number; any: number }
+  fx?: { transform: boolean; petals: number; any: number; faceKind: string | null }
   contrast?: Contrast
 }
 type Contrast = { parts: Record<string, number>; texts: Array<{ t: string; r: number; px: number }> }
@@ -110,10 +110,14 @@ async function playScript(page: Page, steps: Step[], untilBeat: number): Promise
               const before = new Set(pad.getAnimations({ subtree: true }))
               pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }))
               const a = pad.getAnimations({ subtree: true }).filter((x) => !before.has(x))
+              const faceKind = document.querySelector('.fb-face-fx')?.getAttribute('data-kind') ?? null
+              // 틀린 누름 직후 errorFlash 흔들림 중에도 패드 좌표가 움직이지 않는지 다시 잰다
+              snap.rects = w.__fbSeat()
               snap.fx = {
                 any: a.length,
                 transform: a.some((x) => (x.effect as KeyframeEffect).getKeyframes().some((k) => 'transform' in k)),
                 petals: a.filter((x) => ((x.effect as KeyframeEffect).target as Element | null)?.hasAttribute('data-fb-petal')).length,
+                faceKind,
               }
             } else snap.contrast = w.__fbContrast()
             out.push(snap)
@@ -132,10 +136,11 @@ const checkContrast = (c: Contrast, where: string) => {
 }
 
 for (const vp of [
+  { width: 360, height: 740, mobile: true },
   { width: 390, height: 844, mobile: true },
   { width: 1366, height: 768, mobile: false },
 ]) {
-  test(`fizzbeat ${vp.width}×${vp.height}: 종이 판·대비·연속 배지 자리 고정·누름 연출·판 안 광고 0 (카드 799 2차)`, async ({ browser }) => {
+  test(`fizzbeat ${vp.width}×${vp.height}: 종이 판·대비·첫 화면 겹침 0·연속 배지 자리 고정·누름 연출·3단계 안내·판 안 광고 0 (카드 799)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
     const page = await ctx.newPage()
     const errors: string[] = []
@@ -145,9 +150,25 @@ for (const vp of [
     const board = page.getByTestId('fizzbeat-board')
     await expect(page.getByTestId('fizzbeat-start')).toBeVisible()
     await expect(page.locator('[data-garden-board]')).toHaveAttribute('data-garden-board', 'paper')
+    await expect(page.getByTestId('fizzbeat-guide').locator('li')).toHaveCount(3)
     await installProbes(page)
     const first = await page.evaluate(() => (window as unknown as { __fbContrast: () => Contrast }).__fbContrast())
     checkContrast(first, '첫 화면')
+    // 첫 화면 'Space to start'와 북 테·패드 겹침 0(모바일은 숨김, 1366은 판정 줄에 분리)
+    const readyOverlap = await page.evaluate(() => {
+      const hint = document.querySelector<HTMLElement>('[data-testid=fizzbeat-ready-hint]')
+      const drum = document.querySelector<HTMLElement>('.fb-drum')!
+      const padL = document.querySelector<HTMLElement>('[data-testid=pad-left]')!
+      if (!hint) return 0
+      const hr = hint.getBoundingClientRect()
+      if (hr.width === 0 || hr.height === 0) return 0
+      const dr = drum.getBoundingClientRect()
+      const pr = padL.getBoundingClientRect()
+      const o1 = Math.max(0, Math.min(hr.bottom, dr.bottom) - Math.max(hr.top, dr.top))
+      const o2 = Math.max(0, Math.min(hr.bottom, pr.bottom) - Math.max(hr.top, pr.top))
+      return Math.max(o1, o2)
+    })
+    expect(readyOverlap, '첫 화면 북 테·패드와 시작 안내 겹침').toBe(0)
     const before = await page.evaluate(() => (window as unknown as { __fbSeat: () => Snap['rects'] }).__fbSeat())
 
     // 박 0·1(쉼) → 박 2(3 = LEFT)·4(5 = RIGHT) 맞힘 → 박 4.6(창 밖) 누름 → 박 5(6 = LEFT)에 RIGHT(틀림 → 연속 끊김)
@@ -160,6 +181,7 @@ for (const vp of [
         { at: 4.6, snap: 'streak-5' },
         { at: 4.62, press: 'L' },
         { at: 5, press: 'R' },
+        { at: 5.05, snap: 'during-shake' },
         { at: 5.4, snap: 'streak-off' },
       ],
       5.5,
@@ -167,14 +189,16 @@ for (const vp of [
     const by = (n: string) => snaps.find((s) => s.name === n)!
     expect(by('streak-on').streak, '쉼 둘 뒤 연속 배지').toBe(true)
     expect(by('streak-off').streak, '틀린 뒤 배지 사라짐').toBe(false)
-    for (const n of ['streak-on', 'streak-5', 'streak-off']) expect(by(n).rects, `${n}: 판·패드·머리 칸 자리`).toEqual(before)
+    for (const n of ['streak-on', 'streak-5', 'during-shake', 'streak-off']) {
+      expect(by(n).rects, `${n}: 판·패드·머리 칸 자리(오답 흔들림 포함)`).toEqual(before)
+    }
     checkContrast(by('streak-5').contrast!, '연속 배지·맞힘')
     checkContrast(by('streak-off').contrast!, '틀림')
-    // 맞는 누름 = 패드 면 내려앉음 + 꽃잎 여섯, 창 밖 누름 = 반응 없음, 틀린 누름 = 꽃 숙임(꽃잎 없음)
-    expect(by('press 2 L').fx).toMatchObject({ transform: true, petals: 6 })
-    expect(by('press 4 R').fx).toMatchObject({ transform: true, petals: 6 })
-    expect(by('press 4.62 L').fx).toEqual({ any: 0, transform: false, petals: 0 })
-    expect(by('press 5 R').fx).toMatchObject({ transform: true, petals: 0 })
+    // 맞는 누름 = 패드 면 내려앉음 + 꽃잎 여섯 + 북면 즉시 누른 쪽 색 물듦, 창 밖 누름 = 반응 없음, 틀린 누름 = 꽃 숙임(꽃잎 없음)
+    expect(by('press 2 L').fx).toMatchObject({ transform: true, petals: 6, faceKind: 'tap-L' })
+    expect(by('press 4 R').fx).toMatchObject({ transform: true, petals: 6, faceKind: 'tap-R' })
+    expect(by('press 4.62 L').fx).toMatchObject({ any: 0, transform: false, petals: 0 })
+    expect(by('press 5 R').fx).toMatchObject({ transform: true, petals: 0, faceKind: 'wrong' })
     await expect(page.getByTestId('judgment')).toContainText('6 wanted L')
     await expect(page.getByTestId('lives')).toHaveAttribute('aria-label', 'Lives: 2')
 
@@ -184,9 +208,9 @@ for (const vp of [
     await ctx.close()
   })
 
-  test(`fizzbeat ${vp.width}: 결과 때 Best가 커지고 'Play again'이 돼도 머리 칸 한 줄·판 자리 그대로 (카드 799 2차, 예전 1366 32px)`, async ({ browser }) => {
+  test(`fizzbeat ${vp.width}×${vp.height}: 신기록·큰 Best 결과에서도 판 자리 고정·상자 첫 화면 안·판 안 13px 미만 0·리더보드 아래 분리 (카드 799)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
-    // 최고 기록이 여섯 자리인 사람 — 예전엔 'Best 820'·'Play again'만으로도 1366 목숨 칸이 둘째 줄로 접혀 판이 32px 내려갔다
+    // 최고 기록이 여섯 자리이고 아직 리더보드에 제출하지 않은 상태 — 리더보드 제출 폼이 뜨더라도 판 아래 줄로 분리되어 판이 늘지 않는다
     await ctx.addInitScript(() => localStorage.setItem('best:fizzbeat', '987654'))
     const page = await ctx.newPage()
     await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
@@ -203,21 +227,69 @@ for (const vp of [
     const after = await seat()
     expect(after.header, '머리 칸').toEqual(before.header)
     expect(after.board, '판 자리').toEqual(before.board)
+    const resCheck = await page.evaluate(() => {
+      const board = document.querySelector('[data-testid=fizzbeat-board]')!.getBoundingClientRect()
+      const lives = document.querySelector('[data-testid=lives]')!.getBoundingClientRect()
+      const panel = document.querySelector('[data-overlay-panel]')!.getBoundingClientRect()
+      const small: string[] = []
+      const w = document.createTreeWalker(document.querySelector('[data-overlay-panel]')!, NodeFilter.SHOW_TEXT)
+      const seen = new Set<Element>()
+      let n: Node | null
+      while ((n = w.nextNode())) {
+        const t = (n.textContent ?? '').trim()
+        const el = n.parentElement
+        if (!t || !el || seen.has(el)) continue
+        seen.add(el)
+        const fs = parseFloat(getComputedStyle(el).fontSize)
+        if (fs < 13) small.push(`${fs}px:${t}`)
+      }
+      return {
+        panelTopAboveLivesBottom: panel.top >= lives.bottom - 1,
+        panelInsideBoard: panel.bottom <= board.bottom + 2,
+        panelInViewport: panel.bottom <= window.innerHeight,
+        small,
+        lbInPanel: !!document.querySelector('[data-overlay-panel] [data-testid=overlay-leaderboard]'),
+        lbInStrip: !!document.querySelector('[data-testid=result-strip] [data-testid=overlay-leaderboard]'),
+        docW: document.documentElement.scrollWidth,
+      }
+    })
+    expect(resCheck.panelTopAboveLivesBottom, '결과 상자가 판 안 HUD(목숨) 아래에 놓인다').toBe(true)
+    expect(resCheck.panelInsideBoard, '결과 상자가 판 안에 든다').toBe(true)
+    expect(resCheck.panelInViewport, '결과 상자가 첫 화면 안에 든다').toBe(true)
+    expect(resCheck.small, '결과 상자 안 13px 미만 글자').toEqual([])
+    expect(resCheck.lbInPanel, '결과 상자 안 리더보드 중복 없음').toBe(false)
+    expect(resCheck.lbInStrip, '판 아래 결과 줄에 리더보드 분리').toBe(true)
+    expect(resCheck.docW).toBeLessThanOrEqual(vp.width)
     await ctx.close()
   })
 }
 
-test('fizzbeat 움직임 줄이기: 맞는 누름에 내려앉음·꽃잎 없이 빛만, 판정은 같다 (카드 799 2차)', async ({ browser }) => {
+test('fizzbeat 움직임 줄이기: 맞는 누름에 내려앉음·꽃잎 없이 빛만, 판정은 같고 종료 시 결과 창 지연 0ms (카드 799)', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
   const page = await ctx.newPage()
   await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
   await page.goto('/fizzbeat')
   await expect(page.getByTestId('fizzbeat-start')).toBeVisible()
   await installProbes(page)
+  await page.evaluate(() => {
+    const w = { tOver: -1, tOverlay: -1 }
+    ;(window as unknown as { __rmEnd: typeof w }).__rmEnd = w
+    const f = (t: number) => {
+      const b = document.querySelector<HTMLElement>('[data-testid=fizzbeat-board]')
+      if (w.tOver < 0 && b?.dataset.status === 'over') w.tOver = t
+      if (w.tOverlay < 0 && document.querySelector('[data-overlay-panel]')) w.tOverlay = t
+      if (w.tOverlay < 0) requestAnimationFrame(f)
+    }
+    requestAnimationFrame(f)
+  })
   const snaps = await playScript(page, [{ at: 2, press: 'L' }], 2.6)
   expect(snaps[0].fx!.any, '빛(불투명도) 애니메이션은 있다').toBeGreaterThan(0)
-  expect(snaps[0].fx).toMatchObject({ transform: false, petals: 0 })
+  expect(snaps[0].fx).toMatchObject({ transform: false, petals: 0, faceKind: 'tap-L' })
   await expect(page.getByTestId('judgment')).toContainText('3')
   await expect(page.getByTestId('judgment')).not.toContainText('wanted')
+  // 남은 박은 놓쳐서 종료 → 움직임 줄이기에서는 결과 창 지연이 0ms(첫 다음 프레임 이내)
+  await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 30_000 })
+  const rmEnd = await page.evaluate(() => (window as unknown as { __rmEnd: { tOver: number; tOverlay: number } }).__rmEnd)
+  expect(rmEnd.tOverlay - rmEnd.tOver, 'reduced-motion 결과 창 지연(ms)').toBeLessThanOrEqual(80)
   await ctx.close()
 })

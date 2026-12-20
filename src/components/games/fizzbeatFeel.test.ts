@@ -11,7 +11,20 @@ import {
   type FizzState,
   type Side,
 } from '@/lib/games/fizzbeat/engine'
-import { BUZZ, FEEL_MS, TAP_PITCH, approach, beatFeel, buzz, hitPitch, petals } from './fizzbeatFeel'
+import {
+  BUZZ,
+  FEEL_MS,
+  NEW_RULE_TICKS,
+  RESULT_DELAY_MS,
+  TAP_PITCH,
+  approach,
+  beatFeel,
+  buzz,
+  fizzResultDelay,
+  hitPitch,
+  isNewRuleCard,
+  petals,
+} from './fizzbeatFeel'
 
 // 카드 799 2차 — 박자 손맛(화면 전용 순수 함수): 엔진 한 걸음 → 소리·패드·북·연속 배지 반응
 
@@ -59,10 +72,25 @@ describe('beatFeel — 누름·판정 → 반응', () => {
     const { next, feel } = step(s, { type: 'press', side: 'L' })
     expect(next.events.tap).toBe('L')
     expect(feel.pads).toEqual({ L: 'press' })
+    expect(feel.tapTint).toBe('L')
     expect(feel.sound).toEqual({ name: 'tick', pitch: TAP_PITCH.L })
     expect(feel.drum).toBeNull()
     expect(feel.buzz).toBe('tap')
     expect(TAP_PITCH.L).not.toBe(TAP_PITCH.R)
+
+    // 둘 다 눌러야 하는 박(15, 박 14)에서는 첫 누름 L → 두 번째 누름 LR
+    let s14 = started()
+    for (let j = 0; j < 14; j++) {
+      s14 = toBeat(s14, j)
+      const w = want(s14, j)
+      for (const side of ['L', 'R'] as Side[]) if (w[side]) s14 = reduce(s14, { type: 'press', side })
+      s14 = closeBeat(s14, j).next
+    }
+    s14 = toBeat(s14, 14)
+    const firstTap = step(s14, { type: 'press', side: 'L' })
+    expect(firstTap.feel.tapTint).toBe('L')
+    const secondTap = step(firstTap.next, { type: 'press', side: 'R' })
+    expect(secondTap.feel.tapTint).toBe('LR')
   })
 
   it('창이 닫히면 맞힘: 북에 맞은 쪽 꽃잎, 연속에 따른 종소리', () => {
@@ -260,5 +288,38 @@ describe('buzz', () => {
   })
   it('연출 길이는 박 간격(최소 320ms)보다 길지 않은 누름', () => {
     expect(FEEL_MS.press).toBeLessThan(320)
+  })
+})
+
+describe('isNewRuleCard · fizzResultDelay (카드 799 마감)', () => {
+  it('새 단계 진입 순간부터 정확히 NEW_RULE_TICKS(1초)만 true이고 재개 카운트인에서는 false', () => {
+    let s = started()
+    expect(isNewRuleCard(s)).toBe(false)
+    for (let j = 0; j < 30; j++) {
+      s = toBeat(s, j)
+      const w = want(s, j)
+      for (const side of ['L', 'R'] as Side[]) if (w[side]) s = reduce(s, { type: 'press', side })
+      // 박 29가 닫히는 바로 그 틱에 cursor가 30이 된다
+      if (j < 29) s = closeBeat(s, j).next
+    }
+    while (s.cursor < 30) s = reduce(s, { type: 'tick' })
+    expect(s.cursor).toBe(30)
+    expect(isNewRuleCard(s)).toBe(true)
+    for (let t = 1; t < NEW_RULE_TICKS; t++) {
+      s = reduce(s, { type: 'tick' })
+      expect(isNewRuleCard(s)).toBe(true)
+    }
+    s = reduce(s, { type: 'tick' })
+    expect(isNewRuleCard(s)).toBe(false)
+
+    // 일시정지 재개 카운트인(recountBeat === cursor)에서는 띄우지 않는다
+    const resumed = reduce(s, { type: 'resume' })
+    expect(resumed.recountBeat).toBe(30)
+    expect(isNewRuleCard(resumed)).toBe(false)
+  })
+
+  it('움직임 줄이기에서는 결과 창 지연이 0이다', () => {
+    expect(fizzResultDelay(false)).toBe(RESULT_DELAY_MS)
+    expect(fizzResultDelay(true)).toBe(0)
   })
 })

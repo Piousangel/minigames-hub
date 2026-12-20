@@ -35,20 +35,22 @@ import {
   parseChallenge,
 } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-import { armGuard, resultDelay, useEndReveal } from './endReveal'
-import { ChallengeShareRow, ResultStrip } from './ResultStrip'
+import { armGuard, useEndReveal } from './endReveal'
+import { ChallengeShareRow, LeaderboardStrip, ResultStrip } from './ResultStrip'
 import {
   BUZZ,
   FEEL_MS,
   PRESS_DEPTH,
-  RESULT_DELAY_MS,
   approach,
   beatFeel,
   buzz,
   endBanner,
+  fizzResultDelay,
+  isNewRuleCard,
   petals,
   type DrumFeel,
   type PadFeel,
+  type TapTint,
 } from './fizzbeatFeel'
 import {
   BOARD_STYLE,
@@ -76,8 +78,8 @@ const LAST_BEAT = MAX_PHASES * PHASE_BEATS - 1
 /** 패드 꽃잎·북 꽃잎 장수 */
 const PAD_PETALS = 6
 const DRUM_PETALS = 8
-/** 결과 상자를 판 위쪽 몇 px부터(공용 GameOverlay peek — Recoil·Solitaire와 같은 값) */
-const RESULT_PEEK = '8px'
+/** 결과 상자를 판 안 HUD(h-8) 바로 아래(50px)부터 놓아 빈 하트·단계 칩이 가려지지 않게 한다 */
+const RESULT_PEEK = '50px'
 
 function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
@@ -130,6 +132,7 @@ interface View {
   W: number
   P: number
   inCountIn: boolean
+  newRuleCard: boolean
   litDots: number
   showNext: boolean
 }
@@ -150,6 +153,7 @@ function viewOf(s: FizzState): View {
     W: p.window,
     P: p.period,
     inCountIn: s.status !== 'over' && hasCountIn(s, beat) && s.tick < T - p.window,
+    newRuleCard: isNewRuleCard(s),
     litDots,
     showNext: running && s.tick >= T && (beat + 1) % PHASE_BEATS !== 0 && beat + 1 <= LAST_BEAT,
   }
@@ -167,6 +171,7 @@ function viewSig(s: FizzState, clickSeq: number): string {
     j ? `${j.beat}${j.kind}` : '-',
     clickSeq,
     v.inCountIn ? 1 : 0,
+    v.newRuleCard ? 1 : 0,
     v.litDots,
     v.showNext ? 1 : 0,
   ].join('|')
@@ -240,6 +245,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
   const overPersistedRef = useRef(false)
   const pausedRef = useRef(false)
   const ringRef = useRef<HTMLDivElement | null>(null)
+  const burstRef = useRef<HTMLDivElement | null>(null)
   const drumRef = useRef<HTMLDivElement | null>(null)
   const faceFxRef = useRef<HTMLSpanElement | null>(null)
   const padRefs = useRef<Record<Side, HTMLButtonElement | null>>({ L: null, R: null })
@@ -353,8 +359,32 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
   )
 
   /**
-   * 북 반응(판정이 난 박). hit: 북 둘레에 맞은 쪽 꽃잎이 피고 북면이 잎빛으로 잠깐 물든다. wrong·miss: 북면이 마른 빛으로 물들고
-   * 살짝 기운다. rest: 북면만 옅게. 움직임 줄이기: 북면 빛만.
+   * 카드 799: 맞는 쪽 패드를 누르는 즉시 숫자 원(북면)이 누른 쪽 색(초롱꽃 하늘빛·양귀비 살구빛)으로 물든다.
+   * 판정(박 창이 닫힐 때) 전이라도 누른 순간 숫자 원이 곧바로 대답한다. 움직임 줄이기면 색 빛만 바뀐다.
+   */
+  const feelDrumTap = useCallback(
+    (tint: TapTint) => {
+      const drum = drumRef.current
+      const fx = faceFxRef.current
+      if (!drum || !fx) return
+      fx.dataset.kind = `tap-${tint}`
+      animate(fx, [{ opacity: 0.95 }, { opacity: 0.75, offset: 0.5 }, { opacity: 0 }], {
+        duration: FEEL_MS.press + 140,
+        easing: 'ease-out',
+      })
+      if (reducedRef.current) return
+      animate(
+        drum.querySelector('[data-fb-face]'),
+        [{ transform: 'scale(1.045)' }, { transform: 'none' }],
+        { duration: FEEL_MS.press, easing: 'ease-out' },
+      )
+    },
+    [reducedRef],
+  )
+
+  /**
+   * 북 반응(판정이 난 박). hit: 북 둘레에 고리가 터지듯 번지고 맞은 쪽 꽃잎이 피며 북면이 잎빛으로 물든다.
+   * wrong·miss: 북면이 마른 빛으로 물들고 살짝 기운다. rest: 북면만 옅게. 움직임 줄이기: 북면 빛만.
    */
   const feelDrum = useCallback(
     (kind: DrumFeel, sides: Side[]) => {
@@ -377,6 +407,19 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
         return
       }
       if (kind !== 'hit' || sides.length === 0) return
+      const burst = burstRef.current
+      if (burst) {
+        burst.dataset.side = sides.length === 2 ? 'LR' : sides[0]
+        animate(
+          burst,
+          [
+            { transform: 'scale(0.98)', opacity: 0.92 },
+            { transform: 'scale(1.24)', opacity: 0.6, offset: 0.45 },
+            { transform: 'scale(1.38)', opacity: 0 },
+          ],
+          { duration: FEEL_MS.bloom, easing: 'cubic-bezier(.16,.84,.3,1)' },
+        )
+      }
       const seq = ++feelSeqRef.current
       const ps = petals(seq * 2 + 1, DRUM_PETALS, 24, false)
       const r0 = DRUM_SIZE / 2 - 6
@@ -421,6 +464,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
         const k = feel.pads[side]
         if (k) feelPad(side, k)
       }
+      if (feel.tapTint) feelDrumTap(feel.tapTint)
       if (feel.drum) feelDrum(feel.drum, feel.bloomSides)
       if (feel.streakLost > 0 && !reducedRef.current) setLostStreak({ n: feel.streakLost, id: ++flashIdRef.current })
 
@@ -438,7 +482,7 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
         setState(next)
       }
     },
-    [play, feelPad, feelDrum, flashError, persist, reducedRef],
+    [play, feelPad, feelDrumTap, feelDrum, flashError, persist, reducedRef],
   )
 
   /** Advance the fixed-timestep clock up to `ts` (rAF time or an input event's timeStamp). */
@@ -667,8 +711,8 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
     [press],
   )
 
-  // 카드 799: 끝난 순간(마지막 판정·이름표)을 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작이면 예약을 버린다.
-  const reveal = useEndReveal(state?.status === 'over' ? `over:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+  // 카드 799: 끝난 순간(마지막 판정·이름표)을 먼저 보이고 결과 창은 그 뒤. 움직임 줄이기에서는 결과 창 지연도 0.
+  const reveal = useEndReveal(state?.status === 'over' ? `over:${run}` : null, fizzResultDelay(reduced))
 
   if (!state) {
     return (
@@ -727,7 +771,6 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
       newGameLabel={over ? 'Play again' : 'New Game'}
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={`After 4 count-in clicks, judge each number on the beat: multiple of ${rule.a} → LEFT (← / F / D, or tap), multiple of ${rule.b} → RIGHT (→ / J / K), both → both at once, anything else → stay silent. A wrong press or a miss costs one of 3 lives. Every 30 beats the divisors change, and later phases count in steps of 2, 3 or 7 or count down — watch the chips. P / Esc pauses (so does switching tabs): a number whose beat window was already open is judged as you left it, and a fresh count-in plays before the next one.`}
       maxWidthClassName="max-w-125"
     >
       {challenge && (
@@ -829,8 +872,39 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
                 </span>
               )}
             </div>
-            {/* 카드 799 끝 장면: 숫자 무대에 끝 이름표 — 마지막 판정 글(아래 줄)과 함께 보인 뒤 결과 창 */}
-            {banner && (
+            {/* 카드 799: 단계(Phase 2+)가 바뀌는 순간 1초 동안 판 가운데 'New rule' 카드가 뜬다(판정 시점·박자 창 무변) */}
+            {v.newRuleCard && (
+              <div
+                data-testid="fizzbeat-new-rule"
+                className="pointer-events-none absolute inset-x-2 top-1/2 z-[5] flex -translate-y-1/2 justify-center"
+              >
+                <div
+                  className="rounded-2xl border-[2.5px] border-garden-ink bg-garden-paper px-4 py-2.5 text-center"
+                  style={{
+                    boxShadow: '0 4px 0 color-mix(in srgb, var(--garden-ink-deep) 28%, transparent)',
+                    animation: reduced ? undefined : 'fb-newrule-in 220ms cubic-bezier(.2, 1.3, .4, 1) both',
+                  }}
+                >
+                  <p className="text-[13px] font-extrabold uppercase tracking-wider text-garden-coral-text">
+                    New rule · Phase {v.k + 1}
+                  </p>
+                  <div className="mt-1 flex items-center justify-center gap-2 text-[15px] font-extrabold tabular-nums text-garden-ink-deep">
+                    <span className="rounded-lg border-2 border-garden-ink px-2 py-0.5" style={{ background: PAD_FACE.L[0] }}>
+                      LEFT ÷{rule.a}
+                    </span>
+                    <span className="rounded-lg border-2 border-garden-ink px-2 py-0.5" style={{ background: PAD_FACE.R[0] }}>
+                      RIGHT ÷{rule.b}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[13px] font-bold tabular-nums text-garden-ink-soft">
+                    Count {stepSign}
+                    {rule.step} · {bpm} BPM
+                  </p>
+                </div>
+              </div>
+            )}
+            {/* 카드 799 끝 장면: 숫자 무대에 끝 이름표 — 마지막 판정 글(아래 줄)과 함께 보인 뒤 결과 창이 뜨면 숨긴다 */}
+            {banner && !shown && (
               <div className="pointer-events-none absolute inset-x-0 bottom-1 z-[6] flex justify-center" aria-hidden="true">
                 <span
                   data-testid="fizzbeat-end-banner"
@@ -854,6 +928,14 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
               data-open="0"
             >
               <DrumRim />
+              {/* 판정 맞힘 순간 북 둘레에서 터지듯 번지는 고리(Web Animations, 움직임 줄이기면 꺼짐) */}
+              <div
+                ref={burstRef}
+                data-fb-burst=""
+                data-side="LR"
+                aria-hidden="true"
+                className="fb-burst pointer-events-none absolute -inset-1 z-[2] rounded-full border-[3.5px] opacity-0"
+              />
               {/* 다가오는 고리 — 북과 같은 중심, 박(T)에 바깥 테와 겹친다 */}
               <div
                 ref={ringRef}
@@ -922,15 +1004,18 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
                 {nextValue}
               </span>
             )}
-            {ready && (
-              <span className="absolute bottom-1 z-[1] rounded-full border-2 border-garden-ink bg-garden-paper px-3 py-0.5 text-[13px] font-semibold text-garden-ink-soft">
+          </div>
+
+          {/* 3. judgment feedback (answer only revealed after the window closes; ready state shows keyboard start hint on sm+ with 0 drum overlap) */}
+          <div className="mb-2.5 flex h-7 items-center justify-center" data-testid="judgment">
+            {!lj && ready && (
+              <span
+                data-testid="fizzbeat-ready-hint"
+                className="hidden items-center rounded-full border-2 border-garden-ink bg-garden-paper px-3 py-0.5 text-[13px] font-semibold text-garden-ink-soft sm:inline-flex"
+              >
                 Space to start
               </span>
             )}
-          </div>
-
-          {/* 3. judgment feedback (answer only revealed after the window closes) */}
-          <div className="mb-2.5 flex h-7 items-center justify-center" data-testid="judgment">
             {lj && (
               <span
                 key={`${lj.beat}-${lj.kind}`}
@@ -958,64 +1043,64 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
               </span>
             )}
           </div>
+        </div>
 
-          {/* 4. pads — 카드 799 2차: 꽃 화단 패드(왼쪽 초롱꽃·오른쪽 양귀비). 바닥(ink) 위 덮개가 눌리면 내려앉는다 */}
-          <div className="grid h-28 grid-cols-2 gap-3">
-            {pads.map(([side, testId, ruleId, label, title, divisor, keyHint]) => (
-              <button
-                key={side}
-                ref={setPadRef[side]}
-                type="button"
-                data-testid={testId}
-                aria-label={label}
-                onPointerDown={onPadDown(side)}
-                disabled={!running}
-                className="fb-pad relative h-full w-full select-none rounded-2xl bg-garden-ink-deep focus-visible:outline-none disabled:cursor-not-allowed"
-                style={{ touchAction: 'none' }}
+        {/* 4. pads — 카드 799: 오답 흔들림(fb-shake) 밖으로 분리해 리듬 도중 어떤 순간에도 패드(x, y)가 1px도 흔들리지 않는다 */}
+        <div className="grid h-28 grid-cols-2 gap-3">
+          {pads.map(([side, testId, ruleId, label, title, divisor, keyHint]) => (
+            <button
+              key={side}
+              ref={setPadRef[side]}
+              type="button"
+              data-testid={testId}
+              aria-label={label}
+              onPointerDown={onPadDown(side)}
+              disabled={!running}
+              className="fb-pad relative h-full w-full select-none rounded-2xl bg-garden-ink-deep focus-visible:outline-none disabled:cursor-not-allowed"
+              style={{ touchAction: 'none' }}
+            >
+              <span
+                data-fb-cap=""
+                className="absolute inset-x-0 top-0 bottom-[5px] flex items-center justify-center gap-1.5 rounded-2xl border-[2.5px] border-garden-ink px-1.5"
+                style={{ background: `linear-gradient(180deg, ${PAD_FACE[side][0]}, ${PAD_FACE[side][1]})` }}
               >
+                <span data-fb-glow="" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[14px] bg-white/55 opacity-0" />
                 <span
-                  data-fb-cap=""
-                  className="absolute inset-x-0 top-0 bottom-[5px] flex items-center justify-center gap-1.5 rounded-2xl border-[2.5px] border-garden-ink px-1.5"
-                  style={{ background: `linear-gradient(180deg, ${PAD_FACE[side][0]}, ${PAD_FACE[side][1]})` }}
-                >
-                  <span data-fb-glow="" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[14px] bg-white/55 opacity-0" />
-                  <span
-                    data-fb-dry=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-[14px] opacity-0"
-                    style={{ background: 'color-mix(in srgb, var(--garden-coral-text) 22%, transparent)' }}
-                  />
-                  <span data-fb-flower="" className="relative inline-block shrink-0" style={{ transformOrigin: '50% 90%' }}>
-                    <PadFlower side={side} />
-                    {Array.from({ length: PAD_PETALS }, (_, i) => (
-                      <span
-                        key={i}
-                        data-fb-petal=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 opacity-0"
-                      >
-                        <PetalShape side={side} />
-                      </span>
-                    ))}
-                  </span>
-                  <span className="relative flex flex-col items-start leading-none text-garden-ink-deep">
-                    <span className="text-[13px] font-extrabold tracking-[0.14em]">{title}</span>
+                  data-fb-dry=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[14px] opacity-0"
+                  style={{ background: 'color-mix(in srgb, var(--garden-coral-text) 22%, transparent)' }}
+                />
+                <span data-fb-flower="" className="relative inline-block shrink-0" style={{ transformOrigin: '50% 90%' }}>
+                  <PadFlower side={side} />
+                  {Array.from({ length: PAD_PETALS }, (_, i) => (
                     <span
-                      key={`div-${v.k}`}
-                      data-testid={ruleId}
-                      className={`mt-0.5 rounded-md px-0.5 text-[30px] font-extrabold tabular-nums ${newRule ? 'bg-garden-sunflower' : ''}`}
-                      style={!reduced && v.k > 0 ? { animation: 'fb-div-new 420ms ease-out' } : undefined}
+                      key={i}
+                      data-fb-petal=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 opacity-0"
                     >
-                      ÷{divisor}
+                      <PetalShape side={side} />
                     </span>
-                  </span>
-                  <kbd className="relative ml-0.5 hidden h-6 min-w-6 items-center justify-center rounded-md border-2 border-garden-ink bg-garden-paper px-1 font-sans text-[13px] font-bold text-garden-ink sm:inline-flex">
-                    {keyHint}
-                  </kbd>
+                  ))}
                 </span>
-              </button>
-            ))}
-          </div>
+                <span className="relative flex flex-col items-start leading-none text-garden-ink-deep">
+                  <span className="text-[13px] font-extrabold tracking-[0.14em]">{title}</span>
+                  <span
+                    key={`div-${v.k}`}
+                    data-testid={ruleId}
+                    className={`mt-0.5 rounded-md px-0.5 text-[30px] font-extrabold tabular-nums ${newRule ? 'bg-garden-sunflower' : ''}`}
+                    style={!reduced && v.k > 0 ? { animation: 'fb-div-new 420ms ease-out' } : undefined}
+                  >
+                    ÷{divisor}
+                  </span>
+                </span>
+                <kbd className="relative ml-0.5 hidden h-6 min-w-6 items-center justify-center rounded-md border-2 border-garden-ink bg-garden-paper px-1 font-sans text-[13px] font-bold text-garden-ink sm:inline-flex">
+                  {keyHint}
+                </kbd>
+              </span>
+            </button>
+          ))}
         </div>
 
         {/* paused card */}
@@ -1033,9 +1118,8 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
           </div>
         )}
 
-        {/* 카드 799: 결과 창은 끝 장면(RESULT_DELAY_MS) 뒤에만, 뜬 뒤 잠깐은 패드를 두드리던 누름을 삼킨다.
-            상자는 판 안에 든다 — 도전 링크는 판 아래 줄로 옮겨 판이 늘지 않는다(예전 444 → 582).
-            2차: 종이 판 위라 정원 크림 상자(cozy)·크림 35% 덮개(peek) — HUD(빈 하트)가 비쳐 끝 장면과 이어진다. */}
+        {/* 카드 799: 결과 창은 끝 장면 뒤에만(움직임 줄이기면 즉시), 뜬 직후 누름을 삼킨다.
+            keepSeat·noBoard·peek(HUD 아래 50px)로 판 높이를 고정하고, 도전 링크·리더보드는 판 아래 줄로 분리한다. */}
         <div data-fizzbeat-result="" {...armGuard(reveal.armed)}>
           <GameOverlay
             show={over && shown}
@@ -1044,6 +1128,8 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
             testId="game-over"
             tone="cozy"
             compact
+            noBoard
+            keepSeat
             peek={RESULT_PEEK}
           >
             {outcome && (
@@ -1077,22 +1163,56 @@ export function GameFizzBeat({ storageKey }: { storageKey: string }) {
 
         <style>{FB_STYLE}</style>
       </div>
-      {over && shown && state.score > 0 && (
+      {over && shown && (state.score > 0 || !challenge) && (
         <ResultStrip armed={reveal.armed}>
-          <ChallengeShareRow
-            name={name}
-            onName={setName}
-            onShare={() => void shareChallenge(state.seed, state.score, state.survived)}
-            label={
-              shareStatus === 'copied'
-                ? 'Link copied!'
-                : outcome?.kind === 'win'
-                  ? `Send it back to ${challenge!.name}`
-                  : 'Challenge a friend'
-            }
-          />
+          {state.score > 0 && (
+            <ChallengeShareRow
+              name={name}
+              onName={setName}
+              onShare={() => void shareChallenge(state.seed, state.score, state.survived)}
+              label={
+                shareStatus === 'copied'
+                  ? 'Link copied!'
+                  : outcome?.kind === 'win'
+                    ? `Send it back to ${challenge!.name}`
+                    : 'Challenge a friend'
+              }
+            />
+          )}
+          {!challenge && <LeaderboardStrip show={shown} tone="garden" />}
         </ResultStrip>
       )}
+      {/* 카드 799: 9줄 문단 설명을 '처음 한 판' 안내 3단계로 나눈다(판 아래라 판정 위치·패드 크기 그대로) */}
+      <ol
+        data-testid="fizzbeat-guide"
+        aria-label="First run in 3 steps"
+        className="mt-3 grid gap-1.5 rounded-2xl border-2 border-garden-ink bg-garden-paper p-3 text-left text-[13px] leading-snug text-garden-ink"
+      >
+        <li className="flex items-start gap-2">
+          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-garden-ink bg-garden-sunflower text-[13px] font-extrabold leading-none text-garden-ink">
+            1
+          </span>
+          <span>
+            After 4 count-in clicks, judge on the beat: multiple of {rule.a} → LEFT (← / F / D), multiple of {rule.b} → RIGHT (→ / J / K), both → both at once, else stay silent.
+          </span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-garden-ink bg-garden-sunflower text-[13px] font-extrabold leading-none text-garden-ink">
+            2
+          </span>
+          <span>
+            3 lives — a wrong press or a miss costs one. P / Esc pauses (an open beat window is judged as left, then a fresh count-in plays).
+          </span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-garden-ink bg-garden-sunflower text-[13px] font-extrabold leading-none text-garden-ink">
+            3
+          </span>
+          <span>
+            Every 30 beats a new rule shifts divisors, steps by 2, 3 or 7, or makes you count down — watch the chips.
+          </span>
+        </li>
+      </ol>
     </GameShell>
   )
 }
