@@ -6,7 +6,7 @@ import { changeDir, GRID, newSnakeGame, tick, type Dir, type SnakeState } from '
 import { eatPitch, growGarden, newGarden, type Garden } from '@/lib/games/snake/garden'
 import { GardenMap, SnakeApple, SnakeBud } from './SnakeGardenArt'
 import { SnakeBody } from './SnakeFx'
-import { transitOf } from './snakeFeel'
+import { nextBloomStreak, transitOf } from './snakeFeel'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound, type SoundName } from '@/lib/sound/useGameSound'
@@ -106,6 +106,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   // tickAt: 그 상태를 만든 엔진 틱이 돈 시각(화면 보간 기준만 — 엔진·저장과 무관, 카드 780)
   // turns·turnDir: 엔진이 받아들인 방향 입력 수와 마지막 방향(소리·진동만 — 엔진·저장과 무관, 카드 780 2차)
   // from: 이번 틱 직전 엔진 몸 — 화면 몸은 한 틱 뒤따라 여기서 출발한다. 판 위 꽃을 가리고 드러내는 기준(화면용, 카드 780 2차)
+  // bloomStreaks: 각 꽃을 먹었을 때의 빠른 연속 먹기 단계(0~3, 3초 내 2개 이상이면 꽃이 더 크게 — 화면용, 저장 0, 카드 780 D4)
   const [run, setRun] = useState<{
     game: SnakeState
     garden: Garden
@@ -113,6 +114,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     turns: number
     turnDir: Dir | null
     from: SnakeState['snake'] | null
+    bloomStreaks: number[]
   } | null>(null)
   const state = run?.game ?? null
   const garden = run?.garden ?? null
@@ -192,7 +194,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     } else {
       game = newSnakeGame(Math.random)
     }
-    setRun({ game, garden: newGarden(), tickAt: 0, turns: 0, turnDir: null, from: null })
+    setRun({ game, garden: newGarden(), tickAt: 0, turns: 0, turnDir: null, from: null, bloomStreaks: [] })
     setRunning(false)
     setBloomSeen(new Set())
     prevScore.current = 0
@@ -218,15 +220,22 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     syncDaily(d)
   }, [restart, storageKey, syncDaily])
 
+  /** 사용자 클릭·키 입력으로 새 판을 시작할 때는 오디오도 함께 깨운다(마운트 초기화 restart에는 넣지 않음 — 카드 780 D1). */
+  const handleNewGame = useCallback(() => {
+    warm()
+    restart()
+  }, [warm, restart])
+
   /** Classic ↔ Daily. 진행 중인 판은 버리고 새 판. */
   const switchMode = useCallback(() => {
+    warm()
     const next: Mode = modeRef.current === 'daily' ? 'classic' : 'daily'
     modeRef.current = next
     setMode(next)
     restart()
     syncDaily(todayUTC())
     if (next === 'daily') sendHit('snake', 'mode_daily')
-  }, [restart, syncDaily])
+  }, [warm, restart, syncDaily])
 
   const over = state?.over ?? false
 
@@ -239,7 +248,14 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         const ticked = tick(r.game, Math.random)
         // Daily: 먹은 틱이면 엔진의 무작위 사과를 그날 다음 순번 사과로 바꿔 끼운다(엔진 불변)
         const game = modeRef.current === 'daily' ? applyDailyFood(r.game, ticked, dailyDateRef.current) : ticked
-        return { ...r, game, garden: growGarden(r.garden, r.game, game), tickAt: at, from: r.game.snake }
+        const nextGarden = growGarden(r.garden, r.game, game)
+        let bloomStreaks = r.bloomStreaks
+        if (!game.over && game.score > r.game.score) {
+          const gap = r.garden.lastEatTick === null ? null : nextGarden.ticks - r.garden.lastEatTick
+          const prevStreak = bloomStreaks.length ? bloomStreaks[bloomStreaks.length - 1] : 0
+          bloomStreaks = [...bloomStreaks, nextBloomStreak(prevStreak, gap, TICK_MS)]
+        }
+        return { ...r, game, garden: nextGarden, tickAt: at, from: r.game.snake, bloomStreaks }
       })
     }, TICK_MS)
     return () => clearInterval(id)
@@ -362,7 +378,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
         if (e.key === ' ' && (running || over)) e.preventDefault()
         if (!over || !overlayShown) return
         e.preventDefault()
-        restart()
+        handleNewGame()
         return
       }
       const dir = KEY_DIRS[e.key]
@@ -373,13 +389,14 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [steer, restart, over, overlayShown, running])
+  }, [steer, handleNewGame, over, overlayShown, running])
 
   const onTouchStart = (e: React.TouchEvent) => {
     if (!inPlayZone(e)) {
       touchStart.current = null // 가장자리 스크롤 띠에서 시작한 터치는 게임 입력이 아니다
       return
     }
+    warm() // 터치가 판에 닿는 첫 제스처에서도 오디오를 깨운다(카드 780 D1)
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
   }
   // touchmove로 손을 떼기 전에 반응한다(실시간 게임이라 지연이 치명적). null 리셋은
@@ -512,8 +529,10 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
   const shortBy = best - state.score
   // 먹은 자리 → 꽃 번호(같은 칸을 두 번 먹으면 나중 것). 뱀이 지나가는 동안은 몸에 가려졌다가 꼬리가 비키면 피어난다.
   const blooms = garden?.blooms ?? []
+  const bloomStreaks = run?.bloomStreaks ?? []
   const bloomAt = new Map<string, number>()
   blooms.forEach((p, i) => bloomAt.set(`${p.x},${p.y}`, i))
+  const lastEatStreak = bloomStreaks.length ? bloomStreaks[bloomStreaks.length - 1] : 0
 
   return (
     <GameShell
@@ -524,7 +543,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
       ]}
       headerActions={dailyToggle}
       compactHeader
-      onNewGame={restart}
+      onNewGame={handleNewGame}
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
@@ -547,6 +566,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
           const y = Math.floor(i / GRID)
           const key = `${x},${y}`
           const kind = occupied.get(key)
+          const bud = coverKey.has(key) ? undefined : bloomAt.get(key)
           return (
             <SnakeCell
               key={i}
@@ -554,13 +574,14 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
               kind={kind ?? (state.food.x === x && state.food.y === y ? 'food' : undefined)}
               dir={kind === 'head' ? state.dir : undefined}
               crashed={key === crashKey}
-              bud={coverKey.has(key) ? undefined : bloomAt.get(key)}
-              firstBloom={!coverKey.has(key) && bloomAt.has(key) && !bloomSeen.has(bloomAt.get(key) as number)}
+              bud={bud}
+              bloomStreak={bud !== undefined ? (bloomStreaks[bud] ?? 0) : 0}
+              firstBloom={bud !== undefined && !bloomSeen.has(bud)}
               fresh={!reduced}
             />
           )
         })}
-        <SnakeBody game={state} tickAt={tickAt} tickMs={TICK_MS} running={running} reduced={reduced} />
+        <SnakeBody game={state} tickAt={tickAt} tickMs={TICK_MS} running={running} reduced={reduced} eatStreak={lastEatStreak} />
         {/* keepSeat: 결과 창이 떠도 판 크기·D-pad 자리 그대로(전엔 390에서 판 358 → 448px, D-pad 90px 밀림 — 카드 780 D5).
             상자는 판 안에 들게 줄였고(정원 지도 옆에 Try again), 그래도 큰 화면 밖 경우는 .snake-board 규칙이 상자를 판 안에서 스크롤시킨다(판 밖 넘침 0). */}
         <GameOverlay
@@ -621,7 +642,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
                 <button type="button" onClick={shareDaily} autoFocus className={`${smallBtn} bg-garden-sun`} data-testid="daily-share">
                   {shareMsg ?? 'Share result'}
                 </button>
-                <button type="button" onClick={restart} className={`${smallBtn} bg-garden-cream`}>
+                <button type="button" onClick={handleNewGame} className={`${smallBtn} bg-garden-cream`}>
                   Try again
                 </button>
               </div>
@@ -654,7 +675,7 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
               </div>
               <button
                 type="button"
-                onClick={restart}
+                onClick={handleNewGame}
                 autoFocus
                 className="btn-press inline-flex h-11 items-center justify-center rounded-full border-[3px] border-garden-ink bg-garden-sun px-5 text-sm font-bold text-garden-ink shadow-garden-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text focus-visible:ring-offset-2"
               >
@@ -704,6 +725,7 @@ const SnakeCell = memo(function SnakeCell({
   dir,
   crashed,
   bud,
+  bloomStreak,
   firstBloom,
   fresh,
 }: {
@@ -712,6 +734,7 @@ const SnakeCell = memo(function SnakeCell({
   dir?: Dir
   crashed: boolean
   bud?: number
+  bloomStreak: number
   /** 꼬리가 비켜 이 꽃이 처음 드러난 순간(크게 톡·꽃잎 튐) */
   firstBloom: boolean
   fresh: boolean
@@ -734,7 +757,7 @@ const SnakeCell = memo(function SnakeCell({
       // 꽃이 있는 칸만 relative — 칸보다 큰 꽃(145%)이 이웃 잔디 위로 넘쳐 그려진다(다른 칸은 그대로 흐름 안)
       className={`flex items-center justify-center rounded-[2px] ${lawn}${bud !== undefined ? ' relative' : ''}`}
     >
-      {bud !== undefined && <SnakeBud palette={bud} fresh={fresh} first={firstBloom} testId="snake-bud" />}
+      {bud !== undefined && <SnakeBud palette={bud} fresh={fresh} first={firstBloom} streak={bloomStreak} testId="snake-bud" />}
     </div>
   )
 })

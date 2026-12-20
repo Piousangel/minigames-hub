@@ -307,3 +307,143 @@ test('snake 390 판 위 꽃: 칸보다 크게(1.4칸 이상), 처음 필 때만 
   expect(size.bud / size.cell).toBeGreaterThanOrEqual(1.4)
   await ctx.close()
 })
+
+// ── 카드 780 마감: 빠른 연속 먹기 꽃 키우기 · 두 번째 입력 눈동자 반응 · Daily 결과 판 높이 고정 ──
+
+test('snake 390 빠른 연속 먹기(3초 내 2개): 두 번째 꽃이 첫 꽃보다 실제로 더 크게 핀다 (카드 780 D4)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  // score 0일 때(초기·첫 먹기) Math.random=0 → 첫 사과 (0,0)·두 번째 사과 (4,0), score ≥ 1일 때(두 번째 먹기) 0.99 → 세 번째 사과 (19,19)로 두 꽃을 가리지 않는다.
+  await page.addInitScript(() => {
+    Math.random = () => (Number(document.querySelector('[data-testid=score]')?.textContent || 0) >= 1 ? 0.99 : 0)
+  })
+  await page.goto('/snake')
+  await expect(page.getByTestId('snake-board')).toBeVisible()
+  await page.evaluate(() => {
+    const board = document.querySelector('[data-testid=snake-board]')!
+    const cells = () => [...board.children].filter((e) => e.tagName === 'DIV' && !e.hasAttribute('data-play-zone') && !e.matches('[role=alertdialog]')).slice(0, 400) as HTMLElement[]
+    const key = (k: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+    let step = 0
+    new MutationObserver(() => {
+      const i = cells().findIndex((e) => e.dataset.testid === 'snake-head')
+      if (step === 0 && i === 10) {
+        key('ArrowLeft') // (10,0) → (0,0)
+        step = 1
+      } else if (step === 1 && i === 0) {
+        key('ArrowDown') // (0,0) 먹음 → (0,1)
+        step = 2
+      } else if (step === 2 && i === 20) {
+        key('ArrowRight') // (0,1) → (4,1)
+        step = 3
+      } else if (step === 3 && i === 24) {
+        key('ArrowUp') // (4,1) → (4,0) 먹기(3초 내 두 번째!)
+        step = 4
+      } else if (step === 4 && i === 4) {
+        key('ArrowRight') // (4,0)에서 오른쪽으로 빠져나와 꼬리가 두 꽃을 모두 비킨다
+        step = 5
+      }
+    }).observe(board, { subtree: true, attributes: true, attributeFilter: ['data-testid'] })
+    key('ArrowUp')
+  })
+  await expect(page.getByTestId('score')).toHaveText(/2/, { timeout: 6000 })
+  const buds = page.getByTestId('snake-bud')
+  await expect(buds).toHaveCount(2, { timeout: 4000 })
+  const widths = await page.evaluate(() => {
+    const board = document.querySelector('[data-testid=snake-board]')!
+    const cells = [...board.children].filter((e) => e.tagName === 'DIV' && !e.hasAttribute('data-play-zone') && !e.matches('[role=alertdialog]')).slice(0, 400)
+    const first = cells[0].querySelector('[data-testid=snake-bud]') as SVGElement
+    const fast = cells[4].querySelector('[data-testid=snake-bud]') as SVGElement
+    return {
+      firstW: first.getBoundingClientRect().width,
+      fastW: fast.getBoundingClientRect().width,
+      fastStreak: fast.getAttribute('data-streak'),
+    }
+  })
+  expect(widths.fastStreak).toBe('1')
+  expect(widths.fastW).toBeGreaterThan(widths.firstW * 1.1)
+  await ctx.close()
+})
+
+test('snake 390 한 틱 안 두 번째 방향 입력: 눈동자가 다음 틱 전에 즉시 바뀐다 (카드 780 마감)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.goto('/snake')
+  await expect(page.getByTestId('snake-board')).toBeVisible()
+  await start(page, true)
+  await page.waitForTimeout(280) // 위로 진행 중
+  const res = await page.evaluate(
+    () =>
+      new Promise<{ before: string; after1: string; after2: string }>((resolve) => {
+        const board = document.querySelector('[data-testid=snake-board]')!
+        const cells = () => [...board.children].filter((e) => e.tagName === 'DIV' && !e.hasAttribute('data-play-zone') && !e.matches('[role=alertdialog]')).slice(0, 400) as HTMLElement[]
+        const headIdx = () => cells().findIndex((e) => e.dataset.testid === 'snake-head')
+        const pupil = () => document.querySelector('[data-testid=snake-pupil]')?.getAttribute('transform') ?? ''
+        const tap = (d: string) => (document.querySelector(`[aria-label="Steer ${d}"]`) as HTMLButtonElement).click()
+        const startIdx = headIdx()
+        const mo = new MutationObserver(() => {
+          if (headIdx() === startIdx) return
+          mo.disconnect()
+          // 새 틱 직후: 130ms 여유 안에 두 입력을 넣고 각 커밋 직후 눈동자를 읽는다
+          const before = pupil()
+          tap('left')
+          requestAnimationFrame(() => {
+            const after1 = pupil()
+            tap('down')
+            requestAnimationFrame(() => {
+              const after2 = pupil()
+              resolve({ before, after1, after2 })
+            })
+          })
+        })
+        mo.observe(board, { subtree: true, attributes: true, attributeFilter: ['data-testid'] })
+      }),
+  )
+  expect(res.before).toBe('translate(0.00 0.00)')
+  expect(res.after1).toBe('translate(0.00 -0.06)')
+  expect(res.after2).toBe('translate(-0.05 -0.06)')
+  await ctx.close()
+})
+
+for (const vp of [
+  { width: 390, height: 844, mobile: true },
+  { width: 1366, height: 768, mobile: false },
+]) {
+  test(`snake Daily ${vp.width}×${vp.height} 결과 창: 판 높이·D-pad 고정, 상자는 판 안(넘침 0) (카드 780 D5)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile })
+    const page = await ctx.newPage()
+    // 오늘 더 높은 기록이 있는 경우('best today 12' 줄 포함) — Daily 결과 상자가 가장 긴 경우
+    await page.addInitScript(() => {
+      const today = new Date().toISOString().slice(0, 10)
+      localStorage.setItem('best:snake:daily', JSON.stringify({ date: today, score: 12 }))
+      localStorage.setItem('best:snake:streak', JSON.stringify({ lastDate: today, streak: 3 }))
+    })
+    await page.goto('/snake?ref=qa&daily=1')
+    const board = page.getByTestId('snake-board')
+    await expect(board).toBeVisible()
+    await expect(page.getByTestId('daily-toggle')).toHaveAttribute('aria-pressed', 'true')
+    await page.waitForTimeout(700)
+    const box = () => board.evaluate((el) => ({ h: (el as HTMLElement).offsetHeight, w: (el as HTMLElement).offsetWidth }))
+    const b0 = await box()
+    const pad0 = vp.mobile ? (await page.getByRole('button', { name: 'Steer up' }).boundingBox())!.y : 0
+    await start(page, vp.mobile)
+    const over = page.getByTestId('game-over')
+    await expect(over).toBeVisible({ timeout: 8000 })
+    await expect(page.getByTestId('snake-daily-result')).toBeVisible()
+    await page.waitForTimeout(700)
+    expect(await box()).toEqual(b0)
+    if (vp.mobile) expect((await page.getByRole('button', { name: 'Steer up' }).boundingBox())!.y).toBe(pad0)
+    const fit = await over.evaluate((root) => {
+      const panel = root.querySelector('[data-overlay-panel]') as HTMLElement
+      return {
+        top: panel.offsetTop,
+        bottom: panel.offsetTop + panel.offsetHeight,
+        seat: (root as HTMLElement).clientHeight,
+        scroll: panel.scrollHeight - panel.clientHeight,
+      }
+    })
+    expect(fit.top).toBeGreaterThanOrEqual(0)
+    expect(fit.bottom).toBeLessThanOrEqual(fit.seat)
+    expect(fit.scroll).toBeLessThanOrEqual(1)
+    await ctx.close()
+  })
+}
