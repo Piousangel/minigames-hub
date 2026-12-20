@@ -67,7 +67,7 @@ function CornerVine({ blooms }: { blooms: [number, number, string][] }) {
  */
 export function BedVines() {
   return (
-    <span className="pointer-events-none absolute -inset-[3px] overflow-hidden rounded-xl" aria-hidden="true">
+    <span className="fb-vines pointer-events-none absolute -inset-[3px] z-[2] overflow-hidden rounded-xl" aria-hidden="true">
       <span className="absolute left-0 top-0">
         <CornerVine blooms={[[76, 6, '#ffc6e0'], [150, 6, '#fff3dc'], [6, 96, '#ffc6e0'], [6, 210, '#fff3dc'], [6, 330, '#ff9d7a']]} />
       </span>

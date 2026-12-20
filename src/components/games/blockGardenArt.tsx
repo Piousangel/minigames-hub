@@ -185,8 +185,18 @@ const kf = (name: string, body: string) => `@keyframes ${name}-a{${body}}@keyfra
  * (ink-soft 5.27:1 이상), 다시 시작 숫자(accent 산호색)는 흙 위 크림 글자로.
  */
 export const FB_CSS = `
-.fb-root{${Object.entries(NEON_ON_PAPER).map(([k, v]) => `--neon-${k}:${v}`).join(';')}}
-.fb-bed{background-color:#a8723f;background-image:repeating-linear-gradient(180deg,rgb(91 58 30/.16) 0 1px,transparent 1px 7px),linear-gradient(180deg,#d09b60 0%,#a56f3e 100%)}
+.fb-root{--fb-board-w:min(60vw,260px,max(180px,calc(50svh - 166px)));${Object.entries(NEON_ON_PAPER).map(([k, v]) => `--neon-${k}:${v}`).join(';')}}
+.fb-root .text-xs,main[data-world=garden]:has(.fb-root) [data-testid=objective] .font-pixel,main[data-world=garden]:has(.fb-root) [data-testid=next-rail] .text-xs,main[data-world=garden]:has(.fb-root) [data-testid=next-rail] [data-testid=next-rail-today]>span>span:first-child{font-size:13px;line-height:1.15rem}
+@media (min-width:1024px){.fb-root{--fb-board-w:min(60vw,260px,max(180px,calc(50svh - 128px)))}.fb-root>.fb-shell{max-width:520px;display:grid;grid-template-columns:7.5rem auto;column-gap:.75rem;justify-content:center;align-items:start}.fb-root [data-testid=game-shell-header]{grid-column:1;grid-row:1;margin-bottom:0;flex-direction:column;align-items:stretch;gap:.5rem}.fb-root [data-testid=game-shell-stats],.fb-root [data-testid=game-shell-stats]>div{width:100%}.fb-root [data-testid=game-shell-header]>div:last-child{flex-direction:column;align-items:stretch;gap:.5rem}.fb-root [data-testid=game-shell-header]>div:last-child>span[aria-hidden=true]{display:none}.fb-root .fb-stage{grid-column:2;grid-row:1}.fb-root>.fb-shell>:not([data-testid=game-shell-header]):not(.fb-stage){grid-column:1/-1}}
+.fb-bed{background:transparent;border-color:transparent;box-shadow:none}
+.fb-bed:not(:has([data-testid=tetris-result-seat])) .fb-vines{z-index:11}
+.fb-bed::before{content:'';position:absolute;inset:-3px;z-index:0;pointer-events:none;border-radius:inherit;border:3px solid ${INK};box-shadow:0 4px 0 ${INK_DEEP};background-color:#a8723f;background-image:repeating-linear-gradient(180deg,rgb(91 58 30/.16) 0 1px,transparent 1px 7px),linear-gradient(180deg,#d09b60 0%,#a56f3e 100%)}
+.fb-press-a::before{animation:fb-bed-press-a ${FEEL_MS.press}ms cubic-bezier(.2,.8,.3,1)}
+.fb-press-b::before{animation:fb-bed-press-b ${FEEL_MS.press}ms cubic-bezier(.2,.8,.3,1)}
+.fb-press-a .fb-vines{animation:fb-vines-press-a ${FEEL_MS.press}ms cubic-bezier(.2,.8,.3,1)}
+.fb-press-b .fb-vines{animation:fb-vines-press-b ${FEEL_MS.press}ms cubic-bezier(.2,.8,.3,1)}
+${kf('fb-bed-press', `0%{transform:translateY(2px);box-shadow:0 2px 0 ${INK_DEEP}}55%{transform:translateY(1.4px);box-shadow:0 2.6px 0 ${INK_DEEP}}100%{transform:none;box-shadow:0 4px 0 ${INK_DEEP}}`)}
+${kf('fb-vines-press', '0%{transform:translateY(2px)}55%{transform:translateY(1.4px)}100%{transform:none}')}
 .fb-grid{background:${SOIL_GAP};box-shadow:0 0 0 1.5px ${INK_DEEP},inset 0 3px 0 rgb(0 0 0/.22)}
 .fb-soil{background-color:${SOIL};background-repeat:no-repeat;background-size:100% 100%;box-shadow:inset 0 1.5px 0 rgb(30 18 8/.35),inset 0 -1px 0 rgb(255 226 180/.07)}
 .fb-soil-alt{background-color:${SOIL_ALT}}
@@ -258,7 +268,7 @@ ${kf('fb-nudge', '0%,100%{transform:none}20%{transform:translateX(-14%) rotate(-
 @keyframes fb-points{0%{transform:translate(-50%,-20%) scale(.7);opacity:0}18%{transform:translate(-50%,-70%) scale(1.08);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
 .fb-quiet{animation:fb-quiet ${FEEL_MS.label}ms steps(1,end) both}
 @keyframes fb-quiet{0%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.fb-land-a,.fb-land-b,.fb-slam-a,.fb-slam-b,.fb-nudge-a,.fb-nudge-b,.fb-blocked-in,.fb-blocked-label-in{animation:none!important}.fb-wilt{transition:none}}
+@media (prefers-reduced-motion:reduce){.fb-land-a,.fb-land-b,.fb-slam-a,.fb-slam-b,.fb-nudge-a,.fb-nudge-b,.fb-press-a::before,.fb-press-b::before,.fb-press-a .fb-vines,.fb-press-b .fb-vines,.fb-blocked-in,.fb-blocked-label-in{animation:none!important}.fb-wilt{transition:none}}
 `
 
 /** 판 안 <style> 한 장 */
@@ -398,8 +408,9 @@ export const LockFxLayer = memo(function LockFxLayer({ fx, reduced, height }: { 
         ))}
         <defs>
           <linearGradient id="fb-trail-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={CREAM} stopOpacity="0" />
-            <stop offset="1" stopColor={CREAM} stopOpacity=".42" />
+            <stop offset="0" stopColor="#f0dcb8" stopOpacity="0" />
+            <stop offset=".45" stopColor="#f0dcb8" stopOpacity=".24" />
+            <stop offset="1" stopColor={CREAM} stopOpacity=".5" />
           </linearGradient>
         </defs>
       </svg>
