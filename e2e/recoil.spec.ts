@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ARENA_H, ARENA_W, DIRS, FP, SPAWN_X, SPAWN_Y, dirFromVector } from '../src/lib/games/recoil/engine'
+import { ARENA_H, ARENA_W, DIRS, FP, SPAWN_X, SPAWN_Y, createGameForSeed, dirFromVector, seedWithDifficulty } from '../src/lib/games/recoil/engine'
+import { challengeQuery } from '../src/lib/challenge'
 
 // 카드 796 2차(실제 빌드): Recoil 판 = 종이 정원 판(크림 카드 + 낮 하늘 상자), 판 요소 대비 ≥3:1, 390 판 안 13px 미만 글자 0,
 // 1366 첫 화면에 판이 다 들어옴, 쏘면 꽃가루·몸 스쿼시, 화면 크기가 달라도 같은 상대 위치면 같은 조준, 판 안 광고 0 · 페이지 오류 0.
@@ -74,6 +75,10 @@ for (const vp of [
     )
     expect(small).toEqual([])
 
+    // 첫 방문 헤더 버튼은 'Replay Daily' 대신 'Restart'(카드 796 R5)
+    await expect(page.getByRole('button', { name: 'Restart', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Replay Daily', exact: true })).toHaveCount(0)
+
     // 첫 화면에 판(탄창 줄 + 하늘 상자)이 다 들어온다
     const box = (await board.boundingBox())!
     expect(box.y + box.height).toBeLessThanOrEqual(vp.height)
@@ -116,16 +121,76 @@ test('recoil 조준: 390·1366·확대 화면에서 배 기준 같은 상대 위
   expect(seen).toEqual([want, want, want])
 })
 
-test('recoil 움직임 줄이기: 쏴도 꽃가루·스쿼시 없음, 엔진 결과는 같다 (카드 796 2차)', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
+test('recoil 움직임 줄이기: 쏴도 꽃가루·스쿼시 없음, 멈춤 실패 결과 창 지연 0ms, 판 높이 고정 (카드 796)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
   const page = await ctx.newPage()
-  await page.goto('/recoil')
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+  const seed = seedWithDifficulty(49380, 'normal')
+  await page.goto(`/recoil?${challengeQuery({ seed, score: 900, name: 'Ana' })}`)
   const board = page.getByTestId('recoil-board')
-  await expect(board).toBeVisible()
+  await expect(board.locator('svg').first()).toBeVisible()
+  const beforeH = await board.evaluate((el) => (el as HTMLElement).offsetHeight)
   await board.focus()
+
+  // 첫 발사: 꽃가루·스쿼시 없음, 엔진 탄 수만 1 줄어든다
+  await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Space')
   await expect(page.getByTestId('ammo')).toContainText('11')
   await expect(board.locator('[data-fx]')).toHaveCount(0)
   await expect(page.getByTestId('recoil-jelly')).not.toHaveAttribute('data-pulse', /.+/)
+
+  // 끝 표시와 결과 창이 같은 프레임(지연 0ms)에 뜨는지 감시
+  await page.evaluate(() => {
+    const w = { tMark: -1, tOverlay: -1 }
+    ;(window as unknown as { __rmw: typeof w }).__rmw = w
+    const tick = (t: number) => {
+      if (w.tMark < 0 && document.querySelector('[data-testid=recoil-end-label]')) w.tMark = t
+      if (w.tOverlay < 0 && document.querySelector('[data-testid=game-over] [data-overlay-panel]')) w.tOverlay = t
+      if (w.tOverlay < 0) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+
+  // 남은 탄을 위·아래로 번갈아 쏴 멈춤 실패 유도
+  const ammo = createGameForSeed(seed).config.ammo
+  for (let i = 1; i < ammo; i++) {
+    await page.keyboard.press(i % 2 === 0 ? 'ArrowUp' : 'ArrowDown')
+    await page.keyboard.press('Space')
+    await page.waitForTimeout(60)
+  }
+  await expect(page.getByTestId('game-over')).toBeVisible({ timeout: 20_000 })
+  const timing = await page.evaluate(() => (window as unknown as { __rmw: { tMark: number; tOverlay: number } }).__rmw)
+  expect(timing.tMark).toBeGreaterThanOrEqual(0)
+  expect(timing.tOverlay).toBeGreaterThanOrEqual(0)
+  expect(Math.abs(timing.tOverlay - timing.tMark), 'reduced-motion 결과 창 지연 0ms').toBeLessThanOrEqual(50)
+
+  // keepSeat + peek: 결과 창이 떠도 판 높이가 변하지 않는다
+  const afterH = await board.evaluate((el) => (el as HTMLElement).offsetHeight)
+  expect(Math.abs(afterH - beforeH), '결과 때 판 높이 고정').toBeLessThanOrEqual(1)
+  await ctx.close()
+})
+
+test('recoil R5: 첫 방문은 Restart, Daily 한 판을 끝낸 뒤 다시 시작하면 Replay Daily (카드 796)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.goto('/recoil')
+  const board = page.getByTestId('recoil-board')
+  await expect(board.locator('svg').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Restart', exact: true })).toBeVisible()
+  await board.focus()
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press(i % 2 === 0 ? 'ArrowUp' : 'ArrowDown')
+    await page.keyboard.press('Space')
+    await page.waitForTimeout(60)
+  }
+  const over = page.getByTestId('game-over')
+  await expect(over).toBeVisible({ timeout: 20_000 })
+  // 결과 창이 떠 있는 동안 판 높이 유지(keepSeat)
+  const hOver = await board.evaluate((el) => (el as HTMLElement).offsetHeight)
+  expect(hOver).toBeLessThanOrEqual(290)
+  await page.waitForTimeout(300) // armGuard 해제 뒤 클릭
+  await over.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByRole('button', { name: 'Replay Daily', exact: true })).toBeVisible()
   await ctx.close()
 })

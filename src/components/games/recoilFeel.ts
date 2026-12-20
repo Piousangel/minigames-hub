@@ -6,6 +6,27 @@
 /** 끝 → 결과 창(ms). 별 버스트(0.4초)와 배 고리(0.6초)가 끝난 뒤 */
 export const RESULT_DELAY_MS = 700
 
+/** 카드 796: 움직임 줄이기에서는 끝 결과 창 지연도 0으로 둔다(즉시 정적 전환). */
+export function recoilResultDelay(reduced: boolean): number {
+  return reduced ? 0 : RESULT_DELAY_MS
+}
+
+/**
+ * 카드 796 (R5): 헤더 다시 시작 버튼 문구(동작은 그대로).
+ * 아직 끝낸 판이 없는 Daily 첫 시도에는 'Replay Daily' 대신 'Restart'를 쓴다.
+ */
+export function newGameButtonLabel(opts: {
+  challenge: boolean
+  over: boolean
+  mode: 'daily' | 'practice'
+  dailyDone: boolean
+}): string {
+  if (opts.challenge) return opts.over ? 'Rematch' : 'Restart'
+  if (opts.over) return 'Play again'
+  if (opts.mode === 'daily') return opts.dailyDone ? 'Replay Daily' : 'Restart'
+  return 'New Board'
+}
+
 export type RecoilEndKind = 'win' | 'stalled' | 'drifted'
 
 export interface RecoilEndMark {
@@ -21,6 +42,11 @@ export interface RecoilEndMark {
 
 /** 이름표를 아래로 내리는 배 높이(판 좌표). 이름표 높이 ≈ 판 높이의 12% */
 const LABEL_FLIP_Y = 34
+
+/** 카드 796: 판 위끝 가까이에서 먹은 별의 '+100' 팝업은 탄창 줄을 가리지 않게 아래로 띄운다. */
+export function floatDown(y: number): boolean {
+  return y < LABEL_FLIP_Y
+}
 
 /**
  * 끝난 판의 표시: 이기면 배 자리(마지막 별을 먹은 곳)에 별 개수, 지면 멈춤/떠내려감.

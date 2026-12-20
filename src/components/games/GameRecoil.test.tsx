@@ -174,15 +174,30 @@ describe('GameRecoil', () => {
     })
   })
 
-  it('Replay Daily after UTC midnight deals today’s board, not yesterday’s', async () => {
+  it('Restart / Replay Daily after UTC midnight deals today’s board, not yesterday’s', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-09T23:59:00Z'))
     render(<GameRecoil storageKey={STORAGE_KEY} />)
     await screen.findByTestId('recoil-board')
     expect(starPositions()).toEqual(enginePositions(dailySeedFor(20261009)))
     vi.setSystemTime(new Date('2026-10-10T00:01:00Z'))
+    // 카드 796 (R5): 아직 끝낸 판이 없으면 'Restart', 동작은 예전 Replay Daily와 같다.
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(starPositions()).toEqual(enginePositions(dailySeedFor(20261010)))
+  })
+
+  it('after finishing today’s daily, header shows Replay Daily and reloading preserves it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-09T12:00:00Z'))
+    localStorage.setItem('recoil:daily-tried', String(dailySeedFor(20261009)))
+    render(<GameRecoil storageKey={STORAGE_KEY} />)
+    await screen.findByTestId('recoil-board')
+    expect(screen.getByRole('button', { name: 'Replay Daily' })).toBeInTheDocument()
+    vi.setSystemTime(new Date('2026-10-10T00:01:00Z'))
     fireEvent.click(screen.getByRole('button', { name: 'Replay Daily' }))
     expect(starPositions()).toEqual(enginePositions(dailySeedFor(20261010)))
+    // 새 날짜의 아직 안 끝낸 Daily 판이므로 다시 'Restart'로 바뀐다.
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument()
   })
 
   it('finishing yesterday’s daily board after midnight does not credit today’s streak', async () => {

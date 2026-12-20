@@ -45,7 +45,7 @@ import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
-import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { armGuard, useEndReveal } from './endReveal'
 import { ChallengeShareRow, ResultStrip } from './ResultStrip'
 import {
   AIM_TICK_PITCH,
@@ -53,7 +53,6 @@ import {
   BUZZ,
   FEEL_MS,
   PULL,
-  RESULT_DELAY_MS,
   bounceAxis,
   buzz,
   clientToArena,
@@ -61,8 +60,11 @@ import {
   contactSquish,
   dirDeg,
   endMark,
+  floatDown,
   floatText,
   lookVector,
+  newGameButtonLabel,
+  recoilResultDelay,
   spray,
   starPitch,
   type FeelEvent,
@@ -200,6 +202,8 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   const [boardDay, setBoardDay] = useState<string | null>(null)
   // false when the finished run was a replay of an already-finished board (didn't count toward best).
   const [countedBest, setCountedBest] = useState(true)
+  // 카드 796 (R5): 끝낸 적 있는 Daily 시드(기존 recoil:daily-tried와 같은 값, 새 저장 키 0). 아직 끝낸 판이 없으면 헤더가 'Restart'.
+  const [dailyTriedSeed, setDailyTriedSeed] = useState<number | null>(null)
   // 판 번호 — 같은 시드를 다시 해도(Retry) 결과 창 예약 키가 판마다 다르게
   const [run, setRun] = useState(0)
 
@@ -254,7 +258,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     setBest(loadBest(storageKey))
     setStreak(currentStreak(loadStreak(DAILY_KEY)))
     const tried = loadDailyTried()
-    if (tried !== null) triedSeedsRef.current.add(tried)
+    if (tried !== null) {
+      triedSeedsRef.current.add(tried)
+      setDailyTriedSeed(tried)
+    }
     setName(loadPlayerName())
     const incoming = parseChallenge(window.location.search)
     challengeRef.current = incoming
@@ -395,10 +402,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
         }
         // the engine flags bank per star; mark the last ones taken this frame
         const banked = next.bankShots - prev.bankShots
-        // 마지막 별(승리)이면 끝 이름표(★ 5/5)가 배 위(또는 아래)에 붙는다 — '+100'은 그 반대쪽으로 띄워 겹치지 않게
+        // 마지막 별(승리)이면 끝 이름표(★ 5/5)가 배 위(또는 아래)에 붙는다 — '+100'은 그 반대쪽으로 띄워 겹치지 않게.
+        // 판 위끝 가까이에서 먹은 별도 탄창 줄과 겹치지 않게 아래로 띄운다(카드 796).
         const end = endMark(next.phase, next.endReason, u(next.x), u(next.y), next.collected, next.stars.length)
-        const flip = end ? !end.below : false
-        fresh.forEach((st, i) => addFloat(st.x, st.y, i >= fresh.length - banked, flip))
+        fresh.forEach((st, i) => addFloat(st.x, st.y, i >= fresh.length - banked, end ? !end.below : floatDown(u(st.y))))
         setAnnounce(banked > 0 ? 'Bank shot' : `Star ${next.collected} of ${next.stars.length}`)
       }
       if (evs.has('win')) setAnnounce('All stars collected')
@@ -461,7 +468,10 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       const first = !triedSeedsRef.current.has(s.seed)
       triedSeedsRef.current.add(s.seed)
       const day = boardDayRef.current
-      if (day !== null) saveDailyTried(s.seed)
+      if (day !== null) {
+        saveDailyTried(s.seed)
+        setDailyTriedSeed(s.seed >>> 0)
+      }
       setCountedBest(first)
       if (first) {
         const nextBest = Math.max(loadBest(storageKey), s.score)
@@ -508,10 +518,14 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
   // Daily: always (re)deal *today's* board — after UTC midnight that is a new board, not a replay of
   // the one on screen. Practice: a fresh board. (Retry is the same-seed replay.)
   const onNewGame = useCallback(() => {
+    warm()
     startBoard(modeRef.current, difficultyRef.current, false)
-  }, [startBoard])
+  }, [startBoard, warm])
 
-  const retry = useCallback(() => startBoard(modeRef.current, difficultyRef.current, true), [startBoard])
+  const retry = useCallback(() => {
+    warm()
+    startBoard(modeRef.current, difficultyRef.current, true)
+  }, [startBoard, warm])
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -617,27 +631,30 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
 
   const switchMode = useCallback(
     (m: Mode) => {
+      warm()
       setMode(m)
       startBoard(m, difficultyRef.current, false)
     },
-    [startBoard],
+    [startBoard, warm],
   )
   const switchDifficulty = useCallback(
     (d: Difficulty) => {
+      warm()
       setDifficulty(d)
       difficultyRef.current = d
       if (modeRef.current === 'practice') startBoard('practice', d, false)
     },
-    [startBoard],
+    [startBoard, warm],
   )
 
   const leaveChallenge = useCallback(() => {
+    warm()
     challengeRef.current = null
     setChallenge(null)
     clearChallengeParams()
     setMode('practice')
     startBoard('practice', difficultyRef.current, false)
-  }, [startBoard])
+  }, [startBoard, warm])
 
   // 결과 화면의 "친구에게 도전장": 방금 판의 시드(난이도 포함)+점수를 링크로. 받은 사람은 같은 판을 한다.
   const shareChallenge = useCallback(
@@ -663,9 +680,9 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
     [name, storageKey],
   )
 
-  // 카드 796: 마지막 별·멈춘 배를 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작·모드 전환이면 예약을 버린다.
+  // 카드 796: 마지막 별·멈춘 배를 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 지연 0ms). 재시작·모드 전환이면 예약을 버린다.
   const endPhase = state && isOver(state) ? state.phase : null
-  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+  const reveal = useEndReveal(endPhase ? `${endPhase}:${run}` : null, recoilResultDelay(reduced))
 
   if (!state) {
     return (
@@ -729,7 +746,8 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       )}
     </>
   )
-  const shown = reveal.shown
+  const shown = over && (reduced || reveal.shown)
+  const dailyDone = dailyTriedSeed !== null && dailyTriedSeed === (s.seed >>> 0)
   const mark = endMark(s.phase, s.endReason, shipX, shipY, s.collected, total)
   // 카드 796: 결과 상자는 판(390 282px) 안에 들게 제목·합계·버튼만 — 점수 내역·도전 링크·안내는 판 아래 줄로(판이 늘지 않는다).
   const resultStrip = over && shown && (
@@ -830,9 +848,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
       ]}
       headerExtra={headerExtra}
       onNewGame={onNewGame}
-      newGameLabel={
-        challenge ? (over ? 'Rematch' : 'Restart') : over ? 'Play again' : mode === 'daily' ? 'Replay Daily' : 'New Board'
-      }
+      newGameLabel={newGameButtonLabel({ challenge: Boolean(challenge), over, mode, dailyDone })}
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
@@ -1145,6 +1161,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             testId="you-win"
             tone="cozy"
             compact
+            keepSeat
             peek={RESULT_PEEK}
           >
             <p className="text-base tabular-nums">
@@ -1198,6 +1215,7 @@ export function GameRecoil({ storageKey }: { storageKey: string }) {
             testId="game-over"
             tone="cozy"
             compact
+            keepSeat
             peek={RESULT_PEEK}
           >
             <p className="text-sm">
