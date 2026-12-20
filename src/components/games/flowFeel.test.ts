@@ -2,15 +2,21 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Cell, type FlowState, LEVELS, LEVEL_COUNT, createLevel, extendPath, filledCount, startPath, totalCells } from '@/lib/games/flow/engine'
+import { FLOW_PALETTE, GARDEN_BOARD, PIPE_COLOR_NAMES } from './flowArt'
 import {
+  BLOCK_VIBRATE_MS,
   FILL_NUDGE_HINT,
   GLOW_SPAN_MS,
   GLOW_STEP_MS,
+  LINK_VIBRATE_MS,
   RESULT_DELAY_MS,
   RESULT_DELAY_REDUCED_MS,
   RIPPLE_AT_MS,
   RIPPLE_STEP_MS,
   TICK_SCALE,
+  WIN_VIBRATE_MS,
+  blockBounceOffset,
+  blockerColorAt,
   celebrationEndMs,
   emptyCells,
   glowOrder,
@@ -21,6 +27,7 @@ import {
   rippleDelays,
   scheduleResult,
   tickPitch,
+  vibratePulse,
 } from './flowFeel'
 
 // 카드 779 Flow 1차 — 화면 연출의 순수 부분: 결과 창 지연·취소, 판 위 연출 시각, 덜 채움 안내 조건, 소리 음높이, 엔진과의 분리.
@@ -220,11 +227,100 @@ describe('연출과 엔진의 분리', () => {
     expect(linked).toBeGreaterThan(10) // 가장 짧은 길로 이어지는 레벨이 충분히 있다
   })
 
-  it('연출 파일은 저장·엔진 변경 연산을 부르지 않는다', () => {
-    for (const f of ['flowFeel.ts', 'FlowFx.tsx']) {
+  it('연출·그림 파일은 저장·엔진 변경 연산을 부르지 않는다', () => {
+    for (const f of ['flowFeel.ts', 'FlowFx.tsx', 'flowArt.tsx']) {
       const src = readFileSync(join(__dirname, f), 'utf8')
       expect(src, f).not.toMatch(/localStorage|sessionStorage|storageKey|recordResult/)
       expect(src, f).not.toMatch(/\b(startPath|extendPath|clearPath|clearAll|createLevel)\(/)
+    }
+  })
+})
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '')
+  return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)]
+}
+function relLum(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(a: string, b: string): number {
+  const l1 = relLum(a)
+  const l2 = relLum(b)
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+describe('막힘 판별·머리 튕김·진동 (D3)', () => {
+  it('막힌 칸을 차지한 다른 끝점·파이프 색을 정확히 찾고, 자기 색·빈 칸은 null', () => {
+    let s = createLevel(0)
+    // cyan (3,0) 옆 (3,1)은 amber 끝점, (2,0)은 빈 칸
+    expect(blockerColorAt(s, [3, 1], 'cyan')).toBe('amber')
+    expect(blockerColorAt(s, [2, 0], 'cyan')).toBeNull()
+    expect(blockerColorAt(s, [3, 0], 'cyan')).toBeNull()
+    // lime 파이프를 (3,2)->(2,2)로 그은 뒤 cyan이 (2,2)로 진입하면 blocker는 lime
+    s = draw(s, 'lime', [[3, 2], [2, 2]])
+    expect(blockerColorAt(s, [2, 2], 'cyan')).toBe('lime')
+    expect(blockerColorAt(s, [2, 2], 'lime')).toBeNull()
+  })
+
+  it('머리 튕김 변위는 인접한 4방향만, 비인접은 [0, 0]', () => {
+    expect(blockBounceOffset([2, 2], [2, 3], 22)).toEqual([22, 0])
+    expect(blockBounceOffset([2, 2], [2, 1], 22)).toEqual([-22, 0])
+    expect(blockBounceOffset([2, 2], [3, 2], 22)).toEqual([0, 22])
+    expect(blockBounceOffset([2, 2], [1, 2], 22)).toEqual([0, -22])
+    expect(blockBounceOffset([2, 2], [4, 2], 22)).toEqual([0, 0])
+  })
+
+  it('진동: 짧게 한 번, 음소거이거나 미지원·예외 시 안전하게 무시', () => {
+    expect(LINK_VIBRATE_MS).toBeGreaterThan(0)
+    expect(LINK_VIBRATE_MS).toBeLessThanOrEqual(25)
+    expect(BLOCK_VIBRATE_MS).toBeGreaterThan(0)
+    expect(WIN_VIBRATE_MS).toBeGreaterThan(0)
+    const vib = vi.fn(() => true)
+    const orig = Object.getOwnPropertyDescriptor(globalThis.navigator, 'vibrate')
+    Object.defineProperty(globalThis.navigator, 'vibrate', { value: vib, configurable: true, writable: true })
+    try {
+      vibratePulse(LINK_VIBRATE_MS, false)
+      expect(vib).toHaveBeenCalledWith(LINK_VIBRATE_MS)
+      vib.mockClear()
+      vibratePulse(LINK_VIBRATE_MS, true)
+      expect(vib).not.toHaveBeenCalled()
+      vib.mockImplementationOnce(() => {
+        throw new Error('blocked')
+      })
+      expect(() => vibratePulse(10, false)).not.toThrow()
+    } finally {
+      if (orig) Object.defineProperty(globalThis.navigator, 'vibrate', orig)
+      else delete (globalThis.navigator as { vibrate?: unknown }).vibrate
+    }
+  })
+})
+
+describe('정원 톤 7색 팔레트·대비 (D6)', () => {
+  it('26레벨의 모든 색 이름·순서가 팔레트에 그대로 있고, 흙 두 톤 대비 ≥ 3.5:1 + 서로 뚜렷이 구분된다', () => {
+    const levelColors = new Set<string>()
+    for (const lv of LEVELS) for (const p of lv.pairs) levelColors.add(p.color)
+    expect([...levelColors]).toEqual([...PIPE_COLOR_NAMES])
+
+    for (const name of PIPE_COLOR_NAMES) {
+      const pal = FLOW_PALETTE[name]
+      expect(pal, name).toBeDefined()
+      expect(contrast(pal.fill, GARDEN_BOARD.cellLight), `${name} on cellLight`).toBeGreaterThanOrEqual(3.5)
+      expect(contrast(pal.fill, GARDEN_BOARD.cellDark), `${name} on cellDark`).toBeGreaterThanOrEqual(3.5)
+      expect(contrast(pal.edge, GARDEN_BOARD.cellLight), `${name} edge on cellLight`).toBeGreaterThanOrEqual(5)
+    }
+
+    // 7색 쌍끼리 RGB 유클리드 거리 ≥ 65(서로 명확히 구분)
+    for (let i = 0; i < PIPE_COLOR_NAMES.length; i++) {
+      for (let j = i + 1; j < PIPE_COLOR_NAMES.length; j++) {
+        const a = hexToRgb(FLOW_PALETTE[PIPE_COLOR_NAMES[i]].fill)
+        const b = hexToRgb(FLOW_PALETTE[PIPE_COLOR_NAMES[j]].fill)
+        const dist = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        expect(dist, `${PIPE_COLOR_NAMES[i]} vs ${PIPE_COLOR_NAMES[j]}`).toBeGreaterThanOrEqual(65)
+      }
     }
   })
 })

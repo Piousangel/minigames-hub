@@ -43,6 +43,18 @@ export const WIN_POP_GAP_MS = GLOW_MS - 80
 export const LINK_POP_GAP_MS = 70
 /** 빛이 닿은 끝점에서 퍼지는 고리 */
 export const RING_MS = 460
+/** 푸는 순간 끝점에 작은 꽃이 피는 시간 */
+export const BLOOM_MS = 380
+/** 한 줄이 이어질 때 파이프가 한 번 굵어졌다 돌아오는 시간(D3) */
+export const LINK_THICKEN_MS = 340
+/** 막힌 칸으로 끌 때 머리 튕김·막은 파이프 깜빡임 시각(D3) */
+export const BLOCK_BOUNCE_MS = 240
+export const BLOCK_BLINK_MS = 320
+export const BLOCK_CLEAR_MS = 380
+/** 짧은 한 번 진동(ms, 음소거 시 끔 — D3) */
+export const LINK_VIBRATE_MS = 12
+export const BLOCK_VIBRATE_MS = 10
+export const WIN_VIBRATE_MS = 18
 /** 마지막 칸에서 판 전체로 번지는 물결 */
 export const RIPPLE_AT_MS = 520
 export const RIPPLE_STEP_MS = 26
@@ -81,9 +93,40 @@ export function celebrationEndMs(size: number, origin: Cell, pipes: number): num
   const lastStart = starts[starts.length - 1] ?? 0
   const lastGlow = lastStart + GLOW_MS
   const lastPop = lastStart + WIN_POP_GAP_MS + POP_MS
+  const lastBloom = lastStart + WIN_POP_GAP_MS + BLOOM_MS
   const lastRing = lastStart + WIN_POP_GAP_MS + RING_MS
   const lastRipple = Math.max(...rippleDelays(size, origin)) + RIPPLE_CELL_MS
-  return Math.max(lastGlow, lastPop, lastRing, lastRipple)
+  return Math.max(lastGlow, lastPop, lastBloom, lastRing, lastRipple)
+}
+
+// ── 막힘 판별·머리 튕김 벡터 (D3, 순수 읽기 전용) ──
+/** 막힌 칸(target)을 차지한 다른 색(끝점 우선, 없으면 지나가는 파이프). 자기 색이거나 비었으면 null. */
+export function blockerColorAt(s: FlowState, target: Cell, activeColor: string): string | null {
+  const ep = endpointColorAt(s, target)
+  if (ep && ep !== activeColor) return ep
+  const own = ownerAt(s, target)
+  if (own && own !== activeColor) return own
+  return null
+}
+
+/** 머리 칸(from)에서 막힌 이웃 칸(to) 방향으로 튕기는 SVG 변위(dx, dy). 인접하지 않으면 [0, 0]. */
+export function blockBounceOffset(from: Cell, to: Cell, reach = 22): [number, number] {
+  const dr = to[0] - from[0]
+  const dc = to[1] - from[1]
+  if (Math.abs(dr) + Math.abs(dc) !== 1) return [0, 0]
+  return [dc * reach, dr * reach]
+}
+
+/** 짧은 단일 진동(D3). 음소거이거나 미지원 브라우저면 조용히 넘긴다. */
+export function vibratePulse(ms: number, muted: boolean): void {
+  if (muted || ms <= 0) return
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(ms)
+    }
+  } catch {
+    /* ignore */
+  }
 }
 
 // ── 다 이었는데 덜 채움 ──
