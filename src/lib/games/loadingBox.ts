@@ -122,7 +122,8 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   bearing: { m: { a: 343, b: 0.458 }, d: 620 },
   strata: { m: { a: 913, b: -0.542 }, d: 502 },
   bankshot: { m: { a: 902, b: -0.892 }, d: 626 },
-  'morse-relay': { m: 395, d: 363 },
+  // 카드 824 2차: 종이 리본·고정 글자 줄 추가로 실제 판 칸 높이에 맞춤(390: 552, 1366: 462)
+  'morse-relay': { m: 552, d: 462 },
   recoil: { m: 485, d: 596 },
   lagline: { m: 563, d: 563 },
   hunch: { m: 700, d: 501 },
