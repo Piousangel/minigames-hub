@@ -7,6 +7,65 @@ import { delayForBeat, type Cmd, type LagState, type TickInfo } from '@/lib/game
 /** 끝 → 결과 창(ms). 붉은 번쩍임(0.5초)·흔들림(0.38초)이 끝난 뒤 */
 export const RESULT_DELAY_MS = 700
 
+/** 카드 797: 움직임 줄이기에서는 끝 결과 창 지연도 0으로 둔다(즉시 정적 전환). */
+export function laglineResultDelay(reduced: boolean): number {
+  return reduced ? 0 : RESULT_DELAY_MS
+}
+
+export interface ExecutedStep {
+  beat: number
+  from: number
+  to: number
+  cmd: Cmd
+}
+
+export interface CrashTrailStep {
+  /** 맨 아래(부딪힌 줄) 위 몇 줄인지: 0 = 바로 위(1박 전), 1 = 2박 전, 2 = 3박 전 */
+  rowOffset: number
+  /** 이 명령이 실행되기 직전 칸(0..4) */
+  lane: number
+  /** 이 명령이 데려간 칸(0..4) — 다음 고리 또는 부딪힌 칸으로 이어진다 */
+  nextLane: number
+  /** 실행된 큐 명령 */
+  cmd: Cmd
+  /** 몇 박 전 단계인지(1 = 부딪힌 명령, lag = 가장 먼저 실행된 칸) */
+  stepsBefore: number
+}
+
+/**
+ * 카드 797: 부딪힌 순간, 나를 그 칸으로 데려간 큐 lag칸(평소 3칸, 4박 구간 4칸)을 판 위 고리 경로로 복원한다(화면 전용).
+ * recent = 최근 실행된 틱 목록(오래된 것 → 방금 부딪힌 틱 순). 반환 순서는 오래된 단계(위) → 부딪힌 직전 단계(아래).
+ */
+export function crashTrail(
+  status: LagState['status'],
+  deathTick: ExecutedStep | null,
+  recent: readonly ExecutedStep[],
+  lag: number,
+): CrashTrailStep[] {
+  if (status !== 'dead' || !deathTick || lag <= 0) return []
+  const count = Math.max(1, Math.min(4, Math.floor(lag)))
+  const hasEnd = recent.length > 0 && recent[recent.length - 1].beat === deathTick.beat
+  const tail = (hasEnd ? recent : [...recent, deathTick]).slice(-count)
+  const padCount = Math.max(0, count - tail.length)
+  const firstLane = tail[0].from
+  const padded: ExecutedStep[] = [
+    ...Array.from({ length: padCount }, (_, i) => ({
+      beat: tail[0].beat - (padCount - i),
+      from: firstLane,
+      to: firstLane,
+      cmd: 'stay' as Cmd,
+    })),
+    ...tail,
+  ]
+  return padded.map((step, i) => ({
+    rowOffset: count - 1 - i,
+    lane: step.from,
+    nextLane: step.to,
+    cmd: step.cmd,
+    stepsBefore: count - i,
+  }))
+}
+
 const CMD_WORD = { left: 'left', right: 'right', jump: 'jump', stay: 'stay' } as const
 
 export interface DeathMark {
@@ -62,6 +121,13 @@ export const FEEL_MS = {
 /** 점프 한 번 길이(ms): 박 길이의 90%(착지가 다음 박 전에 끝나게), 300~520 사이. */
 export function jumpMs(beatLen: number): number {
   return Math.round(Math.min(520, Math.max(300, beatLen * 0.9)))
+}
+
+/** 카드 797: 착지 스쿼시·흙먼지 시점(점프 길이의 74% — 0/150/400ms 구간에서 착지 먼지가 또렷하게 보인다). */
+export const LAND_AT_RATIO = 0.74
+
+export function jumpLandAt(beatLen: number): number {
+  return Math.round(jumpMs(beatLen) * LAND_AT_RATIO)
 }
 
 /** 예비 동작(웅크림)이 시작되는 시점 — 점프 앞 박의 몇 %부터(CSS 키프레임과 같다) */

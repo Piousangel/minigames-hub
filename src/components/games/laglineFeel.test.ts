@@ -3,12 +3,17 @@ import { createGame, delayForBeat, emptyRow, isInputLocked, predictPath, reduce,
 import {
   FEEL_MS,
   HURDLE_CHAIN_BEATS,
+  LAND_AT_RATIO,
   ON_BEAT_MS,
+  RESULT_DELAY_MS,
   clearedHurdle,
+  crashTrail,
   hopperPose,
   hurdlePitch,
   isOnBeat,
+  jumpLandAt,
   jumpMs,
+  laglineResultDelay,
   landingRow,
   metronome,
   nextHurdleStreak,
@@ -190,5 +195,61 @@ describe('알갱이·그림 고르기 — 같은 사건이면 같은 그림(Math
   it('연출 길이는 결과 창 지연(700ms)보다 짧다 — 끝 장면 안에 다 끝난다', () => {
     expect(FEEL_MS.crash).toBeLessThan(700)
     expect(FEEL_MS.bestChime).toBeGreaterThan(400) // 'lose'(0.4초) 뒤
+  })
+})
+
+describe('카드 797 마감: 결과 창 지연(reduced-motion 0ms)·착지 시점·3박 큐 충돌 경로', () => {
+  it('결과 창 지연은 기본 700ms, 움직임 줄이기에서는 0ms', () => {
+    expect(laglineResultDelay(false)).toBe(RESULT_DELAY_MS)
+    expect(laglineResultDelay(false)).toBe(700)
+    expect(laglineResultDelay(true)).toBe(0)
+  })
+
+  it('착지 시점은 점프 길이의 LAND_AT_RATIO(74%) — 96/104 BPM에서 400ms 안에 착지 먼지가 시작된다', () => {
+    expect(LAND_AT_RATIO).toBe(0.74)
+    expect(jumpLandAt(625)).toBe(Math.round(520 * 0.74))
+    expect(jumpLandAt(577)).toBeLessThan(400)
+    expect(jumpLandAt(375)).toBeLessThan(jumpMs(375))
+  })
+
+  it('crashTrail: 살아 있거나 틱이 없으면 빈 배열', () => {
+    expect(crashTrail('running', { beat: 12, from: 2, to: 2, cmd: 'stay' }, [], 3)).toEqual([])
+    expect(crashTrail('dead', null, [], 3)).toEqual([])
+    expect(crashTrail('dead', { beat: 12, from: 2, to: 2, cmd: 'stay' }, [], 0)).toEqual([])
+  })
+
+  it('crashTrail: Lag 3에서 최근 3박 이동 경로를 위(rowOffset 2) → 아래(rowOffset 0) 순으로 복원한다', () => {
+    const recent = [
+      { beat: 8, from: 2, to: 2, cmd: 'stay' as const },
+      { beat: 9, from: 2, to: 1, cmd: 'left' as const },
+      { beat: 10, from: 1, to: 1, cmd: 'stay' as const },
+      { beat: 11, from: 1, to: 2, cmd: 'right' as const },
+    ]
+    const trail = crashTrail('dead', recent[3], recent, 3)
+    expect(trail).toEqual([
+      { rowOffset: 2, lane: 2, nextLane: 1, cmd: 'left', stepsBefore: 3 },
+      { rowOffset: 1, lane: 1, nextLane: 1, cmd: 'stay', stepsBefore: 2 },
+      { rowOffset: 0, lane: 1, nextLane: 2, cmd: 'right', stepsBefore: 1 },
+    ])
+  })
+
+  it('crashTrail: Lag 4에서는 4칸 경로를 복원하고, 이른 죽음(틱 1개)도 시작 칸으로 안전하게 채운다', () => {
+    const recent4 = [
+      { beat: 147, from: 2, to: 3, cmd: 'right' as const },
+      { beat: 148, from: 3, to: 3, cmd: 'jump' as const },
+      { beat: 149, from: 3, to: 2, cmd: 'left' as const },
+      { beat: 150, from: 2, to: 2, cmd: 'stay' as const },
+    ]
+    const trail4 = crashTrail('dead', recent4[3], recent4, 4)
+    expect(trail4).toHaveLength(4)
+    expect(trail4.map((s) => s.rowOffset)).toEqual([3, 2, 1, 0])
+    expect(trail4.map((s) => s.cmd)).toEqual(['right', 'jump', 'left', 'stay'])
+
+    const early = crashTrail('dead', { beat: 1, from: 2, to: 1, cmd: 'left' }, [{ beat: 1, from: 2, to: 1, cmd: 'left' }], 3)
+    expect(early).toEqual([
+      { rowOffset: 2, lane: 2, nextLane: 2, cmd: 'stay', stepsBefore: 3 },
+      { rowOffset: 1, lane: 2, nextLane: 2, cmd: 'stay', stepsBefore: 2 },
+      { rowOffset: 0, lane: 2, nextLane: 1, cmd: 'left', stepsBefore: 1 },
+    ])
   })
 })
