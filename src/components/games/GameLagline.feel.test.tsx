@@ -43,6 +43,7 @@ function setReduced(on: boolean) {
 beforeEach(() => {
   localStorage.clear()
   sound.play.mockClear()
+  sound.warm.mockClear()
   sound.muted = false
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'performance', 'Date'] })
   vi.setSystemTime(0)
@@ -65,7 +66,7 @@ const over = () => screen.queryByTestId('lagline-death-mark') !== null
 
 /** 박 n이 막 시작할 때까지(점수가 n이 되는 프레임) 16ms씩 */
 function waitBeat(n: number) {
-  for (let i = 0; i < 200 && score() < n && !over(); i++) advance(16)
+  for (let i = 0; i < 400 && score() < n && !over(); i++) advance(16)
 }
 
 const KEYS: Record<Cmd, string> = { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', stay: 'ArrowDown' }
@@ -161,10 +162,18 @@ describe('손맛: 소리·알갱이·떨어질 줄', () => {
     expect(document.querySelectorAll('[data-fx="crash"]')).toHaveLength(1)
     expect(player().dataset.pose).toBe('dead-wall')
     expect(screen.getByTestId('lagline-death-mark')).toHaveTextContent('Bonk! Stone wall')
+    // 카드 797: 부딪힌 순간 3박 큐 고리 경로가 판 위에 표시되고, 결과 창은 아직 뜨지 않는다(700ms 지연)
+    const rings = screen.getAllByTestId('lagline-crash-ring')
+    expect(rings).toHaveLength(3)
+    expect(rings.map((el) => el.getAttribute('data-trail-cmd'))).toEqual(['jump', 'stay', 'stay'])
+    expect(screen.queryByTestId('game-over')).not.toBeInTheDocument()
     expect(sound.play.mock.calls.map((c) => c[0])).toEqual(['lose'])
-    advance(FEEL_MS.bestChime)
+    advance(FEEL_MS.bestChime - 50)
+    expect(sound.play.mock.calls.map((c) => c[0])).toEqual(['lose'])
+    advance(60)
     expect(sound.play.mock.calls.map((c) => c[0])).toEqual(['lose', 'win'])
-    advance(800)
+    expect(screen.queryByTestId('game-over')).not.toBeInTheDocument()
+    advance(300)
     expect(screen.getByTestId('game-over')).toHaveTextContent('Stone wall in lane 3 — queued 3 beats ago')
   })
 
@@ -187,14 +196,75 @@ describe('손맛: 소리·알갱이·떨어질 줄', () => {
     expect(screen.getByTestId('queue-pending')).toHaveAttribute('data-onbeat', '0')
   })
 
-  it('박 기준음: 사건 없는 박마다 작은 tick, 4박마다 flag', () => {
+  it('박 기준음: 사건 없는 7박 동안 매 박 tick(6회), 4박째 flag(1회) 총 7회 호출', () => {
     setReduced(false)
     render(<GameLagline storageKey={KEY} />)
     fireEvent.keyDown(window, { key: 'ArrowDown' })
     sound.play.mockClear()
-    waitBeat(4)
+    waitBeat(7)
     const names = sound.play.mock.calls.map((c) => c[0])
-    expect(names).toEqual(['tick', 'tick', 'tick', 'flag'])
+    expect(names).toEqual(['tick', 'tick', 'tick', 'flag', 'tick', 'tick', 'tick'])
+    expect(names.filter((n) => n === 'tick')).toHaveLength(6)
+    expect(names.filter((n) => n === 'flag')).toHaveLength(1)
+  })
+
+  it('신기록이 아닌 죽음에서는 win 소리가 0회 호출된다', () => {
+    setReduced(false)
+    localStorage.setItem(KEY, '50')
+    render(<GameLagline storageKey={KEY} />)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    for (let b = 0; b <= 7; b++) {
+      waitBeat(b)
+      advance(Math.round(beatMs(b + 1) * 0.45))
+      if (PLAN[b]) fireEvent.keyDown(window, { key: KEYS[PLAN[b]] })
+    }
+    waitBeat(11)
+    sound.play.mockClear()
+    waitBeat(12)
+    expect(over()).toBe(true)
+    advance(1000)
+    expect(sound.play.mock.calls.map((c) => c[0])).toEqual(['lose'])
+    expect(sound.play.mock.calls.filter((c) => c[0] === 'win')).toHaveLength(0)
+  })
+
+  it('신기록 죽음 직후 450ms 전 재시작하면 예약된 win이 취소된다', () => {
+    setReduced(false)
+    render(<GameLagline storageKey={KEY} />)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    for (let b = 0; b <= 7; b++) {
+      waitBeat(b)
+      advance(Math.round(beatMs(b + 1) * 0.45))
+      if (PLAN[b]) fireEvent.keyDown(window, { key: KEYS[PLAN[b]] })
+    }
+    waitBeat(11)
+    sound.play.mockClear()
+    waitBeat(12)
+    expect(over()).toBe(true)
+    expect(sound.play.mock.calls.map((c) => c[0])).toEqual(['lose'])
+    advance(200)
+    fireEvent.keyDown(window, { key: 'r' })
+    advance(600)
+    expect(sound.play.mock.calls.filter((c) => c[0] === 'win')).toHaveLength(0)
+  })
+
+  it('D-pad·키보드·스와이프 입력에서 모두 warm()을 호출한다', () => {
+    setReduced(false)
+    render(<GameLagline storageKey={KEY} />)
+    sound.warm.mockClear()
+
+    // D-pad
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Queue stay' }))
+    expect(sound.warm).toHaveBeenCalledTimes(1)
+
+    // 키보드
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(sound.warm).toHaveBeenCalledTimes(2)
+
+    // 필드 스와이프
+    const field = document.querySelector('[data-lagline-field]')!
+    fireEvent.pointerDown(field, { clientX: 100, clientY: 100 })
+    fireEvent.pointerUp(field, { clientX: 150, clientY: 100 })
+    expect(sound.warm.mock.calls.length).toBeGreaterThanOrEqual(4)
   })
 
   it('떨어질 줄은 지금 누르면 실행되는 줄(ahead[landingRow])에 있다', () => {
@@ -227,6 +297,11 @@ describe('손맛: 소리·알갱이·떨어질 줄', () => {
     waitBeat(12)
     expect(over()).toBe(true)
     expect(document.querySelectorAll('[data-fx]')).toHaveLength(0)
+    // 카드 797: 움직임 줄이기에서는 부딪힌 순간 결과 창 지연이 0ms(즉시 표시)이고 3박 고리 경로는 애니메이션 없이 정적 표시
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    const rings = screen.getAllByTestId('lagline-crash-ring')
+    expect(rings).toHaveLength(3)
+    for (const ring of rings) expect((ring as HTMLElement).style.animation).toBe('')
     expect(score()).toBe(11)
   })
 })

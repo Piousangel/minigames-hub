@@ -2989,13 +2989,13 @@ export const gamePages: GamePage[] = [
       'Play Lagline free online: every move you make lands 3 beats late. Read the lanes ahead, queue dodges and jumps early, and survive as the tempo climbs.',
     shortDescription: 'Every move lands 3 beats late — dodge walls and jump hurdles by planning ahead.',
     howToPlay: [
-      'Five lanes of red walls and amber hurdles scroll toward you one row per beat. Press an arrow key, swipe, or tap an on-screen button to start.',
-      'Every command (left, right, jump, or stay) joins a queue and runs 3 beats later. The queue strip shows the moves you have committed, and ghost rings show where they will take you; a red ✕ marks a crash.',
-      'Walls always end the run, so move out of their lane. Hurdles must be jumped: a jump keeps you in the same lane. If you press nothing during a beat, you stay where you are; if you press more than once, only the last press counts.',
+      'Five soil lanes of mossy stone walls and low log hurdles scroll toward you one row per beat. Press an arrow key, swipe, or tap an on-screen button to start.',
+      'Every command (left, right, jump, or stay) joins a queue and runs 3 beats later, landing on the yellow row. The queue strip shows the moves you have committed, and ghost rings show where they will take you; a red ✕ marks a crash.',
+      'Stone walls always end the run, so move out of their lane. Log hurdles must be jumped: a jump keeps you in the same lane. If you press nothing during a beat, you stay where you are; if you press more than once, only the last press counts.',
       'Your score is the number of beats you survive. Every 32 beats a new stage speeds the tempo up from 96 BPM toward 160, and reaching 160 beats counts as staying in sync.',
     ],
     strategy: [
-      'Look at the row as many beats ahead as the Lag badge shows, not the row you are standing on. That is the row your next press will actually land on.',
+      'Look at the yellow landing row as many beats ahead as the Lag badge shows, not the row you are standing on. That is the row your next press will actually land on.',
       'Trust the ghost rings. If one shows a red ✕, queue a correction right away; any later press can only change beats further down the line.',
       'Stay near the middle lanes when you can. From lane 3 you can reach either side, while an edge lane cuts your escape routes in half.',
       'From stage 5 the second half of each stage stretches the lag to 4. The beat it grows forces a stay, and the beat it shrinks back shows SYNC and ignores your input, so plan around both.',

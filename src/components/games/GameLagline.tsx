@@ -27,19 +27,21 @@ import { sendHit } from '@/lib/hit'
 import { loadPlayerName, savePlayerName } from '@/lib/leaderboard'
 import { challengeUrl, clearChallengeParams, compareChallenge, parseChallenge, type Challenge } from '@/lib/challenge'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-import { armGuard, resultDelay, useEndReveal } from './endReveal'
+import { armGuard, useEndReveal } from './endReveal'
 import { ChallengeShareRow, LeaderboardStrip, ResultStrip } from './ResultStrip'
 import {
   CROUCH_FROM,
   FEEL_MS,
   ON_BEAT_PITCH,
-  RESULT_DELAY_MS,
   clearedHurdle,
+  crashTrail,
   deathMark,
   hopperPose,
   hurdlePitch,
   isOnBeat,
+  jumpLandAt,
   jumpMs,
+  laglineResultDelay,
   landingRow,
   metronome,
   nextHurdleStreak,
@@ -47,6 +49,7 @@ import {
   particles,
   pebbles,
   stoneVariant,
+  type ExecutedStep,
   type FxKind,
   type HopperPose,
 } from './laglineFeel'
@@ -320,6 +323,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   // 카드 797 2차: 판 위 알갱이(허들 넘기 나무 조각·착지 흙먼지·부딪힘 돌 부스러기)와 마지막 큐 입력(박에 맞았는지)
   const [fx, setFx] = useState<Fx[]>([])
   const [cue, setCue] = useState<{ seq: number; beat: number; onBeat: boolean } | null>(null)
+  // 카드 797: 부딪힌 순간 나를 그 칸으로 데려간 최근 큐 실행 경로(화면 전용 — 엔진 diff 0)
+  const [crashSteps, setCrashSteps] = useState<ExecutedStep[]>([])
 
   const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced, reducedRef } = useReducedMotion()
@@ -336,6 +341,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const pointerRef = useRef<{ x: number; y: number; inField: boolean } | null>(null)
   const bannerSeq = useRef(0)
   const fxSeq = useRef(0)
+  const trailRef = useRef<ExecutedStep[]>([])
   // 연달아 넘은 허들(음 높이) — 판이 바뀌면 처음부터
   const hurdleRef = useRef<{ streak: number; beat: number | null }>({ streak: 0, beat: null })
   // 신기록 'win'은 'lose' 뒤에(겹치지 않게). 재시작·언마운트면 취소
@@ -400,6 +406,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     setRun((r) => r + 1)
     setFx([])
     setCue(null)
+    setCrashSteps([])
+    trailRef.current = []
     hurdleRef.current = { streak: 0, beat: null }
     if (chimeRef.current) clearTimeout(chimeRef.current)
     chimeRef.current = null
@@ -448,6 +456,12 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
       const ev = next.lastEvent
       const rm = reducedRef.current
       const tick = action.type === 'tick' ? next.lastTick : null
+      if (tick) {
+        trailRef.current = [
+          ...trailRef.current.slice(-3),
+          { beat: tick.beat, from: tick.from, to: tick.to, cmd: tick.cmd },
+        ]
+      }
       // 카드 797 2차: 허들을 넘은 박 — 연달아 넘을수록 음이 오르고 나무 조각·잎이 튄다
       const cleared = tick !== null && clearedHurdle(next.status, tick)
       let streak = 0
@@ -456,7 +470,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
         hurdleRef.current = { streak, beat: tick.beat }
         if (!rm) addFx('chips', tick.to)
       }
-      if (tick && tick.jumped && next.status === 'running' && !rm) addFx('dust', tick.to, Math.round(jumpMs(beatMs(next.beat + 1)) * 0.84))
+      if (tick && tick.jumped && next.status === 'running' && !rm) addFx('dust', tick.to, jumpLandAt(beatMs(next.beat + 1)))
       if (action.type === 'input' && ev === 'queued') setCue({ seq: ++fxSeq.current, beat: next.beat, onBeat })
 
       // 소리는 사건 하나에 하나(예전 우선순위 그대로): 박 기준음은 매 박(4박마다 강세), 허들 넘기는 음이 오르고, 박에 맞춘 입력은 밝은 '팅'
@@ -493,7 +507,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
       }
 
       if (ev === 'dead' && prev.status !== 'dead') {
-        setShakeKey((k) => k + 1)
+        if (!rm) setShakeKey((k) => k + 1)
+        setCrashSteps(trailRef.current)
         if (!rm) addFx('crash', next.lastTick?.to ?? next.lane)
         const score = next.beat
         const slug = storageKey.replace(/^best:/, '')
@@ -654,12 +669,17 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [sendCmd, setPausedBoth, startNew])
 
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    // 필드에서 시작한 제스처만 스와이프로 본다. 큐·패딩에서 시작하면 탭(시작/재개)만 인정한다.
-    const t = e.target
-    const inField = t instanceof Element && t.closest('[data-lagline-field]') !== null
-    pointerRef.current = { x: e.clientX, y: e.clientY, inField }
-  }, [])
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      // 카드 797: 스와이프·탭 시작 시점에도 AudioContext를 미리 깨워 첫 입력 지연을 없앤다.
+      warm()
+      // 필드에서 시작한 제스처만 스와이프로 본다. 큐·패딩에서 시작하면 탭(시작/재개)만 인정한다.
+      const t = e.target
+      const inField = t instanceof Element && t.closest('[data-lagline-field]') !== null
+      pointerRef.current = { x: e.clientX, y: e.clientY, inField }
+    },
+    [warm],
+  )
 
   const onPointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -683,8 +703,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
     [dispatch, sendCmd, setPausedBoth, warm],
   )
 
-  // 카드 797: 부딪힌 칸을 판 위에 먼저 보이고 결과 창은 그 뒤(움직임 줄이기면 짧게). 재시작이면 예약을 버린다.
-  const reveal = useEndReveal(state?.status === 'dead' ? `dead:${run}` : null, resultDelay(RESULT_DELAY_MS, reduced))
+  // 카드 797: 부딪힌 칸과 3박 큐 경로를 판 위에 먼저 보이고 결과 창은 700ms 뒤(움직임 줄이기면 지연 0ms). 재시작이면 예약을 버린다.
+  const reveal = useEndReveal(state?.status === 'dead' ? `dead:${run}` : null, laglineResultDelay(reduced))
 
   if (!state) {
     return (
@@ -703,7 +723,8 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
   const path = state.status === 'running' && !paused ? predictPath(state) : []
   const deathTick = dead ? state.lastTick : null
   const mark = deathMark(state.status, state.deathCause, deathTick, lag)
-  const shown = reveal.shown
+  const trail = crashTrail(state.status, deathTick, crashSteps, lag)
+  const shown = reduced ? dead : reveal.shown
 
   // 카드 797 2차: 지금 누르면 실행되는 줄(떨어질 줄), 주인공 자세, 이번 박·점프 길이
   const landK = !dead && !paused ? landingRow(state.beat, lag) : null
@@ -973,7 +994,75 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
             />
           )}
 
-          {/* 카드 797 끝 장면: 부딪힌 칸에 고리가 조여들고, 위에 무엇에·어떤 명령으로 부딪혔는지 이름표 */}
+          {/* 카드 797 끝 장면: 나를 부딪힌 칸으로 데려간 큐 3칸(또는 4칸) 고리 경로 + 부딪힌 칸 강조 */}
+          {mark && trail.length > 0 && (
+            <div data-testid="lagline-crash-trail" aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <svg viewBox={`0 0 100 ${fieldH}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+                {(() => {
+                  const pts = [
+                    ...trail.map((step) => `${step.lane * 20 + 10},${fieldH - (step.rowOffset + 1.5) * ROW_H}`),
+                    `${mark.lane * 20 + 10},${fieldH - 0.5 * ROW_H}`,
+                  ].join(' ')
+                  return (
+                    <>
+                      <polyline
+                        points={pts}
+                        fill="none"
+                        stroke="var(--garden-cream)"
+                        strokeWidth={4.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                        opacity={0.85}
+                      />
+                      <polyline
+                        points={pts}
+                        fill="none"
+                        stroke={DANGER_INK}
+                        strokeWidth={2.5}
+                        strokeDasharray="4 4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </>
+                  )
+                })()}
+              </svg>
+              {trail.map((step, i) => (
+                <div
+                  key={step.rowOffset}
+                  data-testid="lagline-crash-ring"
+                  data-trail-cmd={step.cmd}
+                  data-trail-lane={step.lane}
+                  className="absolute flex items-center justify-center"
+                  style={{
+                    left: `${step.lane * 20}%`,
+                    bottom: (step.rowOffset + 1) * ROW_H,
+                    width: '20%',
+                    height: ROW_H,
+                    animation: reduced ? undefined : `lg-trail-in .24s ease-out ${i * 70}ms both`,
+                  }}
+                >
+                  <div
+                    className="flex items-center justify-center rounded-full border-2 text-[13px] font-extrabold leading-none"
+                    style={{
+                      width: ROW_H - 6,
+                      height: ROW_H - 6,
+                      borderColor: DANGER_INK,
+                      color: DANGER_INK,
+                      background: 'color-mix(in srgb, var(--garden-cream) 90%, transparent)',
+                      boxShadow: '0 0 0 1.5px var(--garden-cream)',
+                    }}
+                  >
+                    {GLYPH[step.cmd]}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* 카드 797 끝 장면: 부딪힌 칸에 고리가 조여들고, 큐 경로 위에 무엇에·어떤 명령으로 부딪혔는지 이름표 */}
           {mark && (
             <div
               data-testid="lagline-death-mark"
@@ -982,22 +1071,24 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
               style={{ left: `${mark.lane * 20}%`, width: '20%', height: ROW_H }}
             >
               <div
-                className="absolute inset-0 rounded-md"
+                className="absolute -inset-0.5 rounded-md"
                 style={{
                   border: `3px solid ${DANGER_INK}`,
+                  background: 'color-mix(in srgb, var(--garden-coral) 18%, transparent)',
                   boxShadow: '0 0 0 2px var(--garden-cream)',
                   animation: reduced ? undefined : 'lg-mark .45s ease-out both',
                 }}
               />
               <div
-                className="absolute bottom-full left-1/2 mb-1.5 flex flex-col items-center whitespace-nowrap rounded-lg border-2 px-2 py-0.5 text-center leading-tight"
+                className="absolute left-1/2 flex flex-col items-center whitespace-nowrap rounded-lg border-2 px-2.5 py-0.5 text-center leading-tight"
                 style={{
-                  transform: `translateX(${mark.lane === 0 ? '-20%' : mark.lane === LANES - 1 ? '-80%' : '-50%'})`,
+                  bottom: (trail.length > 0 ? trail.length + 1 : 1) * ROW_H + 6,
+                  transform: `translateX(${mark.lane === 0 ? '-18%' : mark.lane === LANES - 1 ? '-82%' : '-50%'})`,
                   color: DANGER_INK,
                   borderColor: 'var(--garden-ink)',
                   background: 'var(--garden-cream)',
                   boxShadow: CARD_SHADOW,
-                  animation: reduced ? undefined : 'lg-mark-label .3s ease-out .1s both',
+                  animation: reduced ? undefined : 'lg-mark-label .3s ease-out .12s both',
                 }}
               >
                 <span className="text-sm font-extrabold">{mark.label}</span>
@@ -1073,6 +1164,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
             testId="game-over"
             tone="cozy"
             peek={RESULT_PEEK}
+            keepSeat
             compact
             noBoard
           >
@@ -1121,6 +1213,7 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           @keyframes lg-flash { from { opacity: 1 } to { opacity: 0 } }
           @keyframes lg-mark { 0% { transform: scale(1.9); opacity: 0 } 60% { opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
           @keyframes lg-mark-label { from { opacity: 0; translate: 0 6px } to { opacity: 1; translate: 0 0 } }
+          @keyframes lg-trail-in { 0% { transform: scale(.55); opacity: 0 } 100% { transform: none; opacity: 1 } }
           @keyframes lg-banner {
             0% { transform: translateY(10px) scale(.9); opacity: 0 }
             18% { transform: none; opacity: 1 }
@@ -1135,19 +1228,19 @@ export function GameLagline({ storageKey }: { storageKey: string }) {
           @keyframes lg-crouch { 0%, ${Math.round(CROUCH_FROM * 100)}% { transform: none } 100% { transform: translateY(2px) scale(1.14, .82) } }
           @keyframes lg-hop {
             0% { transform: translateY(2px) scale(1.14, .82) }
-            10% { transform: translateY(-4px) scale(.88, 1.16) }
-            48% { transform: translateY(-10px) scale(1.3) }
-            76% { transform: translateY(-3px) scale(1.08) }
-            84% { transform: translateY(1px) scale(1.18, .8) }
+            10% { transform: translateY(-5px) scale(.88, 1.18) }
+            42% { transform: translateY(-14px) scale(1.32) }
+            66% { transform: translateY(-4px) scale(1.08) }
+            74% { transform: translateY(2px) scale(1.2, .78) }
             100% { transform: none }
           }
           @keyframes lg-hop-shadow {
             0% { transform: scale(1.1) }
-            48% { transform: translateY(4px) scale(.55); opacity: .55 }
-            84% { transform: scale(1.12) }
+            42% { transform: translateY(5px) scale(.48); opacity: .45 }
+            74% { transform: scale(1.15); opacity: 1 }
             100% { transform: none }
           }
-          @keyframes lg-wings { 0%, 8% { opacity: 0 } 16%, 72% { opacity: 1 } 82%, 100% { opacity: 0 } }
+          @keyframes lg-wings { 0%, 8% { opacity: 0 } 16%, 64% { opacity: 1 } 74%, 100% { opacity: 0 } }
           @keyframes lg-squash { 0% { transform: translateY(-3px) scale(1.22, .7) } 40% { transform: scale(1.1, .86) } 100% { transform: scale(1.12, .84) } }
           @keyframes lg-trip { 0% { transform: none } 55% { transform: rotate(-26deg) translateY(3px) } 100% { transform: rotate(-18deg) translateY(2px) } }
           @keyframes lg-jolt { 0%, 100% { transform: none } 25% { transform: translateY(-3px) } 60% { transform: translateY(1px) } }
