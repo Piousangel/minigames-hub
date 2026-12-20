@@ -5,19 +5,26 @@ vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
 // 소리는 이름·음높이만 본다(실제 Web Audio 없음). 음소거 키·저장은 공용 훅 몫이라 여기선 다루지 않는다.
 const play = vi.fn()
 const warm = vi.fn()
-vi.mock('@/lib/sound/useGameSound', () => ({ useGameSound: () => ({ play, warm, muted: false, toggleMuted: vi.fn() }) }))
+let isMuted = false
+vi.mock('@/lib/sound/useGameSound', () => ({
+  useGameSound: () => ({ play, warm, muted: isMuted, toggleMuted: vi.fn() }),
+}))
 
 import { GameFlow } from './GameFlow'
 import {
+  BLOCK_CLEAR_MS,
+  BLOCK_VIBRATE_MS,
   FILL_NUDGE_HINT,
   FILL_NUDGE_TOAST,
   FILL_NUDGE_TOAST_MS,
+  LINK_VIBRATE_MS,
   RESULT_DELAY_MS,
   RESULT_DELAY_REDUCED_MS,
   RESULT_PEEK,
   RIPPLE_AT_MS,
   RIPPLE_SOUND,
   WIN_SOUND_AT_MS,
+  WIN_VIBRATE_MS,
   linkPitch,
   tickPitch,
 } from './flowFeel'
@@ -60,7 +67,7 @@ const sounds = () => play.mock.calls.map(([n, o]) => (o?.pitch ? `${n}@${o.pitch
 /** 판 그림(맨 위 SVG)에서 그 색 파이프가 지나는 칸 — 화면에 그려진 결과로 읽는다 */
 function pipeCells(color: string): Cell[] {
   const svg = Array.from(board().children).find((el) => el.tagName.toLowerCase() === 'svg')!
-  const line = svg.querySelector(`polyline[stroke="var(--neon-${color})"]`)
+  const line = svg.querySelector(`polyline[data-pipe-color="${color}"]`)
   if (!line) return []
   return line
     .getAttribute('points')!
@@ -72,6 +79,7 @@ function pipeCells(color: string): Cell[] {
 }
 
 let animate: ReturnType<typeof vi.fn>
+let vibrate: ReturnType<typeof vi.fn>
 const mm = window.matchMedia
 function setReduced(on: boolean) {
   window.matchMedia = ((q: string) => ({ ...mm(q), matches: on && q.includes('reduce') })) as typeof window.matchMedia
@@ -81,6 +89,7 @@ beforeEach(() => {
   localStorage.clear()
   play.mockClear()
   warm.mockClear()
+  isMuted = false
   vi.useFakeTimers()
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     width: PX, height: PX, top: 0, left: 0, right: PX, bottom: PX, x: 0, y: 0, toJSON: () => ({}),
@@ -88,12 +97,15 @@ beforeEach(() => {
   // jsdom엔 Web Animations가 없다 — 부른 키프레임만 기록
   animate = vi.fn(() => ({ cancel: vi.fn() }))
   ;(Element.prototype as unknown as { animate: unknown }).animate = animate
+  vibrate = vi.fn(() => true)
+  Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true, writable: true })
   setReduced(false)
 })
 afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   delete (Element.prototype as unknown as { animate?: unknown }).animate
+  delete (navigator as { vibrate?: unknown }).vibrate
   window.matchMedia = mm
 })
 
@@ -103,12 +115,17 @@ describe('푸는 순간 판 위 보상 → 결과 창 지연 (D1)', () => {
     drawAll(L1_FULL)
     expect(screen.getByTestId('coverage').textContent).toBe('100%')
     const cele = screen.getByTestId('flow-celebration')
-    // 줄 4개 × (부풀기 + 꼬리 + 끝점 2 + 고리 1), 물결 25칸
+    // 줄 4개 × (부풀기 + 굵어짐 + 꼬리 + 끝점 2 + 고리 2 + 꽃 2), 물결 25칸
     expect(cele.querySelectorAll('[data-fx="glow"]')).toHaveLength(4)
+    expect(cele.querySelectorAll('[data-fx="thicken"]')).toHaveLength(4)
     expect(cele.querySelectorAll('[data-fx="pop"]')).toHaveLength(8)
+    expect(cele.querySelectorAll('[data-fx="ring"]')).toHaveLength(8)
+    expect(cele.querySelectorAll('[data-fx="bloom"]')).toHaveLength(8)
     expect(cele.querySelectorAll('[data-fx="ripple"]')).toHaveLength(25)
+    expect(board().querySelectorAll('[data-endpoint-state="bloomed"]')).toHaveLength(8)
     expect(cele.querySelector('g[data-color]')!.getAttribute('data-color')).toBe('amber') // 방금 이은 줄부터
-    expect(animate.mock.calls.length).toBeGreaterThanOrEqual(4 * 5 + 25)
+    expect(animate.mock.calls.length).toBeGreaterThanOrEqual(4 * 9 + 25)
+    expect(vibrate).toHaveBeenLastCalledWith(WIN_VIBRATE_MS)
     expect(localStorage.getItem(KEY)).toBe('1')
     expect(screen.queryByTestId('game-over')).toBeNull()
     tick(RESULT_DELAY_MS - 1)
@@ -236,15 +253,23 @@ describe('움직임 줄이기', () => {
     expect(sounds().at(-1)).toBe(`match@${linkPitch(1)}`)
     drawAll(L1_SHORT.slice(1))
     expect(screen.getByText(FILL_NUDGE_HINT)).toBeTruthy()
+    expect(screen.getByTestId('coverage').className).not.toContain('anim-pulse')
     expect(screen.getByTestId('flow-fill-toast').className).not.toContain('flow-toast-in')
     const empties = document.querySelectorAll('[data-fx="empty"]')
     expect(empties).toHaveLength(10)
     for (const e of empties) expect(e.className).not.toContain('flow-empty-pulse')
+    // 막힘 시에도 움직임 줄이기에서는 block-fx 레이어를 띄우지 않는다
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    fireEvent.pointerDown(board(), at([4, 0]))
+    fireEvent.pointerMove(board(), at([4, 1]))
+    fireEvent.pointerMove(board(), at([3, 1]))
+    fireEvent.pointerUp(board(), { pointerId: 1 })
+    expect(screen.queryByTestId('flow-block-fx')).toBeNull()
   })
 })
 
 describe('선 긋기 손맛 (D3)', () => {
-  it("칸마다 'tick'(색 음 × 줄 길이), 되감기도 tick, 막힌 칸은 'error', 줄을 이으면 차임 + 그 줄 튀기", () => {
+  it("칸마다 'tick'(색 음 × 줄 길이), 되감기도 tick, 막힌 칸은 'error'+머리 튕김+막은 파이프 깜빡임+진동, 줄을 이으면 차임+굵어짐+두 끝점 고리+진동", () => {
     render(<GameFlow storageKey={KEY} />)
     // amber(레벨 색 순서 3) (4,0) → (4,1) → (4,2) → 되감기 (4,1)
     fireEvent.pointerDown(board(), at([4, 0]))
@@ -256,16 +281,65 @@ describe('선 긋기 손맛 (D3)', () => {
     fireEvent.pointerMove(board(), at([3, 2]))
     fireEvent.pointerUp(board(), { pointerId: 1 })
     expect(sounds()).toEqual([`tick@${tickPitch(3, 2)}`, `tick@${tickPitch(3, 3)}`, `tick@${tickPitch(3, 2)}`, `tick@${tickPitch(3, 3)}`, 'error'])
+    expect(vibrate).toHaveBeenLastCalledWith(BLOCK_VIBRATE_MS)
+    const blk = screen.getByTestId('flow-block-fx')
+    expect(blk.getAttribute('data-color')).toBe('amber')
+    expect(blk.getAttribute('data-blocker')).toBe('lime')
+    expect(blk.getAttribute('data-from')).toBe('4,2')
+    expect(blk.getAttribute('data-to')).toBe('3,2')
+    expect(blk.querySelector('[data-fx="block-head"]')).toBeTruthy()
+    expect(blk.querySelector('[data-fx="block-blink"]')).toBeTruthy()
+    tick(BLOCK_CLEAR_MS)
+    expect(screen.queryByTestId('flow-block-fx')).toBeNull()
+
     // 색마다 다른 음: cyan(0) 첫 칸
     play.mockClear()
+    vibrate.mockClear()
     stroke([[3, 0], [2, 0]])
     expect(sounds()).toEqual([`tick@${tickPitch(0, 2)}`])
     expect(tickPitch(0, 2)).not.toBe(tickPitch(3, 2))
-    // 줄 이음: 차임(1줄째) + 그 줄 튀기
+    // 줄 이음: 차임(1줄째) + 진동 1회 + 파이프 굵어짐 + 두 끝점 고리
     play.mockClear()
     stroke([[2, 0], [1, 0], [1, 1]])
     expect(sounds().at(-1)).toBe(`match@${linkPitch(1)}`)
-    expect(screen.getByTestId('flow-link-pop').getAttribute('data-color')).toBe('cyan')
+    expect(vibrate).toHaveBeenCalledTimes(1)
+    expect(vibrate).toHaveBeenCalledWith(LINK_VIBRATE_MS)
+    const pop = screen.getByTestId('flow-link-pop')
+    expect(pop.getAttribute('data-color')).toBe('cyan')
+    expect(pop.querySelectorAll('[data-fx="thicken"]')).toHaveLength(1)
+    expect(pop.querySelectorAll('[data-fx="ring"]')).toHaveLength(2)
+
+    // 이미 이은 cyan 끝점(1,1)으로 다른 색(amber)을 끌면 막히며 막은 파이프(cyan) 전체가 깜빡인다
+    fireEvent.pointerDown(board(), at([3, 1]))
+    fireEvent.pointerMove(board(), at([2, 1]))
+    fireEvent.pointerMove(board(), at([1, 1]))
+    fireEvent.pointerUp(board(), { pointerId: 1 })
+    const blk2 = screen.getByTestId('flow-block-fx')
+    expect(blk2.getAttribute('data-blocker')).toBe('cyan')
+    expect(blk2.querySelectorAll('[data-fx="block-blink"] polyline').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('음소거 상태에서는 진동을 울리지 않는다', () => {
+    isMuted = true
+    render(<GameFlow storageKey={KEY} />)
+    stroke(L1_SHORT[0][1])
+    expect(vibrate).not.toHaveBeenCalled()
+  })
+
+  it('정원 톤(D6): 흙·풀 결 레이어와 씨앗→꽃 끝점 전환, 7색 레벨(26)까지 모두 그려진다', () => {
+    render(<GameFlow storageKey={KEY} />)
+    expect(screen.getByTestId('flow-soil-texture')).toBeTruthy()
+    // 시작: 8개 끝점 모두 씨앗 상태
+    expect(board().querySelectorAll('[data-endpoint-state="seed"]')).toHaveLength(8)
+    // cyan 한 줄 이으면 2개는 꽃(linked), 6개는 씨앗
+    stroke(L1_SHORT[0][1])
+    expect(board().querySelectorAll('[data-endpoint-state="linked"]')).toHaveLength(2)
+    expect(board().querySelectorAll('[data-endpoint-state="seed"]')).toHaveLength(6)
+    // 레벨 26(7×7, 7색)으로 이동(Prev 1회)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous level' }))
+    expect(screen.getByTestId('level').textContent).toBe('26')
+    expect(screen.getAllByTestId('flow-eraser')).toHaveLength(7)
+    expect(board().querySelectorAll('[data-endpoint-state="seed"]')).toHaveLength(14)
   })
 
   it('판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 첫 누름의 warm()이 깨운다', () => {

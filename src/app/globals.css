@@ -1621,10 +1621,10 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
   stroke: var(--garden-paper);
 }
 .flow-dot-shine {
-  fill: color-mix(in srgb, var(--garden-paper) 55%, transparent);
+  fill: color-mix(in srgb, var(--garden-paper) 65%, transparent);
 }
 .flow-ripple-cell {
-  background: radial-gradient(circle, color-mix(in srgb, var(--garden-cream) 62%, transparent), transparent 74%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--garden-sun) 55%, var(--garden-paper)), transparent 74%);
 }
 .flow-empty-cell {
   position: absolute;
@@ -1632,10 +1632,10 @@ main[data-world='garden'] .bg-white\/10:not([data-garden-board] *) {
 .flow-empty-cell::before {
   content: '';
   position: absolute;
-  inset: 16%;
-  border-radius: 24%;
-  border: 2px dashed color-mix(in srgb, var(--neon-amber) 70%, transparent);
-  background: color-mix(in srgb, var(--neon-amber) 14%, transparent);
+  inset: 14%;
+  border-radius: 22%;
+  border: 2.5px dashed #b86204;
+  background: color-mix(in srgb, var(--garden-sun) 28%, transparent);
 }
 .flow-empty-pulse {
   animation: flow-empty-pulse 600ms ease-in-out 3 alternate both;
