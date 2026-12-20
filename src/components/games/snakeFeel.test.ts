@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { changeDir, newSnakeGame, tick, type Dir, type SnakeState } from '@/lib/games/snake/engine'
 import {
   DIR_VEC,
+  FAST_EAT_WINDOW_MS,
   FATAL_NUDGE,
+  MAX_BLOOM_STREAK,
   NO_LEAD,
+  bloomScale,
   bulgePositions,
   crashPoint,
   eatCrumbs,
@@ -14,7 +17,10 @@ import {
   halfWidth,
   headPose,
   leadFor,
+  nextBloomStreak,
   nextStep,
+  plusOffsetY,
+  pupilOffset,
   sampleSpine,
   scaleLead,
   spinePoints,
@@ -218,6 +224,55 @@ describe('틱 사이 보간', () => {
     expect(tickProgress(1065, 1000, 130)).toBeCloseTo(0.5, 9)
     expect(tickProgress(1200, 1000, 130)).toBe(1)
     expect(tickProgress(900, 1000, 130)).toBe(0)
+  })
+
+  it('눈동자 반응(카드 780 마감): 큐 0개 정면, 1개 꺾을 쪽, 한 틱 안 2개(U턴·지그재그)는 1개와 구별되는 위치', () => {
+    const base = { ...newSnakeGame(() => 0.99), dir: 'up' as Dir, pendingDir: 'up' as Dir, queue: [] as Dir[] }
+    expect(pupilOffset('up', base)).toEqual({ x: 0, y: 0 })
+    const q1 = changeDir(base, 'left')
+    const p1 = pupilOffset('up', q1)
+    expect(p1).toEqual({ x: 0, y: -0.06 })
+    // U턴(위→왼→아래): 뒤쪽으로 당겨 본다
+    const uTurn = changeDir(q1, 'down')
+    const pU = pupilOffset('up', uTurn)
+    expect(pU.x).toBeLessThan(0)
+    expect(pU.y).toBeLessThan(0)
+    expect(pU).not.toEqual(p1)
+    // 지그재그(위→오른→위): 앞·옆으로 본다
+    const q1R = changeDir(base, 'right')
+    const zig = changeDir(q1R, 'up')
+    const pZ = pupilOffset('up', zig)
+    expect(pZ.x).toBeGreaterThan(0)
+    expect(pZ.y).toBeGreaterThan(0)
+    expect(pZ).not.toEqual(pupilOffset('up', q1R))
+    // 끝난 판은 정면
+    expect(pupilOffset('up', { ...uTurn, over: true })).toEqual({ x: 0, y: 0 })
+  })
+})
+
+describe('빠른 연속 먹기 꽃 키우기 & 위끝 +1 반전(카드 780 D4)', () => {
+  it(`${FAST_EAT_WINDOW_MS}ms 안 연속 먹기만 단계 상승(상한 ${MAX_BLOOM_STREAK}), 넘으면 0으로 초기화`, () => {
+    expect(nextBloomStreak(0, null, 130)).toBe(0)
+    expect(nextBloomStreak(0, 23, 130)).toBe(1) // 23 * 130 = 2990ms ≤ 3000ms
+    expect(nextBloomStreak(1, 10, 130)).toBe(2)
+    expect(nextBloomStreak(2, 5, 130)).toBe(3)
+    expect(nextBloomStreak(3, 4, 130)).toBe(MAX_BLOOM_STREAK)
+    expect(nextBloomStreak(2, 24, 130)).toBe(0) // 24 * 130 = 3120ms > 3000ms
+  })
+
+  it('연속 먹기 단계가 오를수록 꽃 배율이 커지고 상한을 넘지 않는다', () => {
+    expect(bloomScale(0)).toBe(1)
+    expect(bloomScale(1)).toBeGreaterThan(1.1)
+    expect(bloomScale(2)).toBeGreaterThan(bloomScale(1))
+    expect(bloomScale(3)).toBeGreaterThan(bloomScale(2))
+    expect(bloomScale(99)).toBe(bloomScale(MAX_BLOOM_STREAK))
+    expect(bloomScale(-1)).toBe(1)
+  })
+
+  it('위끝 줄(y=0.5)에서 먹은 +1은 아래로 반전되고, 안쪽 줄은 위로 뜬다', () => {
+    expect(plusOffsetY(0.5)).toBeGreaterThan(0)
+    expect(plusOffsetY(1.5)).toBeLessThan(0)
+    expect(plusOffsetY(10.5)).toBeLessThan(0)
   })
 })
 

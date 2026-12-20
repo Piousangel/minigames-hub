@@ -6,6 +6,7 @@
  */
 import { useState, type CSSProperties } from 'react'
 import { GRID, type Point } from '@/lib/games/snake/engine'
+import { bloomScale } from './snakeFeel'
 
 const INK = '#5b3a1e'
 /** [꽃잎, 그늘, 가운데] — 먹은 순서대로 돌아가며 쓴다. */
@@ -52,26 +53,39 @@ const BURST = 6
 
 /**
  * 판 위 먹은 자리 꽃. 꼬리가 비켜 처음 필 때(first)는 크게 톡 터지며 꽃잎 6장이 튀고 빛 고리가 퍼진다(카드 780 D4) —
- * 뱀이 다시 지나간 뒤 다시 필 때는 꽃만 톡. first는 처음 붙을 때의 값만 쓴다(그 뒤 바뀌어도 진행 중인 연출을 끊지 않는다).
- * fresh=false(움직임 줄이기)면 정지 그림.
+ * 뱀이 다시 지나간 뒤 다시 필 때는 꽃만 톡. 빠른 연속 먹기(streak ≥ 1, 3초 내 2개 이상)면 꽃이 조금 더 크게 핀다(화면만, 저장 0).
+ * first는 처음 붙을 때의 값만 쓴다(그 뒤 바뀌어도 진행 중인 연출을 끊지 않는다).
+ * fresh=false(움직임 줄이기)면 정지 그림(배율 1).
  */
-export function SnakeBud({ palette, fresh, first = false, testId }: { palette: number; fresh: boolean; first?: boolean; testId?: string }) {
+export function SnakeBud({ palette, fresh, first = false, streak = 0, testId }: { palette: number; fresh: boolean; first?: boolean; streak?: number; testId?: string }) {
   const [burst] = useState(first)
   const petal = PALETTES[((palette % PALETTES.length) + PALETTES.length) % PALETTES.length][0]
   const boom = fresh && burst
+  const scale = fresh ? bloomScale(streak) : 1
+  const spread = streak > 0 ? 25 : 22
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute ${BUD_INSET}`}>
-      <svg viewBox="0 0 24 24" data-testid={testId} data-first={boom ? '' : undefined} className="h-full w-full overflow-visible">
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${BUD_INSET}`}
+      style={scale > 1 ? { transform: `scale(${scale})` } : undefined}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        data-testid={testId}
+        data-first={boom ? '' : undefined}
+        data-streak={streak > 0 ? String(streak) : undefined}
+        className="h-full w-full overflow-visible"
+      >
         <g className={fresh ? (boom ? 'snake-bloom-first' : 'anim-bloom') : undefined}>
           <FlowerShape palette={palette} />
         </g>
-        {/* 꽃 위에 그린다 — 꽃이 1.32배로 부풀 때 그 밑에 깔려 안 보이지 않게(꽃잎은 꽃 밖 22단위 ≈ 1.3칸까지 튄다) */}
+        {/* 꽃 위에 그린다 — 꽃이 1.32배로 부풀 때 그 밑에 깔려 안 보이지 않게(꽃잎은 꽃 밖 22~25단위 ≈ 1.3~1.5칸까지 튄다) */}
         {boom && (
           <g data-testid="snake-bloom-burst">
-            <circle cx={12} cy={12} r={9} fill="none" className="snake-bloom-ring stroke-garden-sun" strokeWidth={2.4} />
+            <circle cx={12} cy={12} r={streak > 0 ? 10 : 9} fill="none" className="snake-bloom-ring stroke-garden-sun" strokeWidth={streak > 0 ? 2.8 : 2.4} />
             {Array.from({ length: BURST }, (_, i) => {
               const a = ((i + 0.5) / BURST) * Math.PI * 2 + palette
-              const style = { '--dx': `${(Math.cos(a) * 22).toFixed(1)}px`, '--dy': `${(Math.sin(a) * 22).toFixed(1)}px`, '--rot': `${(i * 67) % 180}deg` } as CSSProperties
+              const style = { '--dx': `${(Math.cos(a) * spread).toFixed(1)}px`, '--dy': `${(Math.sin(a) * spread).toFixed(1)}px`, '--rot': `${(i * 67) % 180}deg` } as CSSProperties
               return (
                 <g key={i} transform="translate(12 12)">
                   <ellipse rx={2.7} ry={4.1} fill={petal} stroke={INK} strokeWidth={0.9} className="snake-bloom-petal" style={style} />

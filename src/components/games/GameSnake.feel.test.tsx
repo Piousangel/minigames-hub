@@ -449,6 +449,65 @@ describe('첫 사과 멈칫(warm)', () => {
     // warm은 소리를 내지 않는다 — 난 소리는 방향을 받은 '휙'(카드 780 2차) 하나뿐
     expect(sound.play.mock.calls).toEqual([['turn', { pitch: 1.12 }]])
   })
+
+  it('보드 터치 시작(PlayZone 안)·Daily 전환·New Game 클릭도 warm()을 호출한다(카드 780 D1 마감)', () => {
+    render(<GameSnake storageKey="best:snake" />)
+    expect(sound.warm).not.toHaveBeenCalled()
+    const playZone = screen.getByTestId('snake-board').querySelector('[data-play-zone]')!
+    fireEvent.touchStart(playZone, { touches: [{ clientX: 100, clientY: 100 }] })
+    expect(sound.warm).toHaveBeenCalledTimes(1)
+    expect(sound.warm).toHaveBeenLastCalledWith()
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    expect(sound.warm).toHaveBeenCalledTimes(2)
+    expect(sound.warm).toHaveBeenLastCalledWith()
+    fireEvent.click(screen.getByRole('button', { name: /new game/i }))
+    expect(sound.warm).toHaveBeenCalledTimes(3)
+    expect(sound.warm).toHaveBeenLastCalledWith()
+  })
+})
+
+describe('한 틱 안 두 번째 방향 입력의 즉각 눈동자 반응(카드 780 마감)', () => {
+  const pupilTransforms = () => screen.getAllByTestId('snake-pupil').map((el) => el.getAttribute('transform'))
+
+  it('U턴(위→왼→아래)과 지그재그(위→오른→위) 모두 두 번째 입력 그 프레임에 눈동자가 바뀐다', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    render(<GameSnake storageKey="best:snake" />)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    wait(TICK_MS * 2 + 20)
+    expect(pupilTransforms()).toEqual(['translate(0.00 0.00)', 'translate(0.00 0.00)'])
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    const afterFirst = pupilTransforms()
+    expect(afterFirst).toEqual(['translate(0.00 -0.06)', 'translate(0.00 -0.06)'])
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    const afterSecond = pupilTransforms()
+    expect(afterSecond).toEqual(['translate(-0.05 -0.06)', 'translate(-0.05 -0.06)'])
+    expect(afterSecond).not.toEqual(afterFirst)
+    // 다음 틱에 왼쪽으로 돌고 큐에 아래만 남으면 다시 1입력 눈동자
+    wait(TICK_MS - 20)
+    expect(pupilTransforms()).toEqual(['translate(0.00 -0.06)', 'translate(0.00 -0.06)'])
+    // 지그재그(아래→오른→아래)
+    wait(TICK_MS + 20) // 아래 진행 중
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    const zig1 = pupilTransforms()
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    const zig2 = pupilTransforms()
+    expect(zig2).toEqual(['translate(0.03 -0.03)', 'translate(0.03 -0.03)'])
+    expect(zig2).not.toEqual(zig1)
+  })
+
+  it('움직임 줄이기에서도 한 틱 안 두 번째 방향 입력에 눈동자가 즉시 반응한다', () => {
+    setReduced(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    render(<GameSnake storageKey="best:snake" />)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    wait(TICK_MS * 2 + 20)
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    const first = pupilTransforms()
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    const second = pupilTransforms()
+    expect(second).not.toEqual(first)
+    expect(second).toEqual(['translate(-0.05 -0.06)', 'translate(-0.05 -0.06)'])
+  })
 })
 
 // Math.random=0 → 사과는 '첫 빈 칸' (0,0). 위로 10틱 (10,0) → 왼쪽 10틱 (0,0)에서 1개.
@@ -478,6 +537,7 @@ describe('먹는 순간', () => {
     const fx = screen.getByTestId('snake-eat-fx')
     expect(fx.getAttribute('transform')).toBe('translate(0.5 0.5)')
     expect(screen.getByTestId('snake-plus')).toHaveTextContent('+1')
+    expect(Number(screen.getByTestId('snake-plus').getAttribute('y'))).toBeGreaterThan(0) // 맨 윗줄(y=0)은 아래로 반전
     expect(fx.querySelectorAll('.snake-crumb')).toHaveLength(9)
     expect(fx.querySelector('.snake-eat-ring')).not.toBeNull()
     expect(sound.play.mock.calls.filter(([n]) => n === 'eat')).toEqual([['eat', { pitch: 1 }]])
@@ -734,5 +794,57 @@ describe('판 위 꽃(카드 780 D4): 꼬리가 비켜 처음 드러날 때만 �
     fireEvent.keyDown(window, { key: 'ArrowDown' })
     wait(TICK_MS * 5)
     expect(budAt0()).toHaveAttribute('data-first')
+  })
+
+  it('빠른 연속 먹기(3초 내 2개): 두 번째 먹기의 꽃이 더 크게(scale 1.16) 피고 먹기 조각도 풍성해진다(화면만, 저장 0)', () => {
+    const rolls = [0, 0, 0.99]
+    let ri = 0
+    vi.spyOn(Math, 'random').mockImplementation(() => rolls[Math.min(ri++, rolls.length - 1)])
+    render(<GameSnake storageKey="best:snake" />)
+    eatOne() // 첫 사과 (0,0), 두 번째 사과 (4,0), 세 번째 사과는 (19,19)로 (0,0)을 가리지 않음
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    wait(TICK_MS) // (0,1)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    wait(TICK_MS * 4) // (4,1)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    wait(TICK_MS) // 6틱(=780ms ≤ 3초) 만에 두 번째 사과 (4,0) 먹기!
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    wait(TICK_MS) // 화면 머리가 (4,0)에 닿아 먹기 연출 발동
+    const fx = screen.getByTestId('snake-eat-fx')
+    expect(fx).toHaveAttribute('data-streak', '1')
+    expect(fx.querySelectorAll('.snake-crumb')).toHaveLength(11) // 9 + 2
+    // 꼬리가 (4,0)을 완전히 비킬 때까지 오른쪽으로 이동
+    wait(TICK_MS * 6)
+    const cells = Array.from(screen.getByTestId('snake-board').children).filter(
+      (e) => e.tagName === 'DIV' && !e.hasAttribute('data-play-zone'),
+    )
+    const firstBud = cells[0].querySelector('[data-testid=snake-bud]')! // (0,0) 첫 먹기
+    const fastBud = cells[4].querySelector('[data-testid=snake-bud]')! // (4,0) 3초 내 두 번째 먹기
+    expect(firstBud).not.toHaveAttribute('data-streak')
+    expect(firstBud.parentElement!.style.transform).toBe('')
+    expect(fastBud).toHaveAttribute('data-streak', '1')
+    expect(fastBud.parentElement!.style.transform).toBe('scale(1.16)')
+    expect(Object.keys(localStorage).sort()).toEqual(['best:snake']) // 새 저장 키 0
+  })
+
+  it('움직임 줄이기에서는 빠른 연속 먹기에도 꽃 확대·조각 튐을 끈다', () => {
+    setReduced(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    render(<GameSnake storageKey="best:snake" />)
+    eatOne()
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    wait(TICK_MS)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    wait(TICK_MS * 4)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    wait(TICK_MS) // (4,0) 먹기(reduced는 즉시)
+    expect(screen.getByTestId('snake-eat-fx').querySelectorAll('.snake-crumb')).toHaveLength(0)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    wait(TICK_MS * 6)
+    const cells = Array.from(screen.getByTestId('snake-board').children).filter(
+      (e) => e.tagName === 'DIV' && !e.hasAttribute('data-play-zone'),
+    )
+    const fastBud = cells[4].querySelector('[data-testid=snake-bud]')!
+    expect(fastBud.parentElement!.style.transform).toBe('')
   })
 })

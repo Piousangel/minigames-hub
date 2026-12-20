@@ -39,6 +39,8 @@ import {
   lookEase,
   mouthOpen,
   nextStep,
+  plusOffsetY,
+  pupilOffset,
   scaleLead,
   tickProgress,
   transitOf,
@@ -54,9 +56,11 @@ export interface SnakeBodyProps {
   tickMs: number
   running: boolean
   reduced: boolean
+  /** 빠른 연속 먹기 단계(0 = 보통, 1~3 = 3초 내 연속 먹기 — 화면 연출만, 카드 780 D4) */
+  eatStreak?: number
 }
 
-type EatFx = { id: number; x: number; y: number; n: number }
+type EatFx = { id: number; x: number; y: number; n: number; streak: number }
 /** 엔진이 먹었지만 화면 머리가 아직 닿지 않은 사과(그 칸에 그려 둔다) */
 type Ghost = { id: number; x: number; y: number }
 /** 머리 기울기 최대(도) — 다음 꺾기 기울기 + 꺾은 뒤 남긴 기울기를 더해도 이 안 */
@@ -74,7 +78,7 @@ const STAR = (() => {
 
 const fx = (o: Record<string, string>) => o as CSSProperties
 
-export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyProps) {
+export function SnakeBody({ game, tickAt, tickMs, running, reduced, eatStreak = 0 }: SnakeBodyProps) {
   const shadowRef = useRef<SVGPathElement>(null)
   const bodyRef = useRef<SVGPathElement>(null)
   const bandsRef = useRef<SVGPathElement>(null)
@@ -174,8 +178,9 @@ export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyP
         'transform',
         `translate(${fr.head.x.toFixed(3)} ${fr.head.y.toFixed(3)}) rotate(${(fr.head.angle + tilt).toFixed(1)}) scale(${s.toFixed(3)})`,
       )
-      // 눈동자: 꺾을 쪽으로(정지 그림이라 움직임 줄이기에도 보인다)
-      for (const el of pupilsRef.current) el?.setAttribute('transform', `translate(0 ${(sign * 0.06).toFixed(2)})`)
+      // 눈동자: 큐 마지막 방향 쪽으로 즉시 돌린다 — 한 틱 안 두 번째 입력도 그 프레임에 반응(정지 그림이라 움직임 줄이기에도 보인다, 카드 780 마감)
+      const eye = pupilOffset(headDir, g)
+      for (const el of pupilsRef.current) el?.setAttribute('transform', `translate(${eye.x.toFixed(2)} ${eye.y.toFixed(2)})`)
       const open = tr && run ? mouthOpen(tr.step, p) : 0
       const mouth = mouthRef.current
       if (mouth) {
@@ -215,12 +220,13 @@ export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyP
     } else if (prev && game.score > prev.score) {
       const head = game.snake[0]
       const id = ++fxSeq.current
+      const streak = eatStreak
       const eat = (at: number) => {
         if (!reduced) {
           m.eats = [...m.eats, at]
           m.lastEatAt = at
         }
-        setEatFx({ id, x: head.x + 0.5, y: head.y + 0.5, n: game.score })
+        setEatFx({ id, x: head.x + 0.5, y: head.y + 0.5, n: game.score, streak })
         later(() => setEatFx((e) => (e && e.id === id ? null : e)), EAT_FX_MS)
       }
       if (reduced) eat(performance.now())
@@ -237,7 +243,7 @@ export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyP
       }
     }
     draw(performance.now())
-  }, [game, tickAt, running, reduced, draw, tickMs])
+  }, [game, tickAt, running, reduced, eatStreak, draw, tickMs])
 
   useEffect(() => clearTimers, [])
 
@@ -332,10 +338,17 @@ export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyP
       </g>
 
       {eatFx && (
-        <g key={eatFx.id} data-testid="snake-eat-fx" transform={`translate(${eatFx.x} ${eatFx.y})`}>
-          {!reduced && <circle r={0.34} fill="none" className="snake-eat-ring stroke-garden-sun" strokeWidth={0.14} />}
+        <g key={eatFx.id} data-testid="snake-eat-fx" data-streak={eatFx.streak > 0 ? String(eatFx.streak) : undefined} transform={`translate(${eatFx.x} ${eatFx.y})`}>
+          {!reduced && (
+            <circle
+              r={0.34 + Math.min(eatFx.streak, 3) * 0.05}
+              fill="none"
+              className="snake-eat-ring stroke-garden-sun"
+              strokeWidth={eatFx.streak > 0 ? 0.16 : 0.14}
+            />
+          )}
           {!reduced &&
-            eatCrumbs(eatFx.n).map((c, i) => (
+            eatCrumbs(eatFx.n, 9 + Math.min(eatFx.streak, 3) * 2).map((c, i) => (
               <g key={i} className="snake-crumb" style={fx({ '--dx': `${c.dx}px`, '--dy': `${c.dy}px`, '--rot': `${c.rot}deg` })}>
                 {c.kind === 'leaf' ? (
                   <ellipse rx={0.22} ry={0.1} className="fill-garden-leaf stroke-garden-ink" strokeWidth={0.04} />
@@ -348,7 +361,7 @@ export function SnakeBody({ game, tickAt, tickMs, running, reduced }: SnakeBodyP
             ))}
           <text
             data-testid="snake-plus"
-            y={-0.62}
+            y={plusOffsetY(eatFx.y)}
             textAnchor="middle"
             fontSize={0.92}
             fontWeight={900}

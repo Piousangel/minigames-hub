@@ -128,6 +128,54 @@ export const lookEase = (u: number) => {
   return LOOK_FLICK + (1 - LOOK_FLICK) * (1 - (1 - t) * (1 - t))
 }
 
+/**
+ * 눈동자 위치(머리 기준 좌표, +x = 앞, +y = 시계 방향).
+ * - 큐 0개(또는 끝난 판): 정면 (0, 0)
+ * - 큐 1개: 꺾을 쪽(queue[0])으로 옆 눈길 (0, ±0.06)
+ * - 큐 2개(한 틱 안 두 번째 입력 — 카드 780 마감, PR 804 리뷰 B 후속):
+ *   고개는 다음 틱 방향(queue[0])을 유지하면서 눈동자를 queue 마지막 방향 쪽으로 즉시 돌려,
+ *   음소거·진동 미지원 기기에서도 두 번째 입력이 들어간 그 프레임에 시각 반응을 준다.
+ */
+export function pupilOffset(headDir: Dir, s: SnakeState): Vec {
+  if (s.over) return ZERO
+  const q = s.queue ? s.queue : s.pendingDir !== s.dir ? [s.pendingDir] : []
+  if (q.length === 0) return ZERO
+  const s1 = turnSign(headDir, q[0])
+  if (q.length === 1) return { x: 0, y: s1 * 0.06 }
+  const last = q[q.length - 1]
+  const a = DIR_VEC[headDir]
+  const b = DIR_VEC[last]
+  const dot = a.x * b.x + a.y * b.y
+  if (dot < 0) return { x: -0.05, y: s1 * 0.06 } // U턴(예: 위→왼→아래): 뒤쪽으로 당겨 본다
+  if (dot > 0) return { x: 0.03, y: s1 * 0.03 } // 지그재그(예: 위→오른→위): 앞·옆으로 본다
+  return { x: 0, y: turnSign(headDir, last) * 0.06 }
+}
+
+// ── 빠른 연속 먹기 꽃 키우기(카드 780 D4 — 화면 연출만, 저장 0) ──
+/** 이 시간(ms) 안에 연달아 사과를 먹으면 꽃이 한 단계 더 크게 핀다(3초 내 2개 이상). */
+export const FAST_EAT_WINDOW_MS = 3000
+/** 연속 먹기 꽃 크기 단계 상한(0 = 보통, 1~3 = 빠른 연속). */
+export const MAX_BLOOM_STREAK = 3
+const BLOOM_SCALES = [1, 1.16, 1.28, 1.38] as const
+
+/** 직전 먹기와의 틱 간격 → 이번 꽃의 빠른 연속 먹기 단계(0~MAX_BLOOM_STREAK). */
+export function nextBloomStreak(prev: number, gapTicks: number | null, tickMs = 130): number {
+  const maxTicks = Math.floor(FAST_EAT_WINDOW_MS / tickMs)
+  if (gapTicks === null || gapTicks > maxTicks) return 0
+  return Math.min(prev + 1, MAX_BLOOM_STREAK)
+}
+
+/** 빠른 연속 먹기 단계 → 판 위 꽃 배율(보통 1, 3초 내 2개 1.16, 3개 1.28, 4개+ 1.38). */
+export function bloomScale(streak: number): number {
+  const i = Math.max(0, Math.min(MAX_BLOOM_STREAK, Math.floor(streak)))
+  return BLOOM_SCALES[i]
+}
+
+/** 먹은 자리 '+1' 세로 오프셋(칸): 맨 윗줄(y=0, 중심 0.5)은 위 테두리 밖으로 나가지 않게 아래쪽에 띄운다. */
+export function plusOffsetY(y: number): number {
+  return y < 1.2 ? 1.05 : -0.62
+}
+
 // ── 몸 중심선 ──
 const lerp = (a: Vec, b: Vec, k: number): Vec => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
 
