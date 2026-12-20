@@ -1541,7 +1541,7 @@ export const gamePages: GamePage[] = [
       'Play Duplex free online — one input moves two mirrored tokens at once. Use walls to break the symmetry and land both on their goals. 17 levels across five mirror axes, plus a daily puzzle. No download.',
     shortDescription: 'One move, two mirrored tokens.',
     howToPlay: [
-      'Press an arrow key (or WASD, or swipe) and both tokens move at once — You in blue, Echo in amber.',
+      'Press an arrow key (or WASD, or swipe) and both hedgehogs move at once — You in brown, Echo in blue.',
       'Echo moves along the level’s mirror axis, so it may travel the opposite way, or at right angles.',
       'A token blocked by a wall or edge stands still while its twin keeps going — that is how you break the symmetry lock.',
       'Collect the pellets and land both tokens on their goals to clear the level.',
