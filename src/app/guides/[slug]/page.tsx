@@ -16,6 +16,10 @@ export function generateStaticParams() {
   return allContent().map((c) => ({ slug: c.entry.slug }))
 }
 
+function ogCard(c: NonNullable<ReturnType<typeof contentBySlug>>) {
+  return ogImage(gamePages.find((g) => g.slug === (c.type === 'guide' ? c.entry.slug : c.entry.relatedGames?.[0]))?.slug)
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const c = contentBySlug(slug)
@@ -26,8 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     alternates: { canonical: `/guides/${slug}` },
     // 공략·기사는 다루는 게임의 카드(공략 = 그 게임, 기사 = 첫 관련 게임), 없으면 홈 카드
-    openGraph: { title, description, url: `/guides/${slug}`, siteName: siteConfig.name, type: 'article', images: ogImage(gamePages.find((g) => g.slug === (c.type === 'guide' ? c.entry.slug : c.entry.relatedGames?.[0]))?.slug) },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url: `/guides/${slug}`, siteName: siteConfig.name, type: 'article', images: ogCard(c) },
+    twitter: { card: 'summary_large_image', title, description, images: ogCard(c) },
   }
 }
 
@@ -62,6 +66,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     author: { '@type': 'Person', name: siteConfig.author },
     publisher: { '@type': 'Organization', name: siteConfig.name },
     mainEntityOfPage: `${siteConfig.url}/guides/${slug}`,
+    image: `${siteConfig.url}${ogCard(c)[0].url}`,
   }
   // 공략에 FAQ·푸는 순서가 있으면 FAQPage·HowTo도(#326). 화면에 보이는 글과 같은 내용만 싣는다.
   const faq = c.type === 'guide' ? c.entry.faq : undefined
