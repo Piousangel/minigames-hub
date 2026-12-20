@@ -180,6 +180,7 @@ export const GARDEN_BATCHES = {
 // 12-18(카드 825 2차): Strata — 흙 칸·알뿌리 단면·질의 칩을 garden 토큰(strataArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-18(카드 826 2차): Duplex — 판을 garden 토큰(잔디·흙길·생울타리·연못 선·고슴도치·화분, duplexArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-20(카드 827 2차): Sliding Puzzle — 나무 틀·흙 빈칸·정원 풍경 나무 조각(slidingArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
+// 12-20(카드 824 2차): Morse Relay — 정원 우편 송신대(나무 받침·놋쇠 키·종이 리본·크림 쪽지, morseArt)로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -196,6 +197,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'strata',
   'duplex',
   'sliding-puzzle',
+  'morse-relay',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
