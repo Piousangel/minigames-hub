@@ -2,11 +2,41 @@
  * FizzBeat 끝나는 순간(카드 799): 마지막 판정(✗ 9 wanted L)과 끝 이름표를 숫자 무대에 먼저 보이고 결과 창은 RESULT_DELAY_MS 뒤.
  * 화면 전용 순수 함수 — 엔진 상태를 읽기만 한다(엔진·박자·점수·저장 diff 0).
  */
-import { multiplierFor, type FizzAction, type FizzState, type Side } from '@/lib/games/fizzbeat/engine'
+import {
+  MAX_PHASES,
+  PHASE_BEATS,
+  beatTick,
+  multiplierFor,
+  phaseOf,
+  type FizzAction,
+  type FizzState,
+  type Side,
+} from '@/lib/games/fizzbeat/engine'
 import type { SoundName } from '@/lib/sound/useGameSound'
 
 /** 끝 → 결과 창(ms). 틀림 테두리(0.3초)와 판정 글(0.5초)이 보인 뒤 */
 export const RESULT_DELAY_MS = 700
+/** 새 단계 진입 직후 판 가운데 'New rule' 카드를 띄우는 길이(100틱 = 1000ms). 카운트인 첫 박 판정 창보다 훨씬 전에 닫힌다. */
+export const NEW_RULE_TICKS = 100
+
+/** 카드 799: 움직임 줄이기에서는 새 연출을 끄고 결과 창 지연도 0으로 둔다. */
+export function fizzResultDelay(reduced: boolean): number {
+  return reduced ? 0 : RESULT_DELAY_MS
+}
+
+/**
+ * 카드 799: 단계(Phase 2+)가 바뀌는 순간부터 NEW_RULE_TICKS(1초) 동안 판 가운데 'New rule' 카드를 보여 준다.
+ * 일시정지 뒤 재개 카운트인(recountBeat)에서는 띄우지 않는다. 판정 시점·박자 창과 무관한 화면 전용 판정이다.
+ */
+export function isNewRuleCard(s: FizzState): boolean {
+  if (s.status !== 'running') return false
+  const beat = Math.min(s.cursor, MAX_PHASES * PHASE_BEATS - 1)
+  const k = phaseOf(beat)
+  if (k <= 0 || beat % PHASE_BEATS !== 0 || s.recountBeat === beat) return false
+  const prevLast = k * PHASE_BEATS - 1
+  const closeTick = beatTick(s.phases, s.phaseStart, prevLast) + s.phases[k - 1].window + 1
+  return s.tick >= closeTick && s.tick - closeTick < NEW_RULE_TICKS
+}
 
 export interface EndBanner {
   tone: 'win' | 'lose'
@@ -52,6 +82,7 @@ export function hitPitch(streak: number): number {
 
 export type PadFeel = 'press' | 'wilt'
 export type DrumFeel = 'hit' | 'rest' | 'wrong' | 'miss'
+export type TapTint = 'L' | 'R' | 'LR'
 export type BuzzKind = 'tap' | 'wrong' | 'over'
 
 /** 진동 패턴(지원 기기만, 음소거면 부르지 않는다) */
@@ -66,6 +97,8 @@ export interface BeatFeel {
   sound: { name: SoundName; pitch?: number } | null
   /** 패드 반응 — 누른 쪽 눌림·꽃잎, 틀리게 누른 쪽·놓친 쪽 시듦 */
   pads: Partial<Record<Side, PadFeel>>
+  /** 맞는 누름 순간 숫자 원(북면)을 누른 쪽 색으로 즉시 물들이기(둘 다 눌렸으면 LR) */
+  tapTint: TapTint | null
   /** 북(숫자 무대) 반응 — 판정이 난 박 */
   drum: DrumFeel | null
   /** 박이 맞은 쪽(꽃잎 색). 쉼·틀림이면 빈 배열 */
@@ -77,7 +110,7 @@ export interface BeatFeel {
   buzz: BuzzKind | null
 }
 
-const NONE: BeatFeel = { sound: null, pads: {}, drum: null, bloomSides: [], streakLost: 0, tierUp: false, buzz: null }
+const NONE: BeatFeel = { sound: null, pads: {}, tapTint: null, drum: null, bloomSides: [], streakLost: 0, tierUp: false, buzz: null }
 
 /**
  * 엔진 한 걸음(prev → next, action)의 화면 반응. next.events가 이번 걸음의 사건이다(엔진 그대로).
@@ -88,9 +121,13 @@ export function beatFeel(prev: FizzState, next: FizzState, action: FizzAction): 
   const ev = next.events
   if (!ev.over && !ev.judged && !ev.phaseChanged && !ev.tap && !ev.click) return NONE
   const pads: Partial<Record<Side, PadFeel>> = {}
+  let tapTint: TapTint | null = null
   let drum: DrumFeel | null = null
   let bloomSides: Side[] = []
-  if (ev.tap) pads[ev.tap] = 'press'
+  if (ev.tap) {
+    pads[ev.tap] = 'press'
+    tapTint = next.pressed.L && next.pressed.R ? 'LR' : ev.tap
+  }
   const lj = next.lastJudgment
   if (ev.judged && lj) {
     drum = ev.judged
@@ -113,7 +150,7 @@ export function beatFeel(prev: FizzState, next: FizzState, action: FizzAction): 
   else if (ev.click) sound = { name: 'move' }
 
   const buzz: BuzzKind | null = ev.over ? 'over' : ev.judged === 'wrong' || ev.judged === 'miss' ? 'wrong' : ev.tap ? 'tap' : null
-  return { sound, pads, drum, bloomSides, streakLost, tierUp, buzz }
+  return { sound, pads, tapTint, drum, bloomSides, streakLost, tierUp, buzz }
 }
 
 /** 진동을 건다(지원 기기·탭이 보일 때만). 걸었으면 true */

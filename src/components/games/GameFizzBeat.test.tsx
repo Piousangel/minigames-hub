@@ -239,11 +239,12 @@ describe('GameFizzBeat input & pause', () => {
     expect(screen.getByTestId('fizzbeat-board')).toHaveAttribute('data-status', 'ready')
   })
 
-  it('the hint states the core rules: count-in, both sides, silence, lives, rule changes', () => {
+  it('the 3-step first-run guide states the core rules: count-in, both sides, silence, lives, rule changes', () => {
     render(<GameFizzBeat storageKey={STORAGE_KEY} />)
-    const hint = screen.getByText(/count-in clicks/)
-    for (const part of ['multiple of 3 → LEFT', 'multiple of 5 → RIGHT', 'both at once', 'stay silent', '3 lives', 'count down']) {
-      expect(hint).toHaveTextContent(part)
+    const guide = screen.getByTestId('fizzbeat-guide')
+    expect(guide.querySelectorAll('li')).toHaveLength(3)
+    for (const part of ['count-in clicks', 'multiple of 3 → LEFT', 'multiple of 5 → RIGHT', 'both at once', 'stay silent', '3 lives', 'count down']) {
+      expect(guide).toHaveTextContent(part)
     }
   })
 

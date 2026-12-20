@@ -187,4 +187,51 @@ describe('GameFizzBeat 2차 — 소리·배지·머리 칸', () => {
     expect(screen.getByTestId('rule-right')).toHaveTextContent('÷5')
     expect(screen.queryByTestId('beats')).toBeNull()
   })
+
+  it('맞는 누름 즉시 숫자 원이 누른 쪽 색으로 물들고, 창이 닫히면 hit가 되며, 2단계 진입 시 New rule 카드가 1초만 뜬다 (카드 799)', () => {
+    const view = render(<GameFizzBeat storageKey={KEY} />)
+    const plan = reduce(createGame(SEED), { type: 'start' })
+    fireEvent.keyDown(window, { code: 'Space', key: ' ' })
+    let t = 0
+    for (let j = 0; j < 30; j++) {
+      const at = beatTick(plan.phases, plan.phaseStart, j) * TICK_MS + 10
+      advance(at - t)
+      t = at
+      const p = plan.phases[phaseOf(j)]
+      const w = expected(beatValue(plan.phases, j), p.a, p.b)
+      if (w.L) fireEvent.pointerDown(screen.getByTestId('pad-left'))
+      if (w.R) fireEvent.pointerDown(screen.getByTestId('pad-right'))
+      if (j === 2) {
+        const fx = view.container.querySelector('.fb-face-fx')
+        expect(fx).toHaveAttribute('data-kind', 'tap-L')
+      }
+    }
+    // 박 29의 창이 닫히는 시점(+120ms) → Phase 2 진입과 동시에 New rule 카드 표시
+    advance(150)
+    expect(screen.getByTestId('fizzbeat-new-rule')).toHaveTextContent('New rule · Phase 2')
+    advance(400)
+    expect(screen.getByTestId('fizzbeat-new-rule')).toBeInTheDocument()
+    advance(700) // 총 1.1초 경과 → 1초 카드가 사라지고 카운트인 씨앗만 남는다
+    expect(screen.queryByTestId('fizzbeat-new-rule')).toBeNull()
+    expect(screen.getByTestId('count-in')).toBeInTheDocument()
+    view.unmount()
+  })
+
+  it('움직임 줄이기에서는 게임 종료 즉시(지연 0ms) 결과 창이 뜬다 (카드 799)', () => {
+    setReduced(true)
+    render(<GameFizzBeat storageKey={KEY} />)
+    fireEvent.keyDown(window, { code: 'Space', key: ' ' })
+    // 박 0·1·2에서 일부러 틀려 목숨 3개를 즉시 잃는다
+    const plan = reduce(createGame(SEED), { type: 'start' })
+    let t = 0
+    for (const j of [0, 1, 2]) {
+      const at = beatTick(plan.phases, plan.phaseStart, j) * TICK_MS
+      advance(at - t)
+      t = at
+      fireEvent.pointerDown(screen.getByTestId('pad-right'))
+    }
+    expect(screen.getByTestId('fizzbeat-board')).toHaveAttribute('data-status', 'over')
+    advance(0)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+  })
 })
