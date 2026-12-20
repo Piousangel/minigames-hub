@@ -105,3 +105,78 @@ for (const vp of [
     await expect(page.getByRole('button', { name: 'Play again' })).toBeInViewport()
   })
 }
+
+// 카드 800: 360·390·1366 결과 상자 경계(x ≥ 0, 아래끝 ≤ 판 아래끝, 옆 칸·조작 줄 겹침 0), 1366 판 폭 ≥ 250px,
+// 13px 미만 글자 0, 첫 판 'First score saved', reduced-motion에서 새 연출 꺼짐.
+for (const vp of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 1366, height: 768 },
+]) {
+  test(`tetris ${vp.width}×${vp.height}: 카드 800 판 크기·13px 하한·첫 판 문구·결과 상자 경계`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+    await page.goto('/tetris')
+    const board = page.getByTestId('tetris-board')
+    await expect(board).toBeVisible()
+    const b0 = await boardBox(page)
+    if (vp.width === 1366) {
+      expect(b0.width, '1366 판 폭 ≥ 250px').toBeGreaterThanOrEqual(250)
+      expect(b0.y + b0.height, '1366 판 아래끝 ≤ 768').toBeLessThanOrEqual(768)
+    }
+
+    const smallFonts = () =>
+      page.evaluate(() => {
+        const H = innerHeight
+        const root = document.querySelector('main') ?? document.body
+        const out: string[] = []
+        const seen = new Set<Element>()
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+          const t = n.textContent?.trim() ?? ''
+          const el = n.parentElement
+          if (!t || !el || seen.has(el)) continue
+          seen.add(el)
+          const r = el.getBoundingClientRect()
+          if (!r.width || !r.height || r.top > H * 1.2) continue
+          const cs = getComputedStyle(el)
+          if (cs.visibility === 'hidden' || +cs.opacity === 0 || el.closest('.sr-only')) continue
+          const fs = parseFloat(cs.fontSize)
+          if (fs < 13) out.push(`${fs}px:${t.slice(0, 24)}`)
+        }
+        return out
+      })
+
+    expect(await smallFonts(), '첫 화면 13px 미만 글자').toEqual([])
+
+    await page.locator('body').click({ position: { x: 2, y: 2 } })
+    await page.keyboard.press('Space')
+    const over = page.getByTestId('game-over')
+    for (let i = 0; i < 80 && !(await over.isVisible()); i++) await page.keyboard.press('Space')
+    await expect(over).toBeVisible()
+    await expect(over).toContainText('First score saved')
+    await expect(over).not.toContainText('New best!')
+
+    const b1 = await boardBox(page)
+    expect(Math.abs(b1.height - b0.height), 'keepSeat: 결과 전후 판 높이 불변').toBeLessThanOrEqual(1)
+    const panel = (await over.locator('[data-overlay-panel]').boundingBox())!
+    expect(panel.x, '결과 상자 x ≥ 0').toBeGreaterThanOrEqual(0)
+    expect(panel.y + panel.height, '결과 상자 아래끝 ≤ 판 아래끝').toBeLessThanOrEqual(b1.y + b1.height + 1)
+    expect(await smallFonts(), '결과 화면 13px 미만 글자').toEqual([])
+  })
+}
+
+test('tetris reduced-motion: 하드 드롭 때 판 눌림·자국·흙먼지 연출이 꺼진다 (카드 800)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.goto('/tetris')
+  const board = page.getByTestId('tetris-board')
+  await expect(board).toBeVisible()
+  await page.locator('body').click({ position: { x: 2, y: 2 } })
+  await page.keyboard.press('Space') // 시작
+  await page.keyboard.press('Space') // 하드 드롭
+  await expect(board).not.toHaveClass(/fb-press-/)
+  await expect(page.locator('.fb-trail, .fb-dust, [class*="fb-slam-"]')).toHaveCount(0)
+  await ctx.close()
+})

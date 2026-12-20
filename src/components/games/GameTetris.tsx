@@ -51,7 +51,7 @@ import { GardenStageGlyph } from './Garden2048Art'
 import { BedVines } from './TetrisGardenArt'
 import { armGuard, resultDelay, useEndReveal } from './endReveal'
 import { LeaderboardStrip, ResultNudge, ResultStrip } from './ResultStrip'
-import { CLASSIC_SEAT_TOP, RESULT_DELAY_MS, blockedCells } from './tetrisFeel'
+import { CLASSIC_SEAT_TOP, RESULT_DELAY_MS, blockedCells, classicResultTitle } from './tetrisFeel'
 
 // 카드 800 2차: 조각 id(1..7) → 정원 재료 7종(통나무·이끼 바위·벽돌·조약돌·뗏장·짚단·장밋빛 화강암). 면 빛·결 그림은
 // blockGardenArt(이 게임 판 안 <style> 한 장), 착지·줄 지움·회전 실패 손맛 자료는 blockGardenFeel.
@@ -114,7 +114,8 @@ function previewCells(type: TetrisState['next']): number[] {
 type Mode = 'classic' | 'daily'
 
 // 판 폭: 키 작은 폰(360×740)에서 조작 버튼까지 첫 화면에 들게 높이로도 줄인다(판 높이 ≈ 폭×2). 180px 아래로는 줄이지 않는다.
-const BOARD_W = 'min(60vw, 260px, max(180px, calc(50svh - 166px)))'
+// 카드 800: 넓은 화면(lg)에서는 위 점수 줄을 판 옆 칸으로 옮기고 --fb-board-w 높이 기준을 키워 1366×768 판 폭 ≥ 250px로 만든다.
+const BOARD_W = 'var(--fb-board-w, min(60vw, 260px, max(180px, calc(50svh - 166px))))'
 /** Daily 결과 덮개 자리 폭 = 판(테두리 포함) + gap-3(12px) + 사이드바 w-20(80px) (#422 B1). */
 const DAILY_SEAT_W = `calc(${BOARD_W} + 92px)`
 
@@ -143,7 +144,9 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   const [sheetOpen, setSheetOpen] = useState(false)
   const [dailyDay, setDailyDay] = useState('')
   const newBestRef = useRef(false)
+  const hadBestRef = useRef(false)
   const [newBest, setNewBest] = useState(false)
+  const [hadBest, setHadBest] = useState(false)
   // 카드 800 2차 손맛: 고정 한 번의 연출(착지 눌림·흙먼지·내려찍기 자국·줄 지움 꽃·여러 줄 이름표). seq로 연출을 다시 튼다.
   // 판·점수와 무관한 화면 자료 — commit에서 직전 상태와 비교해 blockGardenFeel.lockFx가 만든다.
   const [fx, setFx] = useState<LockFx | null>(null)
@@ -211,7 +214,9 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
     stateRef.current = s
     setState(s)
     newBestRef.current = false
+    hadBestRef.current = false
     setNewBest(false)
+    setHadBest(false)
     bloomRef.current = 0
     longestRef.current = 0
     lockedRef.current = null
@@ -250,13 +255,14 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
 
   /** Classic ↔ Daily. 진행 중인 판은 버리고 새 판(시작 게이트부터). */
   const switchMode = useCallback(() => {
+    warm()
     const next: Mode = modeRef.current === 'daily' ? 'classic' : 'daily'
     modeRef.current = next
     setMode(next)
     if (next === 'classic') loadBest()
     fresh()
     gate.reset('ready')
-  }, [fresh, loadBest, gate])
+  }, [fresh, loadBest, gate, warm])
 
   const over = state?.over ?? false
   const level = state?.level ?? 1
@@ -273,6 +279,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   // 경신이 실제로 일어나는 이 지점에서 플래그를 세운다(GameTowerStack과 같은 방식).
   useEffect(() => {
     if (state && modeRef.current === 'classic' && state.score > best) {
+      if (!newBestRef.current) hadBestRef.current = best > 0
       setBest(state.score)
       if (!internal) localStorage.setItem(storageKey, String(state.score)) // /tools 미리보기는 저장 0
       newBestRef.current = true
@@ -303,6 +310,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       if (modeRef.current === 'daily') {
         play('win') // Daily는 Classic 기록(newBest·플레이 통계)을 건드리지 않는다
       } else {
+        setHadBest(hadBestRef.current)
         setNewBest(newBestRef.current)
         play(newBestRef.current ? 'win' : 'lose')
         if (!internal) recordFinish(storageKey.replace(/^best:/, ''))
@@ -495,17 +503,24 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
 
   if (!state) {
     return (
-      <GameShell
-        stats={stats}
-        onNewGame={restart}
-        newGameDisabled
-        muted={muted}
-        onToggleMute={toggleMuted}
-        hint={hint}
-        compactHeader
-      >
-        <div className="mx-auto aspect-[1/2] max-w-56 rounded-xl bg-surface" data-testid="tetris-loading" />
-      </GameShell>
+      <div className="fb-root">
+        <BlockGardenStyle />
+        <GameShell
+          stats={stats}
+          onNewGame={restart}
+          newGameDisabled
+          muted={muted}
+          onToggleMute={toggleMuted}
+          hint={hint}
+          maxWidthClassName="fb-shell max-w-100"
+          compactHeader
+        >
+          <div className="fb-stage flex items-start justify-center gap-3">
+            <div className="aspect-[1/2] rounded-xl bg-surface" style={{ width: BOARD_W }} data-testid="tetris-loading" />
+            <div className="w-20 shrink-0" aria-hidden="true" />
+          </div>
+        </GameShell>
+      </div>
     )
   }
 
@@ -528,17 +543,20 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
   const ab = (n: number) => (n % 2 ? 'a' : 'b')
   const landing = fx && !reduced && fx.rows.length === 0 ? new Set(fx.cells.map((p) => p.r * WIDTH + p.c)) : null
   const landCls = fx ? `${fx.trail ? 'fb-slam' : 'fb-land'}-${ab(fx.seq)}` : ''
+  const pressCls = fx && !reduced && fx.trail ? `fb-press-${ab(fx.seq)}` : ''
   const nudgeCls = !reduced && nudge.seq > 0 && nudge.key === pieceKey(state.active) ? `fb-nudge-${ab(nudge.seq)}` : ''
 
   // 카드 800 2차: 종이 판 위에서 공용 넛지·점수 제출 칸의 네온 글자색(밤 판 기준 밝은 색)을 크림에서 읽히는 정원 색으로(fb-root, 이 게임만)
   return (
     <div className="fb-root">
+    <BlockGardenStyle />
     <GameShell
       stats={stats}
       headerActions={pauseBtn}
       onNewGame={restart}
       muted={muted}
       onToggleMute={toggleMuted}
+      maxWidthClassName="fb-shell max-w-100"
       hint={
         bloom.n >= 2 && !state.over ? (
           <span
@@ -557,15 +575,14 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
       }
       compactHeader
     >
-      <BlockGardenStyle />
-      <div className="flex items-start justify-center gap-3">
+      <div className="fb-stage flex items-start justify-center gap-3">
         {/* 보드 */}
         <div
-          className="fb-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-2 shadow-garden-island"
+          className={`fb-bed anim-board-in relative rounded-xl border-[3px] border-garden-ink p-2 shadow-garden-island ${pressCls}`}
           style={{ width: BOARD_W }}
           data-testid="tetris-board"
         >
-          <div className="relative">
+          <div className="relative z-[1]">
             <div
               className={`fb-grid isolate grid aspect-[1/2] w-full gap-px overflow-hidden rounded-md ${state.over ? 'fb-wilt' : ''}`}
               // 행도 열처럼 고정 등분(#358): 행이 auto면 테두리 있는 칸(블록·고스트)이 든 행만 몇 px 커지고
@@ -646,16 +663,17 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
             >
               <GameOverlay
                 show
-                variant={isDaily ? 'win' : newBest ? 'win' : 'lose'}
-                title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : newBest ? 'New best!' : 'Game over'}
+                variant={isDaily ? 'win' : newBest && hadBest ? 'win' : newBest ? 'draw' : 'lose'}
+                title={isDaily ? (canRecord ? `Daily #${dailyNumber(dailyDay)} done` : 'Preview done') : classicResultTitle({ newBest, hadBest })}
                 testId="game-over"
                 tone="cozy"
-                // 카드 800 2차: 크림 35% 덮개(흐림 없음)로 막힌 화단이 비친다. Classic 자리는 이미 판 위쪽 36% 아래라 8px,
+                // 카드 800 2차: 크림 35% 덮개(흐림 없음)로 막힌 화단이 비친다. Classic 자리는 이미 판 위쪽 36% 아래라 4px,
                 // Daily 자리는 판 전체라 'Blocked!' 이름표·꼭대기 줄 아래(96px)부터 상자
-                peek={isDaily ? '96px' : '8px'}
+                peek={isDaily ? '96px' : '4px'}
                 compact
                 minimal={!isDaily}
                 noBoard={isDaily}
+                keepSeat
               >
                 {isDaily ? (
                   <>
@@ -688,7 +706,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
 
         {/* 사이드바: 다음 조각(크림 식물 이름표 위 작은 흙판) + Best·Lines·Level(고정 폭·tabular-nums — 자릿수가 늘어도 판이 움직이지 않는다) */}
         <div className="flex w-20 shrink-0 flex-col gap-2">
-          <div className="fb-tag px-1 pb-1.5 pt-1">
+          <div className={isDaily && state.over && shown ? 'hidden' : 'fb-tag px-1 pb-1.5 pt-1'}>
             <p className="mb-1 text-center text-[13px] font-bold leading-4">Next</p>
             <div className="fb-patch mx-auto p-[3px]" style={{ width: 70 }}>
               <div className="isolate grid grid-cols-4 gap-px" style={{ width: 64 }} data-testid="tetris-next" data-piece={state.next}>
@@ -699,7 +717,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
             </div>
           </div>
           {sideStats.map((s) => (
-            <div key={s.label} className="fb-stat rounded-lg px-2 py-1 text-center">
+            <div key={s.label} className={state.over && shown ? 'hidden' : 'fb-stat rounded-lg px-2 py-1 text-center'}>
               <p className="text-[13px] font-bold leading-4">{s.label}</p>
               <p className="fb-stat-num font-bold tabular-nums" data-tetris-stat={s.label.toLowerCase()}>
                 {s.value}
@@ -731,19 +749,18 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
           <TouchButton phase={gate.phase} icon="hard" aria="Hard drop" onPress={doHardDrop} />
         </div>
       )}
-
-      {daily && (
-        <DailyResultSheet
-          open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
-          slug={DAILY_SLUG}
-          gameTitle="Falling Blocks"
-          result={daily}
-          shareText={dailyShareText(dailyDateRef.current, state.lines, state.score, daily.streak)}
-          own={dailySheetCopy(dailyDateRef.current, state.lines, bloom.longest)}
-        />
-      )}
     </GameShell>
+    {daily && (
+      <DailyResultSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        slug={DAILY_SLUG}
+        gameTitle="Falling Blocks"
+        result={daily}
+        shareText={dailyShareText(dailyDateRef.current, state.lines, state.score, daily.streak)}
+        own={dailySheetCopy(dailyDateRef.current, state.lines, bloom.longest)}
+      />
+    )}
     </div>
   )
 }

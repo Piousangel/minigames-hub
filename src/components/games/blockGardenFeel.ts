@@ -15,8 +15,9 @@ import { clearedRows } from '@/lib/games/tetris/garden'
 /** 연출 길이(ms). CSS 키프레임(blockGardenArt FB_CSS)과 같은 값이다. */
 export const FEEL_MS = {
   land: 240,
+  press: 180,
   dust: 460,
-  trail: 280,
+  trail: 200,
   clear: 680,
   label: 1000,
   nudge: 220,

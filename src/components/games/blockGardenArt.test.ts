@@ -139,11 +139,28 @@ describe('층 없는 <style> 안의 자리 잡기', () => {
   })
 })
 
-describe('움직임 줄이기', () => {
-  it('착지·떨림·막힘 연출 클래스가 prefers-reduced-motion에서 꺼진다', () => {
+describe('움직임 줄이기·판 눌림·작은 글자(카드 800)', () => {
+  it('착지·떨림·판 2px 눌림·막힘 연출 클래스가 prefers-reduced-motion에서 꺼진다', () => {
     const block = FB_CSS.slice(FB_CSS.indexOf('@media (prefers-reduced-motion:reduce)'))
-    for (const c of ['fb-land-a', 'fb-land-b', 'fb-slam-a', 'fb-slam-b', 'fb-nudge-a', 'fb-nudge-b', 'fb-blocked-in']) {
+    for (const c of [
+      'fb-land-a',
+      'fb-land-b',
+      'fb-slam-a',
+      'fb-slam-b',
+      'fb-nudge-a',
+      'fb-nudge-b',
+      'fb-press-a::before',
+      'fb-press-b::before',
+      'fb-press-a .fb-vines',
+      'fb-press-b .fb-vines',
+      'fb-blocked-in',
+    ]) {
       expect(block, c).toContain(`.${c}`)
     }
+  })
+  it('내려찍기 판 2px 눌림·넓은 화면(1024+) 판 폭·13px 하한 규칙이 실린다', () => {
+    expect(FB_CSS).toContain('translateY(2px)')
+    expect(FB_CSS).toContain('calc(50svh - 128px)')
+    expect(FB_CSS).toContain('font-size:13px')
   })
 })

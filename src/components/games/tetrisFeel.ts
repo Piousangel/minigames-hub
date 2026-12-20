@@ -12,6 +12,15 @@ export const RESULT_DELAY_MS = 900
 export const CLASSIC_SEAT_TOP = '36%'
 
 /**
+ * 카드 800: Classic 결과 제목. 이전 최고 기록이 없던 첫 판에서 점수가 저장될 때는
+ * 'New best!' 대신 'First score saved'를 보여 준다(이전 기록을 넘겼을 때만 'New best!').
+ */
+export function classicResultTitle({ newBest, hadBest }: { newBest: boolean; hadBest: boolean }): string {
+  if (!newBest) return 'Game over'
+  return hadBest ? 'New best!' : 'First score saved'
+}
+
+/**
  * 막힌 이유 = 나오지 못한 새 조각(엔진이 스폰 자리에서 겹쳐 끝낸 조각)이 겹친 화단 칸. 그 칸 번호(행 우선 index)를 돌려준다 —
  * 끝 장면에서 붉은 칸으로 짚는다. 스폰 자리는 엔진과 같다(맨 위 줄, 가운데 정렬 열). 조각이 없거나 겹친 칸이 없으면 [].
  * board: 행 우선 2차원(0 = 빈 칸), shape: 스폰 회전 상태의 행렬(TETROMINOES[type]).

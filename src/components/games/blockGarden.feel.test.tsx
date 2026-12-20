@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { GameTetris } from './GameTetris'
 import { FEEL_MS, tierChime } from './blockGardenFeel'
+import { RESULT_DELAY_MS, classicResultTitle } from './tetrisFeel'
 import { HEIGHT, WIDTH, hardDrop, moveHorizontal, newGame, rotate, softDrop, type Board, type TetrisState } from '@/lib/games/tetris/engine'
 
 // 카드 800 2차 손맛 — 연출은 화면만 바꾼다: 같은 입력열이면 움직임 줄이기 켬·끔과 무관하게 엔진 그대로의 점수·줄·판.
@@ -144,19 +145,25 @@ describe('손맛 — 상태 전이에서 한 번씩', () => {
     opening.on = true
   })
 
-  it('내려찍기: 쿵(bump) + 놓인 칸 깊게 눌림 + 지나온 자국 + 흙먼지, 소프트로 놓이면 예전 톡(move)·얕은 눌림', () => {
+  it('내려찍기: 쿵(bump) + 판 2px 눌림(fb-press) + 놓인 칸 깊게 눌림 + 지나온 자국 + 흙먼지, 소프트로 놓이면 예전 톡(move)·판 눌림 없음', () => {
     render(<GameTetris storageKey="best:tetris" />)
     key(' ')
     key(' ') // 가로 I를 우물 위(쌓인 줄 위)에 내려찍는다 — 줄 없음
     expect(sounds()).toContain('bump')
+    const board = screen.getByTestId('tetris-board')
+    expect(board.className).toMatch(/fb-press-[ab]/)
+    const firstPress = board.className.match(/fb-press-[ab]/)?.[0]
     const grid = screen.getByTestId('tetris-grid')
     expect(grid.querySelectorAll('[class*="fb-slam-"]').length).toBe(4)
     expect(screen.getByTestId('fb-fx').querySelectorAll('.fb-trail').length).toBe(4)
     expect(screen.getByTestId('fb-fx').querySelectorAll('.fb-dust').length).toBeGreaterThan(0)
+    key(' ') // 연속 내려찍기면 a/b가 번갈아 다시 눌린다
+    expect(board.className.match(/fb-press-[ab]/)?.[0]).not.toBe(firstPress)
     sound.calls = []
     for (let i = 0; i < 25; i++) key('ArrowDown') // 다음 가로 I를 한 칸씩 내려 놓는다
     expect(sounds()).toContain('move')
     expect(sounds()).not.toContain('bump')
+    expect(board.className).not.toMatch(/fb-press-[ab]/)
     expect(grid.querySelectorAll('[class*="fb-land-"]').length).toBe(4)
   })
 
@@ -211,6 +218,7 @@ describe('손맛 — 상태 전이에서 한 번씩', () => {
     render(<GameTetris storageKey="best:tetris" />)
     key(' ')
     key(' ')
+    expect(screen.getByTestId('tetris-board').className).not.toMatch(/fb-press-[ab]/)
     const grid = screen.getByTestId('tetris-grid')
     expect(grid.querySelectorAll('[class*="fb-slam-"], [class*="fb-land-"]').length).toBe(0)
     expect(screen.getByTestId('fb-fx').querySelector('svg')).toBeNull()
@@ -226,5 +234,42 @@ describe('손맛 — 상태 전이에서 한 번씩', () => {
     expect(sounds()).toContain('match')
     expect(screen.getByTestId('fb-tier').className).toContain('fb-quiet')
     expect(screen.queryAllByTestId('tetris-bloom-row')).toHaveLength(0)
+  })
+
+  it('카드 800 첫 판 결과 문구: 이전 최고 기록이 없던 첫 판은 First score saved(기록은 저장), 다음 판에서 넘기면 New best!, 못 넘기면 Game over', () => {
+    expect(classicResultTitle({ newBest: false, hadBest: false })).toBe('Game over')
+    expect(classicResultTitle({ newBest: true, hadBest: false })).toBe('First score saved')
+    expect(classicResultTitle({ newBest: true, hadBest: true })).toBe('New best!')
+
+    render(<GameTetris storageKey="best:tetris" />)
+    key(' ')
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
+    const firstOver = screen.getByTestId('game-over')
+    expect(firstOver.textContent).toContain('First score saved')
+    expect(firstOver.textContent).not.toContain('New best!')
+    const firstSaved = Number(localStorage.getItem('best:tetris'))
+    expect(firstSaved).toBeGreaterThan(0)
+
+    // Play again 뒤 4줄 지우기로 이전 기록을 넘기면 New best!(armGuard 해제 뒤 클릭)
+    act(() => void vi.advanceTimersByTime(500))
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    key('ArrowUp')
+    for (let i = 0; i < 6; i++) key('ArrowLeft')
+    key(' ') // 4줄 지움 → 첫 판(0줄 하드 드롭) 점수를 넘긴다
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
+    expect(screen.getByTestId('game-over').textContent).toContain('New best!')
+    expect(Number(localStorage.getItem('best:tetris'))).toBeGreaterThan(firstSaved)
+
+    // 더 높은 기록이 있을 때 못 넘기면 Game over
+    cleanup()
+    localStorage.setItem('best:tetris', '999999')
+    render(<GameTetris storageKey="best:tetris" />)
+    key(' ')
+    for (let i = 0; i < 80 && !screen.queryByTestId('tetris-blocked'); i++) act(() => void key(' '))
+    act(() => void vi.advanceTimersByTime(RESULT_DELAY_MS))
+    expect(screen.getByTestId('game-over').textContent).toContain('Game over')
+    expect(localStorage.getItem('best:tetris')).toBe('999999')
   })
 })
