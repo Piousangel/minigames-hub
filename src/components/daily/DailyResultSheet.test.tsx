@@ -261,4 +261,59 @@ describe('DailyResultSheet', () => {
     })
     expect(screen.getByTestId('sheet-garden')).toHaveAccessibleName("Today's garden: 1 of 3 bloomed")
   })
+
+  it('카드 820 오답 검사: dailyLink opt-in일 때만 ?daily=1&ref=share-<채널>, 정원 3종(acorn-hop·plop-landing·slime-slide)은 diff 0', async () => {
+    const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
+    const write = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true })
+
+    // 정원 3종(dailyLink 미지정): daily=1 없이 /<slug>?ref=share-native 그대로
+    for (const [slug, title] of [
+      ['acorn-hop', 'Acorn Hop'],
+      ['plop-landing', 'Plop Landing'],
+      ['slime-slide', 'Slime Slide'],
+    ] as const) {
+      write.mockClear()
+      const { unmount } = render(
+        <GameNavProvider slug={slug}>
+          <DailyResultSheet open onClose={vi.fn()} slug={slug} gameTitle={title} result={result} shareText={`${title} #3`} />
+        </GameNavProvider>,
+      )
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('sheet-share'))
+      })
+      const copied = new URL(write.mock.calls[0][0].split('\n').at(-1))
+      expect(copied.toString()).toBe(`https://quickminigames.site/${slug}?ref=share-native`)
+      expect(copied.searchParams.get('daily')).toBeNull()
+      expect(entryTag(copied.search)).toBe('share-native')
+      // 펼쳐진 채널 줄(Copy link)도 daily=1 없음
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('share-copy'))
+      })
+      expect(write).toHaveBeenLastCalledWith(`https://quickminigames.site/${slug}?ref=share-copy`)
+      unmount()
+    }
+
+    // opt-in dailyLink(Falling Blocks): ?daily=1&ref=share-native 및 채널 줄 ?daily=1&ref=share-copy
+    write.mockClear()
+    render(
+      <GameNavProvider slug="tetris">
+        <DailyResultSheet open onClose={vi.fn()} slug="tetris" gameTitle="Falling Blocks" result={result} shareText="Falling Blocks #3" dailyLink />
+      </GameNavProvider>,
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('sheet-share'))
+    })
+    const copied = new URL(write.mock.calls[0][0].split('\n').at(-1))
+    expect(copied.toString()).toBe('https://quickminigames.site/tetris?daily=1&ref=share-native')
+    expect(copied.pathname).toBe('/tetris')
+    expect(copied.searchParams.get('daily')).toBe('1')
+    expect(entryTag(copied.search)).toBe('share-native')
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('share-copy'))
+    })
+    const copyUrl = new URL(write.mock.calls.at(-1)![0])
+    expect(copyUrl.toString()).toBe('https://quickminigames.site/tetris?daily=1&ref=share-copy')
+    expect(entryTag(copyUrl.search)).toBe('share-copy')
+  })
 })

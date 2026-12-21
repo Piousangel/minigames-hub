@@ -147,6 +147,37 @@ describe('Falling Blocks Daily(#422)', () => {
     expect(sheet.textContent).not.toMatch(/of 3 bloomed|garden \d\/3|Today’s garden/)
   })
 
+  it('카드 820: Falling Blocks Daily 공유 URL은 /tetris?daily=1&ref=share-<채널>, ?daily=1 없으면 Classic 유지', async () => {
+    const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
+    // ?daily=1 없는 공유 링크는 예전처럼 Classic으로 열린다
+    at('2026-12-19', '?ref=share-copy')
+    const classic = render(<GameTetris storageKey="best:tetris" />)
+    expect(screen.queryByTestId('tetris-daily-line')).toBeNull()
+    expect(screen.getByTestId('daily-toggle').getAttribute('aria-pressed')).toBe('false')
+    classic.unmount()
+
+    // ?daily=1&ref=share-copy로 열면 Daily가 열리고, 결과 시트 공유 URL에 daily=1&ref=share-native / share-copy가 붙는다
+    at('2026-12-19', '?daily=1&ref=share-copy')
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<GameTetris storageKey="best:tetris" />)
+    expect(screen.getByTestId('daily-toggle').getAttribute('aria-pressed')).toBe('true')
+    playToEnd()
+    act(() => void vi.advanceTimersByTime(1000))
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('sheet-share'))
+    })
+    const sharedUrl = new URL(writeText.mock.calls[0][0].split('\n').at(-1))
+    expect(sharedUrl.toString()).toBe('https://quickminigames.site/tetris?daily=1&ref=share-native')
+    expect(sharedUrl.pathname).toBe('/tetris')
+    expect(sharedUrl.searchParams.get('daily')).toBe('1')
+    expect(entryTag(sharedUrl.search)).toBe('share-native')
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('share-copy'))
+    })
+    expect(writeText).toHaveBeenLastCalledWith('https://quickminigames.site/tetris?daily=1&ref=share-copy')
+  })
+
   describe('오답 검사(리뷰 ① 지적 1 재반영): 운영 빌드', () => {
     beforeEach(() => void vi.stubEnv('NODE_ENV', 'production'))
     afterEach(() => void vi.unstubAllEnvs())

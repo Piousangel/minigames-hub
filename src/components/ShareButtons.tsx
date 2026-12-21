@@ -40,6 +40,7 @@ export function ShareButtons({
   title,
   description = '',
   text: textOverride,
+  url: urlOverride,
   compact = false,
 }: {
   slug: string
@@ -47,6 +48,8 @@ export function ShareButtons({
   description?: string
   /** 점수 같은 결과 문구(링크 제외). 주면 title·description 대신 이 문구를 공유한다. */
   text?: string
+  /** 공유 기본 URL(opt-in, 카드 820). 없으면 기본 /<slug>. */
+  url?: string
   /** 게임 종료 오버레이용: 제목·시스템 공유 버튼 없이 작은 한 줄. */
   compact?: boolean
 }) {
@@ -56,7 +59,7 @@ export function ShareButtons({
   const [manual, setManual] = useState('') // 자동 복사가 모두 실패했을 때 직접 복사하도록 보여 주는 링크
   useEffect(() => setCanNative(typeof navigator !== 'undefined' && typeof navigator.share === 'function'), [])
 
-  const base = `${siteConfig.url}/${slug}`
+  const base = urlOverride ?? `${siteConfig.url}/${slug}`
   const text = textOverride ?? shareText(title, description)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
