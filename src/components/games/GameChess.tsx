@@ -196,9 +196,16 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     setSelected(null)
     setPending(null)
     setFx(null)
+    setResultFor(null)
     setFlipped(modeRef.current === 'cpu' && playerColorRef.current === 'b')
     commit({ states: [createGame()], moves: [] })
   }, [clearTimer, commit])
+
+  /** 사용자 클릭·단축키로 새 판을 시작할 때는 오디오도 함께 깨운다(마운트 초기화 restart에는 넣지 않아 idle warm 경로 불변 — 카드 777 D5). */
+  const handleNewGame = useCallback(() => {
+    warm()
+    restart()
+  }, [warm, restart])
 
   // Keep refs in sync for use inside timers / handlers.
   useEffect(() => {
@@ -292,6 +299,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   const undo = useCallback(() => {
     const s = stackRef.current
     if (!s || s.states.length <= 1) return
+    warm()
     clearTimer()
     thinkingRef.current = false
     resolvedRef.current = false
@@ -299,6 +307,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     setSelected(null)
     setPending(null)
     setFx(null)
+    setResultFor(null)
     const states = [...s.states]
     const moves = [...s.moves]
     const pop = () => {
@@ -311,7 +320,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
       while (states.length > 1 && states[states.length - 1].turn !== playerColorRef.current) pop()
     }
     commit({ states, moves })
-  }, [clearTimer, commit])
+  }, [clearTimer, commit, warm])
 
   // 첫 효과음이 AudioContext를 만들며 첫 수 프레임을 멈췄다(CPU 4배에서 73~100ms, 카드 777 진단). 판을 여는 동안 쉬는 틈에 미리 만든다. 쉬는 틈에는 만들어서 멈춰 두고(링크로 들어와 이미 활성화된 문서에서도 첫 누름 전 오디오가 돌지 않게), 누를 때 warm()이 깨운다.
   useIdleWarm(warm, !muted)
@@ -352,7 +361,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
       const k = e.key.toLowerCase()
       if (k === 'n') {
         e.preventDefault()
-        restart()
+        handleNewGame()
       } else if (k === 'u') {
         e.preventDefault()
         undo()
@@ -363,15 +372,17 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [restart, undo])
+  }, [handleNewGame, undo])
 
   const changeMode = (m: Mode) => {
+    warm()
     if (m === mode) return
     modeRef.current = m
     setMode(m)
     restart()
   }
   const changeColor = (c: Color) => {
+    warm()
     if (c === playerColor) return
     playerColorRef.current = c
     setPlayerColor(c)
@@ -432,7 +443,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
           </div>
           <div className="flex rounded-lg bg-surface p-0.5" role="group" aria-label="Difficulty">
             {(['easy', 'medium', 'hard'] as const).map((d) => (
-              <button key={d} onClick={() => setDifficulty(d)} aria-pressed={difficulty === d} className={`${seg(difficulty === d)} capitalize`}>
+              <button key={d} onClick={() => { warm(); setDifficulty(d) }} aria-pressed={difficulty === d} className={`${seg(difficulty === d)} capitalize`}>
                 {d}
               </button>
             ))}
@@ -440,7 +451,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         </>
       )}
       <div className="ml-auto flex gap-1.5 md:ml-0">
-        <GameButton onClick={() => { setFlipped((f) => !f); setFx(null) }} className="min-h-10 px-3 text-sm md:flex-1">
+        <GameButton onClick={() => { warm(); setFlipped((f) => !f); setFx(null) }} className="min-h-10 px-3 text-sm md:flex-1">
           Flip
         </GameButton>
         <GameButton
@@ -517,7 +528,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   return (
     <GameShell
       stats={stats}
-      onNewGame={restart}
+      onNewGame={handleNewGame}
       muted={muted}
       onToggleMute={toggleMuted}
       maxWidthClassName="max-w-md md:max-w-[44rem]"
@@ -549,6 +560,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
             data-testid="chess-board"
             role="grid"
             aria-label="Chess board"
+            onPointerDown={() => warm()}
             className="isolate grid aspect-square w-full grid-cols-8 overflow-hidden rounded-lg border border-border shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
           >
             {rows8.map((r) =>
@@ -659,7 +671,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                     return (
                       <button
                         key={t}
-                        onClick={() => doMove(mv)}
+                        onClick={() => { warm(); doMove(mv) }}
                         aria-label={`Promote to ${PROMO_NAME[t]}`}
                         data-promo={PIECE_NAME[t]}
                         className="btn-press flex h-12 w-12 items-center justify-center rounded-lg text-3xl leading-none ring-1 ring-border hover:ring-neon-cyan"
@@ -674,14 +686,17 @@ export function GameChess({ storageKey }: { storageKey: string }) {
             </div>
           )}
 
+          {/* 카드 777 D4: keepSeat + compact로 390 결과 창이 떠도 정사각 판 높이가 늘어나지 않게 고정 */}
           <GameOverlay
             show={resultShown && result === 'checkmate' && (mode === 'two' || other(current.turn) === playerColor)}
             variant="win"
             title="Checkmate!"
             testId="chess-result-win"
+            compact
+            keepSeat
           >
-            <p className="mb-3 text-sm text-fg-muted">{mode === 'cpu' ? 'You win.' : `${winner} wins.`}</p>
-            <GameButton onClick={restart} className="px-4 py-2">
+            <p className="mb-2 text-sm text-fg-muted">{mode === 'cpu' ? 'You win.' : `${winner} wins.`}</p>
+            <GameButton onClick={handleNewGame} className="px-4 py-2">
               New Game
             </GameButton>
           </GameOverlay>
@@ -691,9 +706,11 @@ export function GameChess({ storageKey }: { storageKey: string }) {
             variant="lose"
             title="Checkmate"
             testId="chess-result-lose"
+            compact
+            keepSeat
           >
-            <p className="mb-3 text-sm text-fg-muted">The computer wins.</p>
-            <GameButton onClick={restart} className="px-4 py-2">
+            <p className="mb-2 text-sm text-fg-muted">The computer wins.</p>
+            <GameButton onClick={handleNewGame} className="px-4 py-2">
               Try again
             </GameButton>
           </GameOverlay>
@@ -703,9 +720,11 @@ export function GameChess({ storageKey }: { storageKey: string }) {
             variant="draw"
             title={result === 'stalemate' ? 'Stalemate' : 'Draw'}
             testId="chess-result-draw"
+            compact
+            keepSeat
           >
-            <p className="mb-3 text-sm text-fg-muted">The game is a draw.</p>
-            <GameButton onClick={restart} className="px-4 py-2">
+            <p className="mb-2 text-sm text-fg-muted">The game is a draw.</p>
+            <GameButton onClick={handleNewGame} className="px-4 py-2">
               New Game
             </GameButton>
           </GameOverlay>
