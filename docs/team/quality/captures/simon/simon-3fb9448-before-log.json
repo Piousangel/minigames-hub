@@ -2,8 +2,8 @@
   "sha": "3fb9448377e163d52366c75624cecd2062d58fbe",
   "short7": "3fb9448",
   "target": "/simon?ref=qa",
-  "captureDirRel": ".work/simon-baseline-captures",
-  "blindDirRel": "/tmp/simon-blind-1222",
+  "captureDirRel": "docs/team/quality/captures/simon",
+  "blindBundle": "simon-blind-1222",
   "uxAudit390": {
     "/simon": {
       "small": [
