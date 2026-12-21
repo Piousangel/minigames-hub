@@ -18,6 +18,7 @@
     "check:live": "node scripts/checks/live.mjs",
     "check:index": "node scripts/checks/index-audit.mjs",
     "check:docs": "node scripts/checks/docs-budget.mjs && node scripts/checks/decisions.mjs",
+    "check:daily-past-lock": "npx --yes tsx@4.23.15 scripts/checks/daily-past-lock.mts",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && node scripts/checks/auth-off.mjs && node scripts/checks/no-placeholder.mjs && node scripts/checks/thin.mjs",
     "deploy": "pnpm build && node scripts/check-routes.mjs && node scripts/check-seo.mjs && wrangler deploy"
   },
