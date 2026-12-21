@@ -1,0 +1,740 @@
+{
+  "meta": {
+    "slug": "sliding-puzzle",
+    "sha": "2efa799566345410b41e6f65e29af4f80e8b09ba",
+    "short7": "2efa799",
+    "route": "/sliding-puzzle?ref=qa",
+    "apiBlocked": true,
+    "measuredAt": "2026-12-21T18:57:53.288Z"
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-tap-solve",
+      "viewport": "390x844",
+      "input": "tap-solve",
+      "firstReadyMs": 718,
+      "plannedMoves": 184,
+      "finalMoves": 184,
+      "corner16Visible": true,
+      "overlayDelayMs": 1296,
+      "overlayTitle": "New personal best!",
+      "goalNote": "New best!",
+      "nextGoal": "Next goal: solve in under 100 moves.",
+      "bestSaved": "184",
+      "statsSaved": {
+        "plays": 1,
+        "wins": 1
+      },
+      "localStorageKeys": [
+        "best:sliding-puzzle",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:sliding-puzzle",
+        "vid"
+      ],
+      "overflowX": 0,
+      "blockedTapVerified": null,
+      "midResetVerified": null,
+      "resetAfterWinOk": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "blockedApiRequests": 7,
+      "loadMaxFrameMs": 66.7,
+      "loadLongFrames": 1,
+      "playLongFrames": 0,
+      "playMaxFrameMs": 10.3
+    },
+    {
+      "id": "nat-390-g2-tap-blocked-solve",
+      "viewport": "390x844",
+      "input": "tap-blocked-solve",
+      "firstReadyMs": 669,
+      "plannedMoves": 112,
+      "finalMoves": 112,
+      "corner16Visible": true,
+      "overlayDelayMs": 1297,
+      "overlayTitle": "New personal best!",
+      "goalNote": "New best!",
+      "nextGoal": "Next goal: solve in under 100 moves.",
+      "bestSaved": "112",
+      "statsSaved": {
+        "plays": 1,
+        "wins": 1
+      },
+      "localStorageKeys": [
+        "best:sliding-puzzle",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:sliding-puzzle",
+        "vid"
+      ],
+      "overflowX": 0,
+      "blockedTapVerified": {
+        "tile": 9,
+        "fx": "nudge",
+        "soilPulsed": 1,
+        "movesAfterBlocked": 0
+      },
+      "midResetVerified": null,
+      "resetAfterWinOk": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "blockedApiRequests": 7,
+      "loadMaxFrameMs": 24.9,
+      "loadLongFrames": 0,
+      "playLongFrames": 0,
+      "playMaxFrameMs": 10.2
+    },
+    {
+      "id": "nat-390-g3-tap-mid-reset",
+      "viewport": "390x844",
+      "input": "tap-mid-reset",
+      "firstReadyMs": 651,
+      "plannedMoves": 138,
+      "finalMoves": 138,
+      "corner16Visible": true,
+      "overlayDelayMs": 1294,
+      "overlayTitle": "New personal best!",
+      "goalNote": "New best!",
+      "nextGoal": "Next goal: solve in under 100 moves.",
+      "bestSaved": "138",
+      "statsSaved": {
+        "plays": 1,
+        "wins": 1
+      },
+      "localStorageKeys": [
+        "best:sliding-puzzle",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:sliding-puzzle",
+        "vid"
+      ],
+      "overflowX": 0,
+      "blockedTapVerified": null,
+      "midResetVerified": {
+        "movesBeforeReset": 12,
+        "movesAfterSingleTap": 12,
+        "confirmedDialogOrSecondTapRequired": true,
+        "confirmBarVisible": true,
+        "movesAfterCancel": 12,
+        "confirmHiddenAfterCancel": true,
+        "movesAfterConfirm": 0
+      },
+      "resetAfterWinOk": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "blockedApiRequests": 7,
+      "loadMaxFrameMs": 16.8,
+      "loadLongFrames": 0,
+      "playLongFrames": 0,
+      "playMaxFrameMs": 10.4
+    },
+    {
+      "id": "nat-1440-g4-keys-solve",
+      "viewport": "1440x900",
+      "input": "keys-solve",
+      "firstReadyMs": 650,
+      "plannedMoves": 108,
+      "finalMoves": 108,
+      "corner16Visible": true,
+      "overlayDelayMs": 1302,
+      "overlayTitle": "New personal best!",
+      "goalNote": "New best!",
+      "nextGoal": "Next goal: solve in under 100 moves.",
+      "bestSaved": "108",
+      "statsSaved": {
+        "plays": 1,
+        "wins": 1
+      },
+      "localStorageKeys": [
+        "best:sliding-puzzle",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:sliding-puzzle",
+        "vid"
+      ],
+      "overflowX": 0,
+      "blockedTapVerified": null,
+      "midResetVerified": null,
+      "resetAfterWinOk": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "blockedApiRequests": 7,
+      "loadMaxFrameMs": 16.7,
+      "loadLongFrames": 0,
+      "playLongFrames": 0,
+      "playMaxFrameMs": 10.4
+    },
+    {
+      "id": "nat-1440-g5-click-solve",
+      "viewport": "1440x900",
+      "input": "click-solve",
+      "firstReadyMs": 650,
+      "plannedMoves": 120,
+      "finalMoves": 120,
+      "corner16Visible": true,
+      "overlayDelayMs": 1308,
+      "overlayTitle": "New personal best!",
+      "goalNote": "New best!",
+      "nextGoal": "Next goal: solve in under 100 moves.",
+      "bestSaved": "120",
+      "statsSaved": {
+        "plays": 1,
+        "wins": 1
+      },
+      "localStorageKeys": [
+        "best:sliding-puzzle",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:sliding-puzzle",
+        "vid"
+      ],
+      "overflowX": 0,
+      "blockedTapVerified": null,
+      "midResetVerified": null,
+      "resetAfterWinOk": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "blockedApiRequests": 7,
+      "loadMaxFrameMs": 16.7,
+      "loadLongFrames": 0,
+      "playLongFrames": 0,
+      "playMaxFrameMs": 16.3
+    }
+  ],
+  "layoutAndContrast": {
+    "360": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "right": 344,
+        "bottom": 269.5,
+        "w": 328,
+        "h": 44
+      },
+      "statPills": [
+        {
+          "text": "Moves 0",
+          "x": 16,
+          "y": 228.3,
+          "right": 81.5,
+          "bottom": 266.7,
+          "w": 65.5,
+          "h": 38.4
+        },
+        {
+          "text": "Best —",
+          "x": 87.5,
+          "y": 228.3,
+          "right": 143.5,
+          "bottom": 266.7,
+          "w": 56,
+          "h": 38.4
+        }
+      ],
+      "muteBtn": {
+        "x": 197.3,
+        "y": 225.5,
+        "right": 241.3,
+        "bottom": 269.5,
+        "w": 44,
+        "h": 44
+      },
+      "newGameBtn": {
+        "x": 247.3,
+        "y": 225.5,
+        "right": 344,
+        "bottom": 269.5,
+        "w": 96.7,
+        "h": 44,
+        "height": 44,
+        "wrapped": false,
+        "clientRects": 1
+      },
+      "board": {
+        "x": 16,
+        "y": 281.5,
+        "right": 344,
+        "bottom": 609.5,
+        "w": 328,
+        "h": 328
+      },
+      "tile": {
+        "x": 184,
+        "y": 369.5,
+        "right": 256,
+        "bottom": 441.5,
+        "w": 72,
+        "h": 72
+      },
+      "tileCount": 15,
+      "movableTiles": 3,
+      "movableCues": 3,
+      "hint": {
+        "x": 16,
+        "y": 621.5,
+        "right": 344,
+        "bottom": 661.5,
+        "w": 328,
+        "h": 40,
+        "text": "Tap a tile next to the gap to slide it — or use arrow keys. Order 1–15 to win."
+      },
+      "overlay": null,
+      "overlayPanel": null,
+      "truncated": [],
+      "contrast": {
+        "minTileNum": 12.82,
+        "maxTileNum": 14.02,
+        "tileInVsSoil": 9.25,
+        "tileOutVsSoil": 7.92,
+        "tileInVsTray": 5.02,
+        "tileOutVsTray": 4.3,
+        "trayVsPaper": 5.15,
+        "paperBgHex": "#fffaf0",
+        "pageBgHex": "#fffaf0",
+        "paperVsPageBg": 1,
+        "movesValVsPill": 5.08,
+        "movesLblVsPill": 5.91,
+        "hintVsPaper": 6.28,
+        "overlayContrast": null
+      }
+    },
+    "390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 205.5,
+        "right": 374,
+        "bottom": 249.5,
+        "w": 358,
+        "h": 44
+      },
+      "statPills": [
+        {
+          "text": "Moves 0",
+          "x": 16,
+          "y": 208.3,
+          "right": 81.5,
+          "bottom": 246.7,
+          "w": 65.5,
+          "h": 38.4
+        },
+        {
+          "text": "Best —",
+          "x": 87.5,
+          "y": 208.3,
+          "right": 143.5,
+          "bottom": 246.7,
+          "w": 56,
+          "h": 38.4
+        }
+      ],
+      "muteBtn": {
+        "x": 227.3,
+        "y": 205.5,
+        "right": 271.3,
+        "bottom": 249.5,
+        "w": 44,
+        "h": 44
+      },
+      "newGameBtn": {
+        "x": 277.3,
+        "y": 205.5,
+        "right": 374,
+        "bottom": 249.5,
+        "w": 96.7,
+        "h": 44,
+        "height": 44,
+        "wrapped": false,
+        "clientRects": 1
+      },
+      "board": {
+        "x": 16,
+        "y": 261.5,
+        "right": 374,
+        "bottom": 619.5,
+        "w": 358,
+        "h": 358
+      },
+      "tile": {
+        "x": 199,
+        "y": 357,
+        "right": 278.5,
+        "bottom": 436.5,
+        "w": 79.5,
+        "h": 79.5
+      },
+      "tileCount": 15,
+      "movableTiles": 3,
+      "movableCues": 3,
+      "hint": {
+        "x": 16,
+        "y": 631.5,
+        "right": 374,
+        "bottom": 651.5,
+        "w": 358,
+        "h": 20,
+        "text": "Tap a tile next to the gap to slide it — or use arrow keys. Order 1–15 to win."
+      },
+      "overlay": null,
+      "overlayPanel": null,
+      "truncated": [],
+      "contrast": {
+        "minTileNum": 12.82,
+        "maxTileNum": 14.02,
+        "tileInVsSoil": 9.25,
+        "tileOutVsSoil": 7.92,
+        "tileInVsTray": 5.02,
+        "tileOutVsTray": 4.3,
+        "trayVsPaper": 5.15,
+        "paperBgHex": "#fffaf0",
+        "pageBgHex": "#fffaf0",
+        "paperVsPageBg": 1,
+        "movesValVsPill": 5.08,
+        "movesLblVsPill": 5.91,
+        "hintVsPaper": 6.28,
+        "overlayContrast": null
+      }
+    },
+    "1440": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "right": 920,
+        "bottom": 261.4,
+        "w": 400,
+        "h": 44
+      },
+      "statPills": [
+        {
+          "text": "Moves 0",
+          "x": 520,
+          "y": 220.2,
+          "right": 593.5,
+          "bottom": 258.6,
+          "w": 73.5,
+          "h": 38.4
+        },
+        {
+          "text": "Best —",
+          "x": 601.5,
+          "y": 220.2,
+          "right": 659.8,
+          "bottom": 258.6,
+          "w": 58.3,
+          "h": 38.4
+        }
+      ],
+      "muteBtn": {
+        "x": 771.3,
+        "y": 217.4,
+        "right": 815.3,
+        "bottom": 261.4,
+        "w": 44,
+        "h": 44
+      },
+      "newGameBtn": {
+        "x": 823.3,
+        "y": 217.4,
+        "right": 920,
+        "bottom": 261.4,
+        "w": 96.7,
+        "h": 44,
+        "height": 44,
+        "wrapped": false,
+        "clientRects": 1
+      },
+      "board": {
+        "x": 520,
+        "y": 273.4,
+        "right": 920,
+        "bottom": 673.4,
+        "w": 400,
+        "h": 400
+      },
+      "tile": {
+        "x": 724,
+        "y": 379.4,
+        "right": 814,
+        "bottom": 469.4,
+        "w": 90,
+        "h": 90
+      },
+      "tileCount": 15,
+      "movableTiles": 3,
+      "movableCues": 3,
+      "hint": {
+        "x": 520,
+        "y": 685.4,
+        "right": 920,
+        "bottom": 725.4,
+        "w": 400,
+        "h": 40,
+        "text": "Tap a tile next to the gap to slide it — or use arrow keys. Order 1–15 to win."
+      },
+      "overlay": null,
+      "overlayPanel": null,
+      "truncated": [],
+      "contrast": {
+        "minTileNum": 12.82,
+        "maxTileNum": 14.02,
+        "tileInVsSoil": 9.25,
+        "tileOutVsSoil": 7.92,
+        "tileInVsTray": 5.02,
+        "tileOutVsTray": 4.3,
+        "trayVsPaper": 5.15,
+        "paperBgHex": "#fffaf0",
+        "pageBgHex": "#fffaf0",
+        "paperVsPageBg": 1,
+        "movesValVsPill": 5.08,
+        "movesLblVsPill": 5.91,
+        "hintVsPaper": 6.28,
+        "overlayContrast": null
+      }
+    }
+  },
+  "headerWrapHighMoves": {
+    "360": {
+      "moves": 104,
+      "best": 42,
+      "headerHeightAt0": 44,
+      "headerHeightAtHighMoves": 44,
+      "headerExpanded": false,
+      "newGameHeightAtHighMoves": 44,
+      "newGameWrappedAtHighMoves": false
+    },
+    "390": {
+      "moves": 104,
+      "best": 42,
+      "headerHeightAt0": 44,
+      "headerHeightAtHighMoves": 44,
+      "headerExpanded": false,
+      "newGameHeightAtHighMoves": 44,
+      "newGameWrappedAtHighMoves": false
+    },
+    "1440": {
+      "moves": 104,
+      "best": 42,
+      "headerHeightAt0": 44,
+      "headerHeightAtHighMoves": 44,
+      "headerExpanded": false,
+      "newGameHeightAtHighMoves": 44,
+      "newGameWrappedAtHighMoves": false
+    }
+  },
+  "overlayHeightDeltaCheck": {
+    "360": {
+      "boardHeightBefore": 328,
+      "boardHeightAfter": 328,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 24,
+        "y": 289.5,
+        "right": 336,
+        "bottom": 567.4,
+        "w": 312,
+        "h": 277.9
+      },
+      "overlayOverflowsViewport": false,
+      "overflowX": 0,
+      "overlayContrast": {
+        "titleVsPanel": 7.4,
+        "finishedTextVsPanel": 7.4,
+        "goalNoteVsPanel": 4.59,
+        "nextGoalVsPanel": 6.19,
+        "goalHintVsPanel": 6.16,
+        "goalHintColorHex": "#7c3b0c",
+        "nextBtnTextVsBg": 4.77
+      }
+    },
+    "390": {
+      "boardHeightBefore": 358,
+      "boardHeightAfter": 358,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 26,
+        "y": 269.5,
+        "right": 364,
+        "bottom": 527.4,
+        "w": 338,
+        "h": 257.9
+      },
+      "overlayOverflowsViewport": false,
+      "overflowX": 0,
+      "overlayContrast": {
+        "titleVsPanel": 7.4,
+        "finishedTextVsPanel": 7.4,
+        "goalNoteVsPanel": 4.59,
+        "nextGoalVsPanel": 6.19,
+        "goalHintVsPanel": 6.16,
+        "goalHintColorHex": "#7c3b0c",
+        "nextBtnTextVsBg": 4.77
+      }
+    },
+    "1440": {
+      "boardHeightBefore": 400,
+      "boardHeightAfter": 400,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 551,
+        "y": 281.4,
+        "right": 889,
+        "bottom": 539.3,
+        "w": 338,
+        "h": 257.9
+      },
+      "overlayOverflowsViewport": false,
+      "overflowX": 0,
+      "overlayContrast": {
+        "titleVsPanel": 7.4,
+        "finishedTextVsPanel": 7.4,
+        "goalNoteVsPanel": 4.59,
+        "nextGoalVsPanel": 6.19,
+        "goalHintVsPanel": 6.16,
+        "goalHintColorHex": "#7c3b0c",
+        "nextBtnTextVsBg": 4.77
+      }
+    }
+  },
+  "ux8NewGameResetCheck": {
+    "bestInitialText": "—",
+    "movesBeforeReset": 12,
+    "movesAfterSingleTap": 12,
+    "confirmedDialogOrSecondTapRequired": true,
+    "hiddenAfterEscape": true,
+    "movesAfterConfirm": 0
+  },
+  "remasterChecks": {
+    "solvedGridAndNumberFade": {
+      "dataSolvedArt": "true",
+      "soilGridOpacity": 0,
+      "badgeHiddenCount": 15,
+      "maxBadgeOpacity": 0,
+      "corner16Visible": true,
+      "tileWidthPx": 85.5,
+      "quarterInnerWidthPx": 85.5,
+      "gaplessDeltaPx": 0
+    },
+    "viewPictureToggle": {
+      "overlayVisibleAfterPeek": false,
+      "showResultVisible": true,
+      "hintDuringPeek": "Admiring the garden — tap Show result to see your summary.",
+      "overlayVisibleAfterReopen": true,
+      "showResultHiddenAfterReopen": true,
+      "escapeOpensPeek": true
+    },
+    "belowBestCopy": {
+      "title": "Solved!",
+      "goalNote": "38 moves above your best (42)",
+      "nextGoal": "Next goal: under 42 moves to beat your best."
+    }
+  },
+  "reducedMotionCheck": {
+    "fxCountAfterBlocked": 0,
+    "soilPulsedCount": 0,
+    "corner16Visible": true,
+    "rowBloomCount": 0,
+    "soilGridOpacity": 0,
+    "maxBadgeOpacity": 0,
+    "overlayDelayMs": 3,
+    "totalSolveMs": 1446
+  },
+  "captures": [
+    {
+      "file": "sliding-puzzle-2efa799-after-360-1first.png",
+      "blindFile": "360-1first.png",
+      "viewport": "360x740",
+      "scene": "Initial entry first screen (Moves 0, Best —, scrambled board)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-360-2play-det.png",
+      "blindFile": "360-2play-det.png",
+      "viewport": "360x740",
+      "scene": "Mid-game play (Moves 27, top row 1-4 colored in-place vs pencil-sketch remaining tiles)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-390-1first.png",
+      "blindFile": "390-1first.png",
+      "viewport": "390x844",
+      "scene": "Initial entry first screen (Moves 0, Best —, scrambled board)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-390-2play-det.png",
+      "blindFile": "390-2play-det.png",
+      "viewport": "390x844",
+      "scene": "Mid-game play (Moves 27, top row 1-4 colored in-place vs pencil-sketch remaining tiles)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-390-5solved-art-det.png",
+      "blindFile": "390-5solved-art-det.png",
+      "viewport": "390x844",
+      "scene": "Solved 16-piece garden board reveal (Moves 80, seamless art & 16th corner piece before win overlay)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-390-3win-newbest-det.png",
+      "blindFile": "390-3win-newbest-det.png",
+      "viewport": "390x844",
+      "scene": "Win overlay — New personal best! (Moves 80, cozy peek overlay with View picture toggle)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-390-4win-belowbest-det.png",
+      "blindFile": "390-4win-belowbest-det.png",
+      "viewport": "390x844",
+      "scene": "Win overlay — slower than existing Best 42 (Moves 80, \"38 moves above your best (42)\")"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-1440-1first.png",
+      "blindFile": "1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "Initial entry first screen (Moves 0, Best —, scrambled board)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-1440-2play-det.png",
+      "blindFile": "1440-2play-det.png",
+      "viewport": "1440x900",
+      "scene": "Mid-game play (Moves 27, top row 1-4 colored in-place vs pencil-sketch remaining tiles)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-1440-5solved-art-det.png",
+      "blindFile": "1440-5solved-art-det.png",
+      "viewport": "1440x900",
+      "scene": "Solved 16-piece garden board reveal (Moves 80, seamless art & 16th corner piece before win overlay)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-1440-3win-newbest-det.png",
+      "blindFile": "1440-3win-newbest-det.png",
+      "viewport": "1440x900",
+      "scene": "Win overlay — New personal best! (Moves 80, cozy peek overlay with View picture toggle)"
+    },
+    {
+      "file": "sliding-puzzle-2efa799-after-1440-4win-belowbest-det.png",
+      "blindFile": "1440-4win-belowbest-det.png",
+      "viewport": "1440x900",
+      "scene": "Win overlay — slower than existing Best 42 (Moves 80, \"38 moves above your best (42)\")"
+    }
+  ]
+}
