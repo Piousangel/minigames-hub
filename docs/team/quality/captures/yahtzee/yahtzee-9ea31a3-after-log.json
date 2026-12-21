@@ -1,0 +1,3224 @@
+{
+  "sha": "9ea31a3",
+  "shaFull": "9ea31a3032f9e3ed958c47408801504718d1c027",
+  "timestamp": "2026-12-21T17:33:44.851Z",
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "overflowX": 0,
+    "touchNone": [],
+    "noFeedback": [
+      "Die 1, waiting",
+      "Die 2, waiting",
+      "Die 3, waiting",
+      "Die 4, waiting",
+      "Die 5, waiting"
+    ]
+  },
+  "gardenFrameContrast": {
+    "390": {
+      "checked": 102,
+      "skipped": 0,
+      "fails": [],
+      "minTextRatio": 4.99,
+      "adGapPx": 4407
+    },
+    "1440": {
+      "checked": 96,
+      "skipped": 0,
+      "fails": [],
+      "minTextRatio": 4.99,
+      "adGapPx": 2921
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-balanced",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "balanced",
+      "firstReadyMs": 354,
+      "consoleErrors": [],
+      "abortedApiBlockedCount": 7,
+      "pageErrors": [],
+      "finalScore": 121,
+      "bestStored": "121",
+      "lsKeys": [
+        "best:yahtzee",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:yahtzee",
+        "vid"
+      ],
+      "upperBonusText": "+35 at 6323 left",
+      "overlayText": "New best!Score 121Upper 40 · Lower 81First record set · Best 121Next goal: 150+ (29 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 121 — put it on the boardSubmitSee this week's leaderboard",
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 941,
+        "maxFrameMs": 24.9
+      },
+      "turnsPlayed": 13
+    },
+    {
+      "id": "nat-390-g2-greedy",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "greedy",
+      "firstReadyMs": 358,
+      "consoleErrors": [],
+      "abortedApiBlockedCount": 7,
+      "pageErrors": [],
+      "finalScore": 183,
+      "bestStored": "183",
+      "lsKeys": [
+        "best:yahtzee",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:yahtzee",
+        "vid"
+      ],
+      "upperBonusText": "+35 at 6317 left",
+      "overlayText": "New best!Score 183Upper 46 · Lower 137First record set · Best 183Only 17 shy of 63 for the +35 upper bonus — chase 63 next!Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 183 — put it on the boardSubmitSee this week's leaderboard",
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1170,
+        "maxFrameMs": 33.3
+      },
+      "turnsPlayed": 13
+    },
+    {
+      "id": "nat-390-g3-upper",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "upper",
+      "firstReadyMs": 353,
+      "consoleErrors": [],
+      "abortedApiBlockedCount": 7,
+      "pageErrors": [],
+      "finalScore": 93,
+      "bestStored": "93",
+      "lsKeys": [
+        "best:yahtzee",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:yahtzee",
+        "vid"
+      ],
+      "upperBonusText": "+35 at 6311 left",
+      "overlayText": "New best!Score 93Upper 52 · Lower 41First record set · Best 93Only 11 shy of 63 for the +35 upper bonus — chase 63 next!Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 93 — put it on the boardSubmitSee this week's leaderboard",
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 926,
+        "maxFrameMs": 16.6
+      },
+      "turnsPlayed": 13
+    },
+    {
+      "id": "nat-1440-g4-balanced",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "balanced",
+      "firstReadyMs": 356,
+      "consoleErrors": [],
+      "abortedApiBlockedCount": 7,
+      "pageErrors": [],
+      "finalScore": 117,
+      "bestStored": "117",
+      "lsKeys": [
+        "best:yahtzee",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:yahtzee",
+        "vid"
+      ],
+      "upperBonusText": "+35 at 6320 left",
+      "overlayText": "New best!Score 117Upper 43 · Lower 74First record set · Best 117Next goal: 150+ (33 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 117 — put it on the boardSubmitSee this week's leaderboard",
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 947,
+        "maxFrameMs": 25
+      },
+      "turnsPlayed": 13
+    },
+    {
+      "id": "nat-1440-g5-upper",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "upper",
+      "firstReadyMs": 352,
+      "consoleErrors": [],
+      "abortedApiBlockedCount": 7,
+      "pageErrors": [],
+      "finalScore": 218,
+      "bestStored": "218",
+      "lsKeys": [
+        "best:yahtzee",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:yahtzee",
+        "vid"
+      ],
+      "upperBonusText": "+35 at 63Earned!",
+      "overlayText": "New best!Score 218Upper 75 (+35) · Lower 108First record set · Best 218Next goal: 250+ (32 pts away) — hold pairs toward Full House or Yacht.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 218 — put it on the boardSubmitSee this week's leaderboard",
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1192,
+        "maxFrameMs": 33.3
+      },
+      "turnsPlayed": 13
+    }
+  ],
+  "interactiveChecks": {
+    "newGameTwoTapConfirm": {
+      "beforeTap": {
+        "turn": "4/13",
+        "score": "45",
+        "usedCount": 3,
+        "confirmVisible": false
+      },
+      "afterFirstTap": {
+        "turn": "4/13",
+        "score": "45",
+        "usedCount": 3,
+        "confirmVisible": true
+      },
+      "afterCancel": {
+        "turn": "4/13",
+        "score": "45",
+        "usedCount": 3,
+        "confirmVisible": false
+      },
+      "afterConfirmReset": {
+        "turn": "1/13",
+        "score": "0",
+        "usedCount": 0,
+        "confirmVisible": false
+      },
+      "passed": true
+    },
+    "viewScorecardPeek": {
+      "overlayBeforePeek": true,
+      "overlayDuringPeek": false,
+      "showResultVisible": true,
+      "usedRowsDuringPeek": 13,
+      "overlayAfterReopen": true,
+      "passed": true
+    },
+    "reducedMotionFloat": {
+      "scorePillText": "53",
+      "stuckFloatCount": 0,
+      "stuckTexts": []
+    }
+  },
+  "paletteContrasts": {
+    "nonText": {
+      "dieCreamVsTray": {
+        "fg": "#fffaf0",
+        "bg": "#6d4423",
+        "cr": 8.07,
+        "need": 3
+      },
+      "dieHeldVsDieCream": {
+        "fg": "#255c2e",
+        "bg": "#fffaf0",
+        "cr": 7.62,
+        "need": 3
+      },
+      "dieHeldBorderVsTray": {
+        "fg": "#f6d878",
+        "bg": "#6d4423",
+        "cr": 6,
+        "need": 3
+      },
+      "dieReadyBorderVsTray": {
+        "fg": "#e8cfa6",
+        "bg": "#6d4423",
+        "cr": 5.56,
+        "need": 3
+      },
+      "bonusFillVsTrack": {
+        "fg": "#2d6a36",
+        "bg": "#e6d3b3",
+        "cr": 4.44,
+        "need": 3
+      },
+      "rollDotActiveVsBoard": {
+        "fg": "#b3431f",
+        "bg": "#fff3dc",
+        "cr": 5.11,
+        "need": 3
+      },
+      "boardBorderVsBody": {
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "cr": 9.76,
+        "need": 3
+      }
+    },
+    "textAndPips": {
+      "unheldDiePip": {
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "cr": 14.02,
+        "need": 4.5
+      },
+      "heldDiePip": {
+        "fg": "#fffaf0",
+        "bg": "#255c2e",
+        "cr": 7.62,
+        "need": 4.5
+      },
+      "yachtDiePip": {
+        "fg": "#3a2410",
+        "bg": "#ffd966",
+        "cr": 10.67,
+        "need": 4.5
+      },
+      "heldBadge": {
+        "fg": "#fffaf0",
+        "bg": "#1e4e26",
+        "cr": 9.29,
+        "need": 4.5
+      },
+      "rowOpenLabel": {
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "cr": 14.34,
+        "need": 4.5
+      },
+      "rowOpenHelp": {
+        "fg": "#6b4423",
+        "bg": "#fffdf7",
+        "cr": 8.34,
+        "need": 4.5
+      },
+      "previewPosBadge": {
+        "fg": "#1e4e26",
+        "bg": "#e2f1d6",
+        "cr": 8.19,
+        "need": 4.5
+      },
+      "previewZeroBadge": {
+        "fg": "#5b3a1e",
+        "bg": "#f0e1c6",
+        "cr": 7.87,
+        "need": 4.5
+      },
+      "rowUsedLabel": {
+        "fg": "#5c4028",
+        "bg": "#efe0c4",
+        "cr": 7.27,
+        "need": 4.5
+      },
+      "rowUsedScore": {
+        "fg": "#3a2410",
+        "bg": "#efe0c4",
+        "cr": 11.2,
+        "need": 4.5
+      },
+      "rollBtnLabel": {
+        "fg": "#3a2410",
+        "bg": "#ffc933",
+        "cr": 9.48,
+        "need": 4.5
+      },
+      "dangerBtnLabel": {
+        "fg": "#fffaf0",
+        "bg": "#b83227",
+        "cr": 5.73,
+        "need": 4.5
+      },
+      "cozyOverlayInk": {
+        "fg": "#5b3a1e",
+        "bg": "#f3d9aa",
+        "cr": 7.4,
+        "need": 4.5
+      },
+      "cozyOverlayInkSoft": {
+        "fg": "#6b4423",
+        "bg": "#f3d9aa",
+        "cr": 6.19,
+        "need": 4.5
+      }
+    }
+  },
+  "sceneAudits": [
+    {
+      "width": "360",
+      "scene": "1first",
+      "audit": {
+        "vw": 360,
+        "vh": 740,
+        "scrollHeight": 6681,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "0",
+            "rect": {
+              "x": 40,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 102,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "1/13",
+            "rect": {
+              "x": 152,
+              "y": 247,
+              "w": 33,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 249,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 328,
+          "h": 525,
+          "bottom": 806
+        },
+        "boardFitsViewport": false,
+        "diceSizes": [
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "sixes",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "threeKind",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "chance",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          }
+        ],
+        "rowsOutOfView": [
+          "fives",
+          "sixes",
+          "yahtzee",
+          "chance"
+        ],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 462,
+          "w": 148,
+          "h": 44,
+          "bottom": 506
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "360",
+      "scene": "2play-det",
+      "audit": {
+        "vw": 360,
+        "vh": 740,
+        "scrollHeight": 6701,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "53",
+            "rect": {
+              "x": 35,
+              "y": 247,
+              "w": 18,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 102,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "5/13",
+            "rect": {
+              "x": 152,
+              "y": 247,
+              "w": 33,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 249,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 328,
+          "h": 525,
+          "bottom": 806
+        },
+        "boardFitsViewport": false,
+        "diceSizes": [
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 52,
+            "h": 72,
+            "faceW": 52,
+            "faceH": 52,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 168,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "sixes",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "threeKind",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          },
+          {
+            "cat": "chance",
+            "w": 148,
+            "h": 44,
+            "hit44": true,
+            "inView": false
+          }
+        ],
+        "rowsOutOfView": [
+          "fives",
+          "sixes",
+          "yahtzee",
+          "chance"
+        ],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 462,
+          "w": 148,
+          "h": 44,
+          "bottom": 506
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "390",
+      "scene": "1first",
+      "audit": {
+        "vw": 390,
+        "vh": 844,
+        "scrollHeight": 6376,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "0",
+            "rect": {
+              "x": 40,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 102,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "1/13",
+            "rect": {
+              "x": 152,
+              "y": 247,
+              "w": 33,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 279,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 358,
+          "h": 531,
+          "bottom": 812
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 468,
+          "w": 163,
+          "h": 44,
+          "bottom": 512
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "390",
+      "scene": "2play-det",
+      "audit": {
+        "vw": 390,
+        "vh": 844,
+        "scrollHeight": 6376,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "53",
+            "rect": {
+              "x": 35,
+              "y": 247,
+              "w": 18,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 102,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "5/13",
+            "rect": {
+              "x": 152,
+              "y": 247,
+              "w": 33,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 279,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 358,
+          "h": 531,
+          "bottom": 812
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 168,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 468,
+          "w": 163,
+          "h": 44,
+          "bottom": 512
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "390",
+      "scene": "3result-newbest-det",
+      "finalScore": 106,
+      "audit": {
+        "vw": 390,
+        "vh": 844,
+        "scrollHeight": 6396,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "106",
+            "rect": {
+              "x": 31,
+              "y": 247,
+              "w": 27,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "106",
+            "rect": {
+              "x": 93,
+              "y": 247,
+              "w": 27,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "13/13",
+            "rect": {
+              "x": 149,
+              "y": 247,
+              "w": 41,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 279,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 358,
+          "h": 531,
+          "bottom": 812
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 468,
+          "w": 163,
+          "h": 44,
+          "bottom": 512
+        },
+        "overlayRect": {
+          "x": 18,
+          "y": 284,
+          "w": 354,
+          "h": 527,
+          "bottom": 810
+        },
+        "overlayText": "New best!Score 106Upper 30 · Lower 76First record set · Best 106Next goal: 150+ (44 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 106 — put it on the boardSubmitSee this week's leaderboard",
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "390",
+      "scene": "4result-belowbest-det",
+      "finalScore": 106,
+      "presetBest": 245,
+      "audit": {
+        "vw": 390,
+        "vh": 844,
+        "scrollHeight": 6396,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "106",
+            "rect": {
+              "x": 31,
+              "y": 247,
+              "w": 27,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "245",
+            "rect": {
+              "x": 93,
+              "y": 247,
+              "w": 27,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "13/13",
+            "rect": {
+              "x": 149,
+              "y": 247,
+              "w": 41,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 279,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 358,
+          "h": 531,
+          "bottom": 812
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 468,
+          "w": 163,
+          "h": 44,
+          "bottom": 512
+        },
+        "overlayRect": {
+          "x": 18,
+          "y": 284,
+          "w": 354,
+          "h": 527,
+          "bottom": 810
+        },
+        "overlayText": "Final scoreScore 106Upper 30 · Lower 76139 behind best (245)Next goal: 150+ (44 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 245 — put it on the boardSubmitSee this week's leaderboard",
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "390",
+      "scene": "5yacht-flash-det",
+      "audit": {
+        "vw": 390,
+        "vh": 844,
+        "scrollHeight": 6376,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "50",
+            "rect": {
+              "x": 35,
+              "y": 247,
+              "w": 18,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 102,
+              "y": 247,
+              "w": 9,
+              "h": 18,
+              "bottom": 264
+            }
+          },
+          {
+            "id": "turn",
+            "text": "2/13",
+            "rect": {
+              "x": 152,
+              "y": 247,
+              "w": 33,
+              "h": 18,
+              "bottom": 264
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 279,
+            "y": 226,
+            "w": 95,
+            "h": 44,
+            "bottom": 270
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 282,
+          "w": 358,
+          "h": 531,
+          "bottom": 812
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 58,
+            "h": 78,
+            "faceW": 58,
+            "faceH": 58,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": null,
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 163,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 28,
+          "y": 468,
+          "w": 163,
+          "h": 44,
+          "bottom": 512
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": {
+          "text": "YACHT! +50",
+          "rect": {
+            "x": 102,
+            "y": 395,
+            "w": 187,
+            "h": 44,
+            "bottom": 440
+          },
+          "overlapsScorecard": false
+        },
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "1440",
+      "scene": "1first",
+      "audit": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollHeight": 4644,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "0",
+            "rect": {
+              "x": 524,
+              "y": 239,
+              "w": 9,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 592,
+              "y": 239,
+              "w": 9,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "turn",
+            "text": "1/13",
+            "rect": {
+              "x": 646,
+              "y": 239,
+              "w": 33,
+              "h": 18,
+              "bottom": 256
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 849,
+            "y": 217,
+            "w": 95,
+            "h": 44,
+            "bottom": 261
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 496,
+          "y": 273,
+          "w": 448,
+          "h": 546,
+          "bottom": 820
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 508,
+          "y": 476,
+          "w": 208,
+          "h": 44,
+          "bottom": 520
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "1440",
+      "scene": "2play-det",
+      "audit": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollHeight": 4644,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "53",
+            "rect": {
+              "x": 519,
+              "y": 239,
+              "w": 18,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 592,
+              "y": 239,
+              "w": 9,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "turn",
+            "text": "5/13",
+            "rect": {
+              "x": 646,
+              "y": 239,
+              "w": 33,
+              "h": 18,
+              "bottom": 256
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 849,
+            "y": 217,
+            "w": 95,
+            "h": 44,
+            "bottom": 261
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 496,
+          "y": 273,
+          "w": 448,
+          "h": 546,
+          "bottom": 820
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": true,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 168,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 508,
+          "y": 476,
+          "w": 208,
+          "h": 44,
+          "bottom": 520
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "1440",
+      "scene": "3result-newbest-det",
+      "finalScore": 106,
+      "audit": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollHeight": 4644,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "106",
+            "rect": {
+              "x": 515,
+              "y": 239,
+              "w": 27,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "best",
+            "text": "106",
+            "rect": {
+              "x": 583,
+              "y": 239,
+              "w": 27,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "turn",
+            "text": "13/13",
+            "rect": {
+              "x": 645,
+              "y": 239,
+              "w": 41,
+              "h": 18,
+              "bottom": 256
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 849,
+            "y": 217,
+            "w": 95,
+            "h": 44,
+            "bottom": 261
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 496,
+          "y": 273,
+          "w": 448,
+          "h": 546,
+          "bottom": 820
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 508,
+          "y": 476,
+          "w": 208,
+          "h": 44,
+          "bottom": 520
+        },
+        "overlayRect": {
+          "x": 498,
+          "y": 275,
+          "w": 444,
+          "h": 542,
+          "bottom": 818
+        },
+        "overlayText": "New best!Score 106Upper 30 · Lower 76First record set · Best 106Next goal: 150+ (44 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 106 — put it on the boardSubmitSee this week's leaderboard",
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "1440",
+      "scene": "4result-belowbest-det",
+      "finalScore": 106,
+      "presetBest": 245,
+      "audit": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollHeight": 4644,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "106",
+            "rect": {
+              "x": 515,
+              "y": 239,
+              "w": 27,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "best",
+            "text": "245",
+            "rect": {
+              "x": 583,
+              "y": 239,
+              "w": 27,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "turn",
+            "text": "13/13",
+            "rect": {
+              "x": 645,
+              "y": 239,
+              "w": 41,
+              "h": 18,
+              "bottom": 256
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 849,
+            "y": 217,
+            "w": 95,
+            "h": 44,
+            "bottom": 261
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 496,
+          "y": 273,
+          "w": 448,
+          "h": 546,
+          "bottom": 820
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": {
+          "w": 113,
+          "h": 44,
+          "hit44": true
+        },
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 508,
+          "y": 476,
+          "w": 208,
+          "h": 44,
+          "bottom": 520
+        },
+        "overlayRect": {
+          "x": 498,
+          "y": 275,
+          "w": 444,
+          "h": 542,
+          "bottom": 818
+        },
+        "overlayText": "Final scoreScore 106Upper 30 · Lower 76139 behind best (245)Next goal: 150+ (44 pts away) — aim for 3 of each upper face.Play againView scorecard2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 245 — put it on the boardSubmitSee this week's leaderboard",
+        "yachtBanner": null,
+        "truncatedRows": []
+      }
+    },
+    {
+      "width": "1440",
+      "scene": "5yacht-flash-det",
+      "audit": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollHeight": 4644,
+        "overflowX": 0,
+        "statPillRows": 1,
+        "statPills": [
+          {
+            "id": "score",
+            "text": "50",
+            "rect": {
+              "x": 519,
+              "y": 239,
+              "w": 18,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "best",
+            "text": "0",
+            "rect": {
+              "x": 592,
+              "y": 239,
+              "w": 9,
+              "h": 18,
+              "bottom": 256
+            }
+          },
+          {
+            "id": "turn",
+            "text": "2/13",
+            "rect": {
+              "x": 646,
+              "y": 239,
+              "w": 33,
+              "h": 18,
+              "bottom": 256
+            }
+          }
+        ],
+        "newBtn": {
+          "rect": {
+            "x": 849,
+            "y": 217,
+            "w": 95,
+            "h": 44,
+            "bottom": 261
+          },
+          "lineHeight": 20,
+          "textLines": 1,
+          "wraps": false
+        },
+        "muteBtn": {
+          "w": 44,
+          "h": 44,
+          "hit44": true
+        },
+        "boardRect": {
+          "x": 496,
+          "y": 273,
+          "w": 448,
+          "h": 546,
+          "bottom": 820
+        },
+        "boardFitsViewport": true,
+        "diceSizes": [
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "w": 74,
+            "h": 94,
+            "faceW": 74,
+            "faceH": 74,
+            "held": false,
+            "heldSlotBelowFace": true,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rollBtn": null,
+        "rowSizes": [
+          {
+            "cat": "ones",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "twos",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fours",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fives",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "sixes",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "threeKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fourKind",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "fullHouse",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "smallStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "largeStraight",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "yahtzee",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          },
+          {
+            "cat": "chance",
+            "w": 208,
+            "h": 44,
+            "hit44": true,
+            "inView": true
+          }
+        ],
+        "rowsOutOfView": [],
+        "bonusBoxRect": {
+          "x": 508,
+          "y": 476,
+          "w": 208,
+          "h": 44,
+          "bottom": 520
+        },
+        "overlayRect": null,
+        "overlayText": null,
+        "yachtBanner": {
+          "text": "YACHT! +50",
+          "rect": {
+            "x": 627,
+            "y": 403,
+            "w": 187,
+            "h": 44,
+            "bottom": 447
+          },
+          "overlapsScorecard": false
+        },
+        "truncatedRows": []
+      }
+    }
+  ],
+  "captures": [
+    "yahtzee-9ea31a3-after-360-1first.png",
+    "yahtzee-9ea31a3-after-360-2play-det.png",
+    "yahtzee-9ea31a3-after-390-1first.png",
+    "yahtzee-9ea31a3-after-390-2play-det.png",
+    "yahtzee-9ea31a3-after-390-3result-newbest-det.png",
+    "yahtzee-9ea31a3-after-390-4result-belowbest-det.png",
+    "yahtzee-9ea31a3-after-390-5yacht-flash-det.png",
+    "yahtzee-9ea31a3-after-1440-1first.png",
+    "yahtzee-9ea31a3-after-1440-2play-det.png",
+    "yahtzee-9ea31a3-after-1440-3result-newbest-det.png",
+    "yahtzee-9ea31a3-after-1440-4result-belowbest-det.png",
+    "yahtzee-9ea31a3-after-1440-5yacht-flash-det.png"
+  ]
+}
