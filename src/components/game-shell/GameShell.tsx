@@ -41,11 +41,12 @@ function Stat({
     const delta = typeof value === 'number' && typeof prev.current === 'number' ? value - prev.current : 0
     prev.current = value
     setPulseKey((k) => k + 1)
-    const reducedMotion =
+    const skipFloat =
+      float === 'above' &&
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (float && delta > 0 && !reducedMotion) {
+    if (float && delta > 0 && !skipFloat) {
       const id = ++seq.current
       setFloats((f) => [...f, { id, delta }])
     }
@@ -194,7 +195,13 @@ export function GameShell({
             variant={newGameVariant}
             onClick={onNewGame}
             disabled={newGameDisabled}
-            className={compactHeader ? 'min-h-11 whitespace-nowrap px-2.5 sm:px-3' : 'min-h-11'}
+            className={
+              compactHeader
+                ? newGameVariant === 'ghost'
+                  ? 'min-h-11 whitespace-nowrap px-2.5 sm:px-3'
+                  : 'min-h-11 whitespace-nowrap'
+                : 'min-h-11'
+            }
           >
             {newGameLabel}
           </GameButton>
