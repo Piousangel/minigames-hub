@@ -186,6 +186,7 @@ export const GARDEN_BATCHES = {
 // 12-20(카드 779 마감): Flow — 흙·풀 화단 칸과 씨앗/꽃 끝점(flowArt)으로 다시 그려 네온 남보라 틀 대신 종이 판으로.
 // 12-21(#480): Yacht Dice — 노을 정원 나무 주사위 트레이·크림 주사위·잎사귀 홀드·크림 스코어카드로 리마스터해 종이 판으로.
 // 12-22(#544): Minesweeper — 크림 종이 판(#fff3dc) + 이끼 잔디 닫힌 칸 + 크림 기준 숫자 1~8·손그림 대비 재설계로 종이 판으로.
+// 12-22(Gridlock): 노을 정원 흙길·돌길 교차로·방향별 손그림 SVG 차량/신호등·크림 덮개로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -207,6 +208,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'flow',
   'yahtzee',
   'minesweeper',
+  'gridlock',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
