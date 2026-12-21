@@ -18,7 +18,7 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useFenceAudio, type FenceAudio } from '@/lib/sound/useFenceAudio'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { recordDoneInBrowser } from '@/lib/daily/result'
+import { DONE_PREFIX, readDone, recordDoneInBrowser } from '@/lib/daily/result'
 import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
@@ -130,6 +130,24 @@ function saveDaily(storageKey: string, rec: DailyRecord) {
   }
 }
 
+/** 오늘 판 기록(`:daily` 또는 결과 무관 완료 기록 `garden:done:*:fence-garden`)이 있는가(읽기 전용, 카드 657). */
+function hasDailyRecord(storageKey: string | undefined): boolean {
+  if (!storageKey) return false
+  if (loadDaily(storageKey) !== null) return true
+  try {
+    const suffix = `:${SLUG}`
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (!k || !k.startsWith(DONE_PREFIX) || !k.endsWith(suffix)) continue
+      const day = k.slice(DONE_PREFIX.length, k.length - suffix.length)
+      if (readDone(localStorage, day, SLUG) !== null) return true
+    }
+    return readDone(localStorage, todayUTC(), SLUG) !== null
+  } catch {
+    return false
+  }
+}
+
 /**
  * 분 단위 시계(D-1202-04 ③): 60초마다, 그리고 탭으로 돌아올 때(visibilitychange) 지금 시각을 다시 읽는다.
  * 백그라운드 탭은 setInterval이 늦어지므로 복귀 때 다시 재야 남은 시간·'오늘'이 맞는다. 값이 바뀌면 다시 그려 todayUTC()도 새로 읽힌다.
@@ -156,8 +174,9 @@ export type ClearInfo = { newBest: boolean; prevBest: number | null; streak?: nu
 
 export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const [prog, setProg] = useState<GardenProgress>(() => loadProgress(storageKey))
-  /** 깬 판이나 연 판(v1 이관 포함)이 있으면 돌아온 사람 — 시범 없이 저장된 판부터(#372 isReturning). */
-  const returning = isReturning(prog)
+  /** 깬 판·연 판(v1 이관 포함) 또는 오늘 판 기록(`:daily`·`garden:done:*:fence-garden`)이 있으면 돌아온 사람 — 시범 없이 판부터(카드 657). */
+  const [hasDaily] = useState(() => hasDailyRecord(storageKey))
+  const returning = isReturning(prog) || hasDaily
   /** `?daily=1`로 왔고 오늘의 정원이 열려 있으면 그 날짜(#643). 저장 키가 있을 때만(/tools 제외), EPOCH 전은 null(#333 가드). */
   const [linkDaily] = useState<string | null>(() => {
     if (!storageKey || typeof window === 'undefined') return null
@@ -165,12 +184,25 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
     return wantsDailyFromUrl(window.location.search) && isDailyOpen(date) ? date : null
   })
   /** 링크로 온 사람이 규칙을 아는가(세트를 깼거나 오늘의 정원 기록이 있음) — 그러면 시범 없이 바로 오늘의 정원. */
-  const [linkDirect] = useState(() => linkDaily !== null && (returning || loadDaily(storageKey) !== null))
+  const [linkDirect] = useState(() => linkDaily !== null && returning)
   const [screen, setScreen] = useState<Screen>(linkDirect ? 'daily' : returning ? 'play' : 'demo1')
   /** 판을 한 번이라도 열었는지 — '?'로 시범을 다시 봐도 판 진행은 그대로 둔다. */
   const [playOpened, setPlayOpened] = useState(returning || linkDirect)
   /** 처음 온 사람의 '시범 뒤 오늘의 정원'(한 번만) — toPlay가 쓰고 지운다. */
   const dailyAfterDemo = useRef(linkDaily !== null && !linkDirect)
+  /** 오늘의 정원에서 '?' 시범을 열었으면 끝/Skip 뒤 다시 오늘의 정원으로 돌아간다(카드 657). */
+  const returnToDaily = useRef(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const prevScreen = useRef<Screen>(screen)
+  useEffect(() => {
+    if (prevScreen.current === screen) return
+    prevScreen.current = screen
+    const root = rootRef.current
+    if (!root || typeof document === 'undefined') return
+    // 화면 전환으로 버튼이 사라지며 포커스가 body로 떨어졌을 때만 새 화면 section으로 옮긴다(초기 마운트·스크롤 무영향, 카드 657).
+    if (document.activeElement && document.activeElement !== document.body && root.contains(document.activeElement)) return
+    root.querySelector<HTMLElement>(`[data-testid="fg-${screen}"]`)?.focus({ preventScroll: true })
+  }, [screen])
   const i = prog.cur
   const garden = GARDEN_SET[i]
   const puzzle = useMemo(() => gardenPuzzleAt(i), [i])
@@ -182,13 +214,28 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   useEffect(() => { if (screen === 'play' && prog.notice) commit(seeNotice(prog)) })
   const toPlay = () => {
     setPlayOpened(true)
+    if (returnToDaily.current) {
+      returnToDaily.current = false
+      if (dailyDate) {
+        setScreen('daily')
+        return
+      }
+    }
     if (dailyAfterDemo.current) {
       dailyAfterDemo.current = false
       if (openDaily()) return
     }
     setScreen('play')
   }
-  const showHelp = () => setScreen('demo1')
+  const toSet = () => {
+    returnToDaily.current = false
+    setPlayOpened(true)
+    setScreen('play')
+  }
+  const showHelp = () => {
+    returnToDaily.current = screen === 'daily'
+    setScreen('demo1')
+  }
   const onSolved = (turns: number): ClearInfo => {
     const r = clearGarden(prog, i, turns)
     commit(r.next)
@@ -264,12 +311,13 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   // 열리기 전: 하루 전(UTC 12-09)이면 'Opens in 8h 53m', 그보다 이르면 'Opens Dec 10'
   const opens = dailyOpen ? undefined : daysSinceEpoch(today) === -1 ? `in ${nextDailyLeft(now)}` : shortDate(DAILY_EPOCH)
   const dailyChip = storageKey ? <TodayChip done={doneToday} next={nextDailyLeft(now)} streak={streakDays} opens={opens} onClick={openDaily} /> : undefined
+  const trialToDaily = dailyAfterDemo.current || returnToDaily.current
   return (
     // 소리 장치는 쉬는 틈(warm) 또는 이 게임 안의 첫 누름(시범 버튼 포함)에서 연다 — 만드는 데 드는 한 프레임이 판 위 첫 뛰기와 겹치지 않게(카드 768 성능)
-    <div className="mx-auto w-full max-w-[440px] text-garden-ink md:max-w-[736px]" data-testid="fence-garden" onPointerDownCapture={sfx.unlock}>
+    <div ref={rootRef} className="mx-auto w-full max-w-[440px] text-garden-ink md:max-w-[736px]" data-testid="fence-garden" onPointerDownCapture={sfx.unlock}>
       {screen === 'demo1' && <DemoHop onSkip={toPlay} onNext={() => setScreen('demo2')} />}
       {screen === 'demo2' && <DemoFence onSkip={toPlay} onNext={() => setScreen('trial')} />}
-      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" onHelp={showHelp} onDone={toPlay} sound={sound} />}
+      {screen === 'trial' && <GardenPlay puzzle={HOP_PROTO_PUZZLES[0]} mode="trial" toDaily={trialToDaily} onHelp={showHelp} onDone={toPlay} sound={sound} />}
       {playOpened && (
         <div hidden={screen !== 'play'}>
           <GardenPlay
@@ -296,7 +344,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           no={dailyGarden(dailyDate).no}
           daily={{ date: dailyDate, best: bestOn(dailyRec, dailyDate) }}
           onHelp={showHelp}
-          onDone={toPlay}
+          onDone={toSet}
           onSolved={onDailySolved}
           onFailed={onDailyFailed}
           sound={sound}
@@ -417,7 +465,7 @@ function DemoHop({ onSkip, onNext }: { onSkip: () => void; onNext: () => void })
     finger: { x: cellCx(s.pos) + 6, y: cellCy(s.pos) + 8, rings: true },
   }
   return (
-    <section aria-label="How to play 1 of 2" data-testid="fg-demo1" className={PLAY_GRID}>
+    <section tabIndex={-1} aria-label="How to play 1 of 2" data-testid="fg-demo1" className={`${PLAY_GRID} focus:outline-none`}>
       <TopBar title="How to play · 1 of 2" sub={GOAL_LINE} />
       <Guide n={1} text="Tap a blue tile — or Mallang to stay" sub="Mallang hops up to 2 tiles, then builds one fence." />
       <GardenBoard view={view} label="Demo garden: hop step" className={`${BOARD_FIT} ${AT_BOARD}`} />
@@ -452,7 +500,7 @@ function DemoFence({ onSkip, onNext }: { onSkip: () => void; onNext: () => void 
     finger: { x: cellCx(21) - 10, y: cellCy(21), drag: [56, 0] },
   }
   return (
-    <section aria-label="How to play 2 of 2" data-testid="fg-demo2" className={PLAY_GRID}>
+    <section tabIndex={-1} aria-label="How to play 2 of 2" data-testid="fg-demo2" className={`${PLAY_GRID} focus:outline-none`}>
       <TopBar title="How to play · 2 of 2" sub={GOAL_LINE} />
       <Guide n={2} text="Drag toward a side, let go to build" sub="Press anywhere — the drag direction picks the side. Slide back to where you pressed to cancel." />
       <GardenBoard view={view} label="Demo garden: fence step" className={`${BOARD_FIT} ${AT_BOARD}`} />
@@ -506,12 +554,14 @@ type PlayProps = {
   /** 소리(없으면 조용히) */
   sound?: PlaySound
   note?: string // 머리 부제 자리 안내(#372 새 세트, 이번 방문 한 번)
+  /** Try it 완료 뒤 오늘의 정원으로 갈 때 버튼 문구를 단수형으로 맞춘다(카드 657). */
+  toDaily?: boolean
 }
 
 /** 연출 상태(카드 768) — 엔진 상태(hist·pending)와 따로 둔다. '어떻게 보여 줄지'만 담고, 판정·기록은 이 값을 읽지 않는다. */
 type Feel = { hop?: { from: Cell; key: number }; grow?: { edge: EdgeId; key: number }; bump?: { side: Side; key: number } }
 
-function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, sound, note }: PlayProps) {
+function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFailed, onPick, extra, daily, sound, note, toDaily }: PlayProps) {
   const start = useMemo(() => initialState(p), [p])
   const [hist, setHist] = useState<HopState[]>([start])
   /** 뛰었지만 아직 울타리를 안 친 칸(② 단계). */
@@ -749,7 +799,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
         : `${cut.length} fences short — burrs get through`
 
   return (
-    <section className={`scroll-mt-20 ${PLAY_GRID}`} data-over={over ? 'true' : undefined} aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
+    <section tabIndex={-1} className={`scroll-mt-20 ${PLAY_GRID} focus:outline-none`} data-over={over ? 'true' : undefined} aria-label={mode === 'play' ? `Fence Garden #${no}` : title} data-testid={mode === 'trial' ? 'fg-trial' : mode === 'daily' ? 'fg-daily' : 'fg-play'}>
       <TopBar
         title={title}
         sub={sub}
@@ -835,7 +885,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
                   Again
                 </button>
                 <button type="button" className={`${BTN_MAIN} flex-[2] md:order-first md:basis-full`} onClick={onDone}>
-                  To the gardens →
+                  {toDaily ? "To today's garden →" : 'To the gardens →'}
                 </button>
               </div>
             </>
@@ -905,8 +955,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
             </button>
           </div>
           {mode === 'trial' && (
-            <button type="button" className="mt-3 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onDone}>
-              Skip to the gardens
+            <button type="button" className="mt-1 -mb-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onDone}>
+              {toDaily ? "Skip to today's garden" : 'Skip to the gardens'}
             </button>
           )}
         </Sheet>
@@ -1062,7 +1112,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
           <span className="ml-auto text-[13px] font-bold tabular-nums text-garden-ink-soft" data-testid="fg-next">{next}</span>
         </p>
       )}
-      <div className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug">
+      <div className="my-3 rounded-xl border-2 border-garden-ink bg-garden-paper px-3 py-2.5 text-[15px] font-extrabold leading-snug md:my-2">
         <p data-testid="fg-share">{share}</p>
         <p className="text-[13px] font-bold text-garden-ink-soft">{SHARE_URL.replace(/^https:\/\//, '')}</p>
       </div>
@@ -1080,7 +1130,7 @@ function DailyResult({ no, date, used, min, clear, share, onAgain, onBack }: { n
           12 gardens
         </button>
       </div>
-      <button type="button" className="mt-2 w-full text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
+      <button type="button" className="mt-1 -mb-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl text-center text-[13px] font-bold text-garden-ink-soft underline" onClick={onAgain}>
         Practice again (today’s best stays)
       </button>
     </>
