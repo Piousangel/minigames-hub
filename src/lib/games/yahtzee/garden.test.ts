@@ -94,4 +94,28 @@ describe('Yacht Dice 상단 63 보너스 진행·페이스·결과 요약(Hb, #4
     expect(nextGoalLine(220, 65, 35)).toContain('250')
     expect(nextGoalLine(280, 68, 35)).toContain('280')
   })
+
+  it('nextGoalLine은 기존 최고점 미달(예: best=245, score=106) 시 이미 넘은 150+ 대신 개인 최고점 돌파를 안내한다', () => {
+    const belowNoBonus = nextGoalLine(106, 30, 0, 245)
+    expect(belowNoBonus).not.toContain('150+')
+    expect(belowNoBonus).toContain('245')
+    expect(belowNoBonus.toLowerCase()).toContain('best')
+
+    const belowWithBonus = nextGoalLine(210, 65, 35, 245)
+    expect(belowWithBonus).not.toContain('250+')
+    expect(belowWithBonus).toContain('245')
+
+    const belowNearUpper = nextGoalLine(140, 55, 0, 245)
+    expect(belowNearUpper).not.toContain('150+')
+    expect(belowNearUpper).toContain('8')
+    expect(belowNearUpper).toContain('63')
+    expect(belowNearUpper).toContain('245')
+
+    // 첫 플레이(null/0) · 신기록(score > best) · 동점(score === best) 경로는 합리적 마일스톤 유지
+    expect(nextGoalLine(106, 30, 0, null)).toContain('150+')
+    expect(nextGoalLine(106, 30, 0, 0)).toContain('150+')
+    expect(nextGoalLine(180, 40, 0, 150)).toContain('200+')
+    expect(nextGoalLine(245, 65, 35, 245)).toContain('250+')
+    expect(nextGoalLine(260, 65, 35, 245)).toContain('260')
+  })
 })

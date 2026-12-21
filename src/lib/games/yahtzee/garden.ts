@@ -162,12 +162,30 @@ export function bestDeltaLine(total: number, prevBest: number): string {
   return `${prevBest - total} behind best (${prevBest})`
 }
 
-/** 다음 목표 1줄 (상단 보너스 근접 또는 다음 점수 구간 150 / 200 / 250) */
-export function nextGoalLine(total: number, upper: number, bonus: number): string {
+/** 다음 목표 1줄 — 기존 최고점 미달 시 이미 넘은 구간 대신 개인 최고점 돌파를 안내한다. */
+export function nextGoalLine(
+  total: number,
+  upper: number,
+  bonus: number,
+  prevBest: number | null = null,
+): string {
+  const hasBest = typeof prevBest === 'number' && prevBest > 0
+  const belowBest = hasBest && total < prevBest
+
   if (bonus === 0 && upper >= 45) {
     const shy = UPPER_BONUS_THRESHOLD - upper
+    if (belowBest) {
+      return `Only ${shy} shy of 63 for the +35 upper bonus — grab it to beat your best (${prevBest})!`
+    }
     return `Only ${shy} shy of 63 for the +35 upper bonus — chase 63 next!`
   }
+
+  if (belowBest) {
+    return bonus > 0
+      ? `Next goal: beat your best (${prevBest}) — hold pairs toward Full House or Yacht.`
+      : `Next goal: beat your best (${prevBest}) — chase the +35 upper bonus.`
+  }
+
   if (total < 150) {
     return `Next goal: 150+ (${150 - total} pts away) — aim for 3 of each upper face.`
   }
