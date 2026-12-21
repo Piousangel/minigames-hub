@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import {
   LETTER_STATE_CUE,
   WG_COLORS,
+  buildWordGuessSharePayload,
   contrast,
   invalidGuessMessage,
   keyAriaLabel,
+  lossCoachingTip,
   nextGoalLine,
   summarizeGuessGrid,
   tileAriaLabel,
 } from './garden'
-import { submitGuess, type GameState } from './engine'
+import { scoreGuess, submitGuess, type GameState, type Guess } from './engine'
 
 describe('Word Guess 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
   it('모든 타일·키보드 상태의 텍스트 대비가 ≥4.5:1 (AA)을 충족한다', () => {
@@ -58,17 +60,22 @@ describe('Word Guess 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(WG_COLORS.overlayGoalInk, WG_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(WG_COLORS.overlayGoalInk, WG_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(WG_COLORS.answerChipInk, WG_COLORS.answerChipBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(WG_COLORS.inkSoft, WG_COLORS.paperBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(WG_COLORS.inkSoft, WG_COLORS.paperTop)).toBeGreaterThanOrEqual(4.5)
   })
 })
 
 describe('색각 비색상 심볼 및 ARIA 레이블', () => {
-  it('3개 상태가 서로 다른 비색상 심볼 형태를 가진다', () => {
+  it('3개 상태가 서로 다른 비색상 심볼 형태와 하단 범례 기호·문구를 가진다', () => {
     const shapes = new Set([
       LETTER_STATE_CUE.correct.shape,
       LETTER_STATE_CUE.present.shape,
       LETTER_STATE_CUE.absent.shape,
     ])
     expect(shapes.size).toBe(3)
+    expect(LETTER_STATE_CUE.correct).toMatchObject({ symbol: '✓', legendLabel: 'Spot on' })
+    expect(LETTER_STATE_CUE.present).toMatchObject({ symbol: '○', legendLabel: 'Wrong spot' })
+    expect(LETTER_STATE_CUE.absent).toMatchObject({ symbol: '×', legendLabel: 'Not in word' })
   })
 
   it('tileAriaLabel이 모든 타일 상태에 대해 명확한 안내를 반환한다', () => {
@@ -126,5 +133,105 @@ describe('nextGoalLine', () => {
     expect(
       nextGoalLine({ won: false, guessesUsed: 6, mode: 'practice', dayStreak: 0, practiceStreak: 0 }),
     ).toContain('par (4)')
+  })
+})
+
+function makeGuesses(answer: string, words: string[]): Guess[] {
+  return words.map((word) => ({ word, result: scoreGuess(word, answer) }))
+}
+
+describe('lossCoachingTip (패배 맥락형 코칭)', () => {
+  it('초반부터 다수 단서(≥3)를 찾았으면 모음·자음 오프너 대신 남은 자리·중복 글자 점검을 안내한다', () => {
+    const guesses = makeGuesses('alert', ['plate', 'audio', 'mummy', 'fuzzy', 'civic', 'kayak'])
+    const tip = lossCoachingTip(guesses, 'practice')
+    expect(tip).not.toMatch(/opening with common vowels/i)
+    expect(tip).toMatch(/remaining slots|repeated letters/i)
+
+    const dailyTip = nextGoalLine({
+      won: false,
+      guessesUsed: 6,
+      mode: 'daily',
+      dayStreak: 0,
+      practiceStreak: 0,
+      guesses,
+    })
+    expect(dailyTip).toMatch(/remaining slots|repeated letters/i)
+    expect(dailyTip).toContain('Practice')
+  })
+
+  it('초록 자리를 2칸 이상 잠갔지만 노랑 탐색이 부족하면 새 자음 탐색을 안내한다', () => {
+    const guesses = makeGuesses('fight', ['light', 'might', 'night', 'sight', 'tight', 'right'])
+    const tip = lossCoachingTip(guesses, 'practice')
+    expect(tip).not.toMatch(/opening with common vowels/i)
+    expect(tip).toMatch(/fresh consonants/i)
+
+    const dailyTip = lossCoachingTip(guesses, 'daily')
+    expect(dailyTip).toMatch(/fresh consonants/i)
+    expect(dailyTip).toContain('Practice')
+  })
+
+  it('균형 잡힌 오프너였으나 적중이 낮으면 오프너 비판 대신 2수 신규 글자 탐색을 안내한다', () => {
+    const guesses = makeGuesses('fuzzy', ['crane', 'pilot', 'ghost', 'brick', 'bland', 'scamp'])
+    const tip = lossCoachingTip(guesses, 'practice')
+    expect(tip).not.toMatch(/opening with common vowels/i)
+    expect(tip).toMatch(/guess 2|fresh letters/i)
+  })
+
+  it('오프너 다양성이 낮고 적중도 낮을 때만 모음·자음 오프너를 권고한다', () => {
+    const guesses = makeGuesses('plant', ['mummy', 'fuzzy', 'civic', 'kayak', 'bobby', 'vivid'])
+    const tip = lossCoachingTip(guesses, 'practice')
+    expect(tip).toMatch(/opening with common vowels and consonants/i)
+    expect(tip).toContain('par (4)')
+  })
+})
+
+describe('buildWordGuessSharePayload (승/패·X/6 공유 포맷)', () => {
+  it('데일리 승리 시 N/6 포맷·등급·스트릭을 생성한다', () => {
+    const p = buildWordGuessSharePayload({
+      won: true,
+      guessesUsed: 3,
+      mode: 'daily',
+      dateISO: '2026-12-22',
+      streak: 4,
+      url: 'https://example.com/word-guess',
+    })
+    expect(p.isDaily).toBe(true)
+    expect(p.grade).toBe('S')
+    expect(p.streak).toBe(4)
+    expect(p.glyph?.caption).toBe('3/6 GUESSES')
+    expect(p.textSnippet).toContain('solved in 3/6 guesses')
+  })
+
+  it('데일리 패배 시 X/6 포맷과 RANK D를 생성한다', () => {
+    const p = buildWordGuessSharePayload({
+      won: false,
+      guessesUsed: 6,
+      mode: 'daily',
+      dateISO: '2026-12-22',
+      streak: 0,
+      url: 'https://example.com/word-guess',
+    })
+    expect(p.isDaily).toBe(true)
+    expect(p.grade).toBe('D')
+    expect(p.streak).toBeUndefined()
+    expect(p.glyph?.caption).toBe('X/6')
+    expect(p.textSnippet).toContain('X/6')
+    expect(p.textSnippet).toContain('RANK D')
+  })
+
+  it('연습 모드 패배 시 PRACTICE 부제와 X/6 포맷을 생성한다', () => {
+    const p = buildWordGuessSharePayload({
+      won: false,
+      guessesUsed: 6,
+      mode: 'practice',
+      dateISO: '2026-12-22',
+      streak: 2,
+      url: 'https://example.com/word-guess',
+    })
+    expect(p.isDaily).toBe(false)
+    expect(p.subtitle).toBe('PRACTICE')
+    expect(p.streak).toBeUndefined()
+    expect(p.textSnippet).toContain('X/6')
+    expect(p.textSnippet).not.toContain('#')
   })
 })

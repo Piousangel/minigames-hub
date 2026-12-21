@@ -14,7 +14,9 @@ import {
   type LetterState,
 } from '@/lib/games/wordguess/engine'
 import {
+  LETTER_STATE_CUE,
   WG_COLORS,
+  buildWordGuessSharePayload,
   invalidGuessMessage,
   keyAriaLabel,
   nextGoalLine,
@@ -25,7 +27,6 @@ import { isTypingTarget } from '@/lib/isTypingTarget'
 import { bumpStreak, currentStreak, loadStreak, saveStreak } from '@/lib/dailyStreak'
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
-import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -514,8 +515,31 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     state && state.status !== 'playing' && !revealing && peekBoard ? (
       <span className="text-xs sm:text-sm">Finished board — tap Show result to return.</span>
     ) : (
-      <span className="text-xs sm:text-sm">
-        Type or tap · Green: spot · Gold: in word · Stone: out
+      <span
+        data-testid="wordguess-legend"
+        className="inline-flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-[11px] font-semibold leading-4 sm:gap-2.5 sm:text-xs"
+        style={{ color: WG_COLORS.inkSoft }}
+      >
+        {(['correct', 'present', 'absent'] as const).map((st, idx) => (
+          <span key={st} className="inline-flex items-center gap-1">
+            {idx > 0 && (
+              <span aria-hidden="true" className="mr-1 opacity-60">
+                ·
+              </span>
+            )}
+            <span
+              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+              style={TILE_STYLE[st]}
+              aria-hidden="true"
+            >
+              <CueIcon state={st} size={9} />
+            </span>
+            <span>
+              <span className="sr-only">{LETTER_STATE_CUE[st].symbol} </span>
+              {LETTER_STATE_CUE[st].legendLabel}
+            </span>
+          </span>
+        ))}
       </span>
     )
 
@@ -532,7 +556,8 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
 
   const modeToggle = (
     <div
-      className="mx-auto mb-1 flex w-full max-w-[16rem] overflow-hidden rounded-xl border-2 p-0.5 sm:mb-1.5"
+      data-testid="wordguess-mode-toggle"
+      className="mx-auto flex w-full max-w-[16rem] overflow-hidden rounded-xl border-2 p-0.5"
       style={{
         backgroundColor: WG_COLORS.modeTrackBg,
         borderColor: WG_COLORS.modeTrackBorder,
@@ -586,8 +611,9 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
           onToggleMute={toggleMuted}
           hint={hint}
         >
-          <div className="-mt-2 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
+          <div className="-mt-2.5 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
             {modeToggle}
+            <div className="mx-auto my-0.5 h-[26px] sm:h-7" aria-hidden="true" />
             <div
               className="mx-auto aspect-[5/6] w-full max-w-[18.5rem] rounded-2xl border-2"
               style={{ backgroundColor: WG_COLORS.trayBg, borderColor: WG_COLORS.trayBorder }}
@@ -611,6 +637,7 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     dayStreak: streak,
     practiceStreak: stats.streak,
     par: PAR_GUESSES,
+    guesses: state.guesses,
   })
   const enterReady = !gameOver && !revealing && guess.length === WORD_LENGTH
 
@@ -628,14 +655,14 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         hint={hint}
       >
-        <div className="-mt-2 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
+        <div className="-mt-2.5 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
           {modeToggle}
 
-          {confirmReset && inProgressPractice && (
+          {confirmReset && inProgressPractice ? (
             <div
               role="alert"
               data-testid="wg-reset-confirm"
-              className="mx-auto mb-1.5 flex w-full max-w-[22rem] flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1 text-sm shadow-garden-button"
+              className="mx-auto my-1 flex w-full max-w-[22rem] flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1 text-sm shadow-garden-button"
               style={{
                 backgroundColor: WG_COLORS.confirmBg,
                 borderColor: WG_COLORS.trayBorder,
@@ -666,26 +693,33 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
                 </button>
               </div>
             </div>
+          ) : (
+            /* Zero-shift dedicated status toast slot between mode toggle and board */
+            <div
+              data-testid="wordguess-toast-slot"
+              className="mx-auto my-0.5 flex h-[26px] items-center justify-center sm:h-7"
+            >
+              {toast && (
+                <div
+                  key={toast.id}
+                  role="status"
+                  aria-live="polite"
+                  data-testid="wordguess-toast"
+                  className="pointer-events-none whitespace-nowrap rounded-full border-2 px-3.5 py-0.5 text-xs font-bold leading-4 shadow-sm"
+                  style={{
+                    backgroundColor: WG_COLORS.toastBg,
+                    borderColor: WG_COLORS.toastBorder,
+                    color: WG_COLORS.toastInk,
+                  }}
+                >
+                  {toast.text}
+                </div>
+              )}
+            </div>
           )}
 
-          {/* Garden cream/sand tile board + zero-shift inline status toast */}
+          {/* Garden cream/sand tile board */}
           <div className="relative mx-auto flex justify-center">
-            {toast && (
-              <div
-                key={toast.id}
-                role="status"
-                aria-live="polite"
-                data-testid="wordguess-toast"
-                className="pointer-events-none absolute -top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 px-3.5 py-0.5 text-xs font-bold shadow-md sm:text-sm"
-                style={{
-                  backgroundColor: WG_COLORS.toastBg,
-                  borderColor: WG_COLORS.toastBorder,
-                  color: WG_COLORS.toastInk,
-                }}
-              >
-                {toast.text}
-              </div>
-            )}
 
             <div
               className="wg-tile-grid anim-board-in grid rounded-2xl border-2 p-1.5 sm:p-2"
@@ -821,9 +855,9 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
             </div>
           )}
 
-          {/* On-screen keyboard — ≥44px key height, full width on mobile, non-color state cues */}
+          {/* On-screen keyboard — ≥44px key height, QWERTY row-2 stagger, safe mobile margin */}
           <div
-            className="mx-auto mt-1 flex w-full max-w-[26rem] flex-col gap-1 sm:mt-2 sm:gap-1.5"
+            className="mx-auto mt-1 flex w-full max-w-[26rem] flex-col gap-1 px-1 sm:mt-2 sm:gap-1.5 sm:px-0"
             data-testid="wordguess-keyboard"
             onMouseDown={(e) => {
               if (e.button === 0) e.preventDefault()
@@ -835,7 +869,11 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
             }}
           >
             {KEY_ROWS.map((row, i) => (
-              <div key={row} className="flex justify-center gap-[3px] sm:gap-1">
+              <div
+                key={row}
+                data-testid={`wordguess-key-row-${i}`}
+                className={`flex justify-center gap-[3px] sm:gap-1 ${i === 1 ? 'px-[4.4%]' : ''}`}
+              >
                 {i === 2 && (
                   <KeyButton
                     label="Enter"
@@ -916,50 +954,32 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
                 {goalCoach}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+            <div
+              data-testid="wordguess-result-actions"
+              className="grid w-full max-w-[18.5rem] grid-cols-2 gap-2"
+            >
+              <GameButton onClick={restart} className="col-span-2 min-h-11 w-full px-4 py-2">
                 {mode === 'daily' ? 'Play Practice' : 'Play again'}
               </GameButton>
-              {mode === 'daily' && (
-                <DailyShareButton
-                  className="min-h-11 px-3.5 py-2"
-                  payload={() => {
-                    const used = state.guesses.length
-                    const grade = gradeFewer(used, PAR_GUESSES)
-                    const glyph = barGlyph(used, PAR_GUESSES, `${used} GUESSES`)
-                    return {
-                      gameName: 'Word Guess',
-                      dateISO: todayUTC(),
-                      accent: WG_COLORS.correctBg,
-                      lines: [],
-                      streak,
-                      url: `${window.location.origin}/word-guess`,
-                      isDaily: true,
-                      grade,
-                      glyph,
-                      textSnippet: resultSnippet(
-                        'Word Guess',
-                        todayUTC(),
-                        true,
-                        grade,
-                        glyph.cells,
-                        PAR_GUESSES,
-                        `solved in ${used} ${used === 1 ? 'guess' : 'guesses'}`,
-                      ),
-                    }
-                  }}
-                />
-              )}
+              <DailyShareButton
+                className="wg-secondary-btn min-h-11 w-full whitespace-nowrap border-2 px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
+                payload={() =>
+                  buildWordGuessSharePayload({
+                    won: true,
+                    guessesUsed: state.guesses.length,
+                    mode,
+                    dateISO: todayUTC(),
+                    streak,
+                    url: `${window.location.origin}/word-guess`,
+                    par: PAR_GUESSES,
+                  })
+                }
+              />
               <GameButton
                 variant="ghost"
                 onClick={viewBoard}
                 data-testid="wordguess-view-board"
-                className="min-h-11 border-2 px-3.5 py-2"
-                style={{
-                  borderColor: WG_COLORS.trayBorder,
-                  backgroundColor: WG_COLORS.keepBg,
-                  color: WG_COLORS.ink,
-                }}
+                className="wg-secondary-btn min-h-11 w-full whitespace-nowrap border-2 px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
               >
                 View board
               </GameButton>
@@ -999,20 +1019,32 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
                 {goalCoach}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+            <div
+              data-testid="wordguess-result-actions"
+              className="grid w-full max-w-[18.5rem] grid-cols-2 gap-2"
+            >
+              <GameButton onClick={restart} className="col-span-2 min-h-11 w-full px-4 py-2">
                 {mode === 'daily' ? 'Play Practice' : 'Try again'}
               </GameButton>
+              <DailyShareButton
+                className="wg-secondary-btn min-h-11 w-full whitespace-nowrap border-2 px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
+                payload={() =>
+                  buildWordGuessSharePayload({
+                    won: false,
+                    guessesUsed: state.guesses.length,
+                    mode,
+                    dateISO: todayUTC(),
+                    streak,
+                    url: `${window.location.origin}/word-guess`,
+                    par: PAR_GUESSES,
+                  })
+                }
+              />
               <GameButton
                 variant="ghost"
                 onClick={viewBoard}
                 data-testid="wordguess-view-board"
-                className="min-h-11 border-2 px-3.5 py-2"
-                style={{
-                  borderColor: WG_COLORS.trayBorder,
-                  backgroundColor: WG_COLORS.keepBg,
-                  color: WG_COLORS.ink,
-                }}
+                className="wg-secondary-btn min-h-11 w-full whitespace-nowrap border-2 px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
               >
                 View board
               </GameButton>
@@ -1026,7 +1058,7 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
 
 const WG_SCOPED_CSS = `
   .wg-tile-grid {
-    --wg-tile: 50px;
+    --wg-tile: 48px;
     --wg-gap: 6px;
   }
   .wg-tile {
@@ -1037,13 +1069,13 @@ const WG_SCOPED_CSS = `
   }
   @media (max-height: 860px), (max-width: 420px) {
     .wg-tile-grid {
-      --wg-tile: 46px;
+      --wg-tile: 43px;
       --wg-gap: 5px;
     }
   }
   @media (max-height: 780px), (max-width: 375px) {
     .wg-tile-grid {
-      --wg-tile: 33px;
+      --wg-tile: 30px;
       --wg-gap: 3px;
     }
   }
@@ -1052,6 +1084,11 @@ const WG_SCOPED_CSS = `
   }
   [data-wg-root] [data-testid="overlay-goal-hint"] {
     color: ${WG_COLORS.overlayGoalInk};
+  }
+  [data-wg-root] .wg-secondary-btn {
+    border-color: ${WG_COLORS.trayBorder};
+    background-color: ${WG_COLORS.keepBg};
+    color: ${WG_COLORS.ink};
   }
   @keyframes wg-flip {
     0% { transform: rotateX(0deg); }
@@ -1178,14 +1215,18 @@ function KeyButton({
       data-state={letterState ?? undefined}
       aria-label={ariaLabel ?? label}
       style={style}
-      className={`btn-press relative flex h-11 items-center justify-center rounded-lg border font-bold uppercase select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text sm:h-[46px] ${
+      className={`btn-press relative flex h-11 items-center justify-center rounded-lg border font-bold uppercase leading-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text sm:h-[46px] ${
         wide ? `${minWidthClass ?? 'px-2.5'} px-1.5 text-xs` : 'min-w-0 flex-1 text-sm'
-      }`}
+      } ${letterState ? 'pt-1' : ''}`}
     >
       {icon ?? label}
       {letterState && (
-        <span className="pointer-events-none absolute right-0.5 top-0.5" aria-hidden="true">
-          <CueIcon state={letterState} size={7} />
+        <span
+          data-key-cue=""
+          className="pointer-events-none absolute right-1 top-1"
+          aria-hidden="true"
+        >
+          <CueIcon state={letterState} size={8} />
         </span>
       )}
     </button>
