@@ -5,6 +5,7 @@ import {
   LANE_ARROW,
   LANE_TRAVEL_DEG,
   bestDeltaLine,
+  coachingTip,
   contrast,
   nextGoalLine,
   waitProgressPercent,
@@ -45,9 +46,20 @@ describe('Gridlock 정원 팔레트 대비 검증(Ha)', () => {
     expect(contrast(GL_COLORS.signalStop, GL_COLORS.roadBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(GL_COLORS.gaugeWaitFill, GL_COLORS.gaugeTrack)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(GL_COLORS.gaugeUrgentFill, GL_COLORS.gaugeTrack)).toBeGreaterThanOrEqual(3.0)
+
+    // 입력 키캡 테두리 대비 ≥ 3.0:1 (키캡 바탕 및 차선 바탕 모두)
+    expect(contrast(GL_COLORS.keycapBorder, GL_COLORS.keycapBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(GL_COLORS.keycapBorder, GL_COLORS.roadBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(GL_COLORS.keycapActiveBorder, GL_COLORS.keycapActiveBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(GL_COLORS.keycapActiveBorder, GL_COLORS.roadActiveBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(GL_COLORS.keycapFailBorder, GL_COLORS.keycapFailBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(GL_COLORS.keycapFailBorder, GL_COLORS.roadFailBg)).toBeGreaterThanOrEqual(3.0)
+
+    // +1 득점 팝업 테두리 대비 ≥ 3.0:1
+    expect(contrast(GL_COLORS.scoreFloatBorder, GL_COLORS.scoreFloatBg)).toBeGreaterThanOrEqual(3.0)
   })
 
-  it('상태 띠·일시정지·신기록 배지·리셋 확인·크림 덮개 텍스트 대비 ≥ 4.5:1', () => {
+  it('상태 띠·일시정지·신기록 배지·리셋 확인·키캡·+1 팝업·크림 덮개 텍스트 대비 ≥ 4.5:1', () => {
     expect(contrast(GL_COLORS.inkDeep, GL_COLORS.boardBg)).toBeGreaterThanOrEqual(7.0)
     expect(contrast(GL_COLORS.ink, GL_COLORS.boardBg)).toBeGreaterThanOrEqual(7.0)
     expect(contrast(GL_COLORS.inkSoft, GL_COLORS.boardBg)).toBeGreaterThanOrEqual(4.5)
@@ -58,6 +70,10 @@ describe('Gridlock 정원 팔레트 대비 검증(Ha)', () => {
     expect(contrast(GL_COLORS.newBestInk, GL_COLORS.newBestBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(GL_COLORS.dangerInk, GL_COLORS.dangerBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(GL_COLORS.ink, GL_COLORS.keepBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(GL_COLORS.keycapInk, GL_COLORS.keycapBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(GL_COLORS.keycapActiveInk, GL_COLORS.keycapActiveBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(GL_COLORS.keycapFailInk, GL_COLORS.keycapFailBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(GL_COLORS.scoreFloatInk, GL_COLORS.scoreFloatBg)).toBeGreaterThanOrEqual(4.5)
     // GameOverlay tone="cozy" 그라데이션 하단(#f3d9aa) 위 텍스트
     expect(contrast(GL_COLORS.inkDeep, '#f3d9aa')).toBeGreaterThanOrEqual(4.5)
     expect(contrast(GL_COLORS.inkSoft, '#f3d9aa')).toBeGreaterThanOrEqual(4.5)
@@ -94,12 +110,47 @@ describe('Gridlock 대기 게이지 및 결과 요약(Ha·Hc)', () => {
     expect(bestDeltaLine(3, 25)).toContain('22 behind best (25)')
   })
 
-  it('nextGoalLine은 신기록 근접 시 N more for a new best, 그 외 10/25/50/100 구간 목표를 제시한다', () => {
-    expect(nextGoalLine(22, 25)).toContain('4 more for a new best')
-    expect(nextGoalLine(3, 25)).toContain('10+')
-    expect(nextGoalLine(12, 0)).toContain('25+')
-    expect(nextGoalLine(30, 0)).toContain('50+')
-    expect(nextGoalLine(60, 0)).toContain('100+')
-    expect(nextGoalLine(120, 100)).toContain('120')
+  it('coachingTip은 crash와 timeout 패배 원인에 맞는 코칭 문구를 분기한다', () => {
+    expect(coachingTip('crash')).toMatch(/crossing to clear/i)
+    expect(coachingTip('crash')).not.toMatch(/wait bar/i)
+    expect(coachingTip('timeout')).toMatch(/urgent lanes/i)
+    expect(coachingTip('timeout')).toMatch(/wait bar/i)
+    expect(coachingTip('timeout')).not.toMatch(/crossing to clear/i)
+  })
+
+  it('nextGoalLine은 기존 최고점 이하에서는 과거 구간(10+ 등)을 모순 제시하지 않고, 원인별 코칭을 정확히 분기한다', () => {
+    // 기존 최고점 미달/동점: 항상 prevBest + 1 목표를 제시하며, 기존 기록보다 낮은 구간을 제시하지 않는다
+    expect(nextGoalLine(22, 25, 'crash')).toContain('4 more for a new best (26)')
+    expect(nextGoalLine(22, 25, 'crash')).toMatch(/crossing to clear/i)
+
+    const belowTimeout = nextGoalLine(3, 25, 'timeout')
+    expect(belowTimeout).toContain('23 more for a new best (26)')
+    expect(belowTimeout).not.toContain('10+')
+    expect(belowTimeout).toMatch(/urgent lanes/i)
+    expect(belowTimeout).not.toMatch(/crossing to clear/i)
+
+    const tiedTimeout = nextGoalLine(25, 25, 'timeout')
+    expect(tiedTimeout).toContain('1 more for a new best (26)')
+    expect(tiedTimeout).toMatch(/wait bar/i)
+
+    const belowHighBest = nextGoalLine(80, 120, 'crash')
+    expect(belowHighBest).toContain('41 more for a new best (121)')
+    expect(belowHighBest).not.toContain('100+')
+
+    // 첫 기록 / 신기록 분기: 현재 점수보다 높은 다음 구간 + 원인별 코칭
+    const firstTimeout = nextGoalLine(3, 0, 'timeout')
+    expect(firstTimeout).toContain('10+')
+    expect(firstTimeout).toMatch(/urgent lanes/i)
+    expect(firstTimeout).not.toMatch(/crossing to clear/i)
+
+    const firstCrash = nextGoalLine(3, 0, 'crash')
+    expect(firstCrash).toContain('10+')
+    expect(firstCrash).toMatch(/crossing to clear/i)
+
+    expect(nextGoalLine(12, 0, 'timeout')).toContain('25+')
+    expect(nextGoalLine(30, 25, 'crash')).toContain('50+')
+    expect(nextGoalLine(60, 0, 'timeout')).toContain('100+')
+    expect(nextGoalLine(120, 100, 'timeout')).toContain('120')
+    expect(nextGoalLine(120, 100, 'timeout')).toMatch(/wait bar/i)
   })
 })
