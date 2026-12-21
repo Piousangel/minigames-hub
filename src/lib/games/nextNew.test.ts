@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { newSlugs, NEW_WINDOW_DAYS } from '@/lib/newGames'
-import { ORIGINAL_SLUGS, pickNextGames, type PickInput } from './nextGame'
+import { FIRST_SLOT_HOLD, ORIGINAL_SLUGS, pickNextGames, type PickInput } from './nextGame'
 import { withNewFirst } from './nextNew'
 
 const all = gamePages.map((g) => g.slug)
@@ -17,16 +17,17 @@ describe('Play next 새 게임 우선(#326)', () => {
     }
   })
 
-  it('Fence Garden 자신에서는 다음 NEW 퍼즐 오리지널(Slime Slide), 최근에 한 게임은 건너뛴다 — 첫 칸 보류가 없을 때', () => {
-    const none = new Set<string>()
-    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1, hold: none }).same?.slug).toBe('sprout-sums')
-    expect(pick({ current: 'fence-garden', all, exclude: ['sprout-sums'], run: 1, hold: none }).same?.slug).toBe('slime-slide')
-    expect(pick({ current: 'sudoku', all, exclude: ['sprout-sums', 'fence-garden'], run: 1, hold: none }).same?.slug).toBe('slime-slide')
+  it('기본 FIRST_SLOT_HOLD 해제 후(D-1203-15 ⑥): Fence Garden 자신에서는 다음 NEW 퍼즐 오리지널(Slime Slide)이 첫 칸에 정상 포함된다', () => {
+    expect(FIRST_SLOT_HOLD.has('slime-slide')).toBe(false)
+    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1 }).same?.slug).toBe('sprout-sums')
+    expect(pick({ current: 'fence-garden', all, exclude: ['sprout-sums'], run: 1 }).same?.slug).toBe('slime-slide')
+    expect(pick({ current: 'sudoku', all, exclude: ['sprout-sums', 'fence-garden'], run: 1 }).same?.slug).toBe('slime-slide')
   })
 
-  it('#392 관문 미달(말랑, FIRST_SLOT_HOLD)은 NEW여도 첫 칸에 오지 않는다', () => {
-    expect(pick({ current: 'fence-garden', all, exclude: [], run: 1 }).same?.slug).not.toBe('slime-slide')
-    expect(pick({ current: 'sudoku', all, exclude: ['fence-garden'], run: 1 }).same?.slug).not.toBe('slime-slide')
+  it('#392 보류(hold) 메커니즘: 명시적 hold에 든 게임은 NEW여도 첫 칸에 오지 않는다', () => {
+    const hold = new Set(['slime-slide'])
+    expect(pick({ current: 'fence-garden', all, exclude: ['sprout-sums'], run: 1, hold }).same?.slug).not.toBe('slime-slide')
+    expect(pick({ current: 'sudoku', all, exclude: ['sprout-sums', 'fence-garden'], run: 1, hold }).same?.slug).not.toBe('slime-slide')
   })
 
   it('run ≥ 2·NEW 없는 장르·NEW 창이 지난 뒤는 원래 결과 그대로(다른 게임 추천 순서 불변)', () => {

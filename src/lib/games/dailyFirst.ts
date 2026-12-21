@@ -10,7 +10,7 @@ export { FIRST_SLOT_HOLD }
  * - unblock(장부 23) · snake(장부 22): `best:<slug>:daily` = { date(UTC), … } — 날짜가 오늘이면 끝냄(#299·#311 키, 읽기만).
  * - acorn-hop · plop-landing: `garden:done:<UTC>:<slug>`(daily/result.ts readDone).
  *   plop은 처음 온 사람에게 연습 판부터 열리므로(`plop:played` 없음) 그때는 후보에서 뺀다 — '오늘 판' 약속을 지킬 수 있을 때만.
- * - 말랑 미끄럼길: 재채점 4.8(D-1202-14) — 12-14 판 교체 뒤 재채점 통과 전까지 첫 칸 제외(FIRST_SLOT_HOLD).
+ * - 말랑 미끄럼길: 12-22 #624 1차 재채점 통과(#381#issuecomment-7922883669, D-1203-15 ⑥)로 FIRST_SLOT_HOLD 해제(현지 날짜 키라 UTC 기준 DAILY_FIRST에는 별도 편입하지 않음).
  * - 꽃담 정원(카드 593): 기간 한정(FENCE_FIRST_WINDOW)에만 맨 앞 후보 — 밖에서는 후보가 아니다(DAILY_FIRST 순서·결과 그대로).
  *   완료 = 오늘의 정원 한 판 끝(`garden:done:<UTC>:fence-garden`, 게임이 recordDoneInBrowser로 남김, readDone 읽기만).
  * - tetris(#704 B2): `garden:done:<UTC>:tetris`(B1 #579가 recordDoneInBrowser로 남김, readDone 읽기만). dailySince(12-19) 전에는 후보 밖, 맨 끝.
@@ -120,10 +120,13 @@ export function pickDailyFirst(input: {
   /** UTC 날짜(todayUTC). */
   today: string
   all: readonly string[]
+  /** 첫 칸(오늘 판) 제외 목록. 기본 FIRST_SLOT_HOLD. */
+  hold?: ReadonlySet<string>
 }): NextPick | null {
   const known = new Set(input.all)
+  const hold = input.hold ?? FIRST_SLOT_HOLD
   for (const d of dailyFirstOrder(input.today)) {
-    if (d.slug === input.current || !known.has(d.slug) || FIRST_SLOT_HOLD.has(d.slug)) continue
+    if (d.slug === input.current || !known.has(d.slug) || hold.has(d.slug)) continue
     if (d.from && input.today < d.from) continue
     if (d.opensDaily && !d.opensDaily(input.storage)) continue
     if (d.done(input.storage, input.today)) continue

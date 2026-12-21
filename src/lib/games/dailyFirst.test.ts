@@ -69,14 +69,18 @@ describe('Play next 첫 칸 = 아직 안 한 데일리의 오늘 판 (#392, D-12
     expect(pickDailyFirst({ current: '2048', storage: store({ ...rest, 'plop:played': '1' }).s, today: TODAY, all })?.slug).toBe('plop-landing')
   })
 
-  it('오답 검사 ④: 말랑 미끄럼길은 첫 칸 후보에도, 기존 추천의 첫 칸(same·NEW 우선)에도 오지 않는다', () => {
-    expect(FIRST_SLOT_HOLD.has('slime-slide')).toBe(true)
+  it('오답 검사 ④: 말랑 미끄럼길은 FIRST_SLOT_HOLD 해제(D-1203-15 ⑥)로 기본 same·NEW 첫 칸 후보에 포함되고, 명시적 hold 메커니즘은 그대로 동작한다', () => {
+    expect(FIRST_SLOT_HOLD.has('slime-slide')).toBe(false)
     expect(DAILY_FIRST.map((d) => d.slug)).not.toContain('slime-slide')
-    // 말랑의 하루 기록이 없는(=안 한) 사람에게도 말랑을 고르지 않는다
+    // 기본 FIRST_SLOT_HOLD에서 말랑은 퍼즐 NEW 첫 칸 후보에 정상 포함된다
+    const releasedInput = { current: 'sudoku', all, exclude: ['fence-garden'], run: 1 }
+    expect(withNewFirst(pickNextGames(releasedInput), releasedInput, ['fence-garden', 'slime-slide']).same?.slug).toBe('slime-slide')
+    // 명시적 hold 메커니즘: hold에 지정된 게임은 today·same·NEW 첫 칸에서 제외된다
+    expect(pickDailyFirst({ current: '2048', storage: store().s, today: TODAY, all, hold: new Set(['unblock']) })?.slug).toBe('snake')
+    const hold = new Set(['slime-slide'])
     for (const cur of all) {
-      expect(pickDailyFirst({ current: cur, storage: store().s, today: TODAY, all })?.slug).not.toBe('slime-slide')
       for (let run = 1; run <= 6; run++) {
-        const input = { current: cur, all, exclude: ['fence-garden'], run }
+        const input = { current: cur, all, exclude: ['fence-garden'], run, hold }
         const picks = withNewFirst(pickNextGames(input), input, ['fence-garden', 'slime-slide'])
         expect(picks.same?.slug).not.toBe('slime-slide')
       }
