@@ -94,6 +94,13 @@ export function parseProgress(raw: string | null, total: number, ids?: string[])
  */
 export const planResetSlot = (raw: string | null, total: number, ids?: string[]): number | null => readProgress(raw, total, ids).resetFrom
 
+/** 교체 칸 비움 안내 한 줄(카드 471): 이어 할 칸 번호는 버린 첫 칸(resetFrom)이 아니라 실제 열린 칸(currentStage) 기준. 다 끝났으면(null) 앞부분만. */
+export function planResetNotice(resetFrom: number | null, openStage: number | null): string | null {
+  if (resetFrom === null) return null
+  const head = `Today’s Stage ${resetFrom + 1} changed`
+  return openStage === null ? `${head}.` : `${head} — continue from Stage ${openStage + 1}.`
+}
+
 function readProgress(raw: string | null, total: number, ids?: string[]): { progress: DailyProgress; resetFrom: number | null } {
   const v = storedCells(raw)
   if (!v) return { progress: emptyProgress(total), resetFrom: null }

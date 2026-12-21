@@ -34,7 +34,7 @@ describe('일일 구조', () => {
   })
 })
 
-import { clearedCount, currentStage, dailyOver, dailyTotal, emptyProgress, progressShareText, recordAttempt, stageState } from './daily'
+import { clearedCount, currentStage, dailyOver, dailyTotal, emptyProgress, planResetNotice, progressShareText, recordAttempt, stageState } from './daily'
 
 describe('순차 해금 일일', () => {
   const win = (stars = 3, score = 300): Attempt => ({ outcome: 'nest', stars, score, hint: false })
@@ -86,5 +86,13 @@ describe('순차 해금 일일', () => {
     let p = recordAttempt(emptyProgress(4), 0, win(3, 330))
     p = recordAttempt(p, 1, win(1, 130))
     expect(progressShareText('2026-11-21', p)).toBe('Slime Slide #2 · 2/4 stages · 460 pts\n🌟⭐⬜⬜')
+  })
+
+  it('교체 안내 문구(planResetNotice, 카드 471): 열린 칸(openStage) 기준, 다 끝났으면 앞부분만', () => {
+    expect(planResetNotice(null, 3)).toBeNull()
+    expect(planResetNotice(3, 3)).toBe('Today’s Stage 4 changed — continue from Stage 4.')
+    expect(planResetNotice(3, 4)).toBe('Today’s Stage 4 changed — continue from Stage 5.')
+    expect(planResetNotice(3, 1)).toBe('Today’s Stage 4 changed — continue from Stage 2.')
+    expect(planResetNotice(3, null)).toBe('Today’s Stage 4 changed.')
   })
 })
