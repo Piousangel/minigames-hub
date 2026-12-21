@@ -4,7 +4,7 @@ import { VINES, solve } from '@/lib/games/sproutsums/engine'
 import { dailyBoard } from '@/lib/games/sproutsums/daily'
 import { DAILY_KEY, TUTORIAL_KEY } from '@/lib/games/sproutsums/play'
 import { GameNavProvider } from '@/components/GameNav'
-import { FINAL_GAP_MS, LOSE_SHEET_MS, WIN_SHEET_MS } from './bloomFx'
+import { BUZZ, FINAL_GAP_MS, LOSE_SHEET_MS, WIN_SHEET_MS } from './bloomFx'
 import { SproutSums } from './SproutSums'
 
 // 카드 771: 판 위 연출(정답 새싹·판 전체 개화·마르기)·결과 지연·다음 게임 링크·줄인 움직임·소리 순서.
@@ -305,5 +305,61 @@ describe('SproutSums 연출(카드 771)', () => {
     expect(screen.getByTestId('sprout-result')).toBeInTheDocument()
     expect(screen.queryByTestId('sprout-next-game')).toBeNull()
     expect(hits.filter((h) => h.includes('next_'))).toEqual([])
+  })
+
+  it('D5: 마지막 판정 직후 언마운트하면 예약된 +250ms win/lose 소리가 울리지 않는다', () => {
+    const r = mount()
+    for (const v of sols.slice(0, -1)) tap(VINES[v])
+    for (const c of VINES[sols[sols.length - 1]]) fireEvent.pointerDown(pot(c))
+    expect(sounds.filter((s) => s.name === 'win')).toHaveLength(0)
+    r.unmount()
+    advance(WIN_SHEET_MS + 500)
+    expect(sounds.filter((s) => s.name === 'win')).toHaveLength(0)
+  })
+
+  it('D5 진동: 완성 패턴(win)을 보내고, 움직임 줄이기에서는 진동을 보내지 않는다', () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    const r = mount()
+    for (const v of sols) tap(VINES[v])
+    expect(vibrate.mock.calls.map((c) => c[0])).toContainEqual([...BUZZ.win])
+    r.unmount()
+
+    vibrate.mockClear()
+    setReduced(true)
+    localStorage.clear()
+    localStorage.setItem(TUTORIAL_KEY, '1')
+    mount()
+    tap(VINES[sols[0]])
+    tap(VINES[wrong[0]])
+    expect(vibrate).not.toHaveBeenCalled()
+    Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true })
+  })
+
+  it('D4·D5: 폰 결과 시트는 아래 카드(items-end sm:items-center)이고, 튜토리얼·플레이·오답·결과 어디에도 13px 미만 글자 클래스가 없다', () => {
+    const smallTextClasses = (root: ParentNode) =>
+      [...root.querySelectorAll('*')].flatMap((el) => {
+        const cls = typeof el.className === 'string' ? el.className : ''
+        const hits = [...cls.matchAll(/(?:^|\s)(?:[a-z0-9-]+:)*text-\[(\d+(?:\.\d+)?)px\]/g)].filter((m) => Number(m[1]) < 13).map((m) => m[0].trim())
+        if (/(?:^|\s)(?:[a-z0-9-]+:)*text-xs(?:\s|$)/.test(cls)) hits.push('text-xs')
+        return hits
+      })
+
+    localStorage.removeItem(TUTORIAL_KEY)
+    const { container } = mount()
+    expect(screen.getByTestId('sprout-tutorial')).toBeInTheDocument()
+    fireEvent.click(container.querySelector('[data-testid^="sprout-tut-pot-"] .sprout-guide')!)
+    expect(smallTextClasses(container)).toEqual([])
+
+    fireEvent.click(screen.getByTestId('sprout-tutorial-skip'))
+    fireEvent.pointerDown(pot(VINES[sols[0]][0]))
+    expect(smallTextClasses(container)).toEqual([])
+    fireEvent.pointerDown(pot(VINES[sols[0]][0])) // toggle off
+
+    for (const v of wrong.slice(0, 3)) tap(VINES[v])
+    advance(LOSE_SHEET_MS)
+    const sheet = screen.getByTestId('sprout-result')
+    expect(sheet).toHaveClass('items-end', 'sm:items-center')
+    expect(smallTextClasses(container)).toEqual([])
   })
 })

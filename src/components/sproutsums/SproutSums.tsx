@@ -191,7 +191,11 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
       }
     }
     const t = timers.current
-    return () => t.forEach((id) => window.clearTimeout(id))
+    return () => {
+      t.forEach((id) => window.clearTimeout(id))
+      t.length = 0
+      sheetTimer.current = null
+    }
   }, [allowDayOverride, pastDaysOnly])
 
   const date = choice?.date ?? null
@@ -270,12 +274,20 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
     return id
   }
 
-  /** 효과음·진동 시간표(bloomFx.verdictCues)를 건다. 진동은 음소거면 보내지 않는다. */
+  /** 예약된 판정·소리·연출·시트 타이머를 모두 지운다(다시 하기·언마운트 정리, 카드 771). */
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current.length = 0
+    if (sheetTimer.current !== null) window.clearTimeout(sheetTimer.current)
+    sheetTimer.current = null
+  }
+
+  /** 효과음·진동 시간표(bloomFx.verdictCues)를 건다. 음소거·움직임 줄이기면 진동은 보내지 않는다. */
   const runCues = (cues: readonly Cue[]) => {
     for (const c of cues) {
       const fire = () => {
         play(c.sfx, c.pitch ? { pitch: c.pitch } : undefined)
-        if (c.buzz && !mutedRef.current) buzz(c.buzz)
+        if (c.buzz && !mutedRef.current && !reducedRef.current) buzz(c.buzz)
       }
       if (c.at <= 0) fire()
       else later(fire, c.at)
@@ -462,8 +474,10 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
   }
 
   const replayTrial = () => {
-    if (sheetTimer.current !== null) window.clearTimeout(sheetTimer.current)
-    sheetTimer.current = null
+    clearTimers()
+    busy.current = false
+    setLocked(false)
+    setLast(null)
     nextShown.current = false
     setFx(null)
     setTrialIdx((i) => i + 1) // 다음 연습 판(같은 판 반복 금지)
@@ -502,7 +516,7 @@ export function SproutSums({ allowDayOverride = false, pastDaysOnly = false }: {
           </p>
           {allowDayOverride && (
             <div className="mt-3 w-full rounded-[16px] border-2 border-dashed p-3" style={{ borderColor: SOFT_INK }} data-testid="sprout-test-days">
-              <p className="mb-2 text-[12px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
+              <p className="mb-2 text-[13px] font-extrabold uppercase tracking-wide" style={{ color: INK_SOFT }}>
                 Internal test page only
               </p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -999,7 +1013,7 @@ function Bed({
           <span
             key={`b${i}`}
             data-badge
-            className={`pointer-events-none absolute grid place-items-center rounded-full border-2 font-black ${BADGE_HALO} ${small ? 'h-[16px] w-[16px] text-[9px]' : 'h-[23px] w-[23px] text-[12px]'}`}
+            className={`pointer-events-none absolute grid place-items-center rounded-full border-2 font-black leading-none ${BADGE_HALO} ${small ? 'h-[19px] w-[19px] text-[13px]' : 'h-[24px] w-[24px] text-[13px]'}`}
             style={{ left: `${c.x - HEX_W * 0.2}%`, top: `${((c.y - HEX_H * 0.26) / BED_H) * 100}%`, transform: 'translate(-50%,-50%)', background: look.bg, color: look.fg, borderColor: TOKENS.ink }}
             aria-hidden="true"
           >
@@ -1073,7 +1087,7 @@ function MissedList({ board, missing, focus, onFocus }: { board: SproutBoard; mi
               <span className="order-last ml-auto pl-1 text-[13px] font-extrabold" style={{ color: INK_SOFT }} aria-hidden="true">
                 {focus === i ? '▾' : '▸'}
               </span>
-            <span className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[12px] text-white" style={{ background: TOKENS.ink, borderColor: INK }}>
+            <span className="grid h-[24px] w-[24px] place-items-center rounded-full border-2 text-[13px] leading-none text-white" style={{ background: TOKENS.ink, borderColor: INK }}>
               {MISS_LETTERS[i % MISS_LETTERS.length]}
             </span>
             <span className="ml-1">{board.start}</span>
@@ -1106,8 +1120,9 @@ function Sheet({ children, onClose, label, testId }: { children: ReactNode; onCl
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center ${SCRIM} p-3`} role="dialog" aria-modal="true" aria-label={label} data-testid={testId}>
-      <div className="sprout-pop max-h-[92dvh] w-full max-w-[400px] overflow-y-auto rounded-[24px] border-[3px] p-4" style={{ borderColor: INK, background: PAPER, color: INK, boxShadow: `0 6px 0 ${INK}` }}>
+    // 폰에서는 시트를 아래 카드로 낮춰 핀 화단 윗줄이 보이게(카드 771 D4) — 데스크톱(sm+)은 가운데
+    <div className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center ${SCRIM} p-2 sm:p-3`} role="dialog" aria-modal="true" aria-label={label} data-testid={testId}>
+      <div className="sprout-pop max-h-[60dvh] w-full max-w-[400px] overflow-y-auto rounded-[24px] border-[3px] px-3.5 py-2.5 sm:max-h-[92dvh] sm:p-4" style={{ borderColor: INK, background: PAPER, color: INK, boxShadow: `0 6px 0 ${INK}` }}>
         {children}
       </div>
     </div>
@@ -1250,23 +1265,23 @@ function ResultSheet(p: {
           {p.won ? (wilts === 0 ? 'Full bloom!' : 'Garden in bloom') : daily ? 'The garden rests today' : 'Out of leaves'}
         </p>
         {/* 보상 장면: 오늘 찾은 덩굴 수만큼 꽃이 핀 화분 한 줄(카드 771: 새싹 → 핀 꽃, 차례로 핀다) */}
-        <div className="mt-2 flex items-end justify-center gap-0.5 rounded-[18px] px-3 pt-2" style={{ background: BED }} aria-label={`${p.found} of ${p.k} vines found`}>
+        <div className="mt-1.5 flex items-end justify-center gap-0.5 rounded-[18px] px-3 pt-1.5 sm:mt-2 sm:pt-2" style={{ background: BED }} aria-label={`${p.found} of ${p.k} vines found`}>
           {Array.from({ length: p.k }, (_, i) => (
-            <span key={i} className="relative block h-16 w-16" data-testid={i < p.found ? 'sprout-result-bloom' : undefined}>
+            <span key={i} className="relative block h-12 w-12 sm:h-16 sm:w-16" data-testid={i < p.found ? 'sprout-result-bloom' : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${ART}${i < p.found ? 'sprout-pot-found' : 'sprout-pot-base'}.webp`} alt="" width={64} height={64} className="h-16 w-16" style={i < p.found ? undefined : { filter: 'grayscale(.5)', opacity: 0.7 }} />
+              <img src={`${ART}${i < p.found ? 'sprout-pot-found' : 'sprout-pot-base'}.webp`} alt="" width={64} height={64} className="h-12 w-12 sm:h-16 sm:w-16" style={i < p.found ? undefined : { filter: 'grayscale(.5)', opacity: 0.7 }} />
               {i < p.found && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`${ART}sprout-bloom.webp`} alt="" width={40} height={40} className="ss-flower absolute left-1/2 top-[22%] h-10 w-10 -translate-x-1/2 -translate-y-1/2" style={{ animationDelay: `${180 + i * 140}ms` }} />
+                <img src={`${ART}sprout-bloom.webp`} alt="" width={40} height={40} className="ss-flower absolute left-1/2 top-[22%] h-8 w-8 -translate-x-1/2 -translate-y-1/2 sm:h-10 sm:w-10" style={{ animationDelay: `${180 + i * 140}ms` }} />
               )}
             </span>
           ))}
         </div>
-        <p className="mt-1.5 text-[16px] font-extrabold" data-testid="sprout-result-vines">
+        <p className="mt-1 text-[16px] font-extrabold sm:mt-1.5" data-testid="sprout-result-vines">
           {p.found} of {p.k} vines · {wilts === 0 ? 'no leaves lost' : `${wilts} ${wilts === 1 ? 'leaf' : 'leaves'} lost`}
           {daily && p.ms !== null ? ` · ${formatTime(p.ms)}` : ''}
         </p>
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-[13px] font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-wilts">
+        <p className="mt-0.5 flex flex-wrap items-center justify-center gap-1 text-[13px] font-bold sm:mt-1" style={{ color: INK_SOFT }} data-testid="sprout-result-wilts">
           {/* 범례는 줄과 같은 그림(예전 이모지 🌸·🍂는 줄의 꽃·마른 잎과 모양이 달랐다, #446) */}
           Your tries in order: <TriesLine tries={p.tries} size={20} />{' '}
           <span className="inline-flex items-center gap-0.5" data-testid="sprout-legend">
@@ -1274,17 +1289,17 @@ function ResultSheet(p: {
           </span>
         </p>
         {daily && (
-          <dl className="mt-3 w-full">
+          <dl className="mt-2 w-full sm:mt-3">
             <Stat label={p.streak === 1 ? 'day in a row' : 'days in a row'} value={String(p.streak)} testId="sprout-result-streak" />
           </dl>
         )}
-        {/* 이 시트는 폰에서 화단을 덮는다(390: 화면 약 61%) — '화단에 있다'만 말하면 지금 안 보이는 곳을 가리킨다(#446) */}
+        {/* 이 시트는 폰에서 화단을 덮는다 — '화단에 있다'만 말하면 지금 안 보이는 곳을 가리킨다(#446) */}
         {!p.won && (
           <p className="mt-1 text-sm font-bold" style={{ color: INK_SOFT }} data-testid="sprout-result-missed-hint">
             Tap ‘Back to the garden’ to see the vines you missed — they’re lettered on the bed.
           </p>
         )}
-        <div className="mt-3 flex w-full flex-col gap-2">
+        <div className="mt-2 flex w-full flex-col gap-1.5 sm:mt-3 sm:gap-2">
           {daily && (
             <button type="button" className={BTN_MAIN} onClick={p.onShare} data-testid="sprout-share">
               Share result
@@ -1306,7 +1321,7 @@ function ResultSheet(p: {
             Back to the garden
           </button>
         </div>
-        <p className="mt-1 min-h-4 text-[13px] font-bold" style={{ color: INK_SOFT }} aria-live="polite">
+        <p className={p.shareMsg ? 'mt-1 min-h-4 text-[13px] font-bold' : 'sr-only'} style={{ color: INK_SOFT }} aria-live="polite">
           {p.shareMsg ?? ''}
         </p>
         {p.mode === 'trial' && (
@@ -1314,7 +1329,7 @@ function ResultSheet(p: {
             Practice gardens don’t count.{p.beforeEpoch ? ` Daily gardens start ${new Date(EPOCH_MS).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} — one a day, with streaks and sharing.` : ' Today’s daily garden is the one that counts.'}
           </p>
         )}
-        <p className="mt-2 rounded-full px-3 py-1 text-[14px] font-extrabold" style={{ background: BED, color: INK }} data-testid="sprout-tomorrow">
+        <p className="mt-1.5 rounded-full px-3 py-0.5 text-[14px] font-extrabold sm:mt-2 sm:py-1" style={{ background: BED, color: INK }} data-testid="sprout-tomorrow">
           {p.tomorrow}
         </p>
         {p.newDay && (
@@ -1338,7 +1353,7 @@ function ResultSheet(p: {
 
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-[14px] border-2 py-1.5" style={{ borderColor: INK, background: BED }}>
+    <div className="flex flex-row-reverse items-baseline justify-center gap-1.5 rounded-[14px] border-2 py-1 sm:flex-col-reverse sm:items-center sm:gap-0 sm:py-1.5" style={{ borderColor: INK, background: BED }}>
       <dt className="text-[13px] font-extrabold" style={{ color: INK_SOFT }}>
         {label}
       </dt>
