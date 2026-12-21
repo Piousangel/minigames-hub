@@ -21,8 +21,15 @@ describe('Tic-Tac-Toe 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
     // O 기물 vs 모든 셀 바탕
     expect(contrast(TTT_COLORS.markO, TTT_COLORS.cellFilledBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(TTT_COLORS.markO, TTT_COLORS.cellLastBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(TTT_COLORS.markO, TTT_COLORS.cellLastCpuBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(TTT_COLORS.markO, TTT_COLORS.cellWinCpuBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(TTT_COLORS.markO, TTT_COLORS.cellDrawBg)).toBeGreaterThanOrEqual(4.5)
+
+    // 상단 스탯 의미색 숫자(Wins=포레스트 그린, Losses=테라코타, Draws=에스프레소/스톤) vs statBg
+    expect(contrast(TTT_COLORS.statWinsInk, TTT_COLORS.statBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(TTT_COLORS.statLossesInk, TTT_COLORS.statBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(TTT_COLORS.statDrawsInk, TTT_COLORS.statBg)).toBeGreaterThanOrEqual(4.5)
+    expect(new Set([TTT_COLORS.statWinsInk, TTT_COLORS.statLossesInk, TTT_COLORS.statDrawsInk]).size).toBe(3)
 
     // 3목 스트라이크 라인 vs 승리 셀 바탕
     expect(contrast(TTT_COLORS.strikePlayer, TTT_COLORS.cellWinPlayerBg)).toBeGreaterThanOrEqual(4.5)
@@ -55,6 +62,8 @@ describe('Tic-Tac-Toe 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(TTT_COLORS.cellFilledBg, TTT_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(TTT_COLORS.cellLastBg, TTT_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(TTT_COLORS.cellLastBorder, TTT_COLORS.cellLastBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(TTT_COLORS.cellLastCpuBg, TTT_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(TTT_COLORS.cellLastCpuBorder, TTT_COLORS.cellLastCpuBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(TTT_COLORS.cellWinPlayerBg, TTT_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(TTT_COLORS.cellWinPlayerBorder, TTT_COLORS.cellWinPlayerBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(TTT_COLORS.cellWinCpuBg, TTT_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
@@ -121,19 +130,26 @@ describe('outcomeBadgeText & nextGoalLine', () => {
 
     expect(nextGoalLine('X', 'easy', { wins: 1, losses: 0, draws: 0 })).toContain('Hard')
     expect(nextGoalLine('X', 'easy', { wins: 3, losses: 0, draws: 0 })).toContain('Hard')
-    expect(nextGoalLine('draw', 'hard', { wins: 0, losses: 0, draws: 1 })).toContain('unbeatable Hard')
+    const hardDraw = nextGoalLine('draw', 'hard', { wins: 0, losses: 0, draws: 1 })
+    expect(hardDraw).toContain('unbeatable Hard')
+    expect(hardDraw).not.toMatch(/streak/i)
     expect(nextGoalLine('draw', 'hard', { wins: 0, losses: 0, draws: 4 })).toContain('4 draws')
-    expect(nextGoalLine('draw', 'easy', { wins: 0, losses: 0, draws: 1 })).toContain('fork')
-    expect(nextGoalLine('O', 'hard', { wins: 0, losses: 1, draws: 0 })).toContain('centre or a corner')
+    expect(nextGoalLine('draw', 'easy', { wins: 0, losses: 0, draws: 1 })).toContain('center or a corner')
+    expect(nextGoalLine('draw', 'easy', { wins: 0, losses: 0, draws: 1 })).not.toContain('centre')
+    expect(nextGoalLine('O', 'hard', { wins: 0, losses: 1, draws: 0 })).toContain('center or a corner')
+    expect(nextGoalLine('O', 'hard', { wins: 0, losses: 1, draws: 0 })).not.toContain('centre')
     expect(nextGoalLine('O', 'easy', { wins: 0, losses: 1, draws: 0 })).toContain('double threat')
   })
 })
 
 describe('hintText 상태 동기화', () => {
-  it('진행 중·AI 사고·감상 beat·종료 모달·복기 5상태에 맞는 안내 문구를 반환한다', () => {
+  it('진행 중·AI 사고·감상 beat·종료 모달·복기 5상태에 맞는 기기 중립 안내 문구를 반환한다', () => {
     expect(
       hintText({ over: false, winner: null, turn: 'X', difficulty: 'hard', revealShown: false, peekBoard: false }),
     ).toContain('Your turn (X)')
+    const easyTurn = hintText({ over: false, winner: null, turn: 'X', difficulty: 'easy', revealShown: false, peekBoard: false })
+    expect(easyTurn).toContain('Your turn (X)')
+    expect(easyTurn).not.toMatch(/\btap\b/i)
     expect(
       hintText({ over: false, winner: null, turn: 'O', difficulty: 'hard', revealShown: false, peekBoard: false }),
     ).toContain('Computer (O) is thinking')
@@ -143,14 +159,15 @@ describe('hintText 상태 동기화', () => {
     expect(beat).toContain('Three in a row')
     expect(beat).not.toMatch(/Play again|View board|Tap a square/i)
 
-    // 모달 표시 구간: "Tap a square" 잔존 금지
+    // 모달 표시 구간: 기기 중립("Select View board or press Escape...") & "tap" 미사용
     const modal = hintText({ over: true, winner: 'O', turn: 'O', difficulty: 'hard', revealShown: true, peekBoard: false })
+    expect(modal).toContain('Select View board or press Escape')
     expect(modal).toContain('Play again')
-    expect(modal).not.toMatch(/Tap a square/i)
+    expect(modal).not.toMatch(/\btap\b/i)
 
-    // 복기 구간
+    // 복기 구간: 기기 중립 & "tap" 미사용
     const review = hintText({ over: true, winner: 'draw', turn: 'X', difficulty: 'hard', revealShown: true, peekBoard: true })
     expect(review).toContain('Show result')
-    expect(review).not.toMatch(/Tap a square/i)
+    expect(review).not.toMatch(/\btap\b/i)
   })
 })

@@ -62,18 +62,31 @@ const TTT_SCOPED_CSS = `
     background-color: ${TTT_COLORS.statBg};
     border-color: ${TTT_COLORS.statBorder};
     box-shadow: none;
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  [data-ttt-root] [data-testid="wins"] {
+    color: ${TTT_COLORS.statWinsInk};
+  }
+  [data-ttt-root] [data-testid="losses"] {
+    color: ${TTT_COLORS.statLossesInk};
+  }
+  [data-ttt-root] [data-testid="draws"] {
+    color: ${TTT_COLORS.statDrawsInk};
   }
   [data-ttt-root] [data-testid="game-shell-header"] button {
     border-color: ${TTT_COLORS.statBorder};
   }
   @media (max-width: 380px) {
     [data-ttt-root] [data-testid="game-shell-stats"] > div {
-      min-width: 0;
       padding-inline: 6px;
     }
   }
   [data-ttt-root] [data-testid="overlay-goal-hint"] {
     color: ${TTT_COLORS.overlayGoalInk};
+  }
+  [data-ttt-root] [data-testid="ttt-cell"][data-empty="true"] {
+    background-color: ${TTT_COLORS.cellEmptyBg};
   }
   [data-ttt-root] [data-testid="ttt-cell"][data-empty="true"]:hover:not([aria-disabled="true"]) {
     background-color: ${TTT_COLORS.cellEmptyHoverBg};
@@ -307,6 +320,10 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
       const move = aiMove(s, difficultyRef.current, Math.random)
       if (move < 0) return
       const next = applyMove(s, move)
+      if (next.over && pendingActionRef.current !== null) {
+        pendingActionRef.current = null
+        setPendingAction(null)
+      }
       play('flip')
       setLastMove(move)
       commit(next)
@@ -366,6 +383,12 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
     [restart],
   )
 
+  const startHardMatch = useCallback(() => {
+    difficultyRef.current = 'hard'
+    setDifficulty('hard')
+    restart()
+  }, [restart])
+
   const confirmPendingAction = useCallback(() => {
     const action = pendingActionRef.current
     if (!action) return
@@ -398,6 +421,9 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault()
         requestNewGame()
+        return
+      }
+      if (stateRef.current?.over && revealShownRef.current && !peekBoardRef.current) {
         return
       }
       if (e.key === 'Enter' || e.key === ' ') {
@@ -463,6 +489,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           color: TTT_COLORS.winBadgeInk,
         },
         goal,
+        canTryHard: difficulty === 'easy',
       }
     }
     if (state.winner === COMPUTER) {
@@ -477,6 +504,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           color: TTT_COLORS.loseBadgeInk,
         },
         goal,
+        canTryHard: false,
       }
     }
     return {
@@ -490,6 +518,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
         color: TTT_COLORS.drawBadgeInk,
       },
       goal,
+      canTryHard: false,
     }
   })()
 
@@ -575,11 +604,12 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
   })()
 
   const controlBar = (
-    <div className="mx-auto mb-2.5 flex w-full max-w-80 items-center justify-between gap-2">
+    <div className="mb-2 flex w-full items-center justify-between gap-2">
       <div
+        role="status"
         data-testid="ttt-turn-status"
         aria-live="polite"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-bold whitespace-nowrap"
+        className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-none"
         style={turnBadge.style}
       >
         {turnBadge.mark && <MiniMarkIcon mark={turnBadge.mark} />}
@@ -649,13 +679,14 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           newGameVariant="ghost"
           newGameDisabled
           compactHeader
+          maxWidthClassName="max-w-[348px]"
           muted={muted}
           onToggleMute={toggleMuted}
           hint={hint}
         >
           {controlBar}
           <div
-            className="mx-auto aspect-square w-full max-w-80 rounded-2xl border-2"
+            className="aspect-square w-full rounded-2xl border-2"
             style={{ backgroundColor: TTT_COLORS.boardBg, borderColor: TTT_COLORS.boardBorder }}
             data-testid="ttt-loading"
           />
@@ -672,6 +703,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
         onNewGame={requestNewGame}
         newGameVariant="ghost"
         compactHeader
+        maxWidthClassName="max-w-[348px]"
         muted={muted}
         onToggleMute={toggleMuted}
         hint={hint}
@@ -682,7 +714,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           <div
             role="alert"
             data-testid="ttt-reset-confirm"
-            className="mx-auto mb-2.5 flex w-full max-w-80 flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1.5 text-sm shadow-garden-button"
+            className="mb-2.5 flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1.5 text-sm shadow-garden-button"
             style={{
               backgroundColor: TTT_COLORS.confirmBg,
               borderColor: TTT_COLORS.boardBorder,
@@ -720,7 +752,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
         )}
 
         <div
-          className="relative mx-auto grid aspect-square w-full max-w-80 grid-cols-3 gap-2 rounded-2xl border-2 p-2"
+          className="relative grid aspect-square w-full grid-cols-3 gap-2 rounded-2xl border-2 p-2"
           style={{
             backgroundColor: TTT_COLORS.boardBg,
             borderColor: TTT_COLORS.boardBorder,
@@ -732,6 +764,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           {state.board.map((cell, i) => {
             const winning = isWinningCell(i)
             const isLast = lastMove === i && cell !== null && !winning
+            const isLastCpu = isLast && cell === COMPUTER
             const clickable = !state.over && state.turn === PLAYER && cell === null
             const isDrawBoard = state.over && state.winner === 'draw'
 
@@ -748,11 +781,17 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
                     boxShadow: `inset 0 0 0 2px ${TTT_COLORS.cellWinCpuBorder}`,
                   }
               : isLast
-                ? {
-                    backgroundColor: TTT_COLORS.cellLastBg,
-                    borderColor: TTT_COLORS.cellLastBorder,
-                    boxShadow: `inset 0 0 0 2px ${TTT_COLORS.cellLastBorder}`,
-                  }
+                ? isLastCpu
+                  ? {
+                      backgroundColor: TTT_COLORS.cellLastCpuBg,
+                      borderColor: TTT_COLORS.cellLastCpuBorder,
+                      boxShadow: `inset 0 0 0 2px ${TTT_COLORS.cellLastCpuBorder}`,
+                    }
+                  : {
+                      backgroundColor: TTT_COLORS.cellLastBg,
+                      borderColor: TTT_COLORS.cellLastBorder,
+                      boxShadow: `inset 0 0 0 2px ${TTT_COLORS.cellLastBorder}`,
+                    }
                 : isDrawBoard
                   ? {
                       backgroundColor: TTT_COLORS.cellDrawBg,
@@ -765,7 +804,6 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
                         boxShadow: `inset 0 -2px 0 ${TTT_COLORS.cellBevel}`,
                       }
                     : {
-                        backgroundColor: TTT_COLORS.cellEmptyBg,
                         borderColor: TTT_COLORS.cellEmptyBorder,
                         boxShadow: `inset 0 -2px 0 ${TTT_COLORS.cellBevel}`,
                       }
@@ -793,8 +831,13 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
                 {isLast && (
                   <span
                     aria-hidden="true"
+                    data-testid="ttt-last-move-dot"
                     className="pointer-events-none absolute right-1.5 top-1.5 h-2 w-2 rounded-full"
-                    style={{ backgroundColor: TTT_COLORS.cellLastBorder }}
+                    style={{
+                      backgroundColor: isLastCpu
+                        ? TTT_COLORS.cellLastCpuBorder
+                        : TTT_COLORS.cellLastBorder,
+                    }}
                   />
                 )}
                 {cell && (
@@ -854,7 +897,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
                 title={overlay.title}
                 testId={overlay.testId}
                 tone="cozy"
-                peek="10px"
+                peek="6px"
                 keepSeat
                 compact
                 quietNext
@@ -875,24 +918,58 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
                     {overlay.goal}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <GameButton onClick={restart} className="min-h-11 px-4 py-2">
-                    Play again
-                  </GameButton>
-                  <GameButton
-                    variant="ghost"
-                    onClick={viewBoard}
-                    data-testid="ttt-view-board"
-                    className="min-h-11 border-2 px-3.5 py-2"
-                    style={{
-                      borderColor: TTT_COLORS.boardBorder,
-                      backgroundColor: TTT_COLORS.keepBg,
-                      color: TTT_COLORS.ink,
-                    }}
-                  >
-                    View board
-                  </GameButton>
-                </div>
+                {overlay.canTryHard ? (
+                  <div className="grid w-full max-w-[16rem] grid-cols-2 gap-1.5">
+                    <GameButton onClick={restart} className="col-span-2 min-h-11 w-full px-4 py-2">
+                      Play again
+                    </GameButton>
+                    <GameButton
+                      variant="ghost"
+                      onClick={startHardMatch}
+                      data-testid="ttt-try-hard"
+                      className="min-h-11 w-full whitespace-nowrap border-2 px-3 py-2"
+                      style={{
+                        borderColor: TTT_COLORS.diffActiveBg,
+                        backgroundColor: TTT_COLORS.diffActiveBg,
+                        color: TTT_COLORS.diffActiveInk,
+                      }}
+                    >
+                      Try Hard
+                    </GameButton>
+                    <GameButton
+                      variant="ghost"
+                      onClick={viewBoard}
+                      data-testid="ttt-view-board"
+                      className="min-h-11 w-full whitespace-nowrap border-2 px-3 py-2"
+                      style={{
+                        borderColor: TTT_COLORS.boardBorder,
+                        backgroundColor: TTT_COLORS.keepBg,
+                        color: TTT_COLORS.ink,
+                      }}
+                    >
+                      View board
+                    </GameButton>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+                      Play again
+                    </GameButton>
+                    <GameButton
+                      variant="ghost"
+                      onClick={viewBoard}
+                      data-testid="ttt-view-board"
+                      className="min-h-11 border-2 px-3.5 py-2"
+                      style={{
+                        borderColor: TTT_COLORS.boardBorder,
+                        backgroundColor: TTT_COLORS.keepBg,
+                        color: TTT_COLORS.ink,
+                      }}
+                    >
+                      View board
+                    </GameButton>
+                  </div>
+                )}
               </GameOverlay>
             </div>
           )}
@@ -902,7 +979,7 @@ export function GameTicTacToe({ storageKey }: { storageKey: string }) {
           <div
             ref={reopenRef}
             data-testid="ttt-review-bar"
-            className="mx-auto mt-2.5 flex w-full max-w-80 flex-wrap items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 shadow-garden-button"
+            className="mt-2.5 flex w-full flex-wrap items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 shadow-garden-button"
             style={{
               backgroundColor: TTT_COLORS.confirmBg,
               borderColor: TTT_COLORS.boardBorder,

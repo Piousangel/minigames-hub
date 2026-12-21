@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RESULT_DELAY_MS } from '@/lib/games/tictactoe/garden'
+import { RESULT_DELAY_MS, TTT_COLORS } from '@/lib/games/tictactoe/garden'
 
 const playSpy = vi.fn()
 const warmSpy = vi.fn()
@@ -307,14 +307,14 @@ describe('GameTicTacToe — 정원 리마스터 Ha·Hb·Hc', () => {
     expect(screen.getByTestId('you-win')).toBeVisible()
     expect(screen.getByTestId('ttt-outcome-badge')).toHaveTextContent('3 in a row · Easy')
     expect(screen.getByTestId('ttt-next-goal')).toHaveTextContent(/Hard/i)
-    expect(screen.getByTestId('ttt-hint-text')).toHaveTextContent('Round finished — tap Play again or View board.')
+    expect(screen.getByTestId('ttt-hint-text')).toHaveTextContent('Select View board or press Escape to inspect, or Play again.')
 
     // 3) View board → 오버레이 숨김 + 인라인 복기 바(Show result / Play again) 노출
     fireEvent.click(screen.getByTestId('ttt-view-board'))
     expect(screen.getByTestId('ttt-review-bar')).toBeInTheDocument()
     expect(screen.getByTestId('ttt-show-result')).toBeInTheDocument()
     expect(screen.getByTestId('ttt-review-play-again')).toBeInTheDocument()
-    expect(screen.getByTestId('ttt-hint-text')).toHaveTextContent('Reviewing final board — tap Show result or Play again.')
+    expect(screen.getByTestId('ttt-hint-text')).toHaveTextContent('Reviewing final board — select Show result or Play again.')
 
     // 4) Show result → 오버레이 복귀
     fireEvent.click(screen.getByTestId('ttt-show-result'))
@@ -331,7 +331,121 @@ describe('GameTicTacToe — 정원 리마스터 Ha·Hb·Hc', () => {
     // reduced-motion: 타이머 진행 없이 즉시 draw 오버레이 노출
     expect(screen.getByTestId('draw')).toBeVisible()
     expect(screen.getByTestId('ttt-outcome-badge')).toHaveTextContent('Unbeatable Hard held · Draw')
-    expect(screen.getByTestId('ttt-next-goal')).toHaveTextContent(/unbeatable Hard to a draw/i)
+    expect(screen.getByTestId('ttt-next-goal')).toHaveTextContent('Hold unbeatable Hard again, or switch to Easy for a win.')
+    expect(screen.getByTestId('ttt-next-goal')).not.toHaveTextContent(/streak/i)
+    expect(screen.queryByTestId('ttt-try-hard')).toBeNull()
     expect(screen.queryByTestId('ttt-strike-line')).toBeNull()
+  })
+
+  it('[Polish] Enter 착수 및 AI 420ms 턴 중 클릭·키보드 입력 차단이 정상 동작한다', () => {
+    render(<GameTicTacToe storageKey="best:tic-tac-toe" />)
+
+    // 초기 커서(4, 중앙)에서 Enter 키로 착수
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(cells()[4]).toHaveTextContent('X')
+
+    // AI 420ms 턴 진행 중 클릭·숫자키·Enter 입력은 모두 차단
+    clickCell(0)
+    fireEvent.keyDown(window, { key: '2' })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(cells()[0]).toHaveTextContent('')
+    expect(cells()[1]).toHaveTextContent('')
+
+    // 420ms 후 AI(O)가 정상 응수하고, O 직전 착수 점은 딥 틸 계열(cellLastCpuBorder)을 사용한다
+    act(() => {
+      vi.advanceTimersByTime(420)
+    })
+    const oCell = cells().find((el) => el.getAttribute('data-mark') === 'O')
+    expect(oCell).toBeDefined()
+    expect(oCell).toHaveAttribute('data-last-move', 'true')
+    const dot = oCell!.querySelector('[data-testid="ttt-last-move-dot"]') as HTMLElement | null
+    expect(dot).not.toBeNull()
+    expect(dot!.style.backgroundColor).toBe('rgb(30, 90, 104)')
+    expect(TTT_COLORS.cellLastCpuBorder).toBe('#1e5a68')
+  })
+
+  it('[Polish L1] 빈 셀은 인라인 backgroundColor를 두지 않아 CSS :hover 색을 덮어쓰지 않는다', () => {
+    render(<GameTicTacToe storageKey="best:tic-tac-toe" />)
+    expect(cells()[0].style.backgroundColor).toBe('')
+    clickCell(0)
+    expect(cells()[0].style.backgroundColor).not.toBe('')
+    expect(cells()[1].style.backgroundColor).toBe('')
+  })
+
+  it('[Polish] Easy 승리 모달의 Try Hard 원탭 CTA가 난이도를 Hard로 전환하고 새 라운드를 시작한다', () => {
+    render(<GameTicTacToe storageKey="best:tic-tac-toe" />)
+    playEasyWin()
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS + 300)
+    })
+
+    const tryHardBtn = screen.getByTestId('ttt-try-hard')
+    expect(tryHardBtn).toBeVisible()
+    expect(tryHardBtn).toHaveTextContent('Try Hard')
+
+    fireEvent.click(tryHardBtn)
+    expect(screen.queryByTestId('you-win')).toBeNull()
+    expect(screen.getByRole('button', { name: /hard/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /easy/i })).toHaveAttribute('aria-pressed', 'false')
+    expect(cells().every((c) => c.getAttribute('data-empty') === 'true')).toBe(true)
+
+    // 전환 후 실제 Hard AI(X:0 -> O:4)가 동작하는지 확인
+    clickCell(0)
+    act(() => {
+      vi.advanceTimersByTime(420)
+    })
+    expect(cells()[4]).toHaveTextContent('O')
+  })
+
+  it('[Polish L2] AI 420ms 턴 중 확인 바가 열린 상태에서 AI가 승리해도 pendingAction을 즉시 초기화해 첫 Escape 1회로 View board가 열린다', () => {
+    render(<GameTicTacToe storageKey="best:tic-tac-toe" />)
+    // X:1 -> O:0 -> X:2 -> O:4 까지 진행
+    for (const idx of [1, 2]) {
+      clickCell(idx)
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+    }
+    // X:5 착수 직후(AI 420ms 대기 중) New Game으로 확인 바 오픈
+    clickCell(5)
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    expect(screen.getByTestId('ttt-reset-confirm')).toBeInTheDocument()
+
+    // AI가 O:8로 승리하며 종료 -> 확인 바 즉시 초기화
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(screen.queryByTestId('ttt-reset-confirm')).toBeNull()
+
+    // 감상 beat 경과 후 오버레이 노출
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS + 300)
+    })
+    expect(screen.getByTestId('you-lose')).toBeVisible()
+
+    // 첫 Escape 1회만으로 즉시 View board(복기 바) 진입
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByTestId('ttt-review-bar')).toBeInTheDocument()
+  })
+
+  it('[Polish L3] 결과 오버레이가 열린 상태에서 화살표·1-9 키가 뒤쪽 보드 셀로 포커스를 이동시키지 않는다', () => {
+    render(<GameTicTacToe storageKey="best:tic-tac-toe" />)
+    playEasyWin()
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS + 300)
+    })
+    expect(screen.getByTestId('you-win')).toBeVisible()
+
+    const playAgainBtn = screen.getByRole('button', { name: 'Play again' })
+    playAgainBtn.focus()
+    expect(document.activeElement).toBe(playAgainBtn)
+
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '1', '5', '9']) {
+      fireEvent.keyDown(window, { key })
+      expect(document.activeElement).toBe(playAgainBtn)
+    }
+    // Escape는 여전히 View board로 정상 동작
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByTestId('ttt-review-bar')).toBeInTheDocument()
   })
 })

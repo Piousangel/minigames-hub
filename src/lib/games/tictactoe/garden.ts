@@ -37,6 +37,8 @@ export const TTT_COLORS = {
   cellFilledBg: '#fffdf7',
   cellLastBg: '#fef0c7',
   cellLastBorder: '#9e3d14',
+  cellLastCpuBg: '#e5f3f5',
+  cellLastCpuBorder: '#1e5a68',
   cellWinPlayerBg: '#dff2d2',
   cellWinPlayerBorder: '#1f5e2e',
   cellWinCpuBg: '#fde3d8',
@@ -61,9 +63,12 @@ export const TTT_COLORS = {
   diffActiveInk: '#fffaf0',
   diffIdleInk: '#3a2410',
 
-  /** 상단 스탯·버튼 경계 보정 (paper 위 비텍스트 ≥3.0:1) */
+  /** 상단 스탯·버튼 경계 보정 및 의미색 숫자 (statBg 위 ≥4.5:1) */
   statBg: '#fffdf7',
   statBorder: '#6b4726',
+  statWinsInk: '#1f5e2e',
+  statLossesInk: '#a63417',
+  statDrawsInk: '#574c42',
 
   /** 턴 상태 배지 */
   turnPlayerBg: '#fdebe2',
@@ -210,13 +215,13 @@ export function nextGoalLine(
     if (difficulty === 'hard') {
       return record.draws >= 3
         ? `${record.draws} draws total — spotless defense! Hold Hard again?`
-        : 'You held unbeatable Hard to a draw — try for a clean streak!'
+        : 'Hold unbeatable Hard again, or switch to Easy for a win.'
     }
-    return 'Close stalemate — grab the centre or a corner first to build a fork.'
+    return 'Close stalemate — grab the center or a corner first to build a fork.'
   }
 
   if (difficulty === 'hard') {
-    return 'Tip: open in the centre or a corner and block any two-in-a-row.'
+    return 'Tip: open in the center or a corner and block any two-in-a-row.'
   }
   return 'Watch for two O marks in a row, then set up a double threat.'
 }
@@ -246,14 +251,14 @@ export function hintText({
         : "Board full — it's a draw."
     }
     if (peekBoard) {
-      return 'Reviewing final board — tap Show result or Play again.'
+      return 'Reviewing final board — select Show result or Play again.'
     }
-    return 'Round finished — tap Play again or View board.'
+    return 'Select View board or press Escape to inspect, or Play again.'
   }
   if (turn === 'O') {
     return 'Computer (O) is thinking…'
   }
   return difficulty === 'hard'
     ? 'Your turn (X) — aim to hold unbeatable Hard to a draw.'
-    : 'Your turn (X) — tap a square to get three in a row.'
+    : 'Your turn (X) — select a square to get three in a row.'
 }
