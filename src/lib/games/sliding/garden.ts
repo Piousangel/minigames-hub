@@ -82,9 +82,9 @@ export function slideDirectionTowardEmpty(tileIndex: number, emptyIndex: number)
   return 'right'
 }
 
-/** 결과 모달 제목: 신기록(첫 클리어 포함) vs 일반 클리어 구분 */
-export function resultTitle(moves: number, prevBest: number): 'New personal best!' | 'Solved!' {
-  return prevBest <= 0 || moves < prevBest ? 'New personal best!' : 'Solved!'
+/** 결과 모달 제목: 신기록(첫 클리어 포함)은 완성 축하, 일반 클리어는 Solved! (신기록 배지 'New best!'와 문구 중복 방지) */
+export function resultTitle(moves: number, prevBest: number): 'Picture complete!' | 'Solved!' {
+  return prevBest <= 0 || moves < prevBest ? 'Picture complete!' : 'Solved!'
 }
 
 const MOVE_MILESTONES = [100, 80, 60, 50, 40] as const

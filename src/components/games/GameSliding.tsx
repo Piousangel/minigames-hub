@@ -286,16 +286,24 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
   revealShownRef.current = reveal.shown
 
   const hint = state?.solved ? (
-    peekPicture ? (
-      'Admiring the garden — tap Show result to see your summary.'
+    !reveal.shown ? (
+      <span data-testid="sliding-hint-text" className="inline-block text-balance">
+        Picture complete! Admiring your cottage…
+      </span>
+    ) : peekPicture ? (
+      <span data-testid="sliding-hint-text" className="inline-block text-balance">
+        Admiring your picture — tap Show result or Play again.
+      </span>
     ) : (
-      'Puzzle complete — tap Play again or View picture.'
+      <span data-testid="sliding-hint-text" className="inline-block text-balance">
+        Puzzle complete — tap Play again or View picture.
+      </span>
     )
   ) : (
-    <>
-      Tap a tile next to the gap to slide it
-      <span className="hidden sm:inline"> — or use arrow keys</span>. Order 1–15 to win.
-    </>
+    <span data-testid="sliding-hint-text" className="inline-block text-balance">
+      Tap a tile next to the gap
+      <span className="hidden sm:inline"> or use arrows</span> to order 1–15.
+    </span>
   )
 
   if (!state) {
@@ -533,8 +541,21 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
                 </p>
                 <p
                   data-testid="sliding-goal-note"
-                  className={`text-sm font-semibold ${goalNote.kind === 'new-best' ? 'text-garden-leaf-text' : ''}`}
-                  style={goalNote.kind === 'new-best' ? undefined : { color: SL_COLORS.ink }}
+                  data-goal-kind={goalNote.kind}
+                  className={
+                    goalNote.kind === 'new-best'
+                      ? 'my-0.5 inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-bold leading-tight'
+                      : 'text-sm font-semibold'
+                  }
+                  style={
+                    goalNote.kind === 'new-best'
+                      ? {
+                          backgroundColor: SL_COLORS.newBestBg,
+                          borderColor: SL_COLORS.newBestBorder,
+                          color: SL_COLORS.newBestInk,
+                        }
+                      : { color: SL_COLORS.ink }
+                  }
                 >
                   {goalNote.text}
                 </p>
@@ -640,13 +661,34 @@ export function GameSliding({ storageKey }: { storageKey: string }) {
         </div>
 
         {state.solved && reveal.shown && peekPicture && (
-          <div ref={reopenRef} className="mt-2.5 flex justify-center">
+          <div
+            ref={reopenRef}
+            data-testid="sliding-picture-actions"
+            className="mt-2.5 flex flex-wrap items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 shadow-garden-button"
+            style={{
+              backgroundColor: SL_COLORS.confirmBg,
+              borderColor: SL_COLORS.boardBorder,
+            }}
+          >
             <GameButton
               onClick={showResultAgain}
               className="min-h-11 px-4 py-2"
               data-testid="sliding-show-result"
             >
               Show result
+            </GameButton>
+            <GameButton
+              variant="ghost"
+              onClick={restart}
+              className="min-h-11 border-2 px-4 py-2"
+              data-testid="sliding-picture-play-again"
+              style={{
+                borderColor: SL_COLORS.boardBorder,
+                backgroundColor: SL_COLORS.keepBg,
+                color: SL_COLORS.ink,
+              }}
+            >
+              Play again
             </GameButton>
           </div>
         )}
