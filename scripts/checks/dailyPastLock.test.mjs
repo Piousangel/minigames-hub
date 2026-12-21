@@ -1,3 +1,6 @@
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DAILY_MINS, DAILY_SEEDS } from '../../src/lib/games/fencegarden/dailyPool'
@@ -6,6 +9,8 @@ import {
   ADAPTERS,
   LOCK_HORIZON_DAYS,
   SELF_SCRIPT_PATH,
+  SPROUT_HORIZON_DAYS,
+  ZERO_SHA,
   addUtcDays,
   compareDumps,
   enumerateDates,
@@ -18,11 +23,14 @@ import {
   lockedEndDate,
   matchesWatchPaths,
   parseArgs,
+  resolveDeployBaseRef,
   runPastLock,
+  sproutSumsAdapter,
   unblockAdapter,
 } from './daily-past-lock.mts'
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..')
+const SCRIPT_ABS = path.join(REPO_ROOT, SELF_SCRIPT_PATH)
 
 describe('daily-past-lock 날짜 구간 계산(카드 564)', () => {
   it('isValidIsoDate: 유효한 UTC 날짜만 허용하고 없는 날짜(2월 30일 등)를 거른다', () => {
@@ -46,19 +54,22 @@ describe('daily-past-lock 날짜 구간 계산(카드 564)', () => {
 })
 
 describe('daily-past-lock 어댑터 레지스트리·감시 경로', () => {
-  it('꽃담만 구현됨(implemented=true), Unblock·Falling Blocks는 인터페이스 스텁(implemented=false)', async () => {
+  it('꽃담·Sprout Sums 구현됨(implemented=true), Unblock·Falling Blocks는 인터페이스 스텁(implemented=false)', async () => {
     expect(ADAPTERS.map((a) => [a.id, a.implemented])).toEqual([
       ['fence-garden', true],
+      ['sprout-sums', true],
       ['unblock', false],
       ['falling-blocks', false],
     ])
     expect(getAdapter('fence-garden')).toBe(fenceGardenAdapter)
+    expect(getAdapter('sprout-sums')).toBe(sproutSumsAdapter)
+    expect(sproutSumsAdapter.horizonDays).toBe(SPROUT_HORIZON_DAYS)
     expect(() => getAdapter('unknown')).toThrow(/알 수 없는 게임 어댑터/)
     await expect(unblockAdapter.computeFingerprints(REPO_ROOT, '2026-12-23')).rejects.toThrow(/not implemented/)
     await expect(fallingBlocksAdapter.computeFingerprints(REPO_ROOT, '2026-12-23')).rejects.toThrow(/not implemented/)
   })
 
-  it('matchesWatchPaths: 꽃담 4파일 또는 검사 스크립트 자체가 바뀔 때만 참', () => {
+  it('matchesWatchPaths: 감시 대상 파일 또는 검사 스크립트 자체가 바뀔 때만 참', () => {
     expect(matchesWatchPaths(['README.md'], fenceGardenAdapter)).toBe(false)
     expect(matchesWatchPaths(['src/components/fencegarden/FenceGarden.tsx'], fenceGardenAdapter)).toBe(false)
     expect(matchesWatchPaths(['src/lib/games/fencegarden/dailyPool.ts'], fenceGardenAdapter)).toBe(true)
@@ -66,6 +77,9 @@ describe('daily-past-lock 어댑터 레지스트리·감시 경로', () => {
     expect(matchesWatchPaths(['src/lib/games/fencegarden/generator.ts'], fenceGardenAdapter)).toBe(true)
     expect(matchesWatchPaths(['src/lib/games/fencegarden/engine.ts'], fenceGardenAdapter)).toBe(true)
     expect(matchesWatchPaths([SELF_SCRIPT_PATH], fenceGardenAdapter)).toBe(true)
+    expect(matchesWatchPaths(['README.md'], sproutSumsAdapter)).toBe(false)
+    expect(matchesWatchPaths(['src/lib/games/sproutsums/sproutPool.ts'], sproutSumsAdapter)).toBe(true)
+    expect(matchesWatchPaths(['src/lib/games/sproutsums/daily.ts'], sproutSumsAdapter)).toBe(true)
   })
 })
 
@@ -153,4 +167,115 @@ describe('daily-past-lock CLI 인자 파싱·꽃담 실제 어댑터', () => {
     const skipRes = await runPastLock(REPO_ROOT, { base: 'HEAD', today: '2026-12-21', game: null, ifChanged: true })
     expect(skipRes).toEqual({ ok: true, skipped: true, results: [] })
   })
+})
+
+describe('배포 전 공개 데일리 판 가드(카드 617) — 기준 ref 선택·deploy.yml·오답 검사', () => {
+  const VALID_SHA = '13d34de1ee8e59dd51671f9efabde0ec374dcfe0'
+
+  it('resolveDeployBaseRef: push 정상 SHA·최초 all-zero SHA·잘못된 SHA·workflow_dispatch 분기', () => {
+    expect(resolveDeployBaseRef({ eventName: 'push', eventBefore: VALID_SHA })).toMatchObject({
+      baseRef: VALID_SHA,
+      mode: 'push-before',
+    })
+    expect(resolveDeployBaseRef({ eventName: 'push', eventBefore: ZERO_SHA })).toMatchObject({
+      baseRef: null,
+      mode: 'skip-initial-push',
+    })
+    expect(() => resolveDeployBaseRef({ eventName: 'push', eventBefore: '' })).toThrow(/40자리 SHA/)
+    expect(() => resolveDeployBaseRef({ eventName: 'push', eventBefore: 'not-a-sha' })).toThrow(/40자리 SHA/)
+    expect(resolveDeployBaseRef({ eventName: 'workflow_dispatch', eventBefore: '', hasHeadParent: true })).toMatchObject({
+      baseRef: 'HEAD~1',
+      mode: 'dispatch-parent',
+    })
+    expect(resolveDeployBaseRef({ eventName: 'workflow_dispatch', eventBefore: '', hasHeadParent: false })).toMatchObject({
+      baseRef: null,
+      mode: 'skip-single-commit',
+    })
+    expect(() => resolveDeployBaseRef({ eventName: 'pull_request', eventBefore: VALID_SHA })).toThrow(/지원하지 않는 deploy 이벤트/)
+  })
+
+  it('parseArgs: --deploy-event와 빈 --deploy-before(workflow_dispatch)를 받는다', () => {
+    expect(parseArgs(['--deploy-event', 'workflow_dispatch', '--deploy-before', ''])).toMatchObject({
+      deployEvent: 'workflow_dispatch',
+      deployBefore: '',
+    })
+    expect(parseArgs(['--deploy-event', 'push', '--deploy-before', VALID_SHA])).toMatchObject({
+      deployEvent: 'push',
+      deployBefore: VALID_SHA,
+    })
+  })
+
+  it('deploy.yml: github.event.before를 fetch한 뒤 D1·Cloudflare 배포 전에 가드를 실행한다', () => {
+    const yml = readFileSync(path.join(REPO_ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    const fetchIdx = yml.indexOf('Fetch base commit for published daily guard')
+    const guardIdx = yml.indexOf('pnpm check:daily-past-lock --deploy-event')
+    const d1Idx = yml.indexOf('D1 additive migrations')
+    const deployIdx = yml.indexOf('pnpm run deploy')
+    expect(fetchIdx).toBeGreaterThan(0)
+    expect(guardIdx).toBeGreaterThan(fetchIdx)
+    expect(d1Idx).toBeGreaterThan(guardIdx)
+    expect(deployIdx).toBeGreaterThan(d1Idx)
+    expect(yml).toContain('github.event.before')
+    expect(yml).toContain(ZERO_SHA)
+  })
+
+  it('오답 검사(실제 임시 git 저장소): 공개 슬롯 변조 push → exit 1, 무변경 push → exit 0', () => {
+    const tmpRepo = mkdtempSync(path.join(os.tmpdir(), 'daily-deploy-guard-test-'))
+    const gitIn = (args) =>
+      execFileSync('git', args, {
+        cwd: tmpRepo,
+        encoding: 'utf8',
+        env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' },
+      }).trim()
+    try {
+      // 최소 데일리 모듈 + tsconfig 복사
+      for (const rel of ['tsconfig.json', 'src/lib/dailyDate.ts', 'src/lib/dailyStreak.ts', 'src/lib/games/equate/engine.ts']) {
+        const dest = path.join(tmpRepo, rel)
+        mkdirSync(path.dirname(dest), { recursive: true })
+        cpSync(path.join(REPO_ROOT, rel), dest)
+      }
+      for (const dirRel of ['src/lib/games/sproutsums', 'src/lib/games/fencegarden']) {
+        cpSync(path.join(REPO_ROOT, dirRel), path.join(tmpRepo, dirRel), {
+          recursive: true,
+          filter: (src) => !src.endsWith('.test.ts') && !src.endsWith('.test.tsx'),
+        })
+      }
+      gitIn(['init', '-b', 'main'])
+      gitIn(['add', '.'])
+      gitIn(['commit', '-m', 'base'])
+      const sha1 = gitIn(['rev-parse', 'HEAD'])
+
+      // 깨끗한 push (관련 없는 파일만 추가) → exit 0
+      writeFileSync(path.join(tmpRepo, 'README.md'), 'clean push\n')
+      gitIn(['add', 'README.md'])
+      gitIn(['commit', '-m', 'clean'])
+      const cleanRun = spawnSync(
+        'npx',
+        ['--yes', 'tsx@4.23.15', SCRIPT_ABS, '--deploy-event', 'push', '--deploy-before', sha1, '--today', '2026-12-21'],
+        { cwd: tmpRepo, encoding: 'utf8', timeout: 30_000 },
+      )
+      expect(cleanRun.status, cleanRun.stderr).toBe(0)
+      expect(cleanRun.stdout).toContain('OK [sprout-sums] 2026-12-03..2026-12-22')
+      expect(cleanRun.stdout).toContain('daily-past-lock PASS')
+
+      // 공개 슬롯(0번 = 2026-12-03) 1바이트 변조 push → exit 1
+      const poolPath = path.join(tmpRepo, 'src/lib/games/sproutsums/sproutPool.ts')
+      const origPool = readFileSync(poolPath, 'utf8')
+      const mutatedPool = origPool.replace("'4|+4+3+4-4+8-5/2x3+9-1|12'", "'4|+4+3+4-4+8-5/2x3+9-1|13'")
+      expect(mutatedPool).not.toBe(origPool)
+      writeFileSync(poolPath, mutatedPool)
+      gitIn(['add', 'src/lib/games/sproutsums/sproutPool.ts'])
+      gitIn(['commit', '-m', 'mutate published slot'])
+      const badRun = spawnSync(
+        'npx',
+        ['--yes', 'tsx@4.23.15', SCRIPT_ABS, '--deploy-event', 'push', '--deploy-before', sha1, '--today', '2026-12-21'],
+        { cwd: tmpRepo, encoding: 'utf8', timeout: 30_000 },
+      )
+      expect(badRun.status).toBe(1)
+      expect(badRun.stderr).toContain('FAIL [sprout-sums]')
+      expect(badRun.stderr).toContain('2026-12-03')
+    } finally {
+      rmSync(tmpRepo, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 })
+    }
+  }, 60_000)
 })

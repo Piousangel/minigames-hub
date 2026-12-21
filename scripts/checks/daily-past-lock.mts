@@ -1,10 +1,13 @@
 /**
- * 데일리 지난 날 판 잠금 CI(카드 564, D-1209-08 ②):
- * base ref와 현재 HEAD 각각에서 [DAILY_EPOCH, 오늘 UTC + 2일] 날짜의 dailyPuzzle(d) 판 지문을 계산해 대조한다.
- * PR 자기 수정으로 지문 테스트 상수를 같이 고쳐도 base ref 대비 지난 날(오늘+2일 포함) 판이 바뀌면 exit 1로 막는다.
+ * 데일리 지난 날 판 잠금·배포 전 공개 슬롯 대조(카드 564·카드 617, D-1209-08 ②):
+ * base ref와 현재 HEAD 각각에서 공개·잠금 구간의 데일리 판 지문/바이트를 대조한다.
+ * - 꽃담(fence-garden): [DAILY_EPOCH, 오늘 UTC + 2일] 판 지문
+ * - Sprout Sums(sprout-sums): [DAILY_EPOCH, 오늘 UTC + 1일] 풀 바이트(published.test.ts 동일 기준)
+ * PR 자기 수정이나 늦은 main 머지(deploy.yml push)로 공개된 판이 바뀌면 exit 1로 막는다.
  *
  * 실행:
  *   npx --yes tsx@4.23.15 scripts/checks/daily-past-lock.mts [--base origin/main] [--today YYYY-MM-DD] [--game fence-garden] [--if-changed]
+ *   npx --yes tsx@4.23.15 scripts/checks/daily-past-lock.mts --deploy-event push --deploy-before <sha>
  *   (내부 자식 워커: --dump --game <id> --end YYYY-MM-DD)
  */
 import { execFileSync } from 'node:child_process'
@@ -13,7 +16,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-export type DailyGameId = 'fence-garden' | 'unblock' | 'falling-blocks'
+export type DailyGameId = 'fence-garden' | 'sprout-sums' | 'unblock' | 'falling-blocks'
 
 export interface FencePuzzleShape {
   readonly n: number
@@ -35,8 +38,10 @@ export interface DailyPastLockAdapter {
   readonly label: string
   /** 이 경로 중 하나가 바뀌면 CI에서 --if-changed 시 실행한다. */
   readonly watchPaths: readonly string[]
-  /** 카드 564: 꽃담 1개만 구현, Unblock·Falling Blocks는 어댑터 인터페이스만 두고 각 카드에서 구현한다. */
+  /** 구현 여부. Unblock·Falling Blocks는 어댑터 인터페이스만 두고 각 카드에서 구현한다. */
   readonly implemented: boolean
+  /** 잠금 여유 일수(오늘 UTC + horizonDays 포함). 기본 LOCK_HORIZON_DAYS(2). */
+  readonly horizonDays?: number
   computeFingerprints(repoRoot: string, endDate: string): Promise<FingerprintDump>
 }
 
@@ -59,8 +64,50 @@ export interface AdapterCompareResult {
 
 const DAY_MS = 86_400_000
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const HEX_SHA_RE = /^[0-9a-f]{40}$/i
+export const ZERO_SHA = '0000000000000000000000000000000000000000'
 export const LOCK_HORIZON_DAYS = 2
+export const SPROUT_HORIZON_DAYS = 1
 export const SELF_SCRIPT_PATH = 'scripts/checks/daily-past-lock.mts'
+
+export interface DeployBaseDecision {
+  readonly baseRef: string | null
+  readonly mode: 'push-before' | 'dispatch-parent' | 'skip-initial-push' | 'skip-single-commit'
+  readonly reason: string
+}
+
+/**
+ * deploy.yml 실행 이벤트에서 대조 기준 ref를 정한다(카드 617).
+ * - push: github.event.before(40자리 SHA) 사용. all-zero SHA만 최초 푸시로 건너뛰고, 비었거나 깨진 값은 오류로 막는다.
+ * - workflow_dispatch: 직전 커밋(HEAD~1)과 대조(단일 커밋 저장소만 건너뜀).
+ */
+export function resolveDeployBaseRef({
+  eventName,
+  eventBefore,
+  hasHeadParent = true,
+}: {
+  eventName: string
+  eventBefore?: string | null
+  hasHeadParent?: boolean
+}): DeployBaseDecision {
+  const before = (eventBefore ?? '').trim()
+  if (eventName === 'push') {
+    if (before === ZERO_SHA) {
+      return { baseRef: null, mode: 'skip-initial-push', reason: '최초 푸시(all-zero before SHA) — 직전 배포 커밋 없음' }
+    }
+    if (!HEX_SHA_RE.test(before)) {
+      throw new Error(`push 이벤트의 github.event.before가 유효한 40자리 SHA가 아니다: '${before}'`)
+    }
+    return { baseRef: before, mode: 'push-before', reason: `push 직전 main(${before.slice(0, 7)})과 대조` }
+  }
+  if (eventName === 'workflow_dispatch') {
+    if (!hasHeadParent) {
+      return { baseRef: null, mode: 'skip-single-commit', reason: 'workflow_dispatch — 부모 커밋(HEAD~1) 없음' }
+    }
+    return { baseRef: 'HEAD~1', mode: 'dispatch-parent', reason: 'workflow_dispatch — 직전 커밋(HEAD~1)과 대조' }
+  }
+  throw new Error(`지원하지 않는 deploy 이벤트: '${eventName}'`)
+}
 
 /** ISO UTC 날짜 문자열 검증(존재하지 않는 달력 날짜 예: 2026-02-30 차단). */
 export function isValidIsoDate(s: string): boolean {
@@ -142,6 +189,36 @@ export const fenceGardenAdapter: DailyPastLockAdapter = {
   },
 }
 
+/** Sprout Sums 공개 슬롯 바이트 대조(카드 617, published.test.ts의 EPOCH..오늘+1 규칙 재사용). */
+export const sproutSumsAdapter: DailyPastLockAdapter = {
+  id: 'sprout-sums',
+  label: 'Sprout Sums',
+  watchPaths: [
+    'src/lib/games/sproutsums/daily.ts',
+    'src/lib/games/sproutsums/sproutPool.ts',
+  ],
+  implemented: true,
+  horizonDays: SPROUT_HORIZON_DAYS,
+  async computeFingerprints(repoRoot: string, endDate: string): Promise<FingerprintDump> {
+    const dailyUrl = pathToFileURL(path.join(repoRoot, 'src/lib/games/sproutsums/daily.ts')).href
+    const mod = (await import(dailyUrl)) as {
+      DAILY_EPOCH: string
+      DAILY_POOL: readonly string[]
+      POOL_SIZE: number
+      dailyIndex: (date: string) => number
+    }
+    const epoch = mod.DAILY_EPOCH
+    const maxEnd = addUtcDays(epoch, mod.POOL_SIZE - 1)
+    const effectiveEnd = endDate > maxEnd ? maxEnd : endDate
+    const dates = enumerateDates(epoch, effectiveEnd)
+    const fingerprints: Record<string, string> = {}
+    for (const d of dates) {
+      fingerprints[d] = mod.DAILY_POOL[mod.dailyIndex(d)]
+    }
+    return { epoch, fingerprints }
+  },
+}
+
 /** Unblock 어댑터 인터페이스(구현은 후속 카드에서 연결). */
 export const unblockAdapter: DailyPastLockAdapter = {
   id: 'unblock',
@@ -166,6 +243,7 @@ export const fallingBlocksAdapter: DailyPastLockAdapter = {
 
 export const ADAPTERS: readonly DailyPastLockAdapter[] = [
   fenceGardenAdapter,
+  sproutSumsAdapter,
   unblockAdapter,
   fallingBlocksAdapter,
 ]
@@ -219,6 +297,8 @@ export interface CliOptions {
   ifChanged: boolean
   dump: boolean
   end: string | null
+  deployEvent: string | null
+  deployBefore: string | null
 }
 
 export function parseArgs(argv: readonly string[], defaultToday: string = todayUtcIso()): CliOptions {
@@ -229,6 +309,8 @@ export function parseArgs(argv: readonly string[], defaultToday: string = todayU
     ifChanged: false,
     dump: false,
     end: null,
+    deployEvent: null,
+    deployBefore: null,
   }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -248,6 +330,14 @@ export function parseArgs(argv: readonly string[], defaultToday: string = todayU
       const val = argv[++i]
       if (!val || !isValidIsoDate(val)) throw new Error(`--end는 YYYY-MM-DD 형식이어야 한다: ${val ?? ''}`)
       opts.end = val
+    } else if (arg === '--deploy-event') {
+      const val = argv[++i]
+      if (!val) throw new Error('--deploy-event 값이 비어 있다')
+      opts.deployEvent = val
+    } else if (arg === '--deploy-before') {
+      const val = argv[++i]
+      if (val === undefined) throw new Error('--deploy-before 인자가 빠졌다')
+      opts.deployBefore = val
     } else if (arg === '--if-changed') {
       opts.ifChanged = true
     } else if (arg === '--dump') {
@@ -310,12 +400,12 @@ export async function runPastLock(
     }
   }
 
-  const endDate = lockedEndDate(opts.today)
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'daily-past-lock-'))
   try {
     git(['worktree', 'add', '--detach', '--quiet', tmpDir, opts.base], repoRoot)
     const results: AdapterCompareResult[] = []
     for (const adapter of targets) {
+      const endDate = lockedEndDate(opts.today, adapter.horizonDays ?? LOCK_HORIZON_DAYS)
       const baseDump = dumpFromWorktree(scriptPath, tmpDir, adapter.id, endDate)
       const headDump = await adapter.computeFingerprints(repoRoot, endDate)
       results.push(compareDumps(adapter, baseDump, headDump, endDate))
@@ -368,7 +458,29 @@ async function main(): Promise<void> {
     return
   }
 
-  const { ok, skipped, results } = await runPastLock(cwd, opts)
+  let effectiveBase = opts.base
+  if (opts.deployEvent !== null) {
+    let hasHeadParent = false
+    try {
+      git(['rev-parse', '--verify', 'HEAD~1^{commit}'], cwd)
+      hasHeadParent = true
+    } catch {
+      hasHeadParent = false
+    }
+    const decision = resolveDeployBaseRef({
+      eventName: opts.deployEvent,
+      eventBefore: opts.deployBefore,
+      hasHeadParent,
+    })
+    if (decision.baseRef === null) {
+      console.log(`daily-past-lock: ${decision.reason} — 건너뜀 (${Date.now() - t0}ms)`)
+      return
+    }
+    effectiveBase = decision.baseRef
+    console.log(`daily-past-lock: ${decision.reason}`)
+  }
+
+  const { ok, skipped, results } = await runPastLock(cwd, { ...opts, base: effectiveBase })
   const elapsedMs = Date.now() - t0
   if (skipped) {
     console.log(`daily-past-lock: 감시 대상 데일리 파일 변경 없음 — 건너뜀 (${elapsedMs}ms)`)
@@ -380,10 +492,10 @@ async function main(): Promise<void> {
     else console.log(text)
   }
   if (!ok) {
-    console.error(`daily-past-lock FAIL (${elapsedMs}ms) — 지난 날(오늘 UTC + ${LOCK_HORIZON_DAYS}일 포함) 데일리 판은 바꿀 수 없다`)
+    console.error(`daily-past-lock FAIL (${elapsedMs}ms) — 공개·잠금 구간의 데일리 판은 바꿀 수 없다`)
     process.exit(1)
   }
-  console.log(`daily-past-lock PASS (${elapsedMs}ms, base=${opts.base}, today=${opts.today})`)
+  console.log(`daily-past-lock PASS (${elapsedMs}ms, base=${effectiveBase}, today=${opts.today})`)
 }
 
 const isEntry = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
