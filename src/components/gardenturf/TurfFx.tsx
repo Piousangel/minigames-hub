@@ -64,8 +64,10 @@ ${both('gtx-cue', '0%{transform:translateY(0px) scale(1,1)}55%{transform:transla
 @keyframes gtx-petal{0%{transform:translate(0px,0px) rotate(0deg);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--fall)) rotate(var(--rot));opacity:0}}
 .gtx-rise{animation:gtx-rise 300ms cubic-bezier(.2,.9,.3,1.05) both}
 @keyframes gtx-rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.gt-land{animation:gt-land-in .32s ease-out both}
+@keyframes gt-land-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
-.gtx-move,.gtx-shadow,.gtx-lift,.gtx-squash,.gtx-cue,.gtx-grow-h .gtx-log,.gtx-grow-v .gtx-log,.gtx-post,.gtx-leaf,.gtx-fade,.gtx-seal,.gtx-bloom,.gtx-land,.gtx-pulse,.gtx-pop,.gtx-label,.gtx-droop,.gtx-wilt,.gtx-dim,.gtx-cheer,.gtx-sulk,.gtx-rise{animation:none}
+.gtx-move,.gtx-shadow,.gtx-lift,.gtx-squash,.gtx-cue,.gtx-grow-h .gtx-log,.gtx-grow-v .gtx-log,.gtx-post,.gtx-leaf,.gtx-fade,.gtx-seal,.gtx-bloom,.gtx-land,.gtx-pulse,.gtx-pop,.gtx-label,.gtx-droop,.gtx-wilt,.gtx-dim,.gtx-cheer,.gtx-sulk,.gtx-rise,.gt-land{animation:none}
 .gtx-dust,.gtx-petal,.gtx-gain,.gtx-cue-ring{display:none}}
 `
 

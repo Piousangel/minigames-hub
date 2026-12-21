@@ -11,7 +11,7 @@
  * 손맛(카드 770): 말 뛰기·컴퓨터 수 예고·울타리 자라기·새 땅 물결·소리·진동, 판 끝 승패 연출 뒤 결과(turfFeel·TurfFx). 연출 상태는 엔진 상태(hist)와 따로.
  * 판 SVG는 끝나기 전후로 같은 자리(같은 요소)에 둔다 — 예전엔 끝나는 순간 다른 트리를 돌려줘 판이 새로 만들어지며 말·꽃 그림이 한 프레임 비었다.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   PIECE_OWNER,
   applyMove,
@@ -40,6 +40,7 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useTurfEvents } from './useTurfEvents'
 import { B, C, F, N, SIDES, TurfBoard, cellCx, cellCy, faceSrc, sideMid, type Face, type Finger, type TurfFx, type TurfView } from './TurfBoard'
+import { TURF_FX_CSS } from './TurfFx'
 import { FEEL, finaleCues, finalePlan, hopMotion, moveCues, moveTimes, newSeals, outcomeOf, runCues, scheduleSheet, sealView, sealedCells, stackSeals, type Cue, type Outcome, type SealLayer } from './turfFeel'
 
 export const RULES = [
@@ -75,8 +76,12 @@ export function GardenTurf({ internal = false }: { internal?: boolean } = {}) {
   // 모드 버튼을 누를 때 warm()이 깨운다(소리 없음, 음소거면 안 만듦). 효과음·버튼 프레임에서 만들면 CPU 4배에서 ~75ms 멈춘다(카드 767).
   const sound = useGameSound()
   useIdleWarm(sound.warm, !sound.muted)
+  // 첫 입력 전 쉬는 틈에 예시 판(goalBoard)을 미리 풀어 둔다(카드 770, 음소거 여부와 무관).
+  useIdleWarm(goalBoard, true)
   return (
     <div className="mx-auto w-full max-w-[440px] text-garden-ink lg:max-w-[736px]" data-testid="garden-turf">
+      {/* 연출 CSS는 첫 화면부터 한 번만 둔다(카드 770): 모드 버튼 클릭 때 <style>이 새로 들어가면 문서 전체 스타일·레이아웃이 다시 계산됐다. */}
+      <style>{TURF_FX_CSS}</style>
       {mode === null ? (
         <ModeSelect
           internal={internal}
@@ -608,7 +613,7 @@ function Play({ mode, track, sound, onMenu, onAgain }: { mode: Mode; track: bool
                     // 매 턴 두 걸음을 늘 함께 보인다(지금 걸음만 칠함) — 이동 뒤 울타리가 온다는 예고(혹평 r5 #1)
                     <span className="flex flex-none items-center gap-0.5" aria-label={phase === 'fence' ? 'Step 2 of 2: fence' : 'Step 1 of 2: move'}>
                       <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-transparent text-garden-ink-soft' : 'border-garden-ink bg-[#cfeeff]'}`}>1 Move</span>
-                      <span aria-hidden className="text-[11px] font-black text-garden-ink-soft">→</span>
+                      <ArrowIcon />
                       <span className={`rounded-full border-2 px-1.5 py-0.5 text-[11.5px] font-black ${phase === 'fence' ? 'border-garden-ink bg-garden-sun' : 'border-transparent text-garden-ink-soft'}`}>2 Fence</span>
                     </span>
                   )}
@@ -663,17 +668,20 @@ function Play({ mode, track, sound, onMenu, onAgain }: { mode: Mode; track: bool
             ) : (
               <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
                 {pending && (
-                  <button type="button" className={PILL} onClick={moveBack}>
-                    ↶ Move back
+                  <button type="button" className={`${PILL} gap-1`} aria-label="↶ Move back" onClick={moveBack}>
+                    <UndoIcon />
+                    Move back
                   </button>
                 )}
                 {!pending && (
-                  <button type="button" className={PILL} onClick={undo} disabled={!canUndo} aria-disabled={!canUndo}>
-                    ↶ Undo
+                  <button type="button" className={`${PILL} gap-1`} aria-label="↶ Undo" onClick={undo} disabled={!canUndo} aria-disabled={!canUndo}>
+                    <UndoIcon />
+                    Undo
                   </button>
                 )}
-                <button type="button" className={PILL} onClick={() => ask('restart')}>
-                  ↺ Restart
+                <button type="button" className={`${PILL} gap-1`} aria-label="↺ Restart" onClick={() => ask('restart')}>
+                  <RestartIcon />
+                  Restart
                 </button>
                 <button type="button" className={PILL} onClick={() => ask('menu')}>
                   Menu
@@ -685,6 +693,31 @@ function Play({ mode, track, sound, onMenu, onAgain }: { mode: Mode; track: bool
         )}
       </div>
     </section>
+  )
+}
+
+/** 버튼 화살표 아이콘(카드 770): 웹 글꼴(Nunito latin)에 없는 ↶·↺·→ 글자를 직접 그리면 첫 클릭 Layout에서 시스템 대체 글꼴 찾기(FontCache::FallbackFontForCharacter)가 ~67ms 걸린다. */
+function UndoIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </svg>
+  )
+}
+function RestartIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  )
+}
+function ArrowIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="flex-none text-garden-ink-soft">
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
   )
 }
 
@@ -752,7 +785,7 @@ function goalBoard() {
   goalCache = { s, turf: sealedTurf(s), region: territory(s).region, labels: regionLabels(s), score: r.score, winner: r.winner }
   return goalCache
 }
-function GoalPicture() {
+const GoalPicture = memo(function GoalPicture() {
   const g = useMemo(goalBoard, [])
   return (
     <figure className="flex flex-none items-center gap-2 lg:w-full" data-testid="gt-goal">
@@ -762,7 +795,7 @@ function GoalPicture() {
       </figcaption>
     </figure>
   )
-}
+})
 
 /**
  * 점수 칸: 큰 숫자 = 이미 울타리로 내 영역에 넣은 꽃(확정). 둘째 수부터 '+k near'(울타리를 따라 내 말이 더 가까운 꽃, 추정)를 작게.

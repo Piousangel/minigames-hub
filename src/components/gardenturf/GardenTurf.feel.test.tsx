@@ -444,3 +444,42 @@ describe('새 땅 물결·+N 겹(카드 770) — 다음 수가 땅을 얻어도 
     expect(gains()[0]).toBe(cpuGain)
   })
 })
+
+describe('첫 입력 프레임(카드 770) — 모드 선택 → 판 전환 때 <style> 재주입·대체 글꼴 탐색·SVG 과다 노드가 없다', () => {
+  it('연출 <style>은 첫 화면부터 1개만 유지되고 판 전환·예시 판 SVG 안에 새 <style>이 생기지 않는다', () => {
+    const { container } = render(<GardenTurf />)
+    const before = [...container.querySelectorAll('style')]
+    expect(before).toHaveLength(1)
+    expect(container.querySelectorAll('svg style')).toHaveLength(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    const after = [...container.querySelectorAll('style')]
+    expect(after).toHaveLength(1)
+    expect(after[0]).toBe(before[0])
+    expect(container.querySelectorAll('svg style')).toHaveLength(0)
+  })
+
+  it('판 버튼·단계 표시가 웹 글꼴 밖 화살표 글자(↶·↺·→)를 텍스트 노드로 그리지 않으면서 접근성 이름은 유지한다', () => {
+    render(<GardenTurf />)
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    const play = screen.getByTestId('gt-play')
+    expect(screen.getByRole('button', { name: '↶ Undo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '↺ Restart' })).toBeInTheDocument()
+    expect(play.textContent).not.toMatch(/[↶↺→]/)
+
+    // 첫 수를 두면 1 Move → 2 Fence 단계 줄이 뜬다 — 여기에도 화살표 글자 텍스트 노드 없음
+    const s = initialState()
+    const m = chooseMove(s, 'easy', { rng: mulberry32(1) })!
+    playMove(s, m)
+    expect(screen.getByTestId('gt-guide').textContent).not.toMatch(/[↶↺→]/)
+  })
+
+  it('정적 테두리·칸·예시 판을 <path>로 묶어 첫 판 마운트 SVG 노드 수를 줄였다', () => {
+    render(<GardenTurf />)
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    const mainNodes = board().querySelectorAll('*').length
+    const goalNodes = screen.getByTestId('gt-goal').querySelector('svg')!.querySelectorAll('*').length
+    expect(mainNodes).toBeLessThan(120)
+    expect(goalNodes).toBeLessThan(120)
+  })
+})
