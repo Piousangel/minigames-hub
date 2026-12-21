@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { gamePages } from '@/lib/games/registry'
 import { gameMeta } from '@/lib/games/gameMeta'
 import { entryTag } from '@/lib/hit'
-import { NEXT_EVENTS, ORIGINAL_SLUGS, pickNextGames } from './nextGame'
+import { FIRST_SLOT_HOLD, NEXT_EVENTS, ORIGINAL_SLUGS, pickNextGames } from './nextGame'
 
 const all = gamePages.map((g) => g.slug)
 
@@ -60,6 +60,29 @@ describe('pickNextGames', () => {
   it('이유 문구가 조작 라벨로 자동 생성된다', () => {
     const { diff } = pickNextGames({ current: 'snake', all, exclude: [], run: 1 })
     expect(diff!.reason).toMatch(/instead of arrow keys$/)
+  })
+
+  it('FIRST_SLOT_HOLD 기본값에서 slime-slide 해제: 퍼즐 첫 칸(same) 후보에 정상 포함된다(D-1203-15 ⑥)', () => {
+    expect(FIRST_SLOT_HOLD.has('slime-slide')).toBe(false)
+    const otherPuzzleOriginals = all.filter(
+      (s) => s !== 'slime-slide' && ORIGINAL_SLUGS.has(s) && gameMeta[s]?.category === 'Puzzle',
+    )
+    const { same } = pickNextGames({ current: 'sudoku', all, exclude: otherPuzzleOriginals, run: 1 })
+    expect(same?.slug).toBe('slime-slide')
+  })
+
+  it('hold 메커니즘: 명시적 hold에 든 게임은 첫 칸(same)에서 제외된다', () => {
+    const otherPuzzleOriginals = all.filter(
+      (s) => s !== 'slime-slide' && ORIGINAL_SLUGS.has(s) && gameMeta[s]?.category === 'Puzzle',
+    )
+    const { same } = pickNextGames({
+      current: 'sudoku',
+      all,
+      exclude: otherPuzzleOriginals,
+      run: 1,
+      hold: new Set(['slime-slide']),
+    })
+    expect(same?.slug).not.toBe('slime-slide')
   })
 })
 

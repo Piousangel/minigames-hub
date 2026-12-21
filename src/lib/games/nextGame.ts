@@ -20,10 +20,10 @@ export const ORIGINAL_SLUGS: ReadonlySet<string> = new Set([
 ])
 
 /**
- * 관문 미달 게임 — Play next 첫 칸(오늘 판·same·NEW 우선)에 오지 않는다(#392, D-1202-21).
- * 말랑 미끄럼길 재채점 4.8(D-1202-14): 12-14 판 교체 뒤 재채점 통과하면 지운다. 둘째 칸(diff)은 그대로.
+ * 관문 미달 게임 — Play next 첫 칸(오늘 판·same·NEW 우선)에 오지 않는다(#392, D-1202-21). 둘째 칸(diff)은 그대로.
+ * 말랑 미끄럼길(`slime-slide`)은 12-22 #624 1차 재채점 통과(#381#issuecomment-7922883669, D-1203-15 ⑥)로 해제 — 향후 다른 게임 보류 시 재사용한다.
  */
-export const FIRST_SLOT_HOLD: ReadonlySet<string> = new Set(['slime-slide'])
+export const FIRST_SLOT_HOLD: ReadonlySet<string> = new Set()
 
 export interface NextPick {
   slug: string
