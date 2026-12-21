@@ -728,11 +728,11 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
         })}
       {view.over &&
         (view.labels ?? []).map((l) => {
-          // 말이 선 칸이면 오른쪽 위 모서리에 작게, 아니면 칸 가운데에
+          // 말이 선 칸이면 오른쪽 위 모서리에, 아니면 칸 가운데에(카드 770 D5: 390에서 viewBox 축소 뒤에도 ≥13px로 보이게 16/18)
           const onPiece = s.pieces.includes(l.cell)
-          const x = onPiece ? F + (l.cell % N) * C + C - 12 : cellCx(l.cell)
-          const y = onPiece ? F + Math.floor(l.cell / N) * C + 12 : cellCy(l.cell)
-          const r = onPiece ? 12 : 15
+          const x = onPiece ? F + (l.cell % N) * C + C - 15 : cellCx(l.cell)
+          const y = onPiece ? F + Math.floor(l.cell / N) * C + 15 : cellCy(l.cell)
+          const r = onPiece ? 14 : 16
           return (
             <g
               key={`lb${l.region}`}
@@ -744,7 +744,7 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
               style={fin ? ({ '--d': `${Math.max(0, fin.waveEnd - 120)}ms` } as Vars) : undefined}
             >
               <circle cx={x} cy={y} r={r} fill="#fffaf0" stroke={SIDES[l.owner].stroke} strokeWidth={3} />
-              <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={onPiece ? 14 : 17} fontWeight={900} fill="#3a2410" fontFamily="system-ui, sans-serif">
+              <text x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={onPiece ? 16 : 18} fontWeight={900} fill="#3a2410" fontFamily="system-ui, sans-serif">
                 {l.size}
               </text>
             </g>
