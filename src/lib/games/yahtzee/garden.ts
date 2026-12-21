@@ -1,7 +1,7 @@
 /**
  * Yacht Dice 정원 리마스터(#480) — 노을 정원 나무/크림 팔레트·대비 검증·상단 63 보너스 진행·결과 요약.
  * 점수 계산(`engine.ts`)·저장 형식(`best:yahtzee` PLAIN NUMBER)·`recordFinish`는 일체 변경하지 않으며,
- * 새 `localStorage` 키도 0개다.
+ * 새 브라우저 저장 키도 0개다.
  */
 
 import { UPPER_BONUS_THRESHOLD, UPPER_CATEGORIES, type State, type UpperCategory } from './engine'

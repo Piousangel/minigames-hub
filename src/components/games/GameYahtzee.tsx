@@ -185,7 +185,7 @@ function Die({
           ? `Die ${index + 1}, waiting`
           : `Die showing ${value}${held ? ', held' : ''}`
       }
-      className="group flex w-full flex-col items-center gap-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-default"
+      className="group flex w-full flex-col items-center gap-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d878] focus-visible:ring-offset-1 focus-visible:ring-offset-[#6d4423] disabled:cursor-default"
     >
       <span
         data-testid="die-face"
@@ -545,7 +545,19 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
     }
   }, [peek])
 
-  // Keyboard: Space/Enter = roll, 1-5 toggle hold, N = new game (2-tap when in progress), Escape = cancel/peek.
+  useEffect(() => {
+    if (!confirmReset) return
+    const onWinKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setConfirmReset(false)
+      }
+    }
+    window.addEventListener('keydown', onWinKeyDown)
+    return () => window.removeEventListener('keydown', onWinKeyDown)
+  }, [confirmReset])
+
+  // Keyboard: Space/Enter = roll (board itself only), 1-5 toggle hold, N = new game (2-tap when in progress), Escape = cancel/peek.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
@@ -560,6 +572,9 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
         return
       }
       if (e.key === ' ' || e.key === 'Enter') {
+        if (e.target instanceof Element && e.target !== e.currentTarget && e.target.closest('button, a')) {
+          return
+        }
         e.preventDefault()
         onRoll()
       } else if (e.key >= '1' && e.key <= '5') {

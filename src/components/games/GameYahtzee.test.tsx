@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ALL_CATEGORIES, type Category } from '@/lib/games/yahtzee/engine'
 
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
@@ -323,5 +324,79 @@ describe('Hc — 1줄 헤더·ROLL 44px·360 축약 문구·2탭 리셋·reduced
       fireEvent.click(scoreRow(cat))
     }
     expect(document.querySelectorAll('.anim-float')).toHaveLength(0)
+  })
+
+  it('키보드 회귀: 하위 버튼(Die·ScoreRow·오버레이 Play again/View scorecard)의 Enter/Space를 보드가 가로채지 않는다', async () => {
+    vi.useRealTimers()
+    const user = userEvent.setup()
+    await boot()
+
+    // 보드 자체에 포커스가 있을 때 Space → 정상 굴림 (rollsLeft 3 → 2)
+    const board = screen.getByTestId('yahtzee-board')
+    board.focus()
+    await user.keyboard(' ')
+    expect(rollButton().textContent).toContain('2 left')
+
+    // Die 버튼에 포커스가 있을 때 Enter/Space → 홀드 토글, 재굴림(onRoll) 호출 안 함
+    const die0 = screen.getAllByTestId('die')[0]
+    die0.focus()
+    await user.keyboard('{Enter}')
+    expect(die0.getAttribute('data-held')).toBe('true')
+    expect(rollButton().textContent).toContain('2 left')
+    await user.keyboard(' ')
+    expect(die0.getAttribute('data-held')).toBe('false')
+    expect(rollButton().textContent).toContain('2 left')
+
+    // ScoreRow 버튼에 포커스가 있을 때 Enter → 해당 칸 기록(Turn 1/13 → 2/13), 재굴림 안 함
+    const chanceRow = scoreRow('chance')
+    chanceRow.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByTestId('turn').textContent).toBe('2/13')
+    expect(chanceRow.getAttribute('data-used')).toBe('true')
+
+    // 나머지 12턴 완료 후 결과 오버레이에서 View scorecard(Space) · Play again(Enter) 키보드 활성화
+    for (const cat of ALL_CATEGORIES.filter((c) => c !== 'chance')) {
+      fireEvent.click(rollButton())
+      fireEvent.click(scoreRow(cat))
+    }
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+
+    const viewBtn = screen.getByTestId('yz-view-scorecard')
+    viewBtn.focus()
+    await user.keyboard(' ')
+    expect(screen.getByTestId('game-over').closest('[hidden]')).not.toBeNull()
+
+    fireEvent.click(screen.getByTestId('yz-show-result'))
+    const playAgainBtn = screen.getByRole('button', { name: 'Play again' })
+    playAgainBtn.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByTestId('score').textContent).toBe('0')
+    expect(screen.getByTestId('turn').textContent).toBe('1/13')
+  })
+
+  it('진행 중 New game 확인 바가 헤더 클릭 직후·확인 바 버튼 포커스 상태에서도 Escape로 닫힌다', async () => {
+    await boot()
+    fireEvent.click(rollButton())
+    fireEvent.click(scoreRow('chance'))
+
+    // 헤더 New game 클릭 직후 (포커스가 보드 밖/body에 있을 때) Escape → 닫힘
+    fireEvent.click(headerNewGameButton())
+    expect(screen.getByTestId('yz-reset-confirm')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('yz-reset-confirm')).toBeNull()
+
+    // 확인 바 내부 버튼(Keep playing)에 포커스가 있을 때 Escape → 닫힘
+    fireEvent.click(headerNewGameButton())
+    const keepBtn = screen.getByRole('button', { name: /keep playing/i })
+    keepBtn.focus()
+    fireEvent.keyDown(keepBtn, { key: 'Escape' })
+    expect(screen.queryByTestId('yz-reset-confirm')).toBeNull()
+    expect(screen.getByTestId('turn').textContent).toBe('2/13')
+  })
+
+  it('Die 버튼은 호두나무 트레이 위 고대비 포커스 링(#f6d878)을 명시한다', async () => {
+    await boot()
+    const die = screen.getAllByTestId('die')[0]
+    expect(die.className).toContain('focus-visible:ring-[#f6d878]')
   })
 })
