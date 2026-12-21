@@ -1,0 +1,2170 @@
+{
+  "sha": "7cb1ff2373beb360670a5b60f2c93c91980c278e",
+  "short7": "7cb1ff2",
+  "baselineSha": "401284d2b52ed67587ae0145b7d729a5b638fad7",
+  "target": "/hangman?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/hangman",
+  "captureCount": 12,
+  "automatedGates": {
+    "buildOut": "passed (325/325 static pages, 0 ESLint warnings in Hangman)",
+    "consistencyCheck": "passed (118 games, 0 contradictions, 0 unlinked)",
+    "vitest": "passed (184/184: engine 23, garden 10, GameHangman 9, gameStats.consistency 110, strategyClaims 32)",
+    "e2eGardenFrameHangman": "passed (3.4s, 390 and 1440)",
+    "e2eSmokeHangman": "passed (504ms)"
+  },
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-win",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 855,
+      "category": "Job",
+      "wordLen": 6,
+      "word": "artist",
+      "guessesCount": 5,
+      "outcome": "won",
+      "visibleDuringBeat": false,
+      "hintDuringBeat": "Word solved — celebrating the finish.",
+      "overlayAppearMs": 799,
+      "resultSummary": "Perfect · 0/6 misses",
+      "nextGoal": "Flawless solve with zero misses — play another to start a streak.",
+      "reviewToggle": {
+        "winHiddenWhilePeek": true,
+        "hintWhilePeek": "Reviewing finished board — tap Show result to return.",
+        "reopenRestoredOverlay": true
+      },
+      "boardStretchPx": 0,
+      "resetAfterPlayAgain": {
+        "guessed": 0,
+        "winVisible": false
+      },
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "win",
+        "next_show",
+        "next_seen"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 7,
+      "pageErrors": 0,
+      "longFramesLoad": 1,
+      "maxLoadMs": 425,
+      "longFramesPlay": 0,
+      "maxPlayMs": 25,
+      "special": "Win overlay \"You solved it!\"; beat=799ms (overlay hidden during beat=true); View board/Show result PASS; Play again reset guessed=0"
+    },
+    {
+      "id": "nat-390-g2-touch-lose",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 670,
+      "category": "Household",
+      "wordLen": 6,
+      "word": "pillow",
+      "guessesCount": 6,
+      "outcome": "lost",
+      "visibleDuringBeat": false,
+      "overlayAppearMs": 805,
+      "resultSummary": "××××××6/6 misses · 0 left",
+      "figureInfo": {
+        "drawn": 6,
+        "mood": "lost",
+        "headDasharray": "120px"
+      },
+      "resetAfterTryAgain": {
+        "guessed": 0,
+        "loseVisible": false
+      },
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "lose",
+        "next_show",
+        "next_seen"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 7,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 42.1,
+      "longFramesPlay": 0,
+      "maxPlayMs": 9.4,
+      "special": "6/6 parts drawn (mood=lost, headDasharray=120px); beat=805ms; Try again reset guessed=0"
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-consecutive",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 634,
+      "category": "Travel -> Food",
+      "wordLen": 5,
+      "word": "sailboat -> lemon",
+      "guessesCount": 15,
+      "outcome": "won -> mid-reset(2-tap) -> won",
+      "ux8": {
+        "before": 2,
+        "confirmVisible": true,
+        "after1Tap": 2,
+        "confirmAfterCancel": false,
+        "afterCancel": 2,
+        "afterConfirm": 0,
+        "streakPreservedOnConfirm": true,
+        "pass": true
+      },
+      "storageMidReset": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "storage": {
+        "best": "{\"wins\":2,\"streak\":2}",
+        "stats": "{\"plays\":2,\"wins\":2,\"dist\":{\"0\":1,\"1\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "win",
+        "next_show",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 9,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.6,
+      "longFramesPlay": 0,
+      "maxPlayMs": 9.4,
+      "special": "UX #8 PASS: 1-tap showed confirm (guessed 2->2), Cancel kept 2, Confirm reset 2->0 while keeping streak=1 (Card 751); final wins=2, streak=2"
+    },
+    {
+      "id": "nat-1440-g4-desktop-keys-win-reload",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 658,
+      "category": "Animal",
+      "wordLen": 6,
+      "word": "ferret",
+      "guessesCount": 4,
+      "outcome": "won",
+      "nonAlphaIgnored": true,
+      "duplicateNoOp": true,
+      "escapeOpenedReview": true,
+      "reloadPersistence": {
+        "winsAfterReload": "1",
+        "streakAfterReload": "1",
+        "ok": true
+      },
+      "storageBeforeReload": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 14,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 9.4,
+      "longFramesPlay": 0,
+      "maxPlayMs": 0,
+      "special": "Non-alpha ignored (0); duplicate E no-op (1->1); Escape View board=true; reload restored Wins=1, Streak=1"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keys-win-then-lose",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 646,
+      "category": "Clothing -> Nature",
+      "wordLen": 7,
+      "word": "glove -> thunder",
+      "guessesCount": 12,
+      "outcome": "won -> lost",
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":0}",
+        "stats": "{\"plays\":2,\"wins\":1,\"dist\":{\"1\":1,\"6\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "lose",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 9,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 1,
+      "maxPlayMs": 92.1,
+      "special": "Win then lose preserved wins=1, reset streak=0, accumulated dist in stats:hangman"
+    }
+  ],
+  "reducedMotion": {
+    "word": "wrist",
+    "afterMiss1": {
+      "boardHasAnimShake": false,
+      "hmPartAnimationName": "none",
+      "hmPartOpacity": "1",
+      "hmPartStrokeDashoffset": "0px",
+      "hmPartStrokeDasharray": "120px"
+    },
+    "afterMiss6": {
+      "drawnParts": 6,
+      "allSixPartsVisible": true,
+      "parts": [
+        {
+          "part": 1,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "120px"
+        },
+        {
+          "part": 2,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "48px"
+        },
+        {
+          "part": 3,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "36px"
+        },
+        {
+          "part": 4,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "36px"
+        },
+        {
+          "part": 5,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "40px"
+        },
+        {
+          "part": 6,
+          "animationName": "none",
+          "opacity": "1",
+          "strokeDashoffset": "0px",
+          "strokeDasharray": "40px"
+        }
+      ],
+      "loseOverlayImmediate": true
+    },
+    "afterWin": {
+      "winOverlayImmediate": true,
+      "slotRevealAnimationName": "none",
+      "stuckPlusOneCount": 0,
+      "stuckPlusOnes": []
+    }
+  },
+  "firstScreenLayouts": {
+    "360x740": {
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 507,
+        "bottom": 713.5,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 197.3,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 247.3,
+        "y": 225.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 273.5,
+        "w": 328,
+        "h": 207,
+        "bottom": 480.5,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 26,
+        "y": 308.5,
+        "w": 308,
+        "h": 92,
+        "bottom": 400.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 103,
+        "y": 310.5,
+        "w": 154,
+        "h": 88,
+        "bottom": 398.5,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": null,
+      "category": {
+        "x": 26,
+        "y": 281.5,
+        "w": 91.4,
+        "h": 22,
+        "bottom": 303.5,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 176.4,
+        "y": 281.5,
+        "w": 157.6,
+        "h": 22,
+        "bottom": 303.5,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 26,
+        "y": 405.5,
+        "w": 308,
+        "h": 26,
+        "bottom": 431.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 26,
+        "y": 436.5,
+        "w": 308,
+        "h": 36,
+        "bottom": 472.5,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "minSlotW": 36,
+        "maxSlotW": 36,
+        "slotH": 36
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 486.5,
+        "w": 328,
+        "h": 188,
+        "bottom": 674.5,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 43.4,
+        "maxKeyW": 43.4,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 16,
+        "y": 678.5,
+        "w": 328,
+        "h": 16,
+        "bottom": 694.5,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 26,
+      "smallButtonsSample": [
+        {
+          "label": "Guess A",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess B",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess C",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess D",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess E",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess F",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess G",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess H",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess I",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess J",
+          "w": 43.4,
+          "h": 44
+        }
+      ]
+    },
+    "390x844": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 551,
+        "bottom": 757.5,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 227.3,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 277.3,
+        "y": 225.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 273.5,
+        "w": 358,
+        "h": 249,
+        "bottom": 522.5,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 28,
+        "y": 312.5,
+        "w": 334,
+        "h": 120,
+        "bottom": 432.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 93.5,
+        "y": 314.5,
+        "w": 203,
+        "h": 116,
+        "bottom": 430.5,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": null,
+      "category": {
+        "x": 28,
+        "y": 283.5,
+        "w": 91.4,
+        "h": 22,
+        "bottom": 305.5,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 204.4,
+        "y": 283.5,
+        "w": 157.6,
+        "h": 22,
+        "bottom": 305.5,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 28,
+        "y": 439.5,
+        "w": 334,
+        "h": 26,
+        "bottom": 465.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 28,
+        "y": 472.5,
+        "w": 334,
+        "h": 40,
+        "bottom": 512.5,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "minSlotW": 36,
+        "maxSlotW": 36,
+        "slotH": 40
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 530.5,
+        "w": 358,
+        "h": 188,
+        "bottom": 718.5,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 47.7,
+        "maxKeyW": 47.7,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 16,
+        "y": 722.5,
+        "w": 358,
+        "h": 16,
+        "bottom": 738.5,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 0,
+      "smallButtonsSample": []
+    },
+    "1440x900": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 590.3,
+        "bottom": 791.7,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 771.3,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 823.3,
+        "y": 217.4,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 520,
+        "y": 267.4,
+        "w": 400,
+        "h": 287.3,
+        "bottom": 554.7,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 534,
+        "y": 310.7,
+        "w": 372,
+        "h": 146,
+        "bottom": 456.7,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 595.8,
+        "y": 312.7,
+        "w": 248.5,
+        "h": 142,
+        "bottom": 454.7,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": null,
+      "category": {
+        "x": 534,
+        "y": 279.4,
+        "w": 97,
+        "h": 23.3,
+        "bottom": 302.7,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 745.9,
+        "y": 279.4,
+        "w": 160.1,
+        "h": 23.3,
+        "bottom": 302.7,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 534,
+        "y": 464.7,
+        "w": 372,
+        "h": 26,
+        "bottom": 490.7,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 534,
+        "y": 498.7,
+        "w": 372,
+        "h": 44,
+        "bottom": 542.7,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "minSlotW": 36,
+        "maxSlotW": 36,
+        "slotH": 44
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 562.7,
+        "w": 400,
+        "h": 191,
+        "bottom": 753.7,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 52.8,
+        "maxKeyW": 52.8,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 520,
+        "y": 759.7,
+        "w": 400,
+        "h": 16,
+        "bottom": 775.7,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 0,
+      "smallButtonsSample": []
+    }
+  },
+  "dangerLayouts": {
+    "390x844": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 551,
+        "bottom": 757.5,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 227.3,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 277.3,
+        "y": 225.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 273.5,
+        "w": 358,
+        "h": 249,
+        "bottom": 522.5,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 28,
+        "y": 312.5,
+        "w": 334,
+        "h": 120,
+        "bottom": 432.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 93.5,
+        "y": 314.5,
+        "w": 203,
+        "h": 116,
+        "bottom": 430.5,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      },
+      "category": {
+        "x": 28,
+        "y": 283.5,
+        "w": 80.1,
+        "h": 22,
+        "bottom": 305.5,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 204.4,
+        "y": 283.5,
+        "w": 157.6,
+        "h": 22,
+        "bottom": 305.5,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 28,
+        "y": 439.5,
+        "w": 334,
+        "h": 26,
+        "bottom": 465.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 28,
+        "y": 472.5,
+        "w": 334,
+        "h": 40,
+        "bottom": 512.5,
+        "clippedBottomPx": 0,
+        "letterCount": 9,
+        "rows": 1,
+        "minSlotW": 32,
+        "maxSlotW": 32,
+        "slotH": 40
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 530.5,
+        "w": 358,
+        "h": 188,
+        "bottom": 718.5,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 47.7,
+        "maxKeyW": 47.7,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 16,
+        "y": 722.5,
+        "w": 358,
+        "h": 16,
+        "bottom": 738.5,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 0,
+      "smallButtonsSample": []
+    },
+    "1440x900": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 590.3,
+        "bottom": 791.7,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 771.3,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 823.3,
+        "y": 217.4,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 520,
+        "y": 267.4,
+        "w": 400,
+        "h": 287.3,
+        "bottom": 554.7,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 534,
+        "y": 310.7,
+        "w": 372,
+        "h": 146,
+        "bottom": 456.7,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 595.8,
+        "y": 312.7,
+        "w": 248.5,
+        "h": 142,
+        "bottom": 454.7,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      },
+      "category": {
+        "x": 534,
+        "y": 279.4,
+        "w": 84.7,
+        "h": 23.3,
+        "bottom": 302.7,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 745.9,
+        "y": 279.4,
+        "w": 160.1,
+        "h": 23.3,
+        "bottom": 302.7,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 534,
+        "y": 464.7,
+        "w": 372,
+        "h": 26,
+        "bottom": 490.7,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 534,
+        "y": 498.7,
+        "w": 372,
+        "h": 44,
+        "bottom": 542.7,
+        "clippedBottomPx": 0,
+        "letterCount": 9,
+        "rows": 1,
+        "minSlotW": 32,
+        "maxSlotW": 32,
+        "slotH": 44
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 562.7,
+        "w": 400,
+        "h": 191,
+        "bottom": 753.7,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 52.8,
+        "maxKeyW": 52.8,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 520,
+        "y": 759.7,
+        "w": 400,
+        "h": 16,
+        "bottom": 775.7,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 0,
+      "smallButtonsSample": []
+    },
+    "360x740": {
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 507,
+        "bottom": 713.5,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 197.3,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 247.3,
+        "y": 225.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 269.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 273.5,
+        "w": 328,
+        "h": 207,
+        "bottom": 480.5,
+        "clippedBottomPx": 0
+      },
+      "scene": {
+        "x": 26,
+        "y": 308.5,
+        "w": 308,
+        "h": 92,
+        "bottom": 400.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 103,
+        "y": 310.5,
+        "w": 154,
+        "h": 88,
+        "bottom": 398.5,
+        "clippedBottomPx": 0
+      },
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      },
+      "category": {
+        "x": 26,
+        "y": 281.5,
+        "w": 80.1,
+        "h": 22,
+        "bottom": 303.5,
+        "clippedBottomPx": 0
+      },
+      "lives": {
+        "x": 176.4,
+        "y": 281.5,
+        "w": 157.6,
+        "h": 22,
+        "bottom": 303.5,
+        "clippedBottomPx": 0
+      },
+      "missesTray": {
+        "x": 26,
+        "y": 405.5,
+        "w": 308,
+        "h": 26,
+        "bottom": 431.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 26,
+        "y": 436.5,
+        "w": 308,
+        "h": 36,
+        "bottom": 472.5,
+        "clippedBottomPx": 0,
+        "letterCount": 9,
+        "rows": 1,
+        "minSlotW": 30.7,
+        "maxSlotW": 30.7,
+        "slotH": 36
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 486.5,
+        "w": 328,
+        "h": 188,
+        "bottom": 674.5,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 43.4,
+        "maxKeyW": 43.4,
+        "minKeyH": 44,
+        "maxKeyH": 44
+      },
+      "hint": {
+        "x": 16,
+        "y": 678.5,
+        "w": 328,
+        "h": 16,
+        "bottom": 694.5,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 26,
+      "smallButtonsSample": [
+        {
+          "label": "Guess A",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess B",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess C, in word",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess D",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess E",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess F",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess G",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess H, in word",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess I",
+          "w": 43.4,
+          "h": 44
+        },
+        {
+          "label": "Guess J, not in word",
+          "w": 43.4,
+          "h": 44
+        }
+      ]
+    }
+  },
+  "overlayBoardStretch": {
+    "390-win": {
+      "initialBoardH": 249,
+      "afterBoardH": 249,
+      "deltaPx": 0,
+      "panel": {
+        "x": 26,
+        "y": 305.1,
+        "w": 338,
+        "h": 353.8,
+        "bottom": 658.9
+      }
+    },
+    "390-lose": {
+      "initialBoardH": 249,
+      "afterBoardH": 249,
+      "deltaPx": 0,
+      "panel": {
+        "x": 26,
+        "y": 305.1,
+        "w": 338,
+        "h": 353.8,
+        "bottom": 658.9
+      }
+    },
+    "1440-win": {
+      "initialBoardH": 287.3,
+      "afterBoardH": 287.3,
+      "deltaPx": 0,
+      "panel": {
+        "x": 551,
+        "y": 319.7,
+        "w": 338,
+        "h": 353.8,
+        "bottom": 673.4
+      }
+    },
+    "1440-lose": {
+      "initialBoardH": 287.3,
+      "afterBoardH": 287.3,
+      "deltaPx": 0,
+      "panel": {
+        "x": 551,
+        "y": 319.7,
+        "w": 338,
+        "h": 353.8,
+        "bottom": 673.4
+      }
+    }
+  },
+  "contrast": {
+    "summary": {
+      "totalNamedPairs": 43,
+      "textCount": 20,
+      "textMinRatio": 6.16,
+      "textFailCount": 0,
+      "nonTextCount": 22,
+      "nonTextMinRatio": 4.6,
+      "nonTextFailCount": 0,
+      "domAutoTextFailCount": 0
+    },
+    "pairs": [
+      {
+        "name": "world:board-vs-cream-paper",
+        "kind": "world",
+        "fg": "#f5e7ce",
+        "bg": "#fffaf0",
+        "ratio": 1.17,
+        "need": 1,
+        "pass": true
+      },
+      {
+        "name": "text:key-default",
+        "kind": "text",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:key-hit",
+        "kind": "text",
+        "fg": "#fffdf7",
+        "bg": "#245e36",
+        "ratio": 7.56,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:key-miss",
+        "kind": "text",
+        "fg": "#fffdf7",
+        "bg": "#6d5a52",
+        "ratio": 6.38,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:slot-hit",
+        "kind": "text",
+        "fg": "#194527",
+        "bg": "#edf6ee",
+        "ratio": 9.9,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:category",
+        "kind": "text",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:lives-normal",
+        "kind": "text",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:miss-chip",
+        "kind": "text",
+        "fg": "#fffdf7",
+        "bg": "#6d5a52",
+        "ratio": 6.38,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:hint-normal-vs-paper",
+        "kind": "text",
+        "fg": "#6b4423",
+        "bg": "#fffaf0",
+        "ratio": 8.15,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:stat-pill",
+        "kind": "text",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "ratio": 9.98,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:new-game-btn",
+        "kind": "text",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "ratio": 9.98,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "nontext:board-border-vs-paper",
+        "kind": "nontext",
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "ratio": 9.76,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:board-border-vs-board",
+        "kind": "nontext",
+        "fg": "#5b3a1e",
+        "bg": "#f5e7ce",
+        "ratio": 8.32,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:scene-border-vs-board",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#f5e7ce",
+        "ratio": 5.48,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:gallows-vs-sky",
+        "kind": "nontext",
+        "fg": "#5b3a1e",
+        "bg": "#fbf3e2",
+        "ratio": 9.19,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:rope-vs-sky",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#fbf3e2",
+        "ratio": 6.06,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:figure-normal-vs-sky",
+        "kind": "nontext",
+        "fg": "#b3431f",
+        "bg": "#fbf3e2",
+        "ratio": 5.09,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:pip-safe-vs-board",
+        "kind": "nontext",
+        "fg": "#245e36",
+        "bg": "#f5e7ce",
+        "ratio": 6.3,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:pip-spent-border-vs-board",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#f5e7ce",
+        "ratio": 5.48,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:slot-empty-border-vs-board",
+        "kind": "nontext",
+        "fg": "#6b4423",
+        "bg": "#f5e7ce",
+        "ratio": 6.95,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:slot-hit-border-vs-board",
+        "kind": "nontext",
+        "fg": "#245e36",
+        "bg": "#f5e7ce",
+        "ratio": 6.3,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:miss-tray-border-vs-board",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#f5e7ce",
+        "ratio": 5.48,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:category-border-vs-board",
+        "kind": "nontext",
+        "fg": "#6b4423",
+        "bg": "#f5e7ce",
+        "ratio": 6.95,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:stat-pill-border-vs-paperTop",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#ffe6cc",
+        "ratio": 5.56,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:key-default-border-vs-paper",
+        "kind": "nontext",
+        "fg": "#7a5430",
+        "bg": "#fffaf0",
+        "ratio": 6.43,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:key-hit-bg-vs-paper",
+        "kind": "nontext",
+        "fg": "#245e36",
+        "bg": "#fffaf0",
+        "ratio": 7.4,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:key-miss-bg-vs-paper",
+        "kind": "nontext",
+        "fg": "#6d5a52",
+        "bg": "#fffaf0",
+        "ratio": 6.24,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:key-miss-vs-key-default-bg",
+        "kind": "nontext",
+        "fg": "#6d5a52",
+        "bg": "#fffdf7",
+        "ratio": 6.38,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "text:lives-danger",
+        "kind": "text",
+        "fg": "#8f1b15",
+        "bg": "#fde8e4",
+        "ratio": 7.64,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:hint-danger-vs-paper",
+        "kind": "text",
+        "fg": "#8f1b15",
+        "bg": "#fffaf0",
+        "ratio": 8.64,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "nontext:lives-danger-border-vs-board",
+        "kind": "nontext",
+        "fg": "#a6221b",
+        "bg": "#f5e7ce",
+        "ratio": 6,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:pip-warn-vs-board",
+        "kind": "nontext",
+        "fg": "#b3431f",
+        "bg": "#f5e7ce",
+        "ratio": 4.6,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:figure-danger-vs-sky",
+        "kind": "nontext",
+        "fg": "#9e1f1c",
+        "bg": "#fbf3e2",
+        "ratio": 7.13,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "text:confirm-bar",
+        "kind": "text",
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "ratio": 9.24,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:confirm-yes",
+        "kind": "text",
+        "fg": "#fffdf7",
+        "bg": "#a6221b",
+        "ratio": 7.2,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:confirm-cancel",
+        "kind": "text",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "ratio": 9.98,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:lose-answer-chip",
+        "kind": "text",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:lose-summary",
+        "kind": "text",
+        "fg": "#3a2410",
+        "bg": "#f5e7ce",
+        "ratio": 11.95,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:lose-next-goal-vs-cozyBottom",
+        "kind": "text",
+        "fg": "#6b4423",
+        "bg": "#f3d9aa",
+        "ratio": 6.19,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:overlay-goal-hint-vs-cozyBottom",
+        "kind": "text",
+        "fg": "#7c3b0c",
+        "bg": "#f3d9aa",
+        "ratio": 6.16,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "text:slot-miss-reveal",
+        "kind": "text",
+        "fg": "#8f1b15",
+        "bg": "#fdeae6",
+        "ratio": 7.74,
+        "need": 4.5,
+        "pass": true
+      },
+      {
+        "name": "nontext:slot-miss-border-vs-board",
+        "kind": "nontext",
+        "fg": "#a6221b",
+        "bg": "#f5e7ce",
+        "ratio": 6,
+        "need": 3,
+        "pass": true
+      },
+      {
+        "name": "nontext:figure-win-vs-sky",
+        "kind": "nontext",
+        "fg": "#1f5e34",
+        "bg": "#fbf3e2",
+        "ratio": 7.02,
+        "need": 3,
+        "pass": true
+      }
+    ],
+    "domScans": [
+      {
+        "state": "first",
+        "checked": 70,
+        "minRatio": 5.11,
+        "fails": []
+      },
+      {
+        "state": "play",
+        "checked": 78,
+        "minRatio": 5.11,
+        "fails": []
+      },
+      {
+        "state": "danger",
+        "checked": 80,
+        "minRatio": 5.11,
+        "fails": []
+      },
+      {
+        "state": "confirm-reset",
+        "checked": 83,
+        "minRatio": 5.11,
+        "fails": []
+      },
+      {
+        "state": "lose-overlay",
+        "checked": 95,
+        "minRatio": 4.77,
+        "fails": []
+      },
+      {
+        "state": "lose-review",
+        "checked": 87,
+        "minRatio": 5.11,
+        "fails": []
+      }
+    ]
+  },
+  "captures": [
+    {
+      "index": "01",
+      "blindFile": "01.png",
+      "slot": "360-1first",
+      "file": "hangman-7cb1ff2-after-360-1first.png",
+      "viewport": "360x740",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [],
+      "description": "소형 모바일(360×740) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 674.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 694.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 713.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": null
+    },
+    {
+      "index": "02",
+      "blindFile": "02.png",
+      "slot": "360-2play-det",
+      "file": "hangman-7cb1ff2-after-360-2play-det.png",
+      "viewport": "360x740",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "r",
+        "a",
+        "i",
+        "q",
+        "x",
+        "z"
+      ],
+      "description": "소형 모바일(360×740) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 674.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 694.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 713.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "03",
+      "blindFile": "03.png",
+      "slot": "390-1first",
+      "file": "hangman-7cb1ff2-after-390-1first.png",
+      "viewport": "390x844",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [],
+      "description": "모바일 터치(390×844) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 718.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 738.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 757.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": null
+    },
+    {
+      "index": "04",
+      "blindFile": "04.png",
+      "slot": "390-2play-det",
+      "file": "hangman-7cb1ff2-after-390-2play-det.png",
+      "viewport": "390x844",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "r",
+        "a",
+        "i",
+        "q",
+        "x",
+        "z"
+      ],
+      "description": "모바일 터치(390×844) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 718.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 738.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 757.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "05",
+      "blindFile": "05.png",
+      "slot": "390-3win-det",
+      "file": "hangman-7cb1ff2-after-390-3win-det.png",
+      "viewport": "390x844",
+      "scene": "win",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "z",
+        "r",
+        "a",
+        "i",
+        "n",
+        "b",
+        "o",
+        "w"
+      ],
+      "description": "모바일 터치(390×844) 승리 오버레이 (RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 718.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 738.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 757.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "06",
+      "blindFile": "06.png",
+      "slot": "390-4lose-det",
+      "file": "hangman-7cb1ff2-after-390-4lose-det.png",
+      "viewport": "390x844",
+      "scene": "lose",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "r",
+        "a",
+        "q",
+        "x",
+        "z",
+        "j",
+        "k",
+        "v"
+      ],
+      "description": "모바일 터치(390×844) 패배 오버레이 (6오답, RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 718.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 738.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 757.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "07",
+      "blindFile": "07.png",
+      "slot": "390-5danger-det",
+      "file": "hangman-7cb1ff2-after-390-5danger-det.png",
+      "viewport": "390x844",
+      "scene": "danger",
+      "wordIndex": 99,
+      "word": "chocolate",
+      "category": "Food",
+      "guesses": [
+        "c",
+        "h",
+        "o",
+        "j",
+        "k",
+        "q",
+        "x",
+        "z"
+      ],
+      "description": "모바일 터치(390×844) 위기 상태 (Food 9글자 CHOCOLATE·5오답·1 left 경고)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 32,
+      "keyboardBottom": 718.5,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 738.5,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 757.5,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "08",
+      "blindFile": "08.png",
+      "slot": "1440-1first",
+      "file": "hangman-7cb1ff2-after-1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [],
+      "description": "데스크톱(1440×900) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 753.7,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 775.7,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 791.7,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": null
+    },
+    {
+      "index": "09",
+      "blindFile": "09.png",
+      "slot": "1440-2play-det",
+      "file": "hangman-7cb1ff2-after-1440-2play-det.png",
+      "viewport": "1440x900",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "r",
+        "a",
+        "i",
+        "q",
+        "x",
+        "z"
+      ],
+      "description": "데스크톱(1440×900) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 753.7,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 775.7,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 791.7,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "10",
+      "blindFile": "10.png",
+      "slot": "1440-3win-det",
+      "file": "hangman-7cb1ff2-after-1440-3win-det.png",
+      "viewport": "1440x900",
+      "scene": "win",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "z",
+        "r",
+        "a",
+        "i",
+        "n",
+        "b",
+        "o",
+        "w"
+      ],
+      "description": "데스크톱(1440×900) 승리 오버레이 (RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 753.7,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 775.7,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 791.7,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "11",
+      "blindFile": "11.png",
+      "slot": "1440-4lose-det",
+      "file": "hangman-7cb1ff2-after-1440-4lose-det.png",
+      "viewport": "1440x900",
+      "scene": "lose",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "guesses": [
+        "r",
+        "a",
+        "q",
+        "x",
+        "z",
+        "j",
+        "k",
+        "v"
+      ],
+      "description": "데스크톱(1440×900) 패배 오버레이 (6오답, RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 36,
+      "keyboardBottom": 753.7,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 775.7,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 791.7,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "index": "12",
+      "blindFile": "12.png",
+      "slot": "1440-5danger-det",
+      "file": "hangman-7cb1ff2-after-1440-5danger-det.png",
+      "viewport": "1440x900",
+      "scene": "danger",
+      "wordIndex": 99,
+      "word": "chocolate",
+      "category": "Food",
+      "guesses": [
+        "c",
+        "h",
+        "o",
+        "j",
+        "k",
+        "q",
+        "x",
+        "z"
+      ],
+      "description": "데스크톱(1440×900) 위기 상태 (Food 9글자 CHOCOLATE·5오답·1 left 경고)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "minSlotW": 32,
+      "keyboardBottom": 753.7,
+      "keyboardClippedPx": 0,
+      "minKeyH": 44,
+      "hintBottom": 775.7,
+      "hintClippedPx": 0,
+      "gardenBoardBottom": 791.7,
+      "gardenBoardClippedPx": 0,
+      "headGeometry": {
+        "r": 18,
+        "circumference": 113.1,
+        "strokeDasharray": "120px",
+        "strokeDashoffset": "0px",
+        "opacity": "1"
+      }
+    }
+  ]
+}
