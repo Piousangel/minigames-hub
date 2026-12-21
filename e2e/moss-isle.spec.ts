@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { createGame, runAngles } from '../src/lib/games/mossisle/engine'
 import { MOSS_EVENTS } from '../src/lib/games/mossisle/events'
 import { GOLDEN } from '../src/lib/games/mossisle/golden'
 
@@ -174,12 +175,90 @@ test.describe('moss-isle', () => {
     const moss = () => hits.filter((h) => h.slug === 'moss-isle' && (MOSS_EVENTS as readonly string[]).includes(h.event)).map((h) => h.event)
     await expect.poll(() => [...moss()].sort()).toEqual(['finish', 'moss_first_merge', 'moss_start', 'result_sheet', 'share_copy'])
     expect(moss().indexOf('moss_start')).toBeLessThan(moss().indexOf('moss_first_merge'))
-    // 새로 고침: 같은 날 오늘의 판은 다시 하기(기록 안 됨) — 기록은 첫 끝 그대로
+    // 새로 고침: 같은 날 오늘의 판은 다시 하기(기록 안 됨) — 기록은 첫 끝 그대로, 저장된 결과·Copy도 복원
     await page.reload()
     await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
     await expect(page.locator('[data-moss-isle]').getByText('30 left · replay, not recorded')).toBeVisible()
     await expect(page.locator('[data-moss-rule]'), '다시 하기 판에는 첫 끝 안내 대신 replay 칩').toHaveCount(0)
+    const savedBar = page.locator('[data-moss-saved]')
+    await expect(savedBar).toBeVisible()
+    await expect(savedBar.locator('[data-moss-saved-share]')).toHaveText(`Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}`)
+    await savedBar.getByRole('button', { name: 'Copy' }).click()
+    await expect(savedBar.getByRole('button', { name: 'Copied' })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}\nhttps://quickminigames.site/moss-isle?ref=share-copy`,
+    )
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!).score).toBe(GOLDEN.score)
+  })
+
+  // ⑱ #710 오답 검사: 오늘의 판 10개 놓고 새로 고침 → 남은 20·점수 같음·Resumed → 나머지 20개 골든 끝 268 recorded, moss_start 1회.
+  //    stateHash는 단언하지 않는다(회의 측정: 복원 50판 점수·물체 50/50 일치, tick은 7/50 다름).
+  test('moss-isle 이어 하기(390): 10개 놓고 새로 고침 → 남은 20·점수 동일·Resumed → 골든 끝 268 recorded, moss_start 1회', async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const hits: { slug: string; event: string }[] = []
+    await open(page, hits)
+    const expected10 = runAngles(createGame({ mode: 'daily', date: GOLDEN.date }), GOLDEN.angles.slice(0, 10)).score
+    for (let i = 0; i < 10; i++) {
+      await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(i)
+      await tapAngle(page, GOLDEN.angles[i])
+    }
+    await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(10)
+    await expect(root(page)).toHaveAttribute('data-moss-score', String(expected10), { timeout: 10_000 })
+    const scoreBefore = await root(page).getAttribute('data-moss-score')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)).toEqual({
+      date: GOLDEN.date,
+      status: 'play',
+      angles: [...GOLDEN.angles.slice(0, 10)],
+    })
+
+    // 새로 고침 → 20 left · 점수 동일 · Resumed 문구 1줄
+    await page.reload()
+    await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+    expect(await drops(page)).toBe(10)
+    await expect(root(page).getByText('20 left')).toBeVisible()
+    await expect(page.locator('[data-moss-resumed]')).toHaveText('Resumed')
+    await expect(root(page)).toHaveAttribute('data-moss-score', scoreBefore!)
+
+    // 나머지 20개 이어 놓기 → 골든 최종 268 · recorded · 기존 4필드 덮어씀
+    for (let i = 10; i < GOLDEN.angles.length; i++) {
+      await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(i)
+      await tapAngle(page, GOLDEN.angles[i])
+    }
+    await expect(root(page)).toHaveAttribute('data-moss-status', GOLDEN.status, { timeout: 15_000 })
+    await expect(root(page)).toHaveAttribute('data-moss-score', String(GOLDEN.score))
+    const sheet = page.locator('[data-moss-sheet]')
+    await expect(sheet).toBeVisible()
+    await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'recorded')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)).toEqual({
+      date: GOLDEN.date,
+      score: GOLDEN.score,
+      best: GOLDEN.best,
+      status: 'done',
+    })
+    const moss = () => hits.filter((h) => h.slug === 'moss-isle' && (MOSS_EVENTS as readonly string[]).includes(h.event)).map((h) => h.event)
+    await expect.poll(() => moss().filter((e) => e === 'moss_start').length).toBe(1)
+    await expect.poll(() => [...moss()].sort()).toEqual(['finish', 'moss_first_merge', 'moss_start', 'result_sheet'])
+  })
+
+  // ⑲ #710 옛 4필드 값 호환: 이미 끝낸 날 4필드 값을 가진 브라우저에서 그날 기록 유지 + 결과·Copy 복원 + replay 공유 줄 (replay)
+  test('moss-isle 옛 4필드 값 유지(390): 그날 기록 소실 0, 재방문 결과·Copy 복원, replay 공유 줄에 (replay)', async ({ page, context }) => {
+    test.setTimeout(90_000)
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 390, height: 844 })
+    const legacy = { date: GOLDEN.date, score: 150, best: 4, status: 'over' as const }
+    await page.addInitScript((val) => {
+      if (!localStorage.getItem('best:moss-isle')) localStorage.setItem('best:moss-isle', JSON.stringify(val))
+    }, legacy)
+    await open(page)
+    await expect(root(page).getByText('30 left · replay, not recorded')).toBeVisible()
+    const savedBar = page.locator('[data-moss-saved]')
+    await expect(savedBar.locator('[data-moss-saved-share]')).toHaveText(`Moss Isle ${GOLDEN.date} · 🍄 150`)
+    await spamUntilOver(page)
+    const sheet = page.locator('[data-moss-sheet]')
+    await expect(sheet.locator('[data-moss-record]')).toHaveAttribute('data-moss-record', 'replay')
+    await expect(sheet.locator('[data-moss-share]')).toContainText('(replay)')
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('best:moss-isle')))!)).toEqual(legacy)
   })
 
   // ⑮ 리뷰 ② 재현: Today 끝냄 → Replay today → 끝냄 → Copy. 기록 판 공유는 그대로, 다시 하기 판 공유·클립보드에는 (replay).
@@ -224,11 +303,11 @@ test.describe('moss-isle', () => {
     expect(await drops(page), '버튼 Space는 놓기로 가로채지 않음').toBe(0)
   })
 
-  // ⑭ D-1217-01: 오늘의 판을 하다가 Today를 다시 눌러도 판이 그대로(실수 탭에 진행이 사라지지 않음 · 같은 탭 무제한 다시 하기 0).
-  //    Practice → Today 전환은 그대로 새 오늘의 판.
-  test('moss-isle 진행 중 Today 다시 누름(390): 남은 개수·놓은 수·진행 상태 그대로, Practice → Today는 새 판', async ({ page }) => {
+  // ⑭ D-1217-01 + #710: 오늘의 판을 하다가 Today를 다시 눌러도 판이 그대로이고, Today → Practice → Today 왕복도 진행을 복원한다(남은 개수 유지 · moss_start 1회).
+  test('moss-isle 진행 중 Today 다시 누름·Practice 왕복(390): 남은 개수·놓은 수 유지, Today 복귀 시 복원·moss_start 1회', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await open(page)
+    const hits: { slug: string; event: string }[] = []
+    await open(page, hits)
     for (let i = 0; i < 3; i++) {
       await expect.poll(() => drops(page), { timeout: 10_000 }).toBe(i)
       await tapAngle(page, GOLDEN.angles[i])
@@ -244,8 +323,11 @@ test.describe('moss-isle', () => {
     await expect(root(page)).toHaveAttribute('data-moss-mode', 'practice')
     await today.click()
     await expect(root(page)).toHaveAttribute('data-moss-mode', 'daily')
-    expect(await drops(page), 'Practice → Today는 새 오늘의 판').toBe(0)
-    await expect(root(page).getByText('30 left')).toBeVisible()
+    await expect(root(page)).toHaveAttribute('data-moss-status', 'play')
+    expect(await drops(page), 'Practice → Today 복귀 시 놓은 수 유지').toBe(3)
+    await expect(root(page).getByText('27 left')).toBeVisible()
+    await expect(page.locator('[data-moss-resumed]')).toHaveText('Resumed')
+    expect(hits.filter((h) => h.slug === 'moss-isle' && h.event === 'moss_start')).toHaveLength(1)
   })
 
   // ⑦ 리뷰 #685 ④ + 카드 728: 위로만 쌓아 고리 위쪽에서 끝낸 판 — 끝 원인 물체(판 위쪽)가 sticky 헤더 밑으로 숨지 않고 첫 화면 안.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, runAngles, type Game } from './engine'
 import { GOLDEN } from './golden'
-import { isReplay, memoryRecords, recordFinish } from './record'
+import { isReplay, memoryRecords, recordFinish, validAngles } from './record'
 
 /** 골든 입력 열로 끝까지 둔 오늘의 판(done, 268점) */
 const finishedDaily = (date: string = GOLDEN.date): Game => runAngles(createGame({ mode: 'daily', date }), GOLDEN.angles)
@@ -58,5 +58,35 @@ describe('Moss Isle 오늘의 판 기록 정책 — 하루 1회(그날 첫 끝�
 
     // 그만둔 판 뒤의 첫 끝이 그날 기록이다
     expect(recordFinish(store, finishedDaily()).recorded).toBe(true)
+  })
+
+  it('진행 저장(play)은 끝난 기록이 아닐 때만 유지되고, 판이 끝나면 4필드로 덮어쓴다(#710)', () => {
+    const store = memoryRecords()
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
+    expect(isReplay(store, GOLDEN.date)).toBe(false)
+    expect(store.get(GOLDEN.date)).toBeNull()
+    expect(store.getProgress(GOLDEN.date)).toEqual({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
+
+    expect(recordFinish(store, finishedDaily()).recorded).toBe(true)
+    expect(store.getProgress(GOLDEN.date)).toBeNull()
+    expect(store.get(GOLDEN.date)).toEqual({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
+
+    // 이미 끝난 날짜에는 진행 저장이 덮어쓰지 못한다
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [90] })
+    expect(store.getProgress(GOLDEN.date)).toBeNull()
+    expect(store.get(GOLDEN.date)?.score).toBe(GOLDEN.score)
+  })
+
+  it('validAngles: 0~359 정수 길이 ≤30만 허용, 31개·360·음수·소수·NaN은 거부', () => {
+    expect(validAngles([])).toBe(true)
+    expect(validAngles([...GOLDEN.angles])).toBe(true)
+    expect(validAngles([0, 359])).toBe(true)
+    expect(validAngles(Array(31).fill(0))).toBe(false)
+    expect(validAngles([360])).toBe(false)
+    expect(validAngles([-1])).toBe(false)
+    expect(validAngles([1.5])).toBe(false)
+    expect(validAngles([Number.NaN])).toBe(false)
+    expect(validAngles([Number.POSITIVE_INFINITY])).toBe(false)
+    expect(validAngles('0' as unknown)).toBe(false)
   })
 })

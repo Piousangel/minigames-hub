@@ -24,6 +24,11 @@ export interface MossMark {
 }
 export const FRESH: MossMark = { started: false, merged: false, ended: false, shared: false }
 
+/** 진행 저장에서 복원한 판의 초기 표시(#710): 이미 놓은 판이면 moss_start(및 이미 합쳐졌으면 moss_first_merge)를 다시 보내지 않는다. */
+export function resumedMark(g: Pick<Game, 'index' | 'merges'>): MossMark {
+  return { started: g.index > 0, merged: g.merges > 0, ended: false, shared: false }
+}
+
 /** 판 상태가 바뀐 뒤 보낼 이벤트와 새 표시(같은 상태로 다시 불러도 이벤트 0 — 멱등). */
 export function gameEvents(mark: MossMark, g: Pick<Game, 'index' | 'merges' | 'status'>): { events: string[]; mark: MossMark } {
   const events: string[] = []
