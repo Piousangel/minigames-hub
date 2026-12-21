@@ -35,7 +35,7 @@
 
 | 판 ID | 뷰포트·입력 | 모드 | 첫 준비(ms) | 추측 수 | 결과 | `best:word-guess` | `stats:word-guess` | 비-API 콘솔/페이지 오류 | 긴 프레임(>50ms) 로드/플레이 · `maxPlayMs` | 특수 검증 |
 |---|---|---|---:|---:|---|---|---|---|---|---|
-| `nat-390-g1-touch-daily-win` | `390×844` 터치 | Daily | 610 | 3 | 승리 (`cable`, 오버레이 `1239ms`) | `{"wins":1,"streak":1}` | `{"plays":1,"wins":1,"dist":{"3":1}}` | 0 / 0 *(차단 `/api/**` 7건 제외)* | 1(66.7ms) / **0 · 10.3ms** | 정답 칩 `CABLE`·미니 그리드·`Next goal`·`View board`/`Show result`·`Play Practice` 리셋 정상 |
+| `nat-390-g1-touch-daily-win` | `390×844` 터치 | Daily | 610 | 3 | 승리 (`cable`, 오버레이 `1437ms`) | `{"wins":1,"streak":1}` | `{"plays":1,"wins":1,"dist":{"3":1}}` | 0 / 0 *(차단 `/api/**` 6건 제외)* | 1(66.7ms) / **0 · 10.3ms** | 정답 칩 `CABLE`·미니 그리드·`Next goal`·`View board`/`Show result`·`Play Practice` 리셋 정상 |
 | `nat-390-g2-touch-practice-invalid-lose` | `390×844` 터치 | Practice | 669 | 6 | 패배 (`frame`) | `{"wins":0,"streak":0}` | `{"plays":1,"wins":0,"dist":{"6":1}}` | 0 / 0 | 0(17.4ms) / **0 · 10.4ms** | `abc` 토스트 `"Need 5 letters"`, `zzzzz` 토스트 `"Not in word list"` + `anim-shake`, 정답 칩 `FRAME` |
 | `nat-390-g3-touch-mid-reset-ux8` | `390×844` 터치 | Practice→Daily | 597 | 2→리셋→1 | 리셋 후 Daily 승리 | `{"wins":1,"streak":1}` | `{"plays":1,"wins":1,"dist":{"1":1}}` | 0 / 0 | 0(25.1ms) / **0 · 10.3ms** | **UX #8 통과**: `CRANE`,`PILOT` 1탭 `wg-reset-confirm`(`CRANE` 유지) → `Cancel` 유지 → 재탭 `Confirm` 초기화 |
 | `nat-1440-g4-desktop-keys-daily-win` | `1440×900` 키보드 | Daily | 619 | 3 | 승리 (`cable`) | `{"wins":1,"streak":1}` | `{"plays":1,"wins":1,"dist":{"3":1}}` | 0 / 0 | 0(10.0ms) / **0 · 10.5ms** | 1수 뒤 새로고침 시 `row0="SLATE"` 복원, `Escape` 복기·`Show result` 복귀 정상 |
