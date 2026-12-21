@@ -36,17 +36,27 @@ import { roundFont } from '@/app/roundFont'
 import {
   HIT_STOP_MS,
   boardWidthCss,
+  clampToriDrawX,
+  crossedMilestone,
   dangerLevel,
+  decayExp,
   drawDanger,
   drawFailBack,
   drawFailFront,
   drawFailTori,
+  drawMilestone,
   drawPops,
+  drawSkyBackdrop,
+  drawVineWalls,
   failScene,
   failShake,
+  lerpAlpha,
   scheduleResult,
   starPitch,
+  stepFxList,
   type FailScene,
+  type FxParticle,
+  type MilestoneBanner,
   type Pop,
 } from './acornFeel'
 
@@ -86,17 +96,6 @@ function buzz(ms: number) {
   }
 }
 
-interface Fx {
-  kind: 'acorn' | 'puff' | 'spark' | 'flash' | 'trail'
-  x: number
-  y: number
-  vx: number
-  vy: number
-  life: number
-  max: number
-  rot: number
-}
-
 export function GameAcornHop({ storageKey }: { storageKey: string }) {
   const [state, setState] = useState<HopState | null>(null)
   const [mode, setMode] = useState<Mode>('daily')
@@ -124,8 +123,18 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   const modeRef = useRef<Mode>('daily')
   const queueRef = useRef<Side[]>([])
   const imgs = useRef<Partial<Record<Sprite, HTMLImageElement>>>({})
-  const fx = useRef<Fx[]>([])
-  const vis = useRef({ cam: 0, tapAt: -99, happyAt: -99, shake: 0, lastSide: 1 as Side, squash: 0, trailTick: -1 })
+  const fx = useRef<FxParticle[]>([])
+  const vis = useRef({
+    cam: 0,
+    tapAt: -99,
+    happyAt: -99,
+    shake: 0,
+    lastSide: 1 as Side,
+    squash: 0,
+    trailTick: -1,
+    lastMilestone: 0,
+    milestone: null as MilestoneBanner | null,
+  })
   const bestRef = useRef(0)
   const doneRef = useRef(false)
   /** 판 번호: 새 판이면 늘어 늦게 온 결과 창 예약을 무시한다 */
@@ -153,7 +162,17 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       const seed = m === 'daily' ? seedForDay(dayRef.current) : freshSeed()
       queueRef.current = []
       fx.current = []
-      vis.current = { cam: cameraTop({ minY: 0 }), tapAt: -99, happyAt: -99, shake: 0, lastSide: 1, squash: 0, trailTick: -1 }
+      vis.current = {
+        cam: cameraTop({ minY: 0 }),
+        tapAt: -99,
+        happyAt: -99,
+        shake: 0,
+        lastSide: 1,
+        squash: 0,
+        trailTick: -1,
+        lastMilestone: 0,
+        milestone: null,
+      }
       doneRef.current = false
       genRef.current += 1
       failRef.current = null
@@ -202,17 +221,17 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           v.squash = 1
           if (!reducedRef.current) {
             const dir = -v.lastSide
-            fx.current.push({ kind: 'acorn', x: s.x, y: s.y + 8, vx: dir * 2.6, vy: 3.2, life: 0, max: 46, rot: 0 })
-            fx.current.push({ kind: 'flash', x: s.x + dir * 12, y: s.y + 12, vx: 0, vy: 0, life: 0, max: 8, rot: dir })
-            for (let i = 0; i < 4; i++) fx.current.push({ kind: 'puff', x: s.x + dir * 6, y: s.y + 10, vx: dir * (0.6 + i * 0.35), vy: 0.7 + i * 0.25, life: 0, max: 22 + i * 4, rot: 0 })
+            fx.current.push({ kind: 'acorn', x: s.x, y: s.y + 8, vx: dir * 2.6, vy: 3.2, life: 0, max: 46 / 60, rot: 0 })
+            fx.current.push({ kind: 'flash', x: s.x + dir * 12, y: s.y + 12, vx: 0, vy: 0, life: 0, max: 8 / 60, rot: dir })
+            for (let i = 0; i < 4; i++) fx.current.push({ kind: 'puff', x: s.x + dir * 6, y: s.y + 10, vx: dir * (0.6 + i * 0.35), vy: 0.7 + i * 0.25, life: 0, max: (22 + i * 4) / 60, rot: 0 })
           }
         } else if (e === 'star') {
           // 카드 767: 한 판 안에서 별마다 음이 오르고, 먹은 자리에 '+15'가 떠오른다
           play('eat', { pitch: starPitch(s.stars) })
           v.happyAt = s.tick
-          if (!reducedRef.current) for (let i = 0; i < 7; i++) fx.current.push({ kind: 'spark', x: s.x, y: s.y, vx: Math.cos(i * 0.9) * 1.8, vy: Math.sin(i * 0.9) * 1.8 - 0.6, life: 0, max: 26, rot: 0 })
+          if (!reducedRef.current) for (let i = 0; i < 7; i++) fx.current.push({ kind: 'spark', x: s.x, y: s.y, vx: Math.cos(i * 0.9) * 1.8, vy: Math.sin(i * 0.9) * 1.8 - 0.6, life: 0, max: 26 / 60, rot: 0 })
           pops.current.push({ kind: 'text', at: now, x: s.x, y: s.y, text: `+${STAR_PTS}`, color: '#ffd84a' })
-          if (!mutedRef.current) buzz(15)
+          if (!mutedRef.current && !reducedRef.current) buzz(15)
           setAnnounce(`${s.stars} stars`)
         } else if (e === 'acorn') {
           // 주운 도토리가 HUD 주머니로 날아가고, 늘어난 탄 수가 떠오른다
@@ -227,15 +246,45 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           if (!reducedRef.current) v.squash = 0.9
           pops.current.push({ kind: 'dust', at: now, x: s.x, y: s.y + R })
           if (s.ammo > prev.ammo) pops.current.push({ kind: 'text', at: now, x: s.x, y: s.y - 12, text: `+${s.ammo - prev.ammo}`, acorn: true })
-          if (!mutedRef.current) buzz(12)
+          if (!mutedRef.current && !reducedRef.current) buzz(12)
           setAnnounce('Landed on a rest island')
         } else if (e === 'dry') play('error')
-        else if (e === 'bounce') v.shake = Math.max(v.shake, reducedRef.current ? 0 : 3)
-        else if (e === 'hit' || e === 'fall') {
+        else if (e === 'bounce') {
+          // 카드 767 D4: 벽 튕김 때 잎 튀김·찌그러짐·흔들림(움직임 줄이기면 끔)
+          if (!reducedRef.current) {
+            v.shake = Math.max(v.shake, 3)
+            v.squash = Math.max(v.squash, 0.75)
+            const wallX = s.x <= W / 2 ? 5 : W - 5
+            const inDir = s.x <= W / 2 ? 1 : -1
+            for (let i = 0; i < 5; i++) {
+              fx.current.push({
+                kind: 'leaf',
+                x: wallX,
+                y: s.y + (i - 2) * 5,
+                vx: inDir * (1.2 + (i % 3) * 0.65),
+                vy: -1.4 + i * 0.55,
+                life: 0,
+                max: 0.42 + (i % 2) * 0.08,
+                rot: i * 0.8,
+              })
+            }
+          }
+        } else if (e === 'hit' || e === 'fall') {
           // 흔들림·✕·거리·떨어지는 토리는 실패 장면(failScene)이 그린다. 화면 읽기 프로그램엔 바로 알린다.
           play('lose')
-          if (!mutedRef.current) buzz(30)
+          if (!mutedRef.current && !reducedRef.current) buzz(30)
           if (s.endReason) setAnnounce(`${END_TEXT[s.endReason]}. ${heightM(s.minY)} m`)
+        }
+      }
+      // 카드 767 D5: 100m마다 이정표 배너·효과음(엔진·시드 불변)
+      if (!isOver(s)) {
+        const hitM = crossedMilestone(heightM(s.minY), v.lastMilestone)
+        if (hitM !== null) {
+          v.lastMilestone = hitM
+          v.milestone = { m: hitM, at: now }
+          play('win', { pitch: 1.08 })
+          if (!mutedRef.current && !reducedRef.current) buzz(20)
+          setAnnounce(`${hitM} meters reached`)
         }
       }
     },
@@ -250,7 +299,8 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     let acc = 0
     const frame = (ts: number) => {
       if (last === null) last = ts
-      acc += Math.min(ts - last, 100)
+      const dtMs = Math.min(ts - last, 100)
+      acc += dtMs
       last = ts
       nowRef.current = ts
       let s = stateRef.current
@@ -276,7 +326,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           if (isOver(s) && !failRef.current) failRef.current = failScene(s, vis.current.cam, ts, heightM(s.minY))
         }
       } else acc = 0
-      draw(ts)
+      draw(ts, dtMs / 1000)
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -368,7 +418,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     [tap, deal],
   )
 
-  function draw(now: number) {
+  function draw(now: number, dtSec: number) {
     const cv = canvasRef.current
     const s = stateRef.current
     if (!cv || !s) return
@@ -386,7 +436,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     const v = vis.current
     const im = imgs.current
     const target = cameraTop(s)
-    v.cam += (target - v.cam) * 0.18
+    v.cam += (target - v.cam) * lerpAlpha(0.18, dtSec)
     // 실패 장면(카드 767): 끝난 순간의 카메라로 고정하고, 흔들림·정지는 장면 시각(ms)으로 정한다
     const sc = failRef.current
     const ft = sc ? now - sc.at : 0
@@ -397,7 +447,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, cv.width, cv.height)
     const sh = v.shake > 0.2 ? (Math.random() - 0.5) * v.shake : 0
-    v.shake *= 0.85
+    v.shake = decayExp(v.shake, 0.85, dtSec)
     const fs = sc ? failShake(sc, ft, red) : { x: 0, y: 0 }
     ctx.setTransform(k, 0, 0, k, (sh + fs.x) * k, (sh + fs.y) * k)
     const img = (n: Sprite) => {
@@ -412,14 +462,12 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       const dh = sky.naturalHeight * sc
       const drift = Math.min(dh - VIEW_H, Math.max(0, -cam * 0.02))
       ctx.drawImage(sky, (W - dw) / 2, -drift, dw, dh)
-      // 배경의 장식 별이 수집용 별과 섞이지 않게 한 겹 어둡게 눌러 뒤로 밀어 낸다
-      ctx.fillStyle = 'rgba(20, 18, 58, 0.34)'
-      ctx.fillRect(0, 0, W, VIEW_H)
-    }
-    else {
+    } else {
       ctx.fillStyle = '#1d1b4a'
       ctx.fillRect(0, 0, W, VIEW_H)
     }
+    // 카드 767 D5: 50m마다 바뀌는 하늘 색조·먼 별·오로라 띠(배경 별이 수집용 별과 섞이지 않게 한 겹 누름 포함)
+    drawSkyBackdrop(ctx, heightM(s.minY), cam, now, red)
     // 시차 구름(월드 좌표를 카메라에 곱해 천천히)
     const cloudLayer = (name: Sprite, f: number, count: number, size: number, alpha: number, salt: number) => {
       const c = img(name)
@@ -436,6 +484,8 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     }
     cloudLayer('cloud-b', 0.22, 4, 70, 0.16, 3)
     cloudLayer('cloud-a', 0.4, 4, 100, 0.24, 1)
+    // 카드 767 D4: 양옆 덩굴 벽(표시 전용)
+    drawVineWalls(ctx, cam)
 
     const tNow = s.tick
     const objs = objectsInRange(s.seed, cam - 40, cam + VIEW_H + 40)
@@ -498,7 +548,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     // 빠르게 움직일 때 잔상(속도감)
     if (!reduced && s.phase === 'flying' && !s.grounded && Math.hypot(s.vx, s.vy) > 1.6 && s.tick % 2 === 0 && v.trailTick !== s.tick) {
       v.trailTick = s.tick
-      fx.current.push({ kind: 'trail', x: s.x, y: s.y + 6, vx: 0, vy: 0.2, life: 0, max: 16, rot: 0 })
+      fx.current.push({ kind: 'trail', x: clampToriDrawX(s.x), y: s.y + 6, vx: 0, vy: 0.2, life: 0, max: 16 / 60, rot: 0 })
     }
     if (sc) drawFailBack(ctx, sc, ft, red)
     // 토리
@@ -511,39 +561,27 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     else if (t) {
       const size = 66
       const flip = pose === 'tori-fire' ? s.facing > 0 : s.facing < 0
-      v.squash *= 0.86
+      v.squash = decayExp(v.squash, 0.86, dtSec)
       const sq = reduced ? 0 : v.squash
       const vyk = Math.max(-1, Math.min(1, -s.vy / 5))
       const sy2 = 1 + sq * -0.16 + vyk * 0.06 + (s.grounded && !reduced ? Math.sin(tNow / 22) * 0.02 : 0)
       const sx2 = 1 + sq * 0.14 - vyk * 0.04
       ctx.save()
-      ctx.translate(s.x, s.y - cam + 4)
+      // 카드 767 D4: 그릴 때만 벽에서 최대 20 논리 px 안쪽으로 당겨 토리 몸이 잘리지 않게(충돌 s.x 불변)
+      ctx.translate(clampToriDrawX(s.x), s.y - cam + 4)
       ctx.rotate(reduced ? 0 : s.vx * 0.07)
       ctx.scale((flip ? -1 : 1) * sx2, sy2)
       ctx.drawImage(t, -size / 2, -size * 0.62, size, size)
       ctx.restore()
     }
 
-    // 이펙트
+    // 이펙트(카드 767 D6: dt 초 기준 전진 — 60Hz·120Hz 동일 수명)
     const list = fx.current
-    for (let i = list.length - 1; i >= 0; i--) {
+    stepFxList(list, dtSec, frozen)
+    for (let i = 0; i < list.length; i++) {
       const f = list[i]
-      // 맞은 순간 정지(HIT_STOP_MS) 동안은 이펙트도 멈춘다
-      if (!frozen) {
-        f.life++
-        if (f.life > f.max) {
-          list.splice(i, 1)
-          continue
-        }
-        f.x += f.vx
-        f.y += f.vy
-        if (f.kind === 'acorn') f.vy += 0.16
-        if (f.kind === 'puff') {
-          f.vx *= 0.94
-          f.vy *= 0.94
-        }
-      }
       const a = 1 - f.life / f.max
+      const age60 = f.life * 60
       const y = f.y - cam
       ctx.globalAlpha = Math.max(0, a)
       if (f.kind === 'acorn') {
@@ -555,7 +593,6 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
         ctx.lineTo(f.x, y)
         ctx.stroke()
         const i2 = img('acorn')
-        f.rot += 0.3
         if (i2) {
           ctx.save()
           ctx.translate(f.x, y)
@@ -564,7 +601,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           ctx.restore()
         }
       } else if (f.kind === 'flash') {
-        const r = 7 + f.life * 1.6
+        const r = 7 + age60 * 1.6
         const g = ctx.createRadialGradient(f.x, y, 0, f.x, y, r)
         g.addColorStop(0, 'rgba(255,243,200,0.95)')
         g.addColorStop(0.5, 'rgba(255,170,60,0.65)')
@@ -581,8 +618,20 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
       } else if (f.kind === 'puff') {
         ctx.fillStyle = '#fff3dc'
         ctx.beginPath()
-        ctx.arc(f.x, y, 3 + f.life * 0.18, 0, Math.PI * 2)
+        ctx.arc(f.x, y, 3 + age60 * 0.18, 0, Math.PI * 2)
         ctx.fill()
+      } else if (f.kind === 'leaf') {
+        ctx.save()
+        ctx.translate(f.x, y)
+        ctx.rotate(f.rot)
+        ctx.fillStyle = '#7ec462'
+        ctx.strokeStyle = '#3a5f2f'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.ellipse(0, 0, 4.5, 2.3, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
       } else {
         ctx.fillStyle = '#ffc933'
         ctx.beginPath()
@@ -638,6 +687,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
     // 떨어지는 토리가 판 아래끝에 가까워지면 붉은 띠와 ▼(표시만 — 끝 판정선은 엔진 그대로)
     if (!over) drawDanger(ctx, dangerLevel(s, cam), s.x, now, red)
     drawPops(ctx, pops.current, now, cam, red, fontRef.current, img('acorn'))
+    if (!over && v.milestone && !drawMilestone(ctx, v.milestone, now, red, fontRef.current)) v.milestone = null
     if (sc) drawFailFront(ctx, sc, ft, red, img('cloud-a'), fontRef.current)
   }
 
@@ -654,16 +704,17 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
   const m = heightM(s.minY)
   const low = !over && s.phase === 'flying' && s.ammo <= 1
   const playing = s.phase === 'flying' && !over
-  const pill = 'whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-center @max-[400px]:px-2 @max-[400px]:py-0 @max-[400px]:leading-4 text-xs font-bold text-[#5b3a1e] shadow-[0_2px_0_#3a2410]'
+  const pill =
+    'whitespace-nowrap rounded-full border-[3px] border-[#5b3a1e] bg-[#fff3dc] px-2.5 py-0.5 text-center @max-[400px]:px-2 @max-[400px]:py-0 @max-[400px]:leading-4 text-sm @max-[400px]:text-[13px] font-bold text-[#5b3a1e] shadow-[0_2px_0_#3a2410]'
   const btn = 'btn-press flex h-11 min-w-11 items-center justify-center rounded-full border-[3px] border-[#5b3a1e] px-2 text-sm font-bold shadow-[0_3px_0_#3a2410] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc933]'
 
   return (
     <div className={`${roundFont.className} @container mx-auto w-full max-w-100 select-none`}>
-      {/* 한 줄 컴팩트 헤더. 플레이 중엔 흐려져 수직 시야를 비워 준다(소리 버튼은 그대로). */}
-      {/* 컨테이너가 400px 미만(폰)이면 Score·Best를 세로로 쌓고 버튼 묶음 여백을 줄여(리눅스 글꼴 360에서도 여유 ≥12px), 310 미만(320 폰 — 컨테이너 288)은 어차피 줄이 바뀌니 알약을 다시 가로로 둔다(두 줄 높이 최소).
+      {/* 한 줄 컴팩트 헤더. Score·Best는 플레이 중에도 또렷하게(카드 767 D3: 25% 흐림 제거·13~14px). */}
+      {/* 컨테이너가 400px 미만(폰)이면 Score·Best를 세로로 쌓고 버튼 묶음 여백을 줄여(리눅스 글꼴 360에서도 여유 확보), 310 미만(320 폰 — 컨테이너 288)은 어차피 줄이 바뀌니 알약을 다시 가로로 둔다(두 줄 높이 최소).
           이 줄이 넘치면 문서 폭이 뷰포트를 넘어 모바일이 축소 표시 → 헤더와 결과 시트 폭이 어긋나 보인다(11-22 오너 제보, e2e mobile-width). */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2" onMouseDown={preventPointerFocus} onClick={blurAfterPointerClick}>
-        <div className={`flex items-center gap-1.5 transition-opacity duration-300 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5 ${playing ? 'opacity-25' : ''}`}>
+        <div className="flex items-center gap-1.5 @max-[400px]:flex-col @max-[400px]:items-stretch @max-[400px]:gap-px @max-[310px]:flex-row @max-[310px]:gap-1.5">
           <span className={pill}>
             Score <b data-testid="score">{s.score}</b>
           </span>
@@ -672,7 +723,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           </span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 @max-[400px]:gap-1">
-          <div className={`flex overflow-hidden rounded-full border-[3px] border-[#5b3a1e] shadow-[0_3px_0_#3a2410] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
+          <div className={`flex overflow-hidden rounded-full border-[3px] border-[#5b3a1e] shadow-[0_3px_0_#3a2410] transition-opacity duration-300 ${playing ? 'opacity-65' : ''}`}>
             {(['daily', 'practice'] as Mode[]).map((x) => (
               <button
                 key={x}
@@ -681,7 +732,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
                   deal(x)
                 }}
                 aria-pressed={mode === x}
-                className={`h-11 px-3 text-xs font-bold capitalize @max-[400px]:px-2 ${mode === x ? 'bg-[#ffc933] text-[#5b3a1e]' : 'bg-[#fff3dc] text-[#8a6a44]'}`}
+                className={`h-11 px-3 text-[13px] font-bold capitalize @max-[400px]:px-2 ${mode === x ? 'bg-[#ffc933] text-[#5b3a1e]' : 'bg-[#fff3dc] text-[#8a6a44]'}`}
               >
                 {x}
               </button>
@@ -690,7 +741,7 @@ export function GameAcornHop({ storageKey }: { storageKey: string }) {
           <button onClick={toggleMuted} aria-label={muted ? 'Unmute sound' : 'Mute sound'} aria-pressed={muted} className={`${btn} bg-[#fff3dc] text-[#5b3a1e]`}>
             <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
           </button>
-          <button onClick={() => deal(modeRef.current)} aria-label={over ? 'Play again' : modeRef.current === 'daily' ? 'Replay the daily sky' : 'Start a new run'} className={`${btn} bg-[#ffc933] text-[#5b3a1e] transition-opacity duration-300 ${playing ? 'opacity-25' : ''}`}>
+          <button onClick={() => deal(modeRef.current)} aria-label={over ? 'Play again' : modeRef.current === 'daily' ? 'Replay the daily sky' : 'Start a new run'} className={`${btn} bg-[#ffc933] text-[#5b3a1e] transition-opacity duration-300 ${playing ? 'opacity-65' : ''}`}>
             <span aria-hidden="true">↻</span>
           </button>
         </div>

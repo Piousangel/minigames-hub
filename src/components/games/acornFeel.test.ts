@@ -1,27 +1,40 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VIEW_H, W, bandObjects, cameraTop, createGame, dailySeedFor, heightM, isOver, step, type HopState } from '@/lib/games/acornhop/engine'
+import { R, VIEW_H, W, bandObjects, cameraTop, createGame, dailySeedFor, heightM, isOver, step, type HopState } from '@/lib/games/acornhop/engine'
 import {
   BANK_H,
   HIT_STOP_MS,
+  MAX_DT_SEC,
+  MILESTONE_MS,
   POP_MS,
   RESULT_ARM_MS,
   RESULT_DELAY_MS,
+  TORI_DRAW_MARGIN,
   bankRise,
   boardWidthPx,
+  clampToriDrawX,
+  crossedMilestone,
   dangerLevel,
+  decayExp,
   drawDanger,
   drawFailBack,
   drawFailFront,
   drawFailTori,
+  drawMilestone,
   drawPops,
+  drawSkyBackdrop,
+  drawVineWalls,
   failScene,
   failShake,
   failTori,
   hitBurst,
+  lerpAlpha,
   popScale,
   scheduleResult,
+  skyStageFor,
   starPitch,
+  stepFxList,
   textPop,
+  type FxParticle,
   type Pop,
 } from './acornFeel'
 
@@ -311,5 +324,120 @@ describe('1366 판 폭(첫 화면 안)', () => {
   })
   it('위 높이를 모르면(첫 그림) 컨테이너 폭 그대로', () => {
     expect(boardWidthPx({ h: 768 }, 400, null)).toBe(400)
+  })
+})
+
+describe('D4 벽 가장자리·그리기 안쪽 클램프(엔진 R·W 불변)', () => {
+  it('왼쪽·오른쪽 벽(x = R / W − R)에서 최대 20 논리 px 안쪽으로 당겨 몸(폭 66)이 잘리지 않는다', () => {
+    expect(TORI_DRAW_MARGIN).toBe(R + 20)
+    expect(clampToriDrawX(R)).toBe(33)
+    expect(clampToriDrawX(R) - R).toBe(20)
+    expect(clampToriDrawX(W - R)).toBe(W - 33)
+    expect((W - R) - clampToriDrawX(W - R)).toBe(20)
+    // 안쪽 영역은 그대로
+    expect(clampToriDrawX(160)).toBe(160)
+    expect(clampToriDrawX(33)).toBe(33)
+    expect(clampToriDrawX(W - 33)).toBe(W - 33)
+    // 모든 합법 충돌 좌표에서 그림이 0..W 안에 들고 당김 폭 ≤ 20
+    for (let x = R; x <= W - R; x++) {
+      const dx = clampToriDrawX(x)
+      expect(dx - 33).toBeGreaterThanOrEqual(0)
+      expect(dx + 33).toBeLessThanOrEqual(W)
+      expect(Math.abs(dx - x)).toBeLessThanOrEqual(20)
+    }
+  })
+
+  it('덩굴 벽 그리기는 예외 없이 양쪽 가장자리에 줄기와 잎을 그린다', () => {
+    const { ctx, calls } = fakeCtx()
+    expect(() => drawVineWalls(ctx, -420)).not.toThrow()
+    expect(calls.some((c) => c.fn === 'ellipse')).toBe(true)
+    expect(calls.some((c) => c.fn === 'stroke')).toBe(true)
+  })
+})
+
+describe('D5 50m 하늘 단계·100m 이정표 배너', () => {
+  it('50m마다 하늘 단계가 초저녁 → 밤 → 오로라 → 높은 오로라로 바뀐다', () => {
+    const s0 = skyStageFor(20)
+    const s1 = skyStageFor(65)
+    const s2 = skyStageFor(120)
+    const s3 = skyStageFor(250)
+    expect(s0.name).toBe('dusk')
+    expect(s0.auroraAlpha).toBe(0)
+    expect(s1.name).toBe('night')
+    expect(s1.starAlpha).toBeGreaterThan(s0.starAlpha)
+    expect(s1.auroraAlpha).toBe(0)
+    expect(s2.name).toBe('aurora')
+    expect(s2.auroraAlpha).toBeGreaterThan(0)
+    expect(s3.name).toBe('high-aurora')
+    expect(s3.auroraAlpha).toBeGreaterThan(s2.auroraAlpha)
+    // 그리기(20m·120m·250m, 일반·움직임 줄이기) 모두 안전
+    for (const m of [20, 120, 250]) {
+      for (const red of [false, true]) {
+        const { ctx } = fakeCtx()
+        expect(() => drawSkyBackdrop(ctx, m, -m * 10, 1000, red)).not.toThrow()
+      }
+    }
+  })
+
+  it('100m마다 한 번씩 이정표를 반환하고 배너는 MILESTONE_MS 뒤에 끝난다', () => {
+    expect(crossedMilestone(99, 0)).toBeNull()
+    expect(crossedMilestone(100, 0)).toBe(100)
+    expect(crossedMilestone(145, 100)).toBeNull()
+    expect(crossedMilestone(205, 100)).toBe(200)
+
+    const banner = { m: 100, at: 1000 }
+    const { ctx, calls } = fakeCtx()
+    expect(drawMilestone(ctx, banner, 1200, false, 'sans-serif')).toBe(true)
+    expect(calls.filter((c) => c.fn === 'fillText').map((c) => c.args[0])).toEqual(['★ 100 m ★'])
+    expect(drawMilestone(ctx, banner, 1000 + MILESTONE_MS + 1, false, 'sans-serif')).toBe(false)
+    // reduced-motion에서도 정보 배너는 표시된다
+    const { ctx: rctx, calls: rcalls } = fakeCtx()
+    expect(drawMilestone(rctx, banner, 1200, true, 'sans-serif')).toBe(true)
+    expect(rcalls.filter((c) => c.fn === 'fillText').map((c) => c.args[0])).toEqual(['★ 100 m ★'])
+  })
+})
+
+describe('D6 dt 기반 이펙트 감쇠(60Hz·120Hz 동일 길이 + 탭 스파이크 클램프)', () => {
+  it('decayExp와 lerpAlpha는 60Hz 60회와 120Hz 120회에서 같은 결과를 낸다', () => {
+    const runDecay = (hz: number) => {
+      let v = 10
+      const dt = 1 / hz
+      for (let i = 0; i < hz; i++) v = decayExp(v, 0.85, dt)
+      return v
+    }
+    expect(runDecay(60)).toBeCloseTo(runDecay(120), 6)
+
+    const runLerp = (hz: number) => {
+      let cam = 0
+      const dt = 1 / hz
+      for (let i = 0; i < hz / 2; i++) cam += (100 - cam) * lerpAlpha(0.18, dt)
+      return cam
+    }
+    expect(runLerp(60)).toBeCloseTo(runLerp(120), 6)
+
+    // 탭 백그라운드 스파이크(5초)는 MAX_DT_SEC(0.05초)로 제한된다
+    expect(decayExp(10, 0.85, 5)).toBeCloseTo(decayExp(10, 0.85, MAX_DT_SEC), 6)
+  })
+
+  it('stepFxList는 60Hz와 120Hz에서 같은 초에 파티클이 사라지고, frozen이면 멈춘다', () => {
+    const sim = (hz: number) => {
+      const list: FxParticle[] = [
+        { kind: 'puff', x: 50, y: 100, vx: 1, vy: 1, life: 0, max: 0.4, rot: 0 },
+        { kind: 'leaf', x: 5, y: 100, vx: 1.5, vy: -1, life: 0, max: 0.45, rot: 0 },
+      ]
+      const dt = 1 / hz
+      let goneAt = -1
+      for (let f = 1; f <= hz; f++) {
+        stepFxList(list, dt, false)
+        if (list.length === 0 && goneAt < 0) goneAt = f * dt
+      }
+      return goneAt
+    }
+    expect(Math.abs(sim(60) - sim(120))).toBeLessThanOrEqual(1 / 60 + 1e-6)
+
+    // frozen 동안은 수명·위치가 변하지 않는다
+    const frozenList: FxParticle[] = [{ kind: 'acorn', x: 10, y: 20, vx: 2, vy: 3, life: 0.1, max: 0.8, rot: 0 }]
+    stepFxList(frozenList, 0.05, true)
+    expect(frozenList[0]).toMatchObject({ x: 10, y: 20, life: 0.1 })
   })
 })
