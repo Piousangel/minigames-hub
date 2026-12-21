@@ -133,6 +133,10 @@ describe('카드 이동 (D1) — 순간이동 대신 출발 자리에서', () =>
     const real = calls.find((c) => c.el.getAttribute('data-card') === 'C9' && !c.el.hasAttribute('data-fly'))!
     expect(real.frames).toEqual(HIDE_FRAMES)
     expect(sounds()).toEqual(['match'])
+    // 카드 776 D3: 점수 +100 떠오름이 Score 칸 위(bottom-full)에 떠 글자와 겹치지 않는다
+    const delta = document.querySelector('.anim-float')!
+    expect(delta.textContent).toBe('+100')
+    expect(delta).toHaveClass('bottom-full')
   })
 
   it('줄 옮기기: 줄 두 장이 함께 출발하고, 드러난 엎은 카드는 제자리에서 뒤집힌다 · 놓기 소리 뒤 뒤집기 소리', () => {
@@ -252,6 +256,18 @@ describe('자동 마무리·승리 (D2) — 엔진은 누른 순간, 화면은 �
     expect(localStorage.getItem(KEY)).toBe('7200')
   })
 
+  it('지연 중 언마운트: 예약된 자동 마무리·승리 소리 타이머가 모두 정리돼 언마운트 뒤 실행되지 않는다', () => {
+    deals.push(nearWon())
+    const { unmount } = render(<GameSolitaire storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-finish' }))
+    tick(tl.step * 2)
+    const countBeforeUnmount = play.mock.calls.length
+    unmount()
+    tick(5000)
+    expect(play).toHaveBeenCalledTimes(countBeforeUnmount)
+    expect(sounds()).not.toContain('win')
+  })
+
   it(`장면 중엔 판 안 입력을 받지 않고(Undo 포함), 결과 창이 뜬 뒤 ${RESULT_ARM_MS}ms까지 결과 창 버튼도 삼킨다`, () => {
     deals.push(nearWon())
     render(<GameSolitaire storageKey={KEY} />)
@@ -333,5 +349,13 @@ describe('첫 소리 멈춤 (D5) — 공용 warm()', () => {
     expect(warm).toHaveBeenCalledTimes(2)
     expect(warm).toHaveBeenLastCalledWith()
     expect(play).not.toHaveBeenCalled()
+  })
+
+  it('키보드 첫 입력(Space)에서도 warm()이 호출된다', () => {
+    render(<GameSolitaire storageKey={KEY} />)
+    expect(warm).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByTestId('solitaire-board'), { key: ' ' })
+    expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenLastCalledWith()
   })
 })

@@ -17,6 +17,7 @@ import {
   WIN_HOP_MS,
   WIN_HOP_STAGGER_MS,
   drawKeyframes,
+  returnKeyframes,
   slideKeyframes,
 } from './solitaireFeel'
 // 카드 뒷면 그림(카드 776 2차) — 화면의 CardBack과 접히는 뒷면 복제가 같이 쓴다
@@ -214,9 +215,17 @@ export function releaseGhost(g: DragGhost): void {
 
 /**
  * 못 놓는 곳에 놓음: 복제본이 손을 뗀 자리에서 제자리로 미끄러져 돌아간 뒤 지워지고 진짜 카드가 보인다.
+ * shake=true(못 놓는 줄·기초 위)면 놓은 자리에서 D1 흔들림 뒤 제자리로 돌아간다(카드 776 D6).
  * ms가 0(움직임 줄이기)이거나 Web Animations가 없으면 바로 제자리. 돌려주는 finish()는 돌아가는 중 바로 끝낸다(다음 끌기·새 판).
  */
-export function returnGhost(g: DragGhost, dx: number, dy: number, ms: number, onDone: () => void): () => void {
+export function returnGhost(
+  g: DragGhost,
+  dx: number,
+  dy: number,
+  ms: number,
+  onDone: () => void,
+  shake = false,
+): () => void {
   let done = false
   const finish = () => {
     if (done) return
@@ -224,20 +233,24 @@ export function returnGhost(g: DragGhost, dx: number, dy: number, ms: number, on
     releaseGhost(g)
     onDone()
   }
-  if (ms <= 0 || !g.ghosts.every(canAnimate) || Math.abs(dx) + Math.abs(dy) < 1) {
+  if (ms <= 0 || !g.ghosts.every(canAnimate) || (!shake && Math.abs(dx) + Math.abs(dy) < 1)) {
     finish()
     return finish
   }
+  const frames = returnKeyframes(dx, dy, shake)
+  const duration = shake ? ms + SHAKE_MS : ms
   let left = g.ghosts.length
+  const settle = () => {
+    if (--left === 0) finish()
+  }
   for (const el of g.ghosts) {
-    const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }], {
-      duration: ms,
-      easing: SLIDE_EASE,
+    const a = el.animate(frames, {
+      duration,
+      easing: shake ? 'linear' : SLIDE_EASE,
       fill: 'forwards',
     })
-    a.onfinish = () => {
-      if (--left === 0) finish()
-    }
+    a.onfinish = settle
+    a.oncancel = settle
   }
   return finish
 }

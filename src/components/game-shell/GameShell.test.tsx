@@ -112,3 +112,58 @@ describe('GameShell compactHeader', () => {
     expect(screen.getByTestId('score').parentElement).toHaveTextContent('Score 12345')
   })
 })
+
+describe('GameShell stat float positioning', () => {
+  it("float: 'above' places the +N delta above the stat pill (bottom-full) so it never overlaps the label", () => {
+    const { rerender } = render(
+      <GameShell
+        stats={[{ label: 'Score', value: 0, testId: 'score', float: 'above' }]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    rerender(
+      <GameShell
+        stats={[{ label: 'Score', value: 100, testId: 'score', float: 'above' }]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    const delta = document.querySelector('.anim-float')!
+    expect(delta.textContent).toBe('+100')
+    expect(delta).toHaveClass('bottom-full', 'mb-0.5')
+    expect(delta).not.toHaveClass('-top-1')
+  })
+
+  it('float: true preserves existing -top-1 positioning for non-compact headers', () => {
+    const { rerender } = render(
+      <GameShell
+        stats={[{ label: 'Score', value: 0, testId: 'score', float: true }]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    rerender(
+      <GameShell
+        stats={[{ label: 'Score', value: 50, testId: 'score', float: true }]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    const delta = document.querySelector('.anim-float')!
+    expect(delta.textContent).toBe('+50')
+    expect(delta).toHaveClass('-top-1')
+  })
+})

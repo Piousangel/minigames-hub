@@ -112,7 +112,8 @@ async function readability(page: Page) {
       if (fs < 13) small.push(`${fs}px:${own}`)
     }
     const r = board.getBoundingClientRect()
-    return { faces: faces.length, text: Math.round(text * 100) / 100, card: Math.round(card * 100) / 100, small, bottom: Math.round(r.bottom + scrollY) }
+    const cardW = Math.round((board.querySelector('[data-testid="stock"]')?.getBoundingClientRect().width ?? 0) * 10) / 10
+    return { faces: faces.length, text: Math.round(text * 100) / 100, card: Math.round(card * 100) / 100, small, bottom: Math.round(r.bottom + scrollY), cardW }
   })
 }
 
@@ -129,7 +130,10 @@ for (const vp of [
     expect(first.small).toEqual([])
     expect(first.text).toBeGreaterThanOrEqual(4.5)
     expect(first.card).toBeGreaterThanOrEqual(3)
-    if (vp.width === 1366) expect(first.bottom).toBeLessThanOrEqual(vp.height)
+    if (vp.width === 1366) {
+      expect(first.cardW).toBeGreaterThanOrEqual(80)
+      expect(first.bottom).toBeLessThanOrEqual(vp.height)
+    }
     // 고른 카드(해바라기빛 면)도 같은 기준
     await page.locator('[data-testid="tableau-col"][data-col="0"] [data-testid="tableau-card"]').last().click()
     await expect(page.locator('[data-selected="true"]')).toHaveCount(1)
@@ -265,10 +269,10 @@ test.describe('solitaire 390 터치 끌어 놓기', () => {
   })
 })
 
-test('solitaire 1366 마우스 끌어 놓기: 놓을 수 있는 줄로 감 · 못 놓으면 제자리', async ({ page }) => {
+test('solitaire 1366 마우스 끌어 놓기: 놓을 수 있는 줄로 감 · 기초로 끌어 올리기 · 못 놓으면 제자리', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/solitaire')
-  await dragTest(page, async (from, to, during) => {
+  const mouseDrag = async (from: { x: number; y: number }, to: { x: number; y: number }, during?: () => Promise<void>) => {
     await page.mouse.move(from.x, from.y)
     await page.mouse.down()
     for (let i = 1; i <= 8; i++) {
@@ -277,5 +281,47 @@ test('solitaire 1366 마우스 끌어 놓기: 놓을 수 있는 줄로 감 · �
     }
     if (during) await during()
     await page.mouse.up()
+  }
+  await dragTest(page, mouseDrag)
+
+  // D6 기초로 끌어 놓기 + D3 '+100' 겹침 없음 확인: 앞면 A가 있는 판을 찾아 기초로 끌어 올린다
+  let ace: { suit: string; id: string } | null = null
+  const findAce = async () => {
+    const cols = await tableau(page)
+    for (const c of cols) {
+      const top = c.cards[c.cards.length - 1]
+      if (top && rankOf(top) === 1) return { suit: top[0], id: top }
+    }
+    return null
+  }
+  ace = await findAce()
+  for (let i = 0; !ace && i < 40; i++) {
+    await page.getByRole('button', { name: 'New deal' }).first().click()
+    await page.waitForTimeout(80)
+    ace = await findAce()
+  }
+  expect(ace, '앞면 A가 있는 판').not.toBeNull()
+  const aceSel = `[data-testid="tableau-card"][data-card="${ace!.id}"]`
+  const from = await boxOf(page, aceSel)
+  const foundSel = `[data-testid="foundation"][data-suit="${ace!.suit}"]`
+  const dest = await boxOf(page, foundSel)
+  await mouseDrag(
+    { x: from.x + from.width / 2, y: from.y + from.height / 2 },
+    { x: dest.x + dest.width / 2, y: dest.y + dest.height / 2 },
+    async () => {
+      await expect(page.locator(`${foundSel}[data-drop-hint]`)).toHaveCount(1)
+    },
+  )
+  await expect(page.locator(`${foundSel} [data-card="${ace!.id}"]`)).toHaveCount(1)
+  await expect(page.getByTestId('score')).toHaveText('100')
+  // '+100' 떠오름이 Score 칸 위(겹침 0)인지 확인
+  const overlap = await page.evaluate(() => {
+    const fl = document.querySelector('.anim-float')?.getBoundingClientRect()
+    const scoreBox = document.querySelector('[data-testid="score"]')?.parentElement?.getBoundingClientRect()
+    if (!fl || !scoreBox) return 0
+    return Math.max(0, fl.bottom - scoreBox.top)
   })
+  expect(overlap).toBeLessThanOrEqual(1)
+  await expect(page.locator('[data-drag-ghost], [data-fly]')).toHaveCount(0, { timeout: 2000 })
+  await expect(page.locator('[data-selected="true"]')).toHaveCount(0)
 })

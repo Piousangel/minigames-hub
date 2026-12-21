@@ -10,8 +10,9 @@ export interface StatSpec {
   value: number | string
   /** data-testid applied to the value span (e.g. "score"). */
   testId?: string
-  /** Show a floating "+N" when the value increases. Number values only. */
-  float?: boolean
+  /** Show a floating "+N" when the value increases. Number values only.
+   * 'above' places the float cleanly above the stat pill (bottom-full) so it never overlaps the label/value (카드 776). */
+  float?: boolean | 'above'
 }
 
 interface FloatItem {
@@ -62,7 +63,9 @@ function Stat({ label, value, testId, float, compact = false }: StatSpec & { com
           key={f.id}
           aria-hidden="true"
           onAnimationEnd={() => setFloats((cur) => cur.filter((x) => x.id !== f.id))}
-          className={`anim-float pointer-events-none absolute right-2 text-sm font-bold text-accent ${compact ? '-top-4' : '-top-1'}`}
+          className={`anim-float pointer-events-none absolute right-2 text-sm font-bold text-accent ${
+            float === 'above' ? 'bottom-full mb-0.5' : compact ? '-top-4' : '-top-1'
+          }`}
         >
           +{f.delta}
         </span>
