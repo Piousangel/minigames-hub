@@ -5,6 +5,7 @@
  */
 
 import { MAX_GUESSES, WORD_LENGTH, type Guess, type LetterState } from './engine'
+import { barGlyph, gradeFewer, resultSnippet, type DailySharePayload } from '../../dailyShare'
 
 export const WG_COLORS = {
   /** 크림 종이 바탕(상단 노을 ~ 하단 종이) */
@@ -105,10 +106,13 @@ export function contrast(a: string, b: string): number {
 
 export type CueShape = 'check' | 'ring' | 'slash'
 
-export const LETTER_STATE_CUE: Record<LetterState, { label: string; shape: CueShape }> = {
-  correct: { label: 'correct spot', shape: 'check' },
-  present: { label: 'wrong spot', shape: 'ring' },
-  absent: { label: 'not in word', shape: 'slash' },
+export const LETTER_STATE_CUE: Record<
+  LetterState,
+  { label: string; legendLabel: string; symbol: string; shape: CueShape }
+> = {
+  correct: { label: 'correct spot', legendLabel: 'Spot on', symbol: '✓', shape: 'check' },
+  present: { label: 'wrong spot', legendLabel: 'Wrong spot', symbol: '○', shape: 'ring' },
+  absent: { label: 'not in word', legendLabel: 'Not in word', symbol: '×', shape: 'slash' },
 }
 
 export type TileVisualState = LetterState | 'typing' | 'cursor' | 'empty'
@@ -143,6 +147,119 @@ export function summarizeGuessGrid(guesses: readonly Guess[]): LetterState[][] {
   return guesses.map((g) => [...g.result])
 }
 
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u'])
+
+/**
+ * 패배 시 실제 guesses(오프너 다양성·초반/누적 단서·초록 고정 vs 노랑 탐색 비율)를
+ * 분석해 맥락형 코칭 1줄을 반환한다.
+ */
+export function lossCoachingTip(
+  guesses: readonly Guess[],
+  mode: 'daily' | 'practice',
+  par = 4,
+): string {
+  if (guesses.length === 0) {
+    return mode === 'daily'
+      ? `Warm up in Practice, then come back tomorrow for a new daily word.`
+      : `Try opening with common vowels and consonants to beat par (${par}).`
+  }
+
+  const first = guesses[0]
+  const firstLetters = new Set(first.word.toLowerCase())
+  const firstVowels = [...firstLetters].filter((ch) => VOWELS.has(ch)).length
+  const firstConsonants = firstLetters.size - firstVowels
+  const goodOpener = firstLetters.size >= 4 && firstVowels >= 2 && firstConsonants >= 2
+  const firstHits = first.result.filter((st) => st !== 'absent').length
+
+  const lockedCols = new Set<number>()
+  const hitLetters = new Set<string>()
+  let totalPresent = 0
+  let totalHits = 0
+  for (const g of guesses) {
+    for (let i = 0; i < g.result.length; i++) {
+      const st = g.result[i]
+      if (st === 'correct') {
+        lockedCols.add(i)
+        hitLetters.add(g.word[i].toLowerCase())
+        totalHits++
+      } else if (st === 'present') {
+        totalPresent++
+        hitLetters.add(g.word[i].toLowerCase())
+        totalHits++
+      }
+    }
+  }
+
+  // 1) 초록 자리는 2칸 이상 잠갔지만 노랑 탐색이 부족했던 함정(예: _IGHT 패턴)
+  if (lockedCols.size >= 2 && totalPresent <= 2) {
+    return mode === 'daily'
+      ? `Green spots locked early — warm up in Practice by probing fresh consonants.`
+      : `Green spots locked early — try a probe guess with fresh consonants next time.`
+  }
+
+  // 2) 초반부터 다수 단서(≥3)를 찾았거나 누적 단서가 풍부한 근접 패배
+  if (firstHits >= 3 || hitLetters.size >= 4 || totalHits >= 7) {
+    return mode === 'daily'
+      ? `Close run — check remaining slots and repeated letters next time. Try Practice!`
+      : `You found plenty of clues — check remaining slots and watch for repeated letters.`
+  }
+
+  // 3) 오프너 다양성이 낮았을 때만 모음·자음 오프너 권고
+  if (!goodOpener) {
+    return mode === 'daily'
+      ? `Open with common vowels and consonants — warm up in Practice before tomorrow.`
+      : `Try opening with common vowels and consonants to beat par (${par}).`
+  }
+
+  // 4) 균형 잡힌 오프너였으나 적중이 낮았던 경우 — 2수 신규 글자 탐색 권고
+  return mode === 'daily'
+    ? `Solid opener — test five fresh letters on guess 2 next time. Warm up in Practice!`
+    : `Solid opener — use guess 2 to test fresh letters and beat par (${par}).`
+}
+
+/** 승/패·모드 공통 결과 공유 페이로드(기존 dailyShare 헬퍼 재사용, 패배 시 X/6 포맷) */
+export function buildWordGuessSharePayload({
+  won,
+  guessesUsed,
+  mode,
+  dateISO,
+  streak,
+  url,
+  par = 4,
+}: {
+  won: boolean
+  guessesUsed: number
+  mode: 'daily' | 'practice'
+  dateISO: string
+  streak: number
+  url: string
+  par?: number
+}): DailySharePayload {
+  const isDaily = mode === 'daily'
+  const used = Math.max(1, Math.min(MAX_GUESSES, guessesUsed))
+  const grade = won ? gradeFewer(used, par) : 'D'
+  const glyph = won
+    ? barGlyph(used, par, `${used}/${MAX_GUESSES} GUESSES`)
+    : barGlyph(MAX_GUESSES, par, `X/${MAX_GUESSES}`)
+  const resultLine = won
+    ? `solved in ${used}/${MAX_GUESSES} ${used === 1 ? 'guess' : 'guesses'}`
+    : `X/${MAX_GUESSES} (out of guesses)`
+
+  return {
+    gameName: 'Word Guess',
+    dateISO,
+    accent: WG_COLORS.correctBg,
+    lines: [],
+    streak: won && isDaily ? streak : undefined,
+    url,
+    isDaily,
+    subtitle: isDaily ? undefined : 'PRACTICE',
+    grade,
+    glyph,
+    textSnippet: resultSnippet('Word Guess', dateISO, isDaily, grade, glyph.cells, par, resultLine),
+  }
+}
+
 /** 결과 모달 다음 목표·연속 기록 코칭 1줄 */
 export function nextGoalLine({
   won,
@@ -151,6 +268,7 @@ export function nextGoalLine({
   dayStreak,
   practiceStreak,
   par = 4,
+  guesses,
 }: {
   won: boolean
   guessesUsed: number
@@ -158,11 +276,10 @@ export function nextGoalLine({
   dayStreak: number
   practiceStreak: number
   par?: number
+  guesses?: readonly Guess[]
 }): string {
   if (!won) {
-    return mode === 'daily'
-      ? `Warm up in Practice, then come back tomorrow for a new daily word.`
-      : `Try opening with common vowels and consonants to beat par (${par}).`
+    return lossCoachingTip(guesses ?? [], mode, par)
   }
 
   if (guessesUsed <= 2) {

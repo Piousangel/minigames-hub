@@ -413,4 +413,85 @@ describe('GameWordGuess garden remaster (Ha · Hb · Hc)', () => {
     expect(screen.getByTestId('day-streak')).toBeInTheDocument()
     expect(screen.queryByText('Streak')).not.toBeInTheDocument()
   })
+
+  it('places invalid-word toast inside dedicated non-overlapping slot between mode toggle and board', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    const slot = screen.getByTestId('wordguess-toast-slot')
+    const board = screen.getByTestId('wordguess-board')
+    const modeToggle = screen.getByTestId('wordguess-mode-toggle')
+
+    expect(board.contains(slot)).toBe(false)
+    expect(modeToggle.contains(slot)).toBe(false)
+    expect(screen.queryByTestId('wordguess-toast')).not.toBeInTheDocument()
+
+    for (const ch of 'zzzzz') fireEvent.keyDown(window, { key: ch })
+    fireEvent.keyDown(window, { key: 'Enter' })
+
+    const toast = screen.getByTestId('wordguess-toast')
+    expect(slot.contains(toast)).toBe(true)
+    expect(toast).toHaveTextContent('Not in word list')
+  })
+
+  it('shows contextual coaching and Share result (X/6) in balanced 1+2 action grid on lose', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    // Fix Practice answer to 'about' (index 0) and open with 'audio' (3 hits: a:correct, u:present, o:present)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+
+    for (const w of ['audio', 'crane', 'slate', 'pilot', 'crown', 'flame']) {
+      type(w)
+    }
+
+    const loseOverlay = screen.getByTestId('wordguess-lose')
+    expect(loseOverlay).toBeVisible()
+    // Contextual coaching should NOT advise opening with common vowels/consonants after 'audio' hit 3 clues
+    const coach = screen.getByTestId('wordguess-next-goal')
+    expect(coach.textContent).not.toMatch(/opening with common vowels/i)
+    expect(coach.textContent).toMatch(/remaining slots|repeated letters/i)
+
+    // Balanced 2-column action grid with primary full-width CTA + Share result + View board
+    const actions = screen.getByTestId('wordguess-result-actions')
+    expect(actions.className).toContain('grid-cols-2')
+    const shareBtn = screen.getByRole('button', { name: /Share result/i })
+    expect(actions.contains(shareBtn)).toBe(true)
+
+    await act(async () => {
+      fireEvent.click(shareBtn)
+    })
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText.mock.calls[0][0]).toContain('X/6')
+  })
+
+  it('indents QWERTY row 2 symmetrically, insets keycap cue icon, and aligns bottom legend symbols', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0) // 'about'
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+    type('taint')
+
+    // Row 2 (A-L) has symmetric QWERTY padding while Row 1 (Q-P) does not
+    const row0 = screen.getByTestId('wordguess-key-row-0')
+    const row1 = screen.getByTestId('wordguess-key-row-1')
+    expect(row0.className).not.toContain('px-[4.4%]')
+    expect(row1.className).toContain('px-[4.4%]')
+
+    // Evaluated keycap cue uses inset top-1 right-1
+    const keyT = screen.getByTestId('wordguess-key-t')
+    const cue = keyT.querySelector('[data-key-cue]')
+    expect(cue).not.toBeNull()
+    expect(cue?.className).toContain('right-1')
+    expect(cue?.className).toContain('top-1')
+
+    // Bottom legend matches tile/keyboard symbols and concise labels
+    const legend = screen.getByTestId('wordguess-legend')
+    expect(legend.textContent).toContain('✓ Spot on')
+    expect(legend.textContent).toContain('○ Wrong spot')
+    expect(legend.textContent).toContain('× Not in word')
+    expect(legend.querySelectorAll('svg')).toHaveLength(3)
+  })
 })
