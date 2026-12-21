@@ -30,7 +30,9 @@ import { guide as morseGuide } from '@/content/guides/morse-relay'
 import { guide as bisectGuide } from '@/content/guides/bisect'
 import { guide as beatlineGuide } from '@/content/guides/beatline'
 import { guide as flowGuide } from '@/content/guides/flow'
+import { guide as sproutSumsGuide } from '@/content/guides/sprout-sums'
 import { WORDS as HANGMAN_WORDS } from './hangman/engine'
+import * as bearing from './bearing/engine'
 import * as overdub from './overdub/engine'
 import * as stackpot from './stackpot/engine'
 import * as backspace from './backspace/engine'
@@ -704,5 +706,47 @@ describe('공개 글 ↔ 코드 대조 2차분(12-17)', () => {
     expect(flutters[0]).toBe(21)
     expect(GAME_INTROS.flywheel).not.toMatch(/After twenty beats without one/)
     expect(GAME_INTROS.flywheel).toContain('Flutters come at least twenty beats apart, and the first cannot arrive before the twenty-first beat')
+  })
+
+  it('bearing(12-21 R4 1·8항 + 5항): 순수 방위(N/S/E/W)가 대각선보다 후보를 더 많이 줄이고, 데일리 스트릭은 승리 시에만 오른다', () => {
+    const full = { xMin: 0, xMax: 8, yMin: 0, yMax: 8 }
+    const area = (r: bearing.Region) => (r.xMax - r.xMin + 1) * (r.yMax - r.yMin + 1)
+    const cardinal = area(bearing.narrowRegion(full, { x: 4, y: 4 }, 'N'))
+    const diagonal = area(bearing.narrowRegion(full, { x: 4, y: 4 }, 'NE'))
+    expect(cardinal).toBeLessThan(diagonal)
+    const strat = page('bearing').strategy.join('\n')
+    expect(strat).not.toMatch(/diagonal direction.*more informative than a pure cardinal/i)
+    expect(strat).toMatch(/cardinal direction.*pins the exact column or row/i)
+
+    const game = src('../../components/games/GameBearing.tsx')
+    codeIs(/if \(next\.status === 'won' && modeRef\.current === 'daily'\)/.test(game), 'bearing 데일리 스트릭 승리 조건')
+    const faq = page('bearing').faq.map((f) => f.a).join('\n')
+    expect(faq).not.toMatch(/streak counter for playing on consecutive days/i)
+    expect(faq).toMatch(/grows only when you win on consecutive days/i)
+    expect(GAME_INTROS.bearing).toMatch(/consecutive daily wins/i)
+  })
+
+  it('sprout-sums(12-21 R4 9항): 공개 경로는 데일리 전용(allowDayOverride 없음)이므로 연습 화단 6개 제공 안내를 쓰지 않는다', () => {
+    const renderer = src('../../components/GameRenderer.tsx')
+    codeIs(/case 'sprout-sums':\s*\n\s*return <GameSproutSums \/>/.test(renderer), 'sprout-sums 공개 경로 기본 props')
+    const play = src('sproutsums/play.ts')
+    codeIs(/if \(!allow\) return \{ date: today, override: false, trial: false \}/.test(play), 'sprout-sums 공개 경로 trial 차단')
+    const intro = GAME_INTROS['sprout-sums']
+    const guideText = JSON.stringify(sproutSumsGuide)
+    expect(intro).not.toMatch(/six practice gardens/i)
+    expect(guideText).not.toMatch(/six practice gardens/i)
+    expect(intro).toMatch(/first-visit walkthrough/i)
+    expect(guideText).toMatch(/no separate practice mode/i)
+  })
+
+  it('fizzbeat(12-21 R4 9항): LEFT·RIGHT 나눗수는 숫자 아래 패드 위에 표시되므로 숫자 위 칩이라고 쓰지 않는다', () => {
+    const game = src('../../components/games/GameFizzBeat.tsx')
+    const livesPos = game.indexOf('data-testid="lives"')
+    const beatPos = game.indexOf('data-testid="beat-number"')
+    const padPos = game.indexOf('data-testid={ruleId}')
+    codeIs(livesPos > 0 && beatPos > livesPos && padPos > beatPos, 'fizzbeat HUD 위·숫자 가운데·나눗수 패드 아래 순서')
+    const howto = page('fizzbeat').howToPlay.join('\n')
+    expect(howto).not.toMatch(/chips above the number show the current LEFT and RIGHT divisors/i)
+    expect(howto).toMatch(/LEFT and RIGHT pads below the number show the current divisors/i)
   })
 })
