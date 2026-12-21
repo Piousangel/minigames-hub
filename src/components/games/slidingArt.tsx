@@ -206,11 +206,16 @@ const GardenScene = memo(function GardenScene({ colored }: { colored: boolean })
   )
 })
 
-const CUE_POSITION: Record<Direction, string> = {
-  up: 'left-1/2 top-0.5 -translate-x-1/2',
-  down: 'bottom-0.5 left-1/2 -translate-x-1/2',
-  left: 'left-0.5 top-1/2 -translate-y-1/2',
-  right: 'right-0.5 top-1/2 -translate-y-1/2',
+/**
+ * 이동 방향 화살표 배지 위치.
+ * 좌상단 숫자 배지(left-1 top-1, 360px 타일 72×72에서 우측 ~33px·하단 ~27px)와
+ * 겹치거나 맞닿지 않도록 위쪽(up)은 우상단, 왼쪽(left)은 좌하단 안전 영역에 배치한다.
+ */
+export const CUE_POSITION: Record<Direction, string> = {
+  up: 'right-1 top-1',
+  down: 'bottom-1 left-1/2 -translate-x-1/2',
+  left: 'bottom-1 left-1',
+  right: 'right-1 top-1/2 -translate-y-1/2',
 }
 
 const CUE_ROTATE: Record<Direction, number> = {
@@ -283,6 +288,7 @@ export const TileArt = memo(function TileArt({
         <span
           aria-hidden="true"
           data-part="movable-cue"
+          data-cue-dir={slideDir}
           className={`pointer-events-none absolute flex h-4 w-4 items-center justify-center rounded-full ${CUE_POSITION[slideDir]}`}
           style={{
             background: SL_COLORS.movableCueBg,

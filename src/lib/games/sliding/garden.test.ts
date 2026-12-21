@@ -7,7 +7,7 @@ import {
   resultTitle,
   slideDirectionTowardEmpty,
 } from './garden'
-import { TILE_IN, TILE_OUT } from '@/components/games/slidingArt'
+import { CUE_POSITION, TILE_IN, TILE_OUT } from '@/components/games/slidingArt'
 
 describe('Sliding Puzzle 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
   it('overlay-goal-hint 보정 색상이 cozy 그라데이션 양 끝 위에서 ≥4.5:1을 충족한다', () => {
@@ -57,11 +57,26 @@ describe('slideDirectionTowardEmpty', () => {
 })
 
 describe('resultTitle', () => {
-  it('첫 클리어·신기록은 New personal best!, 기존 기록 동률·미달은 Solved!를 반환한다', () => {
-    expect(resultTitle(80, 0)).toBe('New personal best!')
-    expect(resultTitle(40, 42)).toBe('New personal best!')
+  it('첫 클리어·신기록은 Picture complete!, 기존 기록 동률·미달은 Solved!를 반환해 New best! 배지와 문구가 중복되지 않는다', () => {
+    expect(resultTitle(80, 0)).toBe('Picture complete!')
+    expect(resultTitle(40, 42)).toBe('Picture complete!')
     expect(resultTitle(42, 42)).toBe('Solved!')
     expect(resultTitle(80, 42)).toBe('Solved!')
+    expect(resultTitle(80, 0).toLowerCase()).not.toContain('best')
+    expect(resultTitle(40, 42).toLowerCase()).not.toContain('best')
+  })
+})
+
+describe('CUE_POSITION (360px 타일 방향 화살표 안전 좌표)', () => {
+  it('위쪽(up)·왼쪽(left) 화살표는 좌상단 숫자 배지(left-1 top-1)와 겹치지 않는 안전 영역에 배치한다', () => {
+    expect(CUE_POSITION.up).toContain('right-1')
+    expect(CUE_POSITION.up).toContain('top-1')
+    expect(CUE_POSITION.up).not.toContain('left-1/2')
+    expect(CUE_POSITION.left).toContain('bottom-1')
+    expect(CUE_POSITION.left).toContain('left-1')
+    expect(CUE_POSITION.left).not.toContain('top-1/2')
+    expect(CUE_POSITION.down).toContain('bottom-1')
+    expect(CUE_POSITION.right).toContain('right-1')
   })
 })
 

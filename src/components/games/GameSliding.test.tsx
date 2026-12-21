@@ -207,20 +207,103 @@ describe('GameSliding — 정원 리마스터 Ha·Hb·Hc', () => {
       vi.advanceTimersByTime(RESULT_DELAY_MS)
     })
     const overlay = screen.getByTestId('you-win')
-    expect(overlay).toHaveAttribute('aria-label', 'New personal best!')
+    expect(overlay).toHaveAttribute('aria-label', 'Picture complete!')
     expect(screen.getByTestId('sliding-goal-note')).toHaveTextContent('New best!')
+    expect(screen.getByTestId('sliding-goal-note')).toHaveAttribute('data-goal-kind', 'new-best')
     expect(screen.getByTestId('sliding-next-goal')).toHaveTextContent('Next goal: beat 24 moves next!')
     expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
 
-    // View picture → 모달 접힘 & Show result 노출 → 다시 열기
+    // View picture → 모달 접힘 & Show result + Play again 인라인 바 노출 → 다시 열기
     act(() => {
       vi.advanceTimersByTime(300) // armGuard 통과
     })
     fireEvent.click(screen.getByTestId('sliding-view-picture'))
+    expect(screen.getByTestId('sliding-picture-actions')).toBeInTheDocument()
     expect(screen.getByTestId('sliding-show-result')).toBeInTheDocument()
+    expect(screen.getByTestId('sliding-picture-play-again')).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('sliding-show-result'))
     expect(screen.queryByTestId('sliding-show-result')).toBeNull()
+    expect(screen.queryByTestId('sliding-picture-actions')).toBeNull()
     expect(screen.getByTestId('you-win')).toBeVisible()
+  })
+
+  it('[사후 폴리시 1] 감상 beat(모달 전) · 결과 모달 · View picture 3상태 하단 안내와 인라인 액션 바가 정확히 동기화된다', () => {
+    render(<GameSliding storageKey="best:sliding-puzzle" />)
+    solve24()
+
+    // 1) 감상 beat 구간(RESULT_DELAY_MS 이전): 모달 미노출, 없는 버튼(Play again/View picture) 지시 금지
+    expect(screen.queryByTestId('you-win')).toBeNull()
+    const beatHint = screen.getByTestId('sliding-hint-text')
+    expect(beatHint).toHaveTextContent('Picture complete! Admiring your cottage…')
+    expect(beatHint.textContent).not.toMatch(/Play again|View picture|Show result/i)
+
+    // 2) 결과 모달 열림: 기존 안내 문구 유지
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS + 300)
+    })
+    expect(screen.getByTestId('you-win')).toBeVisible()
+    expect(screen.getByTestId('sliding-hint-text')).toHaveTextContent(
+      'Puzzle complete — tap Play again or View picture.',
+    )
+
+    // 3) View picture 진입: Show result + Play again 인라인 바 및 안내 문구 100% 일치
+    fireEvent.click(screen.getByTestId('sliding-view-picture'))
+    expect(screen.getByTestId('sliding-hint-text')).toHaveTextContent(
+      'Admiring your picture — tap Show result or Play again.',
+    )
+    const actionsBar = screen.getByTestId('sliding-picture-actions')
+    expect(actionsBar).toContainElement(screen.getByTestId('sliding-show-result'))
+    expect(actionsBar).toContainElement(screen.getByTestId('sliding-picture-play-again'))
+
+    // View picture 상태에서 Play again 클릭 시 즉시 새 게임 시작
+    fireEvent.click(screen.getByTestId('sliding-picture-play-again'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+    expect(screen.queryByTestId('sliding-picture-actions')).toBeNull()
+    expect(screen.getByTestId('sliding-hint-text')).toHaveTextContent(/Tap a tile next to the gap/i)
+  })
+
+  it('[사후 폴리시 2] 신기록 모달에서 제목(Picture complete!)과 배지(New best!) 문구가 중복되지 않는다', () => {
+    render(<GameSliding storageKey="best:sliding-puzzle" />)
+    solve24()
+    act(() => {
+      vi.advanceTimersByTime(RESULT_DELAY_MS)
+    })
+    const overlay = screen.getByTestId('you-win')
+    expect(overlay).toHaveAttribute('aria-label', 'Picture complete!')
+    expect(screen.queryByText('New personal best!')).toBeNull()
+    const goalNote = screen.getByTestId('sliding-goal-note')
+    expect(goalNote).toHaveTextContent('New best!')
+    expect(goalNote).toHaveAttribute('data-goal-kind', 'new-best')
+  })
+
+  it('[사후 폴리시 3] 이동 가능 타일 방향 화살표는 좌상단 숫자 배지를 피해 안전 좌표에 배치되고 aria-hidden으로 접근성을 유지한다', () => {
+    render(<GameSliding storageKey="best:sliding-puzzle" />)
+    // 초기 보드에서 빈칸 위로 이동 가능한 타일과 왼쪽/오른쪽 이동 가능한 타일을 확보하기 위해 몇 수 이동
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+
+    const board = screen.getByTestId('sliding-board')
+    const cues = [...board.querySelectorAll<HTMLElement>('[data-part="movable-cue"]')]
+    expect(cues.length).toBeGreaterThanOrEqual(2)
+    for (const cue of cues) {
+      expect(cue).toHaveAttribute('aria-hidden', 'true')
+      const dir = cue.getAttribute('data-cue-dir')
+      expect(['up', 'down', 'left', 'right']).toContain(dir)
+      if (dir === 'up') {
+        expect(cue.className).toContain('right-1')
+        expect(cue.className).toContain('top-1')
+      }
+      if (dir === 'left') {
+        expect(cue.className).toContain('bottom-1')
+        expect(cue.className).toContain('left-1')
+      }
+    }
+
+    // 모바일 하단 안내 문구는 고아 줄바꿈('Order 1–15 to win.')을 피한 간결 문구 + text-balance를 사용
+    const hint = screen.getByTestId('sliding-hint-text')
+    expect(hint).toHaveClass('text-balance')
+    expect(hint.textContent).not.toContain('Order 1–15 to win.')
+    expect(hint.textContent).toContain('to order 1–15.')
   })
 
   it('[Hc] 기록 미달 클리어는 Solved! 제목 + 직관적 비교 카피 + best 미만 목표 코칭을 표시한다', () => {
