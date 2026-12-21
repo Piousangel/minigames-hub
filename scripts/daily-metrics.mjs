@@ -35,11 +35,13 @@ import {
   formatExternal,
   formatFunnel,
   formatPostTags,
+  formatSlimeFunnel,
   funnelBySlug,
   gscLine,
   markedVids,
   postTagSplit,
   sampleIntervalLine,
+  slimeFunnel,
   slimeS4S5Line,
   sourceSection,
   turfModes,
@@ -362,6 +364,8 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
     watchKept = kept
     const fromDay = new Date(now - 7 * DAY).toISOString().slice(0, 10)
     console.log(formatFunnel(funnelBySlug(kept, { active: excludeVids(active, drop), asOf: now, fromDay }), { asOf: now }))
+    // 카드 598(D-1210-04 ⑥): 감시 퍼널의 slime-slide 행을 재사용해 7일 사람 수 퍼널 요약 + 주의사항 3건 출력(새 조회 0, 판정 미사용).
+    console.log(`\n${formatSlimeFunnel(slimeFunnel(kept, { fromDay }))}`)
     const modes = Object.entries(turfModes(kept))
     console.log(
       `\nGarden Turf 컴퓨터전 모드별 판(공개 뒤 8일, 승률 = 승÷(승+패+무)): ${
