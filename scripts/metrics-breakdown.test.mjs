@@ -40,6 +40,10 @@ import {
   classifySource,
   entryStats,
   exitKind,
+  externalHostSlugs,
+  sampleIntervalLine,
+  slimeS4S5Line,
+  slimeS4S5Stats,
   sourceSection,
   sourceSplit,
 } from './metrics-breakdown.mjs'
@@ -911,6 +915,8 @@ describe('#248 유입 출처 분류 — classifySource', () => {
     expect(classifySource('https://old.reddit.com/r/x')).toBe('social')
     expect(classifySource('https://m.youtube.com/')).toBe('social')
     expect(classifySource('https://box.com/')).toBe('other')
+    expect(classifySource('https://evilgoogle.com/')).toBe('other')
+    expect(classifySource('https://notbing.com/')).toBe('other')
     expect(classifySource('https://github.com/x/y')).toBe('other')
   })
 
@@ -1043,6 +1049,96 @@ describe('#248 유입 출처 줄 · 첫 화면 이탈(dwell 없음/<10초) · Bi
     expect(out).toContain('Bing 판정(D-1210-02 ⑤ 사전 등록')
     expect(out).toContain('측정 없음(외부 사람 행 없음)')
     expect(out).not.toContain('| 출처 |')
+  })
+})
+
+describe('카드 248 회의 29 — 착지 slug · 재방문(≥2일) · MAX(_sample_interval) · 말랑 s4·s5 대조', () => {
+  const NOW = Date.UTC(2026, 11, 17, 12, 0)
+  const D1 = '2026-12-15 03:00:00'
+  const D2 = '2026-12-16 09:00:00'
+  const ev = (vid, event, n = 1, dwell = 0, hour = D1) => ({ hour, vid, event, n, dwell })
+
+  it('externalHostSlugs: 외부 referrer 호스트 × 착지 slug(distinct vid), 자기 호스트 제외, 빈 slug → (없음), 경로·vid 미출력', () => {
+    const rows = [
+      { ref: 'https://bing.com/search?q=secret', slug: '2048', vid: 'v1', n: 1 },
+      { ref: 'https://bing.com/other', slug: '2048', vid: 'v1', n: 2 },
+      { ref: 'https://bing.com/', slug: '2048', vid: 'v2', n: 1 },
+      { ref: 'https://bing.com/', slug: 'solitaire', vid: 'v3', n: 1 },
+      { ref: 'https://chatgpt.com/', slug: '', vid: 'v4', n: 1 },
+      { ref: 'https://quickminigames.site/2048', slug: '2048', vid: 'v5', n: 5 },
+    ]
+    expect(externalHostSlugs(rows)).toEqual([
+      { host: 'bing.com', slug: '2048', vids: 2, events: 4 },
+      { host: 'bing.com', slug: 'solitaire', vids: 1, events: 1 },
+      { host: 'chatgpt.com', slug: '(없음)', vids: 1, events: 1 },
+    ])
+    const out = sourceSection(rows, { extRows: [], asOf: NOW })
+    expect(out).toContain('외부 referrer 호스트 × 착지 slug(7일, 사람/이벤트): bing.com→2048=2명/4 · bing.com→solitaire=1명/1 · chatgpt.com→(없음)=1명/1')
+    expect(out).not.toContain('secret')
+  })
+
+  it('재방문(distinct UTC 날짜 ≥2): 같은 날 여러 이벤트는 1일(재방문 0), 서로 다른 UTC 2일은 재방문 1 · 표본<30 표기', () => {
+    const refs = [
+      { ref: 'https://www.bing.com/', slug: '2048', vid: 'v-ret', n: 1 },
+      { ref: 'https://www.bing.com/', slug: '2048', vid: 'v-same', n: 1 },
+    ]
+    const ext = [
+      ev('v-ret', 'pageview', 1, 0, D1),
+      ev('v-ret', 'pageview', 1, 0, D2),
+      ev('v-same', 'pageview', 1, 0, D1),
+      ev('v-same', 'win', 1, 0, '2026-12-15 23:00:00'),
+    ]
+    const stats = entryStats(ext, { from: NOW - 7 * 86_400_000 })
+    expect(stats.get('v-ret').days).toBe(2)
+    expect(stats.get('v-same').days).toBe(1)
+    const out = sourceSection(refs, { extRows: ext, asOf: NOW })
+    expect(out).toContain('| 출처 | 사람(vid) | 행 없음 | 이탈: dwell 없음 | 이탈: dwell <10초 | 이탈 비율 | 재방문(≥2일) |')
+    expect(out).toContain('| 검색 · www.bing.com | 2 | 0 | 0 | 0 | 0/2 (0%, 표본 부족) | 1/2 (50%, 표본 부족) |')
+  })
+
+  it('재방문 표본 ≥30이면 표본 부족 표기를 붙이지 않는다', () => {
+    const refs = Array.from({ length: 30 }, (_, i) => ({ ref: 'https://www.google.com/', slug: 'home', vid: `vg-${i}`, n: 1 }))
+    const ext = refs.flatMap((r, i) =>
+      i < 6 ? [ev(r.vid, 'pageview', 1, 0, D1), ev(r.vid, 'pageview', 1, 0, D2)] : [ev(r.vid, 'pageview', 1, 0, D1)],
+    )
+    const out = sourceSection(refs, { extRows: ext, asOf: NOW })
+    expect(out).toContain('| 검색 · www.google.com | 30 | 0 | 24 | 0 | 24/30 (80%) | 6/30 (20%) |')
+  })
+
+  it('sampleIntervalLine: max=1 비표본, max>1 표본 개입, 빈 배열·누락은 각각 0건·측정 없음', () => {
+    expect(sampleIntervalLine([{ event: 'view', n: 10, max_si: 1 }])).toBe('AE 표본 배수 MAX(_sample_interval, 7일): 1 (비표본 — n 1~2명 판정 표본 왜곡 없음)')
+    expect(sampleIntervalLine([{ event: 'view', n: 10, max_si: 1 }, { event: 'dwell', n: 20, max_si: 4 }])).toBe('AE 표본 배수 MAX(_sample_interval, 7일): 4 (표본 개입 — n 1~2명 판정 표본 왜곡 주의)')
+    expect(sampleIntervalLine([])).toBe('AE 표본 배수 MAX(_sample_interval, 7일): 0건(행 없음)')
+    expect(sampleIntervalLine([{ event: 'view', n: 2 }])).toBe('AE 표본 배수 MAX(_sample_interval, 7일): 측정 없음')
+    expect(sampleIntervalLine(null)).toBe('AE 표본 배수 MAX(_sample_interval, 7일): 측정 없음')
+  })
+
+  it('slimeS4S5Stats·slimeS4S5Line: sl_win_s4 0 vs unlock_s5 4 불일치 대조, 겹치는 vid 제외, anon 제외, 실패 1줄', () => {
+    const rows = [
+      { event: 'unlock_s5', vid: 'v-a', n: 1 },
+      { event: 'unlock_s5', vid: 'v-b', n: 1 },
+      { event: 'unlock_s5', vid: 'v-c', n: 1 },
+      { event: 'unlock_s5', vid: 'v-d', n: 1 },
+      { event: 'unlock_s5', vid: 'anon', n: 2 },
+    ]
+    const s = slimeS4S5Stats(rows)
+    expect(s.winS4).toEqual({ vids: 0, events: 0 })
+    expect(s.unlockS5).toEqual({ vids: 4, events: 6 })
+    expect(s.unlockOnlyVids).toBe(4)
+    const line = slimeS4S5Line(rows)
+    expect(line).toBe('말랑 s4·s5 사람 대조(7일, distinct vid): sl_win_s4 0명/0 · unlock_s5 4명/6 · sl_win_s5 0명/0 · unlock_s5만(sl_win_s4 없음) 4명 (4/4 (100%, 표본 부족))')
+    expect(line).not.toMatch(/v-[a-d]/)
+
+    // 같은 vid가 sl_win_s4와 unlock_s5를 모두 가지면 불일치에서 뺀다
+    const matched = [
+      { event: 'sl_win_s4', vid: 'v-a', n: 1 },
+      { event: 'unlock_s5', vid: 'v-a', n: 1 },
+      { event: 'unlock_s5', vid: 'v-b', n: 1 },
+      { event: 'sl_win_s5', vid: 'v-a', n: 2 },
+    ]
+    expect(slimeS4S5Stats(matched).unlockOnlyVids).toBe(1)
+    expect(slimeS4S5Line(matched)).toContain('sl_win_s4 1명/1 · unlock_s5 2명/2 · sl_win_s5 1명/2 · unlock_s5만(sl_win_s4 없음) 1명 (1/2 (50%, 표본 부족))')
+    expect(slimeS4S5Line(null, { err: 'AE 500' })).toBe('말랑 s4·s5 사람 대조(7일, distinct vid): 측정 없음(AE 500)')
   })
 })
 

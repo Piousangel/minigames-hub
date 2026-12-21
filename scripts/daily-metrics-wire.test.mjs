@@ -37,19 +37,21 @@ const EXT = [
   { hour: '2026-12-11 21:00:00', vid: 'v-int', event: 'win', n: 3, dwell: 0 },
   { hour: '2026-12-11 23:00:00', vid: 'v-one', event: 'pageview', n: 1, dwell: 0 },
 ]
-// #248 FAKE_REFS=1: 방문 분해 refs 조회(blob3 NOT LIKE …)에 고정 referrer 행 + 그 vid의 외부 사람 행. FAKE_REFS=500이면 refs 조회만 실패.
+// 카드 248 FAKE_REFS=1: 방문 분해 refs 조회(blob3 NOT LIKE …)에 고정 referrer+slug 행 + 그 vid의 외부 사람 행. FAKE_REFS=500이면 refs 조회만 실패.
 const REFS = [
-  ...[1, 2, 3, 4].map((i) => ({ ref: 'https://bing.com/', vid: 'v-bing-' + i, n: 1 })),
-  { ref: 'https://www.bing.com/search?q=secret-query', vid: 'v-www-1', n: 2 },
-  { ref: 'https://chatgpt.com/', vid: 'v-ai-1', n: 1 },
-  { ref: 'https://l.threads.com/?u=x', vid: 'v-soc-1', n: 1 },
+  ...[1, 2, 3, 4].map((i) => ({ ref: 'https://bing.com/', slug: i <= 2 ? '2048' : 'solitaire', vid: 'v-bing-' + i, n: 1 })),
+  { ref: 'https://www.bing.com/search?q=secret-query', slug: '2048', vid: 'v-www-1', n: 2 },
+  { ref: 'https://chatgpt.com/', slug: 'home', vid: 'v-ai-1', n: 1 },
+  { ref: 'https://l.threads.com/?u=x', slug: 'fence-garden', vid: 'v-soc-1', n: 1 },
 ]
 const H = '2026-12-11 19:00:00'
+const H_PREV = '2026-12-10 10:00:00'
 const EXT_REFS = [
   ...[1, 2, 3].map((i) => ({ hour: H, vid: 'v-bing-' + i, event: 'pageview', n: 1, dwell: 0 })),
   { hour: H, vid: 'v-bing-4', event: 'pageview', n: 1, dwell: 0 },
   { hour: H, vid: 'v-bing-4', event: 'dwell', n: 1, dwell: 4 },
-  { hour: H, vid: 'v-www-1', event: 'pageview', n: 2, dwell: 0 },
+  { hour: H_PREV, vid: 'v-www-1', event: 'pageview', n: 1, dwell: 0 },
+  { hour: H, vid: 'v-www-1', event: 'pageview', n: 1, dwell: 0 },
   { hour: H, vid: 'v-www-1', event: 'win', n: 1, dwell: 0 },
   { hour: H, vid: 'v-www-1', event: 'dwell', n: 1, dwell: 50 },
   { hour: H, vid: 'v-ai-1', event: 'pageview', n: 1, dwell: 0 },
@@ -57,6 +59,13 @@ const EXT_REFS = [
   { hour: H, vid: 'v-ai-1', event: 'dwell', n: 1, dwell: 30 },
   { hour: H, vid: 'v-soc-1', event: 'pageview', n: 1, dwell: 0 },
   { hour: H, vid: 'v-soc-1', event: 'dwell', n: 1, dwell: 5 },
+]
+const SLIME_S4S5 = [
+  { event: 'unlock_s5', vid: 'v-sl-1', n: 1 },
+  { event: 'unlock_s5', vid: 'v-sl-2', n: 1 },
+  { event: 'unlock_s5', vid: 'v-sl-3', n: 1 },
+  { event: 'unlock_s5', vid: 'v-sl-4', n: 1 },
+  { event: 'unlock_s5', vid: 'v-int', n: 1 },
 ]
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url)
@@ -69,7 +78,12 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.includes('/analytics_engine/sql') && body.includes('blob3 NOT LIKE') && process.env.FAKE_REFS) {
     if (process.env.FAKE_REFS === '500') return new Response('internal error', { status: 500 })
+    if (!body.includes('index1 AS slug')) return new Response('missing slug', { status: 400 })
     return json({ data: REFS })
+  }
+  if (u.includes('/analytics_engine/sql') && body.includes("index1 = 'slime-slide'") && process.env.FAKE_SLIME) {
+    if (process.env.FAKE_SLIME === '500') return new Response('internal error ${TOKEN}', { status: 500 })
+    return json({ data: SLIME_S4S5 })
   }
   if (u.includes('/analytics_engine/sql')) {
     if (body.includes("INTERVAL '14' DAY")) {
@@ -78,7 +92,8 @@ globalThis.fetch = async (url, init = {}) => {
       if (mode === 'badjson') return new Response('not json', { status: 200 })
       return json({ data: body.includes("blob1 = 'view'") ? VIEW : [] })
     }
-    return json({ data: [{ event: 'view', slug: 'minesweeper', ref: 'x', tag: 't', n: 2 }] })
+    const maxSi = Number(process.env.FAKE_SI || 1)
+    return json({ data: [{ event: 'view', slug: 'minesweeper', ref: 'x', tag: 't', n: 2, max_si: maxSi }] })
   }
   if (u.includes('/zones?name=')) return json({ success: true, errors: [], result: [{ id: 'zone-x' }] })
   if (u.endsWith('/graphql'))
@@ -320,9 +335,11 @@ describe('daily-metrics.mjs 유입 출처·첫 화면 이탈·Bing 판정(#248)'
     expect(out).toContain(`${REFS_LINE}bing.com=4명/4 · www.bing.com=1명/2 · chatgpt.com=1명/1 · l.threads.com=1명/1`)
     expect(out).toContain('검색 내역(7일, 사람/이벤트): bing.com=4명/4 · www.bing.com=1명/2')
     expect(out).toContain('AI 내역(7일, 사람/이벤트): chatgpt.com=1명/1')
-    expect(out).toContain('| 검색 · bing.com | 4 | 0 | 3 | 1 | 4/4 (100%, 표본 부족) |')
-    expect(out).toContain('| 검색 · www.bing.com | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) |')
-    expect(out).toContain('| 소셜 합 | 1 | 0 | 0 | 1 | 1/1 (100%, 표본 부족) |')
+    expect(out).toContain('외부 referrer 호스트 × 착지 slug(7일, 사람/이벤트): bing.com→2048=2명/2 · bing.com→solitaire=2명/2 · www.bing.com→2048=1명/2 · chatgpt.com→home=1명/1 · l.threads.com→fence-garden=1명/1')
+    expect(out).toContain('| 검색 · bing.com | 4 | 0 | 3 | 1 | 4/4 (100%, 표본 부족) | 0/4 (0%, 표본 부족) |')
+    expect(out).toContain('| 검색 · www.bing.com | 1 | 0 | 0 | 0 | 0/1 (0%, 표본 부족) | 1/1 (100%, 표본 부족) |')
+    expect(out).toContain('| 소셜 합 | 1 | 0 | 0 | 1 | 1/1 (100%, 표본 부족) | 0/1 (0%, 표본 부족) |')
+    expect(out).toContain('AE 표본 배수 MAX(_sample_interval, 7일): 1 (비표본 — n 1~2명 판정 표본 왜곡 없음)')
     expect(out).toContain('): 3/4 (75%, 표본 부족) → 봇성: Bing 사람 기준선은 www.bing.com만(1명) · 검색 사람 기준 1명(bing.com으로만 온 vid 뺌) · 엄격 셈(view까지 0) 3/4')
     expect(out.indexOf('### 첫 화면 이탈')).toBeLessThan(out.indexOf('### 게임×결과 이벤트'))
     expect(out.indexOf('### 첫 화면 이탈')).toBeGreaterThan(out.indexOf(REFS_LINE))
@@ -339,6 +356,21 @@ describe('daily-metrics.mjs 유입 출처·첫 화면 이탈·Bing 판정(#248)'
     expect(bad.out).not.toContain('### 첫 화면 이탈')
     const tail = (o) => o.slice(o.indexOf('### 게임×결과 이벤트'))
     expect(tail(bad.out)).toBe(tail(ok.out))
+    expect(bad.out).not.toContain(TOKEN)
+  })
+
+  it('카드 248 회의 29: MAX(_sample_interval) 표본 개입 표기 · 말랑 s4·s5 사람 vid 대조(표식 vid 제외 · 실패 시 측정 없음 1줄)', () => {
+    const res = run('ok', SCRIPT, { FAKE_SI: '4', FAKE_SLIME: '1' })
+    expect(res.status).toBe(0)
+    expect(res.out).toContain('AE 표본 배수 MAX(_sample_interval, 7일): 4 (표본 개입 — n 1~2명 판정 표본 왜곡 주의)')
+    // v-int는 표식 vid라 제외되고 4명만 남는다
+    expect(res.out).toContain('말랑 s4·s5 사람 대조(7일, distinct vid): sl_win_s4 0명/0 · unlock_s5 4명/4 · sl_win_s5 0명/0 · unlock_s5만(sl_win_s4 없음) 4명 (4/4 (100%, 표본 부족))')
+    expect(res.out).not.toMatch(/v-sl-/)
+
+    const bad = run('ok', SCRIPT, { FAKE_SLIME: '500' })
+    expect(bad.status).toBe(0)
+    expect(bad.out).toContain('말랑 s4·s5 사람 대조(7일, distinct vid): 측정 없음(AE 500)')
+    expect(bad.out).toContain('## 꽃담 첫 주 측정표·E3 (#550')
     expect(bad.out).not.toContain(TOKEN)
   })
 })
