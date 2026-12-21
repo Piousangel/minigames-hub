@@ -47,8 +47,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 공개된 판 보호 테스트(sproutsums/published.test.ts)가 기준 브랜치 풀과 대조한다 — PR 체크아웃(merge 커밋, 깊이 1)에는 origin/main이 없다.
+      # 공개된 판 보호 테스트(sproutsums/published.test.ts)와 데일리 지난 날 잠금(daily-past-lock.mts, 카드 564)이 기준 브랜치와 대조한다 — PR 체크아웃(merge 커밋, 깊이 1)에는 origin/main이 없다.
       - run: git fetch --no-tags --depth=1 origin "+refs/heads/${{ github.base_ref || 'main' }}:refs/remotes/origin/${{ github.base_ref || 'main' }}"
+      # 데일리 지난 날 판 잠금(카드 564, D-1209-08 ②): 감시 대상 데일리 파일이 바뀐 PR에서만 base vs HEAD [DAILY_EPOCH, 오늘 UTC+2] 지문을 대조한다.
+      - name: daily-past-lock
+        run: pnpm check:daily-past-lock --base "origin/${{ github.base_ref || 'main' }}" --if-changed
       # 전체 vitest(제외 없음). 만성 실패 0 기준선(11-20) — 새 실패는 이 PR이 만든 것이다.
       - run: pnpm test
 
