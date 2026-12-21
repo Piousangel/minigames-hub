@@ -5,7 +5,7 @@
  */
 
 import { MAX_MISSES, type GameState } from './engine'
-import { barGlyph, gradeFewer, resultSnippet, type DailySharePayload } from '../../dailyShare'
+import { gradeFewer, resultSnippet, type DailySharePayload } from '../../dailyShare'
 
 /** 정원 종이 판 팔레트 (모든 텍스트 ≥ 4.5:1, 비텍스트 경계/면 ≥ 3.0:1 검증 대상) */
 export const HM_COLORS = {
@@ -82,7 +82,7 @@ export const HM_COLORS = {
   missChipBorder: '#4a3c36',
   missChipInk: '#fffdf7',
 
-  /** A–Z 키보드 상태 3종 (미사용 / 정답 포레스트 그린+✓ / 오답 테라코타-스톤 침강+×·취소선) */
+  /** A–Z 키보드 상태 3종 (미사용 / 정답 포레스트 그린+✓ / 오답 스톤 침강+우상단 ×) */
   keyDefaultBg: '#fffdf7',
   keyDefaultBorder: '#7a5430',
   keyDefaultInk: '#3a2410',
@@ -101,6 +101,23 @@ export const HM_COLORS = {
   answerChipBg: '#fffdf7',
   answerChipBorder: '#5b3a1e',
   answerChipInk: '#3a2410',
+
+  /** 결과 모달 승리(포레스트 그린) · 패배(웜 테라코타) 감정 분화 팔레트 */
+  winBadgeBg: '#1f5e34',
+  winBadgeBorder: '#164526',
+  winBadgeInk: '#fffdf7',
+  winTitleInk: '#174727',
+  winSurfaceBg: '#e8f4ea',
+  winSurfaceBorder: '#245e36',
+  winSurfaceInk: '#174727',
+
+  loseBadgeBg: '#a6341b',
+  loseBadgeBorder: '#7a2310',
+  loseBadgeInk: '#fffdf7',
+  loseTitleInk: '#7d2010',
+  loseSurfaceBg: '#fbece8',
+  loseSurfaceBorder: '#a6341b',
+  loseSurfaceInk: '#7d2010',
 } as const
 
 /** 행맨 머리 원 반지름 및 스트로크 길이 (원주 2π × 18 ≈ 113.10px 이상으로 완전한 원형 보장) */
@@ -159,22 +176,23 @@ export interface WordSlotSizing {
 
 /**
  * 단어 길이별 단일 행 슬롯 치수(4~12+ 글자).
- * 360px(내부 304px)·390px(내부 330px)·1440px(내부 372px)에서 9~12+ 글자도 절대 줄바꿈되지 않는다.
+ * 모바일(360px 내부 304px · 390px 내부 334px)과 데스크톱(md+ 내부 452px)에서
+ * 9~12+ 글자도 절대 줄바꿈되지 않으며, 데스크톱에서는 넓은 카드 폭을 넉넉히 활용한다.
  */
 export function wordSlotSizing(length: number): WordSlotSizing {
   if (length <= 6) {
-    return { maxWidthPx: 40, gapPx: 8, textClass: 'text-xl sm:text-2xl' }
+    return { maxWidthPx: 48, gapPx: 8, textClass: 'text-xl sm:text-2xl' }
   }
   if (length === 7) {
-    return { maxWidthPx: 36, gapPx: 6, textClass: 'text-xl sm:text-2xl' }
+    return { maxWidthPx: 46, gapPx: 6, textClass: 'text-xl sm:text-2xl' }
   }
   if (length === 8) {
-    return { maxWidthPx: 34, gapPx: 5, textClass: 'text-lg sm:text-xl' }
+    return { maxWidthPx: 44, gapPx: 5, textClass: 'text-lg sm:text-xl' }
   }
   if (length === 9) {
-    return { maxWidthPx: 32, gapPx: 4, textClass: 'text-lg sm:text-xl' }
+    return { maxWidthPx: 44, gapPx: 4, textClass: 'text-lg sm:text-xl' }
   }
-  return { maxWidthPx: 28, gapPx: 3, textClass: 'text-base sm:text-lg' }
+  return { maxWidthPx: 38, gapPx: 3, textClass: 'text-base sm:text-lg' }
 }
 
 /** 오답으로 추측한 글자 목록(추측 순서 유지, 대문자) */
@@ -231,12 +249,11 @@ export function nextGoalLine({
   won,
   misses,
   streak,
-  category,
 }: {
   won: boolean
   misses: number
   streak: number
-  category: string
+  category?: string
 }): string {
   if (won) {
     if (misses === 0) {
@@ -251,7 +268,7 @@ export function nextGoalLine({
     }
     return `Solved with ${MAX_MISSES - misses} ${MAX_MISSES - misses === 1 ? 'guess' : 'guesses'} to spare — aim for 2 misses or fewer next.`
   }
-  return `Start with E, A, R, O and use the ${category} hint on your next word.`
+  return 'Start with E, A, R, O and use the clue badge on your next word.'
 }
 
 /** 결과 공유 페이로드(기존 dailyShare 헬퍼 재사용, 일일 모드 아닌 일반 라운드 형식) */
@@ -273,13 +290,16 @@ export function buildHangmanSharePayload({
   url: string
 }): DailySharePayload {
   const clamped = Math.max(0, Math.min(MAX_MISSES, misses))
-  const livesLeft = MAX_MISSES - clamped
+  const livesLeft = won ? MAX_MISSES - clamped : 0
   const par = 2
   const grade = won ? gradeFewer(clamped, par) : 'D'
   const cells = Array.from({ length: MAX_MISSES }, (_, i) => (i < livesLeft ? 1 : 0.15))
-  const glyph = won
-    ? { cells, caption: `${clamped}/${MAX_MISSES} MISSES · ${category.toUpperCase()}` }
-    : barGlyph(0, undefined, `X/${MAX_MISSES} · ${category.toUpperCase()}`)
+  const glyph = {
+    cells,
+    caption: won
+      ? `${clamped}/${MAX_MISSES} MISSES · ${category.toUpperCase()}`
+      : `X/${MAX_MISSES} · ${category.toUpperCase()}`,
+  }
   const resultLine = won
     ? `solved a ${wordLength}-letter ${category} word with ${clamped}/${MAX_MISSES} ${clamped === 1 ? 'miss' : 'misses'}`
     : `missed a ${wordLength}-letter ${category} word (${MAX_MISSES}/${MAX_MISSES})`

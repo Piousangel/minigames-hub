@@ -73,7 +73,7 @@ const KEY_MISS_STYLE: CSSProperties = {
   backgroundColor: HM_COLORS.keyMissBg,
   borderColor: HM_COLORS.keyMissBorder,
   color: HM_COLORS.keyMissInk,
-  boxShadow: 'none',
+  boxShadow: 'inset 0 2px 3px rgba(58, 36, 16, 0.32)',
 }
 
 export function GameHangman({ storageKey }: { storageKey: string }) {
@@ -85,7 +85,7 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
   const [peekBoard, setPeekBoard] = useState(false)
 
   const { play, muted, toggleMuted, warm } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { reduced, reducedRef } = useReducedMotion()
   useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<GameState | null>(null)
@@ -284,7 +284,7 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
 
   if (!state) {
     return (
-      <div data-hm-root="">
+      <div data-hm-root="" data-reduced-motion={reduced ? 'true' : undefined}>
         <style>{HM_SCOPED_CSS}</style>
         <GameShell
           stats={headerStats}
@@ -293,6 +293,7 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
           newGameDisabled
           compactHeader
           readableLabels
+          maxWidthClassName="max-w-100 md:max-w-[480px]"
           muted={muted}
           onToggleMute={toggleMuted}
           hint={<span className="text-xs sm:text-sm">{loadingHint}</span>}
@@ -331,11 +332,14 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
     won: state.status === 'won',
     misses: state.misses,
     streak: stats.streak,
-    category: state.category,
   })
 
   return (
-    <div data-hm-root="" onPointerDownCapture={() => warm()}>
+    <div
+      data-hm-root=""
+      data-reduced-motion={reduced ? 'true' : undefined}
+      onPointerDownCapture={() => warm()}
+    >
       <style>{HM_SCOPED_CSS}</style>
       <GameShell
         stats={headerStats}
@@ -343,6 +347,7 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
         newGameVariant="ghost"
         compactHeader
         readableLabels
+        maxWidthClassName="max-w-100 md:max-w-[480px]"
         muted={muted}
         onToggleMute={toggleMuted}
         hint={
@@ -484,7 +489,7 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
             {/* Dedicated wrong-letters tray (fixed height, zero layout shift) */}
             <div
               data-testid="hangman-misses"
-              className="flex min-h-[26px] w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold"
+              className="flex min-h-[28px] w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold"
               style={{
                 backgroundColor: HM_COLORS.missTrayBg,
                 borderColor: HM_COLORS.missTrayBorder,
@@ -502,14 +507,23 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
                     {missed.map((ch) => (
                       <span
                         key={ch}
-                        className="inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[11px] font-extrabold leading-none line-through decoration-1"
+                        data-testid={`hangman-miss-chip-${ch.toLowerCase()}`}
+                        className="relative inline-flex h-[22px] min-w-[24px] items-center justify-center rounded border pl-1 pr-2.5 text-[11px] font-extrabold leading-none"
                         style={{
                           backgroundColor: HM_COLORS.missChipBg,
                           borderColor: HM_COLORS.missChipBorder,
                           color: HM_COLORS.missChipInk,
+                          boxShadow: 'inset 0 1px 2px rgba(58, 36, 16, 0.28)',
                         }}
                       >
-                        {ch}
+                        <span>{ch}</span>
+                        <span
+                          data-miss-cue="miss"
+                          className="pointer-events-none absolute right-[2px] top-[2px]"
+                          aria-hidden="true"
+                        >
+                          <KeyCueIcon state="miss" size={7} />
+                        </span>
                       </span>
                     ))}
                   </span>
@@ -637,13 +651,11 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
                         keyState === 'miss' ? 'translate-y-[1px]' : ''
                       }`}
                     >
-                      <span className={keyState === 'miss' ? 'line-through decoration-2' : ''}>
-                        {letter}
-                      </span>
+                      <span>{letter}</span>
                       {keyState !== 'unused' && (
                         <span
                           data-key-cue={keyState}
-                          className="pointer-events-none absolute right-0.5 top-0.5"
+                          className="pointer-events-none absolute right-[3px] top-[3px]"
                           aria-hidden="true"
                         >
                           <KeyCueIcon state={keyState} />
@@ -674,6 +686,8 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
               category={state.category}
               misses={state.misses}
               remaining={remaining}
+              wins={stats.wins}
+              streak={stats.streak}
               goalCoach={goalCoach}
             />
             <div
@@ -683,7 +697,13 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
               <GameButton
                 onClick={restart}
                 data-testid="hangman-play-again"
-                className="col-span-2 min-h-11 w-full px-4 py-2"
+                className="hm-cta-win col-span-2 min-h-11 w-full border-2 px-4 py-2 font-extrabold"
+                style={{
+                  backgroundColor: HM_COLORS.winBadgeBg,
+                  borderColor: HM_COLORS.winBadgeBorder,
+                  color: HM_COLORS.winBadgeInk,
+                  boxShadow: `0 2px 0 ${HM_COLORS.winBadgeBorder}`,
+                }}
               >
                 Play again
               </GameButton>
@@ -727,6 +747,8 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
               category={state.category}
               misses={state.misses}
               remaining={remaining}
+              wins={stats.wins}
+              streak={stats.streak}
               goalCoach={goalCoach}
             />
             <div
@@ -736,7 +758,13 @@ export function GameHangman({ storageKey }: { storageKey: string }) {
               <GameButton
                 onClick={restart}
                 data-testid="hangman-play-again"
-                className="col-span-2 min-h-11 w-full px-4 py-2"
+                className="hm-cta-lose col-span-2 min-h-11 w-full border-2 px-4 py-2 font-extrabold"
+                style={{
+                  backgroundColor: HM_COLORS.loseBadgeBg,
+                  borderColor: HM_COLORS.loseBadgeBorder,
+                  color: HM_COLORS.loseBadgeInk,
+                  boxShadow: `0 2px 0 ${HM_COLORS.loseBadgeBorder}`,
+                }}
               >
                 Try again
               </GameButton>
@@ -786,6 +814,20 @@ const HM_SCOPED_CSS = `
     border-color: ${HM_COLORS.boardBorder};
     background-color: ${HM_COLORS.keepBg};
     color: ${HM_COLORS.ink};
+  }
+  [data-hm-root] [data-testid="hangman-win"] [data-overlay-panel] {
+    border-color: ${HM_COLORS.winSurfaceBorder} !important;
+    box-shadow: 0 5px 0 ${HM_COLORS.winBadgeBorder}, inset 0 0 0 3px ${HM_COLORS.winSurfaceBg} !important;
+  }
+  [data-hm-root] [data-testid="hangman-win"] [data-overlay-panel] > p:first-child {
+    color: ${HM_COLORS.winTitleInk};
+  }
+  [data-hm-root] [data-testid="hangman-lose"] [data-overlay-panel] {
+    border-color: ${HM_COLORS.loseSurfaceBorder} !important;
+    box-shadow: 0 5px 0 ${HM_COLORS.loseBadgeBorder}, inset 0 0 0 3px ${HM_COLORS.loseSurfaceBg} !important;
+  }
+  [data-hm-root] [data-testid="hangman-lose"] [data-overlay-panel] > p:first-child {
+    color: ${HM_COLORS.loseTitleInk};
   }
   .hm-board {
     padding: 10px 12px;
@@ -866,12 +908,20 @@ const HM_SCOPED_CSS = `
       animation: none;
     }
   }
+  [data-hm-root][data-reduced-motion="true"] .hm-part {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  [data-hm-root][data-reduced-motion="true"] .hm-slot-reveal {
+    animation: none;
+  }
 `
 
-function KeyCueIcon({ state }: { state: 'hit' | 'miss' }) {
+function KeyCueIcon({ state, size = 9 }: { state: 'hit' | 'miss'; size?: number }) {
   if (state === 'hit') {
     return (
-      <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path
           d="M2.2 6.4L4.8 9L9.8 3.2"
           stroke="currentColor"
@@ -883,8 +933,8 @@ function KeyCueIcon({ state }: { state: 'hit' | 'miss' }) {
     )
   }
   return (
-    <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -895,6 +945,8 @@ function ResultBody({
   category,
   misses,
   remaining,
+  wins,
+  streak,
   goalCoach,
 }: {
   won: boolean
@@ -902,10 +954,34 @@ function ResultBody({
   category: string
   misses: number
   remaining: number
+  wins: number
+  streak: number
   goalCoach: string
 }) {
+  const badgeBg = won ? HM_COLORS.winBadgeBg : HM_COLORS.loseBadgeBg
+  const badgeBorder = won ? HM_COLORS.winBadgeBorder : HM_COLORS.loseBadgeBorder
+  const badgeInk = won ? HM_COLORS.winBadgeInk : HM_COLORS.loseBadgeInk
+  const surfaceBg = won ? HM_COLORS.winSurfaceBg : HM_COLORS.loseSurfaceBg
+  const surfaceBorder = won ? HM_COLORS.winSurfaceBorder : HM_COLORS.loseSurfaceBorder
+  const surfaceInk = won ? HM_COLORS.winSurfaceInk : HM_COLORS.loseSurfaceInk
+
   return (
     <div className="flex flex-col items-center gap-1.5">
+      {/* Emotional outcome pill: Forest green (win) vs Warm terracotta (loss) */}
+      <span
+        data-testid="hangman-outcome-badge"
+        data-outcome={won ? 'win' : 'lose'}
+        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider"
+        style={{
+          backgroundColor: badgeBg,
+          borderColor: badgeBorder,
+          color: badgeInk,
+        }}
+      >
+        <KeyCueIcon state={won ? 'hit' : 'miss'} size={10} />
+        <span>{won ? (misses === 0 ? 'Flawless win' : 'Victory') : 'Round lost'}</span>
+      </span>
+
       <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm font-semibold">
         <span
           className="rounded-md border px-2 py-0.5 text-xs font-bold"
@@ -921,9 +997,9 @@ function ResultBody({
           data-testid="hangman-answer-chip"
           className="rounded-md border-2 px-2.5 py-0.5 text-base font-extrabold uppercase tracking-wider"
           style={{
-            backgroundColor: HM_COLORS.answerChipBg,
-            borderColor: HM_COLORS.answerChipBorder,
-            color: HM_COLORS.answerChipInk,
+            backgroundColor: surfaceBg,
+            borderColor: surfaceBorder,
+            color: surfaceInk,
           }}
         >
           {word.toUpperCase()}
@@ -935,9 +1011,9 @@ function ResultBody({
         data-testid="hangman-result-summary"
         className="flex items-center gap-2 rounded-xl border px-2.5 py-1 text-xs font-bold"
         style={{
-          backgroundColor: HM_COLORS.boardBg,
-          borderColor: HM_COLORS.boardBorder,
-          color: HM_COLORS.inkDeep,
+          backgroundColor: surfaceBg,
+          borderColor: surfaceBorder,
+          color: surfaceInk,
         }}
       >
         <span className="inline-flex items-center gap-1" aria-hidden="true">
@@ -969,6 +1045,37 @@ function ResultBody({
           {won && misses === 0
             ? 'Perfect · 0/6 misses'
             : `${misses}/${MAX_MISSES} ${misses === 1 ? 'miss' : 'misses'} · ${remaining} left`}
+        </span>
+      </div>
+
+      {/* Updated Wins & Streak summary */}
+      <div
+        data-testid="hangman-result-stats"
+        className="flex items-center justify-center gap-2 text-xs font-bold"
+      >
+        <span
+          data-testid="hangman-result-wins"
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 tabular-nums"
+          style={{
+            backgroundColor: surfaceBg,
+            borderColor: surfaceBorder,
+            color: surfaceInk,
+          }}
+        >
+          <span>Wins</span>
+          <span className="font-extrabold">{wins}</span>
+        </span>
+        <span
+          data-testid="hangman-result-streak"
+          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 tabular-nums"
+          style={{
+            backgroundColor: surfaceBg,
+            borderColor: surfaceBorder,
+            color: surfaceInk,
+          }}
+        >
+          <span>Streak</span>
+          <span className="font-extrabold">{streak}</span>
         </span>
       </div>
 
