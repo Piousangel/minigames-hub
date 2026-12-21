@@ -575,9 +575,14 @@ body {
   box-shadow: 0 0 0 1.5px rgba(91, 58, 30, 0.55);
   animation: g2048-spark 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-/* 새 단계 이름('Bud 128!'): 새 타일 윗변에 얹혀 뜨고(숫자를 가리지 않게) 올라가며 사라진다 */
+/* 새 단계 이름('Bud 128!'): 보통 줄은 타일 윗변에 얹혀 올라가며, 맨 윗줄(row 0)은 헤더 칩을 가리지 않게 타일 아래로 반전한다(카드 778 D3) */
 .g2048-unlock {
   transform: translate(-50%, -85%);
+  background: #ffd966;
+  color: #5b3a1e;
+}
+.g2048-unlock-down {
+  transform: translate(-50%, 15%);
   background: #ffd966;
   color: #5b3a1e;
 }
@@ -589,7 +594,17 @@ body {
   100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
 }
 .g2048-unlock-rise {
-  animation: g2048-unlock-rise 900ms var(--ease-out) both;
+  animation: g2048-unlock-rise 650ms var(--ease-out) both;
+}
+@keyframes g2048-unlock-fall {
+  0% { transform: translate(-50%, -15%) scale(0.6); opacity: 0; }
+  18% { transform: translate(-50%, 15%) scale(1.1); opacity: 1; }
+  30% { transform: translate(-50%, 15%) scale(1); }
+  75% { transform: translate(-50%, 35%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, 55%) scale(1); opacity: 0; }
+}
+.g2048-unlock-fall {
+  animation: g2048-unlock-fall 650ms var(--ease-out) both;
 }
 /* 결과 상자 등장: 공용 scale+fade(320ms)는 150ms에 반투명 글자가 타일 숫자 위에 겹쳐 읽혔다 → 2048만 처음 60ms 안에 불투명 */
 @keyframes g2048-panel-in {
@@ -994,6 +1009,7 @@ body {
   .g2048-pop-unlock,
   .g2048-spark,
   .g2048-unlock-rise,
+  .g2048-unlock-fall,
   .anim-char-ok,
   .btn-press {
     animation: none !important;

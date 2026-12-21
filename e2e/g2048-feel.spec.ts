@@ -46,6 +46,7 @@ for (const slug of ['2048', '2048-animals']) {
   for (const vp of [
     { width: 390, height: 844, mobile: true },
     { width: 1366, height: 768, mobile: false },
+    { width: 1440, height: 900, mobile: false },
   ]) {
     test(`${slug} ${vp.width}: 막힌 판 장면 ≥ 900ms 뒤 결과 창, 결과 전후 판 크기·위치 그대로, 판 안 광고 0 (카드 778)`, async ({ browser }) => {
       test.setTimeout(120_000)

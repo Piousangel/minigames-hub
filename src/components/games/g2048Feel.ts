@@ -67,8 +67,8 @@ export const SPARK_MIN = 64
 export const UNLOCK_MIN = 128
 /** 입자가 날아 사라지는 시간(ms) — 이 뒤 입자 층을 걷는다 */
 export const SPARK_MS = 620
-/** 단계 이름이 떠 있는 시간(ms). 다음 입력이 오면 바로 접힌다 */
-export const UNLOCK_MS = 900
+/** 단계 이름이 떠 있는 시간(ms, 카드 778 D3 ~0.6초). 다음 입력이 오면 바로 접힌다 */
+export const UNLOCK_MS = 650
 /** 합치기 팝 뒤 종소리·진동(ms) — 팝과 겹치지 않고 한 박자 뒤 */
 export const UNLOCK_CHIME_MS = 90
 /** 새 단계 진동(ms) — 합치기 진동(8·18ms) 뒤 한 번 더 */
@@ -169,4 +169,25 @@ export function unlockSound(value: number): { name: SoundName; pitch: number } |
   if (value >= 2048) return null
   const semis = [0, 2, 4, 7][Math.max(0, Math.min(3, Math.round(Math.log2(value)) - 7))]
   return { name: 'match', pitch: +(2 ** (semis / 12)).toFixed(4) }
+}
+
+/**
+ * 새 단계 이름표('Bud 128!'·'Sunflower 2048!') 자리 계산(카드 778 D3).
+ * - 맨 윗줄(row === 0)은 위로 뜨면 SCORE·BEST 헤더 칩을 가리므로 타일 아랫변 아래(below)로 반전한다.
+ * - 긴 이름('Sunflower 2048!')도 col 0·3에서 나무 판 좌우 테두리 밖으로 넘치지 않게 글자 수에 맞춰 안쪽으로 여백을 둔다.
+ */
+export function unlockBadgeLayout(
+  row: number,
+  col: number,
+  cell: number,
+  gap: number,
+  span: number,
+  labelLength: number,
+): { left: number; top: number; below: boolean } {
+  const step = cell + gap
+  const edgePad = Math.min(span / 2, Math.max(56, Math.ceil(labelLength * 5.4 + 18)))
+  const left = Math.round(Math.min(Math.max(col * step + cell / 2, edgePad), Math.max(edgePad, span - edgePad)))
+  const below = row === 0
+  const top = Math.round(below ? cell : row * step)
+  return { left, top, below }
 }

@@ -29,6 +29,7 @@ import {
   RESULT_DELAY_MS,
   SPARK_MS,
   UNLOCK_CHIME_MS,
+  UNLOCK_MS,
   UNLOCK_VIBRATE_MS,
   WIN_DELAY_MS,
   mergePitch,
@@ -83,12 +84,26 @@ const WIN_BOARD: Board = [
   [0, 0, 0, 0],
   [0, 0, 0, 0],
 ]
-// ArrowLeft: 64+64 → 128(이번 판 첫 128). 그다음 ArrowUp: 아래 64+64 → 128(이미 있는 단계 — 큰 튐·입자만)
+// ArrowLeft: 64+64 → 128(이번 판 첫 128, row 0). 그다음 ArrowUp: 아래 64+64 → 128(이미 있는 단계 — 큰 튐·입자만)
 const BUD_BOARD: Board = [
   [64, 64, 0, 0],
   [0, 0, 0, 0],
   [64, 0, 0, 0],
   [64, 0, 0, 0],
+]
+// ArrowLeft: row 2에서 64+64 → 128(중간 줄 — 타일 위쪽으로 뜬다)
+const BUD_MID_BOARD: Board = [
+  [2, 4, 0, 0],
+  [0, 0, 0, 0],
+  [64, 64, 0, 0],
+  [0, 0, 0, 0],
+]
+// ArrowLeft: 64+64 → 128이 이번 판 첫 128인 동시에 스폰 후 판이 막힘(stuck)
+const UNLOCK_AND_STUCK: Board = [
+  [64, 64, 8, 16],
+  [32, 16, 4, 32],
+  [4, 8, 16, 8],
+  [16, 4, 8, 64],
 ]
 
 let vibrate: ReturnType<typeof vi.fn>
@@ -139,10 +154,17 @@ describe('막히는 순간 → 결과 창 (D1)', () => {
     const over = screen.getByTestId('game-over')
     expect(over).toHaveTextContent('Score: 4 · Best: 4')
     expect(screen.queryByTestId('no-moves')).toBeNull() // 결과 창이 뜨면 이름표는 접는다
-    // 뜬 직후엔 상자 탭을 삼킨다 — 연출 중 두드리던 손가락이 Try again에 꽂히지 않게
-    fireEvent.click(within(over).getByRole('button', { name: 'Try again' }))
+    // 뜬 직후엔 상자 탭·클릭·키 입력을 삼킨다 — 연출 중 두드리던 손가락이 Try again에 꽂히지 않게
+    const retryBtn = within(over).getByRole('button', { name: 'Try again' })
+    const earlyKey = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    retryBtn.dispatchEvent(earlyKey)
+    expect(earlyKey.defaultPrevented).toBe(true)
+    fireEvent.click(retryBtn)
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
     tick(RESULT_ARM_MS)
+    const armedKey = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    within(screen.getByTestId('game-over')).getByRole('button', { name: 'Try again' }).dispatchEvent(armedKey)
+    expect(armedKey.defaultPrevented).toBe(false)
     fireEvent.click(within(screen.getByTestId('game-over')).getByRole('button', { name: 'Try again' }))
     expect(screen.queryByTestId('game-over')).toBeNull()
     expect(board().hasAttribute('data-stuck')).toBe(false)
@@ -238,6 +260,18 @@ describe('막히는 순간 → 결과 창 (D1)', () => {
     tick(RESULT_DELAY_MS)
     expect(within(screen.getByTestId('game-over')).getByTestId('result-animal')).toHaveTextContent('Tiger')
   })
+
+  it('첫 128 해금과 막힘이 같은 수에 일어나면 No moves left만 보이고 stage-unlock·종소리는 겹치지 않는다', () => {
+    opening.board = UNLOCK_AND_STUCK
+    render(<Game2048 theme={classic} storageKey="best:2048" />)
+    key('ArrowLeft')
+    tick(SLIDE_MS)
+    expect(board().hasAttribute('data-stuck')).toBe(true)
+    expect(screen.getByTestId('no-moves')).toHaveTextContent('No moves left')
+    expect(screen.queryByTestId('stage-unlock')).toBeNull()
+    tick(UNLOCK_CHIME_MS + 50)
+    expect(sounds().filter((n) => n.startsWith('match'))).toHaveLength(0)
+  })
 })
 
 describe('2048을 만든 순간 — 판 위 축하 뒤 You win', () => {
@@ -260,12 +294,17 @@ describe('2048을 만든 순간 — 판 위 축하 뒤 You win', () => {
     tick(WIN_DELAY_MS - 1)
     expect(screen.queryByTestId('you-win')).toBeNull()
     tick(1)
-    expect(screen.getByTestId('you-win')).toBeInTheDocument()
+    const youWin = screen.getByTestId('you-win')
+    expect(youWin).toBeInTheDocument()
+    // classic 2048 You win 상자도 compact 적용(390에서 아래 Bloom chain 칩을 자르지 않게 — 카드 778 D2)
+    expect(youWin.querySelector('[data-overlay-panel]')!.className).toContain('py-2.5')
     expect(sounds()).toEqual(['move', `merge@${+mergePitch(1, 2048, true).toFixed(3)}`, 'win']) // 2048 종소리는 win 팡파르가 맡는다
-    // Keep going(장전 뒤)이면 덮개가 닫히고 다시 둘 수 있다
+    // Keep going(장전 뒤)이면 덮개가 닫히고 다시 둘 수 있으며 warm도 호출
     tick(RESULT_ARM_MS)
+    const warmBefore = sound.warm.mock.calls.length
     fireEvent.click(screen.getByRole('button', { name: 'Keep going' }))
     expect(screen.queryByTestId('you-win')).toBeNull()
+    expect(sound.warm).toHaveBeenCalledTimes(warmBefore + 1)
   })
 
   it('축하 중 New Game이면 You win 예약을 버린다', () => {
@@ -287,12 +326,14 @@ describe('손맛: 큰 합치기 입자·새 단계·음 높이·warm', () => {
     opening.board = BUD_BOARD
   })
 
-  it("이번 판 첫 128: 가장 큰 튐·입자 8·'Bud 128!'·한 박자 뒤 종소리·진동 / 두 번째 128: 큰 튐·입자만", () => {
+  it("이번 판 첫 128: 가장 큰 튐·입자 8·'Bud 128!'(row 0은 아래 반전)·한 박자 뒤 종소리·진동 / 두 번째 128: 큰 튐·입자만", () => {
     render(<Game2048 theme={classic} storageKey="best:2048" />)
     key('ArrowLeft')
     tick(SLIDE_MS)
-    expect(screen.getByTestId('stage-unlock')).toHaveTextContent('Bud 128!')
-    expect(screen.getByTestId('stage-unlock').firstElementChild!.className).toContain('g2048-unlock-rise')
+    const badge = screen.getByTestId('stage-unlock')
+    expect(badge).toHaveTextContent('Bud 128!')
+    expect(badge).toHaveAttribute('data-placement', 'below')
+    expect(badge.firstElementChild!.className).toContain('g2048-unlock-fall')
     expect(board().querySelector('.g2048-pop-unlock')).toHaveTextContent('128')
     expect(screen.getByTestId('merge-sparks').querySelectorAll('.g2048-spark')).toHaveLength(8)
     expect(sounds()).toEqual(['move', `merge@${+valuePitch(128).toFixed(3)}`])
@@ -301,14 +342,29 @@ describe('손맛: 큰 합치기 입자·새 단계·음 높이·warm', () => {
     expect(vibrate).toHaveBeenLastCalledWith(UNLOCK_VIBRATE_MS)
     tick(SPARK_MS)
     expect(screen.queryByTestId('merge-sparks')).toBeNull()
+    expect(screen.queryByTestId('stage-unlock')).toBeNull() // UNLOCK_MS(650ms) 지나 자동 걷힘
 
-    key('ArrowUp') // 이름표는 다음 입력에서 바로 접힌다
+    key('ArrowUp') // 두 번째 128(이미 있던 단계) — 큰 튐·입자만
     tick(SLIDE_MS)
     expect(screen.queryByTestId('stage-unlock')).toBeNull()
     expect(board().querySelectorAll('.g2048-pop-big')).toHaveLength(1)
     expect(screen.getByTestId('merge-sparks').querySelectorAll('.g2048-spark')).toHaveLength(8)
     tick(UNLOCK_CHIME_MS)
     expect(sounds().filter((n) => n.startsWith('match'))).toHaveLength(1)
+  })
+
+  it('중간 줄(row > 0) 첫 128은 타일 위로 뜨고(above · g2048-unlock-rise) 다음 입력에서 바로 접힌다', () => {
+    opening.board = BUD_MID_BOARD
+    render(<Game2048 theme={classic} storageKey="best:2048" />)
+    key('ArrowLeft')
+    tick(SLIDE_MS)
+    const badge = screen.getByTestId('stage-unlock')
+    expect(badge).toHaveAttribute('data-placement', 'above')
+    expect(badge.firstElementChild!.className).toContain('g2048-unlock-rise')
+    tick(UNLOCK_MS - 100)
+    expect(screen.getByTestId('stage-unlock')).toBeInTheDocument()
+    key('ArrowRight')
+    expect(screen.queryByTestId('stage-unlock')).toBeNull()
   })
 
   it('2048 Animals: 새 단계 이름은 끄고(New friend! 이름표가 같은 몫), 튐·입자는 같이', () => {
@@ -321,7 +377,7 @@ describe('손맛: 큰 합치기 입자·새 단계·음 높이·warm', () => {
     expect(screen.getByTestId('merge-sparks')).toBeInTheDocument()
   })
 
-  it('warm: 판이 뜬 뒤 한가할 때 한 번(만들어 멈춰 둠 — resume: false), 방향키 입력마다 한 번(깨움 · 소리 없음)', () => {
+  it('warm: 판이 뜬 뒤 한가할 때 한 번(resume: false), 방향키·터치 시작/끝·New Game 클릭에서 깨움(소리 없음)', () => {
     render(<Game2048 theme={classic} storageKey="best:2048" />)
     expect(sound.warm).not.toHaveBeenCalled()
     tick(600)
@@ -332,6 +388,15 @@ describe('손맛: 큰 합치기 입자·새 단계·음 높이·warm', () => {
     expect(sound.warm).toHaveBeenLastCalledWith()
     key('a') // 방향키가 아니면 부르지 않는다
     expect(sound.warm).toHaveBeenCalledTimes(2)
+    // PlayZone 안 터치 시작·끝 모두 warm() 호출
+    const zone = board().querySelector('[data-play-zone]')!
+    fireEvent.touchStart(zone, { touches: [{ clientX: 100, clientY: 100 }] })
+    expect(sound.warm).toHaveBeenCalledTimes(3)
+    fireEvent.touchEnd(zone, { changedTouches: [{ clientX: 160, clientY: 100 }] })
+    expect(sound.warm).toHaveBeenCalledTimes(4)
+    // 사용자 클릭 New Game도 warm() 호출(마운트 초기화 restart는 호출하지 않음)
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    expect(sound.warm).toHaveBeenCalledTimes(5)
   })
 })
 
@@ -358,7 +423,7 @@ describe('움직임 줄이기', () => {
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
   })
 
-  it('큰 합치기: 튐·입자 없음, 새 단계 이름은 그대로(떠오름 없음)', () => {
+  it('큰 합치기: 튐·입자 없음, 새 단계 이름은 그대로(떠오름·내려감 없음)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
     opening.board = BUD_BOARD
     render(<Game2048 theme={classic} storageKey="best:2048" />)
@@ -367,7 +432,7 @@ describe('움직임 줄이기', () => {
     expect(board().querySelector('.g2048-pop-unlock, .g2048-pop-big')).toBeNull()
     const label = screen.getByTestId('stage-unlock')
     expect(label).toHaveTextContent('Bud 128!')
-    expect(label.firstElementChild!.className).not.toContain('rise')
+    expect(label.firstElementChild!.className).not.toMatch(/rise|fall/)
   })
 })
 
