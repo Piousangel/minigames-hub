@@ -305,6 +305,77 @@ describe('Hb — 터치 44px·안전 리셋·끝판 복기·키보드·오디오
     expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
   })
 
+  it('전역 키보드(1–7·화살표·Enter)와 포커스 가드(입력창·외부 버튼/링크·리셋 확인 바)가 안전하게 동작한다', async () => {
+    await boot()
+    const cols = colButtons()
+
+    // 1) 포커스가 body에 있을 때 화살표로 중앙 열(index 3) 선택 → ArrowRight(index 4) → Enter 착수
+    expect(document.activeElement).toBe(document.body)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(cols[3])
+    fireEvent.keyDown(cols[3], { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(cols[4])
+    fireEvent.keyDown(cols[4], { key: 'Enter' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+    act(() => {
+      vi.advanceTimersByTime(1200)
+    })
+    // CPU 응수 후 직전 수 지속 표식이 CPU 디스크에 남아 있다
+    const lastDisc = document.querySelector('[data-c4-last="true"]')
+    expect(lastDisc?.getAttribute('data-c4-disc')).toBe('Y')
+
+    // 2) 외부 입력창(<input>)에 포커스가 있을 때는 1–7/화살표/Enter가 착수되지 않는다
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    input.focus()
+    fireEvent.keyDown(input, { key: '1' })
+    fireEvent.keyDown(input, { key: 'ArrowRight' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+    input.remove()
+
+    // 3) 난이도 버튼 등 보드 밖 버튼에 포커스가 있을 때는 1–7/화살표/Enter를 가로채지 않는다
+    const easy = screen.getByRole('button', { name: /^easy$/i })
+    easy.focus()
+    fireEvent.keyDown(easy, { key: '1' })
+    fireEvent.keyDown(easy, { key: 'Enter' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+
+    // 4) 진행 중 리셋 확인 바가 열려 있을 때는 1–7 착수 차단, Escape로 닫힘
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    expect(screen.getByTestId('c4-reset-confirm')).toBeTruthy()
+    fireEvent.keyDown(window, { key: '3' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('c4-reset-confirm')).toBeNull()
+
+    // 5) 확인 바가 닫힌 뒤 전역 숫자키 '1'은 정상 착수
+    fireEvent.keyDown(window, { key: '1' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(2)
+  })
+
+  it('열 버튼 7개 전부 누름 피드백 클래스를 갖추고, 턴 배지가 현재 차례를 표시한다', async () => {
+    await boot()
+    for (const btn of colButtons()) {
+      expect(/active:|btn-press|garden-jelly|hover:|transition/.test(btn.className)).toBe(true)
+    }
+    const legend = screen.getByTestId('c4-legend')
+    const badges = legend.querySelectorAll('[data-c4-turn]')
+    expect(badges).toHaveLength(2)
+    expect(badges[0].getAttribute('data-c4-turn')).toBe('active')
+    expect(badges[1].getAttribute('data-c4-turn')).toBe('idle')
+
+    // 착수 직후 CPU 생각 중에는 CPU 배지가 활성
+    fireEvent.click(colButtons()[3])
+    expect(badges[0].getAttribute('data-c4-turn')).toBe('idle')
+    expect(badges[1].getAttribute('data-c4-turn')).toBe('active')
+    act(() => {
+      vi.advanceTimersByTime(1200)
+    })
+    expect(badges[0].getAttribute('data-c4-turn')).toBe('active')
+    expect(badges[1].getAttribute('data-c4-turn')).toBe('idle')
+  })
+
   it('AudioContext idle 워밍을 예약하고, 음소거가 아닐 때만 진동하며 미지원 환경에서도 안전하다', async () => {
     await boot()
     act(() => {
