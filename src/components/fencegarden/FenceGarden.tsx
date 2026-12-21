@@ -23,7 +23,9 @@ import { todayUTC } from '@/lib/dailyDate'
 import { siteConfig } from '@/lib/siteConfig'
 import { currentStreak, loadStreak, recordDailyStreak, saveStreak, type DailyStreak } from '@/lib/dailyStreak'
 import { wantsDailyFromUrl } from '@/lib/games/dailyFirst'
-import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, dailyShareLine, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
+import { DAILY_EPOCH, bestOn, daysSinceEpoch, dailyGarden, dailyKey, isDailyOpen, dailyPuzzle, mergeDailyBest, nextDailyLeft, parseDailyRecord, streakKey, type DailyRecord } from '@/lib/games/fencegarden/daily'
+import { dailyFirstHint, dailyHintShareLine } from '@/lib/games/fencegarden/dailyHints'
+import { DailyHintButton, DailyHintStatus } from './DailyHintBar'
 import {
   HOP_PROTO_PUZZLES,
   applyMove,
@@ -249,10 +251,12 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
   const recordDailyEnd = (date: string, turns: number | null) => {
     if (storageKey) recordDoneInBrowser({ slug: SLUG, day: date, primary: { label: 'gardens fenced', value: turns === null ? 0 : 1 }, ...(turns === null ? {} : { secondary: { label: 'turns', value: String(turns) } }) })
   }
+  const [dailyLosses, setDailyLosses] = useState<{ date: string; count: number }>({ date: '', count: 0 })
   const onDailyFailed = () => {
     if (dailyDate && isDailyOpen(dailyDate)) {
       onFailed()
       recordDailyEnd(dailyDate, null)
+      setDailyLosses((prev) => (prev.date === dailyDate ? { date: dailyDate, count: prev.count + 1 } : { date: dailyDate, count: 1 }))
     }
   }
   const pick = (j: number) => commit(openGarden(prog, j))
@@ -342,7 +346,7 @@ export function FenceGarden({ storageKey }: { storageKey?: string } = {}) {
           puzzle={dailyP}
           mode="daily"
           no={dailyGarden(dailyDate).no}
-          daily={{ date: dailyDate, best: bestOn(dailyRec, dailyDate) }}
+          daily={{ date: dailyDate, best: bestOn(dailyRec, dailyDate), losses: dailyLosses.date === dailyDate ? dailyLosses.count : 0 }}
           onHelp={showHelp}
           onDone={toSet}
           onSolved={onDailySolved}
@@ -549,8 +553,8 @@ type PlayProps = {
   onPick?: (i: number) => void
   /** 진행 띠 오른쪽(세트 판의 'Today' 버튼). */
   extra?: React.ReactNode
-  /** 오늘의 정원: 지금 연속 일수·오늘 최소 턴(없으면 null). */
-  daily?: { date: string; best: number | null }
+  /** 오늘의 정원: 지금 연속 일수·오늘 최소 턴(없으면 null)·같은 날 패배 횟수(React 상태만, 카드 565). */
+  daily?: { date: string; best: number | null; losses?: number }
   /** 소리(없으면 조용히) */
   sound?: PlaySound
   note?: string // 머리 부제 자리 안내(#372 새 세트, 이번 방문 한 번)
@@ -571,6 +575,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const [copied, setCopied] = useState(false)
   const [clear, setClear] = useState<ClearInfo | null>(null)
   const [picker, setPicker] = useState(false)
+  const [hintShown, setHintShown] = useState(false)
+  const [hintUsed, setHintUsed] = useState(false)
   const press = useRef<Press | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const { reduced, reducedRef } = useReducedMotion()
@@ -588,6 +594,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const stuck = !won && !outOfTurns && pending === null && legalMoves(p, s).length === 0
   const lost = outOfTurns || stuck
   const over = won || lost
+  const dailyHint = mode === 'daily' && daily ? dailyFirstHint(daily.date) : null
+  const activeHint = hintShown && !over && used === 0 ? dailyHint : null
   const fewest = won && used <= min
   /** 성공 물결: 말랑이 칸에서 울타리를 넘지 않고 번지는 순서(= 노란 영역). 화면 연출만. */
   const wave = useMemo(() => (won ? bloomWave(p.n, s.fences, s.pos) : undefined), [won, p, s])
@@ -623,6 +631,8 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     setCopied(false)
     setClear(null)
     setFeel({})
+    setHintShown(false)
+    setHintUsed(false)
     press.current = null
   }
   const undo = () => {
@@ -706,6 +716,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     if (pr.kind === 'hop') {
       if (hopPressRelease(pr.st, dx, dy) === 'tap') {
         setPending(pr.cell)
+        if (dailyHint && pr.cell !== dailyHint.to) setHintShown(false)
         // 뛰기(화면만): 출발 칸 → 고른 칸 포물선, 착지 찌그러짐. 소리는 뜰 때 뿅 + 내려앉는 시각에 퐁
         setFeel({ hop: { from: s.pos, key: ++feelKey.current } })
         sfx?.unlock()
@@ -723,6 +734,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     const turns = hist.length
     setHist([...hist, next])
     setPending(null)
+    setHintShown(false)
     // 울타리(화면만): 말뚝이 떨어지고 통나무·덩굴이 자라며 흙먼지, 톡
     setFeel((f) => ({ hop: f.hop, grow: { edge: fence, key: ++feelKey.current } }))
     sfx?.unlock()
@@ -761,6 +773,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
     bad: lost ? p.weeds.filter((w) => leaks.some((l) => l[0] === w)) : [],
     leaks,
     cut: cut ?? [],
+    hint: activeHint,
     fx: {
       calm: reduced,
       hop: feel.hop,
@@ -776,7 +789,7 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
   const last = idx === GARDEN_SET.length - 1
   const turnLabel = won ? `${used} ${used === 1 ? 'turn' : 'turns'}` : lost ? `${used} of ${p.turns} turns used` : `Turn ${used + 1} of ${p.turns} · fewest ${min}`
   const canUndo = !won && (pending !== null || hist.length > 1)
-  const share = no === undefined ? '' : mode === 'daily' ? dailyShareLine(no, used, min) : resultLine(no, used, min)
+  const share = no === undefined ? '' : mode === 'daily' ? dailyHintShareLine(no, used, min, hintUsed) : resultLine(no, used, min)
   let strip: React.ReactNode
   if (mode === 'play' && prog) strip = <GardenStrip prog={prog} cur={idx} extra={extra} />
   else if (mode === 'daily' && daily && onDone) strip = <DailyStrip date={daily.date} best={over ? null : daily.best} onBack={onDone} />
@@ -820,7 +833,9 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
       />
       <TurnDots used={used} limit={p.turns} min={min} label={turnLabel} sound={sound} />
       {!over &&
-        (phase === 'hop' ? (
+        (activeHint ? (
+          <DailyHintStatus hint={activeHint} start={p.start} className={AT_GUIDE} />
+        ) : phase === 'hop' ? (
           <Guide n={1} text="Tap a blue tile to hop" inline="or Mallang to stay" />
         ) : (
           <Guide
@@ -866,10 +881,13 @@ function GardenPlay({ puzzle: p, mode, no, prog, onHelp, onDone, onSolved, onFai
         }}
       />
       {!over && (
-        <div className={`mt-3 flex justify-center md:mt-1 md:justify-start ${AT_RESTART}`}>
+        <div className={`mt-3 flex flex-wrap justify-center gap-2.5 md:mt-1 md:justify-start ${AT_RESTART}`}>
           <button type="button" className={`${BTN} min-w-[120px]`} onClick={reset}>
             ↺ Restart
           </button>
+          {mode === 'daily' && (daily?.losses ?? 0) >= 2 && used === 0 && (
+            <DailyHintButton shown={hintShown} onShow={() => { setHintShown(true); setHintUsed(true) }} />
+          )}
         </div>
       )}
 
