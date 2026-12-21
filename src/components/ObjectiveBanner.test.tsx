@@ -34,4 +34,17 @@ describe('ObjectiveBanner', () => {
     const { container } = render(<ObjectiveBanner slug="no-such-game" />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('supports compact opt-in for tight mobile banners with 13px Goal label while keeping default games unchanged', () => {
+    const { rerender } = render(<ObjectiveBanner slug="unblock" />)
+    expect(screen.getByTestId('objective')).toHaveClass('mb-4', 'py-2')
+    expect(screen.getByText('Goal')).toHaveClass('font-pixel', 'text-[9px]')
+
+    rerender(<ObjectiveBanner slug="unblock" compact />)
+    expect(screen.getByTestId('objective')).toHaveClass('mb-2', 'py-1', 'leading-tight')
+    expect(screen.getByText('Goal')).toHaveClass('text-[13px]')
+    expect(screen.getByText('Goal')).not.toHaveClass('font-pixel')
+    const glyph = screen.getByTestId('controls-glyph')
+    expect(glyph.parentElement).toHaveClass('whitespace-nowrap')
+  })
 })
