@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, release, runAngles, step, type Game } from './engine'
-import { FRESH, gameEvents, MOSS_FIRST_MERGE, MOSS_START, shareEvents, shareLine, STAGE_EMOJI, type MossMark } from './events'
+import { createGame, release, runAngles, stateHash, step, type Game } from './engine'
+import { FRESH, gameEvents, MOSS_FIRST_MERGE, MOSS_START, resumedMark, shareEvents, shareLine, STAGE_EMOJI, type MossMark } from './events'
 import { GOLDEN } from './golden'
 import { isReplay, recordFinish } from './record'
 import { browserRecords, MOSS_BEST_KEY } from './store'
@@ -138,5 +138,146 @@ describe('Moss Isle 기록 저장 — 키 best:moss-isle 1개', () => {
     const g = runAngles(createGame({ mode: 'practice', seed: 3 }), Array(40).fill(270))
     expect(recordFinish(browserRecords(() => f.kv), g)).toMatchObject({ recorded: false, reason: 'practice' })
     expect(f.m.size).toBe(0)
+  })
+})
+
+// 오답 검사(#710): 골든 각도 열을 중간에서 끊고 새로 고친 뒤 나머지를 놓은 최종 점수가 268이 아니면 실패.
+// 옛 4필드 값을 가진 브라우저에서 그날 기록이 사라지면 실패.
+describe('Moss Isle 진행 저장·이어 하기(#710) — 키 best:moss-isle 1개', () => {
+  for (const k of [1, 10, 29]) {
+    it(`골든 30개를 k=${k}에서 끊어 저장·복원 뒤 나머지를 이어도 최종 점수 268 · 해시 ${GOLDEN.hash}`, () => {
+      const f = fakeKv()
+      const s1 = browserRecords(() => f.kv)
+      s1.putProgress({ date: GOLDEN.date, status: 'play', angles: [...GOLDEN.angles.slice(0, k)] })
+      expect([...f.m.keys()]).toEqual([MOSS_BEST_KEY])
+      expect(JSON.parse(f.m.get(MOSS_BEST_KEY)!)).toEqual({
+        date: GOLDEN.date,
+        status: 'play',
+        angles: [...GOLDEN.angles.slice(0, k)],
+      })
+      expect(s1.get(GOLDEN.date)).toBeNull()
+      expect(isReplay(s1, GOLDEN.date)).toBe(false)
+
+      // 새로 고침(새 저장소 인스턴스) → runAngles로 복원 후 나머지 이어 놓기
+      const s2 = browserRecords(() => f.kv)
+      const prog = s2.getProgress(GOLDEN.date)
+      expect(prog).toEqual({ date: GOLDEN.date, status: 'play', angles: [...GOLDEN.angles.slice(0, k)] })
+      const resumed = runAngles(createGame({ mode: 'daily', date: GOLDEN.date }), prog!.angles)
+      expect(resumed.status).toBe('play')
+      expect(resumed.index).toBe(k)
+
+      // 복원 직후 이벤트: 이미 놓은 판이므로 moss_start는 다시 나가지 않는다
+      const mark = resumedMark(resumed)
+      expect(mark.started).toBe(true)
+      expect(gameEvents(mark, resumed).events).toEqual([])
+
+      runAngles(resumed, GOLDEN.angles.slice(k))
+      expect(resumed.status).toBe('done')
+      expect(resumed.score).toBe(GOLDEN.score)
+      expect(resumed.best).toBe(GOLDEN.best)
+      expect(stateHash(resumed)).toBe(GOLDEN.hash)
+
+      // 끝나면 기존 4필드로 덮어씀
+      expect(recordFinish(s2, resumed)).toMatchObject({ recorded: true, record: { date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' } })
+      expect([...f.m.keys()]).toEqual([MOSS_BEST_KEY])
+      expect(JSON.parse(f.m.get(MOSS_BEST_KEY)!)).toEqual({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
+      expect(s2.getProgress(GOLDEN.date)).toBeNull()
+    })
+  }
+
+  it('옛 4필드 값(over·done)을 가진 브라우저는 그날 기록이 그대로 유지되고 진행 저장이 덮어쓰지 못한다', () => {
+    for (const legacy of [
+      { date: GOLDEN.date, score: 120, best: 4, status: 'over' as const },
+      { date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' as const },
+    ]) {
+      const f = fakeKv({ [MOSS_BEST_KEY]: JSON.stringify(legacy) })
+      const s = browserRecords(() => f.kv)
+      expect(s.get(GOLDEN.date)).toEqual(legacy)
+      expect(s.getProgress(GOLDEN.date)).toBeNull()
+      expect(isReplay(s, GOLDEN.date)).toBe(true)
+      // 진행 저장 시도는 끝난 기록을 덮어쓰지 못한다
+      s.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
+      expect(JSON.parse(f.m.get(MOSS_BEST_KEY)!)).toEqual(legacy)
+      expect(s.get(GOLDEN.date)).toEqual(legacy)
+    }
+  })
+
+  it('비정상 angles(빈 배열·31개 이상·음수·360 이상·소수·비숫자·비배열)은 기록 없음으로 안전 처리한다', () => {
+    const badValues = [
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: [] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: Array(31).fill(0) }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: [0, 360] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: [-1] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: [12.5] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: [0, null] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: ['0'] }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play', angles: '0,30' }),
+      JSON.stringify({ date: GOLDEN.date, status: 'play' }),
+    ]
+    for (const raw of badValues) {
+      const s = browserRecords(() => fakeKv({ [MOSS_BEST_KEY]: raw }).kv)
+      expect(s.get(GOLDEN.date), raw).toBeNull()
+      expect(s.getProgress(GOLDEN.date), raw).toBeNull()
+      expect(isReplay(s, GOLDEN.date), raw).toBe(false)
+    }
+    // putProgress도 빈 배열·비정상 angles(31개·360·음수·소수·NaN)는 쓰지 않는다
+    for (const bad of [[], Array(31).fill(0), [360], [-1], [1.5], [Number.NaN]]) {
+      const f = fakeKv()
+      browserRecords(() => f.kv).putProgress({ date: GOLDEN.date, status: 'play', angles: bad })
+      expect(f.m.size).toBe(0)
+    }
+  })
+
+  it('멀티탭·자정 경계 방어: 미래 날짜(오늘) 기록은 어제 탭의 put/putProgress가 덮어쓰지 못하고, 짧은 진행은 긴 진행을 덮어쓰지 못한다', () => {
+    // 자정 경계: 오늘(2026-12-20) 완료 기록이 있을 때 어제(2026-12-19) 탭의 put·putProgress 모두 거부
+    const todayDone = { date: '2026-12-20', score: 180, best: 4, status: 'done' as const }
+    const f1 = fakeKv({ [MOSS_BEST_KEY]: JSON.stringify(todayDone) })
+    const s1 = browserRecords(() => f1.kv)
+    s1.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
+    s1.put({ date: GOLDEN.date, score: 268, best: 5, status: 'done' })
+    expect(JSON.parse(f1.m.get(MOSS_BEST_KEY)!)).toEqual(todayDone)
+
+    // 자정 경계: 오늘(2026-12-20) 진행 중 기록도 어제 탭의 put·putProgress가 덮어쓰지 못한다
+    const todayPlay = { date: '2026-12-20', status: 'play' as const, angles: [10] }
+    const f2 = fakeKv({ [MOSS_BEST_KEY]: JSON.stringify(todayPlay) })
+    const s2 = browserRecords(() => f2.kv)
+    s2.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48, 340] })
+    s2.put({ date: GOLDEN.date, score: 268, best: 5, status: 'done' })
+    expect(JSON.parse(f2.m.get(MOSS_BEST_KEY)!)).toEqual(todayPlay)
+
+    // 멀티탭 같은 날: 짧은/같은 길이 angles는 긴 진행을 덮어쓰지 못하고, 더 긴 진행만 반영
+    const f3 = fakeKv()
+    const s3 = browserRecords(() => f3.kv)
+    s3.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48, 340] })
+    s3.putProgress({ date: GOLDEN.date, status: 'play', angles: [90] })
+    s3.putProgress({ date: GOLDEN.date, status: 'play', angles: [1, 2, 3, 4] })
+    expect(s3.getProgress(GOLDEN.date)?.angles).toEqual([0, 30, 48, 340])
+    s3.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48, 340, 78] })
+    expect(s3.getProgress(GOLDEN.date)?.angles).toEqual([0, 30, 48, 340, 78])
+
+    // 같은 날 이미 완료 기록이 있으면 put 직접 호출도 덮어쓰지 못한다
+    s3.put({ date: GOLDEN.date, score: 120, best: 4, status: 'over' })
+    s3.put({ date: GOLDEN.date, score: 268, best: 5, status: 'done' })
+    expect(JSON.parse(f3.m.get(MOSS_BEST_KEY)!)).toEqual({ date: GOLDEN.date, score: 120, best: 4, status: 'over' })
+  })
+
+  it('다른 날짜의 진행 저장은 오늘 진행으로 복원하지 않는다', () => {
+    const f = fakeKv({ [MOSS_BEST_KEY]: JSON.stringify({ date: '2026-12-18', status: 'play', angles: [0, 30] }) })
+    const s = browserRecords(() => f.kv)
+    expect(s.getProgress(GOLDEN.date)).toBeNull()
+    expect(s.get(GOLDEN.date)).toBeNull()
+  })
+
+  it('복원 뒤 첫 합치기가 일어나면 moss_first_merge는 1회, moss_start는 0회', () => {
+    const g = runAngles(createGame({ mode: 'daily', date: GOLDEN.date }), [GOLDEN.angles[0]])
+    expect(g.index).toBe(1)
+    expect(g.merges).toBe(0)
+    let mark = resumedMark(g)
+    expect(gameEvents(mark, g).events).toEqual([])
+    runAngles(g, [GOLDEN.angles[0]]) // 같은 각도에 두 번째 씨앗 → 첫 합치기
+    const r = gameEvents(mark, g)
+    mark = r.mark
+    expect(r.events).toEqual([MOSS_FIRST_MERGE])
+    expect(gameEvents(mark, g).events).toEqual([])
   })
 })

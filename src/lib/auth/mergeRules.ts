@@ -17,6 +17,7 @@ export type Rule =
   | 'dailyScoreMax' // { date, score } — 늦은 날짜, 같은 날은 score 높은 쪽(snake)
   | 'dailyMovesMin' // { date, moves } — 늦은 날짜, 같은 날은 moves 적은 쪽(unblock)
   | 'dailyTurnsMin' // { date, turns } — 늦은 날짜, 같은 날은 turns 적은 쪽(fence-garden, #447). 형식이 틀리면 로컬
+  | 'mossIsleDaily' // { date, score, best, status: 'over'|'done' } | { date, status: 'play', angles } — 늦은 날짜, 같은 날 완료>진행, 진행끼리 긴 angles(moss-isle, #710)
   | 'gardenDone' // garden:done — 같은 키는 primary.value 높은 쪽
   | 'gardenStreak' // garden:streak — { last, n }: 두 기기 연속 구간을 이어 붙인다(mergeRuns)
   | 'local' // 형식이 복합(현재 연속·포인터 섞임) — 로컬 유지, 없으면 서버 값
@@ -75,7 +76,7 @@ export const BEST_SLUG_RULES: Readonly<Record<string, Rule>> = {
   'garden-turf': 'local',
   'sprout-sums': 'local',
   'sunflower-drop': 'local', // 저장 키 0(#655) — best:<slug>를 쓰지 않는다
-  'moss-isle': 'local', // #680 best:moss-isle = 최근 오늘의 판 기록 JSON {date,score,best,status} — 같은 날 두 기기의 '첫 끝'을 고를 수 없어 로컬 유지
+  'moss-isle': 'mossIsleDaily', // #680·#710 best:moss-isle = 최근 오늘의 판 완료(4필드) 또는 진행(3필드) — 늦은 날짜, 같은 날 완료>진행, 진행끼리 긴 angles, 완료끼리 로컬 유지
 }
 
 /** best:<slug>:… side 키와 그 밖의 키 모양. 위에서부터 처음 맞는 것. */

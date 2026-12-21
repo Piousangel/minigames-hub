@@ -13,12 +13,13 @@ import {
   queueAt,
   RADII,
   release,
+  runAngles,
   spawnPoint,
   START_ANGLE,
   type Game,
 } from '@/lib/games/mossisle/engine'
-import { FRESH, gameEvents, shareEvents, shareLine, type MossMark } from '@/lib/games/mossisle/events'
-import { isReplay, recordFinish, type RecordResult, type RecordStore } from '@/lib/games/mossisle/record'
+import { FRESH, gameEvents, resumedMark, shareEvents, shareLine, type MossMark } from '@/lib/games/mossisle/events'
+import { recordFinish, type DayRecord, type RecordResult, type RecordStore } from '@/lib/games/mossisle/record'
 import { tagShareUrl } from '@/lib/share'
 import { siteConfig } from '@/lib/siteConfig'
 import { drawScene, drawStage, STAGE_NAMES, VIEW_HALF, type Fx } from './draw'
@@ -49,8 +50,41 @@ function practiceSeed(): number {
   return a[0]
 }
 
-function newGame(mode: Mode, date: string): Game {
-  return mode === 'daily' ? createGame({ mode: 'daily', date }) : createGame({ mode: 'practice', seed: practiceSeed() })
+interface DailyInit {
+  game: Game
+  angles: number[]
+  resumed: boolean
+  replay: boolean
+  saved: DayRecord | null
+}
+
+function initDaily(date: string, records: RecordStore): DailyInit {
+  const saved = records.get(date)
+  if (saved) return { game: createGame({ mode: 'daily', date }), angles: [], resumed: false, replay: true, saved }
+  const prog = records.getProgress(date)
+  if (prog && prog.angles.length > 0) {
+    const game = runAngles(createGame({ mode: 'daily', date }), prog.angles)
+    return { game, angles: [...prog.angles], resumed: true, replay: false, saved: null }
+  }
+  return { game: createGame({ mode: 'daily', date }), angles: [], resumed: false, replay: false, saved: null }
+}
+
+function hudOf(g: Game, rec: RecordResult | null): Hud {
+  const culprit = overBody(g)
+  const overStage = culprit?.stage ?? null
+  const overAt = culprit ? { x: culprit.x, y: culprit.y, r: culprit.r } : null
+  return {
+    score: g.score,
+    best: g.best,
+    index: g.index,
+    next: queueAt(g, g.index),
+    status: g.status,
+    merges: g.merges,
+    overReason: g.overReason,
+    overStage,
+    overAt,
+    rec,
+  }
 }
 
 function StageIcon({ stage, size, dim = false }: { stage: number; size: number; dim?: boolean }) {
@@ -89,24 +123,34 @@ interface Hud {
 export function MossIsle({ date, records, onEvent }: { date: string; records: RecordStore; onEvent?: (event: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const boardRef = useRef<HTMLDivElement>(null)
-  const markRef = useRef<MossMark>(FRESH)
+  const [init] = useState(() => initDaily(date, records))
+  const markRef = useRef<MossMark>(init.resumed ? resumedMark(init.game) : FRESH)
   const onEventRef = useRef(onEvent)
   onEventRef.current = onEvent
   const [copied, setCopied] = useState(false)
+  const [savedCopied, setSavedCopied] = useState(false)
+  const savedSharedRef = useRef(false)
   const [mode, setMode] = useState<Mode>('daily')
   /** 지금 판이 오늘의 판 다시 하기(그날 이미 끝낸 판이 있음 — 기록 안 됨)인가 */
-  const [replay, setReplay] = useState(() => isReplay(records, date))
-  const gameRef = useRef<Game>(createGame({ mode: 'daily', date }))
+  const [replay, setReplay] = useState(init.replay)
+  const replayRef = useRef(init.replay)
+  replayRef.current = replay
+  /** 저장된 진행(status: 'play')에서 이어 한 판인가 */
+  const [resumed, setResumed] = useState(init.resumed)
+  /** 그날 이미 끝낸 기록(재방문 시 결과·Copy 복원용) */
+  const [savedRecord, setSavedRecord] = useState<DayRecord | null>(init.saved)
+  const gameRef = useRef<Game>(init.game)
+  const anglesRef = useRef<number[]>(init.angles)
   const aimRef = useRef(START_ANGLE)
   const dragRef = useRef<number | null>(null)
   const accRef = useRef(0)
   const lastRef = useRef<number | null>(null)
   const rafRef = useRef<number | null>(null)
   const fxRef = useRef<{ stage: number; x: number; y: number; at: number }[]>([])
-  const seenFxRef = useRef(0)
+  const seenFxRef = useRef(init.resumed ? init.game.tick : 0)
   const sizeRef = useRef({ css: 0, dpr: 1 })
   // HUD는 상태 복사본으로 다시 그린다(캔버스는 ref로 직접)
-  const [hud, setHud] = useState<Hud>({ score: 0, best: -1, index: 0, next: 0, status: 'play', merges: 0, overReason: null, overStage: null, overAt: null, rec: null })
+  const [hud, setHud] = useState<Hud>(() => hudOf(init.game, null))
 
   const syncHud = useCallback(() => {
     const g = gameRef.current
@@ -238,6 +282,24 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     }
   }, [kick, stop])
 
+  // 복원 직후 이미 끝난 판(마지막 투하 직후 새로 고침 등)이면 끝 기록·시트를 곧바로 반영한다
+  useEffect(() => {
+    if (gameRef.current.status !== 'play') syncHud()
+  }, [syncHud])
+
+  const drop = useCallback(() => {
+    const g = gameRef.current
+    const angle = normAngle(aimRef.current)
+    if (release(g, angle)) {
+      if (g.mode === 'daily' && !replayRef.current) {
+        anglesRef.current.push(angle)
+        if (g.status === 'play') records.putProgress({ date, status: 'play', angles: [...anglesRef.current] })
+      }
+      syncHud()
+      kick()
+    }
+  }, [date, kick, records, syncHud])
+
   // 판에 포커스가 없을 때(문서 본문) Space = 놓기 — howToPlay 'Space drops'인데 페이지가 648px 스크롤되던 것(#726 리뷰 ② 사소).
   // 판 가운데가 화면 안일 때만(글을 읽으려고 내렸으면 Space는 페이지 스크롤 그대로). 입력·버튼·링크에 포커스가 있으면 그쪽 몫(target이 본문이 아니면 손대지 않음).
   // 놓은 뒤 판에 포커스를 줘 화살표 조준·Space가 판의 onKeyDown으로 이어진다.
@@ -252,27 +314,40 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       if (cy < 0 || cy > window.innerHeight) return
       e.preventDefault()
       c.focus({ preventScroll: true })
-      if (!e.repeat && release(gameRef.current, aimRef.current)) {
-        syncHud()
-        kick()
-      }
+      if (!e.repeat) drop()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [kick, syncHud])
+  }, [drop])
 
   const restart = useCallback(
     (m: Mode) => {
       stop()
-      gameRef.current = newGame(m, date)
+      if (m === 'daily') {
+        const d = initDaily(date, records)
+        gameRef.current = d.game
+        anglesRef.current = d.angles
+        seenFxRef.current = d.resumed ? d.game.tick : 0
+        markRef.current = d.resumed ? resumedMark(d.game) : FRESH
+        setReplay(d.replay)
+        replayRef.current = d.replay
+        setResumed(d.resumed)
+        setSavedRecord(d.saved)
+        setSavedCopied(false)
+      } else {
+        gameRef.current = createGame({ mode: 'practice', seed: practiceSeed() })
+        anglesRef.current = []
+        seenFxRef.current = 0
+        markRef.current = FRESH
+        setReplay(false)
+        replayRef.current = false
+        setResumed(false)
+      }
       aimRef.current = START_ANGLE
       accRef.current = 0
       fxRef.current = []
-      seenFxRef.current = 0
-      markRef.current = FRESH
       setCopied(false)
       setMode(m)
-      setReplay(m === 'daily' && isReplay(records, date))
       syncHud()
       draw(performance.now())
     },
@@ -285,14 +360,6 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
     const rect = c.getBoundingClientRect()
     const a = angleFromVector(clientX - (rect.left + rect.width / 2), clientY - (rect.top + rect.height / 2))
     if (a !== null) aimRef.current = a
-  }
-
-  const drop = () => {
-    const g = gameRef.current
-    if (release(g, aimRef.current)) {
-      syncHud()
-      kick()
-    }
   }
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -374,9 +441,23 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
       () => setCopied(false),
     )
   }
-  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지거나 같은 탭으로 오늘의 판을 다시 시작하지 않게
-  // (Today→Practice→Today 왕복·새로 고침으로 다시 하기는 남는다 — 이어 하기 #710).
-  // 다른 탭으로 전환·끝난 뒤의 탭·결과 시트 버튼은 그대로 새 판.
+  const copySaved = () => {
+    if (!savedRecord) return
+    const text = `${shareLine({ mode: 'daily', date: savedRecord.date, best: savedRecord.best, score: savedRecord.score })}\n${SHARE_URL}`
+    void navigator.clipboard?.writeText(text).then(
+      () => {
+        setSavedCopied(true)
+        if (!savedSharedRef.current) {
+          savedSharedRef.current = true
+          onEventRef.current?.('share_copy')
+        }
+      },
+      () => setSavedCopied(false),
+    )
+  }
+  // 진행 중에 지금 탭을 다시 누르면 무시한다(D-1217-01) — 실수 탭에 진행이 사라지지 않게.
+  // Today→Practice→Today 왕복·새로 고침 시에도 진행 중인 오늘의 판은 best:moss-isle에서 복원한다(#710).
+  // 끝난 뒤의 탭·결과 시트 버튼은 그대로 새 판(다시 하기).
   const tab = (m: Mode, label: string) => (
     <button
       type="button"
@@ -461,6 +542,14 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
           {left !== null && !over && (
             <div className="pointer-events-none absolute left-3 top-2 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-2.5 py-0.5 text-xs font-extrabold">
               {left} left{replay ? ' · replay, not recorded' : ''}
+            </div>
+          )}
+          {resumed && mode === 'daily' && !over && (
+            <div
+              data-moss-resumed
+              className="pointer-events-none absolute right-3 top-2 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-2.5 py-0.5 text-xs font-extrabold"
+            >
+              Resumed
             </div>
           )}
           {over && hud.overAt !== null && (
@@ -556,6 +645,23 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         <p data-moss-rule className="text-center text-xs font-bold text-[var(--garden-ink-soft)] lg:hidden">
           {ruleLine}
         </p>
+      )}
+
+      {savedRecord !== null && mode === 'daily' && !over && (
+        <div
+          data-moss-saved
+          className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-2.5 py-1 text-xs font-extrabold"
+        >
+          <span>Today&apos;s score:</span>
+          <span data-moss-saved-share>{shareLine({ mode: 'daily', date: savedRecord.date, best: savedRecord.best, score: savedRecord.score })}</span>
+          <button
+            type="button"
+            onClick={copySaved}
+            className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-xs font-extrabold"
+          >
+            {savedCopied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
       )}
 
       <ol className="flex w-full items-center justify-center gap-1" aria-label="Merge path">

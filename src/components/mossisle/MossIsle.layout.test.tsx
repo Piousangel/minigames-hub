@@ -73,4 +73,37 @@ describe('MossIsle 1024+ 결과 시트 정원 액자 안 배치 (카드 728)', (
     expect(row.className).toContain('lg:flex-row')
     expect(row.className).toContain('lg:gap-3')
   })
+
+  it('진행 저장이 있으면 Resumed와 남은 개수로 복원하고 moss_start를 다시 보내지 않는다(#710)', () => {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const store = memoryRecords()
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [...GOLDEN.angles.slice(0, 10)] })
+    const events: string[] = []
+    const { container } = render(<MossIsle date={GOLDEN.date} records={store} onEvent={(e) => events.push(e)} />)
+    const root = container.querySelector('[data-moss-isle]') as HTMLElement
+    expect(root.getAttribute('data-moss-drops')).toBe('10')
+    expect(root.getAttribute('data-moss-status')).toBe('play')
+    expect(screen.getByText('20 left')).toBeTruthy()
+    expect(container.querySelector('[data-moss-resumed]')?.textContent).toBe('Resumed')
+    expect(events).toEqual([])
+  })
+
+  it('끝낸 날 재방문(옛 4필드 값 포함)에는 저장된 결과·Copy 바를 복원하고 replay 상태로 연다(#710)', () => {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const store = memoryRecords()
+    store.put({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
+    const { container } = render(<MossIsle date={GOLDEN.date} records={store} />)
+    expect(screen.getByText('30 left · replay, not recorded')).toBeTruthy()
+    expect(container.querySelector('[data-moss-saved-share]')?.textContent).toBe(`Moss Isle ${GOLDEN.date} · 🌼 ${GOLDEN.score}`)
+  })
 })
