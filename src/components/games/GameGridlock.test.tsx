@@ -323,6 +323,56 @@ describe('GameGridlock', () => {
       expect(screen.queryByTestId('gl-reset-confirm')).toBeNull()
       expect(screen.getByTestId('gridlock-ready')).toBeInTheDocument()
       expect(screen.getByTestId('score').textContent).toBe('0')
+
+      // 종료(gameover) 상태에서는 New game 클릭 시 확인 바 없이 즉시 초기화한다
+      runUntilTimeout()
+      expect(screen.getByTestId('game-over')).toBeInTheDocument()
+      fireEvent.click(headerNewGameButton())
+      expect(screen.queryByTestId('gl-reset-confirm')).toBeNull()
+      expect(screen.queryByTestId('game-over')).toBeNull()
+      expect(screen.getByTestId('gridlock-ready')).toBeInTheDocument()
+      expect(screen.getByTestId('score').textContent).toBe('0')
+    })
+
+    it('진행 중 confirmReset을 연 채 시간이 흘러도 R 재입력 또는 차선 입력으로 닫을 때 틱 폭주가 발생하지 않는다', () => {
+      render(<GameGridlock storageKey={STORAGE_KEY} />)
+      // 정지선에 대기 차량이 생길 때까지 진행
+      fireEvent.keyDown(document.body, { key: 'ArrowUp' })
+      for (let i = 0; i < 60; i++) {
+        advance(200)
+        if (document.querySelector('[data-testid="gridlock-wait-gauge"]')) break
+      }
+      expect(document.querySelector('[data-testid="gridlock-wait-gauge"]')).not.toBeNull()
+
+      // 1) R키로 confirmReset 열기 → maxWaitTicks(6.75s)를 훌쩍 넘는 10초 경과 → R 재입력으로 닫기
+      fireEvent.keyDown(document.body, { key: 'r' })
+      expect(screen.getByTestId('gl-reset-confirm')).toBeInTheDocument()
+      const percentBeforeR = Number(
+        document.querySelector('[data-testid="gridlock-wait-gauge"]')?.getAttribute('data-percent') ?? '0',
+      )
+      advance(10_000)
+      fireEvent.keyDown(document.body, { key: 'r' })
+      expect(screen.queryByTestId('gl-reset-confirm')).toBeNull()
+      // 닫은 직후 120ms(< TICK_INTERVAL_MS 150ms) 동안 틱 폭주·즉시 종료가 없어야 한다
+      advance(120)
+      expect(screen.queryByTestId('game-over')).toBeNull()
+      const percentAfterR = Number(
+        document.querySelector('[data-testid="gridlock-wait-gauge"]')?.getAttribute('data-percent') ?? '0',
+      )
+      expect(percentAfterR).toBe(percentBeforeR)
+
+      // 2) New game으로 confirmReset 열기 → 10초 경과 → 차선 입력(ArrowUp)으로 닫기
+      fireEvent.click(headerNewGameButton())
+      expect(screen.getByTestId('gl-reset-confirm')).toBeInTheDocument()
+      advance(10_000)
+      fireEvent.keyDown(document.body, { key: 'ArrowUp' })
+      expect(screen.queryByTestId('gl-reset-confirm')).toBeNull()
+      advance(120)
+      expect(screen.queryByTestId('game-over')).toBeNull()
+      const percentAfterLane = Number(
+        document.querySelector('[data-testid="gridlock-wait-gauge"]')?.getAttribute('data-percent') ?? '0',
+      )
+      expect(percentAfterLane).toBe(percentAfterR)
     })
 
     it('prefers-reduced-motion: reduce에서 여러 번 득점해도 .anim-float 스팬이 누적되지 않는다(0개)', () => {

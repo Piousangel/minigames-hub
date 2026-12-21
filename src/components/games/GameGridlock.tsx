@@ -505,10 +505,17 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
     const g = createGame(DEFAULT_CONFIG, freshSeed())
     setState(g)
     setNewBest(false)
+    confirmResetRef.current = false
     setConfirmReset(false)
     setPeek(false)
     prevOver.current = false
     setPhase('ready')
+  }, [])
+
+  const cancelReset = useCallback(() => {
+    confirmResetRef.current = false
+    setConfirmReset(false)
+    nextTickAt.current = performance.now() + TICK_INTERVAL_MS
   }, [])
 
   const requestNewGame = useCallback(() => {
@@ -516,13 +523,13 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
       start()
       return
     }
-    setConfirmReset((prev) => !prev)
-  }, [start])
-
-  const cancelReset = useCallback(() => {
-    setConfirmReset(false)
-    nextTickAt.current = performance.now() + TICK_INTERVAL_MS
-  }, [])
+    if (confirmResetRef.current) {
+      cancelReset()
+      return
+    }
+    confirmResetRef.current = true
+    setConfirmReset(true)
+  }, [cancelReset, start])
 
   const viewIntersection = useCallback(() => {
     focusNextRef.current = 'reopen'
@@ -561,6 +568,9 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
   // Master loop: single deadline-driven interval, catch-up capped (slotter pattern).
   useEffect(() => {
     if (!running || over || confirmReset) return
+    if (nextTickAt.current < performance.now()) {
+      nextTickAt.current = performance.now() + TICK_INTERVAL_MS
+    }
     const id = setInterval(() => {
       const now = performance.now()
       setState((s) => {
@@ -620,7 +630,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
 
   const setLane = useCallback(
     (lane: Lane) => {
-      setConfirmReset(false)
+      if (confirmResetRef.current) cancelReset()
       resume()
       setState((s) => {
         if (!s) return s
@@ -629,7 +639,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
         return next
       })
     },
-    [play, resume],
+    [cancelReset, play, resume],
   )
 
   const onKeyDown = useCallback(
