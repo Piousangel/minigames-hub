@@ -22,6 +22,7 @@ import { guide as guideOverfold } from './guides/overfold'
 import { guide as guidePrismbox } from './guides/prismbox'
 import { guide as guideTetris } from './guides/tetris'
 import { guide as guideFenceGarden } from './guides/fence-garden'
+import { guide as guideGardenTurf } from './guides/garden-turf'
 import { guide as guideSproutSums } from './guides/sprout-sums'
 import { guide as guideSunflowerDrop } from './guides/sunflower-drop'
 import { guide as guideMossIsle } from './guides/moss-isle'
@@ -51,6 +52,7 @@ export const GUIDES: GameGuide[] = [
   guideTetris,
   guideBattleship,
   guideFenceGarden,
+  guideGardenTurf, // #342 Garden Turf 공략
   guideSproutSums,
   guideSunflowerDrop, // #655 Sunflower Drop 공략(12-14 공개)
   guideMossIsle, // #680 Moss Isle 공략(12-19 공개)
