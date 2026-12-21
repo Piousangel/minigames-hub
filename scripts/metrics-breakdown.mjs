@@ -36,11 +36,17 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  *   끝 = END_EVENTS의 finish(고리 끝·가득 참·완주 모두 finish 1회). publicAt은 12-19 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다(그 전 null).
  * - Slime Slide(카드 598, D-1210-04 ⑥): 12-14 교체 판(#577 CUTOVER_SWAPS) 포함 7일 창 사람 수 퍼널(sl_daily_start → 4·5단계 win/fail →
  *   sl_daily_complete → sl_return_d1). 판정에 쓰지 않고 12-29 판독에 첨부.
+ * - 리마스터 3게임(#484, D-1204-05·D-1210-07): minesweeper(#874)·yahtzee(#873)·reversi(#675) 각 리마스터 PR의 실제 deploy.yml 성공 분 칸
+ *   (분 내림 UTC)을 publicAt으로 고정. 3게임 모두 별도 판 시작 이벤트가 없어 start = 'view', 끝 = END_EVENTS(win·lose·finish).
+ *   reversi는 D-1210-07에 따라 rv_diff_*·rv_end_* 열과 무승부(tie) lose 혼입 해설 1줄을 붙인다.
  */
 export const SLIME_CUTOVER_AT = '2026-12-14T00:00:00Z'
 /** 말랑 계측 주의사항 3건(카드 598, D-1210-04 ⑥): 판정 미사용·12-29 판독 첨부. */
 export const SLIME_FUNNEL_CAVEATS =
   "주의(판정 미사용·12-29 판독 첨부): 한 번 로드에 view 2건(RecordPlay.tsx:41 · GameSlimeSlide.tsx:128) · sl_view 단계마다 재발사 · '유입 경로 상위'는 blob3 referrer(착지 아님)"
+/** Reversi tie 집계 해설(#484, D-1210-07): 무승부도 recordResult({ won: false })로 lose에 섞인다. */
+export const REVERSI_TIE_NOTE =
+  '해설(D-1210-07): 무승부(tie)도 recordResult({ won: false })로 lose에 섞인다(GameReversi.tsx:251, 구 :143) — 승·패·무 구분은 rv_end_*로 확인'
 
 export const WATCH_SLUGS = [
   {
@@ -94,6 +100,28 @@ export const WATCH_SLUGS = [
     publicAt: SLIME_CUTOVER_AT,
     cols: ['sl_daily_start', 'sl_win_s4', 'sl_f_*_s4', 'sl_win_s5', 'sl_f_*_s5', 'sl_daily_complete', 'sl_return_d1'],
     note: SLIME_FUNNEL_CAVEATS,
+  },
+  {
+    slug: 'minesweeper',
+    start: 'view',
+    // 리마스터 머지 c51dd330(#874, 크림 종이 판·타일/숫자 리디자인) deploy 성공 분 칸 — Actions run 50840409510 `pnpm run deploy` 스텝 성공 16:08:18Z(분 내림).
+    publicAt: '2026-12-21T16:08:00Z',
+    cols: ['view', 'win', 'lose', 'share_copy'],
+  },
+  {
+    slug: 'yahtzee',
+    start: 'view',
+    // 리마스터 머지 bfec4334(#873, Yacht Dice 정원 리마스터 Ha·Hb·Hc) deploy 성공 분 칸 — Actions run 50829204905 `pnpm run deploy` 스텝 성공 15:11:09Z(분 내림).
+    publicAt: '2026-12-21T15:11:00Z',
+    cols: ['view', 'finish', 'lb_submit', 'share_copy'],
+  },
+  {
+    slug: 'reversi',
+    start: 'view',
+    // 리마스터 머지 324c778d(#675, 정원 리마스터·결과 덮개·난이도 이벤트) deploy 성공 분 칸 — Actions run 49537031884 `pnpm run deploy` 스텝 성공 12:18:03Z(분 내림).
+    publicAt: '2026-12-15T12:18:00Z',
+    cols: ['view', 'win', 'lose', 'rv_diff_*', 'rv_end_*', 'share_copy'],
+    note: REVERSI_TIE_NOTE,
   },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */

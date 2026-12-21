@@ -42,6 +42,7 @@ import {
   exitKind,
   externalHostSlugs,
   sampleIntervalLine,
+  REVERSI_TIE_NOTE,
   SLIME_CUTOVER_AT,
   SLIME_FUNNEL_CAVEATS,
   formatSlimeFunnel,
@@ -389,11 +390,27 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'moss-isle', 'slime-slide', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
+    expect(t.map((r) => r.slug)).toEqual([
+      'snake',
+      'garden-turf',
+      'fence-garden',
+      'minesweeper',
+      'moss-isle',
+      'reversi',
+      'slime-slide',
+      'sprout-sums',
+      'sunflower-drop',
+      'tetris',
+      'tools/dusk-sling-proto',
+      'yahtzee',
+    ])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
-    expect(t[4]).toMatchObject({ slug: 'slime-slide', view: 0, win: 0 })
-    expect(t[5]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
-    expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
+    expect(t.find((r) => r.slug === 'slime-slide')).toMatchObject({ slug: 'slime-slide', view: 0, win: 0 })
+    expect(t.find((r) => r.slug === 'sprout-sums')).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t.find((r) => r.slug === 'fence-garden')).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
+    expect(t.find((r) => r.slug === 'minesweeper')).toMatchObject({ slug: 'minesweeper', view: 0, win: 0 })
+    expect(t.find((r) => r.slug === 'yahtzee')).toMatchObject({ slug: 'yahtzee', view: 0, finish: 0 })
+    expect(t.find((r) => r.slug === 'reversi')).toMatchObject({ slug: 'reversi', view: 0, win: 0 })
   })
 
   it('withWatched: 상위 N 목록 뒤에 빠진 감시 slug를 붙인다(이미 있으면 그대로)', () => {
@@ -562,7 +579,19 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop', 'moss-isle', 'slime-slide'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual([
+      'sprout-sums',
+      'garden-turf',
+      'fence-garden',
+      'tetris',
+      'tools/dusk-sling-proto',
+      'sunflower-drop',
+      'moss-isle',
+      'slime-slide',
+      'minesweeper',
+      'yahtzee',
+      'reversi',
+    ])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -1292,5 +1321,144 @@ describe('game_error는 수동 이벤트(#731 F1)', () => {
       { hour: H, vid: 'v-broken', event: 'dwell', n: 1, dwell: 3 },
     ]
     expect(exitKind(entryStats(rows).get('v-broken'))).toBe('short')
+  })
+})
+
+// #484 감시 퍼널 리마스터 3게임 — minesweeper(#874)·yahtzee(#873)·reversi(#675) (D-1204-05·D-1210-07).
+// 오답 검사(카드): 배포 전(publicAt 이전) 이벤트가 퍼널에 섞이면 실패(publicAt 이전 행 0 테스트).
+describe('#484 감시 퍼널 리마스터 3게임 — minesweeper·yahtzee·reversi (D-1204-05·D-1210-07)', () => {
+  const AS_OF = Date.parse('2026-12-23T12:00:00Z')
+  const EV = (slug, minute, event, vid, n = 1) => ({ minute, slug, event, vid, n })
+  const MS = WATCH_SLUGS.find((w) => w.slug === 'minesweeper')
+  const YH = WATCH_SLUGS.find((w) => w.slug === 'yahtzee')
+  const RV = WATCH_SLUGS.find((w) => w.slug === 'reversi')
+  const PREV = WATCH_SLUGS.slice(0, WATCH_SLUGS.indexOf(MS))
+
+  it('WATCH_SLUGS 항목·publicAt(실제 deploy 성공 분 칸)·reversi 열/해설·#467 fence-garden null 유지', () => {
+    expect(MS).toEqual({
+      slug: 'minesweeper',
+      start: 'view',
+      publicAt: '2026-12-21T16:08:00Z',
+      cols: ['view', 'win', 'lose', 'share_copy'],
+    })
+    expect(YH).toEqual({
+      slug: 'yahtzee',
+      start: 'view',
+      publicAt: '2026-12-21T15:11:00Z',
+      cols: ['view', 'finish', 'lb_submit', 'share_copy'],
+    })
+    expect(RV).toEqual({
+      slug: 'reversi',
+      start: 'view',
+      publicAt: '2026-12-15T12:18:00Z',
+      cols: ['view', 'win', 'lose', 'rv_diff_*', 'rv_end_*', 'share_copy'],
+      note: REVERSI_TIE_NOTE,
+    })
+    expect(REVERSI_TIE_NOTE).toContain('tie')
+    expect(REVERSI_TIE_NOTE).toContain('lose')
+    expect(REVERSI_TIE_NOTE).toContain('rv_end_*')
+    // 3게임 모두 END_EVENTS(win·lose·draw·finish)를 그대로 쓰고, AE blob 20자 상한 안이다
+    for (const w of [MS, YH, RV]) {
+      expect(w.end).toBeUndefined()
+      expect(w.publicAt).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00Z$/)
+      for (const c of w.cols) expect(c.length).toBeLessThanOrEqual(20)
+    }
+    // #467 fence-garden publicAt: null은 #403 머지·배포 전까지 건드리지 않는다
+    expect(WATCH_SLUGS.find((w) => w.slug === 'fence-garden')?.publicAt).toBeNull()
+  })
+
+  it('오답 검사: 배포 전(publicAt 1분 앞) 이벤트는 3게임 모두 퍼널 0(beforePublic으로만), 배포 분 정각부터 집계', () => {
+    const cases = [
+      { slug: 'minesweeper', pre: '2026-12-21 16:07:00', at: '2026-12-21 16:08:00', endEv: 'win', day: '2026-12-21' },
+      { slug: 'yahtzee', pre: '2026-12-21 15:10:00', at: '2026-12-21 15:11:00', endEv: 'finish', day: '2026-12-21' },
+      { slug: 'reversi', pre: '2026-12-15 12:17:00', at: '2026-12-15 12:18:00', endEv: 'lose', day: '2026-12-15' },
+    ]
+    for (const c of cases) {
+      // 배포 전 이벤트만 있으면 퍼널 일별 행 0(beforePublic에만 기록)
+      const preOnly = [EV(c.slug, c.pre, 'view', 'v-pre', 2), EV(c.slug, c.pre, c.endEv, 'v-pre', 1)]
+      const fPre = funnelBySlug(preOnly, { asOf: AS_OF }).find((x) => x.slug === c.slug)
+      expect(fPre.days, c.slug).toEqual([])
+      expect(fPre.beforePublic, c.slug).toEqual({ vids: 1, events: 3 })
+
+      // 배포 전 1분 + 배포 분 정각: 배포 전 vid는 빠지고 정각 vid만 집계
+      const mixed = [...preOnly, EV(c.slug, c.at, 'view', 'v-post'), EV(c.slug, c.at, c.endEv, 'v-post')]
+      const fMix = funnelBySlug(mixed, { asOf: AS_OF }).find((x) => x.slug === c.slug)
+      expect(fMix.beforePublic, c.slug).toEqual({ vids: 1, events: 3 })
+      expect(fMix.days.map((d) => d.day), c.slug).toEqual([c.day])
+      expect(fMix.days[0].counts.view, c.slug).toBe(1)
+      expect(fMix.days[0].counts[c.endEv], c.slug).toBe(1)
+      expect(fMix.days[0].done, c.slug).toEqual({ num: 1, den: 1 })
+    }
+  })
+
+  it('reversi rv_diff_*·rv_end_* 접두 distinct vid 집계 + tie lose 혼입 해설 1줄 출력 + vid 원값 0', () => {
+    const rows = [
+      EV('reversi', '2026-12-16 01:00:00', 'view', 'v-r1'),
+      EV('reversi', '2026-12-16 01:01:00', 'rv_diff_easy', 'v-r1'),
+      EV('reversi', '2026-12-16 01:02:00', 'rv_diff_hard', 'v-r1'), // 같은 사람 2회 → 1명
+      EV('reversi', '2026-12-16 01:05:00', 'rv_end_hard_w', 'v-r1'),
+      EV('reversi', '2026-12-16 01:05:00', 'win', 'v-r1'),
+      EV('reversi', '2026-12-16 02:00:00', 'view', 'v-r2'),
+      EV('reversi', '2026-12-16 02:04:00', 'rv_end_easy_d', 'v-r2'),
+      EV('reversi', '2026-12-16 02:04:00', 'lose', 'v-r2'), // tie도 lose에 섞임
+      EV('reversi', '2026-12-16 02:06:00', 'rv_diff_', 'v-bad'), // 접두 자체(값 없음) → 안 센다
+      EV('reversi', '2026-12-16 02:06:00', 'rv_end_', 'v-bad'),
+    ]
+    const funnels = funnelBySlug(rows, { asOf: AS_OF })
+    const rv = funnels.find((x) => x.slug === 'reversi')
+    const d16 = rv.days.find((x) => x.day === '2026-12-16')
+    expect(d16.counts).toEqual({ view: 2, win: 1, lose: 1, 'rv_diff_*': 1, 'rv_end_*': 2, share_copy: 0 })
+    expect(d16.done).toEqual({ num: 2, den: 2 })
+    const md = formatFunnel(funnels, { asOf: AS_OF })
+    const block = md.slice(md.indexOf('**reversi**'))
+    expect(block).toContain('**reversi** — 공개 2026-12-15 12:18 UTC, 공개 전 제외 0명/0')
+    expect(block).toContain(`- ${REVERSI_TIE_NOTE}`)
+    expect(block).toContain('2/2 (100%, 표본 부족)')
+    expect(md).not.toMatch(/v-r1|v-r2|v-bad/)
+  })
+
+  it('분모 <30 표본 부족 · >=30 백분율만 출력(yahtzee finish·lb_submit, minesweeper win·lose)', () => {
+    const rows = []
+    for (let i = 1; i <= 30; i++) {
+      const v = `v-yh-${i}`
+      rows.push(EV('yahtzee', '2026-12-22 01:00:00', 'view', v))
+      if (i <= 15) rows.push(EV('yahtzee', '2026-12-22 01:10:00', 'finish', v))
+      if (i <= 6) rows.push(EV('yahtzee', '2026-12-22 01:11:00', 'lb_submit', v))
+    }
+    rows.push(EV('minesweeper', '2026-12-22 02:00:00', 'view', 'v-ms-1'))
+    rows.push(EV('minesweeper', '2026-12-22 02:02:00', 'lose', 'v-ms-1'))
+    const md = formatFunnel(funnelBySlug(rows, { asOf: AS_OF }), { asOf: AS_OF })
+    const yhBlock = md.slice(md.indexOf('**yahtzee**'), md.indexOf('**reversi**'))
+    const msBlock = md.slice(md.indexOf('**minesweeper**'), md.indexOf('**yahtzee**'))
+    expect(yhBlock).toContain('| 2026-12-22 | 30 | 15 | 6 | 0 | 15/30 (50%) |')
+    expect(yhBlock).not.toContain('표본 부족')
+    expect(msBlock).toContain('| 2026-12-22 | 1 | 0 | 1 | 0 | 1/1 (100%, 표본 부족) |')
+    expect(md).not.toMatch(/v-yh-|v-ms-/)
+  })
+
+  it('기존 8개 감시 게임 출력은 글자 그대로이고 리마스터 3게임 블록이 뒤에 붙는다', () => {
+    const rows = [
+      EV('sprout-sums', '2026-12-16 01:00:00', 'sprout_start', 'v-s'),
+      EV('sprout-sums', '2026-12-16 01:05:00', 'win', 'v-s'),
+      EV('minesweeper', '2026-12-22 01:00:00', 'view', 'v-m'),
+      EV('yahtzee', '2026-12-22 01:00:00', 'view', 'v-y'),
+      EV('reversi', '2026-12-16 01:00:00', 'view', 'v-r'),
+    ]
+    const prevMd = formatFunnel(funnelBySlug(rows, { asOf: AS_OF, watch: PREV }), { asOf: AS_OF })
+    const allMd = formatFunnel(funnelBySlug(rows, { asOf: AS_OF }), { asOf: AS_OF })
+    expect(allMd.startsWith(prevMd)).toBe(true)
+    const tail = allMd.slice(prevMd.length)
+    expect(tail).toMatch(/^\n+\*\*minesweeper\*\*[\s\S]*\*\*yahtzee\*\*[\s\S]*\*\*reversi\*\*/)
+  })
+
+  it('이벤트 이름 근거: 3게임 소스 코드가 해당 이벤트(recordResult·recordFinish·rv_diff_*·rv_end_*)를 발사한다', () => {
+    const ms = readFileSync(new URL('../src/components/games/GameMinesweeper.tsx', import.meta.url), 'utf8')
+    expect(ms).toContain("recordResult('minesweeper'")
+    const yh = readFileSync(new URL('../src/components/games/GameYahtzee.tsx', import.meta.url), 'utf8')
+    expect(yh).toContain('recordFinish(slug)')
+    const rv = readFileSync(new URL('../src/components/games/GameReversi.tsx', import.meta.url), 'utf8')
+    expect(rv).toContain('sendHit(\'reversi\', `rv_diff_${d}`)')
+    expect(rv).toContain('sendHit(\'reversi\', `rv_end_${difficultyRef.current}_${outcomeOf(margin)}`)')
+    expect(rv).toContain("recordResult(storageKey.replace(/^best:/, ''), { won: win === PLAYER })")
   })
 })
