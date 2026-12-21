@@ -111,8 +111,9 @@ describe('GameWordGuess daily integrity', () => {
     fireEvent.click(screen.getByRole('button', { name: 'daily' }))
     expect(screen.getByTestId('wordguess-lose')).toBeInTheDocument()
 
-    // Header button in daily mode also goes to practice, never resets the daily.
-    fireEvent.click(screen.getByRole('button', { name: 'Practice' }))
+    // Unified Practice mode toggle switches to practice, never resets the daily (no duplicate header Practice CTA).
+    expect(screen.queryByRole('button', { name: 'Practice' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
     expect(screen.getByRole('button', { name: 'practice' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'daily' }))
     expect(screen.getByTestId('wordguess-lose')).toBeInTheDocument()
@@ -147,7 +148,7 @@ describe('GameWordGuess daily integrity', () => {
     for (const w of words.slice(0, 5)) type(w)
     for (const ch of words[5]) fireEvent.keyDown(window, { key: ch })
     fireEvent.keyDown(window, { key: 'Enter' })
-    fireEvent.click(screen.getByRole('button', { name: 'Practice' })) // mid-reveal of the losing guess
+    fireEvent.click(screen.getByRole('button', { name: 'practice' })) // mid-reveal of the losing guess
     act(() => {
       vi.advanceTimersByTime(3000)
     })
@@ -192,5 +193,224 @@ describe('GameWordGuess daily integrity', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.queryByTestId('wordguess-lose')).not.toBeInTheDocument()
     expect(rowText(0)).toBe('')
+  })
+})
+
+describe('GameWordGuess baseline compatibility (storage, virtual keys, invalid words)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('renders 6x5 board and full QWERTY virtual keyboard, supports virtual key typing and backspace', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    expect(screen.getAllByTestId('wordguess-row')).toHaveLength(6)
+    expect(screen.getAllByTestId('wordguess-tile')).toHaveLength(30)
+    expect(screen.getByTestId('wordguess-key-enter')).toBeInTheDocument()
+    expect(screen.getByTestId('wordguess-key-back')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('wordguess-key-c'))
+    fireEvent.click(screen.getByTestId('wordguess-key-r'))
+    fireEvent.click(screen.getByTestId('wordguess-key-a'))
+    expect(rowText(0)).toBe('CRA')
+    fireEvent.click(screen.getByTestId('wordguess-key-back'))
+    expect(rowText(0)).toBe('CR')
+  })
+
+  it('rejects short words and non-dictionary words without advancing the row', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    type('abc')
+    expect(rowText(0)).toBe('ABC')
+    expect(rowText(1)).toBe('')
+
+    // Clear and try an invalid 5-letter string
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'Backspace' })
+    type('zzzzz')
+    expect(rowText(0)).toBe('ZZZZZ')
+    expect(rowText(1)).toBe('')
+  })
+
+  it('preserves exact storage keys on Daily win and adds zero new storage keys', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    type(dailyAnswer())
+    expect(screen.getByTestId('wordguess-win')).toBeInTheDocument()
+
+    const keys = Object.keys(localStorage)
+      .filter((k) => k !== 'vid')
+      .sort()
+    expect(keys).toEqual([
+      'best:word-guess',
+      'best:word-guess:daily',
+      'best:word-guess:streak',
+      'stats:word-guess',
+    ])
+    expect(JSON.parse(localStorage.getItem('best:word-guess')!)).toEqual({ wins: 1, streak: 1 })
+    expect(JSON.parse(localStorage.getItem('stats:word-guess')!)).toMatchObject({
+      plays: 1,
+      wins: 1,
+      dist: { '1': 1 },
+    })
+  })
+
+  it('Practice win updates best:word-guess and stats:word-guess without touching daily keys', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const practiceAnswer = newGame(() => 0).answer
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+    type(practiceAnswer)
+    expect(screen.getByTestId('wordguess-win')).toBeInTheDocument()
+
+    const keys = Object.keys(localStorage)
+      .filter((k) => k !== 'vid')
+      .sort()
+    expect(keys).toEqual(['best:word-guess', 'stats:word-guess'])
+    expect(JSON.parse(localStorage.getItem('best:word-guess')!)).toEqual({ wins: 1, streak: 1 })
+    expect(JSON.parse(localStorage.getItem('stats:word-guess')!)).toMatchObject({
+      plays: 1,
+      wins: 1,
+      dist: { '1': 1 },
+    })
+  })
+})
+
+describe('GameWordGuess garden remaster (Ha · Hb · Hc)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('displays 2-pass duplicate-letter states with non-color cues, tile/key aria-labels, and active cursor', () => {
+    // Fix Practice answer to "pilot" (index of 'pilot' in ANSWERS)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const firstAnswer = newGame(() => 0).answer // 'about'
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+
+    // Initial active cursor is on tile 0
+    const initialTiles = screen.getAllByTestId('wordguess-tile')
+    expect(initialTiles[0]).toHaveAttribute('data-cursor', 'true')
+    expect(initialTiles[0]).toHaveAttribute('aria-label', 'Next letter')
+
+    // Submit a duplicate-letter guess against 'about': 'taint' -> t:absent (2-pass!), a:present, i:absent, n:absent, t:correct
+    expect(firstAnswer).toBe('about')
+    type('taint')
+
+    const tiles = screen.getAllByTestId('wordguess-tile')
+    expect(tiles[0]).toHaveAttribute('data-state', 'absent')
+    expect(tiles[0]).toHaveAttribute('aria-label', 'T, not in word')
+    expect(tiles[1]).toHaveAttribute('data-state', 'present')
+    expect(tiles[1]).toHaveAttribute('aria-label', 'A, wrong spot')
+    expect(tiles[2]).toHaveAttribute('data-state', 'absent')
+    expect(tiles[2]).toHaveAttribute('aria-label', 'I, not in word')
+    expect(tiles[3]).toHaveAttribute('data-state', 'absent')
+    expect(tiles[4]).toHaveAttribute('data-state', 'correct')
+    expect(tiles[4]).toHaveAttribute('aria-label', 'T, correct spot')
+
+    // Non-color SVG cue inside evaluated tiles without polluting row textContent
+    expect(tiles[4].querySelector('svg')).not.toBeNull()
+    expect(rowText(0)).toBe('TAINT')
+
+    // Keyboard reflects highest-rank state ('t' stays correct, 'a' present, 'i' absent)
+    expect(screen.getByTestId('wordguess-key-t')).toHaveAttribute('aria-label', 'T, correct spot')
+    expect(screen.getByTestId('wordguess-key-a')).toHaveAttribute('aria-label', 'A, wrong spot')
+    expect(screen.getByTestId('wordguess-key-i')).toHaveAttribute('aria-label', 'I, not in word')
+  })
+
+  it('shows inline status toast for short words and invalid dictionary words and auto-clears', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    for (const ch of 'abc') fireEvent.keyDown(window, { key: ch })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('wordguess-toast')).toHaveTextContent('Need 5 letters')
+    expect(screen.getByTestId('wordguess-toast')).toHaveAttribute('role', 'status')
+
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'Backspace' })
+    for (const ch of 'zzzzz') fireEvent.keyDown(window, { key: ch })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('wordguess-toast')).toHaveTextContent('Not in word list')
+
+    act(() => {
+      vi.advanceTimersByTime(2500)
+    })
+    expect(screen.queryByTestId('wordguess-toast')).not.toBeInTheDocument()
+  })
+
+  it('does not hijack Enter or Space when focus is on a button or link', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    for (const ch of 'zzzzz') fireEvent.keyDown(window, { key: ch })
+
+    const practiceBtn = screen.getByRole('button', { name: 'practice' })
+    practiceBtn.focus()
+    const enterOnBtn = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    practiceBtn.dispatchEvent(enterOnBtn)
+    expect(enterOnBtn.defaultPrevented).toBe(false)
+    expect(screen.queryByTestId('wordguess-toast')).not.toBeInTheDocument()
+
+    const anchor = document.createElement('a')
+    anchor.href = '#test'
+    document.body.appendChild(anchor)
+    anchor.focus()
+    const spaceOnLink = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    anchor.dispatchEvent(spaceOnLink)
+    expect(spaceOnLink.defaultPrevented).toBe(false)
+    document.body.removeChild(anchor)
+  })
+
+  it('requires 2-tap confirmation before resetting an in-progress Practice game and Escape cancels', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999999) // 'zebra'
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'practice' }))
+    type('crane')
+    expect(rowText(0)).toBe('CRANE')
+
+    // First tap opens inline confirm without wiping the board
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    expect(screen.getByTestId('wg-reset-confirm')).toBeInTheDocument()
+    expect(rowText(0)).toBe('CRANE')
+
+    // Escape cancels
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('wg-reset-confirm')).not.toBeInTheDocument()
+    expect(rowText(0)).toBe('CRANE')
+
+    // Second tap + Confirm resets the board
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(screen.queryByTestId('wg-reset-confirm')).not.toBeInTheDocument()
+    expect(rowText(0)).toBe('')
+  })
+
+  it('shows answer chip, mini guess grid, next goal coaching, and View board / Show result toggle on win and lose', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    const ans = dailyAnswer()
+    type(ans)
+
+    const winOverlay = screen.getByTestId('wordguess-win')
+    expect(winOverlay).toBeVisible()
+    expect(screen.getByTestId('wordguess-answer-chip')).toHaveTextContent(ans.toUpperCase())
+    expect(screen.getByTestId('wordguess-result-grid')).toBeInTheDocument()
+    expect(screen.getByTestId('wordguess-next-goal')).toBeInTheDocument()
+
+    // View board hides the overlay and reveals Show result bar
+    fireEvent.click(screen.getByTestId('wordguess-view-board'))
+    expect(winOverlay).not.toBeVisible()
+    expect(screen.getByTestId('wordguess-show-result')).toBeInTheDocument()
+
+    // Show result re-opens the overlay
+    fireEvent.click(screen.getByTestId('wordguess-show-result'))
+    expect(winOverlay).toBeVisible()
+  })
+
+  it('unifies Streak/Day Streak in Daily mode without duplicate Practice header button', () => {
+    render(<GameWordGuess storageKey={STORAGE_KEY} />)
+    expect(screen.getByTestId('day-streak')).toBeInTheDocument()
+    expect(screen.queryByText('Streak')).not.toBeInTheDocument()
   })
 })
