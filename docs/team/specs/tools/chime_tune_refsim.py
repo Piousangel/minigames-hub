@@ -1,8 +1,8 @@
 # #627 신규 후보 4 — 바람 풍경(가칭 Chime Tune, 대나무 풍경 2축 + 바람 반작용형) 참조 시뮬(문서 증거용, 제품 코드 아님).
 # 실행: python3 docs/team/specs/tools/chime_tune_refsim.py
 # 규칙 v1(3줄):
-#  1) 7라운드 동안 매 라운드 6가지 풍경 조율(높이 조절 × 울림 폭 조절 2축) 중 하나를 골라 화음 2축(음높이 P·울림 S)을 정원 화음 구간(±2)에 맞춘다.
-#  2) 정원 바람은 내 직전 2라운드 이동 방향의 평균 편향을 읽어 반대 방향으로 2배 밀어내는 반작용을 일으킨다(입력 경로 의존 시드, 현재 바람 게이지 표시).
+#  1) 7라운드 동안 매 라운드 7가지 풍경 조율(유지 1 + 높이·울림 조합 6) 중 하나를 골라 화음 2축(음높이 P·울림 S)을 정원 화음 구간(±2)에 맞춘다.
+#  2) 정원 바람은 내 직전 2라운드 이동 방향의 평균 편향 반대로 ±1 밀어내고, 경로 의존 미세 돌풍(±1)을 더한다(현재 바람 표시).
 #  3) 7라운드 중 5라운드 이상 화음 구간(±2)을 울리면 성공.
 import os
 import sys
@@ -15,7 +15,7 @@ ROUNDS = 7
 TOL = 2
 MIN_HITS = 5
 
-# 6가지 조율: (dp, ds) — 0번(첫 칸)은 중립 미세 조율
+# 7가지 조율: (dp, ds) — 0번(첫 칸)은 유지
 TUNES = [
     (0, 0),    # 0: 유지
     (2, 1),    # 1: 맑은 고음
@@ -69,9 +69,10 @@ def play(day, policy, seed='a', known=None):
     for r in range(ROUNDS):
         tp, ts = daily_chord(day, r)
         wp, ws = wind_push(day, r, hist)
+        # Medium 1 수정: policy() 호출 후에만 known 기록
+        pick, think = policy(day, r, p, s, tp, ts, wp, ws, hist, rng, known)
         if known is not None:
             known[tuple(hist)] = (wp, ws)
-        pick, think = policy(day, r, p, s, tp, ts, wp, ws, hist, rng, known)
         p, s = step_chime(p, s, pick, wp, ws)
         hist.append(pick)
         secs += think + 1.8
