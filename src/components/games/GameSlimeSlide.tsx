@@ -17,6 +17,7 @@ import {
   dailyTotal,
   emptyProgress,
   parseProgress,
+  planResetNotice,
   planResetSlot,
   progressForSave,
   progressShareText,
@@ -221,6 +222,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
     const best = bestOf(list.filter((a) => a.outcome === 'nest'))
     return sum + (best ? shownStars(best.stars, best.hint, HINT_STAR_CAP) : 0)
   }, 0)
+  const resetNotice = planResetNotice(resetFrom, currentStage(seen))
   const todayChip =
     mode === 'daily' && settled && stageState(seen, view) === 'cleared' && !sheetOpen
       ? `Today · ${clearedCount(seen)}/${TOTAL} · ★ ${todayStars}/${TOTAL * 3} · ${dailyTotal(seen)} pts`
@@ -290,10 +292,10 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         </div>
       </div>
 
-      {mode === 'daily' && resetFrom !== null && (
-        // ✗가 아니라 중립 안내(#456 ②): 판이 바뀐 칸의 옛 시도는 세지 않는다
+      {mode === 'daily' && resetNotice && (
+        // ✗가 아니라 중립 안내(카드 471): 판이 바뀐 칸의 옛 시도는 세지 않으며 이어 할 칸 번호는 실제 열린 칸(currentStage) 기준
         <p className="mb-2 text-center text-xs text-fg-muted" role="note" data-testid="slime-plan-reset">
-          Today’s Stage {resetFrom + 1} changed — continue from Stage {resetFrom + 1}.
+          {resetNotice}
         </p>
       )}
 

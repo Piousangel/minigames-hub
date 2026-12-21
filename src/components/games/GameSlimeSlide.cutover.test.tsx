@@ -53,4 +53,28 @@ describe('GameSlimeSlide — 교체 칸 저장 정리(#456 ②)', () => {
     expect(screen.getByText('4/6 stages · 1253 pts')).toBeInTheDocument()
     expect(screen.queryByText(NOTICE)).toBeNull()
   })
+
+  // 카드 471 오답 검사: 같은 칸(4단계)에 옛 판 시도와 새 판 성공 시도가 섞여 이미 4단계를 지나간 저장값 →
+  // 안내의 "continue from Stage N"은 버린 첫 칸(resetFrom=3 → Stage 4)이 아니라 실제 열린 칸(currentStage=4 → Stage 5)이어야 한다.
+  it('카드 471: 교체 칸에 새 판 시도가 섞여 이미 그 칸을 지났으면 안내 칸 번호 = 실제 열린 칸(Stage 5)', () => {
+    const mixedPassed = [[win(300)], [win(301)], [win(302)], [fell, { ...win(340), sid: 'fake-4' }], [], []]
+    localStorage.setItem(slimeDayKey(todayLocal()), JSON.stringify(mixedPassed))
+    render(<GameSlimeSlide />)
+    expect(screen.getByText('4/6 stages · 1243 pts')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Stage 4, /).getAttribute('aria-label')).toMatch(/cleared$/)
+    expect(screen.getByLabelText(/^Stage 5, /).getAttribute('aria-label')).toMatch(/open$/)
+    const notice = screen.getByTestId('slime-plan-reset')
+    expect(notice).toHaveTextContent('Today’s Stage 4 changed — continue from Stage 5.')
+    expect(notice).not.toHaveTextContent('continue from Stage 4')
+  })
+
+  it('카드 471: 교체 칸에 옛 시도가 섞였지만 이미 6단계를 다 끝냈으면(currentStage=null) 앞부분만 보인다', () => {
+    const mixedDone = [[win(300)], [win(301)], [win(302)], [fell, { ...win(340), sid: 'fake-4' }], [win(350)], [win(360)]]
+    localStorage.setItem(slimeDayKey(todayLocal()), JSON.stringify(mixedDone))
+    render(<GameSlimeSlide />)
+    expect(screen.getByText('6/6 stages · 1953 pts')).toBeInTheDocument()
+    const notice = screen.getByTestId('slime-plan-reset')
+    expect(notice).toHaveTextContent(/^Today’s Stage 4 changed\.$/)
+    expect(notice).not.toHaveTextContent(/continue from Stage/)
+  })
 })
