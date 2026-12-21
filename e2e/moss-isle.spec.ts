@@ -114,6 +114,11 @@ test.describe('moss-isle', () => {
       if (vp.width < 1024) expect(r.y, '폰: 판 아래(판을 밀어내지 않음)').toBeGreaterThanOrEqual(b.y + b.height)
       else expect(r.y + r.height, '≥1024: 판 위 모드 줄 안(판을 밀어내지 않음)').toBeLessThanOrEqual(b.y)
       if (vp.height >= 768) expect(r.y + r.height, '안내 줄 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      // 카드 728: ≥1024 첫 화면(1024·1366×768)에서 합치기 길과 조작 안내까지 접힘 안
+      if (vp.width >= 1024 && vp.height >= 768) {
+        const guide = (await page.locator('[data-moss-isle] > p:last-of-type').boundingBox())!
+        expect(guide.y + guide.height, '합치기 길·조작 안내 첫 화면 안').toBeLessThanOrEqual(vp.height)
+      }
       await expect(board(page)).toHaveCSS('touch-action', 'none')
       await controls44(page)
       const text = await page.locator('main').innerText()
@@ -243,10 +248,11 @@ test.describe('moss-isle', () => {
     await expect(root(page).getByText('30 left')).toBeVisible()
   })
 
-  // ⑦ 리뷰 #685 ④: 위로만 쌓아 고리 위쪽에서 끝낸 판 — 끝 원인 물체(판 위쪽)가 sticky 헤더 밑으로 숨지 않고 첫 화면 안.
-  // ≥1024는 결과 시트가 판 오른쪽 옆(화면 안, 판과 겹침 0)이라 시트 전체도 첫 화면 안. 폰은 시트 윗부분이 첫 화면 안(나머지는 사람이 내려 봄).
-  for (const vp of FIRST_VPS) {
-    test(`moss-isle 끝 화면 ${vp.width}×${vp.height}: 끝 원인 물체가 헤더 밑에 숨지 않음, 시트는 판을 덮지 않음, 가로 넘침 0`, async ({ page }) => {
+  // ⑦ 리뷰 #685 ④ + 카드 728: 위로만 쌓아 고리 위쪽에서 끝낸 판 — 끝 원인 물체(판 위쪽)가 sticky 헤더 밑으로 숨지 않고 첫 화면 안.
+  // ≥1024(1024·1366·1440)는 결과 시트가 정원 액자 안에서 판 오른쪽 옆(액자 테두리·화면 안, 판과 겹침 0)이라 시트 전체도 첫 화면 안.
+  // 폰은 시트 윗부분이 첫 화면 안(나머지는 사람이 내려 봄).
+  for (const vp of [...FIRST_VPS, { width: 1440, height: 900 }]) {
+    test(`moss-isle 끝 화면 ${vp.width}×${vp.height}: 끝 원인 물체가 헤더 밑에 숨지 않음, 시트는 액자 안·판을 덮지 않음, 가로 넘침 0`, async ({ page }) => {
       await page.setViewportSize(vp)
       await open(page)
       await spamUntilOver(page)
@@ -260,8 +266,11 @@ test.describe('moss-isle', () => {
       expect(culprit.y, '원인 물체 위 끝이 sticky 헤더 아래').toBeGreaterThanOrEqual(header.y + header.height)
       expect(culprit.y + culprit.height, '원인 물체 첫 화면 안').toBeLessThanOrEqual(vp.height)
       const s = (await sheet.boundingBox())!
+      const frame = (await page.locator('[data-garden-board]').boundingBox())!
       if (vp.width >= 1024) {
         expect(s.x, '시트는 판 오른쪽 옆').toBeGreaterThanOrEqual(b.x + b.width)
+        expect(s.x, '시트 왼쪽 끝이 정원 액자 안').toBeGreaterThanOrEqual(frame.x)
+        expect(s.x + s.width, '시트 오른쪽 끝이 정원 액자 안').toBeLessThanOrEqual(frame.x + frame.width)
         expect(s.x + s.width, '시트 오른쪽 끝 화면 안').toBeLessThanOrEqual(vp.width)
         expect(s.y, '시트 위 끝 헤더 아래').toBeGreaterThanOrEqual(header.y + header.height)
         expect(s.y + s.height, '시트 전체 첫 화면 안').toBeLessThanOrEqual(vp.height)
