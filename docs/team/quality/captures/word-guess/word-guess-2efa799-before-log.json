@@ -1,0 +1,2126 @@
+{
+  "sha": "2efa799566345410b41e6f65e29af4f80e8b09ba",
+  "short7": "2efa799",
+  "target": "/word-guess?ref=qa",
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-daily-win",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "daily",
+      "answer": "cable",
+      "guessesUsed": 3,
+      "outcome": "won",
+      "firstReadyMs": 374,
+      "overlayDelayMs": 1285,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"slate\",\"round\",\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"3\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 7,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25.2,
+      "longFramesPlay": 1,
+      "maxPlayMs": 141.7,
+      "special": "Daily win in 3 guesses -> Play Practice cleared row0=\"\""
+    },
+    {
+      "id": "nat-390-g2-touch-practice-invalid-lose",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "practice",
+      "guessesUsed": 6,
+      "outcome": "lost",
+      "firstReadyMs": 359,
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "streak": null,
+        "daily": null,
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "shortRow=\"ABC\", zzzzzShake=true, invalidErrorTextInBoard=false (only row anim-shake, zero toast/message), loseText=\"Out of guessesThe word was laserTry again2 more games for Da\""
+    },
+    {
+      "id": "nat-390-g3-touch-mid-reset-ux8",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "practice->daily",
+      "guessesUsed": 2,
+      "outcome": "won-after-reset",
+      "firstReadyMs": 354,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"1\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 23.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "UX #8 FAIL: Practice 2 guesses (CRANE,PILOT) -> 1 tap New Game immediately wiped row0=\"\" with zero confirmation"
+    },
+    {
+      "id": "nat-1440-g4-desktop-keys-daily-win",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "mode": "daily",
+      "answer": "cable",
+      "guessesUsed": 3,
+      "outcome": "won",
+      "firstReadyMs": 368,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"slate\",\"round\",\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"3\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 10,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 11.6,
+      "longFramesPlay": 0,
+      "maxPlayMs": 16.7,
+      "special": "Daily reload resumed row0=\"SLATE\", solved in 3 via physical keyboard"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keys-practice-lose",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "mode": "practice",
+      "guessesUsed": 6,
+      "outcome": "lost",
+      "firstReadyMs": 364,
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "streak": null,
+        "daily": null,
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 7,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 17.8,
+      "special": "Practice 6 guesses -> Try again cleared row0=\"\""
+    }
+  ],
+  "layoutByViewport": {
+    "360x740_first": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 118,
+        "bottom": 340.5,
+        "right": 344
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 16,
+        "y": 352.5,
+        "w": 328,
+        "h": 394.8,
+        "bottom": 747.3,
+        "right": 344
+      },
+      "tile": {
+        "x": 16,
+        "y": 352.5,
+        "w": 60.8,
+        "h": 60.8,
+        "bottom": 413.3,
+        "right": 76.8
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 763.3,
+        "w": 328,
+        "h": 156,
+        "bottom": 919.3,
+        "right": 344
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 763.3,
+          "w": 29.2,
+          "h": 48,
+          "bottom": 811.3,
+          "right": 45.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 817.3,
+          "w": 32.9,
+          "h": 48,
+          "bottom": 865.3,
+          "right": 48.9
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 871.3,
+          "w": 28,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 111.8
+        },
+        "enter": {
+          "x": 16,
+          "y": 871.3,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 79.8
+        },
+        "back": {
+          "x": 307.7,
+          "y": 871.3,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 344
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 931.3,
+        "w": 328,
+        "h": 40,
+        "bottom": 971.3,
+        "right": 344
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "360x740_play": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 118,
+        "bottom": 340.5,
+        "right": 344
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 16,
+        "y": 352.5,
+        "w": 328,
+        "h": 394.8,
+        "bottom": 747.3,
+        "right": 344
+      },
+      "tile": {
+        "x": 16,
+        "y": 352.5,
+        "w": 60.8,
+        "h": 60.8,
+        "bottom": 413.3,
+        "right": 76.8
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 763.3,
+        "w": 328,
+        "h": 156,
+        "bottom": 919.3,
+        "right": 344
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 763.3,
+          "w": 29.2,
+          "h": 48,
+          "bottom": 811.3,
+          "right": 45.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 817.3,
+          "w": 32.9,
+          "h": 48,
+          "bottom": 865.3,
+          "right": 48.9
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 871.3,
+          "w": 28,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 111.8
+        },
+        "enter": {
+          "x": 16,
+          "y": 871.3,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 79.8
+        },
+        "back": {
+          "x": 307.7,
+          "y": 871.3,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 919.3,
+          "right": 344
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 931.3,
+        "w": 328,
+        "h": 40,
+        "bottom": 971.3,
+        "right": 344
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "390x844_first": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "bottom": 340.5,
+        "right": 374
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 27,
+        "y": 352.5,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 756.9,
+        "right": 363
+      },
+      "tile": {
+        "x": 27,
+        "y": 352.5,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 414.9,
+        "right": 89.4
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 772.9,
+        "w": 358,
+        "h": 156,
+        "bottom": 928.9,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 772.9,
+          "w": 32.2,
+          "h": 48,
+          "bottom": 820.9,
+          "right": 48.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 826.9,
+          "w": 36.2,
+          "h": 48,
+          "bottom": 874.9,
+          "right": 52.2
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 880.9,
+          "w": 32.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 116.1
+        },
+        "enter": {
+          "x": 16,
+          "y": 880.9,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 79.8
+        },
+        "back": {
+          "x": 337.7,
+          "y": 880.9,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 940.9,
+        "w": 358,
+        "h": 40,
+        "bottom": 980.9,
+        "right": 374
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "390x844_play": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "bottom": 340.5,
+        "right": 374
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 27,
+        "y": 352.5,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 756.9,
+        "right": 363
+      },
+      "tile": {
+        "x": 27,
+        "y": 352.5,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 414.9,
+        "right": 89.4
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 772.9,
+        "w": 358,
+        "h": 156,
+        "bottom": 928.9,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 772.9,
+          "w": 32.2,
+          "h": 48,
+          "bottom": 820.9,
+          "right": 48.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 826.9,
+          "w": 36.2,
+          "h": 48,
+          "bottom": 874.9,
+          "right": 52.2
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 880.9,
+          "w": 32.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 116.1
+        },
+        "enter": {
+          "x": 16,
+          "y": 880.9,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 79.8
+        },
+        "back": {
+          "x": 337.7,
+          "y": 880.9,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 940.9,
+        "w": 358,
+        "h": 40,
+        "bottom": 980.9,
+        "right": 374
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "390x844_win": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 118,
+        "bottom": 340.5,
+        "right": 374
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 27,
+        "y": 352.5,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 756.9,
+        "right": 363
+      },
+      "tile": {
+        "x": 27,
+        "y": 352.5,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 414.9,
+        "right": 89.4
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 772.9,
+        "w": 358,
+        "h": 156,
+        "bottom": 928.9,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 772.9,
+          "w": 32.2,
+          "h": 48,
+          "bottom": 820.9,
+          "right": 48.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 826.9,
+          "w": 36.2,
+          "h": 48,
+          "bottom": 874.9,
+          "right": 52.2
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 880.9,
+          "w": 32.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 116.1
+        },
+        "enter": {
+          "x": 16,
+          "y": 880.9,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 79.8
+        },
+        "back": {
+          "x": 337.7,
+          "y": 880.9,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 928.9,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 940.9,
+        "w": 358,
+        "h": 40,
+        "bottom": 980.9,
+        "right": 374
+      },
+      "winOverlay": {
+        "x": 6.9,
+        "y": 445.7,
+        "w": 376.2,
+        "h": 312,
+        "bottom": 757.7,
+        "right": 383.1
+      },
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "390x844_lose": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "bottom": 298.5,
+        "right": 374
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 17,
+          "y": 265.5,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 70.5
+        },
+        {
+          "text": "practice",
+          "x": 70.5,
+          "y": 265.5,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 297.5,
+          "right": 146.3
+        }
+      ],
+      "board": {
+        "x": 27,
+        "y": 310.5,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 714.9,
+        "right": 363
+      },
+      "tile": {
+        "x": 27,
+        "y": 310.5,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 372.9,
+        "right": 89.4
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 730.9,
+        "w": 358,
+        "h": 156,
+        "bottom": 886.9,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 730.9,
+          "w": 32.2,
+          "h": 48,
+          "bottom": 778.9,
+          "right": 48.2
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 784.9,
+          "w": 36.2,
+          "h": 48,
+          "bottom": 832.9,
+          "right": 52.2
+        },
+        "row3_z": {
+          "x": 83.8,
+          "y": 838.9,
+          "w": 32.3,
+          "h": 48,
+          "bottom": 886.9,
+          "right": 116.1
+        },
+        "enter": {
+          "x": 16,
+          "y": 838.9,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 886.9,
+          "right": 79.8
+        },
+        "back": {
+          "x": 337.7,
+          "y": 838.9,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 886.9,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 898.9,
+        "w": 358,
+        "h": 40,
+        "bottom": 938.9,
+        "right": 374
+      },
+      "winOverlay": null,
+      "loseOverlay": {
+        "x": 6.9,
+        "y": 443.7,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 717.7,
+        "right": 383.1
+      },
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "1440x900_first": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 293.4,
+        "right": 920
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 521,
+          "y": 260.4,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 574.5
+        },
+        {
+          "text": "practice",
+          "x": 574.5,
+          "y": 260.4,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 650.3
+        }
+      ],
+      "board": {
+        "x": 552,
+        "y": 305.4,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 709.8,
+        "right": 888
+      },
+      "tile": {
+        "x": 552,
+        "y": 305.4,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 367.8,
+        "right": 614.4
+      },
+      "keyboard": {
+        "x": 528,
+        "y": 725.8,
+        "w": 384,
+        "h": 156,
+        "bottom": 881.8,
+        "right": 912
+      },
+      "keys": {
+        "row1_q": {
+          "x": 528,
+          "y": 725.8,
+          "w": 34.8,
+          "h": 48,
+          "bottom": 773.8,
+          "right": 562.8
+        },
+        "row2_a": {
+          "x": 528,
+          "y": 779.8,
+          "w": 39.1,
+          "h": 48,
+          "bottom": 827.8,
+          "right": 567.1
+        },
+        "row3_z": {
+          "x": 595.8,
+          "y": 833.8,
+          "w": 36,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 631.8
+        },
+        "enter": {
+          "x": 528,
+          "y": 833.8,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 591.8
+        },
+        "back": {
+          "x": 875.7,
+          "y": 833.8,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 912
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 893.8,
+        "w": 400,
+        "h": 40,
+        "bottom": 933.8,
+        "right": 920
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "1440x900_play": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 293.4,
+        "right": 920
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 521,
+          "y": 260.4,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 574.5
+        },
+        {
+          "text": "practice",
+          "x": 574.5,
+          "y": 260.4,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 650.3
+        }
+      ],
+      "board": {
+        "x": 552,
+        "y": 305.4,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 709.8,
+        "right": 888
+      },
+      "tile": {
+        "x": 552,
+        "y": 305.4,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 367.8,
+        "right": 614.4
+      },
+      "keyboard": {
+        "x": 528,
+        "y": 725.8,
+        "w": 384,
+        "h": 156,
+        "bottom": 881.8,
+        "right": 912
+      },
+      "keys": {
+        "row1_q": {
+          "x": 528,
+          "y": 725.8,
+          "w": 34.8,
+          "h": 48,
+          "bottom": 773.8,
+          "right": 562.8
+        },
+        "row2_a": {
+          "x": 528,
+          "y": 779.8,
+          "w": 39.1,
+          "h": 48,
+          "bottom": 827.8,
+          "right": 567.1
+        },
+        "row3_z": {
+          "x": 595.8,
+          "y": 833.8,
+          "w": 36,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 631.8
+        },
+        "enter": {
+          "x": 528,
+          "y": 833.8,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 591.8
+        },
+        "back": {
+          "x": 875.7,
+          "y": 833.8,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 912
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 893.8,
+        "w": 400,
+        "h": 40,
+        "bottom": 933.8,
+        "right": 920
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "1440x900_win": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 293.4,
+        "right": 920
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 521,
+          "y": 260.4,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 574.5
+        },
+        {
+          "text": "practice",
+          "x": 574.5,
+          "y": 260.4,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 650.3
+        }
+      ],
+      "board": {
+        "x": 552,
+        "y": 305.4,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 709.8,
+        "right": 888
+      },
+      "tile": {
+        "x": 552,
+        "y": 305.4,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 367.8,
+        "right": 614.4
+      },
+      "keyboard": {
+        "x": 528,
+        "y": 725.8,
+        "w": 384,
+        "h": 156,
+        "bottom": 881.8,
+        "right": 912
+      },
+      "keys": {
+        "row1_q": {
+          "x": 528,
+          "y": 725.8,
+          "w": 34.8,
+          "h": 48,
+          "bottom": 773.8,
+          "right": 562.8
+        },
+        "row2_a": {
+          "x": 528,
+          "y": 779.8,
+          "w": 39.1,
+          "h": 48,
+          "bottom": 827.8,
+          "right": 567.1
+        },
+        "row3_z": {
+          "x": 595.8,
+          "y": 833.8,
+          "w": 36,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 631.8
+        },
+        "enter": {
+          "x": 528,
+          "y": 833.8,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 591.8
+        },
+        "back": {
+          "x": 875.7,
+          "y": 833.8,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 912
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 893.8,
+        "w": 400,
+        "h": 40,
+        "bottom": 933.8,
+        "right": 920
+      },
+      "winOverlay": {
+        "x": 531.9,
+        "y": 419.6,
+        "w": 376.2,
+        "h": 312,
+        "bottom": 731.6,
+        "right": 908.1
+      },
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "1440x900_mid": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 293.4,
+        "right": 920
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 521,
+          "y": 260.4,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 574.5
+        },
+        {
+          "text": "practice",
+          "x": 574.5,
+          "y": 260.4,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 650.3
+        }
+      ],
+      "board": {
+        "x": 552,
+        "y": 305.4,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 709.8,
+        "right": 888
+      },
+      "tile": {
+        "x": 552,
+        "y": 305.4,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 367.8,
+        "right": 614.4
+      },
+      "keyboard": {
+        "x": 528,
+        "y": 725.8,
+        "w": 384,
+        "h": 156,
+        "bottom": 881.8,
+        "right": 912
+      },
+      "keys": {
+        "row1_q": {
+          "x": 528,
+          "y": 725.8,
+          "w": 34.8,
+          "h": 48,
+          "bottom": 773.8,
+          "right": 562.8
+        },
+        "row2_a": {
+          "x": 528,
+          "y": 779.8,
+          "w": 39.1,
+          "h": 48,
+          "bottom": 827.8,
+          "right": 567.1
+        },
+        "row3_z": {
+          "x": 595.8,
+          "y": 833.8,
+          "w": 36,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 631.8
+        },
+        "enter": {
+          "x": 528,
+          "y": 833.8,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 591.8
+        },
+        "back": {
+          "x": 875.7,
+          "y": 833.8,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 912
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 893.8,
+        "w": 400,
+        "h": 40,
+        "bottom": 933.8,
+        "right": 920
+      },
+      "winOverlay": null,
+      "loseOverlay": null,
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    },
+    "1440x900_lose": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "bottom": 293.4,
+        "right": 920
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 521,
+          "y": 260.4,
+          "w": 53.5,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 574.5
+        },
+        {
+          "text": "practice",
+          "x": 574.5,
+          "y": 260.4,
+          "w": 75.8,
+          "h": 32,
+          "bottom": 292.4,
+          "right": 650.3
+        }
+      ],
+      "board": {
+        "x": 552,
+        "y": 305.4,
+        "w": 336,
+        "h": 404.4,
+        "bottom": 709.8,
+        "right": 888
+      },
+      "tile": {
+        "x": 552,
+        "y": 305.4,
+        "w": 62.4,
+        "h": 62.4,
+        "bottom": 367.8,
+        "right": 614.4
+      },
+      "keyboard": {
+        "x": 528,
+        "y": 725.8,
+        "w": 384,
+        "h": 156,
+        "bottom": 881.8,
+        "right": 912
+      },
+      "keys": {
+        "row1_q": {
+          "x": 528,
+          "y": 725.8,
+          "w": 34.8,
+          "h": 48,
+          "bottom": 773.8,
+          "right": 562.8
+        },
+        "row2_a": {
+          "x": 528,
+          "y": 779.8,
+          "w": 39.1,
+          "h": 48,
+          "bottom": 827.8,
+          "right": 567.1
+        },
+        "row3_z": {
+          "x": 595.8,
+          "y": 833.8,
+          "w": 36,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 631.8
+        },
+        "enter": {
+          "x": 528,
+          "y": 833.8,
+          "w": 63.8,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 591.8
+        },
+        "back": {
+          "x": 875.7,
+          "y": 833.8,
+          "w": 36.3,
+          "h": 48,
+          "bottom": 881.8,
+          "right": 912
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 893.8,
+        "w": 400,
+        "h": 40,
+        "bottom": 933.8,
+        "right": 920
+      },
+      "winOverlay": null,
+      "loseOverlay": {
+        "x": 531.9,
+        "y": 438.6,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 712.6,
+        "right": 908.1
+      },
+      "truncated": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "truncatedVisible": []
+    }
+  },
+  "contrastPlay": {
+    "boardAttr": "true",
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#fffaf0",
+    "boardVsOuter": 1,
+    "items": [
+      {
+        "label": "tile:empty",
+        "bgHex": "#fffaf0",
+        "fgHex": "#fff3dc",
+        "borderHex": "#fffbf2",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.06,
+        "bgVsParent": 1,
+        "borderVsParent": 1.01,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:typing",
+        "bgHex": "#fffaf0",
+        "fgHex": "#fff3dc",
+        "borderHex": "#fffcf6",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.06,
+        "bgVsParent": 1,
+        "borderVsParent": 1.02,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#00a63e",
+        "fgHex": "#ffffff",
+        "borderHex": "#00a63e",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 3.22,
+        "bgVsParent": 3.09,
+        "borderVsParent": 3.09,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#f0b100",
+        "fgHex": "#1c1917",
+        "borderHex": "#f0b100",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 9.16,
+        "bgVsParent": 1.84,
+        "borderVsParent": 1.84,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#57534d",
+        "fgHex": "#ffffff",
+        "borderHex": "#57534d",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 7.64,
+        "bgVsParent": 7.34,
+        "borderVsParent": 7.34,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffbf2",
+        "fgHex": "#fff3dc",
+        "borderHex": "#fff3dc",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.06,
+        "bgVsParent": 1,
+        "borderVsParent": 1.06,
+        "fontSize": "14px",
+        "ariaLabel": "q"
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#00a63e",
+        "fgHex": "#ffffff",
+        "borderHex": "#ffffff",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 3.22,
+        "bgVsParent": 3.09,
+        "borderVsParent": 1.04,
+        "fontSize": "14px",
+        "ariaLabel": "y"
+      },
+      {
+        "label": "key:present",
+        "bgHex": "#f0b100",
+        "fgHex": "#1c1917",
+        "borderHex": "#1c1917",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 9.16,
+        "bgVsParent": 1.84,
+        "borderVsParent": 16.81,
+        "fontSize": "14px",
+        "ariaLabel": "d"
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#292524",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 8.7,
+        "bgVsParent": 14.58,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": "e"
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#b5e39c",
+        "fgHex": "#1c1917",
+        "borderHex": "#1c1917",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 12.02,
+        "bgVsParent": 1.4,
+        "borderVsParent": 16.81,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "mode:inactive",
+        "bgHex": "#2e2342",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 8.39,
+        "bgVsParent": 14.06,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "hint",
+        "bgHex": "#fffaf0",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.68,
+        "bgVsParent": 1,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": null
+      }
+    ]
+  },
+  "contrastWinOverlay": {
+    "boardAttr": "true",
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#fffaf0",
+    "boardVsOuter": 1,
+    "items": [
+      {
+        "label": "tile:empty",
+        "bgHex": "#fffaf0",
+        "fgHex": "#fff3dc",
+        "borderHex": "#fffbf2",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.06,
+        "bgVsParent": 1,
+        "borderVsParent": 1.01,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#00a63e",
+        "fgHex": "#ffffff",
+        "borderHex": "#00a63e",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 3.22,
+        "bgVsParent": 3.09,
+        "borderVsParent": 3.09,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#f0b100",
+        "fgHex": "#1c1917",
+        "borderHex": "#f0b100",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 9.16,
+        "bgVsParent": 1.84,
+        "borderVsParent": 1.84,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#57534d",
+        "fgHex": "#ffffff",
+        "borderHex": "#57534d",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 7.64,
+        "bgVsParent": 7.34,
+        "borderVsParent": 7.34,
+        "fontSize": "24px",
+        "ariaLabel": null
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffbf2",
+        "fgHex": "#fff3dc",
+        "borderHex": "#fff3dc",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.06,
+        "bgVsParent": 1,
+        "borderVsParent": 1.06,
+        "fontSize": "14px",
+        "ariaLabel": "q"
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#00a63e",
+        "fgHex": "#ffffff",
+        "borderHex": "#ffffff",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 3.22,
+        "bgVsParent": 3.09,
+        "borderVsParent": 1.04,
+        "fontSize": "14px",
+        "ariaLabel": "y"
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#292524",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 8.7,
+        "bgVsParent": 14.58,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": "e"
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#b5e39c",
+        "fgHex": "#1c1917",
+        "borderHex": "#1c1917",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 12.02,
+        "bgVsParent": 1.4,
+        "borderVsParent": 16.81,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "mode:inactive",
+        "bgHex": "#2e2342",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 8.39,
+        "bgVsParent": 14.06,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "hint",
+        "bgHex": "#fffaf0",
+        "fgHex": "#cdbde8",
+        "borderHex": "#cdbde8",
+        "parentBgHex": "#fffaf0",
+        "fgVsBg": 1.68,
+        "bgVsParent": 1,
+        "borderVsParent": 1.68,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "overlay:panel",
+        "bgHex": "#312955",
+        "fgHex": "#8fd98a",
+        "borderHex": "#6f897c",
+        "parentBgHex": "#5b5473",
+        "fgVsBg": 7.91,
+        "bgVsParent": 1.87,
+        "borderVsParent": 1.88,
+        "fontSize": "16px",
+        "ariaLabel": null
+      },
+      {
+        "label": "overlay:goalHint",
+        "bgHex": "#312955",
+        "fgHex": "#ffd966",
+        "borderHex": "#ffd966",
+        "parentBgHex": "#312955",
+        "fgVsBg": 9.76,
+        "bgVsParent": 1,
+        "borderVsParent": 9.76,
+        "fontSize": "14px",
+        "ariaLabel": null
+      },
+      {
+        "label": "overlay:next",
+        "bgHex": "#2e2342",
+        "fgHex": "#b5e39c",
+        "borderHex": "#738678",
+        "parentBgHex": "#312955",
+        "fgVsBg": 10.06,
+        "bgVsParent": 1.1,
+        "borderVsParent": 3.44,
+        "fontSize": "14px",
+        "ariaLabel": null
+      }
+    ]
+  },
+  "reducedMotionCheck": {
+    "invalidWordAnimationName": "none",
+    "overlayDelayMs": 205,
+    "stuckFloatCount": 2,
+    "stuckFloats": [
+      {
+        "text": "+1",
+        "anim": "none"
+      },
+      {
+        "text": "+1",
+        "anim": "none"
+      }
+    ]
+  },
+  "captures": [
+    {
+      "file": "word-guess-2efa799-before-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x740",
+      "description": "Small mobile initial screen (Daily mode, empty 6x5 board + QWERTY keyboard)",
+      "overflowX": 0,
+      "boardBottom": 747.3,
+      "keyboardBottom": 919.3,
+      "hintBottom": 971.3
+    },
+    {
+      "file": "word-guess-2efa799-before-360-2play-det.png",
+      "suffix": "360-2play-det",
+      "viewport": "360x740",
+      "description": "Small mobile mid-game (2 scored guesses with green/yellow/gray clues + 3 letters typed)",
+      "overflowX": 0,
+      "boardBottom": 747.3,
+      "keyboardBottom": 919.3,
+      "hintBottom": 971.3
+    },
+    {
+      "file": "word-guess-2efa799-before-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "description": "Mobile touch initial screen (Daily mode, empty board + keyboard)",
+      "overflowX": 0,
+      "boardBottom": 756.9,
+      "keyboardBottom": 928.9,
+      "hintBottom": 980.9
+    },
+    {
+      "file": "word-guess-2efa799-before-390-2play-det.png",
+      "suffix": "390-2play-det",
+      "viewport": "390x844",
+      "description": "Mobile touch mid-game (2 scored guesses with green/yellow/gray clues + active row typing)",
+      "overflowX": 0,
+      "boardBottom": 756.9,
+      "keyboardBottom": 928.9,
+      "hintBottom": 980.9
+    },
+    {
+      "file": "word-guess-2efa799-before-390-5invalid-or-mid-det.png",
+      "suffix": "390-5invalid-or-mid-det",
+      "viewport": "390x844",
+      "description": "Mobile invalid word submission (ZZZZZ rejected by shake only, zero visible error text/toast)",
+      "overflowX": 0,
+      "boardBottom": 756.9,
+      "keyboardBottom": 928.9,
+      "hintBottom": 980.9
+    },
+    {
+      "file": "word-guess-2efa799-before-390-3win-det.png",
+      "suffix": "390-3win-det",
+      "viewport": "390x844",
+      "description": "Mobile Daily Win overlay (solved in 3 guesses, Day Streak 1, Share + Play Practice)",
+      "overflowX": 0,
+      "boardBottom": 756.9,
+      "keyboardBottom": 928.9,
+      "hintBottom": 980.9
+    },
+    {
+      "file": "word-guess-2efa799-before-390-4lose-det.png",
+      "suffix": "390-4lose-det",
+      "viewport": "390x844",
+      "description": "Mobile Practice Lose overlay (6 wrong guesses, reveals answer \"ALERT\")",
+      "overflowX": 0,
+      "boardBottom": 714.9,
+      "keyboardBottom": 886.9,
+      "hintBottom": 938.9
+    },
+    {
+      "file": "word-guess-2efa799-before-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "description": "Desktop initial screen (Daily mode, empty board + keyboard)",
+      "overflowX": 0,
+      "boardBottom": 709.8,
+      "keyboardBottom": 881.8,
+      "hintBottom": 933.8
+    },
+    {
+      "file": "word-guess-2efa799-before-1440-2play-det.png",
+      "suffix": "1440-2play-det",
+      "viewport": "1440x900",
+      "description": "Desktop mid-game Daily (2 scored guesses with green/yellow/gray clues + active row typing)",
+      "overflowX": 0,
+      "boardBottom": 709.8,
+      "keyboardBottom": 881.8,
+      "hintBottom": 933.8
+    },
+    {
+      "file": "word-guess-2efa799-before-1440-3win-det.png",
+      "suffix": "1440-3win-det",
+      "viewport": "1440x900",
+      "description": "Desktop Daily Win overlay (solved in 3 guesses, Day Streak 1, Share + Play Practice)",
+      "overflowX": 0,
+      "boardBottom": 709.8,
+      "keyboardBottom": 881.8,
+      "hintBottom": 933.8
+    },
+    {
+      "file": "word-guess-2efa799-before-1440-5mid-det.png",
+      "suffix": "1440-5mid-det",
+      "viewport": "1440x900",
+      "description": "Desktop Practice late mid-game (4 scored rows + 5th row partial input, Practice header)",
+      "overflowX": 0,
+      "boardBottom": 709.8,
+      "keyboardBottom": 881.8,
+      "hintBottom": 933.8
+    },
+    {
+      "file": "word-guess-2efa799-before-1440-4lose-det.png",
+      "suffix": "1440-4lose-det",
+      "viewport": "1440x900",
+      "description": "Desktop Practice Lose overlay (6 wrong guesses, reveals answer \"ALERT\")",
+      "overflowX": 0,
+      "boardBottom": 709.8,
+      "keyboardBottom": 881.8,
+      "hintBottom": 933.8
+    }
+  ],
+  "contrastComputedExact": {
+    "boardGradient": [
+      "#2e2342",
+      "#241c4a"
+    ],
+    "outerPaper": "#fffaf0",
+    "boardVsOuter": {
+      "top": 14.06,
+      "bottom": 15.06
+    },
+    "nonText": {
+      "emptyTileBorder_white15_vs_board": {
+        "compositedHex": [
+          "#4d445e",
+          "#453e65"
+        ],
+        "ratioTop": 1.61,
+        "ratioBottom": 1.59,
+        "pass3_0": false
+      },
+      "typingTileBorder_white40_vs_board": {
+        "compositedHex": [
+          "#827b8e",
+          "#7c7792"
+        ],
+        "ratioTop": 3.6,
+        "ratioBottom": 3.66,
+        "pass3_0": true
+      },
+      "tileCorrect_vs_board": {
+        "ratioTop": 4.55,
+        "ratioBottom": 4.87,
+        "pass3_0": true
+      },
+      "tilePresent_vs_board": {
+        "ratioTop": 7.66,
+        "ratioBottom": 8.2,
+        "pass3_0": true
+      },
+      "tileAbsent_vs_board": {
+        "ratioTop": 1.92,
+        "ratioBottom": 2.05,
+        "pass3_0": false
+      },
+      "keyDefault_white10_vs_board": {
+        "compositedHex": [
+          "#433955",
+          "#3a335c"
+        ],
+        "ratioTop": 1.36,
+        "ratioBottom": 1.35,
+        "pass3_0": false
+      },
+      "keyAbsent_stone800_vs_board": {
+        "ratioTop": 1.04,
+        "ratioBottom": 1.03,
+        "pass3_0": false
+      }
+    },
+    "text": {
+      "tileTyping_fgCream_vs_board": {
+        "size": "24px bold",
+        "ratioTop": 13.31,
+        "ratioBottom": 14.26,
+        "passAA": true
+      },
+      "tileCorrect_white_vs_green600": {
+        "size": "24px bold (large)",
+        "ratio": 3.22,
+        "passAA_large3_0": true,
+        "passAA_normal4_5": false
+      },
+      "tilePresent_stone900_vs_yellow500": {
+        "size": "24px bold",
+        "ratio": 9.16,
+        "passAA": true
+      },
+      "tileAbsent_white_vs_stone600": {
+        "size": "24px bold",
+        "ratio": 7.64,
+        "passAA": true
+      },
+      "keyDefault_fgCream_vs_white10": {
+        "size": "14px semibold",
+        "ratioTop": 9.78,
+        "ratioBottom": 10.6,
+        "passAA_4_5": true
+      },
+      "keyCorrect_white_vs_green600": {
+        "size": "14px semibold (normal)",
+        "ratio": 3.22,
+        "passAA_4_5": false
+      },
+      "keyPresent_stone900_vs_yellow500": {
+        "size": "14px semibold",
+        "ratio": 9.16,
+        "passAA_4_5": true
+      },
+      "keyAbsent_fgMuted_vs_stone800": {
+        "size": "14px semibold",
+        "ratio": 8.7,
+        "passAA_4_5": true
+      },
+      "modeActive_stone900_vs_accent": {
+        "size": "14px semibold",
+        "ratio": 12.02,
+        "passAA_4_5": true
+      },
+      "modeInactive_fgMuted_vs_surface": {
+        "size": "14px semibold",
+        "ratio": 8.39,
+        "passAA_4_5": true
+      },
+      "hint_fgMuted_vs_board": {
+        "size": "14px normal",
+        "ratioTop": 8.39,
+        "ratioBottom": 8.99,
+        "passAA_4_5": true
+      },
+      "overlayWinTitle_neonGreen_vs_panel": {
+        "size": "30px extrabold",
+        "ratio": 7.89,
+        "passAA": true
+      },
+      "overlayLoseTitle_neonRed_vs_panel": {
+        "size": "30px extrabold",
+        "ratio": 6.77,
+        "passAA": true
+      },
+      "overlayGoalHint_neonAmber_vs_panel": {
+        "size": "14px semibold",
+        "ratio": 9.73,
+        "passAA_4_5": true
+      },
+      "overlayNext_neonLime_vs_surface": {
+        "size": "14px semibold",
+        "ratio": 10.06,
+        "passAA_4_5": true
+      }
+    }
+  }
+}
