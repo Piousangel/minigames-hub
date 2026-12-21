@@ -6,7 +6,8 @@
 //
 // 필독 세트 = CLAUDE.md + docs/team/SHIFT.md + docs/team/NORTH-STAR.md + 인계(허브 HANDOFF.md, 샌드랩 .claude/handoff/main.md).
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,6 +49,71 @@ export function instructionFiles(root) {
 }
 
 const MODEL_RE = /\b(Opus|Sonnet|Haiku)\s*\d/g
+
+/** SHIFT.md 머리말(## 1. 앞)에 두는 공통부(1~9장) sha256 표식(카드 631). */
+export const SHIFT_COMMON_MARKER_RE = /^<!--\s*common-sha256:\s*([0-9a-f]{64})\s*-->(?=\r?$)/im
+export const SHIFT_PATH = 'docs/team/SHIFT.md'
+const SHIFT_FIX_CMD = 'node scripts/checks/docs-budget.mjs --update-shift-hash'
+
+/**
+ * SHIFT.md에서 머리말(## 1. 앞)과 공통부(## 1. ~ ## 10. 바로 앞)를 분리해 sha256을 계산한다(카드 631).
+ * 20시 두 저장소 비교 카드에서도 같은 함수를 그대로 가져다 쓴다(오프라인·네트워크 0).
+ */
+export function parseShiftCommon(text) {
+  const normalized = text.replace(/\r\n/g, '\n')
+  const m1 = /^## 1\./m.exec(normalized)
+  const m10 = /^## 10\./m.exec(normalized)
+  if (!m1 || !m10 || m10.index <= m1.index) {
+    return { ok: false, reason: 'missing-sections', header: '', common: '', hash: null, bytes: 0, lines: 0, marker: null }
+  }
+  const header = normalized.slice(0, m1.index)
+  const common = normalized.slice(m1.index, m10.index)
+  const buf = Buffer.from(common, 'utf8')
+  const hash = createHash('sha256').update(buf).digest('hex')
+  const lines = common.split('\n').length - (common.endsWith('\n') ? 1 : 0)
+  const markerMatch = SHIFT_COMMON_MARKER_RE.exec(header)
+  const marker = markerMatch ? markerMatch[1].toLowerCase() : null
+  return { ok: true, header, common, hash, bytes: buf.length, lines, marker }
+}
+
+/** SHIFT.md 공통부(## 1. ~ ## 10. 바로 앞)의 sha256 64자리 hex. 경계가 없으면 null. */
+export function shiftCommonHash(text) {
+  return parseShiftCommon(text).hash
+}
+
+/** SHIFT.md 공통부 해시와 머리말 표식을 대조한다(카드 631). 위반 메시지 배열을 돌려준다. */
+export function checkShiftCommonHash(text, file = SHIFT_PATH) {
+  const info = parseShiftCommon(text)
+  if (!info.ok) {
+    return [`${file} 공통부 경계('## 1.' ~ '## 10.')를 찾지 못했다`]
+  }
+  if (!info.marker) {
+    return [`${file} 머리말(## 1. 앞)에 공통부 해시 표식이 없다(계산값 ${info.hash}) — 고칠 명령: ${SHIFT_FIX_CMD}`]
+  }
+  if (info.marker !== info.hash) {
+    return [`${file} 공통부(1~9장) 해시 불일치: 표식 ${info.marker} ≠ 계산값 ${info.hash} — 고칠 명령: ${SHIFT_FIX_CMD}`]
+  }
+  return []
+}
+
+/** SHIFT.md 머리말(## 1. 앞)에만 공통부 sha256 표식을 추가·갱신한다(1~9장·10장 본문 바이트 불변, 카드 631). */
+export function applyShiftCommonMarker(text) {
+  const info = parseShiftCommon(text)
+  if (!info.ok) throw new Error("SHIFT 공통부 경계('## 1.' ~ '## 10.')를 찾지 못했다")
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const m1 = /^## 1\./m.exec(text)
+  const rawHeader = text.slice(0, m1.index)
+  const rawRest = text.slice(m1.index)
+  const line = `<!-- common-sha256: ${info.hash} -->`
+  let nextHeader
+  if (SHIFT_COMMON_MARKER_RE.test(rawHeader)) {
+    nextHeader = rawHeader.replace(SHIFT_COMMON_MARKER_RE, line)
+  } else {
+    const trimmed = rawHeader.replace(/(?:\r?\n)+$/, '')
+    nextHeader = trimmed ? `${trimmed}${eol}${line}${eol}${eol}` : `${line}${eol}${eol}`
+  }
+  return nextHeader + rawRest
+}
 
 /** 텍스트에서 모델명(예: 'Sonnet 5.5')을 찾아 [{line, match}]로 돌려준다. */
 export function findModelNames(text) {
@@ -93,6 +159,10 @@ export function run(root) {
   const handoff = handoffPath(root)
   const sizes = measure(root, mustReadFiles(root))
   const errors = checkBudget(sizes, handoff)
+  const shiftAbs = path.join(root, SHIFT_PATH)
+  if (existsSync(shiftAbs)) {
+    errors.push(...checkShiftCommonHash(readFileSync(shiftAbs, 'utf8'), SHIFT_PATH))
+  }
   for (const f of instructionFiles(root)) {
     for (const hit of findModelNames(readFileSync(path.join(root, f), 'utf8'))) {
       errors.push(`${f}:${hit.line} 모델명 '${hit.match}' — 문서에 모델명을 쓰지 않는다(루틴 설정·.claude/agents에만, 공저자 줄은 하네스 attribution)`)
@@ -104,6 +174,14 @@ export function run(root) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+  if (process.argv.includes('--update-shift-hash')) {
+    const shiftAbs = path.join(root, SHIFT_PATH)
+    const next = applyShiftCommonMarker(readFileSync(shiftAbs, 'utf8'))
+    writeFileSync(shiftAbs, next, 'utf8')
+    const { hash, bytes, lines } = parseShiftCommon(next)
+    console.log(`✓ ${SHIFT_PATH} 공통부 표식 갱신: ${hash} (${lines}줄 ${bytes}B)`)
+    process.exit(0)
+  }
   const { sizes, errors } = run(root)
   const total = sizes.reduce((s, x) => s + x.bytes, 0)
   console.log('| 필독 파일 | 바이트 | 줄 |\n|---|---:|---:|')
@@ -113,5 +191,5 @@ if (isMain) {
     for (const e of errors) console.error(`✗ ${e}`)
     process.exit(1)
   }
-  console.log('✓ 필독 세트·인계 상한·모델명 금지 통과')
+  console.log('✓ 필독 세트·인계 상한·모델명 금지·SHIFT 공통부 해시 통과')
 }

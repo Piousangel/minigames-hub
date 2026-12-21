@@ -2,6 +2,7 @@
 
 허브 저장소의 이 파일이 **두 사이트 공통 정본**이다. 샌드랩 `docs/team/SHIFT.md`는 사본(끝의 사이트 절만 다르다). 공통부를 고치면 같은 날 샌드랩 사본도 고친다.
 필독 = `CLAUDE.md` + 이 문서 + `docs/team/NORTH-STAR.md` + 인계(허브 `HANDOFF.md`, 샌드랩 `.claude/handoff/main.md`). 합계 ≤30KB, 인계 ≤10KB·150줄 — CI가 센다(`pnpm check:docs`). 나머지 문서는 카드가 가리킬 때만 읽는다. 20시 요약·메일·회고·마케팅은 [OPS.md](OPS.md).
+<!-- common-sha256: 40a1b0d7141da5abb178d6f382e961a32aa5526e2288c42ce190461e516d5c3a -->
 
 ## 1. 흐름: 계획 → 카드 → 작업 → 독립 리뷰
 1. **계획 루틴**(하루 1회): 지표·`decisions/open.json` 답·어제 PR을 보고 오늘 GitHub 이슈 카드를 만든다(템플릿 `.github/ISSUE_TEMPLATE/card.md`). 카드마다 팀 라벨·수락 기준·오답 검사·위험 등급·`stage:*`. 만들 게 없으면 안 만든다(빈 슬롯 정상).

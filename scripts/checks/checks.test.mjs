@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LIMITS, checkBudget, findModelNames, run } from './docs-budget.mjs'
+import { LIMITS, applyShiftCommonMarker, checkBudget, checkShiftCommonHash, findModelNames, parseShiftCommon, run, shiftCommonHash } from './docs-budget.mjs'
 import { parseOwnerReply, validateOpenDecisions } from './decisions.mjs'
 import { classifyHighRisk, findOverlaps, gateDecision, overlapSummary } from './pr-guard.mjs'
 
@@ -18,7 +18,8 @@ function fakeRepo(files) {
   }
   return dir
 }
-const base = { 'CLAUDE.md': 'c\n', 'docs/team/SHIFT.md': 's\n', 'docs/team/NORTH-STAR.md': 'n\n', 'HANDOFF.md': 'h\n' }
+const validShift = applyShiftCommonMarker('# SHIFT\n\n## 1. 공통\n본문\n\n## 10. 사이트\n허브\n')
+const base = { 'CLAUDE.md': 'c\n', 'docs/team/SHIFT.md': validShift, 'docs/team/NORTH-STAR.md': 'n\n', 'HANDOFF.md': 'h\n' }
 
 describe('docs-budget: 필독 세트·인계 상한·모델명', () => {
   it('이 저장소는 통과한다(필독 ≤30KB, 인계 ≤10KB·150줄, 지시 문서에 모델명 없음)', () => {
@@ -73,6 +74,61 @@ describe('docs-budget: 필독 세트·인계 상한·모델명', () => {
     const ok = [{ file: 'HANDOFF.md', bytes: 100, lines: 3 }]
     expect(checkBudget(ok, 'HANDOFF.md')).toEqual([])
     expect(checkBudget(ok, 'HANDOFF.md', { mustReadBytes: 50, handoffBytes: 1000, handoffLines: 10 })).toHaveLength(1)
+  })
+})
+
+describe('docs-budget: SHIFT 공통부 해시 표식(카드 631)', () => {
+  const sample = '# SHIFT 머리말\n소개 한 줄\n\n## 1. 흐름\n공통 본문 A\n\n## 9. 금지\n공통 본문 B\n\n## 10. 사이트 절 — 허브\n허브 전용 내용\n'
+  const marked = applyShiftCommonMarker(sample)
+
+  it('같은 공통부 + 일치 표식은 통과한다', () => {
+    expect(checkShiftCommonHash(marked)).toEqual([])
+    expect(run(fakeRepo({ ...base, 'docs/team/SHIFT.md': marked })).errors).toEqual([])
+  })
+
+  it('공통부(1~9장) 1바이트를 바꾸면 실패하고 고칠 명령을 출력한다', () => {
+    const tampered = marked.replace('공통 본문 A', '공통 본문 X')
+    const errs = checkShiftCommonHash(tampered)
+    expect(errs).toHaveLength(1)
+    expect(errs[0]).toMatch(/해시 불일치/)
+    expect(errs[0]).toMatch(/node scripts\/checks\/docs-budget\.mjs --update-shift-hash/)
+    expect(run(fakeRepo({ ...base, 'docs/team/SHIFT.md': tampered })).errors.join('\n')).toMatch(/해시 불일치/)
+  })
+
+  it('10장(사이트 절)만 바꾸면 여전히 통과한다', () => {
+    const siteEdited = marked.replace('허브 전용 내용', '샌드랩 전용 내용과 추가 줄\n- 항목')
+    expect(checkShiftCommonHash(siteEdited)).toEqual([])
+    expect(run(fakeRepo({ ...base, 'docs/team/SHIFT.md': siteEdited })).errors).toEqual([])
+  })
+
+  it('머리말 표식이 없거나 머리말 밖(10장)에 있으면 실패하고 고칠 명령을 출력한다', () => {
+    const noMarker = checkShiftCommonHash(sample)
+    expect(noMarker).toHaveLength(1)
+    expect(noMarker[0]).toMatch(/표식이 없다/)
+    expect(noMarker[0]).toMatch(/node scripts\/checks\/docs-budget\.mjs --update-shift-hash/)
+
+    const hash = shiftCommonHash(sample)
+    const wrongPlace = `${sample}<!-- common-sha256: ${hash} -->\n`
+    expect(checkShiftCommonHash(wrongPlace)[0]).toMatch(/표식이 없다/)
+  })
+
+  it('CRLF 줄바꿈은 LF와 같은 해시로 통과하고, 경계(## 1.·## 10.)가 빠지거나 순서가 뒤집히면 실패한다', () => {
+    const crlf = marked.replace(/\n/g, '\r\n')
+    expect(shiftCommonHash(crlf)).toBe(shiftCommonHash(marked))
+    expect(checkShiftCommonHash(crlf)).toEqual([])
+    expect(applyShiftCommonMarker(sample.replace(/\n/g, '\r\n'))).toBe(crlf)
+
+    expect(parseShiftCommon('# SHIFT\n## 1. 뿐\n').ok).toBe(false)
+    expect(shiftCommonHash('# SHIFT\n## 10. 뿐\n')).toBeNull()
+    expect(checkShiftCommonHash('# SHIFT\n## 10. 먼저\n## 1. 나중\n')[0]).toMatch(/경계/)
+  })
+
+  it('실제 저장소 docs/team/SHIFT.md 공통부 해시가 머리말 표식과 일치한다', () => {
+    const raw = readFileSync(path.join(ROOT, 'docs/team/SHIFT.md'), 'utf8')
+    const info = parseShiftCommon(raw)
+    expect(info.ok).toBe(true)
+    expect(info.marker).toBe(info.hash)
+    expect(checkShiftCommonHash(raw)).toEqual([])
   })
 })
 
