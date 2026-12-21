@@ -1,0 +1,4037 @@
+{
+  "sha": "b1727380467d7ce56f7b8b38f367d473a506e5c3",
+  "short7": "b172738",
+  "target": "/tic-tac-toe?ref=qa",
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-hard-draw",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 412,
+      "mode": "hard",
+      "moves": 5,
+      "outcome": "draw",
+      "overlayAppearMs": 1292,
+      "overlayTitle": "It's a draw",
+      "overlayColor": "rgb(91, 58, 30)",
+      "outcomeBadge": "Unbeatable Hard held · Draw",
+      "nextGoal": "You held unbeatable Hard to a draw — try for a clean streak!",
+      "hintDuringOverlay": "Round finished — tap Play again or View board.",
+      "reviewBarVisible": true,
+      "overlayHidden": true,
+      "hintDuringReview": "Reviewing final board — tap Show result or Play again.",
+      "boardHeightBefore": 320,
+      "boardHeightWithOverlay": 320,
+      "boardStretchPx": 0,
+      "resetEmptyCount": 9,
+      "special": "Hard draw cozy neutral variant (testId=draw, badge=\"Unbeatable Hard held · Draw\"); beat=1292ms; View board/Show result PASS; Play again resets to 9 empty cells",
+      "storage": {
+        "best": "{\"wins\":0,\"losses\":0,\"draws\":1}",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:tic-tac-toe",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:tic-tac-toe",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show"
+      ],
+      "apiBlockedErrors": 7,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "overflowX": 0,
+      "longFramesLoad": 1,
+      "maxLoadMs": 85,
+      "longFramesPlay": 0,
+      "maxPlayMs": 16.7
+    },
+    {
+      "id": "nat-390-g2-touch-easy-win",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 363,
+      "mode": "easy",
+      "moves": 3,
+      "outcome": "you-win",
+      "winCellsHighlighted": 3,
+      "strikeVisibleDuringBeat": true,
+      "overlayVisibleDuringBeat": false,
+      "hintDuringBeat": "Three in a row! You win.",
+      "overlayAppearMs": 956,
+      "outcomeBadge": "3 in a row · Easy",
+      "nextGoal": "Three in a row! Play again or challenge unbeatable Hard.",
+      "hintAfterOverlay": "Round finished — tap Play again or View board.",
+      "boardHeightBefore": 320,
+      "boardHeightWithOverlay": 320,
+      "boardStretchPx": 0,
+      "special": "Easy you-win in 3 moves; strikeVisibleDuringBeat=true, overlayVisibleDuringBeat=false, overlayAppearMs=956ms; winningCells=3; boardStretchPx=0",
+      "storage": {
+        "best": "{\"wins\":1,\"losses\":0,\"draws\":0}",
+        "stats": "{\"plays\":1,\"wins\":1}",
+        "allKeys": [
+          "best:tic-tac-toe",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:tic-tac-toe",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "apiBlockedErrors": 7,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "overflowX": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3
+    },
+    {
+      "id": "nat-390-g3-touch-hard-lose-ux8",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 354,
+      "mode": "hard",
+      "moves": 3,
+      "outcome": "you-lose",
+      "overlayAppearMs": 805,
+      "ux8NewGame": {
+        "before": 4,
+        "after1Tap": 4,
+        "confirmVisible": true,
+        "afterCancel": 4,
+        "confirmAfterCancel": false,
+        "afterConfirm": 0,
+        "pass": true
+      },
+      "ux8SameDiffTap": {
+        "before": 4,
+        "after": 4,
+        "confirmVisible": false,
+        "wiped": false,
+        "pass": true
+      },
+      "ux8DiffSwitch": {
+        "before": 4,
+        "after1Tap": 4,
+        "confirmVisible": true,
+        "pass": true
+      },
+      "special": "UX #8 PASS: NewGame 1-tap showed confirm (4->4), Cancel kept 4, Confirm reset 4->0; active Hard re-tap no-op (4->4); Easy switch showed confirm (4->4); then Hard lose (you-lose)",
+      "storage": {
+        "best": "{\"wins\":0,\"losses\":1,\"draws\":0}",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:tic-tac-toe",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:tic-tac-toe",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show"
+      ],
+      "apiBlockedErrors": 7,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "overflowX": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25.1,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4
+    },
+    {
+      "id": "nat-1440-g4-desktop-easy-win-kb",
+      "viewport": "1440x900",
+      "input": "desktop",
+      "firstReadyMs": 351,
+      "mode": "easy",
+      "moves": 4,
+      "outcome": "you-win",
+      "key5Placed": true,
+      "arrowEnterPlaced": true,
+      "escapeReviewVisible": true,
+      "winsBeforeReload": "1",
+      "winsAfterReload": "1",
+      "diffAfterReload": "hard",
+      "special": "Keyboard shortcuts PASS: key5=true, arrow+Enter=true, Escape ViewBoard=true; wins persisted (1->1); default difficulty=hard",
+      "storage": {
+        "best": "{\"wins\":1,\"losses\":0,\"draws\":0}",
+        "stats": "{\"plays\":1,\"wins\":1}",
+        "allKeys": [
+          "best:tic-tac-toe",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:tic-tac-toe",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "apiBlockedErrors": 14,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "overflowX": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 11.5,
+      "longFramesPlay": 0,
+      "maxPlayMs": 0
+    },
+    {
+      "id": "nat-1440-g5-desktop-hard-draw-then-lose",
+      "viewport": "1440x900",
+      "input": "desktop",
+      "firstReadyMs": 350,
+      "mode": "hard",
+      "moves": 8,
+      "outcome": "draw -> you-lose",
+      "special": "Played Hard draw + Play again + Hard lose in one session; cumulative storage & hit events verified",
+      "storage": {
+        "best": "{\"wins\":0,\"losses\":1,\"draws\":1}",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "allKeys": [
+          "best:tic-tac-toe",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:tic-tac-toe",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show",
+        "lose",
+        "next_show"
+      ],
+      "apiBlockedErrors": 9,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "overflowX": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 23.9,
+      "longFramesPlay": 0,
+      "maxPlayMs": 24.9
+    }
+  ],
+  "reducedMotion": {
+    "aiResponseMs": 38,
+    "outcome": "draw",
+    "endRevealMs": 36,
+    "strikeHasAnimClass": false,
+    "strikeAnimName": "none",
+    "stuckFloats": 0,
+    "note": "AI immediate (38ms < 200ms) and end-of-game reveal immediate (36ms < 250ms, 800ms beat skipped); strikeHasAnimClass=false, stuckFloats=0"
+  },
+  "firstScreenLayouts": {
+    "360": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 16,
+        "y": 205.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "stats": {
+        "x": 16,
+        "y": 207.8,
+        "w": 173.3,
+        "h": 39.5,
+        "bottom": 247.3,
+        "right": 189.3
+      },
+      "statItems": [
+        {
+          "text": "Wins 0",
+          "w": 45.8,
+          "h": 39.5,
+          "y": 207.8
+        },
+        {
+          "text": "Losses 0",
+          "w": 58.8,
+          "h": 39.5,
+          "y": 207.8
+        },
+        {
+          "text": "Draws 0",
+          "w": 56.8,
+          "h": 39.5,
+          "y": 207.8
+        }
+      ],
+      "turnStatus": {
+        "x": 20,
+        "y": 265.5,
+        "w": 106.5,
+        "h": 44,
+        "bottom": 309.5,
+        "right": 126.5
+      },
+      "turnStatusText": "Your turn",
+      "diffBtns": [
+        {
+          "label": "easy",
+          "pressed": false,
+          "w": 56,
+          "h": 44,
+          "y": 265.5,
+          "bottom": 309.5
+        },
+        {
+          "label": "hard",
+          "pressed": true,
+          "w": 56,
+          "h": 44,
+          "y": 265.5,
+          "bottom": 309.5
+        }
+      ],
+      "newGame": {
+        "x": 247.3,
+        "y": 205.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344,
+        "lines": 1
+      },
+      "mute": {
+        "w": 44,
+        "h": 44
+      },
+      "board": {
+        "x": 20,
+        "y": 323.5,
+        "w": 320,
+        "h": 320,
+        "bottom": 643.5,
+        "right": 340
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 528,
+        "bottom": 714.5,
+        "right": 360
+      },
+      "firstCell": {
+        "x": 30,
+        "y": 333.5,
+        "w": 94.7,
+        "h": 94.7,
+        "bottom": 428.2,
+        "right": 124.7
+      },
+      "hint": {
+        "x": 16,
+        "y": 655.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 695.5,
+        "right": 344,
+        "text": "Your turn (X) — aim to hold unbeatable Hard to a draw. Keys: arrows or 1–9."
+      },
+      "overlayPanel": null,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "minTouchW": 44,
+      "minTouchH": 44,
+      "touchUnder44Count": 0,
+      "touchUnder44": []
+    },
+    "390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "stats": {
+        "x": 16,
+        "y": 207.8,
+        "w": 194.7,
+        "h": 39.5,
+        "bottom": 247.3,
+        "right": 210.7
+      },
+      "statItems": [
+        {
+          "text": "Wins 0",
+          "w": 56,
+          "h": 39.5,
+          "y": 207.8
+        },
+        {
+          "text": "Losses 0",
+          "w": 64.4,
+          "h": 39.5,
+          "y": 207.8
+        },
+        {
+          "text": "Draws 0",
+          "w": 62.3,
+          "h": 39.5,
+          "y": 207.8
+        }
+      ],
+      "turnStatus": {
+        "x": 35,
+        "y": 265.5,
+        "w": 106.5,
+        "h": 44,
+        "bottom": 309.5,
+        "right": 141.5
+      },
+      "turnStatusText": "Your turn",
+      "diffBtns": [
+        {
+          "label": "easy",
+          "pressed": false,
+          "w": 56,
+          "h": 44,
+          "y": 265.5,
+          "bottom": 309.5
+        },
+        {
+          "label": "hard",
+          "pressed": true,
+          "w": 56,
+          "h": 44,
+          "y": 265.5,
+          "bottom": 309.5
+        }
+      ],
+      "newGame": {
+        "x": 277.3,
+        "y": 205.5,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374,
+        "lines": 1
+      },
+      "mute": {
+        "w": 44,
+        "h": 44
+      },
+      "board": {
+        "x": 35,
+        "y": 323.5,
+        "w": 320,
+        "h": 320,
+        "bottom": 643.5,
+        "right": 355
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 508,
+        "bottom": 694.5,
+        "right": 390
+      },
+      "firstCell": {
+        "x": 45,
+        "y": 333.5,
+        "w": 94.7,
+        "h": 94.7,
+        "bottom": 428.2,
+        "right": 139.7
+      },
+      "hint": {
+        "x": 16,
+        "y": 655.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 675.5,
+        "right": 374,
+        "text": "Your turn (X) — aim to hold unbeatable Hard to a draw. Keys: arrows or 1–9."
+      },
+      "overlayPanel": null,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "minTouchW": 44,
+      "minTouchH": 44,
+      "touchUnder44Count": 0,
+      "touchUnder44": []
+    },
+    "1440": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "stats": {
+        "x": 520,
+        "y": 219.6,
+        "w": 217.6,
+        "h": 39.5,
+        "bottom": 259.1,
+        "right": 737.6
+      },
+      "statItems": [
+        {
+          "text": "Wins 0",
+          "w": 58.9,
+          "h": 39.5,
+          "y": 219.6
+        },
+        {
+          "text": "Losses 0",
+          "w": 72.4,
+          "h": 39.5,
+          "y": 219.6
+        },
+        {
+          "text": "Draws 0",
+          "w": 70.3,
+          "h": 39.5,
+          "y": 219.6
+        }
+      ],
+      "turnStatus": {
+        "x": 560,
+        "y": 277.4,
+        "w": 106.5,
+        "h": 44,
+        "bottom": 321.4,
+        "right": 666.5
+      },
+      "turnStatusText": "Your turn",
+      "diffBtns": [
+        {
+          "label": "easy",
+          "pressed": false,
+          "w": 56,
+          "h": 44,
+          "y": 277.4,
+          "bottom": 321.4
+        },
+        {
+          "label": "hard",
+          "pressed": true,
+          "w": 56,
+          "h": 44,
+          "y": 277.4,
+          "bottom": 321.4
+        }
+      ],
+      "newGame": {
+        "x": 823.3,
+        "y": 217.4,
+        "w": 96.7,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920,
+        "lines": 1
+      },
+      "mute": {
+        "w": 44,
+        "h": 44
+      },
+      "board": {
+        "x": 560,
+        "y": 335.4,
+        "w": 320,
+        "h": 320,
+        "bottom": 655.4,
+        "right": 880
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 522,
+        "bottom": 723.4,
+        "right": 1104
+      },
+      "firstCell": {
+        "x": 570,
+        "y": 345.4,
+        "w": 94.7,
+        "h": 94.7,
+        "bottom": 440,
+        "right": 664.7
+      },
+      "hint": {
+        "x": 520,
+        "y": 667.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 707.4,
+        "right": 920,
+        "text": "Your turn (X) — aim to hold unbeatable Hard to a draw. Keys: arrows or 1–9."
+      },
+      "overlayPanel": null,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "minTouchW": 44,
+      "minTouchH": 44,
+      "touchUnder44Count": 0,
+      "touchUnder44": []
+    }
+  },
+  "overlayBoardStretch": {
+    "390-win": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 45,
+        "y": 335.5,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 611.3,
+        "right": 345
+      }
+    },
+    "390-draw": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 45,
+        "y": 335.5,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 611.3,
+        "right": 345
+      }
+    },
+    "390-lose": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 45,
+        "y": 335.5,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 611.3,
+        "right": 345
+      }
+    },
+    "1440-win": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 570,
+        "y": 347.4,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 623.1,
+        "right": 870
+      }
+    },
+    "1440-draw": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 570,
+        "y": 347.4,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 623.1,
+        "right": 870
+      }
+    },
+    "1440-lose": {
+      "boardBeforeH": 320,
+      "boardAfterH": 320,
+      "deltaPx": 0,
+      "overlayPanel": {
+        "x": 570,
+        "y": 347.4,
+        "w": 300,
+        "h": 275.8,
+        "bottom": 623.1,
+        "right": 870
+      }
+    }
+  },
+  "contrast": {
+    "initial390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            5.57,
+            6.45
+          ],
+          "minRatio": 5.57,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:inactive",
+          "text": "easy",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:active",
+          "text": "hard",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "Your turn",
+          "fg": "#7c260c",
+          "bgs": [
+            "#fdebe2"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            8.49
+          ],
+          "minRatio": 8.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "0",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Your turn (X) — aim to hold unbeatab",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 43,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "play390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#fffdf7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.65
+          ],
+          "minRatio": 5.65,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-cell vs ttt-board",
+          "elBg": [
+            "#fef0c7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.06
+          ],
+          "minRatio": 5.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-border vs last-move-cell",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#fef0c7"
+          ],
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            5.57,
+            6.45
+          ],
+          "minRatio": 5.57,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:inactive",
+          "text": "easy",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:active",
+          "text": "hard",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "Your turn",
+          "fg": "#7c260c",
+          "bgs": [
+            "#fdebe2"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            8.49
+          ],
+          "minRatio": 8.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "0",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Your turn (X) — aim to hold unbeatab",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (last)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fef0c7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.81
+          ],
+          "minRatio": 6.81,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (normal)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            7.6
+          ],
+          "minRatio": 7.6,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 43,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "confirm390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#fffdf7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.65
+          ],
+          "minRatio": 5.65,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-cell vs ttt-board",
+          "elBg": [
+            "#fef0c7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.06
+          ],
+          "minRatio": 5.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-border vs last-move-cell",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#fef0c7"
+          ],
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            5.57,
+            6.45
+          ],
+          "minRatio": 5.57,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:inactive",
+          "text": "easy",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:active",
+          "text": "hard",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "Your turn",
+          "fg": "#7c260c",
+          "bgs": [
+            "#fdebe2"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            8.49
+          ],
+          "minRatio": 8.49,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "0",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Your turn (X) — aim to hold unbeatab",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (last)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fef0c7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.81
+          ],
+          "minRatio": 6.81,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (normal)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            7.6
+          ],
+          "minRatio": 7.6,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "confirm:text",
+          "text": "Reset this match?",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "confirm:primary",
+          "text": "Confirm",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#b83227"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.73
+          ],
+          "minRatio": 5.73,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "confirm:cancel",
+          "text": "Cancel",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.98
+          ],
+          "minRatio": 9.98,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 46,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "win390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#fffdf7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.65
+          ],
+          "minRatio": 5.65,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-x-cell vs ttt-board",
+          "elBg": [
+            "#dff2d2"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            4.86
+          ],
+          "minRatio": 4.86,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-x-border vs win-cell",
+          "elBg": [
+            "#1f5e2e"
+          ],
+          "parentBg": [
+            "#dff2d2"
+          ],
+          "ratios": [
+            6.58
+          ],
+          "minRatio": 6.58,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#1f5e2e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.46,
+            7.48
+          ],
+          "minRatio": 6.46,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:active",
+          "text": "easy",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:inactive",
+          "text": "hard",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "You win!",
+          "fg": "#174823",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            8.94
+          ],
+          "minRatio": 8.94,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "1",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Round finished — tap Play again or V",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (winning)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.08
+          ],
+          "minRatio": 5.08,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (normal)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            7.6
+          ],
+          "minRatio": 7.6,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "strike-line vs win-cell",
+          "text": "strike",
+          "fg": "#1f5e2e",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.58
+          ],
+          "minRatio": 6.58,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:title",
+          "text": "You win!",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 22.4,
+          "fontWeight": "700",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "overlay:badge",
+          "text": "3 in a row · Easy",
+          "fg": "#174823",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 12,
+          "fontWeight": "700",
+          "ratios": [
+            8.94
+          ],
+          "minRatio": 8.94,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-goal",
+          "text": "Three in a row! Play again or challe",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 13,
+          "fontWeight": "600",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:play-again",
+          "text": "Play again",
+          "fg": "#fff3dc",
+          "bgs": [
+            "#b3431f"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            5.11
+          ],
+          "minRatio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:view-board",
+          "text": "View board",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.98
+          ],
+          "minRatio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:goal-hint",
+          "text": "2 more games for Daily Three — one m",
+          "fg": "#7c3b0c",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            7.68,
+            6.16
+          ],
+          "minRatio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-game",
+          "text": "Next: Today’s Fence Garden",
+          "fg": "#7a5636",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 12,
+          "fontWeight": "400",
+          "ratios": [
+            5.95,
+            4.77
+          ],
+          "minRatio": 4.77,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 50,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "review390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#fffdf7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.65
+          ],
+          "minRatio": 5.65,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-x-cell vs ttt-board",
+          "elBg": [
+            "#dff2d2"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            4.86
+          ],
+          "minRatio": 4.86,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-x-border vs win-cell",
+          "elBg": [
+            "#1f5e2e"
+          ],
+          "parentBg": [
+            "#dff2d2"
+          ],
+          "ratios": [
+            6.58
+          ],
+          "minRatio": 6.58,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#1f5e2e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.46,
+            7.48
+          ],
+          "minRatio": 6.46,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:active",
+          "text": "easy",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:inactive",
+          "text": "hard",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "You win!",
+          "fg": "#174823",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            8.94
+          ],
+          "minRatio": 8.94,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "1",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Reviewing final board — tap Show res",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (winning)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.08
+          ],
+          "minRatio": 5.08,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (normal)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            7.6
+          ],
+          "minRatio": 7.6,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "strike-line vs win-cell",
+          "text": "strike",
+          "fg": "#1f5e2e",
+          "bgs": [
+            "#dff2d2"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.58
+          ],
+          "minRatio": 6.58,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "review:show-result",
+          "text": "Show result",
+          "fg": "#fff3dc",
+          "bgs": [
+            "#b3431f"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            5.11
+          ],
+          "minRatio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "review:play-again",
+          "text": "Play again",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.98
+          ],
+          "minRatio": 9.98,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 45,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "draw390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#f6ebd4"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            4.86
+          ],
+          "minRatio": 4.86,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-cell vs ttt-board",
+          "elBg": [
+            "#fef0c7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.06
+          ],
+          "minRatio": 5.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "last-move-border vs last-move-cell",
+          "elBg": [
+            "#9e3d14"
+          ],
+          "parentBg": [
+            "#fef0c7"
+          ],
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#6b4f1d"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.32,
+            7.31
+          ],
+          "minRatio": 6.32,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:inactive",
+          "text": "easy",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:active",
+          "text": "hard",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "Draw",
+          "fg": "#4a3410",
+          "bgs": [
+            "#efe5c8"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.34
+          ],
+          "minRatio": 9.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "0",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Round finished — tap Play again or V",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (normal)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#f6ebd4"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.53
+          ],
+          "minRatio": 6.53,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#f6ebd4"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.08
+          ],
+          "minRatio": 5.08,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (last)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fef0c7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.29
+          ],
+          "minRatio": 5.29,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:title",
+          "text": "It's a draw",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 22.4,
+          "fontWeight": "700",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "overlay:badge",
+          "text": "Unbeatable Hard held · Draw",
+          "fg": "#4a3410",
+          "bgs": [
+            "#efe5c8"
+          ],
+          "fontSize": 12,
+          "fontWeight": "700",
+          "ratios": [
+            9.34
+          ],
+          "minRatio": 9.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-goal",
+          "text": "You held unbeatable Hard to a draw —",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 13,
+          "fontWeight": "600",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:play-again",
+          "text": "Play again",
+          "fg": "#fff3dc",
+          "bgs": [
+            "#b3431f"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            5.11
+          ],
+          "minRatio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:view-board",
+          "text": "View board",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.98
+          ],
+          "minRatio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:goal-hint",
+          "text": "2 more games for Daily Three — one m",
+          "fg": "#7c3b0c",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            7.68,
+            6.16
+          ],
+          "minRatio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-game",
+          "text": "Next: Today’s Fence Garden",
+          "fg": "#7a5636",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 12,
+          "fontWeight": "400",
+          "ratios": [
+            5.95,
+            4.77
+          ],
+          "minRatio": 4.77,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 50,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    },
+    "lose390": {
+      "boardVsPaper": [
+        {
+          "board": "#ffe6cc",
+          "paper": "#fffaf0",
+          "ratio": 1.16
+        },
+        {
+          "board": "#fffaf0",
+          "paper": "#fffaf0",
+          "ratio": 1
+        }
+      ],
+      "nonText": [
+        {
+          "label": "ttt-board vs garden-board",
+          "elBg": [
+            "#8a5c30"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            4.77,
+            5.52
+          ],
+          "minRatio": 4.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "ttt-board border vs garden-board",
+          "elBg": [
+            "#4f3016"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            9.87,
+            11.42
+          ],
+          "minRatio": 9.87,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "empty-cell vs ttt-board",
+          "elBg": [
+            "#fffaf0"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "filled-cell vs ttt-board",
+          "elBg": [
+            "#fffdf7"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            5.65
+          ],
+          "minRatio": 5.65,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-o-cell vs ttt-board",
+          "elBg": [
+            "#fde3d8"
+          ],
+          "parentBg": [
+            "#8a5c30"
+          ],
+          "ratios": [
+            4.69
+          ],
+          "minRatio": 4.69,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "win-o-border vs win-cell",
+          "elBg": [
+            "#8c2d19"
+          ],
+          "parentBg": [
+            "#fde3d8"
+          ],
+          "ratios": [
+            6.85
+          ],
+          "minRatio": 6.85,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs garden-board",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            8.43,
+            9.76
+          ],
+          "minRatio": 8.43,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "diff-group border vs diff-group bg",
+          "elBg": [
+            "#5b3a1e"
+          ],
+          "parentBg": [
+            "#efe0c4"
+          ],
+          "ratios": [
+            7.8
+          ],
+          "minRatio": 7.8,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs garden-board",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.83,
+            7.9
+          ],
+          "minRatio": 6.83,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "stat-pill border vs stat-pill bg",
+          "elBg": [
+            "#6b4726"
+          ],
+          "parentBg": [
+            "#fffdf7"
+          ],
+          "ratios": [
+            8.08
+          ],
+          "minRatio": 8.08,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "turn-status border vs garden-board",
+          "elBg": [
+            "#8c2d19"
+          ],
+          "parentBg": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "ratios": [
+            6.96,
+            8.06
+          ],
+          "minRatio": 6.96,
+          "need": 3,
+          "pass": true
+        }
+      ],
+      "nonTextFailCount": 0,
+      "text": [
+        {
+          "label": "diff:inactive",
+          "text": "easy",
+          "fg": "#3a2410",
+          "bgs": [
+            "#efe0c4"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            11.2
+          ],
+          "minRatio": 11.2,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "diff:active",
+          "text": "hard",
+          "fg": "#fffaf0",
+          "bgs": [
+            "#5b3a1e"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.76
+          ],
+          "minRatio": 9.76,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "turn:status",
+          "text": "Computer wins",
+          "fg": "#6b1f10",
+          "bgs": [
+            "#fde3d8"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            9.38
+          ],
+          "minRatio": 9.38,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:label",
+          "text": "Wins",
+          "fg": "#6b4423",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 12,
+          "fontWeight": "600",
+          "ratios": [
+            8.34
+          ],
+          "minRatio": 8.34,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "stat:value",
+          "text": "0",
+          "fg": "#b3431f",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "700",
+          "ratios": [
+            5.52
+          ],
+          "minRatio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "btn:new-game",
+          "text": "New Game",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.24
+          ],
+          "minRatio": 9.24,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "hint",
+          "text": "Round finished — tap Play again or V",
+          "fg": "#6b4423",
+          "bgs": [
+            "#ffe6cc",
+            "#fffaf0"
+          ],
+          "fontSize": 14,
+          "fontWeight": "400",
+          "ratios": [
+            7.04,
+            8.15
+          ],
+          "minRatio": 7.04,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:O (winning)",
+          "text": "O",
+          "fg": "#1e5a68",
+          "bgs": [
+            "#fde3d8"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.31
+          ],
+          "minRatio": 6.31,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "mark:X (normal)",
+          "text": "X",
+          "fg": "#b33818",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            5.91
+          ],
+          "minRatio": 5.91,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "strike-line vs win-cell",
+          "text": "strike",
+          "fg": "#8c2d19",
+          "bgs": [
+            "#fde3d8"
+          ],
+          "fontSize": 48,
+          "fontWeight": "svg",
+          "ratios": [
+            6.85
+          ],
+          "minRatio": 6.85,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:title",
+          "text": "Computer wins",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 22.4,
+          "fontWeight": "700",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "label": "overlay:badge",
+          "text": "O lined up 3 · Hard",
+          "fg": "#6b1f10",
+          "bgs": [
+            "#fde3d8"
+          ],
+          "fontSize": 12,
+          "fontWeight": "700",
+          "ratios": [
+            9.38
+          ],
+          "minRatio": 9.38,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-goal",
+          "text": "Tip: open in the centre or a corner ",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 13,
+          "fontWeight": "600",
+          "ratios": [
+            9.24,
+            7.4
+          ],
+          "minRatio": 7.4,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:play-again",
+          "text": "Play again",
+          "fg": "#fff3dc",
+          "bgs": [
+            "#b3431f"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            5.11
+          ],
+          "minRatio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:view-board",
+          "text": "View board",
+          "fg": "#5b3a1e",
+          "bgs": [
+            "#fffdf7"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            9.98
+          ],
+          "minRatio": 9.98,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:goal-hint",
+          "text": "2 more games for Daily Three — one m",
+          "fg": "#7c3b0c",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 14,
+          "fontWeight": "600",
+          "ratios": [
+            7.68,
+            6.16
+          ],
+          "minRatio": 6.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "label": "overlay:next-game",
+          "text": "Next: Today’s Fence Garden",
+          "fg": "#7a5636",
+          "bgs": [
+            "#fff3dc",
+            "#f3d9aa"
+          ],
+          "fontSize": 12,
+          "fontWeight": "400",
+          "ratios": [
+            5.95,
+            4.77
+          ],
+          "minRatio": 4.77,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "textFailCount": 0,
+      "domSweepChecked": 50,
+      "domSweepFailCount": 0,
+      "domSweepFails": []
+    }
+  },
+  "captures": [
+    {
+      "index": "01",
+      "file": "tic-tac-toe-b172738-after-360-1first.png",
+      "blindFile": "01.png",
+      "slot": "360-1first",
+      "viewport": "360x740",
+      "state": "first",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 695.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "02",
+      "file": "tic-tac-toe-b172738-after-360-2play-det.png",
+      "blindFile": "02.png",
+      "slot": "360-2play-det",
+      "viewport": "360x740",
+      "state": "play-det",
+      "board": [
+        "X",
+        "O",
+        null,
+        null,
+        "O",
+        null,
+        null,
+        null,
+        "X"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 695.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "03",
+      "file": "tic-tac-toe-b172738-after-390-1first.png",
+      "blindFile": "03.png",
+      "slot": "390-1first",
+      "viewport": "390x844",
+      "state": "first",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 675.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "04",
+      "file": "tic-tac-toe-b172738-after-390-2play-det.png",
+      "blindFile": "04.png",
+      "slot": "390-2play-det",
+      "viewport": "390x844",
+      "state": "play-det",
+      "board": [
+        "X",
+        "O",
+        null,
+        null,
+        "O",
+        null,
+        null,
+        null,
+        "X"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 675.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "05",
+      "file": "tic-tac-toe-b172738-after-390-3win-det.png",
+      "blindFile": "05.png",
+      "slot": "390-3win-det",
+      "viewport": "390x844",
+      "state": "win-det",
+      "board": [
+        "X",
+        null,
+        "X",
+        "O",
+        "X",
+        null,
+        "X",
+        "O",
+        "O"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 675.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "06",
+      "file": "tic-tac-toe-b172738-after-390-4draw-det.png",
+      "blindFile": "06.png",
+      "slot": "390-4draw-det",
+      "viewport": "390x844",
+      "state": "draw-det",
+      "board": [
+        "O",
+        "O",
+        "X",
+        "X",
+        "X",
+        "O",
+        "O",
+        "X",
+        "X"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 675.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "07",
+      "file": "tic-tac-toe-b172738-after-390-5lose-det.png",
+      "blindFile": "07.png",
+      "slot": "390-5lose-det",
+      "viewport": "390x844",
+      "state": "lose-det",
+      "board": [
+        "O",
+        "X",
+        null,
+        "X",
+        "O",
+        null,
+        null,
+        "X",
+        "O"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 643.5,
+      "hintBottom": 675.5,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "08",
+      "file": "tic-tac-toe-b172738-after-1440-1first.png",
+      "blindFile": "08.png",
+      "slot": "1440-1first",
+      "viewport": "1440x900",
+      "state": "first",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 655.4,
+      "hintBottom": 707.4,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "09",
+      "file": "tic-tac-toe-b172738-after-1440-2play-det.png",
+      "blindFile": "09.png",
+      "slot": "1440-2play-det",
+      "viewport": "1440x900",
+      "state": "play-det",
+      "board": [
+        "X",
+        "O",
+        null,
+        null,
+        "O",
+        null,
+        null,
+        null,
+        "X"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 655.4,
+      "hintBottom": 707.4,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "10",
+      "file": "tic-tac-toe-b172738-after-1440-3win-det.png",
+      "blindFile": "10.png",
+      "slot": "1440-3win-det",
+      "viewport": "1440x900",
+      "state": "win-det",
+      "board": [
+        "X",
+        null,
+        "X",
+        "O",
+        "X",
+        null,
+        "X",
+        "O",
+        "O"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 655.4,
+      "hintBottom": 687.4,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "11",
+      "file": "tic-tac-toe-b172738-after-1440-4draw-det.png",
+      "blindFile": "11.png",
+      "slot": "1440-4draw-det",
+      "viewport": "1440x900",
+      "state": "draw-det",
+      "board": [
+        "O",
+        "O",
+        "X",
+        "X",
+        "X",
+        "O",
+        "O",
+        "X",
+        "X"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 655.4,
+      "hintBottom": 687.4,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    },
+    {
+      "index": "12",
+      "file": "tic-tac-toe-b172738-after-1440-5lose-det.png",
+      "blindFile": "12.png",
+      "slot": "1440-5lose-det",
+      "viewport": "1440x900",
+      "state": "lose-det",
+      "board": [
+        "O",
+        "X",
+        null,
+        "X",
+        "O",
+        null,
+        null,
+        "X",
+        "O"
+      ],
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 655.4,
+      "hintBottom": 687.4,
+      "fitsInViewport": {
+        "board": true,
+        "hint": true,
+        "gardenBoard": true
+      },
+      "clipPx": {
+        "board": 0,
+        "hint": 0,
+        "gardenBoard": 0
+      },
+      "touchUnder44Count": 0
+    }
+  ],
+  "uxAudit390": {
+    "small": [],
+    "smallCount": 0,
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "automatedGates": {
+    "buildOut": "passed (325 static pages, 0 ESLint warnings in Tic-Tac-Toe)",
+    "consistencyCheck": "passed (118 games, 0 contradictions, 0 unlinked)",
+    "vitest": "passed (178/178: engine 19, garden 7, GameTicTacToe 10, gameStats.consistency 110, strategyClaims 32)",
+    "e2eGardenFrameTicTacToe": "passed (3.3s)",
+    "e2eSmokeTicTacToe": "passed (474ms)"
+  }
+}
