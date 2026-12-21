@@ -9,7 +9,7 @@ import { GameSlimeSlide } from './GameSlimeSlide'
  * #318 결과 공개 시점: 시도 기록·저장은 놓는 순간(onAttempt), 화면의 결과(단계 ✓·"N/6 stages · pts"·"All stages cleared!")는
  * 착지 연출이 끝난 뒤(onRunEnd). 보드(SlimeProto)는 캔버스라 가짜로 바꾸고, 놓기·착지를 직접 부른다.
  */
-type BoardProps = { onAttempt?: (a: unknown) => void; onRunEnd?: () => void }
+type BoardProps = { onAttempt?: (a: unknown) => void; onRunEnd?: () => void; todayChip?: string | null }
 const board: { props: BoardProps | null } = { props: null }
 vi.mock('@/components/SlimeProto', () => ({
   SlimeProto: (p: BoardProps) => {
@@ -48,8 +48,18 @@ describe('GameSlimeSlide — 결과는 착지 뒤에 보이고, 저장은 놓는
     expect(screen.queryByText(/unlocks in a moment/)).toBeNull()
     act(() => board.props!.onRunEnd!())
     expect(screen.getByText('1/6 stages · 350 pts')).toBeInTheDocument()
+    expect(board.props!.todayChip).toBe('Today · 1/6 · ★ 3/18 · 350 pts')
     expect(dot(1)).toHaveAccessibleName(/: cleared$/)
     expect(screen.getByText(/Stage 2 unlocks in a moment/)).toBeInTheDocument()
+  })
+
+  it('카드 760: 오늘 합계 칩은 착지 전(재생 중)에는 null, 힌트 클리어 시 별 상한(2★)을 반영한다', () => {
+    render(<GameSlimeSlide />)
+    expect(board.props!.todayChip).toBeNull()
+    act(() => board.props!.onAttempt!({ stageId: 's1', outcome: 'nest', stars: 3, score: 250, hint: true, line: [[0, 0], [10, 10]] }))
+    expect(board.props!.todayChip).toBeNull()
+    act(() => board.props!.onRunEnd!())
+    expect(board.props!.todayChip).toBe('Today · 1/6 · ★ 2/18 · 250 pts')
   })
 
   it('마지막 단계: "All stages cleared!"는 착지 뒤에만', () => {
@@ -125,8 +135,10 @@ describe('GameSlimeSlide — 6단계 결과 시트는 착지 연출 뒤에(#380:
       expect(screen.queryByTestId('result-sheet')).toBeNull()
       act(() => vi.advanceTimersByTime(1500))
       expect(screen.queryByTestId('result-sheet'), '착지 연출(1.6초) 중에는 덮지 않는다').toBeNull()
+      expect(board.props!.todayChip).toBe('Today · 6/6 · ★ 18/18 · 2100 pts')
       act(() => vi.advanceTimersByTime(400))
       expect(screen.getByTestId('result-sheet')).toBeInTheDocument()
+      expect(board.props!.todayChip).toBeNull()
     } finally {
       vi.useRealTimers()
     }
