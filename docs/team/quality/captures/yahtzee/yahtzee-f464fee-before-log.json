@@ -2948,18 +2948,18 @@
     }
   ],
   "captures": [
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-360-1first.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-360-2play-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-390-1first.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-390-2play-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-390-3result-newbest-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-390-4result-belowbest-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-390-5yacht-flash-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-1440-1first.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-1440-2play-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-1440-3result-newbest-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-1440-4result-belowbest-det.png",
-    "/Users/hyunseok/projects/sandlab-game/.work/yahtzee-480-captures/yahtzee-f464fee-before-1440-5yacht-flash-det.png"
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-360-1first.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-360-2play-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-390-1first.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-390-2play-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-390-3result-newbest-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-390-4result-belowbest-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-390-5yacht-flash-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-1440-1first.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-1440-2play-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-1440-3result-newbest-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-1440-4result-belowbest-det.png",
+    "docs/team/quality/captures/yahtzee/yahtzee-f464fee-before-1440-5yacht-flash-det.png"
   ],
   "reducedMotionFloatBug": {
     "stuckFloatCount": 4,

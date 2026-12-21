@@ -78,26 +78,26 @@
 | 1. 첫 10초 | **2** | 첫 입력 준비 `317~368ms`, GOAL + `ROLL` + 1줄 힌트 + 13칸 보조 문구로 규칙은 파악됨. 다만 초기 대기 주사위가 흐린 `1` 눈금 5개로 보여 이미 굴린 상태로 오인되고(`1first`), 390/360 첫 화면 하단이 잘림(블라인드 중앙값 `1`). |
 | 2. 조작감 | **2** | 390 `ux-audit` `small: []`(주사위 `60×60`, 행 `161×52`, Mute `44×44`), 키보드 `Space/Enter/1-5/N` 지원. 감점: 진행 중 `New game` 확인 없이 즉시 초기화(4턴·45점→0점, `GameYahtzee.tsx:261-265`), 파괴적 `New game`이 주 CTA(`ROLL`)와 같은 발광 노랑으로 상단 노출, `HELD` 배지가 4눈 상단 눈금 가림(`2play-det`), `ROLL` 시각 높이 `40px`, `reduced-motion` `float` 누적(4개) (블라인드 `1`). |
 | 3. 손맛 | **2** | 420ms 텀블(`yz-tumble`), WebAudio 5종, 5판 오류 0·긴 프레임 0(초기 로드 1건 제외, `maxFrameMs 9.4~16.6ms`). 감점: `YACHT!` 반투명 네온 박스가 점수판 글자를 가리며 맞춘 5주사위가 회색으로 꺼짐(`5yacht-flash-det`), 칸 기록·상단 보너스 달성 연출 빈약, 종료 덮개가 13칸 스코어카드를 즉시 가림(블라인드 `1`). |
-| 4. 읽기 쉬움 | **1** | `garden-frame` 글자 대비 통과(`6.59~13.03:1`). 그러나 시각 위계 결함이 큼: ① 잠긴 칸(밝은 시안)이 선택 가능 칸(흐린 회색 배지)보다 더 튀는 상태 역전(`2play-det`), ② 탐욕 `bestCategory` 호박색 강조(`engine.ts:262-275`, `GameYahtzee.tsx:185-195, 377`)가 5턴에 `Chance 17`을 발광시켜 전략 판단 방해, ③ `HELD` 배지가 4눈 상단 눈금 2개를 직접 가림, ④ `360` `'Sum of all · 3 al…'`/`'4 al…'` 말줄임(`92/93 > 87px`), ⑤ 상단 보너스(`10.88px`)가 하단 잘림 영역에 숨음(블라인드 `1`). |
+| 4. 읽기 쉬움 | **1** | `garden-frame` 글자 대비 통과(`6.59~13.03:1`). 그러나 시각 위계 결함이 큼: ① 잠긴 칸(밝은 시안)이 선택 가능 칸(흐린 회색 배지)보다 더 튀는 상태 역전(`2play-det`), ② 탐욕 `bestCategory` 호박색 강조(`engine.ts:262-275`, `GameYahtzee.tsx:185-195, 378`)가 5턴에 `Chance 17`을 발광시켜 전략 판단 방해, ③ `HELD` 배지가 4눈 상단 눈금 2개를 직접 가림, ④ `360` `'Sum of all · 3 al…'`/`'4 al…'` 말줄임(`92/93 > 87px`), ⑤ 상단 보너스(`10.88px`)가 하단 잘림 영역에 숨음(블라인드 `1`). |
 | 5. 난이도 곡선 | **2** | 13턴·3회 굴림·상단 63(+35)·하단 조합 구조가 탄탄함(자연 5판 `85~211점`, 기존 30만판 시뮬 `111.3 → 158.8 → 216.7`). 다만 UI 탐욕 `isBest` 강조가 저숙련 탐욕 플레이(`158.8`, 보너스 `2.6%`)로 유도하고 상단 63 페이스 가시성이 낮음(블라인드 `2`). |
-| 6. 다시 하고 싶음 | **1** | `best:yahtzee` PLAIN NUMBER 저장 및 Daily Three·Next·리더보드 제출 존재. 그러나 신기록에도 `Game over!` 제목 사용(`3result-newbest-det`), 미달 결과(`4result-belowbest-det`, `106 vs 245`)에 기록 차이(`139 behind best`)·다음 목표(상단 보너스 잔여/구간 목표)·스코어카드 복기(`View scorecard`) 전부 없음(`GameYahtzee.tsx:567-588`, 블라인드 `1`). |
+| 6. 다시 하고 싶음 | **1** | `best:yahtzee` PLAIN NUMBER 저장 및 Daily Three·Next·리더보드 제출 존재. 그러나 신기록에도 `Game over!` 제목 사용(`3result-newbest-det`), 미달 결과(`4result-belowbest-det`, `106 vs 245`)에 기록 차이(`139 behind best`)·다음 목표(상단 보너스 잔여/구간 목표)·스코어카드 복기(`View scorecard`) 전부 없음(`GameYahtzee.tsx:568-589`, 블라인드 `1`). |
 | 7. 모바일 390 | **1** | 360·390·1440 가로 넘침 `overflowX = 0`·오류 `0`. 그러나 2단 HUD(`Turn` 2행·`New game` 2줄 `80×52`)로 `390×844` 첫 화면 보드 아래 끝이 **`883px` (> `844px`, 39px 초과)**까지 밀려 `+35 bonus`(`bottom 861`)·`Chance`(`bottom 883`)가 반토막 잘림; `360×740`은 `bottom 877`(137px 초과, 하위 4항목 이탈 + 말줄임 2건) (블라인드 `1`). |
-| 8. 세계관 | **1** | R7b 노을 정원 크림 바깥 틀(`#fffaf0`)과 달리 보드 안쪽이 전면 네온 하드코딩(`rgba(163,230,53,...)`, `rgba(251,191,36,...)`, `rgba(148,163,184,...)`, `rgba(10,12,20,0.85)`, `neon-text-strong`, `🎲`·`🎉` 이모지, `GameOverlay` 기본 `tone="neon"`, `GameYahtzee.tsx:109-147, 185-225, 458, 468-469, 530, 556-567`)으로 정면 충돌(블라인드 `0`). |
+| 8. 세계관 | **1** | R7b 노을 정원 크림 바깥 틀(`#fffaf0`)과 달리 보드 안쪽이 전면 네온 하드코딩(`rgba(163,230,53,...)`, `rgba(251,191,36,...)`, `rgba(148,163,184,...)`, `rgba(10,12,20,0.85)`, `neon-text-strong`, `🎲`·`🎉` 이모지, `GameOverlay` 기본 `tone="neon"`, `GameYahtzee.tsx:109-147, 185-225, 458, 468-469, 530, 556-568`)으로 정면 충돌(블라인드 `0`). |
 
 ---
 
 ## 5. 고칠 것 3개 · 사전 가설 (`Ha · Hb · Hc`, 모두 점수 체계·저장·리더보드 밖)
 
-> **무침범 확인**: `src/lib/games/yahtzee/engine.ts` 점수 규칙·보너스(+35/+100)·PRNG(60/60 통과)에는 핵심 결함이 없다. 아래 3개 모두 **점수 계산(`engine.ts`), 저장 줄(`GameYahtzee.tsx:253, 270, 273`), 리더보드 PLAIN NUMBER(`best:yahtzee`), `recordFinish(slug)`(`GameYahtzee.tsx:279`) 밖**이며, 새 `localStorage` 키도 **0개**다.
+> **무침범 확인**: `src/lib/games/yahtzee/engine.ts` 점수 규칙·보너스(+35/+100)·PRNG(60/60 통과)에는 핵심 결함이 없다. 아래 3개 모두 **점수 계산(`engine.ts`), 저장 줄(`GameYahtzee.tsx:253, 269, 273`), 리더보드 PLAIN NUMBER(`best:yahtzee`), `recordFinish(slug)`(`GameYahtzee.tsx:279`) 밖**이며, 새 `localStorage` 키도 **0개**다.
 
 1. **[Ha] 정원 팔레트·손그림 SVG 주사위/아이콘·`HELD` 배지 눈금 무가림·정원 `YACHT!` 연출·크림 결과 덮개(`tone="cozy"`)**
-   - **코드 근거**: `GameYahtzee.tsx:104-147` (네온 라임 주사위 `rgba(163,230,53,...)` + `-top-2` `HELD` 배지가 4눈 상단 눈금 가림), `:182-227` (네온 `rgba` 스코어카드), `:458` (`🎲`), `:468-469` (네온 시안 글로우 점), `:530` (`🎉`), `:550-564` (`neon-text-strong` + `rgba(10,12,20,0.85)` `YACHT!` 배너가 글자 가림 + 맞춘 주사위 5개 회색 꺼짐), `:567` (`GameOverlay` 기본 `tone="neon"`).
+   - **코드 근거**: `GameYahtzee.tsx:104-147` (네온 라임 주사위 `rgba(163,230,53,...)` + `-top-2` `HELD` 배지가 4눈 상단 눈금 가림), `:182-227` (네온 `rgba` 스코어카드), `:458` (`🎲`), `:468-469` (네온 시안 글로우 점), `:530` (`🎉`), `:550-564` (`neon-text-strong` + `rgba(10,12,20,0.85)` `YACHT!` 배너가 글자 가림 + 맞춘 주사위 5개 회색 꺼짐), `:568` (`GameOverlay` 기본 `tone="neon"`).
    - **수정 내용**: 네온 하드코딩 `rgba`·`neon-text-strong`·`🎲`/`🎉` 0 → 정원 나무/크림 주사위 트레이 + 크림/잎사귀(held) 촉감 주사위(`HELD` 표시를 눈금 밖 아래/상단 전용 슬롯으로 분리해 눈금 가림 0) + 손그림 SVG 아이콘 + `GameOverlay tone="cozy"` + 점수판 글자를 가리지 않고 맞춘 5주사위를 강조하는 정원 `YACHT!` 축하 연출(비텍스트 대비 ≥3.0:1).
    - **사전 가설 Ha**: `세계관` **+1** (`1 → 2`) · `손맛` **+1** (`2 → 3`).
 
 2. **[Hb] 탐욕 '최고 칸'(`bestCategory`) 호박색 강조 제거·잠긴/선택 가능 칸 위계 교정·상단 보너스 63 진행/페이스 표시 + 결과 판 신기록 문구·기록 차이·다음 목표·복기(`View scorecard`)**
-   - **코드 근거**: `engine.ts:262-275` (`bestCategory` 엔진 export 유지·수정 0), `GameYahtzee.tsx:185-195, 211-225, 377` (탐욕 `isBest` 호박색 강조 + 잠긴 칸 밝은 시안/선택 가능 칸 흐린 회색 역전), `:481-516` (하단 소형 상단 보너스 박스), `:567-588` (신기록에도 `Game over!` 제목, 기록 차이·다음 목표·복기 없음).
-   - **수정 내용**: 탐욕 `isBest` 호박색 발광 제거 + 선택 가능 칸이 잠긴 칸보다 선명하게 읽히도록 상태 위계 교정(잠긴 칸은 차분한 완료 처리, 득점 가능 칸은 뚜렷한 미리보기 대비) + 상단 `63` 보너스(+35) 진행 바·잔여 점수/3-of-each 페이스를 상단 영역에 노출. 결과 덮개에 ① 신기록/완료 맞춤 제목(`New best!` / `Scorecard complete`), ② 이전 최고점 대비 차이(기존 React state `best` 기준 `prevBestRef` 읽기만 — `localStorage` 줄 `253·270·273` diff 0), ③ 다음 목표 1줄(상단 보너스 잔여 또는 다음 점수 구간 `150/200/250`), ④ `View scorecard`/`Show result` 복기 토글 추가.
+   - **코드 근거**: `engine.ts:262-275` (`bestCategory` 엔진 export 유지·수정 0), `GameYahtzee.tsx:185-195, 211-225, 378` (탐욕 `isBest` 호박색 강조 + 잠긴 칸 밝은 시안/선택 가능 칸 흐린 회색 역전), `:481-516` (하단 소형 상단 보너스 박스), `:568-589` (신기록에도 `Game over!` 제목, 기록 차이·다음 목표·복기 없음).
+   - **수정 내용**: 탐욕 `isBest` 호박색 발광 제거 + 선택 가능 칸이 잠긴 칸보다 선명하게 읽히도록 상태 위계 교정(잠긴 칸은 차분한 완료 처리, 득점 가능 칸은 뚜렷한 미리보기 대비) + 상단 `63` 보너스(+35) 진행 바·잔여 점수/3-of-each 페이스를 상단 영역에 노출. 결과 덮개에 ① 신기록/완료 맞춤 제목(`New best!` / `Scorecard complete`), ② 이전 최고점 대비 차이(기존 React state `best` 기준 `prevBestRef` 읽기만 — `localStorage` 줄 `253·269·273` diff 0), ③ 다음 목표 1줄(상단 보너스 잔여 또는 다음 점수 구간 `150/200/250`), ④ `View scorecard`/`Show result` 복기 토글 추가.
    - **사전 가설 Hb**: `다시 하고 싶음` **+1** (`1 → 2`) · `읽기 쉬움` **+1** (`1 → 2`).
 
 3. **[Hc] 모바일 390 첫 화면 전량 수용(`bottom ≤ 844`)·헤더 1줄 정리(`New game` 보조 톤 분리·2줄 해소)·360 말줄임 0·진행 중 `New game` 2탭 확인·초기 주사위 대기 상태 명확화**
@@ -114,7 +114,7 @@
 
 후속 `yahtzee` 리마스터 수정 PR은 머지 전 아래 관문을 모두 통과해야 한다.
 
-1. **불변 경계 (저장 줄 diff 0)**: `GameYahtzee.tsx:253`·`:270`·`:273`(`localStorage.setItem(storageKey, String(total)) // PLAIN NUMBER`) 및 `:279`(`recordFinish(slug)`) diff **0**, `src/lib/games/yahtzee/engine.ts` 점수 계산·보너스·PRNG 변경 **0**, 새 `localStorage` 키 **0**, `RULES.md` 변경 **0**.
+1. **불변 경계 (저장 줄 diff 0)**: `GameYahtzee.tsx:253`·`:269`·`:273`(`localStorage.setItem(storageKey, String(total)) // PLAIN NUMBER`) 및 `:279`(`recordFinish(slug)`) diff **0**, `src/lib/games/yahtzee/engine.ts` 점수 계산·보너스·PRNG 변경 **0**, 새 `localStorage` 키 **0**, `RULES.md` 변경 **0**.
 2. **컴포넌트 테스트 선행 (`src/components/games/GameYahtzee.test.tsx`)**: 현재 0개이므로 선행 단계에서 `f464fee` 호환 정답 테스트(초기 렌더·굴림·홀드·13턴 완료·`best:yahtzee` PLAIN NUMBER 저장·`recordFinish('yahtzee')` 인자 불변·새 저장 키 0)를 먼저 통과시킨 뒤 리마스터 구현 + 2방향 오답 검사(main 호환 초록 + 새 단언 main 빨강).
 3. **편집 본문 ↔ 엔진 모순 0 + R4 재판정 요청 1줄**: `pnpm build && node scripts/checks/consistency.mjs` 모순 0건 확인, UI·문구가 바뀐 `/yahtzee` 쪽에 대해 PR 본문에 **R4 표본 재판정 요청 1줄** 명시.
 4. **대비·모바일·UX 관문**: `e2e/garden-frame.spec.ts` `[b] yahtzee` 통과(390·1440 글자 대비 및 광고 150px) + 새 정원 주사위/칸 비텍스트 대비 ≥3.0:1 단위 테스트 + 390×844 첫 화면 `board bottom ≤ 844` · 360 말줄임 0 · `ux-audit` `small: []` · 진행 중 `New game` 2탭 확인 e2e.
