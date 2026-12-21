@@ -1,0 +1,3288 @@
+{
+  "sha": "3fb9448377e163d52366c75624cecd2062d58fbe",
+  "short7": "3fb9448",
+  "target": "/simon?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/simon",
+  "blindBundle": "simon-blind-1222",
+  "uxAudit390": {
+    "/simon": {
+      "small": [
+        {
+          "l": "green pad",
+          "w": 161,
+          "h": 161,
+          "at": "board",
+          "cls": "rounded-tl-[80%] bg-green-900  h-full w-full origin-center b"
+        },
+        {
+          "l": "red pad",
+          "w": 161,
+          "h": 161,
+          "at": "board",
+          "cls": "rounded-tr-[80%] bg-red-900  h-full w-full origin-center bor"
+        },
+        {
+          "l": "yellow pad",
+          "w": 161,
+          "h": 161,
+          "at": "board",
+          "cls": "rounded-bl-[80%] bg-yellow-800  h-full w-full origin-center "
+        },
+        {
+          "l": "blue pad",
+          "w": 161,
+          "h": 161,
+          "at": "board",
+          "cls": "rounded-br-[80%] bg-blue-900  h-full w-full origin-center bo"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-r3-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 603,
+      "roundsCompleted": 3,
+      "outcome": "new-best",
+      "overlayTestId": "you-win",
+      "overlayTitle": "New best! 3",
+      "wrongPadPressed": "green",
+      "wrongPadStuckLitAfter400ms": "green",
+      "boardHeightBefore": 358,
+      "boardHeightWithOverlay": 394,
+      "boardStretchPx": 36,
+      "restartRound": 1,
+      "restartScore": 0,
+      "observedHistory": [
+        {
+          "round": 1,
+          "seq": [
+            "blue"
+          ]
+        },
+        {
+          "round": 2,
+          "seq": [
+            "blue",
+            "yellow"
+          ]
+        },
+        {
+          "round": 3,
+          "seq": [
+            "blue",
+            "yellow",
+            "green"
+          ]
+        },
+        {
+          "round": 4,
+          "seq": [
+            "blue",
+            "yellow",
+            "green",
+            "green"
+          ],
+          "action": "deliberate-wrong"
+        }
+      ],
+      "storage": {
+        "best": "3",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.6,
+      "longFramesPlay": 1,
+      "maxPlayMs": 91.6,
+      "special": "Wrong pad (green) stuck lit behind overlay=true; circular board stretched +36px into pill"
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-gameover",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 603,
+      "roundsCompleted": "2 then 0",
+      "outcome": "new-best -> game-over",
+      "overlayTestId": "game-over",
+      "overlayTitle": "Game over",
+      "wrongPadStuckLitAfter400ms": "yellow",
+      "boardHeightBefore": 358,
+      "boardHeightWithOverlay": 394,
+      "boardStretchPx": 36,
+      "restartRound": 1,
+      "storage": {
+        "best": "2",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 10,
+      "longFramesLoad": 0,
+      "maxLoadMs": 17.5,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "Game over preserves best=2, increments stats.plays=2, sends finish beacon (not lose); board stretches with OverlayScoreSubmit"
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-mute-showinglock",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 601,
+      "roundsCompleted": 1,
+      "outcome": "ux8-wipe-then-gameover",
+      "disabledDuringShowing": true,
+      "ux8NewGame": {
+        "roundBefore": 2,
+        "scoreBefore": 1,
+        "roundAfter": 1,
+        "scoreAfter": 0,
+        "confirmed": false,
+        "wipedOnOneTap": true
+      },
+      "muteToggle": {
+        "mutedAfterTap": "1",
+        "unmutedAfterTap": "0"
+      },
+      "storage": {
+        "best": "1",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": "0",
+        "allKeys": [
+          "best:simon",
+          "minigames:muted",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:simon",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "UX #8 FAIL: New Game wiped round 2 / score 1 -> round 1 / score 0 on 1 tap without confirmation; best:simon=1 stayed persisted mid-round; Mute toggle works"
+    },
+    {
+      "id": "nat-1440-g4-desktop-r5-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 601,
+      "roundsCompleted": 5,
+      "outcome": "new-best-5-then-reload",
+      "boardHeightBefore": 400,
+      "boardHeightWithOverlay": 400,
+      "boardStretchPx": 0,
+      "afterReload": {
+        "round": 0,
+        "score": 0,
+        "best": "5"
+      },
+      "observedHistory": [
+        {
+          "round": 1,
+          "seq": [
+            "green"
+          ]
+        },
+        {
+          "round": 2,
+          "seq": [
+            "green",
+            "blue"
+          ]
+        },
+        {
+          "round": 3,
+          "seq": [
+            "green",
+            "blue",
+            "blue"
+          ]
+        },
+        {
+          "round": 4,
+          "seq": [
+            "green",
+            "blue",
+            "blue",
+            "red"
+          ]
+        },
+        {
+          "round": 5,
+          "seq": [
+            "green",
+            "blue",
+            "blue",
+            "red",
+            "blue"
+          ]
+        },
+        {
+          "round": 6,
+          "seq": [
+            "green",
+            "blue",
+            "blue",
+            "red",
+            "blue",
+            "green"
+          ],
+          "action": "deliberate-wrong"
+        }
+      ],
+      "storage": {
+        "best": "5",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:simon",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 16,
+      "longFramesLoad": 0,
+      "maxLoadMs": 10.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 0,
+      "special": "5-round run completed smoothly on desktop; Best=5 persisted across reload"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 599,
+      "roundsCompleted": 1,
+      "outcome": "keyboard-probe",
+      "idleStillShownAfterSpace": true,
+      "globalKeys1234ArrowsWorked": false,
+      "focusEnterWorked": true,
+      "storage": {
+        "best": "1",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null,
+        "allKeys": [
+          "best:simon",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:simon",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "nonApiErrorSamples": [],
+      "pageErrors": 0,
+      "pageErrorSamples": [],
+      "apiBlockedErrors": 8,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.6,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "Global shortcuts (1-4, Arrows, Space) NOT implemented; Tab+Enter/Space on focused buttons works"
+    }
+  ],
+  "layouts": {
+    "360x740": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 480,
+          "bottom": 686.5,
+          "right": 360
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 448,
+          "bottom": 670.5,
+          "right": 344
+        },
+        "muteBtn": {
+          "x": 234.3,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 278.3
+        },
+        "newGameBtn": {
+          "x": 286.3,
+          "y": 238.5,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 344,
+          "text": "Start",
+          "wrapped2Lines": false,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 638.5,
+          "right": 344
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 468.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 186,
+              "y": 322.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 468.5,
+              "right": 332
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 480.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 626.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 186,
+              "y": 480.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 626.5,
+              "right": 332
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 638.5,
+          "right": 344
+        },
+        "hint": null,
+        "idleDialog": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 638.5,
+          "right": 344
+        },
+        "overlayPanel": null,
+        "smallTargetsInBoard": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 478.5,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 2,
+        "smallTargetsAll": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 478.5,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1075.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "playing": {
+        "state": "input-round2",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 480,
+          "bottom": 686.5,
+          "right": 360
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 448,
+          "bottom": 670.5,
+          "right": 344
+        },
+        "muteBtn": {
+          "x": 220.4,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 264.4
+        },
+        "newGameBtn": {
+          "x": 272.4,
+          "y": 234.5,
+          "w": 71.6,
+          "h": 52,
+          "bottom": 286.5,
+          "right": 344,
+          "text": "New Game",
+          "wrapped2Lines": true,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 638.5,
+          "right": 344
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": false,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 468.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": false,
+            "rect": {
+              "x": 186,
+              "y": 322.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 468.5,
+              "right": 332
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": false,
+            "rect": {
+              "x": 28,
+              "y": 480.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 626.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": false,
+            "rect": {
+              "x": 186,
+              "y": 480.5,
+              "w": 146,
+              "h": 146,
+              "bottom": 626.5,
+              "right": 332
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 328,
+          "bottom": 638.5,
+          "right": 344
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": null,
+        "smallTargetsInBoard": [],
+        "smallTargetsTotalCount": 1,
+        "smallTargetsAll": [
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1075.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "overNewBest": {
+        "state": "over-newbest",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 546,
+          "bottom": 752.5,
+          "right": 360
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 514,
+          "bottom": 736.5,
+          "right": 344
+        },
+        "muteBtn": {
+          "x": 220.4,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 264.4
+        },
+        "newGameBtn": {
+          "x": 272.4,
+          "y": 234.5,
+          "w": 71.6,
+          "h": 52,
+          "bottom": 286.5,
+          "right": 344,
+          "text": "New Game",
+          "wrapped2Lines": true,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 394,
+          "bottom": 704.5,
+          "right": 344
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 146,
+              "h": 179,
+              "bottom": 501.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 186,
+              "y": 322.5,
+              "w": 146,
+              "h": 179,
+              "bottom": 501.5,
+              "right": 332
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 513.5,
+              "w": 146,
+              "h": 179,
+              "bottom": 692.5,
+              "right": 174
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 186,
+              "y": 513.5,
+              "w": 146,
+              "h": 179,
+              "bottom": 692.5,
+              "right": 332
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 394,
+          "bottom": 704.5,
+          "right": 344
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 328.1,
+          "h": 370.1,
+          "bottom": 692.5,
+          "right": 344
+        },
+        "smallTargetsInBoard": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 399.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 594.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 651.5,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 4,
+        "smallTargetsAll": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 399.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 594.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 651.5,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1141.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      }
+    },
+    "390x844": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 510,
+          "bottom": 716.5,
+          "right": 390
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 478,
+          "bottom": 700.5,
+          "right": 374
+        },
+        "muteBtn": {
+          "x": 264.3,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 308.3
+        },
+        "newGameBtn": {
+          "x": 316.3,
+          "y": 238.5,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 374,
+          "text": "Start",
+          "wrapped2Lines": false,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 668.5,
+          "right": 374
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 483.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 201,
+              "y": 322.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 483.5,
+              "right": 362
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 495.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 656.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 201,
+              "y": 495.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 656.5,
+              "right": 362
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 668.5,
+          "right": 374
+        },
+        "hint": null,
+        "idleDialog": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 668.5,
+          "right": 374
+        },
+        "overlayPanel": null,
+        "smallTargetsInBoard": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 493.5,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 2,
+        "smallTargetsAll": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 493.5,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1069.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "playing": {
+        "state": "input-round2",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 510,
+          "bottom": 716.5,
+          "right": 390
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 478,
+          "bottom": 700.5,
+          "right": 374
+        },
+        "muteBtn": {
+          "x": 238.8,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 282.8
+        },
+        "newGameBtn": {
+          "x": 290.8,
+          "y": 234.5,
+          "w": 83.2,
+          "h": 52,
+          "bottom": 286.5,
+          "right": 374,
+          "text": "New Game",
+          "wrapped2Lines": true,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 668.5,
+          "right": 374
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": false,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 483.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": false,
+            "rect": {
+              "x": 201,
+              "y": 322.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 483.5,
+              "right": 362
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": false,
+            "rect": {
+              "x": 28,
+              "y": 495.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 656.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": false,
+            "rect": {
+              "x": 201,
+              "y": 495.5,
+              "w": 161,
+              "h": 161,
+              "bottom": 656.5,
+              "right": 362
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 358,
+          "bottom": 668.5,
+          "right": 374
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": null,
+        "smallTargetsInBoard": [],
+        "smallTargetsTotalCount": 1,
+        "smallTargetsAll": [
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1069.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "overNewBest": {
+        "state": "over-newbest",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 546,
+          "bottom": 752.5,
+          "right": 390
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 514,
+          "bottom": 736.5,
+          "right": 374
+        },
+        "muteBtn": {
+          "x": 238.8,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5,
+          "right": 282.8
+        },
+        "newGameBtn": {
+          "x": 290.8,
+          "y": 234.5,
+          "w": 83.2,
+          "h": 52,
+          "bottom": 286.5,
+          "right": 374,
+          "text": "New Game",
+          "wrapped2Lines": true,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 394,
+          "bottom": 704.5,
+          "right": 374
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 322.5,
+              "w": 161,
+              "h": 179,
+              "bottom": 501.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 201,
+              "y": 322.5,
+              "w": 161,
+              "h": 179,
+              "bottom": 501.5,
+              "right": 362
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 28,
+              "y": 513.5,
+              "w": 161,
+              "h": 179,
+              "bottom": 692.5,
+              "right": 189
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 201,
+              "y": 513.5,
+              "w": 161,
+              "h": 179,
+              "bottom": 692.5,
+              "right": 362
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 394,
+          "bottom": 704.5,
+          "right": 374
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 358.1,
+          "h": 370.1,
+          "bottom": 692.5,
+          "right": 374
+        },
+        "smallTargetsInBoard": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 399.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 594.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 651.5,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 4,
+        "smallTargetsAll": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 399.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 594.5,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 651.5,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 1105.5,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      }
+    },
+    "1440x900": {
+      "idle": {
+        "state": "idle",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4,
+          "right": 1104
+        },
+        "header": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 488,
+          "bottom": 725.4,
+          "right": 920
+        },
+        "muteBtn": {
+          "x": 810.3,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 854.3
+        },
+        "newGameBtn": {
+          "x": 862.3,
+          "y": 237.4,
+          "w": 57.7,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 920,
+          "text": "Start",
+          "wrapped2Lines": false,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 532,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 726,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 908
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 532,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 726,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 908
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "hint": null,
+        "idleDialog": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "overlayPanel": null,
+        "smallTargetsInBoard": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 497.4,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 2,
+        "smallTargetsAll": [
+          {
+            "label": "Start",
+            "tag": "button",
+            "w": 65.7,
+            "h": 36,
+            "y": 497.4,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 970.4,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "playing": {
+        "state": "input-round2",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4,
+          "right": 1104
+        },
+        "header": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 488,
+          "bottom": 725.4,
+          "right": 920
+        },
+        "muteBtn": {
+          "x": 771.5,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 815.5
+        },
+        "newGameBtn": {
+          "x": 823.5,
+          "y": 237.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 920,
+          "text": "New Game",
+          "wrapped2Lines": false,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": false,
+            "rect": {
+              "x": 532,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": false,
+            "rect": {
+              "x": 726,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 908
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": false,
+            "rect": {
+              "x": 532,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": false,
+            "rect": {
+              "x": 726,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 908
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": null,
+        "smallTargetsInBoard": [],
+        "smallTargetsTotalCount": 1,
+        "smallTargetsAll": [
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 970.4,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      },
+      "overNewBest": {
+        "state": "over-newbest",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 221.4,
+          "w": 768,
+          "h": 520,
+          "bottom": 741.4,
+          "right": 1104
+        },
+        "header": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 488,
+          "bottom": 725.4,
+          "right": 920
+        },
+        "muteBtn": {
+          "x": 771.5,
+          "y": 237.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 815.5
+        },
+        "newGameBtn": {
+          "x": 823.5,
+          "y": 237.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 281.4,
+          "right": 920,
+          "text": "New Game",
+          "wrapped2Lines": false,
+          "estLines": 2
+        },
+        "simonBoard": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "pads": [
+          {
+            "index": 0,
+            "label": "green pad",
+            "disabled": true,
+            "rect": {
+              "x": 532,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 1,
+            "label": "red pad",
+            "disabled": true,
+            "rect": {
+              "x": 726,
+              "y": 305.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 487.4,
+              "right": 908
+            }
+          },
+          {
+            "index": 2,
+            "label": "yellow pad",
+            "disabled": true,
+            "rect": {
+              "x": 532,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 714
+            }
+          },
+          {
+            "index": 3,
+            "label": "blue pad",
+            "disabled": true,
+            "rect": {
+              "x": 726,
+              "y": 499.4,
+              "w": 182,
+              "h": 182,
+              "bottom": 681.4,
+              "right": 908
+            }
+          }
+        ],
+        "centerHub": {
+          "x": 520,
+          "y": 293.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 693.4,
+          "right": 920
+        },
+        "hint": null,
+        "idleDialog": null,
+        "overlayPanel": {
+          "x": 531.9,
+          "y": 318.4,
+          "w": 376.2,
+          "h": 350.1,
+          "bottom": 668.4,
+          "right": 908.1
+        },
+        "smallTargetsInBoard": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 395.4,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 570.4,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 627.4,
+            "inBoard": true
+          }
+        ],
+        "smallTargetsTotalCount": 4,
+        "smallTargetsAll": [
+          {
+            "label": "Play again",
+            "tag": "button",
+            "w": 100.8,
+            "h": 36,
+            "y": 395.4,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74.1,
+            "h": 38,
+            "y": 570.4,
+            "inBoard": true
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.3,
+            "h": 16,
+            "y": 627.4,
+            "inBoard": true
+          },
+          {
+            "label": "See today's daily games",
+            "tag": "a",
+            "w": 142.6,
+            "h": 16,
+            "y": 970.4,
+            "inBoard": false
+          }
+        ],
+        "noFeedback": []
+      }
+    }
+  },
+  "wcagAndMotion": {
+    "idleContrast": {
+      "phase": "idle",
+      "textCount": 11,
+      "textFails": [],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Start",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "SEQUENCE",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#cdbde8",
+          "bg": "#241d49",
+          "ratio": 8.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Ready?",
+          "tag": "p",
+          "fontSize": 24,
+          "bold": true,
+          "fg": "#fff3dc",
+          "bg": "#271e47",
+          "ratio": 14.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Start",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Press Start, then repeat the color seque",
+          "tag": "p",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#2e2342",
+          "paper": "#fffaf0",
+          "ratio": 14.06
+        },
+        "simonBoardVsGardenBoard": {
+          "simonBoard": "#2e2342",
+          "gardenBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillVsGardenBoard": {
+          "pill": "#2e2342",
+          "gb": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#514566",
+          "gb": "#2e2342",
+          "ratio": 1.67,
+          "pass3": false
+        },
+        "centerHubVsSimonBoard": {
+          "hub": "#2e2342",
+          "simonBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "pads": [
+          {
+            "pad": 0,
+            "label": "green pad",
+            "isLit": false,
+            "bgHex": "#0d542b",
+            "vsSimonBoard": 1.62,
+            "vsGardenBoard": 1.62,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 1,
+            "label": "red pad",
+            "isLit": false,
+            "bgHex": "#82181a",
+            "vsSimonBoard": 1.46,
+            "vsGardenBoard": 1.46,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 2,
+            "label": "yellow pad",
+            "isLit": false,
+            "bgHex": "#894b00",
+            "vsSimonBoard": 2.14,
+            "vsGardenBoard": 2.14,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 3,
+            "label": "blue pad",
+            "isLit": false,
+            "bgHex": "#1c398e",
+            "vsSimonBoard": 1.41,
+            "vsGardenBoard": 1.41,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          }
+        ]
+      }
+    },
+    "padColorMatrix": {
+      "simonBoardHex": "#2e2342",
+      "gardenBoardTopHex": "#2e2342",
+      "pads": [
+        {
+          "name": "green",
+          "baseClass": "bg-green-900",
+          "baseHex": "#0d542b",
+          "litClass": "bg-green-400",
+          "litHex": "#05df72",
+          "baseVsSimonBoard": 1.62,
+          "baseVsSimonBoardPass3": false,
+          "litVsSimonBoard": 8.22,
+          "litVsSimonBoardPass3": true,
+          "litVsBase": 5.09,
+          "litVsBasePass3": true,
+          "baseVsGardenBoard": 1.62
+        },
+        {
+          "name": "red",
+          "baseClass": "bg-red-900",
+          "baseHex": "#82181a",
+          "litClass": "bg-red-400",
+          "litHex": "#ff6467",
+          "baseVsSimonBoard": 1.46,
+          "baseVsSimonBoardPass3": false,
+          "litVsSimonBoard": 5.07,
+          "litVsSimonBoardPass3": true,
+          "litVsBase": 3.47,
+          "litVsBasePass3": true,
+          "baseVsGardenBoard": 1.46
+        },
+        {
+          "name": "yellow",
+          "baseClass": "bg-yellow-800",
+          "baseHex": "#894b00",
+          "litClass": "bg-yellow-300",
+          "litHex": "#ffdf20",
+          "baseVsSimonBoard": 2.14,
+          "baseVsSimonBoardPass3": false,
+          "litVsSimonBoard": 11.03,
+          "litVsSimonBoardPass3": true,
+          "litVsBase": 5.16,
+          "litVsBasePass3": true,
+          "baseVsGardenBoard": 2.14
+        },
+        {
+          "name": "blue",
+          "baseClass": "bg-blue-900",
+          "baseHex": "#1c398e",
+          "litClass": "bg-blue-400",
+          "litHex": "#50a2ff",
+          "baseVsSimonBoard": 1.41,
+          "baseVsSimonBoardPass3": false,
+          "litVsSimonBoard": 5.54,
+          "litVsSimonBoardPass3": true,
+          "litVsBase": 3.93,
+          "litVsBasePass3": true,
+          "baseVsGardenBoard": 1.41
+        }
+      ]
+    },
+    "overWinContrast": {
+      "phase": "over-newbest",
+      "textCount": 16,
+      "textFails": [
+        {
+          "text": "Submit",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#6183b0",
+          "bg": "#333261",
+          "ratio": 3.02,
+          "need": 4.5,
+          "pass": false
+        }
+      ],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "SEQUENCE",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#cdbde8",
+          "bg": "#241d49",
+          "ratio": 8.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New best! 1",
+          "tag": "p",
+          "fontSize": 30,
+          "bold": true,
+          "fg": "#8fd98a",
+          "bg": "#29214f",
+          "ratio": 8.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Play again",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Next: Today’s Fence Garden",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your best 1 — put it on the board",
+          "tag": "span",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#8fd3ff",
+          "bg": "#29214f",
+          "ratio": 9.1,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#6183b0",
+          "bg": "#333261",
+          "ratio": 3.02,
+          "need": 4.5,
+          "pass": false
+        },
+        {
+          "text": "See this week's leaderboard",
+          "tag": "span",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Press Start, then repeat the color seque",
+          "tag": "p",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#2e2342",
+          "paper": "#fffaf0",
+          "ratio": 14.06
+        },
+        "simonBoardVsGardenBoard": {
+          "simonBoard": "#2e2342",
+          "gardenBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillVsGardenBoard": {
+          "pill": "#2e2342",
+          "gb": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#514566",
+          "gb": "#2e2342",
+          "ratio": 1.67,
+          "pass3": false
+        },
+        "centerHubVsSimonBoard": {
+          "hub": "#2e2342",
+          "simonBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "pads": [
+          {
+            "pad": 0,
+            "label": "green pad",
+            "isLit": true,
+            "bgHex": "#05df72",
+            "vsSimonBoard": 8.22,
+            "vsGardenBoard": 8.22,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 1,
+            "label": "red pad",
+            "isLit": false,
+            "bgHex": "#82181a",
+            "vsSimonBoard": 1.46,
+            "vsGardenBoard": 1.46,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 2,
+            "label": "yellow pad",
+            "isLit": false,
+            "bgHex": "#894b00",
+            "vsSimonBoard": 2.14,
+            "vsGardenBoard": 2.14,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 3,
+            "label": "blue pad",
+            "isLit": false,
+            "bgHex": "#1c398e",
+            "vsSimonBoard": 1.41,
+            "vsGardenBoard": 1.41,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          }
+        ]
+      }
+    },
+    "overLoseContrast": {
+      "phase": "over-gameover",
+      "textCount": 16,
+      "textFails": [
+        {
+          "text": "Submit",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#6183b0",
+          "bg": "#333261",
+          "ratio": 3.02,
+          "need": 4.5,
+          "pass": false
+        }
+      ],
+      "textItems": [
+        {
+          "text": "Round",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Score",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "0",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#ff9ecb",
+          "bg": "#2e2342",
+          "ratio": 7.67,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "New Game",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "SEQUENCE",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#cdbde8",
+          "bg": "#241d49",
+          "ratio": 8.95,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Game over",
+          "tag": "p",
+          "fontSize": 30,
+          "bold": true,
+          "fg": "#ffa184",
+          "bg": "#29214f",
+          "ratio": 7.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Try again",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#ff9ecb",
+          "ratio": 9.16,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Next: Today’s Fence Garden",
+          "tag": "span",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Your best 1 — put it on the board",
+          "tag": "span",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#8fd3ff",
+          "bg": "#29214f",
+          "ratio": 9.1,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Submit",
+          "tag": "button",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#6183b0",
+          "bg": "#333261",
+          "ratio": 3.02,
+          "need": 4.5,
+          "pass": false
+        },
+        {
+          "text": "See this week's leaderboard",
+          "tag": "span",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Press Start, then repeat the color seque",
+          "tag": "p",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": {
+        "gardenBoardVsOuterPaper": {
+          "gb": "#2e2342",
+          "paper": "#fffaf0",
+          "ratio": 14.06
+        },
+        "simonBoardVsGardenBoard": {
+          "simonBoard": "#2e2342",
+          "gardenBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillVsGardenBoard": {
+          "pill": "#2e2342",
+          "gb": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "statPillBorderVsGardenBoard": {
+          "border": "#514566",
+          "gb": "#2e2342",
+          "ratio": 1.67,
+          "pass3": false
+        },
+        "centerHubVsSimonBoard": {
+          "hub": "#2e2342",
+          "simonBoard": "#2e2342",
+          "ratio": 1,
+          "pass3": false
+        },
+        "pads": [
+          {
+            "pad": 0,
+            "label": "green pad",
+            "isLit": false,
+            "bgHex": "#0d542b",
+            "vsSimonBoard": 1.62,
+            "vsGardenBoard": 1.62,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 1,
+            "label": "red pad",
+            "isLit": false,
+            "bgHex": "#82181a",
+            "vsSimonBoard": 1.46,
+            "vsGardenBoard": 1.46,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 2,
+            "label": "yellow pad",
+            "isLit": false,
+            "bgHex": "#894b00",
+            "vsSimonBoard": 2.14,
+            "vsGardenBoard": 2.14,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          },
+          {
+            "pad": 3,
+            "label": "blue pad",
+            "isLit": true,
+            "bgHex": "#50a2ff",
+            "vsSimonBoard": 5.54,
+            "vsGardenBoard": 5.54,
+            "borderHex": "#20182e",
+            "borderVsBoard": 1.16
+          }
+        ]
+      }
+    },
+    "reducedMotionResult": {
+      "prefersReducedMatches": true,
+      "simonPadLitPulseSkipped": true,
+      "padColorChangePreserved": true,
+      "stuckAnimFloatCount": 3,
+      "stuckFloats": [
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "rect": {
+            "x": 71.15625,
+            "y": 219.5,
+            "width": 16.265625,
+            "height": 20,
+            "top": 219.5,
+            "right": 87.421875,
+            "bottom": 239.5,
+            "left": 71.15625
+          }
+        },
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "rect": {
+            "x": 71.15625,
+            "y": 219.5,
+            "width": 16.265625,
+            "height": 20,
+            "top": 219.5,
+            "right": 87.421875,
+            "bottom": 239.5,
+            "left": 71.15625
+          }
+        },
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "rect": {
+            "x": 71.15625,
+            "y": 219.5,
+            "width": 16.265625,
+            "height": 20,
+            "top": 219.5,
+            "right": 87.421875,
+            "bottom": 239.5,
+            "left": 71.15625
+          }
+        }
+      ]
+    }
+  },
+  "engineProbe": {
+    "seeds": 500,
+    "roundsPerSeed": 20,
+    "totalSteps": 10000,
+    "colorDistribution": [
+      {
+        "pad": 0,
+        "name": "green",
+        "count": 2482,
+        "pct": 24.82,
+        "firstStepCount": 108,
+        "firstStepPct": 21.6
+      },
+      {
+        "pad": 1,
+        "name": "red",
+        "count": 2456,
+        "pct": 24.56,
+        "firstStepCount": 129,
+        "firstStepPct": 25.8
+      },
+      {
+        "pad": 2,
+        "name": "yellow",
+        "count": 2467,
+        "pct": 24.67,
+        "firstStepCount": 140,
+        "firstStepPct": 28
+      },
+      {
+        "pad": 3,
+        "name": "blue",
+        "count": 2595,
+        "pct": 25.95,
+        "firstStepCount": 123,
+        "firstStepPct": 24.6
+      }
+    ],
+    "chiSqAll": 4.95,
+    "chiSqFirst": 4.272,
+    "consecutiveSameColor": {
+      "totalPairs": 9500,
+      "sameColorPairs": 2350,
+      "sameColorRatePct": 24.74,
+      "expectedPct": 25,
+      "seedsWithRun3In12": 208,
+      "seedsWithRun3In12Pct": 41.6,
+      "seedsWithRun4In12": 63,
+      "seedsWithRun4In12Pct": 12.6,
+      "seedsWithRun3In20": 307,
+      "seedsWithRun3In20Pct": 61.4,
+      "seedsWithRun4In20": 108,
+      "seedsWithRun4In20Pct": 21.6,
+      "seedsWithRun5In20": 22,
+      "seedsWithRun5In20Pct": 4.4,
+      "longestRunGlobal": 8,
+      "longestRunSeed": 287,
+      "longestRunPad": "blue",
+      "maxRunHist12": {
+        "1": 21,
+        "2": 271,
+        "3": 145,
+        "4": 53,
+        "5": 6,
+        "6": 1,
+        "7": 2,
+        "8": 1
+      },
+      "maxRunHist20": {
+        "1": 2,
+        "2": 191,
+        "3": 199,
+        "4": 86,
+        "5": 15,
+        "6": 3,
+        "7": 2,
+        "8": 2
+      },
+      "transitionMatrix": [
+        [
+          569,
+          578,
+          598,
+          612
+        ],
+        [
+          607,
+          580,
+          545,
+          604
+        ],
+        [
+          580,
+          577,
+          562,
+          617
+        ],
+        [
+          618,
+          592,
+          622,
+          639
+        ]
+      ]
+    },
+    "invariants": {
+      "invariantViolations": 0,
+      "wrongPressFailures": 0,
+      "noopViolations": 0,
+      "fatalBugs": 0,
+      "edgeCases": {
+        "extendAfterOverResetsOver": true,
+        "rngEqualsOneWrapsToZero": true,
+        "emptyPressIsNoop": true
+      }
+    },
+    "speedCurve": [
+      {
+        "displayRound": 1,
+        "stateRoundPassedToPlayback": 0,
+        "lightMs": 560,
+        "gapMs": 260,
+        "stepMs": 820,
+        "playbackMs": 1240,
+        "cumulativePlaybackMs": 1240,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 460
+      },
+      {
+        "displayRound": 2,
+        "stateRoundPassedToPlayback": 1,
+        "lightMs": 530,
+        "gapMs": 245,
+        "stepMs": 775,
+        "playbackMs": 1970,
+        "cumulativePlaybackMs": 3210,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 415
+      },
+      {
+        "displayRound": 3,
+        "stateRoundPassedToPlayback": 2,
+        "lightMs": 500,
+        "gapMs": 230,
+        "stepMs": 730,
+        "playbackMs": 2610,
+        "cumulativePlaybackMs": 5820,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 370
+      },
+      {
+        "displayRound": 4,
+        "stateRoundPassedToPlayback": 3,
+        "lightMs": 470,
+        "gapMs": 215,
+        "stepMs": 685,
+        "playbackMs": 3160,
+        "cumulativePlaybackMs": 8980,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 325
+      },
+      {
+        "displayRound": 5,
+        "stateRoundPassedToPlayback": 4,
+        "lightMs": 440,
+        "gapMs": 200,
+        "stepMs": 640,
+        "playbackMs": 3620,
+        "cumulativePlaybackMs": 12600,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 280
+      },
+      {
+        "displayRound": 6,
+        "stateRoundPassedToPlayback": 5,
+        "lightMs": 410,
+        "gapMs": 185,
+        "stepMs": 595,
+        "playbackMs": 3990,
+        "cumulativePlaybackMs": 16590,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 235
+      },
+      {
+        "displayRound": 7,
+        "stateRoundPassedToPlayback": 6,
+        "lightMs": 380,
+        "gapMs": 170,
+        "stepMs": 550,
+        "playbackMs": 4270,
+        "cumulativePlaybackMs": 20860,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 190
+      },
+      {
+        "displayRound": 8,
+        "stateRoundPassedToPlayback": 7,
+        "lightMs": 350,
+        "gapMs": 155,
+        "stepMs": 505,
+        "playbackMs": 4460,
+        "cumulativePlaybackMs": 25320,
+        "audioExceedsLightMs": 0,
+        "audioGapToNextMs": 145
+      },
+      {
+        "displayRound": 9,
+        "stateRoundPassedToPlayback": 8,
+        "lightMs": 320,
+        "gapMs": 140,
+        "stepMs": 460,
+        "playbackMs": 4560,
+        "cumulativePlaybackMs": 29880,
+        "audioExceedsLightMs": 20,
+        "audioGapToNextMs": 100
+      },
+      {
+        "displayRound": 10,
+        "stateRoundPassedToPlayback": 9,
+        "lightMs": 290,
+        "gapMs": 125,
+        "stepMs": 415,
+        "playbackMs": 4570,
+        "cumulativePlaybackMs": 34450,
+        "audioExceedsLightMs": 50,
+        "audioGapToNextMs": 55
+      },
+      {
+        "displayRound": 11,
+        "stateRoundPassedToPlayback": 10,
+        "lightMs": 260,
+        "gapMs": 120,
+        "stepMs": 380,
+        "playbackMs": 4600,
+        "cumulativePlaybackMs": 39050,
+        "audioExceedsLightMs": 80,
+        "audioGapToNextMs": 20
+      },
+      {
+        "displayRound": 12,
+        "stateRoundPassedToPlayback": 11,
+        "lightMs": 240,
+        "gapMs": 120,
+        "stepMs": 360,
+        "playbackMs": 4740,
+        "cumulativePlaybackMs": 43790,
+        "audioExceedsLightMs": 100,
+        "audioGapToNextMs": 0
+      },
+      {
+        "displayRound": 13,
+        "stateRoundPassedToPlayback": 12,
+        "lightMs": 240,
+        "gapMs": 120,
+        "stepMs": 360,
+        "playbackMs": 5100,
+        "cumulativePlaybackMs": 48890,
+        "audioExceedsLightMs": 100,
+        "audioGapToNextMs": 0
+      },
+      {
+        "displayRound": 14,
+        "stateRoundPassedToPlayback": 13,
+        "lightMs": 240,
+        "gapMs": 120,
+        "stepMs": 360,
+        "playbackMs": 5460,
+        "cumulativePlaybackMs": 54350,
+        "audioExceedsLightMs": 100,
+        "audioGapToNextMs": 0
+      },
+      {
+        "displayRound": 15,
+        "stateRoundPassedToPlayback": 14,
+        "lightMs": 240,
+        "gapMs": 120,
+        "stepMs": 360,
+        "playbackMs": 5820,
+        "cumulativePlaybackMs": 60170,
+        "audioExceedsLightMs": 100,
+        "audioGapToNextMs": 0
+      }
+    ]
+  },
+  "captures": [
+    {
+      "file": "simon-3fb9448-before-360-1first.png",
+      "viewport": "360x740",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "litPad": null,
+      "boardSize": "328x328",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-360-2lit-det.png",
+      "viewport": "360x740",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "litPad": "blue",
+      "boardSize": "328x328",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-390-1first.png",
+      "viewport": "390x844",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "litPad": null,
+      "boardSize": "358x358",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-390-2lit-det.png",
+      "viewport": "390x844",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "litPad": "blue",
+      "boardSize": "358x358",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-390-3input-det.png",
+      "viewport": "390x844",
+      "scene": "3input",
+      "scrollY": 0,
+      "round": 2,
+      "score": 1,
+      "best": "1",
+      "litPad": null,
+      "boardSize": "358x358",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-390-4highround-det.png",
+      "viewport": "390x844",
+      "scene": "4highround",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "litPad": "blue",
+      "boardSize": "358x358",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-390-5gameover-det.png",
+      "viewport": "390x844",
+      "scene": "5gameover",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "litPad": "green",
+      "boardSize": "358x394",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "1first",
+      "scrollY": 0,
+      "round": 0,
+      "score": 0,
+      "best": "0",
+      "litPad": null,
+      "boardSize": "400x400",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-1440-2lit-det.png",
+      "viewport": "1440x900",
+      "scene": "2lit",
+      "scrollY": 0,
+      "round": 1,
+      "score": 0,
+      "best": "0",
+      "litPad": "blue",
+      "boardSize": "400x400",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-1440-3input-det.png",
+      "viewport": "1440x900",
+      "scene": "3input",
+      "scrollY": 0,
+      "round": 2,
+      "score": 1,
+      "best": "1",
+      "litPad": null,
+      "boardSize": "400x400",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-1440-4highround-det.png",
+      "viewport": "1440x900",
+      "scene": "4highround",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "litPad": "blue",
+      "boardSize": "400x400",
+      "overflowX": 0
+    },
+    {
+      "file": "simon-3fb9448-before-1440-5gameover-det.png",
+      "viewport": "1440x900",
+      "scene": "5gameover",
+      "scrollY": 0,
+      "round": 5,
+      "score": 4,
+      "best": "4",
+      "litPad": "green",
+      "boardSize": "400x400",
+      "overflowX": 0
+    }
+  ],
+  "layoutsPreciseHeaderHubHint": {
+    "360x740": {
+      "idle": {
+        "headerBar": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 222.5,
+          "w": 210.3,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "hubCircle": {
+          "x": 124.2,
+          "y": 418.7,
+          "w": 111.5,
+          "h": 111.5,
+          "bottom": 530.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 650.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 670.5,
+          "text": "Press Start, then repeat the color sequence.",
+          "clippedBelowFold": false
+        }
+      },
+      "playing": {
+        "headerBar": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 222.5,
+          "w": 197.4,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "hubCircle": {
+          "x": 124.2,
+          "y": 418.7,
+          "w": 111.5,
+          "h": 111.5,
+          "bottom": 530.3
+        },
+        "hint": {
+          "x": 16,
+          "y": 650.5,
+          "w": 328,
+          "h": 20,
+          "bottom": 670.5,
+          "text": "Watch the pattern…",
+          "clippedBelowFold": false
+        }
+      }
+    },
+    "390x844": {
+      "idle": {
+        "headerBar": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 222.5,
+          "w": 240.3,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "hubCircle": {
+          "x": 134.1,
+          "y": 428.6,
+          "w": 121.7,
+          "h": 121.7,
+          "bottom": 550.4
+        },
+        "hint": {
+          "x": 16,
+          "y": 680.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 700.5,
+          "text": "Press Start, then repeat the color sequence.",
+          "clippedBelowFold": false
+        }
+      },
+      "playing": {
+        "headerBar": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statsRow": {
+          "x": 16,
+          "y": 222.5,
+          "w": 215.9,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "hubCircle": {
+          "x": 134.1,
+          "y": 428.6,
+          "w": 121.7,
+          "h": 121.7,
+          "bottom": 550.4
+        },
+        "hint": {
+          "x": 16,
+          "y": 680.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 700.5,
+          "text": "Watch the pattern…",
+          "clippedBelowFold": false
+        }
+      }
+    },
+    "1440x900": {
+      "idle": {
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 242.4,
+          "w": 241.5,
+          "h": 34,
+          "bottom": 276.4
+        },
+        "hubCircle": {
+          "x": 652,
+          "y": 425.4,
+          "w": 136,
+          "h": 136,
+          "bottom": 561.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Press Start, then repeat the color sequence.",
+          "clippedBelowFold": false
+        }
+      },
+      "playing": {
+        "headerBar": {
+          "x": 520,
+          "y": 237.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 281.4
+        },
+        "statsRow": {
+          "x": 520,
+          "y": 242.4,
+          "w": 239,
+          "h": 34,
+          "bottom": 276.4
+        },
+        "hubCircle": {
+          "x": 652,
+          "y": 425.4,
+          "w": 136,
+          "h": 136,
+          "bottom": 561.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 705.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 725.4,
+          "text": "Watch the pattern…",
+          "clippedBelowFold": false
+        }
+      }
+    }
+  }
+}
