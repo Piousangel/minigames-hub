@@ -14,7 +14,7 @@ export const OBJECTIVES: Record<string, string> = {
   'reaction-time': 'Click as fast as you can when the screen turns green.',
   'connect-four': 'Line up four of your discs in a row.',
   hangman: 'Guess the word before six wrong letters.',
-  simon: 'Repeat the growing colour sequence without a mistake.',
+  simon: 'Repeat the growing color sequence without a mistake.',
   'whack-a-mole': 'Bonk as many moles as you can in 30 seconds.',
   'aim-trainer': 'Click all 30 targets as fast as you can.',
   sudoku: 'Fill every row, column, and box with 1 to 9.',
