@@ -1,0 +1,3586 @@
+{
+  "sha": "939c28a",
+  "fullSha": "939c28a2b4aa2ee08792834912290dde008ad2ce",
+  "timestamp": "2026-12-21T17:46:16.441Z",
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-reactive",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "careful-reactive",
+      "firstReadyMs": 620,
+      "durationMs": 21550,
+      "switches": 11,
+      "finalScore": 9,
+      "failCause": "timeout",
+      "bestStored": "9",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "Lane timed outNew personal best!Score 9A car in East waited too long at the stop line.First record set · Best 9Next goal: 10+ (1 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "apiBlockedConsoleErrors": 7,
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [
+          {
+            "start": 307,
+            "duration": 71
+          }
+        ],
+        "longFrames": [],
+        "frameCount": 2591,
+        "maxFrameMs": 10.5
+      }
+    },
+    {
+      "id": "nat-390-g2-crash",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "aggressive-crash",
+      "firstReadyMs": 608,
+      "durationMs": 5463,
+      "switches": 4,
+      "finalScore": 2,
+      "failCause": "crash",
+      "bestStored": "2",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "Crash at crossingNew personal best!Score 2South entered while the crossing was busy.First record set · Best 2Next goal: 10+ (8 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "apiBlockedConsoleErrors": 7,
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 659,
+        "maxFrameMs": 10.3
+      }
+    },
+    {
+      "id": "nat-390-g3-timeout",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "idle-timeout",
+      "firstReadyMs": 609,
+      "durationMs": 10819,
+      "switches": 1,
+      "finalScore": 1,
+      "failCause": "timeout",
+      "bestStored": "1",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "Lane timed outScore 1A car in South waited too long at the stop line.First record set · Best 1Next goal: 10+ (9 more) — wait for the crossing to clear.Play againView intersectionNext: Today’s Fence GardenSee this week's leaderboard",
+      "apiBlockedConsoleErrors": 7,
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1302,
+        "maxFrameMs": 10.4
+      }
+    },
+    {
+      "id": "nat-1440-g4-reactive",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "careful-reactive",
+      "firstReadyMs": 605,
+      "durationMs": 26771,
+      "switches": 13,
+      "finalScore": 12,
+      "failCause": "timeout",
+      "bestStored": "12",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "Lane timed outNew personal best!Score 12A car in West waited too long at the stop line.First record set · Best 12Next goal: 25+ (13 more) — watch stop-line gauges early.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "apiBlockedConsoleErrors": 7,
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 3215,
+        "maxFrameMs": 10.4
+      }
+    },
+    {
+      "id": "nat-1440-g5-crash",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "aggressive-crash",
+      "firstReadyMs": 596,
+      "durationMs": 9780,
+      "switches": 7,
+      "finalScore": 5,
+      "failCause": "crash",
+      "bestStored": "5",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "Crash at crossingNew personal best!Score 5East entered while the crossing was busy.First record set · Best 5Next goal: 10+ (5 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "apiBlockedConsoleErrors": 7,
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1177,
+        "maxFrameMs": 10.4
+      }
+    }
+  ],
+  "uxChecks": {
+    "ux8NewGameReset": {
+      "beforeResetScore": 2,
+      "confirmVisibleAfter1Tap": true,
+      "after1TapScore": 2,
+      "instantResetWithoutConfirm": false,
+      "confirmHiddenAfterKeep": true,
+      "afterKeepScore": 2,
+      "resetBtnHeight": 44,
+      "keepBtnHeight": 44,
+      "afterConfirmedResetScore": 0,
+      "afterConfirmedResetReady": true
+    },
+    "ux8RKeyReset": {
+      "rKeyShowsConfirm": true,
+      "afterRKeyScore": 2,
+      "instantResetWithoutConfirm": false,
+      "escapeDismissesConfirm": true
+    },
+    "pausedPill": {
+      "rect": {
+        "x": 109,
+        "y": 290,
+        "w": 172,
+        "h": 44,
+        "bottom": 334,
+        "right": 281
+      },
+      "overlapsNTrack": false,
+      "resumedFromPause": true
+    },
+    "viewIntersectionToggle": {
+      "overBeforePeek": true,
+      "viewBtnHeight": 41,
+      "overHiddenInPeek": true,
+      "failLaneVisibleInPeek": true,
+      "showResultBtnHeight": 44,
+      "overRestoredAfterShowResult": true,
+      "escapeEntersPeek": true
+    },
+    "reducedMotionFloat": {
+      "score": 4,
+      "stuckFloatCount": 0,
+      "stuckFloatTexts": []
+    }
+  },
+  "captures": [
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-360-1first.png",
+      "viewport": "360x740",
+      "scene": "1first",
+      "snapshot": {
+        "score": 0,
+        "best": 0,
+        "ready": true,
+        "paused": false,
+        "gameOver": false,
+        "occupied": false,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-360-2play-det.png",
+      "viewport": "360x740",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "best": 0,
+        "ready": false,
+        "paused": false,
+        "gameOver": false,
+        "occupied": true,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 0
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-390-1first.png",
+      "viewport": "390x844",
+      "scene": "1first",
+      "snapshot": {
+        "score": 0,
+        "best": 0,
+        "ready": true,
+        "paused": false,
+        "gameOver": false,
+        "occupied": false,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-390-2play-det.png",
+      "viewport": "390x844",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "best": 0,
+        "ready": false,
+        "paused": false,
+        "gameOver": false,
+        "occupied": true,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 0
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-390-3result-crash-newbest-det.png",
+      "viewport": "390x844",
+      "scene": "3result-crash-newbest-det",
+      "snapshot": {
+        "score": 5,
+        "best": 5,
+        "ready": false,
+        "paused": false,
+        "gameOver": true,
+        "occupied": true,
+        "crash": true,
+        "overlayText": "Crash at crossingNew personal best!Score 5West entered while the crossing was busy.First record set · Best 5Next goal: 10+ (5 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 3,
+            "carState": "approach",
+            "waitPercent": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 0
+          },
+          "W": {
+            "active": true,
+            "fail": true,
+            "distance": 1,
+            "carState": "active",
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-390-4result-timeout-belowbest-det.png",
+      "viewport": "390x844",
+      "scene": "4result-timeout-belowbest-det",
+      "snapshot": {
+        "score": 4,
+        "best": 25,
+        "ready": false,
+        "paused": false,
+        "gameOver": true,
+        "occupied": false,
+        "crash": false,
+        "overlayText": "Lane timed outScore 4A car in North waited too long at the stop line.21 behind best (25)Next goal: 10+ (6 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 25 — put it on the boardSubmitSee this week's leaderboard",
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": true,
+            "distance": 1,
+            "carState": "urgent",
+            "waitPercent": 100
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 53
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 16
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-390-5urgent-det.png",
+      "viewport": "390x844",
+      "scene": "5urgent-det",
+      "snapshot": {
+        "score": 11,
+        "best": 0,
+        "ready": false,
+        "paused": false,
+        "gameOver": false,
+        "occupied": false,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "urgent",
+            "waitPercent": 71
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": 1,
+            "carState": "active",
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 24
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 5,
+            "carState": "approach",
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "1first",
+      "snapshot": {
+        "score": 0,
+        "best": 0,
+        "ready": true,
+        "paused": false,
+        "gameOver": false,
+        "occupied": false,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-1440-2play-det.png",
+      "viewport": "1440x900",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "best": 0,
+        "ready": false,
+        "paused": false,
+        "gameOver": false,
+        "occupied": true,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 0
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-1440-3result-crash-newbest-det.png",
+      "viewport": "1440x900",
+      "scene": "3result-crash-newbest-det",
+      "snapshot": {
+        "score": 6,
+        "best": 6,
+        "ready": false,
+        "paused": false,
+        "gameOver": true,
+        "occupied": true,
+        "crash": true,
+        "overlayText": "Crash at crossingNew personal best!Score 6West entered while the crossing was busy.First record set · Best 6Next goal: 10+ (4 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 2,
+            "carState": "approach",
+            "waitPercent": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "W": {
+            "active": true,
+            "fail": true,
+            "distance": 1,
+            "carState": "active",
+            "waitPercent": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-1440-4result-timeout-belowbest-det.png",
+      "viewport": "1440x900",
+      "scene": "4result-timeout-belowbest-det",
+      "snapshot": {
+        "score": 4,
+        "best": 25,
+        "ready": false,
+        "paused": false,
+        "gameOver": true,
+        "occupied": false,
+        "crash": false,
+        "overlayText": "Lane timed outScore 4A car in North waited too long at the stop line.21 behind best (25)Next goal: 10+ (6 more) — wait for the crossing to clear.Play againView intersection2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 25 — put it on the boardSubmitSee this week's leaderboard",
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": true,
+            "distance": 1,
+            "carState": "urgent",
+            "waitPercent": 100
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null,
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 53
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 16
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-939c28a-after-1440-5urgent-det.png",
+      "viewport": "1440x900",
+      "scene": "5urgent-det",
+      "snapshot": {
+        "score": 11,
+        "best": 0,
+        "ready": false,
+        "paused": false,
+        "gameOver": false,
+        "occupied": false,
+        "crash": false,
+        "overlayText": null,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "urgent",
+            "waitPercent": 71
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": 1,
+            "carState": "active",
+            "waitPercent": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting",
+            "waitPercent": 24
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 5,
+            "carState": "approach",
+            "waitPercent": null
+          }
+        }
+      }
+    }
+  ],
+  "layouts": {
+    "360-1first": {
+      "viewport": {
+        "vw": 360,
+        "vh": 740
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 328,
+        "h": 44,
+        "bottom": 270,
+        "right": 344
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 328,
+        "h": 378,
+        "bottom": 660,
+        "right": 344
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 312,
+        "h": 312,
+        "bottom": 652,
+        "right": 336
+      },
+      "hint": {
+        "x": 16,
+        "y": 672,
+        "w": 328,
+        "h": 40,
+        "bottom": 712,
+        "right": 344
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 249,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 344
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 199,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 243
+      },
+      "readyPill": {
+        "x": 68,
+        "y": 294,
+        "w": 224,
+        "h": 36,
+        "bottom": 330,
+        "right": 292
+      },
+      "pausedPill": null,
+      "statusPill": null,
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 6,
+      "laneWGapToCenter": 6,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 157,
+            "y": 344,
+            "w": 46,
+            "h": 123,
+            "bottom": 467,
+            "right": 203
+          },
+          "arrow": {
+            "x": 173,
+            "y": 348,
+            "w": 14,
+            "h": 14,
+            "bottom": 362,
+            "right": 187
+          },
+          "signal": {
+            "x": 166,
+            "y": 458,
+            "w": 28,
+            "h": 5,
+            "bottom": 463,
+            "right": 194
+          },
+          "cell": {
+            "x": 161,
+            "y": 363,
+            "w": 38,
+            "h": 18,
+            "bottom": 381,
+            "right": 199
+          }
+        },
+        "S": {
+          "button": {
+            "x": 157,
+            "y": 525,
+            "w": 46,
+            "h": 123,
+            "bottom": 648,
+            "right": 203
+          },
+          "arrow": {
+            "x": 173,
+            "y": 630,
+            "w": 14,
+            "h": 14,
+            "bottom": 644,
+            "right": 187
+          },
+          "signal": {
+            "x": 166,
+            "y": 529,
+            "w": 28,
+            "h": 5,
+            "bottom": 534,
+            "right": 194
+          },
+          "cell": {
+            "x": 161,
+            "y": 535,
+            "w": 38,
+            "h": 18,
+            "bottom": 553,
+            "right": 199
+          }
+        },
+        "E": {
+          "button": {
+            "x": 209,
+            "y": 473,
+            "w": 123,
+            "h": 46,
+            "bottom": 519,
+            "right": 332
+          },
+          "arrow": {
+            "x": 314,
+            "y": 489,
+            "w": 14,
+            "h": 14,
+            "bottom": 503,
+            "right": 328
+          },
+          "signal": {
+            "x": 213,
+            "y": 482,
+            "w": 5,
+            "h": 28,
+            "bottom": 510,
+            "right": 218
+          },
+          "cell": {
+            "x": 219,
+            "y": 477,
+            "w": 18,
+            "h": 38,
+            "bottom": 515,
+            "right": 237
+          }
+        },
+        "W": {
+          "button": {
+            "x": 28,
+            "y": 473,
+            "w": 123,
+            "h": 46,
+            "bottom": 519,
+            "right": 151
+          },
+          "arrow": {
+            "x": 32,
+            "y": 489,
+            "w": 14,
+            "h": 14,
+            "bottom": 503,
+            "right": 46
+          },
+          "signal": {
+            "x": 142,
+            "y": 482,
+            "w": 5,
+            "h": 28,
+            "bottom": 510,
+            "right": 147
+          },
+          "cell": {
+            "x": 47,
+            "y": 477,
+            "w": 18,
+            "h": 38,
+            "bottom": 515,
+            "right": 65
+          }
+        }
+      },
+      "center": {
+        "x": 157,
+        "y": 473,
+        "w": 46,
+        "h": 46,
+        "bottom": 519,
+        "right": 203
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "360-2play-det": {
+      "viewport": {
+        "vw": 360,
+        "vh": 740
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 328,
+        "h": 44,
+        "bottom": 270,
+        "right": 344
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 328,
+        "h": 378,
+        "bottom": 660,
+        "right": 344
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 312,
+        "h": 312,
+        "bottom": 652,
+        "right": 336
+      },
+      "hint": {
+        "x": 16,
+        "y": 672,
+        "w": 328,
+        "h": 40,
+        "bottom": 712,
+        "right": 344
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 249,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 344
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 199,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 243
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 51,
+        "y": 294,
+        "w": 259,
+        "h": 36,
+        "bottom": 330,
+        "right": 309
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 6,
+      "laneWGapToCenter": 6,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 157,
+            "y": 344,
+            "w": 46,
+            "h": 123,
+            "bottom": 467,
+            "right": 203
+          },
+          "arrow": {
+            "x": 173,
+            "y": 348,
+            "w": 14,
+            "h": 14,
+            "bottom": 362,
+            "right": 187
+          },
+          "signal": {
+            "x": 166,
+            "y": 458,
+            "w": 28,
+            "h": 5,
+            "bottom": 463,
+            "right": 194
+          },
+          "cell": {
+            "x": 161,
+            "y": 363,
+            "w": 38,
+            "h": 18,
+            "bottom": 381,
+            "right": 199
+          }
+        },
+        "S": {
+          "button": {
+            "x": 158,
+            "y": 526,
+            "w": 45,
+            "h": 119,
+            "bottom": 646,
+            "right": 202
+          },
+          "arrow": {
+            "x": 173,
+            "y": 628,
+            "w": 14,
+            "h": 14,
+            "bottom": 642,
+            "right": 187
+          },
+          "signal": {
+            "x": 166,
+            "y": 530,
+            "w": 27,
+            "h": 5,
+            "bottom": 535,
+            "right": 194
+          },
+          "cell": {
+            "x": 162,
+            "y": 536,
+            "w": 37,
+            "h": 17,
+            "bottom": 553,
+            "right": 198
+          }
+        },
+        "E": {
+          "button": {
+            "x": 209,
+            "y": 473,
+            "w": 123,
+            "h": 46,
+            "bottom": 519,
+            "right": 332
+          },
+          "arrow": {
+            "x": 314,
+            "y": 489,
+            "w": 14,
+            "h": 14,
+            "bottom": 503,
+            "right": 328
+          },
+          "signal": {
+            "x": 213,
+            "y": 482,
+            "w": 5,
+            "h": 28,
+            "bottom": 510,
+            "right": 218
+          },
+          "cell": {
+            "x": 219,
+            "y": 477,
+            "w": 18,
+            "h": 38,
+            "bottom": 515,
+            "right": 237
+          }
+        },
+        "W": {
+          "button": {
+            "x": 28,
+            "y": 473,
+            "w": 123,
+            "h": 46,
+            "bottom": 519,
+            "right": 151
+          },
+          "arrow": {
+            "x": 32,
+            "y": 489,
+            "w": 14,
+            "h": 14,
+            "bottom": 503,
+            "right": 46
+          },
+          "signal": {
+            "x": 142,
+            "y": 482,
+            "w": 5,
+            "h": 28,
+            "bottom": 510,
+            "right": 147
+          },
+          "cell": {
+            "x": 47,
+            "y": 477,
+            "w": 18,
+            "h": 38,
+            "bottom": 515,
+            "right": 65
+          }
+        }
+      },
+      "center": {
+        "x": 157,
+        "y": 473,
+        "w": 46,
+        "h": 46,
+        "bottom": 519,
+        "right": 203
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "390-1first": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 358,
+        "h": 44,
+        "bottom": 270,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 358,
+        "h": 408,
+        "bottom": 690,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 342,
+        "h": 342,
+        "bottom": 682,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 702,
+        "w": 358,
+        "h": 40,
+        "bottom": 742,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 279,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 374
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 273
+      },
+      "readyPill": {
+        "x": 83,
+        "y": 294,
+        "w": 224,
+        "h": 36,
+        "bottom": 330,
+        "right": 307
+      },
+      "pausedPill": null,
+      "statusPill": null,
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 9,
+      "laneWGapToCenter": 8,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 172,
+            "y": 346,
+            "w": 46,
+            "h": 134,
+            "bottom": 479,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 350,
+            "w": 14,
+            "h": 14,
+            "bottom": 364,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 470,
+            "w": 28,
+            "h": 5,
+            "bottom": 475,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 365,
+            "w": 38,
+            "h": 20,
+            "bottom": 385,
+            "right": 214
+          }
+        },
+        "S": {
+          "button": {
+            "x": 172,
+            "y": 542,
+            "w": 46,
+            "h": 134,
+            "bottom": 675,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 657,
+            "w": 14,
+            "h": 14,
+            "bottom": 671,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 546,
+            "w": 28,
+            "h": 5,
+            "bottom": 551,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 552,
+            "w": 38,
+            "h": 20,
+            "bottom": 572,
+            "right": 214
+          }
+        },
+        "E": {
+          "button": {
+            "x": 226,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 360
+          },
+          "arrow": {
+            "x": 342,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 356
+          },
+          "signal": {
+            "x": 230,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 235
+          },
+          "cell": {
+            "x": 236,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 256
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 164
+          },
+          "arrow": {
+            "x": 34,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 48
+          },
+          "signal": {
+            "x": 155,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 160
+          },
+          "cell": {
+            "x": 49,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 69
+          }
+        }
+      },
+      "center": {
+        "x": 172,
+        "y": 488,
+        "w": 46,
+        "h": 46,
+        "bottom": 534,
+        "right": 218
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "390-2play-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 358,
+        "h": 44,
+        "bottom": 270,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 358,
+        "h": 408,
+        "bottom": 690,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 342,
+        "h": 342,
+        "bottom": 682,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 702,
+        "w": 358,
+        "h": 40,
+        "bottom": 742,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 279,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 374
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 66,
+        "y": 294,
+        "w": 259,
+        "h": 36,
+        "bottom": 330,
+        "right": 324
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 9,
+      "laneWGapToCenter": 8,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 172,
+            "y": 346,
+            "w": 46,
+            "h": 134,
+            "bottom": 479,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 350,
+            "w": 14,
+            "h": 14,
+            "bottom": 364,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 470,
+            "w": 28,
+            "h": 5,
+            "bottom": 475,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 365,
+            "w": 38,
+            "h": 20,
+            "bottom": 385,
+            "right": 214
+          }
+        },
+        "S": {
+          "button": {
+            "x": 172,
+            "y": 542,
+            "w": 46,
+            "h": 134,
+            "bottom": 675,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 657,
+            "w": 14,
+            "h": 14,
+            "bottom": 671,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 546,
+            "w": 28,
+            "h": 5,
+            "bottom": 551,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 552,
+            "w": 38,
+            "h": 20,
+            "bottom": 572,
+            "right": 214
+          }
+        },
+        "E": {
+          "button": {
+            "x": 226,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 360
+          },
+          "arrow": {
+            "x": 342,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 356
+          },
+          "signal": {
+            "x": 230,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 235
+          },
+          "cell": {
+            "x": 236,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 256
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 164
+          },
+          "arrow": {
+            "x": 34,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 48
+          },
+          "signal": {
+            "x": 155,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 160
+          },
+          "cell": {
+            "x": 49,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 69
+          }
+        }
+      },
+      "center": {
+        "x": 172,
+        "y": 488,
+        "w": 46,
+        "h": 46,
+        "bottom": 534,
+        "right": 218
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "390-3result-crash-newbest-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 358,
+        "h": 44,
+        "bottom": 270,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 358,
+        "h": 408,
+        "bottom": 690,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 342,
+        "h": 342,
+        "bottom": 682,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 702,
+        "w": 358,
+        "h": 20,
+        "bottom": 722,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 279,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 374
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 112,
+        "y": 294,
+        "w": 167,
+        "h": 36,
+        "bottom": 330,
+        "right": 278
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 9,
+      "laneWGapToCenter": 8,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 172,
+            "y": 346,
+            "w": 46,
+            "h": 134,
+            "bottom": 479,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 350,
+            "w": 14,
+            "h": 14,
+            "bottom": 364,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 470,
+            "w": 28,
+            "h": 5,
+            "bottom": 475,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 365,
+            "w": 38,
+            "h": 20,
+            "bottom": 385,
+            "right": 214
+          }
+        },
+        "S": {
+          "button": {
+            "x": 172,
+            "y": 542,
+            "w": 46,
+            "h": 134,
+            "bottom": 675,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 657,
+            "w": 14,
+            "h": 14,
+            "bottom": 671,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 546,
+            "w": 28,
+            "h": 5,
+            "bottom": 551,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 552,
+            "w": 38,
+            "h": 20,
+            "bottom": 572,
+            "right": 214
+          }
+        },
+        "E": {
+          "button": {
+            "x": 226,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 360
+          },
+          "arrow": {
+            "x": 342,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 356
+          },
+          "signal": {
+            "x": 230,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 235
+          },
+          "cell": {
+            "x": 236,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 256
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 164
+          },
+          "arrow": {
+            "x": 34,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 48
+          },
+          "signal": {
+            "x": 155,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 160
+          },
+          "cell": {
+            "x": 49,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 69
+          }
+        }
+      },
+      "center": {
+        "x": 172,
+        "y": 488,
+        "w": 46,
+        "h": 46,
+        "bottom": 534,
+        "right": 218
+      },
+      "overlayPanel": {
+        "x": 26,
+        "y": 313,
+        "w": 338,
+        "h": 346,
+        "bottom": 659,
+        "right": 364
+      },
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 5.81,
+        "activeBorderVsRoad": 5.1,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "390-4result-timeout-belowbest-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 358,
+        "h": 44,
+        "bottom": 270,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 358,
+        "h": 408,
+        "bottom": 690,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 342,
+        "h": 342,
+        "bottom": 682,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 702,
+        "w": 358,
+        "h": 20,
+        "bottom": 722,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 279,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 374
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 116,
+        "y": 294,
+        "w": 158,
+        "h": 36,
+        "bottom": 330,
+        "right": 274
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 9,
+      "laneWGapToCenter": 8,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 172,
+            "y": 346,
+            "w": 46,
+            "h": 134,
+            "bottom": 479,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 350,
+            "w": 14,
+            "h": 14,
+            "bottom": 364,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 470,
+            "w": 28,
+            "h": 5,
+            "bottom": 475,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 365,
+            "w": 38,
+            "h": 20,
+            "bottom": 385,
+            "right": 214
+          }
+        },
+        "S": {
+          "button": {
+            "x": 172,
+            "y": 542,
+            "w": 46,
+            "h": 134,
+            "bottom": 675,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 657,
+            "w": 14,
+            "h": 14,
+            "bottom": 671,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 546,
+            "w": 28,
+            "h": 5,
+            "bottom": 551,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 552,
+            "w": 38,
+            "h": 20,
+            "bottom": 572,
+            "right": 214
+          }
+        },
+        "E": {
+          "button": {
+            "x": 226,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 360
+          },
+          "arrow": {
+            "x": 342,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 356
+          },
+          "signal": {
+            "x": 230,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 235
+          },
+          "cell": {
+            "x": 236,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 256
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 164
+          },
+          "arrow": {
+            "x": 34,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 48
+          },
+          "signal": {
+            "x": 155,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 160
+          },
+          "cell": {
+            "x": 49,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 69
+          }
+        }
+      },
+      "center": {
+        "x": 172,
+        "y": 488,
+        "w": 46,
+        "h": 46,
+        "bottom": 534,
+        "right": 218
+      },
+      "overlayPanel": {
+        "x": 26,
+        "y": 289,
+        "w": 338,
+        "h": 392,
+        "bottom": 682,
+        "right": 364
+      },
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#fbe0d8",
+        "trackBorderVsBoard": 5.81,
+        "trackBorderVsRoad": 5.1,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.34,
+        "arrowFontPx": 12
+      }
+    },
+    "390-5urgent-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 226,
+        "w": 358,
+        "h": 44,
+        "bottom": 270,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 282,
+        "w": 358,
+        "h": 408,
+        "bottom": 690,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 340,
+        "w": 342,
+        "h": 342,
+        "bottom": 682,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 702,
+        "w": 358,
+        "h": 40,
+        "bottom": 742,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 279,
+          "y": 226,
+          "w": 95,
+          "h": 44,
+          "bottom": 270,
+          "right": 374
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 226,
+        "w": 44,
+        "h": 44,
+        "bottom": 270,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 87,
+        "y": 294,
+        "w": 216,
+        "h": 36,
+        "bottom": 330,
+        "right": 303
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 9,
+      "laneWGapToCenter": 8,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 172,
+            "y": 346,
+            "w": 46,
+            "h": 134,
+            "bottom": 479,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 350,
+            "w": 14,
+            "h": 14,
+            "bottom": 364,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 470,
+            "w": 28,
+            "h": 5,
+            "bottom": 475,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 365,
+            "w": 38,
+            "h": 20,
+            "bottom": 385,
+            "right": 214
+          }
+        },
+        "S": {
+          "button": {
+            "x": 172,
+            "y": 542,
+            "w": 46,
+            "h": 134,
+            "bottom": 675,
+            "right": 218
+          },
+          "arrow": {
+            "x": 188,
+            "y": 657,
+            "w": 14,
+            "h": 14,
+            "bottom": 671,
+            "right": 202
+          },
+          "signal": {
+            "x": 181,
+            "y": 546,
+            "w": 28,
+            "h": 5,
+            "bottom": 551,
+            "right": 209
+          },
+          "cell": {
+            "x": 176,
+            "y": 552,
+            "w": 38,
+            "h": 20,
+            "bottom": 572,
+            "right": 214
+          }
+        },
+        "E": {
+          "button": {
+            "x": 226,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 360
+          },
+          "arrow": {
+            "x": 342,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 356
+          },
+          "signal": {
+            "x": 230,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 235
+          },
+          "cell": {
+            "x": 236,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 256
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 488,
+            "w": 134,
+            "h": 46,
+            "bottom": 534,
+            "right": 164
+          },
+          "arrow": {
+            "x": 34,
+            "y": 504,
+            "w": 14,
+            "h": 14,
+            "bottom": 518,
+            "right": 48
+          },
+          "signal": {
+            "x": 155,
+            "y": 497,
+            "w": 5,
+            "h": 28,
+            "bottom": 525,
+            "right": 160
+          },
+          "cell": {
+            "x": 49,
+            "y": 492,
+            "w": 20,
+            "h": 38,
+            "bottom": 530,
+            "right": 69
+          }
+        }
+      },
+      "center": {
+        "x": 172,
+        "y": 488,
+        "w": 46,
+        "h": 46,
+        "bottom": 534,
+        "right": 218
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "1440-1first": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 550,
+        "bottom": 843,
+        "right": 970
+      },
+      "grid": {
+        "x": 484,
+        "y": 357,
+        "w": 472,
+        "h": 472,
+        "bottom": 829,
+        "right": 956
+      },
+      "hint": {
+        "x": 470,
+        "y": 855,
+        "w": 500,
+        "h": 40,
+        "bottom": 895,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 875,
+          "y": 237,
+          "w": 95,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 823,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 867
+      },
+      "readyPill": {
+        "x": 608,
+        "y": 311,
+        "w": 224,
+        "h": 36,
+        "bottom": 347,
+        "right": 832
+      },
+      "pausedPill": null,
+      "statusPill": null,
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 15,
+      "laneWGapToCenter": 15,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 695,
+            "y": 370,
+            "w": 50,
+            "h": 183,
+            "bottom": 553,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 374,
+            "w": 14,
+            "h": 14,
+            "bottom": 388,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 544,
+            "w": 28,
+            "h": 5,
+            "bottom": 549,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 389,
+            "w": 42,
+            "h": 30,
+            "bottom": 419,
+            "right": 741
+          }
+        },
+        "S": {
+          "button": {
+            "x": 695,
+            "y": 633,
+            "w": 50,
+            "h": 183,
+            "bottom": 816,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 798,
+            "w": 14,
+            "h": 14,
+            "bottom": 812,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 637,
+            "w": 28,
+            "h": 5,
+            "bottom": 642,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 643,
+            "w": 42,
+            "h": 30,
+            "bottom": 673,
+            "right": 741
+          }
+        },
+        "E": {
+          "button": {
+            "x": 760,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 943
+          },
+          "arrow": {
+            "x": 925,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 939
+          },
+          "signal": {
+            "x": 764,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 769
+          },
+          "cell": {
+            "x": 770,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 800
+          }
+        },
+        "W": {
+          "button": {
+            "x": 497,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 680
+          },
+          "arrow": {
+            "x": 501,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 515
+          },
+          "signal": {
+            "x": 671,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 676
+          },
+          "cell": {
+            "x": 516,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 546
+          }
+        }
+      },
+      "center": {
+        "x": 695,
+        "y": 568,
+        "w": 50,
+        "h": 50,
+        "bottom": 618,
+        "right": 745
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "1440-2play-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 550,
+        "bottom": 843,
+        "right": 970
+      },
+      "grid": {
+        "x": 484,
+        "y": 357,
+        "w": 472,
+        "h": 472,
+        "bottom": 829,
+        "right": 956
+      },
+      "hint": {
+        "x": 470,
+        "y": 855,
+        "w": 500,
+        "h": 40,
+        "bottom": 895,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 875,
+          "y": 237,
+          "w": 95,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 823,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 867
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 591,
+        "y": 311,
+        "w": 259,
+        "h": 36,
+        "bottom": 347,
+        "right": 849
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 15,
+      "laneWGapToCenter": 15,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 695,
+            "y": 370,
+            "w": 50,
+            "h": 183,
+            "bottom": 553,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 374,
+            "w": 14,
+            "h": 14,
+            "bottom": 388,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 544,
+            "w": 28,
+            "h": 5,
+            "bottom": 549,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 389,
+            "w": 42,
+            "h": 30,
+            "bottom": 419,
+            "right": 741
+          }
+        },
+        "S": {
+          "button": {
+            "x": 695,
+            "y": 633,
+            "w": 50,
+            "h": 183,
+            "bottom": 816,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 798,
+            "w": 14,
+            "h": 14,
+            "bottom": 812,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 637,
+            "w": 28,
+            "h": 5,
+            "bottom": 642,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 643,
+            "w": 42,
+            "h": 30,
+            "bottom": 673,
+            "right": 741
+          }
+        },
+        "E": {
+          "button": {
+            "x": 760,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 943
+          },
+          "arrow": {
+            "x": 925,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 939
+          },
+          "signal": {
+            "x": 764,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 769
+          },
+          "cell": {
+            "x": 770,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 800
+          }
+        },
+        "W": {
+          "button": {
+            "x": 497,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 680
+          },
+          "arrow": {
+            "x": 501,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 515
+          },
+          "signal": {
+            "x": 671,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 676
+          },
+          "cell": {
+            "x": 516,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 546
+          }
+        }
+      },
+      "center": {
+        "x": 695,
+        "y": 568,
+        "w": 50,
+        "h": 50,
+        "bottom": 618,
+        "right": 745
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "1440-3result-crash-newbest-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 550,
+        "bottom": 843,
+        "right": 970
+      },
+      "grid": {
+        "x": 484,
+        "y": 357,
+        "w": 472,
+        "h": 472,
+        "bottom": 829,
+        "right": 956
+      },
+      "hint": {
+        "x": 470,
+        "y": 855,
+        "w": 500,
+        "h": 20,
+        "bottom": 875,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 875,
+          "y": 237,
+          "w": 95,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 823,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 867
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 637,
+        "y": 311,
+        "w": 167,
+        "h": 36,
+        "bottom": 347,
+        "right": 803
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 15,
+      "laneWGapToCenter": 15,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 695,
+            "y": 370,
+            "w": 50,
+            "h": 183,
+            "bottom": 553,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 374,
+            "w": 14,
+            "h": 14,
+            "bottom": 388,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 544,
+            "w": 28,
+            "h": 5,
+            "bottom": 549,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 389,
+            "w": 42,
+            "h": 30,
+            "bottom": 419,
+            "right": 741
+          }
+        },
+        "S": {
+          "button": {
+            "x": 695,
+            "y": 633,
+            "w": 50,
+            "h": 183,
+            "bottom": 816,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 798,
+            "w": 14,
+            "h": 14,
+            "bottom": 812,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 637,
+            "w": 28,
+            "h": 5,
+            "bottom": 642,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 643,
+            "w": 42,
+            "h": 30,
+            "bottom": 673,
+            "right": 741
+          }
+        },
+        "E": {
+          "button": {
+            "x": 760,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 943
+          },
+          "arrow": {
+            "x": 925,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 939
+          },
+          "signal": {
+            "x": 764,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 769
+          },
+          "cell": {
+            "x": 770,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 800
+          }
+        },
+        "W": {
+          "button": {
+            "x": 497,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 680
+          },
+          "arrow": {
+            "x": 501,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 515
+          },
+          "signal": {
+            "x": 671,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 676
+          },
+          "cell": {
+            "x": 516,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 546
+          }
+        }
+      },
+      "center": {
+        "x": 695,
+        "y": 568,
+        "w": 50,
+        "h": 50,
+        "bottom": 618,
+        "right": 745
+      },
+      "overlayPanel": {
+        "x": 546,
+        "y": 403,
+        "w": 348,
+        "h": 330,
+        "bottom": 733,
+        "right": 894
+      },
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 5.81,
+        "activeBorderVsRoad": 5.1,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    },
+    "1440-4result-timeout-belowbest-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 550,
+        "bottom": 843,
+        "right": 970
+      },
+      "grid": {
+        "x": 484,
+        "y": 357,
+        "w": 472,
+        "h": 472,
+        "bottom": 829,
+        "right": 956
+      },
+      "hint": {
+        "x": 470,
+        "y": 855,
+        "w": 500,
+        "h": 20,
+        "bottom": 875,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 875,
+          "y": 237,
+          "w": 95,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 823,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 867
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 641,
+        "y": 311,
+        "w": 158,
+        "h": 36,
+        "bottom": 347,
+        "right": 799
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 15,
+      "laneWGapToCenter": 15,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 695,
+            "y": 370,
+            "w": 50,
+            "h": 183,
+            "bottom": 553,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 374,
+            "w": 14,
+            "h": 14,
+            "bottom": 388,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 544,
+            "w": 28,
+            "h": 5,
+            "bottom": 549,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 389,
+            "w": 42,
+            "h": 30,
+            "bottom": 419,
+            "right": 741
+          }
+        },
+        "S": {
+          "button": {
+            "x": 695,
+            "y": 633,
+            "w": 50,
+            "h": 183,
+            "bottom": 816,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 798,
+            "w": 14,
+            "h": 14,
+            "bottom": 812,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 637,
+            "w": 28,
+            "h": 5,
+            "bottom": 642,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 643,
+            "w": 42,
+            "h": 30,
+            "bottom": 673,
+            "right": 741
+          }
+        },
+        "E": {
+          "button": {
+            "x": 760,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 943
+          },
+          "arrow": {
+            "x": 925,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 939
+          },
+          "signal": {
+            "x": 764,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 769
+          },
+          "cell": {
+            "x": 770,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 800
+          }
+        },
+        "W": {
+          "button": {
+            "x": 497,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 680
+          },
+          "arrow": {
+            "x": 501,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 515
+          },
+          "signal": {
+            "x": 671,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 676
+          },
+          "cell": {
+            "x": 516,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 546
+          }
+        }
+      },
+      "center": {
+        "x": 695,
+        "y": 568,
+        "w": 50,
+        "h": 50,
+        "bottom": 618,
+        "right": 745
+      },
+      "overlayPanel": {
+        "x": 546,
+        "y": 380,
+        "w": 347,
+        "h": 376,
+        "bottom": 756,
+        "right": 894
+      },
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#fbe0d8",
+        "trackBorderVsBoard": 5.81,
+        "trackBorderVsRoad": 5.1,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.34,
+        "arrowFontPx": 12
+      }
+    },
+    "1440-5urgent-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 550,
+        "bottom": 843,
+        "right": 970
+      },
+      "grid": {
+        "x": 484,
+        "y": 357,
+        "w": 472,
+        "h": 472,
+        "bottom": 829,
+        "right": 956
+      },
+      "hint": {
+        "x": 470,
+        "y": 855,
+        "w": 500,
+        "h": 40,
+        "bottom": 895,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 875,
+          "y": 237,
+          "w": 95,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "text": "New game"
+      },
+      "muteBtn": {
+        "x": 823,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 867
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "statusPill": {
+        "x": 612,
+        "y": 311,
+        "w": 216,
+        "h": 36,
+        "bottom": 347,
+        "right": 828
+      },
+      "pillOverlapsNTrack": false,
+      "laneNGapToCenter": 15,
+      "laneWGapToCenter": 15,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 695,
+            "y": 370,
+            "w": 50,
+            "h": 183,
+            "bottom": 553,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 374,
+            "w": 14,
+            "h": 14,
+            "bottom": 388,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 544,
+            "w": 28,
+            "h": 5,
+            "bottom": 549,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 389,
+            "w": 42,
+            "h": 30,
+            "bottom": 419,
+            "right": 741
+          }
+        },
+        "S": {
+          "button": {
+            "x": 695,
+            "y": 633,
+            "w": 50,
+            "h": 183,
+            "bottom": 816,
+            "right": 745
+          },
+          "arrow": {
+            "x": 713,
+            "y": 798,
+            "w": 14,
+            "h": 14,
+            "bottom": 812,
+            "right": 727
+          },
+          "signal": {
+            "x": 706,
+            "y": 637,
+            "w": 28,
+            "h": 5,
+            "bottom": 642,
+            "right": 734
+          },
+          "cell": {
+            "x": 699,
+            "y": 643,
+            "w": 42,
+            "h": 30,
+            "bottom": 673,
+            "right": 741
+          }
+        },
+        "E": {
+          "button": {
+            "x": 760,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 943
+          },
+          "arrow": {
+            "x": 925,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 939
+          },
+          "signal": {
+            "x": 764,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 769
+          },
+          "cell": {
+            "x": 770,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 800
+          }
+        },
+        "W": {
+          "button": {
+            "x": 497,
+            "y": 568,
+            "w": 183,
+            "h": 50,
+            "bottom": 618,
+            "right": 680
+          },
+          "arrow": {
+            "x": 501,
+            "y": 586,
+            "w": 14,
+            "h": 14,
+            "bottom": 600,
+            "right": 515
+          },
+          "signal": {
+            "x": 671,
+            "y": 579,
+            "w": 5,
+            "h": 28,
+            "bottom": 607,
+            "right": 676
+          },
+          "cell": {
+            "x": 516,
+            "y": 572,
+            "w": 30,
+            "h": 42,
+            "bottom": 614,
+            "right": 546
+          }
+        }
+      },
+      "center": {
+        "x": 695,
+        "y": 568,
+        "w": 50,
+        "h": 50,
+        "bottom": 618,
+        "right": 745
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#fff3dc",
+        "boardVsBody": 1.06,
+        "boardBorderVsBoard": 9.24,
+        "trackBg": "#f4e8d2",
+        "trackBorderVsBoard": 7.48,
+        "trackBorderVsRoad": 6.78,
+        "activeBorderVsBoard": 6.55,
+        "activeBorderVsRoad": 6.08,
+        "slotDotVsRoad": 5.52,
+        "arrowFontPx": 12
+      }
+    }
+  }
+}
