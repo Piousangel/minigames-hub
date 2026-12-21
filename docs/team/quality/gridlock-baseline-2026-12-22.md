@@ -21,11 +21,11 @@
 
 | 판 ID | 뷰포트·입력 | 전략 | 첫 준비(ms) | 전환 수 | 최종 점수 | 종료 원인 | `best:gridlock` 저장 | 비-API 콘솔/페이지 오류 | 긴 프레임(>50ms) / maxFrameMs |
 |---|---|---|---:|---:|---:|---|---|---|---:|
-| `nat-390-g1-reactive` | `390×844` 터치 | 주의 전환 | 614 | 8 | 5 | `crash` | `"5"` (PLAIN NUMBER) | 0 / 0 *(차단 `/api/**` 7건 제외)* | 1건(초기 75.0ms) / 75.0ms |
-| `nat-390-g2-crash` | `390×844` 터치 | 점유 중 전환 | 612 | 9 | 6 | `crash` | `"6"` (PLAIN NUMBER) | 0 / 0 | 0건 / 25.0ms |
+| `nat-390-g1-reactive` | `390×844` 터치 | 주의 전환 | 614 | 20 | 5 | `crash` | `"5"` (PLAIN NUMBER) | 0 / 0 *(차단 `/api/**` 7건 제외)* | 1건(초기 75.0ms) / 75.0ms |
+| `nat-390-g2-crash` | `390×844` 터치 | 점유 중 전환 | 612 | 24 | 6 | `crash` | `"6"` (PLAIN NUMBER) | 0 / 0 | 0건 / 25.0ms |
 | `nat-390-g3-timeout` | `390×844` 터치 | 무전환 대기 | 611 | 1 | 2 | `timeout` | `"2"` (PLAIN NUMBER) | 0 / 0 | 0건 / 17.7ms |
-| `nat-1440-g4-reactive` | `1440×900` 데스크톱 | 주의 전환 | 612 | 21 | 15 | `timeout` | `"15"` (PLAIN NUMBER) | 0 / 0 | 0건 / 16.7ms |
-| `nat-1440-g5-crash` | `1440×900` 데스크톱 | 점유 중 전환 | 603 | 12 | 7 | `crash` | `"7"` (PLAIN NUMBER) | 0 / 0 | 0건 / 16.6ms |
+| `nat-1440-g4-reactive` | `1440×900` 데스크톱 | 주의 전환 | 612 | 22 | 15 | `timeout` | `"15"` (PLAIN NUMBER) | 0 / 0 | 0건 / 16.7ms |
+| `nat-1440-g5-crash` | `1440×900` 데스크톱 | 점유 중 전환 | 603 | 22 | 7 | `crash` | `"7"` (PLAIN NUMBER) | 0 / 0 | 0건 / 16.6ms |
 
 - **결정적 장면 캡처 12장** (`-det`, 고정 시드 `Date.now()=1797897600000`·`Math.random()=0.37192837`, 정상 모션):
 
@@ -57,7 +57,7 @@
     - **`360×740` 세로 잘림**: 보드 `bottom 691`은 수용되나 하단 힌트 **`bottom 763 > 740`** (**23px 잘림**).
     - **`ready`/`paused` 알약 겹침 (`GameGridlock.tsx:386`)**: `top-1` 고정 알약(`240×26` / `171×26`)이 360·390·1440 전부에서 **`N` 라벨을 직접 가림**(`pillOverlapsNLabel: true`).
   - **UX #8 (진행 중 초기화 확인)**: 점수 `2` 진행 중 `New Game` 1탭(`GameGridlock.tsx:352`) 및 키보드 `R`키(`:307-311`) 모두 확인 없이 즉시 `Score 0`·`ready`로 초기화됨.
-  - **모션 줄이기(`prefers-reduced-motion: reduce`) 결함**: `GameGridlock.tsx:349` `float: true`로 생성된 `.anim-float`가 `globals.css:976`에서 `animation: none` 처리돼 `GameShell.tsx:76` `onAnimationEnd`가 호출되지 않으며, 4점 득점 뒤 `+1` 스팬 **4개가 `Score` 숫자 위에 영구 중첩**됨(정상 모션에서도 `360/390-2play-det`에서 `+1`이 `Score` 테두리에 겹치고 `1440-2play-det`에서 보드 밖으로 이탈).
+  - **모션 줄이기(`prefers-reduced-motion: reduce`) 결함**: `GameGridlock.tsx:349` `float: true`로 생성된 `.anim-float`가 `globals.css:976`에서 `animation: none` 처리돼 `GameShell.tsx:83` `onAnimationEnd`가 호출되지 않으며, 4점 득점 뒤 `+1` 스팬 **4개가 `Score` 숫자 위에 영구 중첩**됨(정상 모션에서도 `360/390-2play-det`에서 `+1`이 `Score` 테두리에 겹치고 `1440-2play-det`에서 보드 밖으로 이탈).
   - **대비 실측 (보드 `#2e2342` 기준, WCAG 2.1)**: 보드 vs 크림 바탕 `#fffaf0` **`14.70:1`**(세계관 단절), 비활성 트랙 바탕 `1.13:1`, **비활성 트랙 테두리 `1.93:1` (<3.0:1)**, **빈 슬롯 점 `1.47:1` (<3.0:1)**, 활성 트랙 테두리 `7.35:1`, `N/S/E/W` 라벨(`10.4px`) `10.51:1`/`7.35:1`.
 - **엔진 난이도 분포 프로브** (`src/lib/games/gridlock/engine.ts`, 200시드 × 최대 4,000틱 = 10분):
   - `idle`(무전환): 평균 `1.4` (`p50 1`, `200/200 timeout`)
