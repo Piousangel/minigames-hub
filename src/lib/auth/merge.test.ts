@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { bumpStreak, currentStreak, nextDayUTC, type DailyStreak } from '@/lib/dailyStreak'
 import { mulberry32 } from '@/lib/today'
 import { isNoRecord, mergeItems, replaySiteStreak, type Items } from './merge'
+import { registeredRule } from './mergeRules'
 
 const TODAY = '2026-12-03'
 const day = (n: number) => new Date(Date.parse(TODAY + 'T00:00:00Z') - n * 86_400_000).toISOString().slice(0, 10)
@@ -169,5 +170,79 @@ describe('보존·거부', () => {
     expect(mergeItems({ 'best:unblock:daily': old }, { 'best:unblock:daily': now }, TODAY)['best:unblock:daily']).toBe(now)
     const mine = '{"date":"2026-12-03","moves":12}'
     expect(mergeItems({ 'best:unblock:daily': mine }, { 'best:unblock:daily': now }, TODAY)['best:unblock:daily']).toBe(mine)
+  })
+})
+
+describe('#710 best:moss-isle 크로스 디바이스 병합 (mossIsleDaily)', () => {
+  const K = 'best:moss-isle'
+  const done = (date: string, score: number, best = 5, status: 'done' | 'over' = 'done') => JSON.stringify({ date, score, best, status })
+  const play = (date: string, angles: number[]) => JSON.stringify({ date, status: 'play', angles })
+  const merged = (local: string | undefined, remote: string) => mergeItems(local === undefined ? {} : { [K]: local }, { [K]: remote }, TODAY)[K]
+
+  it('규칙은 mossIsleDaily로 등록돼 있다', () => {
+    expect(registeredRule(K)).toBe('mossIsleDaily')
+  })
+
+  it('최신 날짜 우선: 어제 완료·진행 vs 오늘 완료·진행 → 양방향 모두 오늘 유지', () => {
+    const yDone = done('2026-12-02', 268)
+    const yPlay = play('2026-12-02', [0, 30, 48])
+    const tDone = done(TODAY, 150, 4, 'over')
+    const tPlay = play(TODAY, [0])
+    expect(merged(yDone, tDone)).toBe(tDone)
+    expect(merged(tDone, yDone)).toBe(tDone)
+    expect(merged(yDone, tPlay)).toBe(tPlay)
+    expect(merged(tPlay, yDone)).toBe(tPlay)
+    expect(merged(yPlay, tDone)).toBe(tDone)
+    expect(merged(tDone, yPlay)).toBe(tDone)
+  })
+
+  it('같은 날 완료(done/over) > 진행(play): 서버 완료 기록을 로컬 진행이 덮어쓰지 못한다', () => {
+    const p = play(TODAY, [0, 30, 48])
+    for (const finished of [done(TODAY, 268, 5, 'done'), done(TODAY, 42, 3, 'over')]) {
+      expect(merged(p, finished)).toBe(finished)
+      expect(merged(finished, p)).toBe(finished)
+    }
+  })
+
+  it('같은 날 진행(play)끼리는 긴 angles 우선, 동률·완료끼리는 로컬 유지', () => {
+    const shortP = play(TODAY, [0, 30])
+    const longP = play(TODAY, [0, 30, 48, 340, 78])
+    const eqP = play(TODAY, [10, 20])
+    expect(merged(shortP, longP)).toBe(longP)
+    expect(merged(longP, shortP)).toBe(longP)
+    expect(merged(shortP, eqP)).toBe(shortP)
+
+    const d1 = done(TODAY, 120, 4, 'over')
+    const d2 = done(TODAY, 268, 5, 'done')
+    expect(merged(d1, d2)).toBe(d1)
+    expect(merged(d2, d1)).toBe(d2)
+  })
+
+  it('로컬 없으면 서버 채택, 미래 날짜·비정상 형식(빈 angles 포함)은 거부·로컬 유지', () => {
+    const tDone = done(TODAY, 268)
+    expect(merged(undefined, tDone)).toBe(tDone)
+    expect(merged(tDone, done('2026-12-10', 300))).toBe(tDone)
+    for (const bad of ['garbage', play(TODAY, []), play(TODAY, Array(31).fill(0)), play(TODAY, [360]), play(TODAY, [1.5])]) {
+      expect(merged(tDone, bad), bad).toBe(tDone)
+      expect(merged(bad, tDone), bad).toBe(bad)
+    }
+  })
+
+  it('모든 조합에서 멱등성 보장', () => {
+    const cases = [
+      done('2026-12-02', 200, 5, 'done'),
+      play('2026-12-02', [0, 30]),
+      play(TODAY, [0]),
+      play(TODAY, [0, 30, 48]),
+      done(TODAY, 120, 4, 'over'),
+      done(TODAY, 268, 5, 'done'),
+    ]
+    for (const l of cases) {
+      for (const r of cases) {
+        const once = mergeItems({ [K]: l }, { [K]: r }, TODAY)
+        expect(mergeItems(once, { [K]: r }, TODAY)).toEqual(once)
+        expect(mergeItems(once, { [K]: l }, TODAY)).toEqual(once)
+      }
+    }
   })
 })

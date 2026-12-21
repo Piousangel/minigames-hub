@@ -28,9 +28,9 @@ export interface DayProgress {
   angles: number[]
 }
 
-/** 진행 저장 각도 열 검사: 배열, 길이 ≤30, 원소 전부 정수 0~359. 비정상 값은 기록 없음으로 버린다. */
+/** 진행 저장 각도 열 검사: 배열, 길이 1~30, 원소 전부 정수 0~359. 빈 배열·비정상 값은 기록 없음으로 버린다. */
 export function validAngles(v: unknown): v is number[] {
-  if (!Array.isArray(v) || v.length > DAILY_LEN) return false
+  if (!Array.isArray(v) || v.length === 0 || v.length > DAILY_LEN) return false
   for (const a of v) {
     if (typeof a !== 'number' || !Number.isInteger(a) || a < 0 || a > 359) return false
   }
@@ -52,6 +52,7 @@ export function memoryRecords(): RecordStore {
   return {
     get: (date) => done.get(date) ?? null,
     put: (r) => {
+      if (done.has(r.date)) return
       done.set(r.date, { ...r })
       prog.delete(r.date)
     },
@@ -62,6 +63,8 @@ export function memoryRecords(): RecordStore {
     },
     putProgress: (p) => {
       if (done.has(p.date) || !validAngles(p.angles)) return
+      const cur = prog.get(p.date)
+      if (cur && cur.angles.length >= p.angles.length) return
       prog.set(p.date, { date: p.date, status: 'play', angles: [...p.angles] })
     },
   }

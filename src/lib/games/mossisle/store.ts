@@ -2,9 +2,9 @@
  * Moss Isle 오늘의 판 기록·진행 저장(카드 #680 PR-B · #710 — 저장 키 `best:moss-isle` 1개).
  * 값은 둘 중 하나의 JSON:
  * - 끝난 기록(4필드 그대로, 이관 0): `{ date, score, best, status: 'over' | 'done' }`
- * - 진행 중(3필드): `{ date, status: 'play', angles: number[] }` (정수 0~359, 길이 ≤30; 비정상 값은 기록 없음)
- * 판이 끝나면 4필드로 덮어쓴다. 이미 같은 날 끝난 기록이 있으면 진행 상태로 덮어쓰지 않는다.
- * '하루 1회' 정책은 그날 기록이 있는지만 보므로 지난 날짜는 남기지 않는다. 동기화 규칙은 mergeRules.ts 'local'.
+ * - 진행 중(3필드): `{ date, status: 'play', angles: number[] }` (정수 0~359, 길이 1~30; 빈 배열·비정상 값은 기록 없음)
+ * 판이 끝나면 4필드로 덮어쓴다. 미래 날짜 기록 덮어쓰기·같은 날 완료 덮어쓰기·짧거나 같은 길이 진행 덮어쓰기는 거부한다.
+ * '하루 1회' 정책은 그날 기록이 있는지만 보므로 지난 날짜는 남기지 않는다. 동기화 규칙은 mergeRules.ts 'mossIsleDaily'.
  * 저장이 막힌 환경(사생활 모드·용량)에서는 읽기 null·쓰기 무시 — 판은 그대로 돌고 기록만 남지 않는다.
  */
 import { validAngles, type DayProgress, type DayRecord, type RecordStore } from './record'
@@ -52,6 +52,10 @@ export function browserRecords(kv: () => KV | null): RecordStore {
       return r && r.date === date && r.status !== 'play' ? r : null
     },
     put(record) {
+      if (!DATE_RE.test(record.date)) return
+      const cur = read()
+      if (cur && cur.date > record.date) return
+      if (cur && cur.date === record.date && cur.status !== 'play') return
       try {
         kv()?.setItem(MOSS_BEST_KEY, JSON.stringify({ date: record.date, score: record.score, best: record.best, status: record.status }))
       } catch {
@@ -65,7 +69,11 @@ export function browserRecords(kv: () => KV | null): RecordStore {
     putProgress(progress) {
       if (!DATE_RE.test(progress.date) || !validAngles(progress.angles)) return
       const cur = read()
-      if (cur && cur.date === progress.date && cur.status !== 'play') return
+      if (cur && cur.date > progress.date) return
+      if (cur && cur.date === progress.date) {
+        if (cur.status !== 'play') return
+        if (cur.angles.length >= progress.angles.length) return
+      }
       try {
         kv()?.setItem(MOSS_BEST_KEY, JSON.stringify({ date: progress.date, status: 'play', angles: progress.angles }))
       } catch {

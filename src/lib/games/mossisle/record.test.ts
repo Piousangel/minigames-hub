@@ -60,25 +60,37 @@ describe('Moss Isle 오늘의 판 기록 정책 — 하루 1회(그날 첫 끝�
     expect(recordFinish(store, finishedDaily()).recorded).toBe(true)
   })
 
-  it('진행 저장(play)은 끝난 기록이 아닐 때만 유지되고, 판이 끝나면 4필드로 덮어쓴다(#710)', () => {
+  it('진행 저장(play)은 끝난 기록이 아닐 때만 유지되고, 짧은/같은 길이 진행·완료 덮어쓰기를 거부한다(#710)', () => {
     const store = memoryRecords()
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [] })
+    expect(store.getProgress(GOLDEN.date)).toBeNull()
+
     store.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
     expect(isReplay(store, GOLDEN.date)).toBe(false)
     expect(store.get(GOLDEN.date)).toBeNull()
     expect(store.getProgress(GOLDEN.date)).toEqual({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48] })
 
+    // 짧은/같은 길이 진행은 덮어쓰지 못하고, 더 긴 진행만 반영
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [90] })
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [1, 2, 3] })
+    expect(store.getProgress(GOLDEN.date)?.angles).toEqual([0, 30, 48])
+    store.putProgress({ date: GOLDEN.date, status: 'play', angles: [0, 30, 48, 340] })
+    expect(store.getProgress(GOLDEN.date)?.angles).toEqual([0, 30, 48, 340])
+
     expect(recordFinish(store, finishedDaily()).recorded).toBe(true)
     expect(store.getProgress(GOLDEN.date)).toBeNull()
     expect(store.get(GOLDEN.date)).toEqual({ date: GOLDEN.date, score: GOLDEN.score, best: GOLDEN.best, status: 'done' })
 
-    // 이미 끝난 날짜에는 진행 저장이 덮어쓰지 못한다
+    // 이미 끝난 날짜에는 진행 저장·put 모두 덮어쓰지 못한다
     store.putProgress({ date: GOLDEN.date, status: 'play', angles: [90] })
+    store.put({ date: GOLDEN.date, score: 1, best: 0, status: 'over' })
     expect(store.getProgress(GOLDEN.date)).toBeNull()
     expect(store.get(GOLDEN.date)?.score).toBe(GOLDEN.score)
   })
 
-  it('validAngles: 0~359 정수 길이 ≤30만 허용, 31개·360·음수·소수·NaN은 거부', () => {
-    expect(validAngles([])).toBe(true)
+  it('validAngles: 0~359 정수 길이 1~30만 허용, 빈 배열·31개·360·음수·소수·NaN은 거부', () => {
+    expect(validAngles([])).toBe(false)
+    expect(validAngles([0])).toBe(true)
     expect(validAngles([...GOLDEN.angles])).toBe(true)
     expect(validAngles([0, 359])).toBe(true)
     expect(validAngles(Array(31).fill(0))).toBe(false)

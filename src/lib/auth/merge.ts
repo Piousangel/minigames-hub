@@ -6,6 +6,7 @@
  * (quest 도입 전부터 이어 온 연속을 깎지 않게). 예: PC 11-01~11-30 연속 30 + 폰 12-01 첫날 → 31.
  */
 import { bumpStreak, daysBetweenUTC, type DailyStreak } from '@/lib/dailyStreak'
+import { validAngles } from '@/lib/games/mossisle/record'
 import { hasFutureDate } from './syncSchema'
 import { ruleFor } from './mergeRules'
 import { DONE_KEEP_DAYS } from '@/lib/daily/result'
@@ -57,6 +58,20 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 /** fence-garden 하루 기록 { date, turns } — 날짜 ISO, 턴 양의 정수(#447). 그날 min~min+2 범위 검사는 게임 쪽 parseDailyRecord(풀 의존이라 여기선 안 한다). */
 function isDailyTurns(o: unknown): o is { date: string; turns: number } {
   return isObj(o) && typeof o.date === 'string' && ISO_DATE.test(o.date) && typeof o.turns === 'number' && Number.isInteger(o.turns) && o.turns > 0
+}
+
+type MossIsleEntry =
+  | { date: string; status: 'over' | 'done'; score: number; best: number }
+  | { date: string; status: 'play'; angles: number[] }
+
+/** moss-isle 하루 완료(4필드) 또는 진행(3필드, angles 1~30 정수 0~359)(#710). */
+function isMossIsleEntry(o: unknown): o is MossIsleEntry {
+  if (!isObj(o) || typeof o.date !== 'string' || !ISO_DATE.test(o.date)) return false
+  if (o.status === 'over' || o.status === 'done') {
+    return typeof o.score === 'number' && Number.isFinite(o.score) && typeof o.best === 'number' && Number.isFinite(o.best)
+  }
+  if (o.status === 'play') return validAngles(o.angles)
+  return false
 }
 
 const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
@@ -170,6 +185,18 @@ function mergeValue(key: string, local: string | undefined, remote: string | und
       if (!isDailyTurns(a) || !isDailyTurns(b)) return local
       if (b.date !== a.date) return b.date > a.date ? remote : local
       return b.turns < a.turns ? remote : local
+    }
+    case 'mossIsleDaily': {
+      // { date, score, best, status: 'over'|'done' } | { date, status: 'play', angles }(#710)
+      // 늦은 날짜 우선 → 같은 날 완료(done/over) > 진행(play) → 같은 날 play끼리는 긴 angles 우선 → 완료끼리·동률·형식 불일치는 로컬.
+      const a = parse(local)
+      const b = parse(remote)
+      if (!isMossIsleEntry(a) || !isMossIsleEntry(b)) return local
+      if (b.date !== a.date) return b.date > a.date ? remote : local
+      if (a.status === 'play' && b.status !== 'play') return remote
+      if (a.status !== 'play' && b.status === 'play') return local
+      if (a.status === 'play' && b.status === 'play') return b.angles.length > a.angles.length ? remote : local
+      return local
     }
     case 'gardenDone': {
       const a = parse(local)
