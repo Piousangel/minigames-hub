@@ -51,19 +51,19 @@
     - 보드 (`y..bottom`, `w×h`, 타일 `cell`): `360` `281.5..609.5` (`328×328`, 타일 `72×72`) · `390` `261.5..619.5` (`358×358`, 타일 `79.5×79.5`) · `1440` `273.4..673.4` (`400×400`, 타일 `90×90`).
     - 힌트 (`y..bottom`, `h`): `360` `621.5..661.5` (`≤ 740`) · `390` `631.5..671.5` (`≤ 844`) · `1440` `685.4..725.4` (`≤ 900`). 전 해상도 첫 화면 수용.
     - 승리 오버레이 패널 (`y..bottom`, `w×h`): `360` `289.5..545.5` (`312×256`) · `390` `269.5..505.5` (`338×236`) · `1440` `281.4..517.4` (`338×236`). 안정화 후 측정 시 보드 높이 변화 `deltaPx = 0`, 뷰포트 이탈 0.
-  - **360px 3자리 이동 수 헤더 점프 (`GameSliding.tsx:220-230`, `compactHeader` 미사용)**: `Moves 104 / Best 42` 시 `360×740`에서 헤더 높이가 **`44px → 76px` (`+32px` 레이아웃 시프트)**로 늘어나고 `New Game` 버튼이 2줄(`52px`)로 접힘(`390`·`1440`은 `44px` 유지). 또한 `360×740` 상단 `GOAL` 배지가 `15. · 👆` 고아 줄바꿈 발생.
+  - **360px 3자리 이동 수 헤더 점프 (`GameSliding.tsx:235-244`, `compactHeader` 미사용)**: `Moves 104 / Best 42` 시 `360×740`에서 헤더 높이가 **`44px → 76px` (`+32px` 레이아웃 시프트)**로 늘어나고 `New Game` 버튼이 2줄(`52px`)로 접힘(`390`·`1440`은 `44px` 유지). 또한 `360×740` 상단 `GOAL` 배지가 `15. · 👆` 고아 줄바꿈 발생.
   - **터치 타깃 (`node scripts/ux-audit.mjs` 390×844 터치)**:
     - `small: []` (44px 미달 0), `zoomInputs: []`, `overflowX: 0`, `touchNone: []`.
-    - **`noFeedback` 15/15 타일 버튼 전체 검출** (출력 상한 12건 절단: `Tile 1`..`Tile 12` — `GameSliding.tsx:288` `<button>` 요소 자체에 `active:`/`btn-press`/`hover:`/`transition` 클래스 부재; `hover:brightness-[1.03]`만 안쪽 `<div>`:303에 존재).
-  - **UX #8 (진행 중 초기화 확인)**: `Moves 12` 진행 중 상단 `New Game` 1탭(`GameSliding.tsx:93-103, 226`) 시 확인 없이 즉시 `Moves 0`으로 초기화됨. 게다가 상단 `New Game`이 주 accent 톤(`newGameVariant` 기본 `'accent'`)이며 승리 오버레이의 `New Game`과 중복 노출됨.
+    - **`noFeedback` 15/15 타일 버튼 전체 검출** (출력 상한 12건 절단: `Tile 1`..`Tile 12` — `GameSliding.tsx:296` `<button>` 요소 자체(`:305`)에 `active:`/`btn-press`/`hover:`/`transition` 클래스 부재; `hover:brightness-[1.03]`만 안쪽 `<div>`:319에 존재).
+  - **UX #8 (진행 중 초기화 확인)**: `Moves 12` 진행 중 상단 `New Game` 1탭(`GameSliding.tsx:92-102, 240`) 시 확인 없이 즉시 `Moves 0`으로 초기화됨. 게다가 상단 `New Game`이 주 accent 톤(`newGameVariant` 기본 `'accent'`)이며 승리 오버레이의 `New Game`과 중복 노출됨.
   - **표시·문구·입력 결함**:
-    - 첫 방문 미클리어 상태에서 최소 이동 수 기록이 **`Best 0`**으로 표시됨(`GameSliding.tsx:47, 224`).
-    - 모바일 360·390에서도 데스크톱 문구 `"Click a tile next to the gap — or use arrow keys — to slide it. Order 1–15 to win."` 노출(`GameSliding.tsx:210`), 스와이프·WASD 미지원.
+    - 첫 방문 미클리어 상태에서 최소 이동 수 기록이 **`Best 0`**으로 표시됨(`GameSliding.tsx:47, 238`).
+    - 모바일 360·390에서도 데스크톱 문구 `"Click a tile next to the gap — or use arrow keys — to slide it. Order 1–15 to win."` 노출(`GameSliding.tsx:209`), 스와이프·WASD 미지원.
     - 승리 오버레이가 완성 일러스트 상단 3행(~75%)을 덮으며 `View picture` 토글이 없고, 오버레이 전 16조각 공개 화면에서도 1~15 숫자 배지·두꺼운 격자·미해결 GOAL이 그대로 남음.
   - **모션 줄이기 (`prefers-reduced-motion: reduce`, `390×844`)**: 비인접 탭 `data-fx=0`, `soilPulsed=0`, 완성 시 16번째 모서리 조각 표시, 오버레이 지연 `284ms`로 정상 동작.
   - **대비 실측 (WCAG 2.1, 종이 정원 판 `#fffaf0` 기준)**:
     - 타일 숫자(`#3a2410`) vs 배지(`#fffaf0`/`#e8f5d6`) **`12.82~14.02:1`**, 제자리 타일 vs 빈칸 흙 **`9.25:1`** · vs 나무 틀 **`5.02:1`**, 미배치 타일 vs 흙 **`7.92:1`** · vs 나무 틀 **`4.30:1`**, 나무 틀 vs 종이 판 **`5.15:1`**, `Moves` 값/라벨 vs pill **`5.14:1` / `5.98:1`**, 힌트 vs 종이 판 **`6.28:1`** (전부 통과).
-    - 승리 오버레이(cozy 그라디언트 `#fff3dc`..`#f3d9aa` 최악값): `Solved!` **`7.40:1`**, `Finished in N moves` **`4.77:1`**, `New best!` **`4.59:1`**, `Next:` 버튼 **`9.59:1`**, **`overlay-goal-hint` (`#a0561b` vs `#f3d9aa`) `3.99:1` (< 4.5:1 미달, 공용 `GameOverlay.tsx:168`)**.
+    - 승리 오버레이(cozy 그라디언트 `#fff3dc`..`#f3d9aa` 최악값): `Solved!` **`7.40:1`**, `Finished in N moves` **`4.77:1`**, `New best!` **`4.59:1`**, `Next:` 버튼 **`9.59:1`**, **`overlay-goal-hint` (`#a0561b` vs `#f3d9aa`) `3.99:1` (< 4.5:1 미달, 공용 `GameOverlay.tsx:169`)**.
 - **엔진·셔플 200시드 프로브** (`src/lib/games/sliding/engine.ts`, `mulberry32(20261222 + seed * 7919)`):
   - 유효 순열(`0..15`): **200/200 (100%)** · 고유 보드: **200/200**
   - 가해성(`isSolvable`): **200/200 (100%)** · 초기 이미 완성(`isSolved`): **0/200 (0%)**
@@ -72,8 +72,8 @@
   - 시작 시 제자리 타일 수: `min 0 · p50 1 · mean 1.07 · p90 2 · max 4` (`≥ 5`: `0/200`)
   - 구조 메모: `steps = 200`(짝수)으로 인덱스 15에서 시작해 빈칸이 200/200 짝수 패리티 칸(`(r+c)%2 === 0`)에만 위치(실플레이 무해).
 - **코드 핵심 줄 번호 및 `registry.ts` 일치 여부**:
-  - 저장: `GameRenderer.tsx:167` (`storageKey="best:sliding-puzzle"`), `GameSliding.tsx:108` 읽기, `:115-117` PLAIN NUMBER 쓰기(`minPositive`, `mergeRules.ts:42`, 리더보드 미등록 `hasLeaderboard === false`).
-  - 규칙·입력: `engine.ts:1-2` (`SIZE = 4` 고정, 타이머 없음), `:91-111` (`inversions`/`isSolvable`), `:122-144` (`newGame` 200스텝 비역행 셔플), `GameSliding.tsx:37-42, 194-205` (화살표 키 전용), `:287` (인접 타일 탭/클릭), `gardenRollout.ts:54, 205` (배치 `b`, `GARDEN_PAPER_BOARD` — PR #838 카드 827 2차 선반영).
+  - 저장: `GameRenderer.tsx:167` (`storageKey="best:sliding-puzzle"`), `GameSliding.tsx:106` 읽기, `:113-116`(`:115`) PLAIN NUMBER 쓰기(`minPositive`, `mergeRules.ts:42`, 리더보드 미등록 `hasLeaderboard === false`).
+  - 규칙·입력: `engine.ts:1-2` (`SIZE = 4` 고정, 타이머 없음), `:97-117` (`inversions`/`isSolvable`), `:126-151` (`newGame` 200스텝 비역행 셔플), `GameSliding.tsx:37-42, 192-204` (화살표 키 전용), `:296, 304` (인접 타일 탭/클릭), `gardenRollout.ts:54, 205` (배치 `b`, `GARDEN_PAPER_BOARD` — PR #838 카드 827 2차 선반영).
   - `registry.ts:385-414` · `gameIntros.ts:31-32` · `objectives.ts:10` · `gameMeta.ts:73` ↔ 실제 코드 **모순 0건**.
 - **자동 게이트 현황 (`9ea31a3`)**:
   - `e2e/garden-frame.spec.ts` `[b] sliding-puzzle`: **통과** (390·1440 글자 대비 및 광고 150px 간격).
@@ -110,11 +110,11 @@
 
 | 항목 | 점수 | 수치·캡처·코드 근거 (`9ea31a3`) |
 |---|---:|---|
-| 1. 첫 10초 | **2** | 첫 입력 준비 `353~427ms`, `GOAL` + 1~15 번호 나무 조각 + 빈칸 흙 자리로 규칙을 즉시 이해. 감점: 미클리어 초기 `Best 0` 오표기(`GameSliding.tsx:47, 224`), 360px `GOAL` `15. · 👆` 고아 줄바꿈, 모바일 `Click / arrow keys` 문구(블라인드 `2`). |
-| 2. 조작감 | **1** | 390 `ux-audit` `small: []`·`touchNone: []`(타일 `79.5×79.5`, `Mute`/`New Game` `44px+`), 클릭/탭·화살표 키 정상. 치명 감점: **타일 버튼 15/15 전부 `noFeedback`**(`GameSliding.tsx:288`), 빈칸 인접 이동 가능 타일 시각 단서 0, 진행 중 `New Game` 1탭 무확인 즉시 초기화(`Moves 12 → 0`, UX #8, `:93-103, 226`), 모바일 데스크톱 문구(`:210`), 스와이프·WASD 미지원(블라인드 `1`). |
+| 1. 첫 10초 | **2** | 첫 입력 준비 `353~427ms`, `GOAL` + 1~15 번호 나무 조각 + 빈칸 흙 자리로 규칙을 즉시 이해. 감점: 미클리어 초기 `Best 0` 오표기(`GameSliding.tsx:47, 238`), 360px `GOAL` `15. · 👆` 고아 줄바꿈, 모바일 `Click / arrow keys` 문구(블라인드 `2`). |
+| 2. 조작감 | **1** | 390 `ux-audit` `small: []`·`touchNone: []`(타일 `79.5×79.5`, `Mute`/`New Game` `44px+`), 클릭/탭·화살표 키 정상. 치명 감점: **타일 버튼 15/15 전부 `noFeedback`**(`GameSliding.tsx:296, 305`), 빈칸 인접 이동 가능 타일 시각 단서 0, 진행 중 `New Game` 1탭 무확인 즉시 초기화(`Moves 12 → 0`, UX #8, `:92-102, 240`), 모바일 데스크톱 문구(`:209`), 스와이프·WASD 미지원(블라인드 `1`). |
 | 3. 손맛 | **2** | PR #838 기반 120ms 슬라이드, WebAudio 4종(`WOOD_PITCH`·`chainPitch`·`bump`·`win`), 비인접 3px 끄덕임+흙 반짝임, 줄 완성 꽃, 16번째 모서리 조각 1000ms 지연 공개, 자연 5판 플레이 중 긴 프레임 `0`(`maxPlayMs 10.4ms`). 감점: 승리 모달이 완성 일러스트 75%를 덮고 `View picture` 부재, 완성 그림 위 숫자 배지·격자 잔존, 타일 `<button>` 눌림 피드백 부재(블라인드 `1`). |
 | 4. 읽기 쉬움 | **1** | `garden-frame` 글자 대비 통과(숫자 `12.82~14.02:1`, 타일 vs 흙 `7.92~9.25:1`). 그러나 ① 미배치 세피아 선화가 숫자 배지·배경과 겹쳐 패턴 가독성 저하, ② 3·4번 경계 태양 광선 잘림, ③ 초기 `Best 0` 및 `Best 42 — 38 moves to beat` 비교 카피 혼동, ④ 승리 모달 `overlay-goal-hint` 대비 **`3.99:1` (< 4.5:1)**, ⑤ 완성 시 숫자 배지·두꺼운 격자·미해결 `GOAL` 잔존(블라인드 `1`). |
-| 5. 난이도 곡선 | **1** | 200시드 프로브 가해성 `200/200(100%)`·초기 완성 `0/200`·맨해튼 거리 평균 `35.83`(`min 24..max 48`), 자연 5판 `76~110`수로 15-퍼즐 셔플 품질은 안정적. 감점: 단일 4×4·단일 그림 고정으로 난이도/크기 단계 및 점진 곡선 부재(엔진 규칙·크기 변경은 범위 밖; 블라인드 `0`). |
+| 5. 난이도 곡선 | **1** | 200시드 프로브 가해성 `200/200(100%)`·초기 완성 `0/200`·맨해튼 거리 평균 `35.83`(`min 24..max 48`), 자연 5판 `86~110`수로 15-퍼즐 셔플 품질은 안정적. 감점: 단일 4×4·단일 그림 고정으로 난이도/크기 단계 및 점진 곡선 부재(엔진 규칙·크기 변경은 범위 밖; 블라인드 `0`). |
 | 6. 다시 하고 싶음 | **1** | `best:sliding-puzzle` PLAIN NUMBER 저장(`minPositive`) 및 `resultGoalNote`·Daily Three·Next 존재. 감점: **`recordResult` 완전 미호출**(`stats:sliding-puzzle === null`, 트로피 케이스·업적·완료 비콘 0), 완성 그림 감상(`View picture`) 불가, `Best 42 — 38 moves to beat` 모호한 비교 카피, 상단 `New Game`과 오버레이 `New Game` 중복 + `Next:` 버튼이 `quietNext` 미적용으로 재도전 위계 분산(블라인드 `1`). |
 | 7. 모바일 390 | **2** | 360·390·1440 가로 넘침 `0`·말줄임 `0`·비-API 오류 `0`, 390 보드(`bottom 619.5`)·힌트(`bottom 671.5 ≤ 844`)·오버레이(`bottom 505.5`) 첫 화면 완전 수용, 타일 `79.5×79.5`. 감점: `360×740`에서 3자리 이동 수(`Moves 104 / Best 42`) 시 헤더가 `44 → 76px`(+32px) 점프하고 `New Game` 2줄(`52px`) 접힘, `360` `GOAL` 고아 줄바꿈, 모바일 `Click / arrow keys` 문구 및 `noFeedback` 15/15(블라인드 `2`). |
 | 8. 세계관 | **2** | PR #838로 종이 정원 판(`GARDEN_PAPER_BOARD`), 나무 틀, 흙 빈칸, 16조각 정원 풍경 손그림 일러스트, 크림 `tone="cozy"` 오버레이가 정원 허브 세계관과 높은 통일감을 이룸. 감점: 3D OS 스피커(`🔊`)·손가락(`👆`) 이모지 톤 충돌, 3·4번 경계 태양 광선 잘림(블라인드 중앙값 `2`). |
@@ -123,21 +123,21 @@
 
 ## 5. 고칠 것 3개 · 사전 가설 (`Ha · Hb · Hc`, 모두 엔진·점수 체계·저장 키 형식 밖)
 
-> **무침범 확인**: `src/lib/games/sliding/engine.ts`의 4×4 규격(`SIZE = 4`), `newGame` 200스텝 가해성 셔플, `move` 이동 수 계산(18/18 테스트 통과), `best:sliding-puzzle` 저장 줄(`GameSliding.tsx:108, 117`, PLAIN NUMBER `minPositive`), `src/lib/games/registry.ts`, `RULES.md`에는 수정이 없다. 새 `localStorage` 키도 **0개**다.
+> **무침범 확인**: `src/lib/games/sliding/engine.ts`의 4×4 규격(`SIZE = 4`), `newGame` 200스텝 가해성 셔플, `move` 이동 수 계산(18/18 테스트 통과), `best:sliding-puzzle` 저장 줄(`GameSliding.tsx:106, 115`, PLAIN NUMBER `minPositive`), `src/lib/games/registry.ts`, `RULES.md`에는 수정이 없다. 새 `localStorage` 키도 **0개**다.
 
 1. **[Ha] 완성 감상 beat·`View picture` 토글·완성 시 격자/숫자 페이드·초기 `Best —` 교정·미배치 선화 대비·`overlay-goal-hint` ≥4.5:1**
-   - **코드 근거**: `GameSliding.tsx:47, 224` (미클리어 초기 `Best 0` 표기), `:276-326, 336-357` (승리 시 1~15 숫자 배지·두꺼운 격자 잔존, 모달이 완성 그림 75%를 덮고 `View picture` 토글 없음), `slidingArt.tsx:86-97, 240-260` (3·4번 경계 태양 광선 잘림, 미배치 연필 선화-숫자 배지 시각 충돌), `GameOverlay.tsx:168` (`overlay-goal-hint` `#a0561b` on `#f3d9aa` 대비 `3.99:1` < `4.5:1`).
+   - **코드 근거**: `GameSliding.tsx:47, 238` (미클리어 초기 `Best 0` 표기), `:296-325, 363-384` (승리 시 1~15 숫자 배지·두꺼운 격자 잔존, 모달이 완성 그림 75%를 덮고 `View picture` 토글 없음), `slidingArt.tsx:86-100, 249-261` (3·4번 경계 태양 광선 잘림, 미배치 연필 선화-숫자 배지 시각 충돌), `GameOverlay.tsx:169` (`overlay-goal-hint` `#a0561b` on `#f3d9aa` 대비 `3.99:1` < `4.5:1`).
    - **수정 내용**: ① 완성 직후 감상 beat 동안(및 완성 상태에서) 타일 숫자 배지·격자 간극을 부드럽게 페이드해 한 장의 완성 정원 일러스트로 이어 보이게 정리(reduced-motion은 즉시 전환), ② 결과 오버레이에 `View picture` / `Show result` 토글 추가(완성 일러스트 100% 감상), ③ 미클리어 시 `Best` 표시를 `0` 대신 `'—'`(저장값/상태 로직 diff 0), ④ 미배치 세피아 선화 톤·숫자 배지 여백 및 3·4번 태양 광선 경계 보정, ⑤ `overlay-goal-hint` cozy 색을 `#8a4310` 이하로 어둡게 조정해 대비 `≥ 4.5:1` 확보.
    - **사전 가설 Ha**: `손맛` **+1** (`2 → 3`) · `읽기 쉬움` **+1** (`1 → 2`).
 
 2. **[Hb] 이동 가능 타일 시각/촉각 피드백(`noFeedback: []`)·모바일 터치 문구·`New Game` 2탭 확인(UX #8)·360px 3자리 헤더 안정화·1366 보드 높이 보정**
-   - **코드 근거**: `GameSliding.tsx:288, 303` (`<button>`에 `active:`/`transition` 부재 → `ux-audit` `noFeedback` 15/15, 인접 이동 가능 타일 시각 단서 없음), `:210` (모바일에도 `Click` / `arrow keys` 데스크톱 문구), `:93-103, 220-230` (진행 중 `New Game` 무확인 즉시 리셋 UX #8, `compactHeader` 미사용으로 `360×740` `Moves 104 / Best 42` 시 헤더 `44→76px` 점프·`New Game` 2줄 `52px`), `e2e/sliding.spec.ts:126` (`1366×768` 초기 `anim-board-in` 구간 높이 차 `2.09px`).
+   - **코드 근거**: `GameSliding.tsx:296, 305, 319` (`<button>`에 `active:`/`transition` 부재 → `ux-audit` `noFeedback` 15/15, 인접 이동 가능 타일 시각 단서 없음), `:209` (모바일에도 `Click` / `arrow keys` 데스크톱 문구), `:92-102, 235-244` (진행 중 `New Game` 무확인 즉시 리셋 UX #8, `compactHeader` 미사용으로 `360×740` `Moves 104 / Best 42` 시 헤더 `44→76px` 점프·`New Game` 2줄 `52px`), `e2e/sliding.spec.ts:126` (`1366×768` 초기 `anim-board-in` 구간 높이 차 `2.09px`).
    - **수정 내용**: ① 빈칸 인접 이동 가능 타일에 은은한 방향/가장자리 이동 단서 + `<button>` 자체에 `active:scale-[0.97] transition-transform` 촉각 피드백 부여(`ux-audit` `noFeedback: []`), ② 하단 힌트를 터치·데스크톱 공용(`Tap or click a tile next to the gap — or use arrow keys...`)으로 정리, ③ 진행 중(`state.moves > 0 && !state.solved`) 상단 `New Game` 2탭 확인(UX #8) 및 `newGameVariant="ghost"`로 주 CTA와 분리, ④ `GameShell compactHeader` 적용으로 `360×740` 3자리 이동 수에서도 헤더 1줄(`44px`) 유지 및 `GOAL` 360px 고아 줄바꿈 완화, ⑤ 보드 초기 진입/결과 전환 높이 안정화(`e2e/sliding.spec.ts` `1366×768` `≤ 1px` 통과).
    - **사전 가설 Hb**: `조작감` **+1** (`1 → 2`) · `모바일 390` **+1** (`2 → 3`).
 
 3. **[Hc] 결과 비교 카피 명확화·다음 목표 코칭·`quietNext` 재도전 위계 집중·완성 감상 루프 + `recordResult` 계측 보강 (비고위험 범위)**
-   - **코드 근거**: `slidingFeel.ts:144-154` (`Best 42 — 38 moves to beat` 모호한 비교 카피), `GameSliding.tsx:336-357` (`quietNext` 미사용, 상단/오버레이 `New Game` 중복), `GameSliding.tsx` 전체 (`recordResult` 미호출 → `stats:sliding-puzzle === null`, 완료 비콘 0건).
-   - **수정 내용**: ① 미달 비교 카피를 직관적으로 교정(`38 moves over your best (42)` / 다음 마일스톤 목표 1줄), ② `GameOverlay quietNext` 적용 및 승리 시 상단 중복 `New Game` 정리로 재도전·완성 감상 루프에 위계 집중, ③ `gameMeta.ts:73`(비-endless) 및 `gameStats.consistency.test.ts` 규약에 맞춰 승리 시 공용 `recordResult('sliding-puzzle', { won: true })` 1회 호출 추가 — **`pr-guard.mjs:35` 비고위험(`classifyHighRisk === []`) 범위 준수**: 기존 `localStorage`/`storageKey` 줄(`GameSliding.tsx:108, 117`) diff **0**, 리터럴 slug `'sliding-puzzle'` 전달로 `storageKey` 패턴 미접촉, 새 저장 키 0(기존 공용 `stats:<slug>` 체계).
+   - **코드 근거**: `slidingFeel.ts:143-155` (`Best 42 — 38 moves to beat` 모호한 비교 카피), `GameSliding.tsx:363-384` (`quietNext` 미사용, 상단/오버레이 `New Game` 중복), `GameSliding.tsx` 전체 (`recordResult` 미호출 → `stats:sliding-puzzle === null`, 완료 비콘 0건).
+   - **수정 내용**: ① 미달 비교 카피를 직관적으로 교정(`38 moves over your best (42)` / 다음 마일스톤 목표 1줄), ② `GameOverlay quietNext` 적용 및 승리 시 상단 중복 `New Game` 정리로 재도전·완성 감상 루프에 위계 집중, ③ `gameMeta.ts:73`(비-endless) 및 `gameStats.consistency.test.ts` 규약에 맞춰 승리 시 공용 `recordResult('sliding-puzzle', { won: true })` 1회 호출 추가 — **`pr-guard.mjs:35` 비고위험(`classifyHighRisk === []`) 범위 준수**: 기존 `localStorage`/`storageKey` 줄(`GameSliding.tsx:106, 115`) diff **0**, 리터럴 slug `'sliding-puzzle'` 전달로 `storageKey` 패턴 미접촉, 새 저장 키 0(기존 공용 `stats:<slug>` 체계).
    - **사전 가설 Hc**: `다시 하고 싶음` **+1** (`1 → 2`).
 
 - **가설 총 Δ**: **+5** (장부 `12 → 17` 목표; 모든 대상 축 기준 `< 3`이므로 전항 유효. 실제 Δ·이유는 머지 head 새 블라인드 3명 재채점 뒤 기입).
@@ -149,7 +149,7 @@
 
 후속 `sliding-puzzle` 리마스터 수정 PR은 머지 전 아래 관문을 모두 통과해야 한다.
 
-1. **불변 경계 (엔진·저장 키 형식·문서 diff 0)**: `src/lib/games/sliding/engine.ts`(4×4 가해성 셔플·이동 수), `GameSliding.tsx:108, 117`(`best:sliding-puzzle` PLAIN NUMBER 저장 형식), `src/lib/games/registry.ts`, `RULES.md` 변경 **0**, 새 `localStorage` 키 **0**, `scripts/checks/pr-guard.mjs` `classifyHighRisk === []` 유지.
+1. **불변 경계 (엔진·저장 키 형식·문서 diff 0)**: `src/lib/games/sliding/engine.ts`(4×4 가해성 셔플·이동 수), `GameSliding.tsx:106, 115`(`best:sliding-puzzle` PLAIN NUMBER 저장 형식), `src/lib/games/registry.ts`, `RULES.md` 변경 **0**, 새 `localStorage` 키 **0**, `scripts/checks/pr-guard.mjs` `classifyHighRisk === []` 유지.
 2. **컴포넌트 테스트 보강 선행 (`src/components/games/GameSliding.test.tsx`)**: 기존 `GameSliding.feel.test.tsx`와 별도로(또는 확장해) `9ea31a3` 호환 정답 테스트(초기 렌더·유효 이동·비인접 끄덕임·완성 및 `best:sliding-puzzle` PLAIN NUMBER 저장·새 저장 키 0)를 먼저 통과시킨 뒤 구현 + 2방향 오답 검사(main 호환 초록 + 새 단언 main 빨강).
 3. **편집 본문 ↔ 엔진 모순 0 + R4 재판정 요청 1줄**: `pnpm build && node scripts/checks/consistency.mjs` 모순 0건, `strategyClaims.test.ts` 및 `gameStats.consistency.test.ts` 통과 확인, UI·문구가 바뀐 `/sliding-puzzle` 쪽에 대해 PR 본문에 **R4 표본 재판정 요청 1줄** 명시.
 4. **대비·모바일·UX·e2e 관문**: `e2e/garden-frame.spec.ts` `[b] sliding-puzzle` 통과(390·1440 글자 대비 및 광고 150px) + 판 비텍스트 대비 ≥3.0:1 + `overlay-goal-hint` ≥4.5:1 + `ux-audit` `/sliding-puzzle` `small: []` & `noFeedback: []` + `e2e/sliding.spec.ts` `390×844`·`1366×768`·`reducedMotion` 전원 통과 + `360×740` 3자리 이동 수 헤더 높이 불변 + 진행 중 `New Game` 2탭 확인 e2e.
