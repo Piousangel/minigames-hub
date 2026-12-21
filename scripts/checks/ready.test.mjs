@@ -588,16 +588,16 @@ describe('check:ready 정정 D-1209-02(#532)', async () => {
       expect([...slugs].filter((s) => !keys.has(s))).toEqual([])
       expect(keys.has('tic-tac-toe') && keys.has('aim-trainer')).toBe(true)
     })
-    it('실제 표본 파일(consistency-sample.md) = #533 R 15 + L 5쪽 판정(판정 SHA 기준 결과 고정) → aim-trainer가 하위 10 밖이라 L 4쪽, R4 계산 NOT(비활성)', () => {
+    it('실제 표본 파일(consistency-sample.md) = #533 R 15 + L 5쪽 판정(판정 SHA 기준 결과 고정) → bearing 보충으로 L 5/≥5 충족, 모순 3쪽이라 R4 계산 NOT(비활성)', () => {
       const rows = m.parseSample(readFileSync(path.join(ROOT, 'docs/team/quality/consistency-sample.md'), 'utf8'))
-      expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector', 'skew', 'aim-trainer', 'carousel', 'strata', 'number-memory'])
+      expect(rows.map((r) => r.slug)).toEqual(['checkers', 'lights-out', 'fizzbeat', 'reversi', 'pyramid', 'stakehouse', 'dominoes', 'kakuro', 'polytap', 'ricochet', 'sprout-sums', 'interlock', 'shadowfit', 'nonogram', 'prospector', 'skew', 'aim-trainer', 'carousel', 'strata', 'number-memory', 'bearing'])
       // 판정 뒤 본문 변경(SHA 무효화)은 git 상태에 달려 있어 check:ready가 본다. 여기서는 판정 SHA 시점 결과만 고정한다.
-      // 판정 SHA는 12-16 판정 main a6f0cf5(13쪽)와 12-17 재판정 main 9442e7e(본문이 바뀐 7쪽) 둘만 유효(그 밖 SHA = 무효), bottom10은 최신 판정 SHA 9442e7e 빌드의 check:thin 하위 10 — git 없이 고정 대응표로 본다. 재판정 PR은 이 SHA·단언값을 함께 바꾼다.
-      // aim-trainer는 9442e7e 판정이 모순(B·C)이지만 본문이 늘어 하위 10 밖이라 lOutside로 빠지고 judgedBad에 들지 않는다(L 4/≥5).
-      const e = m.evaluateSample(rows, { changedSince: (sha) => (sha === 'a6f0cf5' || sha === '9442e7e' ? new Set() : null), bottom10: new Set(['carousel', 'number-memory', 'bearing', 'bankshot', 'skew', 'strata', 'loopgrid', 'kakuro', 'pong', 'grasp']) })
-      expect(e).toEqual({ judged: 19, judgedBad: [], R: 15, L: 4, invalid: [], stale: [], pending: [], lOutside: ['aim-trainer'] })
-      // 하위 10 밖으로 빠져도 판정 칸의 결론(A OK · B 모순 · C 모순 → 모순)은 그대로 남아 있어야 한다.
-      expect(m.evaluateSample(rows.filter((r) => r.slug === 'aim-trainer'), { changedSince: () => new Set(), bottom10: new Set(['aim-trainer']) }).judgedBad).toEqual(['aim-trainer'])
+      // 판정 SHA는 12-16(a6f0cf5) · 12-17(9442e7e) · 12-21(f464fee) 셋만 유효(그 밖 SHA = 무효), bottom10은 최신 판정 SHA f464fee 빌드의 check:thin 하위 10 — git 없이 고정 대응표로 본다. 재판정 PR은 이 SHA·단언값을 함께 바꾼다.
+      // aim-trainer는 f464fee 재판정에서 OK로 해소됐으나 본문이 늘어 하위 10 밖이라 lOutside로 빠지고, bearing 보충으로 L 5/≥5가 채워진다.
+      const e = m.evaluateSample(rows, { changedSince: (sha) => (sha === 'a6f0cf5' || sha === '9442e7e' || sha === 'f464fee' ? new Set() : null), bottom10: new Set(['carousel', 'bearing', 'bankshot', 'skew', 'number-memory', 'strata', 'loopgrid', 'kakuro', 'pong', 'grasp']) })
+      expect(e).toEqual({ judged: 20, judgedBad: ['fizzbeat', 'sprout-sums', 'bearing'], R: 15, L: 5, invalid: [], stale: [], pending: [], lOutside: ['aim-trainer'] })
+      // 하위 10 밖으로 빠져도 aim-trainer 칸의 결론(A OK · B OK → 모순 0)은 파일에 그대로 남아 있어야 한다.
+      expect(m.evaluateSample(rows.filter((r) => r.slug === 'aim-trainer'), { changedSince: () => new Set(), bottom10: new Set(['aim-trainer']) })).toEqual({ judged: 1, judgedBad: [], R: 0, L: 1, invalid: [], stale: [], pending: [], lOutside: [] })
       const f = structuredClone(allGood())
       Object.assign(f.consistency, e, { sample: true })
       expect(computedOf(f, 'R4')).toBe('NOT')
