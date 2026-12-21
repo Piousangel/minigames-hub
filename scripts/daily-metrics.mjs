@@ -39,6 +39,8 @@ import {
   gscLine,
   markedVids,
   postTagSplit,
+  sampleIntervalLine,
+  slimeS4S5Line,
   sourceSection,
   turfModes,
   withWatched,
@@ -225,13 +227,15 @@ try {
 
 try {
   const events = await ae(
-    `SELECT blob1 AS event, SUM(_sample_interval) AS n FROM ${AE_DATASET}
+    `SELECT blob1 AS event, SUM(_sample_interval) AS n, MAX(_sample_interval) AS max_si FROM ${AE_DATASET}
      WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} GROUP BY event ORDER BY n DESC`,
   )
   if (!events) {
     console.log('\nAE: CF_ACCOUNT_ID·CF_API_TOKEN 없음 — 건너뜀')
   } else {
     console.log(`\nAE 이벤트 (7일): ${events.map((r) => `${r.event}=${r.n}`).join(' · ') || '없음'}`)
+    // 카드 248(회의 29): E3 n 1~2명 판정 표본 왜곡 확인용 MAX(_sample_interval) 1줄(새 조회 0)
+    console.log(sampleIntervalLine(events))
     const games = await ae(
       `SELECT index1 AS slug, SUM(_sample_interval) AS n FROM ${AE_DATASET}
        WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} GROUP BY slug ORDER BY n DESC LIMIT 500`,
@@ -276,10 +280,11 @@ const BREAKDOWN = [
     'refs',
     '외부 referrer 호스트',
     // 사이트 안 주소(worker가 ref 없는 이벤트를 referer 헤더로 채운 값)는 SQL에서 먼저 줄이고, 호스트 판정은 refHost가 한다.
-    `SELECT blob3 AS ref, blob4 AS vid, SUM(_sample_interval) AS n
+    // 카드 248(회의 29, D-1209-07 ⑨): index1 AS slug를 함께 받아 '외부 referrer 호스트 × 착지 slug'를 집계한다.
+    `SELECT blob3 AS ref, index1 AS slug, blob4 AS vid, SUM(_sample_interval) AS n
      FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI} AND blob1 IN ('pageview', 'view')
        AND blob3 != '' AND blob3 NOT LIKE 'https://quickminigames.site/%'
-     GROUP BY ref, vid LIMIT ${AE_ROW_CAP}`,
+     GROUP BY ref, slug, vid LIMIT ${AE_ROW_CAP}`,
   ],
   [
     'cross',
@@ -366,6 +371,20 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
     if (rows.length >= AE_ROW_CAP || active.length >= AE_ROW_CAP) console.log(`_(감시 게임 퍼널: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
   } catch (e) {
     console.log(`\n감시 게임 퍼널: 실패 (${one(e.message)})`)
+  }
+
+  // 말랑 s4·s5 사람 vid 대조(카드 248, 회의 29 — sl_win_s4 vs unlock_s5 불일치 확인). 자기 실패는 측정 없음 1줄.
+  try {
+    const slRows = await ae(
+      `SELECT blob1 AS event, blob4 AS vid, SUM(_sample_interval) AS n
+       FROM ${AE_DATASET} WHERE timestamp > NOW() - INTERVAL '7' DAY AND ${NI}
+         AND index1 = 'slime-slide' AND blob1 IN ('sl_win_s4', 'sl_win_s5', 'unlock_s4', 'unlock_s5') AND blob4 != ''
+       GROUP BY event, vid LIMIT ${AE_ROW_CAP}`,
+    )
+    console.log(`\n${slimeS4S5Line(excludeVids(slRows, drop))}`)
+    if (slRows.length >= AE_ROW_CAP) console.log(`_(말랑 s4·s5 대조: 행 상한 ${AE_ROW_CAP} 도달 — 과소 집계)_`)
+  } catch (e) {
+    console.log(`\n${slimeS4S5Line(null, { err: code(e) })}`)
   }
 
   // 꽃담 첫 주 측정표·E3(#550) — 위 게시 태그·감시 퍼널 행을 다시 쓴다(새 조회 0). T = WATCH_SLUGS fence-garden publicAt(#467, 비면 미배포).

@@ -739,8 +739,9 @@ const hostOf = (ref) => {
 }
 
 /**
- * 외부 사람 행(hour, vid, event, n, dwell) 중 시간 칸 시작이 [from, to)인 것 → vid → {pv, view, other, dwellN, dwellMax}.
+ * 외부 사람 행(hour, vid, event, n, dwell) 중 시간 칸 시작이 [from, to)인 것 → vid → {pv, view, other, dwellN, dwellMax, days}.
  * other = pageview·view·dwell 밖 모든 이벤트 수(PASSIVE_EVENTS의 game_error는 빼고 — 깨진 쪽에서 그냥 나가면 첫 화면 이탈). dwellMax는 dwell 이벤트 행의 값만 본다.
+ * days = 기간 안 distinct UTC 날짜 수(카드 248, 회의 29 재방문 ≥2일 판정).
  */
 export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
   const m = new Map()
@@ -749,7 +750,9 @@ export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
     const t = toMs(r.hour)
     if (!vid || !(t >= from && t < to)) continue
     let g = m.get(vid)
-    if (!g) m.set(vid, (g = { pv: 0, view: 0, other: 0, dwellN: 0, dwellMax: 0 }))
+    if (!g) m.set(vid, (g = { pv: 0, view: 0, other: 0, dwellN: 0, dwellMax: 0, _days: new Set() }))
+    const d = dayOf(r.hour)
+    if (d) g._days.add(d)
     const e = String(r.event ?? '')
     if (e === 'pageview') g.pv += num(r.n)
     else if (e === 'view') g.view += num(r.n)
@@ -758,7 +761,28 @@ export function entryStats(rows, { from = -Infinity, to = Infinity } = {}) {
       g.dwellMax = Math.max(g.dwellMax, num(r.dwell))
     } else if (!PASSIVE_EVENTS.includes(e)) g.other += num(r.n)
   }
-  return m
+  const out = new Map()
+  for (const [vid, g] of m) out.set(vid, { pv: g.pv, view: g.view, other: g.other, dwellN: g.dwellN, dwellMax: g.dwellMax, days: g._days.size })
+  return out
+}
+
+/** 외부 referrer 호스트 × 착지 slug(행: ref, slug, vid, n) — distinct vid 많은 순 상위 limit(카드 248, D-1209-07 ⑨·회의 29). */
+export function externalHostSlugs(rows, limit = 15) {
+  const m = new Map()
+  for (const r of rows ?? []) {
+    const host = refHost(r.ref)
+    if (!host) continue
+    const slug = String(r.slug ?? '').trim() || '(없음)'
+    const key = `${host}\0${slug}`
+    let g = m.get(key)
+    if (!g) m.set(key, (g = { host, slug, vids: new Set(), events: 0 }))
+    g.events += num(r.n)
+    if (r.vid) g.vids.add(String(r.vid))
+  }
+  return [...m.values()]
+    .map((g) => ({ host: g.host, slug: g.slug, vids: g.vids.size, events: g.events }))
+    .sort((a, b) => b.vids - a.vids || b.events - a.events || a.host.localeCompare(b.host) || a.slug.localeCompare(b.slug))
+    .slice(0, limit)
 }
 
 /**
@@ -815,10 +839,12 @@ const BING_HEAD = `Bing 판정(D-1210-02 ⑤ 사전 등록 — bing.com vid의 �
 const NO_EXT = '측정 없음(외부 사람 행 없음)'
 
 function exitCounts(vids, stats) {
-  const c = { n: vids.size, missing: 0, none: 0, short: 0 }
+  const c = { n: vids.size, missing: 0, none: 0, short: 0, revisit: 0 }
   for (const v of vids) {
-    const k = exitKind(stats.get(v))
+    const g = stats.get(v)
+    const k = exitKind(g)
     if (k) c[k]++
+    if (g && (g.days ?? 0) >= 2) c.revisit++
   }
   return c
 }
@@ -858,10 +884,13 @@ export function sourceSection(refRows, { extRows = null, asOf = Date.now(), err 
     const stats = extRows ? entryStats(extRows, { from: asOf - 7 * 86_400_000 }) : null
     const s = sourceSplit(refRows, { entry: stats })
     const cell = (k) => (s.vids[k] == null ? `${SOURCE_LABELS[k]} 측정 없음` : `${SOURCE_LABELS[k]} ${s.vids[k]}`)
+    const landings = externalHostSlugs(refRows, 15)
+    const landingList = landings.map((x) => `${x.host}→${x.slug}=${x.vids}명/${x.events}`).join(' · ') || '없음'
     const out = [
       `${SOURCE_HEAD}: ${SOURCE_KINDS.map(cell).join(' · ')}`,
       `검색 내역(7일, 사람/이벤트): ${list(s.hosts.search.slice(0, 10))}`,
       `AI 내역(7일, 사람/이벤트): ${list(s.hosts.ai.slice(0, 10))}`,
+      `외부 referrer 호스트 × 착지 slug(7일, 사람/이벤트): ${landingList}`,
       `- 유입 출처 = 위 외부 referrer 행의 distinct vid(한 사람이 두 출처면 두 칸). 직접 = 같은 7일 외부 사람 행(#642)의 진입(pageview·view) vid 중 외부 referrer가 한 번도 없는 vid. 자기 주소 착지의 utm_source=chatgpt.com은 refs 조회가 자기 주소를 빼서 지금은 직접에 남는다.`,
     ]
     if (!stats) {
@@ -869,10 +898,11 @@ export function sourceSection(refRows, { extRows = null, asOf = Date.now(), err 
       return out.join('\n')
     }
     out.push(`\n### 첫 화면 이탈 — 외부 referrer 진입 vid, 7일 (#248, D-1210-02 ⑤)\n`)
-    out.push('| 출처 | 사람(vid) | 행 없음 | 이탈: dwell 없음 | 이탈: dwell <10초 | 이탈 비율 |\n|---|---:|---:|---:|---:|---|')
+    out.push('| 출처 | 사람(vid) | 행 없음 | 이탈: dwell 없음 | 이탈: dwell <10초 | 이탈 비율 | 재방문(≥2일) |\n|---|---:|---:|---:|---:|---|---|')
     const row = (label, vids) => {
       const c = exitCounts(vids, stats)
-      return `| ${label} | ${c.n} | ${c.missing} | ${c.none} | ${c.short} | ${rateCell(ratio(c.none + c.short, c.n - c.missing))} |`
+      const den = c.n - c.missing
+      return `| ${label} | ${c.n} | ${c.missing} | ${c.none} | ${c.short} | ${rateCell(ratio(c.none + c.short, den))} | ${rateCell(ratio(c.revisit, den))} |`
     }
     for (const kind of ['search', 'ai', 'social', 'other']) {
       if (s.hosts[kind]) for (const h of s.hosts[kind].slice(0, 10)) out.push(row(`${SOURCE_LABELS[kind]} · ${h.key}`, s.hostSets.get(`${kind} ${h.key}`) ?? new Set()))
@@ -880,10 +910,55 @@ export function sourceSection(refRows, { extRows = null, asOf = Date.now(), err 
     }
     out.push('', bingLine(s, stats))
     out.push(
-      `- 첫 화면 이탈 = 7일 안 pageview 1건(같은 착지 게임 페이지의 view 1건까지 진입)·다른 이벤트 0. dwell 이벤트가 없으면 'dwell 없음', 있고 최댓값 <${DWELL_MIN}초면 'dwell <${DWELL_MIN}초'. 다른 slug로 옮기면 pageview·view가 2건 이상이라 이탈이 아니다. 외부 사람 행에 없는 vid는 '행 없음'으로 따로 세고 비율 분모에서 뺀다.`,
+      `- 첫 화면 이탈 = 7일 안 pageview 1건(같은 착지 게임 페이지의 view 1건까지 진입)·다른 이벤트 0. dwell 이벤트가 없으면 'dwell 없음', 있고 최댓값 <${DWELL_MIN}초면 'dwell <${DWELL_MIN}초'. 다른 slug로 옮기면 pageview·view가 2건 이상이라 이탈이 아니다. 재방문(≥2일) = 7일 안 외부 사람 행에 distinct UTC 날짜 ≥2일 등장한 vid. 외부 사람 행에 없는 vid는 '행 없음'으로 따로 세고 비율 분모에서 뺀다.`,
     )
     return out.join('\n')
   } catch (e) {
     return `${SOURCE_HEAD}: 측정 없음(${e?.name ?? 'Error'})`
   }
+}
+
+/** AE 표본 배수 MAX(_sample_interval) 1줄(카드 248, 회의 29 — E3 n 1~2명 판정 표본 왜곡 확인용). */
+export function sampleIntervalLine(rows) {
+  const head = 'AE 표본 배수 MAX(_sample_interval, 7일)'
+  if (!Array.isArray(rows)) return `${head}: 측정 없음`
+  if (!rows.length) return `${head}: 0건(행 없음)`
+  let max = 0
+  for (const r of rows) {
+    const v = Number(r?.max_si ?? r?._sample_interval)
+    if (Number.isFinite(v) && v > max) max = v
+  }
+  if (!max) return `${head}: 측정 없음`
+  return max === 1
+    ? `${head}: 1 (비표본 — n 1~2명 판정 표본 왜곡 없음)`
+    : `${head}: ${max} (표본 개입 — n 1~2명 판정 표본 왜곡 주의)`
+}
+
+/** 말랑 s4·s5 사람 vid 대조(카드 248, 회의 29 — sl_win_s4 vs unlock_s5 불일치 확인). */
+export function slimeS4S5Stats(rows) {
+  const evs = ['sl_win_s4', 'unlock_s5', 'sl_win_s5', 'unlock_s4']
+  const sets = Object.fromEntries(evs.map((e) => [e, new Set()]))
+  const events = Object.fromEntries(evs.map((e) => [e, 0]))
+  for (const r of rows ?? []) {
+    const e = String(r?.event ?? '')
+    if (!(e in sets)) continue
+    events[e] += num(r.n)
+    if (r.vid && r.vid !== 'anon') sets[e].add(String(r.vid))
+  }
+  const unlockOnlyVids = [...sets.unlock_s5].filter((v) => !sets.sl_win_s4.has(v)).length
+  return {
+    winS4: { vids: sets.sl_win_s4.size, events: events.sl_win_s4 },
+    unlockS5: { vids: sets.unlock_s5.size, events: events.unlock_s5 },
+    winS5: { vids: sets.sl_win_s5.size, events: events.sl_win_s5 },
+    unlockS4: { vids: sets.unlock_s4.size, events: events.unlock_s4 },
+    unlockOnlyVids,
+  }
+}
+
+/** 말랑 s4·s5 사람 vid 대조 1줄(카드 248, 회의 29). vid 원값 미출력, 분모 <30 표본 부족 표기. */
+export function slimeS4S5Line(rows, { err = '' } = {}) {
+  const head = '말랑 s4·s5 사람 대조(7일, distinct vid)'
+  if (!rows) return `${head}: 측정 없음(${err || '조회 실패'})`
+  const s = slimeS4S5Stats(rows)
+  return `${head}: sl_win_s4 ${s.winS4.vids}명/${s.winS4.events} · unlock_s5 ${s.unlockS5.vids}명/${s.unlockS5.events} · sl_win_s5 ${s.winS5.vids}명/${s.winS5.events} · unlock_s5만(sl_win_s4 없음) ${s.unlockOnlyVids}명 (${rateCell(ratio(s.unlockOnlyVids, s.unlockS5.vids))})`
 }
