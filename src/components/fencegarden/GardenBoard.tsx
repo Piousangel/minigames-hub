@@ -298,6 +298,8 @@ export type BoardView = {
   bad?: readonly Cell[]
   leaks?: readonly Cell[][]
   cut?: readonly EdgeId[]
+  /** 첫 수 힌트(카드 565, D-1210-12): 뛸 칸 + 울타리 변 점선(판 상태 불변). */
+  hint?: { readonly to: Cell; readonly fence: EdgeId } | null
   finger?: Finger
   fx?: BoardFx
 }
@@ -370,6 +372,22 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
           strokeDasharray="6 4"
         />
       ))}
+      {view.hint && (
+        <rect
+          data-hint-cell={view.hint.to}
+          x={F + (view.hint.to % N) * C + 4}
+          y={F + Math.floor(view.hint.to / N) * C + 4}
+          width={C - 8}
+          height={C - 8}
+          rx={10}
+          fill="#ffe58a"
+          fillOpacity={0.7}
+          stroke="#c96a00"
+          strokeWidth={3.5}
+          strokeDasharray="6 4"
+          pointerEvents="none"
+        />
+      )}
       {(view.leaks ?? []).map((path, i) => (
         <polyline
           key={`lk${i}`}
@@ -433,6 +451,21 @@ export const GardenBoard = forwardRef<SVGSVGElement, SvgProps>(function GardenBo
         const s = edgeSegment(N, e)
         return <line key={`cut${e}`} data-cut={e} className={fin?.kind === 'lose' && !calm ? 'fgx-blink' : undefined} style={fin?.kind === 'lose' && !calm ? ({ '--d': '260ms' } as CSSProperties) : undefined} x1={px(s.x1)} y1={px(s.y1)} x2={px(s.x2)} y2={px(s.y2)} stroke="#ff5a4a" strokeWidth={6} strokeDasharray="8 6" strokeLinecap="round" />
       })}
+      {view.hint && (() => {
+        const s = edgeSegment(N, view.hint.fence)
+        const X1 = px(s.x1)
+        const Y1 = px(s.y1)
+        const X2 = px(s.x2)
+        const Y2 = px(s.y2)
+        return (
+          <g data-hint-edge={view.hint.fence} pointerEvents="none">
+            <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#5b3a1e" strokeWidth={11} strokeDasharray="8 7" strokeLinecap="round" opacity={0.8} />
+            <line x1={X1} y1={Y1} x2={X2} y2={Y2} stroke="#ffb703" strokeWidth={6.5} strokeDasharray="8 7" strokeLinecap="round" />
+            <circle cx={X1} cy={Y1} r={4.5} fill="#ffb703" stroke="#5b3a1e" strokeWidth={2} />
+            <circle cx={X2} cy={Y2} r={4.5} fill="#ffb703" stroke="#5b3a1e" strokeWidth={2} />
+          </g>
+        )
+      })()}
       {p.flowers
         .filter((f) => f !== pos)
         .map((f) => (
