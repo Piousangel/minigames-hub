@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { GARDEN_PAPER_BOARD } from '../gardenRollout'
 import { emptyBoard } from './engine'
-import { C4_COLORS, contrast, discCount, dropPitch, matchSummary, nextGoalLine, recordSummary } from './garden'
+import {
+  C4_COLORS,
+  contrast,
+  discCount,
+  dropPitch,
+  matchSummary,
+  nextAvailableCol,
+  nextGoalLine,
+  outcomeBadgeText,
+  recordSummary,
+} from './garden'
 
 describe('Four in a Row 정원 판 대비(Ha, 카드 584)', () => {
   it('connect-four가 크림 종이 판(GARDEN_PAPER_BOARD)에 등록되어 있다', () => {
@@ -37,18 +47,31 @@ describe('Four in a Row 정원 판 대비(Ha, 카드 584)', () => {
     expect(contrast(C4_COLORS.yellow, C4_COLORS.red)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('노랑·빨강 디스크 및 비색각 문양 대비 기준 충족', () => {
+  it('노랑·빨강 디스크(기본·호버 구멍), 고스트 링 및 비색각 문양 대비 기준 충족', () => {
     expect(contrast(C4_COLORS.yellow, C4_COLORS.hole)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.yellow, C4_COLORS.holeHover)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(C4_COLORS.red, C4_COLORS.hole)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(C4_COLORS.red, C4_COLORS.holeHover)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(C4_COLORS.previewRing, C4_COLORS.holeHover)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(C4_COLORS.redMark, C4_COLORS.red)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(C4_COLORS.redMark, C4_COLORS.hole)).toBeGreaterThanOrEqual(10)
     expect(contrast(C4_COLORS.yellowMark, C4_COLORS.yellow)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('크림 결과 덮개 글자·목표 힌트 대비 ≥ 4.5:1', () => {
+  it('크림 결과 덮개 글자·목표 힌트·승/패/무 감정 분화 배지 및 제목 대비 ≥ 4.5:1', () => {
     expect(contrast(C4_COLORS.cozyInk, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(C4_COLORS.cozyInkSoft, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(C4_COLORS.overlayGoalInk, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.winBadgeInk, C4_COLORS.winBadgeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.winTitleInk, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.winTitleInk, C4_COLORS.cozySurface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.loseBadgeInk, C4_COLORS.loseBadgeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.loseTitleInk, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.loseTitleInk, C4_COLORS.cozySurface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.drawBadgeInk, C4_COLORS.drawBadgeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.drawTitleInk, C4_COLORS.cozyShade)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.drawTitleInk, C4_COLORS.cozySurface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(C4_COLORS.paperBg, C4_COLORS.cozyInk)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('대비 계산 자체 검증', () => {
@@ -70,12 +93,37 @@ describe('Four in a Row 결과 요약·보조 함수(Hb, 카드 584)', () => {
     expect(dropPitch(5)).toBeLessThan(dropPitch(0))
   })
 
-  it('matchSummary·recordSummary·nextGoalLine 포맷', () => {
+  it('matchSummary·recordSummary·nextGoalLine·outcomeBadgeText 포맷', () => {
     expect(matchSummary(1, 'easy')).toBe('1 move · Easy')
     expect(matchSummary(14, 'hard')).toBe('14 moves · Hard')
     expect(recordSummary({ w: 2, l: 1, d: 3 })).toBe('Record 2W · 1L · 3D')
+    expect(outcomeBadgeText('win')).toContain('Victory')
+    expect(outcomeBadgeText('lose')).toContain('Defeat')
+    expect(outcomeBadgeText('draw')).toContain('Draw')
     expect(nextGoalLine('draw', 'easy', { w: 0, l: 0, d: 1 })).toContain('Board full')
     expect(nextGoalLine('win', 'easy', { w: 1, l: 0, d: 0 })).toContain('Hard')
     expect(nextGoalLine('lose', 'hard', { w: 0, l: 1, d: 0 })).toContain('directly above')
+  })
+
+  it('nextAvailableCol은 만석 열을 좌·우·순환 이동 시 자동으로 건너뛴다', () => {
+    const b = emptyBoard()
+    expect(nextAvailableCol(b, null, 1)).toBe(3)
+    // 4번 인덱스 열(5열)과 6번 인덱스 열(7열)을 만석으로 채움
+    for (let r = 0; r < 6; r++) {
+      b[r][4] = r % 2 === 0 ? 'R' : 'Y'
+      b[r][6] = r % 2 === 0 ? 'Y' : 'R'
+    }
+    expect(nextAvailableCol(b, 3, 1)).toBe(5)
+    expect(nextAvailableCol(b, 5, -1)).toBe(3)
+    expect(nextAvailableCol(b, 5, 1)).toBe(0)
+    // 중앙(3열)이 만석일 때 초기 포커스도 다음 가용 열을 선택
+    for (let r = 0; r < 6; r++) b[r][3] = 'R'
+    expect(nextAvailableCol(b, null, 1)).toBe(5)
+    expect(nextAvailableCol(b, null, -1)).toBe(2)
+    // 전 열 만석 시 null
+    for (let c = 0; c < 7; c++) {
+      for (let r = 0; r < 6; r++) b[r][c] = 'R'
+    }
+    expect(nextAvailableCol(b, 0, 1)).toBeNull()
   })
 })

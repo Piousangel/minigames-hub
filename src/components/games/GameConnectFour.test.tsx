@@ -401,3 +401,99 @@ describe('Hb — 터치 44px·안전 리셋·끝판 복기·키보드·오디오
     expect(() => dropAndWait(2)).not.toThrow()
   })
 })
+
+describe('사후 블라인드 폴리시 & PR #896 Low 회귀 검증', () => {
+  it('Easy 승리 모달에서 Try Hard 원탭으로 Hard 전환·새 라운드 시작·타이머 정리가 이뤄지고, 패배/무승부에는 노출되지 않는다', async () => {
+    await boot()
+    expect(playDeterministicWin()).toBe('c4-result-win')
+
+    // Easy 승리 시 감정 분화 배지 + 1+2 대칭 CTA(Try Hard 포함) + 상단 New Game 보조 톤 전환
+    const badge = screen.getByTestId('c4-outcome-badge')
+    expect(badge.getAttribute('data-c4-outcome')).toBe('win')
+    expect(badge.textContent).toContain('Victory')
+    const headerNew = screen.getByTestId('game-shell-header').querySelector('button:last-child') as HTMLButtonElement
+    expect(headerNew.className).not.toContain('bg-accent')
+
+    const tryHard = screen.getByTestId('c4-try-hard')
+    expect(tryHard.textContent).toBe('Try Hard')
+    fireEvent.click(tryHard)
+
+    expect(screen.getByRole('button', { name: /^hard$/i }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /^easy$/i }).getAttribute('aria-pressed')).toBe('false')
+    expect(visibleOverlay()).toBeNull()
+    expect(document.querySelectorAll('[data-c4-disc]').length).toBe(0)
+    expect(headerNew.className).toContain('bg-accent')
+
+    // Hard 패배 모달에는 Try Hard가 없고 defeat 배지가 표시된다
+    expect(playDeterministicLose()).toBe('c4-result-lose')
+    expect(screen.queryByTestId('c4-try-hard')).toBeNull()
+    expect(screen.getByTestId('c4-outcome-badge').getAttribute('data-c4-outcome')).toBe('lose')
+  })
+
+  it('하단 힌트는 모바일(sm:hidden)에서 "Tap a column to drop."만, 데스크톱(hidden sm:inline)에서 1–7 안내를 노출한다', async () => {
+    await boot()
+    const mobileHint = screen.getByTestId('c4-hint-mobile')
+    const desktopHint = screen.getByTestId('c4-hint-desktop')
+    expect(mobileHint.className).toContain('sm:hidden')
+    expect(mobileHint.textContent).toBe('Tap a column to drop.')
+    expect(mobileHint.textContent).not.toContain('1–7')
+    expect(desktopHint.className).toContain('hidden')
+    expect(desktopHint.className).toContain('sm:inline')
+    expect(desktopHint.textContent).toBe('Click a column or press 1–7 to drop.')
+  })
+
+  it('[L1] 좌/우 화살표 키 이동 시 만석(disabled) 열을 자동으로 건너뛴다', async () => {
+    await boot()
+    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    // Easy + Math.random=0: CPU가 열 0에 계속 쌓도록 열 4를 3번, 열 5를 3번 두어 열 0을 만석으로 만든 뒤 확인
+    dropAndWait(0)
+    dropAndWait(0)
+    dropAndWait(0)
+    // 열 0에 R·Y 교대 6알이 차서 만석(disabled) 상태 확인
+    const cols = colButtons()
+    expect(cols[0].disabled).toBe(true)
+
+    cols[6].focus()
+    fireEvent.keyDown(cols[6], { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(cols[1])
+
+    fireEvent.keyDown(cols[1], { key: 'ArrowLeft' })
+    expect(document.activeElement).toBe(cols[6])
+  })
+
+  it('[L3] thinkingRef.current 중에는 전역 키보드 입력을 조기 차단하고, e.defaultPrevented 이벤트는 무시한다', async () => {
+    await boot()
+    const cols = colButtons()
+
+    // 1) e.defaultPrevented 가드: 이미 preventDefault된 키 입력은 무시
+    const preventedArrow = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true, bubbles: true })
+    preventedArrow.preventDefault()
+    window.dispatchEvent(preventedArrow)
+    expect(document.activeElement).toBe(document.body)
+
+    const preventedDrop = new KeyboardEvent('keydown', { key: '2', cancelable: true, bubbles: true })
+    preventedDrop.preventDefault()
+    window.dispatchEvent(preventedDrop)
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(0)
+
+    // 2) thinkingRef.current 가드: 플레이어 착수 직후 CPU 사고 중에는 화살표/숫자키/Enter를 가로채지 않는다
+    fireEvent.click(cols[3])
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+
+    const duringThinkArrow = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true, bubbles: true })
+    window.dispatchEvent(duringThinkArrow)
+    expect(duringThinkArrow.defaultPrevented).toBe(false)
+
+    const duringThinkKey = new KeyboardEvent('keydown', { key: '1', cancelable: true, bubbles: true })
+    window.dispatchEvent(duringThinkKey)
+    expect(duringThinkKey.defaultPrevented).toBe(false)
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(1)
+
+    // CPU 응수 완료 후에는 정상 입력 가능
+    act(() => {
+      vi.advanceTimersByTime(1200)
+    })
+    fireEvent.keyDown(window, { key: '1' })
+    expect(document.querySelectorAll('[data-c4-disc="R"]').length).toBe(2)
+  })
+})
