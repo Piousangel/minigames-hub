@@ -209,3 +209,83 @@ describe('오늘의 정원 한 판 끝(결과 무관) → 공용 완료 기록 g
     expect(Object.keys(localStorage).filter((k) => k.startsWith('garden:'))).toEqual([])
   })
 })
+
+describe('꽃담 후속(카드 657) — 오늘 판 returning·터치 44px·라벨·포커스', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date(`${DAY}T12:00:00Z`))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+    visit('')
+  })
+
+  it('오늘 판만 푼 사람(세트 기록 0)이 daily=1 없이 들어와도 시범이 다시 뜨지 않는다', () => {
+    localStorage.setItem(dailyKey(KEY), JSON.stringify({ date: DAY, turns: dailyPuzzle(DAY).min }))
+    visit('?ref=hero-ticket')
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-demo1')).toBeNull()
+    expect(screen.getByTestId('fg-play')).toBeVisible()
+  })
+
+  it('오늘 판을 시도해 못 푼 사람(garden:done 값 0, :daily·세트 0)도 daily=1 유무와 무관하게 시범을 건너뛴다', () => {
+    localStorage.setItem(doneKey(DAY, 'fence-garden'), JSON.stringify({ slug: 'fence-garden', day: DAY, primary: { label: 'gardens fenced', value: 0 }, streak: 1, bloomed: true }))
+    visit('?ref=hero-ticket')
+    const r1 = render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-demo1')).toBeNull()
+    expect(screen.getByTestId('fg-play')).toBeVisible()
+    r1.unmount()
+
+    visit('?ref=hero-today&daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.queryByTestId('fg-demo1')).toBeNull()
+    expect(screen.getByTestId('fg-daily')).toBeVisible()
+  })
+
+  it('아무 기록 없는 새 방문자는 여전히 시범 1/2부터 본다', () => {
+    visit('?ref=hero-ticket')
+    render(<FenceGarden storageKey={KEY} />)
+    expect(screen.getByTestId('fg-demo1')).toBeVisible()
+  })
+
+  it('Practice again 버튼이 44px 터치 클래스(min-h-11)를 갖는다', () => {
+    localStorage.setItem(dailyKey(KEY), JSON.stringify({ date: DAY, turns: dailyPuzzle(DAY).min }))
+    visit('?daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    const p = dailyPuzzle(DAY)
+    playLine('Daily garden #3 board', solveHop(p, 4).line!)
+    const practice = screen.getByRole('button', { name: /Practice again/ })
+    expect(practice.className.split(/\s+/)).toContain('min-h-11')
+  })
+
+  it('?daily=1 시범 Try it 결과 버튼은 단수 라벨(To today’s garden →)이고, 오늘의 정원에서 ? → Skip은 오늘의 정원으로 돌아온다', () => {
+    visit('?ref=hero-today&daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Next: fence →' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try it (1 turn)' }))
+    // Try it 1턴 판(p1-split): 제자리(12) + 오른 변(cellSides(5, 12)[1])
+    playLine('Try-it garden', [{ to: 12, fence: cellSides(5, 12)[1]! }])
+    const toToday = screen.getByRole('button', { name: "To today's garden →" })
+    expect(toToday).toBeTruthy()
+    fireEvent.click(toToday)
+    expect(screen.getByTestId('fg-daily')).toBeVisible()
+
+    // 오늘의 정원에서 '?' → Skip하면 세트가 아니라 오늘의 정원으로 복귀
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }))
+    expect(screen.getByTestId('fg-demo1')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByTestId('fg-daily')).toBeVisible()
+  })
+
+  it('Skip으로 화면이 바뀌면 포커스가 body로 떨어지지 않고 새 화면 section으로 이동한다', () => {
+    visit('?ref=hero-today&daily=1')
+    render(<FenceGarden storageKey={KEY} />)
+    const skipBtn = screen.getByRole('button', { name: 'Skip' })
+    skipBtn.focus()
+    expect(document.activeElement).toBe(skipBtn)
+    fireEvent.click(skipBtn)
+    expect(document.activeElement).toBe(screen.getByTestId('fg-daily'))
+  })
+})
