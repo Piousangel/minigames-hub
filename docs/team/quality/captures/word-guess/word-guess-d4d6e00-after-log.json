@@ -1,0 +1,3652 @@
+{
+  "sha": "5b7d0bc782ad0afa1ad660c82a1915f07c8401b0",
+  "remasterSha": "d4d6e00379e0840cde86a539b3e31957b70a456d",
+  "short7": "d4d6e00",
+  "target": "/word-guess?ref=qa",
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-daily-win",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "daily",
+      "answer": "cable",
+      "guessesUsed": 3,
+      "outcome": "won",
+      "firstReadyMs": 610,
+      "overlayDelayMs": 1437,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"slate\",\"round\",\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"3\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 1,
+      "maxLoadMs": 66.7,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "Daily win in 3 (CABLE), miniGrid=true, nextGoal=\"Par (4) beaten · Next goal: solve in 2 or extend your Day Streak (1).\", ViewBoard/ShowResult=true, PlayPractice row0=\"\""
+    },
+    {
+      "id": "nat-390-g2-touch-practice-invalid-lose",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "practice",
+      "answer": "frame",
+      "guessesUsed": 6,
+      "outcome": "lost",
+      "firstReadyMs": 669,
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "streak": null,
+        "daily": null,
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 17.4,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.4,
+      "special": "shortRow=\"ABC\", shortToast=\"Need 5 letters\", invalidToast=\"Not in word list\", zzzzzShake=true, answerChip=\"FRAME\""
+    },
+    {
+      "id": "nat-390-g3-touch-mid-reset-ux8",
+      "viewport": "390x844",
+      "input": "touch",
+      "mode": "practice->daily",
+      "answer": "cable",
+      "guessesUsed": 1,
+      "outcome": "won-after-reset",
+      "firstReadyMs": 597,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"1\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25.1,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "UX #8 PASS: confirmVisible=true, row0After1Tap=\"CRANE\", confirmAfterCancel=false, row0AfterCancel=\"CRANE\", row0AfterConfirm=\"\""
+    },
+    {
+      "id": "nat-1440-g4-desktop-keys-daily-win",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "mode": "daily",
+      "answer": "cable",
+      "guessesUsed": 3,
+      "outcome": "won",
+      "firstReadyMs": 619,
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "streak": "{\"lastDate\":\"2026-12-21\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "daily": "{\"date\":\"2026-12-21\",\"answer\":\"cable\",\"guesses\":[\"slate\",\"round\",\"cable\"],\"recorded\":true}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"3\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "best:word-guess:daily",
+          "best:word-guess:streak",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 12,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 10,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.5,
+      "special": "Daily reload resumed row0=\"SLATE\", Escape peek=true, solved in 3 via physical keyboard"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keys-practice-lose",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "mode": "practice",
+      "guessesUsed": 6,
+      "outcome": "lost",
+      "firstReadyMs": 611,
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "streak": null,
+        "daily": null,
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:word-guess",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:word-guess",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.3,
+      "longFramesPlay": 0,
+      "maxPlayMs": 16.8,
+      "special": "Practice 6 guesses (lost) -> Try again cleared row0=\"\""
+    }
+  ],
+  "layoutByViewport": {
+    "360x740_first": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 300,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 344
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 52,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 308
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 56,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 180
+        },
+        {
+          "text": "practice",
+          "x": 180,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 304
+        }
+      ],
+      "board": {
+        "x": 83.5,
+        "y": 329.5,
+        "w": 193,
+        "h": 229,
+        "bottom": 558.5,
+        "right": 276.5
+      },
+      "tile": {
+        "x": 91.5,
+        "y": 337.5,
+        "w": 33,
+        "h": 33,
+        "bottom": 370.5,
+        "right": 124.5
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 562.5,
+        "w": 328,
+        "h": 140,
+        "bottom": 702.5,
+        "right": 344
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 562.5,
+          "w": 30.1,
+          "h": 44,
+          "bottom": 606.5,
+          "right": 46.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 610.5,
+          "w": 33.8,
+          "h": 44,
+          "bottom": 654.5,
+          "right": 49.8
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 658.5,
+          "w": 29.4,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 100.6
+        },
+        "enter": {
+          "x": 16,
+          "y": 658.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 298,
+          "y": 658.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 344
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 706.5,
+        "w": 328,
+        "h": 20,
+        "bottom": 726.5,
+        "right": 344
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "360x740_play": {
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 300,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 344
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 52,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 308
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 56,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 180
+        },
+        {
+          "text": "practice",
+          "x": 180,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 304
+        }
+      ],
+      "board": {
+        "x": 83.5,
+        "y": 329.5,
+        "w": 193,
+        "h": 229,
+        "bottom": 558.5,
+        "right": 276.5
+      },
+      "tile": {
+        "x": 91.5,
+        "y": 337.5,
+        "w": 33,
+        "h": 33,
+        "bottom": 370.5,
+        "right": 124.5
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 562.5,
+        "w": 328,
+        "h": 140,
+        "bottom": 702.5,
+        "right": 344
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 562.5,
+          "w": 30.1,
+          "h": 44,
+          "bottom": 606.5,
+          "right": 46.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 610.5,
+          "w": 33.8,
+          "h": 44,
+          "bottom": 654.5,
+          "right": 49.8
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 658.5,
+          "w": 29.4,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 100.6
+        },
+        "enter": {
+          "x": 16,
+          "y": 658.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 298,
+          "y": 658.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 702.5,
+          "right": 344
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 706.5,
+        "w": 328,
+        "h": 20,
+        "bottom": 726.5,
+        "right": 344
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "390x844_first": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 330,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 374
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 67,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 323
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 71,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 195
+        },
+        {
+          "text": "practice",
+          "x": 195,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 319
+        }
+      ],
+      "board": {
+        "x": 62,
+        "y": 329.5,
+        "w": 266,
+        "h": 317,
+        "bottom": 646.5,
+        "right": 328
+      },
+      "tile": {
+        "x": 70,
+        "y": 337.5,
+        "w": 46,
+        "h": 46,
+        "bottom": 383.5,
+        "right": 116
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 650.5,
+        "w": 358,
+        "h": 140,
+        "bottom": 790.5,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 650.5,
+          "w": 33.1,
+          "h": 44,
+          "bottom": 694.5,
+          "right": 49.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 698.5,
+          "w": 37.1,
+          "h": 44,
+          "bottom": 742.5,
+          "right": 53.1
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 746.5,
+          "w": 33.7,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 104.9
+        },
+        "enter": {
+          "x": 16,
+          "y": 746.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 328,
+          "y": 746.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 794.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 814.5,
+        "right": 374
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "390x844_play": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 330,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 374
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 67,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 323
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 71,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 195
+        },
+        {
+          "text": "practice",
+          "x": 195,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 319
+        }
+      ],
+      "board": {
+        "x": 62,
+        "y": 329.5,
+        "w": 266,
+        "h": 317,
+        "bottom": 646.5,
+        "right": 328
+      },
+      "tile": {
+        "x": 70,
+        "y": 337.5,
+        "w": 46,
+        "h": 46,
+        "bottom": 383.5,
+        "right": 116
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 650.5,
+        "w": 358,
+        "h": 140,
+        "bottom": 790.5,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 650.5,
+          "w": 33.1,
+          "h": 44,
+          "bottom": 694.5,
+          "right": 49.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 698.5,
+          "w": 37.1,
+          "h": 44,
+          "bottom": 742.5,
+          "right": 53.1
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 746.5,
+          "w": 33.7,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 104.9
+        },
+        "enter": {
+          "x": 16,
+          "y": 746.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 328,
+          "y": 746.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 794.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 814.5,
+        "right": 374
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "390x844_invalid": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 330,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 374
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 67,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 323
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 71,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 195
+        },
+        {
+          "text": "practice",
+          "x": 195,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 319
+        }
+      ],
+      "board": {
+        "x": 62,
+        "y": 329.5,
+        "w": 266,
+        "h": 317,
+        "bottom": 646.5,
+        "right": 328
+      },
+      "tile": {
+        "x": 70,
+        "y": 337.5,
+        "w": 46,
+        "h": 46,
+        "bottom": 383.5,
+        "right": 116
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 650.5,
+        "w": 358,
+        "h": 140,
+        "bottom": 790.5,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 650.5,
+          "w": 33.1,
+          "h": 44,
+          "bottom": 694.5,
+          "right": 49.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 698.5,
+          "w": 37.1,
+          "h": 44,
+          "bottom": 742.5,
+          "right": 53.1
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 746.5,
+          "w": 33.7,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 104.9
+        },
+        "enter": {
+          "x": 16,
+          "y": 746.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 328.1,
+          "y": 746.6,
+          "w": 45.9,
+          "h": 43.9,
+          "bottom": 790.4,
+          "right": 373.9
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 794.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 814.5,
+        "right": 374
+      },
+      "toast": {
+        "x": 136.7,
+        "y": 317.5,
+        "w": 116.6,
+        "h": 24,
+        "bottom": 341.5,
+        "right": 253.3
+      },
+      "toastText": "Not in word list",
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "390x844_win": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 330,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 374
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 67,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 323
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 71,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 195
+        },
+        {
+          "text": "practice",
+          "x": 195,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 319
+        }
+      ],
+      "board": {
+        "x": 62,
+        "y": 329.5,
+        "w": 266,
+        "h": 317,
+        "bottom": 646.5,
+        "right": 328
+      },
+      "tile": {
+        "x": 70,
+        "y": 337.5,
+        "w": 46,
+        "h": 46,
+        "bottom": 383.5,
+        "right": 116
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 650.5,
+        "w": 358,
+        "h": 140,
+        "bottom": 790.5,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 650.5,
+          "w": 33.1,
+          "h": 44,
+          "bottom": 694.5,
+          "right": 49.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 698.5,
+          "w": 37.1,
+          "h": 44,
+          "bottom": 742.5,
+          "right": 53.1
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 746.5,
+          "w": 33.7,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 104.9
+        },
+        "enter": {
+          "x": 16,
+          "y": 746.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 328,
+          "y": 746.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 794.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 814.5,
+        "right": 374
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": {
+        "x": 8,
+        "y": 322.1,
+        "w": 374,
+        "h": 395.8,
+        "bottom": 717.9,
+        "right": 382
+      },
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "390x844_lose": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 227.3,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 271.3
+        },
+        {
+          "text": "New Game",
+          "visible": true,
+          "x": 277.3,
+          "y": 225.5,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 269.5,
+          "right": 374
+        }
+      ],
+      "modeGroup": {
+        "x": 67,
+        "y": 273.5,
+        "w": 256,
+        "h": 52,
+        "bottom": 325.5,
+        "right": 323
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 71,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 195
+        },
+        {
+          "text": "practice",
+          "x": 195,
+          "y": 277.5,
+          "w": 124,
+          "h": 44,
+          "bottom": 321.5,
+          "right": 319
+        }
+      ],
+      "board": {
+        "x": 62,
+        "y": 329.5,
+        "w": 266,
+        "h": 317,
+        "bottom": 646.5,
+        "right": 328
+      },
+      "tile": {
+        "x": 70,
+        "y": 337.5,
+        "w": 46,
+        "h": 46,
+        "bottom": 383.5,
+        "right": 116
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 650.5,
+        "w": 358,
+        "h": 140,
+        "bottom": 790.5,
+        "right": 374
+      },
+      "keys": {
+        "row1_q": {
+          "x": 16,
+          "y": 650.5,
+          "w": 33.1,
+          "h": 44,
+          "bottom": 694.5,
+          "right": 49.1
+        },
+        "row2_a": {
+          "x": 16,
+          "y": 698.5,
+          "w": 37.1,
+          "h": 44,
+          "bottom": 742.5,
+          "right": 53.1
+        },
+        "row3_z": {
+          "x": 71.2,
+          "y": 746.5,
+          "w": 33.7,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 104.9
+        },
+        "enter": {
+          "x": 16,
+          "y": 746.5,
+          "w": 52.2,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 68.2
+        },
+        "back": {
+          "x": 328,
+          "y": 746.5,
+          "w": 46,
+          "h": 44,
+          "bottom": 790.5,
+          "right": 374
+        }
+      },
+      "hint": {
+        "x": 16,
+        "y": 794.5,
+        "w": 358,
+        "h": 20,
+        "bottom": 814.5,
+        "right": 374
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": {
+        "x": 26,
+        "y": 318.1,
+        "w": 338,
+        "h": 403.8,
+        "bottom": 721.9,
+        "right": 364
+      },
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440x900_first": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 876,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 920
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 592,
+        "y": 267.4,
+        "w": 256,
+        "h": 52,
+        "bottom": 319.4,
+        "right": 848
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 596,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 720
+        },
+        {
+          "text": "practice",
+          "x": 720,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 844
+        }
+      ],
+      "board": {
+        "x": 573,
+        "y": 325.4,
+        "w": 294,
+        "h": 350,
+        "bottom": 675.4,
+        "right": 867
+      },
+      "tile": {
+        "x": 583,
+        "y": 335.4,
+        "w": 50,
+        "h": 50,
+        "bottom": 385.4,
+        "right": 633
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 683.4,
+        "w": 400,
+        "h": 150,
+        "bottom": 833.4,
+        "right": 920
+      },
+      "keys": {
+        "row1_q": {
+          "x": 520,
+          "y": 683.4,
+          "w": 36.4,
+          "h": 46,
+          "bottom": 729.4,
+          "right": 556.4
+        },
+        "row2_a": {
+          "x": 520,
+          "y": 735.4,
+          "w": 40.9,
+          "h": 46,
+          "bottom": 781.4,
+          "right": 560.9
+        },
+        "row3_z": {
+          "x": 582,
+          "y": 787.4,
+          "w": 36.6,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 618.6
+        },
+        "enter": {
+          "x": 520,
+          "y": 787.4,
+          "w": 58,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 578
+        },
+        "back": {
+          "x": 866,
+          "y": 787.4,
+          "w": 54,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 920
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 839.4,
+        "w": 400,
+        "h": 20,
+        "bottom": 859.4,
+        "right": 920
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440x900_play": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 876,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 920
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 592,
+        "y": 267.4,
+        "w": 256,
+        "h": 52,
+        "bottom": 319.4,
+        "right": 848
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 596,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 720
+        },
+        {
+          "text": "practice",
+          "x": 720,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 844
+        }
+      ],
+      "board": {
+        "x": 573,
+        "y": 325.4,
+        "w": 294,
+        "h": 350,
+        "bottom": 675.4,
+        "right": 867
+      },
+      "tile": {
+        "x": 583,
+        "y": 335.4,
+        "w": 50,
+        "h": 50,
+        "bottom": 385.4,
+        "right": 633
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 683.4,
+        "w": 400,
+        "h": 150,
+        "bottom": 833.4,
+        "right": 920
+      },
+      "keys": {
+        "row1_q": {
+          "x": 520,
+          "y": 683.4,
+          "w": 36.4,
+          "h": 46,
+          "bottom": 729.4,
+          "right": 556.4
+        },
+        "row2_a": {
+          "x": 520,
+          "y": 735.4,
+          "w": 40.9,
+          "h": 46,
+          "bottom": 781.4,
+          "right": 560.9
+        },
+        "row3_z": {
+          "x": 582,
+          "y": 787.4,
+          "w": 36.6,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 618.6
+        },
+        "enter": {
+          "x": 520,
+          "y": 787.4,
+          "w": 58,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 578
+        },
+        "back": {
+          "x": 866,
+          "y": 787.4,
+          "w": 54,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 920
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 839.4,
+        "w": 400,
+        "h": 20,
+        "bottom": 859.4,
+        "right": 920
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440x900_win": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 876,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 920
+        },
+        {
+          "text": "Practice",
+          "visible": false,
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "right": 0
+        }
+      ],
+      "modeGroup": {
+        "x": 592,
+        "y": 267.4,
+        "w": 256,
+        "h": 52,
+        "bottom": 319.4,
+        "right": 848
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 596,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 720
+        },
+        {
+          "text": "practice",
+          "x": 720,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 844
+        }
+      ],
+      "board": {
+        "x": 573,
+        "y": 325.4,
+        "w": 294,
+        "h": 350,
+        "bottom": 675.4,
+        "right": 867
+      },
+      "tile": {
+        "x": 583,
+        "y": 335.4,
+        "w": 50,
+        "h": 50,
+        "bottom": 385.4,
+        "right": 633
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 683.4,
+        "w": 400,
+        "h": 150,
+        "bottom": 833.4,
+        "right": 920
+      },
+      "keys": {
+        "row1_q": {
+          "x": 520,
+          "y": 683.4,
+          "w": 36.4,
+          "h": 46,
+          "bottom": 729.4,
+          "right": 556.4
+        },
+        "row2_a": {
+          "x": 520,
+          "y": 735.4,
+          "w": 40.9,
+          "h": 46,
+          "bottom": 781.4,
+          "right": 560.9
+        },
+        "row3_z": {
+          "x": 582,
+          "y": 787.4,
+          "w": 36.6,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 618.6
+        },
+        "enter": {
+          "x": 520,
+          "y": 787.4,
+          "w": 58,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 578
+        },
+        "back": {
+          "x": 866,
+          "y": 787.4,
+          "w": 54,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 920
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 839.4,
+        "w": 400,
+        "h": 20,
+        "bottom": 859.4,
+        "right": 920
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": {
+        "x": 518.6,
+        "y": 366.5,
+        "w": 402.8,
+        "h": 343.8,
+        "bottom": 710.3,
+        "right": 921.4
+      },
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440x900_mid": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 771.3,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 815.3
+        },
+        {
+          "text": "New Game",
+          "visible": true,
+          "x": 823.3,
+          "y": 217.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 920
+        }
+      ],
+      "modeGroup": {
+        "x": 592,
+        "y": 267.4,
+        "w": 256,
+        "h": 52,
+        "bottom": 319.4,
+        "right": 848
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 596,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 720
+        },
+        {
+          "text": "practice",
+          "x": 720,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 844
+        }
+      ],
+      "board": {
+        "x": 573,
+        "y": 325.4,
+        "w": 294,
+        "h": 350,
+        "bottom": 675.4,
+        "right": 867
+      },
+      "tile": {
+        "x": 583,
+        "y": 335.4,
+        "w": 50,
+        "h": 50,
+        "bottom": 385.4,
+        "right": 633
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 683.4,
+        "w": 400,
+        "h": 150,
+        "bottom": 833.4,
+        "right": 920
+      },
+      "keys": {
+        "row1_q": {
+          "x": 520,
+          "y": 683.4,
+          "w": 36.4,
+          "h": 46,
+          "bottom": 729.4,
+          "right": 556.4
+        },
+        "row2_a": {
+          "x": 520,
+          "y": 735.4,
+          "w": 40.9,
+          "h": 46,
+          "bottom": 781.4,
+          "right": 560.9
+        },
+        "row3_z": {
+          "x": 582,
+          "y": 787.4,
+          "w": 36.6,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 618.6
+        },
+        "enter": {
+          "x": 520,
+          "y": 787.4,
+          "w": 58,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 578
+        },
+        "back": {
+          "x": 866,
+          "y": 787.4,
+          "w": 54,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 920
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 839.4,
+        "w": 400,
+        "h": 20,
+        "bottom": 859.4,
+        "right": 920
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": null,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440x900_lose": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "headerButtons": [
+        {
+          "text": "🔊",
+          "visible": true,
+          "x": 771.3,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 815.3
+        },
+        {
+          "text": "New Game",
+          "visible": true,
+          "x": 823.3,
+          "y": 217.4,
+          "w": 96.7,
+          "h": 44,
+          "bottom": 261.4,
+          "right": 920
+        }
+      ],
+      "modeGroup": {
+        "x": 592,
+        "y": 267.4,
+        "w": 256,
+        "h": 52,
+        "bottom": 319.4,
+        "right": 848
+      },
+      "modeBtns": [
+        {
+          "text": "daily",
+          "x": 596,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 720
+        },
+        {
+          "text": "practice",
+          "x": 720,
+          "y": 271.4,
+          "w": 124,
+          "h": 44,
+          "bottom": 315.4,
+          "right": 844
+        }
+      ],
+      "board": {
+        "x": 573,
+        "y": 325.4,
+        "w": 294,
+        "h": 350,
+        "bottom": 675.4,
+        "right": 867
+      },
+      "tile": {
+        "x": 583,
+        "y": 335.4,
+        "w": 50,
+        "h": 50,
+        "bottom": 385.4,
+        "right": 633
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 683.4,
+        "w": 400,
+        "h": 150,
+        "bottom": 833.4,
+        "right": 920
+      },
+      "keys": {
+        "row1_q": {
+          "x": 520,
+          "y": 683.4,
+          "w": 36.4,
+          "h": 46,
+          "bottom": 729.4,
+          "right": 556.4
+        },
+        "row2_a": {
+          "x": 520,
+          "y": 735.4,
+          "w": 40.9,
+          "h": 46,
+          "bottom": 781.4,
+          "right": 560.9
+        },
+        "row3_z": {
+          "x": 582,
+          "y": 787.4,
+          "w": 36.6,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 618.6
+        },
+        "enter": {
+          "x": 520,
+          "y": 787.4,
+          "w": 58,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 578
+        },
+        "back": {
+          "x": 866,
+          "y": 787.4,
+          "w": 54,
+          "h": 46,
+          "bottom": 833.4,
+          "right": 920
+        }
+      },
+      "hint": {
+        "x": 520,
+        "y": 839.4,
+        "w": 400,
+        "h": 20,
+        "bottom": 859.4,
+        "right": 920
+      },
+      "toast": null,
+      "toastText": null,
+      "resetConfirm": null,
+      "winOverlay": null,
+      "loseOverlay": {
+        "x": 551,
+        "y": 336.5,
+        "w": 338,
+        "h": 403.8,
+        "bottom": 740.3,
+        "right": 889
+      },
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      },
+      "truncatedVisible": []
+    }
+  },
+  "contrastPlay": {
+    "boardAttr": "paper",
+    "paperBoardAttr": null,
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#ffe6cc",
+    "boardVsOuter": 1.16,
+    "items": [
+      {
+        "label": "tray",
+        "bgHex": "#f3e3c6",
+        "fgHex": "#5b3a1e",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.03,
+        "bgVsParent": 1.05,
+        "borderVsParent": 8.43,
+        "borderVsOwn": 8.03,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:empty",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#85603d",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.24,
+        "borderVsParent": 4.44,
+        "borderVsOwn": 5.52,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "Empty",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:cursor",
+        "bgHex": "#fff4dc",
+        "fgHex": "#3a2410",
+        "borderHex": "#b3431f",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 13.35,
+        "bgVsParent": 1.16,
+        "borderVsParent": 4.44,
+        "borderVsOwn": 5.14,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "Next letter",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:typing",
+        "bgHex": "#fffaf0",
+        "fgHex": "#3a2410",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 14.02,
+        "bgVsParent": 1.21,
+        "borderVsParent": 8.03,
+        "borderVsOwn": 9.76,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "S, entered",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.09,
+        "borderVsParent": 8.64,
+        "borderVsOwn": 1.42,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "S, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.52,
+        "borderVsParent": 4.69,
+        "borderVsOwn": 3.07,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "D, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.69,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 1.58,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "L, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#7a5430",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.02,
+        "borderVsParent": 5.56,
+        "borderVsOwn": 6.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Q",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:enter",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Enter",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:back",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Backspace",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.39,
+        "borderVsParent": 9.08,
+        "borderVsOwn": 1.42,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Y, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.6,
+        "borderVsParent": 4.92,
+        "borderVsOwn": 3.07,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "D, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.93,
+        "borderVsParent": 7.77,
+        "borderVsOwn": 1.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "E, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#5b3a1e",
+        "fgHex": "#fffaf0",
+        "borderHex": "#fffaf0",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 9.76,
+        "bgVsParent": 7.8,
+        "borderVsParent": 1.25,
+        "borderVsOwn": 9.76,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "mode:idle",
+        "bgHex": "#efe0c4",
+        "fgHex": "#3a2410",
+        "borderHex": "#3a2410",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 11.2,
+        "bgVsParent": 1,
+        "borderVsParent": 11.2,
+        "borderVsOwn": 11.2,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "hint",
+        "bgHex": "#ffe6cc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.43,
+        "bgVsParent": 1,
+        "borderVsParent": 5.43,
+        "borderVsOwn": 5.43,
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      }
+    ]
+  },
+  "contrastToast": {
+    "boardAttr": "paper",
+    "paperBoardAttr": null,
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#ffe6cc",
+    "boardVsOuter": 1.16,
+    "items": [
+      {
+        "label": "tray",
+        "bgHex": "#f3e3c6",
+        "fgHex": "#5b3a1e",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.03,
+        "bgVsParent": 1.05,
+        "borderVsParent": 8.43,
+        "borderVsOwn": 8.03,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:empty",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#85603d",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.24,
+        "borderVsParent": 4.44,
+        "borderVsOwn": 5.52,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "Empty",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:typing",
+        "bgHex": "#fffaf0",
+        "fgHex": "#3a2410",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 14.02,
+        "bgVsParent": 1.21,
+        "borderVsParent": 8.03,
+        "borderVsOwn": 9.76,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "Z, entered",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.09,
+        "borderVsParent": 8.64,
+        "borderVsOwn": 1.42,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "S, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.52,
+        "borderVsParent": 4.69,
+        "borderVsOwn": 3.07,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "D, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.69,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 1.58,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "L, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#7a5430",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.02,
+        "borderVsParent": 5.56,
+        "borderVsOwn": 6.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Q",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:enter",
+        "bgHex": "#b3431f",
+        "fgHex": "#fffdf7",
+        "borderHex": "#7a2b12",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.52,
+        "bgVsParent": 4.66,
+        "borderVsParent": 7.99,
+        "borderVsOwn": 1.71,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Enter",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:back",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Backspace",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.39,
+        "borderVsParent": 9.08,
+        "borderVsOwn": 1.42,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Y, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.6,
+        "borderVsParent": 4.92,
+        "borderVsOwn": 3.07,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "D, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.93,
+        "borderVsParent": 7.77,
+        "borderVsOwn": 1.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "E, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#5b3a1e",
+        "fgHex": "#fffaf0",
+        "borderHex": "#fffaf0",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 9.76,
+        "bgVsParent": 7.8,
+        "borderVsParent": 1.25,
+        "borderVsOwn": 9.76,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "mode:idle",
+        "bgHex": "#efe0c4",
+        "fgHex": "#3a2410",
+        "borderHex": "#3a2410",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 11.2,
+        "bgVsParent": 1,
+        "borderVsParent": 11.2,
+        "borderVsOwn": 11.2,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "toast",
+        "bgHex": "#3a2410",
+        "fgHex": "#fffaf0",
+        "borderHex": "#b3431f",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 14.02,
+        "bgVsParent": 12.12,
+        "borderVsParent": 4.66,
+        "borderVsOwn": 2.6,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "hint",
+        "bgHex": "#ffe6cc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.43,
+        "bgVsParent": 1,
+        "borderVsParent": 5.43,
+        "borderVsOwn": 5.43,
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      }
+    ]
+  },
+  "contrastWinOverlay": {
+    "boardAttr": "paper",
+    "paperBoardAttr": null,
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#ffe6cc",
+    "boardVsOuter": 1.16,
+    "items": [
+      {
+        "label": "tray",
+        "bgHex": "#f3e3c6",
+        "fgHex": "#5b3a1e",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.03,
+        "bgVsParent": 1.05,
+        "borderVsParent": 8.43,
+        "borderVsOwn": 8.03,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:empty",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#85603d",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.24,
+        "borderVsParent": 4.44,
+        "borderVsOwn": 5.52,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "Empty",
+        "hasCueSvg": false
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.09,
+        "borderVsParent": 8.64,
+        "borderVsOwn": 1.42,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "S, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.52,
+        "borderVsParent": 4.69,
+        "borderVsOwn": 3.07,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "D, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.69,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 1.58,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "L, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#7a5430",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.02,
+        "borderVsParent": 5.56,
+        "borderVsOwn": 6.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Q",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:enter",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Enter",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:back",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Backspace",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.39,
+        "borderVsParent": 9.08,
+        "borderVsOwn": 1.42,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Y, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.93,
+        "borderVsParent": 7.77,
+        "borderVsOwn": 1.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "E, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#5b3a1e",
+        "fgHex": "#fffaf0",
+        "borderHex": "#fffaf0",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 9.76,
+        "bgVsParent": 7.8,
+        "borderVsParent": 1.25,
+        "borderVsOwn": 9.76,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "mode:idle",
+        "bgHex": "#efe0c4",
+        "fgHex": "#3a2410",
+        "borderHex": "#3a2410",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 11.2,
+        "bgVsParent": 1,
+        "borderVsParent": 11.2,
+        "borderVsOwn": 11.2,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "hint",
+        "bgHex": "#ffe6cc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.43,
+        "bgVsParent": 1,
+        "borderVsParent": 5.43,
+        "borderVsOwn": 5.43,
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:answerChip",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.08,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 9.98,
+        "fontSize": "14px",
+        "fontWeight": "800",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:nextGoal",
+        "bgHex": "#fff3dc",
+        "fgHex": "#6b4423",
+        "borderHex": "#6b4423",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 6.19,
+        "bgVsParent": 1,
+        "borderVsParent": 6.19,
+        "borderVsOwn": 6.19,
+        "fontSize": "13px",
+        "fontWeight": "600",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:goalHint",
+        "bgHex": "#fff3dc",
+        "fgHex": "#7c3b0c",
+        "borderHex": "#7c3b0c",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 6.16,
+        "bgVsParent": 1,
+        "borderVsParent": 6.16,
+        "borderVsOwn": 6.16,
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "overlay:next",
+        "bgHex": "#fff3dc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 4.77,
+        "bgVsParent": 1,
+        "borderVsParent": 4.77,
+        "borderVsOwn": 4.77,
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      }
+    ]
+  },
+  "contrastLoseOverlay": {
+    "boardAttr": "paper",
+    "paperBoardAttr": null,
+    "outerBgHex": "#fffaf0",
+    "boardBgHex": "#ffe6cc",
+    "boardVsOuter": 1.16,
+    "items": [
+      {
+        "label": "tray",
+        "bgHex": "#f3e3c6",
+        "fgHex": "#5b3a1e",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.03,
+        "bgVsParent": 1.05,
+        "borderVsParent": 8.43,
+        "borderVsOwn": 8.03,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.09,
+        "borderVsParent": 8.64,
+        "borderVsOwn": 1.42,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "L, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.52,
+        "borderVsParent": 4.69,
+        "borderVsOwn": 3.07,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "A, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "tile:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#f3e3c6",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.69,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 1.58,
+        "fontSize": "22.08px",
+        "fontWeight": "800",
+        "ariaLabel": "S, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:default",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#7a5430",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.02,
+        "borderVsParent": 5.56,
+        "borderVsOwn": 6.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Q",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:enter",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Enter",
+        "hasCueSvg": false
+      },
+      {
+        "label": "key:back",
+        "bgHex": "#f3dfc1",
+        "fgHex": "#3a2410",
+        "borderHex": "#6b4726",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 11.21,
+        "bgVsParent": 1.08,
+        "borderVsParent": 6.83,
+        "borderVsOwn": 6.32,
+        "fontSize": "12px",
+        "fontWeight": "700",
+        "ariaLabel": "Backspace",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:correct",
+        "bgHex": "#245e36",
+        "fgHex": "#fffdf7",
+        "borderHex": "#194527",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 7.56,
+        "bgVsParent": 6.39,
+        "borderVsParent": 9.08,
+        "borderVsOwn": 1.42,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "L, correct spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:present",
+        "bgHex": "#e9b23b",
+        "fgHex": "#2d1a08",
+        "borderHex": "#8a5a06",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 8.63,
+        "bgVsParent": 1.6,
+        "borderVsParent": 4.92,
+        "borderVsOwn": 3.07,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "E, wrong spot",
+        "hasCueSvg": true
+      },
+      {
+        "label": "key:absent",
+        "bgHex": "#6d6259",
+        "fgHex": "#fffdf7",
+        "borderHex": "#4e453e",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.83,
+        "bgVsParent": 4.93,
+        "borderVsParent": 7.77,
+        "borderVsOwn": 1.58,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": "Y, not in word",
+        "hasCueSvg": true
+      },
+      {
+        "label": "mode:active",
+        "bgHex": "#5b3a1e",
+        "fgHex": "#fffaf0",
+        "borderHex": "#fffaf0",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 9.76,
+        "bgVsParent": 7.8,
+        "borderVsParent": 1.25,
+        "borderVsOwn": 9.76,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "mode:idle",
+        "bgHex": "#efe0c4",
+        "fgHex": "#3a2410",
+        "borderHex": "#3a2410",
+        "parentBgHex": "#efe0c4",
+        "fgVsBg": 11.2,
+        "bgVsParent": 1,
+        "borderVsParent": 11.2,
+        "borderVsOwn": 11.2,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "hint",
+        "bgHex": "#ffe6cc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#ffe6cc",
+        "fgVsBg": 5.43,
+        "bgVsParent": 1,
+        "borderVsParent": 5.43,
+        "borderVsOwn": 5.43,
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:answerChip",
+        "bgHex": "#fffdf7",
+        "fgHex": "#3a2410",
+        "borderHex": "#5b3a1e",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 14.34,
+        "bgVsParent": 1.08,
+        "borderVsParent": 7.4,
+        "borderVsOwn": 9.98,
+        "fontSize": "14px",
+        "fontWeight": "800",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:nextGoal",
+        "bgHex": "#fff3dc",
+        "fgHex": "#6b4423",
+        "borderHex": "#6b4423",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 6.19,
+        "bgVsParent": 1,
+        "borderVsParent": 6.19,
+        "borderVsOwn": 6.19,
+        "fontSize": "13px",
+        "fontWeight": "600",
+        "ariaLabel": null,
+        "hasCueSvg": false
+      },
+      {
+        "label": "overlay:goalHint",
+        "bgHex": "#fff3dc",
+        "fgHex": "#7c3b0c",
+        "borderHex": "#7c3b0c",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 6.16,
+        "bgVsParent": 1,
+        "borderVsParent": 6.16,
+        "borderVsOwn": 6.16,
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      },
+      {
+        "label": "overlay:next",
+        "bgHex": "#fff3dc",
+        "fgHex": "#7a5636",
+        "borderHex": "#7a5636",
+        "parentBgHex": "#fff3dc",
+        "fgVsBg": 4.77,
+        "bgVsParent": 1,
+        "borderVsParent": 4.77,
+        "borderVsOwn": 4.77,
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "ariaLabel": null,
+        "hasCueSvg": true
+      }
+    ]
+  },
+  "contrastComputedExact": {
+    "paperSurface": [
+      "#ffe6cc",
+      "#fffaf0"
+    ],
+    "boardVsOuterPaper": 1,
+    "textFailCount": 0,
+    "nonTextFailCount": 0,
+    "text": {
+      "tileTyping_ink_vs_bg": {
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "ratio": 14.02,
+        "pass4_5": true
+      },
+      "tileCorrect_ink_vs_bg": {
+        "fg": "#fffdf7",
+        "bg": "#245e36",
+        "ratio": 7.56,
+        "pass4_5": true
+      },
+      "tilePresent_ink_vs_bg": {
+        "fg": "#2d1a08",
+        "bg": "#e9b23b",
+        "ratio": 8.63,
+        "pass4_5": true
+      },
+      "tileAbsent_ink_vs_bg": {
+        "fg": "#fffdf7",
+        "bg": "#6d6259",
+        "ratio": 5.83,
+        "pass4_5": true
+      },
+      "keyDefault_ink_vs_bg": {
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "pass4_5": true
+      },
+      "keyAction_ink_vs_bg": {
+        "fg": "#3a2410",
+        "bg": "#f3dfc1",
+        "ratio": 11.21,
+        "pass4_5": true
+      },
+      "keyEnterReady_ink_vs_bg": {
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "ratio": 5.52,
+        "pass4_5": true
+      },
+      "keyCorrect_ink_vs_bg": {
+        "fg": "#fffdf7",
+        "bg": "#245e36",
+        "ratio": 7.56,
+        "pass4_5": true
+      },
+      "keyPresent_ink_vs_bg": {
+        "fg": "#2d1a08",
+        "bg": "#e9b23b",
+        "ratio": 8.63,
+        "pass4_5": true
+      },
+      "keyAbsent_ink_vs_bg": {
+        "fg": "#fffdf7",
+        "bg": "#6d6259",
+        "ratio": 5.83,
+        "pass4_5": true
+      },
+      "modeActive_ink_vs_bg": {
+        "fg": "#fffaf0",
+        "bg": "#5b3a1e",
+        "ratio": 9.76,
+        "pass4_5": true
+      },
+      "modeIdle_ink_vs_track": {
+        "fg": "#3a2410",
+        "bg": "#efe0c4",
+        "ratio": 11.2,
+        "pass4_5": true
+      },
+      "toast_ink_vs_bg": {
+        "fg": "#fffaf0",
+        "bg": "#3a2410",
+        "ratio": 14.02,
+        "pass4_5": true
+      },
+      "confirmLabel_ink_vs_bg": {
+        "fg": "#5b3a1e",
+        "bg": "#fff3dc",
+        "ratio": 9.24,
+        "pass4_5": true
+      },
+      "confirmDanger_ink_vs_bg": {
+        "fg": "#fffaf0",
+        "bg": "#b83227",
+        "ratio": 5.73,
+        "pass4_5": true
+      },
+      "confirmKeep_ink_vs_bg": {
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "ratio": 9.98,
+        "pass4_5": true
+      },
+      "answerChip_ink_vs_bg": {
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "ratio": 14.34,
+        "pass4_5": true
+      },
+      "overlayBody_ink_vs_cozyBottom": {
+        "fg": "#5b3a1e",
+        "bg": "#f3d9aa",
+        "ratio": 7.4,
+        "pass4_5": true
+      },
+      "overlayNextGoal_inkSoft_vs_cozyBottom": {
+        "fg": "#6b4423",
+        "bg": "#f3d9aa",
+        "ratio": 6.19,
+        "pass4_5": true
+      },
+      "overlayGoalHint_ink_vs_cozyBottom": {
+        "fg": "#7c3b0c",
+        "bg": "#f3d9aa",
+        "ratio": 6.16,
+        "pass4_5": true
+      },
+      "hint_ink_vs_paperBg": {
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "ratio": 9.76,
+        "pass4_5": true
+      }
+    },
+    "nonText": {
+      "trayBorder_vs_paperBg": {
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "ratio": 9.76,
+        "pass3_0": true
+      },
+      "trayBorder_vs_trayBg": {
+        "fg": "#5b3a1e",
+        "bg": "#f3e3c6",
+        "ratio": 8.03,
+        "pass3_0": true
+      },
+      "tileEmptyBorder_vs_trayBg": {
+        "fg": "#85603d",
+        "bg": "#f3e3c6",
+        "ratio": 4.44,
+        "pass3_0": true
+      },
+      "tileEmptyBorder_vs_tileEmptyBg": {
+        "fg": "#85603d",
+        "bg": "#fffdf7",
+        "ratio": 5.52,
+        "pass3_0": true
+      },
+      "tileTypingBorder_vs_trayBg": {
+        "fg": "#5b3a1e",
+        "bg": "#f3e3c6",
+        "ratio": 8.03,
+        "pass3_0": true
+      },
+      "tileCursorBorder_vs_trayBg": {
+        "fg": "#b3431f",
+        "bg": "#f3e3c6",
+        "ratio": 4.44,
+        "pass3_0": true
+      },
+      "tileCursorBorder_vs_tileCursorBg": {
+        "fg": "#b3431f",
+        "bg": "#fff4dc",
+        "ratio": 5.14,
+        "pass3_0": true
+      },
+      "tileCorrectBg_vs_trayBg": {
+        "fg": "#245e36",
+        "bg": "#f3e3c6",
+        "ratio": 6.09,
+        "pass3_0": true
+      },
+      "tilePresentBorder_vs_trayBg": {
+        "fg": "#8a5a06",
+        "bg": "#f3e3c6",
+        "ratio": 4.69,
+        "pass3_0": true
+      },
+      "tileAbsentBg_vs_trayBg": {
+        "fg": "#6d6259",
+        "bg": "#f3e3c6",
+        "ratio": 4.69,
+        "pass3_0": true
+      },
+      "keyDefaultBorder_vs_paperBg": {
+        "fg": "#7a5430",
+        "bg": "#fffaf0",
+        "ratio": 6.43,
+        "pass3_0": true
+      },
+      "keyActionBorder_vs_paperBg": {
+        "fg": "#6b4726",
+        "bg": "#fffaf0",
+        "ratio": 7.9,
+        "pass3_0": true
+      },
+      "keyEnterReadyBg_vs_paperBg": {
+        "fg": "#b3431f",
+        "bg": "#fffaf0",
+        "ratio": 5.4,
+        "pass3_0": true
+      },
+      "keyCorrectBg_vs_paperBg": {
+        "fg": "#245e36",
+        "bg": "#fffaf0",
+        "ratio": 7.4,
+        "pass3_0": true
+      },
+      "keyPresentBorder_vs_paperBg": {
+        "fg": "#8a5a06",
+        "bg": "#fffaf0",
+        "ratio": 5.69,
+        "pass3_0": true
+      },
+      "keyAbsentBg_vs_paperBg": {
+        "fg": "#6d6259",
+        "bg": "#fffaf0",
+        "ratio": 5.7,
+        "pass3_0": true
+      },
+      "modeTrackBorder_vs_paperBg": {
+        "fg": "#6b4726",
+        "bg": "#fffaf0",
+        "ratio": 7.9,
+        "pass3_0": true
+      },
+      "modeActiveBg_vs_modeTrackBg": {
+        "fg": "#5b3a1e",
+        "bg": "#efe0c4",
+        "ratio": 7.8,
+        "pass3_0": true
+      }
+    }
+  },
+  "reducedMotionCheck": {
+    "invalidWordAnimationName": "none",
+    "invalidToastVisible": true,
+    "invalidToastText": "Not in word list",
+    "overlayDelayMs": 163,
+    "stuckFloatCount": 0,
+    "stuckFloats": [],
+    "winWaveCount": 0,
+    "cursorAnims": []
+  },
+  "captures": [
+    {
+      "file": "word-guess-d4d6e00-after-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x740",
+      "description": "Small mobile initial screen (Daily mode, empty 6x5 board + QWERTY keyboard)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 558.5,
+      "keyboardBottom": 702.5,
+      "hintBottom": 726.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-360-2play-det.png",
+      "suffix": "360-2play-det",
+      "viewport": "360x740",
+      "description": "Small mobile mid-game (2 scored guesses SLATE/DAILY + 3rd row SHA typed)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 558.5,
+      "keyboardBottom": 702.5,
+      "hintBottom": 726.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "description": "Mobile touch initial screen (Daily mode, empty board + keyboard)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 646.5,
+      "keyboardBottom": 790.5,
+      "hintBottom": 814.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-390-2play-det.png",
+      "suffix": "390-2play-det",
+      "viewport": "390x844",
+      "description": "Mobile touch mid-game (2 scored guesses SLATE/DAILY + 3rd row SHA typed)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 646.5,
+      "keyboardBottom": 790.5,
+      "hintBottom": 814.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-390-3win-det.png",
+      "suffix": "390-3win-det",
+      "viewport": "390x844",
+      "description": "Mobile Daily Win overlay (solved in 3 guesses SHADY, Day Streak 1, mini grid, View board)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 646.5,
+      "keyboardBottom": 790.5,
+      "hintBottom": 814.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-390-4lose-det.png",
+      "suffix": "390-4lose-det",
+      "viewport": "390x844",
+      "description": "Mobile Practice Lose overlay (6 wrong guesses, reveals answer ALERT)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 646.5,
+      "keyboardBottom": 790.5,
+      "hintBottom": 814.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-390-5invalid-or-mid-det.png",
+      "suffix": "390-5invalid-or-mid-det",
+      "viewport": "390x844",
+      "description": "Mobile invalid word submission (ZZZZZ rejected with inline Not in word list toast)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 646.5,
+      "keyboardBottom": 790.5,
+      "hintBottom": 814.5,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "description": "Desktop initial screen (Daily mode, empty board + keyboard)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 675.4,
+      "keyboardBottom": 833.4,
+      "hintBottom": 859.4,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-1440-2play-det.png",
+      "suffix": "1440-2play-det",
+      "viewport": "1440x900",
+      "description": "Desktop mid-game Daily (2 scored guesses SLATE/DAILY + 3rd row SHA typed)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 675.4,
+      "keyboardBottom": 833.4,
+      "hintBottom": 859.4,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-1440-3win-det.png",
+      "suffix": "1440-3win-det",
+      "viewport": "1440x900",
+      "description": "Desktop Daily Win overlay (solved in 3 guesses SHADY, Day Streak 1, mini grid, View board)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 675.4,
+      "keyboardBottom": 833.4,
+      "hintBottom": 859.4,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-1440-4lose-det.png",
+      "suffix": "1440-4lose-det",
+      "viewport": "1440x900",
+      "description": "Desktop Practice Lose overlay (6 wrong guesses, reveals answer ALERT)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 675.4,
+      "keyboardBottom": 833.4,
+      "hintBottom": 859.4,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    },
+    {
+      "file": "word-guess-d4d6e00-after-1440-5mid-det.png",
+      "suffix": "1440-5mid-det",
+      "viewport": "1440x900",
+      "description": "Desktop Practice late mid-game (4 scored rows + 5th row KAYA typed, Practice header)",
+      "overflowX": 0,
+      "headerHeight": 44,
+      "boardBottom": 675.4,
+      "keyboardBottom": 833.4,
+      "hintBottom": 859.4,
+      "fitsInViewport": {
+        "board": true,
+        "keyboard": true,
+        "hint": true
+      },
+      "clipPx": {
+        "board": 0,
+        "keyboard": 0,
+        "hint": 0
+      }
+    }
+  ],
+  "uxAudit390": {
+    "smallCount": 26,
+    "smallBreakdown": {
+      "row1_qwertyuiop": "10x (33x44)",
+      "row2_asdfghjkl": "9x (37x44)",
+      "row3_zxcvbnm": "7x (34x44)",
+      "headerAndActionButtonsFailed": 0
+    },
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "automatedGates": {
+    "buildOut": "passed (325 static pages, 0 ESLint warnings in Word Guess)",
+    "consistencyCheck": "passed (118 games, 0 contradictions, 0 unlinked)",
+    "vitest": "passed (202/202: engine 31, garden 9, GameWordGuess 20, gameStats.consistency 110, strategyClaims 32)",
+    "e2eGardenFrameWordGuess": "passed (3.5s)",
+    "e2eSmokeWordGuess": "passed (569ms)"
+  }
+}
