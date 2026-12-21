@@ -12,8 +12,10 @@ import {
   hubStatus,
   keyToPad,
   lightMs,
+  mistakeSummaryParts,
   padAriaLabel,
   statusHint,
+  statusHintParts,
   toneDurationSec,
 } from './garden'
 
@@ -33,11 +35,15 @@ describe('Color Sequence 정원 리마스터 팔레트 대비 (WCAG 2.1)', () =>
     expect(contrast(SIMON_COLORS.mistakeInk, SIMON_COLORS.mistakeBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(SIMON_COLORS.inkDeep, SIMON_COLORS.confirmBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(SIMON_COLORS.ink, SIMON_COLORS.secondaryBtnBg)).toBeGreaterThanOrEqual(4.5)
-    // GameOverlay cozy 목표 힌트 + 비활성 Submit 버튼 대비 ≥4.5:1
+    // GameOverlay cozy 목표 힌트 + 비활성 Submit/New Game 버튼 + 라운드 요약 대비 ≥4.5:1
     expect(contrast(SIMON_COLORS.overlayGoalInk, SIMON_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(SIMON_COLORS.overlayGoalInk, SIMON_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(SIMON_COLORS.inkDeep, SIMON_COLORS.submitDisabledBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(SIMON_COLORS.inkSoft, SIMON_COLORS.submitDisabledBg)).toBeGreaterThanOrEqual(4.5)
+    // Round 0 비활성 New Game 버튼: 기존 6.25:1 이상(실측 7.25:1) 유지 + 종이 바탕과 시각 분리
+    expect(contrast(SIMON_COLORS.inkSoft, SIMON_COLORS.newGameDisabledBg)).toBeGreaterThanOrEqual(6.25)
+    expect(contrast(SIMON_COLORS.inkSoft, SIMON_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(SIMON_COLORS.inkSoft, SIMON_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
 
     // 4패드 비점등/점등 전 상태 위 기호·키 힌트 텍스트 ≥4.5:1
     for (const p of SIMON_PADS) {
@@ -58,10 +64,18 @@ describe('Color Sequence 정원 리마스터 팔레트 대비 (WCAG 2.1)', () =>
     expect(contrast(SIMON_COLORS.hubBorder, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.headerPillBorder, SIMON_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.headerPillBorder, SIMON_COLORS.paperTop)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(SIMON_COLORS.newGameDisabledBorder, SIMON_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(SIMON_COLORS.newGameDisabledBorder, SIMON_COLORS.paperTop)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(SIMON_COLORS.newGameDisabledBorder, SIMON_COLORS.newGameDisabledBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.mistakeBorder, SIMON_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.mistakeBorder, SIMON_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(3.0)
-    expect(contrast(SIMON_COLORS.progressDotDone, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(3.0)
+    // 진행 도트: 활성(중립 에스프레소)은 hubBg 대비 ≥4.5:1(실측 13.8:1) + 미완료 대비 ≥3.0:1 + 4패드 색과 완전 분리
+    expect(contrast(SIMON_COLORS.progressDotDone, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(SIMON_COLORS.progressDotDone, SIMON_COLORS.progressDotPending)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.progressDotPending, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(3.0)
+    const padColorSet = new Set(SIMON_PADS.flatMap((p) => [p.base, p.lit, p.glow]))
+    expect(padColorSet.has(SIMON_COLORS.progressDotDone)).toBe(false)
+    expect(padColorSet.has(SIMON_COLORS.progressDotPending)).toBe(false)
 
     // 4패드: 비점등 vs 보드 홈 ≥3.0, 점등 vs 보드 홈 ≥3.0, 점등 vs 비점등 ≥3.0
     for (const p of SIMON_PADS) {
@@ -140,19 +154,38 @@ describe('색각 이중 부호화·키 매핑·허브 상태·힌트 동기화',
     expect(over).toMatchObject({ badge: 'OVER', main: '2/4', sub: 'Exp ◆' })
   })
 
-  it('오답 요약과 하단 힌트가 전 상태에서 동기화되며 stale Press Start 및 UK colour 표기가 없다', () => {
+  it('오답 요약과 하단 힌트가 전 상태에서 동기화되며 모바일 키보드 혼입·stale Press Start·UK colour 표기가 없다', () => {
     const mistake = { step: 2, total: 5, pressed: 1 as const, expected: 3 as const }
+    expect(mistakeSummaryParts(mistake)).toEqual({
+      step: 'Step 2/5:',
+      pressed: 'pressed ● Red,',
+      expected: 'expected ◆ Blue',
+    })
     expect(formatMistakeSummary(mistake)).toBe('Step 2/5: pressed ● Red, expected ◆ Blue')
 
-    const hints = [
-      statusHint({ phase: 'idle', round: 0, step: 0, total: 0, mistake: null, peekBoard: false, resultReady: false }),
-      statusHint({ phase: 'showing', round: 2, step: 0, total: 2, mistake: null, peekBoard: false, resultReady: false }),
-      statusHint({ phase: 'input', round: 2, step: 1, total: 2, mistake: null, peekBoard: false, resultReady: false }),
-      statusHint({ phase: 'roundwait', round: 2, step: 2, total: 2, mistake: null, peekBoard: false, resultReady: false }),
-      statusHint({ phase: 'over', round: 2, step: 1, total: 2, mistake, peekBoard: false, resultReady: false }),
-      statusHint({ phase: 'over', round: 2, step: 1, total: 2, mistake, peekBoard: true, resultReady: true }),
-      statusHint({ phase: 'over', round: 2, step: 1, total: 2, mistake, peekBoard: false, resultReady: true }),
+    const inputs = [
+      { phase: 'idle' as const, round: 0, step: 0, total: 0, mistake: null, peekBoard: false, resultReady: false },
+      { phase: 'showing' as const, round: 2, step: 0, total: 2, mistake: null, peekBoard: false, resultReady: false },
+      { phase: 'input' as const, round: 2, step: 1, total: 2, mistake: null, peekBoard: false, resultReady: false },
+      { phase: 'roundwait' as const, round: 2, step: 2, total: 2, mistake: null, peekBoard: false, resultReady: false },
+      { phase: 'over' as const, round: 2, step: 1, total: 2, mistake, peekBoard: false, resultReady: false },
+      { phase: 'over' as const, round: 2, step: 1, total: 2, mistake, peekBoard: true, resultReady: true },
+      { phase: 'over' as const, round: 2, step: 1, total: 2, mistake, peekBoard: false, resultReady: true },
     ]
+    const partsList = inputs.map((inp) => statusHintParts(inp))
+    const hints = inputs.map((inp) => statusHint(inp))
+
+    // 모바일 기본 문구(base)에는 Space / 1-4 / press 등 키보드 문구가 절대 섞이지 않는다
+    for (const p of partsList) {
+      expect(p.base).not.toMatch(/Space|1[–-]4|\bpress\b/i)
+      expect(p.base.length).toBeLessThanOrEqual(36)
+    }
+    // 데스크톱 전용 키보드 힌트는 idle·input·over(결과)에만 존재한다
+    expect(partsList[0].desktopSuffix).toContain('Space')
+    expect(partsList[2].desktopSuffix).toContain('1–4')
+    expect(partsList[6].desktopSuffix).toContain('Space')
+    expect(partsList[1].desktopSuffix).toBeUndefined()
+    expect(partsList[3].desktopSuffix).toBeUndefined()
 
     // roundwait & over must never contain stale "Press Start"
     for (const h of hints.slice(3)) {

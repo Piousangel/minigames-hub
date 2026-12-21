@@ -17,13 +17,13 @@ import {
   SIMON_COLORS,
   SIMON_PADS,
   TONE_STOP_TAIL_SEC,
-  formatMistakeSummary,
   gapMs,
   hubStatus,
   keyToPad,
   lightMs,
+  mistakeSummaryParts,
   padAriaLabel,
-  statusHint,
+  statusHintParts,
   toneDurationSec,
   type MistakeInfo,
   type PadMotif,
@@ -61,13 +61,35 @@ const SIMON_SCOPED_CSS = `
 }
 [data-simon-root] [data-testid="game-shell-header"] button:disabled {
   opacity: 1;
-  background-color: ${SIMON_COLORS.submitDisabledBg};
-  border-color: ${SIMON_COLORS.headerPillBorder};
+  background-color: ${SIMON_COLORS.newGameDisabledBg};
+  border-color: ${SIMON_COLORS.newGameDisabledBorder};
+  border-style: dashed;
   color: ${SIMON_COLORS.inkSoft};
+  font-weight: 500;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+[data-simon-root] [role="alertdialog"] {
+  z-index: 20;
+  background-color: ${SIMON_COLORS.overlayBackdrop};
+  border-radius: 1rem;
+  padding: 0.375rem;
+  overflow: hidden;
 }
 [data-simon-root] [data-overlay-panel] {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  margin-inline: 0;
+  gap: 0.25rem;
+  padding: 0.45rem 0.75rem;
+}
+[data-simon-root] [data-overlay-panel] > div {
   gap: 0.375rem;
-  padding-block: 0.55rem;
+}
+[data-simon-root] [data-testid="simon-board"][data-overlay-open="true"] [data-simon-grid] {
+  opacity: 0.18;
 }
 [data-simon-root] [data-testid="overlay-goal-hint"] {
   color: ${SIMON_COLORS.overlayGoalInk};
@@ -444,7 +466,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
   const score = state ? state.score : 0
   const step = state ? state.inputIndex : 0
 
-  const hint = statusHint({
+  const hintParts = statusHintParts({
     phase,
     round,
     step,
@@ -453,6 +475,17 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
     peekBoard,
     resultReady,
   })
+
+  const hint = (
+    <span data-testid="simon-hint">
+      <span>{hintParts.base}</span>
+      {hintParts.desktopSuffix && (
+        <span data-testid="simon-hint-kbd" className="hidden sm:inline">
+          {hintParts.desktopSuffix}
+        </span>
+      )}
+    </span>
+  )
 
   const hub = hubStatus({
     phase,
@@ -464,6 +497,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
   })
 
   const overOverlay = phase === 'over'
+  const overlayOpen = overOverlay && resultReady && !peekBoard
   const activePadSpec = active !== null ? SIMON_PADS[active] : null
 
   const boardRimColor =
@@ -540,15 +574,16 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
           </div>
         )}
 
-        <div className="relative mx-auto w-full">
+        <div className="relative mx-auto w-full overflow-hidden rounded-2xl pb-1.5">
           <div
             className="relative aspect-square w-full rounded-full p-3 sm:p-3.5"
             data-testid="simon-board"
             data-phase={phase}
+            data-overlay-open={overlayOpen ? 'true' : undefined}
             aria-label="Color Sequence pads"
             style={boardStyle}
           >
-            <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-3 sm:gap-3.5">
+            <div data-simon-grid className="grid h-full w-full grid-cols-2 grid-rows-2 gap-3 sm:gap-3.5">
               {SIMON_PADS.map((p) => {
                 const isLit = active === p.id
                 const interactive = phase === 'input'
@@ -584,7 +619,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
                     disabled={!interactive}
                     onClick={() => onPadPress(p.id)}
                     style={padStyle}
-                    className={`btn-press ${p.cornerClass} ${litMotion} relative h-full w-full origin-center overflow-hidden border-2 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.96] ${
+                    className={`btn-press ${p.cornerClass} ${litMotion} relative h-full w-full origin-center overflow-hidden border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.96] ${
                       interactive ? 'cursor-pointer' : 'cursor-default'
                     }`}
                   >
@@ -668,18 +703,25 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
                     </span>
                     {round > 0 && round <= 8 && phase !== 'over' && (
                       <span className="mt-0.5 flex items-center justify-center gap-1" aria-hidden="true">
-                        {Array.from({ length: round }, (_, idx) => (
-                          <span
-                            key={idx}
-                            className="h-1.5 w-1.5 rounded-full"
-                            style={{
-                              backgroundColor:
-                                idx < progressCurrent
-                                  ? SIMON_COLORS.progressDotDone
-                                  : SIMON_COLORS.progressDotPending,
-                            }}
-                          />
-                        ))}
+                        {Array.from({ length: round }, (_, idx) => {
+                          const done = idx < progressCurrent
+                          return (
+                            <span
+                              key={idx}
+                              data-testid="simon-progress-dot"
+                              data-done={done ? 'true' : 'false'}
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={
+                                done
+                                  ? { backgroundColor: SIMON_COLORS.progressDotDone }
+                                  : {
+                                      backgroundColor: 'transparent',
+                                      boxShadow: `inset 0 0 0 1.5px ${SIMON_COLORS.progressDotPending}`,
+                                    }
+                              }
+                            />
+                          )
+                        })}
                       </span>
                     )}
                   </>
@@ -773,23 +815,25 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
 
 function ResultDetails({ score, mistake }: { score: number; mistake: MistakeInfo | null }) {
   const roundLabel = score === 1 ? '1 round cleared' : `${score} rounds cleared`
+  const parts = mistake ? mistakeSummaryParts(mistake) : null
   return (
-    <div className="flex flex-col items-center gap-1">
-      {mistake ? (
+    <div className="flex w-full flex-col items-center gap-1">
+      <p className="text-xs font-bold leading-none" style={{ color: SIMON_COLORS.inkSoft }}>
+        {roundLabel}
+      </p>
+      {parts && (
         <p
           data-testid="simon-mistake"
-          className="rounded-lg border-2 px-2.5 py-1 text-xs font-bold leading-snug"
+          className="max-w-full rounded-lg border-2 px-2 py-1 text-center text-xs font-bold leading-snug sm:whitespace-nowrap sm:px-2.5"
           style={{
             backgroundColor: SIMON_COLORS.mistakeBg,
             borderColor: SIMON_COLORS.mistakeBorder,
             color: SIMON_COLORS.mistakeInk,
           }}
         >
-          {roundLabel} · {formatMistakeSummary(mistake)}
-        </p>
-      ) : (
-        <p className="text-xs font-bold" style={{ color: SIMON_COLORS.inkSoft }}>
-          {roundLabel}
+          <span className="whitespace-nowrap">{parts.step}</span>{' '}
+          <span className="whitespace-nowrap">{parts.pressed}</span>{' '}
+          <span className="whitespace-nowrap">{parts.expected}</span>
         </p>
       )}
     </div>
