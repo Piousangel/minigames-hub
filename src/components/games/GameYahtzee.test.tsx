@@ -400,3 +400,78 @@ describe('Hc — 1줄 헤더·ROLL 44px·360 축약 문구·2탭 리셋·reduced
     expect(die.className).toContain('focus-visible:ring-[#f6d878]')
   })
 })
+
+describe('사후 블라인드 지적 3건 회귀 검증(#881 후속 폴리시)', () => {
+  it('best=245 기록 보유자가 낮은 점수로 종료하면 150+ 모순 목표 대신 best 245 돌파 목표를 표시한다', async () => {
+    localStorage.setItem(STORAGE_KEY, '245')
+    await boot()
+    const total = playFullGame()
+    expect(total).toBeLessThan(150)
+
+    const nextGoal = screen.getByTestId('yz-next-goal').textContent ?? ''
+    expect(nextGoal).not.toContain('150+')
+    expect(nextGoal).toContain('245')
+    expect(nextGoal.toLowerCase()).toContain('best')
+  })
+
+  it('YACHT! +50 연출: 🌸/bloom 아이콘 0·커스텀 SVG 사용·헤더 밖 +50 누출 0·배너 활성 중 press ROLL 모순 제거 및 종료 후 복귀', async () => {
+    // 시드 253 → 첫 굴림 [3,3,3,3,3]
+    vi.setSystemTime(253)
+    await boot()
+    fireEvent.click(rollButton())
+    fireEvent.click(scoreRow('yahtzee'))
+
+    const board = screen.getByTestId('yahtzee-board')
+    const header = screen.getByTestId('game-shell-header')
+    const banner = screen.getByTestId('yacht-banner')
+
+    // (a) 🌸 이모지·bloom 꽃 글리프 제거, 커스텀 인라인 SVG(왕관·별) 사용
+    expect(board.textContent).not.toContain('🌸')
+    expect(banner.querySelector('[data-glyph="bloom"]')).toBeNull()
+    expect(board.querySelector('[data-glyph="bloom"]')).toBeNull()
+    expect(banner.querySelector('[data-testid="yacht-crown-icon"]')).toBeTruthy()
+    expect(banner.querySelector('[data-testid="yacht-star-icon"]')).toBeTruthy()
+
+    // (b) 헤더(.anim-float) 밖으로 +50이 새어 나가지 않으며 보드는 overflow-hidden으로 내부 안전 영역을 유지한다
+    expect(header.querySelectorAll('.anim-float')).toHaveLength(0)
+    expect(board.className).toContain('overflow-hidden')
+
+    // (c) 배너가 ROLL 자리를 대체하는 동안 하단 힌트에 모순되는 press ROLL 문구가 나오지 않는다
+    const hintWhileBanner = screen.getByTestId('yz-hint').textContent ?? ''
+    expect(hintWhileBanner).not.toMatch(/press\s+ROLL/i)
+    expect(hintWhileBanner).toContain('Yacht')
+
+    // 배너 종료(1600ms) 후 ROLL 버튼과 press ROLL 안내가 정상 복귀한다
+    await act(async () => {
+      vi.advanceTimersByTime(1600)
+    })
+    expect(screen.queryByTestId('yacht-banner')).toBeNull()
+    expect(rollButton()).toBeTruthy()
+    expect(screen.getByTestId('yz-hint').textContent ?? '').toContain('press ROLL')
+  })
+
+  it('일반 득점 플로트는 헤더 밖으로 새지 않고 보드(yahtzee-board) 내부 안전 영역에 머문다', async () => {
+    await boot()
+    fireEvent.click(rollButton())
+    fireEvent.click(scoreRow('chance'))
+
+    const board = screen.getByTestId('yahtzee-board')
+    const header = screen.getByTestId('game-shell-header')
+    expect(header.querySelectorAll('.anim-float')).toHaveLength(0)
+
+    const floatEl = screen.getByTestId('yz-score-float')
+    expect(board.contains(floatEl)).toBe(true)
+    expect(floatEl.textContent).toMatch(/^\+\d+$/)
+  })
+
+  it('결과 화면 하단 안내 문구는 390px 한 줄 수용을 위해 간결하며 끝단 잘림 유발 장문 문구를 쓰지 않는다', async () => {
+    localStorage.setItem(STORAGE_KEY, '245')
+    await boot()
+    const total = playFullGame()
+
+    const hintText = screen.getByTestId('yz-hint').textContent ?? ''
+    expect(hintText).toContain(String(total))
+    expect(hintText).not.toContain('inspect scorecard')
+    expect(hintText.length).toBeLessThanOrEqual(46)
+  })
+})

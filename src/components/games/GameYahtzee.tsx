@@ -133,6 +133,62 @@ function RollDieIcon() {
   )
 }
 
+/** Tabletop garden crown SVG for the YACHT! celebration banner & bonus badge. */
+function YachtCrownIcon({ className = 'h-5 w-5 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      data-testid="yacht-crown-icon"
+    >
+      <path
+        d="M3.5 17.5 L5 8 L9.5 12 L12 6 L14.5 12 L19 8 L20.5 17.5 Z"
+        fill={YZ_COLORS.dieCream}
+        stroke={YZ_COLORS.inkDeep}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="4"
+        y="17"
+        width="16"
+        height="3"
+        rx="1.2"
+        fill={YZ_COLORS.dieYachtShade}
+        stroke={YZ_COLORS.inkDeep}
+        strokeWidth="1.8"
+      />
+      <circle cx="5" cy="7.2" r="1.4" fill={YZ_COLORS.dieCream} stroke={YZ_COLORS.inkDeep} strokeWidth="1.4" />
+      <circle cx="12" cy="5.2" r="1.6" fill={YZ_COLORS.dieCream} stroke={YZ_COLORS.inkDeep} strokeWidth="1.4" />
+      <circle cx="19" cy="7.2" r="1.4" fill={YZ_COLORS.dieCream} stroke={YZ_COLORS.inkDeep} strokeWidth="1.4" />
+      <circle cx="12" cy="14" r="1.5" fill={YZ_COLORS.dieHeldBg} />
+    </svg>
+  )
+}
+
+/** Crisp ivory four-point tabletop star SVG echoing the waiting-die botanical sparkle. */
+function YachtStarIcon({ className = 'h-4 w-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      data-testid="yacht-star-icon"
+    >
+      <path
+        d="M12 2.5 L14.6 9.4 L21.5 12 L14.6 14.6 L12 21.5 L9.4 14.6 L2.5 12 L9.4 9.4 Z"
+        fill={YZ_COLORS.dieCream}
+        stroke={YZ_COLORS.inkDeep}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 // -- a single hand-drawn garden die (HELD sits in a dedicated slot below) ----
 
 function Die({
@@ -386,6 +442,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const [prevBest, setPrevBest] = useState(0)
   const [rollingKey, setRollingKey] = useState(0) // bumps to retrigger the tumble
   const [yahtzeeFlash, setYahtzeeFlash] = useState<{ dice: number[]; bonus: boolean } | null>(null)
+  const [scoreFloat, setScoreFloat] = useState<{ id: number; delta: number } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [peek, setPeek] = useState(false)
 
@@ -395,6 +452,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const stateRef = useRef<State | null>(null)
   const bestRef = useRef(0)
   const overRef = useRef(false)
+  const floatSeqRef = useRef(0)
   const overlaysRef = useRef<HTMLDivElement>(null)
   const reopenRef = useRef<HTMLDivElement>(null)
   const focusNextRef = useRef<'reopen' | 'overlay' | null>(null)
@@ -427,6 +485,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const newGame = useCallback(() => {
     overRef.current = false
     setYahtzeeFlash(null)
+    setScoreFloat(null)
     setConfirmReset(false)
     setPeek(false)
     commit(createGame(freshSeed()))
@@ -494,29 +553,36 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
       setConfirmReset(false)
       const wasYahtzee = isYahtzee(s.dice)
       const winningDice = s.dice.slice()
+      const prevTotal = grandTotal(s)
       const next = scoreCategory(s, cat)
       if (next === s) {
         play('error')
         return
       }
+      const delta = grandTotal(next) - prevTotal
       commit(next)
 
       const finished = next.status === 'over' && !overRef.current
       if (finished) {
         overRef.current = true
+        setScoreFloat(null)
         setPrevBest(bestRef.current)
         play('win') // finishing all 13 turns is the finale
         persistFinal(next)
         return
       }
       if (wasYahtzee && (cat === 'yahtzee' || next.yahtzeeBonus > s.yahtzeeBonus)) {
+        setScoreFloat(null)
         setYahtzeeFlash({ dice: winningDice, bonus: next.yahtzeeBonus > s.yahtzeeBonus })
         play('win')
       } else {
+        if (!reduced && delta > 0) {
+          setScoreFloat({ id: ++floatSeqRef.current, delta })
+        }
         play('match')
       }
     },
-    [commit, play, persistFinal],
+    [commit, play, persistFinal, reduced],
   )
 
   // Clear the YAHTZEE! banner shortly after it flashes.
@@ -525,6 +591,13 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
     const id = setTimeout(() => setYahtzeeFlash(null), 1600)
     return () => clearTimeout(id)
   }, [yahtzeeFlash])
+
+  // Safety cleanup for the in-board score float so it never lingers if animation is interrupted.
+  useEffect(() => {
+    if (!scoreFloat) return
+    const id = setTimeout(() => setScoreFloat(null), 750)
+    return () => clearTimeout(id)
+  }, [scoreFloat])
 
   const viewScorecard = useCallback(() => {
     focusNextRef.current = 'reopen'
@@ -621,13 +694,17 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const displayedDice = celebrating ? yahtzeeFlash.dice : state.dice
   const diceReady = !state.rolled && !over && !celebrating
 
-  const hint = over
-    ? `Card complete (${total} pts) — Play again or inspect scorecard.`
-    : !state.rolled
-      ? `Turn ${state.turn + 1}/13 — press ROLL to throw all 5 dice.`
-      : state.rollsLeft > 0
-        ? 'Tap dice to HOLD, then ROLL — or tap a row to score.'
-        : 'No rolls left — tap any open row to bank your dice.'
+  const hintText = over
+    ? `Final (${total} pts) — Play again or review.`
+    : celebrating
+      ? yahtzeeFlash.bonus
+        ? `Yacht bonus +100! Turn ${state.turn + 1}/13 up next.`
+        : `Yacht! +50 banked — Turn ${state.turn + 1}/13 up next.`
+      : !state.rolled
+        ? `Turn ${state.turn + 1}/13 — press ROLL to throw all 5 dice.`
+        : state.rollsLeft > 0
+          ? 'Tap dice to HOLD, then ROLL — or tap a row to score.'
+          : 'No rolls left — tap any open row to bank your dice.'
 
   const rollLabel = !state.rolled
     ? 'ROLL'
@@ -649,7 +726,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   return (
     <GameShell
       stats={[
-        { label: 'Total', value: total, testId: 'score', float: reduced ? false : 'above' },
+        { label: 'Total', value: total, testId: 'score', float: false },
         { label: 'Best', value: best_, testId: 'best' },
         { label: 'Turn', value: `${Math.min(state.turn + (over ? 0 : 1), 13)}/13`, testId: 'turn' },
       ]}
@@ -658,7 +735,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
       newGameVariant="ghost"
       muted={muted}
       onToggleMute={toggleMuted}
-      hint={hint}
+      hint={<span data-testid="yz-hint" className="block leading-tight">{hintText}</span>}
       maxWidthClassName="max-w-112"
       compactHeader
     >
@@ -705,7 +782,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={() => warm()}
-        className="relative rounded-2xl border-2 p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="relative overflow-hidden rounded-2xl border-2 p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={{
           backgroundColor: YZ_COLORS.boardBg,
           borderColor: YZ_COLORS.boardBorder,
@@ -752,8 +829,8 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
           ))}
         </div>
 
-        {/* Roll action bar (also hosts non-overlapping cozy YACHT! celebration banner) */}
-        <div className="mt-2 flex min-h-11 items-center justify-center gap-3">
+        {/* Roll action bar (also hosts non-overlapping cozy YACHT! celebration banner & safe in-board score float) */}
+        <div className="relative mt-2 flex min-h-11 items-center justify-center gap-3">
           {celebrating ? (
             <div
               role="status"
@@ -766,9 +843,9 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                 boxShadow: `0 3px 0 ${YZ_COLORS.boardShadow}`,
               }}
             >
-              <GardenGlyph name="bloom" size="md" className="h-5 w-5 shrink-0" />
+              <YachtCrownIcon className="h-5 w-5 shrink-0" />
               <span>{yahtzeeFlash.bonus ? 'YACHT BONUS! +100' : 'YACHT! +50'}</span>
-              <GardenGlyph name="star" size="sm" className="h-4 w-4 shrink-0" />
+              <YachtStarIcon className="h-4 w-4 shrink-0" />
             </div>
           ) : (
             <>
@@ -807,6 +884,24 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                   )
                 })}
               </span>
+              {scoreFloat && !reduced && !over && (
+                <span
+                  key={scoreFloat.id}
+                  aria-hidden="true"
+                  data-testid="yz-score-float"
+                  onAnimationEnd={() =>
+                    setScoreFloat((cur) => (cur?.id === scoreFloat.id ? null : cur))
+                  }
+                  className="anim-float pointer-events-none absolute right-1 top-2 rounded-full border px-2 py-0.5 text-xs font-extrabold tabular-nums"
+                  style={{
+                    backgroundColor: YZ_COLORS.previewPosBg,
+                    borderColor: YZ_COLORS.previewPosBorder,
+                    color: YZ_COLORS.previewPosInk,
+                  }}
+                >
+                  +{scoreFloat.delta}
+                </span>
+              )}
             </>
           )}
         </div>
@@ -890,7 +985,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                   style={{ color: YZ_COLORS.previewPosInk }}
                   data-testid="yahtzee-bonus"
                 >
-                  <GardenGlyph name="bloom" className="h-3.5 w-3.5 shrink-0" />
+                  <YachtCrownIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>+{state.yahtzeeBonus}</span>
                 </span>
               )}
@@ -940,7 +1035,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                 className="text-xs font-semibold"
                 style={{ color: YZ_COLORS.inkSoft }}
               >
-                {nextGoalLine(total, upper, bonus)}
+                {nextGoalLine(total, upper, bonus, prevBest)}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
