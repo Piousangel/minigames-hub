@@ -1,0 +1,2669 @@
+{
+  "sha": "a25447d00298b4ce53e40858a0b968d065ff85b0",
+  "short7": "a25447d",
+  "baselineSha": "10e4f591b2d682006ce5b7fe74b8fcc11571e2cf",
+  "target": "/connect-four?ref=qa",
+  "captureDirRel": ".work/connect-four-after-captures",
+  "captureCount": 11,
+  "slots": [
+    "360-1first",
+    "390-1first",
+    "390-2play",
+    "390-3lose-det",
+    "390-4win-det",
+    "390-5draw-det",
+    "1440-1first",
+    "1440-2play",
+    "1440-3lose-det",
+    "1440-4win-det",
+    "1440-5draw-det"
+  ],
+  "e2eGates": {
+    "gardenFrame": {
+      "spec": "e2e/garden-frame.spec.ts",
+      "test": "[b] connect-four (390/1440)",
+      "status": "passed"
+    },
+    "smoke": {
+      "spec": "e2e/smoke.spec.ts",
+      "test": "connect-four: 로드 → 보드 표시",
+      "status": "passed"
+    },
+    "consistency": {
+      "script": "scripts/checks/consistency.mjs",
+      "contradictions": 0,
+      "unlinked": 0,
+      "status": "passed"
+    }
+  },
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "paletteContrastProbe": {
+    "allPass": true,
+    "minNonTextRatio": 3.24,
+    "minTextRatio": 6.16,
+    "pairs": [
+      {
+        "name": "frameTop vs hole",
+        "a": "#d3a262",
+        "b": "#1d110a",
+        "need": 3,
+        "ratio": 8.02,
+        "pass": true
+      },
+      {
+        "name": "frame vs hole",
+        "a": "#c89658",
+        "b": "#1d110a",
+        "need": 3,
+        "ratio": 7,
+        "pass": true
+      },
+      {
+        "name": "frameBottom vs hole",
+        "a": "#b88446",
+        "b": "#1d110a",
+        "need": 3,
+        "ratio": 5.65,
+        "pass": true
+      },
+      {
+        "name": "frame vs holeHover",
+        "a": "#c89658",
+        "b": "#2e1c11",
+        "need": 3,
+        "ratio": 6.17,
+        "pass": true
+      },
+      {
+        "name": "frameBorder vs paperBg",
+        "a": "#5b3a1e",
+        "b": "#fffaf0",
+        "need": 3,
+        "ratio": 9.76,
+        "pass": true
+      },
+      {
+        "name": "red vs hole",
+        "a": "#c81e32",
+        "b": "#1d110a",
+        "need": 3,
+        "ratio": 3.24,
+        "pass": true
+      },
+      {
+        "name": "yellow vs hole",
+        "a": "#ffea70",
+        "b": "#1d110a",
+        "need": 3,
+        "ratio": 15.18,
+        "pass": true
+      },
+      {
+        "name": "red vs yellow",
+        "a": "#c81e32",
+        "b": "#ffea70",
+        "need": 3,
+        "ratio": 4.68,
+        "pass": true
+      },
+      {
+        "name": "redMark vs red",
+        "a": "#fff7e6",
+        "b": "#c81e32",
+        "need": 3,
+        "ratio": 5.34,
+        "pass": true
+      },
+      {
+        "name": "yellowMark vs yellow",
+        "a": "#3a2410",
+        "b": "#ffea70",
+        "need": 3,
+        "ratio": 11.98,
+        "pass": true
+      },
+      {
+        "name": "arrowIdle vs frameTop",
+        "a": "#3a2410",
+        "b": "#d3a262",
+        "need": 3,
+        "ratio": 6.33,
+        "pass": true
+      },
+      {
+        "name": "arrowActiveBg vs frameTop",
+        "a": "#7a101d",
+        "b": "#d3a262",
+        "need": 3,
+        "ratio": 4.75,
+        "pass": true
+      },
+      {
+        "name": "redMark vs arrowActiveBg",
+        "a": "#fff7e6",
+        "b": "#7a101d",
+        "need": 4.5,
+        "ratio": 10.26,
+        "pass": true
+      },
+      {
+        "name": "cozyInk vs cozySurface",
+        "a": "#5b3a1e",
+        "b": "#fff3dc",
+        "need": 4.5,
+        "ratio": 9.24,
+        "pass": true
+      },
+      {
+        "name": "cozyInkSoft vs cozySurface",
+        "a": "#6b4423",
+        "b": "#fff3dc",
+        "need": 4.5,
+        "ratio": 7.72,
+        "pass": true
+      },
+      {
+        "name": "overlayGoalInk vs cozyShade",
+        "a": "#7c3b0c",
+        "b": "#f3d9aa",
+        "need": 4.5,
+        "ratio": 6.16,
+        "pass": true
+      },
+      {
+        "name": "cozyInk vs paperBg (active diff)",
+        "a": "#5b3a1e",
+        "b": "#fffaf0",
+        "need": 4.5,
+        "ratio": 9.76,
+        "pass": true
+      },
+      {
+        "name": "frameDark vs controlTrack (inactive diff)",
+        "a": "#3a2410",
+        "b": "#efe0c4",
+        "need": 4.5,
+        "ratio": 11.2,
+        "pass": true
+      },
+      {
+        "name": "frameDark vs badgeActiveBg",
+        "a": "#3a2410",
+        "b": "#ffe89e",
+        "need": 4.5,
+        "ratio": 12.01,
+        "pass": true
+      },
+      {
+        "name": "cozyInk vs badgeIdleBg",
+        "a": "#5b3a1e",
+        "b": "#fffdf7",
+        "need": 4.5,
+        "ratio": 9.98,
+        "pass": true
+      },
+      {
+        "name": "ringLight vs ringDark",
+        "a": "#fff7e6",
+        "b": "#3a2410",
+        "need": 3,
+        "ratio": 13.68,
+        "pass": true
+      }
+    ]
+  },
+  "reducedMotionProbe": {
+    "no-preference": {
+      "dropAnim": {
+        "inlineAnim": "440ms cubic-bezier(0.34, 1.2, 0.64, 1) 0s 1 normal both running c4-drop",
+        "computedAnimName": "c4-drop",
+        "computedAnimDuration": "0.44s"
+      },
+      "cpuDelayMs": 601,
+      "hasWinGlowClass": true,
+      "winAnimName": "c4-drop",
+      "overlayVisibleAt40ms": false,
+      "overlayRevealMs": 1341
+    },
+    "reduce": {
+      "dropAnim": {
+        "inlineAnim": "",
+        "computedAnimName": "none",
+        "computedAnimDuration": "0s"
+      },
+      "cpuDelayMs": 251,
+      "hasWinGlowClass": false,
+      "winAnimName": "none",
+      "overlayVisibleAt40ms": true,
+      "overlayRevealMs": 64
+    }
+  },
+  "resetConfirmAudit": {
+    "360x740": {
+      "overflowX": 0,
+      "clippingCount": 0,
+      "boardBottom": 712,
+      "hintBottom": 744,
+      "textContrast": {
+        "checked": 94,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      }
+    },
+    "390x844": {
+      "overflowX": 0,
+      "clippingCount": 0,
+      "boardBottom": 709,
+      "hintBottom": 741,
+      "textContrast": {
+        "checked": 94,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      }
+    }
+  },
+  "scenes": [
+    {
+      "width": 360,
+      "height": 740,
+      "scene": "1first",
+      "file": "connect-four-a25447d-after-360-1first.png",
+      "firstReadyMs": 608,
+      "vw": 360,
+      "vh": 740,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 328,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 0",
+          "x": 78,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 0",
+          "x": 140,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 328,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "active",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 236,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 288,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 0,
+      "colBtnSize": {
+        "w": 44,
+        "h": 284,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 40,
+        "h": 40,
+        "bottom": 390
+      },
+      "muteBtn": {
+        "x": 199,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 249,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 328,
+        "h": 292,
+        "bottom": 616
+      },
+      "hint": {
+        "text": "Your turn — tap a column or press 1–7 to drop.",
+        "x": 16,
+        "y": 628,
+        "w": 328,
+        "h": 20,
+        "bottom": 648
+      },
+      "overlay": null,
+      "discCounts": {
+        "red": 0,
+        "yellow": 0,
+        "total": 0,
+        "winHighlighted": 0,
+        "lastDropMarked": 0,
+        "playerSvgMarks": 0,
+        "cpuSvgMarks": 0
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 91,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": null,
+        "yellowDisc": null,
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": null,
+        "crRedVsHole": null,
+        "crYellowVsHole": null
+      },
+      "apiBlockedCount": 4,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scene": "1first",
+      "file": "connect-four-a25447d-after-390-1first.png",
+      "firstReadyMs": 602,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 358,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 0",
+          "x": 78,
+          "y": 208,
+          "w": 68,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 0",
+          "x": 152,
+          "y": 208,
+          "w": 66,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "active",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 266,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 318,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 0,
+      "colBtnSize": {
+        "w": 48,
+        "h": 310,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 44,
+        "h": 44,
+        "bottom": 394
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 279,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641
+      },
+      "hint": {
+        "text": "Your turn — tap a column or press 1–7 to drop.",
+        "x": 16,
+        "y": 653,
+        "w": 358,
+        "h": 20,
+        "bottom": 673
+      },
+      "overlay": null,
+      "discCounts": {
+        "red": 0,
+        "yellow": 0,
+        "total": 0,
+        "winHighlighted": 0,
+        "lastDropMarked": 0,
+        "playerSvgMarks": 0,
+        "cpuSvgMarks": 0
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 91,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": null,
+        "yellowDisc": null,
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": null,
+        "crRedVsHole": null,
+        "crYellowVsHole": null
+      },
+      "apiBlockedCount": 5,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scene": "2play",
+      "file": "connect-four-a25447d-after-390-2play.png",
+      "moves": 3,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 358,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 0",
+          "x": 78,
+          "y": 208,
+          "w": 68,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 0",
+          "x": 152,
+          "y": 208,
+          "w": 66,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "active",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 266,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 318,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 0,
+      "colBtnSize": {
+        "w": 48,
+        "h": 310,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 44,
+        "h": 44,
+        "bottom": 394
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 279,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641
+      },
+      "hint": {
+        "text": "Your turn — tap a column or press 1–7 to drop.",
+        "x": 16,
+        "y": 653,
+        "w": 358,
+        "h": 20,
+        "bottom": 673
+      },
+      "overlay": null,
+      "discCounts": {
+        "red": 3,
+        "yellow": 3,
+        "total": 6,
+        "winHighlighted": 0,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 3,
+        "cpuSvgMarks": 3
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 91,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 5,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scene": "3lose-det",
+      "file": "connect-four-a25447d-after-390-3lose-det.png",
+      "moves": 5,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 358,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 1",
+          "x": 78,
+          "y": 208,
+          "w": 68,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 0",
+          "x": 152,
+          "y": 208,
+          "w": 66,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 266,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 318,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 48,
+        "h": 310,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 44,
+        "h": 44,
+        "bottom": 394
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 279,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641
+      },
+      "hint": {
+        "text": "Computer wins. Try again!",
+        "x": 16,
+        "y": 653,
+        "w": 358,
+        "h": 20,
+        "bottom": 673
+      },
+      "overlay": {
+        "testId": "c4-result-lose",
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641,
+        "panel": {
+          "x": 26,
+          "y": 360,
+          "w": 338,
+          "h": 244,
+          "bottom": 604
+        },
+        "titleText": "Computer wins",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "10 moves · Hard · Record 0W · 1L · 0D",
+        "goalText": "Tip: check the cell directly above your drop.",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 190,
+          "y": 466,
+          "w": 109,
+          "h": 44,
+          "bottom": 510
+        }
+      },
+      "discCounts": {
+        "red": 5,
+        "yellow": 5,
+        "total": 10,
+        "winHighlighted": 4,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 5,
+        "cpuSvgMarks": 5
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 98,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scene": "4win-det",
+      "file": "connect-four-a25447d-after-390-4win-det.png",
+      "moves": 4,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 358,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 1",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 0",
+          "x": 78,
+          "y": 208,
+          "w": 68,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 0",
+          "x": 152,
+          "y": 208,
+          "w": 66,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "true",
+          "x": 266,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "false",
+          "x": 318,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 48,
+        "h": 310,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 44,
+        "h": 44,
+        "bottom": 394
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 279,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641
+      },
+      "hint": {
+        "text": "You win! Start a new game.",
+        "x": 16,
+        "y": 653,
+        "w": 358,
+        "h": 20,
+        "bottom": 673
+      },
+      "overlay": {
+        "testId": "c4-result-win",
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641,
+        "panel": {
+          "x": 26,
+          "y": 360,
+          "w": 338,
+          "h": 244,
+          "bottom": 604
+        },
+        "titleText": "You win!",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "7 moves · Easy · Record 1W · 0L · 0D",
+        "goalText": "Nice win — ready to test Hard?",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 196,
+          "y": 466,
+          "w": 109,
+          "h": 44,
+          "bottom": 510
+        }
+      },
+      "discCounts": {
+        "red": 4,
+        "yellow": 3,
+        "total": 7,
+        "winHighlighted": 4,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 4,
+        "cpuSvgMarks": 3
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 98,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scene": "5draw-det",
+      "file": "connect-four-a25447d-after-390-5draw-det.png",
+      "moves": 21,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 206,
+        "w": 358,
+        "h": 44,
+        "bottom": 250
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 16,
+          "y": 208,
+          "w": 56,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Losses 0",
+          "x": 78,
+          "y": 208,
+          "w": 68,
+          "h": 38,
+          "bottom": 247
+        },
+        {
+          "text": "Draws 1",
+          "x": 152,
+          "y": 208,
+          "w": 66,
+          "h": 38,
+          "bottom": 247
+        }
+      ],
+      "controlsRow": {
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 52,
+        "bottom": 314
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 16,
+          "y": 272,
+          "w": 70,
+          "h": 32,
+          "bottom": 304
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 92,
+          "y": 272,
+          "w": 74,
+          "h": 32,
+          "bottom": 304
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "true",
+          "x": 266,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        },
+        {
+          "text": "hard",
+          "pressed": "false",
+          "x": 318,
+          "y": 266,
+          "w": 52,
+          "h": 44,
+          "bottom": 310
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 48,
+        "h": 310,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 22,
+        "y": 350,
+        "w": 44,
+        "h": 44,
+        "bottom": 394
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "bottom": 250
+      },
+      "newBtn": {
+        "x": 279,
+        "y": 206,
+        "w": 95,
+        "h": 44,
+        "bottom": 250
+      },
+      "board": {
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641
+      },
+      "hint": {
+        "text": "It's a draw — the board is full.",
+        "x": 16,
+        "y": 653,
+        "w": 358,
+        "h": 20,
+        "bottom": 673
+      },
+      "overlay": {
+        "testId": "c4-result-draw",
+        "x": 16,
+        "y": 324,
+        "w": 358,
+        "h": 318,
+        "bottom": 641,
+        "panel": {
+          "x": 26,
+          "y": 360,
+          "w": 338,
+          "h": 244,
+          "bottom": 604
+        },
+        "titleText": "Draw",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "42 moves · Easy · Record 0W · 0L · 1D",
+        "goalText": "Board full — dead even. Go for the win!",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 196,
+          "y": 466,
+          "w": 109,
+          "h": 44,
+          "bottom": 510
+        }
+      },
+      "discCounts": {
+        "red": 21,
+        "yellow": 21,
+        "total": 42,
+        "winHighlighted": 0,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 21,
+        "cpuSvgMarks": 21
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 98,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scene": "1first",
+      "file": "connect-four-a25447d-after-1440-1first.png",
+      "firstReadyMs": 601,
+      "vw": 1440,
+      "vh": 900,
+      "overflowX": 0,
+      "header": {
+        "x": 510,
+        "y": 217,
+        "w": 420,
+        "h": 44,
+        "bottom": 261
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 510,
+          "y": 220,
+          "w": 62,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Losses 0",
+          "x": 580,
+          "y": 220,
+          "w": 76,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Draws 0",
+          "x": 664,
+          "y": 220,
+          "w": 74,
+          "h": 38,
+          "bottom": 259
+        }
+      ],
+      "controlsRow": {
+        "x": 510,
+        "y": 273,
+        "w": 420,
+        "h": 52,
+        "bottom": 325
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "active",
+          "x": 510,
+          "y": 283,
+          "w": 70,
+          "h": 32,
+          "bottom": 315
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 586,
+          "y": 283,
+          "w": 74,
+          "h": 32,
+          "bottom": 315
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 814,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 870,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        }
+      ],
+      "separateArrowBtns": 0,
+      "colBtnSize": {
+        "w": 57,
+        "h": 363,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 516,
+        "y": 361,
+        "w": 53,
+        "h": 53,
+        "bottom": 415
+      },
+      "muteBtn": {
+        "x": 783,
+        "y": 217,
+        "w": 44,
+        "h": 44,
+        "bottom": 261
+      },
+      "newBtn": {
+        "x": 835,
+        "y": 217,
+        "w": 95,
+        "h": 44,
+        "bottom": 261
+      },
+      "board": {
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706
+      },
+      "hint": {
+        "text": "Your turn — tap a column or press 1–7 to drop.",
+        "x": 510,
+        "y": 718,
+        "w": 420,
+        "h": 20,
+        "bottom": 738
+      },
+      "overlay": null,
+      "discCounts": {
+        "red": 0,
+        "yellow": 0,
+        "total": 0,
+        "winHighlighted": 0,
+        "lastDropMarked": 0,
+        "playerSvgMarks": 0,
+        "cpuSvgMarks": 0
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 85,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": null,
+        "yellowDisc": null,
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": null,
+        "crRedVsHole": null,
+        "crYellowVsHole": null
+      },
+      "apiBlockedCount": 5,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scene": "2play",
+      "file": "connect-four-a25447d-after-1440-2play.png",
+      "moves": 3,
+      "vw": 1440,
+      "vh": 900,
+      "overflowX": 0,
+      "header": {
+        "x": 510,
+        "y": 217,
+        "w": 420,
+        "h": 44,
+        "bottom": 261
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 510,
+          "y": 220,
+          "w": 62,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Losses 0",
+          "x": 580,
+          "y": 220,
+          "w": 76,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Draws 0",
+          "x": 664,
+          "y": 220,
+          "w": 74,
+          "h": 38,
+          "bottom": 259
+        }
+      ],
+      "controlsRow": {
+        "x": 510,
+        "y": 273,
+        "w": 420,
+        "h": 52,
+        "bottom": 325
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "active",
+          "x": 510,
+          "y": 283,
+          "w": 70,
+          "h": 32,
+          "bottom": 315
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 586,
+          "y": 283,
+          "w": 74,
+          "h": 32,
+          "bottom": 315
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 814,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 870,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        }
+      ],
+      "separateArrowBtns": 0,
+      "colBtnSize": {
+        "w": 57,
+        "h": 363,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 516,
+        "y": 361,
+        "w": 53,
+        "h": 53,
+        "bottom": 415
+      },
+      "muteBtn": {
+        "x": 783,
+        "y": 217,
+        "w": 44,
+        "h": 44,
+        "bottom": 261
+      },
+      "newBtn": {
+        "x": 835,
+        "y": 217,
+        "w": 95,
+        "h": 44,
+        "bottom": 261
+      },
+      "board": {
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706
+      },
+      "hint": {
+        "text": "Your turn — tap a column or press 1–7 to drop.",
+        "x": 510,
+        "y": 718,
+        "w": 420,
+        "h": 20,
+        "bottom": 738
+      },
+      "overlay": null,
+      "discCounts": {
+        "red": 3,
+        "yellow": 3,
+        "total": 6,
+        "winHighlighted": 0,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 3,
+        "cpuSvgMarks": 3
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 85,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 5,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scene": "3lose-det",
+      "file": "connect-four-a25447d-after-1440-3lose-det.png",
+      "moves": 5,
+      "vw": 1440,
+      "vh": 900,
+      "overflowX": 0,
+      "header": {
+        "x": 510,
+        "y": 217,
+        "w": 420,
+        "h": 44,
+        "bottom": 261
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 510,
+          "y": 220,
+          "w": 62,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Losses 1",
+          "x": 580,
+          "y": 220,
+          "w": 76,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Draws 0",
+          "x": 664,
+          "y": 220,
+          "w": 74,
+          "h": 38,
+          "bottom": 259
+        }
+      ],
+      "controlsRow": {
+        "x": 510,
+        "y": 273,
+        "w": 420,
+        "h": 52,
+        "bottom": 325
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 510,
+          "y": 283,
+          "w": 70,
+          "h": 32,
+          "bottom": 315
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 586,
+          "y": 283,
+          "w": 74,
+          "h": 32,
+          "bottom": 315
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "false",
+          "x": 814,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        },
+        {
+          "text": "hard",
+          "pressed": "true",
+          "x": 870,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 57,
+        "h": 363,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 516,
+        "y": 361,
+        "w": 53,
+        "h": 53,
+        "bottom": 415
+      },
+      "muteBtn": {
+        "x": 783,
+        "y": 217,
+        "w": 44,
+        "h": 44,
+        "bottom": 261
+      },
+      "newBtn": {
+        "x": 835,
+        "y": 217,
+        "w": 95,
+        "h": 44,
+        "bottom": 261
+      },
+      "board": {
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706
+      },
+      "hint": {
+        "text": "Computer wins. Try again!",
+        "x": 510,
+        "y": 718,
+        "w": 420,
+        "h": 20,
+        "bottom": 738
+      },
+      "overlay": {
+        "testId": "c4-result-lose",
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706,
+        "panel": {
+          "x": 551,
+          "y": 399,
+          "w": 338,
+          "h": 244,
+          "bottom": 643
+        },
+        "titleText": "Computer wins",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "10 moves · Hard · Record 0W · 1L · 0D",
+        "goalText": "Tip: check the cell directly above your drop.",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 715,
+          "y": 505,
+          "w": 109,
+          "h": 44,
+          "bottom": 549
+        }
+      },
+      "discCounts": {
+        "red": 5,
+        "yellow": 5,
+        "total": 10,
+        "winHighlighted": 4,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 5,
+        "cpuSvgMarks": 5
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 92,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scene": "4win-det",
+      "file": "connect-four-a25447d-after-1440-4win-det.png",
+      "moves": 4,
+      "vw": 1440,
+      "vh": 900,
+      "overflowX": 0,
+      "header": {
+        "x": 510,
+        "y": 217,
+        "w": 420,
+        "h": 44,
+        "bottom": 261
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 1",
+          "x": 510,
+          "y": 220,
+          "w": 62,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Losses 0",
+          "x": 580,
+          "y": 220,
+          "w": 76,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Draws 0",
+          "x": 664,
+          "y": 220,
+          "w": 74,
+          "h": 38,
+          "bottom": 259
+        }
+      ],
+      "controlsRow": {
+        "x": 510,
+        "y": 273,
+        "w": 420,
+        "h": 52,
+        "bottom": 325
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 510,
+          "y": 283,
+          "w": 70,
+          "h": 32,
+          "bottom": 315
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 586,
+          "y": 283,
+          "w": 74,
+          "h": 32,
+          "bottom": 315
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "true",
+          "x": 814,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        },
+        {
+          "text": "hard",
+          "pressed": "false",
+          "x": 870,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 57,
+        "h": 363,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 516,
+        "y": 361,
+        "w": 53,
+        "h": 53,
+        "bottom": 415
+      },
+      "muteBtn": {
+        "x": 783,
+        "y": 217,
+        "w": 44,
+        "h": 44,
+        "bottom": 261
+      },
+      "newBtn": {
+        "x": 835,
+        "y": 217,
+        "w": 95,
+        "h": 44,
+        "bottom": 261
+      },
+      "board": {
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706
+      },
+      "hint": {
+        "text": "You win! Start a new game.",
+        "x": 510,
+        "y": 718,
+        "w": 420,
+        "h": 20,
+        "bottom": 738
+      },
+      "overlay": {
+        "testId": "c4-result-win",
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706,
+        "panel": {
+          "x": 551,
+          "y": 399,
+          "w": 338,
+          "h": 244,
+          "bottom": 643
+        },
+        "titleText": "You win!",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "7 moves · Easy · Record 1W · 0L · 0D",
+        "goalText": "Nice win — ready to test Hard?",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 721,
+          "y": 505,
+          "w": 109,
+          "h": 44,
+          "bottom": 549
+        }
+      },
+      "discCounts": {
+        "red": 4,
+        "yellow": 3,
+        "total": 7,
+        "winHighlighted": 4,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 4,
+        "cpuSvgMarks": 3
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 92,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scene": "5draw-det",
+      "file": "connect-four-a25447d-after-1440-5draw-det.png",
+      "moves": 21,
+      "vw": 1440,
+      "vh": 900,
+      "overflowX": 0,
+      "header": {
+        "x": 510,
+        "y": 217,
+        "w": 420,
+        "h": 44,
+        "bottom": 261
+      },
+      "statPillRows": 1,
+      "statPills": [
+        {
+          "text": "Wins 0",
+          "x": 510,
+          "y": 220,
+          "w": 62,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Losses 0",
+          "x": 580,
+          "y": 220,
+          "w": 76,
+          "h": 38,
+          "bottom": 259
+        },
+        {
+          "text": "Draws 1",
+          "x": 664,
+          "y": 220,
+          "w": 74,
+          "h": 38,
+          "bottom": 259
+        }
+      ],
+      "controlsRow": {
+        "x": 510,
+        "y": 273,
+        "w": 420,
+        "h": 52,
+        "bottom": 325
+      },
+      "legendBadges": [
+        {
+          "text": "You",
+          "turn": "idle",
+          "x": 510,
+          "y": 283,
+          "w": 70,
+          "h": 32,
+          "bottom": 315
+        },
+        {
+          "text": "CPU",
+          "turn": "idle",
+          "x": 586,
+          "y": 283,
+          "w": 74,
+          "h": 32,
+          "bottom": 315
+        }
+      ],
+      "chips": [
+        {
+          "text": "easy",
+          "pressed": "true",
+          "x": 814,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        },
+        {
+          "text": "hard",
+          "pressed": "false",
+          "x": 870,
+          "y": 277,
+          "w": 56,
+          "h": 44,
+          "bottom": 321
+        }
+      ],
+      "separateArrowBtns": 2,
+      "colBtnSize": {
+        "w": 57,
+        "h": 363,
+        "count": 7
+      },
+      "cellSize": {
+        "x": 516,
+        "y": 361,
+        "w": 53,
+        "h": 53,
+        "bottom": 415
+      },
+      "muteBtn": {
+        "x": 783,
+        "y": 217,
+        "w": 44,
+        "h": 44,
+        "bottom": 261
+      },
+      "newBtn": {
+        "x": 835,
+        "y": 217,
+        "w": 95,
+        "h": 44,
+        "bottom": 261
+      },
+      "board": {
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706
+      },
+      "hint": {
+        "text": "It's a draw — the board is full.",
+        "x": 510,
+        "y": 718,
+        "w": 420,
+        "h": 20,
+        "bottom": 738
+      },
+      "overlay": {
+        "testId": "c4-result-draw",
+        "x": 510,
+        "y": 335,
+        "w": 420,
+        "h": 371,
+        "bottom": 706,
+        "panel": {
+          "x": 551,
+          "y": 399,
+          "w": 338,
+          "h": 244,
+          "bottom": 643
+        },
+        "titleText": "Draw",
+        "titleColor": "rgb(91, 58, 30)",
+        "summaryText": "42 moves · Easy · Record 0W · 0L · 1D",
+        "goalText": "Board full — dead even. Go for the win!",
+        "hasViewBoardBtn": true,
+        "viewBoardBtn": {
+          "x": 721,
+          "y": 505,
+          "w": 109,
+          "h": 44,
+          "bottom": 549
+        }
+      },
+      "discCounts": {
+        "red": 21,
+        "yellow": 21,
+        "total": 42,
+        "winHighlighted": 0,
+        "lastDropMarked": 1,
+        "playerSvgMarks": 21,
+        "cpuSvgMarks": 21
+      },
+      "clippingCount": 0,
+      "clipped": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "textContrast": {
+        "checked": 92,
+        "skipped": 0,
+        "minRatio": 4.99,
+        "failCount": 0,
+        "fails": []
+      },
+      "colors": {
+        "bodyBg": "#fffaf0",
+        "paperBg": "#000000",
+        "frameStops": [
+          "#d3a262",
+          "#c89658",
+          "#b88446"
+        ],
+        "frameBorder": "#5b3a1e",
+        "holeBg": "#1d110a",
+        "redDisc": "#c81e32",
+        "yellowDisc": "#ffea70",
+        "crFrameMidVsHole": 7,
+        "crFrameBottomVsHole": 5.65,
+        "crFrameBorderVsPaper": 9.76,
+        "crRedVsYellow": 4.68,
+        "crRedVsHole": 3.24,
+        "crYellowVsHole": 15.18
+      },
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    }
+  ],
+  "naturalGames": [
+    {
+      "id": "nat-1-390-hard-center",
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "diff": "hard",
+      "strategy": "center",
+      "firstReadyMs": 602,
+      "playerMoves": 9,
+      "result": "c4-result-lose",
+      "ms": 6702,
+      "cpuTurnMsMax": 631,
+      "cpuTurnSamples": [
+        631,
+        610,
+        615,
+        579,
+        608,
+        585,
+        611,
+        585,
+        582
+      ],
+      "beatChecked": {
+        "winCellsDuringBeat": 4,
+        "overlayVisibleDuringBeat": false,
+        "beatAppearMs": 1287
+      },
+      "ux8Check": null,
+      "keyboardCheck": null,
+      "reviewCheck": {
+        "summaryText": "18 moves · Hard · Record 0W · 1L · 0D",
+        "goalText": "Tip: check the cell directly above your drop.",
+        "overlayHiddenInPeek": true,
+        "focusedShowResult": true,
+        "overlayRestored": true,
+        "triggeredBy": "View board button"
+      },
+      "storage": {
+        "bestConnectFour": "{\"w\":0,\"l\":1,\"d\":0}",
+        "statsConnectFour": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:connect-four",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:connect-four",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "longTasks": [],
+      "maxFrameGapMs": 10.4,
+      "frameGapsOver50ms": 0,
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-easy-stack",
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "diff": "easy",
+      "strategy": "stack",
+      "firstReadyMs": 596,
+      "playerMoves": 4,
+      "result": "c4-result-win",
+      "ms": 3079,
+      "cpuTurnMsMax": 603,
+      "cpuTurnSamples": [
+        586,
+        603,
+        585
+      ],
+      "beatChecked": {
+        "winCellsDuringBeat": 4,
+        "overlayVisibleDuringBeat": false,
+        "beatAppearMs": 1279
+      },
+      "ux8Check": null,
+      "keyboardCheck": null,
+      "reviewCheck": {
+        "summaryText": "7 moves · Easy · Record 1W · 0L · 0D",
+        "goalText": "Nice win — ready to test Hard?",
+        "overlayHiddenInPeek": true,
+        "focusedShowResult": true,
+        "overlayRestored": true,
+        "triggeredBy": "View board button"
+      },
+      "storage": {
+        "bestConnectFour": "{\"w\":1,\"l\":0,\"d\":0}",
+        "statsConnectFour": "{\"plays\":1,\"wins\":1}",
+        "allKeys": [
+          "best:connect-four",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:connect-four",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "longTasks": [],
+      "maxFrameGapMs": 10.4,
+      "frameGapsOver50ms": 0,
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-390-hard-left-ux8",
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "diff": "hard",
+      "strategy": "left",
+      "firstReadyMs": 594,
+      "playerMoves": 5,
+      "result": "c4-result-lose",
+      "ms": 4293,
+      "cpuTurnMsMax": 623,
+      "cpuTurnSamples": [
+        588,
+        605,
+        601,
+        623,
+        584
+      ],
+      "beatChecked": {
+        "winCellsDuringBeat": 4,
+        "overlayVisibleDuringBeat": false,
+        "beatAppearMs": 1287
+      },
+      "ux8Check": {
+        "discsBefore": 2,
+        "discsAfterSingleClick": 2,
+        "confirmVisible": true,
+        "discsAfterKeepPlaying": 2,
+        "confirmDismissed": true,
+        "discsAfterResetBoard": 0
+      },
+      "keyboardCheck": null,
+      "reviewCheck": {
+        "summaryText": "10 moves · Hard · Record 0W · 1L · 0D",
+        "goalText": "Tip: check the cell directly above your drop.",
+        "overlayHiddenInPeek": true,
+        "focusedShowResult": true,
+        "overlayRestored": true,
+        "triggeredBy": "View board button"
+      },
+      "storage": {
+        "bestConnectFour": "{\"w\":0,\"l\":1,\"d\":0}",
+        "statsConnectFour": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:connect-four",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:connect-four",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "longTasks": [],
+      "maxFrameGapMs": 10.4,
+      "frameGapsOver50ms": 0,
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-4-1440-hard-keyboard",
+      "width": 1440,
+      "height": 900,
+      "input": "keyboard",
+      "diff": "hard",
+      "strategy": "center",
+      "firstReadyMs": 598,
+      "playerMoves": 9,
+      "result": "c4-result-lose",
+      "ms": 6592,
+      "cpuTurnMsMax": 595,
+      "cpuTurnSamples": [
+        578,
+        574,
+        591,
+        587,
+        593,
+        595,
+        587,
+        590,
+        590
+      ],
+      "beatChecked": {
+        "winCellsDuringBeat": 4,
+        "overlayVisibleDuringBeat": false,
+        "beatAppearMs": 1291
+      },
+      "ux8Check": null,
+      "keyboardCheck": {
+        "arrowEnterWorked": true,
+        "digitKeyWorked": true
+      },
+      "reviewCheck": {
+        "summaryText": "18 moves · Hard · Record 0W · 1L · 0D",
+        "goalText": "Tip: check the cell directly above your drop.",
+        "overlayHiddenInPeek": true,
+        "focusedShowResult": true,
+        "overlayRestored": true,
+        "triggeredBy": "Escape"
+      },
+      "storage": {
+        "bestConnectFour": "{\"w\":0,\"l\":1,\"d\":0}",
+        "statsConnectFour": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:connect-four",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:connect-four",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "longTasks": [],
+      "maxFrameGapMs": 10.4,
+      "frameGapsOver50ms": 0,
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-5-1440-easy-spread",
+      "width": 1440,
+      "height": 900,
+      "input": "mouse",
+      "diff": "easy",
+      "strategy": "spread",
+      "firstReadyMs": 622,
+      "playerMoves": 10,
+      "result": "c4-result-lose",
+      "ms": 7304,
+      "cpuTurnMsMax": 610,
+      "cpuTurnSamples": [
+        586,
+        610,
+        594,
+        610,
+        601,
+        591,
+        589,
+        600,
+        603,
+        598
+      ],
+      "beatChecked": {
+        "winCellsDuringBeat": 4,
+        "overlayVisibleDuringBeat": false,
+        "beatAppearMs": 1289
+      },
+      "ux8Check": null,
+      "keyboardCheck": null,
+      "reviewCheck": {
+        "summaryText": "20 moves · Easy · Record 0W · 1L · 0D",
+        "goalText": "Aim for the centre column to open double threats.",
+        "overlayHiddenInPeek": true,
+        "focusedShowResult": true,
+        "overlayRestored": true,
+        "triggeredBy": "View board button"
+      },
+      "storage": {
+        "bestConnectFour": "{\"w\":0,\"l\":1,\"d\":0}",
+        "statsConnectFour": "{\"plays\":1,\"wins\":0}",
+        "allKeys": [
+          "best:connect-four",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:connect-four",
+          "vid"
+        ]
+      },
+      "overflowX": 0,
+      "longTasks": [],
+      "maxFrameGapMs": 10.4,
+      "frameGapsOver50ms": 0,
+      "apiBlockedCount": 7,
+      "consoleErrorsNonApi": [],
+      "pageErrors": []
+    }
+  ]
+}
