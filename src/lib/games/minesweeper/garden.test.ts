@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from '@/lib/measure/rng'
 import { newMinesweeper, reveal, safeLeft } from './engine'
-import { fmtClock, MS_ART_COLORS, nextGoal, nextMilestone, TIME_MILESTONES } from './garden'
+import {
+  fmtClock,
+  MS_ART_COLORS,
+  MS_BOARD_COLORS,
+  MS_NUMBER_COLORS,
+  nextGoal,
+  nextMilestone,
+  TIME_MILESTONES,
+} from './garden'
 
 // 오답 검사(#479): 리마스터 전 main(6820062) 엔진으로 뽑은 정답값. 같은 시드·같은 첫 클릭이면 지뢰 배치·숫자·남은 칸이 같아야 한다.
 // 첫 클릭 규칙은 '누른 칸만 안전'(3×3 빈 터 보장 아님, D-1208-06 — 이 카드 범위 밖) — (4,4)가 1인 것이 그 증거.
@@ -86,19 +94,54 @@ const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05)
 }
 
-describe('오답 검사 — 손그림 주된 면이 놓이는 칸 바탕 대비 4.5:1 이상', () => {
-  // GameMinesweeper.tsx CLOSED_TILE / OPEN_TILE / EXPLODED_TILE(--garden-danger) 바탕색
-  const CLOSED = '#7059ab'
-  const OPEN = '#1b1536'
-  const DANGER = '#ff5a4a'
+describe('오답 검사(#544) — 크림 종이 판 대비(컴포넌트와 같은 상수 import)', () => {
+  const OPEN_SURFACES = [
+    ['열린 칸 기본(#fff3dc)', MS_BOARD_COLORS.openTile],
+    ['열린 칸 교차(#f8e8ca)', MS_BOARD_COLORS.openTileAlt],
+  ] as const
+  const CLOSED_SURFACES = [
+    ['닫힌 칸 기본', MS_BOARD_COLORS.closedTile],
+    ['닫힌 칸 교차', MS_BOARD_COLORS.closedTileAlt],
+    ['닫힌 칸 hover', MS_BOARD_COLORS.closedTileHover],
+  ] as const
+
+  it('숫자 1~8 각각 열린 칸(기본·교차) 대비 ≥ 4.5:1', () => {
+    for (let n = 1; n <= 8; n++) {
+      const fg = MS_NUMBER_COLORS[n]
+      expect(fg, `숫자 ${n} 색 존재`).toMatch(/^#[0-9a-f]{6}$/i)
+      for (const [label, bg] of OPEN_SURFACES) {
+        expect(contrast(fg, bg), `숫자 ${n} (${fg}) ↔ ${label} (${bg})`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it('닫힌 칸 ↔ 열린 칸 대비 ≥ 3.0:1 (모든 바둑판 조합·hover 포함)', () => {
+    for (const [cLabel, closed] of CLOSED_SURFACES) {
+      for (const [oLabel, open] of OPEN_SURFACES) {
+        expect(contrast(closed, open), `${cLabel} (${closed}) ↔ ${oLabel} (${open})`).toBeGreaterThanOrEqual(3.0)
+      }
+    }
+  })
+
   it.each([
-    ['깃발 천 ↔ 닫힌 칸', MS_ART_COLORS.cream, CLOSED],
-    ['깃발 천 ↔ 열린 칸(이긴 판 지뢰 자리)', MS_ART_COLORS.cream, OPEN],
-    ['밤송이 가시 ↔ 열린 칸', MS_ART_COLORS.burrSpike, OPEN],
-    ['밤송이 몸통 ↔ 열린 칸', MS_ART_COLORS.burrBody, OPEN],
-    ['터진 밤송이 잉크 ↔ 터진 칸', MS_ART_COLORS.inkDeep, DANGER],
-    ['틀린 깃발 X 크림 테 ↔ 닫힌 칸', MS_ART_COLORS.cream, CLOSED],
-  ])('%s', (_name, fg, bg) => {
+    ['깃발 천 ↔ 닫힌 칸 기본', MS_ART_COLORS.cream, MS_BOARD_COLORS.closedTile],
+    ['깃발 천 ↔ 닫힌 칸 교차', MS_ART_COLORS.cream, MS_BOARD_COLORS.closedTileAlt],
+    ['깃발 천 ↔ 닫힌 칸 hover', MS_ART_COLORS.cream, MS_BOARD_COLORS.closedTileHover],
+    ['밤송이 가시 ↔ 열린 칸 기본', MS_ART_COLORS.burrSpike, MS_BOARD_COLORS.openTile],
+    ['밤송이 가시 ↔ 열린 칸 교차', MS_ART_COLORS.burrSpike, MS_BOARD_COLORS.openTileAlt],
+    ['밤송이 몸통 ↔ 열린 칸 기본', MS_ART_COLORS.burrBody, MS_BOARD_COLORS.openTile],
+    ['밤송이 몸통 ↔ 열린 칸 교차', MS_ART_COLORS.burrBody, MS_BOARD_COLORS.openTileAlt],
+    ['터진 밤송이 잉크 ↔ 터진 칸', MS_ART_COLORS.inkDeep, MS_BOARD_COLORS.explodedTile],
+    ['틀린 깃발 X 크림 테 ↔ 닫힌 칸 기본', MS_ART_COLORS.cream, MS_BOARD_COLORS.closedTile],
+    ['틀린 깃발 X 크림 테 ↔ 닫힌 칸 교차', MS_ART_COLORS.cream, MS_BOARD_COLORS.closedTileAlt],
+  ])('손그림 주된 면 ≥ 4.5:1 — %s', (_name, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('모드 스위치·cozy 결과 카드 강조 글자 대비 ≥ 4.5:1', () => {
+    expect(contrast(MS_ART_COLORS.ink, MS_BOARD_COLORS.switchTrack)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(MS_ART_COLORS.inkDeep, MS_BOARD_COLORS.switchActive)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(MS_BOARD_COLORS.winBadgeInk, MS_BOARD_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(MS_BOARD_COLORS.goalInk, MS_BOARD_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
   })
 })

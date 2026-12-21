@@ -16,28 +16,35 @@ import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-import { nextGoal } from '@/lib/games/minesweeper/garden'
+import { MS_BOARD_COLORS, MS_NUMBER_COLORS, MS_TILE_SHADOWS, nextGoal } from '@/lib/games/minesweeper/garden'
 import { BurrArt, BurstArt, FlagArt, TrowelArt, WrongFlagArt } from './MinesweeperGardenArt'
 
-// 밤 정원 숫자 꽃색. 열린 칸 바탕(OPEN_TILE #1b1536) 위 대비(WCAG): 1 10.7 · 2 10.3 · 3 8.9 · 4 9.5 · 5 12.7 · 6 11.5 · 7 9.1 · 8 15.8
-// (전부 7:1 이상). 1·2·3은 색 말고 숫자 자체로도 구분된다.
-const NUMBER_COLORS: Record<number, string> = {
-  1: 'text-[#8fd3ff]',
-  2: 'text-[#8fd98a]',
-  3: 'text-[#ffa184]',
-  4: 'text-[#c9b6f2]',
-  5: 'text-[#ffd966]',
-  6: 'text-[#7fe3d6]',
-  7: 'text-[#ff9ecb]',
-  8: 'text-[#fff3dc]',
+/**
+ * 크림 종이 판(#544) 숫자 1~8의 비색상(굵기·모양/장식) 구분 단서.
+ * 색상은 MS_NUMBER_COLORS(garden.ts)에서 단일 출처로 읽고, 흑백/색약 환경에서도 위험도 단계가 바로 읽히도록
+ * 굵기(bold → extrabold → black)와 내부 장식(밑줄 바 · 사각/원/점선/이중 테두리)을 조합한다.
+ */
+const NUMBER_WEIGHTS: Record<number, string> = {
+  1: 'font-bold',
+  2: 'font-extrabold',
+  3: 'font-black',
+  4: 'font-black',
+  5: 'font-black',
+  6: 'font-black',
+  7: 'font-black',
+  8: 'font-black',
 }
 
-// 닫힌 칸 = 볼록한 라벤더 돌(윗면 하이라이트 + 아래 그림자), 열린 칸 = 움푹한 밤색 흙.
-// 예전 bg-white/5 vs bg-white/10은 남보라 판 위에서 1.16:1이라 열린 빈칸과 닫힌 칸이 구분되지 않았다 → 3.07:1.
-const CLOSED_TILE =
-  'bg-[#7059ab] shadow-[inset_0_2px_0_rgba(255,243,220,0.22),inset_0_-3px_0_rgba(20,12,40,0.45)] hover:bg-[#7d67b8]'
-const OPEN_TILE = 'bg-[#1b1536] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]'
-const EXPLODED_TILE = 'bg-garden-danger shadow-[inset_0_0_0_2px_#fff3dc]'
+type NumberCue = { id: string; className: string }
+const NUMBER_CUES: Partial<Record<number, NumberCue>> = {
+  2: { id: 'bar', className: 'bottom-[3px] h-[2.5px] w-3.5 rounded-full bg-current opacity-85' },
+  3: { id: 'square', className: 'inset-[3px] rounded-[4px] border-[1.5px] border-current opacity-55' },
+  4: { id: 'circle', className: 'inset-[3px] rounded-full border-[1.5px] border-current opacity-60' },
+  5: { id: 'dashed-square', className: 'inset-[3px] rounded-[4px] border-[1.5px] border-dashed border-current opacity-65' },
+  6: { id: 'dashed-circle', className: 'inset-[3px] rounded-full border-[1.5px] border-dashed border-current opacity-65' },
+  7: { id: 'double-square', className: 'inset-[2px] rounded-[4px] border-[3px] border-double border-current opacity-70' },
+  8: { id: 'bold-circle', className: 'inset-[3px] rounded-full border-2 border-current opacity-80' },
+}
 
 // Flood-fill ripple: cells further from the click reveal slightly later.
 const RIPPLE_STEP = 16 // ms per Manhattan step
@@ -274,12 +281,13 @@ export function GameMinesweeper() {
     handleCell(x, y, flagMode)
   }
 
-  // 판 아래 엄지 자리의 모드 스위치(파기 / 깃발). 예전엔 헤더 구석의 배경 없는 글자라 버튼으로 안 보였다.
+  // 판 아래 엄지 자리의 모드 스위치(파기 / 깃발). 크림 종이 판 위 따뜻한 양피지 홈 + 해바라기 활성 탭.
   const modeSwitch = (
     <div
       role="group"
       aria-label="Tap mode"
-      className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-border bg-[#1b1536] p-1"
+      className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border-2 border-garden-ink/35 p-1"
+      style={{ backgroundColor: MS_BOARD_COLORS.switchTrack }}
     >
       {(
         [
@@ -296,8 +304,11 @@ export function GameMinesweeper() {
             onClick={() => setFlagMode(isFlag)}
             aria-pressed={on}
             className={`btn-press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-bold ${
-              on ? 'bg-garden-sunflower text-garden-ink-deep shadow-garden-button' : 'text-fg-muted hover:text-fg'
+              on
+                ? 'border border-garden-ink/40 text-garden-ink-deep shadow-garden-button'
+                : 'text-garden-ink hover:bg-garden-cream/70'
             }`}
+            style={on ? { backgroundColor: MS_BOARD_COLORS.switchActive } : undefined}
           >
             {isFlag ? <FlagArt className="h-[1.3em] w-[1.3em]" /> : <TrowelArt className="h-[1.3em] w-[1.3em]" />}
             {label}
@@ -367,8 +378,13 @@ export function GameMinesweeper() {
       hint={hint}
     >
       <div
-        className="anim-board-in relative grid aspect-square gap-[2px] rounded-xl bg-[#2a2150] p-1"
-        style={{ gridTemplateColumns: `repeat(${MS_SIZE}, minmax(0, 1fr))` }}
+        className="anim-board-in relative grid aspect-square gap-[2px] rounded-xl border-[3px] p-1.5"
+        style={{
+          gridTemplateColumns: `repeat(${MS_SIZE}, minmax(0, 1fr))`,
+          backgroundColor: MS_BOARD_COLORS.boardGroove,
+          borderColor: MS_BOARD_COLORS.frameBorder,
+          boxShadow: MS_TILE_SHADOWS.boardFrame,
+        }}
         data-testid="ms-board"
       >
         {state.grid.flatMap((row, y) =>
@@ -379,6 +395,9 @@ export function GameMinesweeper() {
             const face = cell.revealed ? 'r' : cell.flagged ? 'f' : 'e'
             const isExploded = !!exploded && exploded[0] === x && exploded[1] === y
             const wrongFlag = lost && cell.flagged && !cell.mine
+            const isAlt = (x + y) % 2 === 1
+            const showNumber = cell.revealed && !cell.mine && cell.adjacent > 0
+            const numberCue = showNumber ? NUMBER_CUES[cell.adjacent] : undefined
             // 스크린리더용 칸 상태: 'hidden' / 'flagged' / 'empty' / 숫자 / 'mine' / 'wrong flag'
             const cellState =
               (state.won && cell.mine) || (cell.flagged && !wrongFlag && !cell.revealed)
@@ -414,24 +433,39 @@ export function GameMinesweeper() {
                 String(cell.adjacent)
               ) : null
               if (content && !reducedRef.current) {
-                faceAnim = 'anim-spawn [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]'
+                faceAnim = 'anim-spawn'
                 const delay = origin
                   ? Math.min((Math.abs(x - origin.x) + Math.abs(y - origin.y)) * RIPPLE_STEP, RIPPLE_CAP)
                   : 0
                 faceStyle = delay ? { animationDelay: `${delay}ms` } : undefined
-              } else if (content) {
-                faceAnim = '[text-shadow:0_1px_2px_rgba(0,0,0,0.5)]'
               }
             } else if (cell.flagged) {
               content = <FlagArt />
               if (!reducedRef.current) faceAnim = 'anim-pop'
             }
 
+            const tileStyle: React.CSSProperties = isExploded
+              ? {
+                  backgroundColor: MS_BOARD_COLORS.explodedTile,
+                  boxShadow: MS_TILE_SHADOWS.explodedTile,
+                }
+              : cell.revealed
+                ? {
+                    backgroundColor: isAlt ? MS_BOARD_COLORS.openTileAlt : MS_BOARD_COLORS.openTile,
+                    boxShadow: MS_TILE_SHADOWS.openTile,
+                    color: showNumber ? MS_NUMBER_COLORS[cell.adjacent] : undefined,
+                  }
+                : {
+                    backgroundColor: isAlt ? MS_BOARD_COLORS.closedTileAlt : MS_BOARD_COLORS.closedTile,
+                    boxShadow: MS_TILE_SHADOWS.closedTile,
+                  }
+
             return (
               <button
                 key={`${x},${y}`}
                 data-testid="ms-cell"
                 data-revealed={cell.revealed}
+                data-ms-cue={numberCue?.id}
                 aria-label={`cell ${x + 1}, ${y + 1}: ${cellState}`}
                 onPointerDown={(e) => onCellPointerDown(e, x, y)}
                 onPointerMove={onCellPointerMove}
@@ -445,11 +479,15 @@ export function GameMinesweeper() {
                   if (lastPointerRef.current !== 'mouse') return
                   handleCell(x, y, true)
                 }}
-                className={`btn-press flex aspect-square items-center justify-center rounded-md text-lg font-extrabold [-webkit-touch-callout:none] sm:text-xl ${
-                  isExploded ? EXPLODED_TILE : cell.revealed ? OPEN_TILE : CLOSED_TILE
-                } ${NUMBER_COLORS[cell.adjacent] ?? ''}`}
+                style={tileStyle}
+                className={`btn-press relative flex aspect-square items-center justify-center rounded-md text-lg leading-none [-webkit-touch-callout:none] sm:text-xl ${
+                  cell.revealed ? (NUMBER_WEIGHTS[cell.adjacent] ?? 'font-bold') : 'font-bold hover:brightness-[1.08]'
+                }`}
               >
-                <span key={face} className={`flex h-full w-full items-center justify-center ${faceAnim}`} style={faceStyle}>
+                {numberCue && (
+                  <span aria-hidden="true" className={`pointer-events-none absolute ${numberCue.className}`} />
+                )}
+                <span key={face} className={`relative flex h-full w-full items-center justify-center ${faceAnim}`} style={faceStyle}>
                   {content}
                 </span>
               </button>
@@ -461,17 +499,21 @@ export function GameMinesweeper() {
           variant={state.won ? 'win' : 'lose'}
           title={state.won ? 'You win!' : 'Boom!'}
           testId="game-over"
+          tone="cozy"
           compact
+          peek="10%"
         >
-          <p data-testid="ms-result" className="text-sm font-semibold text-fg">
+          <p data-testid="ms-result" className="text-sm font-semibold text-garden-ink">
             {state.won ? (
               <>
                 Cleared in <span className="tabular-nums">{fmtTime(elapsed)}</span>
                 {' · '}
                 {prevBest === null || elapsed < prevBest ? (
-                  <span className="text-garden-sunflower">{prevBest === null ? 'First clear!' : 'New best!'}</span>
+                  <span className="font-bold" style={{ color: MS_BOARD_COLORS.winBadgeInk }}>
+                    {prevBest === null ? 'First clear!' : 'New best!'}
+                  </span>
                 ) : (
-                  <span className="text-fg-muted">
+                  <span className="text-garden-ink-soft">
                     best <span className="tabular-nums">{fmtTime(prevBest)}</span>
                     {elapsed > prevBest ? ` (+${elapsed - prevBest}s)` : ''}
                   </span>
@@ -480,11 +522,11 @@ export function GameMinesweeper() {
             ) : (
               <>
                 {TOTAL_SAFE - left}/{TOTAL_SAFE} safe squares cleared
-                <span className="text-fg-muted"> · {left} to go</span>
+                <span className="text-garden-ink-soft"> · {left} to go</span>
               </>
             )}
           </p>
-          <p data-testid="ms-next-goal" className="text-sm font-bold text-garden-sunflower">
+          <p data-testid="ms-next-goal" className="text-sm font-bold" style={{ color: MS_BOARD_COLORS.goalInk }}>
             {nextGoal({ won: state.won, elapsed, prevBest: state.won ? prevBest : best })}
           </p>
           <GameButton onClick={restart} className="px-4 py-2">
