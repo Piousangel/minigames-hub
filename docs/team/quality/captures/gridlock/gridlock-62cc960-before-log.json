@@ -1,0 +1,3123 @@
+{
+  "sha": "62cc960",
+  "timestamp": "2026-12-21T16:09:10.742Z",
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-reactive",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "careful-reactive",
+      "firstReadyMs": 614,
+      "durationMs": 11381,
+      "switches": 20,
+      "finalScore": 5,
+      "failCause": "crash",
+      "bestStored": "5",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "New best!Score 5Crash — South entered the intersection while it was occupied.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [
+          {
+            "start": 645,
+            "duration": 82
+          }
+        ],
+        "longFrames": [
+          75
+        ],
+        "frameCount": 1442,
+        "maxFrameMs": 75
+      }
+    },
+    {
+      "id": "nat-390-g2-crash",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "aggressive-crash",
+      "firstReadyMs": 612,
+      "durationMs": 13283,
+      "switches": 24,
+      "finalScore": 6,
+      "failCause": "crash",
+      "bestStored": "6",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "New best!Score 6Crash — East entered the intersection while it was occupied.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1669,
+        "maxFrameMs": 25
+      }
+    },
+    {
+      "id": "nat-390-g3-timeout",
+      "viewport": "390x844",
+      "touch": true,
+      "strategy": "idle-timeout",
+      "firstReadyMs": 611,
+      "durationMs": 10066,
+      "switches": 1,
+      "finalScore": 2,
+      "failCause": "timeout",
+      "bestStored": "2",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "New best!Score 2Timeout — a car in West waited too long for a green light.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1283,
+        "maxFrameMs": 17.7
+      }
+    },
+    {
+      "id": "nat-1440-g4-reactive",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "careful-reactive",
+      "firstReadyMs": 612,
+      "durationMs": 30096,
+      "switches": 22,
+      "finalScore": 15,
+      "failCause": "timeout",
+      "bestStored": "15",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "New best!Score 15Timeout — a car in North waited too long for a green light.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 3684,
+        "maxFrameMs": 16.7
+      }
+    },
+    {
+      "id": "nat-1440-g5-crash",
+      "viewport": "1440x900",
+      "touch": false,
+      "strategy": "aggressive-crash",
+      "firstReadyMs": 603,
+      "durationMs": 11720,
+      "switches": 22,
+      "finalScore": 7,
+      "failCause": "crash",
+      "bestStored": "7",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "lsKeys": [
+        "best:gridlock",
+        "played:all",
+        "quest:2026-12-21",
+        "recent:games",
+        "site:streak",
+        "stats:gridlock",
+        "vid"
+      ],
+      "overlayText": "New best!Score 7Crash — North entered the intersection while it was occupied.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageErrors": [],
+      "perf": {
+        "longTasks": [],
+        "longFrames": [],
+        "frameCount": 1477,
+        "maxFrameMs": 16.6
+      }
+    }
+  ],
+  "uxChecks": {
+    "ux8NewGameReset": {
+      "beforeResetScore": 2,
+      "afterResetScore": 0,
+      "afterResetReady": true,
+      "instantResetWithoutConfirm": true
+    },
+    "ux8RKeyReset": {
+      "afterRKeyReady": true,
+      "afterRKeyScore": 0,
+      "instantResetWithoutConfirm": true
+    },
+    "pausedPill": {
+      "rect": {
+        "x": 110,
+        "y": 283,
+        "w": 171,
+        "h": 26,
+        "bottom": 309,
+        "right": 280
+      },
+      "overlapsNLabel": true,
+      "overlapsNTrack": false
+    },
+    "reducedMotionFloatBug": {
+      "score": 4,
+      "stuckFloatCount": 4,
+      "stuckFloatTexts": [
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "floatAnimationStyle": "none"
+    }
+  },
+  "captures": [
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-360-1first.png",
+      "viewport": "360x740",
+      "scene": "1first"
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-360-2play-det.png",
+      "viewport": "360x740",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "occupied": true,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "E": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting"
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-390-1first.png",
+      "viewport": "390x844",
+      "scene": "1first"
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-390-2play-det.png",
+      "viewport": "390x844",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "occupied": true,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting"
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-390-3result-crash-newbest-det.png",
+      "viewport": "390x844",
+      "scene": "3result-crash-newbest-det",
+      "snapshot": {
+        "score": 3,
+        "crash": true,
+        "overlayText": "New best!Score 3Crash — North entered the intersection while it was occupied.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 3 — put it on the boardSubmitSee this week's leaderboard"
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-390-4result-timeout-belowbest-det.png",
+      "viewport": "390x844",
+      "scene": "4result-timeout-belowbest-det",
+      "snapshot": {
+        "score": 3,
+        "best": 25,
+        "overlayText": "Gridlock!Score 3Timeout — a car in East waited too long for a green light.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 25 — put it on the boardSubmitSee this week's leaderboard"
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-390-5urgent-det.png",
+      "viewport": "390x844",
+      "scene": "5urgent-det",
+      "snapshot": {
+        "score": 3,
+        "occupied": false,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": 4,
+            "carState": "active"
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": 3,
+            "carState": "approach"
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "urgent"
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting"
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "1first"
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-1440-2play-det.png",
+      "viewport": "1440x900",
+      "scene": "2play-det",
+      "snapshot": {
+        "score": 3,
+        "occupied": true,
+        "lanes": {
+          "N": {
+            "active": true,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "S": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting"
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": null,
+            "carState": null
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-1440-3result-crash-newbest-det.png",
+      "viewport": "1440x900",
+      "scene": "3result-crash-newbest-det",
+      "snapshot": {
+        "score": 3,
+        "crash": true,
+        "overlayText": "New best!Score 3Crash — South entered the intersection while it was occupied.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 3 — put it on the boardSubmitSee this week's leaderboard"
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-1440-4result-timeout-belowbest-det.png",
+      "viewport": "1440x900",
+      "scene": "4result-timeout-belowbest-det",
+      "snapshot": {
+        "score": 3,
+        "best": 25,
+        "overlayText": "Gridlock!Score 3Timeout — a car in West waited too long for a green light.Try again2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 25 — put it on the boardSubmitSee this week's leaderboard"
+      }
+    },
+    {
+      "file": "docs/team/quality/captures/gridlock/gridlock-62cc960-before-1440-5urgent-det.png",
+      "viewport": "1440x900",
+      "scene": "5urgent-det",
+      "snapshot": {
+        "score": 2,
+        "occupied": false,
+        "lanes": {
+          "N": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "urgent"
+          },
+          "S": {
+            "active": true,
+            "fail": false,
+            "distance": 2,
+            "carState": "active"
+          },
+          "E": {
+            "active": false,
+            "fail": false,
+            "distance": 1,
+            "carState": "waiting"
+          },
+          "W": {
+            "active": false,
+            "fail": false,
+            "distance": 2,
+            "carState": "approach"
+          }
+        }
+      }
+    }
+  ],
+  "layouts": {
+    "360-1first": {
+      "viewport": {
+        "vw": 360,
+        "vh": 740
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 328,
+        "h": 44,
+        "bottom": 267,
+        "right": 344
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 328,
+        "h": 413,
+        "bottom": 691,
+        "right": 344
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 312,
+        "h": 397,
+        "bottom": 683,
+        "right": 336
+      },
+      "hint": {
+        "x": 16,
+        "y": 703,
+        "w": 328,
+        "h": 60,
+        "bottom": 763,
+        "right": 344
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 248,
+          "y": 223,
+          "w": 97,
+          "h": 44,
+          "bottom": 267,
+          "right": 344
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 196,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 240
+      },
+      "readyPill": {
+        "x": 60,
+        "y": 283,
+        "w": 240,
+        "h": 26,
+        "bottom": 309,
+        "right": 300
+      },
+      "pausedPill": null,
+      "pillOverlapsNLabel": true,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 166,
+            "y": 309,
+            "w": 28,
+            "h": 109,
+            "bottom": 417,
+            "right": 194
+          },
+          "label": {
+            "x": 172,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 188
+          },
+          "cell": {
+            "x": 171,
+            "y": 314,
+            "w": 18,
+            "h": 18,
+            "bottom": 332,
+            "right": 189
+          }
+        },
+        "S": {
+          "button": {
+            "x": 166,
+            "y": 552,
+            "w": 28,
+            "h": 109,
+            "bottom": 661,
+            "right": 194
+          },
+          "label": {
+            "x": 172,
+            "y": 663,
+            "w": 16,
+            "h": 16,
+            "bottom": 679,
+            "right": 188
+          },
+          "cell": {
+            "x": 171,
+            "y": 557,
+            "w": 18,
+            "h": 18,
+            "bottom": 575,
+            "right": 189
+          }
+        },
+        "E": {
+          "button": {
+            "x": 219,
+            "y": 471,
+            "w": 109,
+            "h": 28,
+            "bottom": 499,
+            "right": 328
+          },
+          "label": {
+            "x": 330,
+            "y": 477,
+            "w": 16,
+            "h": 16,
+            "bottom": 493,
+            "right": 346
+          },
+          "cell": {
+            "x": 224,
+            "y": 476,
+            "w": 18,
+            "h": 18,
+            "bottom": 494,
+            "right": 242
+          }
+        },
+        "W": {
+          "button": {
+            "x": 32,
+            "y": 471,
+            "w": 109,
+            "h": 28,
+            "bottom": 499,
+            "right": 141
+          },
+          "label": {
+            "x": 14,
+            "y": 477,
+            "w": 16,
+            "h": 16,
+            "bottom": 493,
+            "right": 30
+          },
+          "cell": {
+            "x": 37,
+            "y": 476,
+            "w": 18,
+            "h": 18,
+            "bottom": 494,
+            "right": 55
+          }
+        }
+      },
+      "center": {
+        "x": 171,
+        "y": 476,
+        "w": 18,
+        "h": 18,
+        "bottom": 494,
+        "right": 189
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 28,
+          "h": 109
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 28,
+          "h": 109
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "360-2play-det": {
+      "viewport": {
+        "vw": 360,
+        "vh": 740
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 328,
+        "h": 44,
+        "bottom": 267,
+        "right": 344
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 328,
+        "h": 413,
+        "bottom": 691,
+        "right": 344
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 312,
+        "h": 397,
+        "bottom": 683,
+        "right": 336
+      },
+      "hint": {
+        "x": 16,
+        "y": 703,
+        "w": 328,
+        "h": 60,
+        "bottom": 763,
+        "right": 344
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 248,
+          "y": 223,
+          "w": 97,
+          "h": 44,
+          "bottom": 267,
+          "right": 344
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 196,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 240
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 166,
+            "y": 309,
+            "w": 28,
+            "h": 109,
+            "bottom": 417,
+            "right": 194
+          },
+          "label": {
+            "x": 172,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 188
+          },
+          "cell": {
+            "x": 171,
+            "y": 314,
+            "w": 18,
+            "h": 18,
+            "bottom": 332,
+            "right": 189
+          }
+        },
+        "S": {
+          "button": {
+            "x": 166,
+            "y": 552,
+            "w": 28,
+            "h": 109,
+            "bottom": 661,
+            "right": 194
+          },
+          "label": {
+            "x": 172,
+            "y": 663,
+            "w": 16,
+            "h": 16,
+            "bottom": 679,
+            "right": 188
+          },
+          "cell": {
+            "x": 171,
+            "y": 557,
+            "w": 18,
+            "h": 18,
+            "bottom": 575,
+            "right": 189
+          }
+        },
+        "E": {
+          "button": {
+            "x": 219,
+            "y": 471,
+            "w": 109,
+            "h": 28,
+            "bottom": 499,
+            "right": 328
+          },
+          "label": {
+            "x": 330,
+            "y": 477,
+            "w": 16,
+            "h": 16,
+            "bottom": 493,
+            "right": 346
+          },
+          "cell": {
+            "x": 224,
+            "y": 476,
+            "w": 18,
+            "h": 18,
+            "bottom": 494,
+            "right": 242
+          }
+        },
+        "W": {
+          "button": {
+            "x": 32,
+            "y": 471,
+            "w": 109,
+            "h": 28,
+            "bottom": 499,
+            "right": 141
+          },
+          "label": {
+            "x": 14,
+            "y": 477,
+            "w": 16,
+            "h": 16,
+            "bottom": 493,
+            "right": 30
+          },
+          "cell": {
+            "x": 37,
+            "y": 476,
+            "w": 18,
+            "h": 18,
+            "bottom": 494,
+            "right": 55
+          }
+        }
+      },
+      "center": {
+        "x": 171,
+        "y": 476,
+        "w": 18,
+        "h": 18,
+        "bottom": 494,
+        "right": 189
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 28,
+          "h": 109
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 109,
+          "h": 28
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 28,
+          "h": 109
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 2,
+        "activeBorderVsBoard": 12.02,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "390-1first": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 358,
+        "h": 44,
+        "bottom": 267,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 358,
+        "h": 454,
+        "bottom": 732,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 342,
+        "h": 438,
+        "bottom": 724,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 744,
+        "w": 358,
+        "h": 60,
+        "bottom": 804,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 278,
+          "y": 223,
+          "w": 97,
+          "h": 44,
+          "bottom": 267,
+          "right": 374
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 226,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 270
+      },
+      "readyPill": {
+        "x": 75,
+        "y": 283,
+        "w": 240,
+        "h": 26,
+        "bottom": 309,
+        "right": 315
+      },
+      "pausedPill": null,
+      "pillOverlapsNLabel": true,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 180,
+            "y": 309,
+            "w": 31,
+            "h": 123,
+            "bottom": 431,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 314,
+            "w": 21,
+            "h": 21,
+            "bottom": 334,
+            "right": 205
+          }
+        },
+        "S": {
+          "button": {
+            "x": 180,
+            "y": 580,
+            "w": 31,
+            "h": 123,
+            "bottom": 702,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 704,
+            "w": 16,
+            "h": 16,
+            "bottom": 720,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 585,
+            "w": 21,
+            "h": 21,
+            "bottom": 605,
+            "right": 205
+          }
+        },
+        "E": {
+          "button": {
+            "x": 237,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 360
+          },
+          "label": {
+            "x": 362,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 378
+          },
+          "cell": {
+            "x": 242,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 263
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 153
+          },
+          "label": {
+            "x": 12,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 28
+          },
+          "cell": {
+            "x": 35,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 56
+          }
+        }
+      },
+      "center": {
+        "x": 185,
+        "y": 495,
+        "w": 21,
+        "h": 21,
+        "bottom": 516,
+        "right": 205
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 31,
+          "h": 123
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "390-2play-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 358,
+        "h": 44,
+        "bottom": 267,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 358,
+        "h": 454,
+        "bottom": 732,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 342,
+        "h": 438,
+        "bottom": 724,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 744,
+        "w": 358,
+        "h": 60,
+        "bottom": 804,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 278,
+          "y": 223,
+          "w": 97,
+          "h": 44,
+          "bottom": 267,
+          "right": 374
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 226,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 270
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 180,
+            "y": 309,
+            "w": 31,
+            "h": 123,
+            "bottom": 431,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 314,
+            "w": 21,
+            "h": 21,
+            "bottom": 334,
+            "right": 205
+          }
+        },
+        "S": {
+          "button": {
+            "x": 180,
+            "y": 580,
+            "w": 31,
+            "h": 123,
+            "bottom": 702,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 704,
+            "w": 16,
+            "h": 16,
+            "bottom": 720,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 585,
+            "w": 21,
+            "h": 21,
+            "bottom": 605,
+            "right": 205
+          }
+        },
+        "E": {
+          "button": {
+            "x": 237,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 360
+          },
+          "label": {
+            "x": 362,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 378
+          },
+          "cell": {
+            "x": 242,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 263
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 153
+          },
+          "label": {
+            "x": 12,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 28
+          },
+          "cell": {
+            "x": 35,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 56
+          }
+        }
+      },
+      "center": {
+        "x": 185,
+        "y": 495,
+        "w": 21,
+        "h": 21,
+        "bottom": 516,
+        "right": 205
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 31,
+          "h": 123
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 12.1,
+        "activeBorderVsBoard": 12.1,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "390-3result-crash-newbest-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 358,
+        "h": 44,
+        "bottom": 267,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 358,
+        "h": 454,
+        "bottom": 732,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 342,
+        "h": 438,
+        "bottom": 724,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 744,
+        "w": 358,
+        "h": 20,
+        "bottom": 764,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 281,
+          "y": 223,
+          "w": 93,
+          "h": 44,
+          "bottom": 267,
+          "right": 374
+        },
+        "lines": 2,
+        "text": "Play again"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 180,
+            "y": 309,
+            "w": 31,
+            "h": 123,
+            "bottom": 431,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 314,
+            "w": 21,
+            "h": 21,
+            "bottom": 334,
+            "right": 205
+          }
+        },
+        "S": {
+          "button": {
+            "x": 180,
+            "y": 580,
+            "w": 31,
+            "h": 123,
+            "bottom": 702,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 704,
+            "w": 16,
+            "h": 16,
+            "bottom": 720,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 585,
+            "w": 21,
+            "h": 21,
+            "bottom": 605,
+            "right": 205
+          }
+        },
+        "E": {
+          "button": {
+            "x": 237,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 360
+          },
+          "label": {
+            "x": 362,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 378
+          },
+          "cell": {
+            "x": 242,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 263
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 153
+          },
+          "label": {
+            "x": 12,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 28
+          },
+          "cell": {
+            "x": 35,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 56
+          }
+        }
+      },
+      "center": {
+        "x": 185,
+        "y": 495,
+        "w": 21,
+        "h": 21,
+        "bottom": 516,
+        "right": 205
+      },
+      "overlayPanel": {
+        "x": 16,
+        "y": 284,
+        "w": 358,
+        "h": 442,
+        "bottom": 726,
+        "right": 374
+      },
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "overlay-submit",
+          "w": 74,
+          "h": 38
+        },
+        {
+          "label": "overlay-leaderboard",
+          "w": 177,
+          "h": 16
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 6.38,
+        "activeBorderVsBoard": 6.38,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "390-4result-timeout-belowbest-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 358,
+        "h": 44,
+        "bottom": 267,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 358,
+        "h": 454,
+        "bottom": 732,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 342,
+        "h": 438,
+        "bottom": 724,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 744,
+        "w": 358,
+        "h": 20,
+        "bottom": 764,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 281,
+          "y": 223,
+          "w": 93,
+          "h": 44,
+          "bottom": 267,
+          "right": 374
+        },
+        "lines": 2,
+        "text": "Play again"
+      },
+      "muteBtn": {
+        "x": 229,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 273
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 180,
+            "y": 309,
+            "w": 31,
+            "h": 123,
+            "bottom": 431,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 314,
+            "w": 21,
+            "h": 21,
+            "bottom": 334,
+            "right": 205
+          }
+        },
+        "S": {
+          "button": {
+            "x": 180,
+            "y": 580,
+            "w": 31,
+            "h": 123,
+            "bottom": 702,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 704,
+            "w": 16,
+            "h": 16,
+            "bottom": 720,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 585,
+            "w": 21,
+            "h": 21,
+            "bottom": 605,
+            "right": 205
+          }
+        },
+        "E": {
+          "button": {
+            "x": 237,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 360
+          },
+          "label": {
+            "x": 362,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 378
+          },
+          "cell": {
+            "x": 242,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 263
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 153
+          },
+          "label": {
+            "x": 12,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 28
+          },
+          "cell": {
+            "x": 35,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 56
+          }
+        }
+      },
+      "center": {
+        "x": 185,
+        "y": 495,
+        "w": 21,
+        "h": 21,
+        "bottom": 516,
+        "right": 205
+      },
+      "overlayPanel": {
+        "x": 16,
+        "y": 284,
+        "w": 358,
+        "h": 442,
+        "bottom": 726,
+        "right": 374
+      },
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "overlay-submit",
+          "w": 74,
+          "h": 38
+        },
+        {
+          "label": "overlay-leaderboard",
+          "w": 177,
+          "h": 16
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "390-5urgent-det": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 16,
+        "y": 223,
+        "w": 358,
+        "h": 44,
+        "bottom": 267,
+        "right": 374
+      },
+      "board": {
+        "x": 16,
+        "y": 279,
+        "w": 358,
+        "h": 454,
+        "bottom": 732,
+        "right": 374
+      },
+      "grid": {
+        "x": 24,
+        "y": 287,
+        "w": 342,
+        "h": 438,
+        "bottom": 724,
+        "right": 366
+      },
+      "hint": {
+        "x": 16,
+        "y": 744,
+        "w": 358,
+        "h": 60,
+        "bottom": 804,
+        "right": 374
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 278,
+          "y": 223,
+          "w": 97,
+          "h": 44,
+          "bottom": 267,
+          "right": 374
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 226,
+        "y": 223,
+        "w": 44,
+        "h": 44,
+        "bottom": 267,
+        "right": 270
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 180,
+            "y": 309,
+            "w": 31,
+            "h": 123,
+            "bottom": 431,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 291,
+            "w": 16,
+            "h": 16,
+            "bottom": 307,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 314,
+            "w": 21,
+            "h": 21,
+            "bottom": 334,
+            "right": 205
+          }
+        },
+        "S": {
+          "button": {
+            "x": 180,
+            "y": 580,
+            "w": 31,
+            "h": 123,
+            "bottom": 702,
+            "right": 210
+          },
+          "label": {
+            "x": 187,
+            "y": 704,
+            "w": 16,
+            "h": 16,
+            "bottom": 720,
+            "right": 203
+          },
+          "cell": {
+            "x": 185,
+            "y": 585,
+            "w": 21,
+            "h": 21,
+            "bottom": 605,
+            "right": 205
+          }
+        },
+        "E": {
+          "button": {
+            "x": 237,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 360
+          },
+          "label": {
+            "x": 362,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 378
+          },
+          "cell": {
+            "x": 242,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 263
+          }
+        },
+        "W": {
+          "button": {
+            "x": 30,
+            "y": 490,
+            "w": 123,
+            "h": 31,
+            "bottom": 521,
+            "right": 153
+          },
+          "label": {
+            "x": 12,
+            "y": 497,
+            "w": 16,
+            "h": 16,
+            "bottom": 513,
+            "right": 28
+          },
+          "cell": {
+            "x": 35,
+            "y": 495,
+            "w": 21,
+            "h": 21,
+            "bottom": 516,
+            "right": 56
+          }
+        }
+      },
+      "center": {
+        "x": 185,
+        "y": 495,
+        "w": 21,
+        "h": 21,
+        "bottom": 516,
+        "right": 205
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 31,
+          "h": 123
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 123,
+          "h": 31
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 31,
+          "h": 123
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 12.1,
+        "activeBorderVsBoard": 12.1,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "1440-1first": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 652,
+        "bottom": 945,
+        "right": 970
+      },
+      "grid": {
+        "x": 486,
+        "y": 309,
+        "w": 468,
+        "h": 620,
+        "bottom": 929,
+        "right": 954
+      },
+      "hint": {
+        "x": 470,
+        "y": 957,
+        "w": 500,
+        "h": 40,
+        "bottom": 997,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 874,
+          "y": 237,
+          "w": 97,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 822,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 866
+      },
+      "readyPill": {
+        "x": 600,
+        "y": 297,
+        "w": 240,
+        "h": 26,
+        "bottom": 323,
+        "right": 840
+      },
+      "pausedPill": null,
+      "pillOverlapsNLabel": true,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 699,
+            "y": 335,
+            "w": 42,
+            "h": 178,
+            "bottom": 513,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 317,
+            "w": 16,
+            "h": 16,
+            "bottom": 333,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 340,
+            "w": 32,
+            "h": 32,
+            "bottom": 372,
+            "right": 736
+          }
+        },
+        "S": {
+          "button": {
+            "x": 699,
+            "y": 725,
+            "w": 42,
+            "h": 178,
+            "bottom": 903,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 905,
+            "w": 16,
+            "h": 16,
+            "bottom": 921,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 730,
+            "w": 32,
+            "h": 32,
+            "bottom": 762,
+            "right": 736
+          }
+        },
+        "E": {
+          "button": {
+            "x": 775,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 953
+          },
+          "label": {
+            "x": 955,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 971
+          },
+          "cell": {
+            "x": 780,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 812
+          }
+        },
+        "W": {
+          "button": {
+            "x": 487,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 665
+          },
+          "label": {
+            "x": 469,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 485
+          },
+          "cell": {
+            "x": 492,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 524
+          }
+        }
+      },
+      "center": {
+        "x": 704,
+        "y": 603,
+        "w": 32,
+        "h": 32,
+        "bottom": 635,
+        "right": 736
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 42,
+          "h": 178
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 7.35,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "1440-2play-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 652,
+        "bottom": 945,
+        "right": 970
+      },
+      "grid": {
+        "x": 486,
+        "y": 309,
+        "w": 468,
+        "h": 620,
+        "bottom": 929,
+        "right": 954
+      },
+      "hint": {
+        "x": 470,
+        "y": 957,
+        "w": 500,
+        "h": 40,
+        "bottom": 997,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 874,
+          "y": 237,
+          "w": 97,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 822,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 866
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 699,
+            "y": 335,
+            "w": 42,
+            "h": 178,
+            "bottom": 513,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 317,
+            "w": 16,
+            "h": 16,
+            "bottom": 333,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 340,
+            "w": 32,
+            "h": 32,
+            "bottom": 372,
+            "right": 736
+          }
+        },
+        "S": {
+          "button": {
+            "x": 699,
+            "y": 725,
+            "w": 42,
+            "h": 178,
+            "bottom": 903,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 905,
+            "w": 16,
+            "h": 16,
+            "bottom": 921,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 730,
+            "w": 32,
+            "h": 32,
+            "bottom": 762,
+            "right": 736
+          }
+        },
+        "E": {
+          "button": {
+            "x": 775,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 953
+          },
+          "label": {
+            "x": 955,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 971
+          },
+          "cell": {
+            "x": 780,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 812
+          }
+        },
+        "W": {
+          "button": {
+            "x": 487,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 665
+          },
+          "label": {
+            "x": 469,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 485
+          },
+          "cell": {
+            "x": 492,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 524
+          }
+        }
+      },
+      "center": {
+        "x": 704,
+        "y": 603,
+        "w": 32,
+        "h": 32,
+        "bottom": 635,
+        "right": 736
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 42,
+          "h": 178
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 7.35,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "1440-3result-crash-newbest-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 652,
+        "bottom": 945,
+        "right": 970
+      },
+      "grid": {
+        "x": 486,
+        "y": 309,
+        "w": 468,
+        "h": 620,
+        "bottom": 929,
+        "right": 954
+      },
+      "hint": {
+        "x": 470,
+        "y": 957,
+        "w": 500,
+        "h": 20,
+        "bottom": 977,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 877,
+          "y": 237,
+          "w": 93,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "lines": 2,
+        "text": "Play again"
+      },
+      "muteBtn": {
+        "x": 825,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 869
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 699,
+            "y": 335,
+            "w": 42,
+            "h": 178,
+            "bottom": 513,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 317,
+            "w": 16,
+            "h": 16,
+            "bottom": 333,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 340,
+            "w": 32,
+            "h": 32,
+            "bottom": 372,
+            "right": 736
+          }
+        },
+        "S": {
+          "button": {
+            "x": 699,
+            "y": 725,
+            "w": 42,
+            "h": 178,
+            "bottom": 903,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 905,
+            "w": 16,
+            "h": 16,
+            "bottom": 921,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 730,
+            "w": 32,
+            "h": 32,
+            "bottom": 762,
+            "right": 736
+          }
+        },
+        "E": {
+          "button": {
+            "x": 775,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 953
+          },
+          "label": {
+            "x": 955,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 971
+          },
+          "cell": {
+            "x": 780,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 812
+          }
+        },
+        "W": {
+          "button": {
+            "x": 487,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 665
+          },
+          "label": {
+            "x": 469,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 485
+          },
+          "cell": {
+            "x": 492,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 524
+          }
+        }
+      },
+      "center": {
+        "x": 704,
+        "y": 603,
+        "w": 32,
+        "h": 32,
+        "bottom": 635,
+        "right": 736
+      },
+      "overlayPanel": {
+        "x": 487,
+        "y": 418,
+        "w": 465,
+        "h": 402,
+        "bottom": 820,
+        "right": 953
+      },
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "overlay-submit",
+          "w": 74,
+          "h": 38
+        },
+        {
+          "label": "overlay-leaderboard",
+          "w": 177,
+          "h": 16
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 6.38,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "1440-4result-timeout-belowbest-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 652,
+        "bottom": 945,
+        "right": 970
+      },
+      "grid": {
+        "x": 486,
+        "y": 309,
+        "w": 468,
+        "h": 620,
+        "bottom": 929,
+        "right": 954
+      },
+      "hint": {
+        "x": 470,
+        "y": 957,
+        "w": 500,
+        "h": 20,
+        "bottom": 977,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 877,
+          "y": 237,
+          "w": 93,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "lines": 2,
+        "text": "Play again"
+      },
+      "muteBtn": {
+        "x": 825,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 869
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 699,
+            "y": 335,
+            "w": 42,
+            "h": 178,
+            "bottom": 513,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 317,
+            "w": 16,
+            "h": 16,
+            "bottom": 333,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 340,
+            "w": 32,
+            "h": 32,
+            "bottom": 372,
+            "right": 736
+          }
+        },
+        "S": {
+          "button": {
+            "x": 699,
+            "y": 725,
+            "w": 42,
+            "h": 178,
+            "bottom": 903,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 905,
+            "w": 16,
+            "h": 16,
+            "bottom": 921,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 730,
+            "w": 32,
+            "h": 32,
+            "bottom": 762,
+            "right": 736
+          }
+        },
+        "E": {
+          "button": {
+            "x": 775,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 953
+          },
+          "label": {
+            "x": 955,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 971
+          },
+          "cell": {
+            "x": 780,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 812
+          }
+        },
+        "W": {
+          "button": {
+            "x": 487,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 665
+          },
+          "label": {
+            "x": 469,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 485
+          },
+          "cell": {
+            "x": 492,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 524
+          }
+        }
+      },
+      "center": {
+        "x": 704,
+        "y": 603,
+        "w": 32,
+        "h": 32,
+        "bottom": 635,
+        "right": 736
+      },
+      "overlayPanel": {
+        "x": 503,
+        "y": 418,
+        "w": 434,
+        "h": 402,
+        "bottom": 820,
+        "right": 937
+      },
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "overlay-submit",
+          "w": 74,
+          "h": 38
+        },
+        {
+          "label": "overlay-leaderboard",
+          "w": 177,
+          "h": 16
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    },
+    "1440-5urgent-det": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "header": {
+        "x": 470,
+        "y": 237,
+        "w": 500,
+        "h": 44,
+        "bottom": 281,
+        "right": 970
+      },
+      "board": {
+        "x": 470,
+        "y": 293,
+        "w": 500,
+        "h": 652,
+        "bottom": 945,
+        "right": 970
+      },
+      "grid": {
+        "x": 486,
+        "y": 309,
+        "w": 468,
+        "h": 620,
+        "bottom": 929,
+        "right": 954
+      },
+      "hint": {
+        "x": 470,
+        "y": 957,
+        "w": 500,
+        "h": 40,
+        "bottom": 997,
+        "right": 970
+      },
+      "newGameBtn": {
+        "rect": {
+          "x": 874,
+          "y": 237,
+          "w": 97,
+          "h": 44,
+          "bottom": 281,
+          "right": 970
+        },
+        "lines": 2,
+        "text": "New Game"
+      },
+      "muteBtn": {
+        "x": 822,
+        "y": 237,
+        "w": 44,
+        "h": 44,
+        "bottom": 281,
+        "right": 866
+      },
+      "readyPill": null,
+      "pausedPill": null,
+      "pillOverlapsNLabel": false,
+      "pillOverlapsNTrack": false,
+      "lanes": {
+        "N": {
+          "button": {
+            "x": 699,
+            "y": 335,
+            "w": 42,
+            "h": 178,
+            "bottom": 513,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 317,
+            "w": 16,
+            "h": 16,
+            "bottom": 333,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 340,
+            "w": 32,
+            "h": 32,
+            "bottom": 372,
+            "right": 736
+          }
+        },
+        "S": {
+          "button": {
+            "x": 699,
+            "y": 725,
+            "w": 42,
+            "h": 178,
+            "bottom": 903,
+            "right": 741
+          },
+          "label": {
+            "x": 712,
+            "y": 905,
+            "w": 16,
+            "h": 16,
+            "bottom": 921,
+            "right": 728
+          },
+          "cell": {
+            "x": 704,
+            "y": 730,
+            "w": 32,
+            "h": 32,
+            "bottom": 762,
+            "right": 736
+          }
+        },
+        "E": {
+          "button": {
+            "x": 775,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 953
+          },
+          "label": {
+            "x": 955,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 971
+          },
+          "cell": {
+            "x": 780,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 812
+          }
+        },
+        "W": {
+          "button": {
+            "x": 487,
+            "y": 598,
+            "w": 178,
+            "h": 42,
+            "bottom": 640,
+            "right": 665
+          },
+          "label": {
+            "x": 469,
+            "y": 611,
+            "w": 16,
+            "h": 16,
+            "bottom": 627,
+            "right": 485
+          },
+          "cell": {
+            "x": 492,
+            "y": 603,
+            "w": 32,
+            "h": 32,
+            "bottom": 635,
+            "right": 524
+          }
+        }
+      },
+      "center": {
+        "x": 704,
+        "y": 603,
+        "w": 32,
+        "h": 32,
+        "bottom": 635,
+        "right": 736
+      },
+      "overlayPanel": null,
+      "truncated": [],
+      "smallTargets": [
+        {
+          "label": "Give right of way to North",
+          "w": 42,
+          "h": 178
+        },
+        {
+          "label": "Give right of way to West",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to East",
+          "w": 178,
+          "h": 42
+        },
+        {
+          "label": "Give right of way to South",
+          "w": 42,
+          "h": 178
+        }
+      ],
+      "contrast": {
+        "bodyBg": "#fffaf0",
+        "boardBg": "#2e2342",
+        "boardVsBody": 14.7,
+        "trackBgVsBoard": 1.13,
+        "trackBorderVsBoard": 1.93,
+        "activeBorderVsBoard": 7.35,
+        "slotDotVsBoard": 1.47,
+        "labelMutedVsBoard": 10.51,
+        "labelActiveVsBoard": 7.35,
+        "labelFontPx": 10.4
+      }
+    }
+  }
+}

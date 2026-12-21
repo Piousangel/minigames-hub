@@ -24,7 +24,7 @@ Date.now = () => NOW
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 const ROW = { n: 3, k: 'minesweeper', day: '2026-12-11', visitors: 5, slug: 'minesweeper', text: 'hi', created_at: NOW - 3600000 }
 const VIEW = [
-  ...['v1', 'v2', 'v3', 'v4'].map((vid) => ({ slug: 'gridlock', vid, n: 1 })),
+  ...['v1', 'v2', 'v3', 'v4'].map((vid) => ({ slug: 'battleship', vid, n: 1 })),
   { slug: 'nonogram', vid: 'v5', n: 2 },
 ]
 // #642 외부 사람: 표식 vid(90일) v-int · 15일 시간×vid×이벤트 행(사람 2 + 표식 1 + 1이벤트 1). FAKE_EXT=500이면 15일 조회 실패.
@@ -173,7 +173,7 @@ function writeUnwired() {
 }
 
 describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
-  it('순위 절이 크롤·유입 절 다음, 마지막 절로 나온다(가짜 view 행 → 1위 gridlock 4명)', () => {
+  it('순위 절이 크롤·유입 절 다음, 마지막 절로 나온다(가짜 view 행 → 1위 battleship 4명)', () => {
     const { status, out, err } = run('ok')
     expect(status).toBe(0)
     expect(err).toBe('')
@@ -184,9 +184,9 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
     const at = marks.map((m) => before.indexOf(m))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    expect(rank).toContain('| 1 | gridlock | 4 | 4 |')
+    expect(rank).toContain('| 1 | battleship | 4 | 4 |')
     expect(rank).toContain('| 2 | nonogram | 1 | 2 |')
-    expect(rank).toContain('판정: 1위 gridlock — 1위 gridlock 4명 · 2위 nonogram 1명, 차이 3 > 2')
+    expect(rank).toContain('판정: 1위 battleship — 1위 battleship 4명 · 2위 nonogram 1명, 차이 3 > 2')
     expect(rank).not.toContain('크롤·유입') // 크롤 절과 섞이지 않음
     expect(out).not.toContain(TOKEN)
   })
