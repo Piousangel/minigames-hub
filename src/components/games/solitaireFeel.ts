@@ -235,6 +235,21 @@ export const SHAKE_FRAMES: Keyframe[] = [
   { transform: 'translateX(0px)' },
 ]
 
+/** 끌어 놓기 되돌아가기(카드 776 D6): 못 놓는 자리(shake=true)면 놓은 자리에서 D1 흔들림 뒤 제자리로, 취소·판 밖이면 곧장 제자리로 */
+export function returnKeyframes(dx: number, dy: number, shake: boolean): Keyframe[] {
+  const x = Math.round(dx)
+  const y = Math.round(dy)
+  if (!shake) return [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0px, 0px)' }]
+  return [
+    { transform: `translate(${x}px, ${y}px)` },
+    { transform: `translate(${x - 5}px, ${y}px)`, offset: 0.12 },
+    { transform: `translate(${x + 5}px, ${y}px)`, offset: 0.25 },
+    { transform: `translate(${x - 3}px, ${y}px)`, offset: 0.36 },
+    { transform: `translate(${x}px, ${y}px)`, offset: 0.45, easing: SLIDE_EASE },
+    { transform: 'translate(0px, 0px)' },
+  ]
+}
+
 /** 마지막 장이 닿은 뒤 기초 맨 위(킹)가 차례로 뛰며 빛난다 */
 export const WIN_HOP_FRAMES: Keyframe[] = [
   { transform: 'translateY(0px) scale(1)', filter: 'drop-shadow(0 0 0 rgba(255,214,110,0))' },

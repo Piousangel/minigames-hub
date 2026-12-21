@@ -12,7 +12,16 @@ vi.mock('@/lib/games/solitaire/engine', async (orig) => {
 })
 
 import { GameSolitaire } from './GameSolitaire'
-import { type Card, type State, type Suit, tableauToTableau, wasteToTableau } from '@/lib/games/solitaire/engine'
+import { SHAKE_MS, SLIDE_MS } from './solitaireFeel'
+import {
+  type Card,
+  type State,
+  type Suit,
+  tableauToFoundation,
+  tableauToTableau,
+  wasteToFoundation,
+  wasteToTableau,
+} from '@/lib/games/solitaire/engine'
 
 // 카드 776 3차(D6) 끌어 놓기 — 실제 컴포넌트로: 놓은 결과가 엔진 이동 함수와 같은 판, 못 놓으면 판 그대로·카드 다시 보임,
 // 8px 전에 떼면 예전 탭, 끌기 뒤 클릭은 삼킴, 되돌리기, 움직임 줄이기.
@@ -118,6 +127,69 @@ describe('끌어 놓기 — 엔진 이동 함수 그대로', () => {
     drag(screen.getByTestId('waste'), 85, 30, 0, 100)
     expect(colLabels(1)).toEqual(expected.tableau[1].map((c) => `${c.rank} of ${c.suit}`))
     expect(screen.getByTestId('waste').getAttribute('aria-label')).toBe('Waste top 5D')
+  })
+
+  it('줄 → 기초 · 버림 → 기초: A♠(줄 2)과 A♦(버림)을 기초로 끌어 놓으면 엔진 이동 함수와 같은 판 · 점수 +200', () => {
+    const d: State = {
+      ...deal(),
+      tableau: [[down('S', 2), up('H', 8), up('S', 7)], [up('C', 9)], [up('S', 1)], [], [], [], []],
+      waste: [up('D', 5), up('D', 1)],
+    }
+    deals.push(d)
+    render(<GameSolitaire storageKey={KEY} />)
+    const afterTab = tableauToFoundation(d, 2)
+    // 줄 2(x 120, y 100) → 기초(x 180, y 0): dx +60, dy -100
+    drag(cardBtn('A of S'), 145, 110, 60, -100)
+    expect(colLabels(2)).toEqual([])
+    expect(screen.getByRole('button', { name: '♠ foundation, top A' })).toBeTruthy()
+    expect(Number(screen.getByTestId('score').textContent)).toBe(100)
+    expect(moves()).toBe(afterTab.moves)
+
+    const afterWaste = wasteToFoundation(afterTab)
+    // 버림(x 60, y 0) → 기초(x 300, y 0): dx +240, dy 0
+    drag(screen.getByTestId('waste'), 85, 30, 240, 0)
+    expect(screen.getByRole('button', { name: '♦ foundation, top A' })).toBeTruthy()
+    expect(screen.getByTestId('waste').getAttribute('aria-label')).toBe('Waste top 5D')
+    expect(Number(screen.getByTestId('score').textContent)).toBe(200)
+    expect(moves()).toBe(afterWaste.moves)
+  })
+
+  it('못 놓는 곳에 끌어 놓으면 복제본이 D1 흔들림 키프레임 뒤 제자리로 돌아간다(움직임 줄이기에서는 즉시)', () => {
+    const calls: { frames: Keyframe[]; opts: KeyframeAnimationOptions }[] = []
+    ;(HTMLElement.prototype as unknown as { animate: unknown }).animate = function (frames: Keyframe[], opts: KeyframeAnimationOptions) {
+      calls.push({ frames, opts })
+      const a = { cancel: vi.fn(), onfinish: null as null | (() => void), oncancel: null as null | (() => void) }
+      queueMicrotask(() => a.onfinish?.())
+      return a
+    }
+    try {
+      deals.push(deal())
+      render(<GameSolitaire storageKey={KEY} />)
+      drag(cardBtn('8 of H'), 25, 125, 120, -20)
+      const ret = calls.find((c) => c.opts.duration === SLIDE_MS + SHAKE_MS)
+      expect(ret).toBeDefined()
+      expect(ret!.frames.length).toBe(6)
+      expect(ret!.frames[1]).toEqual({ transform: 'translate(115px, -20px)', offset: 0.12 })
+      expect(ret!.frames[2]).toEqual({ transform: 'translate(125px, -20px)', offset: 0.25 })
+      expect(ret!.frames[5]).toEqual({ transform: 'translate(0px, 0px)' })
+    } finally {
+      delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate
+    }
+  })
+
+  it('끌기 창 리스너(pointermove 등)는 끌 때만 붙이고 떼면 곧바로 떼어 평상시·자동 마무리에 남지 않는다', () => {
+    const addSpy = vi.spyOn(window, 'addEventListener')
+    const remSpy = vi.spyOn(window, 'removeEventListener')
+    deals.push(deal())
+    render(<GameSolitaire storageKey={KEY} />)
+    const dragEvents = (spy: typeof addSpy) =>
+      spy.mock.calls.filter(([t]) => t === 'pointermove' || t === 'pointerup' || t === 'pointercancel' || t === 'blur').length
+    // 마운트 직후(끌지 않음)엔 0개
+    expect(dragEvents(addSpy)).toBe(0)
+    // 끌고 놓으면 4개 붙였다가 4개 모두 해제
+    drag(cardBtn('8 of H'), 25, 125, 60, -20)
+    expect(dragEvents(addSpy)).toBe(4)
+    expect(dragEvents(remSpy)).toBe(4)
   })
 
   it('못 놓는 곳(8♥7♠ → 빈 줄 2 — 킹이 아님): 판 그대로 · 수 그대로 · 못 놓음 소리 · 복제본 지워지고 진짜 카드 다시 보임', () => {

@@ -202,8 +202,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const timers = useRef<number[]>([])
   // 승리 장면(자동 마무리·킹 뛰기)부터 결과 창이 뜬 뒤 RESULT_ARM_MS까지 판 안 입력을 받지 않는다(New deal만 된다).
   const busyRef = useRef(false)
-  // 카드 776 3차 끌어 놓기: 지금 끄는 카드, 제자리로 돌아가는 중인 복제본(끝내기), 마지막 끌기를 끝낸 때
+  // 카드 776 3차 끌어 놓기: 지금 끄는 카드, 끌기 중에만 다는 창 리스너 해제, 제자리로 돌아가는 중인 복제본(끝내기), 마지막 끌기를 끝낸 때
   const dragRef = useRef<Drag | null>(null)
+  const detachDragRef = useRef<(() => void) | null>(null)
   const returningRef = useRef<(() => void) | null>(null)
   const draggedRef = useRef<{ at: number; els: Element[] } | null>(null)
   const slug = storageKey.replace(/^best:/, '')
@@ -252,8 +253,10 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   }, [])
 
   /** 예약한 소리·장면·결과 창과 날던 카드를 모두 버린다(새 판·언마운트). 엔진 판·기록은 건드리지 않는다. */
-  /** 끌던 카드·돌아가던 복제본을 그 자리에서 끝낸다(진짜 카드를 다시 보인다) — 새 판·되돌리기·언마운트 */
+  /** 끌던 카드·돌아가던 복제본·창 리스너를 그 자리에서 끝낸다(진짜 카드를 다시 보인다) — 새 판·되돌리기·자동 마무리·언마운트 */
   const abortDrag = useCallback(() => {
+    detachDragRef.current?.()
+    detachDragRef.current = null
     const d = dragRef.current
     dragRef.current = null
     if (d?.ghost) {
@@ -265,6 +268,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const cancelFx = useCallback(() => {
     abortDrag()
+    draggedRef.current = null
     for (const t of timers.current) window.clearTimeout(t)
     timers.current = []
     pendingRef.current = null
@@ -396,13 +400,14 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   const endNoMoves = useCallback(() => {
     if (stateRef.current?.status === 'won' || manuallyEnded) return
+    abortDrag()
     setManuallyEnded(true)
     play('lose')
     if (!lossRecordedRef.current) {
       lossRecordedRef.current = true
       recordResult(slug, { won: false })
     }
-  }, [manuallyEnded, play, slug])
+  }, [abortDrag, manuallyEnded, play, slug])
 
   const undo = useCallback(() => {
     if (busyRef.current) return
@@ -427,6 +432,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const doAutoFinish = useCallback(() => {
     const s = stateRef.current
     if (!s || busyRef.current) return
+    // 카드 776: 끌기 직후 자동 마무리에 리스너·복제본·직전 클릭 참조가 남지 않게 정리한다
+    abortDrag()
+    draggedRef.current = null
     const final = autoToFoundation(s)
     const frames = final === s || reducedRef.current ? [] : cascadeFrames(s)
     // 움직임 줄이기(또는 올릴 카드 없음): 예전처럼 한 번에.
@@ -461,12 +469,13 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         setHoldH(null)
       }, tl.landAt)
     }
-  }, [apply, commit, play, persistWin, stage, later, celebrate, reducedRef])
+  }, [abortDrag, apply, commit, play, persistWin, stage, later, celebrate, reducedRef])
 
   const swallowWhileBusy = useCallback((e: React.SyntheticEvent) => {
     const d = draggedRef.current
-    const afterDrag =
-      !!d && performance.now() - d.at < CLICK_AFTER_DRAG_MS && d.els.some((el) => el.contains(e.target as Node))
+    if (d && performance.now() - d.at >= CLICK_AFTER_DRAG_MS) draggedRef.current = null
+    const active = draggedRef.current
+    const afterDrag = !!active && active.els.some((el) => el.contains(e.target as Node))
     // 카드를 든 동안(3차)은 판 안 다른 탭(두 번째 손가락으로 스톡·더미)을 받지 않는다 — 든 카드가 놓이기 전에 판이 바뀌지 않게
     if (!busyRef.current && !afterDrag && !dragRef.current?.ghost) return
     e.preventDefault()
@@ -560,117 +569,138 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
   // -- 끌어 놓기(카드 776 3차 — D6) ----------------------------------------------
   // 탭 이동은 그대로다: 누르고 DRAG_SLOP_PX 전에 떼면 클릭(고르기·놓기). 그 이상 움직이면 카드(줄)가 손가락을 따라오고,
-  // 놓은 자리(solitaireDrag.pickDropTarget)에 엔진의 기존 이동 함수(dropOnto)로 놓는다. 못 놓으면 제자리로 미끄러져 돌아간다.
+  // 놓은 자리(solitaireDrag.pickDropTarget)에 엔진의 기존 이동 함수(dropOnto)로 놓는다. 못 놓으면 D1 흔들림 뒤 제자리로 돌아간다.
+  // 카드 776: window pointermove({ passive: false }) 등 끌기 리스너는 포인터를 누른 동안만 붙이고, 떼면 곧바로 떼어
+  // 끌기 뒤 자동 마무리·일반 입력에 남은 리스너가 영향을 주지 않게 한다.
 
-  const beginDrag = useCallback((e: React.PointerEvent, src: DragSrc) => {
-    if (e.button !== 0 || !e.isPrimary || busyRef.current || dragRef.current) return
-    const s = stateRef.current
-    if (!s || !canDrag(s, src)) return
-    returningRef.current?.() // 돌아가던 카드는 바로 제자리
-    dragRef.current = {
-      pointerId: e.pointerId,
-      x0: e.clientX,
-      y0: e.clientY,
-      src,
-      ids: [],
-      ghost: null,
-      zones: [],
-      lead: null,
-      hint: null,
-      hintKey: '',
-      dx: 0,
-      dy: 0,
-    }
-  }, [])
-
-  useEffect(() => {
-    /** 놓을 수 있는 자리에만 해바라기 테두리(못 놓는 줄은 표시 없음) */
-    const showHint = (d: Drag, t: DropTarget | null) => {
-      const key = targetKey(t)
-      if (key === d.hintKey) return
-      d.hintKey = key
-      d.hint?.removeAttribute('data-drop-hint')
-      d.hint = null
-      const board = boardRef.current
+  const beginDrag = useCallback(
+    (e: React.PointerEvent, src: DragSrc) => {
+      if (e.button !== 0 || !e.isPrimary || busyRef.current || dragRef.current) return
       const s = stateRef.current
-      if (!t || !board || !s || dropOnto(s, d.src, t) === s) return
-      d.hint =
-        t.kind === 'tableau'
-          ? board.querySelector(`[data-testid="tableau-col"][data-col="${t.col}"]`)
-          : board.querySelector(`[data-testid="foundation"][data-suit="${draggedCards(s, d.src)[0]?.suit}"]`)
-      d.hint?.setAttribute('data-drop-hint', '')
-    }
-    const move = (e: PointerEvent) => {
-      const d = dragRef.current
-      if (!d || e.pointerId !== d.pointerId) return
-      const dx = e.clientX - d.x0
-      const dy = e.clientY - d.y0
-      if (!d.ghost) {
-        if (!isDragStart(dx, dy)) return
+      if (!s || !canDrag(s, src)) return
+      returningRef.current?.() // 돌아가던 카드는 바로 제자리
+      dragRef.current = {
+        pointerId: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        src,
+        ids: [],
+        ghost: null,
+        zones: [],
+        lead: null,
+        hint: null,
+        hintKey: '',
+        dx: 0,
+        dy: 0,
+      }
+
+      /** 놓을 수 있는 자리에만 해바라기 테두리(못 놓는 줄은 표시 없음) */
+      const showHint = (d: Drag, t: DropTarget | null) => {
+        const key = targetKey(t)
+        if (key === d.hintKey) return
+        d.hintKey = key
+        d.hint?.removeAttribute('data-drop-hint')
+        d.hint = null
         const board = boardRef.current
-        const fx = fxRef.current
-        const s = stateRef.current
-        const cards = board && s && !busyRef.current ? sourceEls(board, s, d.src) : null
-        if (!board || !fx || !cards) {
-          dragRef.current = null
+        const cur = stateRef.current
+        if (!t || !board || !cur || dropOnto(cur, d.src, t) === cur) return
+        d.hint =
+          t.kind === 'tableau'
+            ? board.querySelector(`[data-testid="tableau-col"][data-col="${t.col}"]`)
+            : board.querySelector(`[data-testid="foundation"][data-suit="${draggedCards(cur, d.src)[0]?.suit}"]`)
+        d.hint?.setAttribute('data-drop-hint', '')
+      }
+
+      const detach = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', end)
+        window.removeEventListener('pointercancel', end)
+        window.removeEventListener('blur', blur)
+        if (detachDragRef.current === detach) detachDragRef.current = null
+      }
+
+      const move = (ev: PointerEvent) => {
+        const d = dragRef.current
+        if (!d || ev.pointerId !== d.pointerId) return
+        const dx = ev.clientX - d.x0
+        const dy = ev.clientY - d.y0
+        if (!d.ghost) {
+          if (!isDragStart(dx, dy)) return
+          const board = boardRef.current
+          const fx = fxRef.current
+          const cur = stateRef.current
+          const cards = board && cur && !busyRef.current ? sourceEls(board, cur, d.src) : null
+          if (!board || !fx || !cards) {
+            dragRef.current = null
+            detach()
+            return
+          }
+          d.ids = cards.map((c) => c.id)
+          d.zones = readZones(board)
+          d.lead = boxOf(cards[0].el)
+          d.ghost = liftCards(board, fx, cards)
+          setSel(null)
+        }
+        if (ev.cancelable) ev.preventDefault()
+        d.dx = dx
+        d.dy = dy
+        moveGhost(d.ghost, dx, dy)
+        showHint(d, pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src))
+      }
+
+      /** 손을 뗌(drop = 놓기) 또는 취소(pointercancel·창 떠남 — 제자리로) */
+      const finish = (d: Drag, dx: number, dy: number, drop: boolean) => {
+        detach()
+        dragRef.current = null
+        const g = d.ghost
+        if (!g) return // 탭 — 클릭이 고르기·놓기를 한다
+        draggedRef.current = { at: performance.now(), els: g.hidden.map((el) => el.closest('button') ?? el) }
+        showHint(d, null)
+        const cur = stateRef.current
+        // 끄는 동안 출발 더미가 바뀌었으면(들 때와 다른 카드) 놓지 않고 제자리로 — 든 카드가 아닌 카드가 움직이지 않게
+        const same = !!cur && draggedCards(cur, d.src).map(cardId).join() === d.ids.join()
+        const t = drop && same ? pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src) : null
+        const next = cur && t ? dropOnto(cur, d.src, t) : cur
+        if (cur && next && next !== cur) {
+          unhideCards(g)
+          apply(next) // stage()가 복제본(data-fly) 자리 = 손을 뗀 자리를 출발점으로 잰다
+          releaseGhost(g) // 움직임 줄이기(잰 것 없음)면 여기서 바로 도착 자리
           return
         }
-        d.ids = cards.map((c) => c.id)
-        d.zones = readZones(board)
-        d.lead = boxOf(cards[0].el)
-        d.ghost = liftCards(board, fx, cards)
-        setSel(null)
+        if (t) play('error') // 줄·기초 위에 놓았는데 못 놓는 카드
+        returningRef.current = returnGhost(
+          g,
+          dx,
+          dy,
+          reducedRef.current ? 0 : SLIDE_MS,
+          () => {
+            returningRef.current = null
+          },
+          Boolean(t),
+        )
       }
-      if (e.cancelable) e.preventDefault()
-      d.dx = dx
-      d.dy = dy
-      moveGhost(d.ghost, dx, dy)
-      showHint(d, pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src))
-    }
-    /** 손을 뗌(drop = 놓기) 또는 취소(pointercancel·창 떠남 — 제자리로) */
-    const finish = (d: Drag, dx: number, dy: number, drop: boolean) => {
-      dragRef.current = null
-      const g = d.ghost
-      if (!g) return // 탭 — 클릭이 고르기·놓기를 한다
-      draggedRef.current = { at: performance.now(), els: g.hidden.map((el) => el.closest('button') ?? el) }
-      showHint(d, null)
-      const s = stateRef.current
-      // 끄는 동안 출발 더미가 바뀌었으면(들 때와 다른 카드) 놓지 않고 제자리로 — 든 카드가 아닌 카드가 움직이지 않게
-      const same = !!s && draggedCards(s, d.src).map(cardId).join() === d.ids.join()
-      const t = drop && same ? pickDropTarget(shifted(d.lead!, dx, dy), d.zones, d.src) : null
-      const next = s && t ? dropOnto(s, d.src, t) : s
-      if (s && next && next !== s) {
-        unhideCards(g)
-        apply(next) // stage()가 복제본(data-fly) 자리 = 손을 뗀 자리를 출발점으로 잰다
-        releaseGhost(g) // 움직임 줄이기(잰 것 없음)면 여기서 바로 도착 자리
-        return
+
+      const end = (ev: PointerEvent) => {
+        const d = dragRef.current
+        if (!d || ev.pointerId !== d.pointerId) return
+        finish(d, ev.clientX - d.x0, ev.clientY - d.y0, ev.type === 'pointerup')
       }
-      if (t) play('error') // 줄·기초 위에 놓았는데 못 놓는 카드
-      returningRef.current = returnGhost(g, dx, dy, reducedRef.current ? 0 : SLIDE_MS, () => {
-        returningRef.current = null
-      })
-    }
-    const end = (e: PointerEvent) => {
-      const d = dragRef.current
-      if (!d || e.pointerId !== d.pointerId) return
-      finish(d, e.clientX - d.x0, e.clientY - d.y0, e.type === 'pointerup')
-    }
-    // 창을 떠나면(알림·앱 전환) 손을 뗀 것으로 — 들던 카드는 마지막 자리에서 제자리로
-    const blur = () => {
-      const d = dragRef.current
-      if (d) finish(d, d.dx, d.dy, false)
-    }
-    window.addEventListener('pointermove', move, { passive: false })
-    window.addEventListener('pointerup', end)
-    window.addEventListener('pointercancel', end)
-    window.addEventListener('blur', blur)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', end)
-      window.removeEventListener('pointercancel', end)
-      window.removeEventListener('blur', blur)
-    }
-  }, [apply, play, reducedRef])
+
+      // 창을 떠나면(알림·앱 전환) 손을 뗀 것으로 — 들던 카드는 마지막 자리에서 제자리로
+      const blur = () => {
+        const d = dragRef.current
+        if (d) finish(d, d.dx, d.dy, false)
+      }
+
+      detachDragRef.current?.()
+      detachDragRef.current = detach
+      window.addEventListener('pointermove', move, { passive: false })
+      window.addEventListener('pointerup', end)
+      window.addEventListener('pointercancel', end)
+      window.addEventListener('blur', blur)
+    },
+    [apply, play, reducedRef],
+  )
 
   useEffect(() => abortDrag, [abortDrag])
 
@@ -684,25 +714,29 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         case ' ':
         case 'Enter':
           e.preventDefault()
+          warm()
           onStock()
           break
         case 'n':
         case 'N':
           e.preventDefault()
+          warm()
           newDeal()
           break
         case 'u':
         case 'U':
           e.preventDefault()
+          warm()
           undo()
           break
         case 'Escape':
           e.preventDefault()
+          warm()
           setSel(null)
           break
       }
     },
-    [onStock, newDeal, undo],
+    [onStock, newDeal, undo, warm],
   )
 
   if (!state) {
@@ -752,7 +786,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   return (
     <GameShell
       stats={[
-        { label: 'Score', value: scoreOf(view), testId: 'score', float: true },
+        { label: 'Score', value: scoreOf(view), testId: 'score', float: 'above' },
         { label: 'Best', value: best, testId: 'best' },
       ]}
       headerExtra={headerExtra}

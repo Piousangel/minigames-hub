@@ -26,6 +26,7 @@ import {
   isStill,
   moveSounds,
   planMotion,
+  returnKeyframes,
   slideKeyframes,
 } from './solitaireFeel'
 
@@ -198,6 +199,21 @@ describe('slideKeyframes', () => {
     expect(land).toHaveLength(3)
     expect(land[1].transform).toContain('scale(1.08)')
     expect(land[2].transform).toContain('scale(1)')
+  })
+
+  it('returnKeyframes: 취소·판 밖(shake=false)은 곧장 제자리, 못 놓는 자리(shake=true)는 D1 흔들림 뒤 제자리', () => {
+    expect(returnKeyframes(40.2, -19.8, false)).toEqual([
+      { transform: 'translate(40px, -20px)' },
+      { transform: 'translate(0px, 0px)' },
+    ])
+    const shake = returnKeyframes(40, -20, true)
+    expect(shake).toHaveLength(6)
+    expect(shake[0]).toEqual({ transform: 'translate(40px, -20px)' })
+    expect(shake[1]).toMatchObject({ transform: 'translate(35px, -20px)' })
+    expect(shake[2]).toMatchObject({ transform: 'translate(45px, -20px)' })
+    expect(shake[3]).toMatchObject({ transform: 'translate(37px, -20px)' })
+    expect(shake[4]).toMatchObject({ transform: 'translate(40px, -20px)', easing: SLIDE_EASE })
+    expect(shake[5]).toEqual({ transform: 'translate(0px, 0px)' })
   })
 })
 
