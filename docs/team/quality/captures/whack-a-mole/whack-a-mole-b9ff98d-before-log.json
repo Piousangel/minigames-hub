@@ -1,0 +1,3221 @@
+{
+  "sha": "b9ff98d31984c9303722daf68b534be6600d00ef",
+  "short7": "b9ff98d",
+  "target": "/whack-a-mole?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/whack-a-mole",
+  "blindBundle": "wam-blind-1222",
+  "uxAudit390": {
+    "/whack-a-mole": {
+      "small": [
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        },
+        {
+          "l": "Empty hole",
+          "w": 101,
+          "h": 101,
+          "at": "board",
+          "cls": "btn-press relative flex aspect-square items-end justify-cent"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [
+        "div 326x248"
+      ],
+      "noFeedback": []
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-full-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 621,
+      "score": 42,
+      "misses": 2,
+      "accuracyText": "Misses: 2 · Accuracy 95%",
+      "overlayTitle": "New best!",
+      "overlayVisible": true,
+      "overlaySubmitImmediate": false,
+      "overlaySubmitAfter750ms": true,
+      "staleHintOnOver": "Round over — press Start to play again.",
+      "boardHeightBefore": 378.0154113769531,
+      "boardHeightImmediateAtOver": 378.015625,
+      "boardHeightWithOverlaySettled": 462,
+      "boardStretchPx": 84,
+      "afterPlayAgain": {
+        "score": 0,
+        "time": 30,
+        "misses": 0,
+        "overlayVisible": false
+      },
+      "storage": {
+        "best": "42",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 1,
+        "playMaxMs": 201
+      }
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-timesup",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 729,
+      "round1": {
+        "score": 6,
+        "misses": 24,
+        "overlayTitle": "New best!",
+        "best": 6,
+        "storage": {
+          "best": "6",
+          "stats": "{\"plays\":1,\"wins\":0}",
+          "muted": null
+        }
+      },
+      "round2": {
+        "score": 2,
+        "misses": 28,
+        "accuracyText": "Misses: 28 · Accuracy 7%",
+        "overlayTitle": "Time's up!",
+        "best": 6,
+        "storage": {
+          "best": "6",
+          "stats": "{\"plays\":2,\"wins\":0}",
+          "muted": null
+        }
+      },
+      "bestPreservedOnLowerScore": true,
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 1,
+        "loadMaxMs": 63,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-deadzone-pause-mute",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 619,
+      "idleTapIgnored": true,
+      "playZoneDeadZoneProbe": {
+        "topTap": {
+          "x": 82.328125,
+          "y": 354.5
+        },
+        "botTap": {
+          "x": 307.65625,
+          "y": 664.5
+        },
+        "topDeadPx": 39.1,
+        "botDeadPx": 39.1,
+        "holeH": 100.7,
+        "scoreBefore": 3,
+        "missesBefore": 0,
+        "scoreAfter": 3,
+        "missesAfter": 0,
+        "bothEdgeTapsIgnored": true
+      },
+      "muteToggle": {
+        "mutedOn": "1",
+        "mutedOff": "0"
+      },
+      "ux8RestartMidRound": {
+        "before": {
+          "score": 3,
+          "time": 27
+        },
+        "afterSingleTap": {
+          "score": 0,
+          "time": 30
+        },
+        "wipedWithoutConfirmation": true
+      },
+      "pauseResume": {
+        "pausedActionBtn": "Resume",
+        "pausedHint": "Paused — press Resume to continue.",
+        "timeFrozenWhilePaused": true,
+        "tapIgnoredWhilePaused": true,
+        "resumedTimeKept": true,
+        "resumedActionBtn": "Restart"
+      },
+      "finalScore": 2,
+      "finalMisses": 27,
+      "storage": {
+        "best": "2",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": "0"
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-1440-g4-desktop-mouse-newbest-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 636,
+      "score": 43,
+      "misses": 1,
+      "accuracyText": "Misses: 1 · Accuracy 98%",
+      "overlayTitle": "New best!",
+      "overlaySubmitImmediate": false,
+      "overlaySubmitAfter750ms": true,
+      "boardHeightBefore": 420.015625,
+      "boardHeightWithOverlaySettled": 420.015625,
+      "boardStretchPx": 0,
+      "afterReload": {
+        "score": 0,
+        "time": 30,
+        "misses": 0,
+        "best": 43,
+        "actionBtn": "Start"
+      },
+      "bestPersistedAfterReload": true,
+      "storage": {
+        "best": "43",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 0,
+        "playMaxMs": 0
+      }
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard-audio-timer",
+      "viewport": "1440x900",
+      "input": "keyboard+mouse-drain",
+      "firstReadyMs": 675,
+      "globalSpaceEnterStartWorked": false,
+      "focusedStartEnterWorked": true,
+      "moleUpSeenIndex": 6,
+      "globalKeys1to9NumpadArrowsWorked": false,
+      "focusedHoleButtonEnterSpaceWorked": false,
+      "finalScore": 1,
+      "finalMisses": 28,
+      "storage": {
+        "best": "1",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "muted": null
+      },
+      "lifecycleAtOver": {
+        "audioCreated": 1,
+        "audioClosed": 0,
+        "intervalsCreated": 1,
+        "intervalsCleared": 1,
+        "activeIntervalsCount": 0
+      },
+      "lifecycleAfterSpaUnmount": {
+        "audioCreated": 1,
+        "audioClosed": 1,
+        "intervalsCreated": 1,
+        "intervalsCleared": 1,
+        "activeIntervalsCount": 0
+      },
+      "blockedApiEvents": [
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/hit",
+          "event": "view"
+        },
+        {
+          "path": "/api/reactions",
+          "event": null
+        },
+        {
+          "path": "/api/leaderboard",
+          "event": null
+        },
+        {
+          "path": "/api/comments",
+          "event": null
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_seen"
+        },
+        {
+          "path": "/api/hit",
+          "event": "next_show"
+        },
+        {
+          "path": "/api/hit",
+          "event": "finish"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "dwell"
+        },
+        {
+          "path": "/api/hit",
+          "event": "pageview"
+        },
+        {
+          "path": "/api/visitors",
+          "event": null
+        },
+        {
+          "path": "/api/popular",
+          "event": null
+        }
+      ],
+      "nonApiConsoleErrors": [],
+      "pageErrors": [],
+      "longFrames": {
+        "loadCount": 0,
+        "loadMaxMs": 0,
+        "playCount": 1,
+        "playMaxMs": 54
+      }
+    }
+  ],
+  "layouts": {
+    "360x740": {
+      "1first": {
+        "viewport": "360x740",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 520,
+          "bottom": 726.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 16,
+            "y": 222.5,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 30",
+            "x": 100.6,
+            "y": 222.5,
+            "w": 80.2,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 0",
+            "x": 16,
+            "y": 264.5,
+            "w": 83.9,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 0",
+            "x": 107.9,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 234.3,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Start",
+            "x": 286.3,
+            "y": 238.5,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 282.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 348,
+          "bottom": 658.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 296,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 296,
+          "h": 296,
+          "bottom": 642.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 382,
+          "w": 296,
+          "h": 225,
+          "bottom": 607
+        },
+        "holeSize": "90.7x90.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 35.5,
+          "topDeadPctOfHole": 39.2,
+          "bottomDeadPx": 35.5,
+          "bottomDeadPctOfHole": 39.2
+        },
+        "hint": {
+          "x": 16,
+          "y": 670.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 710.5,
+          "clippedBottomPx": 0,
+          "text": "Press Start, then tap the moles. Missing an empty hole costs 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "2play": {
+        "viewport": "360x740",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 520,
+          "bottom": 726.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 16,
+            "y": 222.5,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 18",
+            "x": 100.6,
+            "y": 222.5,
+            "w": 78.2,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 1",
+            "x": 16,
+            "y": 264.5,
+            "w": 81.5,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 0",
+            "x": 105.5,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 218.6,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Restart",
+            "x": 270.6,
+            "y": 238.5,
+            "w": 73.4,
+            "h": 44,
+            "bottom": 282.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 348,
+          "bottom": 658.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 296,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 296,
+          "h": 296,
+          "bottom": 642.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 382,
+          "w": 296,
+          "h": 225,
+          "bottom": 607
+        },
+        "holeSize": "90.7x90.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 35.5,
+          "topDeadPctOfHole": 39.2,
+          "bottomDeadPx": 35.5,
+          "bottomDeadPctOfHole": 39.2
+        },
+        "hint": {
+          "x": 16,
+          "y": 670.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 710.5,
+          "clippedBottomPx": 0,
+          "text": "Whack the moles before they duck! Empty holes cost 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      }
+    },
+    "390x844": {
+      "1first": {
+        "viewport": "390x844",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 550,
+          "bottom": 756.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 16,
+            "y": 222.5,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 30",
+            "x": 100.6,
+            "y": 222.5,
+            "w": 80.2,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 0",
+            "x": 16,
+            "y": 264.5,
+            "w": 83.9,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 0",
+            "x": 107.9,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 264.3,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Start",
+            "x": 316.3,
+            "y": 238.5,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 282.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 378,
+          "bottom": 688.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 326,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 326,
+          "h": 326,
+          "bottom": 672.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 385.6,
+          "w": 326,
+          "h": 247.8,
+          "bottom": 633.4
+        },
+        "holeSize": "100.7x100.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 39.1,
+          "topDeadPctOfHole": 38.8,
+          "bottomDeadPx": 39.1,
+          "bottomDeadPctOfHole": 38.8
+        },
+        "hint": {
+          "x": 16,
+          "y": 700.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 740.5,
+          "clippedBottomPx": 0,
+          "text": "Press Start, then tap the moles. Missing an empty hole costs 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "2play": {
+        "viewport": "390x844",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 550,
+          "bottom": 756.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 16,
+            "y": 222.5,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 18",
+            "x": 100.6,
+            "y": 222.5,
+            "w": 78.2,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 1",
+            "x": 16,
+            "y": 264.5,
+            "w": 81.5,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 0",
+            "x": 105.5,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 248.6,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Restart",
+            "x": 300.6,
+            "y": 238.5,
+            "w": 73.4,
+            "h": 44,
+            "bottom": 282.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 378,
+          "bottom": 688.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 326,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 326,
+          "h": 326,
+          "bottom": 672.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 385.6,
+          "w": 326,
+          "h": 247.8,
+          "bottom": 633.4
+        },
+        "holeSize": "100.7x100.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 39.1,
+          "topDeadPctOfHole": 38.8,
+          "bottomDeadPx": 39.1,
+          "bottomDeadPctOfHole": 38.8
+        },
+        "hint": {
+          "x": 16,
+          "y": 700.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 740.5,
+          "clippedBottomPx": 0,
+          "text": "Whack the moles before they duck! Empty holes cost 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "3hitmiss": {
+        "viewport": "390x844",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 550,
+          "bottom": 756.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 5+1",
+            "x": 16,
+            "y": 222.5,
+            "w": 76.3,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 24",
+            "x": 100.3,
+            "y": 222.5,
+            "w": 79.8,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 1",
+            "x": 16,
+            "y": 264.5,
+            "w": 81.5,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 0",
+            "x": 105.5,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 248.6,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Restart",
+            "x": 300.6,
+            "y": 238.5,
+            "w": 73.4,
+            "h": 44,
+            "bottom": 282.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 378,
+          "bottom": 688.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 326,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 326,
+          "h": 326,
+          "bottom": 672.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 385.6,
+          "w": 326,
+          "h": 247.8,
+          "bottom": 633.4
+        },
+        "holeSize": "100.7x100.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 39.1,
+          "topDeadPctOfHole": 38.8,
+          "bottomDeadPx": 39.1,
+          "bottomDeadPctOfHole": 38.8
+        },
+        "hint": {
+          "x": 16,
+          "y": 700.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 740.5,
+          "clippedBottomPx": 0,
+          "text": "Whack the moles before they duck! Empty holes cost 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "4newbest": {
+        "viewport": "390x844",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 614,
+          "bottom": 820.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 12",
+            "x": 16,
+            "y": 222.5,
+            "w": 83.1,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 0",
+            "x": 107.1,
+            "y": 222.5,
+            "w": 71,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 2",
+            "x": 16,
+            "y": 264.5,
+            "w": 83.3,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 12",
+            "x": 107.3,
+            "y": 264.5,
+            "w": 74.6,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 261.3,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Play again",
+            "x": 313.3,
+            "y": 234.5,
+            "w": 60.7,
+            "h": 52,
+            "bottom": 286.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 462,
+          "bottom": 772.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 326,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 326,
+          "h": 326,
+          "bottom": 672.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 385.6,
+          "w": 326,
+          "h": 247.8,
+          "bottom": 633.4
+        },
+        "holeSize": "100.7x100.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 39.1,
+          "topDeadPctOfHole": 38.8,
+          "bottomDeadPx": 39.1,
+          "bottomDeadPctOfHole": 38.8
+        },
+        "hint": {
+          "x": 16,
+          "y": 784.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 804.5,
+          "clippedBottomPx": 0,
+          "text": "Round over — press Start to play again."
+        },
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 358,
+          "h": 438,
+          "bottom": 760.5
+        },
+        "smallInteractiveInBoard": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "testId": "overlay-submit",
+            "label": "Submit",
+            "w": 74,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "testId": "overlay-leaderboard",
+            "label": "See this week's leaderboard",
+            "w": 177.2,
+            "h": 16
+          }
+        ]
+      },
+      "5timesup": {
+        "viewport": "390x844",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 614,
+          "bottom": 820.5,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 7",
+            "x": 16,
+            "y": 222.5,
+            "w": 75.5,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Time 0",
+            "x": 99.5,
+            "y": 222.5,
+            "w": 71,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Misses 3",
+            "x": 16,
+            "y": 264.5,
+            "w": 83.7,
+            "h": 34,
+            "bottom": 298.5
+          },
+          {
+            "text": "Best 18",
+            "x": 107.7,
+            "y": 264.5,
+            "w": 75.3,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 261.3,
+            "y": 238.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 282.5
+          },
+          {
+            "label": "Play again",
+            "x": 313.3,
+            "y": 234.5,
+            "w": 60.7,
+            "h": 52,
+            "bottom": 286.5
+          }
+        ],
+        "boardCard": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 462,
+          "bottom": 772.5
+        },
+        "timerBar": {
+          "x": 32,
+          "y": 326.5,
+          "w": 326,
+          "h": 8,
+          "bottom": 334.5
+        },
+        "boardGrid": {
+          "x": 32,
+          "y": 346.5,
+          "w": 326,
+          "h": 326,
+          "bottom": 672.5,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 32,
+          "y": 385.6,
+          "w": 326,
+          "h": 247.8,
+          "bottom": 633.4
+        },
+        "holeSize": "100.7x100.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 39.1,
+          "topDeadPctOfHole": 38.8,
+          "bottomDeadPx": 39.1,
+          "bottomDeadPctOfHole": 38.8
+        },
+        "hint": {
+          "x": 16,
+          "y": 784.5,
+          "w": 358,
+          "h": 20,
+          "bottom": 804.5,
+          "clippedBottomPx": 0,
+          "text": "Round over — press Start to play again."
+        },
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 358,
+          "h": 438,
+          "bottom": 760.5
+        },
+        "smallInteractiveInBoard": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "testId": "overlay-submit",
+            "label": "Submit",
+            "w": 74,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "testId": "overlay-leaderboard",
+            "label": "See this week's leaderboard",
+            "w": 177.2,
+            "h": 16
+          }
+        ]
+      }
+    },
+    "1440x900": {
+      "1first": {
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 592,
+          "bottom": 793.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 0",
+            "x": 520,
+            "y": 217.4,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Time 30",
+            "x": 604.6,
+            "y": 217.4,
+            "w": 80.2,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Misses 0",
+            "x": 692.8,
+            "y": 217.4,
+            "w": 83.9,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Best 0",
+            "x": 520,
+            "y": 259.4,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 293.4
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 810.3,
+            "y": 233.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 277.4
+          },
+          {
+            "label": "Start",
+            "x": 862.3,
+            "y": 233.4,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 277.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 420,
+          "bottom": 725.4
+        },
+        "timerBar": {
+          "x": 536,
+          "y": 321.4,
+          "w": 368,
+          "h": 8,
+          "bottom": 329.4
+        },
+        "boardGrid": {
+          "x": 536,
+          "y": 341.4,
+          "w": 368,
+          "h": 368,
+          "bottom": 709.4,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 536,
+          "y": 385.5,
+          "w": 368,
+          "h": 279.7,
+          "bottom": 665.3
+        },
+        "holeSize": "114.7x114.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 44.2,
+          "topDeadPctOfHole": 38.6,
+          "bottomDeadPx": 44.1,
+          "bottomDeadPctOfHole": 38.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 737.4,
+          "w": 400,
+          "h": 40,
+          "bottom": 777.4,
+          "clippedBottomPx": 0,
+          "text": "Press Start, then tap the moles. Missing an empty hole costs 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "2play": {
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 572,
+          "bottom": 773.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 6",
+            "x": 520,
+            "y": 217.4,
+            "w": 76.6,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Time 18",
+            "x": 604.6,
+            "y": 217.4,
+            "w": 78.2,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Misses 1",
+            "x": 690.8,
+            "y": 217.4,
+            "w": 81.5,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Best 0",
+            "x": 520,
+            "y": 259.4,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 293.4
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 794.6,
+            "y": 233.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 277.4
+          },
+          {
+            "label": "Restart",
+            "x": 846.6,
+            "y": 233.4,
+            "w": 73.4,
+            "h": 44,
+            "bottom": 277.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 420,
+          "bottom": 725.4
+        },
+        "timerBar": {
+          "x": 536,
+          "y": 321.4,
+          "w": 368,
+          "h": 8,
+          "bottom": 329.4
+        },
+        "boardGrid": {
+          "x": 536,
+          "y": 341.4,
+          "w": 368,
+          "h": 368,
+          "bottom": 709.4,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 536,
+          "y": 385.5,
+          "w": 368,
+          "h": 279.7,
+          "bottom": 665.3
+        },
+        "holeSize": "114.7x114.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 44.2,
+          "topDeadPctOfHole": 38.6,
+          "bottomDeadPx": 44.1,
+          "bottomDeadPctOfHole": 38.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 737.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 757.4,
+          "clippedBottomPx": 0,
+          "text": "Whack the moles before they duck! Empty holes cost 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "3hitmiss": {
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 572,
+          "bottom": 773.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 5+1",
+            "x": 520,
+            "y": 217.4,
+            "w": 76.3,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Time 24",
+            "x": 604.3,
+            "y": 217.4,
+            "w": 79.8,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Misses 1",
+            "x": 692.1,
+            "y": 217.4,
+            "w": 81.5,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Best 0",
+            "x": 520,
+            "y": 259.4,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 293.4
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 794.6,
+            "y": 233.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 277.4
+          },
+          {
+            "label": "Restart",
+            "x": 846.6,
+            "y": 233.4,
+            "w": 73.4,
+            "h": 44,
+            "bottom": 277.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 420,
+          "bottom": 725.4
+        },
+        "timerBar": {
+          "x": 536,
+          "y": 321.4,
+          "w": 368,
+          "h": 8,
+          "bottom": 329.4
+        },
+        "boardGrid": {
+          "x": 536,
+          "y": 341.4,
+          "w": 368,
+          "h": 368,
+          "bottom": 709.4,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 536,
+          "y": 385.5,
+          "w": 368,
+          "h": 279.7,
+          "bottom": 665.3
+        },
+        "holeSize": "114.7x114.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 44.2,
+          "topDeadPctOfHole": 38.6,
+          "bottomDeadPx": 44.1,
+          "bottomDeadPctOfHole": 38.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 737.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 757.4,
+          "clippedBottomPx": 0,
+          "text": "Whack the moles before they duck! Empty holes cost 1s."
+        },
+        "overlayPanel": null,
+        "smallInteractiveInBoard": []
+      },
+      "4newbest": {
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 572,
+          "bottom": 773.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 12",
+            "x": 520,
+            "y": 217.4,
+            "w": 83.1,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Time 0",
+            "x": 611.1,
+            "y": 217.4,
+            "w": 71,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Misses 2",
+            "x": 690.1,
+            "y": 217.4,
+            "w": 83.3,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Best 12",
+            "x": 520,
+            "y": 259.4,
+            "w": 74.6,
+            "h": 34,
+            "bottom": 293.4
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 802,
+            "y": 233.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 277.4
+          },
+          {
+            "label": "Play again",
+            "x": 854,
+            "y": 229.4,
+            "w": 66,
+            "h": 52,
+            "bottom": 281.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 420,
+          "bottom": 725.4
+        },
+        "timerBar": {
+          "x": 536,
+          "y": 321.4,
+          "w": 368,
+          "h": 8,
+          "bottom": 329.4
+        },
+        "boardGrid": {
+          "x": 536,
+          "y": 341.4,
+          "w": 368,
+          "h": 368,
+          "bottom": 709.4,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 536,
+          "y": 385.5,
+          "w": 368,
+          "h": 279.7,
+          "bottom": 665.3
+        },
+        "holeSize": "114.7x114.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 44.2,
+          "topDeadPctOfHole": 38.6,
+          "bottomDeadPx": 44.1,
+          "bottomDeadPctOfHole": 38.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 737.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 757.4,
+          "clippedBottomPx": 0,
+          "text": "Round over — press Start to play again."
+        },
+        "overlayPanel": {
+          "x": 531.9,
+          "y": 306.4,
+          "w": 376.2,
+          "h": 418,
+          "bottom": 724.4
+        },
+        "smallInteractiveInBoard": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "testId": "overlay-submit",
+            "label": "Submit",
+            "w": 74,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "testId": "overlay-leaderboard",
+            "label": "See this week's leaderboard",
+            "w": 177.2,
+            "h": 16
+          }
+        ]
+      },
+      "5timesup": {
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "truncatedVisible": [],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 572,
+          "bottom": 773.4,
+          "clippedBottomPx": 0
+        },
+        "header": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "bottom": 293.4
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Score 7",
+            "x": 520,
+            "y": 217.4,
+            "w": 75.5,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Time 0",
+            "x": 603.5,
+            "y": 217.4,
+            "w": 71,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Misses 3",
+            "x": 682.5,
+            "y": 217.4,
+            "w": 83.7,
+            "h": 34,
+            "bottom": 251.4
+          },
+          {
+            "text": "Best 18",
+            "x": 520,
+            "y": 259.4,
+            "w": 75.3,
+            "h": 34,
+            "bottom": 293.4
+          }
+        ],
+        "headerButtons": [
+          {
+            "label": "Mute sound",
+            "x": 800.3,
+            "y": 233.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 277.4
+          },
+          {
+            "label": "Play again",
+            "x": 852.3,
+            "y": 229.4,
+            "w": 67.7,
+            "h": 52,
+            "bottom": 281.4
+          }
+        ],
+        "boardCard": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 420,
+          "bottom": 725.4
+        },
+        "timerBar": {
+          "x": 536,
+          "y": 321.4,
+          "w": 368,
+          "h": 8,
+          "bottom": 329.4
+        },
+        "boardGrid": {
+          "x": 536,
+          "y": 341.4,
+          "w": 368,
+          "h": 368,
+          "bottom": 709.4,
+          "clippedBottomPx": 0
+        },
+        "playZone": {
+          "x": 536,
+          "y": 385.5,
+          "w": 368,
+          "h": 279.7,
+          "bottom": 665.3
+        },
+        "holeSize": "114.7x114.7",
+        "playZoneDeadZone": {
+          "topDeadPx": 44.2,
+          "topDeadPctOfHole": 38.6,
+          "bottomDeadPx": 44.1,
+          "bottomDeadPctOfHole": 38.5
+        },
+        "hint": {
+          "x": 520,
+          "y": 737.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 757.4,
+          "clippedBottomPx": 0,
+          "text": "Round over — press Start to play again."
+        },
+        "overlayPanel": {
+          "x": 531.9,
+          "y": 306.4,
+          "w": 376.2,
+          "h": 418,
+          "bottom": 724.4
+        },
+        "smallInteractiveInBoard": [
+          {
+            "tag": "button",
+            "testId": null,
+            "label": "Play again",
+            "w": 100.8,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "testId": "overlay-submit",
+            "label": "Submit",
+            "w": 74,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "testId": "overlay-leaderboard",
+            "label": "See this week's leaderboard",
+            "w": 177.2,
+            "h": 16
+          }
+        ]
+      }
+    }
+  },
+  "wcagAndMotion": {
+    "idleContrast390": {
+      "text": [
+        {
+          "name": "stat-label",
+          "text": "Score",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "text": "0",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "text": "Start",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Press Start, then tap the moles.",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream",
+          "fg": "#2e2342",
+          "bg": "#fffaf0",
+          "ratio": 14.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-card-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-track-vs-board-card",
+          "fg": "#433955",
+          "bg": "#2e2342",
+          "ratio": 1.37,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#b5e39c",
+          "bg": "#433955",
+          "ratio": 7.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hole-circle-vs-board-card",
+          "fg": "#2c2431",
+          "bg": "#2e2342",
+          "ratio": 1.02,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mound-lip-vs-hole-circle",
+          "fg": "#393532",
+          "bg": "#2c2431",
+          "ratio": 1.23,
+          "need": 3,
+          "pass": false
+        }
+      ]
+    },
+    "hitMissContrast390": {
+      "text": [
+        {
+          "name": "stat-label",
+          "text": "Score",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "text": "5",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "text": "Restart",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Whack the moles before they duck",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "float-hit-+1",
+          "text": "+1",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#91b180",
+          "bg": "#2c2431",
+          "ratio": 6.3,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "float-miss--1s",
+          "text": "−1s",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#cc8370",
+          "bg": "#2c2431",
+          "ratio": 5.01,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream",
+          "fg": "#2e2342",
+          "bg": "#fffaf0",
+          "ratio": 14.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-card-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-track-vs-board-card",
+          "fg": "#433955",
+          "bg": "#2e2342",
+          "ratio": 1.37,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#b5e39c",
+          "bg": "#433955",
+          "ratio": 7.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hole-circle-vs-board-card",
+          "fg": "#2c2431",
+          "bg": "#2e2342",
+          "ratio": 1.02,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mound-lip-vs-hole-circle",
+          "fg": "#393532",
+          "bg": "#2c2431",
+          "ratio": 1.23,
+          "need": 3,
+          "pass": false
+        }
+      ]
+    },
+    "overNewBestContrast390": {
+      "text": [
+        {
+          "name": "stat-label",
+          "text": "Score",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "text": "12",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "text": "Play again",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Round over — press Start to play",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "New best!",
+          "fontSize": 30,
+          "bold": true,
+          "fg": "#8fd98a",
+          "bg": "#29214f",
+          "ratio": 8.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "Score: 12",
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "Misses: 2 · Accuracy 86%",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-3",
+          "text": "2 more games for Daily Three — o",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-submit-disabled",
+          "text": "Submit",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5f7eab",
+          "bg": "#2e2958",
+          "ratio": 3.21,
+          "need": 4.5,
+          "pass": false
+        },
+        {
+          "name": "overlay-leaderboard",
+          "text": "See this week's leaderboard",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream",
+          "fg": "#2e2342",
+          "bg": "#fffaf0",
+          "ratio": 14.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-card-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-track-vs-board-card",
+          "fg": "#433955",
+          "bg": "#2e2342",
+          "ratio": 1.37,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#b5e39c",
+          "bg": "#433955",
+          "ratio": 7.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hole-circle-vs-board-card",
+          "fg": "#2c2431",
+          "bg": "#2e2342",
+          "ratio": 1.02,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mound-lip-vs-hole-circle",
+          "fg": "#393532",
+          "bg": "#2c2431",
+          "ratio": 1.23,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-input-border-vs-panel",
+          "fg": "#4d4370",
+          "bg": "#29214f",
+          "ratio": 1.66,
+          "need": 3,
+          "pass": false
+        }
+      ]
+    },
+    "overTimesUpContrast390": {
+      "text": [
+        {
+          "name": "stat-label",
+          "text": "Score",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "text": "7",
+          "fontSize": 14,
+          "bold": true,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-action-btn",
+          "text": "Play again",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Round over — press Start to play",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "Time's up!",
+          "fontSize": 30,
+          "bold": true,
+          "fg": "#ffa184",
+          "bg": "#29214f",
+          "ratio": 7.52,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "Score: 7",
+          "fontSize": 16,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "Misses: 3 · Accuracy 70%",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-3",
+          "text": "2 more games for Daily Three — o",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#1c1917",
+          "bg": "#b5e39c",
+          "ratio": 12.02,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-submit-disabled",
+          "text": "Submit",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#5f7eab",
+          "bg": "#2e2958",
+          "ratio": 3.21,
+          "need": 4.5,
+          "pass": false
+        },
+        {
+          "name": "overlay-leaderboard",
+          "text": "See this week's leaderboard",
+          "fontSize": 12,
+          "bold": false,
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fontSize": 14,
+          "bold": false,
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "garden-board-vs-cream",
+          "fg": "#2e2342",
+          "bg": "#fffaf0",
+          "ratio": 14.06,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "board-card-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#49406d",
+          "bg": "#2e2342",
+          "ratio": 1.56,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-track-vs-board-card",
+          "fg": "#433955",
+          "bg": "#2e2342",
+          "ratio": 1.37,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "timer-fill-vs-timer-track",
+          "fg": "#b5e39c",
+          "bg": "#433955",
+          "ratio": 7.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "hole-circle-vs-board-card",
+          "fg": "#2c2431",
+          "bg": "#2e2342",
+          "ratio": 1.02,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "mound-lip-vs-hole-circle",
+          "fg": "#393532",
+          "bg": "#2c2431",
+          "ratio": 1.23,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-input-border-vs-panel",
+          "fg": "#4d4370",
+          "bg": "#29214f",
+          "ratio": 1.66,
+          "need": 3,
+          "pass": false
+        }
+      ]
+    },
+    "reducedMotionResult": {
+      "prefersReducedMatches": true,
+      "boardCardAnimName": "none",
+      "timerFillTransition": "all",
+      "moleTransition": "none",
+      "stuckShellAnimFloatCount": 3,
+      "stuckShellAnimFloats": [
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "opacity": "1"
+        },
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "opacity": "1"
+        },
+        {
+          "text": "+1",
+          "animName": "none",
+          "animDur": "0s",
+          "opacity": "1"
+        }
+      ],
+      "leakedHiddenHoleFloatsCount": 5,
+      "leakedHiddenHoleFloats": [
+        {
+          "text": "−1s",
+          "display": "none",
+          "animName": "none"
+        },
+        {
+          "text": "−1s",
+          "display": "none",
+          "animName": "none"
+        },
+        {
+          "text": "+1",
+          "display": "none",
+          "animName": "none"
+        },
+        {
+          "text": "+1",
+          "display": "none",
+          "animName": "none"
+        },
+        {
+          "text": "+1",
+          "display": "none",
+          "animName": "none"
+        }
+      ],
+      "flashRingCount": 0
+    }
+  },
+  "engineProbe": {
+    "seeds": 500,
+    "constants": {
+      "GRID_SIZE": 3,
+      "HOLES": 9,
+      "ROUND_MS": 30000,
+      "MISS_PENALTY_MS": 1000
+    },
+    "reactive350ms": {
+      "avgScore": 43,
+      "minScore": 43,
+      "maxScore": 43,
+      "totalMisses": 0
+    },
+    "reactive200ms": {
+      "avgScore": 43
+    },
+    "masherWithPenalty": {
+      "avgScore": 2.81
+    },
+    "masherWithoutPenalty": {
+      "avgScore": 43.3
+    },
+    "avgSpawnsPerRound": 44,
+    "maxConcurrentMoles": 2,
+    "avgPctTicksWith2PlusMoles": 33.9,
+    "holeDistribution": {
+      "totalSpawnsAll": 22000,
+      "counts": [
+        2323,
+        2459,
+        2526,
+        2407,
+        2438,
+        2488,
+        2448,
+        2461,
+        2450
+      ],
+      "chiSqDf8": 10.338,
+      "criticalDf8P05": 15.507,
+      "uniformPass": true
+    },
+    "invariantViolations": 0,
+    "speedCurve": [
+      {
+        "progress": 0,
+        "timeLeftSec": 30,
+        "spawnDelayMs": 880,
+        "moleLifeMs": 1150,
+        "overlapRatio": 1.31
+      },
+      {
+        "progress": 0.25,
+        "timeLeftSec": 22.5,
+        "spawnDelayMs": 773,
+        "moleLifeMs": 1025,
+        "overlapRatio": 1.33
+      },
+      {
+        "progress": 0.5,
+        "timeLeftSec": 15,
+        "spawnDelayMs": 665,
+        "moleLifeMs": 900,
+        "overlapRatio": 1.35
+      },
+      {
+        "progress": 0.75,
+        "timeLeftSec": 7.5,
+        "spawnDelayMs": 558,
+        "moleLifeMs": 775,
+        "overlapRatio": 1.39
+      },
+      {
+        "progress": 1,
+        "timeLeftSec": 0,
+        "spawnDelayMs": 450,
+        "moleLifeMs": 650,
+        "overlapRatio": 1.44
+      }
+    ]
+  },
+  "captures": [
+    {
+      "blindFile": "01.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-360-1first.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "upHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "328x348",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "02.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-360-2play-det.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "upHoles": [
+        1,
+        2
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "328x348",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "03.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-390-1first.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "upHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x378",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "04.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-390-2play-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "upHoles": [
+        1,
+        2
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x378",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "05.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-390-3hitmiss-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "3hitmiss",
+      "scrollY": 0,
+      "score": 5,
+      "time": 24,
+      "misses": 1,
+      "best": 0,
+      "upHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "358x378",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "06.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-390-4newbest-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "4newbest",
+      "scrollY": 0,
+      "score": 12,
+      "time": 0,
+      "misses": 2,
+      "best": 12,
+      "upHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "boardCardSize": "358x462",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "07.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-390-5timesup-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "5timesup",
+      "scrollY": 0,
+      "score": 7,
+      "time": 0,
+      "misses": 3,
+      "best": 18,
+      "upHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "Time's up!",
+      "overflowX": 0,
+      "boardCardSize": "358x462",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "08.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-1440-1first.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "1first",
+      "scrollY": 0,
+      "score": 0,
+      "time": 30,
+      "misses": 0,
+      "best": 0,
+      "upHoles": [],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x420",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "09.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-1440-2play-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "2play",
+      "scrollY": 0,
+      "score": 6,
+      "time": 18,
+      "misses": 1,
+      "best": 0,
+      "upHoles": [
+        1,
+        2
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x420",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "10.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-1440-3hitmiss-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "3hitmiss",
+      "scrollY": 0,
+      "score": 5,
+      "time": 24,
+      "misses": 1,
+      "best": 0,
+      "upHoles": [
+        0
+      ],
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "overflowX": 0,
+      "boardCardSize": "400x420",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "11.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-1440-4newbest-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "4newbest",
+      "scrollY": 0,
+      "score": 12,
+      "time": 0,
+      "misses": 2,
+      "best": 12,
+      "upHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "overflowX": 0,
+      "boardCardSize": "400x420",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "12.png",
+      "rawFile": "whack-a-mole-b9ff98d-before-1440-5timesup-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "5timesup",
+      "scrollY": 0,
+      "score": 7,
+      "time": 0,
+      "misses": 3,
+      "best": 18,
+      "upHoles": [],
+      "overlayVisible": true,
+      "overlayTitle": "Time's up!",
+      "overflowX": 0,
+      "boardCardSize": "400x420",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    }
+  ]
+}
