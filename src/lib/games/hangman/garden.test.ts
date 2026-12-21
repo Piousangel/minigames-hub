@@ -41,6 +41,15 @@ describe('Hangman 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(HM_COLORS.answerChipInk, HM_COLORS.answerChipBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(HM_COLORS.overlayGoalInk, HM_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(HM_COLORS.overlayGoalInk, HM_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
+    // 결과 모달 승(포레스트 그린) · 패(웜 테라코타) 감정 분화 텍스트 대비
+    expect(contrast(HM_COLORS.winBadgeInk, HM_COLORS.winBadgeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.winTitleInk, HM_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.winTitleInk, HM_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.winSurfaceInk, HM_COLORS.winSurfaceBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.loseBadgeInk, HM_COLORS.loseBadgeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.loseTitleInk, HM_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.loseTitleInk, HM_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(HM_COLORS.loseSurfaceInk, HM_COLORS.loseSurfaceBg)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('모든 비텍스트 경계·면·일러스트 스트로크 대비가 ≥3.0:1을 충족하고 오답 키가 미사용 키와 뚜렷이 구분된다', () => {
@@ -74,10 +83,17 @@ describe('Hangman 정원 리마스터 팔레트 대비 (WCAG 2.1)', () => {
     expect(contrast(HM_COLORS.keyHitBg, HM_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(HM_COLORS.keyMissBg, HM_COLORS.paperBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(HM_COLORS.keyMissBg, HM_COLORS.keyDefaultBg)).toBeGreaterThanOrEqual(4.5)
-    // 오답 트레이·카테고리 칩 경계
+    // 오답 트레이·카테고리 칩·승/패 감정 경계
     expect(contrast(HM_COLORS.missTrayBorder, HM_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.missChipBorder, HM_COLORS.missTrayBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(HM_COLORS.categoryBorder, HM_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(HM_COLORS.dangerBorder, HM_COLORS.boardBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.winSurfaceBorder, HM_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.winSurfaceBorder, HM_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.winSurfaceBorder, HM_COLORS.winSurfaceBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.loseSurfaceBorder, HM_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.loseSurfaceBorder, HM_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(HM_COLORS.loseSurfaceBorder, HM_COLORS.loseSurfaceBg)).toBeGreaterThanOrEqual(3.0)
   })
 })
 
@@ -98,16 +114,24 @@ describe('행맨 머리 원주 및 키보드 구조', () => {
 })
 
 describe('단어 슬롯 동적 폭 및 색각/상태 헬퍼', () => {
-  it('사전 최대 길이(9글자)와 확장 길이(12글자) 모두 360px 내부 폭(304px)에 1줄 수용된다', () => {
+  it('사전 최대 길이(9글자)와 확장 길이(12글자)가 360px 1줄 수용 및 데스크톱 넉넉한 폭을 확보한다', () => {
     const maxDictLen = Math.max(...WORDS.map((w) => w.word.length))
     expect(maxDictLen).toBe(9)
     for (const len of [4, 5, 6, 7, 8, 9, 10, 11, 12]) {
       const m = wordSlotSizing(len)
       expect(m.gapPx).toBeGreaterThanOrEqual(3)
-      // 360px에서 flex-1이 18px 이상 슬롯 폭을 확보할 수 있어야 한다
+      // 360px에서 flex-1이 22px 이상 슬롯 폭을 확보할 수 있어야 한다
       const minWidthPerSlot360 = (304 - (len - 1) * m.gapPx) / len
       expect(minWidthPerSlot360, `len=${len}`).toBeGreaterThanOrEqual(22)
     }
+    // 데스크톱(md+ 내부 폭 452px)에서 9글자(CHOCOLATE)가 44px 정사각 타일 폭을 활용하고 12글자도 ≥34px 확보
+    const desktopInner = 452
+    const s9 = wordSlotSizing(9)
+    const width9Desktop = Math.min(s9.maxWidthPx, (desktopInner - 8 * s9.gapPx) / 9)
+    expect(width9Desktop).toBeGreaterThanOrEqual(44)
+    const s12 = wordSlotSizing(12)
+    const width12Desktop = Math.min(s12.maxWidthPx, (desktopInner - 11 * s12.gapPx) / 12)
+    expect(width12Desktop).toBeGreaterThanOrEqual(34)
   })
 
   it('색각 비색상 심볼 및 ARIA 레이블이 상태를 명확히 전달한다', () => {
@@ -146,10 +170,12 @@ describe('단어 슬롯 동적 폭 및 색각/상태 헬퍼', () => {
     expect(statusHint({ status: 'lost', remaining: 0, resultReady: true, peekBoard: true })).toMatch(/Show result/)
   })
 
-  it('nextGoalLine과 buildHangmanSharePayload가 승/패/무실수/연속 기록을 반영한다', () => {
+  it('nextGoalLine과 buildHangmanSharePayload가 승/패/무실수/연속 기록과 6칸 패배 글리프를 반영한다', () => {
     expect(nextGoalLine({ won: true, misses: 0, streak: 3, category: 'Food' })).toContain('3 wins in a row')
     expect(nextGoalLine({ won: true, misses: 2, streak: 1, category: 'Food' })).toContain('0-miss')
-    expect(nextGoalLine({ won: false, misses: MAX_MISSES, streak: 0, category: 'Animal' })).toContain('Animal')
+    const loseGoal = nextGoalLine({ won: false, misses: MAX_MISSES, streak: 0, category: 'Animal' })
+    expect(loseGoal).toBe('Start with E, A, R, O and use the clue badge on your next word.')
+    expect(loseGoal).not.toContain('Animal')
 
     const winShare = buildHangmanSharePayload({
       won: true,
@@ -163,6 +189,7 @@ describe('단어 슬롯 동적 폭 및 색각/상태 헬퍼', () => {
     expect(winShare.isDaily).toBe(false)
     expect(winShare.grade).toBe('S')
     expect(winShare.streak).toBe(3)
+    expect(winShare.glyph?.cells).toEqual([1, 1, 1, 1, 1, 0.15])
     expect(winShare.textSnippet).toContain('1/6 miss')
 
     const loseShare = buildHangmanSharePayload({
@@ -176,6 +203,11 @@ describe('단어 슬롯 동적 폭 및 색각/상태 헬퍼', () => {
     })
     expect(loseShare.grade).toBe('D')
     expect(loseShare.streak).toBeUndefined()
+    // PR #902 [L2]: 패배 공유 카드 glyph는 1셀 축소가 아닌 전체 6칸 오답(0.15 × 6)을 표시한다
+    expect(loseShare.glyph?.cells).toHaveLength(MAX_MISSES)
+    expect(loseShare.glyph?.cells).toEqual(Array(MAX_MISSES).fill(0.15))
+    expect(loseShare.glyph?.caption).toBe('X/6 · FOOD')
+    expect(loseShare.textSnippet).toContain('▱▱▱▱▱▱')
     expect(loseShare.textSnippet).toContain('6/6')
   })
 })

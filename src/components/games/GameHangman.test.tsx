@@ -172,22 +172,40 @@ describe('GameHangman garden remaster (Ha · Hb · Hc)', () => {
     expect(headGroup.style.strokeDashoffset).toBe('')
   })
 
-  it('prefers-reduced-motion keeps all 6 body parts visible, skips +1 float, and shows overlay immediately', () => {
+  it('prefers-reduced-motion keeps all 6 body parts visible on 6 misses, skips shake/+1 float, and shows overlay immediately', () => {
     mockMatchMedia(true)
     const word = newGame(() => 0).word
     const distinct = [...new Set(word.split(''))]
+    const missLetters = 'abcdefghijklmnopqrstuvwxyz'.split('').filter((l) => !word.includes(l))
 
+    // 1) 6 wrong guesses under reduced motion: all 6 SVG parts mount visibly with strokeDashoffset 0 and opacity 1
+    const first = render(<GameHangman storageKey={STORAGE_KEY} />)
+    for (const ch of missLetters.slice(0, MAX_MISSES)) {
+      fireEvent.click(screen.getByTestId(`hangman-key-${ch}`))
+    }
+    expect(screen.getByTestId('hangman-board').classList.contains('anim-shake')).toBe(false)
+    const parts = screen.getByTestId('hangman-figure').querySelectorAll<SVGGElement>('.hm-part')
+    expect(parts).toHaveLength(MAX_MISSES)
+    for (const part of parts) {
+      const cs = getComputedStyle(part)
+      expect(part).toBeVisible()
+      expect(['0', '0px']).toContain(cs.strokeDashoffset)
+      expect(cs.opacity).toBe('1')
+      expect(cs.animationName).toBe('none')
+    }
+    expect(screen.getByTestId('hangman-lose')).toBeInTheDocument()
+    first.unmount()
+
+    // 2) Win under reduced motion: neutral win title immediately, no +1 float, storage contract preserved
+    localStorage.clear()
     const { container } = render(<GameHangman storageKey={STORAGE_KEY} />)
     for (const ch of distinct) fireEvent.click(screen.getByTestId(`hangman-key-${ch}`))
 
-    // Neutral win title shown immediately without beat delay
     const winOverlay = screen.getByTestId('hangman-win')
     expect(winOverlay).toBeInTheDocument()
     expect(winOverlay).toHaveTextContent('You solved it!')
     expect(winOverlay).not.toHaveTextContent('You saved him!')
-    // No stuck +1 float elements
     expect(container.querySelectorAll('.anim-float')).toHaveLength(0)
-    // Storage contract preserved, no extra game storage keys (vid is site-wide visitor id from hit.ts)
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')).toEqual({ wins: 1, streak: 1 })
     const gameKeys = Object.keys(localStorage)
       .filter((k) => k !== 'vid')
@@ -195,7 +213,7 @@ describe('GameHangman garden remaster (Ha · Hb · Hc)', () => {
     expect(gameKeys).toEqual(['best:hangman', 'stats:hangman'])
   })
 
-  it('dual-encodes hit and miss keys, updates 6 life pips, and populates wrong-letter tray', () => {
+  it('dual-encodes hit and miss keys without line-through, updates 6 life pips, and populates wrong-letter tray cleanly', () => {
     const word = newGame(() => 0).word
     const hitLetter = word[0]
     const missLetters = 'abcdefghijklmnopqrstuvwxyz'.split('').filter((l) => !word.includes(l))
@@ -216,21 +234,60 @@ describe('GameHangman garden remaster (Ha · Hb · Hc)', () => {
     expect(missBtn).toHaveAttribute('data-state', 'miss')
     expect(missBtn).toHaveAttribute('aria-label', `Guess ${missLetters[0].toUpperCase()}, not in word`)
     expect(missBtn.querySelector('[data-key-cue="miss"]')).not.toBeNull()
+    // No line-through obstructing letter strokes (J/Q/K/X/Z)
+    expect(missBtn.innerHTML).not.toContain('line-through')
 
     const missTray = screen.getByTestId('hangman-misses')
     expect(missTray).toHaveTextContent(missLetters[0].toUpperCase())
+    const missChip = screen.getByTestId(`hangman-miss-chip-${missLetters[0]}`)
+    expect(missChip.className).not.toContain('line-through')
+    expect(missChip.querySelector('[data-miss-cue="miss"]')).not.toBeNull()
   })
 
-  it('keeps 9-letter words (CHOCOLATE) in a single non-wrapping row', () => {
+  it('keeps 9-letter words (CHOCOLATE) in a single non-wrapping row with generous desktop tile width', () => {
     const chocIdx = WORDS.findIndex((w) => w.word === 'chocolate')
     expect(chocIdx).toBeGreaterThanOrEqual(0)
     vi.spyOn(Math, 'random').mockReturnValue((chocIdx + 0.01) / WORDS.length)
 
-    render(<GameHangman storageKey={STORAGE_KEY} />)
+    const { container } = render(<GameHangman storageKey={STORAGE_KEY} />)
     const wordRow = screen.getByTestId('hangman-word')
     expect(wordRow.className).toContain('flex-nowrap')
     expect(wordRow.className).not.toContain('flex-wrap')
     expect(wordRow.children).toHaveLength(9)
+    expect(parseFloat((wordRow.children[0] as HTMLElement).style.maxWidth)).toBeGreaterThanOrEqual(44)
+    expect(container.querySelector('.md\\:max-w-\\[480px\\]')).not.toBeNull()
+  })
+
+  it('differentiates win vs lose modals emotionally, shows updated Wins/Streak, and fixes lose hint copy', () => {
+    const { word, category } = newGame(() => 0)
+    const distinct = [...new Set(word.split(''))]
+    const missLetters = 'abcdefghijklmnopqrstuvwxyz'.split('').filter((l) => !word.includes(l))
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wins: 2, streak: 2 }))
+    const winRender = render(<GameHangman storageKey={STORAGE_KEY} />)
+    for (const ch of distinct) fireEvent.click(screen.getByTestId(`hangman-key-${ch}`))
+    act(() => {
+      vi.advanceTimersByTime(RESULT_BEAT_MS)
+    })
+    expect(screen.getByTestId('hangman-outcome-badge')).toHaveAttribute('data-outcome', 'win')
+    expect(screen.getByTestId('hangman-result-wins')).toHaveTextContent('Wins3')
+    expect(screen.getByTestId('hangman-result-streak')).toHaveTextContent('Streak3')
+    winRender.unmount()
+
+    const loseRender = render(<GameHangman storageKey={STORAGE_KEY} />)
+    for (const ch of missLetters.slice(0, MAX_MISSES)) {
+      fireEvent.click(screen.getByTestId(`hangman-key-${ch}`))
+    }
+    act(() => {
+      vi.advanceTimersByTime(RESULT_BEAT_MS)
+    })
+    expect(screen.getByTestId('hangman-outcome-badge')).toHaveAttribute('data-outcome', 'lose')
+    expect(screen.getByTestId('hangman-result-wins')).toHaveTextContent('Wins3')
+    expect(screen.getByTestId('hangman-result-streak')).toHaveTextContent('Streak0')
+    const goal = screen.getByTestId('hangman-next-goal')
+    expect(goal).toHaveTextContent('use the clue badge on your next word')
+    expect(goal).not.toHaveTextContent(`use the ${category} hint`)
+    loseRender.unmount()
   })
 
   it('supports View board / Show result review toggle and Escape key after win', () => {
