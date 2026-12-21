@@ -186,4 +186,35 @@ describe('GameAcornHop — 실패 장면 뒤 결과 창(카드 767)', () => {
     hopAndFall()
     expect(ctorTotal).toBe(0)
   })
+
+  it('D3·D6: 플레이 중에도 Score·Best 알약은 25%로 흐려지지 않고 ≥13px, reduced-motion에서는 진동이 울리지 않는다', async () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    const realMatchMedia = window.matchMedia
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('reduce'),
+      media: q,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    try {
+      await mount()
+      const scorePill = screen.getByTestId('score').parentElement!
+      const pillRow = scorePill.parentElement!
+      expect(scorePill.className).not.toMatch(/\btext-xs\b/)
+      expect(scorePill.className).toMatch(/text-sm/)
+      fireEvent.keyDown(screen.getByTestId('acornhop-board'), { key: 'ArrowRight' })
+      frames(5)
+      expect(pillRow.className).not.toContain('opacity-25')
+      hopAndFall()
+      expect(vibrate).not.toHaveBeenCalled()
+    } finally {
+      window.matchMedia = realMatchMedia
+      Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true })
+    }
+  })
 })

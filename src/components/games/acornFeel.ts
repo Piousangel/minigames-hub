@@ -1,9 +1,230 @@
 /**
- * Acorn Hop 화면 연출(카드 767): 실패 장면, 결과 창 지연, 판 아래 위험 띠, 착지·줍기·별 표시, 1366 판 폭.
+ * Acorn Hop 화면 연출(카드 767): 실패 장면, 결과 창 지연, 판 아래 위험 띠, 착지·줍기·별 표시, 1366 판 폭,
+ * 덩굴 벽·그리기 안쪽 클램프(D4), 50m 하늘 단계·100m 배너(D5), dt 기반 이펙트 감쇠(D6).
  * 전부 화면 전용이다. 엔진(src/lib/games/acornhop)의 상태는 읽기만 하고 바꾸지 않는다(판정 시점·점수·시드 그대로).
- * 시간은 모두 ms(rAF 시계)라 60Hz·120Hz 화면에서 길이가 같다.
+ * 시간은 모두 ms/초(dt) 기준이라 60Hz·120Hz 화면에서 길이가 같다.
  */
 import { R, VIEW_H, W, objX, objectsInRange, type HopState, type Side } from '@/lib/games/acornhop/engine'
+
+// ── D4: 벽 그리기 클램프 & 덩굴 벽 ──
+/** 토리 스프라이트 폭 66 대비 벽 충돌 반경 R=13 → 벽에 붙을 때 최대 20 논리 px 안쪽으로만 그려 잘림 방지(충돌 x·R·W 불변). */
+export const TORI_DRAW_MARGIN = R + 20
+export function clampToriDrawX(x: number): number {
+  return clamp(x, TORI_DRAW_MARGIN, W - TORI_DRAW_MARGIN)
+}
+
+/** 판 양옆 덩굴 벽(세계 좌표 y로 스크롤 — 60Hz·120Hz·엔진 판정과 무관). */
+export function drawVineWalls(ctx: CanvasRenderingContext2D, cam: number) {
+  const stepY = 34
+  const startIdx = Math.floor((cam - stepY) / stepY)
+  const endIdx = Math.ceil((cam + VIEW_H + stepY) / stepY)
+  ctx.save()
+  for (const side of [-1, 1] as const) {
+    const edgeX = side < 0 ? 3.5 : W - 3.5
+    // 덩굴 줄기
+    ctx.strokeStyle = '#3f6c36'
+    ctx.lineWidth = 4.5
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      const sy = idx * stepY - cam
+      const sway = Math.sin(idx * 1.15 + side) * 1.6
+      if (idx === startIdx) ctx.moveTo(edgeX + sway, sy)
+      else ctx.lineTo(edgeX + sway, sy)
+    }
+    ctx.stroke()
+    ctx.strokeStyle = '#6da653'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    // 작은 잎사귀(판 안쪽 10px 이내로만 — 플레이 공간 침범 0)
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      const sy = idx * stepY - cam
+      const sway = Math.sin(idx * 1.15 + side) * 1.6
+      const lx = edgeX + sway - side * 3.5
+      const tilt = side * (-0.55 + (idx % 2) * 0.35)
+      ctx.save()
+      ctx.translate(lx, sy)
+      ctx.rotate(tilt)
+      ctx.fillStyle = idx % 3 === 0 ? '#8ac867' : '#5e9649'
+      ctx.strokeStyle = '#2d4f27'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.ellipse(0, 0, 4.6, 2.5, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+  ctx.restore()
+}
+
+// ── D5: 50m 하늘 단계 & 100m 이정표 ──
+export const SKY_STAGE_STEP_M = 50
+export const MILESTONE_STEP_M = 100
+export const MILESTONE_MS = 1600
+
+export interface SkyStage {
+  stage: number
+  name: 'dusk' | 'night' | 'aurora' | 'high-aurora'
+  topTint: string
+  bottomTint: string
+  auroraAlpha: number
+  starAlpha: number
+}
+
+const SKY_STAGES: readonly Omit<SkyStage, 'stage'>[] = [
+  { name: 'dusk', topTint: 'rgba(38, 22, 72, 0.30)', bottomTint: 'rgba(92, 46, 84, 0.28)', auroraAlpha: 0, starAlpha: 0.25 },
+  { name: 'night', topTint: 'rgba(12, 16, 56, 0.44)', bottomTint: 'rgba(20, 24, 68, 0.36)', auroraAlpha: 0, starAlpha: 0.65 },
+  { name: 'aurora', topTint: 'rgba(8, 16, 48, 0.46)', bottomTint: 'rgba(16, 42, 66, 0.34)', auroraAlpha: 0.34, starAlpha: 0.85 },
+  { name: 'high-aurora', topTint: 'rgba(14, 10, 48, 0.48)', bottomTint: 'rgba(34, 22, 70, 0.34)', auroraAlpha: 0.44, starAlpha: 1 },
+]
+
+/** 현재 높이(m)의 50m 구간 하늘 색조 단계(표시 전용 — bandObjects·시드와 무관). */
+export function skyStageFor(heightMeters: number): SkyStage {
+  const stage = Math.floor(Math.max(0, heightMeters) / SKY_STAGE_STEP_M)
+  const spec = SKY_STAGES[Math.min(stage, SKY_STAGES.length - 1)]
+  return { stage, ...spec }
+}
+
+/** 100m 이정표를 새로 넘었는지(넘었으면 100·200·… 반환, 아니면 null). */
+export function crossedMilestone(heightMeters: number, lastMilestoneM: number): number | null {
+  const m = Math.floor(Math.max(0, heightMeters) / MILESTONE_STEP_M) * MILESTONE_STEP_M
+  return m >= MILESTONE_STEP_M && m > lastMilestoneM ? m : null
+}
+
+/** 50m마다 달라지는 하늘 색조·먼 별·오로라 띠(새 래스터 스프라이트 0). */
+export function drawSkyBackdrop(ctx: CanvasRenderingContext2D, heightMeters: number, cam: number, now: number, reduced: boolean) {
+  const st = skyStageFor(heightMeters)
+  const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H)
+  grad.addColorStop(0, st.topTint)
+  grad.addColorStop(1, st.bottomTint)
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, W, VIEW_H)
+
+  // 먼 별 시차 층(50m+에서 또렷해짐)
+  if (st.starAlpha > 0) {
+    ctx.save()
+    ctx.fillStyle = '#fff5d6'
+    const span = 540
+    for (let i = 0; i < 16; i++) {
+      const sx = ((i * 79 + 29) % (W - 24)) + 12
+      const rawY = (i * 43 + 17 - cam * 0.08) % span
+      const sy = (rawY < 0 ? rawY + span : rawY) - 30
+      if (sy < 0 || sy > VIEW_H) continue
+      const tw = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(now / 520 + i * 1.7)
+      ctx.globalAlpha = st.starAlpha * tw * 0.55
+      ctx.beginPath()
+      ctx.arc(sx, sy, i % 3 === 0 ? 1.5 : 1, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+
+  // 100m+ 오로라 띠
+  if (st.auroraAlpha > 0) {
+    const wave = reduced ? 0 : Math.sin(now / 1400) * 14
+    const y0 = 110 + ((cam * 0.03) % 40)
+    ctx.save()
+    const ag = ctx.createLinearGradient(0, y0 - 50, W, y0 + 85)
+    ag.addColorStop(0, `rgba(78, 224, 178, 0)`)
+    ag.addColorStop(0.3, `rgba(78, 224, 178, ${st.auroraAlpha.toFixed(3)})`)
+    ag.addColorStop(0.68, st.stage >= 3 ? `rgba(178, 126, 255, ${(st.auroraAlpha * 0.92).toFixed(3)})` : `rgba(104, 210, 245, ${(st.auroraAlpha * 0.85).toFixed(3)})`)
+    ag.addColorStop(1, `rgba(178, 126, 255, 0)`)
+    ctx.fillStyle = ag
+    ctx.beginPath()
+    ctx.moveTo(0, y0 - 16 + wave * 0.4)
+    ctx.quadraticCurveTo(W * 0.35, y0 - 46 - wave, W * 0.7, y0 - 12 + wave)
+    ctx.quadraticCurveTo(W * 0.88, y0 + 2, W, y0 - 24 - wave * 0.5)
+    ctx.lineTo(W, y0 + 52 - wave * 0.4)
+    ctx.quadraticCurveTo(W * 0.65, y0 + 78 + wave * 0.7, W * 0.32, y0 + 38 - wave * 0.7)
+    ctx.quadraticCurveTo(W * 0.14, y0 + 22, 0, y0 + 48 + wave * 0.4)
+    ctx.closePath()
+    ctx.fill()
+    ctx.restore()
+  }
+}
+
+export interface MilestoneBanner {
+  m: number
+  at: number
+}
+
+/** 100m 이정표 배너(시간 기준 수명 MILESTONE_MS). */
+export function drawMilestone(ctx: CanvasRenderingContext2D, banner: MilestoneBanner | null, now: number, reduced: boolean, font: string): boolean {
+  if (!banner) return false
+  const t = now - banner.at
+  if (t > MILESTONE_MS) return false
+  if (t < 0) return true
+  const fade = t < 180 ? t / 180 : t > MILESTONE_MS - 360 ? Math.max(0, (MILESTONE_MS - t) / 360) : 1
+  const s = reduced ? 1 : popScale(t, false)
+  const dy = reduced ? 0 : (1 - Math.min(1, t / 220)) * -10
+  ctx.save()
+  ctx.globalAlpha = fade
+  pill(ctx, W / 2, 76 + dy, s * 0.92, `★ ${banner.m} m ★`, font)
+  ctx.restore()
+  return true
+}
+
+// ── D6: dt 기반 감쇠·파티클(60Hz·120Hz 동일 길이) ──
+/** 탭 전환 스파이크 방지용 최대 프레임 dt(초). */
+export const MAX_DT_SEC = 0.05
+
+/** 60Hz 기준 감쇠 계수(factorAt60)를 임의 dt(초)로 환산한다. */
+export function decayExp(value: number, factorAt60: number, dtSec: number): number {
+  const dt = clamp(dtSec, 0, MAX_DT_SEC)
+  const next = value * Math.pow(factorAt60, dt * 60)
+  return Math.abs(next) < 1e-4 ? 0 : next
+}
+
+/** 60Hz 기준 선형 보간 비율(alphaAt60)을 임의 dt(초)로 환산한다. */
+export function lerpAlpha(alphaAt60: number, dtSec: number): number {
+  const dt = clamp(dtSec, 0, MAX_DT_SEC)
+  return 1 - Math.pow(1 - alphaAt60, dt * 60)
+}
+
+export interface FxParticle {
+  kind: 'acorn' | 'puff' | 'spark' | 'flash' | 'trail' | 'leaf'
+  x: number
+  y: number
+  vx: number
+  vy: number
+  /** 경과 시간(초) */
+  life: number
+  /** 총 수명(초) */
+  max: number
+  rot: number
+}
+
+/** 파티클 목록을 dtSec(초)만큼 전진시킨다(frozen이면 유지). 60Hz와 120Hz에서 수명이 같다. */
+export function stepFxList(list: FxParticle[], dtSec: number, frozen: boolean): void {
+  if (frozen) return
+  const dt = clamp(dtSec, 0, MAX_DT_SEC)
+  const step60 = dt * 60
+  const puffDrag = Math.pow(0.94, step60)
+  const leafDrag = Math.pow(0.95, step60)
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = list[i]
+    f.life += dt
+    if (f.life > f.max) {
+      list.splice(i, 1)
+      continue
+    }
+    f.x += f.vx * step60
+    f.y += f.vy * step60
+    if (f.kind === 'acorn') {
+      f.vy += 0.16 * step60
+      f.rot += 0.3 * step60
+    } else if (f.kind === 'leaf') {
+      f.vy += 0.06 * step60
+      f.vx *= leafDrag
+      f.rot += 0.14 * step60
+    } else if (f.kind === 'puff') {
+      f.vx *= puffDrag
+      f.vy *= puffDrag
+    }
+  }
+}
 
 // ── 결과 창 지연(Plop 카드 759와 같은 방식) ──
 /** 판이 끝난 뒤 결과 창(연습 오버레이·데일리 시트·판 아래 버튼)을 띄우기까지(ms). 그동안 실패 장면을 보여 준다. */
