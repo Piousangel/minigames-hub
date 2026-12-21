@@ -56,7 +56,7 @@ export const guide: GameGuide = {
   faq: [
     { q: 'Do pots have to touch along a side?', a: 'Yes. Two pots touch when their hexagon sides meet; a vine is any three pots where at least two of the pairs touch. While you pick, the pots you can still reach stay bright and the rest fade.' },
     { q: 'What happens when a ÷ does not divide evenly?', a: 'The vine stops at that pot and counts as a miss, so one leaf wilts. The calculation line shows where it stopped.' },
-    { q: 'Are there practice gardens?', a: 'Yes. The first-visit walkthrough uses its own example garden, and six practice gardens let you try the rules without touching your daily streak.' },
+    { q: 'Are there practice gardens?', a: 'There is no separate practice mode — Sprout Sums is a daily-only puzzle with one shared garden per day. However, the first-visit walkthrough lets you try a winning vine and a miss on a separate example garden without touching your daily leaves or streak, and you can reopen it anytime with the ? button.' },
   ],
   howTo: {
     name: 'How to solve a Sprout Sums garden',

@@ -2891,14 +2891,14 @@ export const gamePages: GamePage[] = [
     ],
     strategy: [
       'Treat every dig as ruling out a whole half (or quarter) of the grid, not just missing on one cell — the dimmed region shows exactly what is left.',
-      'A diagonal direction (like northeast) is more informative than a pure cardinal one, since it narrows two axes down at once.',
+      'A cardinal direction (N, S, E, or W) beats a diagonal: it pins the exact column or row while still narrowing the other axis.',
       'Dig near the center of your remaining region rather than the edges — a central dig splits the remaining area more evenly.',
       'Harder difficulties use a bigger grid with a tighter shovel budget, so plan each dig to cut the search area as much as possible.',
     ],
     faq: [
       { q: 'How do you play Bearing?', a: 'Dig a cell (click, tap, or arrow keys + Enter) and you get a compass direction toward the hidden treasure. Use each direction to narrow down where it could be, then dig again.' },
       { q: 'Why doesn’t the game tell me how far away the treasure is?', a: 'That is the whole puzzle — you only ever get a direction, never a distance, so you have to triangulate the exact cell using multiple digs.' },
-      { q: 'Can I play a fresh puzzle every day?', a: 'Yes — Daily mode gives everyone the same seeded board each day, with a streak counter for playing on consecutive days. Practice mode gives you a fresh random board at any difficulty.' },
+      { q: 'Can I play a fresh puzzle every day?', a: 'Yes — Daily mode gives everyone the same seeded board each day, with a streak counter that grows only when you win on consecutive days (running out of shovels does not add to it). Practice mode gives you a fresh random board at any difficulty.' },
     ],
   },
   {
@@ -3067,7 +3067,7 @@ export const gamePages: GamePage[] = [
       'Play FizzBeat free online: FizzBuzz on a metronome. Hit LEFT on one multiple, RIGHT on another, both on both, stay silent on the rest as the tempo climbs.',
     shortDescription: 'FizzBuzz on a metronome — hit LEFT, RIGHT, both, or nothing on every beat.',
     howToPlay: [
-      'Press Start or Space. A metronome clicks four times to count you in, then a new number lands on every beat. The chips above the number show the current LEFT and RIGHT divisors.',
+      'Press Start or Space. A metronome clicks four times to count you in, then a new number lands on every beat. The LEFT and RIGHT pads below the number show the current divisors, while the bar above tracks your lives, counting step, phase and BPM.',
       'If the number is a multiple of the LEFT divisor, hit LEFT (← , F or D, or tap the left pad). If it is a multiple of the RIGHT divisor, hit RIGHT (→ , J or K, or the right pad). If it is a multiple of both, hit both on the same beat.',
       'If the number is a multiple of neither, press nothing. Pressing a side the number does not want, or not finishing the right answer before the beat window closes, costs one of your 3 lives.',
       'Every 30 beats a new phase starts with a different divisor pair and a faster tempo, from about 91 BPM up to 188. From phase 3 the count can step by 2, 3 or 7, and from phase 5 it can count down. The run ends when your lives run out.',
