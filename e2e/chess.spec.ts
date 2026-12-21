@@ -46,16 +46,28 @@ for (const vp of [
 test.describe('390×844 터치', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('판 전체가 첫 화면 안, 조작 버튼 높이 ≥ 40px', async ({ page }) => {
+  test('판 전체가 첫 화면 안, 조작 버튼 높이 ≥ 40px, 메이트 결과 창이 떠도 판 크기·자리 불변(keepSeat)', async ({ page }) => {
     const errors: string[] = []
     await open(page, errors)
     await page.waitForTimeout(400)
     const b = await boardBox(page)
     expect(b.bottom).toBeLessThanOrEqual(b.vh)
     expect(b.width).toBeGreaterThanOrEqual(350)
+    expect(b.sx).toBeLessThanOrEqual(b.vw)
     const heights = await page.getByTestId('chess-controls').getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))
     expect(heights.length).toBeGreaterThanOrEqual(9)
     for (const h of heights) expect(h).toBeGreaterThanOrEqual(40)
+    // 메이트 결과 창이 떠도 정사각 판 크기·위치가 늘어나지 않는다(카드 777 D4 keepSeat)
+    await page.getByRole('button', { name: '2 Player' }).click()
+    const before = (await page.getByTestId('chess-board').boundingBox())!
+    await move(page, 'f2', 'f3')
+    await move(page, 'e7', 'e5')
+    await move(page, 'g2', 'g4')
+    await move(page, 'd8', 'h4')
+    await expect(page.getByTestId('chess-result-win')).toBeVisible({ timeout: 3000 })
+    const after = (await page.getByTestId('chess-board').boundingBox())!
+    expect([after.x, after.y, after.width, after.height]).toEqual([before.x, before.y, before.width, before.height])
+    expect(after.height).toBeCloseTo(after.width, 0)
     expect(errors).toEqual([])
   })
 })

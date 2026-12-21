@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyMove, bestMove, createGame, legalMoves, parseSquare, type Difficulty, type State } from '@/lib/games/chess/engine'
+import { loadStats } from '@/lib/gameStats'
 import { CHESS_FEEL } from './chessFeel'
 import { GameChess } from './GameChess'
 
@@ -50,6 +51,22 @@ const foolsMate = () => {
   move('e7', 'e5')
   move('g2', 'g4')
   move('d8', 'h4')
+}
+/** 2인 판에서 가장 빠른 스테일메이트(Sam Loyd 10수) */
+const fastestStalemate = () => {
+  const plies: [string, string][] = [
+    ['e2', 'e3'], ['a7', 'a5'],
+    ['d1', 'h5'], ['a8', 'a6'],
+    ['h5', 'a5'], ['h7', 'h5'],
+    ['h2', 'h4'], ['a6', 'h6'],
+    ['a5', 'c7'], ['f7', 'f6'],
+    ['c7', 'd7'], ['e8', 'f7'],
+    ['d7', 'b7'], ['d8', 'd3'],
+    ['b7', 'b8'], ['d3', 'h7'],
+    ['b8', 'c8'], ['f7', 'g6'],
+    ['c8', 'e6'],
+  ]
+  for (const [a, b] of plies) move(a, b)
 }
 
 /** 엔진만으로 같은 수순을 둔 판 — 컴포넌트가 보여 주는 판과 같아야 한다 */
@@ -153,6 +170,63 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     wait(1)
     expect(screen.getByTestId('chess-result-lose')).toHaveTextContent('The computer wins.')
     expect(localStorage.getItem(KEY)).toBeNull() // 진 판은 승수 0 그대로
+  })
+
+  it('지연 중 언마운트: 예약된 타이머가 남지 않는다', () => {
+    const { unmount } = render(<GameChess storageKey={KEY} />)
+    wait(600) // idle warm 타이머 정리
+    const base = vi.getTimerCount()
+    twoPlayer()
+    foolsMate()
+    wait(300)
+    expect(vi.getTimerCount()).toBeGreaterThan(base)
+    unmount()
+    expect(vi.getTimerCount()).toBe(base)
+  })
+
+  it('스테일메이트(비김): 중립 draw 창이 1000ms 뒤에 뜨고, 승수(best:chess)는 오르지 않으며 recordResult(won: false) 유지', () => {
+    render(<GameChess storageKey={KEY} />)
+    twoPlayer()
+    fastestStalemate()
+    expect(overlays()).toHaveLength(0)
+    expect(screen.getByTestId('chess-status')).toHaveTextContent('Stalemate — the game is a draw.')
+    expect(localStorage.getItem(KEY)).toBeNull()
+    expect(loadStats('chess')).toMatchObject({ plays: 1, wins: 0 })
+    wait(CHESS_FEEL.resultDelayMs - 1)
+    expect(overlays()).toHaveLength(0)
+    wait(1)
+    const draw = screen.getByTestId('chess-result-draw')
+    expect(draw).toHaveTextContent('Stalemate')
+    expect(draw).toHaveTextContent('The game is a draw.')
+    expect(screen.queryByTestId('chess-result-win')).toBeNull()
+    expect(screen.queryByTestId('chess-result-lose')).toBeNull()
+  })
+
+  it('keepSeat: 결과 상자(440px)가 판(358px)보다 커도 판 열 최소 높이를 늘리지 않는다', () => {
+    const offParent = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent')!
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.parentElement?.closest('.chess-board-col') ?? null
+      },
+    })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.hasAttribute('data-overlay-panel') ? 440 : 0
+    })
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this.getAttribute('role') === 'alertdialog' ? 358 : 0
+    })
+    try {
+      render(<GameChess storageKey={KEY} />)
+      twoPlayer()
+      foolsMate()
+      wait(CHESS_FEEL.resultDelayMs)
+      const col = screen.getByTestId('chess-board').closest('.chess-board-col') as HTMLElement
+      expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
+      expect(col.style.minHeight).toBe('')
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetParent', offParent)
+    }
   })
 })
 
@@ -267,7 +341,7 @@ describe('말이 움직인다(카드 777 D3)', () => {
     expect(pieceSpan('e4').className).toContain('cfx-lift')
   })
 
-  it('첫 소리 멈칫 방지: 판이 뜬 뒤 쉬는 틈에 만들어 멈춰 두고(resume: false — 링크로 들어와도 첫 누름 전 오디오 0), 칸을 누를 때 warm()이 깨운다', () => {
+  it('첫 소리 멈칫 방지: 쉬는 틈에 만들어 멈춰 두고(resume: false), 칸 누름·판 포인터다운·조작 버튼 클릭에서 warm()이 깨운다', () => {
     render(<GameChess storageKey={KEY} />)
     expect(sound.warm).not.toHaveBeenCalled()
     wait(200)
@@ -276,6 +350,12 @@ describe('말이 움직인다(카드 777 D3)', () => {
     tap('e2')
     expect(sound.warm).toHaveBeenCalledTimes(2)
     expect(sound.warm).toHaveBeenLastCalledWith()
+    fireEvent.pointerDown(screen.getByTestId('chess-board'))
+    expect(sound.warm).toHaveBeenCalledTimes(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Flip' }))
+    expect(sound.warm).toHaveBeenCalledTimes(4)
+    fireEvent.click(screen.getAllByRole('button', { name: 'New Game' })[0])
+    expect(sound.warm).toHaveBeenCalledTimes(5)
   })
 })
 
