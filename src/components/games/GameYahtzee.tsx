@@ -9,7 +9,6 @@ import {
   UPPER_BONUS,
   UPPER_BONUS_THRESHOLD,
   UPPER_CATEGORIES,
-  bestCategory,
   categoryScore,
   createGame,
   grandTotal,
@@ -21,11 +20,20 @@ import {
   upperRemaining,
   upperTotal,
 } from '@/lib/games/yahtzee/engine'
+import {
+  YZ_COLORS,
+  bestDeltaLine,
+  nextGoalLine,
+  upperBonusProgress,
+  upperPace,
+} from '@/lib/games/yahtzee/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordFinish } from '@/lib/gameStats'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 
 // -- presentation data -------------------------------------------------------
 
@@ -45,7 +53,7 @@ const CATEGORY_LABEL: Record<Category, string> = {
   chance: 'Chance',
 }
 
-// Short "what it scores" so a first-timer never guesses.
+// Short "what it scores" so a first-timer never guesses and 360px never truncates.
 const CATEGORY_HELP: Record<Category, string> = {
   ones: 'Sum of 1s',
   twos: 'Sum of 2s',
@@ -53,23 +61,48 @@ const CATEGORY_HELP: Record<Category, string> = {
   fours: 'Sum of 4s',
   fives: 'Sum of 5s',
   sixes: 'Sum of 6s',
-  threeKind: 'Sum of all · 3 alike',
-  fourKind: 'Sum of all · 4 alike',
-  fullHouse: '25 · three + pair',
+  threeKind: '3 alike · sum',
+  fourKind: '4 alike · sum',
+  fullHouse: '25 · 3 + pair',
   smallStraight: '30 · 4 in a row',
   largeStraight: '40 · 5 in a row',
   yahtzee: '50 · 5 alike',
   chance: 'Sum of all dice',
 }
 
-// Pip layouts (0-based grid slots in a 3×3, index = row*3+col).
-const PIPS: Record<number, number[]> = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8],
+// SVG pip coordinates in a 64×64 die face.
+const PIP_COORDS: Record<number, ReadonlyArray<readonly [number, number]>> = {
+  1: [[32, 32]],
+  2: [
+    [18, 18],
+    [46, 46],
+  ],
+  3: [
+    [18, 18],
+    [32, 32],
+    [46, 46],
+  ],
+  4: [
+    [18, 18],
+    [46, 18],
+    [18, 46],
+    [46, 46],
+  ],
+  5: [
+    [18, 18],
+    [46, 18],
+    [32, 32],
+    [18, 46],
+    [46, 46],
+  ],
+  6: [
+    [18, 16],
+    [46, 16],
+    [18, 32],
+    [46, 32],
+    [18, 48],
+    [46, 48],
+  ],
 }
 
 /** Random-free seed for a "New game": OK in the COMPONENT (never the engine). */
@@ -77,70 +110,170 @@ function freshSeed(): number {
   return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
 }
 
-// -- a single die (real pips, neon) ------------------------------------------
+/** Hand-drawn SVG die icon for the ROLL button (replaces OS dice emoji). */
+function RollDieIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true" focusable="false">
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="4"
+        fill={YZ_COLORS.dieCream}
+        stroke={YZ_COLORS.inkDeep}
+        strokeWidth="2"
+      />
+      <circle cx="8.5" cy="8.5" r="1.7" fill={YZ_COLORS.inkDeep} />
+      <circle cx="15.5" cy="8.5" r="1.7" fill={YZ_COLORS.inkDeep} />
+      <circle cx="12" cy="12" r="1.7" fill={YZ_COLORS.inkDeep} />
+      <circle cx="8.5" cy="15.5" r="1.7" fill={YZ_COLORS.inkDeep} />
+      <circle cx="15.5" cy="15.5" r="1.7" fill={YZ_COLORS.inkDeep} />
+    </svg>
+  )
+}
+
+// -- a single hand-drawn garden die (HELD sits in a dedicated slot below) ----
 
 function Die({
+  index,
   value,
+  ready,
   held,
+  celebrating,
   disabled,
   rolling,
   onClick,
 }: {
+  index: number
   value: number
+  ready: boolean
   held: boolean
+  celebrating: boolean
   disabled: boolean
   rolling: boolean
   onClick: () => void
 }) {
+  const faceFill = celebrating
+    ? YZ_COLORS.dieYachtBg
+    : held
+      ? YZ_COLORS.dieHeldBg
+      : YZ_COLORS.dieCream
+  const faceShade = celebrating
+    ? YZ_COLORS.dieYachtShade
+    : held
+      ? YZ_COLORS.dieHeldShade
+      : YZ_COLORS.dieCreamShade
+  const faceStroke = celebrating
+    ? YZ_COLORS.inkDeep
+    : held
+      ? YZ_COLORS.dieHeldBorder
+      : YZ_COLORS.boardBorder
+  const pipFill = held && !celebrating ? YZ_COLORS.dieHeldPip : YZ_COLORS.pipInk
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       data-testid="die"
+      data-ready={ready}
       data-held={held}
       aria-pressed={held}
-      aria-label={`Die showing ${value}${held ? ', held' : ''}`}
-      className={`relative grid aspect-square w-full place-items-center rounded-xl border-2 transition-transform disabled:cursor-default ${
-        rolling ? 'yz-roll' : ''
-      }`}
-      style={{
-        background: held
-          ? 'linear-gradient(160deg, rgba(163,230,53,0.22), rgba(52,227,155,0.14))'
-          : 'linear-gradient(160deg, #f4f5fb, #d7dae8)',
-        borderColor: held ? 'var(--neon-lime)' : 'rgba(0,0,0,0.28)',
-        boxShadow: held
-          ? '0 0 0 2px var(--neon-lime), 0 0 16px rgba(163,230,53,0.55)'
-          : 'inset 0 -3px 6px rgba(0,0,0,0.18), inset 0 2px 3px rgba(255,255,255,0.7)',
-      }}
+      aria-label={
+        ready
+          ? `Die ${index + 1}, waiting`
+          : `Die showing ${value}${held ? ', held' : ''}`
+      }
+      className="group flex w-full flex-col items-center gap-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d878] focus-visible:ring-offset-1 focus-visible:ring-offset-[#6d4423] disabled:cursor-default"
     >
-      <span className="grid h-[68%] w-[68%] grid-cols-3 grid-rows-3 gap-[2px]">
-        {Array.from({ length: 9 }, (_, i) => (
-          <span
-            key={i}
+      <span
+        data-testid="die-face"
+        className={`relative block aspect-square w-full transition-transform ${
+          rolling ? 'yz-roll' : ''
+        } ${!disabled ? 'group-hover:-translate-y-0.5 group-active:translate-y-0.5' : ''}`}
+      >
+        {ready ? (
+          <svg
+            viewBox="0 0 64 64"
+            className="h-full w-full"
             aria-hidden="true"
-            className="place-self-center rounded-full"
-            style={{
-              width: '82%',
-              height: '82%',
-              background: PIPS[value]?.includes(i)
-                ? held
-                  ? 'var(--neon-lime)'
-                  : '#1b2130'
-                : 'transparent',
-              boxShadow: PIPS[value]?.includes(i) && held ? '0 0 5px var(--neon-lime)' : undefined,
-            }}
-          />
-        ))}
+            focusable="false"
+          >
+            <rect
+              x="4"
+              y="4"
+              width="56"
+              height="56"
+              rx="12"
+              fill={YZ_COLORS.dieReadyBg}
+              stroke={YZ_COLORS.dieReadyBorder}
+              strokeWidth="2.5"
+              strokeDasharray="6 4"
+            />
+            {/* Botanical four-point seed sparkle — unmistakably waiting, never a 1-pip face */}
+            <path
+              d="M32 21 L35 29 L43 32 L35 35 L32 43 L29 35 L21 32 L29 29 Z"
+              fill="none"
+              stroke={YZ_COLORS.dieReadyBorder}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : (
+          <svg
+            viewBox="0 0 64 64"
+            className="h-full w-full"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {/* Bottom tactile lip */}
+            <rect x="3" y="6" width="58" height="55" rx="12" fill={faceShade} />
+            {/* Main die face */}
+            <rect
+              x="3"
+              y="3"
+              width="58"
+              height="54"
+              rx="12"
+              fill={faceFill}
+              stroke={faceStroke}
+              strokeWidth={held || celebrating ? '3' : '2.2'}
+            />
+            {/* Subtle top bevel highlight */}
+            {!held && (
+              <path
+                d="M14 8 H50"
+                stroke={YZ_COLORS.dieCream}
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.7"
+              />
+            )}
+            {(PIP_COORDS[value] ?? []).map(([cx, cy], idx) => (
+              <circle key={idx} cx={cx} cy={cy - 1} r="5.5" fill={pipFill} />
+            ))}
+          </svg>
+        )}
       </span>
-      {held && (
-        <span
-          className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-[1px] text-[0.6rem] font-extrabold tracking-wider text-stone-900"
-          style={{ background: 'var(--neon-lime)' }}
-        >
-          HELD
-        </span>
-      )}
+      {/* Dedicated HELD slot outside die-face: 0 pip overlap, 0 layout shift */}
+      <span
+        data-testid="die-held-slot"
+        className="flex h-4 w-full items-center justify-center"
+      >
+        {held && !ready && (
+          <span
+            className="inline-flex items-center rounded-full px-1.5 py-[1px] text-[0.625rem] font-extrabold leading-none tracking-wider"
+            style={{
+              backgroundColor: YZ_COLORS.heldBadgeBg,
+              color: YZ_COLORS.heldBadgeInk,
+              border: `1px solid ${YZ_COLORS.dieHeldBorder}`,
+            }}
+          >
+            HELD
+          </span>
+        )}
+      </span>
     </button>
   )
 }
@@ -152,7 +285,6 @@ function ScoreRow({
   used,
   value,
   preview,
-  isBest,
   canScore,
   onScore,
 }: {
@@ -160,11 +292,12 @@ function ScoreRow({
   used: boolean
   value: number | null
   preview: number | null
-  isBest: boolean
   canScore: boolean
   onScore: () => void
 }) {
   const interactive = canScore && !used
+  const positivePreview = preview !== null && preview > 0
+
   return (
     <button
       type="button"
@@ -173,56 +306,73 @@ function ScoreRow({
       data-testid="score-row"
       data-cat={cat}
       data-used={used}
+      data-interactive={interactive}
       aria-label={`${CATEGORY_LABEL[cat]}${
         used ? `, scored ${value}` : preview != null ? `, would score ${preview}` : ''
       }`}
-      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-        interactive ? 'cursor-pointer' : 'cursor-default'
+      className={`flex min-h-11 items-center justify-between gap-1.5 rounded-lg border px-2 py-1 text-left transition-colors ${
+        interactive ? 'cursor-pointer hover:brightness-[0.98]' : 'cursor-default'
       }`}
       style={{
         borderColor: used
-          ? 'var(--border)'
-          : isBest && interactive
-            ? 'var(--neon-amber)'
-            : interactive
-              ? 'color-mix(in srgb, var(--neon-cyan) 45%, transparent)'
-              : 'var(--border)',
-        background: used
-          ? 'color-mix(in srgb, var(--neon-cyan) 6%, transparent)'
-          : isBest && interactive
-            ? 'color-mix(in srgb, var(--neon-amber) 12%, transparent)'
-            : 'transparent',
-        boxShadow: isBest && interactive ? '0 0 10px rgba(251,191,36,0.35)' : undefined,
+          ? YZ_COLORS.rowUsedBorder
+          : interactive
+            ? YZ_COLORS.rowOpenBorder
+            : YZ_COLORS.rowWaitBorder,
+        backgroundColor: used
+          ? YZ_COLORS.rowUsedBg
+          : interactive
+            ? YZ_COLORS.rowOpenBg
+            : YZ_COLORS.rowWaitBg,
+        boxShadow: interactive ? `0 1px 0 ${YZ_COLORS.rowOpenShade}` : undefined,
       }}
     >
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-[0.86rem] font-bold ${
+          className={`block truncate text-[0.82rem] font-bold leading-tight ${
             cat === 'yahtzee' ? 'tracking-wide' : ''
           }`}
-          style={{ color: used ? 'var(--fg-muted)' : 'var(--fg)' }}
+          style={{ color: used ? YZ_COLORS.rowUsedInk : YZ_COLORS.inkDeep }}
         >
           {CATEGORY_LABEL[cat]}
         </span>
-        <span className="block truncate text-[0.66rem] leading-tight text-fg-muted">
+        <span
+          className="block truncate text-[0.68rem] leading-tight"
+          style={{ color: used ? YZ_COLORS.rowUsedInk : YZ_COLORS.inkSoft }}
+        >
           {CATEGORY_HELP[cat]}
         </span>
       </span>
       <span
         data-testid="score-value"
-        className="shrink-0 rounded-md px-2 py-0.5 text-sm font-extrabold tabular-nums"
+        className="inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-sm font-extrabold tabular-nums"
         style={
           used
-            ? { color: 'var(--neon-cyan)' }
+            ? { color: YZ_COLORS.inkDeep }
             : preview != null
-              ? {
-                  color: isBest ? 'var(--neon-amber)' : 'var(--fg-muted)',
-                  background: isBest ? 'rgba(251,191,36,0.14)' : 'rgba(148,163,184,0.12)',
-                }
-              : { color: 'transparent' }
+              ? positivePreview
+                ? {
+                    color: YZ_COLORS.previewPosInk,
+                    backgroundColor: YZ_COLORS.previewPosBg,
+                    border: `1px solid ${YZ_COLORS.previewPosBorder}`,
+                  }
+                : {
+                    color: YZ_COLORS.previewZeroInk,
+                    backgroundColor: YZ_COLORS.previewZeroBg,
+                  }
+              : { color: YZ_COLORS.inkSoft }
         }
       >
-        {used ? value : preview != null ? preview : '—'}
+        {used ? (
+          <>
+            <GardenGlyph name="check" className="h-3 w-3 shrink-0" />
+            <span>{value}</span>
+          </>
+        ) : preview != null ? (
+          preview
+        ) : (
+          '—'
+        )}
       </span>
     </button>
   )
@@ -233,15 +383,28 @@ function ScoreRow({
 export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const [state, setState] = useState<State | null>(null)
   const [best, setBest] = useState(0)
+  const [prevBest, setPrevBest] = useState(0)
   const [rollingKey, setRollingKey] = useState(0) // bumps to retrigger the tumble
-  const [gotYahtzee, setGotYahtzee] = useState(false) // flash a YAHTZEE! banner
+  const [yahtzeeFlash, setYahtzeeFlash] = useState<{ dice: number[]; bonus: boolean } | null>(null)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [peek, setPeek] = useState(false)
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, warm, muted, toggleMuted } = useGameSound()
   const { reduced } = useReducedMotion()
 
   const stateRef = useRef<State | null>(null)
+  const bestRef = useRef(0)
   const overRef = useRef(false)
+  const overlaysRef = useRef<HTMLDivElement>(null)
+  const reopenRef = useRef<HTMLDivElement>(null)
+  const focusNextRef = useRef<'reopen' | 'overlay' | null>(null)
   const slug = storageKey.replace(/^best:/, '')
+
+  useIdleWarm(warm, !muted && state !== null)
+
+  useEffect(() => {
+    bestRef.current = best
+  }, [best])
 
   const commit = useCallback((next: State) => {
     stateRef.current = next
@@ -251,17 +414,32 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   // Bootstrap on the client only (never Date/random in render).
   useEffect(() => {
     const stored = Number(localStorage.getItem(storageKey))
-    setBest(Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0)
+    const loaded = Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0
+    bestRef.current = loaded
+    setBest(loaded)
     overRef.current = false
-    setGotYahtzee(false)
+    setYahtzeeFlash(null)
+    setConfirmReset(false)
+    setPeek(false)
     commit(createGame(freshSeed()))
   }, [storageKey, commit])
 
   const newGame = useCallback(() => {
     overRef.current = false
-    setGotYahtzee(false)
+    setYahtzeeFlash(null)
+    setConfirmReset(false)
+    setPeek(false)
     commit(createGame(freshSeed()))
   }, [commit])
+
+  const requestNewGame = useCallback(() => {
+    const s = stateRef.current
+    if (!s || s.status === 'over' || (s.turn === 0 && !s.rolled)) {
+      newGame()
+      return
+    }
+    setConfirmReset((prev) => !prev)
+  }, [newGame])
 
   const persistFinal = useCallback(
     (finalState: State) => {
@@ -284,6 +462,8 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const onRoll = useCallback(() => {
     const s = stateRef.current
     if (!s) return
+    setConfirmReset(false)
+    setYahtzeeFlash(null)
     const next = rollDice(s)
     if (next === s) {
       play('error')
@@ -298,6 +478,7 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
     (i: number) => {
       const s = stateRef.current
       if (!s) return
+      setConfirmReset(false)
       const next = holdDie(s, i)
       if (next === s) return
       commit(next)
@@ -310,7 +491,9 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
     (cat: Category) => {
       const s = stateRef.current
       if (!s) return
+      setConfirmReset(false)
       const wasYahtzee = isYahtzee(s.dice)
+      const winningDice = s.dice.slice()
       const next = scoreCategory(s, cat)
       if (next === s) {
         play('error')
@@ -321,12 +504,13 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
       const finished = next.status === 'over' && !overRef.current
       if (finished) {
         overRef.current = true
+        setPrevBest(bestRef.current)
         play('win') // finishing all 13 turns is the finale
         persistFinal(next)
         return
       }
       if (wasYahtzee && (cat === 'yahtzee' || next.yahtzeeBonus > s.yahtzeeBonus)) {
-        setGotYahtzee(true)
+        setYahtzeeFlash({ dice: winningDice, bonus: next.yahtzeeBonus > s.yahtzeeBonus })
         play('win')
       } else {
         play('match')
@@ -337,16 +521,60 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
 
   // Clear the YAHTZEE! banner shortly after it flashes.
   useEffect(() => {
-    if (!gotYahtzee) return
-    const id = setTimeout(() => setGotYahtzee(false), 1400)
+    if (!yahtzeeFlash) return
+    const id = setTimeout(() => setYahtzeeFlash(null), 1600)
     return () => clearTimeout(id)
-  }, [gotYahtzee])
+  }, [yahtzeeFlash])
 
-  // Keyboard: Space/Enter = roll, 1-5 toggle hold, N = new game.
+  const viewScorecard = useCallback(() => {
+    focusNextRef.current = 'reopen'
+    setPeek(true)
+  }, [])
+
+  const showResultAgain = useCallback(() => {
+    focusNextRef.current = 'overlay'
+    setPeek(false)
+  }, [])
+
+  useEffect(() => {
+    const want = focusNextRef.current
+    focusNextRef.current = null
+    if (want === 'reopen') reopenRef.current?.querySelector('button')?.focus()
+    else if (want === 'overlay') {
+      overlaysRef.current?.querySelector<HTMLElement>('[data-overlay-panel] button')?.focus()
+    }
+  }, [peek])
+
+  useEffect(() => {
+    if (!confirmReset) return
+    const onWinKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setConfirmReset(false)
+      }
+    }
+    window.addEventListener('keydown', onWinKeyDown)
+    return () => window.removeEventListener('keydown', onWinKeyDown)
+  }, [confirmReset])
+
+  // Keyboard: Space/Enter = roll (board itself only), 1-5 toggle hold, N = new game (2-tap when in progress), Escape = cancel/peek.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTypingTarget(e.target)) return
+      if (e.key === 'Escape') {
+        if (confirmReset) {
+          e.preventDefault()
+          setConfirmReset(false)
+        } else if (stateRef.current?.status === 'over' && !peek) {
+          e.preventDefault()
+          viewScorecard()
+        }
+        return
+      }
       if (e.key === ' ' || e.key === 'Enter') {
+        if (e.target instanceof Element && e.target !== e.currentTarget && e.target.closest('button, a')) {
+          return
+        }
         e.preventDefault()
         onRoll()
       } else if (e.key >= '1' && e.key <= '5') {
@@ -354,16 +582,20 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
         onHold(Number(e.key) - 1)
       } else if (e.key === 'n' || e.key === 'N') {
         e.preventDefault()
-        newGame()
+        requestNewGame()
       }
     },
-    [onRoll, onHold, newGame],
+    [confirmReset, onHold, onRoll, peek, requestNewGame, viewScorecard],
   )
 
   if (!state) {
     return (
       <div className="mx-auto w-full max-w-112 select-none">
-        <div className="h-96 rounded-xl bg-surface" data-testid="yahtzee-board" />
+        <div
+          className="h-96 rounded-xl border-2"
+          style={{ backgroundColor: YZ_COLORS.boardBg, borderColor: YZ_COLORS.boardBorder }}
+          data-testid="yahtzee-board"
+        />
         <p className="mt-3 text-center text-sm text-fg-muted">Loading…</p>
       </div>
     )
@@ -372,24 +604,30 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
   const over = state.status === 'over'
   const total = grandTotal(state)
   const upper = upperTotal(state)
+  const lower = LOWER_CATEGORIES.reduce((a, c) => a + (state.scores[c] ?? 0), 0)
   const bonus = upperBonus(state)
   const remaining = upperRemaining(state)
+  const progress = upperBonusProgress(upper)
+  const pace = upperPace(state)
   const best_ = over ? Math.max(best, total) : best
-  const best_cat = state.rolled && !over ? bestCategory(state) : null
+  const isNewBest = over && total > 0 && (prevBest === 0 || total > prevBest)
 
   // Preview map — only meaningful once the player has rolled this turn.
   const preview = (cat: Category): number | null =>
     state.rolled ? categoryScore(cat, state.dice) : null
 
   const canScore = state.rolled && !over
+  const celebrating = yahtzeeFlash !== null
+  const displayedDice = celebrating ? yahtzeeFlash.dice : state.dice
+  const diceReady = !state.rolled && !over && !celebrating
 
   const hint = over
-    ? `Game over — you scored ${total}. Hit New game to beat it.`
+    ? `Card complete (${total} pts) — Play again or inspect scorecard.`
     : !state.rolled
       ? `Turn ${state.turn + 1}/13 — press ROLL to throw all 5 dice.`
       : state.rollsLeft > 0
-        ? `Tap dice to HOLD them, then ROLL again — or tap a scorecard row to score. ${state.rollsLeft} roll${state.rollsLeft === 1 ? '' : 's'} left.`
-        : 'No rolls left — tap a scorecard row to bank your dice.'
+        ? 'Tap dice to HOLD, then ROLL — or tap a row to score.'
+        : 'No rolls left — tap any open row to bank your dice.'
 
   const rollLabel = !state.rolled
     ? 'ROLL'
@@ -397,95 +635,233 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
       ? `ROLL (${state.rollsLeft} left)`
       : 'No rolls left'
 
+  const paceLabel =
+    bonus > 0
+      ? '+35'
+      : pace === null
+        ? null
+        : pace > 0
+          ? `+${pace}`
+          : pace === 0
+            ? 'par'
+            : `${pace}`
+
   return (
     <GameShell
       stats={[
-        { label: 'Total', value: total, testId: 'score', float: true },
+        { label: 'Total', value: total, testId: 'score', float: reduced ? false : 'above' },
         { label: 'Best', value: best_, testId: 'best' },
         { label: 'Turn', value: `${Math.min(state.turn + (over ? 0 : 1), 13)}/13`, testId: 'turn' },
       ]}
-      onNewGame={newGame}
+      onNewGame={requestNewGame}
       newGameLabel="New game"
+      newGameVariant="ghost"
       muted={muted}
       onToggleMute={toggleMuted}
       hint={hint}
       maxWidthClassName="max-w-112"
+      compactHeader
     >
+      {confirmReset && !over && (
+        <div
+          role="alert"
+          data-testid="yz-reset-confirm"
+          className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1.5 text-sm shadow-garden-button"
+          style={{
+            backgroundColor: YZ_COLORS.boardBg,
+            borderColor: YZ_COLORS.boardBorder,
+            color: YZ_COLORS.ink,
+          }}
+        >
+          <span className="font-bold">Start a new scorecard?</span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={newGame}
+              className="btn-press inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 font-bold"
+              style={{ backgroundColor: YZ_COLORS.dangerBg, color: YZ_COLORS.dangerInk }}
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="btn-press inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border-2 px-3 font-semibold"
+              style={{
+                borderColor: YZ_COLORS.boardBorder,
+                color: YZ_COLORS.ink,
+                backgroundColor: YZ_COLORS.rowOpenBg,
+              }}
+            >
+              Keep playing
+            </button>
+          </div>
+        </div>
+      )}
+
       <div
         role="group"
         aria-label="Yacht Dice board"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="relative rounded-xl bg-surface p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        onPointerDown={() => warm()}
+        className="relative rounded-2xl border-2 p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        style={{
+          backgroundColor: YZ_COLORS.boardBg,
+          borderColor: YZ_COLORS.boardBorder,
+          boxShadow: `0 4px 0 ${YZ_COLORS.boardShadow}`,
+        }}
         data-testid="yahtzee-board"
+        data-yz-board="garden"
       >
-        {/* Scoped dice-tumble keyframe (self-contained; only applied when not reduced-motion). */}
+        {/* Scoped dice-tumble keyframe (self-contained; disabled under reduced-motion). */}
         <style>{`
           @keyframes yz-tumble {
             0%   { transform: translateY(0) rotate(0deg) scale(1); }
-            30%  { transform: translateY(-10px) rotate(140deg) scale(1.08); }
-            60%  { transform: translateY(-4px) rotate(280deg) scale(1.04); }
+            30%  { transform: translateY(-8px) rotate(140deg) scale(1.06); }
+            60%  { transform: translateY(-3px) rotate(280deg) scale(1.03); }
             100% { transform: translateY(0) rotate(360deg) scale(1); }
           }
-          .yz-roll { animation: yz-tumble 0.42s cubic-bezier(0.3, 0.8, 0.4, 1); }
+          .yz-roll { animation: yz-tumble 0.38s cubic-bezier(0.3, 0.8, 0.4, 1); }
           @media (prefers-reduced-motion: reduce) { .yz-roll { animation: none; } }
         `}</style>
-        {/* Dice tray — dimmed until the first roll of the turn signals "roll to begin". */}
+
+        {/* Warm wooden dice tray */}
         <div
-          className="grid grid-cols-5 gap-2 transition-opacity sm:gap-2.5"
-          style={{ opacity: state.rolled || over ? 1 : 0.5 }}
+          className="grid grid-cols-5 gap-1.5 rounded-xl border-2 px-2 pb-1 pt-2 sm:gap-2 sm:px-2.5"
+          style={{
+            backgroundColor: YZ_COLORS.trayBg,
+            borderColor: YZ_COLORS.trayBorder,
+            boxShadow: `inset 0 2px 0 ${YZ_COLORS.trayHighlight}`,
+          }}
           data-testid="dice-tray"
+          data-yacht-celebrate={celebrating ? 'true' : undefined}
         >
-          {state.dice.map((value, i) => (
+          {displayedDice.map((value, i) => (
             <Die
               key={`${rollingKey}-${i}`}
+              index={i}
               value={value}
-              held={state.held[i]}
+              ready={diceReady}
+              held={celebrating ? false : state.held[i]}
+              celebrating={celebrating}
               disabled={!state.rolled || over || state.rollsLeft <= 0}
-              rolling={!reduced && !state.held[i] && state.rolled}
+              rolling={!reduced && !celebrating && !state.held[i] && state.rolled}
               onClick={() => onHold(i)}
             />
           ))}
         </div>
 
-        {/* Roll button + rolls-left dots */}
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <GameButton
-            onClick={onRoll}
-            disabled={state.rollsLeft <= 0 || over}
-            className="px-6 py-2.5 text-base"
-          >
-            🎲 {rollLabel}
-          </GameButton>
-          <span className="flex items-center gap-1.5" aria-hidden="true" data-testid="rolls-left">
-            {Array.from({ length: MAX_ROLLS }, (_, i) => {
-              const used = i >= state.rollsLeft
-              return (
-                <span
-                  key={i}
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{
-                    background: used ? 'rgba(148,163,184,0.3)' : 'var(--neon-cyan)',
-                    boxShadow: used ? undefined : '0 0 8px var(--neon-cyan)',
-                  }}
-                />
-              )
-            })}
-          </span>
+        {/* Roll action bar (also hosts non-overlapping cozy YACHT! celebration banner) */}
+        <div className="mt-2 flex min-h-11 items-center justify-center gap-3">
+          {celebrating ? (
+            <div
+              role="status"
+              data-testid="yacht-banner"
+              className="anim-overlay-in inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-4 py-1.5 text-base font-extrabold tracking-wide"
+              style={{
+                backgroundColor: YZ_COLORS.dieYachtBg,
+                borderColor: YZ_COLORS.inkDeep,
+                color: YZ_COLORS.inkDeep,
+                boxShadow: `0 3px 0 ${YZ_COLORS.boardShadow}`,
+              }}
+            >
+              <GardenGlyph name="bloom" size="md" className="h-5 w-5 shrink-0" />
+              <span>{yahtzeeFlash.bonus ? 'YACHT BONUS! +100' : 'YACHT! +50'}</span>
+              <GardenGlyph name="star" size="sm" className="h-4 w-4 shrink-0" />
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onRoll}
+                disabled={state.rollsLeft <= 0 || over}
+                className="btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 px-5 py-2 text-base font-extrabold transition-transform disabled:cursor-default disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                style={{
+                  backgroundColor: YZ_COLORS.rollBtnBg,
+                  borderColor: YZ_COLORS.boardBorder,
+                  color: YZ_COLORS.inkDeep,
+                  boxShadow:
+                    state.rollsLeft <= 0 || over ? undefined : `0 3px 0 ${YZ_COLORS.boardBorder}`,
+                }}
+              >
+                <RollDieIcon />
+                <span>{rollLabel}</span>
+              </button>
+              <span
+                className="flex items-center gap-1.5"
+                aria-hidden="true"
+                data-testid="rolls-left"
+              >
+                {Array.from({ length: MAX_ROLLS }, (_, i) => {
+                  const used = i >= state.rollsLeft
+                  return (
+                    <span
+                      key={i}
+                      className="h-3 w-3 rounded-full border"
+                      style={{
+                        backgroundColor: used ? YZ_COLORS.rollDotUsed : YZ_COLORS.rollDotActive,
+                        borderColor: YZ_COLORS.boardBorder,
+                      }}
+                    />
+                  )
+                })}
+              </span>
+            </>
+          )}
         </div>
 
-        {/* Scorecard */}
-        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3" data-testid="scorecard">
+        {/* Scorecard: Upper (bonus card + 6 rows = 7) | Lower (7 rows) */}
+        <div className="mt-2 grid grid-cols-2 gap-x-2" data-testid="scorecard">
           {/* Upper */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between px-0.5">
-              <span className="text-[0.65rem] font-bold uppercase tracking-wider text-neon-cyan">
+              <span
+                className="text-[0.7rem] font-extrabold uppercase tracking-wider"
+                style={{ color: YZ_COLORS.inkDeep }}
+              >
                 Upper
               </span>
-              <span className="text-[0.62rem] text-fg-muted">
+              <span className="text-[0.7rem] font-bold tabular-nums" style={{ color: YZ_COLORS.inkSoft }}>
                 {upper}/{UPPER_BONUS_THRESHOLD}
+                {paceLabel ? ` (${paceLabel})` : ''}
               </span>
             </div>
+
+            {/* Upper 63 bonus progress card — placed right at top of Upper section for high visibility */}
+            <div
+              className="flex min-h-11 flex-col justify-center gap-1 rounded-lg border px-2 py-1"
+              style={{
+                borderColor:
+                  bonus > 0 ? YZ_COLORS.bonusEarnedBorder : YZ_COLORS.rowOpenBorder,
+                backgroundColor:
+                  bonus > 0 ? YZ_COLORS.bonusEarnedBg : YZ_COLORS.rowWaitBg,
+                color: bonus > 0 ? YZ_COLORS.previewPosInk : YZ_COLORS.inkDeep,
+              }}
+              data-testid="upper-bonus"
+            >
+              <div className="flex items-center justify-between gap-1 text-[0.7rem] font-bold leading-none">
+                <span className="truncate">+{UPPER_BONUS} at {UPPER_BONUS_THRESHOLD}</span>
+                <span className="shrink-0 tabular-nums">
+                  {bonus > 0 ? 'Earned!' : `${remaining} left`}
+                </span>
+              </div>
+              <div
+                className="h-2 w-full overflow-hidden rounded-full"
+                style={{ backgroundColor: YZ_COLORS.bonusTrack }}
+                aria-hidden="true"
+              >
+                <div
+                  data-testid="upper-bonus-bar"
+                  className="h-full rounded-full transition-[width] duration-200"
+                  style={{
+                    width: `${progress}%`,
+                    backgroundColor: YZ_COLORS.bonusFill,
+                  }}
+                />
+              </div>
+            </div>
+
             {UPPER_CATEGORIES.map((cat) => (
               <ScoreRow
                 key={cat}
@@ -493,41 +869,29 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                 used={state.scores[cat] !== null}
                 value={state.scores[cat]}
                 preview={preview(cat)}
-                isBest={best_cat === cat}
                 canScore={canScore}
                 onScore={() => onScore(cat)}
               />
             ))}
-            {/* Bonus tracker */}
-            <div
-              className="rounded-lg border border-dashed px-2.5 py-1.5 text-[0.68rem] leading-tight"
-              style={{
-                borderColor:
-                  bonus > 0 ? 'var(--neon-lime)' : 'color-mix(in srgb, var(--neon-amber) 40%, transparent)',
-                color: bonus > 0 ? 'var(--neon-lime)' : 'var(--fg-muted)',
-              }}
-              data-testid="upper-bonus"
-            >
-              {bonus > 0 ? (
-                <span className="font-bold">✓ +{UPPER_BONUS} bonus earned!</span>
-              ) : (
-                <>
-                  <span className="font-bold">+{UPPER_BONUS} bonus</span> at {UPPER_BONUS_THRESHOLD} —{' '}
-                  {remaining} to go
-                </>
-              )}
-            </div>
           </div>
 
           {/* Lower */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between px-0.5">
-              <span className="text-[0.65rem] font-bold uppercase tracking-wider text-neon-magenta">
+              <span
+                className="text-[0.7rem] font-extrabold uppercase tracking-wider"
+                style={{ color: YZ_COLORS.inkDeep }}
+              >
                 Lower
               </span>
               {state.yahtzeeBonus > 0 && (
-                <span className="text-[0.62rem] font-bold text-neon-lime" data-testid="yahtzee-bonus">
-                  +{state.yahtzeeBonus} 🎉
+                <span
+                  className="inline-flex items-center gap-0.5 text-[0.7rem] font-extrabold"
+                  style={{ color: YZ_COLORS.previewPosInk }}
+                  data-testid="yahtzee-bonus"
+                >
+                  <GardenGlyph name="bloom" className="h-3.5 w-3.5 shrink-0" />
+                  <span>+{state.yahtzeeBonus}</span>
                 </span>
               )}
             </div>
@@ -538,7 +902,6 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
                 used={state.scores[cat] !== null}
                 value={state.scores[cat]}
                 preview={preview(cat)}
-                isBest={best_cat === cat}
                 canScore={canScore}
                 onScore={() => onScore(cat)}
               />
@@ -546,47 +909,73 @@ export function GameYahtzee({ storageKey }: { storageKey: string }) {
           </div>
         </div>
 
-        {/* YAHTZEE! flash */}
-        {gotYahtzee && (
-          <div
-            className="anim-overlay-in pointer-events-none absolute inset-x-0 top-1/3 z-10 flex justify-center"
-            aria-hidden="true"
+        {/* Peek wrapper keeps GameOverlay mounted so Confetti & next_show never re-fire */}
+        <div ref={overlaysRef} hidden={peek}>
+          <GameOverlay
+            show={over}
+            variant="win"
+            tone="cozy"
+            compact
+            title={isNewBest ? 'New best!' : 'Final score'}
+            testId="game-over"
           >
-            <span
-              className="neon-text-strong rounded-2xl border px-6 py-3 text-3xl font-extrabold tracking-widest"
-              style={{
-                color: 'var(--neon-lime)',
-                borderColor: 'var(--neon-lime)',
-                background: 'rgba(10,12,20,0.85)',
-              }}
-            >
-              YACHT!
-            </span>
-          </div>
-        )}
-
-        <GameOverlay show={over} variant="win" title="Game over!" testId="game-over">
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Final score <span className="font-bold text-accent">{total}</span>
-            </p>
-            <p className="text-fg-muted">
-              Upper {upper} {bonus > 0 && <span className="text-neon-lime">(+{bonus})</span>} · Lower{' '}
-              {LOWER_CATEGORIES.reduce((a, c) => a + (state.scores[c] ?? 0), 0)}
-              {state.yahtzeeBonus > 0 && (
-                <span className="text-neon-lime"> · Yacht +{state.yahtzeeBonus}</span>
-              )}
-            </p>
-            <p>
-              Best <span className="font-bold text-accent">{best_}</span>
-              {total >= best_ && total > 0 && (
-                <span className="ml-1 font-bold text-neon-lime">★ New best!</span>
-              )}
-            </p>
-          </div>
-          <GameButton onClick={newGame}>New game</GameButton>
-        </GameOverlay>
+            <div className="flex flex-col items-center gap-1 text-sm">
+              <p className="text-base font-extrabold" style={{ color: YZ_COLORS.inkDeep }}>
+                Score {total}
+              </p>
+              <p className="text-xs font-semibold" style={{ color: YZ_COLORS.inkSoft }}>
+                Upper {upper}
+                {bonus > 0 ? ` (+${bonus})` : ''} · Lower {lower}
+                {state.yahtzeeBonus > 0 ? ` · Yacht +${state.yahtzeeBonus}` : ''}
+              </p>
+              <p
+                data-testid="yz-best-delta"
+                className="text-xs font-bold"
+                style={{ color: YZ_COLORS.ink }}
+              >
+                {bestDeltaLine(total, prevBest)}
+              </p>
+              <p
+                data-testid="yz-next-goal"
+                className="text-xs font-semibold"
+                style={{ color: YZ_COLORS.inkSoft }}
+              >
+                {nextGoalLine(total, upper, bonus)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <GameButton onClick={newGame} className="min-h-11 px-4 py-2">
+                Play again
+              </GameButton>
+              <GameButton
+                variant="ghost"
+                onClick={viewScorecard}
+                className="min-h-11 border-2 px-3.5 py-2"
+                style={{
+                  borderColor: YZ_COLORS.boardBorder,
+                  backgroundColor: YZ_COLORS.rowOpenBg,
+                  color: YZ_COLORS.ink,
+                }}
+                data-testid="yz-view-scorecard"
+              >
+                View scorecard
+              </GameButton>
+            </div>
+          </GameOverlay>
+        </div>
       </div>
+
+      {over && peek && (
+        <div ref={reopenRef} className="mt-2 flex justify-center">
+          <GameButton
+            onClick={showResultAgain}
+            className="min-h-11 px-4 py-2"
+            data-testid="yz-show-result"
+          >
+            Show result
+          </GameButton>
+        </div>
+      )}
     </GameShell>
   )
 }

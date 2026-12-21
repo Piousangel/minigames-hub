@@ -41,7 +41,12 @@ function Stat({
     const delta = typeof value === 'number' && typeof prev.current === 'number' ? value - prev.current : 0
     prev.current = value
     setPulseKey((k) => k + 1)
-    if (float && delta > 0) {
+    const skipFloat =
+      float === 'above' &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (float && delta > 0 && !skipFloat) {
       const id = ++seq.current
       setFloats((f) => [...f, { id, delta }])
     }
@@ -136,6 +141,7 @@ export function GameShell({
   onNewGame,
   newGameLabel = 'New Game',
   newGameDisabled = false,
+  newGameVariant = 'accent',
   muted,
   onToggleMute,
   hint,
@@ -151,6 +157,8 @@ export function GameShell({
   onNewGame: () => void
   newGameLabel?: string
   newGameDisabled?: boolean
+  /** opt-in: 'ghost' separates destructive New Game from primary in-board CTAs (e.g. ROLL in Yacht Dice, #480). Default 'accent' unchanged. */
+  newGameVariant?: 'accent' | 'ghost'
   muted: boolean
   onToggleMute: () => void
   hint?: ReactNode
@@ -184,9 +192,16 @@ export function GameShell({
           {headerActions}
           <MuteButton muted={muted} onToggle={onToggleMute} />
           <GameButton
+            variant={newGameVariant}
             onClick={onNewGame}
             disabled={newGameDisabled}
-            className={compactHeader ? 'min-h-11 whitespace-nowrap' : 'min-h-11'}
+            className={
+              compactHeader
+                ? newGameVariant === 'ghost'
+                  ? 'min-h-11 whitespace-nowrap px-2.5 sm:px-3'
+                  : 'min-h-11 whitespace-nowrap'
+                : 'min-h-11'
+            }
           >
             {newGameLabel}
           </GameButton>

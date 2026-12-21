@@ -189,4 +189,83 @@ describe('GameShell stat float positioning', () => {
     expect(delta.textContent).toBe('+50')
     expect(delta).toHaveClass('-top-1')
   })
+
+  it('prefers-reduced-motion: reduce일 때 matchMedia 가드로 .anim-float 스팬을 생성하지 않는다', () => {
+    const origMatchMedia = window.matchMedia
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+    try {
+      const { rerender } = render(
+        <GameShell
+          stats={[{ label: 'Score', value: 0, testId: 'score', float: 'above' }]}
+          onNewGame={vi.fn()}
+          muted={false}
+          onToggleMute={vi.fn()}
+        >
+          <div />
+        </GameShell>,
+      )
+      rerender(
+        <GameShell
+          stats={[{ label: 'Score', value: 120, testId: 'score', float: 'above' }]}
+          onNewGame={vi.fn()}
+          muted={false}
+          onToggleMute={vi.fn()}
+        >
+          <div />
+        </GameShell>,
+      )
+      expect(document.querySelectorAll('.anim-float')).toHaveLength(0)
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: origMatchMedia,
+      })
+    }
+  })
+})
+
+describe('GameShell newGameVariant opt-in', () => {
+  it('기본값은 accent 톤을 유지하고, newGameVariant="ghost"는 보조 ghost 톤으로 렌더한다', () => {
+    const { rerender } = render(
+      <GameShell
+        stats={[{ label: 'Score', value: 0 }]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    expect(screen.getByRole('button', { name: 'New Game' }).className).toContain('bg-accent')
+
+    rerender(
+      <GameShell
+        stats={[{ label: 'Score', value: 0 }]}
+        onNewGame={vi.fn()}
+        newGameVariant="ghost"
+        muted={false}
+        onToggleMute={vi.fn()}
+      >
+        <div />
+      </GameShell>,
+    )
+    const ghostBtn = screen.getByRole('button', { name: 'New Game' })
+    expect(ghostBtn.className).not.toContain('bg-accent')
+    expect(ghostBtn.className).toContain('bg-surface')
+    expect(ghostBtn.className).toContain('border-border')
+  })
 })
