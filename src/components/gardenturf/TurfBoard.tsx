@@ -3,11 +3,11 @@
  * 7×7용으로 옮겨 그린 사본이다(꽃담 정원 파일은 수정하지 않는다). 입력은 받지 않는다 — GardenTurf가 감싼다.
  * 두 편 구분은 색만이 아니라 모양으로도: 말랑이 = 둥근 젤리 + 원 발판 + 빗금 땅, 토리 = 다람쥐 + 마름모 발판 + 점 땅.
  */
-import { forwardRef, useId, type ReactNode, type SVGProps } from 'react'
+import { forwardRef, memo, useId, type ReactNode, type SVGProps } from 'react'
 import { PIECE_OWNER, edgeSegment, isFlower, type Cell, type EdgeId, type Player, type Side, type TurfState } from '@/lib/games/gardenturf/engine'
 import type { RegionLabel } from '@/lib/games/gardenturf/summary'
 import { hopMotion, waveDelay, type Finale, type HopMotion, type SealLayer } from './turfFeel'
-import { Dust, GainTag, Petals, TURF_FX_CSS, type Vars } from './TurfFx'
+import { Dust, GainTag, Petals, type Vars } from './TurfFx'
 
 export const N = 7
 export const C = 52
@@ -28,54 +28,52 @@ export const SIDES = [
 function Leaf({ x, y, a, s = 1 }: { x: number; y: number; a: number; s?: number }) {
   return <ellipse cx={x} cy={y} rx={5 * s} ry={2.8 * s} transform={`rotate(${a} ${x} ${y})`} fill="#7cc26a" stroke="#4f8a3c" strokeWidth={1.3} />
 }
-function Bloom({ x, y, r = 4, col = '#ff9d7a' }: { x: number; y: number; r?: number; col?: string }) {
-  return (
-    <>
-      <circle cx={x} cy={y} r={r} fill={col} stroke="#5b3a1e" strokeWidth={1.4} />
-      <circle cx={x} cy={y} r={r / 3} fill="#ffc933" />
-    </>
-  )
+
+const fmt = (v: number) => Math.round(v * 100) / 100
+const rectPath = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`
+const rrectPath = (x: number, y: number, w: number, h: number, rx: number) => {
+  const r = fmt(Math.min(rx, w / 2, h / 2))
+  return `M${fmt(x + r)} ${fmt(y)}H${fmt(x + w - r)}A${r} ${r} 0 0 1 ${fmt(x + w)} ${fmt(y + r)}V${fmt(y + h - r)}A${r} ${r} 0 0 1 ${fmt(x + w - r)} ${fmt(y + h)}H${fmt(x + r)}A${r} ${r} 0 0 1 ${fmt(x)} ${fmt(y + h - r)}V${fmt(y + r)}A${r} ${r} 0 0 1 ${fmt(x + r)} ${fmt(y)}Z`
+}
+const circPath = (cx: number, cy: number, r: number) => `M${fmt(cx - r)} ${fmt(cy)}a${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(r * 2)} 0a${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(-r * 2)} 0Z`
+const rotEllipsePath = (cx: number, cy: number, rx: number, ry: number, deg: number) => {
+  const rad = (deg * Math.PI) / 180
+  const dx = rx * Math.cos(rad)
+  const dy = rx * Math.sin(rad)
+  return `M${fmt(cx - dx)} ${fmt(cy - dy)}A${fmt(rx)} ${fmt(ry)} ${deg} 1 0 ${fmt(cx + dx)} ${fmt(cy + dy)}A${fmt(rx)} ${fmt(ry)} ${deg} 1 0 ${fmt(cx - dx)} ${fmt(cy - dy)}Z`
 }
 
-/** 판 테두리: 돌담 + 모서리 덩굴(결정적). */
-function Frame() {
-  const out: ReactNode[] = [<rect key="bg" x={1.5} y={1.5} width={B - 3} height={B - 3} rx={18} fill="#bdb49c" stroke="#5b3a1e" strokeWidth={3} />]
-  const stones = (x0: number, y0: number, len: number, horiz: boolean, seed: number) => {
+/**
+ * 판 테두리·칸 정적 경로(카드 770): 돌담 ~64개·칸 49개·풀·점 ~120개를 색별 단일 <path>로 묶어 한 번만 계산한다.
+ * 첫 입력(모드 버튼 클릭) 때 판 2개가 동시에 올라오며 SVG 노드 ~500개 레이아웃으로 프레임이 밀리던 원인을 줄인다(그림은 동일).
+ */
+const STONE_FILLS = ['#d8cfb6', '#cbc3aa', '#e2dac3'] as const
+const FRAME_PATHS = (() => {
+  const stones = ['', '', '']
+  const addStones = (x0: number, y0: number, len: number, horiz: boolean, seed: number) => {
     let t = 0
     let i = 0
     while (t < len - 4) {
       const w = 18 + ((seed + i * 7) % 4) * 4
       const ww = Math.min(w, len - t)
-      out.push(
-        <rect
-          key={`st${seed}-${i}`}
-          x={(horiz ? x0 + t : x0) + 1}
-          y={(horiz ? y0 : y0 + t) + 2}
-          width={horiz ? ww - 2 : F - 4}
-          height={horiz ? F - 4 : ww - 2}
-          rx={3.5}
-          fill={['#d8cfb6', '#cbc3aa', '#e2dac3'][(seed + i) % 3]}
-          stroke="#5b3a1e"
-          strokeWidth={1.3}
-        />,
-      )
+      stones[(seed + i) % 3] += rrectPath((horiz ? x0 + t : x0) + 1, (horiz ? y0 : y0 + t) + 2, horiz ? ww - 2 : F - 4, horiz ? F - 4 : ww - 2, 3.5)
       t += ww
       i++
     }
   }
-  stones(10, 0, B - 20, true, 1)
-  stones(10, B - F, B - 20, true, 2)
-  stones(0, 10, B - 20, false, 3)
-  stones(B - F, 10, B - 20, false, 4)
-  out.push(<rect key="in" x={F - 1} y={F - 1} width={N * C + 2} height={N * C + 2} rx={6} fill="none" stroke="#5b3a1e" strokeWidth={2.5} />)
+  addStones(10, 0, B - 20, true, 1)
+  addStones(10, B - F, B - 20, true, 2)
+  addStones(0, 10, B - 20, false, 3)
+  addStones(B - F, 10, B - 20, false, 4)
+
   const vines = [
     'M6 6 C40 2 60 12 96 6 S150 2 170 8',
     'M6 6 C2 40 12 60 6 96 S2 140 8 160',
     `M${B - 6} ${B - 6} C${B - 40} ${B - 2} ${B - 60} ${B - 12} ${B - 96} ${B - 6} S${B - 150} ${B - 2} ${B - 170} ${B - 8}`,
     `M${B - 6} ${B - 6} C${B - 2} ${B - 40} ${B - 12} ${B - 60} ${B - 6} ${B - 96} S${B - 2} ${B - 140} ${B - 8} ${B - 160}`,
-  ]
-  vines.forEach((d, i) => out.push(<path key={`v${i}`} d={d} stroke="#4f8a3c" strokeWidth={3} fill="none" strokeLinecap="round" />))
-  const leaves: [number, number, number][] = [
+  ].join(' ')
+
+  const leafPts: [number, number, number][] = [
     [30, 5, -20],
     [64, 8, 25],
     [110, 4, -15],
@@ -85,11 +83,13 @@ function Frame() {
     [4, 118, 60],
     [6, 148, 120],
   ]
-  leaves.forEach(([x, y, a], i) => {
-    out.push(<Leaf key={`la${i}`} x={x} y={y} a={a} s={1.1} />)
-    out.push(<Leaf key={`lb${i}`} x={B - x} y={B - y} a={a + 180} s={1.1} />)
-  })
-  const blooms: [number, number, number, string][] = [
+  let leaves = ''
+  for (const [x, y, a] of leafPts) {
+    leaves += rotEllipsePath(x, y, 5.5, 3.08, a)
+    leaves += rotEllipsePath(B - x, B - y, 5.5, 3.08, a + 180)
+  }
+
+  const bloomPts: [number, number, number, string][] = [
     [16, 16, 5.5, '#ff9d7a'],
     [88, 6, 4, '#ffc6e0'],
     [6, 92, 4, '#ff9d7a'],
@@ -97,39 +97,68 @@ function Frame() {
     [B - 88, B - 6, 4, '#ff9d7a'],
     [B - 6, B - 92, 4, '#ffc6e0'],
   ]
-  blooms.forEach(([x, y, r, col], i) => out.push(<Bloom key={`b${i}`} x={x} y={y} r={r} col={col} />))
-  return <g aria-hidden>{out}</g>
-}
+  let coral = ''
+  let pink = ''
+  let centers = ''
+  for (const [x, y, r, col] of bloomPts) {
+    if (col === '#ff9d7a') coral += circPath(x, y, r)
+    else pink += circPath(x, y, r)
+    centers += circPath(x, y, r / 3)
+  }
+  return { stones, vines, leaves, coral, pink, centers }
+})()
 
-/** 풀밭/흙 바둑판 칸. */
-function Cells() {
-  const out: ReactNode[] = []
+const CELLS_PATHS = (() => {
+  let grass = ''
+  let dirt = ''
+  let tufts = ''
+  let dots = ''
   for (let c = 0; c < N * N; c++) {
     const x = F + (c % N) * C
     const y = F + Math.floor(c / N) * C
-    const grass = ((c % N) + Math.floor(c / N)) % 2 === 0
+    const isGrass = ((c % N) + Math.floor(c / N)) % 2 === 0
     const k = (c * 7) % 5
-    out.push(<rect key={`c${c}`} x={x + 1} y={y + 1} width={C - 2} height={C - 2} rx={7} fill={grass ? '#e4efc0' : '#f8ebcb'} />)
-    out.push(
-      grass ? (
-        <path
-          key={`t${c}`}
-          d={`M${x + 9 + k * 2} ${y + C - 8} q-2 -6 -4 -7 M${x + 10 + k * 2} ${y + C - 8} q1 -6 0 -9 M${x + 11 + k * 2} ${y + C - 8} q3 -5 5 -6`}
-          stroke="#8fbf6a"
-          strokeWidth={1.8}
-          fill="none"
-          strokeLinecap="round"
-        />
-      ) : (
-        <g key={`t${c}`}>
-          <circle cx={x + C - 12 - k * 2} cy={y + 12 + k} r={1.6} fill="#dcc58f" />
-          <circle cx={x + 12 + k} cy={y + C - 12} r={1.3} fill="#dcc58f" />
-        </g>
-      ),
-    )
+    const tile = rrectPath(x + 1, y + 1, C - 2, C - 2, 7)
+    if (isGrass) {
+      grass += tile
+      tufts += `M${x + 9 + k * 2} ${y + C - 8}q-2 -6 -4 -7M${x + 10 + k * 2} ${y + C - 8}q1 -6 0 -9M${x + 11 + k * 2} ${y + C - 8}q3 -5 5 -6`
+    } else {
+      dirt += tile
+      dots += circPath(x + C - 12 - k * 2, y + 12 + k, 1.6) + circPath(x + 12 + k, y + C - 12, 1.3)
+    }
   }
-  return <g aria-hidden>{out}</g>
-}
+  return { grass, dirt, tufts, dots }
+})()
+
+/** 판 테두리: 돌담 + 모서리 덩굴(결정적). */
+const Frame = memo(function Frame() {
+  return (
+    <g aria-hidden>
+      <rect x={1.5} y={1.5} width={B - 3} height={B - 3} rx={18} fill="#bdb49c" stroke="#5b3a1e" strokeWidth={3} />
+      {STONE_FILLS.map((fill, i) => (
+        <path key={i} d={FRAME_PATHS.stones[i]} fill={fill} stroke="#5b3a1e" strokeWidth={1.3} />
+      ))}
+      <rect x={F - 1} y={F - 1} width={N * C + 2} height={N * C + 2} rx={6} fill="none" stroke="#5b3a1e" strokeWidth={2.5} />
+      <path d={FRAME_PATHS.vines} stroke="#4f8a3c" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <path d={FRAME_PATHS.leaves} fill="#7cc26a" stroke="#4f8a3c" strokeWidth={1.3} />
+      <path d={FRAME_PATHS.coral} fill="#ff9d7a" stroke="#5b3a1e" strokeWidth={1.4} />
+      <path d={FRAME_PATHS.pink} fill="#ffc6e0" stroke="#5b3a1e" strokeWidth={1.4} />
+      <path d={FRAME_PATHS.centers} fill="#ffc933" />
+    </g>
+  )
+})
+
+/** 풀밭/흙 바둑판 칸. */
+const Cells = memo(function Cells() {
+  return (
+    <g aria-hidden>
+      <path d={CELLS_PATHS.grass} fill="#e4efc0" />
+      <path d={CELLS_PATHS.dirt} fill="#f8ebcb" />
+      <path d={CELLS_PATHS.tufts} stroke="#8fbf6a" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      <path d={CELLS_PATHS.dots} fill="#dcc58f" />
+    </g>
+  )
+})
 
 /**
  * 울타리: 덩굴 통나무, 두 편 같은 모양. 울타리는 양쪽을 똑같이 막아 규칙상 주인이 없으므로 세운 편은 가운데 작은 점(편 색)으로만
@@ -360,8 +389,64 @@ function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
   const region = view.region
   const fin = view.fx && !view.fx.calm ? view.fx.finale : undefined
   const calm = !!view.fx?.calm
+  const edgeD: [string, string] = ['', '']
+  const addBorders = (p: Player, c: number, x: number, y: number) => {
+    if (!region) return
+    const r = Math.floor(c / N)
+    const col = c % N
+    const nb = [r > 0 ? c - N : -1, col < N - 1 ? c + 1 : -1, r < N - 1 ? c + N : -1, col > 0 ? c - 1 : -1]
+    const seg: [number, number, number, number][] = [
+      [x, y, x + C, y],
+      [x + C, y, x + C, y + C],
+      [x, y + C, x + C, y + C],
+      [x, y, x, y + C],
+    ]
+    const inset: [number, number][] = [
+      [0, 2.5],
+      [-2.5, 0],
+      [0, -2.5],
+      [2.5, 0],
+    ]
+    nb.forEach((o, side) => {
+      if (o !== -1 && region[o] === region[c]) return
+      const [x1, y1, x2, y2] = seg[side]
+      const [ix, iy] = inset[side]
+      edgeD[p] += `M${x1 + ix} ${y1 + iy}L${x2 + ix} ${y2 + iy}`
+    })
+  }
+  // 정지 예시 판(GoalPicture, fx 없음, 카드 770): 칸 49개×2 + 테두리 ~80개를 편별 <path>로 묶어 첫 입력 레이아웃 비용을 줄인다.
+  if (!view.fx) {
+    let emptyD = ''
+    const fillD: [string, string] = ['', '']
+    turf.forEach((p, c) => {
+      const x = F + (c % N) * C
+      const y = F + Math.floor(c / N) * C
+      if (p === null) {
+        emptyD += rectPath(x, y, C, C)
+        return
+      }
+      fillD[p] += rectPath(x, y, C, C)
+      addBorders(p, c, x, y)
+    })
+    return (
+      <g>
+        {emptyD && <path d={emptyD} fill="#fffaf0" fillOpacity={0.5} />}
+        {([0, 1] as const).map(
+          (p) =>
+            fillD[p] && (
+              <g key={`p${p}`}>
+                <path d={fillD[p]} fill={SIDES[p].land} />
+                <path d={fillD[p]} fill={`url(#p${p}-${uid})`} />
+              </g>
+            ),
+        )}
+        <g aria-hidden>
+          {([0, 1] as const).map((p) => edgeD[p] && <path key={`e${p}`} d={edgeD[p]} stroke={SIDES[p].stroke} strokeWidth={5} strokeLinecap="square" fill="none" />)}
+        </g>
+      </g>
+    )
+  }
   const out: ReactNode[] = []
-  const edges: ReactNode[] = []
   const wilt: ReactNode[] = []
   let k = 0
   turf.forEach((p, c) => {
@@ -384,33 +469,11 @@ function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
     // 짐(컴퓨터전): 내 땅이 물결 뒤에 시든다 — 탁한 갈색이 덮인다(정보라 움직임 줄이기에도 남는다)
     const w = view.fx?.finale?.wilt
     if (w === p) wilt.push(<rect key={`w${c}`} x={x} y={y} width={C} height={C} fill="#6f6553" fillOpacity={0.42} />)
-    if (!region) return
-    const r = Math.floor(c / N)
-    const col = c % N
-    const nb = [r > 0 ? c - N : -1, col < N - 1 ? c + 1 : -1, r < N - 1 ? c + N : -1, col > 0 ? c - 1 : -1]
-    const seg: [number, number, number, number][] = [
-      [x, y, x + C, y],
-      [x + C, y, x + C, y + C],
-      [x, y + C, x + C, y + C],
-      [x, y, x, y + C],
-    ]
-    const inset: [number, number][] = [
-      [0, 2.5],
-      [-2.5, 0],
-      [0, -2.5],
-      [2.5, 0],
-    ]
-    nb.forEach((o, side) => {
-      if (o !== -1 && region[o] === region[c]) return
-      const [x1, y1, x2, y2] = seg[side]
-      const [ix, iy] = inset[side]
-      edges.push(<line key={`o${c}-${side}`} x1={x1 + ix} y1={y1 + iy} x2={x2 + ix} y2={y2 + iy} stroke={SIDES[p].stroke} strokeWidth={5} strokeLinecap="square" />)
-    })
+    addBorders(p, c, x, y)
   })
   const late = fin ? ({ '--d': `${Math.max(0, fin.waveEnd - 160)}ms` } as Vars) : undefined
   return (
     <g>
-      <style>{`.gt-land{animation:gt-land-in .32s ease-out both}@keyframes gt-land-in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.gt-land{animation:none}}`}</style>
       {out}
       {wilt.length > 0 && (
         <g data-fx="wilt" className={fin ? 'gtx-wilt' : undefined} style={fin ? ({ '--d': `${fin.waveEnd - 120}ms` } as Vars) : undefined} pointerEvents="none">
@@ -418,7 +481,7 @@ function FinalLand({ view, uid }: { view: TurfView; uid: string }) {
         </g>
       )}
       <g aria-hidden className={late ? 'gtx-fade' : undefined} style={late}>
-        {edges}
+        {([0, 1] as const).map((p) => edgeD[p] && <path key={`e${p}`} d={edgeD[p]} stroke={SIDES[p].stroke} strokeWidth={5} strokeLinecap="square" fill="none" />)}
       </g>
     </g>
   )
@@ -463,7 +526,6 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
   const grow = !calm && fx?.grow && s.fences[fx.grow.edge] !== -1 ? fx.grow : undefined
   return (
     <svg ref={ref} viewBox={`0 0 ${B} ${B}`} role="img" aria-label={label} {...rest}>
-      {fx && <style>{TURF_FX_CSS}</style>}
       <defs>
         <pattern id={`p0-${uid}`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={9} height={9} fill={SIDES[0].tint} fillOpacity={0.28} />
@@ -571,19 +633,42 @@ export const TurfBoard = forwardRef<SVGSVGElement, SvgProps>(function TurfBoard(
         />
       )}
       <g>
-        {Array.from(s.fences).map((by, e) => {
-          if (by === -1) return null
-          // 끝난 판: 같은 영역 안쪽 울타리(경계가 아닌 것)는 그리지 않는다 — 영역 경계만 남긴다(혹평 r2 #1)
-          if (view.over && view.region) {
-            const g = edgeSegment(N, e)
-            const a = g.y1 === g.y2 ? (g.y1 - 1) * N + g.x1 : g.y1 * N + g.x1 - 1
-            const b = g.y1 === g.y2 ? a + N : a + 1
-            if (view.region[a] === view.region[b]) return null
-            // 빈 땅끼리의 울타리도 지운다 — 누구 것도 아닌 땅은 한 덩어리 크림으로
-            if (view.turf && view.turf[a] == null && view.turf[b] == null) return null
-          }
-          return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} grow={!view.over && grow?.edge === e ? { at: grow.at } : undefined} />
-        })}
+        {view.over && !fx ? (
+          (() => {
+            let d = ''
+            for (let e = 0; e < s.fences.length; e++) {
+              if (s.fences[e] === -1) continue
+              const g = edgeSegment(N, e)
+              if (view.region) {
+                const a = g.y1 === g.y2 ? (g.y1 - 1) * N + g.x1 : g.y1 * N + g.x1 - 1
+                const b = g.y1 === g.y2 ? a + N : a + 1
+                if (view.region[a] === view.region[b]) continue
+                if (view.turf && view.turf[a] == null && view.turf[b] == null) continue
+              }
+              d += `M${px(g.x1)} ${px(g.y1)}L${px(g.x2)} ${px(g.y2)}`
+            }
+            return d ? (
+              <>
+                <path d={d} stroke="#5b3a1e" strokeWidth={6} strokeLinecap="round" fill="none" />
+                <path d={d} stroke="#b07a45" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+              </>
+            ) : null
+          })()
+        ) : (
+          Array.from(s.fences).map((by, e) => {
+            if (by === -1) return null
+            // 끝난 판: 같은 영역 안쪽 울타리(경계가 아닌 것)는 그리지 않는다 — 영역 경계만 남긴다(혹평 r2 #1)
+            if (view.over && view.region) {
+              const g = edgeSegment(N, e)
+              const a = g.y1 === g.y2 ? (g.y1 - 1) * N + g.x1 : g.y1 * N + g.x1 - 1
+              const b = g.y1 === g.y2 ? a + N : a + 1
+              if (view.region[a] === view.region[b]) return null
+              // 빈 땅끼리의 울타리도 지운다 — 누구 것도 아닌 땅은 한 덩어리 크림으로
+              if (view.turf && view.turf[a] == null && view.turf[b] == null) return null
+            }
+            return <Fence key={`f${e}`} e={e} by={by as Player} fresh={!view.over && view.last?.fence === e} plain={!!view.over} grow={!view.over && grow?.edge === e ? { at: grow.at } : undefined} />
+          })
+        )}
       </g>
       {grow &&
         !view.over &&
