@@ -113,14 +113,14 @@ describe('GameSliding 2차 — 나무 조각·안 붙은 타일·이어 맞춤·
     expect(localStorage.getItem('best:sliding-puzzle')).toBe('24')
   })
 
-  it('기존 Best보다 많이 움직여 풀면 "Best N — M moves to beat" 문구를 보여 준다', () => {
+  it('기존 Best보다 많이 움직여 풀면 "N moves above your best (M)" 문구를 보여 준다', () => {
     localStorage.setItem('best:sliding-puzzle', '20')
     render(<GameSliding storageKey="best:sliding-puzzle" />)
     solve24()
     act(() => {
       vi.advanceTimersByTime(RESULT_DELAY_MS)
     })
-    expect(screen.getByTestId('sliding-goal-note')).toHaveTextContent('Best 20 — 4 moves to beat')
+    expect(screen.getByTestId('sliding-goal-note')).toHaveTextContent('4 moves above your best (20)')
     expect(localStorage.getItem('best:sliding-puzzle')).toBe('20')
   })
 
