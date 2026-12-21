@@ -375,7 +375,7 @@ describe('GameGridlock', () => {
       expect(percentAfterLane).toBe(percentAfterR)
     })
 
-    it('prefers-reduced-motion: reduce에서 여러 번 득점해도 .anim-float 스팬이 누적되지 않는다(0개)', () => {
+    it('prefers-reduced-motion: reduce에서 여러 번 득점해도 .anim-float 및 보드 내 +1 팝업이 누적되지 않는다(0개)', () => {
       reducedMock.value = true
       render(<GameGridlock storageKey={STORAGE_KEY} />)
       fireEvent.keyDown(document.body, { key: 'ArrowUp' })
@@ -385,6 +385,7 @@ describe('GameGridlock', () => {
       }
       expect(Number(screen.getByTestId('score').textContent)).toBeGreaterThanOrEqual(1)
       expect(document.querySelectorAll('.anim-float')).toHaveLength(0)
+      expect(screen.queryAllByTestId('gridlock-score-float')).toHaveLength(0)
     })
   })
 
@@ -426,6 +427,89 @@ describe('GameGridlock', () => {
       expect(overlay.getAttribute('aria-label')).toMatch(/crash/i)
       expect(screen.getByTestId('gl-new-best-badge')).toBeInTheDocument()
       expect(confetti.bursts).toBe(0)
+    })
+  })
+
+  describe('사후 블라인드 지적 3건 회귀 검증 — +1 보드 내부 마운트·타임아웃 코칭 분기·키캡/게이지 정렬', () => {
+    it('득점 시 +1 팝업은 헤더 바깥(.anim-float)이 아닌 게임 보드 내부(gridlock-board 안 교차로 중앙)에 마운트되고 안전 클립된다', () => {
+      render(<GameGridlock storageKey={STORAGE_KEY} />)
+      const board = screen.getByTestId('gridlock-board')
+      expect(board.className).toContain('overflow-hidden')
+
+      fireEvent.keyDown(document.body, { key: 'ArrowUp' })
+      let floatEl: HTMLElement | null = null
+      for (let i = 0; i < 80; i++) {
+        advance(160)
+        floatEl = screen.queryByTestId('gridlock-score-float')
+        if (floatEl) break
+      }
+      expect(floatEl).not.toBeNull()
+      expect(floatEl?.textContent).toBe('+1')
+      // 게임 보드(gridlock-board) 내부 및 교차로 중앙(gridlock-intersection) 안에 마운트
+      expect(board.contains(floatEl)).toBe(true)
+      expect(screen.getByTestId('gridlock-intersection').contains(floatEl)).toBe(true)
+      // 헤더 상단 이탈 유발 .anim-float는 0건
+      expect(document.querySelectorAll('.anim-float')).toHaveLength(0)
+
+      // 720ms 뒤 자동 정리(누적 0)
+      advance(800)
+      expect(screen.queryAllByTestId('gridlock-score-float')).toHaveLength(0)
+    })
+
+    it('타임아웃 패배(Lane timed out) 시 충돌 팁이 아닌 타임아웃 전용 코칭을 출력하고 기존 기록보다 낮은 과거 목표를 제시하지 않는다', () => {
+      localStorage.setItem(STORAGE_KEY, '25')
+      render(<GameGridlock storageKey={STORAGE_KEY} />)
+      const score = runUntilTimeout()
+      expect(score).toBeLessThan(25)
+
+      const overlay = screen.getByTestId('game-over')
+      expect(overlay.getAttribute('aria-label')).toMatch(/timed out/i)
+      const goalText = screen.getByTestId('gl-next-goal').textContent ?? ''
+      expect(goalText).toMatch(/urgent lanes/i)
+      expect(goalText).toMatch(/wait bar/i)
+      expect(goalText).not.toMatch(/crossing to clear/i)
+      expect(goalText).toContain('new best (26)')
+      expect(goalText).not.toContain('10+')
+    })
+
+    it('충돌 패배(Crash at crossing) 시 교차로 비움 대기 코칭을 출력한다', () => {
+      render(<GameGridlock storageKey={STORAGE_KEY} />)
+      runUntilCrash()
+      const overlay = screen.getByTestId('game-over')
+      expect(overlay.getAttribute('aria-label')).toMatch(/crash/i)
+      const goalText = screen.getByTestId('gl-next-goal').textContent ?? ''
+      expect(goalText).toMatch(/crossing to clear/i)
+      expect(goalText).not.toMatch(/wait bar/i)
+    })
+
+    it('4개 차선 모두 입력 키캡 배지(gridlock-keycap-*)를 렌더하고 대기 게이지는 차량 중앙축을 밀지 않는 absolute 배치다', () => {
+      render(<GameGridlock storageKey={STORAGE_KEY} />)
+      const expectedArrows: Record<'N' | 'S' | 'E' | 'W', string> = {
+        N: '↑',
+        S: '↓',
+        E: '→',
+        W: '←',
+      }
+      for (const lane of ['N', 'S', 'E', 'W'] as const) {
+        const keycap = screen.getByTestId(`gridlock-keycap-${lane}`)
+        expect(keycap.textContent).toBe(expectedArrows[lane])
+        expect(keycap.className).toContain('border')
+        expect(keycap.style.backgroundColor).not.toBe('')
+        expect(screen.getByTestId(`gridlock-lane-${lane}`).contains(keycap)).toBe(true)
+      }
+
+      // 대기 차량 생성 후 게이지가 absolute 오버레이로 배치되어 차량을 중앙축에서 밀어내지 않음 검증
+      fireEvent.keyDown(document.body, { key: 'ArrowUp' })
+      let gauge: HTMLElement | null = null
+      for (let i = 0; i < 60; i++) {
+        advance(200)
+        gauge = document.querySelector('[data-testid="gridlock-wait-gauge"]')
+        if (gauge) break
+      }
+      expect(gauge).not.toBeNull()
+      expect(gauge?.className).toContain('absolute')
+      const vehicle = gauge?.closest('[data-testid="gridlock-vehicle"]')
+      expect(vehicle?.className).toContain('relative')
     })
   })
 })

@@ -110,6 +110,22 @@ export const GL_COLORS = {
   dangerBg: '#b83227',
   dangerInk: '#fffaf0',
   keepBg: '#fffdf7',
+
+  /** 차선 끝 입력 키캡 (배경·테두리·잉크 대비 ≥ 4.5:1, 도로 진행 화살표와 시각 분리) */
+  keycapBg: '#fffdf7',
+  keycapBorder: '#6b4726',
+  keycapInk: '#3a2410',
+  keycapActiveBg: '#f2fae8',
+  keycapActiveBorder: '#1f642c',
+  keycapActiveInk: '#174f21',
+  keycapFailBg: '#fff4f0',
+  keycapFailBorder: '#b5281e',
+  keycapFailInk: '#8c1d15',
+
+  /** 보드 내부 교차로 중앙 +1 득점 팝업 배지 (ink vs bg ≥ 10:1) */
+  scoreFloatBg: '#ffe28a',
+  scoreFloatBorder: '#5b3a1e',
+  scoreFloatInk: '#3a2410',
 } as const
 
 /** 각 차선에서 차량이 교차로를 향해 바라보는 SVG 회전각(0° = 위쪽/북향 기준) */
@@ -172,20 +188,44 @@ export function bestDeltaLine(score: number, prevBest: number): string {
 
 const SCORE_MILESTONES = [10, 25, 50, 100] as const
 
-/** 다음 목표 1줄 (신기록 근접 시 N more for a new best, 그 외 다음 구간 10/25/50/100) */
-export function nextGoalLine(score: number, prevBest: number): string {
-  if (prevBest > 0 && score < prevBest && prevBest - score <= 10) {
-    const need = prevBest - score + 1
-    return `Next goal: ${need} more for a new best (${prevBest + 1}).`
+export type GridlockFailCause = 'crash' | 'timeout' | null
+
+/** 패배 원인별 맞춤 코칭 1줄 (충돌 vs 대기 시간 초과 모순 방지) */
+export function coachingTip(failCause: GridlockFailCause): string {
+  if (failCause === 'timeout') {
+    return 'Switch to urgent lanes before their wait bar runs out.'
   }
+  return 'Wait for the crossing to clear before switching lanes.'
+}
+
+/**
+ * 다음 목표 + 패배 원인 맞춤 코칭 1줄.
+ * - 기존 최고점 이하(미달/동점)일 때는 기존 기록보다 낮은 과거 구간(예: Best 25인데 10+)을 제시하지 않고
+ *   항상 `prevBest + 1` 신기록 목표를 제시한다.
+ * - `failCause`가 주어지면 원인(crash vs timeout)에 맞는 코칭 문구로 분기한다.
+ */
+export function nextGoalLine(score: number, prevBest: number, failCause?: GridlockFailCause): string {
+  const tip = failCause ? coachingTip(failCause) : null
+
+  if (prevBest > 0 && score <= prevBest) {
+    const need = prevBest - score + 1
+    return tip
+      ? `Next goal: ${need} more for a new best (${prevBest + 1}) — ${tip}`
+      : `Next goal: ${need} more for a new best (${prevBest + 1}).`
+  }
+
   for (const target of SCORE_MILESTONES) {
     if (score < target) {
       const diff = target - score
-      if (target === 10) return `Next goal: 10+ (${diff} more) — wait for the crossing to clear.`
-      if (target === 25) return `Next goal: 25+ (${diff} more) — watch stop-line gauges early.`
-      if (target === 50) return `Next goal: 50+ (${diff} more) — traffic speeds up every 5 cars.`
-      return `Next goal: 100+ (${diff} more) — stay calm at top spawn pace.`
+      if (tip) return `Next goal: ${target}+ (${diff} more) — ${tip}`
+      if (target === 10) return `Next goal: 10+ (${diff} more) — Wait for the crossing to clear before switching lanes.`
+      if (target === 25) return `Next goal: 25+ (${diff} more) — Switch to urgent lanes before their wait bar runs out.`
+      if (target === 50) return `Next goal: 50+ (${diff} more) — Traffic speeds up every 5 cars.`
+      return `Next goal: 100+ (${diff} more) — Stay calm at top spawn pace.`
     }
   }
-  return `100+ crossing run — see if you can top ${score}!`
+
+  return tip
+    ? `100+ crossing run — Top ${score}: ${tip}`
+    : `100+ crossing run — see if you can top ${score}!`
 }

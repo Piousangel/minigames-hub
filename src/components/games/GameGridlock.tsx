@@ -249,9 +249,9 @@ function VehicleBox({ v, lane, state, reduced }: { v: Vehicle; lane: Lane; state
       data-state={dataState}
       data-facing={LANE_TRAVEL_DEG[lane]}
       aria-hidden="true"
-      className={`gl-car flex items-center justify-center gap-0.5 ${
-        vertical ? 'flex-row' : 'flex-col'
-      } ${!reduced && dataState === 'urgent' ? 'gl-pulse' : ''}`}
+      className={`gl-car relative flex h-full w-full items-center justify-center ${
+        !reduced && dataState === 'urgent' ? 'gl-pulse' : ''
+      }`}
     >
       <div className="gl-car-svg shrink-0">
         <GardenCarSvg lane={lane} visualState={dataState} />
@@ -261,8 +261,10 @@ function VehicleBox({ v, lane, state, reduced }: { v: Vehicle; lane: Lane; state
           data-testid="gridlock-wait-gauge"
           data-percent={percent}
           data-urgent={dataState === 'urgent' ? 'true' : undefined}
-          className={`overflow-hidden rounded-full border ${
-            vertical ? 'flex h-5 w-1.5 flex-col justify-end' : 'h-1.5 w-5'
+          className={`pointer-events-none absolute overflow-hidden rounded-full border ${
+            vertical
+              ? 'right-0 top-1/2 flex h-4 w-[5px] -translate-y-1/2 flex-col justify-end sm:h-5'
+              : 'bottom-0 left-1/2 h-[5px] w-4 -translate-x-1/2 sm:w-5'
           }`}
           style={{
             backgroundColor: GL_COLORS.gaugeTrack,
@@ -282,7 +284,22 @@ function VehicleBox({ v, lane, state, reduced }: { v: Vehicle; lane: Lane; state
   )
 }
 
-function CenterCell({ state, reduced }: { state: GridlockState; reduced: boolean }) {
+interface ScoreFloatItem {
+  id: number
+  delta: number
+}
+
+function CenterCell({
+  state,
+  reduced,
+  scoreFloats,
+  onFloatDone,
+}: {
+  state: GridlockState
+  reduced: boolean
+  scoreFloats: ScoreFloatItem[]
+  onFloatDone: (id: number) => void
+}) {
   const crashed = state.gameOver && state.failCause === 'crash'
   const occupied = Boolean(state.occupant) && !crashed
   const bg = crashed
@@ -338,6 +355,24 @@ function CenterCell({ state, reduced }: { state: GridlockState; reduced: boolean
           <circle cx="18" cy="18" r="2.2" fill={GL_COLORS.centerMark} />
         </svg>
       )}
+      {!reduced &&
+        scoreFloats.map((f) => (
+          <span
+            key={f.id}
+            data-testid="gridlock-score-float"
+            aria-hidden="true"
+            onAnimationEnd={() => onFloatDone(f.id)}
+            className="gl-score-float pointer-events-none absolute -top-2 left-1/2 z-[5] rounded-full border px-1.5 py-0.5 text-xs font-extrabold leading-none"
+            style={{
+              backgroundColor: GL_COLORS.scoreFloatBg,
+              borderColor: GL_COLORS.scoreFloatBorder,
+              color: GL_COLORS.scoreFloatInk,
+              boxShadow: `0 1px 0 ${GL_COLORS.scoreFloatBorder}`,
+            }}
+          >
+            +{f.delta}
+          </span>
+        ))}
     </div>
   )
 }
@@ -391,16 +426,32 @@ function LaneSlot({
       ? GL_COLORS.roadActiveBorder
       : GL_COLORS.roadBorder
 
+  const keycapBg = isFailLane
+    ? GL_COLORS.keycapFailBg
+    : isActive
+      ? GL_COLORS.keycapActiveBg
+      : GL_COLORS.keycapBg
+  const keycapBorder = isFailLane
+    ? GL_COLORS.keycapFailBorder
+    : isActive
+      ? GL_COLORS.keycapActiveBorder
+      : GL_COLORS.keycapBorder
+  const keycapInk = isFailLane
+    ? GL_COLORS.keycapFailInk
+    : isActive
+      ? GL_COLORS.keycapActiveInk
+      : GL_COLORS.keycapInk
+
   const dirCap = (
     <span
+      data-testid={`gridlock-keycap-${lane}`}
       aria-hidden="true"
-      className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-xs font-extrabold leading-none"
+      className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border text-xs font-extrabold leading-none"
       style={{
-        color: isFailLane
-          ? GL_COLORS.roadFailBorder
-          : isActive
-            ? GL_COLORS.roadActiveBorder
-            : GL_COLORS.ink,
+        backgroundColor: keycapBg,
+        borderColor: keycapBorder,
+        color: keycapInk,
+        boxShadow: `0 1.5px 0 ${keycapBorder}`,
       }}
     >
       {LANE_ARROW[lane]}
@@ -467,6 +518,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
   const [newBest, setNewBest] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [peek, setPeek] = useState(false)
+  const [scoreFloats, setScoreFloats] = useState<ScoreFloatItem[]>([])
 
   const { play, warm, muted, toggleMuted } = useGameSound()
   const { reduced } = useReducedMotion()
@@ -474,6 +526,9 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
   const nextTickAt = useRef(0)
   const prevOver = useRef(false)
   const prevBestRef = useRef(0)
+  const prevScoreRef = useRef(0)
+  const floatSeqRef = useRef(0)
+  const floatTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   const overlaysRef = useRef<HTMLDivElement>(null)
   const reopenRef = useRef<HTMLDivElement>(null)
   const focusNextRef = useRef<'reopen' | 'overlay' | null>(null)
@@ -501,6 +556,44 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
     if (!over) prevBestRef.current = best
   }, [over, best])
 
+  const clearScoreFloats = useCallback(() => {
+    for (const tid of floatTimersRef.current) clearTimeout(tid)
+    floatTimersRef.current.clear()
+    setScoreFloats((cur) => (cur.length === 0 ? cur : []))
+  }, [])
+
+  const removeScoreFloat = useCallback((id: number) => {
+    setScoreFloats((cur) => cur.filter((x) => x.id !== id))
+  }, [])
+
+  useEffect(() => {
+    const timers = floatTimersRef.current
+    return () => {
+      for (const tid of timers) clearTimeout(tid)
+      timers.clear()
+    }
+  }, [])
+
+  // Mount +1 score feedback safely inside the crossroads intersection (never escaping top frame).
+  const currentScore = state?.score ?? 0
+  useEffect(() => {
+    const delta = currentScore - prevScoreRef.current
+    prevScoreRef.current = currentScore
+    if (currentScore === 0 || reduced) {
+      clearScoreFloats()
+      return
+    }
+    if (delta > 0) {
+      const id = ++floatSeqRef.current
+      setScoreFloats((cur) => [...cur.slice(-2), { id, delta }])
+      const tid = setTimeout(() => {
+        floatTimersRef.current.delete(tid)
+        setScoreFloats((cur) => cur.filter((x) => x.id !== id))
+      }, 720)
+      floatTimersRef.current.add(tid)
+    }
+  }, [currentScore, reduced, clearScoreFloats])
+
   const start = useCallback(() => {
     const g = createGame(DEFAULT_CONFIG, freshSeed())
     setState(g)
@@ -509,8 +602,10 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
     setConfirmReset(false)
     setPeek(false)
     prevOver.current = false
+    prevScoreRef.current = 0
+    clearScoreFloats()
     setPhase('ready')
-  }, [])
+  }, [clearScoreFloats])
 
   const cancelReset = useCallback(() => {
     confirmResetRef.current = false
@@ -738,7 +833,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
   return (
     <GameShell
       stats={[
-        { label: 'Score', value: state.score, testId: 'score', float: reduced ? false : 'above' },
+        { label: 'Score', value: state.score, testId: 'score' },
         { label: 'Best', value: best, testId: 'best' },
       ]}
       onNewGame={requestNewGame}
@@ -788,7 +883,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
       )}
 
       <div
-        className="relative rounded-2xl border-2 p-1.5 sm:p-3"
+        className="relative overflow-hidden rounded-2xl border-2 p-1.5 sm:p-3"
         data-testid="gridlock-board"
         data-gl-board="garden"
         onPointerDown={() => warm()}
@@ -880,7 +975,12 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
           <GardenCornerPlot corner="NE" />
 
           <LaneSlot lane="W" state={state} reduced={reduced} onSetLane={setLane} />
-          <CenterCell state={state} reduced={reduced} />
+          <CenterCell
+            state={state}
+            reduced={reduced}
+            scoreFloats={scoreFloats}
+            onFloatDone={removeScoreFloat}
+          />
           <LaneSlot lane="E" state={state} reduced={reduced} onSetLane={setLane} />
 
           <GardenCornerPlot corner="SW" />
@@ -934,7 +1034,7 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
                 className="text-xs font-semibold"
                 style={{ color: GL_COLORS.inkSoft }}
               >
-                {nextGoalLine(state.score, prevBest)}
+                {nextGoalLine(state.score, prevBest, state.failCause)}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -961,9 +1061,15 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
         <style>{`
           @keyframes gl-board-in { from { opacity: 0; transform: scale(.985) } to { opacity: 1; transform: none } }
           @keyframes gl-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+          @keyframes gl-score-float {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(.78); }
+            20% { opacity: 1; transform: translate(-50%, -2px) scale(1.08); }
+            45% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -22px) scale(.96); }
+          }
           .gl-grid {
-            /* 360px: 2 lanes (5 cells + cap + signal) + 46px center fits cleanly inside 312px card. */
-            --gl-step: clamp(1.125rem, calc((100vw - 11.75rem) / 10), 1.875rem);
+            /* 360px: 2 lanes (5 cells + 18px keycap + signal) + 46px center fits cleanly inside 312px card. */
+            --gl-step: clamp(1.0625rem, calc((100vw - 12rem) / 10), 1.8125rem);
             --gl-lane: 46px;
           }
           @media (min-width: 40rem) {
@@ -976,11 +1082,15 @@ export function GameGridlock({ storageKey }: { storageKey: string }) {
           .gl-cell-h { width: var(--gl-step); height: calc(var(--gl-lane) - 8px); }
           .gl-center { width: var(--gl-lane); height: var(--gl-lane); }
           .gl-car-svg {
-            width: min(30px, calc(var(--gl-step) + 2px));
-            height: min(30px, calc(var(--gl-step) + 2px));
+            width: min(28px, calc(var(--gl-step) + 3px));
+            height: min(28px, calc(var(--gl-step) + 3px));
           }
           .gl-pulse { animation: gl-pulse .55s ease-in-out infinite; }
-          @media (prefers-reduced-motion: reduce) { .gl-pulse { animation: none; } }
+          .gl-score-float { animation: gl-score-float .65s cubic-bezier(.22, 1, .36, 1) forwards; }
+          @media (prefers-reduced-motion: reduce) {
+            .gl-pulse { animation: none; }
+            .gl-score-float { display: none; animation: none; }
+          }
         `}</style>
       </div>
 
