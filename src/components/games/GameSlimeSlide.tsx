@@ -7,7 +7,9 @@ import { SlimeProto } from '@/components/SlimeProto'
 import { todayLocal } from '@/lib/dailyDate'
 import { sendHit, visitorId } from '@/lib/hit'
 import {
+  HINT_STAR_CAP,
   attemptsLeft,
+  bestOf,
   clearedCount,
   currentStage,
   dailyNumber,
@@ -25,6 +27,7 @@ import {
   type Attempt,
   type DailyProgress,
 } from '@/lib/games/slime/daily'
+import { shownStars } from '@/lib/games/slime/guide'
 import { PLAN_SIZE, planForDay } from '@/lib/games/slime/plan'
 import { stageName } from '@/lib/games/slime/theme'
 import { SlimeJourney } from '@/components/games/SlimeJourney'
@@ -213,6 +216,15 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
   const total = dailyTotal(progress)
   const shownLeft = attemptsLeft(seen[view] ?? [])
   const share = day ? progressShareText(day, progress, '') : '' // 링크는 ShareButtons가 붙인다
+  // 카드 760: 데일리 단계 클리어 시 오늘 누적 합계 칩(표시 전용 — 점수·저장 규칙 무관, 판 하단 오버레이라 360/1024 HUD 영향 0)
+  const todayStars = seen.reduce((sum, list) => {
+    const best = bestOf(list.filter((a) => a.outcome === 'nest'))
+    return sum + (best ? shownStars(best.stars, best.hint, HINT_STAR_CAP) : 0)
+  }, 0)
+  const todayChip =
+    mode === 'daily' && settled && stageState(seen, view) === 'cleared' && !sheetOpen
+      ? `Today · ${clearedCount(seen)}/${TOTAL} · ★ ${todayStars}/${TOTAL * 3} · ${dailyTotal(seen)} pts`
+      : null
 
   if (!day) return <div className="mx-auto h-[560px] w-full max-w-[480px]" aria-busy="true" />
   // 리더보드 검증 제출(서버 재생) — 진행 중 칸과 결과 시트가 같은 설정을 쓴다
@@ -300,6 +312,7 @@ export function GameSlimeSlide({ storageKey: _storageKey }: { storageKey?: strin
         devTools={false}
         hudSlot={hudSlot}
         chaseStars={mode === 'practice'}
+        todayChip={todayChip}
       />
 
       {mode === 'daily' && (

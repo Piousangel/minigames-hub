@@ -67,6 +67,8 @@ export interface SlimeBoardProps {
   hudSlot?: HTMLElement | null
   /** 연습: 별 3개 못 받고 착지하면 Redraw 자리에 'Redraw for 3★' 칩(일일은 깬 단계를 다시 못 해 뜨지 않는다). */
   chaseStars?: boolean
+  /** 일일 단계 클리어 시 판 안쪽 하단에 띄울 오늘 누적 합계 칩(표시 전용, 카드 760). */
+  todayChip?: string | null
 }
 
 /**
@@ -87,7 +89,7 @@ function SlimeProtoToday(props: SlimeBoardProps) {
   return <SlimeBoard {...props} plan={plan} />
 }
 
-function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null, hudSlot, chaseStars = false }: SlimeBoardProps & { plan: Stage[] }) {
+function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, attemptsLocked = false, onAttempt, devTools = true, onRunEnd, initialFailStreak = 0, memoryLine = null, lastFailLine = null, hudSlot, chaseStars = false, todayChip = null }: SlimeBoardProps & { plan: Stage[] }) {
   const SLUG = slug
   const onRunEndRef = useRef(onRunEnd)
   useEffect(() => {
@@ -976,6 +978,14 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
             <span aria-hidden="true">↺</span>
             {chase ? tx.retryForStars : tx.retry}
           </button>
+        )}
+        {todayChip && success && !card && (
+          <div
+            data-testid="slime-today-chip"
+            className="pointer-events-none absolute bottom-2.5 left-1/2 z-[6] max-w-[calc(100%-16px)] -translate-x-1/2 whitespace-nowrap rounded-full border-[2.5px] border-[#5b3a1e] bg-[#fff3dc]/95 px-3.5 py-1 text-[13px] font-bold leading-tight text-[#5b3a1e] shadow-[0_3px_0_#3a2410]"
+          >
+            {todayChip}
+          </div>
         )}
       </div>
       <p role="status" aria-live="polite" className="mt-6 min-h-6 text-center text-sm font-semibold">{msg || (phase === 'draw' ? (tx.stageStatus[stage.id] ?? tx.startStatus) : phase === 'run' ? tx.running : '')}</p>

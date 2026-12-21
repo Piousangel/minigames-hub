@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chainsOf, landformsOf } from './terrainRender'
+import { TERRAIN_PALETTE, chainsOf, grassScallopCenters, landformsOf, strataPolyline, woodGrainLines } from './terrainRender'
 import { SLIME_STAGES } from './stages'
 
 const seg = (ax: number, ay: number, bx: number, by: number) => ({ a: { x: ax, y: ay }, b: { x: bx, y: by } })
@@ -26,5 +26,35 @@ describe('지형 체인·종류', () => {
       const got = chainsOf(st.terrain, skip).reduce((n, c) => n + (c.length - 1), 0)
       expect(got, st.id).toBe(need)
     }
+  })
+})
+
+describe('지형 수채 질감 보조 함수(카드 760 S4)', () => {
+  const fixedRand = () => 0.5
+  it('grassScallopCenters: 짧은 선분은 비우고, 완만한 선분은 윗면 아래에 유기적 풀 물결을 배치한다', () => {
+    expect(grassScallopCenters({ x: 0, y: 100 }, { x: 4, y: 100 }, fixedRand)).toEqual([])
+    const pts = grassScallopCenters({ x: 0, y: 500 }, { x: 100, y: 500 }, fixedRand)
+    expect(pts.length).toBeGreaterThanOrEqual(5)
+    for (const p of pts) {
+      expect(p.x).toBeGreaterThan(0)
+      expect(p.x).toBeLessThan(100)
+      expect(p.y).toBeGreaterThan(500)
+      expect(p.rx).toBeGreaterThan(0)
+      expect(p.ry).toBeGreaterThan(0)
+    }
+  })
+  it('strataPolyline: x0~x1을 부드럽게 잇는 물결 점열을 만든다', () => {
+    const pts = strataPolyline(10, 210, 300, fixedRand)
+    expect(pts.length).toBeGreaterThanOrEqual(5)
+    expect(pts[0].x).toBe(10)
+    expect(pts[pts.length - 1].x).toBe(210)
+    for (const p of pts) expect(Math.abs(p.y - 300)).toBeLessThanOrEqual(6)
+  })
+  it('woodGrainLines: 나무 기둥 세로 결 3가닥(하이라이트 1 + 음영 2)을 돌려준다', () => {
+    expect(woodGrainLines([{ x: 10, y: 10 }], fixedRand)).toEqual([])
+    const grains = woodGrainLines([{ x: 200, y: 280 }, { x: 200, y: 560 }], fixedRand)
+    expect(grains).toHaveLength(3)
+    expect(grains.filter((g) => g.highlight)).toHaveLength(1)
+    expect(TERRAIN_PALETTE.wood).toHaveLength(3)
   })
 })
