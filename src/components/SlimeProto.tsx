@@ -116,6 +116,27 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
   const [muted, setMuted] = useState(false)
   const [inApp, setInApp] = useState<InAppBrowser | null>(null) // 인앱 브라우저(카톡·인스타 등)면 안내 문구
   const [card, setCard] = useState(false) // 스테이지 진입 타이틀 카드(0.9초)
+  const [banNotice, setBanNotice] = useState(false) // 시작 금지 원 거절 판 위 안내(카드 547)
+  const banTimer = useRef<number | null>(null)
+  const banRejectedInStroke = useRef(false)
+  const clearBanNotice = useCallback(() => {
+    if (banTimer.current !== null) {
+      window.clearTimeout(banTimer.current)
+      banTimer.current = null
+    }
+    setBanNotice(false)
+  }, [])
+  const showBanNotice = useCallback(() => {
+    if (banTimer.current !== null) window.clearTimeout(banTimer.current)
+    setBanNotice(true)
+    banTimer.current = window.setTimeout(() => {
+      banTimer.current = null
+      setBanNotice(false)
+    }, 2200)
+  }, [])
+  useEffect(() => () => {
+    if (banTimer.current !== null) window.clearTimeout(banTimer.current)
+  }, [])
   const { unlock, play, warm } = useSlimeAudio(muted)
   // 첫 누름의 unlock이 AudioContext를 만들며 그 프레임을 멈췄다(보통 CPU 75~92ms, 카드 760). 판을 여는 동안 쉬는 틈에 미리 만들고, 누를 때 unlock이 깨운다
   useIdleWarm(warm, !muted)
@@ -320,10 +341,12 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     result.current = null
     landed.current = null
     failWhy.current = null
+    banRejectedInStroke.current = false
+    clearBanNotice()
     resetRunFx()
     setPhase('draw')
     setMsg('')
-  }, [resetRunFx, setPhase])
+  }, [clearBanNotice, resetRunFx, setPhase])
 
   // 렌더 루프
   useEffect(() => {
@@ -786,9 +809,15 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     const p = pt(e)
     if (dist(p, stage.spawn) < CONST.SPAWN_BAN_R) {
       ringFlash.current = performance.now() + 400
+      setCard(false)
       setMsg(tx.banNear)
+      showBanNotice()
+      sendHit(SLUG, 'sl_reject_ban')
+      play('invalid')
       return
     }
+    banRejectedInStroke.current = false
+    clearBanNotice()
     setCard(false)
     unlock()
     play('draw')
@@ -807,7 +836,17 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
     const p = pt(e)
     // 스폰 금지 반경: 점이 안이거나 직전 점과의 선분이 원을 지나가도 못 긋는다(빠른 선이 점 사이를 건너뛰는 경우 포함)
     const prev = raw.current[raw.current.length - 1]
-    if (segmentHitsSpawnBan(prev, p, stage.spawn)) return
+    if (segmentHitsSpawnBan(prev, p, stage.spawn)) {
+      ringFlash.current = performance.now() + 400
+      setMsg(tx.banNear)
+      showBanNotice()
+      if (!banRejectedInStroke.current) {
+        banRejectedInStroke.current = true
+        sendHit(SLUG, 'sl_reject_ban')
+        play('invalid')
+      }
+      return
+    }
     const used = polyLength(raw.current)
     if (used >= stage.ink) return // 잉크 한도에서 멈춤
     raw.current.push(p)
@@ -840,9 +879,10 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
       raw.current = []
       play('invalid')
       sendHit(SLUG, 'sl_cancel_short')
-      setMsg(tx.tooShort)
+      if (!banRejectedInStroke.current) setMsg(tx.tooShort)
       return
     }
+    clearBanNotice()
     line.current = l
     const tr: Pt[] = []
     const res = simulate(stage, [l], DEFAULT_PHYSICS, tr)
@@ -985,6 +1025,15 @@ function SlimeBoard({ text: tx = KO, slug = 'slime-proto', plan, fixedStage, att
             className="pointer-events-none absolute bottom-2.5 left-1/2 z-[6] max-w-[calc(100%-16px)] -translate-x-1/2 whitespace-nowrap rounded-full border-[2.5px] border-[#5b3a1e] bg-[#fff3dc]/95 px-3.5 py-1 text-[13px] font-bold leading-tight text-[#5b3a1e] shadow-[0_3px_0_#3a2410]"
           >
             {todayChip}
+          </div>
+        )}
+        {banNotice && phase === 'draw' && (
+          <div
+            role="alert"
+            data-testid="slime-ban-callout"
+            className="pointer-events-none absolute bottom-3 left-1/2 z-[7] w-max max-w-[calc(100%-20px)] -translate-x-1/2 rounded-full border-[2.5px] border-[#5b3a1e] bg-[#ffe8e2]/95 px-3.5 py-1 text-center text-[13px] font-bold leading-tight text-[#6e1b12] shadow-[0_3px_0_#3a2410]"
+          >
+            {tx.banNear}
           </div>
         )}
       </div>

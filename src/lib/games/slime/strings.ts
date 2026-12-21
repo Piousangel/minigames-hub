@@ -60,13 +60,14 @@ export interface SlimeText {
 
 export const KO: SlimeText = {
   outcome: { nest: '도착!', spiked: '독꽃에 닿았어요', fell: '떨어졌어요', stalled: '멈췄어요', timeout: '시간이 다 됐어요' },
-  failBubble: { poison: '독꽃! 보라 꽃을 비켜 가요', time: '시간 초과: 계속 굴러가게', ink: '잉크 0%: 더 짧게 그어요', missed: '선을 놓침: 말랑이 바로 아래부터', fell: '미끄러짐: 꽃까지 이어요', wall: '벽에 막힘: 벽 위로 넘겨요', flat: '경사 없음: 계속 내리막으로' },
+  failBubble: { poison: '독꽃! 보라 꽃을 비켜 가요', time: '시간 초과: 계속 굴러가게', ink: '잉크 0%: 더 짧게 그어요', missed: '선을 놓침: 말랑이 바로 아래부터', bounce: '튕겨 나감: 각도를 조절해요', fell: '미끄러짐: 꽃까지 이어요', wall: '벽에 막힘: 벽 위로 넘겨요', flat: '경사 없음: 계속 내리막으로' },
   failBubbleJellyInk: '잉크 0%: 짧은 받침만 놓아요',
   failLine: {
     poison: '독꽃에 닿았어요. 보라 독꽃을 비켜 가게 그어요',
     time: '시간이 다 됐어요. 말랑이가 꽃 쪽으로 계속 움직이게 그어요',
     ink: '잉크가 떨어져(0%) 선이 거기서 끝났어요. 더 짧은 길로 그어요',
     missed: '말랑이가 선에 닿지 않았어요. 말랑이는 곧장 아래로 떨어져요 — 바로 아래나 조금 뒤에서 시작해요',
+    bounce: '청록 발판에서 튕겨 나갔어요. 떨어지는 속도나 각도를 바꿔 봐요',
     fell: '선 끝에서 미끄러져 떨어졌어요. 선을 꽃까지 이어요',
     wall: '벽에 막혀 멈췄어요. 말랑이는 벽을 못 올라가요 — 선을 벽 위로 넘겨요',
     flat: '평평하거나 오르막인 곳에서 멈췄어요. 꽃까지 계속 내리막이 되게 그어요',
@@ -129,13 +130,14 @@ export const KO: SlimeText = {
 
 export const EN: SlimeText = {
   outcome: { nest: 'Landed!', spiked: 'Touched a poison flower', fell: 'Fell off', stalled: 'Got stuck', timeout: 'Out of time' },
-  failBubble: { poison: 'Poison! Steer around purple', time: 'Too slow: keep it moving', ink: 'Out of ink: draw shorter', missed: 'Missed: start under Mallang', fell: 'Slid off: reach the flower', wall: 'Wall! Draw over the top', flat: 'No slope: keep it downhill' },
+  failBubble: { poison: 'Poison! Steer around purple', time: 'Too slow: keep it moving', ink: 'Out of ink: draw shorter', missed: 'Missed: start under Mallang', bounce: 'Bounced out: aim the angle', fell: 'Slid off: reach the flower', wall: 'Wall! Draw over the top', flat: 'No slope: keep it downhill' },
   failBubbleJellyInk: 'Out of ink: just a short pad',
   failLine: {
     poison: 'Touched a poison flower. Steer your line around the purple ones',
     time: 'Out of time. Keep Mallang moving toward the flower',
     ink: 'Out of ink (0%), so the line ended there. Try a shorter path',
     missed: 'Missed the line. Mallang drops straight down, so start just under or behind it',
+    bounce: 'Bounced off the teal pad out of bounds. Adjust the drop speed or angle',
     fell: 'Slid off the end of the line. Carry it all the way to the flower',
     wall: 'Blocked by a wall. Mallang can’t climb, so lead the line over the top',
     flat: 'Stopped on a flat or uphill bit. Keep the slide sloping down to the flower',

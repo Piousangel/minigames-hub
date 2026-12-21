@@ -3,7 +3,8 @@ import { attemptScore, HINT_STAR_CAP } from './daily'
 import { simulate } from './engine'
 import { bubbleRect, cardRect, demoGesture, failReason, guideView, hintCapsStars, hintLevel, inkSpent, keepClear, rectsOverlap, shownHintLine, shownStars, titleCardSpot } from './guide'
 import { runLine, waypointsToRaw } from './solver'
-import { J6_HOLLOW, SLIME_STAGES, STAGE_HINTS } from './stages'
+import { C5_ISLE } from './stage5Candidate'
+import { J6_HOLLOW, SLIME_STAGES, STAGE_HINTS, T2_BOUNCE } from './stages'
 import { EN, KO } from './strings'
 import { polyLength } from './strokePipeline'
 import { DEFAULT_PHYSICS, type Pt } from './types'
@@ -164,12 +165,45 @@ describe('#380 실패 이유 한 줄 — Stuck 한 단어 대신 무엇에 막�
     const line = shownHintLine(st)!
     const tr: Pt[] = []
     expect(failReason(st, simulate(st, [line], DEFAULT_PHYSICS, tr).outcome, tr, line)).toBeNull()
-    for (const k of ['poison', 'time', 'ink', 'missed', 'fell', 'wall', 'flat'] as const)
+    for (const k of ['poison', 'time', 'ink', 'missed', 'bounce', 'fell', 'wall', 'flat'] as const)
       for (const t of [EN, KO]) {
         expect(t.failLine[k].length).toBeGreaterThan(20)
         expect(t.failLine[k]).not.toMatch(/^Stuck$/)
         expect(t.failBubble[k].length).toBeGreaterThan(0)
       }
+  })
+
+  it('카드 547 5단계(b-isle · s-bounce) 튕김판에서 튕겨 나간 실패는 fell(Slid off)이 아니라 bounce', () => {
+    // 12-14 교체 5단계 b-isle: 청록 튕김판 오른쪽 끝에서 오른쪽 밖(x>390)으로 튕겨 나감
+    const lineRight = runLine(C5_ISLE, waypointsToRaw([{ x: 48, y: 130 }, { x: 155, y: 185 }]))!.line
+    const trRight: Pt[] = []
+    const rRight = simulate(C5_ISLE, [lineRight], DEFAULT_PHYSICS, trRight)
+    expect(rRight.outcome).toBe('fell')
+    expect(trRight[trRight.length - 1].x).toBeGreaterThan(390)
+    expect(failReason(C5_ISLE, rRight.outcome, trRight, lineRight)).toBe('bounce')
+    expect(EN.failLine.bounce).not.toMatch(/Slid off/i)
+    expect(EN.failBubble.bounce).not.toMatch(/Slid off/i)
+
+    // 12-14 교체 5단계 b-isle: 청록 튕김판에서 튕겼으나 굴에 못 들어가고 떨어짐
+    const linePad = runLine(C5_ISLE, waypointsToRaw([{ x: 48, y: 130 }, { x: 140, y: 185 }]))!.line
+    const trPad: Pt[] = []
+    const rPad = simulate(C5_ISLE, [linePad], DEFAULT_PHYSICS, trPad)
+    expect(rPad.outcome).toBe('fell')
+    expect(failReason(C5_ISLE, rPad.outcome, trPad, linePad)).toBe('bounce')
+
+    // 12-14 교체 5단계 b-isle: 튕김판에 닿지 않고 왼쪽으로 떨어지면 그대로 fell
+    const lineLeft = runLine(C5_ISLE, waypointsToRaw([{ x: 54, y: 150 }, { x: 95, y: 145 }]))!.line
+    const trLeft: Pt[] = []
+    const rLeft = simulate(C5_ISLE, [lineLeft], DEFAULT_PHYSICS, trLeft)
+    expect(rLeft.outcome).toBe('fell')
+    expect(failReason(C5_ISLE, rLeft.outcome, trLeft, lineLeft)).toBe('fell')
+
+    // 구 5단계 s-bounce에서도 청록 튕김판에서 오른쪽 밖으로 튕겨 나가면 bounce
+    const lineOld = runLine(T2_BOUNCE, waypointsToRaw([{ x: 40, y: 200 }, { x: 200, y: 270 }, { x: 325, y: 460 }]))!.line
+    const trOld: Pt[] = []
+    const rOld = simulate(T2_BOUNCE, [lineOld], DEFAULT_PHYSICS, trOld)
+    expect(rOld.outcome).toBe('fell')
+    expect(failReason(T2_BOUNCE, rOld.outcome, trOld, lineOld)).toBe('bounce')
   })
 })
 

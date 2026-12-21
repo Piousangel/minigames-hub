@@ -141,11 +141,12 @@ export function guideView({ stageIndex, stage, tried, failStreak, failAt }: Guid
  * - poison: 독꽃 / time: 시간 초과
  * - ink: 잉크를 다 써서(0%) 선이 끝난 자리에서 떨어지거나 멈춤(6단계 젤리 잉크에서 자주)
  * - missed: 말랑이가 선에 한 번도 닿지 않고 떨어짐(말랑이는 곧장 아래로 떨어진다)
+ * - bounce: 청록 튕김판에서 튕겨 판 밖으로 나감(카드 547: 5단계 등 튕김판 스테이지)
  * - fell: 선을 타다가 판 밖으로 미끄러져 나감
  * - wall: 가파른 지형(기둥·벽) 옆에서 멈춤
  * - flat: 평평하거나 오르막인 곳에서 멈춤
  */
-export type FailReason = 'poison' | 'time' | 'ink' | 'missed' | 'fell' | 'wall' | 'flat'
+export type FailReason = 'poison' | 'time' | 'ink' | 'missed' | 'bounce' | 'fell' | 'wall' | 'flat'
 
 function segDist(p: Pt, a: Pt, b: Pt): number {
   const dx = b.x - a.x
@@ -158,6 +159,34 @@ const lineDist = (p: Pt, line: Pt[]): number => {
   let best = Infinity
   for (let i = 1; i < line.length; i++) best = Math.min(best, segDist(p, line[i - 1], line[i]))
   return best
+}
+function segSegDist(a: Pt, b: Pt, c: Pt, d: Pt): number {
+  const cross = (p: Pt, q: Pt, r: Pt) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+  const d1 = cross(c, d, a)
+  const d2 = cross(c, d, b)
+  const d3 = cross(a, b, c)
+  const d4 = cross(a, b, d)
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0
+  return Math.min(segDist(a, c, d), segDist(b, c, d), segDist(c, a, b), segDist(d, a, b))
+}
+/** 튕김판(stage.bouncy)에 닿아 튕겨 나갔는지 궤적으로 판정(카드 547 — 6스텝 표본 간격 감안). */
+function hitBouncyPad(stage: Stage, trace: Pt[]): boolean {
+  const segs = (stage.bouncy ?? []).map((i) => stage.terrain[i]).filter(Boolean)
+  if (!segs.length || trace.length < 2) return false
+  for (let i = 1; i < trace.length; i++) {
+    const segD = Math.min(...segs.map((s) => segSegDist(trace[i - 1], trace[i], s.a, s.b)))
+    if (segD > CONST.D0 + 12) continue
+    if (i < trace.length - 1) {
+      const v1x = trace[i].x - trace[i - 1].x
+      const v1y = trace[i].y - trace[i - 1].y
+      const v2x = trace[i + 1].x - trace[i].x
+      const v2y = trace[i + 1].y - trace[i].y
+      if (v2y < v1y - 4 || Math.hypot(v2x - v1x, v2y - v1y) > 10) return true
+    } else if (segD <= CONST.D0 + 8) {
+      return true
+    }
+  }
+  return false
 }
 /** 잉크를 다 쓴 선인가(잉크 막대 0% — SlimeProto의 반올림과 같다). */
 export const inkSpent = (stage: Stage, line: Pt[]): boolean => {
@@ -174,6 +203,8 @@ export function failReason(stage: Stage, outcome: Outcome, trace: Pt[], line: Pt
   const touched = line.length > 1 ? trace.filter((p) => lineDist(p, line) <= TOUCH) : []
   const lastTouch = touched[touched.length - 1] ?? null
   const end = trace[trace.length - 1] ?? stage.spawn
+  // 청록 튕김판에서 튕겨 판 밖으로 나간 실패(카드 547): 잉크 0%보다 우선해 '미끄러짐/잉크' 오표시를 막는다
+  if (outcome === 'fell' && hitBouncyPad(stage, trace)) return 'bounce'
   // 잉크 0%: 말랑이가 선을 떠난 곳(마지막으로 선에 닿은 곳)이 선 끝 근처 = 잉크가 모자라 선이 거기서 끊겼다
   if (line.length > 1 && inkSpent(stage, line) && lastTouch) {
     const ends = [line[0], line[line.length - 1]]
