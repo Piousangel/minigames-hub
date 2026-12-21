@@ -94,8 +94,8 @@ describe('slidingFeel 순수 함수(카드 827 2차)', () => {
     expect(resultGoalNote(50, 0)).toEqual({ kind: 'new-best', text: 'New best!' })
     expect(resultGoalNote(42, 50)).toEqual({ kind: 'new-best', text: 'New best!' })
     expect(resultGoalNote(50, 50)).toEqual({ kind: 'tied', text: 'Tied your best (50)' })
-    expect(resultGoalNote(51, 50)).toEqual({ kind: 'gap', text: 'Best 50 — 1 move to beat' })
-    expect(resultGoalNote(56, 50)).toEqual({ kind: 'gap', text: 'Best 50 — 6 moves to beat' })
+    expect(resultGoalNote(51, 50)).toEqual({ kind: 'gap', text: '1 move above your best (50)' })
+    expect(resultGoalNote(56, 50)).toEqual({ kind: 'gap', text: '6 moves above your best (50)' })
   })
 
   it('같은 시드·같은 입력이면 엔진 상태와 이동 수가 항상 같다(엔진 불변)', () => {

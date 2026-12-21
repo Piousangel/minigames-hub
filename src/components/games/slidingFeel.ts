@@ -150,7 +150,7 @@ export function resultGoalNote(moves: number, prevBest: number): ResultGoalNote 
   const diff = moves - prevBest
   return {
     kind: 'gap',
-    text: `Best ${prevBest} — ${diff} ${diff === 1 ? 'move' : 'moves'} to beat`,
+    text: `${diff} ${diff === 1 ? 'move' : 'moves'} above your best (${prevBest})`,
   }
 }
 

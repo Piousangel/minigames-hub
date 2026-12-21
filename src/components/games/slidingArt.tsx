@@ -9,7 +9,8 @@
  * - 화면 전용(엔진·섞기·이동 수·저장 키 diff 0, 다른 게임 캐릭터 미사용).
  */
 import { memo, type CSSProperties } from 'react'
-import { SIZE } from '@/lib/games/sliding/engine'
+import { SIZE, type Direction } from '@/lib/games/sliding/engine'
+import { SL_COLORS } from '@/lib/games/sliding/garden'
 import { FEEL_MS, ROW_BLOOM_SPOTS } from './slidingFeel'
 
 /** 나무 판 틀·테두리 */
@@ -80,23 +81,24 @@ const GardenScene = memo(function GardenScene({ colored }: { colored: boolean })
   const daisy = colored ? '#ffd966' : 'none'
 
   const stroke = colored ? INK : PENCIL
-  const sw = colored ? 3.2 : 2.6
+  const sw = colored ? 3.2 : 2.1
 
   return (
     <g stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
       {/* 하늘 바탕 */}
       <rect x="0" y="0" width="400" height="400" fill={sky} stroke="none" />
 
+      <g opacity={colored ? 1 : 0.78}>
       {/* 1~4행(상단 하늘·구름·해) */}
-      <g opacity={colored ? 1 : 0.85}>
+      <g opacity={colored ? 1 : 0.9}>
         {/* 구름 (타일 1~2) */}
         <path
           d="M36 52 Q42 30 64 34 Q76 18 100 28 Q122 24 130 44 Q146 46 144 60 Q142 70 128 70 L46 70 Q30 70 36 52 Z"
           fill={cloud}
         />
-        {/* 햇살·해 (타일 4) */}
-        <circle cx="348" cy="46" r="24" fill={sun} />
-        <path d="M312 46 L300 46 M348 82 L348 92 M322 72 L314 80 M374 72 L382 80 M322 20 L314 12" />
+        {/* 햇살·해 (타일 4 — 3·4 경계 x=300 안쪽으로 여유 있게 배치해 광선 잘림 방지) */}
+        <circle cx="354" cy="46" r="22" fill={sun} />
+        <path d="M322 46 L310 46 M354 78 L354 89 M331 69 L323 77 M377 69 L385 77 M331 23 L323 15 M377 23 L385 15" />
       </g>
 
       {/* 먼 언덕·가까운 언덕 (타일 5~12 가로지름) */}
@@ -199,9 +201,24 @@ const GardenScene = memo(function GardenScene({ colored }: { colored: boolean })
       <circle cx="326" cy="374" r="7" fill={rose} />
       <circle cx="378" cy="370" r="7" fill={daisy} />
       <circle cx="364" cy="384" r="6" fill={rose} />
+      </g>
     </g>
   )
 })
+
+const CUE_POSITION: Record<Direction, string> = {
+  up: 'left-1/2 top-0.5 -translate-x-1/2',
+  down: 'bottom-0.5 left-1/2 -translate-x-1/2',
+  left: 'left-0.5 top-1/2 -translate-y-1/2',
+  right: 'right-0.5 top-1/2 -translate-y-1/2',
+}
+
+const CUE_ROTATE: Record<Direction, number> = {
+  up: 0,
+  right: 90,
+  down: 180,
+  left: 270,
+}
 
 /**
  * 타일 한 조각(1..15 또는 완성 시 16).
@@ -211,22 +228,38 @@ export const TileArt = memo(function TileArt({
   value,
   inPlace,
   showNumber = true,
+  movable = false,
+  slideDir = null,
+  solvedArt = false,
+  reduced = false,
 }: {
   value: number
   inPlace: boolean
   showNumber?: boolean
+  movable?: boolean
+  slideDir?: Direction | null
+  solvedArt?: boolean
+  reduced?: boolean
 }) {
   const home = value - 1
   const hr = Math.floor(home / SIZE)
   const hc = home % SIZE
+  const boxShadow = solvedArt
+    ? 'none'
+    : movable
+      ? `inset 0 0 0 2px ${SL_COLORS.movableRing}, 0 2px 0 ${TRAY_EDGE}`
+      : inPlace
+        ? `inset 0 0 0 2px ${TILE_EDGE_IN}, 0 2px 0 ${TRAY_EDGE}`
+        : `inset 0 0 0 1.5px ${TILE_EDGE_OUT}, 0 2px 0 ${TRAY_EDGE}`
+
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-[9px]"
+      className={`relative h-full w-full overflow-hidden ${solvedArt ? 'rounded-none' : 'rounded-[9px]'} ${
+        reduced ? '' : 'transition-[border-radius,box-shadow] duration-300'
+      }`}
       style={{
         background: inPlace ? TILE_IN : TILE_OUT,
-        boxShadow: inPlace
-          ? `inset 0 0 0 2px ${TILE_EDGE_IN}, 0 2px 0 ${TRAY_EDGE}`
-          : `inset 0 0 0 1.5px ${TILE_EDGE_OUT}, 0 2px 0 ${TRAY_EDGE}`,
+        boxShadow,
       }}
       data-part={inPlace ? 'tile-in' : 'tile-out'}
     >
@@ -238,22 +271,49 @@ export const TileArt = memo(function TileArt({
       >
         <GardenScene colored={inPlace} />
       </svg>
-      {/* 제자리 조각 나무 테두리 광택 */}
-      {inPlace && (
+      {/* 제자리 조각 나무 테두리 광택 (완성 일러스트 합체 시 제거) */}
+      {inPlace && !solvedArt && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-[2px] rounded-[7px] border border-white/50"
         />
       )}
-      {/* 모서리 숫자 배지(14px+, 잉크 글자 대비 ≥ 12:1) */}
+      {/* 빈칸 인접 이동 가능 타일 방향 어포던스(SVG 화살표 배지) */}
+      {movable && slideDir && !solvedArt && (
+        <span
+          aria-hidden="true"
+          data-part="movable-cue"
+          className={`pointer-events-none absolute flex h-4 w-4 items-center justify-center rounded-full ${CUE_POSITION[slideDir]}`}
+          style={{
+            background: SL_COLORS.movableCueBg,
+            boxShadow: `0 0 0 1.5px ${SL_COLORS.movableCueBorder}, 0 1px 2px rgba(58,36,16,0.28)`,
+          }}
+        >
+          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" focusable="false">
+            <path
+              d="M2.5 7.5 L6 4 L9.5 7.5"
+              fill="none"
+              stroke={SL_COLORS.movableCueInk}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              transform={`rotate(${CUE_ROTATE[slideDir]} 6 6)`}
+            />
+          </svg>
+        </span>
+      )}
+      {/* 모서리 숫자 배지(14px+, 잉크 글자 대비 ≥ 12:1, 선화와 분리되는 크림 외곽 링, 완성 시 페이드아웃) */}
       {showNumber && (
         <span
           data-part="tile-num"
-          className="pointer-events-none absolute left-1 top-1 flex min-w-[24px] items-center justify-center rounded-md px-1.5 py-0.5 text-sm font-bold leading-none tabular-nums sm:text-[15px]"
+          data-badge-hidden={solvedArt ? 'true' : undefined}
+          className={`pointer-events-none absolute left-1 top-1 flex min-w-[24px] items-center justify-center rounded-md px-1.5 py-0.5 text-sm font-bold leading-none tabular-nums sm:text-[15px] ${
+            reduced ? '' : 'transition-opacity duration-300'
+          } ${solvedArt ? 'opacity-0' : 'opacity-100'}`}
           style={{
             background: inPlace ? BADGE_IN_BG : BADGE_BG,
             color: INK,
-            boxShadow: `0 0 0 1.5px ${inPlace ? LEAF_DARK : TILE_EDGE_OUT}`,
+            boxShadow: `0 0 0 1.5px ${inPlace ? LEAF_DARK : TILE_EDGE_OUT}, 0 0 0 3px ${inPlace ? TILE_IN : TILE_OUT}, 0 1px 2px rgba(58,36,16,0.22)`,
           }}
         >
           {value}
