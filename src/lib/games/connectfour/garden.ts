@@ -3,7 +3,7 @@
  * 기존 기록(`best:connect-four` = {w,l,d})은 읽기만 하며 점수 체계·엔진 변경은 0이다.
  */
 
-import { ROWS, type Board, type Difficulty } from './engine'
+import { COLS, lowestEmptyRow, ROWS, type Board, type Difficulty } from './engine'
 
 export const C4_COLORS = {
   /** 크림 종이 판 상단 노을 틴트·바탕 */
@@ -19,21 +19,25 @@ export const C4_COLORS = {
   frameBorder: '#5b3a1e',
   /** 판 안쪽 상단 하이라이트 베벨 */
   frameHighlight: '#f3d9aa',
-  /** 빈 구멍(깊은 정원 에스프레소 나무 홈) — 프레임과 대비 7.00:1(≥4.5:1) */
-  hole: '#1d110a',
-  /** 호버·포커스 열 빈 구멍 — 프레임과 대비 6.17:1(≥4.5:1) */
-  holeHover: '#2e1c11',
-  /** 플레이어(빨강·베리) 디스크 — 노랑 디스크와 대비 4.68:1(≥4.5:1), 구멍과 3.24:1(≥3.0:1) */
-  red: '#c81e32',
+  /** 빈 구멍(따뜻한 딥 에스프레소·월넛 나무 홈) — 프레임과 대비 5.09~7.22:1(≥4.5:1) */
+  hole: '#2c1a0f',
+  /** 호버·포커스 열 빈 구멍 — 프레임과 대비 4.74~6.72:1(≥4.5:1), 빨강 디스크와 3.07:1(≥3.0:1) */
+  holeHover: '#351f12',
+  /** 착지 예고 고스트 점선 링(은은한 테라코타 틴트) — 호버 구멍과 대비 7.81:1(≥4.5:1) */
+  previewRing: '#f4a58a',
+  /** 착지 예고 고스트 내부 은은한 테라코타 틴트 */
+  previewTint: 'rgba(226, 114, 78, 0.18)',
+  /** 플레이어(빨강·베리) 디스크 — 노랑 디스크와 대비 4.52:1(≥4.5:1), 구멍과 3.30:1 · 호버와 3.07:1(≥3.0:1) */
+  red: '#d52638',
   /** 빨강 디스크 아래 그늘 */
-  redShade: '#8f1322',
-  /** 빨강 디스크 위 비색각 크림 꽃별 문양 — 빨강과 5.34:1, 구멍과 17.33:1 */
+  redShade: '#961423',
+  /** 빨강 디스크 위 비색각 크림 꽃별 문양 — 빨강과 4.73:1, 구멍과 15.61:1 */
   redMark: '#fff7e6',
-  /** 컴퓨터(노랑·해바라기) 디스크 — 빨강과 4.68:1, 구멍과 15.18:1 */
-  yellow: '#ffea70',
+  /** 컴퓨터(노랑·해바라기) 디스크 — 빨강과 4.52:1, 구멍과 14.90:1 */
+  yellow: '#fff68a',
   /** 노랑 디스크 아래 그늘 */
   yellowShade: '#d9ae1e',
-  /** 노랑 디스크 위 비색각 호두색 동심원·씨앗 문양 — 노랑과 11.98:1 */
+  /** 노랑 디스크 위 비색각 호두색 동심원·씨앗 문양 — 노랑과 13.06:1 */
   yellowMark: '#3a2410',
   /** 열 화살표(대기 에스프레소 6.33:1 / 활성 깊은 베리 배지 4.75:1 + 크림 화살표 10.26:1) */
   arrowIdle: '#3a2410',
@@ -53,6 +57,19 @@ export const C4_COLORS = {
   /** 4목 완성·직전 착수 링(짙은 에스프레소 안쪽 + 크림 바깥쪽 이중 테두리) */
   ringDark: '#3a2410',
   ringLight: '#fff7e6',
+  /** 결과 모달 감정 분화 배지·제목 강조색 (전항 WCAG ≥4.5:1) */
+  winBadgeBg: '#dff2d2',
+  winBadgeBorder: '#1f5e2e',
+  winBadgeInk: '#174823',
+  winTitleInk: '#174823',
+  loseBadgeBg: '#fde3d8',
+  loseBadgeBorder: '#9a2b14',
+  loseBadgeInk: '#731e0c',
+  loseTitleInk: '#8c2410',
+  drawBadgeBg: '#ebe0cc',
+  drawBadgeBorder: '#574433',
+  drawBadgeInk: '#3d2c1e',
+  drawTitleInk: '#4b3828',
 } as const
 
 /** WCAG 상대 휘도 */
@@ -108,6 +125,23 @@ export function matchSummary(moves: number, difficulty: Difficulty): string {
 /** 누적 전적 요약(읽기 전용): 'Record 2W · 1L · 0D' */
 export function recordSummary(r: WinRecord): string {
   return `Record ${r.w}W · ${r.l}L · ${r.d}D`
+}
+
+/** 좌/우 화살표 이동 시 만석 열을 건너뛰고 착수 가능한 다음 열 인덱스를 반환한다. */
+export function nextAvailableCol(board: Board, base: number | null, delta: 1 | -1): number | null {
+  const start = base === null ? Math.floor(COLS / 2) : (base + delta + COLS) % COLS
+  for (let step = 0; step < COLS; step++) {
+    const col = (start + step * delta + COLS) % COLS
+    if (lowestEmptyRow(board, col) !== -1) return col
+  }
+  return null
+}
+
+/** 결과 모달 상태 배지 문구 */
+export function outcomeBadgeText(outcome: Outcome): string {
+  if (outcome === 'win') return 'Victory · 4 in a row'
+  if (outcome === 'lose') return 'Defeat · CPU 4 in a row'
+  return 'Draw · Board full'
 }
 
 /** 다음 목표 한 줄(새 저장 키 0, 기존 전적·난이도만 참조) */

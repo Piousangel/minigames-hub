@@ -19,7 +19,9 @@ import {
   discCount,
   dropPitch,
   matchSummary,
+  nextAvailableCol,
   nextGoalLine,
+  outcomeBadgeText,
   recordSummary,
   type Outcome,
 } from '@/lib/games/connectfour/garden'
@@ -81,10 +83,49 @@ interface LastDrop {
   key: number
 }
 
-// Fall & win keyframes and overlay-goal-hint contrast override are component-scoped so globals.css stays untouched.
+// Fall & win keyframes, HUD pill breathing room, and outcome contrast overrides are component-scoped so globals.css stays untouched.
 const BOARD_STYLE = `
 [data-c4-root] [data-testid="overlay-goal-hint"] {
   color: ${C4_COLORS.overlayGoalInk};
+}
+[data-c4-root] [data-testid="c4-result-win"] [data-overlay-panel] > p:first-child {
+  color: ${C4_COLORS.winTitleInk};
+}
+[data-c4-root] [data-testid="c4-result-lose"] [data-overlay-panel] > p:first-child {
+  color: ${C4_COLORS.loseTitleInk};
+}
+[data-c4-root] [data-testid="c4-result-draw"] [data-overlay-panel] > p:first-child {
+  color: ${C4_COLORS.drawTitleInk};
+}
+[data-c4-root] [data-testid="game-shell-header"] button:not(.bg-accent) {
+  border-color: ${C4_COLORS.controlBorder};
+}
+[data-c4-root] [data-testid="game-shell-stats"] > div {
+  border-color: ${C4_COLORS.controlBorder};
+  padding-block: 0.1875rem;
+}
+@media (max-width: 639px) {
+  [data-c4-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    letter-spacing: 0.015em;
+  }
+}
+@media (max-width: 379px) {
+  [data-c4-root] [data-testid="game-shell-stats"] {
+    gap: 0.25rem;
+  }
+  [data-c4-root] [data-testid="game-shell-stats"] > div {
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+}
+@media (min-width: 380px) and (max-width: 639px) {
+  [data-c4-root] [data-testid="game-shell-stats"] {
+    gap: 0.4375rem;
+  }
+  [data-c4-root] [data-testid="game-shell-stats"] > div {
+    min-width: 3.375rem;
+    padding-inline: 0.625rem;
+  }
 }
 @keyframes c4-drop {
   0%   { transform: translateY(var(--c4-fall)); }
@@ -282,6 +323,12 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
     commitState(newGame())
   }, [clearTimer, commitState])
 
+  const startHardMatch = useCallback(() => {
+    difficultyRef.current = 'hard'
+    setDifficulty('hard')
+    restart()
+  }, [restart])
+
   // Init on client + hydrate the wins record.
   useEffect(() => {
     restart()
@@ -360,6 +407,7 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
   // 외부 버튼/링크(난이도·New Game·Mute·덮개·링크 등)에 포커스가 있을 때는 Enter/화살표/숫자를 가로채지 않는다.
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (isTypingTarget(e.target)) return
 
@@ -378,12 +426,15 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
       const onOtherInteractive =
         colIdx === -1 && e.target instanceof Element && e.target.closest('button, a, [role="button"], summary') !== null
       if (onOtherInteractive) return
-      if (overRef.current || confirmResetRef.current) return
+      if (overRef.current || confirmResetRef.current || thinkingRef.current) return
 
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const s = stateRef.current
+        if (!s) return
         const delta = e.key === 'ArrowRight' ? 1 : -1
         const base = colIdx !== -1 ? colIdx : activeColRef.current
-        const next = base === null ? Math.floor(COLS / 2) : (base + delta + COLS) % COLS
+        const next = nextAvailableCol(s.board, base, delta)
+        if (next === null) return
         activeColRef.current = next
         setActiveCol(next)
         colRefs.current[next]?.focus()
@@ -416,6 +467,17 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
   const showResult = over && revealed
   const outcome: Outcome | null = !over ? null : win?.player === 'R' ? 'win' : draw ? 'draw' : 'lose'
 
+  const turnHint = (
+    <>
+      <span className="sm:hidden" data-testid="c4-hint-mobile">
+        Tap a column to drop.
+      </span>
+      <span className="hidden sm:inline" data-testid="c4-hint-desktop">
+        Click a column or press 1–7 to drop.
+      </span>
+    </>
+  )
+
   const hint = over
     ? !revealed
       ? win?.player === 'R'
@@ -430,7 +492,7 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
           : 'Computer wins. Try again!'
     : thinking
       ? 'Computer is thinking…'
-      : 'Your turn — tap a column or press 1–7 to drop.'
+      : turnHint
 
   const difficultyToggle = (
     <div
@@ -532,7 +594,7 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
           newGameDisabled
           muted={muted}
           onToggleMute={toggleMuted}
-          hint="Your turn — tap a column or press 1–7 to drop."
+          hint={turnHint}
           maxWidthClassName="max-w-[420px]"
           compactHeader
           readableLabels
@@ -544,8 +606,35 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
     )
   }
 
+  const outcomeBadgeStyle =
+    outcome === 'win'
+      ? {
+          backgroundColor: C4_COLORS.winBadgeBg,
+          borderColor: C4_COLORS.winBadgeBorder,
+          color: C4_COLORS.winBadgeInk,
+        }
+      : outcome === 'lose'
+        ? {
+            backgroundColor: C4_COLORS.loseBadgeBg,
+            borderColor: C4_COLORS.loseBadgeBorder,
+            color: C4_COLORS.loseBadgeInk,
+          }
+        : {
+            backgroundColor: C4_COLORS.drawBadgeBg,
+            borderColor: C4_COLORS.drawBadgeBorder,
+            color: C4_COLORS.drawBadgeInk,
+          }
+
   const resultDetails = outcome && (
-    <>
+    <div className="flex flex-col items-center gap-1 leading-snug">
+      <span
+        data-testid="c4-outcome-badge"
+        data-c4-outcome={outcome}
+        className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold"
+        style={outcomeBadgeStyle}
+      >
+        {outcomeBadgeText(outcome)}
+      </span>
       <p data-testid="c4-summary" className="text-sm font-bold" style={{ color: C4_COLORS.cozyInk }}>
         {matchSummary(movesPlayed, difficulty)} · {recordSummary(record)}
       </p>
@@ -557,29 +646,62 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
       >
         {nextGoalLine(outcome, difficulty, record)}
       </p>
-    </>
-  )
-
-  const overlayActions = (primaryLabel: string) => (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <GameButton onClick={restart} className="min-h-11 px-4 py-2">
-        {primaryLabel}
-      </GameButton>
-      <GameButton
-        variant="ghost"
-        onClick={viewBoard}
-        className="min-h-11 border-2 px-4 py-2 hover:bg-white"
-        style={{
-          borderColor: C4_COLORS.cozyInk,
-          backgroundColor: C4_COLORS.badgeIdleBg,
-          color: C4_COLORS.cozyInk,
-        }}
-        data-testid="c4-view-board"
-      >
-        View board
-      </GameButton>
     </div>
   )
+
+  const overlayActions = (primaryLabel: string, canTryHard = false) =>
+    canTryHard ? (
+      <div className="grid w-full max-w-[16rem] grid-cols-2 gap-1.5" data-testid="c4-win-actions">
+        <GameButton onClick={restart} className="col-span-2 min-h-11 w-full px-4 py-2">
+          {primaryLabel}
+        </GameButton>
+        <GameButton
+          variant="ghost"
+          onClick={startHardMatch}
+          className="min-h-11 w-full whitespace-nowrap border-2 px-3 py-2"
+          style={{
+            borderColor: C4_COLORS.cozyInk,
+            backgroundColor: C4_COLORS.cozyInk,
+            color: C4_COLORS.paperBg,
+          }}
+          data-testid="c4-try-hard"
+        >
+          Try Hard
+        </GameButton>
+        <GameButton
+          variant="ghost"
+          onClick={viewBoard}
+          className="min-h-11 w-full whitespace-nowrap border-2 px-3 py-2 hover:bg-white"
+          style={{
+            borderColor: C4_COLORS.cozyInk,
+            backgroundColor: C4_COLORS.badgeIdleBg,
+            color: C4_COLORS.cozyInk,
+          }}
+          data-testid="c4-view-board"
+        >
+          View board
+        </GameButton>
+      </div>
+    ) : (
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+          {primaryLabel}
+        </GameButton>
+        <GameButton
+          variant="ghost"
+          onClick={viewBoard}
+          className="min-h-11 border-2 px-4 py-2 hover:bg-white"
+          style={{
+            borderColor: C4_COLORS.cozyInk,
+            backgroundColor: C4_COLORS.badgeIdleBg,
+            color: C4_COLORS.cozyInk,
+          }}
+          data-testid="c4-view-board"
+        >
+          View board
+        </GameButton>
+      </div>
+    )
 
   return (
     <div data-c4-root="">
@@ -590,6 +712,7 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
           { label: 'Draws', value: record.d },
         ]}
         onNewGame={handleNewGame}
+        newGameVariant={over ? 'ghost' : 'accent'}
         muted={muted}
         onToggleMute={toggleMuted}
         hint={hint}
@@ -694,14 +817,18 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
                           className="relative aspect-square rounded-full transition-colors"
                           style={{
                             backgroundColor: isActive ? C4_COLORS.holeHover : C4_COLORS.hole,
-                            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.65)',
+                            boxShadow: 'inset 0 2px 4px rgba(20,10,4,0.45)',
                           }}
                         >
                           {isPreview && (
                             <div
                               aria-hidden="true"
+                              data-c4-preview="true"
                               className="pointer-events-none absolute inset-[10%] rounded-full border-2 border-dashed"
-                              style={{ borderColor: C4_COLORS.redMark, opacity: 0.85 }}
+                              style={{
+                                borderColor: C4_COLORS.previewRing,
+                                backgroundColor: C4_COLORS.previewTint,
+                              }}
                             />
                           )}
                           {cell && (
@@ -752,7 +879,7 @@ export function GameConnectFour({ storageKey }: { storageKey: string }) {
           <div ref={overlaysRef} hidden={peek}>
             <GameOverlay show={showResult && win?.player === 'R'} variant="win" tone="cozy" compact title="You win!" testId="c4-result-win">
               {resultDetails}
-              {overlayActions('New Game')}
+              {overlayActions('New Game', difficulty === 'easy')}
             </GameOverlay>
 
             <GameOverlay show={showResult && win?.player === 'Y'} variant="lose" tone="cozy" compact title="Computer wins" testId="c4-result-lose">
