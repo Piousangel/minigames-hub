@@ -483,3 +483,71 @@ describe('첫 입력 프레임(카드 770) — 모드 선택 → 판 전환 때 
     expect(goalNodes).toBeLessThan(120)
   })
 })
+
+describe('HUD 글자 크기·390 코치 접힘(카드 770 D5)', () => {
+  const smallTextClasses = (root: ParentNode) =>
+    [...root.querySelectorAll('*')].flatMap((el) => {
+      const cls = typeof el.className === 'string' ? el.className : ''
+      const hits = [...cls.matchAll(/(?:^|\s)(?:[a-z0-9-]+:)*text-\[(\d+(?:\.\d+)?)px\]/g)].filter((m) => Number(m[1]) < 13).map((m) => m[0].trim())
+      if (/(?:^|\s)(?:[a-z0-9-]+:)*text-xs(?:\s|$)/.test(cls)) hits.push('text-xs')
+      return hits
+    })
+
+  it('메뉴·플레이(첫 수·진행·확인)·결과 화면 어디에도 13px 미만 글자 클래스가 없다', () => {
+    const { container } = render(<GardenTurf />)
+    expect(smallTextClasses(container)).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    expect(smallTextClasses(container)).toEqual([])
+    const moves = duoGame(0)
+    const before = playDuo(moves, moves.length - 1)
+    expect(smallTextClasses(container)).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: '↺ Restart' }))
+    expect(smallTextClasses(container)).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Keep playing' }))
+    playMove(before, moves.at(-1)!)
+    tick(FEEL.sheetMaxMs + 50)
+    expect(screen.getByTestId('gt-result')).toBeInTheDocument()
+    expect(smallTextClasses(container)).toEqual([])
+  })
+
+  it('끝난 판 SVG 영역 숫자는 말 위(onPiece)·일반 칸 모두 390(358px)에서 13px 이상으로 보인다', () => {
+    render(<GardenTurf />)
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    const moves = duoGame(0)
+    playDuo(moves)
+    tick(FEEL.sheetMaxMs + 50)
+    const texts = [...board().querySelectorAll('[data-region-label] text')]
+    expect(texts.length).toBeGreaterThan(0)
+    for (const t of texts) {
+      const fs = Number(t.getAttribute('font-size'))
+      expect(fs * (358 / B)).toBeGreaterThanOrEqual(13)
+      expect(fs * (328 / B)).toBeGreaterThanOrEqual(13)
+    }
+  })
+
+  it('390 폰: 첫 수는 예시 판 숨긴 한 줄 코치, 1~2수는 단계 줄 표시, 3수 뒤(ply>=3) 안내 띠가 접히고 끝 연출 때 다시 보인다', () => {
+    render(<GardenTurf />)
+    fireEvent.click(screen.getByRole('button', { name: /2 players/ }))
+    expect(screen.getByTestId('gt-coach')).toBeInTheDocument()
+    expect(screen.getByTestId('gt-goal').className).toMatch(/\bhidden\b/)
+    expect(screen.getByTestId('gt-coach-step').textContent).not.toMatch(/next:/)
+
+    const moves = duoGame(0)
+    let s = initialState()
+    for (let i = 0; i < 3; i++) {
+      playMove(s, moves[i])
+      s = applyMove(s, moves[i])
+      tick(400)
+      const wrap = screen.getByTestId('gt-guide').parentElement!
+      if (s.ply < 3) expect(wrap.hasAttribute('data-mobile-collapsed')).toBe(false)
+      else expect(wrap.hasAttribute('data-mobile-collapsed')).toBe(true)
+    }
+    // 끝난 수에서는 끝 안내("Fenced apart...")가 다시 보여야 한다
+    for (const m of moves.slice(3)) {
+      playMove(s, m)
+      s = applyMove(s, m)
+    }
+    expect(screen.getByTestId('gt-guide').parentElement!.hasAttribute('data-mobile-collapsed')).toBe(false)
+    expect(screen.getByTestId('gt-guide').textContent).toMatch(/Fenced apart/)
+  })
+})
