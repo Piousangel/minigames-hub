@@ -1,0 +1,2757 @@
+{
+  "sha": "401284d2b52ed67587ae0145b7d729a5b638fad7",
+  "short7": "401284d",
+  "target": "/hangman?ref=qa",
+  "uxAudit390": {
+    "small": [
+      {
+        "l": "Guess A",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess B",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess C",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess D",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess E",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess F",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess G",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess H",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess I",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess J",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess K",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess L",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess M",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess N",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess O",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess P",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess Q",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess R",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess S",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess T",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess U",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess V",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess W",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess X",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess Y",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      },
+      {
+        "l": "Guess Z",
+        "w": 46,
+        "h": 40,
+        "at": "main",
+        "cls": "btn-press flex h-10 items-center justify-center rounded-md t"
+      }
+    ],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-win",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 360,
+      "category": "Food",
+      "wordLen": 5,
+      "word": "lemon",
+      "guessesCount": 6,
+      "outcome": "won",
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"1\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "add4f379-2c68-435d-8fbb-805360e03dcd",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "add4f379-2c68-435d-8fbb-805360e03dcd",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "win",
+          "vid": "add4f379-2c68-435d-8fbb-805360e03dcd",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "add4f379-2c68-435d-8fbb-805360e03dcd",
+          "internal": 1
+        }
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.9,
+      "longFramesPlay": 1,
+      "maxPlayMs": 83.3,
+      "special": "Win overlay \"You saved him!\"; Play New Game reset guessed=0 winVisible=false"
+    },
+    {
+      "id": "nat-390-g2-touch-lose",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 347,
+      "category": "Travel",
+      "wordLen": 7,
+      "word": "luggage",
+      "guessesCount": 6,
+      "outcome": "lost",
+      "storage": {
+        "best": "{\"wins\":0,\"streak\":0}",
+        "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "72ea1f05-fe1a-4ccf-b675-bd29400bfea3",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "72ea1f05-fe1a-4ccf-b675-bd29400bfea3",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "lose",
+          "vid": "72ea1f05-fe1a-4ccf-b675-bd29400bfea3",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "72ea1f05-fe1a-4ccf-b675-bd29400bfea3",
+          "internal": 1
+        }
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 6,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "6/6 parts drawn=6; Try again reset guessed=0 loseVisible=false"
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-consecutive",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 346,
+      "category": "Sport -> Music",
+      "wordLen": 7,
+      "word": "football -> concert",
+      "guessesCount": 14,
+      "outcome": "won -> mid-reset -> won",
+      "storage": {
+        "best": "{\"wins\":2,\"streak\":2}",
+        "stats": "{\"plays\":2,\"wins\":2,\"dist\":{\"0\":2}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "storageAfterMidReset": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "win",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "win",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "47f352b8-db01-45fe-9f88-be5bdf67bbc0",
+          "internal": 1
+        }
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 8,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 25,
+      "longFramesPlay": 0,
+      "maxPlayMs": 10.3,
+      "special": "UX #8 FAIL: 1-tap header New Game wiped guessed 2->0 with 0 confirm; streak preserved ({\"wins\":1,\"streak\":1}) then rose to {\"wins\":2,\"streak\":2}"
+    },
+    {
+      "id": "nat-1440-g4-desktop-keys-win-reload",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 354,
+      "category": "Clothing",
+      "wordLen": 7,
+      "word": "sweater",
+      "guessesCount": 6,
+      "outcome": "won",
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"0\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "next_seen",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "win",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "dwell",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "dwell": 1,
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "dwell",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "dwell": 1,
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "353a8156-1586-4cce-85c6-dbf9b3ab676f",
+          "internal": 1,
+          "tag": "qa"
+        }
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 13,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 12.9,
+      "longFramesPlay": 0,
+      "maxPlayMs": 0,
+      "special": "Invalid keys ignored (guessed=0); repeat 'E' no-op (1->1); reload restored Wins 1 & Streak 1=true"
+    },
+    {
+      "id": "nat-1440-g5-desktop-keys-win-then-lose",
+      "viewport": "1440x900",
+      "input": "keyboard",
+      "firstReadyMs": 344,
+      "category": "Food -> Animal",
+      "wordLen": 6,
+      "word": "cocoa -> jaguar",
+      "guessesCount": 10,
+      "outcome": "won -> lost",
+      "storage": {
+        "best": "{\"wins\":1,\"streak\":0}",
+        "stats": "{\"plays\":2,\"wins\":1,\"dist\":{\"0\":1,\"6\":1}}",
+        "allKeys": [
+          "best:hangman",
+          "played:all",
+          "quest:2026-12-21",
+          "recent:games",
+          "site:streak",
+          "stats:hangman",
+          "vid"
+        ]
+      },
+      "hitEvents": [
+        {
+          "slug": "hangman",
+          "event": "pageview",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "view",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1,
+          "tag": "qa"
+        },
+        {
+          "slug": "hangman",
+          "event": "win",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "lose",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1
+        },
+        {
+          "slug": "hangman",
+          "event": "next_show",
+          "vid": "bb5c84b6-cef2-485a-a981-d21e8831ce24",
+          "internal": 1
+        }
+      ],
+      "overflowX": 0,
+      "nonApiErrors": 0,
+      "apiBlockedErrors": 8,
+      "pageErrors": 0,
+      "longFramesLoad": 0,
+      "maxLoadMs": 16.7,
+      "longFramesPlay": 0,
+      "maxPlayMs": 16.7,
+      "special": "Win then lose consecutive: wins=1 streak=0 stats={\"plays\":2,\"wins\":1,\"dist\":{\"0\":1,\"6\":1}}"
+    }
+  ],
+  "reducedMotion": {
+    "word": "wrist",
+    "afterMiss": {
+      "boardHasAnimShake": false,
+      "hmPartAnimationName": "none",
+      "hmPartOpacity": "1",
+      "hmPartStrokeDashoffset": "60px"
+    },
+    "afterWin": {
+      "slotRevealAnimationName": "none",
+      "stuckPlusOneCount": 2,
+      "stuckPlusOnes": [
+        {
+          "text": "+1",
+          "className": "anim-float pointer-events-none absolute right-2 text-sm font-bold text-accent -top-1",
+          "animationName": "none",
+          "opacity": "1"
+        },
+        {
+          "text": "+1",
+          "className": "anim-float pointer-events-none absolute right-2 text-sm font-bold text-accent -top-1",
+          "animationName": "none",
+          "opacity": "1"
+        }
+      ]
+    }
+  },
+  "firstScreenLayouts": {
+    "360x740": {
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 679.8,
+        "bottom": 886.3,
+        "clippedBottomPx": 146.3
+      },
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 195.5,
+        "y": 222.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 247.5,
+        "y": 222.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 312,
+        "bottom": 590.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 92,
+        "y": 294.5,
+        "w": 176,
+        "h": 176,
+        "bottom": 470.5,
+        "clippedBottomPx": 0
+      },
+      "categoryLine": {
+        "x": 64.6,
+        "y": 490.5,
+        "w": 230.8,
+        "h": 20,
+        "bottom": 510.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 44,
+        "y": 530.5,
+        "w": 272,
+        "h": 44,
+        "bottom": 574.5,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "slotW": 32,
+        "slotH": 44
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 606.5,
+        "w": 328,
+        "h": 178,
+        "bottom": 784.5,
+        "clippedBottomPx": 44.5,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 41.7,
+        "maxKeyW": 41.7,
+        "minKeyH": 40,
+        "maxKeyH": 40
+      },
+      "hint": {
+        "x": 16,
+        "y": 796.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 836.5,
+        "clippedBottomPx": 96.5
+      },
+      "smallButtonsCount": 27,
+      "smallButtonsSample": [
+        {
+          "label": "Guess A",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess B",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess C",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess D",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess E",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess F",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess G",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess H",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess I",
+          "w": 41.7,
+          "h": 40
+        },
+        {
+          "label": "Guess J",
+          "w": 41.7,
+          "h": 40
+        }
+      ]
+    },
+    "390x844": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 646,
+        "bottom": 852.5,
+        "clippedBottomPx": 8.5
+      },
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 225.5,
+        "y": 222.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 277.5,
+        "y": 222.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 266.5,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 312,
+        "bottom": 590.5,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 107,
+        "y": 294.5,
+        "w": 176,
+        "h": 176,
+        "bottom": 470.5,
+        "clippedBottomPx": 0
+      },
+      "categoryLine": {
+        "x": 79.6,
+        "y": 490.5,
+        "w": 230.8,
+        "h": 20,
+        "bottom": 510.5,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 59,
+        "y": 530.5,
+        "w": 272,
+        "h": 44,
+        "bottom": 574.5,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "slotW": 32,
+        "slotH": 44
+      },
+      "keyboard": {
+        "x": 16,
+        "y": 606.5,
+        "w": 358,
+        "h": 178,
+        "bottom": 784.5,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 46,
+        "maxKeyW": 46,
+        "minKeyH": 40,
+        "maxKeyH": 40
+      },
+      "hint": {
+        "x": 16,
+        "y": 796.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 836.5,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 27,
+      "smallButtonsSample": [
+        {
+          "label": "Guess A",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess B",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess C",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess D",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess E",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess F",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess G",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess H",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess I",
+          "w": 46,
+          "h": 40
+        },
+        {
+          "label": "Guess J",
+          "w": 46,
+          "h": 40
+        }
+      ]
+    },
+    "1440x900": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 646,
+        "bottom": 847.4,
+        "clippedBottomPx": 0
+      },
+      "header": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "muteBtn": {
+        "x": 771.5,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0
+      },
+      "newGameBtn": {
+        "x": 823.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "clippedBottomPx": 0,
+        "approxLines": 2
+      },
+      "hangmanBoard": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 312,
+        "bottom": 585.4,
+        "clippedBottomPx": 0
+      },
+      "figure": {
+        "x": 632,
+        "y": 289.4,
+        "w": 176,
+        "h": 176,
+        "bottom": 465.4,
+        "clippedBottomPx": 0
+      },
+      "categoryLine": {
+        "x": 604.6,
+        "y": 485.4,
+        "w": 230.8,
+        "h": 20,
+        "bottom": 505.4,
+        "clippedBottomPx": 0
+      },
+      "word": {
+        "x": 584,
+        "y": 525.4,
+        "w": 272,
+        "h": 44,
+        "bottom": 569.4,
+        "clippedBottomPx": 0,
+        "letterCount": 7,
+        "rows": 1,
+        "slotW": 32,
+        "slotH": 44
+      },
+      "keyboard": {
+        "x": 520,
+        "y": 601.4,
+        "w": 400,
+        "h": 178,
+        "bottom": 779.4,
+        "clippedBottomPx": 0,
+        "keyCount": 26,
+        "rows": 4,
+        "minKeyW": 52,
+        "maxKeyW": 52,
+        "minKeyH": 40,
+        "maxKeyH": 40
+      },
+      "hint": {
+        "x": 520,
+        "y": 791.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 831.4,
+        "clippedBottomPx": 0
+      },
+      "smallButtonsCount": 27,
+      "smallButtonsSample": [
+        {
+          "label": "Guess A",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess B",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess C",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess D",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess E",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess F",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess G",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess H",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess I",
+          "w": 52,
+          "h": 40
+        },
+        {
+          "label": "Guess J",
+          "w": 52,
+          "h": 40
+        }
+      ]
+    }
+  },
+  "overlayBoardStretch": {
+    "390-win": {
+      "initialBoardH": 312,
+      "afterBoardH": 312,
+      "deltaPx": 0,
+      "panel": {
+        "x": 6.9,
+        "y": 392.5,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 666.5
+      }
+    },
+    "390-lose": {
+      "initialBoardH": 312,
+      "afterBoardH": 312,
+      "deltaPx": 0,
+      "panel": {
+        "x": 6.9,
+        "y": 392.5,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 666.5
+      }
+    },
+    "1440-win": {
+      "initialBoardH": 312,
+      "afterBoardH": 312,
+      "deltaPx": 0,
+      "panel": {
+        "x": 531.9,
+        "y": 387.4,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 661.4
+      }
+    },
+    "1440-lose": {
+      "initialBoardH": 312,
+      "afterBoardH": 312,
+      "deltaPx": 0,
+      "panel": {
+        "x": 531.9,
+        "y": 387.4,
+        "w": 376.2,
+        "h": 274,
+        "bottom": 661.4
+      }
+    }
+  },
+  "contrast": {
+    "midPlay390": [
+      {
+        "name": "world:garden-board-vs-cream-body",
+        "type": "world-gap",
+        "fg": "#2e2342/#241c4a",
+        "bg": "#fffaf0",
+        "ratios": [
+          14.06,
+          15.06
+        ]
+      },
+      {
+        "name": "non-text:hangman-board-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.07
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:gallows-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#9494b8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          5.01
+        ],
+        "worst": 5.01,
+        "pass": true
+      },
+      {
+        "name": "non-text:figure-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#fbbf24",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          8.76
+        ],
+        "worst": 8.76,
+        "pass": true
+      },
+      {
+        "name": "non-text:word-slot-border-vs-board",
+        "type": "non-text",
+        "fg": "#625a71",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          2.25
+        ],
+        "worst": 2.25,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.06
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-border-vs-garden-board",
+        "type": "non-text",
+        "fg": "#514566",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.67,
+          1.67
+        ],
+        "worst": 1.67,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-default-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#433955",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.37,
+          1.35
+        ],
+        "worst": 1.35,
+        "pass": false
+      },
+      {
+        "name": "text:key-default",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#433955",
+          "#3a335c"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          9.71,
+          10.53
+        ],
+        "worst": 9.71,
+        "pass": true
+      },
+      {
+        "name": "non-text:key-hit-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#00a63e",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          4.55,
+          4.87
+        ],
+        "worst": 4.55,
+        "pass": true
+      },
+      {
+        "name": "text:key-hit",
+        "type": "text",
+        "fg": "#ffffff",
+        "bgs": [
+          "#00a63e"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          3.22
+        ],
+        "worst": 3.22,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-miss-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#44403b",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.42,
+          1.52
+        ],
+        "worst": 1.42,
+        "pass": false
+      },
+      {
+        "name": "text:key-miss",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#44403b"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          5.9
+        ],
+        "worst": 5.9,
+        "pass": true
+      },
+      {
+        "name": "text:category-label-muted",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:category-name",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:guesses-left-normal",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:word-letter-revealed",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 24,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:stat-label",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.52
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:stat-value",
+        "type": "text",
+        "fg": "#c9b6f2",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          7.98,
+          8.1
+        ],
+        "worst": 7.98,
+        "pass": true
+      },
+      {
+        "name": "text:btn-new-game",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hint-bottom",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.99
+        ],
+        "worst": 8.39,
+        "pass": true
+      }
+    ],
+    "danger390": [
+      {
+        "name": "world:garden-board-vs-cream-body",
+        "type": "world-gap",
+        "fg": "#2e2342/#241c4a",
+        "bg": "#fffaf0",
+        "ratios": [
+          14.06,
+          15.06
+        ]
+      },
+      {
+        "name": "non-text:hangman-board-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.07
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:gallows-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#9494b8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          5.01
+        ],
+        "worst": 5.01,
+        "pass": true
+      },
+      {
+        "name": "non-text:figure-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#fbbf24",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          8.76
+        ],
+        "worst": 8.76,
+        "pass": true
+      },
+      {
+        "name": "non-text:word-slot-border-vs-board",
+        "type": "non-text",
+        "fg": "#625a71",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          2.25
+        ],
+        "worst": 2.25,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.06
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-border-vs-garden-board",
+        "type": "non-text",
+        "fg": "#514566",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.67,
+          1.67
+        ],
+        "worst": 1.67,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-default-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#433955",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.37,
+          1.35
+        ],
+        "worst": 1.35,
+        "pass": false
+      },
+      {
+        "name": "text:key-default",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#433955",
+          "#3a335c"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          9.71,
+          10.53
+        ],
+        "worst": 9.71,
+        "pass": true
+      },
+      {
+        "name": "non-text:key-hit-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#00a63e",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          4.55,
+          4.87
+        ],
+        "worst": 4.55,
+        "pass": true
+      },
+      {
+        "name": "text:key-hit",
+        "type": "text",
+        "fg": "#ffffff",
+        "bgs": [
+          "#00a63e"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          3.22
+        ],
+        "worst": 3.22,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-miss-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#44403b",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.42,
+          1.52
+        ],
+        "worst": 1.42,
+        "pass": false
+      },
+      {
+        "name": "text:key-miss",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#44403b"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          5.9
+        ],
+        "worst": 5.9,
+        "pass": true
+      },
+      {
+        "name": "text:category-label-muted",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:category-name",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:guesses-left-danger-red400",
+        "type": "text",
+        "fg": "#ff6467",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          5.07
+        ],
+        "worst": 5.07,
+        "pass": true
+      },
+      {
+        "name": "text:word-letter-revealed",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 24,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:stat-label",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.52
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:stat-value",
+        "type": "text",
+        "fg": "#c9b6f2",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          7.98,
+          8.1
+        ],
+        "worst": 7.98,
+        "pass": true
+      },
+      {
+        "name": "text:btn-new-game",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hint-bottom",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.99
+        ],
+        "worst": 8.39,
+        "pass": true
+      }
+    ],
+    "winOverlay390": [
+      {
+        "name": "world:garden-board-vs-cream-body",
+        "type": "world-gap",
+        "fg": "#2e2342/#241c4a",
+        "bg": "#fffaf0",
+        "ratios": [
+          14.06,
+          15.06
+        ]
+      },
+      {
+        "name": "non-text:hangman-board-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.07
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:gallows-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#9494b8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          5.01
+        ],
+        "worst": 5.01,
+        "pass": true
+      },
+      {
+        "name": "non-text:figure-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#fbbf24",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          8.76
+        ],
+        "worst": 8.76,
+        "pass": true
+      },
+      {
+        "name": "non-text:word-slot-border-vs-board",
+        "type": "non-text",
+        "fg": "#625a71",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          2.25
+        ],
+        "worst": 2.25,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.06
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-border-vs-garden-board",
+        "type": "non-text",
+        "fg": "#514566",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.67,
+          1.67
+        ],
+        "worst": 1.67,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-hit-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#00a63e",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          4.55,
+          4.87
+        ],
+        "worst": 4.55,
+        "pass": true
+      },
+      {
+        "name": "text:key-hit",
+        "type": "text",
+        "fg": "#ffffff",
+        "bgs": [
+          "#00a63e"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          3.22
+        ],
+        "worst": 3.22,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-miss-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#44403b",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.42,
+          1.52
+        ],
+        "worst": 1.42,
+        "pass": false
+      },
+      {
+        "name": "text:key-miss",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#44403b"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          5.9
+        ],
+        "worst": 5.9,
+        "pass": true
+      },
+      {
+        "name": "text:category-label-muted",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:category-name",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:guesses-left-normal",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:word-letter-revealed",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 24,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:stat-label",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.52
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:stat-value",
+        "type": "text",
+        "fg": "#c9b6f2",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          7.98,
+          8.1
+        ],
+        "worst": 7.98,
+        "pass": true
+      },
+      {
+        "name": "text:btn-new-game",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hint-bottom",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.99
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-win-title",
+        "type": "text",
+        "fg": "#8fd98a",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 30,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          8.77,
+          8.79
+        ],
+        "worst": 8.77,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-win-body",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 16,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.48,
+          8.5
+        ],
+        "worst": 8.48,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-win-cta",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-win-goal-hint",
+        "type": "text",
+        "fg": "#ffd966",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          10.82,
+          10.85
+        ],
+        "worst": 10.82,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-win-next-game",
+        "type": "text",
+        "fg": "#b5e39c",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          10.06
+        ],
+        "worst": 10.06,
+        "pass": true
+      }
+    ],
+    "loseOverlay390": [
+      {
+        "name": "world:garden-board-vs-cream-body",
+        "type": "world-gap",
+        "fg": "#2e2342/#241c4a",
+        "bg": "#fffaf0",
+        "ratios": [
+          14.06,
+          15.06
+        ]
+      },
+      {
+        "name": "non-text:hangman-board-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.07
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:gallows-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#9494b8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          5.01
+        ],
+        "worst": 5.01,
+        "pass": true
+      },
+      {
+        "name": "non-text:figure-stroke-vs-board",
+        "type": "non-text",
+        "fg": "#fbbf24",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          8.76
+        ],
+        "worst": 8.76,
+        "pass": true
+      },
+      {
+        "name": "non-text:word-slot-border-vs-board",
+        "type": "non-text",
+        "fg": "#625a71",
+        "bgs": [
+          "#2e2342"
+        ],
+        "need": 3,
+        "ratios": [
+          2.25
+        ],
+        "worst": 2.25,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-vs-garden-board",
+        "type": "non-text",
+        "fg": "#2e2342",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1,
+          1.06
+        ],
+        "worst": 1,
+        "pass": false
+      },
+      {
+        "name": "non-text:stat-pill-border-vs-garden-board",
+        "type": "non-text",
+        "fg": "#514566",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.67,
+          1.67
+        ],
+        "worst": 1.67,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-hit-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#00a63e",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          4.55,
+          4.87
+        ],
+        "worst": 4.55,
+        "pass": true
+      },
+      {
+        "name": "text:key-hit",
+        "type": "text",
+        "fg": "#ffffff",
+        "bgs": [
+          "#00a63e"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          3.22
+        ],
+        "worst": 3.22,
+        "pass": false
+      },
+      {
+        "name": "non-text:key-miss-bg-vs-garden-board",
+        "type": "non-text",
+        "fg": "#44403b",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "need": 3,
+        "ratios": [
+          1.42,
+          1.52
+        ],
+        "worst": 1.42,
+        "pass": false
+      },
+      {
+        "name": "text:key-miss",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#44403b"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          5.9
+        ],
+        "worst": 5.9,
+        "pass": true
+      },
+      {
+        "name": "text:category-label-muted",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 500,
+        "need": 4.5,
+        "ratios": [
+          8.39
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:category-name",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:guesses-left-danger-red400",
+        "type": "text",
+        "fg": "#ff6467",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          5.07
+        ],
+        "worst": 5.07,
+        "pass": true
+      },
+      {
+        "name": "text:word-letter-revealed",
+        "type": "text",
+        "fg": "#fff3dc",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 24,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          13.31
+        ],
+        "worst": 13.31,
+        "pass": true
+      },
+      {
+        "name": "text:word-letter-miss-reveal-red400",
+        "type": "text",
+        "fg": "#ff6467",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 24,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          5.07
+        ],
+        "worst": 5.07,
+        "pass": true
+      },
+      {
+        "name": "text:stat-label",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.52
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:stat-value",
+        "type": "text",
+        "fg": "#c9b6f2",
+        "bgs": [
+          "#2e2342",
+          "#2c2244"
+        ],
+        "fontSize": 14,
+        "fontWeight": 700,
+        "need": 4.5,
+        "ratios": [
+          7.98,
+          8.1
+        ],
+        "worst": 7.98,
+        "pass": true
+      },
+      {
+        "name": "text:btn-new-game",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hint-bottom",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#2e2342",
+          "#241c4a"
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.39,
+          8.99
+        ],
+        "worst": 8.39,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-lose-title",
+        "type": "text",
+        "fg": "#ffa184",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 30,
+        "fontWeight": 800,
+        "need": 3,
+        "ratios": [
+          7.52,
+          7.54
+        ],
+        "worst": 7.52,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-lose-body",
+        "type": "text",
+        "fg": "#cdbde8",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 16,
+        "fontWeight": 400,
+        "need": 4.5,
+        "ratios": [
+          8.48,
+          8.5
+        ],
+        "worst": 8.48,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-lose-cta",
+        "type": "text",
+        "fg": "#1c1917",
+        "bgs": [
+          "#c9b6f2"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          9.54
+        ],
+        "worst": 9.54,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-lose-goal-hint",
+        "type": "text",
+        "fg": "#ffd966",
+        "bgs": [
+          "#29214f",
+          "#29204f"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          10.82,
+          10.85
+        ],
+        "worst": 10.82,
+        "pass": true
+      },
+      {
+        "name": "text:hangman-lose-next-game",
+        "type": "text",
+        "fg": "#b5e39c",
+        "bgs": [
+          "#2e2342"
+        ],
+        "fontSize": 14,
+        "fontWeight": 600,
+        "need": 4.5,
+        "ratios": [
+          10.06
+        ],
+        "worst": 10.06,
+        "pass": true
+      }
+    ]
+  },
+  "captures": [
+    {
+      "file": "hangman-401284d-before-360-1first.png",
+      "viewport": "360x740",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "소형 모바일(360×740) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 44.5,
+      "hintBottom": 836.5,
+      "hintClippedPx": 96.5
+    },
+    {
+      "file": "hangman-401284d-before-360-2play-det.png",
+      "viewport": "360x740",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "소형 모바일(360×740) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 44.5,
+      "hintBottom": 836.5,
+      "hintClippedPx": 96.5
+    },
+    {
+      "file": "hangman-401284d-before-390-1first.png",
+      "viewport": "390x844",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "모바일 터치(390×844) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 0,
+      "hintBottom": 836.5,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-390-2play-det.png",
+      "viewport": "390x844",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "모바일 터치(390×844) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 0,
+      "hintBottom": 836.5,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-390-3win-det.png",
+      "viewport": "390x844",
+      "scene": "win",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "모바일 터치(390×844) 승리 오버레이 (RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 0,
+      "hintBottom": 836.5,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-390-4lose-det.png",
+      "viewport": "390x844",
+      "scene": "lose",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "모바일 터치(390×844) 패배 오버레이 (6오답, RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 784.5,
+      "keyboardClippedPx": 0,
+      "hintBottom": 836.5,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-390-5danger-det.png",
+      "viewport": "390x844",
+      "scene": "danger",
+      "wordIndex": 99,
+      "word": "chocolate",
+      "category": "Food",
+      "description": "모바일 터치(390×844) 위기 상태 (Food 9글자 CHOCOLATE·5오답·1 guess left 적색 경고)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 2,
+      "keyboardBottom": 840.5,
+      "keyboardClippedPx": 0,
+      "hintBottom": 892.5,
+      "hintClippedPx": 48.5
+    },
+    {
+      "file": "hangman-401284d-before-1440-1first.png",
+      "viewport": "1440x900",
+      "scene": "first",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "데스크톱(1440×900) 최초 진입 첫 화면 (Nature 7글자)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 779.4,
+      "keyboardClippedPx": 0,
+      "hintBottom": 831.4,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-1440-2play-det.png",
+      "viewport": "1440x900",
+      "scene": "play",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "데스크톱(1440×900) 진행 중 (3정답·3오답)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 779.4,
+      "keyboardClippedPx": 0,
+      "hintBottom": 831.4,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-1440-3win-det.png",
+      "viewport": "1440x900",
+      "scene": "win",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "데스크톱(1440×900) 승리 오버레이 (RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 779.4,
+      "keyboardClippedPx": 0,
+      "hintBottom": 831.4,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-1440-4lose-det.png",
+      "viewport": "1440x900",
+      "scene": "lose",
+      "wordIndex": 126,
+      "word": "rainbow",
+      "category": "Nature",
+      "description": "데스크톱(1440×900) 패배 오버레이 (6오답, RAINBOW)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 779.4,
+      "keyboardClippedPx": 0,
+      "hintBottom": 831.4,
+      "hintClippedPx": 0
+    },
+    {
+      "file": "hangman-401284d-before-1440-5danger-det.png",
+      "viewport": "1440x900",
+      "scene": "danger",
+      "wordIndex": 99,
+      "word": "chocolate",
+      "category": "Food",
+      "description": "데스크톱(1440×900) 위기 상태 (Food 9글자 CHOCOLATE·5오답·1 guess left 적색 경고)",
+      "overflowX": 0,
+      "scrollY": 0,
+      "wordRows": 1,
+      "keyboardBottom": 779.4,
+      "keyboardClippedPx": 0,
+      "hintBottom": 831.4,
+      "hintClippedPx": 0
+    }
+  ]
+}
