@@ -766,7 +766,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
             {weekday.slice(0, 3)} · {dailyDifficulty(dailyDate)}
           </span>
         </span>
-        <span className="truncate text-xs text-fg-muted">
+        <span className="truncate text-[13px] text-fg-muted">
           Garden streak{' '}
           <span className="font-bold text-accent" data-testid="streak">
             {streak}
@@ -821,6 +821,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
         ...(bestHere != null ? [{ label: 'Best', value: bestHere, testId: 'best-moves' }] : []),
       ]}
       compactHeader
+      readableLabels
       onNewGame={resetLevel}
       newGameLabel="Reset"
       muted={muted}
@@ -834,7 +835,7 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
       <div className="xl:grid xl:grid-cols-[14rem_30rem] xl:grid-rows-[auto_auto_1fr] xl:items-start xl:gap-x-6">
       <div
         data-testid="unblock-subrow"
-        className="mb-3 flex min-h-11 items-center justify-between gap-2 font-ui xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
+        className="mb-2 flex min-h-11 items-center justify-between gap-2 font-ui xl:col-start-1 xl:row-start-1 xl:mb-0 xl:flex-col xl:items-start xl:justify-start xl:gap-3"
         // 마우스로 누른 모드 전환 버튼이 포커스를 가져가 판 키보드 조작을 끊지 않게(GameShell 머리 버튼과 같은 규칙). 레벨 선택은 그대로 포커스.
         onMouseDown={(e) => {
           if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) e.preventDefault()

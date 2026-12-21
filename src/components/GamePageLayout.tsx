@@ -120,7 +120,7 @@ export function GamePageLayout({ page, children }: { page: GamePage; children: R
         <h1 className={`garden-title ${roundFont.className} mb-4 text-center text-4xl`}>{page.h1}</h1>
       )}
       {/* 목표 한 줄(above-the-fold) — 낯선 유저가 승리 조건을 즉시 이해 */}
-      <ObjectiveBanner slug={page.slug} />
+      <ObjectiveBanner slug={page.slug} compact={page.slug === 'unblock'} />
 
       {/* 게임(children의 GameOverlay)과 NextRail이 같은 '다음 게임' 픽을 공유 → 승/패 모달의
           '다음 게임' 버튼 + 보드 아래 NextRail이 일관, RUN 카운터 이중 증가 없음(체류 세션연장). */}

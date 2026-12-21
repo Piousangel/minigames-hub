@@ -376,3 +376,24 @@ describe('키보드로 조각 고르기 (D6)', () => {
     expect(block('X').tabIndex).toBe(-1) // 푼 판의 조각은 Tab에서 빠진다
   })
 })
+
+describe('첫 화면 정리·글자 13px 이상 (D5)', () => {
+  const smallTextClasses = (root: ParentNode) =>
+    [...root.querySelectorAll('*')].flatMap((el) => {
+      const cls = typeof el.className === 'string' ? el.className : ''
+      const hits = [...cls.matchAll(/(?:^|\s)(?:[a-z0-9-]+:)*text-\[(\d+(?:\.\d+)?)px\]/g)].filter((m) => Number(m[1]) < 13).map((m) => m[0].trim())
+      if (/(?:^|\s)(?:[a-z0-9-]+:)*text-xs(?:\s|$)/.test(cls)) hits.push('text-xs')
+      return hits
+    })
+
+  it('손 레벨·오늘의 정원 HUD 모두 13px 미만 글자 클래스가 없다 (Moves·Par·Best·Garden streak)', () => {
+    const { container } = render(<GameUnblock storageKey={KEY} />)
+    expect(screen.getByText('Moves')).toHaveClass('text-[13px]')
+    expect(screen.getByText('Par')).toHaveClass('text-[13px]')
+    expect(smallTextClasses(container)).toEqual([])
+
+    fireEvent.click(screen.getByTestId('daily-toggle'))
+    expect(screen.getByTestId('unblock-board').getAttribute('data-mode')).toBe('daily')
+    expect(smallTextClasses(container)).toEqual([])
+  })
+})

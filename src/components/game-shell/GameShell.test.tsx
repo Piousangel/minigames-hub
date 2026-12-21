@@ -110,6 +110,29 @@ describe('GameShell compactHeader', () => {
     expect(screen.getByRole('button', { name: 'New Game' })).toHaveClass('whitespace-nowrap')
     // 접근성 이름("Score 12345")은 그대로
     expect(screen.getByTestId('score').parentElement).toHaveTextContent('Score 12345')
+    // readableLabels 기본값(false): 기존 text-xs 유지
+    expect(screen.getByText('Score')).toHaveClass('text-xs')
+  })
+
+  it('readableLabels opt-in: compactHeader stat labels render at 13px without changing default games', () => {
+    render(
+      <GameShell
+        stats={[
+          { label: 'Moves', value: 0, testId: 'moves' },
+          { label: 'Par', value: 2, testId: 'par' },
+        ]}
+        onNewGame={vi.fn()}
+        muted={false}
+        onToggleMute={vi.fn()}
+        compactHeader
+        readableLabels
+      >
+        <div />
+      </GameShell>,
+    )
+    expect(screen.getByText('Moves')).toHaveClass('text-[13px]')
+    expect(screen.getByText('Moves')).not.toHaveClass('text-xs')
+    expect(screen.getByText('Par')).toHaveClass('text-[13px]')
   })
 })
 

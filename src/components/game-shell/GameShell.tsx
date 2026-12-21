@@ -22,7 +22,14 @@ interface FloatItem {
 
 /** A single Score/Best-style stat that pulses on change and can float "+N".
  * compact: 라벨을 값 위 작은 글씨로 쌓아(고정 높이) 자릿수가 늘어도 헤더가 줄바꿈되지 않게 한다. */
-function Stat({ label, value, testId, float, compact = false }: StatSpec & { compact?: boolean }) {
+function Stat({
+  label,
+  value,
+  testId,
+  float,
+  compact = false,
+  readableLabels = false,
+}: StatSpec & { compact?: boolean; readableLabels?: boolean }) {
   const [pulseKey, setPulseKey] = useState(0)
   const [floats, setFloats] = useState<FloatItem[]>([])
   const prev = useRef(value)
@@ -46,7 +53,13 @@ function Stat({ label, value, testId, float, compact = false }: StatSpec & { com
         compact ? 'flex min-w-14 flex-col items-center whitespace-nowrap px-2 py-0.5 leading-tight sm:px-3' : 'px-3 py-1.5'
       }`}
     >
-      <span className={compact ? 'text-xs font-semibold uppercase tracking-wide text-fg-muted' : 'text-fg-muted'}>
+      <span
+        className={
+          compact
+            ? `${readableLabels ? 'text-[13px] leading-[1.15]' : 'text-xs'} font-semibold uppercase tracking-wide text-fg-muted`
+            : 'text-fg-muted'
+        }
+      >
         {label}
       </span>
       {/* compact(flex-col)에서는 레이아웃에 영향 없음 — 접근성 이름 'Score 440' 유지 */}
@@ -129,6 +142,7 @@ export function GameShell({
   children,
   maxWidthClassName = 'max-w-100',
   compactHeader = false,
+  readableLabels = false,
 }: {
   stats: StatSpec[]
   headerExtra?: ReactNode
@@ -146,6 +160,8 @@ export function GameShell({
   /** opt-in: 좁은 화면에서도 헤더를 한 줄·고정 높이로 유지(줄바꿈 없음, 라벨을 값 위에 쌓은 stat, tabular-nums).
    * 점수 자릿수가 늘 때 헤더가 접혀 판이 튀는 게임(2048)용. 기본 false = 기존 동작 그대로. */
   compactHeader?: boolean
+  /** opt-in: compactHeader stat 라벨을 12px(text-xs) 대신 13px로 올린다(카드 769 D5). 기본 false = 기존 동작 그대로. */
+  readableLabels?: boolean
 }) {
   return (
     <div className={`mx-auto w-full ${maxWidthClassName} select-none`}>
@@ -160,7 +176,7 @@ export function GameShell({
           className={`flex items-center text-sm ${compactHeader ? 'min-w-0 flex-nowrap gap-1.5 sm:gap-2' : 'flex-wrap gap-2'}`}
         >
           {stats.map((s) => (
-            <Stat key={s.label} {...s} compact={compactHeader} />
+            <Stat key={s.label} {...s} compact={compactHeader} readableLabels={readableLabels} />
           ))}
           {headerExtra}
         </div>
