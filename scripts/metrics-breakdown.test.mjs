@@ -42,6 +42,10 @@ import {
   exitKind,
   externalHostSlugs,
   sampleIntervalLine,
+  SLIME_CUTOVER_AT,
+  SLIME_FUNNEL_CAVEATS,
+  formatSlimeFunnel,
+  slimeFunnel,
   slimeS4S5Line,
   slimeS4S5Stats,
   sourceSection,
@@ -385,9 +389,10 @@ describe('#410 교차표 draw 열·감시 게임 항상 출력 (D-1203-12 ①)',
       { slug: 'garden-turf', event: 'draw', n: 2 },
     ]
     const t = crossTab(rows, 1)
-    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'moss-isle', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
+    expect(t.map((r) => r.slug)).toEqual(['snake', 'garden-turf', 'fence-garden', 'moss-isle', 'slime-slide', 'sprout-sums', 'sunflower-drop', 'tetris', 'tools/dusk-sling-proto'])
     expect(t[1]).toMatchObject({ slug: 'garden-turf', view: 0, draw: 2 })
-    expect(t[4]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
+    expect(t[4]).toMatchObject({ slug: 'slime-slide', view: 0, win: 0 })
+    expect(t[5]).toMatchObject({ slug: 'sprout-sums', view: 0, win: 0 })
     expect(t[2]).toMatchObject({ slug: 'fence-garden', view: 0, win: 0 })
   })
 
@@ -557,7 +562,7 @@ describe('#555 감시 퍼널 Falling Blocks 오늘의 화단 — blocks_daily_st
     expect(FB.publicAt).toBe(`${DAILY_EPOCH}T00:00:00Z`)
     // 공개가 UTC 자정이라 잘린 날이 없다 → 기준선(measureFrom) 없이 첫 UTC일부터 판정 창.
     expect(FB.measureFrom).toBeUndefined()
-    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop', 'moss-isle'])
+    expect(WATCH_SLUGS.map((w) => w.slug)).toEqual(['sprout-sums', 'garden-turf', 'fence-garden', 'tetris', 'tools/dusk-sling-proto', 'sunflower-drop', 'moss-isle', 'slime-slide'])
   })
 
   it('이벤트 이름 근거: GameTetris가 DAILY_SLUG로 start·done을 보내고, 결과 시트(slug=DAILY_SLUG)가 result_sheet·share_copy를 보낸다', () => {
@@ -1139,6 +1144,105 @@ describe('카드 248 회의 29 — 착지 slug · 재방문(≥2일) · MAX(_sam
     expect(slimeS4S5Stats(matched).unlockOnlyVids).toBe(1)
     expect(slimeS4S5Line(matched)).toContain('sl_win_s4 1명/1 · unlock_s5 2명/2 · sl_win_s5 1명/2 · unlock_s5만(sl_win_s4 없음) 1명 (1/2 (50%, 표본 부족))')
     expect(slimeS4S5Line(null, { err: 'AE 500' })).toBe('말랑 s4·s5 사람 대조(7일, distinct vid): 측정 없음(AE 500)')
+  })
+})
+
+describe('말랑 사람 수 퍼널(카드 598, D-1210-04 ⑥) — WATCH_SLUGS·n<30/n>=30·제외·주의사항 3건·vid 0', () => {
+  const SL = (minute, event, vid, n = 1) => ({ minute, slug: 'slime-slide', event, vid, n })
+  const W = WATCH_SLUGS.find((w) => w.slug === 'slime-slide')
+
+  it('WATCH_SLUGS에 slime-slide가 있고 12-14 교체 시각·퍼널 열·주의사항 3건을 갖는다', () => {
+    expect(W).toBeDefined()
+    expect(W.start).toBe('sl_daily_start')
+    expect(W.end).toEqual(['sl_daily_complete'])
+    expect(W.publicAt).toBe(SLIME_CUTOVER_AT)
+    expect(W.cols).toEqual(['sl_daily_start', 'sl_win_s4', 'sl_f_*_s4', 'sl_win_s5', 'sl_f_*_s5', 'sl_daily_complete', 'sl_return_d1'])
+    expect(W.note).toBe(SLIME_FUNNEL_CAVEATS)
+    expect(SLIME_FUNNEL_CAVEATS).toContain('RecordPlay.tsx:41')
+    expect(SLIME_FUNNEL_CAVEATS).toContain('GameSlimeSlide.tsx:128')
+    expect(SLIME_FUNNEL_CAVEATS).toContain('sl_view')
+    expect(SLIME_FUNNEL_CAVEATS).toContain('blob3 referrer')
+  })
+
+  it('n < 30: 표본 부족 병기 · 표식/anon/교체 전 vid 제외 · sl_f_*_s4/s5 묶기 · vid 원값 미출력', () => {
+    const rows = [
+      // 교체 전(12-13) → 퍼널 밖
+      SL('2026-12-13 23:59:00', 'sl_daily_start', 'v-pre-swap'),
+      // anon·표식 vid → 제외
+      SL('2026-12-15 01:00:00', 'sl_daily_start', 'anon', 3),
+      SL('2026-12-15 01:00:00', 'sl_daily_start', 'v-marked-bot'),
+      // 실사람 5명
+      ...['v-u1', 'v-u2', 'v-u3', 'v-u4', 'v-u5'].map((v) => SL('2026-12-15 02:00:00', 'sl_daily_start', v)),
+      SL('2026-12-15 02:02:00', 'sl_win_s4', 'v-u1'),
+      SL('2026-12-15 02:02:00', 'sl_win_s4', 'v-u2'),
+      SL('2026-12-15 02:02:00', 'sl_win_s4', 'v-u3'),
+      SL('2026-12-15 02:03:00', 'sl_f_spiked_s4', 'v-u4'),
+      SL('2026-12-15 02:03:00', 'sl_f_fell_s4', 'v-u5'),
+      SL('2026-12-15 02:04:00', 'sl_f_timeout_s4', 'v-u5'), // 같은 vid 여러 실패 → 1명
+      SL('2026-12-15 02:05:00', 'sl_win_s5', 'v-u1'),
+      SL('2026-12-15 02:05:00', 'sl_win_s5', 'v-u2'),
+      SL('2026-12-15 02:06:00', 'sl_f_stalled_s5', 'v-u3'),
+      SL('2026-12-15 02:07:00', 'sl_daily_complete', 'v-u1'),
+      SL('2026-12-15 02:07:00', 'sl_daily_complete', 'v-u2'),
+      SL('2026-12-16 02:00:00', 'sl_daily_start', 'v-u1'),
+      SL('2026-12-16 02:00:00', 'sl_return_d1', 'v-u1'),
+    ]
+    const drop = new Set(['v-marked-bot'])
+    const s = slimeFunnel(rows, { drop, fromDay: '2026-12-14' })
+    expect(s).toEqual({
+      start: 5,
+      s4Win: { num: 3, den: 5 },
+      s4Fail: { num: 2, den: 5 },
+      s5Win: { num: 2, den: 5 },
+      s5Fail: { num: 1, den: 5 },
+      complete: { num: 2, den: 5 },
+      returnD1: { num: 1, den: 5 },
+      beforePublic: { vids: 1, events: 1 },
+    })
+    const md = formatSlimeFunnel(s)
+    expect(md).toContain('sl_daily_start 5명 → 4단계 승 3/5 (60%, 표본 부족) · 패 2/5 (40%, 표본 부족) → 5단계 승 2/5 (40%, 표본 부족) · 패 1/5 (20%, 표본 부족) → sl_daily_complete 2/5 (40%, 표본 부족) → sl_return_d1 1/5 (20%, 표본 부족)')
+    expect(md).toContain('RecordPlay.tsx:41')
+    expect(md).toContain('GameSlimeSlide.tsx:128')
+    expect(md).toContain('sl_view')
+    expect(md).toContain('blob3 referrer')
+    expect(md).not.toMatch(/v-u[1-5]|v-pre-swap|v-marked-bot/)
+
+    // funnelBySlug + formatFunnel에도 같은 slime-slide 열과 주의사항이 나온다
+    const asOf = Date.parse('2026-12-18T12:00:00Z')
+    const kept = excludeVids(rows, drop)
+    const f = funnelBySlug(kept, { asOf, fromDay: '2026-12-14' }).find((x) => x.slug === 'slime-slide')
+    expect(f.beforePublic).toEqual({ vids: 1, events: 1 })
+    expect(f.days.find((d) => d.day === '2026-12-15').counts).toEqual({
+      sl_daily_start: 5,
+      sl_win_s4: 3,
+      'sl_f_*_s4': 2,
+      sl_win_s5: 2,
+      'sl_f_*_s5': 1,
+      sl_daily_complete: 2,
+      sl_return_d1: 0,
+    })
+    const fmd = formatFunnel(funnelBySlug(kept, { asOf, fromDay: '2026-12-14' }), { asOf })
+    expect(fmd).toContain('**slime-slide** — 공개 2026-12-14 00:00 UTC, 공개 전 제외 1명/1')
+    expect(fmd).toContain(SLIME_FUNNEL_CAVEATS)
+    expect(fmd).not.toMatch(/v-u[1-5]|v-pre-swap|v-marked-bot/)
+  })
+
+  it('n >= 30: 표본 부족 표기 없이 백분율만 출력한다', () => {
+    const rows = []
+    for (let i = 1; i <= 35; i++) {
+      const v = `v-p-${i}`
+      rows.push(SL('2026-12-15 03:00:00', 'sl_daily_start', v))
+      if (i <= 21) rows.push(SL('2026-12-15 03:02:00', 'sl_win_s4', v))
+      else rows.push(SL('2026-12-15 03:02:00', 'sl_f_spiked_s4', v))
+      if (i <= 14) rows.push(SL('2026-12-15 03:04:00', 'sl_win_s5', v))
+      else if (i <= 21) rows.push(SL('2026-12-15 03:04:00', 'sl_f_fell_s5', v))
+      if (i <= 12) rows.push(SL('2026-12-15 03:05:00', 'sl_daily_complete', v))
+      if (i <= 6) rows.push(SL('2026-12-16 03:00:00', 'sl_return_d1', v))
+    }
+    const md = formatSlimeFunnel(slimeFunnel(rows, { fromDay: '2026-12-14' }))
+    expect(md).toContain('sl_daily_start 35명 → 4단계 승 21/35 (60%) · 패 14/35 (40%) → 5단계 승 14/35 (40%) · 패 7/35 (20%) → sl_daily_complete 12/35 (34%) → sl_return_d1 6/35 (17%)')
+    expect(md).not.toContain('표본 부족')
+    expect(md).not.toMatch(/v-p-\d+/)
   })
 })
 

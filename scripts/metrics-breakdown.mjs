@@ -34,7 +34,14 @@ export const RESULT_EVENTS = ['view', 'win', 'lose', 'draw', 'finish', 'result_s
  *   같다(테스트가 대조). 끝 = END_EVENTS(win·lose), 재시도 = sunflower_retry. publicAt은 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다.
  * - Moss Isle(#680, D-1214-01 — 신작 2번째): 계측과 공개를 같은 배포로. slug·start·열은 src/lib/games/mossisle/events.ts와 같다(테스트가 대조).
  *   끝 = END_EVENTS의 finish(고리 끝·가득 참·완주 모두 finish 1회). publicAt은 12-19 공개 머지 deploy 성공 시각을 그 뒤에 1줄로 넣는다(그 전 null).
+ * - Slime Slide(카드 598, D-1210-04 ⑥): 12-14 교체 판(#577 CUTOVER_SWAPS) 포함 7일 창 사람 수 퍼널(sl_daily_start → 4·5단계 win/fail →
+ *   sl_daily_complete → sl_return_d1). 판정에 쓰지 않고 12-29 판독에 첨부.
  */
+export const SLIME_CUTOVER_AT = '2026-12-14T00:00:00Z'
+/** 말랑 계측 주의사항 3건(카드 598, D-1210-04 ⑥): 판정 미사용·12-29 판독 첨부. */
+export const SLIME_FUNNEL_CAVEATS =
+  "주의(판정 미사용·12-29 판독 첨부): 한 번 로드에 view 2건(RecordPlay.tsx:41 · GameSlimeSlide.tsx:128) · sl_view 단계마다 재발사 · '유입 경로 상위'는 blob3 referrer(착지 아님)"
+
 export const WATCH_SLUGS = [
   {
     slug: 'sprout-sums',
@@ -79,6 +86,14 @@ export const WATCH_SLUGS = [
     publicAt: null,
     measureFrom: '#680 공개 배포',
     cols: ['moss_start', 'moss_first_merge', 'finish', 'result_sheet', 'share_copy'],
+  },
+  {
+    slug: 'slime-slide',
+    start: 'sl_daily_start',
+    end: ['sl_daily_complete'],
+    publicAt: SLIME_CUTOVER_AT,
+    cols: ['sl_daily_start', 'sl_win_s4', 'sl_f_*_s4', 'sl_win_s5', 'sl_f_*_s5', 'sl_daily_complete', 'sl_return_d1'],
+    note: SLIME_FUNNEL_CAVEATS,
   },
 ]
 /** 완주 분자(메인 세션 #416 메모: 2인전 finish·컴퓨터전 draw 포함). */
@@ -282,7 +297,7 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
   const today = new Date(asOf).toISOString().slice(0, 10)
   const activeBy = new Map()
   for (const r of active) {
-    if (!r.vid) continue
+    if (!r.vid || r.vid === 'anon') continue
     const d = dayOf(r.day)
     if (!activeBy.has(d)) activeBy.set(d, new Set())
     activeBy.get(d).add(String(r.vid))
@@ -294,7 +309,7 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
     const before = { vids: new Set(), events: 0 }
     const days = new Map() // day → Map(event → Set(vid))
     for (const r of rows) {
-      if (r.slug !== w.slug || !r.vid) continue
+      if (r.slug !== w.slug || !r.vid || r.vid === 'anon') continue
       const t = toMs(r.minute)
       if (t < pub) {
         before.vids.add(String(r.vid))
@@ -311,9 +326,11 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
     const get = (d, ev) => {
       const evs = days.get(d)
       if (!evs) return new Set()
-      if (!ev.endsWith('*')) return evs.get(ev) ?? new Set()
-      const pre = ev.slice(0, -1)
-      return new Set([...evs].filter(([e]) => e.startsWith(pre) && e.length > pre.length).flatMap(([, s]) => [...s]))
+      const star = ev.indexOf('*')
+      if (star < 0) return evs.get(ev) ?? new Set()
+      const pre = ev.slice(0, star)
+      const suf = ev.slice(star + 1)
+      return new Set([...evs].filter(([e]) => e.startsWith(pre) && e.endsWith(suf) && e.length > pre.length + suf.length).flatMap(([, s]) => [...s]))
     }
     const shown = [...days.keys()].filter((d) => d >= fromDay).sort()
     const baseDay = w.measureFrom && !pending ? new Date(pub).toISOString().slice(0, 10) : null
@@ -347,6 +364,7 @@ export function funnelBySlug(rows, { active = [], asOf = Date.now(), fromDay = '
       ...(pending ? { pending: true } : {}),
       ...(w.end ? { end: w.end, start: w.start } : {}),
       ...(w.measureFrom ? { measureFrom: w.measureFrom, start: w.start, baseDay } : {}),
+      ...(w.note ? { note: w.note } : {}),
       cols: w.cols,
       beforePublic: { vids: before.vids.size, events: before.events },
       days: out,
@@ -402,6 +420,7 @@ export function formatFunnel(funnels, { asOf = Date.now() } = {}) {
       out.push(`\n**${f.slug}** — 공개 ${hm(f.publicAt)} UTC, 공개 전 제외 ${f.beforePublic.vids}명/${f.beforePublic.events}\n`)
       // 끝 이벤트가 따로 있는 항목(#555 tetris)은 위 공통 머리의 완주 정의가 맞지 않아 1줄로 바로잡는다. Sprout·Turf(end 없음)는 출력 그대로.
       if (f.end) out.push(`- 완주 = 같은 날 ${f.start} ∩ ${f.end.join('∪')} ÷ ${f.start}\n`)
+      if (f.note) out.push(`- ${f.note}\n`)
     }
     out.push(`| 날짜(UTC) | ${head.join(' | ')} |\n|---|${head.map(() => '---:').join('|')}|`)
     const line = (label, x) =>
@@ -961,4 +980,65 @@ export function slimeS4S5Line(rows, { err = '' } = {}) {
   if (!rows) return `${head}: 측정 없음(${err || '조회 실패'})`
   const s = slimeS4S5Stats(rows)
   return `${head}: sl_win_s4 ${s.winS4.vids}명/${s.winS4.events} · unlock_s5 ${s.unlockS5.vids}명/${s.unlockS5.events} · sl_win_s5 ${s.winS5.vids}명/${s.winS5.events} · unlock_s5만(sl_win_s4 없음) ${s.unlockOnlyVids}명 (${rateCell(ratio(s.unlockOnlyVids, s.unlockS5.vids))})`
+}
+
+/**
+ * 말랑 사람 수 퍼널 7일 요약(카드 598, D-1210-04 ⑥): sl_daily_start vid → 4·5단계 win/fail → sl_daily_complete → sl_return_d1.
+ * - 표식·게시 전 태그(drop), 빈 vid·'anon', 12-14 교체 시각(publicAt) 전 및 fromDay 이전 행을 뺀다.
+ * - vid 원값은 반환하지 않는다(개수·비율만). 판정 미사용(12-29 판독 첨부용).
+ */
+export function slimeFunnel(rows, { drop = new Set(), fromDay = '', publicAt = SLIME_CUTOVER_AT } = {}) {
+  const pub = toMs(publicAt)
+  const sets = {
+    start: new Set(),
+    s4Win: new Set(),
+    s4Fail: new Set(),
+    s5Win: new Set(),
+    s5Fail: new Set(),
+    complete: new Set(),
+    returnD1: new Set(),
+  }
+  const before = { vids: new Set(), events: 0 }
+  for (const r of rows ?? []) {
+    if (r.slug !== undefined && r.slug !== 'slime-slide') continue
+    const vid = r.vid ? String(r.vid) : ''
+    if (!vid || vid === 'anon' || drop.has(vid)) continue
+    const t = toMs(r.minute)
+    if (Number.isNaN(t)) continue
+    if (t < pub) {
+      before.vids.add(vid)
+      before.events += num(r.n)
+      continue
+    }
+    if (fromDay && dayOf(r.minute) < fromDay) continue
+    const ev = String(r.event ?? '')
+    if (ev === 'sl_daily_start') sets.start.add(vid)
+    else if (ev === 'sl_win_s4') sets.s4Win.add(vid)
+    else if (/^sl_f_.+_s4$/.test(ev)) sets.s4Fail.add(vid)
+    else if (ev === 'sl_win_s5') sets.s5Win.add(vid)
+    else if (/^sl_f_.+_s5$/.test(ev)) sets.s5Fail.add(vid)
+    else if (ev === 'sl_daily_complete') sets.complete.add(vid)
+    else if (ev === 'sl_return_d1') sets.returnD1.add(vid)
+  }
+  const den = sets.start.size
+  return {
+    start: den,
+    s4Win: ratio(inter(sets.start, sets.s4Win), den),
+    s4Fail: ratio(inter(sets.start, sets.s4Fail), den),
+    s5Win: ratio(inter(sets.start, sets.s5Win), den),
+    s5Fail: ratio(inter(sets.start, sets.s5Fail), den),
+    complete: ratio(inter(sets.start, sets.complete), den),
+    returnD1: ratio(inter(sets.start, sets.returnD1), den),
+    beforePublic: { vids: before.vids.size, events: before.events },
+  }
+}
+
+/** 말랑 사람 수 퍼널 7일 요약 + 주의사항 3건(카드 598, D-1210-04 ⑥). 자동 판정 문구 0, vid 원값 0. */
+export function formatSlimeFunnel(summary) {
+  const head = '말랑 사람 수 퍼널(7일, distinct vid, 12-14 교체 판 포함 · 판정 미사용)'
+  if (!summary) return `${head}: 측정 없음`
+  return [
+    `${head}: sl_daily_start ${summary.start}명 → 4단계 승 ${rateCell(summary.s4Win)} · 패 ${rateCell(summary.s4Fail)} → 5단계 승 ${rateCell(summary.s5Win)} · 패 ${rateCell(summary.s5Fail)} → sl_daily_complete ${rateCell(summary.complete)} → sl_return_d1 ${rateCell(summary.returnD1)}`,
+    `- ${SLIME_FUNNEL_CAVEATS}`,
+  ].join('\n')
 }

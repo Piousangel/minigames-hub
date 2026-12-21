@@ -81,6 +81,25 @@ globalThis.fetch = async (url, init = {}) => {
     if (!body.includes('index1 AS slug')) return new Response('missing slug', { status: 400 })
     return json({ data: REFS })
   }
+  if (u.includes('/analytics_engine/sql') && body.includes("index1 IN (") && process.env.FAKE_SLIME_FUNNEL) {
+    const n = Number(process.env.FAKE_SLIME_FUNNEL)
+    const rows = [
+      { minute: '2026-12-13 23:00:00', slug: 'slime-slide', event: 'sl_daily_start', vid: 'v-sl-pre', n: 1 },
+      { minute: '2026-12-16 01:00:00', slug: 'slime-slide', event: 'sl_daily_start', vid: 'anon', n: 2 },
+      { minute: '2026-12-16 01:00:00', slug: 'slime-slide', event: 'sl_daily_start', vid: 'v-int', n: 1 },
+    ]
+    for (let i = 1; i <= n; i++) {
+      const v = 'v-slf-' + i
+      rows.push({ minute: '2026-12-16 02:00:00', slug: 'slime-slide', event: 'sl_daily_start', vid: v, n: 1 })
+      if (i <= Math.floor(n * 0.6)) rows.push({ minute: '2026-12-16 02:02:00', slug: 'slime-slide', event: 'sl_win_s4', vid: v, n: 1 })
+      else rows.push({ minute: '2026-12-16 02:02:00', slug: 'slime-slide', event: 'sl_f_spiked_s4', vid: v, n: 1 })
+      if (i <= Math.floor(n * 0.4)) rows.push({ minute: '2026-12-16 02:04:00', slug: 'slime-slide', event: 'sl_win_s5', vid: v, n: 1 })
+      else if (i <= Math.floor(n * 0.6)) rows.push({ minute: '2026-12-16 02:04:00', slug: 'slime-slide', event: 'sl_f_fell_s5', vid: v, n: 1 })
+      if (i <= Math.floor(n * 0.3)) rows.push({ minute: '2026-12-16 02:05:00', slug: 'slime-slide', event: 'sl_daily_complete', vid: v, n: 1 })
+      if (i <= Math.max(1, Math.floor(n * 0.2))) rows.push({ minute: '2026-12-17 02:00:00', slug: 'slime-slide', event: 'sl_return_d1', vid: v, n: 1 })
+    }
+    return json({ data: rows })
+  }
   if (u.includes('/analytics_engine/sql') && body.includes("index1 = 'slime-slide'") && process.env.FAKE_SLIME) {
     if (process.env.FAKE_SLIME === '500') return new Response('internal error ${TOKEN}', { status: 500 })
     return json({ data: SLIME_S4S5 })
@@ -372,5 +391,21 @@ describe('daily-metrics.mjs 유입 출처·첫 화면 이탈·Bing 판정(#248)'
     expect(bad.out).toContain('말랑 s4·s5 사람 대조(7일, distinct vid): 측정 없음(AE 500)')
     expect(bad.out).toContain('## 꽃담 첫 주 측정표·E3 (#550')
     expect(bad.out).not.toContain(TOKEN)
+  })
+
+  it('카드 598: slime-slide 감시 퍼널·7일 요약(n<30 표본 부족 / n>=30 생략)·주의사항 3건·표식/anon 제외·vid 원값 0', () => {
+    const now18 = String(Date.UTC(2026, 11, 18, 12, 0))
+    const small = run('ok', SCRIPT, { FAKE_NOW: now18, FAKE_SLIME_FUNNEL: '5' })
+    expect(small.status).toBe(0)
+    expect(small.out).toContain('**slime-slide** — 공개 2026-12-14 00:00 UTC, 공개 전 제외 1명/1')
+    expect(small.out).toContain('말랑 사람 수 퍼널(7일, distinct vid, 12-14 교체 판 포함 · 판정 미사용): sl_daily_start 5명 → 4단계 승 3/5 (60%, 표본 부족) · 패 2/5 (40%, 표본 부족) → 5단계 승 2/5 (40%, 표본 부족) · 패 1/5 (20%, 표본 부족) → sl_daily_complete 1/5 (20%, 표본 부족) → sl_return_d1 1/5 (20%, 표본 부족)')
+    expect(small.out).toContain("주의(판정 미사용·12-29 판독 첨부): 한 번 로드에 view 2건(RecordPlay.tsx:41 · GameSlimeSlide.tsx:128) · sl_view 단계마다 재발사 · '유입 경로 상위'는 blob3 referrer(착지 아님)")
+    expect(small.out).not.toMatch(/v-slf-|v-sl-pre|v-int/)
+    expect(small.out).not.toContain(TOKEN)
+
+    const large = run('ok', SCRIPT, { FAKE_NOW: now18, FAKE_SLIME_FUNNEL: '30' })
+    expect(large.status).toBe(0)
+    expect(large.out).toContain('말랑 사람 수 퍼널(7일, distinct vid, 12-14 교체 판 포함 · 판정 미사용): sl_daily_start 30명 → 4단계 승 18/30 (60%) · 패 12/30 (40%) → 5단계 승 12/30 (40%) · 패 6/30 (20%) → sl_daily_complete 9/30 (30%) → sl_return_d1 6/30 (20%)')
+    expect(large.out).not.toMatch(/v-slf-|v-sl-pre|v-int/)
   })
 })
