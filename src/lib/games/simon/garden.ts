@@ -38,13 +38,11 @@ export const SIMON_COLORS = {
   boardRim: '#5b3a1e',
   boardShadow: '#3a2410',
   boardActiveRim: '#227d44',
-  boardWatchRim: '#6b4423',
   boardExpectedRing: '#fffdf7',
 
   /** 불투명 중앙 허브 (사분원 직각 코너 투과 100% 차단) */
   hubBg: '#fff8ea',
   hubBorder: '#5b3a1e',
-  hubRingIdle: '#7a5430',
   hubBadgeWatchBg: '#efe1c6',
   hubBadgeWatchInk: '#3a2410',
   hubBadgeGoBg: '#1f6a3b',
@@ -79,7 +77,7 @@ export const SIMON_COLORS = {
   mistakeBorder: '#9e1f1c',
   mistakeInk: '#7d1613',
   progressDotDone: '#227d44',
-  progressDotPending: '#c9b392',
+  progressDotPending: '#8c7253',
 } as const
 
 export interface PadVisualSpec {

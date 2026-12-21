@@ -60,6 +60,8 @@ describe('Color Sequence 정원 리마스터 팔레트 대비 (WCAG 2.1)', () =>
     expect(contrast(SIMON_COLORS.headerPillBorder, SIMON_COLORS.paperTop)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.mistakeBorder, SIMON_COLORS.cozyPanelTop)).toBeGreaterThanOrEqual(3.0)
     expect(contrast(SIMON_COLORS.mistakeBorder, SIMON_COLORS.cozyPanelBottom)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(SIMON_COLORS.progressDotDone, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(3.0)
+    expect(contrast(SIMON_COLORS.progressDotPending, SIMON_COLORS.hubBg)).toBeGreaterThanOrEqual(3.0)
 
     // 4패드: 비점등 vs 보드 홈 ≥3.0, 점등 vs 보드 홈 ≥3.0, 점등 vs 비점등 ≥3.0
     for (const p of SIMON_PADS) {

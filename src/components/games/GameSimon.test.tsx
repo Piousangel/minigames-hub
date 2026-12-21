@@ -310,6 +310,101 @@ describe('GameSimon garden remaster (Ha · Hb · Hc)', () => {
       vi.advanceTimersByTime(700)
     })
     expect(screen.getByTestId('you-win')).toBeInTheDocument()
+
+    // Escape on GameOver peeks at the board, Show result restores overlay, then Space restarts
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByTestId('simon-reopen-bar')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('simon-show-result'))
+    expect(screen.queryByTestId('simon-reopen-bar')).not.toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(screen.getByTestId('simon-hub')).toHaveTextContent(/WATCH/i)
+    expect(screen.getByTestId('score')).toHaveTextContent('0')
+  })
+
+  it('guards global keyboard shortcuts against typing/interactive targets, IME composing, modifiers, defaultPrevented, and key repeat', () => {
+    render(
+      <div>
+        <input data-testid="ext-input" />
+        <textarea data-testid="ext-textarea" />
+        <div data-testid="ext-editable" contentEditable suppressContentEditableWarning />
+        <a href="#test" data-testid="ext-link">
+          <span data-testid="ext-link-child">Link</span>
+        </a>
+        <button type="button" data-testid="ext-button">
+          Other button
+        </button>
+        <div role="button" tabIndex={0} data-testid="ext-role-btn">
+          Role button
+        </div>
+        <details>
+          <summary data-testid="ext-summary">More</summary>
+        </details>
+        <GameSimon storageKey={STORAGE_KEY} />
+      </div>,
+    )
+
+    const hub = screen.getByTestId('simon-hub')
+
+    // Typing targets, interactive elements, modifiers, composing, repeat, and defaultPrevented must NOT start from idle
+    const blockedTargets = [
+      screen.getByTestId('ext-input'),
+      screen.getByTestId('ext-textarea'),
+      screen.getByTestId('ext-editable'),
+      screen.getByTestId('ext-link'),
+      screen.getByTestId('ext-link-child'),
+      screen.getByTestId('ext-button'),
+      screen.getByTestId('ext-role-btn'),
+      screen.getByTestId('ext-summary'),
+    ]
+    for (const el of blockedTargets) {
+      fireEvent.keyDown(el, { key: ' ' })
+      fireEvent.keyDown(el, { key: 'Enter' })
+      expect(hub).toHaveTextContent(/READY/i)
+    }
+
+    fireEvent.keyDown(window, { key: ' ', isComposing: true })
+    fireEvent.keyDown(window, { key: ' ', repeat: true })
+    fireEvent.keyDown(window, { key: ' ', metaKey: true })
+    fireEvent.keyDown(window, { key: ' ', ctrlKey: true })
+    fireEvent.keyDown(window, { key: ' ', altKey: true })
+    const prevented = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+    prevented.preventDefault()
+    window.dispatchEvent(prevented)
+    expect(hub).toHaveTextContent(/READY/i)
+
+    // Start normally, advance to Round 2 input phase (sequence [0, 0])
+    fireEvent.keyDown(window, { key: ' ' })
+    act(() => {
+      vi.advanceTimersByTime(1300)
+    })
+    fireEvent.keyDown(window, { key: '1' })
+    act(() => {
+      vi.advanceTimersByTime(2800)
+    })
+    expect(screen.getByTestId('simon-board')).toHaveAttribute('data-phase', 'input')
+
+    // Escape closes active UX #8 reset confirmation bar
+    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    expect(screen.getByTestId('simon-reset-confirm')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('simon-reset-confirm')).not.toBeInTheDocument()
+
+    // Holding a wrong key (repeat: true), composing, typing targets, modifiers, or defaultPrevented must NOT trigger pad press / GameOver
+    fireEvent.keyDown(window, { key: '2', repeat: true })
+    fireEvent.keyDown(window, { key: '2', isComposing: true })
+    fireEvent.keyDown(window, { key: '2', ctrlKey: true })
+    fireEvent.keyDown(window, { key: '2', metaKey: true })
+    fireEvent.keyDown(window, { key: '2', altKey: true })
+    fireEvent.keyDown(screen.getByTestId('ext-input'), { key: '2' })
+    fireEvent.keyDown(screen.getByTestId('ext-textarea'), { key: '2' })
+    fireEvent.keyDown(screen.getByTestId('ext-editable'), { key: '2' })
+    const preventedPad = new KeyboardEvent('keydown', { key: '2', cancelable: true })
+    preventedPad.preventDefault()
+    window.dispatchEvent(preventedPad)
+
+    expect(screen.getByTestId('simon-board')).toHaveAttribute('data-phase', 'input')
+    expect(screen.queryByTestId('you-win')).not.toBeInTheDocument()
   })
 
   it('closes AudioContext on unmount and avoids stuck .anim-float badges under prefers-reduced-motion', () => {

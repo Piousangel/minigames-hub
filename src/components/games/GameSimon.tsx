@@ -311,32 +311,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
     }
   }, [peekBoard])
 
-  const onWrongRef = useRef((cur: SimonState, pressed: Pad, nextState: SimonState) => {
-    const expected = cur.sequence[cur.inputIndex]
-    setActive(null)
-    setConfirmReset(false)
-    setPeekBoard(false)
-    setMistake({
-      step: cur.inputIndex + 1,
-      total: cur.sequence.length,
-      pressed,
-      expected,
-    })
-    const isBest = nextState.score > bestBeforeRef.current && nextState.score > 0
-    setNewBest(isBest)
-    if (reducedRef.current) {
-      setResultReady(true)
-      play(isBest ? 'win' : 'lose')
-    } else {
-      setResultReady(false)
-      play('error')
-      after(RESULT_BEAT_MS, () => {
-        setResultReady(true)
-        play(isBest ? 'win' : 'lose')
-      })
-    }
-  })
-  onWrongRef.current = (cur, pressed, nextState) => {
+  const handleWrong = (cur: SimonState, pressed: Pad, nextState: SimonState) => {
     const expected = cur.sequence[cur.inputIndex]
     setActive(null)
     setConfirmReset(false)
@@ -361,6 +336,8 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
       })
     }
   }
+  const onWrongRef = useRef(handleWrong)
+  onWrongRef.current = handleWrong
 
   // 마운트 시 idle 상태 준비 + best 로드
   useEffect(() => {
@@ -416,7 +393,7 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
   // 전역 키보드 단축키: 1~4·방향키·QWAS 패드 입력, Space/Enter 시작·재시작, Escape 복기/확인 닫기
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isTypingTarget(e.target)) return
+      if (e.defaultPrevented || e.isComposing || isTypingTarget(e.target)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
 
       if (e.key === 'Escape') {
@@ -432,8 +409,15 @@ export function GameSimon({ storageKey }: { storageKey: string }) {
         }
       }
 
+      if (e.repeat) return
+
       if (e.key === ' ' || e.key === 'Enter') {
-        if (e.target instanceof HTMLButtonElement) return
+        if (
+          e.target instanceof Element &&
+          e.target.closest('button, a, [role="button"], summary') !== null
+        ) {
+          return
+        }
         if (phaseRef.current === 'idle') {
           e.preventDefault()
           start()
