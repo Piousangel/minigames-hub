@@ -91,6 +91,7 @@ export function DailyResultSheet({
   closeLabel = 'Back to game',
   leaderboard = false,
   own,
+  dailyLink = false,
   children,
 }: {
   open: boolean
@@ -105,6 +106,8 @@ export function DailyResultSheet({
   leaderboard?: boolean
   /** 정원 3칸 밖 게임의 전용 문구(opt-in). 없으면 공용 정원 문구. */
   own?: SheetOwn
+  /** 공유 링크에 ?daily=1을 붙인다(opt-in, 카드 820 — 기본이 클래식인 게임만). 없으면 기존 /<slug>?ref=share-native 그대로. */
+  dailyLink?: boolean
   children?: ReactNode
 }) {
   const [mounted, setMounted] = useState(false)
@@ -179,7 +182,8 @@ export function DailyResultSheet({
   const { edition, garden } = now ?? readNow()
   const copy = sheetCopy(garden, gameTitle, own)
   const text = sheetShareText(shareText, garden, edition, own)
-  const url = tagShareUrl(`${siteConfig.url}/${slug}`, 'native') // 예전 시스템 공유와 같은 URL(?ref=share-native)
+  const baseUrl = `${siteConfig.url}/${slug}${dailyLink ? '?daily=1' : ''}`
+  const url = tagShareUrl(baseUrl, 'native') // opt-in dailyLink일 때만 ?daily=1&ref=share-native, 기본은 /<slug>?ref=share-native 그대로(카드 820)
 
   const onShare = async () => {
     if (share === 'busy') return
@@ -327,7 +331,7 @@ export function DailyResultSheet({
         <p id={`${titleId}-share`} aria-live="polite" className="min-h-4 pt-1 text-center text-[12px] leading-4 text-garden-ink-soft">
           {share === 'copied' ? 'Copied — paste it anywhere.' : share === 'failed' ? 'Copy was blocked — pick an app below.' : share === 'shared' ? 'Shared. See you tomorrow!' : ''}
         </p>
-        {channels && <ShareButtons compact slug={slug} title={gameTitle} text={text} />}
+        {channels && <ShareButtons compact slug={slug} title={gameTitle} text={text} url={dailyLink ? baseUrl : undefined} />}
 
         {nav.nextSlug && nav.nextTitle && (
           <Link

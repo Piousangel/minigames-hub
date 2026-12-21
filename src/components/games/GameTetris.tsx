@@ -759,6 +759,7 @@ export function GameTetris({ storageKey, internal = false }: { storageKey: strin
         result={daily}
         shareText={dailyShareText(dailyDateRef.current, state.lines, state.score, daily.streak)}
         own={dailySheetCopy(dailyDateRef.current, state.lines, bloom.longest)}
+        dailyLink
       />
     )}
     </div>

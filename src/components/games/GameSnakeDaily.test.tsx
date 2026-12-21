@@ -122,8 +122,8 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
     expect(JSON.parse(localStorage.getItem(STREAK)!).streak).toBe(1)
   })
 
-  // 오답 검사(#344): 데일리 결과 공유 링크에 유입 태그. 경로가 /snake가 아니거나 ref가 entryTag로 읽히지 않으면 실패.
-  it('#344 결과 공유: 복사 = 글 그대로 + /snake?ref=share-copy, 시스템 공유 = ?ref=share-native', async () => {
+  // 오답 검사(#344·카드 820): 데일리 결과 공유 링크에 daily=1 + 유입 태그. 경로가 /snake가 아니거나 daily=1·ref가 빠지면 실패.
+  it('#344·카드 820 결과 공유: 복사 = 글 그대로 + /snake?daily=1&ref=share-copy, 시스템 공유 = ?daily=1&ref=share-native', async () => {
     const { entryTag } = await vi.importActual<typeof import('@/lib/hit')>('@/lib/hit')
     render(<GameSnake storageKey={KEY} />)
     fireEvent.click(screen.getByTestId('daily-toggle'))
@@ -135,9 +135,10 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
       fireEvent.click(screen.getByTestId('daily-share'))
     })
     expect(writeText).toHaveBeenCalledTimes(1)
-    expect(writeText.mock.calls[0][0]).toBe(`${text}\nhttps://quickminigames.site/snake?ref=share-copy`)
+    expect(writeText.mock.calls[0][0]).toBe(`${text}\nhttps://quickminigames.site/snake?daily=1&ref=share-copy`)
     const copied = new URL(writeText.mock.calls[0][0].split('\n').at(-1))
     expect(copied.pathname).toBe('/snake')
+    expect(copied.searchParams.get('daily')).toBe('1')
     expect(entryTag(copied.search)).toBe('share-copy')
 
     const share = vi.fn().mockResolvedValue(undefined)
@@ -149,8 +150,11 @@ describe('GameSnake 오늘의 사과 (#311)', () => {
     } finally {
       Reflect.deleteProperty(navigator, 'share')
     }
-    expect(share).toHaveBeenCalledWith({ text, url: 'https://quickminigames.site/snake?ref=share-native' })
-    expect(entryTag(new URL(share.mock.calls[0][0].url).search)).toBe('share-native')
+    expect(share).toHaveBeenCalledWith({ text, url: 'https://quickminigames.site/snake?daily=1&ref=share-native' })
+    const nativeUrl = new URL(share.mock.calls[0][0].url)
+    expect(nativeUrl.pathname).toBe('/snake')
+    expect(nativeUrl.searchParams.get('daily')).toBe('1')
+    expect(entryTag(nativeUrl.search)).toBe('share-native')
     expect(writeText).toHaveBeenCalledTimes(1)
   })
 

@@ -411,11 +411,11 @@ export function GameSnake({ storageKey }: { storageKey: string }) {
     steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up')
   }
 
-  /** 결과 공유: 번호·점수·꽃·연속 글만(사과 자리 없음). 주소는 기존 /snake 그대로 + 유입 태그 ?ref=share-<채널>(#344). */
+  /** 결과 공유: 번호·점수·꽃·연속 글만(사과 자리 없음). 주소는 /snake?daily=1 + 유입 태그 ref=share-<채널>(카드 820, #344). */
   const shareDaily = useCallback(async () => {
     if (!state) return
     const text = dailyShareText(dailyDateRef.current, state.score, streak)
-    const url = `${siteConfig.url}/snake`
+    const url = `${siteConfig.url}/snake?daily=1`
     let msg = 'Copied!'
     try {
       if (typeof navigator.share === 'function') {

@@ -653,14 +653,14 @@ export function GameUnblock({ storageKey }: { storageKey: string }) {
     [applySlide, nextLevel, openDaily, resetLevel, sel, undo, warm],
   )
 
-  /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 기존 /unblock 그대로 + 유입 태그 ?ref=share-<채널>(#344). */
+  /** 오늘의 정원 결과 공유: 글(번호·요일·꽃·수)만 — 판 모양은 담지 않는다. 주소는 /unblock?daily=1 + 유입 태그 ref=share-<채널>(카드 820, #344). */
   const shareDaily = useCallback(async () => {
     const cur = stateRef.current
     if (!cur || modeRef.current !== 'daily') return
     const d = dailyDateRef.current
     const par = dailyPar(d)
     const text = dailyShareText(d, cur.moves, par, bloomRating(cur.moves, par), streak)
-    const url = `${siteConfig.url}/unblock`
+    const url = `${siteConfig.url}/unblock?daily=1`
     let msg = 'Copied!'
     try {
       if (typeof navigator.share === 'function') {
