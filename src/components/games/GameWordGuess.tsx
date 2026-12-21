@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   MAX_GUESSES,
   WORD_LENGTH,
@@ -13,11 +13,20 @@ import {
   type GameState,
   type LetterState,
 } from '@/lib/games/wordguess/engine'
+import {
+  WG_COLORS,
+  invalidGuessMessage,
+  keyAriaLabel,
+  nextGoalLine,
+  summarizeGuessGrid,
+  tileAriaLabel,
+} from '@/lib/games/wordguess/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { bumpStreak, currentStreak, loadStreak, saveStreak } from '@/lib/dailyStreak'
 import { DailyShareButton } from '@/components/DailyShareButton'
 import { todayUTC } from '@/lib/dailyDate'
 import { gradeFewer, barGlyph, resultSnippet } from '@/lib/dailyShare'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
@@ -26,6 +35,7 @@ import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 // Reveal timing (skipped entirely under prefers-reduced-motion).
 const FLIP_MS = 320
 const STAGGER_MS = 220
+const TOAST_MS = 1800
 
 type Mode = 'daily' | 'practice'
 
@@ -86,18 +96,66 @@ function writeDaily(key: string, rec: DailyRecord) {
   }
 }
 
-// Tile fill by feedback — chosen for strong contrast against the dark board.
-const TILE_STATE: Record<LetterState, string> = {
-  correct: 'bg-green-600 border-green-600 text-white',
-  present: 'bg-yellow-500 border-yellow-500 text-stone-900',
-  absent: 'bg-stone-600 border-stone-600 text-white',
+// Warm garden tile fill/border/ink by feedback — all ≥4.5:1 text & ≥3.0:1 boundary contrast.
+const TILE_STYLE: Record<LetterState, CSSProperties> = {
+  correct: {
+    backgroundColor: WG_COLORS.correctBg,
+    borderColor: WG_COLORS.correctBorder,
+    color: WG_COLORS.correctInk,
+  },
+  present: {
+    backgroundColor: WG_COLORS.presentBg,
+    borderColor: WG_COLORS.presentBorder,
+    color: WG_COLORS.presentInk,
+  },
+  absent: {
+    backgroundColor: WG_COLORS.absentBg,
+    borderColor: WG_COLORS.absentBorder,
+    color: WG_COLORS.absentInk,
+  },
 }
 
-// On-screen keyboard tint by best-known state for each letter.
-const KEY_STATE: Record<LetterState, string> = {
-  correct: 'bg-green-600 text-white',
-  present: 'bg-yellow-500 text-stone-900',
-  absent: 'bg-stone-800 text-fg-muted',
+// On-screen keyboard palette by best-known state for each letter.
+const KEY_STYLE: Record<LetterState, CSSProperties> = {
+  correct: {
+    backgroundColor: WG_COLORS.correctBg,
+    borderColor: WG_COLORS.correctBorder,
+    color: WG_COLORS.correctInk,
+    boxShadow: `0 2px 0 ${WG_COLORS.correctBorder}`,
+  },
+  present: {
+    backgroundColor: WG_COLORS.presentBg,
+    borderColor: WG_COLORS.presentBorder,
+    color: WG_COLORS.presentInk,
+    boxShadow: `0 2px 0 ${WG_COLORS.presentBorder}`,
+  },
+  absent: {
+    backgroundColor: WG_COLORS.absentBg,
+    borderColor: WG_COLORS.absentBorder,
+    color: WG_COLORS.absentInk,
+    boxShadow: `0 1px 0 ${WG_COLORS.absentBorder}`,
+  },
+}
+
+const KEY_DEFAULT_STYLE: CSSProperties = {
+  backgroundColor: WG_COLORS.keyDefaultBg,
+  borderColor: WG_COLORS.keyDefaultBorder,
+  color: WG_COLORS.keyDefaultInk,
+  boxShadow: `0 2px 0 ${WG_COLORS.keyDefaultBorder}`,
+}
+
+const KEY_ACTION_STYLE: CSSProperties = {
+  backgroundColor: WG_COLORS.keyActionBg,
+  borderColor: WG_COLORS.keyActionBorder,
+  color: WG_COLORS.keyActionInk,
+  boxShadow: `0 2px 0 ${WG_COLORS.keyActionBorder}`,
+}
+
+const KEY_ENTER_READY_STYLE: CSSProperties = {
+  backgroundColor: WG_COLORS.keyEnterReadyBg,
+  borderColor: WG_COLORS.keyEnterReadyBorder,
+  color: WG_COLORS.keyEnterReadyInk,
+  boxShadow: `0 2px 0 ${WG_COLORS.keyEnterReadyBorder}`,
 }
 
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] as const
@@ -128,15 +186,30 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
   const [shakeKey, setShakeKey] = useState(0)
   const [revealRow, setRevealRow] = useState(-1)
   const [revealing, setRevealing] = useState(false)
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [peekBoard, setPeekBoard] = useState(false)
+  const [wonWave, setWonWave] = useState(false)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
+  useIdleWarm(warm, !muted && state !== null)
 
   const stateRef = useRef<GameState | null>(null)
   const guessRef = useRef('')
   const modeRef = useRef<Mode>('daily')
   const revealingRef = useRef(false)
+  const confirmResetRef = useRef(false)
+  const peekBoardRef = useRef(false)
+  const toastSeqRef = useRef(0)
+  const toastTimerRef = useRef<number | null>(null)
+  const overlaysRef = useRef<HTMLDivElement | null>(null)
+  const reopenRef = useRef<HTMLDivElement | null>(null)
+  const focusNextRef = useRef<'reopen' | 'overlay' | null>(null)
   const timers = useRef<number[]>([])
+
+  confirmResetRef.current = confirmReset
+  peekBoardRef.current = peekBoard
   // Records a board that ended on the guess still being revealed. Run (silently) if the board is
   // replaced mid-reveal, so leaving via Practice / New Game can't dodge a loss.
   const pendingFinishRef = useRef<(() => void) | null>(null)
@@ -158,9 +231,33 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     setGuess(g)
   }, [])
 
+  const clearToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
+    }
+    setToast(null)
+  }, [])
+
+  const showToast = useCallback((text: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    const id = ++toastSeqRef.current
+    setToast({ id, text })
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((cur) => (cur?.id === id ? null : cur))
+      toastTimerRef.current = null
+    }, TOAST_MS)
+  }, [])
+
   const clearTimers = useCallback(() => {
     timers.current.forEach((t) => window.clearTimeout(t))
     timers.current = []
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
+    }
   }, [])
 
   const recordEnd = useCallback(
@@ -210,6 +307,10 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
       setRevealing(false)
       setRevealRow(-1)
       setShakeKey(0)
+      setConfirmReset(false)
+      setPeekBoard(false)
+      setWonWave(false)
+      clearToast()
       commitGuess('')
       if (nextMode !== 'daily') {
         commitState(newGame(Math.random))
@@ -227,7 +328,7 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
       }
       commitState(board)
     },
-    [clearTimers, commitGuess, commitState, dailyKey, recordOutcome],
+    [clearTimers, clearToast, commitGuess, commitState, dailyKey, recordOutcome],
   )
 
   const switchMode = useCallback(
@@ -246,6 +347,34 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     else startBoard('practice')
   }, [startBoard, switchMode])
 
+  const requestNewGame = useCallback(() => {
+    const s = stateRef.current
+    if (modeRef.current === 'practice' && s && s.status === 'playing' && s.guesses.length > 0) {
+      setConfirmReset((prev) => !prev)
+      return
+    }
+    restart()
+  }, [restart])
+
+  const viewBoard = useCallback(() => {
+    focusNextRef.current = 'reopen'
+    setPeekBoard(true)
+  }, [])
+
+  const showResultAgain = useCallback(() => {
+    focusNextRef.current = 'overlay'
+    setPeekBoard(false)
+  }, [])
+
+  useEffect(() => {
+    const want = focusNextRef.current
+    focusNextRef.current = null
+    if (want === 'reopen') reopenRef.current?.querySelector('button')?.focus()
+    else if (want === 'overlay') {
+      overlaysRef.current?.querySelector<HTMLElement>('[data-overlay-panel] button')?.focus()
+    }
+  }, [peekBoard])
+
   useEffect(() => {
     // Stats first: restoring a daily that finished mid-reveal records it on top of these.
     setStats(readStats(storageKey))
@@ -260,12 +389,16 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     if (!s || s.status !== 'playing' || revealingRef.current) return
     const word = guessRef.current
 
-    if (!isValidGuess(word)) {
-      // Not a full/real word — shake the active row and buzz.
+    const errMsg = invalidGuessMessage(word, isValidGuess(word))
+    if (errMsg) {
+      // Not a full/real word — shake the active row, show inline status toast, and buzz.
       play('error')
       setShakeKey((k) => k + 1)
+      showToast(errMsg)
       return
     }
+    clearToast()
+    if (confirmResetRef.current) setConfirmReset(false)
 
     const next = submitGuess(s, word)
     const row = next.guesses.length - 1
@@ -290,6 +423,7 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
     const finishEnd = () => {
       pendingFinishRef.current = null
       if (next.status === 'playing') return
+      if (next.status === 'won') setWonWave(true)
       play(next.status === 'won' ? 'win' : 'lose')
       recordBoardEnd()
     }
@@ -314,281 +448,746 @@ export function GameWordGuess({ storageKey }: { storageKey: string }) {
         finishEnd()
       }, total),
     )
-  }, [commitGuess, commitState, dailyKey, play, recordOutcome, reducedRef])
+  }, [clearToast, commitGuess, commitState, dailyKey, play, recordOutcome, reducedRef, showToast])
 
   const typeLetter = useCallback(
     (letter: string) => {
       const s = stateRef.current
       if (!s || s.status !== 'playing' || revealingRef.current) return
       if (guessRef.current.length >= WORD_LENGTH) return
+      clearToast()
       commitGuess(guessRef.current + letter.toLowerCase())
     },
-    [commitGuess],
+    [clearToast, commitGuess],
   )
 
   const backspace = useCallback(() => {
     if (revealingRef.current) return
+    clearToast()
     commitGuess(guessRef.current.slice(0, -1))
-  }, [commitGuess])
+  }, [clearToast, commitGuess])
 
-  // Physical keyboard.
+  // Physical keyboard. Never hijack Enter/Space when a button or link has focus.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
       if (isTypingTarget(e.target)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        handleSubmit()
-      } else if (e.key === 'Backspace') {
+      if (e.key === 'Escape') {
+        if (confirmResetRef.current) {
+          e.preventDefault()
+          setConfirmReset(false)
+        } else if (
+          stateRef.current &&
+          stateRef.current.status !== 'playing' &&
+          !revealingRef.current &&
+          !peekBoardRef.current
+        ) {
+          e.preventDefault()
+          viewBoard()
+        }
+        return
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target instanceof Element && e.target.closest('button, a')) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          warm()
+          handleSubmit()
+        }
+        return
+      }
+      if (e.key === 'Backspace') {
         e.preventDefault()
         backspace()
       } else if (/^[a-zA-Z]$/.test(e.key)) {
         e.preventDefault()
+        warm()
         typeLetter(e.key)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [handleSubmit, backspace, typeLetter])
+  }, [handleSubmit, backspace, typeLetter, viewBoard, warm])
 
-  const hint = 'Type a 5-letter word and press Enter. Green = right spot, yellow = wrong spot.'
+  const hint =
+    state && state.status !== 'playing' && !revealing && peekBoard ? (
+      <span className="text-xs sm:text-sm">Finished board — tap Show result to return.</span>
+    ) : (
+      <span className="text-xs sm:text-sm">
+        Type or tap · Green: spot · Gold: in word · Stone: out
+      </span>
+    )
 
-  const headerExtra = (
-    <>
-      <div className="flex overflow-hidden rounded-lg border border-border" role="group" aria-label="Game mode">
-        {(['daily', 'practice'] as Mode[]).map((m) => (
+  const headerStats =
+    mode === 'daily'
+      ? [
+          { label: 'Wins', value: stats.wins, float: 'above' as const },
+          { label: 'Day Streak', value: streak, testId: 'day-streak', float: 'above' as const },
+        ]
+      : [
+          { label: 'Wins', value: stats.wins, float: 'above' as const },
+          { label: 'Streak', value: stats.streak, float: 'above' as const },
+        ]
+
+  const modeToggle = (
+    <div
+      className="mx-auto mb-1 flex w-full max-w-[16rem] overflow-hidden rounded-xl border-2 p-0.5 sm:mb-1.5"
+      style={{
+        backgroundColor: WG_COLORS.modeTrackBg,
+        borderColor: WG_COLORS.modeTrackBorder,
+      }}
+      role="group"
+      aria-label="Game mode"
+      onMouseDown={(e) => {
+        if (e.button === 0) e.preventDefault()
+      }}
+      onClick={(e) => {
+        if (e.detail > 0 && e.target instanceof Element) {
+          e.target.closest('button')?.blur()
+        }
+      }}
+    >
+      {(['daily', 'practice'] as Mode[]).map((m) => {
+        const active = mode === m
+        return (
           <button
             key={m}
+            type="button"
             onClick={() => switchMode(m)}
-            aria-pressed={mode === m}
-            className={`btn-press px-2.5 py-1.5 text-sm font-semibold capitalize ${
-              mode === m ? 'bg-accent text-stone-900' : 'bg-surface text-fg-muted'
-            }`}
+            aria-pressed={active}
+            className="btn-press flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-sm font-bold capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text"
+            style={
+              active
+                ? { backgroundColor: WG_COLORS.modeActiveBg, color: WG_COLORS.modeActiveInk }
+                : { backgroundColor: 'transparent', color: WG_COLORS.modeIdleInk }
+            }
           >
             {m}
           </button>
-        ))}
-      </div>
-      {mode === 'daily' && (
-        <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-          Day Streak <span className="font-bold text-accent" data-testid="day-streak">{streak}</span>
-        </span>
-      )}
-    </>
+        )
+      })}
+    </div>
   )
 
   if (!state) {
     return (
-      <GameShell
-        stats={[
-          { label: 'Wins', value: stats.wins, float: true },
-          { label: 'Streak', value: stats.streak, float: true },
-        ]}
-        headerExtra={headerExtra}
-        onNewGame={restart}
-        newGameDisabled
-        muted={muted}
-        onToggleMute={toggleMuted}
-        hint={hint}
-      >
-        <div className="mx-auto aspect-[5/6] w-full max-w-[21rem] rounded-xl bg-surface" data-testid="wordguess-loading" />
-      </GameShell>
+      <div data-wg-root="" data-wg-mode={mode}>
+        <style>{WG_SCOPED_CSS}</style>
+        <GameShell
+          stats={headerStats}
+          onNewGame={requestNewGame}
+          newGameLabel={mode === 'daily' ? 'Practice' : 'New Game'}
+          newGameVariant="ghost"
+          newGameDisabled
+          compactHeader
+          readableLabels
+          muted={muted}
+          onToggleMute={toggleMuted}
+          hint={hint}
+        >
+          <div className="-mt-2 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
+            {modeToggle}
+            <div
+              className="mx-auto aspect-[5/6] w-full max-w-[18.5rem] rounded-2xl border-2"
+              style={{ backgroundColor: WG_COLORS.trayBg, borderColor: WG_COLORS.trayBorder }}
+              data-testid="wordguess-loading"
+            />
+          </div>
+        </GameShell>
+      </div>
     )
   }
 
   const keyStates = bestKeyStates(state)
   const activeRow = state.guesses.length
   const gameOver = state.status !== 'playing'
+  const inProgressPractice = mode === 'practice' && state.status === 'playing' && state.guesses.length > 0
+  const gridSummary = summarizeGuessGrid(state.guesses)
+  const goalCoach = nextGoalLine({
+    won: state.status === 'won',
+    guessesUsed: state.guesses.length,
+    mode,
+    dayStreak: streak,
+    practiceStreak: stats.streak,
+    par: PAR_GUESSES,
+  })
+  const enterReady = !gameOver && !revealing && guess.length === WORD_LENGTH
 
   return (
-    <GameShell
-      stats={[
-        { label: 'Wins', value: stats.wins, float: true },
-        { label: 'Streak', value: stats.streak, float: true },
-      ]}
-      headerExtra={headerExtra}
-      onNewGame={restart}
-      newGameLabel={mode === 'daily' ? 'Practice' : 'New Game'}
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
-    >
-      {/* Scoped flip keyframe — applied only when motion is allowed. */}
-      <style>{`
-        @keyframes wg-flip {
-          0% { transform: rotateX(0deg); }
-          50% { transform: rotateX(90deg); }
-          100% { transform: rotateX(0deg); }
-        }
-        .wg-reveal { animation: wg-flip ${FLIP_MS}ms ease both; }
-      `}</style>
-
-      <div
-        className="anim-board-in mx-auto grid w-full max-w-[21rem] gap-1.5"
-        data-testid="wordguess-board"
+    <div data-wg-root="" data-wg-mode={mode} onPointerDownCapture={() => warm()}>
+      <style>{WG_SCOPED_CSS}</style>
+      <GameShell
+        stats={headerStats}
+        onNewGame={requestNewGame}
+        newGameLabel={mode === 'daily' ? 'Practice' : 'New Game'}
+        newGameVariant="ghost"
+        compactHeader
+        readableLabels
+        muted={muted}
+        onToggleMute={toggleMuted}
+        hint={hint}
       >
-        {Array.from({ length: MAX_GUESSES }, (_, r) => {
-          const submitted = state.guesses[r]
-          const isActive = r === activeRow && !gameOver
-          const isRevealing = r === revealRow && revealing
-          return (
+        <div className="-mt-2 -mb-2 sm:-mt-1.5 sm:-mb-1.5">
+          {modeToggle}
+
+          {confirmReset && inProgressPractice && (
             <div
-              // Re-mount the active row on each invalid submit so the shake replays.
-              key={isActive ? `active-${shakeKey}` : `row-${r}`}
-              className={`grid grid-cols-5 gap-1.5 ${isActive && shakeKey > 0 ? 'anim-shake' : ''}`}
-              data-testid="wordguess-row"
+              role="alert"
+              data-testid="wg-reset-confirm"
+              className="mx-auto mb-1.5 flex w-full max-w-[22rem] flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-3 py-1 text-sm shadow-garden-button"
+              style={{
+                backgroundColor: WG_COLORS.confirmBg,
+                borderColor: WG_COLORS.trayBorder,
+                color: WG_COLORS.ink,
+              }}
             >
-              {Array.from({ length: WORD_LENGTH }, (_, c) => {
-                let letter = ''
-                let stateClass = 'border-2 border-white/15 bg-transparent text-fg'
-                let reveal = ''
+              <span className="font-bold">Reset puzzle?</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="btn-press inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text"
+                  style={{ backgroundColor: WG_COLORS.dangerBg, color: WG_COLORS.dangerInk }}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="btn-press inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border-2 px-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text"
+                  style={{
+                    borderColor: WG_COLORS.trayBorder,
+                    color: WG_COLORS.ink,
+                    backgroundColor: WG_COLORS.keepBg,
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
-                if (submitted) {
-                  letter = submitted.word[c].toUpperCase()
-                  stateClass = TILE_STATE[submitted.result[c]]
-                  if (isRevealing) reveal = 'wg-reveal'
-                } else if (isActive) {
-                  const ch = guess[c]
-                  if (ch) {
-                    letter = ch.toUpperCase()
-                    stateClass = 'border-2 border-white/40 bg-transparent text-fg anim-pop'
-                  }
-                }
+          {/* Garden cream/sand tile board + zero-shift inline status toast */}
+          <div className="relative mx-auto flex justify-center">
+            {toast && (
+              <div
+                key={toast.id}
+                role="status"
+                aria-live="polite"
+                data-testid="wordguess-toast"
+                className="pointer-events-none absolute -top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 px-3.5 py-0.5 text-xs font-bold shadow-md sm:text-sm"
+                style={{
+                  backgroundColor: WG_COLORS.toastBg,
+                  borderColor: WG_COLORS.toastBorder,
+                  color: WG_COLORS.toastInk,
+                }}
+              >
+                {toast.text}
+              </div>
+            )}
 
+            <div
+              className="wg-tile-grid anim-board-in grid rounded-2xl border-2 p-1.5 sm:p-2"
+              style={{
+                backgroundColor: WG_COLORS.trayBg,
+                borderColor: WG_COLORS.trayBorder,
+                boxShadow: `0 3px 0 ${WG_COLORS.trayShadow}`,
+                gap: 'var(--wg-gap)',
+              }}
+              data-testid="wordguess-board"
+            >
+              {Array.from({ length: MAX_GUESSES }, (_, r) => {
+                const submitted = state.guesses[r]
+                const isActive = r === activeRow && !gameOver
+                const isRevealing = r === revealRow && revealing
+                const isWinRow = state.status === 'won' && !revealing && wonWave && r === state.guesses.length - 1
                 return (
                   <div
-                    key={c}
-                    data-testid="wordguess-tile"
-                    className={`flex aspect-square items-center justify-center rounded-md text-2xl font-bold uppercase select-none ${stateClass} ${reveal}`}
-                    style={reveal ? { animationDelay: `${c * STAGGER_MS}ms` } : undefined}
+                    // Re-mount the active row on each invalid submit so the shake replays.
+                    key={isActive ? `active-${shakeKey}` : `row-${r}`}
+                    className={`grid grid-cols-5 ${isActive && shakeKey > 0 ? 'anim-shake' : ''}`}
+                    style={{ gap: 'var(--wg-gap)' }}
+                    data-testid="wordguess-row"
                   >
-                    {letter}
+                    {Array.from({ length: WORD_LENGTH }, (_, c) => {
+                      let letter = ''
+                      let evaluated: LetterState | null = null
+                      let isCursor = false
+                      let visualState: LetterState | 'typing' | 'cursor' | 'empty' = 'empty'
+                      let tileStyle: CSSProperties = {
+                        backgroundColor: WG_COLORS.tileEmptyBg,
+                        borderColor: WG_COLORS.tileEmptyBorder,
+                        color: WG_COLORS.tileTypingInk,
+                      }
+                      let animClass = ''
+
+                      if (submitted) {
+                        letter = submitted.word[c].toUpperCase()
+                        evaluated = submitted.result[c]
+                        visualState = evaluated
+                        tileStyle = TILE_STYLE[evaluated]
+                        if (isRevealing) animClass = 'wg-reveal'
+                        else if (isWinRow && !reduced) animClass = 'wg-win-wave'
+                      } else if (isActive) {
+                        const ch = guess[c]
+                        if (ch) {
+                          letter = ch.toUpperCase()
+                          visualState = 'typing'
+                          tileStyle = {
+                            backgroundColor: WG_COLORS.tileTypingBg,
+                            borderColor: WG_COLORS.tileTypingBorder,
+                            color: WG_COLORS.tileTypingInk,
+                          }
+                          animClass = 'anim-pop'
+                        } else if (c === guess.length) {
+                          isCursor = true
+                          visualState = 'cursor'
+                          tileStyle = {
+                            backgroundColor: WG_COLORS.tileCursorBg,
+                            borderColor: WG_COLORS.tileCursorBorder,
+                            color: WG_COLORS.tileTypingInk,
+                            boxShadow: `inset 0 0 0 1px ${WG_COLORS.tileCursorBorder}`,
+                          }
+                        }
+                      }
+
+                      const animDelay = isRevealing
+                        ? `${c * STAGGER_MS}ms`
+                        : isWinRow && !reduced
+                          ? `${c * 65}ms`
+                          : undefined
+
+                      return (
+                        <div
+                          key={c}
+                          data-testid="wordguess-tile"
+                          data-state={evaluated ?? undefined}
+                          data-cursor={isCursor ? 'true' : undefined}
+                          aria-label={tileAriaLabel(letter, visualState)}
+                          className={`wg-tile relative flex items-center justify-center rounded-lg border-2 font-extrabold uppercase select-none ${animClass}`}
+                          style={{
+                            ...tileStyle,
+                            ...(animDelay ? { animationDelay: animDelay } : {}),
+                          }}
+                        >
+                          {letter}
+                          {isCursor && (
+                            <span
+                              aria-hidden="true"
+                              className="wg-cursor-bar pointer-events-none absolute bottom-1.5 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full"
+                              style={{ backgroundColor: WG_COLORS.tileCursorBorder }}
+                            />
+                          )}
+                          {evaluated && (
+                            <span className="pointer-events-none absolute right-0.5 top-0.5" aria-hidden="true">
+                              <CueIcon state={evaluated} size={9} />
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
                 )
               })}
             </div>
-          )
-        })}
-      </div>
-
-      {/* On-screen keyboard */}
-      <div className="mx-auto mt-4 flex w-full max-w-[24rem] flex-col gap-1.5" data-testid="wordguess-keyboard">
-        {KEY_ROWS.map((row, i) => (
-          <div key={row} className="flex justify-center gap-1">
-            {i === 2 && (
-              <KeyButton label="Enter" wide onClick={handleSubmit} testId="wordguess-key-enter" />
-            )}
-            {row.split('').map((letter) => (
-              <KeyButton
-                key={letter}
-                label={letter}
-                stateClass={keyStates.get(letter) ? KEY_STATE[keyStates.get(letter)!] : undefined}
-                onClick={() => typeLetter(letter)}
-                testId={`wordguess-key-${letter}`}
-              />
-            ))}
-            {i === 2 && (
-              <KeyButton label="⌫" wide onClick={backspace} testId="wordguess-key-back" ariaLabel="Backspace" />
-            )}
           </div>
-        ))}
-      </div>
 
-      {/* Overlays are gated on !revealing so they appear after the flip. */}
-      <GameOverlay
-        show={state.status === 'won' && !revealing}
-        variant="win"
-        title="You got it!"
-        testId="wordguess-win"
-      >
-        <p className="text-fg-muted">
-          Solved in {state.guesses.length} {state.guesses.length === 1 ? 'guess' : 'guesses'}
-        </p>
-        {mode === 'daily' && (
-          <p>
-            Day Streak <span className="font-bold text-accent">{streak}</span>
-          </p>
-        )}
-        <div className="flex flex-wrap justify-center gap-2">
-          {mode === 'daily' && (
-            <DailyShareButton
-              payload={() => {
-                const used = state.guesses.length
-                const grade = gradeFewer(used, PAR_GUESSES)
-                const glyph = barGlyph(used, PAR_GUESSES, `${used} GUESSES`)
-                return {
-                  gameName: 'Word Guess',
-                  dateISO: todayUTC(),
-                  accent: '#a3e635',
-                  lines: [],
-                  streak,
-                  url: `${window.location.origin}/word-guess`,
-                  isDaily: true,
-                  grade,
-                  glyph,
-                  textSnippet: resultSnippet(
-                    'Word Guess',
-                    todayUTC(),
-                    true,
-                    grade,
-                    glyph.cells,
-                    PAR_GUESSES,
-                    `solved in ${used} ${used === 1 ? 'guess' : 'guesses'}`,
-                  ),
-                }
-              }}
-            />
+          {gameOver && !revealing && peekBoard && (
+            <div
+              ref={reopenRef}
+              data-testid="wordguess-reopen-bar"
+              className="mx-auto mt-2 flex flex-wrap items-center justify-center gap-2"
+            >
+              <GameButton
+                onClick={showResultAgain}
+                data-testid="wordguess-show-result"
+                className="min-h-11 px-4 py-2"
+              >
+                Show result
+              </GameButton>
+              <GameButton
+                variant="ghost"
+                onClick={restart}
+                className="min-h-11 border-2 px-4 py-2"
+                style={{
+                  borderColor: WG_COLORS.trayBorder,
+                  backgroundColor: WG_COLORS.keepBg,
+                  color: WG_COLORS.ink,
+                }}
+              >
+                {mode === 'daily' ? 'Play Practice' : 'Play again'}
+              </GameButton>
+            </div>
           )}
-          <GameButton onClick={restart} className="px-4 py-2">
-            {mode === 'daily' ? 'Play Practice' : 'New Game'}
-          </GameButton>
-        </div>
-      </GameOverlay>
 
-      <GameOverlay
-        show={state.status === 'lost' && !revealing}
-        variant="lose"
-        title="Out of guesses"
-        testId="wordguess-lose"
-      >
-        <p className="text-fg-muted">
-          The word was <span className="font-bold uppercase tracking-wide text-fg">{state.answer}</span>
-        </p>
-        {mode === 'daily' && <p className="text-sm text-fg-muted">New daily word tomorrow.</p>}
-        <GameButton onClick={restart} className="px-4 py-2">
-          {mode === 'daily' ? 'Play Practice' : 'Try again'}
-        </GameButton>
-      </GameOverlay>
-    </GameShell>
+          {/* On-screen keyboard — ≥44px key height, full width on mobile, non-color state cues */}
+          <div
+            className="mx-auto mt-1 flex w-full max-w-[26rem] flex-col gap-1 sm:mt-2 sm:gap-1.5"
+            data-testid="wordguess-keyboard"
+            onMouseDown={(e) => {
+              if (e.button === 0) e.preventDefault()
+            }}
+            onClick={(e) => {
+              if (e.detail > 0 && e.target instanceof Element) {
+                e.target.closest('button')?.blur()
+              }
+            }}
+          >
+            {KEY_ROWS.map((row, i) => (
+              <div key={row} className="flex justify-center gap-[3px] sm:gap-1">
+                {i === 2 && (
+                  <KeyButton
+                    label="Enter"
+                    wide
+                    onClick={handleSubmit}
+                    testId="wordguess-key-enter"
+                    style={enterReady ? KEY_ENTER_READY_STYLE : KEY_ACTION_STYLE}
+                    minWidthClass="min-w-[50px] sm:min-w-[58px]"
+                  />
+                )}
+                {row.split('').map((letter) => {
+                  const st = keyStates.get(letter)
+                  return (
+                    <KeyButton
+                      key={letter}
+                      label={letter}
+                      letterState={st}
+                      style={st ? KEY_STYLE[st] : KEY_DEFAULT_STYLE}
+                      onClick={() => typeLetter(letter)}
+                      testId={`wordguess-key-${letter}`}
+                      ariaLabel={keyAriaLabel(letter, st)}
+                    />
+                  )
+                })}
+                {i === 2 && (
+                  <KeyButton
+                    label=""
+                    icon={<BackspaceIcon />}
+                    wide
+                    onClick={backspace}
+                    testId="wordguess-key-back"
+                    ariaLabel="Backspace"
+                    style={KEY_ACTION_STYLE}
+                    minWidthClass="min-w-[46px] sm:min-w-[54px]"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Overlays are gated on !revealing and kept mounted while peeking so next_show fires once. */}
+        <div ref={overlaysRef} hidden={peekBoard}>
+          <GameOverlay
+            show={state.status === 'won' && !revealing}
+            variant="win"
+            title="You got it!"
+            testId="wordguess-win"
+            tone="cozy"
+            compact
+            quietNext
+          >
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: WG_COLORS.ink }}>
+                <span>
+                  Solved in <strong style={{ color: WG_COLORS.inkDeep }}>{state.guesses.length}</strong>{' '}
+                  {state.guesses.length === 1 ? 'guess' : 'guesses'}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span
+                  data-testid="wordguess-answer-chip"
+                  className="rounded-md border-2 px-2 py-0.5 font-extrabold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: WG_COLORS.answerChipBg,
+                    borderColor: WG_COLORS.answerChipBorder,
+                    color: WG_COLORS.answerChipInk,
+                  }}
+                >
+                  {state.answer.toUpperCase()}
+                </span>
+              </div>
+              <MiniGuessGrid rows={gridSummary} />
+              <p
+                data-testid="wordguess-next-goal"
+                className="max-w-[18rem] text-[13px] font-semibold leading-snug"
+                style={{ color: WG_COLORS.inkSoft }}
+              >
+                {goalCoach}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+                {mode === 'daily' ? 'Play Practice' : 'Play again'}
+              </GameButton>
+              {mode === 'daily' && (
+                <DailyShareButton
+                  className="min-h-11 px-3.5 py-2"
+                  payload={() => {
+                    const used = state.guesses.length
+                    const grade = gradeFewer(used, PAR_GUESSES)
+                    const glyph = barGlyph(used, PAR_GUESSES, `${used} GUESSES`)
+                    return {
+                      gameName: 'Word Guess',
+                      dateISO: todayUTC(),
+                      accent: WG_COLORS.correctBg,
+                      lines: [],
+                      streak,
+                      url: `${window.location.origin}/word-guess`,
+                      isDaily: true,
+                      grade,
+                      glyph,
+                      textSnippet: resultSnippet(
+                        'Word Guess',
+                        todayUTC(),
+                        true,
+                        grade,
+                        glyph.cells,
+                        PAR_GUESSES,
+                        `solved in ${used} ${used === 1 ? 'guess' : 'guesses'}`,
+                      ),
+                    }
+                  }}
+                />
+              )}
+              <GameButton
+                variant="ghost"
+                onClick={viewBoard}
+                data-testid="wordguess-view-board"
+                className="min-h-11 border-2 px-3.5 py-2"
+                style={{
+                  borderColor: WG_COLORS.trayBorder,
+                  backgroundColor: WG_COLORS.keepBg,
+                  color: WG_COLORS.ink,
+                }}
+              >
+                View board
+              </GameButton>
+            </div>
+          </GameOverlay>
+
+          <GameOverlay
+            show={state.status === 'lost' && !revealing}
+            variant="lose"
+            title="Out of guesses"
+            testId="wordguess-lose"
+            tone="cozy"
+            compact
+            quietNext
+          >
+            <div className="flex flex-col items-center gap-1.5">
+              <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: WG_COLORS.ink }}>
+                <span>The word was</span>
+                <span
+                  data-testid="wordguess-answer-chip"
+                  className="rounded-md border-2 px-2 py-0.5 font-extrabold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: WG_COLORS.answerChipBg,
+                    borderColor: WG_COLORS.answerChipBorder,
+                    color: WG_COLORS.answerChipInk,
+                  }}
+                >
+                  {state.answer.toUpperCase()}
+                </span>
+              </p>
+              <MiniGuessGrid rows={gridSummary} />
+              <p
+                data-testid="wordguess-next-goal"
+                className="max-w-[18rem] text-[13px] font-semibold leading-snug"
+                style={{ color: WG_COLORS.inkSoft }}
+              >
+                {goalCoach}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <GameButton onClick={restart} className="min-h-11 px-4 py-2">
+                {mode === 'daily' ? 'Play Practice' : 'Try again'}
+              </GameButton>
+              <GameButton
+                variant="ghost"
+                onClick={viewBoard}
+                data-testid="wordguess-view-board"
+                className="min-h-11 border-2 px-3.5 py-2"
+                style={{
+                  borderColor: WG_COLORS.trayBorder,
+                  backgroundColor: WG_COLORS.keepBg,
+                  color: WG_COLORS.ink,
+                }}
+              >
+                View board
+              </GameButton>
+            </div>
+          </GameOverlay>
+        </div>
+      </GameShell>
+    </div>
+  )
+}
+
+const WG_SCOPED_CSS = `
+  .wg-tile-grid {
+    --wg-tile: 50px;
+    --wg-gap: 6px;
+  }
+  .wg-tile {
+    width: var(--wg-tile);
+    height: var(--wg-tile);
+    font-size: calc(var(--wg-tile) * 0.48);
+    line-height: 1;
+  }
+  @media (max-height: 860px), (max-width: 420px) {
+    .wg-tile-grid {
+      --wg-tile: 46px;
+      --wg-gap: 5px;
+    }
+  }
+  @media (max-height: 780px), (max-width: 375px) {
+    .wg-tile-grid {
+      --wg-tile: 33px;
+      --wg-gap: 3px;
+    }
+  }
+  [data-wg-mode="daily"] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+    display: none;
+  }
+  [data-wg-root] [data-testid="overlay-goal-hint"] {
+    color: ${WG_COLORS.overlayGoalInk};
+  }
+  @keyframes wg-flip {
+    0% { transform: rotateX(0deg); }
+    50% { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+  }
+  .wg-reveal { animation: wg-flip ${FLIP_MS}ms ease both; }
+  @keyframes wg-win-wave {
+    0%, 100% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-6px) scale(1.06); }
+  }
+  .wg-win-wave { animation: wg-win-wave 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes wg-cursor-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .wg-cursor-bar { animation: wg-cursor-pulse 1.1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .wg-reveal, .wg-win-wave, .wg-cursor-bar { animation: none; }
+  }
+`
+
+function CueIcon({ state, size = 9 }: { state: LetterState; size?: number }) {
+  if (state === 'correct') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path
+          d="M2.2 6.4L4.8 9L9.8 3.2"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
+  if (state === 'present') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <circle cx="6" cy="6" r="3.6" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    )
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function BackspaceIcon() {
+  return (
+    <svg width="20" height="16" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+      <path
+        d="M8.5 2H20.5C21.6 2 22.5 2.9 22.5 4V14C22.5 15.1 21.6 16 20.5 16H8.5L2 9L8.5 2Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.5 6.5L17.5 11.5M17.5 6.5L12.5 11.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function MiniGuessGrid({ rows }: { rows: LetterState[][] }) {
+  return (
+    <div
+      data-testid="wordguess-result-grid"
+      aria-label={`Guess summary across ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`}
+      className="flex flex-col gap-1 rounded-xl border-2 p-1.5"
+      style={{
+        backgroundColor: WG_COLORS.trayBg,
+        borderColor: WG_COLORS.trayBorder,
+      }}
+    >
+      {rows.map((row, r) => (
+        <div key={r} className="flex justify-center gap-1">
+          {row.map((st, c) => (
+            <span
+              key={c}
+              className="flex h-4 w-4 items-center justify-center rounded-[4px] border"
+              style={TILE_STYLE[st]}
+            >
+              <CueIcon state={st} size={8} />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
   )
 }
 
 function KeyButton({
   label,
+  icon,
   onClick,
-  stateClass,
+  style,
+  letterState,
   wide,
   testId,
   ariaLabel,
+  minWidthClass,
 }: {
   label: string
+  icon?: React.ReactNode
   onClick: () => void
-  stateClass?: string
+  style: CSSProperties
+  letterState?: LetterState
   wide?: boolean
   testId?: string
   ariaLabel?: string
+  minWidthClass?: string
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-testid={testId}
+      data-state={letterState ?? undefined}
       aria-label={ariaLabel ?? label}
-      className={`btn-press flex h-12 items-center justify-center rounded-md text-sm font-semibold uppercase ${
-        wide ? 'px-3 text-xs' : 'flex-1'
-      } ${stateClass ?? 'bg-white/10 text-fg hover:bg-white/20'}`}
+      style={style}
+      className={`btn-press relative flex h-11 items-center justify-center rounded-lg border font-bold uppercase select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-coral-text sm:h-[46px] ${
+        wide ? `${minWidthClass ?? 'px-2.5'} px-1.5 text-xs` : 'min-w-0 flex-1 text-sm'
+      }`}
     >
-      {label}
+      {icon ?? label}
+      {letterState && (
+        <span className="pointer-events-none absolute right-0.5 top-0.5" aria-hidden="true">
+          <CueIcon state={letterState} size={7} />
+        </span>
+      )}
     </button>
   )
 }
