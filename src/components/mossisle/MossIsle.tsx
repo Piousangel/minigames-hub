@@ -393,7 +393,11 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
 
   return (
     <div
-      className="relative mx-auto flex w-full max-w-[560px] flex-col items-center gap-2 text-[var(--garden-ink)]"
+      // 카드 728: ≥1024(lg) 끝 화면에서 판 + 결과 시트가 정원 액자(736px) 안에 나란히 들도록 폭을 736px까지 연다.
+      // 진행 중(첫 화면)은 max-w-[560px] 그대로이고, ≥1024 세로 상한만 356px로 맞춰 1366×768 첫 화면에 합치기 길·조작 안내까지 든다.
+      className={`relative mx-auto flex w-full max-w-[560px] flex-col items-center gap-2 text-[var(--garden-ink)] [--moss-cap:calc(100svh_-_300px)] lg:[--moss-cap:calc(100svh_-_356px)] ${
+        over ? '[--moss-max:560px] lg:max-w-[736px] lg:[--moss-max:424px]' : '[--moss-max:560px]'
+      }`}
       data-moss-isle
       data-moss-score={hud.score}
       data-moss-status={hud.status}
@@ -424,41 +428,127 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         </div>
       </div>
 
-      {/* 판 폭 상한 = 화면 높이 − 판 위 몫(공개 페이지: sticky 헤더·내비 줄·제목·목표 띠·정원 액자 여백·모드 줄 ≈ 290px) — 1024·1366×768 첫 화면에 판 전체(e2e).
-          낮은 화면(폰 가로 등)에서 판이 사라지지 않게 하한 280px(좁은 폭은 w-full이 먼저 줄인다). */}
-      <div ref={boardRef} className="relative w-full" style={{ maxWidth: 'max(280px, min(560px, calc(100svh - 300px)))' }}>
-        <canvas
-          ref={canvasRef}
-          role="application"
-          tabIndex={0}
-          aria-label="Moss Isle board. Drag around the ring to aim, release to drop. Arrow keys aim, Space drops."
-          className="block aspect-square w-full rounded-[20px] border-[3px] border-[var(--garden-ink)] outline-none focus-visible:ring-4 focus-visible:ring-[var(--garden-sun)]"
-          style={{ touchAction: 'none', background: 'var(--garden-sky-dawn)', WebkitUserSelect: 'none', userSelect: 'none' }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
-          onKeyDown={onKeyDown}
-          onContextMenu={(e) => e.preventDefault()}
-        />
-        {left !== null && !over && (
-          <div className="pointer-events-none absolute left-3 top-2 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-2.5 py-0.5 text-xs font-extrabold">
-            {left} left{replay ? ' · replay, not recorded' : ''}
-          </div>
-        )}
-        {over && hud.overAt !== null && (
-          // 끝 원인 물체 자리(캔버스 강조와 같은 원의 바깥 상자). 보조 기술은 시트의 원인 한 줄을 읽는다 — 이 상자는 자리만.
-          <div
-            aria-hidden
-            data-moss-culprit
-            className="pointer-events-none absolute"
-            style={{
-              left: `${50 + ((hud.overAt.x - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
-              top: `${50 + ((hud.overAt.y - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
-              width: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
-              height: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
-            }}
+      {/* 판 폭 상한 = 화면 높이 − 판 위 몫(공개 페이지: sticky 헤더·내비 줄·제목·목표 띠·정원 액자 여백·모드 줄 ≈ 290px,
+          ≥1024는 아래 합치기 길·조작 안내까지 첫 화면 안에 들도록 --moss-cap 356px — 카드 728).
+          낮은 화면(폰 가로 등)에서 판이 사라지지 않게 하한 280px(좁은 폭은 w-full이 먼저 줄인다).
+          끝 화면 ≥1024에서는 판(≤424px)과 결과 시트(300px)가 gap 12px로 정원 액자(736px) 안에 나란히 선다(카드 728). */}
+      <div
+        className={
+          over
+            ? 'flex w-full flex-col items-center gap-2 lg:flex-row lg:items-start lg:justify-center lg:gap-3'
+            : 'flex w-full flex-col items-center gap-2'
+        }
+      >
+        <div
+          ref={boardRef}
+          className={over ? 'relative w-full lg:shrink-0' : 'relative w-full'}
+          style={{ maxWidth: 'max(280px, min(var(--moss-max), var(--moss-cap)))' }}
+        >
+          <canvas
+            ref={canvasRef}
+            role="application"
+            tabIndex={0}
+            aria-label="Moss Isle board. Drag around the ring to aim, release to drop. Arrow keys aim, Space drops."
+            className="block aspect-square w-full rounded-[20px] border-[3px] border-[var(--garden-ink)] outline-none focus-visible:ring-4 focus-visible:ring-[var(--garden-sun)]"
+            style={{ touchAction: 'none', background: 'var(--garden-sky-dawn)', WebkitUserSelect: 'none', userSelect: 'none' }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
+            onKeyDown={onKeyDown}
+            onContextMenu={(e) => e.preventDefault()}
           />
+          {left !== null && !over && (
+            <div className="pointer-events-none absolute left-3 top-2 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-paper)] px-2.5 py-0.5 text-xs font-extrabold">
+              {left} left{replay ? ' · replay, not recorded' : ''}
+            </div>
+          )}
+          {over && hud.overAt !== null && (
+            // 끝 원인 물체 자리(캔버스 강조와 같은 원의 바깥 상자). 보조 기술은 시트의 원인 한 줄을 읽는다 — 이 상자는 자리만.
+            <div
+              aria-hidden
+              data-moss-culprit
+              className="pointer-events-none absolute"
+              style={{
+                left: `${50 + ((hud.overAt.x - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
+                top: `${50 + ((hud.overAt.y - hud.overAt.r) / (VIEW_HALF * 2)) * 100}%`,
+                width: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
+                height: `${((hud.overAt.r * 2) / (VIEW_HALF * 2)) * 100}%`,
+              }}
+            />
+          )}
+        </div>
+
+        {over && (
+          <div
+            ref={sheetRef}
+            // ≥1024: 정원 액자(736px) 안에서 판(≤424px) 오른쪽 옆 300px 고정 배치 — 오른쪽 테두리 넘침 0(카드 728).
+            className="w-full max-w-[340px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center lg:w-[300px] lg:max-w-none lg:shrink-0"
+            role="region"
+            aria-label="Result"
+            data-moss-sheet
+          >
+            <div className="text-sm font-extrabold">{hud.status === 'done' ? 'All placed — the isle is full of life!' : hud.overReason === 'full' ? 'The isle is full!' : 'Over the ring!'}</div>
+            {hud.overStage !== null && (
+              <p className="mt-0.5 text-xs font-bold text-[var(--garden-ink-soft)]" data-moss-cause>
+                The marked {STAGE_NAMES[hud.overStage] ?? 'piece'} came to rest past the dashed ring.
+              </p>
+            )}
+            <div className="text-[36px] font-black leading-tight text-[var(--garden-coral-text)]">{hud.score}</div>
+            <div className="mb-2 flex items-center justify-center gap-2 text-sm font-bold">
+              {hud.best >= 0 && hud.best < STAGE_NAMES.length ? (
+                <>
+                  <StageIcon stage={hud.best} size={28} /> Best: {STAGE_NAMES[hud.best]}
+                </>
+              ) : hud.best >= STAGE_NAMES.length ? (
+                'Best: two Stumps cleared!'
+              ) : (
+                'No merges yet'
+              )}
+            </div>
+            {recLine !== null && (
+              <p className="mb-2 text-xs font-bold text-[var(--garden-ink-soft)]" data-moss-record={hud.rec?.recorded ? 'recorded' : 'replay'}>
+                {recLine}
+              </p>
+            )}
+            <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--garden-paper)] px-2 py-1 text-sm font-extrabold">
+              <span data-moss-share>{shareLine(gameRef.current, shareOpts)}</span>
+              <button
+                type="button"
+                onClick={copy}
+                className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-sm font-extrabold"
+              >
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            {/* 오늘의 판의 '다시 하기'는 연습으로 보낸다(같은 판 다시 하기는 보조 버튼 · 기록 안 됨) */}
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => restart('practice')}
+                className="min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-sun)] px-5 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
+              >
+                {mode === 'daily' ? 'Practice' : 'Play again'}
+              </button>
+              {mode === 'daily' && (
+                <button
+                  type="button"
+                  onClick={() => restart('daily')}
+                  className="min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-paper)] px-4 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
+                >
+                  Replay today
+                </button>
+              )}
+            </div>
+            <nav aria-label="Next game" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-[var(--garden-ink-soft)]">
+              <span>Next:</span>
+              {NEXT_GAMES.map((n) => (
+                <a key={n.href} href={n.href} className="inline-flex min-h-11 items-center px-1 font-extrabold text-[var(--garden-coral-text)] underline underline-offset-2">
+                  {n.name}
+                </a>
+              ))}
+            </nav>
+          </div>
         )}
       </div>
 
@@ -466,78 +556,6 @@ export function MossIsle({ date, records, onEvent }: { date: string; records: Re
         <p data-moss-rule className="text-center text-xs font-bold text-[var(--garden-ink-soft)] lg:hidden">
           {ruleLine}
         </p>
-      )}
-
-      {over && (
-        <div
-          ref={sheetRef}
-          // ≥1024: 판 오른쪽 옆. 폭 = min(300px, 판 컨테이너 오른쪽 끝 ~ 화면 오른쪽 끝 − 여백) — 1024에서 208px, 1279에서 300px.
-          className="w-full max-w-[340px] rounded-[18px] border-[3px] border-[var(--garden-ink)] bg-[var(--garden-cream)] p-3 text-center lg:absolute lg:left-[calc(100%_+_12px)] lg:top-14 lg:w-[min(300px,calc((100vw_-_100%)/2_-_24px))] lg:max-w-none"
-          role="region"
-          aria-label="Result"
-          data-moss-sheet
-        >
-          <div className="text-sm font-extrabold">{hud.status === 'done' ? 'All placed — the isle is full of life!' : hud.overReason === 'full' ? 'The isle is full!' : 'Over the ring!'}</div>
-          {hud.overStage !== null && (
-            <p className="mt-0.5 text-xs font-bold text-[var(--garden-ink-soft)]" data-moss-cause>
-              The marked {STAGE_NAMES[hud.overStage] ?? 'piece'} came to rest past the dashed ring.
-            </p>
-          )}
-          <div className="text-[36px] font-black leading-tight text-[var(--garden-coral-text)]">{hud.score}</div>
-          <div className="mb-2 flex items-center justify-center gap-2 text-sm font-bold">
-            {hud.best >= 0 && hud.best < STAGE_NAMES.length ? (
-              <>
-                <StageIcon stage={hud.best} size={28} /> Best: {STAGE_NAMES[hud.best]}
-              </>
-            ) : hud.best >= STAGE_NAMES.length ? (
-              'Best: two Stumps cleared!'
-            ) : (
-              'No merges yet'
-            )}
-          </div>
-          {recLine !== null && (
-            <p className="mb-2 text-xs font-bold text-[var(--garden-ink-soft)]" data-moss-record={hud.rec?.recorded ? 'recorded' : 'replay'}>
-              {recLine}
-            </p>
-          )}
-          <div className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--garden-paper)] px-2 py-1 text-sm font-extrabold">
-            <span data-moss-share>{shareLine(gameRef.current, shareOpts)}</span>
-            <button
-              type="button"
-              onClick={copy}
-              className="min-h-11 rounded-full border-2 border-[var(--garden-ink)] bg-[var(--garden-cream)] px-3 text-sm font-extrabold"
-            >
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-          </div>
-          {/* 오늘의 판의 '다시 하기'는 연습으로 보낸다(같은 판 다시 하기는 보조 버튼 · 기록 안 됨) */}
-          <div className="flex flex-wrap justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => restart('practice')}
-              className="min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-sun)] px-5 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
-            >
-              {mode === 'daily' ? 'Practice' : 'Play again'}
-            </button>
-            {mode === 'daily' && (
-              <button
-                type="button"
-                onClick={() => restart('daily')}
-                className="min-h-12 rounded-[14px] border-[2.5px] border-[var(--garden-ink)] bg-[var(--garden-paper)] px-4 text-base font-black shadow-[var(--garden-shadow-button)] active:translate-y-[3px] active:shadow-none"
-              >
-                Replay today
-              </button>
-            )}
-          </div>
-          <nav aria-label="Next game" className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-[var(--garden-ink-soft)]">
-            <span>Next:</span>
-            {NEXT_GAMES.map((n) => (
-              <a key={n.href} href={n.href} className="inline-flex min-h-11 items-center px-1 font-extrabold text-[var(--garden-coral-text)] underline underline-offset-2">
-                {n.name}
-              </a>
-            ))}
-          </nav>
-        </div>
       )}
 
       <ol className="flex w-full items-center justify-center gap-1" aria-label="Merge path">
