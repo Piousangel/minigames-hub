@@ -1,0 +1,2864 @@
+{
+  "meta": {
+    "game": "flappy",
+    "shortSha": "4509d527",
+    "prMergeSha": "4509d527fdc117edca5e8b95b2583b420594471f",
+    "headSha": "7e6cb9f4b948471bd2d6f7bcff34254d59a898d5",
+    "baseUrl": "static-out-bundle",
+    "capturedAt": "2026-12-22T09:16:00.375Z"
+  },
+  "captures": [
+    {
+      "file": "after-01.png",
+      "bytes": 207480,
+      "width": 780,
+      "height": 1688,
+      "sha256": "4514474271da64bbaa2f11e315434c271bffead6dc5bc5f547bc3b5d42480262",
+      "nonBlank": true,
+      "scene": "390x844 initial ready (scrollY=0)"
+    },
+    {
+      "file": "after-02.png",
+      "bytes": 210810,
+      "width": 780,
+      "height": 1688,
+      "sha256": "a7c425d755080c6fdf222023f212dda07b5ea86d8319be57d2c423cf2e838a3a",
+      "nonBlank": true,
+      "scene": "390x844 board + HUD + bottom hint + PLAY NEXT framing (scrollY=64)"
+    },
+    {
+      "file": "after-03.png",
+      "bytes": 195106,
+      "width": 780,
+      "height": 1688,
+      "sha256": "20277614ddc348d999d7986dc9fa58b92798bb73f33c3986ca5285af2b06c9b8",
+      "nonBlank": true,
+      "scene": "390x844 right after first tap (flight started, phase=playing, score=0)"
+    },
+    {
+      "file": "after-04.png",
+      "bytes": 199734,
+      "width": 780,
+      "height": 1688,
+      "sha256": "daa9e8773ed621a4fd85296547324d0d91703d0a436592c4c1593cfd4935ce1d",
+      "nonBlank": true,
+      "scene": "390x844 approaching first pipe (score=0, pipeX=219, gapMid=186)"
+    },
+    {
+      "file": "after-05.png",
+      "bytes": 223668,
+      "width": 780,
+      "height": 1688,
+      "sha256": "2c6dc6550d9fe41fdbf1a0e9f339dc820e4484db55ca1a09e367e80ab7bc0352",
+      "nonBlank": true,
+      "scene": "390x844 right after passing first pipe (score=1)"
+    },
+    {
+      "file": "after-06.png",
+      "bytes": 226340,
+      "width": 780,
+      "height": 1688,
+      "sha256": "22fe04efbbbc215bcd0cad158a7e4e5769501033703f803f63eee3dd2a8643a3",
+      "nonBlank": true,
+      "scene": "390x844 mid continuous flight (score=2, birdY=184)"
+    },
+    {
+      "file": "after-07.png",
+      "bytes": 179273,
+      "width": 720,
+      "height": 1480,
+      "sha256": "8c0099bc0b1252a08882d5b24255c3483c08cffc85fd39d6e7f2a35c1f536f32",
+      "nonBlank": true,
+      "scene": "360x740 small mobile initial ready (scrollY=0)"
+    },
+    {
+      "file": "after-08.png",
+      "bytes": 250478,
+      "width": 780,
+      "height": 1688,
+      "sha256": "0c0209cacde20caab2c2c10e0b811ac9012473d4d43b6cddd9150f5eff5f4661",
+      "nonBlank": true,
+      "scene": "390x844 Game Over modal (score=5, medal=Bronze Medal, boardStretchPx=0)"
+    },
+    {
+      "file": "after-09.png",
+      "bytes": 205138,
+      "width": 780,
+      "height": 1688,
+      "sha256": "b191cd892f5f8646f34cf6b5fd249e19650ac8592ac9a3997ee97929b701f1f5",
+      "nonBlank": true,
+      "scene": "390x844 after Play again reset (phase=ready, score=0, best=5)"
+    },
+    {
+      "file": "after-10.png",
+      "bytes": 106569,
+      "width": 1440,
+      "height": 900,
+      "sha256": "341fd9e052d5f035a24038863b98d34715caf3d325be450af492c64ef83ce8b8",
+      "nonBlank": true,
+      "scene": "1440x900 desktop initial ready (scrollY=0)"
+    },
+    {
+      "file": "after-11.png",
+      "bytes": 125946,
+      "width": 1440,
+      "height": 900,
+      "sha256": "6c90f4f8c054f549e354a442b04d2e2904cb39eceab654fc524fb377146dca06",
+      "nonBlank": true,
+      "scene": "1440x900 desktop flying & pipe-passing (score=1)"
+    },
+    {
+      "file": "after-12.png",
+      "bytes": 133335,
+      "width": 1440,
+      "height": 900,
+      "sha256": "079e3f7e5c974ef51e1aa97be7ecfe1ece79d35d7c873c51322eb4b7b6cfb3ee",
+      "nonBlank": true,
+      "scene": "1440x900 desktop Game Over modal (score=1, boardStretchPx=0)"
+    }
+  ],
+  "viewports": {
+    "360x740": {
+      "idle": {
+        "viewport": "360x740",
+        "phase": "ready",
+        "score": 0,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 135.3,
+          "w": 360,
+          "h": 480.5,
+          "bottom": 615.8,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 232,
+          "w": 328,
+          "h": 342.3,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "hint": {
+          "text": "Tap anywhere to flap",
+          "rect": {
+            "x": 8,
+            "y": 588.3,
+            "w": 344,
+            "h": 16.5,
+            "bottom": 604.8,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 639.8,
+          "w": 328,
+          "h": 192,
+          "bottom": 831.8,
+          "foldClipPx": 91.8
+        },
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "playing": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "overflowX": 0,
+        "cls": 0
+      },
+      "paused": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "overlayPanel": {
+          "x": 56,
+          "y": 315.3,
+          "w": 248,
+          "h": 146,
+          "bottom": 461.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "gameOverScore0": {
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 243.3,
+          "w": 316,
+          "h": 290,
+          "bottom": 533.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00072
+      },
+      "gameOverScore1": {
+        "score": 1,
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "gardenBoardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 209.3,
+          "w": 316,
+          "h": 358,
+          "bottom": 567.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00145
+      }
+    },
+    "360x780": {
+      "idle": {
+        "viewport": "360x780",
+        "phase": "ready",
+        "score": 0,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 135.3,
+          "w": 360,
+          "h": 480.5,
+          "bottom": 615.8,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 232,
+          "w": 328,
+          "h": 342.3,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "hint": {
+          "text": "Tap anywhere to flap",
+          "rect": {
+            "x": 8,
+            "y": 588.3,
+            "w": 344,
+            "h": 16.5,
+            "bottom": 604.8,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 639.8,
+          "w": 328,
+          "h": 192,
+          "bottom": 831.8,
+          "foldClipPx": 51.8
+        },
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "playing": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "overflowX": 0,
+        "cls": 0
+      },
+      "paused": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 144.3,
+            "w": 344,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 304,
+            "y": 144.3,
+            "w": 48,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 210,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 257,
+            "y": 144.3,
+            "w": 44,
+            "h": 44,
+            "bottom": 188.3,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 202.3,
+          "w": 328,
+          "h": 372,
+          "bottom": 574.3,
+          "foldClipPx": 0
+        },
+        "overlayPanel": {
+          "x": 56,
+          "y": 315.3,
+          "w": 248,
+          "h": 146,
+          "bottom": 461.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "gameOverScore0": {
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 243.3,
+          "w": 316,
+          "h": 290,
+          "bottom": 533.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00065
+      },
+      "gameOverScore1": {
+        "score": 1,
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "gardenBoardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 209.3,
+          "w": 316,
+          "h": 358,
+          "bottom": 567.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.0013
+      }
+    },
+    "390x844": {
+      "idle": {
+        "viewport": "390x844",
+        "phase": "ready",
+        "score": 0,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 480.5,
+          "bottom": 601.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 328,
+            "y": 129.9,
+            "w": 54,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 234,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 281,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 372,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 372,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 217.6,
+          "w": 358,
+          "h": 342.3,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "hint": {
+          "text": "Tap anywhere to flap",
+          "rect": {
+            "x": 8,
+            "y": 573.9,
+            "w": 374,
+            "h": 16.5,
+            "bottom": 590.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 625.4,
+          "w": 358,
+          "h": 192,
+          "bottom": 817.4,
+          "foldClipPx": 0
+        },
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "playing": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 328,
+            "y": 129.9,
+            "w": 54,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 234,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 281,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 372,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 372,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "overflowX": 0,
+        "cls": 0
+      },
+      "paused": {
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 328,
+            "y": 129.9,
+            "w": 54,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 234,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 281,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 372,
+          "bottom": 559.9,
+          "foldClipPx": 0
+        },
+        "overlayPanel": {
+          "x": 71,
+          "y": 300.9,
+          "w": 248,
+          "h": 146,
+          "bottom": 446.9,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "gameOverScore0": {
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 238.9,
+          "w": 346,
+          "h": 270,
+          "bottom": 508.9,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00056
+      },
+      "gameOverScore1": {
+        "score": 1,
+        "boardWrapH": 372,
+        "canvasH": 372,
+        "boardStretchPx": 0,
+        "gardenBoardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 22,
+          "y": 204.9,
+          "w": 346,
+          "h": 338,
+          "bottom": 542.9,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00112
+      }
+    },
+    "1440x900": {
+      "idle": {
+        "viewport": "1440x900",
+        "phase": "ready",
+        "score": 0,
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.00729,
+        "clsEntries": [
+          {
+            "value": 0.00164,
+            "startTime": 73
+          },
+          {
+            "value": 0.00153,
+            "startTime": 310
+          },
+          {
+            "value": 0.00412,
+            "startTime": 910
+          }
+        ],
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 623.7,
+          "bottom": 825.1,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 380,
+            "y": 217.4,
+            "w": 680,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 972,
+            "y": 217.4,
+            "w": 88,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 872,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 922,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 393,
+          "y": 284.4,
+          "w": 654,
+          "h": 484.4,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 393,
+          "y": 284.4,
+          "w": 654,
+          "h": 484.4,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 393,
+          "y": 323.1,
+          "w": 654,
+          "h": 445.7,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "hint": {
+          "text": "Click, Space, or ↑ to take off",
+          "rect": {
+            "x": 380,
+            "y": 789.8,
+            "w": 680,
+            "h": 19.3,
+            "bottom": 809.1,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 352,
+          "y": 849.1,
+          "w": 736,
+          "h": 120,
+          "bottom": 969.1,
+          "foldClipPx": 69.1
+        },
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "playing": {
+        "hud": {
+          "rect": {
+            "x": 380,
+            "y": 217.4,
+            "w": 680,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 972,
+            "y": 217.4,
+            "w": 88,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 872,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 922,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 393,
+          "y": 284.4,
+          "w": 654,
+          "h": 484.4,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 393,
+          "y": 284.4,
+          "w": 654,
+          "h": 484.4,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "overflowX": 0,
+        "cls": 0.00729
+      },
+      "paused": {
+        "hud": {
+          "rect": {
+            "x": 380,
+            "y": 217.4,
+            "w": 680,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newBtnRect": {
+            "x": 972,
+            "y": 217.4,
+            "w": 88,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "muteBtnRect": {
+            "x": 872,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseBtnRect": {
+            "x": 922,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 393,
+          "y": 284.4,
+          "w": 654,
+          "h": 484.4,
+          "bottom": 768.8,
+          "foldClipPx": 0
+        },
+        "overlayPanel": {
+          "x": 596,
+          "y": 451.6,
+          "w": 248,
+          "h": 150,
+          "bottom": 601.6,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": []
+      },
+      "gameOverScore0": {
+        "boardWrapH": 484.4,
+        "canvasH": 484.4,
+        "boardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 540,
+          "y": 391.6,
+          "w": 360,
+          "h": 270,
+          "bottom": 661.6,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00732
+      },
+      "gameOverScore1": {
+        "score": 1,
+        "boardWrapH": 484.4,
+        "canvasH": 484.4,
+        "boardStretchPx": 0,
+        "gardenBoardStretchPx": 0,
+        "emptyBandPx": 0,
+        "overlayPanel": {
+          "x": 540,
+          "y": 357.6,
+          "w": 360,
+          "h": 338,
+          "bottom": 695.6,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "smallTargets": [],
+        "cls": 0.00736
+      }
+    }
+  },
+  "hudScoreJump390": {
+    "reachedScore": 10,
+    "goldenHourReached": true,
+    "samples": [
+      {
+        "tag": "score0_ready",
+        "score": 0,
+        "hudH": 44,
+        "rowCount": 1,
+        "boardTopY": 187.9,
+        "boardH": 372
+      },
+      {
+        "tag": "score1_midflight",
+        "score": 1,
+        "hudH": 44,
+        "rowCount": 1,
+        "boardTopY": 187.9,
+        "boardH": 372
+      },
+      {
+        "tag": "score2_midflight",
+        "score": 2,
+        "hudH": 44,
+        "rowCount": 1,
+        "boardTopY": 187.9,
+        "boardH": 372
+      },
+      {
+        "tag": "score10_midflight",
+        "score": 10,
+        "hudH": 44,
+        "rowCount": 1,
+        "boardTopY": 187.9,
+        "boardH": 372
+      }
+    ],
+    "maxVerticalJumpPx": 0,
+    "bouncesMidFlight": false
+  },
+  "uxAudit": {
+    "gameOverScore1_390": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "ready390": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "paused390": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "officialIdle390": {
+      "/flappy": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [
+          "div 358x342"
+        ],
+        "noFeedback": []
+      }
+    }
+  },
+  "contrastAndCvd": {
+    "tokensAndCanvas": {
+      "domTextMinAll": 4.85,
+      "domTextCount": 17,
+      "medalIconMinAll": 5.01,
+      "medalIconCount": 10,
+      "canvasScoreMinAll": 10.21,
+      "canvasScoreCount": 8,
+      "canvasObjectMinAll": 3.74,
+      "canvasObjectCount": 144,
+      "dualFocusRingMinAll": 8.86,
+      "dualFocusRingCount": 20,
+      "totalPairsChecked": 203,
+      "totalFails": 0,
+      "fails": [],
+      "medalIconPairs": [
+        {
+          "pair": "medal none icon on pillBg",
+          "fg": "#8c4716",
+          "bg": "#fffdf7",
+          "threshold": 3.5,
+          "normal": 6.82,
+          "protanopia": 7.91,
+          "deuteranopia": 6.26,
+          "tritanopia": 6.85,
+          "minAll": 6.26,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal none icon on badgeBg",
+          "fg": "#8c4716",
+          "bg": "#efe2c7",
+          "threshold": 3.5,
+          "normal": 5.41,
+          "protanopia": 6.17,
+          "deuteranopia": 5.01,
+          "tritanopia": 5.43,
+          "minAll": 5.01,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal bronze icon on pillBg",
+          "fg": "#8f4714",
+          "bg": "#fffdf7",
+          "threshold": 3.5,
+          "normal": 6.7,
+          "protanopia": 7.83,
+          "deuteranopia": 6.13,
+          "tritanopia": 6.73,
+          "minAll": 6.13,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal bronze icon on badgeBg",
+          "fg": "#8f4714",
+          "bg": "#f7e2cc",
+          "threshold": 3.5,
+          "normal": 5.42,
+          "protanopia": 6.19,
+          "deuteranopia": 5.03,
+          "tritanopia": 5.45,
+          "minAll": 5.03,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal silver icon on pillBg",
+          "fg": "#475569",
+          "bg": "#fffdf7",
+          "threshold": 3.5,
+          "normal": 7.45,
+          "protanopia": 7.2,
+          "deuteranopia": 7.61,
+          "tritanopia": 7.37,
+          "minAll": 7.2,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal silver icon on badgeBg",
+          "fg": "#475569",
+          "bg": "#e8edf2",
+          "threshold": 3.5,
+          "normal": 6.43,
+          "protanopia": 6.27,
+          "deuteranopia": 6.53,
+          "tritanopia": 6.4,
+          "minAll": 6.27,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal gold icon on pillBg",
+          "fg": "#7d4d03",
+          "bg": "#fffdf7",
+          "threshold": 3.5,
+          "normal": 7.03,
+          "protanopia": 7.81,
+          "deuteranopia": 6.61,
+          "tritanopia": 7.08,
+          "minAll": 6.61,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal gold icon on badgeBg",
+          "fg": "#7d4d03",
+          "bg": "#fef0c3",
+          "threshold": 3.5,
+          "normal": 6.29,
+          "protanopia": 6.84,
+          "deuteranopia": 5.99,
+          "tritanopia": 6.2,
+          "minAll": 5.99,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal platinum icon on pillBg",
+          "fg": "#1d5b85",
+          "bg": "#fffdf7",
+          "threshold": 3.5,
+          "normal": 7.15,
+          "protanopia": 6.53,
+          "deuteranopia": 7.59,
+          "tritanopia": 6.67,
+          "minAll": 6.53,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "medal platinum icon on badgeBg",
+          "fg": "#1d5b85",
+          "bg": "#e0f2fe",
+          "threshold": 3.5,
+          "normal": 6.34,
+          "protanopia": 5.92,
+          "deuteranopia": 6.64,
+          "tritanopia": 5.95,
+          "minAll": 5.92,
+          "passNormal": true,
+          "passAllCvd": true
+        }
+      ],
+      "canvasScorePairs": [
+        {
+          "pair": "morning scoreInk on skyTop",
+          "fg": "#241509",
+          "bg": "#cfe8f5",
+          "threshold": 4.5,
+          "normal": 13.92,
+          "protanopia": 14.56,
+          "deuteranopia": 13.52,
+          "tritanopia": 13.98,
+          "minAll": 13.52,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "morning scoreInk on skyMid",
+          "fg": "#241509",
+          "bg": "#e7f2e6",
+          "threshold": 4.5,
+          "normal": 15.38,
+          "protanopia": 15.78,
+          "deuteranopia": 15.12,
+          "tritanopia": 15.38,
+          "minAll": 15.12,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "golden scoreInk on skyTop",
+          "fg": "#241509",
+          "bg": "#f6c286",
+          "threshold": 4.5,
+          "normal": 10.94,
+          "protanopia": 10.35,
+          "deuteranopia": 11.3,
+          "tritanopia": 10.6,
+          "minAll": 10.35,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "golden scoreInk on skyMid",
+          "fg": "#241509",
+          "bg": "#fae0b0",
+          "threshold": 4.5,
+          "normal": 13.79,
+          "protanopia": 13.54,
+          "deuteranopia": 13.93,
+          "tritanopia": 13.48,
+          "minAll": 13.48,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "twilight scoreInk on skyTop",
+          "fg": "#fffaf0",
+          "bg": "#342754",
+          "threshold": 4.5,
+          "normal": 12.9,
+          "protanopia": 12.69,
+          "deuteranopia": 13,
+          "tritanopia": 12.62,
+          "minAll": 12.62,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "twilight scoreInk on skyMid",
+          "fg": "#fffaf0",
+          "bg": "#49345e",
+          "threshold": 4.5,
+          "normal": 10.43,
+          "protanopia": 10.44,
+          "deuteranopia": 10.38,
+          "tritanopia": 10.21,
+          "minAll": 10.21,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "night scoreInk on skyTop",
+          "fg": "#fffaf0",
+          "bg": "#141d38",
+          "threshold": 4.5,
+          "normal": 15.99,
+          "protanopia": 15.54,
+          "deuteranopia": 16.26,
+          "tritanopia": 15.75,
+          "minAll": 15.54,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "night scoreInk on skyMid",
+          "fg": "#fffaf0",
+          "bg": "#1f2e54",
+          "threshold": 4.5,
+          "normal": 12.8,
+          "protanopia": 12.21,
+          "deuteranopia": 13.17,
+          "tritanopia": 12.51,
+          "minAll": 12.21,
+          "passNormal": true,
+          "passAllCvd": true
+        }
+      ],
+      "domUiPairs": [
+        {
+          "pair": "focusRing on pillBg",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "threshold": 3,
+          "normal": 5.52,
+          "protanopia": 7.01,
+          "deuteranopia": 4.85,
+          "tritanopia": 5.54,
+          "minAll": 4.85,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "boardOuterBorder on paperBg",
+          "fg": "#4a2e16",
+          "bg": "#fffaf0",
+          "threshold": 3,
+          "normal": 11.92,
+          "protanopia": 12.53,
+          "deuteranopia": 11.56,
+          "tritanopia": 11.89,
+          "minAll": 11.56,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "pillBorder on pillBg",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "threshold": 3,
+          "normal": 9.98,
+          "protanopia": 10.68,
+          "deuteranopia": 9.58,
+          "tritanopia": 10,
+          "minAll": 9.58,
+          "passNormal": true,
+          "passAllCvd": true
+        },
+        {
+          "pair": "modalBorder on modalBg",
+          "fg": "#4a2e16",
+          "bg": "#fff8ea",
+          "threshold": 3,
+          "normal": 11.73,
+          "protanopia": 12.29,
+          "deuteranopia": 11.4,
+          "tritanopia": 11.67,
+          "minAll": 11.4,
+          "passNormal": true,
+          "passAllCvd": true
+        }
+      ],
+      "dualFocusRingSummary": {
+        "minEffectiveRatio": 8.86,
+        "allPass": true
+      }
+    },
+    "domLive390": {
+      "gameOver": {
+        "state": "gameOver_score1+",
+        "boardVsOuterRatio": 1,
+        "textCount": 18,
+        "textMinRatio": 5.11,
+        "textFails": [],
+        "samples": [
+          {
+            "state": "gameOver_score1+",
+            "label": "Score",
+            "text": "Score",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "score",
+            "text": "1",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Best",
+            "text": "Best",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "best",
+            "text": "1",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Next",
+            "text": "Next",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "5",
+            "text": "5",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "New",
+            "text": "New",
+            "fontSizePx": 12,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Game Over",
+            "text": "Game Over",
+            "fontSizePx": 22.4,
+            "fontWeight": 700,
+            "need": 3,
+            "normal": 9.24,
+            "protanopia": 9.75,
+            "deuteranopia": 8.94,
+            "tritanopia": 9.14,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "4 to Bronze",
+            "text": "4 to Bronze",
+            "fontSizePx": 12,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 11.37,
+            "protanopia": 11.6,
+            "deuteranopia": 11.23,
+            "tritanopia": 11.36,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "flappy-new-best-badge",
+            "text": "New best!",
+            "fontSizePx": 12,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 8.24,
+            "protanopia": 10.14,
+            "deuteranopia": 7.34,
+            "tritanopia": 8.25,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "flappy-result-summary",
+            "text": "Score:",
+            "fontSizePx": 14,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 13.27,
+            "protanopia": 13.58,
+            "deuteranopia": 13.08,
+            "tritanopia": 13.1,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "flappy-play-again-btn",
+            "text": "Play again",
+            "fontSizePx": 14,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 5.11,
+            "protanopia": 6.4,
+            "deuteranopia": 4.52,
+            "tritanopia": 5.06,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "2 more games for Daily Three",
+            "text": "2 more games for Daily Three",
+            "fontSizePx": 14,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 7.68,
+            "protanopia": 8.73,
+            "deuteranopia": 7.13,
+            "tritanopia": 7.61,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Next:",
+            "text": "Next:",
+            "fontSizePx": 12,
+            "fontWeight": 400,
+            "need": 4.5,
+            "normal": 5.95,
+            "protanopia": 6.31,
+            "deuteranopia": 5.74,
+            "tritanopia": 5.89,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Your best",
+            "text": "Your best",
+            "fontSizePx": 12,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 9.24,
+            "protanopia": 9.75,
+            "deuteranopia": 8.94,
+            "tritanopia": 9.14,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "overlay-submit",
+            "text": "Submit",
+            "fontSizePx": 14,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 8.69,
+            "protanopia": 9.12,
+            "deuteranopia": 8.43,
+            "tritanopia": 8.62,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "See this week's leaderboard",
+            "text": "See this week's leaderboard",
+            "fontSizePx": 12,
+            "fontWeight": 400,
+            "need": 4.5,
+            "normal": 5.95,
+            "protanopia": 6.31,
+            "deuteranopia": 5.74,
+            "tritanopia": 5.89,
+            "pass": true
+          },
+          {
+            "state": "gameOver_score1+",
+            "label": "Tap Play again for another flight",
+            "text": "Tap Play again for another flight",
+            "fontSizePx": 12,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 7.87,
+            "protanopia": 8.28,
+            "deuteranopia": 7.63,
+            "tritanopia": 7.72,
+            "pass": true
+          }
+        ]
+      },
+      "ready": {
+        "state": "ready",
+        "boardVsOuterRatio": 1,
+        "textCount": 10,
+        "textMinRatio": 7.87,
+        "textFails": [],
+        "samples": [
+          {
+            "state": "ready",
+            "label": "Score",
+            "text": "Score",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "score",
+            "text": "0",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "Best",
+            "text": "Best",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "best",
+            "text": "0",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "Next",
+            "text": "Next",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "5",
+            "text": "5",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "New",
+            "text": "New",
+            "fontSizePx": 12,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "Tap anywhere to fly",
+            "text": "Tap anywhere to fly",
+            "fontSizePx": 14,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.02,
+            "protanopia": 14.49,
+            "deuteranopia": 13.73,
+            "tritanopia": 13.97,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "First flap takes off immediately",
+            "text": "First flap takes off immediately",
+            "fontSizePx": 11,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 9.11,
+            "protanopia": 9.82,
+            "deuteranopia": 8.7,
+            "tritanopia": 9.1,
+            "pass": true
+          },
+          {
+            "state": "ready",
+            "label": "Tap anywhere to flap",
+            "text": "Tap anywhere to flap",
+            "fontSizePx": 12,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 7.87,
+            "protanopia": 8.28,
+            "deuteranopia": 7.63,
+            "tritanopia": 7.72,
+            "pass": true
+          }
+        ]
+      },
+      "playing": {
+        "state": "playing",
+        "boardVsOuterRatio": 1,
+        "textCount": 8,
+        "textMinRatio": 7.87,
+        "textFails": [],
+        "samples": [
+          {
+            "state": "playing",
+            "label": "Score",
+            "text": "Score",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "score",
+            "text": "1",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "Best",
+            "text": "Best",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "best",
+            "text": "1",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "Next",
+            "text": "Next",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "5",
+            "text": "5",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "New",
+            "text": "New",
+            "fontSizePx": 12,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "playing",
+            "label": "Tap anywhere to flap",
+            "text": "Tap anywhere to flap",
+            "fontSizePx": 12,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 7.87,
+            "protanopia": 8.28,
+            "deuteranopia": 7.63,
+            "tritanopia": 7.72,
+            "pass": true
+          }
+        ]
+      },
+      "paused": {
+        "state": "paused",
+        "boardVsOuterRatio": 1,
+        "textCount": 12,
+        "textMinRatio": 5.52,
+        "textFails": [],
+        "samples": [
+          {
+            "state": "paused",
+            "label": "Score",
+            "text": "Score",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "score",
+            "text": "10",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "Best",
+            "text": "Best",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "best",
+            "text": "10",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "Next",
+            "text": "Next",
+            "fontSizePx": 10,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 9.31,
+            "protanopia": 10.08,
+            "deuteranopia": 8.88,
+            "tritanopia": 9.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "15",
+            "text": "15",
+            "fontSizePx": 13,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "New",
+            "text": "New",
+            "fontSizePx": 12,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "Paused",
+            "text": "Paused",
+            "fontSizePx": 20,
+            "fontWeight": 800,
+            "need": 3,
+            "normal": 13.8,
+            "protanopia": 14.22,
+            "deuteranopia": 13.54,
+            "tritanopia": 13.71,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "Score",
+            "text": "Score",
+            "fontSizePx": 12,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 8.96,
+            "protanopia": 9.64,
+            "deuteranopia": 8.58,
+            "tritanopia": 8.93,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "flappy-resume-btn",
+            "text": "Resume",
+            "fontSizePx": 14,
+            "fontWeight": 800,
+            "need": 4.5,
+            "normal": 5.52,
+            "protanopia": 7.01,
+            "deuteranopia": 4.85,
+            "tritanopia": 5.54,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "flappy-pause-new-btn",
+            "text": "New",
+            "fontSizePx": 14,
+            "fontWeight": 700,
+            "need": 4.5,
+            "normal": 14.34,
+            "protanopia": 14.88,
+            "deuteranopia": 14.01,
+            "tritanopia": 14.34,
+            "pass": true
+          },
+          {
+            "state": "paused",
+            "label": "Paused · Tap Resume to continue",
+            "text": "Paused · Tap Resume to continue",
+            "fontSizePx": 12,
+            "fontWeight": 600,
+            "need": 4.5,
+            "normal": 7.87,
+            "protanopia": 8.28,
+            "deuteranopia": 7.63,
+            "tritanopia": 7.72,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "focusRingLive": {
+      "390x844": {
+        "focusedCanvas": true,
+        "focusVisibleMatches": true,
+        "ringZIndex": "15",
+        "ringBoxShadow": "rgb(255, 250, 240) 0px 0px 0px 3px inset, rgb(28, 18, 9) 0px 0px 0px 6px inset",
+        "hasDualInset": true,
+        "clipPx": 0
+      },
+      "1440x900": {
+        "focusedCanvas": true,
+        "focusVisibleMatches": true,
+        "ringZIndex": "15",
+        "ringBoxShadow": "rgb(255, 250, 240) 0px 0px 0px 3px inset, rgb(28, 18, 9) 0px 0px 0px 6px inset",
+        "hasDualInset": true,
+        "clipPx": 0
+      }
+    }
+  },
+  "probes": {
+    "rafAndAudioLifecycle": {
+      "windowMs": 500,
+      "ready": {
+        "calls": 0,
+        "active": 0
+      },
+      "playing": {
+        "calls": 61,
+        "active": 1
+      },
+      "paused": {
+        "calls": 0,
+        "active": 0
+      },
+      "over": {
+        "calls": 0,
+        "active": 0
+      },
+      "afterSpaUnmount400ms": {
+        "calls": 0,
+        "active": 0
+      },
+      "spinsWhileReady": false,
+      "spinsWhilePaused": false,
+      "spinsWhileOver": false,
+      "audioContext": {
+        "created": 1,
+        "closed": 1
+      }
+    },
+    "overlayShield400ms": {
+      "has400msShield": true,
+      "earlyCheckMs": 48,
+      "earlyOverlayGuard": "true",
+      "earlyPointerEvents": "none",
+      "blockedEarlyClick": true,
+      "lateCheckMs": 463,
+      "lateOverlayGuard": null,
+      "latePointerEvents": "auto",
+      "passedLateClickToReady": true,
+      "oneTapTakeoffKeyboard": true,
+      "oneTapTakeoffTouch": true
+    },
+    "interactionGuards": {
+      "keyGuards": {
+        "ctrlSpace": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "metaArrowUp": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "altSpace": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "composingSpace": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "repeatSpace": {
+          "defaultPrevented": false,
+          "startedGame": false
+        }
+      },
+      "allKeyGuardsPassed": true,
+      "blur": {
+        "pausedOnBlur": true,
+        "birdYBefore": 132,
+        "birdYAfter250ms": 132,
+        "stoppedMovingOnBlur": true
+      },
+      "visibilityHidden": {
+        "pausedOnHidden": true,
+        "staysPausedOnReturn": true
+      }
+    },
+    "mobileCopyAndEmoji": {
+      "ready": {
+        "visibleText": "SCORE\n0\nBEST\n0\nNEXT\n5\nNew\nTap anywhere to fly\nFirst flap takes off immediately\n\nTap anywhere to flap",
+        "hasDesktopCopyOnMobile": false,
+        "osEmojisInBoard": [],
+        "svgIconCount": 3
+      },
+      "playing": {
+        "playHint": "Tap anywhere to flap",
+        "hasDesktopCopyOnMobile": false,
+        "osEmojisInBoard": []
+      }
+    },
+    "reducedMotion": {
+      "scoreReached": 2,
+      "stuckAnimFloatCount": 0,
+      "impactShakeClassCount": 0,
+      "boardFrameAnimName": "none",
+      "pass": true
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-1-390-touch-score-gameover-reload",
+      "viewport": "390x844",
+      "firstReadyMs": 593,
+      "elapsedMs": 3930,
+      "score": 2,
+      "bestStored": "2",
+      "bestAfterReload": "2",
+      "bestHudAfterReload": "2",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "overlayTitle": "Game Over",
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-pause-resume-gameover",
+      "viewport": "390x844",
+      "firstReadyMs": 603,
+      "elapsedMs": 3167,
+      "score": 1,
+      "bestStored": "1",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "pausedOk": true,
+      "resumedOk": true,
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-keyboard-score-gameover-reload",
+      "viewport": "1440x900",
+      "firstReadyMs": 602,
+      "elapsedMs": 3748,
+      "score": 1,
+      "bestStored": "1",
+      "bestAfterReload": "1",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "captureErrors": {
+    "console": [],
+    "page": []
+  },
+  "vitest": {
+    "files": 5,
+    "passed": 58,
+    "total": 58,
+    "suites": [
+      "src/lib/games/flappy/engine.test.ts (16)",
+      "src/lib/games/flappy/garden.test.ts (13)",
+      "src/components/games/GameFlappy.test.tsx (6)",
+      "src/components/games/arcadeGate.test.tsx (12)",
+      "src/components/game-shell/GameShell.test.tsx (11)"
+    ]
+  },
+  "blindBundleXY": {
+    "dir": "fl-xy-blind-1222",
+    "count": 12,
+    "abX_eq_baY_eq_Before": "12/12",
+    "abY_eq_baX_eq_After": "12/12",
+    "before_ne_after": "12/12",
+    "mtimeNormalizedTo": "2026-12-22T00:00:00.000Z",
+    "pngMetadataClean": true,
+    "allSymmetric": true,
+    "files": [
+      {
+        "file": "01.png",
+        "beforeSha": "021b627d08eeac3ffc246e33ff532082314d5d78c02f190bfea94bb6e6df5812",
+        "afterSha": "4514474271da64bbaa2f11e315434c271bffead6dc5bc5f547bc3b5d42480262",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "02.png",
+        "beforeSha": "b20214517942ce90cc2c00a564fae40ec4cf564261fb34248f19ddbe84aff06c",
+        "afterSha": "a7c425d755080c6fdf222023f212dda07b5ea86d8319be57d2c423cf2e838a3a",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "03.png",
+        "beforeSha": "2bda073ce9abba8f2aeb9159c31b27b280c5d6a68c47ecb7c0800b5e8985d500",
+        "afterSha": "20277614ddc348d999d7986dc9fa58b92798bb73f33c3986ca5285af2b06c9b8",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "04.png",
+        "beforeSha": "903a2683cd07b8e823157c108f4d86ec2db905d7c030b93309d4a3f3ee18add2",
+        "afterSha": "daa9e8773ed621a4fd85296547324d0d91703d0a436592c4c1593cfd4935ce1d",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "05.png",
+        "beforeSha": "223508d6614bb919cf7ec6eb3841289407b3e5328b3976f7093cc4da5166d525",
+        "afterSha": "2c6dc6550d9fe41fdbf1a0e9f339dc820e4484db55ca1a09e367e80ab7bc0352",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "06.png",
+        "beforeSha": "28bc9f0945d51dad009266aca503021bea124994867bfddecc98c0b677635610",
+        "afterSha": "22fe04efbbbc215bcd0cad158a7e4e5769501033703f803f63eee3dd2a8643a3",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "07.png",
+        "beforeSha": "8a4081872b032edf403f910da5fadabaa132ce3858dd8a46e61c524de43a9f5e",
+        "afterSha": "8c0099bc0b1252a08882d5b24255c3483c08cffc85fd39d6e7f2a35c1f536f32",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "08.png",
+        "beforeSha": "5e75afb77f64f722248e84a718db86cb09193f52a11b9c2466fa7d6839433811",
+        "afterSha": "0c0209cacde20caab2c2c10e0b811ac9012473d4d43b6cddd9150f5eff5f4661",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "09.png",
+        "beforeSha": "9bdf5d723e640d7a10b2444995dc41b2d971ce50b5ce182acfea7dffbd0e3534",
+        "afterSha": "b191cd892f5f8646f34cf6b5fd249e19650ac8592ac9a3997ee97929b701f1f5",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "10.png",
+        "beforeSha": "548b7b588a45bba5b37e5ded6ce84d66ccc8c4807cbb0d619a5e60dd3a6b9fbd",
+        "afterSha": "341fd9e052d5f035a24038863b98d34715caf3d325be450af492c64ef83ce8b8",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "11.png",
+        "beforeSha": "0c19c32680d298903611a10bc52d9dd0c142bff4da8e47a702027f620f73dd76",
+        "afterSha": "6c90f4f8c054f549e354a442b04d2e2904cb39eceab654fc524fb377146dca06",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      },
+      {
+        "file": "12.png",
+        "beforeSha": "686e5aaedd0df5a174c0bb819955722326919fd8ef9606b83229f0ba493a53df",
+        "afterSha": "079e3f7e5c974ef51e1aa97be7ecfe1ece79d35d7c873c51322eb4b7b6cfb3ee",
+        "abX_eq_baY_eq_Before": true,
+        "abY_eq_baX_eq_After": true,
+        "before_ne_after": true,
+        "beforeChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "afterChunks": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ]
+      }
+    ]
+  },
+  "blindReview": {
+    "streakUnanimous": "22/22 (역대 22연속 만장일치)",
+    "reviewers": [
+      {
+        "id": "fl-xy-1-1222",
+        "bundle": "ab",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 7.3,
+        "beforeScore": 3.8,
+        "deltaScore": 3.5,
+        "afterVerdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterAxesSum": 17,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "beforeAxesSum": 7,
+        "axesDelta": 10
+      },
+      {
+        "id": "fl-xy-2-1222",
+        "bundle": "ba",
+        "order": "X=After, Y=Before (역순)",
+        "winner": "X (After)",
+        "afterScore": 6.8,
+        "beforeScore": 3.8,
+        "deltaScore": 3,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterAxesSum": 16,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "beforeAxesSum": 7,
+        "axesDelta": 9
+      },
+      {
+        "id": "fl-xy-3-1222",
+        "bundle": "ab",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 7.2,
+        "beforeScore": 3.5,
+        "deltaScore": 3.7,
+        "afterVerdict": "출시 가능",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterAxesSum": 17,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "beforeAxesSum": 5,
+        "axesDelta": 12
+      }
+    ],
+    "aggregate": {
+      "unanimousAfterWin": true,
+      "afterWinCount": 3,
+      "totalReviewers": 3,
+      "verdictBreakdown": {
+        "shippable": 2,
+        "conditional": 1,
+        "notShippable": 0
+      },
+      "afterMean": 7.1,
+      "afterSpread": 0.5,
+      "beforePairMean": 3.7,
+      "beforePairSpread": 0.3,
+      "pairDelta": 3.4,
+      "baselineStandaloneMean": 3.67,
+      "vsBaselineDelta": 3.43,
+      "afterAxisMedians": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "afterAxisMedianSum": 17,
+      "beforePairAxisMedians": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "beforePairAxisMedianSum": 6,
+      "beforePairSumMedian": 7,
+      "ledgerBeforeSum": 7,
+      "ledgerAfterSum": 17,
+      "ledgerDelta": 10,
+      "hypothesisTargetSum": 18,
+      "shortfallFromTarget": -1
+    },
+    "top3Weaknesses": [
+      {
+        "rank": 1,
+        "title": "HUD NEXT 15 실버 목표 구간 브론즈 아이콘 잔존 버그 및 모바일 NEXT 5 등급명 누락·점수/기둥 겹침",
+        "evidence": [
+          "after-01.png",
+          "after-08.png",
+          "after-09.png",
+          "after-11.png"
+        ],
+        "detail": "브론즈(5) 달성 후 다음 목표가 실버(15)로 올라갔는데도 HUD NEXT 15 아이콘이 여전히 브론즈 색으로 표시되며, 모바일에서는 등급명 없이 BEST 5 옆에 NEXT 5가 떠 기록 초기화처럼 오해할 여지가 있고, 데스크톱 after-11.png에서 중앙 대형 점수 1이 상단 기둥과 직접 겹침."
+      },
+      {
+        "rank": 2,
+        "title": "통과 피드백·신기록/메달 축하 연출의 절제 과다",
+        "evidence": [
+          "after-05.png",
+          "after-06.png",
+          "after-08.png",
+          "after-12.png"
+        ],
+        "detail": "기둥 통과 시 얇은 단색 테라코타 원형 링 외에 +1 팝업·스파클이 없고, Bronze Medal + New best! 동시 달성 화면(after-08.png)에도 축하 파티클/컨페티가 없어 상용 아케이드 대비 절정 쾌감이 밋밋함."
+      },
+      {
+        "rank": 3,
+        "title": "모바일 게임오버 모달 밀집 및 중장기 깊이 한계",
+        "evidence": [
+          "after-01.png",
+          "after-07.png",
+          "after-08.png"
+        ],
+        "detail": "390px 모바일 게임오버 카드에 7개 블록이 밀집해 여백이 좁고, after-01/07.png에 중복 탭 문구(Tap anywhere to fly + Tap anywhere to flap)가 보이며, 상용 8.5~9.5점 대비 수집 요소·스킨 해금·기믹 변주 등 장기 깊이 요소가 부족함."
+      }
+    ],
+    "uxObservations": [
+      {
+        "id": "ux-1-mobile-zero-bounce",
+        "title": "모바일 비행 중 0px 보드 안정성 체감 차",
+        "evidence": [
+          "after-03.png",
+          "after-05.png",
+          "after-06.png",
+          "before-04.png",
+          "before-05.png",
+          "before-06.png"
+        ],
+        "detail": "Before에서 Score 0→1→2 통과마다 HUD가 76↔44px로 흔들리며 보드 전체가 ±32px 점프하던 치명 결함이 After에서 44px 1행 고정·0px 점프로 완전 해소되어 비행 시선 고정이 안정적임."
+      },
+      {
+        "id": "ux-2-one-tap-tempo",
+        "title": "1탭 즉시 이륙·400ms 쉴드 기반 재도전 템포",
+        "evidence": [
+          "after-01.png",
+          "after-03.png",
+          "after-08.png",
+          "after-09.png",
+          "before-08.png",
+          "before-09.png"
+        ],
+        "detail": "초기 블러 게이트를 제거하고 보드 1탭 즉시 이륙으로 전환했으며, Game Over 후 400ms 쉴드(48ms 차단/463ms 통과)와 Play again 1탭 복귀로 오탭 리셋 없이 빠른 리트라이 루프를 형성함."
+      },
+      {
+        "id": "ux-3-mobile-hud-and-modal-density",
+        "title": "모바일 BEST 5/NEXT 5 인지 혼동 및 게임오버 카드 밀도",
+        "evidence": [
+          "after-08.png",
+          "after-09.png"
+        ],
+        "detail": "재도전 직후(after-09.png) BEST 5 옆에 등급명 없는 NEXT 5가 나란히 떠 기록 초기화로 오해하기 쉽고, 게임오버 모달(after-08.png)은 372px 고정 높이 안에 7개 블록이 밀집해 여백 여유가 적음."
+      },
+      {
+        "id": "ux-4-host-header-scroll-overlap",
+        "title": "공통 호스트 상단 헤더 스크롤 투과 겹침",
+        "evidence": [
+          "after-02.png"
+        ],
+        "detail": "모바일 스크롤 상태(scrollY=64, after-02.png)에서 페이지 제목(Flappy)과 GOAL 배너가 반투명 공통 상단 헤더 뒤로 비치며 겹쳐 보임(공통 호스트 헤더 영역 관찰)."
+      }
+    ]
+  }
+}
