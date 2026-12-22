@@ -1,32 +1,230 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import {
   CODE_LENGTH,
-  MAX_GUESSES,
   NUM_COLORS,
-  guessesRemaining,
   isValidGuess,
-  newGame,
-  submitGuess,
   type GameState,
   type Peg,
 } from '@/lib/games/mastermind/engine'
+import {
+  CONFIRM_TIMEOUT_MS,
+  DIFFICULTIES,
+  DIFFICULTY_CONFIGS,
+  LOW_LEFT_THRESHOLD,
+  MASTERMIND_COLORS,
+  NEXT_DIFFICULTY,
+  PEG_PALETTE,
+  POINTER_COMPAT_CLICK_MS,
+  bestTriesFromStats,
+  createMastermindGame,
+  draftToCode,
+  emptyDraft,
+  evaluateWinRating,
+  guessesRemainingForDifficulty,
+  nextDifficultyCta,
+  nextEmptySlot,
+  statusHintCopy,
+  submitMastermindGuess,
+  type DraftSlots,
+  type MastermindDifficulty,
+  type PegShape,
+} from '@/lib/games/mastermind/garden'
+import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { recordResult } from '@/lib/gameStats'
+import { loadStats, recordResult } from '@/lib/gameStats'
 import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
 
-// Six neon pegs. `name` is spoken by screen readers so color is never the only
-// signal; `hex`/`glow` drive the visual. Kept in-file so no shared file changes.
-const COLORS: { name: string; hex: string; glow: string }[] = [
-  { name: 'Cyan', hex: '#22d3ee', glow: 'rgba(34,211,238,0.7)' },
-  { name: 'Magenta', hex: '#e879f9', glow: 'rgba(232,121,249,0.7)' },
-  { name: 'Lime', hex: '#a3e635', glow: 'rgba(163,230,53,0.7)' },
-  { name: 'Amber', hex: '#fbbf24', glow: 'rgba(251,191,36,0.7)' },
-  { name: 'Rose', hex: '#fb7185', glow: 'rgba(251,113,133,0.7)' },
-  { name: 'Violet', hex: '#a78bfa', glow: 'rgba(167,139,250,0.7)' },
-]
+type DraftUndoEntry = { index: number; prev: Peg | null }
+type PendingConfirm =
+  | { kind: 'new' }
+  | { kind: 'difficulty'; difficulty: MastermindDifficulty }
+  | null
+
+/** Component-scoped Garden Paper Board styling — zero globals.css edits, zero hardcoded hex. */
+const MASTERMIND_STYLE = `
+@keyframes mm-pop {
+  0% { transform: scale(0.72); opacity: 0.4; }
+  65% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes mm-reveal {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.mm-pop { animation: mm-pop 180ms ease-out both; }
+.mm-reveal { animation: mm-reveal 220ms ease-out both; }
+[data-mastermind-root] [data-testid="game-shell-header"] {
+  margin-bottom: 0.375rem;
+  gap: 0.25rem;
+}
+[data-mastermind-root] [data-testid="game-shell-stats"] {
+  gap: 0.25rem;
+}
+[data-mastermind-root] [data-testid="game-shell-header"] > div:last-child {
+  gap: 0.25rem;
+}
+[data-mastermind-root] [data-testid="game-shell-header"] > div:first-child > div,
+[data-mastermind-root] [data-testid="game-shell-header"] button {
+  border-color: ${MASTERMIND_COLORS.pillBorder};
+  background-color: ${MASTERMIND_COLORS.pillBg};
+  color: ${MASTERMIND_COLORS.inkDeep};
+}
+[data-mastermind-root] [data-testid="game-shell-stats"] > div {
+  min-width: 0;
+  padding-inline: 7px;
+  font-size: 0.75rem;
+}
+[data-mastermind-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: ${MASTERMIND_COLORS.inkSoft};
+}
+[data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 48px; }
+[data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 50px; }
+[data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 48px; }
+[data-mastermind-root][data-low-left="true"] [data-testid="game-shell-stats"] > div:nth-child(1) {
+  background-color: ${MASTERMIND_COLORS.leftLowBg};
+  border-color: ${MASTERMIND_COLORS.leftLowBorder};
+  color: ${MASTERMIND_COLORS.leftLowInk};
+}
+[data-mastermind-root][data-low-left="true"] [data-testid="game-shell-stats"] > div:nth-child(1) > span {
+  color: ${MASTERMIND_COLORS.leftLowInk};
+}
+[data-mastermind-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+  min-width: 48px;
+  padding-inline: 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  [data-mastermind-root] [data-testid="game-shell-header"] {
+    margin-bottom: 0.625rem;
+    gap: 0.5rem;
+  }
+  [data-mastermind-root] [data-testid="game-shell-stats"] {
+    gap: 0.5rem;
+  }
+  [data-mastermind-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.5rem;
+  }
+  [data-mastermind-root] [data-testid="game-shell-stats"] > div {
+    padding-inline: 11px;
+    font-size: 0.875rem;
+  }
+  [data-mastermind-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.75rem;
+  }
+  [data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 66px; }
+  [data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 68px; }
+  [data-mastermind-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 66px; }
+  [data-mastermind-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+    min-width: 64px;
+    padding-inline: 12px;
+    font-size: 0.875rem;
+  }
+}
+[data-mastermind-root] [data-testid="game-shell-header"] button:disabled {
+  opacity: 1;
+  background-color: ${MASTERMIND_COLORS.btnDisabledBg};
+  border-color: ${MASTERMIND_COLORS.btnDisabledBorder};
+  border-style: dashed;
+  color: ${MASTERMIND_COLORS.btnDisabledInk};
+  font-weight: 600;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+[data-mastermind-root] .mm-peg:focus-visible,
+[data-mastermind-root] .mm-slot:focus-visible,
+[data-mastermind-root] .mm-btn:focus-visible {
+  outline: 3px solid ${MASTERMIND_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 3;
+}
+[data-mastermind-root] .mm-primary-btn {
+  background-color: ${MASTERMIND_COLORS.primaryBtnBg};
+  color: ${MASTERMIND_COLORS.primaryBtnInk};
+  border: 2px solid ${MASTERMIND_COLORS.primaryBtnShadow};
+  box-shadow: 0 3px 0 ${MASTERMIND_COLORS.primaryBtnShadow};
+}
+[data-mastermind-root] .mm-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+[data-mastermind-root] .mm-secondary-btn {
+  border: 2px solid ${MASTERMIND_COLORS.btnBorder};
+  background-color: ${MASTERMIND_COLORS.btnBg};
+  color: ${MASTERMIND_COLORS.btnInk};
+}
+[data-mastermind-root] .mm-tool-btn:disabled,
+[data-mastermind-root] .mm-primary-btn:disabled {
+  opacity: 1;
+  background-color: ${MASTERMIND_COLORS.btnDisabledBg};
+  border: 2px dashed ${MASTERMIND_COLORS.btnDisabledBorder};
+  color: ${MASTERMIND_COLORS.btnDisabledInk};
+  box-shadow: none;
+  cursor: not-allowed;
+}
+[data-mastermind-root] [role="alertdialog"] {
+  z-index: 20;
+  background-color: ${MASTERMIND_COLORS.overlayBackdrop};
+  border-radius: 1rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+[data-mastermind-root] [data-overlay-panel] {
+  width: 100%;
+  max-width: 24rem;
+  max-height: 100%;
+  overflow-y: auto;
+  margin-inline: auto;
+  gap: 0.375rem;
+  padding: 0.625rem 0.875rem;
+}
+[data-mastermind-root] [data-overlay-panel] > div {
+  gap: 0.375rem;
+}
+[data-mastermind-root] [data-testid="overlay-goal-hint"] {
+  color: ${MASTERMIND_COLORS.overlayGoalInk};
+}
+[data-mastermind-root] [data-testid="overlay-next-game"],
+[data-mastermind-root] [data-testid="overlay-leaderboard"] {
+  color: ${MASTERMIND_COLORS.inkSoft};
+}
+[data-mastermind-root] > div > p {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: ${MASTERMIND_COLORS.inkSoft};
+}
+@media (min-width: 640px) {
+  [data-mastermind-root] > div > p {
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-mastermind-root] .anim-board-in,
+  [data-mastermind-root] .anim-pulse,
+  [data-mastermind-root] .mm-pop,
+  [data-mastermind-root] .mm-reveal {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+`
 
 function readWins(key: string): number {
   try {
@@ -39,77 +237,308 @@ function readWins(key: string): number {
   }
 }
 
-/** A single filled color peg (used in the working row and history rows). */
-function ColorPeg({
+/** Geometric CVD-safe SVG glyph paired with every peg color & number (1–6). */
+function PegGlyph({ shape, color, size = 14 }: { shape: PegShape; color: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {shape === 'circle' && <circle cx="8" cy="8" r="5.2" fill={color} />}
+      {shape === 'triangle' && <path d="M8 2.2L14 13H2L8 2.2Z" fill={color} />}
+      {shape === 'square' && <rect x="3" y="3" width="10" height="10" rx="1.6" fill={color} />}
+      {shape === 'diamond' && <path d="M8 1.8L14.2 8L8 14.2L1.8 8L8 1.8Z" fill={color} />}
+      {shape === 'star' && (
+        <path
+          d="M8 1.6L9.9 5.6L14.3 6.2L11.1 9.3L11.9 13.7L8 11.6L4.1 13.7L4.9 9.3L1.7 6.2L6.1 5.6L8 1.6Z"
+          fill={color}
+        />
+      )}
+      {shape === 'cross' && (
+        <path d="M6 2H10V6H14V10H10V14H6V10H2V6H6V2Z" fill={color} />
+      )}
+    </svg>
+  )
+}
+
+/** Dual-coded garden peg badge (color + geometric shape + digit 1–6) used in history, draft, and modal reveal. */
+function PegBadge({
   color,
-  size,
-  animate,
-  onClick,
+  size = 'row',
+  animate = false,
   label,
   testId,
 }: {
-  color: number
-  size: string
+  color: Peg
+  size?: 'row' | 'draft' | 'reveal'
   animate?: boolean
-  onClick?: () => void
   label?: string
   testId?: string
 }) {
-  const c = COLORS[color]
-  const style = {
-    background: `radial-gradient(circle at 35% 30%, #ffffffcc, ${c.hex} 55%, ${c.hex})`,
-    boxShadow: `0 0 10px ${c.glow}, inset 0 -2px 6px rgba(0,0,0,0.35)`,
-  }
-  const cls = `${size} rounded-full border border-white/25 ${animate ? 'mm-pop' : ''}`
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        data-testid={testId}
-        className={`${cls} btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan`}
-        style={style}
-      />
-    )
-  }
-  return <span role="img" aria-label={label ?? c.name} data-testid={testId} className={cls} style={style} />
-}
-
-/** An empty slot in the working row. */
-function EmptySlot({ size }: { size: string }) {
+  const spec = PEG_PALETTE[color]
+  const dims =
+    size === 'draft'
+      ? 'h-9 w-9 text-[11px]'
+      : size === 'reveal'
+        ? 'h-9 w-9 text-[11px]'
+        : 'h-7 w-7 text-[10px]'
+  const glyphSize = size === 'row' ? 11 : 13
   return (
     <span
-      aria-label="Empty slot"
-      className={`${size} rounded-full border-2 border-dashed border-white/20 bg-white/5`}
-    />
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      data-testid={testId}
+      data-peg-color={color}
+      data-peg-shape={spec.shape}
+      className={`inline-flex flex-col items-center justify-center rounded-full font-extrabold leading-none ${dims} ${animate ? 'mm-pop' : ''}`}
+      style={{
+        backgroundColor: spec.fill,
+        color: spec.ink,
+        border: `2px solid ${spec.border}`,
+        boxShadow: `0 2px 0 ${spec.shadow}`,
+      }}
+    >
+      <PegGlyph shape={spec.shape} color={spec.ink} size={glyphSize} />
+      <span className="-mt-[1px] leading-none tabular-nums">{spec.number}</span>
+    </span>
+  )
+}
+
+/**
+ * 1:1 shared feedback pin component used identically in BOTH the legend and the 2×2 board grids.
+ * - exact: deep espresso filled circle with crisp inner check dot (>= 12:1 contrast)
+ * - misplaced: vivid terracotta thick ring (>= 4:1 contrast)
+ * - empty: soft recessed garden socket
+ */
+function FeedbackPin({
+  kind,
+  size = 12,
+  animate = false,
+}: {
+  kind: 'exact' | 'misplaced' | 'empty'
+  size?: number
+  animate?: boolean
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      data-pin-kind={kind}
+      className={`shrink-0 ${animate ? 'mm-reveal' : ''}`}
+    >
+      {kind === 'exact' && (
+        <>
+          <circle cx="8" cy="8" r="6.5" fill={MASTERMIND_COLORS.pinExactFill} />
+          <path
+            d="M5 8.1L7.1 10.2L11.2 5.9"
+            stroke={MASTERMIND_COLORS.pinExactCheck}
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {kind === 'misplaced' && (
+        <circle
+          cx="8"
+          cy="8"
+          r="5.4"
+          fill={MASTERMIND_COLORS.pinMisplacedFill}
+          stroke={MASTERMIND_COLORS.pinMisplacedStroke}
+          strokeWidth="3.2"
+        />
+      )}
+      {kind === 'empty' && (
+        <circle
+          cx="8"
+          cy="8"
+          r="4.8"
+          fill={MASTERMIND_COLORS.pinEmptyBg}
+          stroke={MASTERMIND_COLORS.pinEmptyBorder}
+          strokeWidth="1.6"
+        />
+      )}
+    </svg>
+  )
+}
+
+/** 2×2 feedback pin cluster rendered inside every board row. */
+function FeedbackPegs({
+  black,
+  white,
+  reveal,
+}: {
+  black: number
+  white: number
+  reveal: boolean
+}) {
+  const empty = Math.max(0, CODE_LENGTH - black - white)
+  const label = `${black} exact, ${white} right color wrong spot`
+  return (
+    <div
+      className="grid grid-cols-2 grid-rows-2 gap-1 rounded-md p-1"
+      style={{
+        backgroundColor: MASTERMIND_COLORS.rowEmptyBg,
+        border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
+      }}
+      role="img"
+      aria-label={label}
+      data-testid="mastermind-feedback"
+    >
+      {Array.from({ length: black }, (_, i) => (
+        <FeedbackPin key={`b${i}`} kind="exact" size={12} animate={reveal} />
+      ))}
+      {Array.from({ length: white }, (_, i) => (
+        <FeedbackPin key={`w${i}`} kind="misplaced" size={12} animate={reveal} />
+      ))}
+      {Array.from({ length: empty }, (_, i) => (
+        <FeedbackPin key={`e${i}`} kind="empty" size={12} />
+      ))}
+    </div>
+  )
+}
+
+function UndoIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M9 14L4 9L9 4"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20 20V13C20 10.7909 18.2091 9 16 9H4"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ClearIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M6 6L18 18M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
   )
 }
 
 export function GameMastermind({ storageKey }: { storageKey: string }) {
   // SSR-safe: the secret is rng-generated on the client only.
   const [state, setState] = useState<GameState | null>(null)
-  const [draft, setDraft] = useState<Peg[]>([])
+  const [difficulty, setDifficulty] = useState<MastermindDifficulty>('classic')
+  const [draft, setDraft] = useState<DraftSlots>(emptyDraft)
+  const [activeSlot, setActiveSlot] = useState(0)
   const [wins, setWins] = useState(0)
+  const [best, setBest] = useState<number | null>(null)
+  const [isNewBest, setIsNewBest] = useState(false)
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
+  const [liveMessage, setLiveMessage] = useState('')
 
-  const { play, muted, toggleMuted } = useGameSound()
+  const { play, muted, toggleMuted, warm } = useGameSound()
   const { reducedRef } = useReducedMotion()
 
+  useIdleWarm(warm, !muted && state !== null)
+
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const historyListRef = useRef<HTMLOListElement | null>(null)
   const stateRef = useRef<GameState | null>(null)
+  const difficultyRef = useRef<MastermindDifficulty>('classic')
+  const draftRef = useRef<DraftSlots>(emptyDraft())
+  const activeSlotRef = useRef(0)
+  const draftUndoRef = useRef<DraftUndoEntry[]>([])
+  const bestRef = useRef<number | null>(null)
+  const endedAtRef = useRef<number>(-Infinity)
+  const lastPointerAtRef = useRef<number>(-Infinity)
+  const confirmTimerRef = useRef<number | null>(null)
+  const pendingConfirmRef = useRef<PendingConfirm>(null)
+
+  draftRef.current = draft
+  activeSlotRef.current = activeSlot
+  pendingConfirmRef.current = pendingConfirm
+
+  const clearConfirmTimer = useCallback(() => {
+    if (confirmTimerRef.current !== null) {
+      window.clearTimeout(confirmTimerRef.current)
+      confirmTimerRef.current = null
+    }
+  }, [])
+
+  const dismissConfirm = useCallback(() => {
+    clearConfirmTimer()
+    setPendingConfirm(null)
+  }, [clearConfirmTimer])
+
+  const openConfirm = useCallback(
+    (next: Exclude<PendingConfirm, null>) => {
+      clearConfirmTimer()
+      setPendingConfirm(next)
+      confirmTimerRef.current = window.setTimeout(() => {
+        confirmTimerRef.current = null
+        setPendingConfirm(null)
+      }, CONFIRM_TIMEOUT_MS)
+    },
+    [clearConfirmTimer],
+  )
+
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
     setState(s)
   }, [])
 
+  const startRound = useCallback(
+    (diff: MastermindDifficulty) => {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current)
+        confirmTimerRef.current = null
+      }
+      difficultyRef.current = diff
+      draftUndoRef.current = []
+      endedAtRef.current = -Infinity
+      setDifficulty(diff)
+      setDraft(emptyDraft())
+      setActiveSlot(0)
+      setPendingConfirm(null)
+      setIsNewBest(false)
+      setLiveMessage('')
+      commit(createMastermindGame(diff, Math.random))
+    },
+    [commit],
+  )
+
   const restart = useCallback(() => {
-    setDraft([])
-    commit(newGame(Math.random))
-  }, [commit])
+    startRound(difficultyRef.current)
+  }, [startRound])
 
   useEffect(() => {
     restart()
     setWins(readWins(storageKey))
   }, [restart, storageKey])
+
+  useEffect(() => {
+    const initialBest = bestTriesFromStats(loadStats('mastermind'))
+    bestRef.current = initialBest
+    setBest(initialBest)
+  }, [])
+
+  useEffect(() => () => clearConfirmTimer(), [clearConfirmTimer])
 
   const recordWin = useCallback(() => {
     setWins((prev) => {
@@ -127,41 +556,142 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     (color: Peg) => {
       const s = stateRef.current
       if (!s || s.status !== 'playing') return
-      setDraft((cur) => {
-        if (cur.length >= CODE_LENGTH) return cur
-        play('flip')
-        return [...cur, color]
-      })
+      dismissConfirm()
+      const cur = draftRef.current
+      const idx = activeSlotRef.current
+      const target =
+        cur[idx] === null ? idx : cur.findIndex((p) => p === null)
+      if (target === -1) return
+      const nextDraft: DraftSlots = [...cur] as DraftSlots
+      draftUndoRef.current.push({ index: target, prev: nextDraft[target] })
+      nextDraft[target] = color
+      draftRef.current = nextDraft
+      const nextIdx = nextEmptySlot(nextDraft, target)
+      activeSlotRef.current = nextIdx
+      setDraft(nextDraft)
+      setActiveSlot(nextIdx)
+      play('flip')
     },
-    [play],
+    [dismissConfirm, play],
   )
 
-  const removePeg = useCallback(
+  const handleSlotTap = useCallback(
     (index: number) => {
       const s = stateRef.current
       if (!s || s.status !== 'playing') return
-      play('move')
-      setDraft((cur) => cur.filter((_, i) => i !== index))
+      dismissConfirm()
+      const cur = draftRef.current
+      if (cur[index] !== null) {
+        const nextDraft: DraftSlots = [...cur] as DraftSlots
+        draftUndoRef.current.push({ index, prev: nextDraft[index] })
+        nextDraft[index] = null
+        draftRef.current = nextDraft
+        activeSlotRef.current = index
+        setDraft(nextDraft)
+        setActiveSlot(index)
+        play('move')
+      } else {
+        activeSlotRef.current = index
+        setActiveSlot(index)
+      }
     },
-    [play],
+    [dismissConfirm, play],
   )
+
+  const undoDraft = useCallback(() => {
+    const s = stateRef.current
+    if (!s || s.status !== 'playing') return
+    const cur = draftRef.current
+    if (!cur.some((p) => p !== null)) return
+    dismissConfirm()
+    const nextDraft: DraftSlots = [...cur] as DraftSlots
+    let targetIdx = -1
+    while (draftUndoRef.current.length > 0) {
+      const entry = draftUndoRef.current.pop()!
+      if (nextDraft[entry.index] !== null) {
+        nextDraft[entry.index] = null
+        targetIdx = entry.index
+        break
+      }
+    }
+    if (targetIdx === -1) {
+      for (let i = CODE_LENGTH - 1; i >= 0; i--) {
+        if (nextDraft[i] !== null) {
+          nextDraft[i] = null
+          targetIdx = i
+          break
+        }
+      }
+    }
+    if (targetIdx !== -1) {
+      draftRef.current = nextDraft
+      activeSlotRef.current = targetIdx
+      setDraft(nextDraft)
+      setActiveSlot(targetIdx)
+      play('move')
+    }
+  }, [dismissConfirm, play])
+
+  const clearDraft = useCallback(() => {
+    const s = stateRef.current
+    if (!s || s.status !== 'playing') return
+    if (!draftRef.current.some((p) => p !== null)) return
+    dismissConfirm()
+    const fresh = emptyDraft()
+    draftRef.current = fresh
+    draftUndoRef.current = []
+    activeSlotRef.current = 0
+    setDraft(fresh)
+    setActiveSlot(0)
+    play('move')
+  }, [dismissConfirm, play])
 
   const handleSubmit = useCallback(() => {
     const s = stateRef.current
     if (!s || s.status !== 'playing') return
-    if (!isValidGuess(draft)) {
+    const code = draftToCode(draft)
+    if (!code || !isValidGuess(code)) {
       play('error')
       return
     }
-    const next = submitGuess(s, draft)
+    if (confirmTimerRef.current !== null) {
+      window.clearTimeout(confirmTimerRef.current)
+      confirmTimerRef.current = null
+    }
+    setPendingConfirm(null)
+    const diff = difficultyRef.current
+    const next = submitMastermindGuess(s, code, diff)
     commit(next)
-    setDraft([])
+    const fresh = emptyDraft()
+    draftRef.current = fresh
+    draftUndoRef.current = []
+    activeSlotRef.current = 0
+    setDraft(fresh)
+    setActiveSlot(0)
+
+    const last = next.guesses[next.guesses.length - 1]
+    const leftNow = guessesRemainingForDifficulty(next, diff)
     if (next.status === 'won') {
+      endedAtRef.current = Date.now()
+      const tries = next.guesses.length
+      if (bestRef.current === null || tries < bestRef.current) {
+        bestRef.current = tries
+        setBest(tries)
+        setIsNewBest(true)
+      } else {
+        setIsNewBest(false)
+      }
+      setLiveMessage(`Code cracked in ${tries} ${tries === 1 ? 'try' : 'tries'}!`)
       play('win')
       recordWin()
     } else if (next.status === 'lost') {
+      endedAtRef.current = Date.now()
+      setLiveMessage('Out of guesses. Secret code revealed.')
       play('lose')
     } else {
+      setLiveMessage(
+        `Guess ${next.guesses.length}: ${last.black} exact, ${last.white} right color wrong spot. ${leftNow} ${leftNow === 1 ? 'try' : 'tries'} left.`,
+      )
       play('move')
     }
     if (next.status !== 'playing') {
@@ -174,184 +704,923 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
     }
   }, [draft, play, commit, recordWin, storageKey])
 
-  const hint = 'Pick 4 pegs, then Guess. ● right color & spot, ○ right color, wrong spot.'
+  // Auto-scroll history list to keep latest guess & active turn row visible without page shift.
+  useEffect(() => {
+    const list = historyListRef.current
+    if (!list || !state) return
+    const focusIdx = Math.min(
+      DIFFICULTY_CONFIGS[difficulty].maxGuesses - 1,
+      state.guesses.length,
+    )
+    const targetRow = list.children[focusIdx] as HTMLElement | undefined
+    if (targetRow && typeof list.scrollTo === 'function') {
+      const top = Math.max(0, targetRow.offsetTop - list.clientHeight + targetRow.offsetHeight + 8)
+      list.scrollTo({ top, behavior: reducedRef.current ? 'auto' : 'smooth' })
+    }
+  }, [state, difficulty, reducedRef])
+
+  // Blur any internal control when game ends so keyboard focus never stays trapped behind overlay.
+  useEffect(() => {
+    if (!state || state.status === 'playing') return
+    const active = document.activeElement
+    if (active instanceof HTMLElement && rootRef.current?.contains(active) && !isTypingTarget(active)) {
+      active.blur()
+    }
+  }, [state])
+
+  const isInProgress = useCallback(() => {
+    const s = stateRef.current
+    if (!s || s.status !== 'playing') return false
+    return s.guesses.length > 0 || draftRef.current.some((p) => p !== null)
+  }, [])
+
+  const requestNewGame = useCallback(() => {
+    const s = stateRef.current
+    if (!s) return
+    if (!isInProgress()) {
+      startRound(difficultyRef.current)
+      return
+    }
+    if (pendingConfirmRef.current?.kind === 'new') {
+      startRound(difficultyRef.current)
+      return
+    }
+    openConfirm({ kind: 'new' })
+  }, [isInProgress, openConfirm, startRound])
+
+  const requestDifficulty = useCallback(
+    (d: MastermindDifficulty) => {
+      if (d === difficultyRef.current) {
+        dismissConfirm()
+        return
+      }
+      if (!isInProgress()) {
+        startRound(d)
+        return
+      }
+      if (pendingConfirmRef.current?.kind === 'difficulty' && pendingConfirmRef.current.difficulty === d) {
+        startRound(d)
+        return
+      }
+      openConfirm({ kind: 'difficulty', difficulty: d })
+    },
+    [dismissConfirm, isInProgress, openConfirm, startRound],
+  )
+
+  const confirmPendingAction = useCallback(() => {
+    const p = pendingConfirmRef.current
+    if (!p) return
+    if (p.kind === 'new') startRound(difficultyRef.current)
+    else startRound(p.difficulty)
+  }, [startRound])
+
+  // Global keyboard shortcuts: 1-6 pick peg, Backspace undo, Escape clear/dismiss, Enter submit.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.repeat || isTypingTarget(e.target)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const s = stateRef.current
+      if (!s || s.status !== 'playing') return
+
+      if (
+        e.target instanceof Element &&
+        e.target.closest('button, a, [role="button"], summary') !== null
+      ) {
+        return
+      }
+
+      const k = e.key
+      if (k >= '1' && k <= String(NUM_COLORS)) {
+        e.preventDefault()
+        addPeg(Number(k) - 1)
+      } else if (k === 'Backspace') {
+        e.preventDefault()
+        undoDraft()
+      } else if (k === 'Escape') {
+        if (pendingConfirmRef.current) {
+          e.preventDefault()
+          dismissConfirm()
+        } else if (draftRef.current.some((p) => p !== null)) {
+          e.preventDefault()
+          clearDraft()
+        }
+      } else if (k === 'Enter') {
+        if (draftToCode(draftRef.current) !== null) {
+          e.preventDefault()
+          handleSubmit()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [addPeg, clearDraft, dismissConfirm, handleSubmit, undoDraft])
+
+  const blurOnPointer = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (e.detail > 0) e.currentTarget.blur()
+  }, [])
+
+  const onPegPointerDown = useCallback(
+    (c: Peg, e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (stateRef.current?.status !== 'playing') return
+      if (e.isPrimary === false) return
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      lastPointerAtRef.current = Date.now()
+      addPeg(c)
+    },
+    [addPeg],
+  )
+
+  const onSlotPointerDown = useCallback(
+    (idx: number, e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (stateRef.current?.status !== 'playing') return
+      if (e.isPrimary === false) return
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      lastPointerAtRef.current = Date.now()
+      handleSlotTap(idx)
+    },
+    [handleSlotTap],
+  )
+
+  const onControlPointerEnd = useCallback((e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.isPrimary === false) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    lastPointerAtRef.current = Date.now()
+  }, [])
+
+  const onPegClick = useCallback(
+    (c: Peg, e: ReactMouseEvent<HTMLButtonElement>) => {
+      if (stateRef.current?.status !== 'playing') return
+      if (e.detail > 0) {
+        e.currentTarget.blur()
+        if (Date.now() - lastPointerAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      }
+      addPeg(c)
+    },
+    [addPeg],
+  )
+
+  const onSlotClick = useCallback(
+    (idx: number, e: ReactMouseEvent<HTMLButtonElement>) => {
+      if (stateRef.current?.status !== 'playing') return
+      if (e.detail > 0) {
+        e.currentTarget.blur()
+        if (Date.now() - lastPointerAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      }
+      handleSlotTap(idx)
+    },
+    [handleSlotTap],
+  )
+
+  const onOverlayPlayAgain = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (Date.now() - endedAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      if (e.detail > 0) e.currentTarget.blur()
+      startRound(difficultyRef.current)
+    },
+    [startRound],
+  )
+
+  const onOverlayNextDifficulty = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (Date.now() - endedAtRef.current < POINTER_COMPAT_CLICK_MS) return
+      if (e.detail > 0) e.currentTarget.blur()
+      const nextDiff = NEXT_DIFFICULTY[difficultyRef.current]
+      if (nextDiff) startRound(nextDiff)
+    },
+    [startRound],
+  )
+
+  const diffCfg = DIFFICULTY_CONFIGS[difficulty]
+  const draftFilledCount = useMemo(() => draft.filter((p) => p !== null).length, [draft])
+  const gameOver = state !== null && state.status !== 'playing'
+  const remaining = state ? guessesRemainingForDifficulty(state, difficulty) : diffCfg.maxGuesses
+  const isLowLeft = state !== null && state.status === 'playing' && remaining <= LOW_LEFT_THRESHOLD
+  const canSubmit = state !== null && state.status === 'playing' && draftFilledCount === CODE_LENGTH
+
+  const hintCopy = statusHintCopy(gameOver ? 'gameover' : canSubmit ? 'ready' : 'building')
+  const hint = (
+    <>
+      <span className="sm:hidden">{hintCopy.mobile}</span>
+      <span className="hidden sm:inline">{hintCopy.desktop}</span>
+    </>
+  )
+
+  const stats = [
+    { label: 'Left', value: remaining, testId: 'mastermind-remaining' },
+    { label: 'Wins', value: wins, testId: 'mastermind-wins' },
+    { label: 'Best', value: best !== null ? best : '—', testId: 'mastermind-best' },
+  ]
+
+  const boardFrameStyle: CSSProperties = {
+    backgroundColor: MASTERMIND_COLORS.boardFrameBg,
+    border: `3px solid ${MASTERMIND_COLORS.boardOuterBorder}`,
+    boxShadow: `0 4px 0 ${MASTERMIND_COLORS.boardShadow}`,
+  }
+
+  const ruleBadgeStyle: CSSProperties = diffCfg.allowDuplicates
+    ? {
+        backgroundColor: MASTERMIND_COLORS.dupOnBg,
+        border: `1.5px solid ${MASTERMIND_COLORS.dupOnBorder}`,
+        color: MASTERMIND_COLORS.dupOnInk,
+      }
+    : {
+        backgroundColor: MASTERMIND_COLORS.dupOffBg,
+        border: `1.5px solid ${MASTERMIND_COLORS.dupOffBorder}`,
+        color: MASTERMIND_COLORS.dupOffInk,
+      }
+
+  const difficultyBar = (
+    <div
+      className="grid grid-cols-3 gap-1 rounded-xl border p-0.5 sm:p-1"
+      style={{
+        backgroundColor: MASTERMIND_COLORS.segmentTrackBg,
+        borderColor: MASTERMIND_COLORS.segmentBorder,
+      }}
+      role="group"
+      aria-label="Difficulty"
+    >
+      {DIFFICULTIES.map((d) => {
+        const cfg = DIFFICULTY_CONFIGS[d]
+        const active = difficulty === d
+        const isPending = pendingConfirm?.kind === 'difficulty' && pendingConfirm.difficulty === d
+        return (
+          <button
+            key={d}
+            type="button"
+            tabIndex={gameOver ? -1 : 0}
+            data-testid={`mastermind-diff-${d}`}
+            onClick={(e) => {
+              blurOnPointer(e)
+              requestDifficulty(d)
+            }}
+            aria-pressed={active}
+            className="btn-press mm-btn h-11 rounded-lg px-2 text-xs font-extrabold tracking-wide transition-colors sm:text-sm"
+            style={{
+              backgroundColor: active
+                ? MASTERMIND_COLORS.segmentActiveBg
+                : isPending
+                  ? MASTERMIND_COLORS.confirmBg
+                  : MASTERMIND_COLORS.segmentInactiveBg,
+              color: active
+                ? MASTERMIND_COLORS.segmentActiveInk
+                : isPending
+                  ? MASTERMIND_COLORS.confirmInk
+                  : MASTERMIND_COLORS.segmentInactiveInk,
+              border: active
+                ? `2px solid ${MASTERMIND_COLORS.segmentActiveBg}`
+                : isPending
+                  ? `2px solid ${MASTERMIND_COLORS.confirmBorder}`
+                  : `1px solid ${MASTERMIND_COLORS.segmentBorder}`,
+            }}
+          >
+            {cfg.label}
+          </button>
+        )
+      })}
+    </div>
+  )
 
   if (!state) {
     return (
+      <div ref={rootRef} data-mastermind-root className="w-full">
+        <style>{MASTERMIND_STYLE}</style>
+        <GameShell
+          compactHeader
+          readableLabels
+          maxWidthClassName="max-w-[736px]"
+          stats={stats}
+          onNewGame={requestNewGame}
+          newGameLabel="New"
+          newGameVariant="ghost"
+          newGameDisabled
+          muted={muted}
+          onToggleMute={toggleMuted}
+          hint={hint}
+        >
+          <div className="grid grid-cols-1 gap-1.5 sm:gap-2 md:grid-cols-[minmax(0,388px)_minmax(0,1fr)] md:items-start md:gap-x-5 md:gap-y-2.5">
+            <div className="md:col-start-2 md:row-start-1">{difficultyBar}</div>
+            <div
+              className="w-full rounded-2xl p-2 md:col-start-1 md:row-span-5 md:row-start-1 md:p-2.5"
+              style={boardFrameStyle}
+            >
+              <div
+                className="h-[260px] min-[380px]:h-[284px] w-full rounded-xl md:h-[458px]"
+                style={{ backgroundColor: MASTERMIND_COLORS.rowEmptyBg }}
+                data-testid="mastermind-loading"
+              />
+            </div>
+            <div className="h-[46px] w-full rounded-xl md:hidden" style={{ backgroundColor: MASTERMIND_COLORS.rowEmptyBg }} />
+            <div className="h-11 w-full rounded-xl md:hidden" style={{ backgroundColor: MASTERMIND_COLORS.rowEmptyBg }} />
+          </div>
+        </GameShell>
+      </div>
+    )
+  }
+
+  const totalRows = diffCfg.maxGuesses
+  const currentTurnNumber = Math.min(totalRows, state.guesses.length + 1)
+  const rating = evaluateWinRating(state.guesses.length)
+  const nextDiffLabel = nextDifficultyCta(difficulty)
+  const lastGuess = state.guesses[state.guesses.length - 1]
+
+  const confirmText =
+    pendingConfirm?.kind === 'new'
+      ? 'Start a fresh code?'
+      : pendingConfirm?.kind === 'difficulty'
+        ? `Switch to ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}?`
+        : ''
+
+  return (
+    <div
+      ref={rootRef}
+      data-mastermind-root
+      data-low-left={isLowLeft ? 'true' : undefined}
+      className="w-full"
+    >
+      <style>{MASTERMIND_STYLE}</style>
       <GameShell
-        stats={[{ label: 'Wins', value: wins }]}
-        onNewGame={restart}
-        newGameDisabled
+        compactHeader
+        readableLabels
+        maxWidthClassName="max-w-[736px]"
+        stats={stats}
+        onNewGame={requestNewGame}
+        newGameLabel={pendingConfirm?.kind === 'new' ? 'Confirm?' : 'New'}
+        newGameVariant="ghost"
+        newGameDisabled={gameOver}
         muted={muted}
         onToggleMute={toggleMuted}
         hint={hint}
       >
-        <div className="mx-auto h-80 w-full max-w-[22rem] rounded-xl bg-surface" data-testid="mastermind-loading" />
-      </GameShell>
-    )
-  }
+        {/* Polite live region for guess feedback & round end */}
+        <p className="sr-only" aria-live="polite" data-testid="mastermind-live">
+          {liveMessage}
+        </p>
 
-  const gameOver = state.status !== 'playing'
-  const remaining = guessesRemaining(state)
-  const canSubmit = state.status === 'playing' && draft.length === CODE_LENGTH
+        <div className="relative grid grid-cols-1 gap-1.5 sm:gap-2 md:grid-cols-[minmax(0,388px)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto_auto_1fr] md:items-start md:gap-x-5 md:gap-y-2.5">
+          {/* Difficulty 3-tier selector: top on mobile, top of right column on desktop */}
+          <div className="md:col-start-2 md:row-start-1">{difficultyBar}</div>
 
-  return (
-    <GameShell
-      stats={[
-        { label: 'Wins', value: wins },
-        { label: 'Left', value: remaining, testId: 'mastermind-remaining' },
-      ]}
-      onNewGame={restart}
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
-      maxWidthClassName="max-w-[24rem]"
-    >
-      {/* Component-scoped keyframes only. Reduced-motion users get no animation
-          because the class is gated on reducedRef when we add it. */}
-      <style>{`
-        @keyframes mm-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes mm-reveal { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .mm-pop { animation: mm-pop 220ms ease-out both; }
-        .mm-reveal { animation: mm-reveal 260ms ease-out both; }
-      `}</style>
-
-      <div className="relative">
-        <div
-          className="anim-board-in rounded-xl border border-border bg-surface/60 p-3"
-          data-testid="mastermind-board"
-        >
-          {/* History — most recent at the bottom, like the classic board. */}
-          <ol className="flex flex-col gap-2" data-testid="mastermind-history">
-            {state.guesses.map((g, gi) => (
-              <li
-                key={gi}
-                className="flex items-center justify-between gap-3 rounded-lg bg-bg/40 px-3 py-2"
-                data-testid="mastermind-guess-row"
+          {/* Fixed-height 10-row numbered board + docked working input row */}
+          <div
+            className="anim-board-in relative w-full rounded-2xl p-2 md:col-start-1 md:row-span-5 md:row-start-1 md:p-2.5"
+            style={boardFrameStyle}
+            data-testid="mastermind-board"
+            aria-label="Code Breaker board"
+          >
+            {/* UX #8 inline confirm banner overlaid inside board — 0px CLS */}
+            {pendingConfirm && !gameOver && (
+              <div
+                role="alert"
+                data-testid="mastermind-confirm-bar"
+                className="absolute inset-x-2 top-2 z-30 flex items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-1.5 shadow-md"
+                style={{
+                  backgroundColor: MASTERMIND_COLORS.confirmBg,
+                  borderColor: MASTERMIND_COLORS.confirmBorder,
+                  color: MASTERMIND_COLORS.confirmInk,
+                }}
               >
-                <div className="flex gap-2">
-                  {g.pegs.map((c, pi) => (
-                    <ColorPeg key={pi} color={c} size="h-7 w-7" label={COLORS[c].name} />
-                  ))}
+                <span className="text-xs font-extrabold sm:text-sm">{confirmText}</span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="mastermind-confirm-cancel"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      dismissConfirm()
+                    }}
+                    className="btn-press mm-btn mm-secondary-btn min-h-11 rounded-lg px-2.5 text-xs font-bold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="mastermind-confirm-yes"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      confirmPendingAction()
+                    }}
+                    className="btn-press mm-btn min-h-11 rounded-lg px-3 text-xs font-extrabold transition-colors"
+                    style={{
+                      backgroundColor: MASTERMIND_COLORS.confirmActionBg,
+                      color: MASTERMIND_COLORS.confirmActionInk,
+                    }}
+                  >
+                    Confirm
+                  </button>
                 </div>
-                <FeedbackPegs
-                  black={g.black}
-                  white={g.white}
-                  reveal={!reducedRef.current && gi === state.guesses.length - 1}
-                />
-              </li>
-            ))}
-          </ol>
-
-          {/* Working row (hidden once the game is over). */}
-          {!gameOver && (
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-dashed border-white/15 px-3 py-2">
-              <div className="flex gap-2" data-testid="mastermind-draft">
-                {Array.from({ length: CODE_LENGTH }, (_, i) =>
-                  i < draft.length ? (
-                    <ColorPeg
-                      key={i}
-                      color={draft[i]}
-                      size="h-8 w-8"
-                      animate={!reducedRef.current}
-                      onClick={() => removePeg(i)}
-                      label={`${COLORS[draft[i]].name} peg, tap to remove`}
-                      testId="mastermind-draft-peg"
-                    />
-                  ) : (
-                    <EmptySlot key={i} size="h-8 w-8" />
-                  ),
-                )}
               </div>
-              <GameButton
-                onClick={handleSubmit}
-                disabled={!canSubmit}
-                data-testid="mastermind-submit"
-                className="px-4 py-2"
+            )}
+
+            {/* Mobile-only compact rule badge + 1:1 feedback pin legend */}
+            <div className="mb-1.5 flex items-center justify-between gap-1.5 md:hidden">
+              <span
+                data-testid="mastermind-rule-badge-mobile"
+                className="rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight"
+                style={ruleBadgeStyle}
               >
-                Guess
+                {diffCfg.ruleBadge}
+              </span>
+              <div
+                className="flex items-center gap-2 text-[11px] font-bold"
+                style={{ color: MASTERMIND_COLORS.inkDeep }}
+                data-testid="mastermind-legend-mobile"
+              >
+                <span className="inline-flex items-center gap-1">
+                  <FeedbackPin kind="exact" size={11} />
+                  <span>Exact</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <FeedbackPin kind="misplaced" size={11} />
+                  <span>Color</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Fixed-height numbered guess history (#1..#10 or #1..#8) — 0px CLS across turns 1..10 */}
+            <ol
+              ref={historyListRef}
+              className="flex h-[172px] min-[380px]:h-[196px] flex-col gap-1 overflow-y-auto pr-0.5 md:h-[396px]"
+              data-testid="mastermind-history"
+              aria-label="Guess history"
+            >
+              {Array.from({ length: totalRows }, (_, rowIdx) => {
+                const g = state.guesses[rowIdx]
+                const isNextRow = !gameOver && rowIdx === state.guesses.length
+                const isLatest = rowIdx === state.guesses.length - 1
+                if (g) {
+                  return (
+                    <li
+                      key={rowIdx}
+                      className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-1"
+                      style={{
+                        backgroundColor: MASTERMIND_COLORS.rowCardBg,
+                        border: `1.5px solid ${MASTERMIND_COLORS.rowBorder}`,
+                      }}
+                      data-testid="mastermind-guess-row"
+                    >
+                      <span
+                        className="w-6 shrink-0 text-center text-xs font-extrabold tabular-nums"
+                        style={{ color: MASTERMIND_COLORS.inkSoft }}
+                      >
+                        #{rowIdx + 1}
+                      </span>
+                      <div className="flex items-center gap-1.5 sm:gap-2">
+                        {g.pegs.map((c, pi) => (
+                          <PegBadge
+                            key={pi}
+                            color={c}
+                            size="row"
+                            label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                          />
+                        ))}
+                      </div>
+                      <FeedbackPegs
+                        black={g.black}
+                        white={g.white}
+                        reveal={!reducedRef.current && isLatest}
+                      />
+                    </li>
+                  )
+                }
+                return (
+                  <li
+                    key={rowIdx}
+                    className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-1"
+                    style={{
+                      backgroundColor: isNextRow
+                        ? MASTERMIND_COLORS.rowActiveBg
+                        : MASTERMIND_COLORS.rowEmptyBg,
+                      border: isNextRow
+                        ? `1.5px solid ${MASTERMIND_COLORS.rowActiveBorder}`
+                        : `1px dashed ${MASTERMIND_COLORS.rowBorder}`,
+                    }}
+                    data-testid={`mastermind-empty-row-${rowIdx + 1}`}
+                  >
+                    <span
+                      className="w-6 shrink-0 text-center text-xs font-extrabold tabular-nums"
+                      style={{
+                        color: isNextRow
+                          ? MASTERMIND_COLORS.rowActiveBorder
+                          : MASTERMIND_COLORS.inkSoft,
+                      }}
+                    >
+                      #{rowIdx + 1}
+                    </span>
+                    <div className="flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
+                      {Array.from({ length: CODE_LENGTH }, (_, si) => (
+                        <span
+                          key={si}
+                          className="h-7 w-7 rounded-full"
+                          style={{
+                            backgroundColor: MASTERMIND_COLORS.draftSlotBg,
+                            border: `1.5px dashed ${MASTERMIND_COLORS.rowBorder}`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <div
+                      className="grid grid-cols-2 grid-rows-2 gap-1 rounded-md p-1"
+                      style={{
+                        backgroundColor: MASTERMIND_COLORS.rowEmptyBg,
+                        border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: CODE_LENGTH }, (_, pi) => (
+                        <FeedbackPin key={pi} kind="empty" size={12} />
+                      ))}
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+
+            {/* Docked working input row — stays mounted during gameOver so board height never shifts */}
+            <div
+              className="mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1"
+              style={{
+                backgroundColor: MASTERMIND_COLORS.draftRowBg,
+                border: `2px solid ${MASTERMIND_COLORS.boardOuterBorder}`,
+              }}
+            >
+              <span
+                className="w-7 shrink-0 text-center text-xs font-extrabold tabular-nums"
+                style={{ color: MASTERMIND_COLORS.inkDeep }}
+                data-testid="mastermind-turn-badge"
+              >
+                #{currentTurnNumber}
+              </span>
+              <div className="flex items-center gap-1.5 sm:gap-2" data-testid="mastermind-draft">
+                {draft.map((peg, i) => {
+                  const isActive = !gameOver && i === activeSlot
+                  const spec = peg !== null ? PEG_PALETTE[peg] : null
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      tabIndex={gameOver ? -1 : 0}
+                      disabled={gameOver}
+                      data-testid={
+                        peg !== null ? 'mastermind-draft-peg' : `mastermind-draft-slot-${i}`
+                      }
+                      data-slot-index={i}
+                      data-active-slot={isActive ? 'true' : undefined}
+                      aria-label={
+                        spec
+                          ? `Slot ${i + 1}: ${spec.number} ${spec.name} ${spec.shapeLabel}, activate to clear`
+                          : `Empty slot ${i + 1}${isActive ? ', active' : ''}`
+                      }
+                      onPointerDown={(e) => onSlotPointerDown(i, e)}
+                      onPointerUp={onControlPointerEnd}
+                      onPointerCancel={onControlPointerEnd}
+                      onClick={(e) => onSlotClick(i, e)}
+                      className="btn-press mm-slot relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-transform"
+                      style={{
+                        backgroundColor: isActive
+                          ? MASTERMIND_COLORS.draftSlotActiveBg
+                          : MASTERMIND_COLORS.draftSlotBg,
+                        border: isActive
+                          ? `2.5px solid ${MASTERMIND_COLORS.draftSlotActiveBorder}`
+                          : `1.5px dashed ${MASTERMIND_COLORS.draftSlotBorder}`,
+                      }}
+                    >
+                      {peg !== null ? (
+                        <PegBadge color={peg} size="draft" animate={!reducedRef.current} />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{
+                            backgroundColor: isActive
+                              ? MASTERMIND_COLORS.draftSlotActiveBorder
+                              : MASTERMIND_COLORS.rowBorder,
+                          }}
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+              <span
+                className="w-8 shrink-0 text-right text-xs font-extrabold tabular-nums"
+                style={{ color: MASTERMIND_COLORS.inkSoft }}
+                aria-hidden="true"
+              >
+                {draftFilledCount}/{CODE_LENGTH}
+              </span>
+            </div>
+          </div>
+
+          {/* Desktop-only Rule & 1:1 Pin Legend Card */}
+          <div
+            data-testid="mastermind-desktop-info"
+            className="hidden rounded-xl border-2 p-3 md:col-start-2 md:row-start-2 md:flex md:flex-col md:gap-2"
+            style={{
+              backgroundColor: MASTERMIND_COLORS.panelBg,
+              borderColor: MASTERMIND_COLORS.panelBorder,
+              color: MASTERMIND_COLORS.inkDeep,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                data-testid="mastermind-rule-badge"
+                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                style={ruleBadgeStyle}
+              >
+                {diffCfg.ruleBadge}
+              </span>
+              <span className="text-xs font-bold" style={{ color: MASTERMIND_COLORS.inkSoft }}>
+                {diffCfg.ruleDetail}
+              </span>
+            </div>
+            <div
+              className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-bold"
+              style={{
+                backgroundColor: MASTERMIND_COLORS.paperBg,
+                border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
+                color: MASTERMIND_COLORS.inkDeep,
+              }}
+              data-testid="mastermind-legend"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <FeedbackPin kind="exact" size={13} />
+                <span>Exact spot</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <FeedbackPin kind="misplaced" size={13} />
+                <span>Wrong spot</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <FeedbackPin kind="empty" size={13} />
+                <span>Miss</span>
+              </span>
+            </div>
+          </div>
+
+          {/* 6-Color Dual-Coded Peg Palette (>= 44px targets on all viewports) */}
+          <div
+            className="grid grid-cols-6 gap-1.5 md:col-start-2 md:row-start-3 md:grid-cols-3 md:gap-2"
+            data-testid="mastermind-palette"
+            role="group"
+            aria-label="Color pegs"
+          >
+            {PEG_PALETTE.map((spec) => (
+              <button
+                key={spec.id}
+                type="button"
+                tabIndex={gameOver ? -1 : 0}
+                disabled={gameOver}
+                data-testid={`mastermind-color-${spec.id}`}
+                data-peg-shape={spec.shape}
+                aria-label={`Add ${spec.number} ${spec.name} ${spec.shapeLabel} peg`}
+                onPointerDown={(e) => onPegPointerDown(spec.id, e)}
+                onPointerUp={onControlPointerEnd}
+                onPointerCancel={onControlPointerEnd}
+                onClick={(e) => onPegClick(spec.id, e)}
+                className="btn-press mm-peg flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-transform md:min-h-[54px] md:px-2"
+                style={{
+                  backgroundColor: spec.fill,
+                  color: spec.ink,
+                  border: `2px solid ${spec.border}`,
+                  boxShadow: `0 3px 0 ${spec.shadow}`,
+                }}
+              >
+                <span className="inline-flex items-center gap-1">
+                  <PegGlyph shape={spec.shape} color={spec.ink} size={14} />
+                  <span className="text-xs font-extrabold leading-none tabular-nums sm:text-sm">
+                    {spec.number}
+                  </span>
+                </span>
+                <span className="hidden text-[11px] font-bold leading-none md:inline">
+                  {spec.name}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* 1-Row Action Toolbar: Undo · Clear · Guess (>= 44px targets) */}
+          <div
+            className="grid grid-cols-[1fr_1fr_1.4fr] gap-1.5 sm:gap-2 md:col-start-2 md:row-start-4"
+            role="group"
+            aria-label="Guess controls"
+          >
+            <button
+              type="button"
+              tabIndex={gameOver ? -1 : 0}
+              data-testid="mastermind-undo-btn"
+              onClick={(e) => {
+                blurOnPointer(e)
+                undoDraft()
+              }}
+              disabled={gameOver || draftFilledCount === 0}
+              aria-label="Undo last peg"
+              className="btn-press mm-btn mm-secondary-btn mm-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold transition-colors sm:text-sm"
+            >
+              <UndoIcon />
+              <span>Undo</span>
+            </button>
+
+            <button
+              type="button"
+              tabIndex={gameOver ? -1 : 0}
+              data-testid="mastermind-clear-btn"
+              onClick={(e) => {
+                blurOnPointer(e)
+                clearDraft()
+              }}
+              disabled={gameOver || draftFilledCount === 0}
+              aria-label="Clear current row"
+              className="btn-press mm-btn mm-secondary-btn mm-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold transition-colors sm:text-sm"
+            >
+              <ClearIcon />
+              <span>Clear</span>
+            </button>
+
+            <button
+              type="button"
+              tabIndex={gameOver ? -1 : 0}
+              data-testid="mastermind-submit"
+              onClick={(e) => {
+                blurOnPointer(e)
+                handleSubmit()
+              }}
+              disabled={!canSubmit}
+              className="btn-press mm-btn mm-primary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-extrabold transition-colors"
+            >
+              Guess
+            </button>
+          </div>
+
+          {/* Desktop-only Keyboard Shortcuts Card (hidden on mobile; zero 'Tap' copy) */}
+          <div
+            className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block md:col-start-2 md:row-start-5"
+            style={{
+              backgroundColor: MASTERMIND_COLORS.panelBg,
+              borderColor: MASTERMIND_COLORS.panelBorder,
+              color: MASTERMIND_COLORS.inkSoft,
+            }}
+          >
+            <p className="font-bold" style={{ color: MASTERMIND_COLORS.inkDeep }}>
+              Keyboard shortcuts
+            </p>
+            <p className="mt-0.5">1–6 pick peg · Backspace undo · Esc clear · Enter guess</p>
+          </div>
+
+          {/* Garden Paper Cozy Win Overlay — GameOverlay.tsx untouched, 0px board stretch */}
+          <GameOverlay
+            show={state.status === 'won'}
+            variant="win"
+            title="Code cracked!"
+            testId="mastermind-win"
+            tone="cozy"
+            compact
+            keepSeat
+            quietNext
+          >
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <span
+                data-testid="mastermind-rating"
+                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                style={
+                  rating.tier === 'genius'
+                    ? {
+                        backgroundColor: MASTERMIND_COLORS.badgeGeniusBg,
+                        color: MASTERMIND_COLORS.badgeGeniusInk,
+                      }
+                    : rating.tier === 'sharp'
+                      ? {
+                          backgroundColor: MASTERMIND_COLORS.badgeSharpBg,
+                          color: MASTERMIND_COLORS.badgeSharpInk,
+                        }
+                      : {
+                          backgroundColor: MASTERMIND_COLORS.badgeCrackedBg,
+                          color: MASTERMIND_COLORS.badgeCrackedInk,
+                          border: `1px solid ${MASTERMIND_COLORS.badgeCrackedBorder}`,
+                        }
+                }
+              >
+                {rating.label}
+              </span>
+              {isNewBest && (
+                <span
+                  data-testid="mastermind-new-best-badge"
+                  className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                  style={{
+                    backgroundColor: MASTERMIND_COLORS.badgeBestBg,
+                    color: MASTERMIND_COLORS.badgeBestInk,
+                  }}
+                >
+                  New best!
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col items-center gap-1.5">
+              <span
+                className="text-xs font-bold uppercase tracking-wide"
+                style={{ color: MASTERMIND_COLORS.inkSoft }}
+              >
+                Secret code
+              </span>
+              <div className="flex items-center gap-2" data-testid="mastermind-reveal">
+                {state.secret.map((c, i) => (
+                  <PegBadge
+                    key={i}
+                    color={c}
+                    size="reveal"
+                    label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <p
+              data-testid="mastermind-win-summary"
+              className="text-sm font-bold tabular-nums"
+              style={{ color: MASTERMIND_COLORS.inkDeep }}
+            >
+              {diffCfg.label} · Solved in {state.guesses.length}{' '}
+              {state.guesses.length === 1 ? 'try' : 'tries'}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <GameButton
+                onClick={onOverlayPlayAgain}
+                data-testid="mastermind-play-again-btn"
+                className="mm-primary-btn mm-btn min-h-11 px-4 py-2 text-sm font-extrabold"
+              >
+                Play again
+              </GameButton>
+              {nextDiffLabel && (
+                <GameButton
+                  variant="ghost"
+                  onClick={onOverlayNextDifficulty}
+                  data-testid="mastermind-next-difficulty-btn"
+                  className="mm-secondary-btn mm-btn min-h-11 px-3.5 py-2 text-sm font-bold"
+                >
+                  {nextDiffLabel}
+                </GameButton>
+              )}
+            </div>
+          </GameOverlay>
+
+          {/* Garden Paper Cozy Lose Overlay — reveals dual-coded secret code + last guess summary */}
+          <GameOverlay
+            show={state.status === 'lost'}
+            variant="lose"
+            title="Out of guesses"
+            testId="mastermind-lose"
+            tone="cozy"
+            compact
+            keepSeat
+            quietNext
+          >
+            <div className="flex flex-col items-center gap-1.5">
+              <span
+                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                style={{
+                  backgroundColor: MASTERMIND_COLORS.badgeLoseBg,
+                  color: MASTERMIND_COLORS.badgeLoseInk,
+                }}
+              >
+                Secret code
+              </span>
+              <div className="flex items-center gap-2" data-testid="mastermind-reveal">
+                {state.secret.map((c, i) => (
+                  <PegBadge
+                    key={i}
+                    color={c}
+                    size="reveal"
+                    label={`${PEG_PALETTE[c].number} ${PEG_PALETTE[c].name} ${PEG_PALETTE[c].shapeLabel}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {lastGuess && (
+              <p
+                data-testid="mastermind-lose-summary"
+                className="text-sm font-bold tabular-nums"
+                style={{ color: MASTERMIND_COLORS.inkDeep }}
+              >
+                {diffCfg.label} · Last guess: {lastGuess.black} exact, {lastGuess.white} color
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <GameButton
+                onClick={onOverlayPlayAgain}
+                data-testid="mastermind-play-again-btn"
+                className="mm-primary-btn mm-btn min-h-11 px-4 py-2 text-sm font-extrabold"
+              >
+                Play again
               </GameButton>
             </div>
-          )}
-
-          {/* Palette */}
-          <div className="mt-4 flex flex-wrap justify-center gap-2" data-testid="mastermind-palette">
-            {Array.from({ length: NUM_COLORS }, (_, c) => (
-              <ColorPeg
-                key={c}
-                color={c}
-                size="h-9 w-9"
-                onClick={() => addPeg(c)}
-                label={`Add ${COLORS[c].name} peg`}
-                testId={`mastermind-color-${c}`}
-              />
-            ))}
-          </div>
+          </GameOverlay>
         </div>
-
-        <GameOverlay
-          show={state.status === 'won'}
-          variant="win"
-          title="Code cracked!"
-          testId="mastermind-win"
-        >
-          <p className="text-fg-muted">
-            Solved in {state.guesses.length} {state.guesses.length === 1 ? 'guess' : 'guesses'}
-          </p>
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
-
-        <GameOverlay
-          show={state.status === 'lost'}
-          variant="lose"
-          title="Out of guesses"
-          testId="mastermind-lose"
-        >
-          <div className="flex flex-col items-center gap-2">
-            <p className="text-fg-muted">The code was</p>
-            <div className="flex gap-2" data-testid="mastermind-reveal">
-              {state.secret.map((c, i) => (
-                <ColorPeg key={i} color={c} size="h-8 w-8" label={COLORS[c].name} />
-              ))}
-            </div>
-          </div>
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-        </GameOverlay>
-      </div>
-    </GameShell>
-  )
-}
-
-/** Black (exact) then white (color-only) feedback pegs, with a11y text. */
-function FeedbackPegs({ black, white, reveal }: { black: number; white: number; reveal: boolean }) {
-  const total = black + white
-  const empty = CODE_LENGTH - total
-  const label = `${black} exact, ${white} color-only`
-  const anim = reveal ? 'mm-reveal' : ''
-  return (
-    <div
-      className="grid grid-cols-2 grid-rows-2 gap-1"
-      role="img"
-      aria-label={label}
-      data-testid="mastermind-feedback"
-    >
-      {Array.from({ length: black }, (_, i) => (
-        <span
-          key={`b${i}`}
-          className={`h-3 w-3 rounded-full bg-white ${anim}`}
-          style={{ boxShadow: '0 0 6px rgba(255,255,255,0.8)' }}
-        />
-      ))}
-      {Array.from({ length: white }, (_, i) => (
-        <span key={`w${i}`} className={`h-3 w-3 rounded-full border-2 border-white/70 ${anim}`} />
-      ))}
-      {Array.from({ length: empty }, (_, i) => (
-        <span key={`e${i}`} className="h-3 w-3 rounded-full border border-white/10" />
-      ))}
+      </GameShell>
     </div>
   )
 }

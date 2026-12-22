@@ -21,7 +21,7 @@ export const OBJECTIVES: Record<string, string> = {
   'rock-paper-scissors': 'Beat the computer with rock, paper, or scissors.',
   pong: 'Be the first to score seven points.',
   'lights-out': 'Turn off every garden lantern.',
-  mastermind: 'Crack the hidden four-colour code in ten guesses.',
+  mastermind: 'Crack the hidden 4-color code.',
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
   nonogram: 'Fill the right cells from the clues to reveal the picture.',
   sokoban: 'Push every box onto a target square.',
