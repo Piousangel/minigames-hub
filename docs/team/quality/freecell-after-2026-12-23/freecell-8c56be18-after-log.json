@@ -1,0 +1,1828 @@
+{
+  "game": "freecell",
+  "route": "/freecell",
+  "commitSha": "8c56be1880274897917411f3972fdf54a2d7c42b",
+  "shortSha": "8c56be18",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T17:58:19.919Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 25,
+      "cls": 0,
+      "clsAfterPlay": 8.8e-05,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "maxColAlignDeltaPx": 0,
+      "sampleCardSize": {
+        "w": 39.5,
+        "h": 60
+      },
+      "foldClipPx": 0.5,
+      "hintFoldClipPx": 21.5,
+      "hudReady": {
+        "w": 352,
+        "h": 44,
+        "rows": 1,
+        "newBtnH": 44
+      },
+      "hudPlaying": {
+        "w": 352,
+        "h": 44,
+        "rows": 1
+      },
+      "hudJumpPx": 0,
+      "boardReadyH": 465,
+      "boardPlayingH": 499,
+      "boardStretchPx": 34,
+      "timerAfterRapidPlay": "0:03",
+      "zeroSpinIdle": null
+    },
+    "390x844": {
+      "firstReadyMs": 28,
+      "cls": 0,
+      "clsAfterPlay": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "maxColAlignDeltaPx": 0,
+      "sampleCardSize": {
+        "w": 43.3,
+        "h": 60
+      },
+      "foldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "hudReady": {
+        "w": 382,
+        "h": 44,
+        "rows": 1,
+        "newBtnH": 44
+      },
+      "hudPlaying": {
+        "w": 382,
+        "h": 44,
+        "rows": 1
+      },
+      "hudJumpPx": 0,
+      "boardReadyH": 465,
+      "boardPlayingH": 465,
+      "boardStretchPx": 0,
+      "timerAfterRapidPlay": "0:01",
+      "zeroSpinIdle": {
+        "rafCallbacksInWindow": 0,
+        "windowMs": 2000
+      }
+    },
+    "768x1024": {
+      "firstReadyMs": 10,
+      "cls": 0.001,
+      "clsAfterPlay": 0.001,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "maxColAlignDeltaPx": 0,
+      "sampleCardSize": {
+        "w": 80,
+        "h": 94
+      },
+      "foldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "hudReady": {
+        "w": 736,
+        "h": 44,
+        "rows": 1,
+        "newBtnH": 44
+      },
+      "hudPlaying": {
+        "w": 736,
+        "h": 44,
+        "rows": 1
+      },
+      "hudJumpPx": 0,
+      "boardReadyH": 568,
+      "boardPlayingH": 568,
+      "boardStretchPx": 0,
+      "timerAfterRapidPlay": "0:01",
+      "zeroSpinIdle": null
+    },
+    "1440x900": {
+      "firstReadyMs": 10,
+      "cls": 6.7e-05,
+      "clsAfterPlay": 6.7e-05,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "maxColAlignDeltaPx": 0,
+      "sampleCardSize": {
+        "w": 80,
+        "h": 94
+      },
+      "foldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "hudReady": {
+        "w": 736,
+        "h": 44,
+        "rows": 1,
+        "newBtnH": 44
+      },
+      "hudPlaying": {
+        "w": 736,
+        "h": 44,
+        "rows": 1
+      },
+      "hudJumpPx": 0,
+      "boardReadyH": 568,
+      "boardPlayingH": 568,
+      "boardStretchPx": 0,
+      "timerAfterRapidPlay": "0:01",
+      "zeroSpinIdle": {
+        "rafCallbacksInWindow": 0,
+        "windowMs": 2000
+      }
+    }
+  },
+  "hudDigitWrap": {
+    "360x740": [
+      {
+        "best": 0,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 500,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 7200,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 99999,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      }
+    ],
+    "390x844": [
+      {
+        "best": 0,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 500,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 7200,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 99999,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      }
+    ],
+    "1440x900": [
+      {
+        "best": 0,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 500,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 7200,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      },
+      {
+        "best": 99999,
+        "hudH": 44,
+        "hudRows": 1,
+        "newBtnH": 44,
+        "overflowX": 0
+      }
+    ]
+  },
+  "uxAudit390": {
+    "smallCount": 44,
+    "smallNonCardCount": 0,
+    "smallBoardCardsOrSlots": 44,
+    "smallNonCardItems": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "naturalPlay": {
+    "nat-1-390-touch-win": {
+      "viewport": "390x844",
+      "firstReadyMs": 15,
+      "autoEnabledBeforeWin": true,
+      "moves": 127,
+      "time": "0:08",
+      "score": 8433,
+      "hudBest": 8433,
+      "modalBest": 8433,
+      "lsBest": "8433",
+      "lsStats": {
+        "plays": 1,
+        "wins": 1
+      },
+      "bestSynced": true,
+      "dynamicScoreAbove7200": true,
+      "longFrames": 0,
+      "beacons": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ]
+    },
+    "nat-2-390-touch-retry": {
+      "viewport": "390x844",
+      "startedCleanAfterWin": true,
+      "targetedCell3Occupied": {
+        "cell0Empty": true,
+        "cell3Occupied": true
+      },
+      "hintActiveAfterClick": true,
+      "movesAfterUndo": 0,
+      "headerBlockedDuringConfirm": {
+        "newBtnDisabled": true,
+        "pauseBtnDisabled": true,
+        "deckToggleDisabled": true,
+        "replayBtnDisabled": true
+      },
+      "movesAfterCancelConfirm": 1,
+      "replaySameDeal": true
+    },
+    "nat-3-1440-desktop-win": {
+      "viewport": "1440x900",
+      "firstReadyMs": 16,
+      "autoEnabled": true,
+      "moves": 119,
+      "time": "0:06",
+      "score": 8556,
+      "hudBest": 8556,
+      "modalBest": 8556,
+      "lsBest": "8556",
+      "lsStats": {
+        "plays": 1,
+        "wins": 1
+      },
+      "bestSynced": true,
+      "dynamicScoreAbove7200": true,
+      "overlayClosedByEnter": true,
+      "longFrames": 0,
+      "beacons": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ]
+    }
+  },
+  "probes": {
+    "victoryOverlayShield400ms": {
+      "earlyCheckMs": 64,
+      "shieldImmediate": {
+        "dataOverlayGuard": "true",
+        "overlayPointerEvents": "auto",
+        "panelPointerEvents": "none",
+        "newBtnPointerEvents": "none"
+      },
+      "overlayStillOpenDuringShield": true,
+      "shieldAfterRelease": {
+        "dataOverlayGuard": null,
+        "panelPointerEvents": "auto"
+      },
+      "pass": true
+    },
+    "keyboardTimerAndFeatures": {
+      "autoDisabledOnMove0": true,
+      "cardSelectedViaEnter": true,
+      "movesAfterKbdMove": 1,
+      "ctrlUBlockedByModifierGuard": true,
+      "undoExecutedViaEnter": true,
+      "deck4State": {
+        "pressed": "true",
+        "label": "4-Color",
+        "diamondColor": "rgb(20, 82, 184)"
+      },
+      "timerBeforeMoves": "0:00",
+      "timerDuringRapidPlay": "0:02",
+      "timerAdvancedDuringRapidPlay": true,
+      "pausedOnBlur": true,
+      "timeAtBlur": "0:02",
+      "timeAfter1500msBlur": "0:02",
+      "timerFrozenOnBlur": true,
+      "newBtnDisabledWhilePaused": true,
+      "pausedOnHidden": true,
+      "timeAtHidden": "0:02",
+      "timeAfter1400msHidden": "0:02",
+      "timerFrozenOnHidden": true
+    },
+    "reducedMotion": {
+      "rotate180Check": {
+        "rotate180SpanCount": 52,
+        "samples": [
+          {
+            "rotate": "180deg",
+            "transform": "none"
+          },
+          {
+            "rotate": "180deg",
+            "transform": "none"
+          },
+          {
+            "rotate": "180deg",
+            "transform": "none"
+          },
+          {
+            "rotate": "180deg",
+            "transform": "none"
+          },
+          {
+            "rotate": "180deg",
+            "transform": "none"
+          }
+        ],
+        "preserved": true,
+        "cardBtnTransform": "none"
+      },
+      "rmWinCheck": {
+        "animFloatCount": 0,
+        "scoreDeltaCount": 0,
+        "totalConfettiCanvases": 1,
+        "visibleConfettiCanvases": 0
+      },
+      "rmZeroSpin": {
+        "rafCallbacksInWindow": 0,
+        "windowMs": 2000
+      },
+      "pass": true
+    }
+  },
+  "wcagCvdAudit": {
+    "totalPairs": 67,
+    "textPairs": 33,
+    "uiPairs": 34,
+    "failures": 0,
+    "minTextRatioAllModes": 5.21,
+    "minUiRatioAllModes": 3.91,
+    "freeVsHomeZoneSeparation": {
+      "normal": {
+        "contrast": 12.56,
+        "deltaE": 79
+      },
+      "protan": {
+        "contrast": 12.11,
+        "deltaE": 76.3
+      },
+      "deutan": {
+        "contrast": 12.87,
+        "deltaE": 78.8
+      },
+      "tritan": {
+        "contrast": 12.55,
+        "deltaE": 80
+      }
+    },
+    "feltTopVsGardenBg": {
+      "normal": 10.65,
+      "protan": 10.18,
+      "deutan": 10.99,
+      "tritan": 10.61
+    },
+    "fourColorSuitDeltaE": {
+      "suitSpade_vs_suitHeart": {
+        "normal": 71.8,
+        "protan": 29.7,
+        "deutan": 53.3,
+        "tritan": 85
+      },
+      "suitSpade_vs_suitDiamond4": {
+        "normal": 59.5,
+        "protan": 55.7,
+        "deutan": 58.8,
+        "tritan": 35.2
+      },
+      "suitSpade_vs_suitClub4": {
+        "normal": 49.6,
+        "protan": 39.7,
+        "deutan": 33.4,
+        "tritan": 32.6
+      },
+      "suitHeart_vs_suitDiamond4": {
+        "normal": 95.9,
+        "protan": 74.6,
+        "deutan": 97.8,
+        "tritan": 100.2
+      },
+      "suitHeart_vs_suitClub4": {
+        "normal": 90.8,
+        "protan": 11.7,
+        "deutan": 21.9,
+        "tritan": 99.3
+      },
+      "suitDiamond4_vs_suitClub4": {
+        "normal": 93.6,
+        "protan": 78.1,
+        "deutan": 76.8,
+        "tritan": 17.5
+      }
+    },
+    "failedPairs": [],
+    "allPairs": [
+      {
+        "label": "HUD label inkSoft on pillBg",
+        "fg": "#57381d",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 10.38,
+          "protan": 11.05,
+          "deutan": 9.99,
+          "tritan": 10.4
+        },
+        "pass": true
+      },
+      {
+        "label": "HUD value statAccentInk on pillBg",
+        "fg": "#8f2f12",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.99,
+          "protan": 9.88,
+          "deutan": 7.11,
+          "tritan": 8.01
+        },
+        "pass": true
+      },
+      {
+        "label": "HUD icon inkDeep on pillBg",
+        "fg": "#2b1a0c",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 16.44,
+          "protan": 16.81,
+          "deutan": 16.21,
+          "tritan": 16.41
+        },
+        "pass": true
+      },
+      {
+        "label": "Footer hint inkSoft on gardenBg",
+        "fg": "#57381d",
+        "bg": "#fffaf0",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 10.15,
+          "protan": 10.77,
+          "deutan": 9.79,
+          "tritan": 10.13
+        },
+        "pass": true
+      },
+      {
+        "label": "Primary btn text on primaryBtnBg",
+        "fg": "#fffdf7",
+        "bg": "#9e3818",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.81,
+          "protan": 8.51,
+          "deutan": 6.02,
+          "tritan": 6.82
+        },
+        "pass": true
+      },
+      {
+        "label": "Forest btn text on forestBtnBg",
+        "fg": "#fffdf7",
+        "bg": "#1b5e3f",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.59,
+          "protan": 7.15,
+          "deutan": 7.93,
+          "tritan": 7.57
+        },
+        "pass": true
+      },
+      {
+        "label": "Secondary btn text on secondaryBtnBg",
+        "fg": "#2b1a0c",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 16.44,
+          "protan": 16.81,
+          "deutan": 16.21,
+          "tritan": 16.41
+        },
+        "pass": true
+      },
+      {
+        "label": "Secondary btn hover text on secondaryBtnHoverBg",
+        "fg": "#2b1a0c",
+        "bg": "#f8eedc",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 14.54,
+          "protan": 14.7,
+          "deutan": 14.43,
+          "tritan": 14.53
+        },
+        "pass": true
+      },
+      {
+        "label": "Disabled btn text on disabledBtnBg",
+        "fg": "#52473c",
+        "bg": "#e6dfd1",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.81,
+          "protan": 6.9,
+          "deutan": 6.76,
+          "tritan": 6.82
+        },
+        "pass": true
+      },
+      {
+        "label": "Info strip zoneLabelInk on feltDeep",
+        "fg": "#f6ead0",
+        "bg": "#122d21",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 12.37,
+          "protan": 11.87,
+          "deutan": 12.7,
+          "tritan": 12.35
+        },
+        "pass": true
+      },
+      {
+        "label": "Zone header FREE/HOME on feltTop",
+        "fg": "#f6ead0",
+        "bg": "#1b4332",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 9.28,
+          "protan": 8.78,
+          "deutan": 9.64,
+          "tritan": 9.28
+        },
+        "pass": true
+      },
+      {
+        "label": "Status bar text on feltDeep",
+        "fg": "#f6ead0",
+        "bg": "#122d21",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 12.37,
+          "protan": 11.87,
+          "deutan": 12.7,
+          "tritan": 12.35
+        },
+        "pass": true
+      },
+      {
+        "label": "Hint banner text on hintBannerBg",
+        "fg": "#f5fffe",
+        "bg": "#0f4c45",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 9.63,
+          "protan": 9.18,
+          "deutan": 9.97,
+          "tritan": 9.42
+        },
+        "pass": true
+      },
+      {
+        "label": "Deadlock banner text on deadlockBg",
+        "fg": "#4d2108",
+        "bg": "#fff3db",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 12.43,
+          "protan": 13.29,
+          "deutan": 11.93,
+          "tritan": 12.26
+        },
+        "pass": true
+      },
+      {
+        "label": "Score delta +100 ink on deltaBg",
+        "fg": "#164d33",
+        "bg": "#f6ead0",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 8.21,
+          "protan": 7.69,
+          "deutan": 8.59,
+          "tritan": 8.2
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Spade on cardBg",
+        "fg": "#1a202c",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 16.04,
+          "protan": 15.81,
+          "deutan": 16.18,
+          "tritan": 15.93
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Heart on cardBg",
+        "fg": "#a81628",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.35,
+          "protan": 9.98,
+          "deutan": 6.26,
+          "tritan": 6.65
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Diamond 4C on cardBg",
+        "fg": "#1452b8",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.05,
+          "protan": 6.12,
+          "deutan": 7.28,
+          "tritan": 6.01
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Club 4C on cardBg",
+        "fg": "#14633a",
+        "bg": "#fffdf7",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.18,
+          "protan": 6.73,
+          "deutan": 7.52,
+          "tritan": 7.13
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Spade on cardBgBottom",
+        "fg": "#1a202c",
+        "bg": "#f7f1e3",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 14.49,
+          "protan": 14.19,
+          "deutan": 14.67,
+          "tritan": 14.42
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Heart on cardBgBottom",
+        "fg": "#a81628",
+        "bg": "#f7f1e3",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.63,
+          "protan": 8.96,
+          "deutan": 5.67,
+          "tritan": 6.02
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Diamond 4C on cardBgBottom",
+        "fg": "#1452b8",
+        "bg": "#f7f1e3",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.37,
+          "protan": 5.49,
+          "deutan": 6.6,
+          "tritan": 5.44
+        },
+        "pass": true
+      },
+      {
+        "label": "Card Club 4C on cardBgBottom",
+        "fg": "#14633a",
+        "bg": "#f7f1e3",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.48,
+          "protan": 6.05,
+          "deutan": 6.82,
+          "tritan": 6.45
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat Spade on homeMatBg",
+        "fg": "#1a202c",
+        "bg": "#f5ecd8",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 13.89,
+          "protan": 13.54,
+          "deutan": 14.1,
+          "tritan": 13.8
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat Heart on homeMatBg",
+        "fg": "#a81628",
+        "bg": "#f5ecd8",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.36,
+          "protan": 8.55,
+          "deutan": 5.45,
+          "tritan": 5.76
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat Diamond 4C on homeMatBg",
+        "fg": "#1452b8",
+        "bg": "#f5ecd8",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.1,
+          "protan": 5.24,
+          "deutan": 6.34,
+          "tritan": 5.21
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat Club 4C on homeMatBg",
+        "fg": "#14633a",
+        "bg": "#f5ecd8",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.22,
+          "protan": 5.77,
+          "deutan": 6.55,
+          "tritan": 6.17
+        },
+        "pass": true
+      },
+      {
+        "label": "Legal HOME mat Heart on legalHomeBg",
+        "fg": "#a81628",
+        "bg": "#fff7de",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.98,
+          "protan": 9.38,
+          "deutan": 5.98,
+          "tritan": 6.25
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal title inkDeep on modalBg",
+        "fg": "#2b1a0c",
+        "bg": "#fff8eb",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 15.83,
+          "protan": 16.08,
+          "deutan": 15.67,
+          "tritan": 15.71
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal subtitle inkSoft on modalBg",
+        "fg": "#57381d",
+        "bg": "#fff8eb",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 10,
+          "protan": 10.58,
+          "deutan": 9.66,
+          "tritan": 9.96
+        },
+        "pass": true
+      },
+      {
+        "label": "Overlay goal hint on modalBg",
+        "fg": "#8f3f10",
+        "bg": "#fff8eb",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 6.89,
+          "protan": 8.15,
+          "deutan": 6.26,
+          "tritan": 6.87
+        },
+        "pass": true
+      },
+      {
+        "label": "Overlay rank/hover accent on modalBg",
+        "fg": "#8f2f12",
+        "bg": "#fff8eb",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 7.7,
+          "protan": 9.45,
+          "deutan": 6.87,
+          "tritan": 7.67
+        },
+        "pass": true
+      },
+      {
+        "label": "Overlay submit done on modalBg",
+        "fg": "#164d33",
+        "bg": "#fff8eb",
+        "category": "text",
+        "required": 4.5,
+        "ratios": {
+          "normal": 9.27,
+          "protan": 8.76,
+          "deutan": 9.65,
+          "tritan": 9.21
+        },
+        "pass": true
+      },
+      {
+        "label": "HUD pill border on gardenBg",
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 9.76,
+          "protan": 10.4,
+          "deutan": 9.39,
+          "tritan": 9.74
+        },
+        "pass": true
+      },
+      {
+        "label": "HUD pill border on pillBg",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 9.98,
+          "protan": 10.68,
+          "deutan": 9.58,
+          "tritan": 10
+        },
+        "pass": true
+      },
+      {
+        "label": "Board frame border on gardenBg",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 14.02,
+          "protan": 14.49,
+          "deutan": 13.73,
+          "tritan": 13.97
+        },
+        "pass": true
+      },
+      {
+        "label": "Brass divider on feltTop",
+        "fg": "#d8b970",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 5.85,
+          "protan": 5.33,
+          "deutan": 6.21,
+          "tritan": 5.81
+        },
+        "pass": true
+      },
+      {
+        "label": "Brass trim on frameBg",
+        "fg": "#d8b970",
+        "bg": "#5c3b1e",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 5.28,
+          "protan": 5.37,
+          "deutan": 5.23,
+          "tritan": 5.26
+        },
+        "pass": true
+      },
+      {
+        "label": "Free/empty slot border on slotBg",
+        "fg": "#c8ba98",
+        "bg": "#122d21",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 7.68,
+          "protan": 7.32,
+          "deutan": 7.93,
+          "tritan": 7.66
+        },
+        "pass": true
+      },
+      {
+        "label": "Free/empty slot border on feltTop",
+        "fg": "#c8ba98",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 5.77,
+          "protan": 5.41,
+          "deutan": 6.02,
+          "tritan": 5.76
+        },
+        "pass": true
+      },
+      {
+        "label": "Free/empty slot glyph on slotBg",
+        "fg": "#c8ba98",
+        "bg": "#122d21",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 7.68,
+          "protan": 7.32,
+          "deutan": 7.93,
+          "tritan": 7.66
+        },
+        "pass": true
+      },
+      {
+        "label": "Legal slot border on feltTop",
+        "fg": "#ffd452",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 7.8,
+          "protan": 6.99,
+          "deutan": 8.36,
+          "tritan": 7.29
+        },
+        "pass": true
+      },
+      {
+        "label": "Legal slot glyph on legalSlotBg",
+        "fg": "#c8ba98",
+        "bg": "#245840",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 4.3,
+          "protan": 3.98,
+          "deutan": 4.52,
+          "tritan": 4.29
+        },
+        "pass": true
+      },
+      {
+        "label": "Hint ring on feltTop",
+        "fg": "#7ef5e2",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 8.47,
+          "protan": 8.8,
+          "deutan": 8.23,
+          "tritan": 8.48
+        },
+        "pass": true
+      },
+      {
+        "label": "Hint slot glyph on hintSlotBg",
+        "fg": "#c8ba98",
+        "bg": "#18544c",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 4.53,
+          "protan": 4.16,
+          "deutan": 4.8,
+          "tritan": 4.45
+        },
+        "pass": true
+      },
+      {
+        "label": "Hint banner border on hintBannerBg",
+        "fg": "#7ef5e2",
+        "bg": "#0f4c45",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 7.5,
+          "protan": 7.66,
+          "deutan": 7.38,
+          "tritan": 7.34
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat surface vs feltTop",
+        "fg": "#f5ecd8",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 9.43,
+          "protan": 8.95,
+          "deutan": 9.77,
+          "tritan": 9.44
+        },
+        "pass": true
+      },
+      {
+        "label": "Empty HOME mat border on homeMatBg",
+        "fg": "#6c4d2b",
+        "bg": "#f5ecd8",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.54,
+          "protan": 6.9,
+          "deutan": 6.32,
+          "tritan": 6.56
+        },
+        "pass": true
+      },
+      {
+        "label": "Card border on cardBg",
+        "fg": "#4a3723",
+        "bg": "#fffdf7",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 11.09,
+          "protan": 11.5,
+          "deutan": 10.84,
+          "tritan": 11.1
+        },
+        "pass": true
+      },
+      {
+        "label": "Card border on cardBgBottom",
+        "fg": "#4a3723",
+        "bg": "#f7f1e3",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 10.01,
+          "protan": 10.33,
+          "deutan": 9.82,
+          "tritan": 10.04
+        },
+        "pass": true
+      },
+      {
+        "label": "Selected ring on feltTop",
+        "fg": "#f5c542",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.83,
+          "protan": 6.06,
+          "deutan": 7.36,
+          "tritan": 6.55
+        },
+        "pass": true
+      },
+      {
+        "label": "Selected ring vs selectedOuter",
+        "fg": "#f5c542",
+        "bg": "#3a2410",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 8.99,
+          "protan": 8.63,
+          "deutan": 9.2,
+          "tritan": 8.62
+        },
+        "pass": true
+      },
+      {
+        "label": "Court gold on courtAccentBg",
+        "fg": "#9e6308",
+        "bg": "#f4ebd4",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 4.17,
+          "protan": 4.65,
+          "deutan": 3.91,
+          "tritan": 4.2
+        },
+        "pass": true
+      },
+      {
+        "label": "Court leaf on courtAccentBg",
+        "fg": "#266b47",
+        "bg": "#f4ebd4",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 5.4,
+          "protan": 5.01,
+          "deutan": 5.68,
+          "tritan": 5.42
+        },
+        "pass": true
+      },
+      {
+        "label": "Deadlock border on deadlockBg",
+        "fg": "#9e4716",
+        "bg": "#fff3db",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 5.67,
+          "protan": 6.75,
+          "deutan": 5.15,
+          "tritan": 5.62
+        },
+        "pass": true
+      },
+      {
+        "label": "Delta border on deltaBg",
+        "fg": "#4a2e16",
+        "bg": "#f6ead0",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 10.39,
+          "protan": 10.8,
+          "deutan": 10.15,
+          "tritan": 10.4
+        },
+        "pass": true
+      },
+      {
+        "label": "Disabled btn border on disabledBtnBg",
+        "fg": "#736556",
+        "bg": "#e6dfd1",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 4.25,
+          "protan": 4.33,
+          "deutan": 4.21,
+          "tritan": 4.26
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal border on modalBg",
+        "fg": "#4a2e16",
+        "bg": "#fff8eb",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 11.74,
+          "protan": 12.3,
+          "deutan": 11.4,
+          "tritan": 11.68
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal rule on modalBg",
+        "fg": "#6c4d2b",
+        "bg": "#fff8eb",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 7.27,
+          "protan": 7.71,
+          "deutan": 7.02,
+          "tritan": 7.25
+        },
+        "pass": true
+      },
+      {
+        "label": "Victory crest stroke on victoryGoldFill",
+        "fg": "#4a2e16",
+        "bg": "#e8b339",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.46,
+          "protan": 6.24,
+          "deutan": 6.58,
+          "tritan": 6.4
+        },
+        "pass": true
+      },
+      {
+        "label": "Victory leaf on modalBg",
+        "fg": "#266b47",
+        "bg": "#fff8eb",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.07,
+          "protan": 5.66,
+          "deutan": 6.37,
+          "tritan": 6.06
+        },
+        "pass": true
+      },
+      {
+        "label": "Focus ring on gardenBg",
+        "fg": "#1256a3",
+        "bg": "#fffaf0",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.99,
+          "protan": 6.21,
+          "deutan": 7.55,
+          "tritan": 6.15
+        },
+        "pass": true
+      },
+      {
+        "label": "Focus ring on modalBg",
+        "fg": "#1256a3",
+        "bg": "#fff8eb",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.89,
+          "protan": 6.1,
+          "deutan": 7.44,
+          "tritan": 6.04
+        },
+        "pass": true
+      },
+      {
+        "label": "Board focus ring on feltTop",
+        "fg": "#ffe066",
+        "bg": "#1b4332",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 8.5,
+          "protan": 7.73,
+          "deutan": 9.02,
+          "tritan": 8.02
+        },
+        "pass": true
+      },
+      {
+        "label": "Board focus ring on feltBottom",
+        "fg": "#ffe066",
+        "bg": "#163829",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 9.87,
+          "protan": 9.04,
+          "deutan": 10.42,
+          "tritan": 9.31
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal surface vs backdrop-over-feltTop (src-over)",
+        "fg": "#fff8eb",
+        "bg": "rgba(19,41,31,1)",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 14.44,
+          "protan": 14.03,
+          "deutan": 14.72,
+          "tritan": 14.34
+        },
+        "pass": true
+      },
+      {
+        "label": "Modal surface vs backdrop-over-cardBg (src-over)",
+        "fg": "#fff8eb",
+        "bg": "rgba(82,93,86,1)",
+        "category": "ui",
+        "required": 3,
+        "ratios": {
+          "normal": 6.41,
+          "protan": 6.27,
+          "deutan": 6.51,
+          "tritan": 6.36
+        },
+        "pass": true
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "deal": "Deal #46700",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "maxColAlignDeltaPx": 0,
+      "description": "360x740 initial entry (Botanical Card Table, 1-row HUD, 0px board overflow, aligned 4+4 grid)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 146894,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "9eceb9e1c0da90a6b09707d174e06d7586025dafbb4375b248fef9a948a35ae8",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "hud": {
+        "score": 600,
+        "best": 600,
+        "moves": 18,
+        "time": "0:02",
+        "deal": "Deal #46700",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "maxColAlignDeltaPx": 0,
+      "description": "360x740 active play (real moves, foundation progress, active timer > 0:00, Hint + selected card + legal target glow)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 167189,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "a932bbb61eea7b25852c5cf72ac9c81b741ba2466b40498013d7b0191a051d13",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 240,
+      "hud": {
+        "score": 600,
+        "best": 600,
+        "moves": 18,
+        "time": "0:02",
+        "deal": "Deal #46700",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "description": "360x740 scrolled mid-page (scrollY=240, visible Time 0:03 / Moves 18, +100 badge, Hint banner, 4-slot action bar, footer hint, PLAY NEXT)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 224010,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "0769bb9f7488ae473bb54cb9f4d5c11c73f64f8492d7303401115ab3a96b82ef",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "deal": "Deal #94094",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "maxColAlignDeltaPx": 0,
+      "description": "390x844 initial entry (1-row HUD, 44px controls, aligned 4+4 slots, high-contrast HOME ivory mats)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 159937,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "0e577fe773851537e23977b40e859162377048db3958ea9f686d226f5e717d3b",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "score": 300,
+        "best": 300,
+        "moves": 24,
+        "time": "0:02",
+        "deal": "Deal #94094",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "description": "390x844 early play (Moves 24, Score 300, timer 0:02, +100 safe-area pill, FREE 0/4 occupied, HOME 3/52, 1-row 44px HUD stable)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 181607,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "c4600fcad356d5953686c1157f72c71d4e0cb48113982824890e1793c7533b49",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "score": 800,
+        "best": 800,
+        "moves": 57,
+        "time": "0:05",
+        "deal": "Deal #94094",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "description": "390x844 mid-game tactical state (Hint active with teal pulse + status reason, clear empty slots)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 185554,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "a0ff59151ab413eb1661455452dee9f17e59942eca0ffed600e8284f5644782d",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "score": 2600,
+        "best": 2600,
+        "moves": 94,
+        "time": "0:07",
+        "deal": "Deal #94094",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "description": "390x844 late-game 4-Color Botanical deck mode (blue Diamonds + green Clubs, high foundation progress)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 164456,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "31b8706fa04a2aaf0115f6b0f0d6ff38e0e522c19ae45dca4b0c5cdd4e83fb5d",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "hud": {
+        "score": 8433,
+        "best": 8433,
+        "moves": 127,
+        "time": "0:08",
+        "deal": "Deal #94094",
+        "over": true
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "390x844 natural 52/52 win overlay (Deal Solved!, dynamic score breakdown, unified HUD/modal Best, cozy tone, 0px overflow)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 172675,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "68fc84a65fa50e4550363b7ccde7098d9ecd6fa5a90a8e035d71fb1c0312e94a",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "deal": "Deal #40093",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "maxColAlignDeltaPx": 0,
+      "description": "1440x900 desktop initial entry (Botanical Card Table harmonized with cream garden, 0px 4+4 vs 8-col alignment delta)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 110231,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "a70b35b0773deaa94308081c1c020ce9b2ce9d561ba5e561c5356877da920f90",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "score": 600,
+        "best": 600,
+        "moves": 24,
+        "time": "0:02",
+        "deal": "Deal #40093",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "description": "1440x900 desktop early play (Moves 24, Score 600, timer 0:02, +100 safe-area pill, FREE 1/4, HOME 6/52, visible empty column 2, 1-row 44px HUD)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 127676,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "cc4d2b246d3a39fc2564626492318716a2c6809f87145f0421864cb4ebfb5677",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "score": 1400,
+        "best": 1400,
+        "moves": 73,
+        "time": "0:05",
+        "deal": "Deal #40093",
+        "over": false
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "description": "1440x900 desktop mid/late game (4-Color deck, high foundations, visible high-contrast empty columns)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 118158,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "9f3ccd527eb84fece90adba79712c9ab871fa21713cf1dde1ea6ca647ff65c26",
+      "pixelDiffVsRaw": 0
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "hud": {
+        "score": 8556,
+        "best": 8556,
+        "moves": 119,
+        "time": "0:06",
+        "deal": "Deal #40093",
+        "over": true
+      },
+      "hudRows": 1,
+      "overflowX": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "1440x900 desktop natural 52/52 win (Deal Solved!, dynamic score > 7200 breakdown, real elapsed Time > 0:00, unified Best)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 128800,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "4457097ebca69c2334bece2ab5e06a8fa1ac327df026790ad8147446bda1c8b8",
+      "pixelDiffVsRaw": 0
+    }
+  ],
+  "errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "details": []
+  },
+  "blindBundle72": {
+    "totalPngs": 72,
+    "hintOrNonPngFiles": 0,
+    "cleanChunksOnly": true,
+    "uniformMtimeUtc": "2026-12-23T00:00:00Z",
+    "resolutionMatchBeforeAfter": "12/12",
+    "distinctPairsXvsY": "36/36",
+    "reverseOrderVerified": "r1(X=After,Y=Before), r2(X=Before,Y=After), r3(X=After,Y=Before)",
+    "afterCleanSha256": {
+      "01.png": {
+        "bytes": 146894,
+        "sha256": "9eceb9e1c0da90a6b09707d174e06d7586025dafbb4375b248fef9a948a35ae8",
+        "size": "720x1480"
+      },
+      "02.png": {
+        "bytes": 167189,
+        "sha256": "a932bbb61eea7b25852c5cf72ac9c81b741ba2466b40498013d7b0191a051d13",
+        "size": "720x1480"
+      },
+      "03.png": {
+        "bytes": 224010,
+        "sha256": "0769bb9f7488ae473bb54cb9f4d5c11c73f64f8492d7303401115ab3a96b82ef",
+        "size": "720x1480"
+      },
+      "04.png": {
+        "bytes": 159937,
+        "sha256": "0e577fe773851537e23977b40e859162377048db3958ea9f686d226f5e717d3b",
+        "size": "780x1688"
+      },
+      "05.png": {
+        "bytes": 181607,
+        "sha256": "c4600fcad356d5953686c1157f72c71d4e0cb48113982824890e1793c7533b49",
+        "size": "780x1688"
+      },
+      "06.png": {
+        "bytes": 185554,
+        "sha256": "a0ff59151ab413eb1661455452dee9f17e59942eca0ffed600e8284f5644782d",
+        "size": "780x1688"
+      },
+      "07.png": {
+        "bytes": 164456,
+        "sha256": "31b8706fa04a2aaf0115f6b0f0d6ff38e0e522c19ae45dca4b0c5cdd4e83fb5d",
+        "size": "780x1688"
+      },
+      "08.png": {
+        "bytes": 172675,
+        "sha256": "68fc84a65fa50e4550363b7ccde7098d9ecd6fa5a90a8e035d71fb1c0312e94a",
+        "size": "780x1688"
+      },
+      "09.png": {
+        "bytes": 110231,
+        "sha256": "a70b35b0773deaa94308081c1c020ce9b2ce9d561ba5e561c5356877da920f90",
+        "size": "1440x900"
+      },
+      "10.png": {
+        "bytes": 127676,
+        "sha256": "cc4d2b246d3a39fc2564626492318716a2c6809f87145f0421864cb4ebfb5677",
+        "size": "1440x900"
+      },
+      "11.png": {
+        "bytes": 118158,
+        "sha256": "9f3ccd527eb84fece90adba79712c9ab871fa21713cf1dde1ea6ca647ff65c26",
+        "size": "1440x900"
+      },
+      "12.png": {
+        "bytes": 128800,
+        "sha256": "4457097ebca69c2334bece2ab5e06a8fa1ac327df026790ad8147446bda1c8b8",
+        "size": "1440x900"
+      }
+    }
+  }
+}
