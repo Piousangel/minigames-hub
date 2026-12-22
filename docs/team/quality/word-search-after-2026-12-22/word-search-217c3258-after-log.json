@@ -1,0 +1,1509 @@
+{
+  "game": "word-search",
+  "route": "/word-search",
+  "commitSha": "217c3258028be245c82c1f66a6206271cd0843ed",
+  "shortSha": "217c3258",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T12:49:33.684Z",
+  "gardenProbe200": {
+    "themeCount": 8,
+    "totalUniqueThemeWords": 126,
+    "difficulties": {
+      "easy": {
+        "seeds": 200,
+        "fullWordBoards": 200,
+        "avgWords": 6,
+        "directionFamilyCounts": {
+          "H": 402,
+          "V": 398,
+          "D": 400
+        },
+        "boardsWithCrossings": 196,
+        "avgCrossings": 2.5,
+        "maxCrossings": 5
+      },
+      "normal": {
+        "seeds": 200,
+        "fullWordBoards": 200,
+        "avgWords": 7,
+        "directionFamilyCounts": {
+          "H": 466,
+          "V": 464,
+          "D": 470
+        },
+        "boardsWithCrossings": 200,
+        "avgCrossings": 4.29,
+        "maxCrossings": 6
+      },
+      "hard": {
+        "seeds": 200,
+        "fullWordBoards": 200,
+        "avgWords": 9,
+        "directionFamilyCounts": {
+          "H": 600,
+          "V": 600,
+          "D": 600
+        },
+        "boardsWithCrossings": 200,
+        "avgCrossings": 6.47,
+        "maxCrossings": 10
+      }
+    }
+  },
+  "viewports": {
+    "360x740": {
+      "requestedViewport": "360x740",
+      "firstReadyMs": 575,
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "gardenBoardHeight": 574,
+      "hudRect": {
+        "x": 4,
+        "y": 126.9,
+        "w": 352,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 356
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Found 0/7",
+          "top": 127,
+          "height": 44,
+          "width": 52
+        },
+        {
+          "text": "Time 00:00",
+          "top": 127,
+          "height": 44,
+          "width": 58
+        },
+        {
+          "text": "Best —",
+          "top": 127,
+          "height": 44,
+          "width": 54
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 308,
+        "y": 126.9,
+        "w": 48,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 356
+      },
+      "newGameWrapped": false,
+      "previewPillRect": {
+        "x": 17,
+        "y": 176.9,
+        "w": 326,
+        "h": 36,
+        "bottom": 212.9,
+        "right": 343
+      },
+      "boardRect": {
+        "x": 17,
+        "y": 218.9,
+        "w": 326,
+        "h": 326,
+        "bottom": 544.9,
+        "right": 343
+      },
+      "cellRect": {
+        "x": 26,
+        "y": 227.9,
+        "w": 30.8,
+        "h": 30.8,
+        "bottom": 258.7,
+        "right": 56.8
+      },
+      "cellFontSizePx": 15.2,
+      "wordListRect": {
+        "x": 17,
+        "y": 552.9,
+        "w": 326,
+        "h": 76,
+        "bottom": 628.9,
+        "right": 343
+      },
+      "mobileDockRect": {
+        "x": 17,
+        "y": 636.9,
+        "w": 326,
+        "h": 44,
+        "bottom": 680.9,
+        "right": 343
+      },
+      "foldClipPx": {
+        "previewPill": 0,
+        "board": 0,
+        "wordList": 0,
+        "mobileDock": 0,
+        "desktopSidebar": 0
+      },
+      "maxFoldClipPx": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hudHeightLoadedPx": 44,
+      "hudHeightPlayingPx": 44,
+      "hudHeightWinPx": 44,
+      "hudHeightJumpPx": 0,
+      "boardAfterHeight": 326,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 25,
+        "y": 256.6,
+        "w": 310,
+        "h": 250.5,
+        "bottom": 507.1
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelScrollOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "requestedViewport": "360x780",
+      "firstReadyMs": 566,
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "gardenBoardHeight": 574,
+      "hudRect": {
+        "x": 4,
+        "y": 126.9,
+        "w": 352,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 356
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Found 0/7",
+          "top": 127,
+          "height": 44,
+          "width": 52
+        },
+        {
+          "text": "Time 00:00",
+          "top": 127,
+          "height": 44,
+          "width": 58
+        },
+        {
+          "text": "Best —",
+          "top": 127,
+          "height": 44,
+          "width": 54
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 308,
+        "y": 126.9,
+        "w": 48,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 356
+      },
+      "newGameWrapped": false,
+      "previewPillRect": {
+        "x": 17,
+        "y": 176.9,
+        "w": 326,
+        "h": 36,
+        "bottom": 212.9,
+        "right": 343
+      },
+      "boardRect": {
+        "x": 17,
+        "y": 218.9,
+        "w": 326,
+        "h": 326,
+        "bottom": 544.9,
+        "right": 343
+      },
+      "cellRect": {
+        "x": 26,
+        "y": 227.9,
+        "w": 30.8,
+        "h": 30.8,
+        "bottom": 258.7,
+        "right": 56.8
+      },
+      "cellFontSizePx": 15.2,
+      "wordListRect": {
+        "x": 17,
+        "y": 552.9,
+        "w": 326,
+        "h": 76,
+        "bottom": 628.9,
+        "right": 343
+      },
+      "mobileDockRect": {
+        "x": 17,
+        "y": 636.9,
+        "w": 326,
+        "h": 44,
+        "bottom": 680.9,
+        "right": 343
+      },
+      "foldClipPx": {
+        "previewPill": 0,
+        "board": 0,
+        "wordList": 0,
+        "mobileDock": 0,
+        "desktopSidebar": 0
+      },
+      "maxFoldClipPx": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hudHeightLoadedPx": 44,
+      "hudHeightPlayingPx": 44,
+      "hudHeightWinPx": 44,
+      "hudHeightJumpPx": 0,
+      "boardAfterHeight": 326,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 25,
+        "y": 256.6,
+        "w": 310,
+        "h": 250.5,
+        "bottom": 507.1
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelScrollOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "requestedViewport": "390x844",
+      "firstReadyMs": 563,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "gardenBoardHeight": 600,
+      "hudRect": {
+        "x": 4,
+        "y": 126.9,
+        "w": 382,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 386
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Found 0/7",
+          "top": 127,
+          "height": 44,
+          "width": 58
+        },
+        {
+          "text": "Time 00:00",
+          "top": 127,
+          "height": 44,
+          "width": 64
+        },
+        {
+          "text": "Best —",
+          "top": 127,
+          "height": 44,
+          "width": 60
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 338,
+        "y": 126.9,
+        "w": 48,
+        "h": 44,
+        "bottom": 170.9,
+        "right": 386
+      },
+      "newGameWrapped": false,
+      "previewPillRect": {
+        "x": 19,
+        "y": 176.9,
+        "w": 352,
+        "h": 36,
+        "bottom": 212.9,
+        "right": 371
+      },
+      "boardRect": {
+        "x": 19,
+        "y": 218.9,
+        "w": 352,
+        "h": 352,
+        "bottom": 570.9,
+        "right": 371
+      },
+      "cellRect": {
+        "x": 28,
+        "y": 227.9,
+        "w": 33.4,
+        "h": 33.4,
+        "bottom": 261.3,
+        "right": 61.4
+      },
+      "cellFontSizePx": 15.4,
+      "wordListRect": {
+        "x": 19,
+        "y": 578.9,
+        "w": 352,
+        "h": 76,
+        "bottom": 654.9,
+        "right": 371
+      },
+      "mobileDockRect": {
+        "x": 19,
+        "y": 662.9,
+        "w": 352,
+        "h": 44,
+        "bottom": 706.9,
+        "right": 371
+      },
+      "foldClipPx": {
+        "previewPill": 0,
+        "board": 0,
+        "wordList": 0,
+        "mobileDock": 0,
+        "desktopSidebar": 0
+      },
+      "maxFoldClipPx": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hudHeightLoadedPx": 44,
+      "hudHeightPlayingPx": 44,
+      "hudHeightWinPx": 44,
+      "hudHeightJumpPx": 0,
+      "boardAfterHeight": 352,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 27,
+        "y": 269.6,
+        "w": 336,
+        "h": 250.5,
+        "bottom": 520.1
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelScrollOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "requestedViewport": "1440x900",
+      "firstReadyMs": 568,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "gardenBoardHeight": 629,
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Found 0/7",
+          "top": 217,
+          "height": 44,
+          "width": 78
+        },
+        {
+          "text": "Time 00:00",
+          "top": 217,
+          "height": 44,
+          "width": 84
+        },
+        {
+          "text": "Best —",
+          "top": 217,
+          "height": 44,
+          "width": 84
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 1016,
+        "y": 217.4,
+        "w": 72,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "newGameWrapped": false,
+      "previewPillRect": {
+        "x": 352,
+        "y": 267.4,
+        "w": 424,
+        "h": 36,
+        "bottom": 303.4,
+        "right": 776
+      },
+      "boardRect": {
+        "x": 352,
+        "y": 309.4,
+        "w": 424,
+        "h": 424,
+        "bottom": 733.4,
+        "right": 776
+      },
+      "cellRect": {
+        "x": 364,
+        "y": 321.4,
+        "w": 40,
+        "h": 40,
+        "bottom": 361.4,
+        "right": 404
+      },
+      "cellFontSizePx": 20.48,
+      "wordListRect": {
+        "x": 792,
+        "y": 397.4,
+        "w": 296,
+        "h": 170.5,
+        "bottom": 567.9,
+        "right": 1088
+      },
+      "mobileDockRect": null,
+      "foldClipPx": {
+        "previewPill": 0,
+        "board": 0,
+        "wordList": 0,
+        "mobileDock": 0,
+        "desktopSidebar": 0
+      },
+      "maxFoldClipPx": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hudHeightLoadedPx": 44,
+      "hudHeightPlayingPx": 44,
+      "hudHeightWinPx": 44,
+      "hudHeightJumpPx": 0,
+      "boardAfterHeight": 424,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 386,
+        "y": 392.1,
+        "w": 356,
+        "h": 258.5,
+        "bottom": 650.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelScrollOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAuditCli390": {
+    "/word-search": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [
+        "div 334x334"
+      ],
+      "noFeedback": []
+    }
+  },
+  "multiStateDomAudit390": {
+    "ready": {
+      "smallCount": 0,
+      "overlapCount": 0,
+      "clippedCount": 0,
+      "noFeedbackCount": 0,
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "small": [],
+      "overlap": [],
+      "clipped": [],
+      "noFeedback": []
+    },
+    "playing": {
+      "smallCount": 0,
+      "overlapCount": 0,
+      "clippedCount": 0,
+      "noFeedbackCount": 0,
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "small": [],
+      "overlap": [],
+      "clipped": [],
+      "noFeedback": []
+    },
+    "paused": {
+      "smallCount": 0,
+      "overlapCount": 0,
+      "clippedCount": 0,
+      "noFeedbackCount": 0,
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "small": [],
+      "overlap": [],
+      "clipped": [],
+      "noFeedback": []
+    },
+    "confirm": {
+      "smallCount": 0,
+      "overlapCount": 0,
+      "clippedCount": 0,
+      "noFeedbackCount": 0,
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "small": [],
+      "overlap": [],
+      "clipped": [],
+      "noFeedback": []
+    },
+    "solved": {
+      "smallCount": 0,
+      "overlapCount": 0,
+      "clippedCount": 0,
+      "noFeedbackCount": 0,
+      "zoomInputsCount": 0,
+      "overflowX": 0,
+      "small": [],
+      "overlap": [],
+      "clipped": [],
+      "noFeedback": []
+    }
+  },
+  "wcagAndMachadoCvdTokens": {
+    "totalPairsChecked": 74,
+    "textPairsCount": 51,
+    "uiPairsCount": 23,
+    "failNormalCount": 0,
+    "failCvdCount": 0,
+    "textMinNormal": 6.36,
+    "textMinCvd": 6.27,
+    "uiMinNormal": 4.27,
+    "uiMinCvd": 4.14,
+    "overlap2xInkMinNormal": 10.32,
+    "overlap2xInkMinCvd": 10.26,
+    "overlap2xWorst": {
+      "pair": "sky+lavender",
+      "bgHex": "#c0c3f3",
+      "ratios": {
+        "normal": 10.45,
+        "protan": 10.79,
+        "deutan": 10.26,
+        "tritan": 10.57
+      }
+    },
+    "failNormal": [],
+    "failCvd": [],
+    "capsuleDeltaE": {
+      "normal": {
+        "fillConflictsLt15": [
+          {
+            "pair": "sage vs teal",
+            "dE76": 12.4
+          }
+        ],
+        "strokeConflictsLt15": []
+      },
+      "protan": {
+        "fillConflictsLt15": [
+          {
+            "pair": "sage vs apricot",
+            "dE76": 6.5
+          },
+          {
+            "pair": "sage vs teal",
+            "dE76": 12.4
+          },
+          {
+            "pair": "sky vs blossom",
+            "dE76": 10.6
+          },
+          {
+            "pair": "sky vs lavender",
+            "dE76": 6.5
+          },
+          {
+            "pair": "sky vs teal",
+            "dE76": 12.5
+          },
+          {
+            "pair": "blossom vs teal",
+            "dE76": 5.2
+          }
+        ],
+        "strokeConflictsLt15": [
+          {
+            "pair": "sky vs lavender",
+            "dE76": 13.8
+          },
+          {
+            "pair": "blossom vs teal",
+            "dE76": 11.2
+          }
+        ]
+      },
+      "deutan": {
+        "fillConflictsLt15": [
+          {
+            "pair": "sage vs blossom",
+            "dE76": 6.5
+          },
+          {
+            "pair": "sage vs apricot",
+            "dE76": 12.4
+          },
+          {
+            "pair": "sage vs teal",
+            "dE76": 12.5
+          },
+          {
+            "pair": "sky vs lavender",
+            "dE76": 2.1
+          },
+          {
+            "pair": "sky vs teal",
+            "dE76": 10.9
+          },
+          {
+            "pair": "sunflower vs apricot",
+            "dE76": 12.1
+          },
+          {
+            "pair": "blossom vs teal",
+            "dE76": 6.0
+          },
+          {
+            "pair": "lavender vs teal",
+            "dE76": 13.0
+          }
+        ],
+        "strokeConflictsLt15": [
+          {
+            "pair": "sage vs blossom",
+            "dE76": 9.0
+          },
+          {
+            "pair": "sky vs lavender",
+            "dE76": 7.4
+          },
+          {
+            "pair": "sunflower vs apricot",
+            "dE76": 7.9
+          },
+          {
+            "pair": "blossom vs teal",
+            "dE76": 10.7
+          }
+        ]
+      },
+      "tritan": {
+        "fillConflictsLt15": [
+          {
+            "pair": "sage vs sky",
+            "dE76": 4.9
+          },
+          {
+            "pair": "sage vs teal",
+            "dE76": 6.1
+          },
+          {
+            "pair": "sky vs teal",
+            "dE76": 4.6
+          },
+          {
+            "pair": "sunflower vs blossom",
+            "dE76": 9.1
+          },
+          {
+            "pair": "sunflower vs apricot",
+            "dE76": 6.4
+          },
+          {
+            "pair": "blossom vs apricot",
+            "dE76": 3.5
+          }
+        ],
+        "strokeConflictsLt15": [
+          {
+            "pair": "sage vs sky",
+            "dE76": 8.6
+          },
+          {
+            "pair": "sage vs teal",
+            "dE76": 5.2
+          },
+          {
+            "pair": "sky vs teal",
+            "dE76": 6.0
+          },
+          {
+            "pair": "sunflower vs apricot",
+            "dE76": 13.5
+          },
+          {
+            "pair": "blossom vs apricot",
+            "dE76": 8.1
+          }
+        ]
+      }
+    },
+    "informational": [
+      {
+        "name": "boardGridLine vs boardPaper (decorative grid)",
+        "fgHex": "#e6d9c2",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "normal": 1.34,
+          "protan": 1.36,
+          "deutan": 1.33,
+          "tritan": 1.34
+        }
+      },
+      {
+        "name": "wordFoundBorder vs panelBg (receded found chip)",
+        "fgHex": "#b5a58d",
+        "bgHex": "#f4ead7",
+        "ratios": {
+          "normal": 2.02,
+          "protan": 2.04,
+          "deutan": 2.0,
+          "tritan": 2.02
+        }
+      },
+      {
+        "name": "boardPaper vs portalCream (same-world cohesion)",
+        "fgHex": "#fffaf0",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        }
+      }
+    ]
+  },
+  "wcagAndMachadoCvdLiveDom390": {
+    "ready": {
+      "textChecked": 18,
+      "uiChecked": 7,
+      "disabledSkipped": 0,
+      "textFailCount": 0,
+      "uiFailCount": 0,
+      "textMinNormal": 8.1,
+      "textMinCvd": 7.93,
+      "uiMinNormal": 5.84,
+      "uiMinCvd": 5.65,
+      "textFails": [],
+      "uiFails": []
+    },
+    "playing": {
+      "textChecked": 18,
+      "uiChecked": 7,
+      "disabledSkipped": 0,
+      "textFailCount": 0,
+      "uiFailCount": 0,
+      "textMinNormal": 6.36,
+      "textMinCvd": 6.27,
+      "uiMinNormal": 5.84,
+      "uiMinCvd": 5.65,
+      "textFails": [],
+      "uiFails": []
+    },
+    "paused": {
+      "textChecked": 21,
+      "uiChecked": 8,
+      "disabledSkipped": 1,
+      "textFailCount": 0,
+      "uiFailCount": 0,
+      "textMinNormal": 6.36,
+      "textMinCvd": 6.27,
+      "uiMinNormal": 5.84,
+      "uiMinCvd": 5.65,
+      "textFails": [],
+      "uiFails": []
+    },
+    "solved": {
+      "textChecked": 27,
+      "uiChecked": 9,
+      "disabledSkipped": 2,
+      "textFailCount": 0,
+      "uiFailCount": 0,
+      "textMinNormal": 4.77,
+      "textMinCvd": 4.66,
+      "uiMinNormal": 4.43,
+      "uiMinCvd": 4.37,
+      "textFails": [],
+      "uiFails": []
+    }
+  },
+  "probes": {
+    "overlayShield400ms": {
+      "earlyCheckMs": 97,
+      "overlayGuardAttr": "true",
+      "dialogPointerEvents": "none",
+      "activeElementTestId": "ws-next-theme-btn",
+      "blockedEarlyRAndClick": true,
+      "lateCheckMs": 563,
+      "lateOverlayGuardAttr": "false",
+      "lateDialogPointerEvents": "auto",
+      "resetWorkedAfterShieldViaR": true,
+      "foundAfterLateR": "0/7"
+    },
+    "visibilityAndBlurTimerPause": {
+      "timeBeforeBlur": "00:01",
+      "timeAfterBlurWait": "00:01",
+      "pausedOnBlur": true,
+      "timeBeforeHidden": "00:02",
+      "timeAfterHiddenWait": "00:02",
+      "pausedOnVisibilityHidden": true,
+      "staysPausedOnReturn": true
+    },
+    "ux8ConfirmModal": {
+      "initialTheme": "garden",
+      "themeAfter0FoundSwitch": "ocean",
+      "confirmAt0Found": 0,
+      "foundBeforeNew": "1/7",
+      "foundAfterCancel": "1/7",
+      "preservedProgressOnCancel": true,
+      "foundAfterAccept": "0/7",
+      "themeAfterAccept": "cosmos",
+      "resetAndSwitchedOnAccept": true
+    },
+    "reducedMotion": {
+      "hintPulseClassCount": 0,
+      "shakeClassCount": 0,
+      "popClassCount": 0,
+      "confettiCanvasCount": 1,
+      "activeAnimationsGt10ms": 0
+    },
+    "keyboardAndFocusVisible": {
+      "kbCursorVisibleOnFocus": true,
+      "totalGridCellTabStops": 0,
+      "targetWord": "BLOOM",
+      "previewDuringKb": "BLOOM",
+      "foundAfterKbWord": "1/7",
+      "keyboardWordSolved": true,
+      "modifierGuard": {
+        "confirmOpenedOnCtrlR": false,
+        "pauseOpenedOnAltP": false,
+        "hintOpenedOnMetaH": false
+      },
+      "modifierGuardAllSafe": true,
+      "focusRingStyle": {
+        "tag": "button",
+        "testId": "ws-daily-desktop",
+        "matchesFocusVisible": true,
+        "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px inset, rgb(16, 52, 140) 0px 0px 0px 4.5px inset"
+      }
+    },
+    "touchPlayZoneAndAngleSnap": {
+      "surfaceW": 336,
+      "surfaceH": 336,
+      "playZoneW": 334,
+      "playZoneH": 334,
+      "fullCoverage": true,
+      "panYCellsCount": 0,
+      "testedWord": "BLOOM",
+      "testedFamily": "D",
+      "offAxisPx": 10,
+      "foundAfterOffAxis": "1/7",
+      "angleSnapSucceeded": true
+    }
+  },
+  "naturalPlayCompletions": [
+    {
+      "id": "nat-1-desktop-normal-theme",
+      "viewport": "1440x900",
+      "firstReadyMs": 571,
+      "size": 10,
+      "difficulty": "normal",
+      "mode": "theme",
+      "theme": "garden",
+      "wordsCount": 7,
+      "directionFamilyCounts": {
+        "H": 3,
+        "V": 2,
+        "D": 2
+      },
+      "hintStages": {
+        "stage1": true,
+        "stage2": true
+      },
+      "title": "Botanical Garden",
+      "newBestVisible": true,
+      "winNewBtnLabel": "New Puzzle",
+      "bestHud": "00:01",
+      "foundHud": "7/7",
+      "storageBest": "1",
+      "storageStats": null,
+      "storagePlayed": "[\"word-search\"]",
+      "viewBoardWorked": true,
+      "reloadBestPreserved": true,
+      "postWinActionWorked": null,
+      "winBeaconSent": false,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-mobile-easy-ocean",
+      "viewport": "390x844",
+      "firstReadyMs": 562,
+      "size": 8,
+      "difficulty": "easy",
+      "mode": "theme",
+      "theme": "ocean",
+      "wordsCount": 6,
+      "directionFamilyCounts": {
+        "H": 2,
+        "V": 2,
+        "D": 2
+      },
+      "hintStages": null,
+      "title": "Tidal Cove",
+      "newBestVisible": true,
+      "winNewBtnLabel": "New Puzzle",
+      "bestHud": "00:01",
+      "foundHud": "6/6",
+      "storageBest": "1",
+      "storageStats": null,
+      "storagePlayed": "[\"word-search\"]",
+      "viewBoardWorked": null,
+      "reloadBestPreserved": null,
+      "postWinActionWorked": true,
+      "winBeaconSent": false,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-mobile-daily",
+      "viewport": "390x844",
+      "firstReadyMs": 562,
+      "size": 10,
+      "difficulty": "normal",
+      "mode": "daily",
+      "theme": "garden",
+      "wordsCount": 7,
+      "directionFamilyCounts": {
+        "H": 3,
+        "V": 2,
+        "D": 2
+      },
+      "hintStages": null,
+      "title": "Daily · Botanical Garden",
+      "newBestVisible": true,
+      "winNewBtnLabel": "Replay Daily",
+      "bestHud": "00:01",
+      "foundHud": "7/7",
+      "storageBest": "1",
+      "storageStats": null,
+      "storagePlayed": "[\"word-search\"]",
+      "viewBoardWorked": null,
+      "reloadBestPreserved": null,
+      "postWinActionWorked": true,
+      "winBeaconSent": false,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-4-desktop-hard-r-reset",
+      "viewport": "1440x900",
+      "firstReadyMs": 567,
+      "size": 12,
+      "difficulty": "hard",
+      "mode": "theme",
+      "theme": "garden",
+      "wordsCount": 9,
+      "directionFamilyCounts": {
+        "H": 3,
+        "V": 3,
+        "D": 3
+      },
+      "hintStages": null,
+      "title": "Botanical Garden",
+      "newBestVisible": true,
+      "winNewBtnLabel": "New Puzzle",
+      "bestHud": "00:01",
+      "foundHud": "9/9",
+      "storageBest": "1",
+      "storageStats": null,
+      "storagePlayed": "[\"word-search\"]",
+      "viewBoardWorked": null,
+      "reloadBestPreserved": null,
+      "postWinActionWorked": true,
+      "winBeaconSent": false,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "state": "Small mobile initial first screen (0/7, 10x10 Garden Paper board, 1-row 44px HUD, fold check)",
+      "scrollY": 0,
+      "found": "0/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "Botanical Garden · 10×10",
+      "hudW": 352,
+      "hudH": 44,
+      "boardW": 326,
+      "boardH": 326,
+      "overflowX": 0,
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 130159,
+      "sha256": "2e7f00148f7e138c21d21ebd7e0ae07d006297817656abf70fec944c6a6b09f6",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "state": "Small mobile mid-drag active (BLOOM, continuous gold capsule + live preview pill)",
+      "scrollY": 0,
+      "found": "0/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "B L O O M",
+      "hudW": 352,
+      "hudH": 44,
+      "boardW": 326,
+      "boardH": 326,
+      "overflowX": 0,
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 128392,
+      "sha256": "ef06541b9be160de80b11b2e5b1618543d6cd0f111419bc695d865888fbafed7",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "state": "Small mobile scrolled y=190 (2/7 found: BLOOM, LILY with strikethrough + checkmarks & mobile dock)",
+      "scrollY": 190,
+      "found": "2/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "Found · LILY",
+      "hudW": 352,
+      "hudH": 44,
+      "boardW": 326,
+      "boardH": 326,
+      "overflowX": 0,
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "bytes": 173848,
+      "sha256": "aa9f79292dfeb7f1b145a819c669c996cc0edf0d07e24f2c4274c2343b35b67f",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "state": "Standard mobile initial first screen (0/7, Botanical Garden 10x10, 1-row 44px HUD, full dock in fold)",
+      "scrollY": 0,
+      "found": "0/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "Botanical Garden · 10×10",
+      "hudW": 382,
+      "hudH": 44,
+      "boardW": 352,
+      "boardH": 352,
+      "overflowX": 0,
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 186432,
+      "sha256": "47cfaa4089f03a3851aebf017bdb4d85d8084fb4d9313f1bd489b90483d4aff8",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "state": "Standard mobile mid-drag diagonal selection (CLOVER, continuous rounded capsule + live letter preview)",
+      "scrollY": 0,
+      "found": "0/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "C L O V E R",
+      "hudW": 382,
+      "hudH": 44,
+      "boardW": 352,
+      "boardH": 352,
+      "overflowX": 0,
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 188953,
+      "sha256": "7950514f8636d1e1e8b52b2df2316262ed25991922752e85464e581b7c011aa7",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "state": "Standard mobile 3/7 found (CLOVER, BLOOM, LILY, overlapping pastel capsules)",
+      "scrollY": 0,
+      "found": "3/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "Found · LILY",
+      "hudW": 382,
+      "hudH": 44,
+      "boardW": 352,
+      "boardH": 352,
+      "overflowX": 0,
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 198872,
+      "sha256": "a6eadf7ecd376757bb230be85890615acad54b1a229b23b364c47c4cc103dc39",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "state": "Standard mobile 6/7 found (multi-capsule density, 1 remaining: TULIP)",
+      "scrollY": 0,
+      "found": "6/7",
+      "time": "00:01",
+      "best": "—",
+      "preview": "Found · STEM",
+      "hudW": 382,
+      "hudH": 44,
+      "boardW": 352,
+      "boardH": 352,
+      "overflowX": 0,
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 211254,
+      "sha256": "d577d1b8c09eb9b73cab816eec53795b88d741e38465073311d9f28ab549e865",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "state": "Standard mobile Solved! win overlay modal (cozy paper modal, New Best!, Next Theme, View Board, Share)",
+      "scrollY": 0,
+      "found": "7/7",
+      "time": "00:02",
+      "best": "00:02",
+      "preview": "Found · TULIP",
+      "hudW": 382,
+      "hudH": 44,
+      "boardW": 352,
+      "boardH": 352,
+      "overflowX": 0,
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "bytes": 224569,
+      "sha256": "3c415abd3d4b69014136e9dec63ed949717ededeccf25dfedde31890776b9e83",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "state": "Desktop initial first screen (Garden Paper 2-column layout: 10x10 board + right Theme/Word List/Grid Size/Hint sidebar)",
+      "scrollY": 0,
+      "found": "0/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "Botanical Garden · 10×10",
+      "hudW": 736,
+      "hudH": 44,
+      "boardW": 424,
+      "boardH": 424,
+      "overflowX": 0,
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 115072,
+      "sha256": "c2b51b69e004866a81d4aa53a110fc3f477e1342a89fea2dd2021189d5102a36",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "state": "Desktop 1/7 found (BLOOM) + mid-drag diagonal selection (CLOVER)",
+      "scrollY": 0,
+      "found": "1/7",
+      "time": "00:00",
+      "best": "—",
+      "preview": "C L O V E R",
+      "hudW": 736,
+      "hudH": 44,
+      "boardW": 424,
+      "boardH": 424,
+      "overflowX": 0,
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 121377,
+      "sha256": "aa5911f8bcaf31da24f948b67bd27858ae89ab757b83481b596a544da8d962ae",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "state": "Desktop 5/7 found (BLOOM, CLOVER, LILY, PETAL, ROOT, multi-capsule intersections + word list)",
+      "scrollY": 0,
+      "found": "5/7",
+      "time": "00:01",
+      "best": "—",
+      "preview": "Found · ROOT",
+      "hudW": 736,
+      "hudH": 44,
+      "boardW": 424,
+      "boardH": 424,
+      "overflowX": 0,
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 129106,
+      "sha256": "b329c2275fe6f4e71aa5266e78c3a8d317185b85e79abef8de1ff5d912a9960a",
+      "ancillaryChunks": 0
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "state": "Desktop Solved! win overlay modal (cozy paper modal, New Best!, updated Best HUD)",
+      "scrollY": 0,
+      "found": "7/7",
+      "time": "00:02",
+      "best": "00:02",
+      "preview": "Found · TULIP",
+      "hudW": 736,
+      "hudH": 44,
+      "boardW": 424,
+      "boardH": 424,
+      "overflowX": 0,
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "bytes": 139214,
+      "sha256": "d61db7cfb23fc1e4da7f3d97664d31dee5c29abdcf0424e8877d252fda5df9db",
+      "ancillaryChunks": 0
+    }
+  ],
+  "blindBundleVerification": {
+    "totalFiles": 72,
+    "allCleanChunks": true,
+    "allMtimeNormalized": true,
+    "allPairsDistinct": true,
+    "allShaMatched": true
+  },
+  "blindReviewXY": {
+    "beforeSha": "5c591b059dde7407019983addbffb036b5d49b0b",
+    "afterSha": "217c3258028be245c82c1f66a6206271cd0843ed",
+    "baselineScoreAvg": 3.67,
+    "baselineLedgerTotal": 7,
+    "cumulativeStreak": "26/26",
+    "reviewers": [
+      {
+        "id": "ws-xy-1-1222",
+        "bundle": "r1",
+        "order": {
+          "X": "After",
+          "Y": "Before"
+        },
+        "winner": "X (After)",
+        "afterScore": 7.4,
+        "afterVerdict": "조건부 출시",
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "pairDelta": 4.2,
+        "afterAxes": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 6,
+        "axesDelta": 12
+      },
+      {
+        "id": "ws-xy-2-1222",
+        "bundle": "r2",
+        "order": {
+          "X": "Before",
+          "Y": "After"
+        },
+        "winner": "Y (After)",
+        "afterScore": 7.6,
+        "afterVerdict": "조건부 출시",
+        "beforeScore": 3.8,
+        "beforeVerdict": "출시 불가",
+        "pairDelta": 3.8,
+        "afterAxes": [
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        "beforeAxesSum": 8,
+        "axesDelta": 10
+      },
+      {
+        "id": "ws-xy-3-1222",
+        "bundle": "r3",
+        "order": {
+          "X": "After",
+          "Y": "Before"
+        },
+        "winner": "X (After)",
+        "afterScore": 7.6,
+        "afterVerdict": "조건부 출시",
+        "beforeScore": 3.9,
+        "beforeVerdict": "출시 불가",
+        "pairDelta": 3.7,
+        "afterAxes": [
+          2,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "axesDelta": 11
+      }
+    ],
+    "aggregate": {
+      "afterWins": 3,
+      "totalReviewers": 3,
+      "afterAvg": 7.53,
+      "afterMedian": 7.6,
+      "afterSpread": 0.2,
+      "beforeAvg": 3.63,
+      "beforeMedian": 3.8,
+      "beforeSpread": 0.7,
+      "pairDeltaAvg": 3.9,
+      "deltaVsBaseline": 3.86,
+      "afterAxesMedian": [
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "afterAxesMedianSum": 18,
+      "beforeAxesMedian": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "beforeAxesMedianSum": 7,
+      "ledgerDeltaVsBaseline": 11
+    }
+  }
+}
