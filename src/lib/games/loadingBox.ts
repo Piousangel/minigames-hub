@@ -29,7 +29,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'typing-test': { m: { a: 533, b: -0.49 }, d: 316 },
   tetris: { m: { a: 188, b: 1.2, c: -182, e: 1, lo: 510, max: 670 }, d: { a: 670, c: -182, e: 1, lo: 510 } },
   'sliding-puzzle': { m: { a: 108, b: 1 }, d: 508 },
-  breakout: { m: { a: 310, b: 0.51 }, d: 508 },
+  breakout: { m: { a: 238, b: 0.74, max: 503 }, d: 611, l: 524 },
   'word-guess': { m: { a: 933, b: -0.515 }, d: 717 },
   'tic-tac-toe': { m: 460, d: 458 },
   'reaction-time': { m: { a: 265, b: 0.331 }, d: 408 },
