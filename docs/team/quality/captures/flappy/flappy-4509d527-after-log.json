@@ -2840,7 +2840,7 @@
           "before-08.png",
           "before-09.png"
         ],
-        "detail": "초기 블러 게이트를 제거하고 보드 1탭 즉시 이륙으로 전환했으며, Game Over 후 400ms 쉴드(50ms 차단/463ms 통과)와 Play again 1탭 복귀로 오탭 리셋 없이 빠른 리트라이 루프를 형성함."
+        "detail": "초기 블러 게이트를 제거하고 보드 1탭 즉시 이륙으로 전환했으며, Game Over 후 400ms 쉴드(48ms 차단/463ms 통과)와 Play again 1탭 복귀로 오탭 리셋 없이 빠른 리트라이 루프를 형성함."
       },
       {
         "id": "ux-3-mobile-hud-and-modal-density",
