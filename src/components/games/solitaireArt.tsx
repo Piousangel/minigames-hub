@@ -97,9 +97,12 @@ export const SOLITAIRE_COLORS = {
   slotBorder: '#c8ba98',
   slotGlyphInk: '#d8cbb0',
 
-  /** Empty foundation ivory-parchment mat so all 2C & 4C suits read >= 4.5:1 across all CVD modes */
-  homeMatBg: '#f5ecd8',
-  homeMatBorder: '#6c4d2b',
+  /** Engraved translucent recessed felt for empty foundations (instant foreground-background pop vs ivory cards, >= 3.0:1 across Normal + CVD) */
+  homeMatBg: 'rgba(10, 26, 19, 0.52)',
+  homeMatBorder: '#b5aa8c',
+  homeWatermarkInk: '#8ea896',
+  homeMatShadow: 'inset 0 2px 5px rgba(6, 18, 12, 0.52)',
+  legalWatermarkInk: '#f6ead0',
 
   /** Ivory linen playing cards */
   cardBg: '#fffdf7',
@@ -135,7 +138,7 @@ export const SOLITAIRE_COLORS = {
   selectedOuter: '#3a2410',
   legalRing: '#ffd452',
   legalSlotBg: '#245840',
-  legalHomeBg: '#fff7de',
+  legalHomeBg: '#245840',
   hintRing: '#7ef5e2',
   hintSlotBg: '#18544c',
   hintBannerBg: '#0f4c45',
@@ -165,9 +168,12 @@ export const SOLITAIRE_COLORS = {
   secondaryBtnBorder: '#5b3a1e',
   secondaryBtnInk: '#2b1a0c',
   secondaryBtnHoverBg: '#f8eedc',
-  disabledBtnBg: '#e6dfd1',
+  disabledBtnBg: '#ddd6c7',
   disabledBtnBorder: '#736556',
-  disabledBtnInk: '#52473c',
+  disabledBtnInk: '#4d4237',
+  boardDisabledBtnBg: '#18382a',
+  boardDisabledBtnBorder: '#869e8e',
+  boardDisabledBtnInk: '#c3d2c7',
 
   /** Auto deadlock banner */
   deadlockBg: '#fff3db',
@@ -598,6 +604,7 @@ export function computeScoreBreakdown(state: State): ScoreBreakdown {
  */
 export const SOL_VARS =
   '[--sol-gap:3px] sm:[--sol-gap:7px] ' +
+  '[--sol-waste-step:20%] sm:[--sol-waste-step:23%] ' +
   '[--sol-h:62px] sm:[--sol-h:104px] md:[--sol-h:112px] ' +
   '[--sol-up:20px] sm:[--sol-up:25px] [--sol-up-min:15px] sm:[--sol-up-min:19px] ' +
   '[--sol-down:8px] sm:[--sol-down:11px] [--sol-down-min:6px] sm:[--sol-down-min:8px] ' +
@@ -689,57 +696,114 @@ export function SuitIcon({ suit, className, style }: { suit: Suit; className?: s
 }
 
 /**
- * Suit-color-coded Botanical Court Crest for J / Q / K.
- * Every court card uses its suit ink as the dominant emblem & frame color so black (♠/♣) vs red (♥/♦)
- * and 4-color (♦ blue / ♣ green) Kings, Queens, and Jacks are instantly distinguishable at a glance.
+ * Suit-color-coded Botanical Conservatory Court Medallion for J / Q / K.
+ * Refined portrait-proportioned framed artwork (plumed squire, lily-diadem queen, imperial monarch)
+ * anchored in each card's suit ink so black (♠/♣) vs red (♥/♦) and 4-Color (♦ blue / ♣ green)
+ * court cards remain instantly distinguishable across Normal + CVD vision.
  */
 function BotanicalCourtArt({ rank, suit, ink }: { rank: 11 | 12 | 13; suit: Suit; ink: string }) {
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="h-[26px] w-[26px] shrink-0 sm:h-[42px] sm:w-[42px]">
+    <svg
+      viewBox="0 0 44 56"
+      aria-hidden="true"
+      focusable="false"
+      data-court-art={rank === 11 ? 'J' : rank === 12 ? 'Q' : 'K'}
+      className="h-[30px] w-[24px] shrink-0 sm:h-[52px] sm:w-[40px]"
+    >
+      {/* Classical double-framed botanical cartouche */}
       <rect
-        x="2.5"
-        y="2.5"
-        width="31"
-        height="31"
-        rx="5"
+        x="2"
+        y="2"
+        width="40"
+        height="52"
+        rx="5.5"
         fill={SOLITAIRE_COLORS.courtAccentBg}
         stroke={ink}
-        strokeWidth="1.7"
+        strokeWidth="1.8"
       />
+      <rect
+        x="4.8"
+        y="4.8"
+        width="34.4"
+        height="46.4"
+        rx="3.4"
+        fill="none"
+        stroke={SOLITAIRE_COLORS.courtGold}
+        strokeWidth="1.05"
+      />
+      {/* Corner botanical filigree pips */}
+      <circle cx="7.4" cy="7.4" r="1.15" fill={SOLITAIRE_COLORS.courtGold} />
+      <circle cx="36.6" cy="7.4" r="1.15" fill={SOLITAIRE_COLORS.courtGold} />
+      <circle cx="7.4" cy="48.6" r="1.15" fill={SOLITAIRE_COLORS.courtGold} />
+      <circle cx="36.6" cy="48.6" r="1.15" fill={SOLITAIRE_COLORS.courtGold} />
+
       {rank === 11 ? (
         <>
-          <path d="M18 28V14" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="2.1" strokeLinecap="round" />
-          <path d="M18 20.5c-4.8 0-7.6-2.8-7.6-6.5 4.2 0 7.6 2.4 7.6 6.5Z" fill={SOLITAIRE_COLORS.courtLeaf} />
-          <path d="M18 17.5c0-4.2 2.8-7 7-7 0 4-2.6 7-7 7Z" fill={ink} />
-          <path d="M10.5 23.5h15l-2 5.5h-11l-2-5.5Z" fill={ink} />
-          <path d="M9.5 23.5h17" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="1.7" strokeLinecap="round" />
+          {/* Jack — Plumed Conservatory Squire */}
+          {/* Laurel sprig framing behind bust */}
+          <path d="M12.5 42c-2.6-3.8-3.4-8.8-2-13.5" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <path d="M10.4 33.5c-2.4-1.2-3.3-3.6-2.4-5.7 2.4.6 3.5 2.8 2.4 5.7Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path d="M31.5 42c2.6-3.8 3.4-8.8 2-13.5" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <path d="M33.6 33.5c2.4-1.2 3.3-3.6 2.4-5.7-2.4.6-3.5 2.8-2.4 5.7Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          {/* Plumed velvet beret + feather */}
+          <path d="M25.5 14.5c2.8-3.5 6.4-4.7 9-4.1-.8 3.3-3.2 5.9-6.8 6.8" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path d="M12.5 19.5c1.2-5 5.4-7.8 10.6-7.5 3.6.2 6.8 2.4 8 6.2l-18.6 1.3Z" fill={ink} />
+          <path d="M11.8 19.8h20.4" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="2.1" strokeLinecap="round" />
+          {/* Noble portrait medallion & heraldic tunic */}
+          <circle cx="22" cy="26.2" r="4.6" fill={SOLITAIRE_COLORS.cardBg} stroke={ink} strokeWidth="1.6" />
+          <path d="M12.2 46.2c.6-7.4 4.3-11.8 9.8-11.8s9.2 4.4 9.8 11.8H12.2Z" fill={ink} />
+          <path d="M17.5 34.8 22 39l4.5-4.2" fill="none" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform="translate(17.7 37.8) scale(0.36)">
+            <path d={SUIT_PATH[suit]} fill={SOLITAIRE_COLORS.cardBg} />
+          </g>
         </>
       ) : rank === 12 ? (
         <>
-          <path d="M18 29V19.5" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="2" strokeLinecap="round" />
-          <path d="M18 27.2c-3.8-.5-6.2-2.8-6.6-6 3.6.4 6.2 2.6 6.6 6Z" fill={SOLITAIRE_COLORS.courtLeaf} />
-          <path d="M18 27.2c3.8-.5 6.2-2.8 6.6-6-3.6.4-6.2 2.6-6.6 6Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          {/* Queen — Botanical Lily-Diadem Sovereign */}
+          {/* Symmetrical conservatory foliage arc */}
+          <path d="M11 43.5c-2.5-4.5-2.6-10.2-.4-14.8" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <path d="M9.8 36.2c-2.6-1.4-3.3-3.8-2.2-5.8 2.4.8 3.4 3 2.2 5.8Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path d="M33 43.5c2.5-4.5 2.6-10.2.4-14.8" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <path d="M34.2 36.2c2.6-1.4 3.3-3.8 2.2-5.8-2.4.8-3.4 3-2.2 5.8Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          {/* Lily-diadem coronet */}
           <path
-            d="M10 11.5l3.8 3.2L18 8l4.2 6.7 3.8-3.2-1.4 8.8H11.4L10 11.5Z"
+            d="M12.5 20.5 11.5 13l5.3 3.4L22 9.4l5.2 7 5.3-3.4-1 7.5h-19Z"
             fill={ink}
             stroke={SOLITAIRE_COLORS.courtGold}
-            strokeWidth="1.3"
+            strokeWidth="1.25"
             strokeLinejoin="round"
           />
-          <circle cx="18" cy="7.3" r="2" fill={SOLITAIRE_COLORS.courtGold} />
+          <circle cx="22" cy="8.7" r="1.7" fill={SOLITAIRE_COLORS.courtGold} />
+          <circle cx="11.7" cy="12.3" r="1.2" fill={SOLITAIRE_COLORS.courtGold} />
+          <circle cx="32.3" cy="12.3" r="1.2" fill={SOLITAIRE_COLORS.courtGold} />
+          {/* Regal head, scalloped lace collar & gown */}
+          <circle cx="22" cy="26.6" r="4.6" fill={SOLITAIRE_COLORS.cardBg} stroke={ink} strokeWidth="1.6" />
+          <path d="M11.6 46.5c.8-7.4 4.4-12 10.4-12s9.6 4.6 10.4 12H11.6Z" fill={ink} />
+          <path d="M14.5 36.2c2.2 2.4 4.8 3.4 7.5 3.4s5.3-1 7.5-3.4" fill="none" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="1.6" strokeLinecap="round" />
+          <g transform="translate(17.7 37.9) scale(0.36)">
+            <path d={SUIT_PATH[suit]} fill={SOLITAIRE_COLORS.cardBg} />
+          </g>
         </>
       ) : (
         <>
+          {/* King — Grand Conservatory Monarch */}
+          {/* Imperial five-spire crown */}
           <path
-            d="M8.5 22.5L7 10.5l6.2 4.6L18 7.5l4.8 7.6 6.2-4.6-1.5 12H8.5Z"
+            d="M10.5 20.8 9.2 11.8l5.8 4.1L22 8.8l7 7.1 5.8-4.1-1.3 9H10.5Z"
             fill={ink}
             stroke={SOLITAIRE_COLORS.courtGold}
-            strokeWidth="1.4"
+            strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect x="9" y="24" width="18" height="3.6" rx="1.5" fill={SOLITAIRE_COLORS.courtGold} />
-          <circle cx="18" cy="6.8" r="1.9" fill={SOLITAIRE_COLORS.courtGold} />
-          <g transform="translate(13.2 13.5) scale(0.4)">
+          <rect x="10.8" y="19.6" width="22.4" height="2.8" rx="1.1" fill={SOLITAIRE_COLORS.courtGold} />
+          <circle cx="22" cy="8" r="1.8" fill={SOLITAIRE_COLORS.courtGold} />
+          {/* Monarch medallion & broad royal mantle */}
+          <circle cx="22" cy="27.4" r="4.6" fill={SOLITAIRE_COLORS.cardBg} stroke={ink} strokeWidth="1.6" />
+          <path d="M9.8 46.6c.8-7.8 4.8-12.2 12.2-12.2s11.4 4.4 12.2 12.2H9.8Z" fill={ink} />
+          {/* Royal sash & crossed laurel base */}
+          <path d="M14.4 35.6 29.6 45.6" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M12.5 46.8c3-1.4 6.2-1.9 9.5-1.4 3.3-.5 6.5 0 9.5 1.4" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <g transform="translate(17.7 36.8) scale(0.36)">
             <path d={SUIT_PATH[suit]} fill={SOLITAIRE_COLORS.cardBg} />
           </g>
         </>
@@ -780,12 +844,19 @@ export function CardFace({
       }}
       data-face=""
     >
-      {/* Top-left rank + suit index */}
-      <div className="flex items-center px-[3px] pt-[2px] sm:px-1.5 sm:pt-1">
+      {/* Top-left rank + suit index (extra left breathing room for mobile '10' rank) */}
+      <div
+        className={`flex items-center ${
+          isTen
+            ? 'pl-[5px] pr-[2px] pt-[3px] sm:px-1.5 sm:pt-1'
+            : 'pl-[4px] pr-[3px] pt-[3px] sm:px-1.5 sm:pt-1'
+        }`}
+      >
         <span
+          data-card-rank={label}
           className={`inline-flex items-center font-extrabold leading-none ${
             isTen
-              ? 'text-[length:calc(var(--sol-rank)_-_1px)] tracking-[-0.09em]'
+              ? 'text-[length:calc(var(--sol-rank)_-_1px)] tracking-[-0.06em]'
               : 'text-[length:var(--sol-rank)] tracking-[-0.03em]'
           }`}
         >

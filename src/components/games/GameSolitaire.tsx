@@ -204,6 +204,150 @@ function sourceEls(board: HTMLElement, s: State, src: DragSrc): { el: HTMLElemen
   return out.length ? out : null
 }
 
+const VICTORY_CASCADE_MS = 3800
+
+/**
+ * Lightweight classic Solitaire victory card-bounce canvas behind the Deal Solved! modal.
+ * Launches ivory playing cards in gravity arcs from the 4 foundations with crisp trails.
+ * Automatically disabled under prefers-reduced-motion and cleans up rAF 100% on unmount/reset.
+ */
+function VictoryBounceCanvas({ active, deckMode }: { active: boolean; deckMode: DeckColorMode }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    if (!active) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    let ctx: CanvasRenderingContext2D | null = null
+    try {
+      ctx = canvas.getContext('2d')
+    } catch {
+      return
+    }
+    if (!ctx) return
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const width = canvas.clientWidth || 340
+    const height = canvas.clientHeight || 360
+    canvas.width = Math.round(width * dpr)
+    canvas.height = Math.round(height * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+    const cardW = Math.max(36, Math.min(64, width / 7.8))
+    const cardH = Math.round(cardW * 1.38)
+    const ranks = ['K', 'Q', 'J', '10', '9', '8']
+    const suits: readonly ('S' | 'H' | 'D' | 'C')[] = SUITS
+
+    interface BouncingCard {
+      x: number
+      y: number
+      vx: number
+      vy: number
+      rank: string
+      suit: 'S' | 'H' | 'D' | 'C'
+      launchedAt: number
+    }
+
+    const cards: BouncingCard[] = []
+    for (let i = 0; i < 12; i++) {
+      const fi = i % 4
+      const launchX = width * (0.45 + fi * 0.13)
+      const launchY = Math.min(height * 0.16, 68)
+      const dir = i % 2 === 0 ? -1 : 1
+      cards.push({
+        x: launchX,
+        y: launchY,
+        vx: dir * (1.8 + (i % 3) * 0.9),
+        vy: -(1.6 + (i % 4) * 0.7),
+        rank: ranks[i % ranks.length],
+        suit: suits[fi],
+        launchedAt: i * 190,
+      })
+    }
+
+    const drawCard = (c: BouncingCard) => {
+      if (!ctx) return
+      const r = 5
+      const x = c.x
+      const y = c.y
+      ctx.fillStyle = SOLITAIRE_COLORS.cardBg
+      ctx.strokeStyle = SOLITAIRE_COLORS.cardBorder
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.moveTo(x + r, y)
+      ctx.lineTo(x + cardW - r, y)
+      ctx.quadraticCurveTo(x + cardW, y, x + cardW, y + r)
+      ctx.lineTo(x + cardW, y + cardH - r)
+      ctx.quadraticCurveTo(x + cardW, y + cardH, x + cardW - r, y + cardH)
+      ctx.lineTo(x + r, y + cardH)
+      ctx.quadraticCurveTo(x, y + cardH, x, y + cardH - r)
+      ctx.lineTo(x, y + r)
+      ctx.quadraticCurveTo(x, y, x + r, y)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+
+      ctx.fillStyle = suitColor(c.suit, deckMode)
+      ctx.font = `800 ${Math.max(10, Math.round(cardW * 0.24))}px system-ui, sans-serif`
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'top'
+      ctx.fillText(`${c.rank}${SUIT_SYMBOL[c.suit]}`, x + 4, y + 3)
+    }
+
+    let rafId = 0
+    let startTs: number | null = null
+    let lastTs: number | null = null
+    let cancelled = false
+
+    const step = (ts: number) => {
+      if (cancelled) return
+      if (startTs === null) startTs = ts
+      if (lastTs === null) lastTs = ts
+      const elapsedMs = ts - startTs
+      const dt = Math.min(34, ts - lastTs) / 16.667
+      lastTs = ts
+
+      // Gentle translucent felt veil keeps bouncing trails crisp without harsh clutter
+      ctx.fillStyle = 'rgba(22, 56, 41, 0.08)'
+      ctx.fillRect(0, 0, width, height)
+
+      for (const c of cards) {
+        if (elapsedMs < c.launchedAt) continue
+        c.vy += 0.36 * dt
+        c.x += c.vx * dt
+        c.y += c.vy * dt
+        if (c.y + cardH > height - 6) {
+          c.y = height - 6 - cardH
+          c.vy = -Math.abs(c.vy) * 0.78
+        }
+        if (c.x < -cardW || c.x > width + cardW) continue
+        drawCard(c)
+      }
+
+      if (elapsedMs < VICTORY_CASCADE_MS) {
+        rafId = window.requestAnimationFrame(step)
+      }
+    }
+
+    rafId = window.requestAnimationFrame(step)
+    return () => {
+      cancelled = true
+      if (rafId) window.cancelAnimationFrame(rafId)
+      ctx?.clearRect(0, 0, width, height)
+    }
+  }, [active, deckMode])
+
+  if (!active) return null
+  return (
+    <canvas
+      ref={canvasRef}
+      data-testid="solitaire-victory-canvas"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-xl sm:rounded-2xl"
+    />
+  )
+}
+
 function TopCards({ pile, depth = 2, deckMode }: { pile: readonly Card[]; depth?: number; deckMode: DeckColorMode }) {
   return (
     <>
@@ -256,12 +400,12 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   flex-wrap: nowrap;
 }
 [data-solitaire-root] [data-testid="game-shell-stats"] {
-  gap: 2px;
+  gap: 3px;
   align-items: center;
   flex-wrap: nowrap;
 }
 [data-solitaire-root] [data-testid="game-shell-header"] > div:last-child {
-  gap: 2px;
+  gap: 3px;
   align-items: center;
   flex-wrap: nowrap;
 }
@@ -283,7 +427,7 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   padding-block: 0;
   font-size: 0.6875rem;
   line-height: 1.1;
-  width: 40px;
+  width: 42px;
 }
 [data-solitaire-root] [data-testid="game-shell-stats"] > div > span:first-child {
   font-size: 0.5625rem;
@@ -294,9 +438,9 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   color: ${SOLITAIRE_COLORS.statAccentInk};
 }
 [data-solitaire-root] [data-testid="game-shell-header"] button[data-testid="solitaire-new-btn"] {
-  min-width: 56px;
+  min-width: 58px;
   height: 2.75rem;
-  padding-inline: 6px;
+  padding-inline: 7px;
   font-size: 0.6875rem;
   font-weight: 800;
   white-space: nowrap;
@@ -307,19 +451,19 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
 }
 @media (min-width: 385px) {
   [data-solitaire-root] [data-testid="game-shell-stats"] {
-    gap: 3px;
+    gap: 4px;
   }
   [data-solitaire-root] [data-testid="game-shell-header"] > div:last-child {
-    gap: 3px;
+    gap: 4px;
   }
   [data-solitaire-root] [data-testid="game-shell-stats"] > div {
-    width: 45px;
+    width: 47px;
     padding-inline: 3px;
     font-size: 0.75rem;
   }
   [data-solitaire-root] [data-testid="game-shell-header"] button[data-testid="solitaire-new-btn"] {
-    min-width: 62px;
-    padding-inline: 8px;
+    min-width: 66px;
+    padding-inline: 9px;
     font-size: 0.75rem;
   }
 }
@@ -404,21 +548,33 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   box-shadow: none;
   transform: translateY(1.5px);
 }
-[data-solitaire-root] .sol-tool-btn:disabled,
 [data-solitaire-root] [data-testid="game-shell-header"] button:disabled,
 [data-solitaire-root] [data-testid="game-shell-header"] button[data-testid="solitaire-new-btn"]:disabled {
   opacity: 1;
   background-color: ${SOLITAIRE_COLORS.disabledBtnBg};
   border-color: ${SOLITAIRE_COLORS.disabledBtnBorder};
   border-width: 1.5px;
-  border-style: dashed;
+  border-style: solid;
   color: ${SOLITAIRE_COLORS.disabledBtnInk};
   box-shadow: none;
   transform: none !important;
   transition: none;
   cursor: not-allowed;
 }
+[data-solitaire-root] [data-testid="solitaire-board"] .sol-tool-btn:disabled {
+  opacity: 1;
+  background-color: ${SOLITAIRE_COLORS.boardDisabledBtnBg};
+  border-color: ${SOLITAIRE_COLORS.boardDisabledBtnBorder};
+  border-width: 1.5px;
+  border-style: solid;
+  color: ${SOLITAIRE_COLORS.boardDisabledBtnInk};
+  box-shadow: none;
+  transform: none !important;
+  transition: none;
+  cursor: not-allowed;
+}
 [data-solitaire-root] .sol-hint-active {
+  box-shadow: 0 0 0 3px ${SOLITAIRE_COLORS.hintRing}, 0 0 0 4.5px ${SOLITAIRE_COLORS.selectedOuter};
   animation: sol-hint-pulse 1.2s ease-in-out infinite;
 }
 [data-solitaire-root] .sol-delta-pill {
@@ -495,7 +651,8 @@ main[data-world="garden"]:has([data-solitaire-root]) [data-testid="objective"] s
   [data-solitaire-root] .sol-card-btn {
     transform: none !important;
   }
-  [data-solitaire-root] [role="alertdialog"] > canvas {
+  [data-solitaire-root] [role="alertdialog"] > canvas,
+  [data-solitaire-root] [data-testid="solitaire-victory-canvas"] {
     display: none !important;
   }
 }
@@ -517,9 +674,11 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
   const [paused, setPaused] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
   const [manuallyEnded, setManuallyEnded] = useState(false)
+  const [endReason, setEndReason] = useState<'deadlock' | 'early' | null>(null)
   const [viewingBoard, setViewingBoard] = useState(false)
   const [lbExpanded, setLbExpanded] = useState(false)
   const [cascade, setCascade] = useState<State | null>(null)
+  const [victoryCascade, setVictoryCascade] = useState(false)
   const [resultShown, setResultShown] = useState(false)
   const [holdH, setHoldH] = useState<number | null>(null)
   const [overlayGuard, setOverlayGuard] = useState(false)
@@ -749,6 +908,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     clearOverlayGuard()
     clearDelta()
     setCascade(null)
+    setVictoryCascade(false)
     setHoldH(null)
     stopMotion(boardRef.current, fxRef.current)
   }, [abortDrag, clearOverlayGuard, clearDelta])
@@ -790,6 +950,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       later(() => {
         play('win')
         if (boardRef.current) winHop(boardRef.current)
+        if (!reducedRef.current) setVictoryCascade(true)
       }, landAt)
       later(() => {
         fxRef.current?.replaceChildren()
@@ -918,8 +1079,10 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       setPaused(false)
       setPendingConfirm(null)
       setManuallyEnded(false)
+      setEndReason(null)
       setViewingBoard(false)
       setLbExpanded(false)
+      setVictoryCascade(false)
       setHistory([])
       setSel(null)
       setHintMove(null)
@@ -944,6 +1107,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     abortDrag()
     freezeElapsed()
     manuallyEndedRef.current = true
+    setEndReason(isDeadlocked(cur, drawModeRef.current) ? 'deadlock' : 'early')
     setManuallyEnded(true)
     setViewingBoard(false)
     viewingBoardRef.current = false
@@ -1037,6 +1201,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     const s = stateRef.current
     if (!s || s.status !== 'playing' || busyRef.current || pausedRef.current || pendingConfirmRef.current || manuallyEndedRef.current) return
     const nextHint = computeHint(s, drawModeRef.current)
+    // Mutual exclusivity: showing a hint always clears any gold selection highlight
+    setSel(null)
     if (!nextHint) {
       setHintMove(null)
       setStatusNote('No moves left — Undo, Replay, or finish round.')
@@ -1044,9 +1210,6 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       return
     }
     setHintMove(nextHint)
-    if (nextHint.from.kind === 'waste') setSel({ kind: 'waste' })
-    else if (nextHint.from.kind === 'tableau') setSel({ kind: 'tableau', col: nextHint.from.col, index: nextHint.from.index })
-    else setSel(null)
     setStatusNote(nextHint.reason)
     play('flip')
   }, [play])
@@ -1221,6 +1384,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     if (!s || s.waste.length === 0 || pausedRef.current || pendingConfirmRef.current || manuallyEndedRef.current) return
     const now = Date.now()
     if (sel?.kind === 'waste') {
+      setHintMove(null)
       if (lastTapRef.current?.key === 'waste' && now - lastTapRef.current.at < DOUBLE_TAP_MS) {
         lastTapRef.current = null
         lastWasteDoubleHandledAtRef.current = now
@@ -1233,6 +1397,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
     }
     setSel({ kind: 'waste' })
     setHintMove(null)
+    setStatusNote(null)
     lastTapRef.current = { key: 'waste', at: now }
   }, [sel, runSmartMove])
 
@@ -1279,10 +1444,13 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
       if (!sel) {
         setSel({ kind: 'tableau', col, index })
         setHintMove(null)
+        setStatusNote(null)
         lastTapRef.current = { key: tapKey, at: now }
         return
       }
       if (sel.kind === 'tableau' && sel.col === col) {
+        setHintMove(null)
+        setStatusNote(null)
         if (sel.index === index) {
           if (lastTapRef.current?.key === tapKey && now - lastTapRef.current.at < DOUBLE_TAP_MS) {
             lastTapRef.current = null
@@ -1741,7 +1909,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
         <button
           type="button"
           data-testid="solitaire-mute-btn"
-          disabled={!isReady || showEndOverlay}
+          disabled={!isReady}
           onClick={toggleMuted}
           aria-label={muted ? 'Unmute sound' : 'Mute sound'}
           aria-pressed={muted}
@@ -1856,11 +2024,11 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
             className="mb-1.5 flex h-11 items-center justify-between gap-1 rounded-lg px-2 sm:mb-2 sm:gap-2 sm:px-3"
             style={{ backgroundColor: SOLITAIRE_COLORS.feltDeep }}
           >
-            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm" style={{ color: SOLITAIRE_COLORS.zoneLabelInk }}>
+            <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold sm:gap-3 sm:text-sm" style={{ color: SOLITAIRE_COLORS.zoneLabelInk }}>
               <span data-testid="deal-number" className="whitespace-nowrap font-bold tracking-tight">
                 Deal #{dealLabel(dealSeed)}
               </span>
-              <span className="hidden tabular-nums whitespace-nowrap text-xs font-semibold sm:inline" data-testid="home-progress">
+              <span className="tabular-nums whitespace-nowrap text-[11px] font-semibold sm:text-xs" data-testid="home-progress">
                 Home {foundCount}/52
               </span>
             </div>
@@ -1880,7 +2048,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 }}
                 aria-pressed={drawMode === 1}
                 aria-label={drawMode === 3 ? 'Switch to Draw 1 mode' : 'Switch to Draw 3 mode'}
-                className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
+                className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors sm:px-2.5 sm:text-xs"
               >
                 <DrawModeIcon mode={drawMode} />
                 <span className="whitespace-nowrap">Draw {drawMode}</span>
@@ -1893,7 +2061,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 onClick={() => setDeckMode((m) => (m === '2-color' ? '4-color' : '2-color'))}
                 aria-pressed={deckMode === '4-color'}
                 aria-label={deckMode === '4-color' ? 'Switch to 2-color classic deck' : 'Switch to 4-color botanical deck'}
-                className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
+                className="btn-press sol-focus sol-secondary-btn sol-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-colors sm:px-2.5 sm:text-xs"
               >
                 <DeckModeIcon fourColor={deckMode === '4-color'} />
                 <span className="whitespace-nowrap">{deckMode === '4-color' ? '4-Color' : '2-Color'}</span>
@@ -1959,7 +2127,6 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                 {view.waste.length > 0 ? (
                   wasteVisible.map((c, i, fan) => {
                     const isTop = i === fan.length - 1
-                    const leftPct = drawMode === 3 ? i * 25 : 0
                     return (
                       <div
                         key={cardId(c)}
@@ -1969,7 +2136,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                         }`}
                         style={{
                           width: 'calc((100% - var(--sol-gap)) / 2)',
-                          left: `${leftPct}%`,
+                          left: drawMode === 3 ? `calc(${i} * var(--sol-waste-step))` : '0%',
                           zIndex: i + 1,
                           transform: isTop && wasteSelected && !reduced ? 'translateY(-3px)' : undefined,
                           boxShadow: isTop && wasteSelected ? PICKED_RING : undefined,
@@ -1995,7 +2162,6 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
               const topCard = pile[pile.length - 1]
               const legalDrop = legalTargets.foundations.has(fi)
               const hintDest = isHintToFoundation(fi)
-              const ink = suitColor(suit, deckMode)
               return (
                 <button
                   key={suit}
@@ -2017,11 +2183,25 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                     <TopCards pile={pile} depth={cascade ? PILE_DEPTH : 2} deckMode={deckMode} />
                   ) : (
                     <div
+                      data-empty-foundation=""
                       className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[var(--sol-r)] border-2 border-dashed"
                       style={{
-                        backgroundColor: legalDrop ? SOLITAIRE_COLORS.legalHomeBg : SOLITAIRE_COLORS.homeMatBg,
-                        borderColor: SOLITAIRE_COLORS.homeMatBorder,
-                        color: ink,
+                        backgroundColor: hintDest
+                          ? SOLITAIRE_COLORS.hintSlotBg
+                          : legalDrop
+                            ? SOLITAIRE_COLORS.legalHomeBg
+                            : SOLITAIRE_COLORS.homeMatBg,
+                        borderColor: hintDest
+                          ? SOLITAIRE_COLORS.hintRing
+                          : legalDrop
+                            ? SOLITAIRE_COLORS.legalRing
+                            : SOLITAIRE_COLORS.homeMatBorder,
+                        color: hintDest
+                          ? SOLITAIRE_COLORS.hintBannerInk
+                          : legalDrop
+                            ? SOLITAIRE_COLORS.legalWatermarkInk
+                            : SOLITAIRE_COLORS.homeWatermarkInk,
+                        boxShadow: legalDrop || hintDest ? undefined : SOLITAIRE_COLORS.homeMatShadow,
                       }}
                     >
                       <SuitIcon suit={suit} className="h-[46%] w-[58%]" />
@@ -2282,7 +2462,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
               }`}
             >
               <FinishIcon />
-              <span className="sm:hidden">Finish</span>
+              <span className="sm:hidden">Auto</span>
               <span className="hidden sm:inline">Auto-finish</span>
             </button>
 
@@ -2304,6 +2484,9 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
 
           {/* FX Layer: flying cards & drag ghosts (managed by solitaireMotion; above tableau, below modals) */}
           <div ref={fxRef} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: 15 }} />
+
+          {/* Classic Solitaire victory bouncing-card cascade (disabled under prefers-reduced-motion) */}
+          <VictoryBounceCanvas active={Boolean(victoryCascade && won && !reduced && !viewingBoard)} deckMode={deckMode} />
 
           {/* Pause Modal (covers felt to prevent peeking, Tab-trapped, modality-aware focus) */}
           {paused && !pendingConfirm && !gameOver && (
@@ -2440,6 +2623,11 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
           >
             {won && <VictoryCrestSvg />}
             <div className="flex w-full flex-col items-center gap-1 text-xs sm:text-sm" style={{ color: SOLITAIRE_COLORS.inkDeep }}>
+              {!won && (
+                <p data-testid="solitaire-end-reason" className="text-xs font-bold" style={{ color: SOLITAIRE_COLORS.inkDeep }}>
+                  {endReason === 'deadlock' ? 'No more moves available' : 'Round ended early'}
+                </p>
+              )}
               <p className="font-semibold" style={{ color: SOLITAIRE_COLORS.inkSoft }}>
                 Deal #{dealLabel(dealSeed)} · Moves {state.moves} · Time {formatTime(elapsed)}
               </p>
@@ -2462,8 +2650,8 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
               </div>
               <p className="text-[11px] font-medium" style={{ color: SOLITAIRE_COLORS.inkSoft }}>
                 {won
-                  ? `Cards ${breakdown.foundationPoints} + Clear +${breakdown.clearBonus}`
-                  : `Cards ${breakdown.foundationPoints} (${breakdown.foundationCards}/52 home)`}
+                  ? `Cards +${breakdown.foundationPoints} + Clear +${breakdown.clearBonus}`
+                  : `Cards +${breakdown.foundationPoints} (${breakdown.foundationCards}/52 home)`}
               </p>
               {stats.plays > 0 && (
                 <p data-testid="solitaire-stats-summary" className="text-[11px] font-semibold" style={{ color: SOLITAIRE_COLORS.inkSoft }}>
@@ -2479,7 +2667,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   if (overlayGuardRef.current || busyRef.current) return
                   startDeal(freshSeed())
                 }}
-                className="btn-press sol-focus sol-primary-btn inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-extrabold transition-colors"
+                className="btn-press sol-focus sol-primary-btn inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-2.5 text-sm font-extrabold transition-colors sm:px-3"
               >
                 New deal
               </button>
@@ -2490,12 +2678,12 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   if (overlayGuardRef.current || busyRef.current) return
                   startDeal(dealSeedRef.current || freshSeed())
                 }}
-                className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold transition-colors"
+                className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-2.5 text-sm font-bold transition-colors sm:px-3"
               >
                 Replay
               </button>
             </div>
-            <div className="flex w-full items-center justify-center gap-2">
+            <div className="flex w-full items-center justify-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 data-testid="solitaire-view-board-btn"
@@ -2504,7 +2692,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                   viewingBoardRef.current = true
                   setViewingBoard(true)
                 }}
-                className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold transition-colors"
+                className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-xs font-bold transition-colors sm:px-2.5"
               >
                 <EyeIcon />
                 <span>View board</span>
@@ -2518,7 +2706,7 @@ export function GameSolitaire({ storageKey }: { storageKey: string }) {
                     if (overlayGuardRef.current || busyRef.current) return
                     setLbExpanded((open) => !open)
                   }}
-                  className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-2.5 text-xs font-bold transition-colors"
+                  className="btn-press sol-focus sol-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-bold transition-colors sm:px-2.5"
                 >
                   {lbExpanded ? 'Hide submit' : 'Submit score'}
                 </button>
