@@ -41,6 +41,7 @@ import {
   GARDEN_DIFFICULTIES,
   GARDEN_MODES,
   getDailyDateKey,
+  glideStatusLabel,
   MAZE_COLORS,
   MODE_CONFIGS,
   nextDifficultyTier,
@@ -52,6 +53,7 @@ import {
   revealAroundPlayer,
   solveHintPath,
   solveShortestPath,
+  starRatingLabel,
   stepWithAutoRun,
   SWIPE_THRESHOLD_PX,
   TRAIL_ACTIVE_OPACITY,
@@ -120,7 +122,7 @@ const MAZE_STYLES = `
   50% { opacity: 1; }
 }
 main[data-world="garden"]:has([data-maze-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
-  visibility: hidden;
+  display: none;
 }
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-maze-root]) {
@@ -254,6 +256,31 @@ main[data-world="garden"]:has([data-maze-root]) [data-testid="objective"] span:h
   opacity: 0.75;
   cursor: not-allowed;
 }
+[data-maze-root] .mz-seg-group {
+  background-color: ${MAZE_COLORS.segTrackBg};
+  border: 1.5px solid ${MAZE_COLORS.segTrackBorder};
+  border-radius: 0.75rem;
+  padding: 2px;
+}
+[data-maze-root] .mz-seg-btn {
+  border: 1.5px solid transparent;
+  background-color: transparent;
+  color: ${MAZE_COLORS.btnInk};
+  border-radius: 0.55rem;
+  transition: transform 90ms ease, background-color 120ms ease;
+}
+[data-maze-root] .mz-seg-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+[data-maze-root] .mz-seg-btn[aria-pressed="true"] {
+  background-color: ${MAZE_COLORS.btnActiveBg};
+  border-color: ${MAZE_COLORS.btnActiveBorder};
+  color: ${MAZE_COLORS.btnActiveInk};
+}
+[data-maze-root] .mz-seg-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
 [data-maze-root] .mz-primary-btn {
   background-color: ${MAZE_COLORS.primaryBtnBg};
   color: ${MAZE_COLORS.primaryBtnInk};
@@ -276,11 +303,28 @@ main[data-world="garden"]:has([data-maze-root]) [data-testid="objective"] span:h
   box-shadow: none;
   transform: translateY(2px);
 }
+[data-maze-root] button:focus,
+[data-maze-root] a:focus,
+[data-maze-root] [tabindex]:focus {
+  outline: none !important;
+}
 [data-maze-root] button:focus-visible,
 [data-maze-root] a:focus-visible,
 [data-maze-root] [tabindex]:focus-visible {
   outline: none !important;
   box-shadow: inset 0 0 0 2px ${MAZE_COLORS.focusRingLight}, inset 0 0 0 4.5px ${MAZE_COLORS.focusRingDark} !important;
+}
+[data-maze-root] > div > p:last-child {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: ${MAZE_COLORS.inkSoft};
+  text-wrap: balance;
+}
+@media (min-width: 1024px) {
+  [data-maze-root] > div > p:last-child {
+    display: none;
+  }
 }
 [data-maze-root] .mz-board-frame {
   background-color: ${MAZE_COLORS.boardFrameBg};
@@ -330,7 +374,12 @@ main[data-world="garden"]:has([data-maze-root]) [data-testid="objective"] span:h
 [data-maze-root][data-overlay-guard="true"] [role="dialog"] {
   pointer-events: none;
 }
+[data-maze-root] [role="alertdialog"] > canvas {
+  z-index: 1;
+}
 [data-maze-root] [data-overlay-panel] {
+  position: relative;
+  z-index: 2;
   animation: none !important;
   opacity: 1 !important;
   width: 100%;
@@ -1030,7 +1079,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
       <button
         type="button"
         onClick={() => (paused ? resumeGame() : pauseGame())}
-        disabled={!state || state.solved}
+        disabled={!state || state.solved || pendingConfirm !== null}
         aria-label={paused ? 'Resume game' : 'Pause game'}
         aria-pressed={paused}
         data-testid="maze-pause-btn"
@@ -1052,12 +1101,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
   )
 
   const responsiveHint = (
-    <>
-      <span className="lg:hidden">Swipe, drag the garden paths, tap adjacent tiles, or use the D-pad.</span>
-      <span className="hidden lg:inline">
-        Use Arrow keys or WASD (hold Shift for 1 step), or drag along the garden paths to reach the golden gate.
-      </span>
-    </>
+    <span className="lg:hidden">Swipe, drag paths, tap neighbors, or use D-pad.</span>
   )
 
   const nextDiff = nextDifficultyTier(difficulty)
@@ -1086,12 +1130,15 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
         >
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-4">
             <div className="flex flex-col items-center gap-1.5">
-              <div className="h-11 w-full rounded-xl lg:hidden" style={{ backgroundColor: MAZE_COLORS.panelBg }} />
+              <div className="h-[51px] w-full rounded-xl lg:hidden" style={{ backgroundColor: MAZE_COLORS.panelBg }} />
               <div
                 className="mz-board-frame mz-board-size aspect-square rounded-2xl"
                 data-testid="maze-loading"
               />
+              <div className="h-6 w-full max-w-[348px] rounded-lg lg:hidden" style={{ backgroundColor: MAZE_COLORS.panelBg }} />
+              <div className="h-24 w-full max-w-[348px] rounded-xl lg:hidden" style={{ backgroundColor: MAZE_COLORS.panelBg }} />
             </div>
+            <div className="hidden h-[440px] rounded-2xl lg:block" style={{ backgroundColor: MAZE_COLORS.panelBg }} />
           </div>
         </GameShell>
       </div>
@@ -1099,9 +1146,11 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
   }
 
   const { size, player, exit, start, solved } = state
+  const modalOpen = paused || pendingConfirm !== null || (solved && !viewingPath)
   const vbSize = boardViewBoxSize(size)
   const wallStroke = size >= 16 ? 5.2 : size >= 12 ? 6.2 : 7.2
-  const wallHighlightStroke = wallStroke * 0.38
+  const wallHighlightStroke = wallStroke * 0.46
+  const wallSunlitStroke = wallStroke * 0.22
   const playerCenter = cellCenter(player.row, player.col)
   const startCenter = cellCenter(start.row, start.col)
   const exitCenter = cellCenter(exit.row, exit.col)
@@ -1109,11 +1158,14 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
   const hintPoints = hintPath.length >= 2 ? pathToSvgPoints(hintPath) : ''
   const optimalPoints = viewingPath && optimalPath.length >= 2 ? pathToSvgPoints(optimalPath) : ''
   const lanternRadius = diffCfg.lanternRadius
+  const lanternGlowRadius = (lanternRadius + 0.65) * CELL_UNIT
   const bumpAnimStyle =
     !reduced && bump
       ? { animation: `mz-bump-${bump.dir} ${BUMP_DURATION_MS}ms ease-out` }
       : undefined
   const liveStarsPreview = rateSolve(Math.max(state.moves, par), par)
+  const starLabel = starRatingLabel(state.moves)
+  const checkerFill = size >= 16 ? MAZE_COLORS.floorAltHard : MAZE_COLORS.floorAlt
 
   const confirmMessage =
     pendingConfirm?.kind === 'difficulty'
@@ -1146,44 +1198,47 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
         headerActions={headerActions}
         onNewGame={() => requestGuardedAction({ kind: 'new' })}
         newGameLabel="New"
+        newGameDisabled={modalOpen}
         muted={muted}
         onToggleMute={toggleMuted}
         hint={responsiveHint}
       >
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-4">
-          {/* Left column: Mobile controls bar + Hedge-Labyrinth SVG Board + Mobile D-pad dock */}
+          {/* Left column: Mobile controls bar + Hedge-Labyrinth SVG Board + Inline Status + Mobile D-pad dock */}
           <div className="flex flex-col items-center gap-1.5 lg:col-start-1">
-            {/* Mobile single-row Difficulty + Mode bar (6 buttons >= 44x44px, hidden on desktop where sidebar owns them) */}
+            {/* Mobile single-row 2 segmented groups: Difficulty + Mode (6 targets >= 44x44px, unified Lantern label) */}
             <div
-              className="flex w-full items-center justify-between gap-1 lg:hidden"
+              className="flex w-full items-center justify-between gap-1.5 lg:hidden"
               onMouseDown={preventPointerFocus}
               onClick={blurAfterPointerClick}
             >
-              <div className="flex items-center gap-1" role="group" aria-label="Difficulty">
+              <div className="mz-seg-group flex items-center gap-0.5" role="group" aria-label="Difficulty">
                 {GARDEN_DIFFICULTIES.map((d) => (
                   <button
                     key={d}
                     type="button"
+                    disabled={modalOpen}
                     aria-pressed={d === difficulty}
                     data-testid={`maze-diff-mobile-${d}`}
                     onClick={() => requestGuardedAction({ kind: 'difficulty', difficulty: d })}
-                    className="mz-btn btn-press inline-flex h-11 min-h-11 min-w-[44px] items-center justify-center rounded-[10px] px-1.5 text-[11px] font-bold"
+                    className="mz-seg-btn btn-press inline-flex h-11 min-h-11 min-w-[44px] items-center justify-center px-1.5 text-[11px] font-bold"
                   >
                     {d === 'medium' ? 'Med' : DIFFICULTY_CONFIGS[d].label}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-1" role="group" aria-label="Mode">
+              <div className="mz-seg-group flex items-center gap-0.5" role="group" aria-label="Mode">
                 {GARDEN_MODES.map((m) => (
                   <button
                     key={m}
                     type="button"
+                    disabled={modalOpen}
                     aria-pressed={m === mode}
                     data-testid={`maze-mode-mobile-${m}`}
                     onClick={() => requestGuardedAction({ kind: 'mode', mode: m })}
-                    className="mz-btn btn-press inline-flex h-11 min-h-11 min-w-[44px] items-center justify-center rounded-[10px] px-1.5 text-[11px] font-bold"
+                    className="mz-seg-btn btn-press inline-flex h-11 min-h-11 min-w-[44px] items-center justify-center px-1.5 text-[11px] font-bold"
                   >
-                    {m === 'lantern' ? 'Fog' : MODE_CONFIGS[m].shortLabel}
+                    {MODE_CONFIGS[m].label}
                   </button>
                 ))}
               </div>
@@ -1213,7 +1268,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                 className="block h-full w-full select-none rounded-xl"
                 style={{ backgroundColor: MAZE_COLORS.floorLight }}
               >
-                {/* Warm sandstone paver checkerboard */}
+                {/* Warm sandstone paver checkerboard (gentler contrast on Hard 16x16) */}
                 <g aria-hidden="true">
                   {Array.from({ length: size * size }, (_, i) => {
                     const r = Math.floor(i / size)
@@ -1226,7 +1281,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                         y={BOARD_PAD + r * CELL_UNIT}
                         width={CELL_UNIT}
                         height={CELL_UNIT}
-                        fill={MAZE_COLORS.floorAlt}
+                        fill={checkerFill}
                       />
                     )
                   })}
@@ -1326,8 +1381,18 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   <path d="M0 -3.5 L3.5 0 L0 3.5 L-3.5 0 Z" fill={MAZE_COLORS.startRing} />
                 </g>
 
-                {/* Continuous round-join Evergreen Boxwood Hedge Walls (0px junction notches) */}
+                {/* Continuous round-join Evergreen Boxwood Hedge Walls with tactile topiary bevel */}
                 <g aria-hidden="true" data-testid="maze-walls">
+                  <path
+                    d={wallPathD}
+                    fill="none"
+                    stroke={MAZE_COLORS.hedgeShadow}
+                    strokeWidth={wallStroke * 1.06}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeOpacity="0.28"
+                    transform="translate(1.4, 2.0)"
+                  />
                   <path
                     d={wallPathD}
                     fill="none"
@@ -1335,8 +1400,8 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                     strokeWidth={wallStroke}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeOpacity="0.22"
-                    transform="translate(1.2, 1.8)"
+                    strokeOpacity="0.65"
+                    transform="translate(0.35, 0.5)"
                   />
                   <path
                     d={wallPathD}
@@ -1353,24 +1418,39 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                     strokeWidth={wallHighlightStroke}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    transform="translate(-0.6, -0.8)"
+                    transform="translate(-0.55, -0.75)"
+                  />
+                  <path
+                    d={wallPathD}
+                    fill="none"
+                    stroke={MAZE_COLORS.hedgeSunlit}
+                    strokeWidth={wallSunlitStroke}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeOpacity="0.74"
+                    transform="translate(-0.85, -1.05)"
                   />
                 </g>
 
-                {/* Exit: Golden Garden Archway & Pennant Flag (triple-separated from player) */}
+                {/* Exit: Golden Garden Archway & Pennant Flag (luminous beacon halo + breathing room on Hard 16x16) */}
                 <g
                   aria-hidden="true"
                   data-testid="maze-exit"
                   transform={`translate(${exitCenter.x}, ${exitCenter.y})`}
                 >
                   <circle
-                    r="11.5"
+                    r={size >= 16 ? 12.6 : 12}
+                    fill={MAZE_COLORS.exitHalo}
+                    fillOpacity={size >= 16 ? 0.34 : 0.24}
+                  />
+                  <circle
+                    r={size >= 16 ? 11.8 : 11.4}
                     fill="none"
                     stroke={MAZE_COLORS.exitRing}
-                    strokeWidth="2.2"
+                    strokeWidth={size >= 16 ? 2.4 : 2.1}
                     style={
                       reduced
-                        ? { opacity: 0.9 }
+                        ? { opacity: 0.92 }
                         : { transformOrigin: '0px 0px', animation: 'mz-exit-ring 1.7s ease-in-out infinite' }
                     }
                   />
@@ -1379,7 +1459,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                     d="M-8.5 8.5 V-1.5 A8.5 8.5 0 0 1 8.5 -1.5 V8.5 Z"
                     fill={MAZE_COLORS.exitArch}
                     stroke={MAZE_COLORS.floorLight}
-                    strokeWidth="1.4"
+                    strokeWidth={size >= 16 ? 1.8 : 1.5}
                   />
                   {/* Golden Archway Core + Fluttering Pennant Flag */}
                   <path d="M-4.8 8.5 V0.5 A4.8 4.8 0 0 1 4.8 0.5 V8.5 Z" fill={MAZE_COLORS.exitFlag} />
@@ -1395,7 +1475,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   </g>
                 </g>
 
-                {/* Lantern Fog Layer (clipped cleanly to inner hedge bounds) */}
+                {/* Lantern Fog Layer: soft radial lantern glow + calm seen memory + 100% opaque unseen foliage */}
                 {mode === 'lantern' && !solved && (
                   <>
                     <defs>
@@ -1407,35 +1487,80 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                           height={size * CELL_UNIT}
                         />
                       </clipPath>
+                      <radialGradient
+                        id="mz-lantern-glow"
+                        gradientUnits="userSpaceOnUse"
+                        cx={playerCenter.x}
+                        cy={playerCenter.y}
+                        r={lanternGlowRadius}
+                      >
+                        <stop offset="0%" stopColor={MAZE_COLORS.lanternWarmth} stopOpacity="0.2" />
+                        <stop offset="52%" stopColor={MAZE_COLORS.lanternWarmth} stopOpacity="0.09" />
+                        <stop offset="82%" stopColor={MAZE_COLORS.lanternWarmth} stopOpacity="0.03" />
+                        <stop offset="100%" stopColor={MAZE_COLORS.lanternWarmth} stopOpacity="0" />
+                      </radialGradient>
+                      <pattern id="mz-fog-pattern" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <circle cx="4" cy="4" r="1.4" fill={MAZE_COLORS.fogHiddenLeaf} />
+                        <ellipse cx="12" cy="11" rx="2.6" ry="1.4" transform="rotate(-24 12 11)" fill={MAZE_COLORS.fogHiddenLeaf} />
+                        <circle cx="11" cy="3.5" r="0.95" fill={MAZE_COLORS.fogHiddenDot} />
+                        <circle cx="4.5" cy="12.5" r="1.05" fill={MAZE_COLORS.fogHiddenDot} />
+                      </pattern>
                     </defs>
                     <g aria-hidden="true" data-testid="maze-fog-layer" clipPath="url(#mz-fog-clip)">
+                      {/* Warm radial lantern vignette centered on player (zero hard wireframe stroke) */}
+                      <circle
+                        data-testid="maze-lantern-glow"
+                        cx={playerCenter.x}
+                        cy={playerCenter.y}
+                        r={lanternGlowRadius}
+                        fill="url(#mz-lantern-glow)"
+                      />
+                      {/* Explored memory cells (calm twilight tint preserving >= 3.6:1 wall & trail contrast) */}
                       {Array.from({ length: size * size }, (_, i) => {
                         const r = Math.floor(i / size)
                         const c = i % size
                         const fog = cellFogStatus(r, c, player, size, revealed, lanternRadius)
-                        if (fog === 'lit') return null
+                        if (fog !== 'seen') return null
                         return (
                           <rect
-                            key={i}
-                            x={BOARD_PAD + c * CELL_UNIT - 0.4}
-                            y={BOARD_PAD + r * CELL_UNIT - 0.4}
-                            width={CELL_UNIT + 0.8}
-                            height={CELL_UNIT + 0.8}
-                            fill={fog === 'hidden' ? MAZE_COLORS.fogHidden : MAZE_COLORS.fogSeenTint}
-                            fillOpacity={fog === 'hidden' ? FOG_HIDDEN_OPACITY : FOG_SEEN_OPACITY}
+                            key={`seen-${i}`}
+                            data-fog="seen"
+                            x={BOARD_PAD + c * CELL_UNIT - 0.5}
+                            y={BOARD_PAD + r * CELL_UNIT - 0.5}
+                            width={CELL_UNIT + 1}
+                            height={CELL_UNIT + 1}
+                            fill={MAZE_COLORS.fogSeenTint}
+                            fillOpacity={FOG_SEEN_OPACITY}
                           />
                         )
                       })}
-                      {/* Soft lantern aura ring around player */}
-                      <circle
-                        cx={playerCenter.x}
-                        cy={playerCenter.y}
-                        r={lanternRadius * CELL_UNIT}
-                        fill="none"
-                        stroke={MAZE_COLORS.lanternWarmth}
-                        strokeWidth="2"
-                        strokeOpacity="0.52"
-                      />
+                      {/* Unexplored cells: 100% opaque deep nocturnal foliage completely concealing walls & exit */}
+                      {Array.from({ length: size * size }, (_, i) => {
+                        const r = Math.floor(i / size)
+                        const c = i % size
+                        const fog = cellFogStatus(r, c, player, size, revealed, lanternRadius)
+                        if (fog !== 'hidden') return null
+                        return (
+                          <g key={`hidden-${i}`}>
+                            <rect
+                              data-fog="hidden"
+                              x={BOARD_PAD + c * CELL_UNIT - 0.5}
+                              y={BOARD_PAD + r * CELL_UNIT - 0.5}
+                              width={CELL_UNIT + 1}
+                              height={CELL_UNIT + 1}
+                              fill={MAZE_COLORS.fogHidden}
+                              fillOpacity={FOG_HIDDEN_OPACITY}
+                            />
+                            <rect
+                              x={BOARD_PAD + c * CELL_UNIT - 0.5}
+                              y={BOARD_PAD + r * CELL_UNIT - 0.5}
+                              width={CELL_UNIT + 1}
+                              height={CELL_UNIT + 1}
+                              fill="url(#mz-fog-pattern)"
+                            />
+                          </g>
+                        )
+                      })}
                     </g>
                   </>
                 )}
@@ -1664,7 +1789,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                         if (isOverlayShielded()) return
                         initFreshMaze(difficulty, mode)
                       }}
-                      className={`${nextDiff ? 'mz-accent-btn' : 'mz-primary-btn'} btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold`}
+                      className={`${nextDiff ? 'mz-btn' : 'mz-primary-btn'} btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold`}
                     >
                       New Maze
                     </button>
@@ -1698,18 +1823,53 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               </GameOverlay>
             </div>
 
+            {/* Mobile non-clickable inline status strip: Par · Hints · Live Stars (clearly separate from clickable buttons) */}
+            <div
+              data-testid="maze-mobile-status"
+              className="flex w-full max-w-[348px] items-center justify-center gap-2 rounded-lg px-2.5 py-1 text-[11px] font-semibold tabular-nums lg:hidden"
+              style={{
+                backgroundColor: MAZE_COLORS.panelBg,
+                color: MAZE_COLORS.inkDeep,
+              }}
+            >
+              <span data-testid="maze-par-mobile" className="font-bold">
+                Par {par}
+              </span>
+              <span aria-hidden="true" style={{ color: MAZE_COLORS.inkSoft }}>
+                ·
+              </span>
+              <span data-testid="maze-hints-mobile" style={{ color: MAZE_COLORS.inkSoft }}>
+                Hints {hintsUsed}
+              </span>
+              <span aria-hidden="true" style={{ color: MAZE_COLORS.inkSoft }}>
+                ·
+              </span>
+              <span
+                data-testid="maze-stars-mobile"
+                className="inline-flex items-center gap-1"
+                aria-label={`${starLabel} ${liveStarsPreview.stars} of 3 stars`}
+              >
+                <span style={{ color: MAZE_COLORS.inkSoft }}>{starLabel}</span>
+                <span className="inline-flex items-center gap-0.5">
+                  {[1, 2, 3].map((n) => (
+                    <StarSvg key={n} filled={liveStarsPreview.stars >= n} size={12} />
+                  ))}
+                </span>
+              </span>
+            </div>
+
             {/* Mobile Ergonomic D-pad + Flanking Action Dock (hidden on desktop >= 1024px) */}
             <div
-              className="mt-1 grid w-full max-w-[348px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:hidden"
+              className="grid w-full max-w-[348px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:hidden"
               onMouseDown={preventPointerFocus}
               onClick={blurAfterPointerClick}
             >
-              {/* Left wing: Hint + Glide */}
+              {/* Left wing: Hint + Retry */}
               <div className="flex flex-col gap-1.5">
                 <button
                   type="button"
                   onClick={triggerHint}
-                  disabled={solved || paused}
+                  disabled={solved || modalOpen}
                   data-testid="maze-hint-mobile"
                   className="mz-btn btn-press inline-flex h-11 min-h-11 w-full items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
                 >
@@ -1718,13 +1878,13 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                 </button>
                 <button
                   type="button"
-                  aria-pressed={glide}
-                  onClick={() => setGlide((g) => !g)}
-                  data-testid="maze-glide-mobile"
+                  onClick={retrySameMaze}
+                  disabled={modalOpen}
+                  data-testid="maze-retry-mobile"
                   className="mz-btn btn-press inline-flex h-11 min-h-11 w-full items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
                 >
-                  <GlideSvg />
-                  <span>Glide</span>
+                  <RetrySvg />
+                  <span>Retry</span>
                 </button>
               </div>
 
@@ -1735,7 +1895,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   type="button"
                   aria-label="Move up"
                   onClick={() => doMove('up')}
-                  disabled={solved || paused}
+                  disabled={solved || modalOpen}
                   className="mz-btn btn-press inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl"
                 >
                   <ArrowSvg dir="up" />
@@ -1745,7 +1905,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   type="button"
                   aria-label="Move left"
                   onClick={() => doMove('left')}
-                  disabled={solved || paused}
+                  disabled={solved || modalOpen}
                   className="mz-btn btn-press inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl"
                 >
                   <ArrowSvg dir="left" />
@@ -1754,7 +1914,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   type="button"
                   aria-label="Move down"
                   onClick={() => doMove('down')}
-                  disabled={solved || paused}
+                  disabled={solved || modalOpen}
                   className="mz-btn btn-press inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl"
                 >
                   <ArrowSvg dir="down" />
@@ -1763,52 +1923,53 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                   type="button"
                   aria-label="Move right"
                   onClick={() => doMove('right')}
-                  disabled={solved || paused}
+                  disabled={solved || modalOpen}
                   className="mz-btn btn-press inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl"
                 >
                   <ArrowSvg dir="right" />
                 </button>
               </div>
 
-              {/* Right wing: Retry + Par status pill */}
-              <div className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={retrySameMaze}
-                  data-testid="maze-retry-mobile"
-                  className="mz-btn btn-press inline-flex h-11 min-h-11 w-full items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
-                >
-                  <RetrySvg />
-                  <span>Retry</span>
-                </button>
-                <div
-                  data-testid="maze-par-mobile"
-                  className="inline-flex h-11 w-full flex-col items-center justify-center rounded-xl border text-[11px] font-bold leading-tight tabular-nums"
-                  style={{
-                    backgroundColor: MAZE_COLORS.panelBg,
-                    borderColor: MAZE_COLORS.panelBorder,
-                    color: MAZE_COLORS.inkDeep,
-                  }}
-                >
-                  <span className="text-[10px] font-semibold uppercase" style={{ color: MAZE_COLORS.inkSoft }}>
-                    Par
-                  </span>
-                  <span>{par}</span>
-                </div>
-              </div>
+              {/* Right wing: Dedicated Glide ON/OFF toggle matching desktop terminology */}
+              <button
+                type="button"
+                aria-pressed={glide}
+                disabled={modalOpen}
+                onClick={() => setGlide((g) => !g)}
+                data-testid="maze-glide-mobile"
+                className="mz-btn btn-press flex h-[94px] min-h-11 w-full flex-col items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
+              >
+                <span className="inline-flex items-center gap-1">
+                  <GlideSvg />
+                  <span>Glide</span>
+                  <span className="sr-only">: </span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold tracking-wide">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={
+                      glide
+                        ? { backgroundColor: MAZE_COLORS.glideDotOn }
+                        : { border: `1.8px solid ${MAZE_COLORS.glideDotOff}`, backgroundColor: 'transparent' }
+                    }
+                  />
+                  <span>{glide ? 'ON' : 'OFF'}</span>
+                </span>
+              </button>
             </div>
           </div>
 
           {/* Right column: Desktop Wide Control & Status Sidebar (hidden on mobile < 1024px) */}
           <aside
-            className="hidden flex-col gap-2.5 lg:flex"
+            className="hidden flex-col gap-2 lg:flex"
             aria-label="Maze controls and status"
             onMouseDown={preventPointerFocus}
             onClick={blurAfterPointerClick}
           >
             {/* Par & Mode Status Card */}
             <div
-              className="rounded-2xl border p-3"
+              className="rounded-2xl border p-2.5"
               style={{
                 backgroundColor: MAZE_COLORS.panelBg,
                 borderColor: MAZE_COLORS.panelBorder,
@@ -1825,10 +1986,9 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                 </span>
                 <span
                   data-testid="maze-par-desktop"
-                  className="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-extrabold tabular-nums"
+                  className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums"
                   style={{
                     backgroundColor: MAZE_COLORS.pillBg,
-                    borderColor: MAZE_COLORS.pillBorder,
                     color: MAZE_COLORS.inkDeep,
                   }}
                 >
@@ -1840,11 +2000,18 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               </p>
               <div className="mt-2 flex items-center justify-between text-[11px] font-semibold tabular-nums" style={{ color: MAZE_COLORS.inkSoft }}>
                 <span>Size: {diffCfg.shortLabel}</span>
-                <span>Hints: {hintsUsed}</span>
-                <span className="inline-flex items-center gap-0.5" aria-label={`Projected ${liveStarsPreview.stars} stars`}>
-                  {[1, 2, 3].map((n) => (
-                    <StarSvg key={n} filled={liveStarsPreview.stars >= n} size={13} />
-                  ))}
+                <span data-testid="maze-hints-desktop">Hints: {hintsUsed}</span>
+                <span
+                  data-testid="maze-stars-desktop"
+                  className="inline-flex items-center gap-1"
+                  aria-label={`${starLabel} ${liveStarsPreview.stars} of 3 stars`}
+                >
+                  <span>{starLabel}</span>
+                  <span className="inline-flex items-center gap-0.5">
+                    {[1, 2, 3].map((n) => (
+                      <StarSvg key={n} filled={liveStarsPreview.stars >= n} size={13} />
+                    ))}
+                  </span>
                 </span>
               </div>
             </div>
@@ -1860,15 +2027,16 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: MAZE_COLORS.inkSoft }}>
                 Garden Size
               </p>
-              <div className="grid grid-cols-3 gap-1" role="group" aria-label="Difficulty">
+              <div className="mz-seg-group grid grid-cols-3 gap-0.5" role="group" aria-label="Difficulty">
                 {GARDEN_DIFFICULTIES.map((d) => (
                   <button
                     key={d}
                     type="button"
+                    disabled={modalOpen}
                     aria-pressed={d === difficulty}
                     data-testid={`maze-diff-${d}`}
                     onClick={() => requestGuardedAction({ kind: 'difficulty', difficulty: d })}
-                    className="mz-btn btn-press flex min-h-11 flex-col items-center justify-center rounded-xl px-1 py-1 text-[11px] font-bold leading-tight"
+                    className="mz-seg-btn btn-press flex min-h-11 flex-col items-center justify-center px-1 py-1 text-[11px] font-bold leading-tight"
                   >
                     <span>{DIFFICULTY_CONFIGS[d].label}</span>
                     <span className="text-[10px] font-semibold opacity-85">{DIFFICULTY_CONFIGS[d].shortLabel}</span>
@@ -1888,15 +2056,16 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: MAZE_COLORS.inkSoft }}>
                 Mode
               </p>
-              <div className="grid grid-cols-3 gap-1" role="group" aria-label="Mode">
+              <div className="mz-seg-group grid grid-cols-3 gap-0.5" role="group" aria-label="Mode">
                 {GARDEN_MODES.map((m) => (
                   <button
                     key={m}
                     type="button"
+                    disabled={modalOpen}
                     aria-pressed={m === mode}
                     data-testid={`maze-mode-${m}`}
                     onClick={() => requestGuardedAction({ kind: 'mode', mode: m })}
-                    className="mz-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-bold"
+                    className="mz-seg-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 px-1 text-[11px] font-bold"
                   >
                     <span>{MODE_CONFIGS[m].label}</span>
                   </button>
@@ -1904,12 +2073,12 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               </div>
             </div>
 
-            {/* Tools: Hint, Retry Same Maze, Junction Auto-Run (Glide) */}
+            {/* Tools: Hint, Retry Same Maze, Unified Glide Toggle */}
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={triggerHint}
-                disabled={solved || paused}
+                disabled={solved || modalOpen}
                 data-testid="maze-hint-btn"
                 className="mz-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
               >
@@ -1919,6 +2088,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               <button
                 type="button"
                 onClick={retrySameMaze}
+                disabled={modalOpen}
                 data-testid="maze-retry-btn"
                 className="mz-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
               >
@@ -1928,16 +2098,27 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               <button
                 type="button"
                 aria-pressed={glide}
+                disabled={modalOpen}
                 onClick={() => setGlide((g) => !g)}
                 data-testid="maze-glide-btn"
+                title="Auto-glide through corridors to each junction"
                 className="mz-btn btn-press col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold"
               >
                 <GlideSvg />
-                <span>Junction Auto-Run: {glide ? 'ON' : 'OFF'}</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={
+                    glide
+                      ? { backgroundColor: MAZE_COLORS.glideDotOn }
+                      : { border: `1.8px solid ${MAZE_COLORS.glideDotOff}`, backgroundColor: 'transparent' }
+                  }
+                />
+                <span>{glideStatusLabel(glide)}</span>
               </button>
             </div>
 
-            {/* Desktop Controls Reference (zero D-pad/swipe wording) */}
+            {/* Single Consolidated Desktop Controls Reference (zero duplication across desktop chrome) */}
             <div
               className="rounded-2xl border px-3 py-2 text-[11px] leading-relaxed"
               style={{
@@ -1950,7 +2131,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                 Controls
               </p>
               <p className="mt-0.5">Arrows / WASD — Move (Shift = 1 step)</p>
-              <p>Click / Drag — Follow corridors directly</p>
+              <p>Drag / Tap — Follow paths directly</p>
               <p>H Hint · R Retry · P Pause</p>
             </div>
           </aside>

@@ -180,14 +180,107 @@ describe('GameMaze (Garden Hedge-Labyrinth Remaster)', () => {
     expect(getPlayerPos()).toEqual({ row: 0, col: 0 })
   })
 
-  it('supports Lantern fog mode and Daily seeded mode cleanly', () => {
+  it('supports Lantern fog mode (100% opaque unseen cells + soft radial glow) and Daily seeded mode cleanly', () => {
     render(<GameMaze storageKey="best:maze" />)
     fireEvent.click(screen.getByTestId('maze-mode-lantern'))
-    expect(screen.getByTestId('maze-fog-layer')).toBeTruthy()
+    const fogLayer = screen.getByTestId('maze-fog-layer')
+    expect(fogLayer).toBeTruthy()
+    // Unseen fog rects must be strictly 100% opaque (fill-opacity === 1)
+    const hiddenRects = fogLayer.querySelectorAll('rect[data-fog="hidden"]')
+    expect(hiddenRects.length).toBeGreaterThan(0)
+    hiddenRects.forEach((rect) => {
+      expect(rect.getAttribute('fill-opacity')).toBe('1')
+    })
+    // Soft radial gradient glow replaces hard stroked wireframe circle
+    const glow = screen.getByTestId('maze-lantern-glow')
+    expect(glow.getAttribute('fill')).toBe('url(#mz-lantern-glow)')
+    expect(glow.getAttribute('stroke')).toBeNull()
 
     fireEvent.click(screen.getByTestId('maze-mode-daily'))
     expect(screen.queryByTestId('maze-fog-layer')).toBeNull()
     expect(screen.getByTestId('maze-board').getAttribute('data-mode')).toBe('daily')
+  })
+
+  it('unifies Lantern/Glide terminology, Target/Current star labels, and mobile non-clickable status bar', () => {
+    render(<GameMaze storageKey="best:maze" />)
+    // Unified Lantern mode label on both mobile and desktop
+    expect(screen.getByTestId('maze-mode-mobile-lantern').textContent).toBe('Lantern')
+    expect(screen.getByTestId('maze-mode-lantern').textContent).toBe('Lantern')
+
+    // Unified Glide: ON / OFF status on both mobile and desktop
+    const mobileGlide = screen.getByTestId('maze-glide-mobile')
+    const desktopGlide = screen.getByTestId('maze-glide-btn')
+    expect(mobileGlide.textContent).toContain('Glide')
+    expect(mobileGlide.textContent).toContain('ON')
+    expect(desktopGlide.textContent).toContain('Glide: ON')
+    fireEvent.click(mobileGlide)
+    expect(mobileGlide.textContent).toContain('OFF')
+    expect(desktopGlide.textContent).toContain('Glide: OFF')
+
+    // Non-clickable mobile inline status bar shows Par, Hints, and Target -> Current stars
+    const mobileStatus = screen.getByTestId('maze-mobile-status')
+    expect(mobileStatus.tagName).toBe('DIV')
+    expect(screen.getByTestId('maze-par-mobile').textContent).toMatch(/Par \d+/)
+    expect(screen.getByTestId('maze-hints-mobile').textContent).toBe('Hints 0')
+    expect(screen.getByTestId('maze-stars-mobile').textContent).toContain('Target')
+    expect(screen.getByTestId('maze-stars-desktop').textContent).toContain('Target')
+
+    makeFirstMove()
+    expect(screen.getByTestId('maze-stars-mobile').textContent).toContain('Current')
+    expect(screen.getByTestId('maze-stars-desktop').textContent).toContain('Current')
+  })
+
+  it('disables background Retry/Glide/Hint controls whenever Pause, Confirm, or Victory modal is open and enforces single primary CTA on win', () => {
+    render(<GameMaze storageKey="best:maze" />)
+    // Switch to Easy so we can solve quickly via Hint
+    fireEvent.click(screen.getByTestId('maze-diff-easy'))
+    fireEvent.click(screen.getByTestId('maze-glide-btn')) // 1-step precision
+    makeFirstMove()
+
+    // 1. Pause modal disables Retry & Glide on mobile and desktop
+    fireEvent.keyDown(window, { key: 'p' })
+    expect(screen.getByTestId('maze-pause-overlay')).toBeTruthy()
+    expect((screen.getByTestId('maze-retry-mobile') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-glide-mobile') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-hint-mobile') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-retry-btn') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-glide-btn') as HTMLButtonElement).disabled).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('maze-resume-btn'))
+    expect((screen.getByTestId('maze-retry-mobile') as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByTestId('maze-glide-mobile') as HTMLButtonElement).disabled).toBe(false)
+
+    // 2. Solve the Easy maze to inspect Victory modal single primary CTA and disabled background buttons
+    const board = screen.getByTestId('maze-board')
+    for (let guard = 0; guard < 120; guard++) {
+      if (screen.queryByTestId('you-win')) break
+      fireEvent.keyDown(window, { key: 'h' })
+      const poly = board.querySelector('[data-testid="maze-hint-layer"] polyline')
+      if (!poly) break
+      const pts = poly
+        .getAttribute('points')!
+        .trim()
+        .split(/\s+/)
+        .map((s) => s.split(',').map(Number))
+      const dx = pts[1][0] - pts[0][0]
+      const dy = pts[1][1] - pts[0][1]
+      const key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp'
+      fireEvent.keyDown(window, { key })
+    }
+    const winOverlay = screen.getByTestId('you-win')
+    expect(winOverlay).toBeTruthy()
+    // Exactly 1 primary CTA inside victory modal (Next: Medium is primary; New Maze is secondary)
+    expect(winOverlay.querySelectorAll('.mz-primary-btn').length).toBe(1)
+    expect(winOverlay.querySelectorAll('.mz-accent-btn').length).toBe(0)
+    expect(screen.getByTestId('maze-next-diff-btn').className).toContain('mz-primary-btn')
+    expect(screen.getByTestId('maze-win-new-btn').className).toContain('mz-btn')
+    // Background buttons disabled during victory modal
+    expect((screen.getByTestId('maze-retry-mobile') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-glide-mobile') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-retry-btn') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByTestId('maze-glide-btn') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('contains zero OS emojis and zero hardcoded hex colors in rendered controls', () => {

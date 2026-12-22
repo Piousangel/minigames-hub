@@ -33,8 +33,8 @@ export const CELL_UNIT = 32
 export const BOARD_PAD = 12
 export const TRAIL_ACTIVE_OPACITY = 0.88
 export const TRAIL_BACKTRACK_OPACITY = 0.86
-export const FOG_SEEN_OPACITY = 0.28
-export const FOG_HIDDEN_OPACITY = 0.94
+export const FOG_SEEN_OPACITY = 0.3
+export const FOG_HIDDEN_OPACITY = 1
 
 export interface DifficultyConfig {
   id: Difficulty
@@ -53,7 +53,6 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
 export interface ModeConfig {
   id: MazeMode
   label: string
-  shortLabel: string
   description: string
 }
 
@@ -61,19 +60,16 @@ export const MODE_CONFIGS: Record<MazeMode, ModeConfig> = {
   classic: {
     id: 'classic',
     label: 'Classic',
-    shortLabel: 'Classic',
     description: 'Full daylight view of the garden hedges.',
   },
   lantern: {
     id: 'lantern',
     label: 'Lantern',
-    shortLabel: 'Lantern',
     description: 'Explore by lantern glow; visited lanes stay mapped.',
   },
   daily: {
     id: 'daily',
     label: 'Daily',
-    shortLabel: 'Daily',
     description: 'Same seeded garden maze for everyone today.',
   },
 }
@@ -84,7 +80,6 @@ export const MODE_CONFIGS: Record<MazeMode, ModeConfig> = {
  */
 export const MAZE_COLORS = {
   // Paper & Frame
-  paperBg: '#fbf5e8',
   panelBg: '#f6ecd7',
   panelBorder: '#8c6f4a',
   boardFrameBg: '#ede1c8',
@@ -92,12 +87,14 @@ export const MAZE_COLORS = {
   boardShadow: '#4a351f',
   floorLight: '#faf4e6',
   floorAlt: '#f2e8d3',
+  floorAltHard: '#f5eedc',
   inkDeep: '#2e1f11',
   inkSoft: '#59422c',
 
   // Evergreen Boxwood Hedge Walls
   hedgeBody: '#1d4628',
   hedgeHighlight: '#2e633b',
+  hedgeSunlit: '#427f4e',
   hedgeShadow: '#132e1a',
 
   // Player — Deep Royal Cobalt Compass Explorer
@@ -109,6 +106,7 @@ export const MAZE_COLORS = {
   exitArch: '#8c2310',
   exitFlag: '#f5be2c',
   exitRing: '#b33814',
+  exitHalo: '#f5be2c',
 
   // Start Stone Marker
   startFill: '#6c5234',
@@ -121,14 +119,18 @@ export const MAZE_COLORS = {
   hintDotFill: '#fffaf0',
   optimalStroke: '#1f6a3a',
 
-  // Lantern Fog (seen tint composited over walls & trails keeps >= 3.3:1 across N/P/D/T)
-  fogHidden: '#1a3424',
-  fogSeenTint: '#9b896a',
+  // Lantern Fog (unseen is 100% opaque nocturnal foliage; seen tint keeps >= 3.6:1 across N/P/D/T)
+  fogHidden: '#162a20',
+  fogHiddenLeaf: '#1f3b2c',
+  fogHiddenDot: '#102018',
+  fogSeenTint: '#626654',
   lanternWarmth: '#f5be2c',
 
   // HUD & Controls
   pillBg: '#fffaf0',
   pillBorder: '#8c6f4a',
+  segTrackBg: '#ede2cb',
+  segTrackBorder: '#8c6f4a',
   btnBg: '#fffaf0',
   btnBorder: '#7a5d3b',
   btnInk: '#2e1f11',
@@ -136,8 +138,10 @@ export const MAZE_COLORS = {
   btnActiveBorder: '#14331e',
   btnActiveInk: '#ffffff',
   btnDisabledBg: '#ede4d2',
-  btnDisabledBorder: '#9c8669',
+  btnDisabledBorder: '#8c7455',
   btnDisabledInk: '#59422c',
+  glideDotOn: '#f5c542',
+  glideDotOff: '#6c5234',
   primaryBtnBg: '#1f4d2e',
   primaryBtnInk: '#ffffff',
   primaryBtnShadow: '#122e1b',
@@ -158,10 +162,9 @@ export const MAZE_COLORS = {
   overlayGoalInk: '#8c4410',
   overlayLinkInk: '#59422c',
 
-  // Dual Inset Focus Ring (never clipped by overflow-hidden)
-  focusRing: '#10348c',
-  focusRingLight: '#fffaf0',
-  focusRingDark: '#10348c',
+  // Brand Dual Inset Focus Ring (Warm Garden Gold + Deep Evergreen Forest, >= 3.3:1 across N/P/D/T)
+  focusRingLight: '#f5c542',
+  focusRingDark: '#143d22',
 } as const
 
 export const DIR_ORDER: readonly Direction[] = ['up', 'right', 'down', 'left']
@@ -184,6 +187,16 @@ export function nextDifficultyTier(diff: Difficulty): Difficulty | null {
   if (diff === 'easy') return 'medium'
   if (diff === 'medium') return 'hard'
   return null
+}
+
+/** Unified label clarifying projected stars before the first move vs during an active run. */
+export function starRatingLabel(moves: number): 'Target' | 'Current' {
+  return moves <= 0 ? 'Target' : 'Current'
+}
+
+/** Unified auto-glide label shared across mobile and desktop controls. */
+export function glideStatusLabel(glide: boolean): string {
+  return glide ? 'Glide: ON' : 'Glide: OFF'
 }
 
 /** Formats elapsed ms with 0.1s precision (`0:00.0`) so rapid runs never collapse to `0:00`. */
