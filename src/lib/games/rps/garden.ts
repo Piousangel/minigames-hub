@@ -4,15 +4,13 @@
 
 import { MOVES, computerMove, judge, type Move, type Outcome, type Rng } from './engine'
 
-export { MOVES, judge, type Move, type Outcome, type Rng }
-
 export type MatchTarget = 3 | 5 | 0
 export type AiPersonality = 'fair' | 'tactician' | 'trickster'
 export type DuelPhase = 'idle' | 'suspense' | 'result'
 export type GardenerMood = 'idle' | 'tense' | 'shocked' | 'smug'
-export type MatchPointState = 'player' | 'computer' | 'both' | null
+type MatchPointState = 'player' | 'computer' | 'both' | null
 
-export interface MatchScore {
+interface MatchScore {
   p: number
   c: number
 }
@@ -39,7 +37,7 @@ export const DEFAULT_TARGET: MatchTarget = 3
 export const DEFAULT_PERSONALITY: AiPersonality = 'fair'
 
 export const SHOOT_BEAT_MS = 210
-export const SHOOT_BEATS = ['Rock…', 'Paper…', 'Scissors…'] as const
+export const SHOOT_BEATS = ['Rock', 'Paper', 'Shoot!'] as const
 export const MATCH_REVEAL_DELAY_MS = 650
 export const REDUCED_MATCH_REVEAL_MS = 200
 export const OVERLAY_SHIELD_MS = 400
@@ -51,18 +49,17 @@ export const MOVE_META: Record<
     label: string
     numKey: string
     letterKey: string
-    beats: Move
   }
 > = {
-  rock: { label: 'Rock', numKey: '1', letterKey: 'R', beats: 'scissors' },
-  paper: { label: 'Paper', numKey: '2', letterKey: 'P', beats: 'rock' },
-  scissors: { label: 'Scissors', numKey: '3', letterKey: 'S', beats: 'paper' },
+  rock: { label: 'Rock', numKey: '1', letterKey: 'R' },
+  paper: { label: 'Paper', numKey: '2', letterKey: 'P' },
+  scissors: { label: 'Scissors', numKey: '3', letterKey: 'S' },
 }
 
-export const MATCH_MODES: readonly { target: MatchTarget; label: string }[] = [
-  { target: 3, label: 'First to 3' },
-  { target: 5, label: 'First to 5' },
-  { target: 0, label: 'Endless' },
+export const MATCH_MODES: readonly { target: MatchTarget; label: string; shortLabel: string }[] = [
+  { target: 3, label: 'First to 3', shortLabel: 'To 3' },
+  { target: 5, label: 'First to 5', shortLabel: 'To 5' },
+  { target: 0, label: 'Endless', shortLabel: '∞' },
 ] as const
 
 export const AI_PERSONALITIES: readonly {
@@ -106,7 +103,7 @@ export const RPS_COLORS = {
   pillBg: '#fff8eb',
   pillBorder: '#875e36',
   inkDeep: '#3b2412',
-  inkSoft: '#684425',
+  inkSoft: '#5c3b1e',
 
   woodOuter: '#6e4522',
   woodFrame: '#c49660',
@@ -121,9 +118,9 @@ export const RPS_COLORS = {
   btnActiveBg: '#3b2412',
   btnActiveBorder: '#241408',
   btnActiveInk: '#fffaf0',
-  btnDisabledBg: '#e8d8bd',
-  btnDisabledBorder: '#7c5a38',
-  btnDisabledInk: '#573a20',
+  btnDisabledBg: '#f6efe2',
+  btnDisabledBorder: '#855a34',
+  btnDisabledInk: '#5c3b1e',
 
   primaryBtnBg: '#0d615c',
   primaryBtnInk: '#fffdf7',
@@ -180,6 +177,10 @@ export const RPS_COLORS = {
   overlayCardBorder: '#5b3a1e',
   overlayCardShadow: '#3a2410',
 
+  readyBg: '#f7eedc',
+  readyStroke: '#4a2f18',
+  readyShade: '#b89b72',
+
   rockFill: '#d8dfe6',
   rockStroke: '#2c3a47',
   rockShade: '#9aa9b8',
@@ -193,7 +194,7 @@ export const RPS_COLORS = {
   hatStraw: '#e8c170',
   hatStroke: '#5b3a1e',
   skinTone: '#f9dcc2',
-  cheekRosy: '#e58e82',
+  cheekRosy: '#f1b6a7',
   leafGreen: '#2d7a4f',
   ribbonFair: '#0b5c63',
   ribbonTactician: '#1d4ea3',
@@ -390,4 +391,31 @@ export function formatDailyThreeCopy(playedToday: number): string {
   if (count >= 3) return 'Daily Three complete (3/3 today)'
   const rem = 3 - count
   return `Daily Three: ${count}/3 today · ${rem} more ${rem === 1 ? 'game' : 'games'} to go`
+}
+
+/** Concise final-round summary shown inside match-complete overlays (e.g. "Final: Paper beats Rock"). */
+export function formatFinalRoundSummary(last: RoundRecord | null): string | null {
+  if (!last) return null
+  return `Final: ${formatOutcomeDetail(last.player, last.computer, last.outcome)}`
+}
+
+const GARDENER_REACTIONS: Record<'player' | 'computer', Record<AiPersonality, string>> = {
+  player: {
+    fair: 'Clean read — well played!',
+    tactician: 'Outsmarted my notes — sharp duel!',
+    trickster: 'You saw right through my feints!',
+  },
+  computer: {
+    fair: 'Good harvest! Ready for a rematch?',
+    tactician: 'Read your rhythm right to the finish!',
+    trickster: 'Caught in the garden trap — try again?',
+  },
+}
+
+/** Short personality-matched Gardener AI reaction shown on match-complete overlays. */
+export function formatGardenerReaction(
+  winner: 'player' | 'computer',
+  personality: AiPersonality,
+): string {
+  return GARDENER_REACTIONS[winner][personality]
 }
