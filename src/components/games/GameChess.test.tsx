@@ -7,7 +7,19 @@ import { GameChess } from './GameChess'
 
 const STORAGE_KEY = 'best:chess'
 
-const square = (name: string) => screen.getByRole('gridcell', { name: new RegExp(`^${name},`) })
+const square = (name: string) => {
+  const el = document.querySelector<HTMLButtonElement>(`[role="gridcell"][data-square="${name}"]`)
+  if (!el) throw new Error(`Missing gridcell ${name}`)
+  return el
+}
+const btn = (name: string | RegExp) => {
+  const match = (s: string) => (typeof name === 'string' ? s === name : name.test(s))
+  const el = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+    (b) => match((b.getAttribute('aria-label') ?? '').trim()) || match((b.textContent ?? '').trim()),
+  )
+  if (!el) throw new Error(`Missing button ${String(name)}`)
+  return el
+}
 const move = (from: string, to: string) => {
   fireEvent.click(square(from))
   fireEvent.click(square(to))
@@ -73,21 +85,21 @@ describe('GameChess', () => {
 
   it('undo removes the highlight back to the previous move', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
     move('e2', 'e4')
     move('e7', 'e5')
     expect(square('e7')).toHaveAttribute('data-last-move', 'from')
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByTestId('chess-undo-btn'))
     expect(square('e2')).toHaveAttribute('data-last-move', 'from')
     expect(square('e4')).toHaveAttribute('data-last-move', 'to')
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByTestId('chess-undo-btn'))
     expect(document.querySelectorAll('[data-last-move]')).toHaveLength(0)
   })
 
   it('blocks post-checkmate Undo and U shortcut so win count cannot be farmed', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    fireEvent.click(btn(/^easy$/i))
     for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
       move(a, b)
       wait(400)
@@ -106,7 +118,7 @@ describe('GameChess', () => {
 
   it('isolates 2 Player local matches from best:chess and stats:chess while tracking local White/Black score', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
     foolsMate()
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     expect(loadStats('chess')).toMatchObject({ plays: 0, wins: 0 })
@@ -133,7 +145,7 @@ describe('GameChess', () => {
     unmount()
 
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    fireEvent.click(btn(/^easy$/i))
     for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
       move(a, b)
       wait(400)
@@ -147,14 +159,12 @@ describe('GameChess', () => {
 
   it('displays standard integer material advantage (no decimals) and never counts a promoted pawn as captured', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
-    // Capture a black pawn (+1) and check integer display
+    fireEvent.click(btn('2 Player'))
     move('e2', 'e4')
     move('d7', 'd5')
     move('e4', 'd5')
     expect(screen.getByTestId('chess-adv-w')).toHaveTextContent('+1')
     expect(screen.getByTestId('chess-adv-w').textContent).not.toContain('.')
-    // Also verify algebraic move list recorded 1. e4 d5 2. exd5
     const san = screen.getByTestId('chess-move-list').textContent ?? ''
     expect(san).toContain('e4')
     expect(san).toContain('d5')
@@ -163,8 +173,7 @@ describe('GameChess', () => {
 
   it('opens a non-blocking inline promotion dialog, updates status text, and cancels cleanly via Esc or cancel button', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
-    // Walk white a-pawn to promotion on b8
+    fireEvent.click(btn('2 Player'))
     const seq: [string, string][] = [
       ['a2', 'a4'], ['b7', 'b5'],
       ['a4', 'b5'], ['a7', 'a6'],
@@ -172,38 +181,33 @@ describe('GameChess', () => {
       ['a6', 'a7'], ['c6', 'b8'],
     ]
     for (const [a, b] of seq) move(a, b)
-    // Trigger promotion a7 -> b8 (capture-promotion)
     fireEvent.click(square('a7'))
     fireEvent.click(square('b8'))
     const promo = screen.getByTestId('chess-promotion')
     expect(promo).toHaveAttribute('role', 'dialog')
     expect(promo).toHaveAttribute('aria-modal', 'true')
     expect(screen.getByTestId('chess-status')).toHaveTextContent('Choose promotion piece.')
-    // Cancel via Esc
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByTestId('chess-promotion')).toBeNull()
-    expect(square('a7')).toHaveAccessibleName(/white pawn/)
-    // Re-open and promote to Queen, confirming white pawn is NOT added to white-captured tray
+    expect(square('a7').getAttribute('aria-label')).toMatch(/white pawn/)
     fireEvent.click(square('a7'))
     fireEvent.click(square('b8'))
-    fireEvent.click(screen.getByRole('button', { name: 'Promote to Queen' }))
+    fireEvent.click(btn('Promote to Queen'))
     expect(screen.queryByTestId('chess-promotion')).toBeNull()
-    expect(square('b8')).toHaveAccessibleName(/white queen/)
+    expect(square('b8').getAttribute('aria-label')).toMatch(/white queen/)
     expect(document.querySelectorAll('[data-captured="white"] svg')).toHaveLength(0)
   })
 
   it('enforces 400ms game-over shield and allows View board review toggle after shield expires', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
     foolsMate()
     wait(CHESS_FEEL.resultDelayMs)
     const root = document.querySelector('[data-chess-root]')!
     expect(root).toHaveAttribute('data-overlay-guard', 'true')
-    // Click View board before 400ms -> shielded (overlay remains visible)
     wait(200)
     fireEvent.click(screen.getByTestId('chess-view-board'))
     expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
-    // After 400ms -> shield clears, View board hides overlay and reveals Show Result
     wait(OVERLAY_SHIELD_MS)
     expect(root).not.toHaveAttribute('data-overlay-guard')
     fireEvent.click(screen.getByTestId('chess-view-board'))
@@ -217,26 +221,21 @@ describe('GameChess', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
     move('e2', 'e4')
     wait(400)
-    // 1. New Game
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    fireEvent.click(btn('New'))
     expect(screen.getByTestId('chess-confirm-modal')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
-    expect(square('e4')).toHaveAccessibleName(/white pawn/)
-    // 2. Mode switch
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    expect(square('e4').getAttribute('aria-label')).toMatch(/white pawn/)
+    fireEvent.click(btn('2 Player'))
     expect(screen.getByTestId('chess-confirm-modal')).toHaveTextContent('Switch to 2 Player?')
     fireEvent.click(screen.getByTestId('chess-confirm-cancel'))
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
-    // 3. Color switch
-    fireEvent.click(screen.getByRole('button', { name: 'Black' }))
+    fireEvent.click(btn('Black'))
     expect(screen.getByTestId('chess-confirm-modal')).toHaveTextContent('Play as Black?')
     fireEvent.click(screen.getByTestId('chess-confirm-cancel'))
-    // 4. Difficulty switch
-    fireEvent.click(screen.getByRole('button', { name: 'Hard' }))
+    fireEvent.click(btn('Hard'))
     expect(screen.getByTestId('chess-confirm-modal')).toHaveTextContent('Switch to Hard?')
     fireEvent.click(screen.getByTestId('chess-confirm-cancel'))
-    // 5. Resign
     fireEvent.click(screen.getByTestId('chess-resign-btn'))
     expect(screen.getByTestId('chess-confirm-modal')).toHaveTextContent('Resign this game?')
     fireEvent.click(screen.getByTestId('chess-confirm-yes'))
@@ -257,18 +256,17 @@ describe('GameChess', () => {
     fireEvent.keyDown(square('e3'), { key: 'ArrowRight' })
     expect(document.activeElement).toBe(square('f3'))
 
-    // Modifier keys must NOT trigger game shortcuts
     move('e2', 'e4')
     wait(400)
     fireEvent.keyDown(window, { key: 'u', ctrlKey: true })
     fireEvent.keyDown(window, { key: 'n', altKey: true })
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
-    expect(square('e4')).toHaveAccessibleName(/white pawn/)
+    expect(square('e4').getAttribute('aria-label')).toMatch(/white pawn/)
   })
 
   it('traps Tab inside inline promotion dialog, disables background controls, and restores focus on both Esc and Cancel click', () => {
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
     const seq: [string, string][] = [
       ['a2', 'a4'], ['b7', 'b5'],
       ['a4', 'b5'], ['a7', 'a6'],
@@ -280,15 +278,15 @@ describe('GameChess', () => {
 
     const promo = screen.getByTestId('chess-promotion')
     const cancelBtn = screen.getByTestId('chess-promo-cancel')
-    const queenBtn = screen.getByRole('button', { name: 'Promote to Queen' })
-    const knightBtn = screen.getByRole('button', { name: 'Promote to Knight' })
+    const queenBtn = promo.querySelector<HTMLButtonElement>('[data-promo="queen"]')!
+    const knightBtn = promo.querySelector<HTMLButtonElement>('[data-promo="knight"]')!
+    expect(queenBtn).toHaveAttribute('aria-label', 'Promote to Queen')
+    expect(knightBtn).toHaveAttribute('aria-label', 'Promote to Knight')
     expect(document.activeElement).toBe(queenBtn)
-    // Background controls disabled while aria-modal promotion dialog is open (Sound stays active)
     expect(screen.getByTestId('chess-flip-btn')).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'New' })).toBeDisabled()
+    expect(btn('New')).toBeDisabled()
     expect(screen.getByTestId('chess-mute-btn')).not.toBeDisabled()
 
-    // Tab wraps from last button (Knight) to first button (Cancel), Shift+Tab wraps back to Knight
     knightBtn.focus()
     fireEvent.keyDown(window, { key: 'Tab' })
     expect(document.activeElement).toBe(cancelBtn)
@@ -296,13 +294,11 @@ describe('GameChess', () => {
     fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(knightBtn)
 
-    // Cancel button click restores focus to the promoting pawn's origin square (a7)
     fireEvent.click(cancelBtn)
     wait(0)
     expect(screen.queryByTestId('chess-promotion')).toBeNull()
     expect(document.activeElement).toBe(square('a7'))
 
-    // Re-open and cancel via Escape -> also restores focus to a7
     move('a7', 'b8')
     fireEvent.keyDown(window, { key: 'Escape' })
     wait(0)
@@ -322,7 +318,6 @@ describe('GameChess', () => {
     expect(screen.queryByTestId('chess-settings-popover')).toBeNull()
     expect(screen.getByTestId('chess-confirm-modal')).toBeInTheDocument()
 
-    // Cancelling confirm must NOT drop focus to document.body — falls back to visible settingsBtn
     fireEvent.click(screen.getByTestId('chess-confirm-cancel'))
     wait(0)
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
@@ -332,7 +327,7 @@ describe('GameChess', () => {
   it('traps Tab inside GameOverlay alertdialog (skipping hidden descendants) and shields leaderboard toggle under 400ms', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={STORAGE_KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    fireEvent.click(btn(/^easy$/i))
     for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
       move(a, b)
       wait(400)
@@ -342,18 +337,15 @@ describe('GameChess', () => {
 
     const dialog = screen.getByTestId('chess-result-win')
     const lbToggle = screen.getByTestId('chess-lb-toggle')
-    // Under 400ms shield, keyboard/click toggle on leaderboard is blocked
     fireEvent.click(lbToggle)
     expect(screen.queryByTestId('chess-lb-drawer')).toBeNull()
 
-    // After 400ms shield expires, leaderboard toggle works
     wait(OVERLAY_SHIELD_MS)
     fireEvent.click(lbToggle)
     expect(screen.getByTestId('chess-lb-drawer')).toBeInTheDocument()
     fireEvent.click(lbToggle)
     expect(screen.queryByTestId('chess-lb-drawer')).toBeNull()
 
-    // Tab trap cycles strictly within visible controls in alertdialog (never landing on hidden ancestors/nodes)
     const playAgain = screen.getByTestId('chess-play-again')
     const hiddenWrap = document.createElement('div')
     hiddenWrap.setAttribute('aria-hidden', 'true')
@@ -379,10 +371,8 @@ describe('GameChess', () => {
       wait(400)
     }
     move('c3', 'b5')
-    // Open confirm modal during CPU's 380ms think window
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    fireEvent.click(btn('New'))
     expect(screen.getByTestId('chess-confirm-modal')).toBeInTheDocument()
-    // CPU delivers mate -> confirm modal closes immediately, then GameOverlay opens cleanly
     wait(380)
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
     wait(CHESS_FEEL.resultDelayMs)

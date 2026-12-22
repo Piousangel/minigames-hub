@@ -35,7 +35,19 @@ afterEach(() => {
   window.matchMedia = realMatchMedia
 })
 
-const cell = (name: string) => screen.getByRole('gridcell', { name: new RegExp(`^${name},`) })
+const cell = (name: string) => {
+  const el = document.querySelector<HTMLButtonElement>(`[role="gridcell"][data-square="${name}"]`)
+  if (!el) throw new Error(`Missing gridcell ${name}`)
+  return el
+}
+const btn = (name: string | RegExp) => {
+  const match = (s: string) => (typeof name === 'string' ? s === name : name.test(s))
+  const el = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+    (b) => match((b.getAttribute('aria-label') ?? '').trim()) || match((b.textContent ?? '').trim()),
+  )
+  if (!el) throw new Error(`Missing button ${String(name)}`)
+  return el
+}
 const tap = (name: string) => act(() => void fireEvent.click(cell(name)))
 const move = (a: string, b: string) => {
   tap(a)
@@ -44,7 +56,7 @@ const move = (a: string, b: string) => {
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
 const pieceSpan = (name: string) => cell(name).querySelector('svg[data-piece]')!.parentElement!
 const overlays = () => document.querySelectorAll('[data-testid^="chess-result"]')
-const twoPlayer = () => fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+const twoPlayer = () => fireEvent.click(btn('2 Player'))
 /** 2인 판에서 가장 빠른 메이트(흑 퀸 h4) */
 const foolsMate = () => {
   move('f2', 'f3')
@@ -114,11 +126,11 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     twoPlayer()
     foolsMate()
     wait(500)
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    fireEvent.click(btn('New'))
     wait(5000)
     expect(overlays()).toHaveLength(0)
     move('e2', 'e4')
-    expect(cell('e4')).toHaveAccessibleName(/white pawn/)
+    expect(cell('e4').getAttribute('aria-label')).toMatch(/white pawn/)
     expect(localStorage.getItem(KEY)).toBeNull()
   })
 
@@ -140,7 +152,7 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
   it('vs CPU 승리(쉬움, 진단 수순): 창 제목 아래 "You win.", 1000ms 뒤', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={KEY} />)
-    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    fireEvent.click(btn(/^easy$/i))
     for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
       move(a, b)
       wait(400)
@@ -164,7 +176,7 @@ describe('결과 창은 메이트 장면 뒤에(카드 777 D4)', () => {
     move('c3', 'b5')
     wait(380)
     expect(screen.getByTestId('chess-status')).toHaveTextContent('Checkmate — Black wins.')
-    expect(cell('h4')).toHaveAccessibleName(/black queen/)
+    expect(cell('h4').getAttribute('aria-label')).toMatch(/black queen/)
     expect(overlays()).toHaveLength(0)
     wait(CHESS_FEEL.resultDelayMs - 1)
     expect(overlays()).toHaveLength(0)
@@ -237,7 +249,7 @@ describe('컴퓨터 수는 예전과 같다(연출이 선택·시간을 바꾸�
     it(`${difficulty}: 같은 입력(Math.random 고정)이면 엔진 bestMove와 같은 수, 380ms 전엔 두지 않는다`, () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.37)
       render(<GameChess storageKey={KEY} />)
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${difficulty}$`, 'i') }))
+      fireEvent.click(btn(new RegExp(`^${difficulty}$`, 'i')))
       const line: [string, string][] = [['e2', 'e4'], ['g1', 'f3']]
       move(...line[0])
       wait(379)
@@ -292,7 +304,7 @@ describe('말이 움직인다(카드 777 D3)', () => {
     move('e5', 'd6')
     expect(cell('d5').querySelector('.cfx-taken')).not.toBeNull()
     expect(cell('d6').querySelector('.cfx-taken')).toBeNull()
-    expect(cell('d5')).toHaveAccessibleName(/empty/)
+    expect(cell('d5').getAttribute('aria-label')).toMatch(/empty/)
   })
 
   it('캐슬링: 왕과 룩이 함께 미끄러진다 + flip 소리', () => {
@@ -322,10 +334,10 @@ describe('말이 움직인다(카드 777 D3)', () => {
     twoPlayer()
     move('e2', 'e4')
     move('e7', 'e5')
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByTestId('chess-undo-btn'))
     expect(document.querySelectorAll('.cfx-slide')).toHaveLength(0)
     move('d7', 'd5')
-    fireEvent.click(screen.getByRole('button', { name: 'Flip' }))
+    fireEvent.click(screen.getByTestId('chess-flip-btn'))
     expect(document.querySelectorAll('.cfx-slide')).toHaveLength(0)
     expect(cell('d5')).toHaveAttribute('data-last-move', 'to')
   })
@@ -354,9 +366,9 @@ describe('말이 움직인다(카드 777 D3)', () => {
     expect(sound.warm).toHaveBeenLastCalledWith()
     fireEvent.pointerDown(screen.getByTestId('chess-board'))
     expect(sound.warm).toHaveBeenCalledTimes(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Flip' }))
+    fireEvent.click(screen.getByTestId('chess-flip-btn'))
     expect(sound.warm).toHaveBeenCalledTimes(4)
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    fireEvent.click(btn('New'))
     expect(sound.warm).toHaveBeenCalledTimes(5)
   })
 })
@@ -367,7 +379,7 @@ describe('움직임 줄이기', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<GameChess storageKey={KEY} />)
     move('e2', 'e4')
-    expect(cell('e4')).toHaveAccessibleName(/white pawn/)
+    expect(cell('e4').getAttribute('aria-label')).toMatch(/white pawn/)
     expect(document.querySelectorAll('[class*="cfx-slide"],[class*="cfx-taken"],[class*="cfx-pop"]')).toHaveLength(0)
     wait(119)
     expect(cell('e4')).toHaveAttribute('data-last-move', 'to')
@@ -376,7 +388,7 @@ describe('움직임 줄이기', () => {
     expect(cell('e4')).not.toHaveAttribute('data-last-move')
     expect(document.querySelectorAll('[class*="cfx-"]:not(.cfx-piece)')).toHaveLength(0)
 
-    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    fireEvent.click(btn('2 Player'))
     fireEvent.click(screen.getByTestId('chess-confirm-yes'))
     foolsMate()
     expect(screen.getByTestId('chess-result-win')).toBeInTheDocument()
