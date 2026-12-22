@@ -92,7 +92,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   pyramid: { m: { a: 744, b: -0.542 }, d: 586 },
   tripeaks: { m: { a: 700, b: -0.644 }, d: 436 },
   mahjong: { m: { a: 397, b: 0.015 }, d: 442 },
-  chess: { m: { a: 194, b: 1 }, d: 648, l: 612 },
+  chess: { m: { a: 194, b: 1 }, d: 648, l: 576 },
   'golf-solitaire': { m: { a: 654, b: -0.542 }, d: 440 },
   dominoes: { m: { a: 699, b: -0.613 }, d: 422 },
   jigsaw: { m: { a: 368, b: 1 }, d: 726 },

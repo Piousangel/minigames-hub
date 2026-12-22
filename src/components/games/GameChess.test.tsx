@@ -265,4 +265,127 @@ describe('GameChess', () => {
     expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
     expect(square('e4')).toHaveAccessibleName(/white pawn/)
   })
+
+  it('traps Tab inside inline promotion dialog, disables background controls, and restores focus on both Esc and Cancel click', () => {
+    render(<GameChess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    const seq: [string, string][] = [
+      ['a2', 'a4'], ['b7', 'b5'],
+      ['a4', 'b5'], ['a7', 'a6'],
+      ['b5', 'a6'], ['b8', 'c6'],
+      ['a6', 'a7'], ['c6', 'b8'],
+    ]
+    for (const [a, b] of seq) move(a, b)
+    move('a7', 'b8')
+
+    const promo = screen.getByTestId('chess-promotion')
+    const cancelBtn = screen.getByTestId('chess-promo-cancel')
+    const queenBtn = screen.getByRole('button', { name: 'Promote to Queen' })
+    const knightBtn = screen.getByRole('button', { name: 'Promote to Knight' })
+    expect(document.activeElement).toBe(queenBtn)
+    // Background controls disabled while aria-modal promotion dialog is open (Sound stays active)
+    expect(screen.getByTestId('chess-flip-btn')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'New' })).toBeDisabled()
+    expect(screen.getByTestId('chess-mute-btn')).not.toBeDisabled()
+
+    // Tab wraps from last button (Knight) to first button (Cancel), Shift+Tab wraps back to Knight
+    knightBtn.focus()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelBtn)
+    expect(promo.contains(document.activeElement)).toBe(true)
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(knightBtn)
+
+    // Cancel button click restores focus to the promoting pawn's origin square (a7)
+    fireEvent.click(cancelBtn)
+    wait(0)
+    expect(screen.queryByTestId('chess-promotion')).toBeNull()
+    expect(document.activeElement).toBe(square('a7'))
+
+    // Re-open and cancel via Escape -> also restores focus to a7
+    move('a7', 'b8')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    wait(0)
+    expect(screen.queryByTestId('chess-promotion')).toBeNull()
+    expect(document.activeElement).toBe(square('a7'))
+  })
+
+  it('restores focus to Settings button when cancelling a mid-game confirm opened from the unmounted settings popover', () => {
+    render(<GameChess storageKey={STORAGE_KEY} />)
+    move('e2', 'e4')
+    wait(400)
+    const settingsBtn = screen.getByTestId('chess-settings-btn')
+    fireEvent.click(settingsBtn)
+    const popover = screen.getByTestId('chess-settings-popover')
+    const twoPInPopover = popover.querySelector('button[aria-pressed="false"]') as HTMLButtonElement
+    fireEvent.click(twoPInPopover)
+    expect(screen.queryByTestId('chess-settings-popover')).toBeNull()
+    expect(screen.getByTestId('chess-confirm-modal')).toBeInTheDocument()
+
+    // Cancelling confirm must NOT drop focus to document.body — falls back to visible settingsBtn
+    fireEvent.click(screen.getByTestId('chess-confirm-cancel'))
+    wait(0)
+    expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
+    expect(document.activeElement).toBe(settingsBtn)
+  })
+
+  it('traps Tab inside GameOverlay alertdialog (skipping hidden descendants) and shields leaderboard toggle under 400ms', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    render(<GameChess storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByRole('button', { name: /^easy$/i }))
+    for (const [a, b] of [['e2', 'e4'], ['f1', 'c4'], ['d1', 'h5']] as const) {
+      move(a, b)
+      wait(400)
+    }
+    move('h5', 'f7')
+    wait(CHESS_FEEL.resultDelayMs)
+
+    const dialog = screen.getByTestId('chess-result-win')
+    const lbToggle = screen.getByTestId('chess-lb-toggle')
+    // Under 400ms shield, keyboard/click toggle on leaderboard is blocked
+    fireEvent.click(lbToggle)
+    expect(screen.queryByTestId('chess-lb-drawer')).toBeNull()
+
+    // After 400ms shield expires, leaderboard toggle works
+    wait(OVERLAY_SHIELD_MS)
+    fireEvent.click(lbToggle)
+    expect(screen.getByTestId('chess-lb-drawer')).toBeInTheDocument()
+    fireEvent.click(lbToggle)
+    expect(screen.queryByTestId('chess-lb-drawer')).toBeNull()
+
+    // Tab trap cycles strictly within visible controls in alertdialog (never landing on hidden ancestors/nodes)
+    const playAgain = screen.getByTestId('chess-play-again')
+    const hiddenWrap = document.createElement('div')
+    hiddenWrap.setAttribute('aria-hidden', 'true')
+    const ghostBtn = document.createElement('button')
+    ghostBtn.textContent = 'Ghost'
+    hiddenWrap.appendChild(ghostBtn)
+    dialog.appendChild(hiddenWrap)
+
+    lbToggle.focus()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(playAgain)
+    expect(document.activeElement).not.toBe(ghostBtn)
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(lbToggle)
+  })
+
+  it('auto-closes an open confirm modal if the CPU finishes checkmating during its 380ms turn (no modal overlap)', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    render(<GameChess storageKey={STORAGE_KEY} />)
+    const loseLine: [string, string][] = [['g2', 'g4'], ['b1', 'c3'], ['f2', 'f4'], ['a1', 'b1'], ['c3', 'b5']]
+    for (const [a, b] of loseLine.slice(0, -1)) {
+      move(a, b)
+      wait(400)
+    }
+    move('c3', 'b5')
+    // Open confirm modal during CPU's 380ms think window
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    expect(screen.getByTestId('chess-confirm-modal')).toBeInTheDocument()
+    // CPU delivers mate -> confirm modal closes immediately, then GameOverlay opens cleanly
+    wait(380)
+    expect(screen.queryByTestId('chess-confirm-modal')).toBeNull()
+    wait(CHESS_FEEL.resultDelayMs)
+    expect(screen.getByTestId('chess-result-lose')).toBeInTheDocument()
+  })
 })

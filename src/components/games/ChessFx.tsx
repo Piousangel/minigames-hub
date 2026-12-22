@@ -312,8 +312,19 @@ export function CheckMark({ pulse, mate }: { pulse: boolean; mate: boolean }) {
         height="92"
         rx="8"
         fill="none"
+        stroke={PARLOR_COLORS.checkHalo}
+        strokeWidth="8"
+        strokeDasharray={mate ? undefined : '14 8'}
+      />
+      <rect
+        x="4"
+        y="4"
+        width="92"
+        height="92"
+        rx="8"
+        fill="none"
         stroke={PARLOR_COLORS.checkRing}
-        strokeWidth="4.5"
+        strokeWidth="4"
         strokeDasharray={mate ? undefined : '14 8'}
       />
     </svg>
@@ -695,10 +706,10 @@ main[data-world="garden"]:has([data-chess-root]) [data-testid="objective"] {
   .chess-board-col{width:20.75rem;margin-inline:auto}
 }
 @media (min-width:48rem){
-  .chess-board-col{width:min(${BOARD_MAX_REM}rem,max(${BOARD_MIN_REM}rem,29rem))}
+  .chess-board-col{width:min(${BOARD_MAX_REM}rem,max(${BOARD_MIN_REM}rem,28.5rem))}
 }
 @media (min-width:64rem){
-  .chess-board-col{width:30.75rem}
+  .chess-board-col{width:28.5rem}
 }
 @media (prefers-reduced-motion:reduce){
   [data-chess-root] *,

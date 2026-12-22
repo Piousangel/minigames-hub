@@ -94,6 +94,52 @@ const DIFFICULTY_LABELS: Record<Difficulty, { label: string; short: string }> = 
 const FOCUSABLE_SELECTOR =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
+/** Returns true when `el` and every ancestor up to `root` are visible (not hidden, aria-hidden, display:none, or visibility:hidden). */
+function isElementVisibleInRoot(el: HTMLElement, root: HTMLElement): boolean {
+  let cur: HTMLElement | null = el
+  while (cur) {
+    if (cur.hidden || cur.getAttribute('aria-hidden') === 'true') return false
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const cs = window.getComputedStyle(cur)
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false
+    }
+    if (cur === root) break
+    cur = cur.parentElement
+  }
+  return true
+}
+
+/** Collect visible focusable descendants inside a modal root for safe Tab trapping. */
+function getVisibleFocusables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) =>
+    isElementVisibleInRoot(el, root),
+  )
+}
+
+/** Keep Tab / Shift+Tab cycling strictly within `root`'s visible focusable controls. */
+function trapTabKey(e: KeyboardEvent, root: HTMLElement | null): void {
+  if (e.key !== 'Tab' || !root) return
+  const nodes = getVisibleFocusables(root)
+  if (nodes.length === 0) {
+    e.preventDefault()
+    return
+  }
+  const first = nodes[0]
+  const last = nodes[nodes.length - 1]
+  const active = document.activeElement as HTMLElement | null
+  const inside = Boolean(active && root.contains(active) && nodes.includes(active))
+  if (!inside) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  } else if (e.shiftKey && active === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 const CPU_DELAY = 380
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w')
 const rows8 = Array.from({ length: 8 }, (_, i) => i)
@@ -189,9 +235,11 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
   const [focusSq, setFocusSq] = useState<number>(DEFAULT_FOCUS_SQ)
 
+  const rootRef = useRef<HTMLDivElement>(null)
   const boardWrapRef = useRef<HTMLDivElement>(null)
-  const boardGridRef = useRef<HTMLDivElement>(null)
+  const overlaysWrapRef = useRef<HTMLDivElement>(null)
   const cellRefs = useRef<Record<number, HTMLButtonElement | null>>({})
+  const focusSqRef = useRef<number>(DEFAULT_FOCUS_SQ)
   const confirmModalRef = useRef<HTMLDivElement>(null)
   const confirmCancelBtnRef = useRef<HTMLButtonElement>(null)
   const confirmTriggerRef = useRef<HTMLElement | null>(null)
@@ -279,9 +327,9 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         }
         recordResult(slug, { won: humanWon })
       } else {
-        // Stalemate or draw: neutral sound (not lose sound), record non-win.
+        // Stalemate or draw: neutral sound (not lose sound), record draw outcome.
         play('flip')
-        recordResult(slug, { won: false })
+        recordResult(slug, { won: false, outcome: 'draw' })
       }
     },
     [bumpWins, play, slug],
@@ -391,6 +439,10 @@ export function GameChess({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     difficultyRef.current = difficulty
   }, [difficulty])
+
+  useEffect(() => {
+    focusSqRef.current = focusSq
+  }, [focusSq])
 
   // Client init + hydrate the wins counter.
   useEffect(() => {
@@ -503,7 +555,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
 
   const resultShown = over && resultFor === current
   const showOverlay = resultShown && !viewingBoard
-  const modalOpen = Boolean(pendingConfirm) || showOverlay
+  const modalOpen = Boolean(pendingConfirm) || showOverlay || Boolean(pending)
 
   // Synchronous 400ms accidental-tap shield from frame 0 whenever the game-over overlay opens.
   const overlayKey = showOverlay ? `${result ?? 'over'}:${round}` : null
@@ -517,20 +569,20 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     return () => window.clearTimeout(t)
   }, [overlayKey])
 
-  // Apply inert to board wrapper when modal/overlay is open, and to grid when inline promo popover is open.
+  // Apply inert to board wrapper whenever any modal/dialog/overlay is open.
   useEffect(() => {
     const wrap = boardWrapRef.current as (HTMLDivElement & { inert?: boolean }) | null
     if (wrap) wrap.inert = modalOpen
   }, [modalOpen])
 
+  // Auto-close settings popover and any open confirm modal when game ends (prevents CPU-turn race behind GameOverlay).
   useEffect(() => {
-    const grid = boardGridRef.current as (HTMLDivElement & { inert?: boolean }) | null
-    if (grid) grid.inert = modalOpen || Boolean(pending)
-  }, [modalOpen, pending])
-
-  // Auto-close settings popover on game over or modal.
-  useEffect(() => {
-    if (over || pendingConfirm || pending) setSettingsOpen(false)
+    if (over) {
+      setSettingsOpen(false)
+      setPendingConfirm(null)
+    } else if (pendingConfirm || pending) {
+      setSettingsOpen(false)
+    }
   }, [over, pendingConfirm, pending])
 
   // Close settings popover on outside click.
@@ -550,25 +602,61 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [settingsOpen])
 
+  const cancelPending = useCallback(() => {
+    setPending((prev) => {
+      if (prev) {
+        const backSq = prev.from
+        clearFocusTimer()
+        focusTimerRef.current = window.setTimeout(() => {
+          focusTimerRef.current = null
+          cellRefs.current[backSq]?.focus()
+        }, 0)
+      }
+      return null
+    })
+  }, [clearFocusTimer])
+
   // Close inline promotion popover on outside click.
   useEffect(() => {
     if (!pending) return
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null
       if (target && !promoPopoverRef.current?.contains(target)) {
-        setPending(null)
+        cancelPending()
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [pending])
+  }, [cancelPending, pending])
 
-  // Focus first promotion button when inline promotion picker opens.
+  // Focus Queen option, trap Tab, and handle Esc inside inline promotion dialog.
   useEffect(() => {
     if (!pending) return
     const first = promoPopoverRef.current?.querySelector<HTMLButtonElement>('button[data-promo="queen"]')
     first?.focus()
-  }, [pending])
+    const onPromoKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        cancelPending()
+        return
+      }
+      trapTabKey(e, promoPopoverRef.current)
+    }
+    window.addEventListener('keydown', onPromoKey)
+    return () => window.removeEventListener('keydown', onPromoKey)
+  }, [cancelPending, pending])
+
+  // Trap Tab inside the game-over alertdialog when visible.
+  useEffect(() => {
+    if (!showOverlay) return
+    const onOverlayKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const dialog = overlaysWrapRef.current?.querySelector<HTMLElement>('[role="alertdialog"]') ?? null
+      trapTabKey(e, dialog)
+    }
+    window.addEventListener('keydown', onOverlayKey)
+    return () => window.removeEventListener('keydown', onOverlayKey)
+  }, [showOverlay])
 
   // Auto-scroll SAN move ledger to bottom on new move.
   const moveCount = stack?.moves.length ?? 0
@@ -626,13 +714,21 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     setPendingConfirm(null)
     const back = confirmTriggerRef.current
     confirmTriggerRef.current = null
-    if (back && document.contains(back)) {
-      clearFocusTimer()
-      focusTimerRef.current = window.setTimeout(() => {
-        focusTimerRef.current = null
+    clearFocusTimer()
+    focusTimerRef.current = window.setTimeout(() => {
+      focusTimerRef.current = null
+      const root = rootRef.current
+      if (back && document.contains(back) && (!root || isElementVisibleInRoot(back, root))) {
         back.focus()
-      }, 0)
-    }
+        return
+      }
+      const settingsBtn = settingsBtnRef.current
+      if (settingsBtn && document.contains(settingsBtn) && (!root || isElementVisibleInRoot(settingsBtn, root))) {
+        settingsBtn.focus()
+        return
+      }
+      cellRefs.current[focusSqRef.current]?.focus()
+    }, 0)
   }, [clearFocusTimer])
 
   const acceptConfirm = useCallback(() => {
@@ -657,7 +753,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     restart()
   }, [handleResign, pendingConfirm, restart])
 
-  // Confirm modal focus management + Tab trap + Esc.
+  // Confirm modal focus management + visible-only Tab trap + Esc.
   useEffect(() => {
     if (!pendingConfirm) return
     confirmCancelBtnRef.current?.focus()
@@ -667,25 +763,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         cancelConfirm()
         return
       }
-      if (e.key !== 'Tab') return
-      const root = confirmModalRef.current
-      if (!root) return
-      const nodes = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      if (nodes.length === 0) return
-      const first = nodes[0]
-      const last = nodes[nodes.length - 1]
-      const active = document.activeElement as HTMLElement | null
-      const inside = Boolean(active && root.contains(active))
-      if (!inside) {
-        e.preventDefault()
-        ;(e.shiftKey ? last : first).focus()
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
-      }
+      trapTabKey(e, confirmModalRef.current)
     }
     window.addEventListener('keydown', onTrap)
     return () => window.removeEventListener('keydown', onTrap)
@@ -696,19 +774,8 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
       if (isTypingTarget(e.target)) return
-      if (pendingConfirm) return
+      if (pendingConfirm || pending) return
       if (e.key === 'Escape') {
-        if (pending) {
-          e.preventDefault()
-          const backSq = pending.from
-          setPending(null)
-          clearFocusTimer()
-          focusTimerRef.current = window.setTimeout(() => {
-            focusTimerRef.current = null
-            cellRefs.current[backSq]?.focus()
-          }, 0)
-          return
-        }
         if (settingsOpen) {
           e.preventDefault()
           setSettingsOpen(false)
@@ -718,7 +785,6 @@ export function GameChess({ storageKey }: { storageKey: string }) {
         setSelected(null)
         return
       }
-      if (pending) return
       if (over && (!resultShown || overlayShielded)) return
       const k = e.key.toLowerCase()
       if (k === 'n') {
@@ -737,7 +803,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [clearFocusTimer, over, overlayShielded, pending, pendingConfirm, requestAction, resultShown, settingsOpen, showOverlay, undo, warm])
+  }, [over, overlayShielded, pending, pendingConfirm, requestAction, resultShown, settingsOpen, showOverlay, undo, warm])
 
   // ── Derived display data ─────────────────────────────────────────────────
   const whiteBottom = !flipped
@@ -966,12 +1032,12 @@ export function GameChess({ storageKey }: { storageKey: string }) {
     </div>
   )
 
-  const maxWidthClass = 'max-w-[440px] md:max-w-[736px] lg:max-w-[820px]'
+  const maxWidthClass = 'max-w-[440px] md:max-w-[736px]'
 
-  // Loading skeleton matches the mounted 2-column geometry closely so 768×1024 cold CLS <= 0.001.
+  // Loading skeleton matches the mounted 2-column geometry closely so 768×1024 and desktop cold CLS <= 0.001.
   if (!current) {
     return (
-      <div data-chess-root="" className="mx-auto w-full md:min-h-[648px] lg:min-h-[600px]">
+      <div data-chess-root="" className="mx-auto w-full md:min-h-[648px] lg:min-h-[576px]">
         <style>{CHESS_FX_CSS}</style>
         <GameShell
           compactHeader
@@ -1202,10 +1268,11 @@ export function GameChess({ storageKey }: { storageKey: string }) {
 
   return (
     <div
+      ref={rootRef}
       data-chess-root=""
       data-modal-open={modalOpen ? 'true' : undefined}
       data-overlay-guard={overlayShielded ? 'true' : undefined}
-      className="mx-auto w-full md:min-h-[648px] lg:min-h-[600px]"
+      className="mx-auto w-full md:min-h-[648px] lg:min-h-[576px]"
     >
       <style>{CHESS_FX_CSS}</style>
       {/* Keep vs-CPU wins accessible to tests in 2P mode without polluting the 2P HUD */}
@@ -1232,7 +1299,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
             {renderPlayerBar(topSide, 'top')}
 
             {/* Board Frame + Overlays wrapper */}
-            <div className="relative">
+            <div ref={overlaysWrapRef} className="relative">
               <div
                 ref={boardWrapRef}
                 className="rounded-xl p-[3px] shadow-[0_4px_0_#2b1808,0_8px_18px_rgba(31,18,7,0.22)] sm:p-1.5"
@@ -1257,7 +1324,6 @@ export function GameChess({ storageKey }: { storageKey: string }) {
 
                   {/* 8×8 WAI-ARIA Grid (role="grid" > 8 role="row" > 8 role="gridcell") */}
                   <div
-                    ref={boardGridRef}
                     data-testid="chess-board"
                     role="grid"
                     aria-label="Chess board"
@@ -1406,7 +1472,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                       type="button"
                       data-testid="chess-promo-cancel"
                       aria-label="Cancel promotion"
-                      onClick={() => setPending(null)}
+                      onClick={cancelPending}
                       className="btn-press ch-focus ch-secondary-btn flex h-11 w-11 items-center justify-center rounded-lg"
                     >
                       <CloseIcon />
@@ -1509,7 +1575,10 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                   humanWon
                   nextTier={nextTier}
                   leaderboardExpanded={leaderboardExpanded}
-                  onToggleLeaderboard={() => setLeaderboardExpanded((v) => !v)}
+                  onToggleLeaderboard={() => {
+                    if (overlayShielded) return
+                    setLeaderboardExpanded((v) => !v)
+                  }}
                   onPlayAgain={() => {
                     if (overlayShielded) return
                     warm()
@@ -1814,7 +1883,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                   data-testid="chess-undo-btn"
                   onClick={undo}
                   disabled={!canUndo}
-                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold whitespace-nowrap sm:text-[13px]"
+                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-extrabold whitespace-nowrap"
                 >
                   <UndoIcon />
                   <span>Undo</span>
@@ -1828,7 +1897,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                     setFlipped((f) => !f)
                     setFx(null)
                   }}
-                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold whitespace-nowrap sm:text-[13px]"
+                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-extrabold whitespace-nowrap"
                 >
                   <FlipIcon />
                   <span>Flip</span>
@@ -1838,7 +1907,7 @@ export function GameChess({ storageKey }: { storageKey: string }) {
                   data-testid="chess-resign-btn"
                   disabled={!canResign}
                   onClick={(e) => requestAction({ kind: 'resign' }, e.currentTarget)}
-                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold whitespace-nowrap sm:text-[13px]"
+                  className="btn-press ch-focus ch-secondary-btn ch-tool-btn inline-flex h-11 items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-extrabold whitespace-nowrap"
                 >
                   <ResignIcon />
                   <span>Resign</span>
