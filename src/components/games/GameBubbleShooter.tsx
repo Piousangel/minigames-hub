@@ -82,6 +82,10 @@ const INITIAL_HUD: HudSnapshot = {
 }
 
 const BUBBLE_STYLE = `
+main[data-world="garden"]:has([data-bubble-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span,
+main[data-world="garden"]:has([data-bubble-root]) [data-testid="objective"] .controls-glyph {
+  display: none;
+}
 [data-bubble-root] .bs-hud-pill {
   height: 44px;
   border: 1.5px solid ${BUBBLE_COLORS.pillBorder};
@@ -130,22 +134,36 @@ const BUBBLE_STYLE = `
   opacity: 1;
   background-color: ${BUBBLE_COLORS.btnDisabledBg};
   border-color: ${BUBBLE_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${BUBBLE_COLORS.btnDisabledInk};
   cursor: not-allowed;
+}
+[data-bubble-root] button:focus,
+[data-bubble-root] a:focus,
+[data-bubble-root] canvas:focus,
+[data-bubble-root] [tabindex]:focus {
+  outline: none !important;
 }
 [data-bubble-root] .bs-focus:focus-visible,
 [data-bubble-root] button:focus-visible,
 [data-bubble-root] a:focus-visible {
-  outline: 3px solid ${BUBBLE_COLORS.focusRing};
+  outline: 3px solid ${BUBBLE_COLORS.focusRing} !important;
   outline-offset: 2px;
 }
 [data-bubble-root] .bs-canvas-focus:focus-visible {
-  outline: 3px solid ${BUBBLE_COLORS.focusRingLight};
+  outline: 3px solid ${BUBBLE_COLORS.focusRingLight} !important;
   outline-offset: -5px;
 }
 [data-bubble-root] .bs-board-stage:has(canvas:focus-visible) .bs-canvas-focus-ring {
   box-shadow: inset 0 0 0 3px ${BUBBLE_COLORS.focusRingLight}, inset 0 0 0 6px ${BUBBLE_COLORS.focusRingDark};
+}
+@keyframes bs-danger-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.92; }
+}
+[data-bubble-root] .bs-danger-vignette {
+  box-shadow: inset 0 0 26px 4px ${BUBBLE_COLORS.dangerVignetteEdge};
+  animation: bs-danger-pulse 1.7s ease-in-out infinite;
 }
 [data-bubble-root] .bs-primary-btn {
   background-color: ${BUBBLE_COLORS.primaryBtnBg};
@@ -166,7 +184,7 @@ const BUBBLE_STYLE = `
   opacity: 1;
   background-color: ${BUBBLE_COLORS.btnDisabledBg};
   border-color: ${BUBBLE_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${BUBBLE_COLORS.btnDisabledInk};
   cursor: not-allowed;
 }
@@ -180,7 +198,7 @@ const BUBBLE_STYLE = `
   opacity: 1;
   background-color: ${BUBBLE_COLORS.bayDisabledBg};
   border-color: ${BUBBLE_COLORS.bayDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${BUBBLE_COLORS.bayDisabledInk};
   cursor: not-allowed;
 }
@@ -195,6 +213,9 @@ const BUBBLE_STYLE = `
     box-shadow: 0 5px 0 ${BUBBLE_COLORS.boardShadow};
   }
 }
+[data-bubble-root] [data-testid="bubble-hint"] {
+  text-wrap: balance;
+}
 [data-bubble-root] [role="alertdialog"] {
   z-index: 25;
   background-color: ${BUBBLE_COLORS.overlayBackdrop};
@@ -202,37 +223,60 @@ const BUBBLE_STYLE = `
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-radius: 0.75rem;
-  padding: 0.375rem;
+  padding: 0.25rem;
   overflow: hidden;
+}
+[data-bubble-root][data-phase="over"] [role="alertdialog"] > canvas {
+  display: none !important;
+}
+[data-bubble-root] [role="alertdialog"] > canvas {
+  z-index: 1;
 }
 [data-bubble-root][data-overlay-guard="true"] [role="alertdialog"] {
   pointer-events: none;
 }
 [data-bubble-root] [data-overlay-panel] {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 100%;
   max-height: 100%;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.1875rem;
+  padding: 0.375rem 0.625rem;
+  border-width: 3px !important;
 }
 @media (min-width: 640px) {
   [data-bubble-root] [data-overlay-panel] {
     max-width: 344px;
+    padding: 0.5rem 0.75rem;
   }
 }
 [data-bubble-root] [data-overlay-panel] > p:first-child {
-  font-size: 1.35rem;
+  order: -1;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+[data-bubble-root] [data-overlay-panel] > p:first-child + div {
+  display: contents;
+}
+[data-bubble-root] [data-testid="bubble-new-best-badge"] {
+  order: -2;
+}
+[data-bubble-root] [data-testid="overlay-goal-hint"],
+[data-bubble-root] [data-testid="overlay-run"] {
+  color: ${BUBBLE_COLORS.overlayGoalInk};
+  font-size: 0.6875rem;
   line-height: 1.15;
 }
-[data-bubble-root] [data-overlay-panel] > div {
-  gap: 0.25rem;
+[data-bubble-root] [data-testid="overlay-submit-form"] {
+  max-width: 100%;
+  gap: 0.125rem;
 }
-[data-bubble-root] [data-testid="overlay-goal-hint"] {
-  color: ${BUBBLE_COLORS.overlayGoalInk};
-  font-size: 0.75rem;
-  line-height: 1.2;
+[data-bubble-root] [data-testid="overlay-submit-form"] > span {
+  font-size: 0.6875rem;
+  line-height: 1.15;
 }
 [data-bubble-root] [data-testid="overlay-leaderboard"] {
   min-height: 44px;
@@ -242,9 +286,13 @@ const BUBBLE_STYLE = `
   [data-bubble-root] .anim-board-in,
   [data-bubble-root] .anim-overlay-in,
   [data-bubble-root] .anim-backdrop-in,
-  [data-bubble-root] .anim-float {
+  [data-bubble-root] .anim-float,
+  [data-bubble-root] .bs-danger-vignette {
     animation: none !important;
     transition: none !important;
+  }
+  [data-bubble-root] .bs-danger-vignette {
+    opacity: 0.65 !important;
   }
 }
 `
@@ -340,8 +388,17 @@ function DewdropGlyphSvg({ symbol, ink }: { symbol: DewdropSymbol; ink: string }
   if (symbol === 'leaf') {
     return (
       <>
-        <path d="M12 5.8C16.2 8.2 16.2 14.8 12 17.8C7.8 14.8 7.8 8.2 12 5.8Z" fill={ink} />
-        <path d="M12 8.5V16" stroke={BUBBLE_COLORS.tealBtnBg} strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="12" cy="8.4" r="2.7" fill={ink} />
+        <circle cx="9.1" cy="12.6" r="2.7" fill={ink} />
+        <circle cx="14.9" cy="12.6" r="2.7" fill={ink} />
+        <circle cx="12" cy="11.4" r="1.6" fill={ink} />
+        <path
+          d="M12 12.6C12 15.2 12.9 16.8 14 17.8"
+          stroke={ink}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          fill="none"
+        />
       </>
     )
   }
@@ -356,9 +413,61 @@ function DewdropBadge({ colorIndex, size = 24 }: { colorIndex: number; size?: nu
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
       <circle cx="12" cy="12" r="10.5" fill={spec.fill} stroke={spec.rim} strokeWidth="1.6" />
-      <ellipse cx="8.2" cy="7.8" rx="2.3" ry="1.2" transform="rotate(-35 8.2 7.8)" fill={spec.rim} opacity="0.55" />
+      <path
+        d="M5.2 9.4A8.2 8.2 0 0 1 9.6 4.7"
+        stroke="#ffffff"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.58"
+      />
+      <path
+        d="M18.6 14.4A8.2 8.2 0 0 1 14.2 19.1"
+        stroke={spec.rim}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.38"
+      />
       <DewdropGlyphSvg symbol={spec.symbol} ink={spec.symbolInk} />
     </svg>
+  )
+}
+
+function MissOrbs({
+  missesLeft,
+  critical,
+  warning,
+  size = 8,
+}: {
+  missesLeft: number
+  critical: boolean
+  warning: boolean
+  size?: number
+}) {
+  const filledColor = critical
+    ? BUBBLE_COLORS.lightOrbDanger
+    : warning
+      ? BUBBLE_COLORS.lightOrbWarn
+      : BUBBLE_COLORS.lightOrbFilled
+  return (
+    <span className="inline-flex items-center gap-1" aria-hidden="true">
+      {Array.from({ length: MISSES_PER_DROP }, (_, i) => {
+        const filled = i < missesLeft
+        return (
+          <span
+            key={i}
+            className="inline-block rounded-full"
+            style={{
+              width: size,
+              height: size,
+              backgroundColor: filled ? filledColor : BUBBLE_COLORS.lightOrbEmptyBg,
+              border: `1.5px solid ${filled ? BUBBLE_COLORS.inkDeep : BUBBLE_COLORS.lightOrbEmptyStroke}`,
+            }}
+          />
+        )
+      })}
+    </span>
   )
 }
 
@@ -493,16 +602,16 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
         const { x: cx, y: cy } = gardenCellCenter(c.row, c.col, parity)
         const spec = DEWDROP_PALETTE[((c.color % DEWDROP_PALETTE.length) + DEWDROP_PALETTE.length) % DEWDROP_PALETTE.length]
         rings.push({ x: cx, y: cy, color: spec.guideColor, life: 1 })
-        for (let i = 0; i < 8; i++) {
-          const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.45
-          const sp = 1.6 + Math.random() * 3.1
+        for (let i = 0; i < 10; i++) {
+          const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4
+          const sp = 1.7 + Math.random() * 3.3
           arr.push({
             x: cx,
             y: cy,
             vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 0.6,
-            size: 3.4 + Math.random() * 1.4,
-            color: spec.particleColor,
+            vy: Math.sin(a) * sp - 0.65,
+            size: 3.3 + Math.random() * 1.5,
+            color: i % 3 === 0 ? spec.rim : spec.particleColor,
             life: 1,
           })
         }
@@ -556,6 +665,19 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   })
   triggerShakeRef.current = () => {
     if (!reducedRef.current) shakeRef.current = 1
+  }
+
+  const spawnLandingRingRef = useRef((cell: ColoredCell, parity: 0 | 1) => {
+    if (reducedRef.current) return
+    const pt = gardenCellCenter(cell.row, cell.col, parity)
+    const spec = DEWDROP_PALETTE[((cell.color % DEWDROP_PALETTE.length) + DEWDROP_PALETTE.length) % DEWDROP_PALETTE.length]
+    popRingsRef.current.push({ x: pt.x, y: pt.y, color: spec.rim, life: 0.55 })
+  })
+  spawnLandingRingRef.current = (cell: ColoredCell, parity: 0 | 1) => {
+    if (reducedRef.current) return
+    const pt = gardenCellCenter(cell.row, cell.col, parity)
+    const spec = DEWDROP_PALETTE[((cell.color % DEWDROP_PALETTE.length) + DEWDROP_PALETTE.length) % DEWDROP_PALETTE.length]
+    popRingsRef.current.push({ x: pt.x, y: pt.y, color: spec.rim, life: 0.55 })
   }
 
   // ---- 조준선 갱신 ----
@@ -660,7 +782,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
         const cy = sumY / res.events.popped.length
         const subParts: string[] = []
         if (res.events.comboMult > 1) subParts.push(`COMBO ×${res.events.comboMult}`)
-        if (res.events.dropped.length > 0) subParts.push(`DROP +${res.events.dropped.length}`)
+        if (res.events.dropped.length > 0) subParts.push('DROP ×2!')
         spawnPopupRef.current(
           cx,
           cy,
@@ -671,6 +793,9 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
       }
       play('eat', { pitch: 1 + (res.events.comboMult - 1) * 0.14 })
     } else {
+      if (!res.over && res.events.landed) {
+        spawnLandingRingRef.current(res.events.landed, prevParity)
+      }
       if (res.events.ceilingDropped) {
         if (!res.over) triggerShakeRef.current()
         play('bump')
@@ -837,6 +962,10 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     setHud(snapshotFromState(fresh))
     updateGuide()
     draw()
+    const active = document.activeElement
+    if (active instanceof HTMLButtonElement && active.closest('[data-bubble-root]')) {
+      active.blur()
+    }
   }, [clearShieldTimer, draw, setGate, stopLoop, updateGuide])
 
   // ---- UX #8 진행 중 New Game 확인 ----
@@ -898,6 +1027,10 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     updateGuide()
     draw()
     ensureLoopRef.current()
+    const active = document.activeElement
+    if (active instanceof HTMLButtonElement && active.closest('[data-bubble-root]')) {
+      active.blur()
+    }
   }, [draw, setGate, updateGuide])
 
   const togglePause = useCallback(() => {
@@ -1200,15 +1333,35 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   const currentSpec = DEWDROP_PALETTE[hud.current] ?? DEWDROP_PALETTE[0]
   const nextSpec = DEWDROP_PALETTE[hud.next] ?? DEWDROP_PALETTE[1]
   const canSwap = ready && !over && gatePhase !== 'paused' && !pendingConfirm && hud.current !== hud.next
+  const activeComboMult = Math.max(1, Math.min(MAX_COMBO_MULT, hud.combo || 1))
+  const dropCritical = !over && (hud.missesLeft <= 1 || hud.danger)
+  const dropWarning = !over && !dropCritical && hud.missesLeft === 2
 
-  const endTitle =
+  const endTitle = phase === 'won' ? 'Cleared!' : 'Game Over'
+
+  const ceilingHeading =
     phase === 'won'
-      ? isBest
-        ? 'Cleared · New best!'
-        : 'Board cleared!'
-      : isBest
-        ? 'New best!'
-        : 'Game over'
+      ? 'Greenhouse Cleared'
+      : phase === 'over'
+        ? 'Round Over'
+        : gatePhase === 'paused'
+          ? 'Ceiling Drop · Paused'
+          : hud.danger
+            ? 'Danger · Near Line!'
+            : hud.missesLeft <= 1
+              ? 'Ceiling Drop · Next Miss!'
+              : 'Ceiling Drop'
+
+  const ceilingDescription =
+    phase === 'won'
+      ? 'All dewdrops cleared! Start a fresh round to chase a higher score.'
+      : phase === 'over'
+        ? 'Bubbles crossed the danger line. Try again or view the board.'
+        : gatePhase === 'paused'
+          ? 'Game paused. Resume to keep aiming.'
+          : hud.missesLeft <= 1
+            ? 'Next non-matching shot lowers the greenhouse ceiling by 1 row.'
+            : `${hud.missesLeft} non-matching shots before a new top row descends.`
 
   return (
     <div
@@ -1275,7 +1428,10 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
           <button
             type="button"
             data-testid="bubble-new-btn"
-            onClick={(e) => requestNewGame(e.currentTarget)}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              requestNewGame(e.currentTarget)
+            }}
             disabled={!ready}
             aria-label="New Game"
             className="btn-press bs-hud-btn bs-btn-new bs-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold transition-colors"
@@ -1283,6 +1439,63 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
             <span className="sm:hidden">New</span>
             <span className="hidden sm:inline">New Game</span>
           </button>
+        </div>
+      </div>
+
+      {/* Mobile-Only Real-Time Telemetry Strip (CEILING DROP 5/6 + COMBO ×N · fixed 28px · lg:hidden) */}
+      <div
+        data-testid="bubble-mobile-telemetry"
+        className="mb-1.5 flex h-7 flex-nowrap items-center justify-between gap-1.5 lg:hidden"
+      >
+        <div
+          className="flex h-7 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-lg border px-2"
+          style={{
+            backgroundColor: dropCritical
+              ? BUBBLE_COLORS.dangerPillBg
+              : dropWarning
+                ? BUBBLE_COLORS.warnPillBg
+                : BUBBLE_COLORS.statBoxBg,
+            borderColor: dropCritical
+              ? BUBBLE_COLORS.dangerPillBorder
+              : dropWarning
+                ? BUBBLE_COLORS.warnPillBorder
+                : BUBBLE_COLORS.panelBorder,
+            color: dropCritical
+              ? BUBBLE_COLORS.dangerPillInk
+              : dropWarning
+                ? BUBBLE_COLORS.warnPillInk
+                : BUBBLE_COLORS.inkDeep,
+          }}
+        >
+          <span className="truncate text-[10px] font-extrabold uppercase tracking-wide">
+            {phase === 'won'
+              ? 'Cleared'
+              : phase === 'over'
+                ? 'Round Over'
+                : dropCritical
+                  ? 'Drop Soon!'
+                  : 'Ceiling Drop'}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!over && (
+              <MissOrbs missesLeft={hud.missesLeft} critical={dropCritical} warning={dropWarning} size={7} />
+            )}
+            <span data-testid="bubble-mobile-misses" className="text-[11px] font-extrabold tabular-nums">
+              {over ? `${hud.bubblesLeft} left` : `${hud.missesLeft}/${MISSES_PER_DROP}`}
+            </span>
+          </div>
+        </div>
+
+        <div
+          data-testid="bubble-mobile-combo"
+          className="flex h-7 shrink-0 items-center justify-center rounded-lg border px-2 text-[10px] font-extrabold uppercase tracking-wide tabular-nums"
+          style={{
+            backgroundColor: activeComboMult >= 2 ? BUBBLE_COLORS.btnActiveBg : BUBBLE_COLORS.statBoxBg,
+            borderColor: activeComboMult >= 2 ? BUBBLE_COLORS.btnActiveBorder : BUBBLE_COLORS.panelBorder,
+            color: activeComboMult >= 2 ? BUBBLE_COLORS.btnActiveInk : BUBBLE_COLORS.inkDeep,
+          }}
+        >
+          COMBO ×{activeComboMult}
         </div>
       </div>
 
@@ -1304,6 +1517,15 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 style={{ touchAction: 'none' }}
                 aria-label="Garden Dewdrop Bubble Shooter board — drag or use arrow keys to aim, release or press Space to shoot"
               />
+              {/* Subtle CSS-only DANGER edge vignette pulse (0-spin rAF · reduced-motion static) */}
+              {hud.danger && !over && gatePhase === 'playing' && (
+                <div
+                  data-testid="bubble-danger-vignette"
+                  aria-hidden="true"
+                  className="bs-danger-vignette pointer-events-none absolute inset-0 z-[5] rounded-xl"
+                />
+              )}
+
               {/* Inset dual focus ring inside overflow-hidden stage (0px clipping) */}
               <div
                 data-testid="bubble-canvas-focus-ring"
@@ -1325,7 +1547,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 onPointerCancel={onZonePointerCancel}
               />
 
-              {/* In-Stage Accessible Swap / Next Bubble Button (bottom-right of turret bay, 44px+ hit target) */}
+              {/* Mobile In-Stage Swap / Next Bubble Button (bottom-right of turret bay, hidden on lg where sidebar owns Swap) */}
               {!modalOpen && !over && (
                 <button
                   type="button"
@@ -1339,7 +1561,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                   }}
                   aria-label={`Swap bubble — next is ${nextSpec.name} (${nextSpec.symbol})`}
                   title="Swap current and next bubble (S)"
-                  className="btn-press bs-swap-tray bs-focus absolute bottom-2 right-5 z-10 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 transition-colors"
+                  className="btn-press bs-swap-tray bs-focus absolute bottom-2 right-5 z-10 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 transition-colors lg:hidden"
                 >
                   <div className="flex flex-col items-start leading-none">
                     <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: BUBBLE_COLORS.baySubInk }}>
@@ -1446,10 +1668,10 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 </div>
               )}
 
-              {/* End-of-Run Overlay (400ms shield · Win/Lose · Stats · View board toggle) */}
+              {/* End-of-Run Overlay (400ms shield · Win/Lose · Separate New Best badge · 0px scroll at 360px) */}
               <GameOverlay
                 show={over && !viewingBoard}
-                variant={phase === 'won' || isBest ? 'win' : 'lose'}
+                variant={phase === 'won' ? 'win' : 'lose'}
                 title={endTitle}
                 testId="game-over"
                 tone="cozy"
@@ -1457,64 +1679,78 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 keepSeat
                 quietNext
               >
-                <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-4" data-testid="bubble-end-stats">
+                {isBest && (
+                  <span
+                    data-testid="bubble-new-best-badge"
+                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider leading-none"
+                    style={{
+                      backgroundColor: BUBBLE_COLORS.newBestBg,
+                      borderColor: BUBBLE_COLORS.newBestBorder,
+                      color: BUBBLE_COLORS.newBestInk,
+                    }}
+                  >
+                    New Best!
+                  </span>
+                )}
+
+                <div className="grid w-full grid-cols-4 gap-1" data-testid="bubble-end-stats">
                   <div
-                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 text-center"
                     style={{
                       backgroundColor: BUBBLE_COLORS.statBoxBg,
                       borderColor: BUBBLE_COLORS.statBoxBorder,
                       color: BUBBLE_COLORS.inkDeep,
                     }}
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                    <span className="text-[9px] font-bold uppercase leading-none sm:text-[10px]" style={{ color: BUBBLE_COLORS.inkSoft }}>
                       Score
                     </span>
-                    <span data-testid="bubble-end-score" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                    <span data-testid="bubble-end-score" className="mt-0.5 text-[13px] font-extrabold tabular-nums leading-none sm:text-sm">
                       {hud.score}
                     </span>
                   </div>
                   <div
-                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 text-center"
                     style={{
                       backgroundColor: BUBBLE_COLORS.statBoxBg,
                       borderColor: BUBBLE_COLORS.statBoxBorder,
                       color: BUBBLE_COLORS.inkDeep,
                     }}
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                    <span className="text-[9px] font-bold uppercase leading-none sm:text-[10px]" style={{ color: BUBBLE_COLORS.inkSoft }}>
                       Popped
                     </span>
-                    <span data-testid="bubble-end-popped" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                    <span data-testid="bubble-end-popped" className="mt-0.5 text-[13px] font-extrabold tabular-nums leading-none sm:text-sm">
                       {hud.poppedTotal}
                     </span>
                   </div>
                   <div
-                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 text-center"
                     style={{
                       backgroundColor: BUBBLE_COLORS.statBoxBg,
                       borderColor: BUBBLE_COLORS.statBoxBorder,
                       color: BUBBLE_COLORS.inkDeep,
                     }}
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                    <span className="text-[9px] font-bold uppercase leading-none sm:text-[10px]" style={{ color: BUBBLE_COLORS.inkSoft }}>
                       Dropped
                     </span>
-                    <span data-testid="bubble-end-dropped" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                    <span data-testid="bubble-end-dropped" className="mt-0.5 text-[13px] font-extrabold tabular-nums leading-none sm:text-sm">
                       {hud.droppedTotal}
                     </span>
                   </div>
                   <div
-                    className="flex flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center"
+                    className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 text-center"
                     style={{
                       backgroundColor: BUBBLE_COLORS.statBoxBg,
                       borderColor: BUBBLE_COLORS.statBoxBorder,
                       color: BUBBLE_COLORS.inkDeep,
                     }}
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ color: BUBBLE_COLORS.inkSoft }}>
+                    <span className="text-[9px] font-bold uppercase leading-none sm:text-[10px]" style={{ color: BUBBLE_COLORS.inkSoft }}>
                       Combo
                     </span>
-                    <span data-testid="bubble-end-combo" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
+                    <span data-testid="bubble-end-combo" className="mt-0.5 text-[13px] font-extrabold tabular-nums leading-none sm:text-sm">
                       ×{Math.max(1, Math.min(MAX_COMBO_MULT, hud.bestCombo || 1))}
                     </span>
                   </div>
@@ -1635,27 +1871,53 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
             </button>
           </div>
 
-          {/* Ceiling Drop Miss Counter + Danger Status */}
+          {/* Ceiling Drop Miss Counter + Danger / End-of-Run Status (Single Desktop Source of Truth) */}
           <div
+            data-testid="bubble-panel-ceiling"
             className="rounded-xl border px-3 py-2"
             style={{
-              backgroundColor: hud.danger ? BUBBLE_COLORS.dangerPillBg : BUBBLE_COLORS.statBoxBg,
-              borderColor: hud.danger ? BUBBLE_COLORS.dangerPillBorder : BUBBLE_COLORS.panelRule,
-              color: hud.danger ? BUBBLE_COLORS.dangerPillInk : BUBBLE_COLORS.inkDeep,
+              backgroundColor: dropCritical
+                ? BUBBLE_COLORS.dangerPillBg
+                : dropWarning
+                  ? BUBBLE_COLORS.warnPillBg
+                  : BUBBLE_COLORS.statBoxBg,
+              borderColor: dropCritical
+                ? BUBBLE_COLORS.dangerPillBorder
+                : dropWarning
+                  ? BUBBLE_COLORS.warnPillBorder
+                  : BUBBLE_COLORS.panelRule,
+              color: dropCritical
+                ? BUBBLE_COLORS.dangerPillInk
+                : dropWarning
+                  ? BUBBLE_COLORS.warnPillInk
+                  : BUBBLE_COLORS.inkDeep,
             }}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider">
-                {hud.danger ? 'Danger · Near Line!' : 'Ceiling Drop Gauge'}
+                {ceilingHeading}
               </span>
               <span data-testid="bubble-panel-misses" className="text-xs font-extrabold tabular-nums">
-                {hud.missesLeft}/{MISSES_PER_DROP}
+                {over ? `${hud.bubblesLeft} left` : `${hud.missesLeft}/${MISSES_PER_DROP}`}
               </span>
             </div>
-            <p className="mt-1 text-[11px] font-semibold leading-snug" style={{ color: hud.danger ? BUBBLE_COLORS.dangerPillInk : BUBBLE_COLORS.inkSoft }}>
-              {hud.missesLeft <= 1
-                ? 'Next non-matching shot lowers the greenhouse ceiling by 1 row.'
-                : `${hud.missesLeft} non-matching shots before a new top row descends.`}
+            {!over && (
+              <div className="mt-1.5 flex items-center">
+                <MissOrbs missesLeft={hud.missesLeft} critical={dropCritical} warning={dropWarning} size={9} />
+              </div>
+            )}
+            <p
+              data-testid="bubble-panel-ceiling-copy"
+              className="mt-1 text-[11px] font-semibold leading-snug"
+              style={{
+                color: dropCritical
+                  ? BUBBLE_COLORS.dangerPillInk
+                  : dropWarning
+                    ? BUBBLE_COLORS.warnPillInk
+                    : BUBBLE_COLORS.inkSoft,
+              }}
+            >
+              {ceilingDescription}
             </p>
           </div>
 
@@ -1672,7 +1934,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 Combo
               </div>
               <div data-testid="bubble-panel-combo" className="text-sm font-extrabold tabular-nums">
-                ×{Math.max(1, Math.min(MAX_COMBO_MULT, hud.combo || 1))}
+                ×{activeComboMult}
               </div>
             </div>
             <div>
@@ -1693,7 +1955,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
             </div>
           </div>
 
-          {/* 5-Color CVD Dual-Encoded Dewdrop Key */}
+          {/* 5-Color Dewdrop Legend (Natural game language — zero developer jargon) */}
           <div
             className="rounded-xl border px-3 py-2"
             style={{
@@ -1702,7 +1964,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
             }}
           >
             <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: BUBBLE_COLORS.inkSoft }}>
-              Dewdrop Symbols (CVD-Safe)
+              Dewdrop Legend
             </div>
             <div className="grid grid-cols-5 gap-1 text-center">
               {DEWDROP_PALETTE.map((spec) => (

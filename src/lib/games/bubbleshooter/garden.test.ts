@@ -23,10 +23,12 @@ import {
   PLAYFIELD_RIGHT,
   POP_SCORE,
   aimAngleFromPoint,
+  buildAlignedAimGuide,
   clampAimAngle,
   createGardenBubbleGame,
   drawGardenBubbleBoard,
   emptyGardenGrid,
+  gardenCellCenter,
   gardenCellX,
   gardenCellY,
   gardenColsInRow,
@@ -99,6 +101,24 @@ describe('Garden Dewdrop Bubble Shooter — Wall-Bounce Raycast & Ghost Snap', (
     expect(leftTrace.bounces.length).toBeGreaterThanOrEqual(1)
     expect(leftTrace.bounces[0].x).toBeCloseTo(PLAYFIELD_LEFT + GARDEN_BUBBLE_R, 1)
     expect(leftTrace.cell).not.toBeNull()
+  })
+
+  it('aligns aim guide terminal endpoint to exact landing ghost center (snapX, snapY) for vertical, angled, and bank shots', () => {
+    let seed = 7
+    const rng = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff
+      return seed / 0x80000000
+    }
+    const state = createGardenBubbleGame(rng)
+    for (const angle of [0, 0.32, -0.45, (64 * Math.PI) / 180, (-64 * Math.PI) / 180]) {
+      const trace = traceGardenShot(state, angle)
+      expect(trace.cell).not.toBeNull()
+      const guide = buildAlignedAimGuide(trace, state.rowOffsetParity)
+      expect(guide.length).toBe(2 + trace.bounces.length)
+      const snap = gardenCellCenter(trace.cell!.row, trace.cell!.col, state.rowOffsetParity)
+      const end = guide[guide.length - 1]
+      expect(Math.hypot(end.x - snap.x, end.y - snap.y)).toBeLessThan(1e-6)
+    }
   })
 })
 
@@ -199,6 +219,14 @@ describe('Garden Dewdrop Bubble Shooter — Swap, Combos, Avalanche Drops, Miss 
     const cancelled = statusHintCopy('playing', true)
     expect(cancelled.mobile).toMatch(/cancel/i)
     expect(cancelled.desktop).toMatch(/cancel/i)
+
+    const won = statusHintCopy('won', false)
+    expect(won.mobile).toBe(won.desktop)
+    expect(won.desktop.length).toBeLessThanOrEqual(52)
+
+    const over = statusHintCopy('over', false)
+    expect(over.mobile).toBe(over.desktop)
+    expect(over.desktop.length).toBeLessThanOrEqual(52)
   })
 
   it('draws the complete greenhouse board without throwing on mock 2D context', () => {
@@ -206,6 +234,7 @@ describe('Garden Dewdrop Bubble Shooter — Swap, Combos, Avalanche Drops, Miss 
       save: vi.fn(),
       restore: vi.fn(),
       translate: vi.fn(),
+      scale: vi.fn(),
       rotate: vi.fn(),
       createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
       createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
