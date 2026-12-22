@@ -8,7 +8,7 @@ export const OBJECTIVES: Record<string, string> = {
   'typing-test': 'Type as many words as you can in 60 seconds.',
   tetris: 'Clear lines by filling rows before the stack tops out.',
   'sliding-puzzle': 'Slide the tiles into order from 1 to 15.',
-  breakout: 'Break every brick without dropping the ball.',
+  breakout: 'Clear all five garden brick stages without dropping the ball.',
   'word-guess': 'Guess the hidden 5-letter word in six tries.',
   'tic-tac-toe': 'Get three of your marks in a row.',
   'reaction-time': 'React as fast as you can when the signal turns green.',

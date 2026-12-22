@@ -11,9 +11,9 @@ export const FIELD_H = 480
 
 export const COLS = 8
 export const ROWS = 6
-const BRICK_GAP = 4
-const SIDE_PAD = 16
-const TOP_PAD = 52
+export const BRICK_GAP = 4
+export const SIDE_PAD = 16
+export const TOP_PAD = 52
 export const BRICK_H = 20
 export const BRICK_W = (FIELD_W - 2 * SIDE_PAD - (COLS - 1) * BRICK_GAP) / COLS
 
@@ -25,7 +25,7 @@ export const PADDLE_SPEED = 8 // 화살표 한 프레임당 이동량(논리 단
 
 export const BALL_R = 6
 export const BALL_SPEED = 5.2
-const MAX_BOUNCE_ANGLE = (Math.PI / 180) * 60 // 패들 가장자리에서의 최대 반사각(수직 기준)
+export const MAX_BOUNCE_ANGLE = (Math.PI / 180) * 60 // 패들 가장자리에서의 최대 반사각(수직 기준)
 
 export const START_LIVES = 3
 
