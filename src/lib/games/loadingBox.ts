@@ -47,7 +47,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   'bubble-shooter': { m: { a: 108, b: 1 }, d: 508 },
   sokoban: { m: 491, d: 538, l: 546 },
   'dots-and-boxes': { m: { a: 192, b: 1.133, max: 598 }, d: 654, l: 584 },
-  flappy: { m: { a: 290, b: 0.51 }, d: 488 },
+  flappy: { m: 461, d: 592 },
   checkers: { m: { a: 94, b: 1.2, max: 524 }, d: 563, l: 517 },
   'number-memory': { m: { a: 110, b: 0.744 }, d: 408 },
   maze: { m: { a: 300, b: 1 }, d: 586 },
