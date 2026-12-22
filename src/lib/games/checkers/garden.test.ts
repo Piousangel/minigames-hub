@@ -224,9 +224,7 @@ describe('Undo history & forced-capture inspection helpers', () => {
       state: initial,
       lastMove: null,
       playerMoves: 0,
-      playerCaptures: 0,
       playerKingsCrowned: 0,
-      cpuKingsCrowned: 0,
     }
     const history = pushUndoSnapshot([], snap, 2)
     // Mutate source board after pushing to ensure deep clone protected snapshot.
@@ -328,6 +326,7 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
     ['selectedRing vs squareDark', C.selectedRing, C.squareDark],
     ['forcedJumpRing vs squareDark', C.forcedJumpRing, C.squareDark],
     ['captureTargetRing vs squareDark', C.captureTargetRing, C.squareDark],
+    ['captureTargetRing vs squareLastMove', C.captureTargetRing, C.squareLastMove],
     ['hintRing vs squareDark', C.hintRing, C.squareDark],
     ['movableRing vs squareDark', C.movableRing, C.squareDark],
     ['focusRing vs gardenPaper', C.focusRing, GARDEN_PAPER_BG],
@@ -347,11 +346,15 @@ describe('WCAG 2.1 & Machado CVD contrast verification (0 failures)', () => {
     expect(contrast(C.blackPieceRim, C.squareDark)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('maintains >= 3.0:1 Red vs Black piece contrast under Machado Protanopia, Deuteranopia, and Tritanopia', () => {
+  it('maintains >= 3.0:1 Red vs Black and captureTargetRing contrast under Machado Protanopia, Deuteranopia, and Tritanopia', () => {
     const types: readonly CvdType[] = ['protanopia', 'deuteranopia', 'tritanopia']
     for (const t of types) {
       const ratio = cvdContrast(C.redPieceBody, C.blackPieceBody, t)
       expect(ratio, `${t} Red vs Black = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const capOnDark = cvdContrast(C.captureTargetRing, C.squareDark, t)
+      expect(capOnDark, `${t} captureTargetRing vs squareDark = ${capOnDark.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
+      const capOnLast = cvdContrast(C.captureTargetRing, C.squareLastMove, t)
+      expect(capOnLast, `${t} captureTargetRing vs squareLastMove = ${capOnLast.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)
     }
   })
 })

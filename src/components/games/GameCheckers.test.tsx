@@ -142,10 +142,73 @@ describe('GameCheckers — Garden Wood & Paper Board remaster', () => {
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
     expect(within(grid).getByRole('gridcell', { name: /^A3,/ })).not.toHaveAttribute('data-piece', 'r')
 
-    // Plain U rolls back to initial board
+    // Make a second round move to verify multi-step Undo stack consistency
+    fireEvent.click(screen.getByTestId('checkers-hint-btn'))
+    const secondDest = grid.querySelector<HTMLButtonElement>('[data-dest]')!
+    fireEvent.click(secondDest)
+    act(() => {
+      vi.advanceTimersByTime(CPU_DELAY_MS + 50)
+    })
+
+    // First U rolls back round 2 (Undo remains enabled for round 1)
+    fireEvent.keyDown(window, { key: 'u' })
+    expect(undoBtn).toBeEnabled()
+    expect(within(grid).getByRole('gridcell', { name: /^A3,/ })).not.toHaveAttribute('data-piece', 'r')
+
+    // Second U rolls back round 1 to initial opening board and disables Undo
     fireEvent.keyDown(window, { key: 'u' })
     expect(within(grid).getByRole('gridcell', { name: 'A3, your piece' })).toHaveAttribute('data-piece', 'r')
     expect(undoBtn).toBeDisabled()
+  })
+
+  it('keeps gridcell inline boxShadow unset on last-move and capture/valid destination squares so :focus-visible dual halo is never overridden', () => {
+    render(<GameCheckers storageKey="best:checkers" />)
+    fireEvent.click(screen.getByTestId('checkers-diff-easy'))
+    const grid = screen.getByTestId('checkers-board')
+
+    // Select A3 -> check valid destination B4 has decorative inner ring, NOT button inline boxShadow
+    const a3 = within(grid).getByRole('gridcell', { name: 'A3, your piece' })
+    fireEvent.click(a3)
+    const b4 = within(grid).getByRole('gridcell', { name: 'B4, valid move' })
+    expect(b4.style.boxShadow).toBe('')
+    expect(b4.querySelector('[data-square-ring="true"]')).not.toBeNull()
+
+    // Execute move A3 -> B4 -> check last-move cells also keep button inline boxShadow unset
+    fireEvent.click(b4)
+    expect(a3).toHaveAttribute('data-last-move', 'from')
+    expect(b4).toHaveAttribute('data-last-move', 'to')
+    expect(a3.style.boxShadow).toBe('')
+    expect(b4.style.boxShadow).toBe('')
+    expect(a3.querySelector('[data-square-ring="true"]')).not.toBeNull()
+    expect(b4.querySelector('[data-square-ring="true"]')).not.toBeNull()
+
+    act(() => {
+      vi.advanceTimersByTime(CPU_DELAY_MS + 50)
+    })
+
+    // Play forward until a forced capture appears and assert capture destination keeps inline boxShadow unset
+    let checkedCaptureDest = false
+    for (let turn = 0; turn < 40; turn++) {
+      const forcedEl = grid.querySelector<HTMLButtonElement>('[data-forced="true"]')
+      if (forcedEl) {
+        fireEvent.click(forcedEl)
+        const capDest = grid.querySelector<HTMLButtonElement>('[data-dest="capture"]')!
+        expect(capDest.style.boxShadow).toBe('')
+        expect(capDest.querySelector('[data-square-ring="true"]')).not.toBeNull()
+        checkedCaptureDest = true
+        break
+      }
+      const hintBtn = screen.getByTestId('checkers-hint-btn')
+      if (hintBtn.hasAttribute('disabled')) break
+      fireEvent.click(hintBtn)
+      const destEl = grid.querySelector<HTMLButtonElement>('[data-dest]')
+      if (!destEl) break
+      fireEvent.click(destEl)
+      act(() => {
+        vi.advanceTimersByTime(CPU_DELAY_MS + 50)
+      })
+    }
+    expect(checkedCaptureDest).toBe(true)
   })
 
   it('guards mid-game New and Difficulty switches with UX #8 modal, traps Tab, pauses CPU timer, and restores focus on Cancel', () => {

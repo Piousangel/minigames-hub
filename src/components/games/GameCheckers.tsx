@@ -261,6 +261,14 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   box-shadow: inset 0 0 0 5px ${CHECKERS_COLORS.boardFocusOuter}, 0 0 0 2px ${CHECKERS_COLORS.boardFocusOuter};
   z-index: 12;
 }
+[data-checkers-root] .chk-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  box-shadow: inset 0 0 0 5px ${CHECKERS_COLORS.boardFocusOuter};
+}
 [data-checkers-root] .chk-primary-btn {
   background-color: ${CHECKERS_COLORS.primaryBtnBg};
   color: ${CHECKERS_COLORS.primaryBtnInk};
@@ -604,9 +612,7 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
   const [hintSuggestion, setHintSuggestion] = useState<HintSuggestion | null>(null)
   const [kingBanner, setKingBanner] = useState<string | null>(null)
   const [playerMoves, setPlayerMoves] = useState(0)
-  const [playerCaptures, setPlayerCaptures] = useState(0)
   const [playerKingsCrowned, setPlayerKingsCrowned] = useState(0)
-  const [cpuKingsCrowned, setCpuKingsCrowned] = useState(0)
   const [viewingBoard, setViewingBoard] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
   const [tabHidden, setTabHidden] = useState(false)
@@ -638,21 +644,23 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
   const pendingConfirmRef = useRef<PendingConfirm>(null)
   const showOverlayRef = useRef(false)
   const lastMoveRef = useRef<LastMoveInfo | null>(null)
+  const historyRef = useRef<TurnSnapshot[]>([])
   const playerMovesRef = useRef(0)
-  const playerCapturesRef = useRef(0)
   const playerKingsRef = useRef(0)
-  const cpuKingsRef = useRef(0)
 
   pendingConfirmRef.current = pendingConfirm
   lastMoveRef.current = lastMove
   playerMovesRef.current = playerMoves
-  playerCapturesRef.current = playerCaptures
   playerKingsRef.current = playerKingsCrowned
-  cpuKingsRef.current = cpuKingsCrowned
 
   const commit = useCallback((s: GameState) => {
     stateRef.current = s
     setState(s)
+  }, [])
+
+  const commitHistory = useCallback((next: TurnSnapshot[]) => {
+    historyRef.current = next
+    setHistory(next)
   }, [])
 
   const clearTimer = useCallback(() => {
@@ -755,7 +763,6 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
       if (promoted) {
         play('match')
         if (s.turn === CPU) {
-          setCpuKingsCrowned((n) => n + 1)
           triggerKingFlash('Computer crowned a King!')
         } else {
           setPlayerKingsCrowned((n) => n + 1)
@@ -784,14 +791,12 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
 
       // Save undo snapshot once at the start of the player's turn (before the first hop).
       if (!chain) {
-        setHistory((prev) =>
-          pushUndoSnapshot(prev, {
+        commitHistory(
+          pushUndoSnapshot(historyRef.current, {
             state: s,
             lastMove: lastMoveRef.current,
             playerMoves: playerMovesRef.current,
-            playerCaptures: playerCapturesRef.current,
             playerKingsCrowned: playerKingsRef.current,
-            cpuKingsCrowned: cpuKingsRef.current,
           }),
         )
       }
@@ -824,7 +829,6 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
       setLand(from, dest, promoted)
       if (capturing) {
         play('eat')
-        setPlayerCaptures((n) => n + 1)
       } else {
         play('move')
       }
@@ -863,7 +867,7 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
         setChain({ remaining: candidates, step: step + 1, origin })
       }
     },
-    [chain, commit, play, resolve, selected, setLand, triggerKingFlash],
+    [chain, commit, commitHistory, play, resolve, selected, setLand, triggerKingFlash],
   )
 
   // Handle activation on any square.
@@ -918,18 +922,16 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
     setChain(null)
     setLastLand(null)
     setLastMove(null)
-    setHistory([])
+    commitHistory([])
     setHintSuggestion(null)
     setPlayerMoves(0)
-    setPlayerCaptures(0)
     setPlayerKingsCrowned(0)
-    setCpuKingsCrowned(0)
     setViewingBoard(false)
     setPendingConfirm(null)
     confirmTriggerRef.current = null
     setFocusCoord([5, 0])
     commit(newGame())
-  }, [clearTimer, clearKingFlash, clearOverlayShield, commit])
+  }, [clearTimer, clearKingFlash, clearOverlayShield, commit, commitHistory])
 
   // Init on client + hydrate the wins record.
   useEffect(() => {
@@ -1045,25 +1047,21 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
   const handleUndo = useCallback(() => {
     const s = stateRef.current
     if (!s || thinkingRef.current || s.turn !== PLAYER || winner(s) || chain || pendingConfirmRef.current) return
-    setHistory((prev) => {
-      const popped = popUndoSnapshot(prev)
-      if (!popped) return prev
-      clearTimer()
-      clearKingFlash()
-      setSelected(null)
-      setChain(null)
-      setLastLand(null)
-      setHintSuggestion(null)
-      setLastMove(popped.snapshot.lastMove)
-      setPlayerMoves(popped.snapshot.playerMoves)
-      setPlayerCaptures(popped.snapshot.playerCaptures)
-      setPlayerKingsCrowned(popped.snapshot.playerKingsCrowned)
-      setCpuKingsCrowned(popped.snapshot.cpuKingsCrowned)
-      commit(popped.snapshot.state)
-      play('flip')
-      return popped.rest
-    })
-  }, [chain, clearKingFlash, clearTimer, commit, play])
+    const popped = popUndoSnapshot(historyRef.current)
+    if (!popped) return
+    commitHistory(popped.rest)
+    clearTimer()
+    clearKingFlash()
+    setSelected(null)
+    setChain(null)
+    setLastLand(null)
+    setHintSuggestion(null)
+    setLastMove(popped.snapshot.lastMove)
+    setPlayerMoves(popped.snapshot.playerMoves)
+    setPlayerKingsCrowned(popped.snapshot.playerKingsCrowned)
+    commit(popped.snapshot.state)
+    play('flip')
+  }, [chain, clearKingFlash, clearTimer, commit, commitHistory, play])
 
   const handleHint = useCallback(() => {
     const s = stateRef.current
@@ -1657,9 +1655,18 @@ export function GameCheckers({ storageKey }: { storageKey: string }) {
                               }`}
                               style={{
                                 backgroundColor: squareBg,
-                                boxShadow: squareInsetRing,
                               }}
                             >
+                              {/* Decorative tactical square inset ring (kept off button inline boxShadow so :focus-visible dual halo is never overridden) */}
+                              {squareInsetRing && (
+                                <span
+                                  aria-hidden="true"
+                                  data-square-ring="true"
+                                  className="pointer-events-none absolute inset-0"
+                                  style={{ boxShadow: squareInsetRing }}
+                                />
+                              )}
+
                               {/* Vacated Last-Move Origin Dot */}
                               {isLastFrom && !cell && !isDest && (
                                 <span

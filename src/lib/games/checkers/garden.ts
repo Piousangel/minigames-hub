@@ -159,7 +159,7 @@ export const CHECKERS_COLORS = {
   /** Piece state rings (selected / forced jump / jump target / hint / subtle movable) */
   selectedRing: '#ffffff',
   forcedJumpRing: '#ffd452',
-  captureTargetRing: '#ff7b61',
+  captureTargetRing: '#ff9478',
   hintRing: '#86f2e4',
   movableRing: '#e6d6b5',
 
@@ -475,9 +475,7 @@ export interface TurnSnapshot {
   state: GameState
   lastMove: LastMoveInfo | null
   playerMoves: number
-  playerCaptures: number
   playerKingsCrowned: number
-  cpuKingsCrowned: number
 }
 
 export function cloneGameState(state: GameState): GameState {
@@ -507,9 +505,7 @@ export function pushUndoSnapshot(
     state: cloneGameState(snapshot.state),
     lastMove: cloneLastMove(snapshot.lastMove),
     playerMoves: snapshot.playerMoves,
-    playerCaptures: snapshot.playerCaptures,
     playerKingsCrowned: snapshot.playerKingsCrowned,
-    cpuKingsCrowned: snapshot.cpuKingsCrowned,
   }
   const next = [...history, cloned]
   return next.length > limit ? next.slice(next.length - limit) : next
@@ -525,9 +521,7 @@ export function popUndoSnapshot(
       state: cloneGameState(snapshot.state),
       lastMove: cloneLastMove(snapshot.lastMove),
       playerMoves: snapshot.playerMoves,
-      playerCaptures: snapshot.playerCaptures,
       playerKingsCrowned: snapshot.playerKingsCrowned,
-      cpuKingsCrowned: snapshot.cpuKingsCrowned,
     },
     rest: history.slice(0, -1),
   }
