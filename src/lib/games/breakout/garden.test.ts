@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BALL_R, BALL_SPEED, BRICK_H, FIELD_H, FIELD_W, PADDLE_W, PADDLE_Y, START_LIVES } from './engine'
+import { BALL_R, BALL_SPEED, BRICK_H, BRICK_W, FIELD_H, FIELD_W, PADDLE_W, PADDLE_Y, START_LIVES } from './engine'
 import {
   ARMOR_BREAK_BONUS,
   ARMOR_CHIP_POINTS,
@@ -94,6 +94,140 @@ describe('Breakout Garden — 스테이지 설계도 & 2-HP 내구도', () => {
     // 2연속 콤보(×2)로 기본 행 점수 + ARMOR_BREAK_BONUS 반영
     expect(afterHit2.events.brickHits[0]?.multiplier).toBe(2)
     expect(afterHit2.events.brickHits[0]?.points).toBe(((6 - target.row) * 10 + ARMOR_BREAK_BONUS) * 2)
+  })
+
+  it('연속 프레임(rAF 지터 dt 1.0→0.95 및 4면·모서리 다수 입사각)에서 2-HP 벽돌 충돌 시 AABB 분리·외향 반사로 2중 타격/즉사/터널링 0건', () => {
+    const base = createGardenGame(1)
+    // 중앙 행(row 2) 2-HP 벽돌을 선택해 4면·모서리 여유 공간 확보
+    const armoredIdx = base.bricks.findIndex((b) => b.maxHp === 2 && b.row === 2)
+    expect(armoredIdx).toBeGreaterThanOrEqual(0)
+    const target = base.bricks[armoredIdx]
+    const cx = target.x + BRICK_W / 2
+    const cy = target.y + BRICK_H / 2
+
+    const scenarios: Array<{
+      name: string
+      ball: { x: number; y: number; vx: number; vy: number }
+      expectOutward: (vx: number, vy: number) => boolean
+    }> = [
+      {
+        name: '하면 수직 입사',
+        ball: { x: cx, y: target.y + BRICK_H + BALL_R + 3, vx: 0.4, vy: -BALL_SPEED },
+        expectOutward: (_vx, vy) => vy > 0,
+      },
+      {
+        name: '하면 사선 입사',
+        ball: { x: target.x + 10, y: target.y + BRICK_H + BALL_R + 4, vx: 2.2, vy: -4.7 },
+        expectOutward: (_vx, vy) => vy > 0,
+      },
+      {
+        name: '상면 사선 입사',
+        ball: { x: cx - 5, y: target.y - BALL_R - 3, vx: 1.8, vy: 4.8 },
+        expectOutward: (_vx, vy) => vy < 0,
+      },
+      {
+        name: '좌면 입사',
+        ball: { x: target.x - BALL_R - 3, y: cy, vx: 4.9, vy: -1.6 },
+        expectOutward: (vx) => vx < 0,
+      },
+      {
+        name: '우면 입사',
+        ball: { x: target.x + BRICK_W + BALL_R + 3, y: cy, vx: -4.9, vy: 1.6 },
+        expectOutward: (vx) => vx > 0,
+      },
+      {
+        name: '좌하단 모서리 깊은 침투 입사',
+        ball: { x: target.x - BALL_R - 1.5, y: target.y + BRICK_H + BALL_R + 1.5, vx: 3.7, vy: -3.7 },
+        expectOutward: (vx, vy) => vx < 0 || vy > 0,
+      },
+      {
+        name: '우상단 모서리 깊은 침투 입사',
+        ball: { x: target.x + BRICK_W + BALL_R + 1.5, y: target.y - BALL_R - 1.5, vx: -3.7, vy: 3.7 },
+        expectOutward: (vx, vy) => vx > 0 || vy < 0,
+      },
+    ]
+
+    const jitterDts = [1.0, 0.95, 1.05, 0.92, 0.98, 1.12, 0.88, 1.0, 0.95, 1.02, 0.96, 1.0]
+
+    for (const sc of scenarios) {
+      let s: GardenBreakoutState = {
+        ...base,
+        launched: true,
+        paddleX: FIELD_W - PADDLE_W / 2,
+        bricks: base.bricks.map((b, i) => ({
+          ...b,
+          alive: i === armoredIdx || i === base.bricks.length - 1,
+        })),
+        balls: [{ ...sc.ball }],
+      }
+
+      let totalHitsOnTarget = 0
+      let impactChecked = false
+
+      for (let f = 0; f < jitterDts.length; f++) {
+        s = stepGarden(s, { dt: jitterDts[f], rng: () => 0.99 })
+        const b = s.bricks[armoredIdx]
+        if (s.events.brickHits.length > 0) {
+          totalHitsOnTarget += s.events.brickHits.length
+          if (!impactChecked) {
+            impactChecked = true
+            const ball = s.balls[0]
+            expect(ball, `${sc.name}: ball exists`).toBeDefined()
+            // 충돌 직후 AABB 외부 분리 확인 (dx^2 + dy^2 > r^2)
+            const nx = Math.max(b.x, Math.min(b.x + BRICK_W, ball.x))
+            const ny = Math.max(b.y, Math.min(b.y + BRICK_H, ball.y))
+            const distSq = (ball.x - nx) ** 2 + (ball.y - ny) ** 2
+            expect(distSq, `${sc.name}: separated outside brick AABB`).toBeGreaterThan(BALL_R * BALL_R)
+            // 아레나 벽 범위 클램프 확인
+            expect(ball.x).toBeGreaterThanOrEqual(BALL_R)
+            expect(ball.x).toBeLessThanOrEqual(FIELD_W - BALL_R)
+            expect(ball.y).toBeGreaterThanOrEqual(BALL_R)
+            // 외향 속도 부호 강제 확인
+            expect(sc.expectOutward(ball.vx, ball.vy), `${sc.name}: outward velocity`).toBe(true)
+          }
+        }
+      }
+
+      // 텔레포트 없이 연속 프레임 진행해도 정확히 1회만 타격되어 hp 2 -> 1 유지 (2중 타격/즉사 0건)
+      expect(totalHitsOnTarget, `${sc.name}: single hit only`).toBe(1)
+      expect(s.bricks[armoredIdx].alive, `${sc.name}: brick survives first hit`).toBe(true)
+      expect(s.bricks[armoredIdx].hp, `${sc.name}: hp reduced 2 -> 1`).toBe(1)
+    }
+
+    // 다수 시드(20종 입사 위치/각도) 연속 프레임 스위프에서도 2중 타격·터널링 0건
+    for (let seed = 0; seed < 20; seed++) {
+      const t = (seed + 0.5) / 20
+      const startX = target.x - 4 + t * (BRICK_W + 8)
+      const angle = ((seed % 7) - 3) * 0.16
+      let s: GardenBreakoutState = {
+        ...base,
+        launched: true,
+        paddleX: FIELD_W - PADDLE_W / 2,
+        bricks: base.bricks.map((b, i) => ({
+          ...b,
+          alive: i === armoredIdx || i === base.bricks.length - 1,
+        })),
+        balls: [
+          {
+            x: startX,
+            y: target.y + BRICK_H + BALL_R + 5,
+            vx: BALL_SPEED * Math.sin(angle),
+            vy: -BALL_SPEED * Math.cos(angle),
+          },
+        ],
+      }
+
+      let hits = 0
+      for (let f = 0; f < jitterDts.length; f++) {
+        s = stepGarden(s, { dt: jitterDts[f], rng: () => 0.99 })
+        hits += s.events.brickHits.length
+      }
+      if (hits > 0) {
+        expect(hits, `seed ${seed}: single hit only`).toBe(1)
+        expect(s.bricks[armoredIdx].alive, `seed ${seed}: brick alive`).toBe(true)
+        expect(s.bricks[armoredIdx].hp, `seed ${seed}: hp 2 -> 1`).toBe(1)
+      }
+    }
   })
 })
 
@@ -202,6 +336,34 @@ describe('Breakout Garden — 3종 파워업(Wide · Slow · Multi-ball)', () =>
     expect(next.wideTicks).toBe(WIDE_DURATION_TICKS)
     expect(activePaddleWidth(next)).toBe(WIDE_PADDLE_W)
     expect(WIDE_PADDLE_W).toBeGreaterThan(PADDLE_W)
+  })
+
+  it('좌/우 벽 끝에서 Wide 파워업 획득 직후 같은 프레임에 paddleX가 새 폭 경계 내로 즉시 클램핑된다', () => {
+    const base = launchGardenBall(createGardenGame(1), () => 0.5)
+
+    // 좌측 끝(x=0, center=PADDLE_W/2)에서 Wide 획득
+    const atLeftWall: GardenBreakoutState = {
+      ...base,
+      paddleX: PADDLE_W / 2,
+      powerUps: [{ id: 10, kind: 'wide', x: PADDLE_W / 2, y: PADDLE_Y - 2, vy: 3 }],
+    }
+    const afterLeft = stepGarden(atLeftWall, { dt: 1, rng: () => 0.99 })
+    expect(afterLeft.events.caughtPowerUp?.kind).toBe('wide')
+    expect(afterLeft.wideTicks).toBe(WIDE_DURATION_TICKS)
+    expect(afterLeft.paddleX).toBe(WIDE_PADDLE_W / 2)
+    expect(afterLeft.paddleX - WIDE_PADDLE_W / 2).toBeGreaterThanOrEqual(0)
+
+    // 우측 끝(x=FIELD_W, center=FIELD_W - PADDLE_W/2)에서 Wide 획득
+    const atRightWall: GardenBreakoutState = {
+      ...base,
+      paddleX: FIELD_W - PADDLE_W / 2,
+      powerUps: [{ id: 11, kind: 'wide', x: FIELD_W - PADDLE_W / 2, y: PADDLE_Y - 2, vy: 3 }],
+    }
+    const afterRight = stepGarden(atRightWall, { dt: 1, rng: () => 0.99 })
+    expect(afterRight.events.caughtPowerUp?.kind).toBe('wide')
+    expect(afterRight.wideTicks).toBe(WIDE_DURATION_TICKS)
+    expect(afterRight.paddleX).toBe(FIELD_W - WIDE_PADDLE_W / 2)
+    expect(afterRight.paddleX + WIDE_PADDLE_W / 2).toBeLessThanOrEqual(FIELD_W)
   })
 
   it('Slow 캡슐 획득 시 활성 볼 속도가 감속되고 타이머가 설정된다', () => {

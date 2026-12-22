@@ -682,9 +682,8 @@ function stepSingleSubtick(
   const wasSlow = state.slowTicks > 0
   const nowSlow = slowTicks > 0
 
-  const paddleW = wideTicks > 0 ? WIDE_PADDLE_W : PADDLE_W
-  const halfPaddle = paddleW / 2
-  const paddleX = clamp(state.paddleX, halfPaddle, FIELD_W - halfPaddle)
+  let halfPaddle = (wideTicks > 0 ? WIDE_PADDLE_W : PADDLE_W) / 2
+  let paddleX = clamp(state.paddleX, halfPaddle, FIELD_W - halfPaddle)
   const targetSpeed = stageBallSpeed(state.stage, nowSlow)
 
   let bricks = state.bricks
@@ -733,7 +732,7 @@ function stepSingleSubtick(
       comboCount = 0
     }
 
-    // 벽돌 충돌 (볼당 서브틱 1개)
+    // 벽돌 충돌 (볼당 서브틱 1개: 최소 침투 축 AABB 분리 + 외향 속도 부호 강제)
     for (let i = 0; i < bricks.length; i++) {
       const b = bricks[i]
       if (!b.alive) continue
@@ -745,10 +744,33 @@ function stepSingleSubtick(
 
       const cx = b.x + BRICK_W / 2
       const cy = b.y + BRICK_H / 2
-      const relX = (x - cx) / (BRICK_W / 2)
-      const relY = (y - cy) / (BRICK_H / 2)
-      if (Math.abs(relX) > Math.abs(relY)) vx = -vx
-      else vy = -vy
+      const sepEps = 0.01
+      const penLeft = x + r - b.x
+      const penRight = b.x + BRICK_W - (x - r)
+      const penTop = y + r - b.y
+      const penBottom = b.y + BRICK_H - (y - r)
+      const overlapX = Math.min(penLeft, penRight)
+      const overlapY = Math.min(penTop, penBottom)
+
+      if (overlapX < overlapY) {
+        if (penLeft <= penRight) {
+          x = b.x - r - sepEps
+          vx = -Math.max(Math.abs(vx), 0.1)
+        } else {
+          x = b.x + BRICK_W + r + sepEps
+          vx = Math.max(Math.abs(vx), 0.1)
+        }
+      } else if (penTop <= penBottom) {
+        y = b.y - r - sepEps
+        vy = -Math.max(Math.abs(vy), 0.1)
+      } else {
+        y = b.y + BRICK_H + r + sepEps
+        vy = Math.max(Math.abs(vy), 0.1)
+      }
+
+      // 분리 후에도 아레나 벽 범위 경계 유지
+      x = clamp(x, r, FIELD_W - r)
+      y = Math.max(r, y)
 
       const safeV = enforceMinVerticalSpeed(vx, vy, targetSpeed)
       vx = safeV.vx
@@ -817,6 +839,8 @@ function stepSingleSubtick(
       let bonusPoints = 0
       if (pu.kind === 'wide') {
         wideTicks = WIDE_DURATION_TICKS
+        halfPaddle = WIDE_PADDLE_W / 2
+        paddleX = clamp(paddleX, halfPaddle, FIELD_W - halfPaddle)
       } else if (pu.kind === 'slow') {
         slowTicks = SLOW_DURATION_TICKS
         activeBalls = rescaleBalls(activeBalls, stageBallSpeed(state.stage, true))
