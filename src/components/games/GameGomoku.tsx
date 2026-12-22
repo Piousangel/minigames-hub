@@ -143,28 +143,35 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
   background-color: ${KAYA_COLORS.pillBg};
   color: ${KAYA_COLORS.inkDeep};
 }
-[data-gomoku-root] [data-testid="game-shell-stats"] > div {
+[data-gomoku-root] [data-testid="game-shell-stats"] > div:not([data-testid="gomoku-turn-badge"]) {
   min-width: 0;
   height: 2.75rem;
   justify-content: center;
-  padding-inline: 6px;
+  padding-inline: 5px;
   padding-block: 0;
   font-size: 0.75rem;
   line-height: 1.1;
-  width: 54px;
+  width: 48px;
 }
-[data-gomoku-root] [data-testid="game-shell-stats"] > div > span:first-child {
+[data-gomoku-root] [data-testid="game-shell-stats"] > div:not([data-testid="gomoku-turn-badge"]) > span:first-child {
   font-size: 0.625rem;
   line-height: 1.1;
   color: ${KAYA_COLORS.inkSoft};
 }
-[data-gomoku-root] [data-testid="game-shell-stats"] > div > span:last-child {
+[data-gomoku-root] [data-testid="game-shell-stats"] > div:not([data-testid="gomoku-turn-badge"]) > span:last-child {
   color: ${KAYA_COLORS.statAccentInk};
 }
-[data-gomoku-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
-  min-width: 56px;
+[data-gomoku-root] [data-testid="gomoku-turn-badge"] {
+  width: auto;
+  min-width: 78px;
+  flex-shrink: 0;
   height: 2.75rem;
-  padding-inline: 9px;
+  padding-inline: 10px;
+}
+[data-gomoku-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+  min-width: 50px;
+  height: 2.75rem;
+  padding-inline: 8px;
   font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
@@ -184,13 +191,17 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
   [data-gomoku-root] [data-testid="game-shell-header"] > div:last-child {
     gap: 0.5rem;
   }
-  [data-gomoku-root] [data-testid="game-shell-stats"] > div {
+  [data-gomoku-root] [data-testid="game-shell-stats"] > div:not([data-testid="gomoku-turn-badge"]) {
     width: 72px;
     padding-inline: 10px;
     font-size: 0.875rem;
   }
-  [data-gomoku-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  [data-gomoku-root] [data-testid="game-shell-stats"] > div:not([data-testid="gomoku-turn-badge"]) > span:first-child {
     font-size: 0.6875rem;
+  }
+  [data-gomoku-root] [data-testid="gomoku-turn-badge"] {
+    min-width: 96px;
+    padding-inline: 12px;
   }
   [data-gomoku-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
     min-width: 88px;
@@ -198,7 +209,7 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
     font-size: 0.8125rem;
   }
 }
-[data-gomoku-root][data-modal-open="true"] [data-testid="game-shell-header"] button {
+[data-gomoku-root][data-modal-open="true"] [data-testid="game-shell-header"] button:not([data-testid="gomoku-mute-btn"]) {
   pointer-events: none;
 }
 [data-gomoku-root] .gm-focus:focus-visible,
@@ -225,6 +236,9 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
   [data-gomoku-root] .gm-cell:hover .gm-hover-ghost {
     opacity: 1;
   }
+}
+[data-gomoku-root] .gm-cell:focus-visible .gm-hover-ghost {
+  opacity: 1;
 }
 [data-gomoku-root] .gm-primary-btn {
   background-color: ${KAYA_COLORS.primaryBtnBg};
@@ -283,20 +297,45 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
   z-index: 35;
   background-color: ${KAYA_COLORS.overlayBackdrop};
   border-radius: 0.75rem;
-  padding: 0.5rem;
+  padding: 0.375rem;
   overflow: hidden;
 }
 [data-gomoku-root] [data-overlay-panel] {
   width: 100%;
-  max-width: 332px;
+  max-width: 340px;
   max-height: 100%;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.375rem;
-  padding: 0.75rem 0.875rem;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+}
+[data-gomoku-root] [data-overlay-panel] > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 [data-gomoku-root] [data-overlay-panel] > div {
-  gap: 0.375rem;
+  width: 100%;
+  gap: 0.25rem;
+}
+[data-gomoku-root] [data-testid="overlay-goal-hint"],
+[data-gomoku-root] [data-testid="overlay-run"] {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+@media (min-width: 640px) {
+  [data-gomoku-root] [role="alertdialog"] {
+    padding: 0.5rem;
+  }
+  [data-gomoku-root] [data-overlay-panel] {
+    gap: 0.375rem;
+    padding: 0.625rem 0.875rem;
+  }
+  [data-gomoku-root] [data-overlay-panel] > p:first-child {
+    font-size: 1.4rem;
+  }
+  [data-gomoku-root] [data-overlay-panel] > div {
+    gap: 0.375rem;
+  }
 }
 [data-gomoku-root] [data-testid="overlay-goal-hint"] {
   color: ${KAYA_COLORS.overlayGoalInk};
@@ -321,7 +360,13 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
 [data-gomoku-root] [data-testid="overlay-submit-rename"]:hover {
   color: ${KAYA_COLORS.overlayLinkHover} !important;
 }
-[data-gomoku-root] [data-testid="overlay-next-game"],
+[data-gomoku-root] [data-testid="overlay-next-game"] {
+  min-height: 44px;
+  padding-block: 4px;
+  padding-inline: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
 [data-gomoku-root] [data-testid="overlay-leaderboard"],
 [data-gomoku-root] [data-testid="overlay-support"] {
   min-height: 44px;
@@ -1077,7 +1122,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
         data-testid="gomoku-mute-btn"
         aria-label={muted ? 'Unmute sound' : 'Mute sound'}
         aria-pressed={muted}
-        disabled={modalOpen}
+        disabled={Boolean(pendingConfirm)}
         onClick={toggleMuted}
         className="btn-press gm-focus flex h-11 w-11 items-center justify-center rounded-[10px] transition-colors"
       >
@@ -1229,6 +1274,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
   const winOrder = state.winLine ?? []
   const ends = state.status === 'won' && state.winLine ? lineEnds(state.winLine, SIZE) : null
   const lineColor = cpuWon ? WIN_LINE.cpu : WIN_LINE.mine
+  const lineGlow = cpuWon ? WIN_LINE.cpuGlow : WIN_LINE.mineGlow
   const lineUnderColor = cpuWon ? WIN_LINE.cpuUnder : WIN_LINE.under
   const at = (k: number) => KAYA_EDGE_UNITS + k
   const cpuColor: Player = playerColor === 1 ? 2 : 1
@@ -1265,15 +1311,12 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
           { label: 'Wins', value: wins, testId: 'gomoku-wins' },
           { label: 'Moves', value: state.moves },
         ]
-      : [
-          { label: 'B · W', value: `${twoScore.black}–${twoScore.white}`, testId: 'gomoku-2p-score' },
-          { label: 'Moves', value: state.moves },
-        ]
+      : [{ label: 'Moves', value: state.moves }]
 
   const headerTurnPill = (
     <div
       data-testid="gomoku-turn-badge"
-      className="flex h-11 items-center gap-1.5 rounded-[10px] px-2 text-xs font-extrabold whitespace-nowrap sm:px-2.5 sm:text-sm"
+      className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs font-extrabold whitespace-nowrap sm:px-3 sm:text-sm"
       style={{
         backgroundColor: KAYA_COLORS.turnActiveBg,
         borderColor: KAYA_COLORS.pillBorder,
@@ -1390,19 +1433,21 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                       }${isLast ? ', last move' : ''}${isPending ? ', aimed' : ''}`}
                       className="gm-cell relative flex items-center justify-center focus:outline-none disabled:cursor-default aria-disabled:cursor-default"
                     >
-                      {/* Desktop mouse high-contrast hover preview stone */}
+                      {/* Desktop mouse / keyboard focus translucent preview stone with dashed aim ring */}
                       {stone === 0 && canPlay && !isPending && (
                         <span
                           aria-hidden="true"
+                          data-testid="gomoku-hover-preview"
                           className="gm-hover-ghost pointer-events-none absolute rounded-full opacity-0 transition-opacity duration-100"
                           style={{
                             width: `${KAYA_STONE_PCT}%`,
                             height: `${KAYA_STONE_PCT}%`,
                             backgroundColor: state.turn === 1 ? KAYA_COLORS.hoverBlack : KAYA_COLORS.hoverWhite,
+                            border: `2px dashed ${state.turn === 1 ? KAYA_COLORS.aimCrossDark : KAYA_COLORS.aimCrossLight}`,
                             boxShadow:
                               state.turn === 1
-                                ? `0 0 0 1.5px ${KAYA_COLORS.stoneRingLight}`
-                                : `0 0 0 1.5px ${KAYA_COLORS.stoneRingDark}`,
+                                ? `0 0 0 1px ${KAYA_COLORS.aimCrossLight}`
+                                : `0 0 0 1px ${KAYA_COLORS.aimCrossDark}`,
                           }}
                         />
                       )}
@@ -1482,7 +1527,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                               height: `${KAYA_STONE_PCT}%`,
                               background: stoneBackground(stone as 1 | 2),
                               boxShadow: isWin
-                                ? `${stoneShadow(stone as 1 | 2)}, 0 0 0 2.5px ${lineColor}, 0 0 0 4px ${lineUnderColor}`
+                                ? `${stoneShadow(stone as 1 | 2)}, 0 0 0 2.5px ${lineColor}, 0 0 0 4.5px ${lineUnderColor}, 0 0 12px 3px ${lineGlow}`
                                 : stoneShadow(stone as 1 | 2),
                               animation: reduced
                                 ? undefined
@@ -1626,15 +1671,16 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                       opacity="0.95"
                     />
                   </g>
-                  {/* Enlarged preview stone with crisp dual reticle ring */}
+                  {/* Translucent preview stone with crisp dual dashed reticle ring */}
                   <circle
                     cx={at(previewCell % SIZE)}
                     cy={at(Math.floor(previewCell / SIZE))}
                     r={KAYA_STONE_PCT / 185}
                     fill={state.turn === 1 ? STONE.black.body : STONE.white.body}
-                    opacity="0.92"
-                    stroke={state.turn === 1 ? KAYA_COLORS.boardFocusInner : KAYA_COLORS.boardFocusOuter}
+                    fillOpacity="0.40"
+                    stroke={state.turn === 1 ? KAYA_COLORS.aimCrossDark : KAYA_COLORS.aimCrossLight}
                     strokeWidth="0.09"
+                    strokeDasharray="0.22 0.14"
                   />
                   <circle
                     cx={at(previewCell % SIZE)}
@@ -1648,7 +1694,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                 </svg>
               )}
 
-              {/* Winning 5-in-a-row line (CVD double-encoded: solid sunlit gold vs dashed rose-ivory) */}
+              {/* Winning 5-in-a-row line (CVD double-encoded: solid sunlit gold vs dashed rose-ivory + vivid glow) */}
               {ends && (
                 <svg
                   viewBox={`0 0 ${UNITS} ${UNITS}`}
@@ -1656,13 +1702,28 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                   aria-hidden="true"
                 >
                   <line
+                    data-testid="gomoku-win-glow"
+                    x1={at(ends.x1)}
+                    y1={at(ends.y1)}
+                    x2={at(ends.x2)}
+                    y2={at(ends.y2)}
+                    pathLength={1}
+                    stroke={lineGlow}
+                    strokeWidth="0.62"
+                    strokeOpacity="0.62"
+                    strokeLinecap="round"
+                    strokeDasharray={1}
+                    strokeDashoffset={reduced ? 0 : 1}
+                    style={{ animation: reduced ? undefined : `gm-line ${LINE_MS}ms ease-out ${LINE_DELAY_MS}ms forwards` }}
+                  />
+                  <line
                     x1={at(ends.x1)}
                     y1={at(ends.y1)}
                     x2={at(ends.x2)}
                     y2={at(ends.y2)}
                     pathLength={1}
                     stroke={lineUnderColor}
-                    strokeWidth="0.38"
+                    strokeWidth="0.40"
                     strokeLinecap="round"
                     strokeDasharray={1}
                     strokeDashoffset={reduced ? 0 : 1}
@@ -1677,7 +1738,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                     y2={at(ends.y2)}
                     pathLength={1}
                     stroke={lineColor}
-                    strokeWidth="0.21"
+                    strokeWidth="0.22"
                     strokeLinecap="round"
                     strokeDasharray={cpuWon ? '0.075 0.055' : 1}
                     strokeDashoffset={reduced || cpuWon ? 0 : 1}
@@ -2173,95 +2234,119 @@ function EndSummary({
   onViewBoard: () => void
   shown: boolean
 }) {
+  const showLbToggle = mode === 'cpu' && humanWon
   return (
-    <div className="flex w-full flex-col items-center gap-2">
-      <p data-testid="gomoku-end-summary" className="text-xs font-bold" style={{ color: KAYA_COLORS.inkDeep }}>
+    <div className="flex w-full flex-col items-center gap-1.5">
+      <p data-testid="gomoku-end-summary" className="text-xs font-bold leading-tight" style={{ color: KAYA_COLORS.inkDeep }}>
         {mode === 'cpu' ? `${DIFFICULTY_CONFIGS[difficulty].label} CPU` : '2 Player'} · {moves} moves
         {winner ? ` · ${winner === 1 ? 'Black' : 'White'} 5-in-a-row` : ''}
       </p>
 
       <div className="grid w-full grid-cols-2 gap-1.5">
         <div
-          className="rounded-lg border px-2 py-1 text-center"
+          className="flex items-center justify-between rounded-lg border px-2.5 py-1"
           style={{
             backgroundColor: KAYA_COLORS.overlayStatBg,
             borderColor: KAYA_COLORS.overlayStatBorder,
             color: KAYA_COLORS.inkDeep,
           }}
         >
-          <div className="text-[10px] font-bold uppercase" style={{ color: KAYA_COLORS.inkSoft }}>
+          <span className="text-[10px] font-bold uppercase" style={{ color: KAYA_COLORS.inkSoft }}>
             Moves
-          </div>
-          <div className="text-sm font-extrabold tabular-nums">{moves}</div>
+          </span>
+          <span className="text-xs font-extrabold tabular-nums sm:text-sm">{moves}</span>
         </div>
         <div
-          className="rounded-lg border px-2 py-1 text-center"
+          className="flex items-center justify-between rounded-lg border px-2.5 py-1"
           style={{
             backgroundColor: KAYA_COLORS.overlayStatBg,
             borderColor: KAYA_COLORS.overlayStatBorder,
             color: KAYA_COLORS.inkDeep,
           }}
         >
-          <div className="text-[10px] font-bold uppercase" style={{ color: KAYA_COLORS.inkSoft }}>
-            {mode === 'cpu' ? 'CPU Wins' : 'Winner'}
-          </div>
-          <div className="text-sm font-extrabold tabular-nums">
+          <span className="text-[10px] font-bold uppercase" style={{ color: KAYA_COLORS.inkSoft }}>
+            {mode === 'cpu' ? 'Your Wins' : 'Winner'}
+          </span>
+          <span className="text-xs font-extrabold tabular-nums sm:text-sm">
             {mode === 'cpu' ? wins : winner === 1 ? 'Black' : winner === 2 ? 'White' : 'Draw'}
-          </div>
+          </span>
         </div>
       </div>
 
-      <div className="flex w-full flex-wrap items-center justify-center gap-1.5">
+      {/* Compact 2-column action grid keeps mobile 360/390 win modal overflow at 0px with ≥44px targets */}
+      <div className="grid w-full grid-cols-2 gap-1.5">
         <button
           type="button"
           data-testid="gomoku-play-again"
           onClick={onPlayAgain}
-          className="btn-press gm-focus gm-primary-btn inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-3 text-xs font-extrabold"
+          className="btn-press gm-focus gm-primary-btn inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold"
         >
           {humanWon || mode === 'two' ? 'New Game' : 'Try again'}
         </button>
 
-        {nextTier && (
+        {nextTier ? (
           <button
             type="button"
             data-testid={`gomoku-try-${nextTier}`}
             onClick={() => onStepUp(nextTier)}
-            className="btn-press gm-focus gm-forest-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-3 text-xs font-extrabold"
+            className="btn-press gm-focus gm-forest-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold"
           >
             <StepUpIcon />
             <span>Try {DIFFICULTY_CONFIGS[nextTier].label}</span>
           </button>
+        ) : (
+          <button
+            type="button"
+            data-testid="gomoku-view-board"
+            onClick={onViewBoard}
+            className="btn-press gm-focus gm-secondary-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold"
+          >
+            <EyeIcon />
+            <span>View board</span>
+          </button>
         )}
 
-        <button
-          type="button"
-          data-testid="gomoku-view-board"
-          onClick={onViewBoard}
-          className="btn-press gm-focus gm-secondary-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-3 text-xs font-extrabold"
-        >
-          <EyeIcon />
-          <span>View board</span>
-        </button>
-      </div>
+        {nextTier && (
+          <button
+            type="button"
+            data-testid="gomoku-view-board"
+            onClick={onViewBoard}
+            className="btn-press gm-focus gm-secondary-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold"
+          >
+            <EyeIcon />
+            <span>View board</span>
+          </button>
+        )}
 
-      {/* Collapsible weekly leaderboard submit — starts collapsed so mobile 390/360 never clips at bottom */}
-      {mode === 'cpu' && humanWon && (
-        <div className="flex w-full flex-col items-center gap-1.5">
+        {showLbToggle && (
           <button
             type="button"
             data-testid="gomoku-lb-toggle"
             aria-expanded={leaderboardExpanded}
+            aria-label={leaderboardExpanded ? 'Hide leaderboard submit' : 'Submit score to leaderboard'}
             onClick={onToggleLeaderboard}
-            className="btn-press gm-focus gm-secondary-btn inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
+            className={`btn-press gm-focus gm-secondary-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold ${
+              nextTier ? '' : 'col-span-2'
+            }`}
           >
             <TrophyIcon />
-            <span>{leaderboardExpanded ? 'Hide leaderboard submit' : 'Submit score to leaderboard'}</span>
+            <span>
+              {nextTier
+                ? leaderboardExpanded
+                  ? 'Hide score'
+                  : 'Leaderboard'
+                : leaderboardExpanded
+                  ? 'Hide leaderboard submit'
+                  : 'Submit score to leaderboard'}
+            </span>
           </button>
-          {leaderboardExpanded && (
-            <div data-testid="gomoku-lb-drawer" className="flex w-full flex-col items-center gap-1 pt-0.5">
-              <LeaderboardStrip show={shown} tone="garden" />
-            </div>
-          )}
+        )}
+      </div>
+
+      {/* Collapsible weekly leaderboard submit — starts collapsed so mobile 390/360 never clips at bottom */}
+      {showLbToggle && leaderboardExpanded && (
+        <div data-testid="gomoku-lb-drawer" className="flex w-full flex-col items-center gap-1 pt-0.5">
+          <LeaderboardStrip show={shown} tone="garden" />
         </div>
       )}
     </div>

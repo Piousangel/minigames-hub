@@ -448,8 +448,9 @@ function hasTwoStepForcedWin(work: number[], move: number, who: Player, opp: Pla
  * Choose a move for `aiPlayer`:
  *   1. take an immediate win if one exists;
  *   2. otherwise block an opponent's immediate win (four → five);
- *   3. Easy: relaxed heuristic with large jitter and light defense so beginners
- *      enjoy decisive, winnable matches;
+ *   3. Easy: blocks imminent open-four threats (opponent's open-3) so beginners
+ *      cannot click five straight cells unchallenged, while keeping loose
+ *      mid-game heuristics and large jitter for winnable, forgiving matches;
  *   4. Medium: spots open-fours and balances attack/defense;
  *   5. Hard: prioritizes unstoppable threats (open-4, 4-3, double-3), detects
  *      2-step forced four-chains (VCF-lite), and applies offensive 2-ply
@@ -493,9 +494,14 @@ export function aiMove(state: State, aiPlayer: Player, difficulty: Difficulty, r
     oppThreats.set(c, analyzeCell(board, c, opp))
   }
 
-  // Easy: casual beginner heuristic — takes/blocks immediate 5s (steps 1-2),
-  // otherwise plays loosely with light defense and large jitter so beginners win comfortably.
+  // Easy: takes/blocks immediate 5s (steps 1-2) and defends imminent open-4 threats
+  // (opponent's open-3 becoming unstoppable _XXXX_), otherwise plays loosely with
+  // light defense and large jitter so beginners win comfortably via simple forks.
   if (difficulty === 'easy') {
+    const oppOpenFours = cands.filter((c) => oppThreats.get(c)!.openFour >= 1)
+    if (oppOpenFours.length) {
+      return pickBest(oppOpenFours, (c) => oppThreats.get(c)!.score + centerBonus(c), rng)
+    }
     let best = -Infinity
     let top: number[] = []
     for (const c of cands) {
