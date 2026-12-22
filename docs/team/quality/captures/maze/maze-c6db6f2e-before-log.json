@@ -1,0 +1,2924 @@
+{
+  "slug": "maze",
+  "head8": "c6db6f2e",
+  "baseUrl": "static-out-bundle",
+  "capturedAt": "2026-12-22T10:14:04.675Z",
+  "screenshots": [
+    {
+      "file": "07.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "scene": "360x740 narrow mobile initial entry",
+      "hud": {
+        "rect": {
+          "visible": true,
+          "top": 222.5,
+          "bottom": 298.5,
+          "left": 16,
+          "right": 344,
+          "width": 328,
+          "height": 76
+        },
+        "rowCount": 2,
+        "itemTops": [
+          224,
+          272
+        ],
+        "newGameRect": {
+          "w": 63.5,
+          "h": 52
+        },
+        "newGameWrapped": true
+      },
+      "boardRect": {
+        "top": 356.5,
+        "bottom": 684.5,
+        "width": 328,
+        "height": 328
+      },
+      "foldClipPx": 110.5,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "01.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 initial entry (Easy 8x8)",
+      "hud": {
+        "rect": {
+          "visible": true,
+          "top": 222.5,
+          "bottom": 298.5,
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "height": 76
+        },
+        "rowCount": 2,
+        "itemTops": [
+          224,
+          272
+        ],
+        "newGameRect": {
+          "w": 74.3,
+          "h": 52
+        },
+        "newGameWrapped": true
+      },
+      "boardRect": {
+        "top": 356.5,
+        "bottom": 714.5,
+        "width": 358,
+        "height": 358
+      },
+      "foldClipPx": 36.5,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 scrolled down (D-pad, hint, lower page)",
+      "scrollY": 380,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 early movement (4 moves via D-pad)",
+      "moves": "4",
+      "time": "0:01",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 mid-game exploration + wall bump (zero feedback)",
+      "moves": "11",
+      "time": "0:02",
+      "blockedDirPressed": "down",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 near exit (1 step remaining, trail visible)",
+      "moves": "21",
+      "time": "0:02",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 clear modal (Solved!)",
+      "boardRect": {
+        "top": 356.5,
+        "bottom": 714.5,
+        "width": 358,
+        "height": 358
+      },
+      "overlayPanelRect": {
+        "width": 358,
+        "height": 294
+      },
+      "overlayPanelOverflowPx": 0,
+      "moves": "22",
+      "time": "0:03",
+      "best": "0:03",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 immediately after restart (Best saved)",
+      "moves": "0",
+      "time": "0:00",
+      "best": "0:03",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 Hard 16x16 mid-game (12 moves)",
+      "gridSize": 16,
+      "moves": "12",
+      "boardRect": {
+        "top": 356.5,
+        "bottom": 714.5,
+        "width": 358,
+        "height": 358
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop initial entry (Easy 8x8)",
+      "hud": {
+        "rect": {
+          "visible": true,
+          "top": 217.4,
+          "bottom": 293.4,
+          "left": 520,
+          "right": 920,
+          "width": 400,
+          "height": 76
+        },
+        "rowCount": 2,
+        "itemTops": [
+          224,
+          256
+        ],
+        "newGameRect": {
+          "w": 89.5,
+          "h": 52
+        },
+        "newGameWrapped": true
+      },
+      "boardRect": {
+        "top": 351.4,
+        "bottom": 751.4,
+        "width": 400,
+        "height": 400
+      },
+      "dpadVisible": false,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop play (Medium 12x12, 10 moves) + keyboard focus",
+      "focusedControl": "New Game",
+      "moves": "10",
+      "time": "0:00",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop clear modal (Solved!)",
+      "boardRect": {
+        "top": 351.4,
+        "bottom": 751.4,
+        "width": 400,
+        "height": 400
+      },
+      "overlayPanelRect": {
+        "width": 376.2,
+        "height": 274
+      },
+      "overlayPanelOverflowPx": 0,
+      "moves": "34",
+      "time": "0:00",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "pngValidation": {
+    "total": 12,
+    "allDimsOk": true,
+    "blankCount": 0,
+    "sha256Matches": "12/12",
+    "uniformMtime": "2026-12-22T00:00:00.000Z",
+    "files": [
+      {
+        "file": "01.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 139731,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "7927df325156c99b9e9d2d84106e56c615a765f3f2ac13cd49b4536fb47ab83d",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "02.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 176765,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "3323f993b76c9f507be484d44cff99274515f5db80a06425149fd4690505baf8",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "03.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 137488,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "79ad9c58c8740d6b657222266f12f6c24d3361efbaae80f8380254bba77ba459",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "04.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 139969,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "637782353e72128e90d631887e96bdb599c891840fb3f267bec63e4838786d3f",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "05.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 138168,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "43a02c2514df7db892274f2a75707bcf9a35bc15bc812567f44332df07b4803b",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "06.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 134938,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "79c653afdd72b8b04f549dc585985ae214128a33634500a81f3463806d5dd8da",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "07.png",
+        "width": 720,
+        "height": 1480,
+        "expectedWidth": 720,
+        "expectedHeight": 1480,
+        "dimsOk": true,
+        "bytes": 125335,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "d8ad5a367017121254324564160adb1a63f4aeb4a568eb48893e19cfe56220ee",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "08.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 221137,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "a927d8352b36d971471f3c00c3199dacb04fd8bdd8a08c61879d751f5e6b4cc5",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "09.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 135763,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "a954d41966e791c0f9b0b047efb2180f2ae0f7054f15fdce206e2be2864dc349",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "10.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 94391,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "bfa15b7abea0d97c035f1d4e88d9feda1ece73da18bf859ad9dde9d1d515e8bc",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "11.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 94014,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "d79e22fa373a5702f379a4abd205074572c1a0be261b063bf67246f022483c6b",
+        "rawBlindSha256Match": true
+      },
+      {
+        "file": "12.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 134288,
+        "isBlank": false,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedAncillaryChunks": [],
+        "sha256": "cfda658796ca7d9d70268c881bad10e54103a9545c306609a235c2655626ed31",
+        "rawBlindSha256Match": true
+      }
+    ]
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 361,
+      "initial": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "hud": {
+          "rect": {
+            "visible": true,
+            "top": 222.5,
+            "bottom": 298.5,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 76
+          },
+          "rowCount": 2,
+          "itemTops": [
+            224,
+            272
+          ],
+          "newGameRect": {
+            "w": 63.5,
+            "h": 52
+          },
+          "newGameWrapped": true
+        },
+        "diffSelector": {
+          "rect": {
+            "top": 310.5,
+            "bottom": 344.5,
+            "height": 34
+          },
+          "buttons": [
+            {
+              "text": "Easy",
+              "w": 55.7,
+              "h": 34
+            },
+            {
+              "text": "Medium",
+              "w": 80,
+              "h": 34
+            },
+            {
+              "text": "Hard",
+              "w": 58.9,
+              "h": 34
+            }
+          ]
+        },
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 684.5,
+          "width": 328,
+          "height": 328
+        },
+        "gardenBoardHeight": 660,
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 700.5,
+          "bottom": 798.5,
+          "width": 152.7,
+          "height": 98
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "w": 46.9,
+            "h": 46,
+            "top": 700.5,
+            "bottom": 746.5
+          },
+          {
+            "label": "Move left",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          },
+          {
+            "label": "Move down",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          },
+          {
+            "label": "Move right",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          }
+        ],
+        "hintText": "Arrow keys / WASD, swipe, or the D-pad to reach the glowing exit.",
+        "hintRect": {
+          "top": 810.5,
+          "bottom": 850.5,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 58.5,
+        "hintFoldClipPx": 110.5,
+        "foldClipPx": 110.5,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "solved": {
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 684.5,
+          "width": 328,
+          "height": 328
+        },
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "width": 328,
+          "height": 328
+        },
+        "overlayPanelRect": {
+          "width": 328.3,
+          "height": 294.3
+        },
+        "overlayPanelOverflowPx": 0.2,
+        "overflowX": 0,
+        "foldClipPx": 110.5
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "062261d2-02ba-4380-a757-d1f94b1179d5"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "062261d2-02ba-4380-a757-d1f94b1179d5"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "062261d2-02ba-4380-a757-d1f94b1179d5"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 343,
+      "initial": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "hud": {
+          "rect": {
+            "visible": true,
+            "top": 222.5,
+            "bottom": 298.5,
+            "left": 16,
+            "right": 344,
+            "width": 328,
+            "height": 76
+          },
+          "rowCount": 2,
+          "itemTops": [
+            224,
+            272
+          ],
+          "newGameRect": {
+            "w": 63.5,
+            "h": 52
+          },
+          "newGameWrapped": true
+        },
+        "diffSelector": {
+          "rect": {
+            "top": 310.5,
+            "bottom": 344.5,
+            "height": 34
+          },
+          "buttons": [
+            {
+              "text": "Easy",
+              "w": 55.7,
+              "h": 34
+            },
+            {
+              "text": "Medium",
+              "w": 80,
+              "h": 34
+            },
+            {
+              "text": "Hard",
+              "w": 58.9,
+              "h": 34
+            }
+          ]
+        },
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 684.5,
+          "width": 328,
+          "height": 328
+        },
+        "gardenBoardHeight": 660,
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 700.5,
+          "bottom": 798.5,
+          "width": 152.7,
+          "height": 98
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "w": 46.9,
+            "h": 46,
+            "top": 700.5,
+            "bottom": 746.5
+          },
+          {
+            "label": "Move left",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          },
+          {
+            "label": "Move down",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          },
+          {
+            "label": "Move right",
+            "w": 46.9,
+            "h": 46,
+            "top": 752.5,
+            "bottom": 798.5
+          }
+        ],
+        "hintText": "Arrow keys / WASD, swipe, or the D-pad to reach the glowing exit.",
+        "hintRect": {
+          "top": 810.5,
+          "bottom": 850.5,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 18.5,
+        "hintFoldClipPx": 70.5,
+        "foldClipPx": 70.5,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "solved": {
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 684.5,
+          "width": 328,
+          "height": 328
+        },
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "width": 328,
+          "height": 328
+        },
+        "overlayPanelRect": {
+          "width": 328.2,
+          "height": 294.2
+        },
+        "overlayPanelOverflowPx": 0.1,
+        "overflowX": 0,
+        "foldClipPx": 70.5
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "6c9ebdec-0b16-4d43-9212-05e85b8d5b6d"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "6c9ebdec-0b16-4d43-9212-05e85b8d5b6d"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "6c9ebdec-0b16-4d43-9212-05e85b8d5b6d"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 347,
+      "initial": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "hud": {
+          "rect": {
+            "visible": true,
+            "top": 222.5,
+            "bottom": 298.5,
+            "left": 16,
+            "right": 374,
+            "width": 358,
+            "height": 76
+          },
+          "rowCount": 2,
+          "itemTops": [
+            224,
+            272
+          ],
+          "newGameRect": {
+            "w": 74.3,
+            "h": 52
+          },
+          "newGameWrapped": true
+        },
+        "diffSelector": {
+          "rect": {
+            "top": 310.5,
+            "bottom": 344.5,
+            "height": 34
+          },
+          "buttons": [
+            {
+              "text": "Easy",
+              "w": 55.7,
+              "h": 34
+            },
+            {
+              "text": "Medium",
+              "w": 80,
+              "h": 34
+            },
+            {
+              "text": "Hard",
+              "w": 58.9,
+              "h": 34
+            }
+          ]
+        },
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 714.5,
+          "width": 358,
+          "height": 358
+        },
+        "gardenBoardHeight": 690,
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 730.5,
+          "bottom": 828.5,
+          "width": 152.7,
+          "height": 98
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "w": 46.9,
+            "h": 46,
+            "top": 730.5,
+            "bottom": 776.5
+          },
+          {
+            "label": "Move left",
+            "w": 46.9,
+            "h": 46,
+            "top": 782.5,
+            "bottom": 828.5
+          },
+          {
+            "label": "Move down",
+            "w": 46.9,
+            "h": 46,
+            "top": 782.5,
+            "bottom": 828.5
+          },
+          {
+            "label": "Move right",
+            "w": 46.9,
+            "h": 46,
+            "top": 782.5,
+            "bottom": 828.5
+          }
+        ],
+        "hintText": "Arrow keys / WASD, swipe, or the D-pad to reach the glowing exit.",
+        "hintRect": {
+          "top": 840.5,
+          "bottom": 880.5,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 36.5,
+        "foldClipPx": 36.5,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "solved": {
+        "boardRect": {
+          "top": 356.5,
+          "bottom": 714.5,
+          "width": 358,
+          "height": 358
+        },
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "width": 358,
+          "height": 358
+        },
+        "overlayPanelRect": {
+          "width": 358.4,
+          "height": 294.3
+        },
+        "overlayPanelOverflowPx": 0.2,
+        "overflowX": 0,
+        "foldClipPx": 36.5
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "6da41249-4a00-400a-a3ec-eb2408429e29"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "6da41249-4a00-400a-a3ec-eb2408429e29"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "6da41249-4a00-400a-a3ec-eb2408429e29"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 346,
+      "initial": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0064,
+        "clsEntries": [
+          {
+            "value": 0.002103933577674897,
+            "startTime": 85
+          },
+          {
+            "value": 0.004278978052126199,
+            "startTime": 316
+          }
+        ],
+        "hud": {
+          "rect": {
+            "visible": true,
+            "top": 217.4,
+            "bottom": 293.4,
+            "left": 520,
+            "right": 920,
+            "width": 400,
+            "height": 76
+          },
+          "rowCount": 2,
+          "itemTops": [
+            224,
+            256
+          ],
+          "newGameRect": {
+            "w": 89.5,
+            "h": 52
+          },
+          "newGameWrapped": true
+        },
+        "diffSelector": {
+          "rect": {
+            "top": 305.4,
+            "bottom": 339.4,
+            "height": 34
+          },
+          "buttons": [
+            {
+              "text": "Easy",
+              "w": 55.7,
+              "h": 34
+            },
+            {
+              "text": "Medium",
+              "w": 80,
+              "h": 34
+            },
+            {
+              "text": "Hard",
+              "w": 58.9,
+              "h": 34
+            }
+          ]
+        },
+        "boardRect": {
+          "top": 351.4,
+          "bottom": 751.4,
+          "width": 400,
+          "height": 400
+        },
+        "gardenBoardHeight": 618,
+        "dpadVisible": false,
+        "dpadRect": null,
+        "dpadButtons": [],
+        "hintText": "Arrow keys / WASD, swipe, or the D-pad to reach the glowing exit.",
+        "hintRect": {
+          "top": 763.4,
+          "bottom": 803.4,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "foldClipPx": 0,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "solved": {
+        "boardRect": {
+          "top": 351.4,
+          "bottom": 751.4,
+          "width": 400,
+          "height": 400
+        },
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "width": 400,
+          "height": 400
+        },
+        "overlayPanelRect": {
+          "width": 376.6,
+          "height": 274.3
+        },
+        "overlayPanelOverflowPx": 0,
+        "overflowX": 0,
+        "foldClipPx": 0
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "7eee3aa9-ccb7-47ce-9231-d40def0a7368"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "7eee3aa9-ccb7-47ce-9231-d40def0a7368"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "7eee3aa9-ccb7-47ce-9231-d40def0a7368"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "div 358x272"
+    ],
+    "noFeedback": []
+  },
+  "wcagAndMachadoCvd": {
+    "play390": {
+      "textMain": {
+        "total": 60,
+        "passCount": 60,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 12,
+          "fontWeight": 800,
+          "fgHex": "#b3431f",
+          "bgHex": "#fff3dc",
+          "ratio": 5.11,
+          "threshold": 4.5,
+          "pass": true
+        },
+        "fails": []
+      },
+      "textBoard": {
+        "total": 16,
+        "passCount": 16,
+        "failCount": 0,
+        "minRatio": 8.4,
+        "minItem": {
+          "text": "Moves",
+          "tag": "span",
+          "testId": null,
+          "fontSize": 14,
+          "fontWeight": 400,
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "ratio": 8.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "total": 17,
+        "passCount": 7,
+        "failCount": 10,
+        "minRatio": 1.0,
+        "minItem": "maze-player-vs-exit",
+        "items": [
+          {
+            "name": "maze-wall-vs-board",
+            "fgHex": "#4d8fa7",
+            "bgHex": "#2e2342",
+            "ratio": 4.06,
+            "srgbDist": 151.17,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#828ca8",
+                "bgHex": "#1b2943",
+                "ratio": 4.37,
+                "srgbDist": 175.54
+              },
+              "deuteranopia": {
+                "fgHex": "#7582a6",
+                "bgHex": "#1d2841",
+                "ratio": 3.85,
+                "srgbDist": 161.71
+              },
+              "tritanopia": {
+                "fgHex": "#0d9797",
+                "bgHex": "#2a282f",
+                "ratio": 4.05,
+                "srgbDist": 154.23
+              }
+            }
+          },
+          {
+            "name": "maze-trail-vs-board",
+            "fgHex": "#3c3e4d",
+            "bgHex": "#2e2342",
+            "ratio": 1.38,
+            "srgbDist": 32.32,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3a3f4e",
+                "bgHex": "#1b2943",
+                "ratio": 1.4,
+                "srgbDist": 40.14
+              },
+              "deuteranopia": {
+                "fgHex": "#393e4d",
+                "bgHex": "#1d2841",
+                "ratio": 1.37,
+                "srgbDist": 37.58
+              },
+              "tritanopia": {
+                "fgHex": "#384043",
+                "bgHex": "#2a282f",
+                "ratio": 1.38,
+                "srgbDist": 34.44
+              }
+            }
+          },
+          {
+            "name": "maze-start-vs-board",
+            "fgHex": "#465054",
+            "bgHex": "#2e2342",
+            "ratio": 1.77,
+            "srgbDist": 54.5,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#4e5055",
+                "bgHex": "#1b2943",
+                "ratio": 1.8,
+                "srgbDist": 66.75
+              },
+              "deuteranopia": {
+                "fgHex": "#4c4e54",
+                "bgHex": "#1d2841",
+                "ratio": 1.75,
+                "srgbDist": 63.06
+              },
+              "tritanopia": {
+                "fgHex": "#435251",
+                "bgHex": "#2a282f",
+                "ratio": 1.76,
+                "srgbDist": 59.06
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-board",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2e2342",
+            "ratio": 8.68,
+            "srgbDist": 218.44,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#1b2943",
+                "ratio": 9.05,
+                "srgbDist": 261.83
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#1d2841",
+                "ratio": 8.4,
+                "srgbDist": 251.06
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#2a282f",
+                "ratio": 8.51,
+                "srgbDist": 246.94
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-board",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2e2342",
+            "ratio": 8.68,
+            "srgbDist": 218.44,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#1b2943",
+                "ratio": 9.05,
+                "srgbDist": 261.83
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#1d2841",
+                "ratio": 8.4,
+                "srgbDist": 251.06
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#2a282f",
+                "ratio": 8.51,
+                "srgbDist": 246.94
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-exit",
+            "fgHex": "#8fd98a",
+            "bgHex": "#8fd98a",
+            "ratio": 1.0,
+            "srgbDist": 0.0,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#ddcc85",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#d1c58f",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#88d4c5",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-board-vs-garden-slab",
+            "fgHex": "#2e2342",
+            "bgHex": "#292046",
+            "ratio": 1.04,
+            "srgbDist": 7.3,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#1b2943",
+                "bgHex": "#112647",
+                "ratio": 1.03,
+                "srgbDist": 10.63
+              },
+              "deuteranopia": {
+                "fgHex": "#1d2841",
+                "bgHex": "#132545",
+                "ratio": 1.04,
+                "srgbDist": 11.37
+              },
+              "tritanopia": {
+                "fgHex": "#2a282f",
+                "bgHex": "#22272f",
+                "ratio": 1.03,
+                "srgbDist": 8.44
+              }
+            }
+          },
+          {
+            "name": "garden-slab-vs-cream-page",
+            "fgHex": "#292046",
+            "bgHex": "#fffaf0",
+            "ratio": 14.58,
+            "srgbDist": 349.91,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#112647",
+                "bgHex": "#fdfaef",
+                "ratio": 14.34,
+                "srgbDist": 358.37
+              },
+              "deuteranopia": {
+                "fgHex": "#132545",
+                "bgHex": "#fefbf0",
+                "ratio": 14.7,
+                "srgbDist": 361.24
+              },
+              "tritanopia": {
+                "fgHex": "#22272f",
+                "bgHex": "#fff8f7",
+                "ratio": 14.31,
+                "srgbDist": 364.21
+              }
+            }
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fgHex": "#504468",
+            "bgHex": "#2c2243",
+            "ratio": 1.67,
+            "srgbDist": 61.06,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3c4a69",
+                "bgHex": "#182845",
+                "ratio": 1.66,
+                "srgbDist": 61.53
+              },
+              "deuteranopia": {
+                "fgHex": "#3e4a67",
+                "bgHex": "#192743",
+                "ratio": 1.67,
+                "srgbDist": 61.49
+              },
+              "tritanopia": {
+                "fgHex": "#4b4a51",
+                "bgHex": "#27282f",
+                "ratio": 1.67,
+                "srgbDist": 59.81
+              }
+            }
+          },
+          {
+            "name": "dpad-button-border-vs-bg",
+            "fgHex": "#4b406c",
+            "bgHex": "#261d49",
+            "ratio": 1.66,
+            "srgbDist": 61.81,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#34476d",
+                "bgHex": "#08254a",
+                "ratio": 1.66,
+                "srgbDist": 66.02
+              },
+              "deuteranopia": {
+                "fgHex": "#35466b",
+                "bgHex": "#092348",
+                "ratio": 1.67,
+                "srgbDist": 66.61
+              },
+              "tritanopia": {
+                "fgHex": "#434851",
+                "bgHex": "#1b262f",
+                "ratio": 1.66,
+                "srgbDist": 61.81
+              }
+            }
+          },
+          {
+            "name": "mute-button-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "chip-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "focus-ring-accent-vs-garden-slab",
+            "fgHex": "#8fd98a",
+            "bgHex": "#292046",
+            "ratio": 9.0,
+            "srgbDist": 222.35,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#112647",
+                "ratio": 9.31,
+                "srgbDist": 269.32
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#132545",
+                "ratio": 8.75,
+                "srgbDist": 259.32
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#22272f",
+                "ratio": 8.8,
+                "srgbDist": 250.99
+              }
+            }
+          },
+          {
+            "name": "focus-ring-cyan-vs-garden-slab",
+            "fgHex": "#8fd3ff",
+            "bgHex": "#292046",
+            "ratio": 9.34,
+            "srgbDist": 277.22,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#bfd2ff",
+                "bgHex": "#112647",
+                "ratio": 9.92,
+                "srgbDist": 305.7
+              },
+              "deuteranopia": {
+                "fgHex": "#b0c6fe",
+                "bgHex": "#132545",
+                "ratio": 8.94,
+                "srgbDist": 291.26
+              },
+              "tritanopia": {
+                "fgHex": "#60dee1",
+                "bgHex": "#22272f",
+                "ratio": 9.33,
+                "srgbDist": 263.0
+              }
+            }
+          },
+          {
+            "name": "diff-active-bg-vs-garden-slab",
+            "fgHex": "#8fd98a",
+            "bgHex": "#292046",
+            "ratio": 9.0,
+            "srgbDist": 222.35,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#112647",
+                "ratio": 9.31,
+                "srgbDist": 269.32
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#132545",
+                "ratio": 8.75,
+                "srgbDist": 259.32
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#22272f",
+                "ratio": 8.8,
+                "srgbDist": 250.99
+              }
+            }
+          }
+        ],
+        "fails": [
+          {
+            "name": "maze-trail-vs-board",
+            "fgHex": "#3c3e4d",
+            "bgHex": "#2e2342",
+            "ratio": 1.38,
+            "srgbDist": 32.32,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3a3f4e",
+                "bgHex": "#1b2943",
+                "ratio": 1.4,
+                "srgbDist": 40.14
+              },
+              "deuteranopia": {
+                "fgHex": "#393e4d",
+                "bgHex": "#1d2841",
+                "ratio": 1.37,
+                "srgbDist": 37.58
+              },
+              "tritanopia": {
+                "fgHex": "#384043",
+                "bgHex": "#2a282f",
+                "ratio": 1.38,
+                "srgbDist": 34.44
+              }
+            }
+          },
+          {
+            "name": "maze-start-vs-board",
+            "fgHex": "#465054",
+            "bgHex": "#2e2342",
+            "ratio": 1.77,
+            "srgbDist": 54.5,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#4e5055",
+                "bgHex": "#1b2943",
+                "ratio": 1.8,
+                "srgbDist": 66.75
+              },
+              "deuteranopia": {
+                "fgHex": "#4c4e54",
+                "bgHex": "#1d2841",
+                "ratio": 1.75,
+                "srgbDist": 63.06
+              },
+              "tritanopia": {
+                "fgHex": "#435251",
+                "bgHex": "#2a282f",
+                "ratio": 1.76,
+                "srgbDist": 59.06
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-exit",
+            "fgHex": "#8fd98a",
+            "bgHex": "#8fd98a",
+            "ratio": 1.0,
+            "srgbDist": 0.0,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#ddcc85",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#d1c58f",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#88d4c5",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-board-vs-garden-slab",
+            "fgHex": "#2e2342",
+            "bgHex": "#292046",
+            "ratio": 1.04,
+            "srgbDist": 7.3,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#1b2943",
+                "bgHex": "#112647",
+                "ratio": 1.03,
+                "srgbDist": 10.63
+              },
+              "deuteranopia": {
+                "fgHex": "#1d2841",
+                "bgHex": "#132545",
+                "ratio": 1.04,
+                "srgbDist": 11.37
+              },
+              "tritanopia": {
+                "fgHex": "#2a282f",
+                "bgHex": "#22272f",
+                "ratio": 1.03,
+                "srgbDist": 8.44
+              }
+            }
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fgHex": "#504468",
+            "bgHex": "#2c2243",
+            "ratio": 1.67,
+            "srgbDist": 61.06,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3c4a69",
+                "bgHex": "#182845",
+                "ratio": 1.66,
+                "srgbDist": 61.53
+              },
+              "deuteranopia": {
+                "fgHex": "#3e4a67",
+                "bgHex": "#192743",
+                "ratio": 1.67,
+                "srgbDist": 61.49
+              },
+              "tritanopia": {
+                "fgHex": "#4b4a51",
+                "bgHex": "#27282f",
+                "ratio": 1.67,
+                "srgbDist": 59.81
+              }
+            }
+          },
+          {
+            "name": "dpad-button-border-vs-bg",
+            "fgHex": "#4b406c",
+            "bgHex": "#261d49",
+            "ratio": 1.66,
+            "srgbDist": 61.81,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#34476d",
+                "bgHex": "#08254a",
+                "ratio": 1.66,
+                "srgbDist": 66.02
+              },
+              "deuteranopia": {
+                "fgHex": "#35466b",
+                "bgHex": "#092348",
+                "ratio": 1.67,
+                "srgbDist": 66.61
+              },
+              "tritanopia": {
+                "fgHex": "#434851",
+                "bgHex": "#1b262f",
+                "ratio": 1.66,
+                "srgbDist": 61.81
+              }
+            }
+          },
+          {
+            "name": "mute-button-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "chip-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          }
+        ]
+      }
+    },
+    "overlay390": {
+      "textOverlay": {
+        "total": 5,
+        "passCount": 5,
+        "failCount": 0,
+        "minRatio": 8.48,
+        "minItem": {
+          "text": "22",
+          "tag": "p",
+          "testId": null,
+          "fontSize": 16,
+          "fontWeight": 400,
+          "fgHex": "#cdbde8",
+          "bgHex": "#29214f",
+          "ratio": 8.48,
+          "threshold": 4.5,
+          "pass": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "total": 18,
+        "passCount": 7,
+        "failCount": 11,
+        "minRatio": 1.0,
+        "minItem": "maze-player-vs-exit",
+        "items": [
+          {
+            "name": "maze-wall-vs-board",
+            "fgHex": "#4d8fa7",
+            "bgHex": "#2e2342",
+            "ratio": 4.06,
+            "srgbDist": 151.17,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#828ca8",
+                "bgHex": "#1b2943",
+                "ratio": 4.37,
+                "srgbDist": 175.54
+              },
+              "deuteranopia": {
+                "fgHex": "#7582a6",
+                "bgHex": "#1d2841",
+                "ratio": 3.85,
+                "srgbDist": 161.71
+              },
+              "tritanopia": {
+                "fgHex": "#0d9797",
+                "bgHex": "#2a282f",
+                "ratio": 4.05,
+                "srgbDist": 154.23
+              }
+            }
+          },
+          {
+            "name": "maze-trail-vs-board",
+            "fgHex": "#3c3e4d",
+            "bgHex": "#2e2342",
+            "ratio": 1.38,
+            "srgbDist": 32.32,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3a3f4e",
+                "bgHex": "#1b2943",
+                "ratio": 1.4,
+                "srgbDist": 40.14
+              },
+              "deuteranopia": {
+                "fgHex": "#393e4d",
+                "bgHex": "#1d2841",
+                "ratio": 1.37,
+                "srgbDist": 37.58
+              },
+              "tritanopia": {
+                "fgHex": "#384043",
+                "bgHex": "#2a282f",
+                "ratio": 1.38,
+                "srgbDist": 34.44
+              }
+            }
+          },
+          {
+            "name": "maze-start-vs-board",
+            "fgHex": "#465054",
+            "bgHex": "#2e2342",
+            "ratio": 1.77,
+            "srgbDist": 54.5,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#4e5055",
+                "bgHex": "#1b2943",
+                "ratio": 1.8,
+                "srgbDist": 66.75
+              },
+              "deuteranopia": {
+                "fgHex": "#4c4e54",
+                "bgHex": "#1d2841",
+                "ratio": 1.75,
+                "srgbDist": 63.06
+              },
+              "tritanopia": {
+                "fgHex": "#435251",
+                "bgHex": "#2a282f",
+                "ratio": 1.76,
+                "srgbDist": 59.06
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-board",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2e2342",
+            "ratio": 8.68,
+            "srgbDist": 218.44,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#1b2943",
+                "ratio": 9.05,
+                "srgbDist": 261.83
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#1d2841",
+                "ratio": 8.4,
+                "srgbDist": 251.06
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#2a282f",
+                "ratio": 8.51,
+                "srgbDist": 246.94
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-board",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2e2342",
+            "ratio": 8.68,
+            "srgbDist": 218.44,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#1b2943",
+                "ratio": 9.05,
+                "srgbDist": 261.83
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#1d2841",
+                "ratio": 8.4,
+                "srgbDist": 251.06
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#2a282f",
+                "ratio": 8.51,
+                "srgbDist": 246.94
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-exit",
+            "fgHex": "#8fd98a",
+            "bgHex": "#8fd98a",
+            "ratio": 1.0,
+            "srgbDist": 0.0,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#ddcc85",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#d1c58f",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#88d4c5",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-board-vs-garden-slab",
+            "fgHex": "#2e2342",
+            "bgHex": "#292046",
+            "ratio": 1.04,
+            "srgbDist": 7.3,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#1b2943",
+                "bgHex": "#112647",
+                "ratio": 1.03,
+                "srgbDist": 10.63
+              },
+              "deuteranopia": {
+                "fgHex": "#1d2841",
+                "bgHex": "#132545",
+                "ratio": 1.04,
+                "srgbDist": 11.37
+              },
+              "tritanopia": {
+                "fgHex": "#2a282f",
+                "bgHex": "#22272f",
+                "ratio": 1.03,
+                "srgbDist": 8.44
+              }
+            }
+          },
+          {
+            "name": "garden-slab-vs-cream-page",
+            "fgHex": "#292046",
+            "bgHex": "#fffaf0",
+            "ratio": 14.58,
+            "srgbDist": 349.91,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#112647",
+                "bgHex": "#fdfaef",
+                "ratio": 14.34,
+                "srgbDist": 358.37
+              },
+              "deuteranopia": {
+                "fgHex": "#132545",
+                "bgHex": "#fefbf0",
+                "ratio": 14.7,
+                "srgbDist": 361.24
+              },
+              "tritanopia": {
+                "fgHex": "#22272f",
+                "bgHex": "#fff8f7",
+                "ratio": 14.31,
+                "srgbDist": 364.21
+              }
+            }
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fgHex": "#504468",
+            "bgHex": "#2c2243",
+            "ratio": 1.67,
+            "srgbDist": 61.06,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3c4a69",
+                "bgHex": "#182845",
+                "ratio": 1.66,
+                "srgbDist": 61.53
+              },
+              "deuteranopia": {
+                "fgHex": "#3e4a67",
+                "bgHex": "#192743",
+                "ratio": 1.67,
+                "srgbDist": 61.49
+              },
+              "tritanopia": {
+                "fgHex": "#4b4a51",
+                "bgHex": "#27282f",
+                "ratio": 1.67,
+                "srgbDist": 59.81
+              }
+            }
+          },
+          {
+            "name": "dpad-button-border-vs-bg",
+            "fgHex": "#4b406c",
+            "bgHex": "#261d49",
+            "ratio": 1.66,
+            "srgbDist": 61.81,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#34476d",
+                "bgHex": "#08254a",
+                "ratio": 1.66,
+                "srgbDist": 66.02
+              },
+              "deuteranopia": {
+                "fgHex": "#35466b",
+                "bgHex": "#092348",
+                "ratio": 1.67,
+                "srgbDist": 66.61
+              },
+              "tritanopia": {
+                "fgHex": "#434851",
+                "bgHex": "#1b262f",
+                "ratio": 1.66,
+                "srgbDist": 61.81
+              }
+            }
+          },
+          {
+            "name": "mute-button-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "chip-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "focus-ring-accent-vs-garden-slab",
+            "fgHex": "#8fd98a",
+            "bgHex": "#292046",
+            "ratio": 9.0,
+            "srgbDist": 222.35,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#112647",
+                "ratio": 9.31,
+                "srgbDist": 269.32
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#132545",
+                "ratio": 8.75,
+                "srgbDist": 259.32
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#22272f",
+                "ratio": 8.8,
+                "srgbDist": 250.99
+              }
+            }
+          },
+          {
+            "name": "focus-ring-cyan-vs-garden-slab",
+            "fgHex": "#8fd3ff",
+            "bgHex": "#292046",
+            "ratio": 9.34,
+            "srgbDist": 277.22,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#bfd2ff",
+                "bgHex": "#112647",
+                "ratio": 9.92,
+                "srgbDist": 305.7
+              },
+              "deuteranopia": {
+                "fgHex": "#b0c6fe",
+                "bgHex": "#132545",
+                "ratio": 8.94,
+                "srgbDist": 291.26
+              },
+              "tritanopia": {
+                "fgHex": "#60dee1",
+                "bgHex": "#22272f",
+                "ratio": 9.33,
+                "srgbDist": 263.0
+              }
+            }
+          },
+          {
+            "name": "diff-active-bg-vs-garden-slab",
+            "fgHex": "#8fd98a",
+            "bgHex": "#292046",
+            "ratio": 9.0,
+            "srgbDist": 222.35,
+            "pass3to1": true,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#112647",
+                "ratio": 9.31,
+                "srgbDist": 269.32
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#132545",
+                "ratio": 8.75,
+                "srgbDist": 259.32
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#22272f",
+                "ratio": 8.8,
+                "srgbDist": 250.99
+              }
+            }
+          },
+          {
+            "name": "overlay-panel-border-vs-backdrop",
+            "fgHex": "#506962",
+            "bgHex": "#271e47",
+            "ratio": 2.59,
+            "srgbDist": 89.65,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#676662",
+                "bgHex": "#0c2549",
+                "ratio": 2.64,
+                "srgbDist": 114.41
+              },
+              "deuteranopia": {
+                "fgHex": "#626262",
+                "bgHex": "#0d2346",
+                "ratio": 2.55,
+                "srgbDist": 109.75
+              },
+              "tritanopia": {
+                "fgHex": "#4a6967",
+                "bgHex": "#1d262f",
+                "ratio": 2.56,
+                "srgbDist": 97.74
+              }
+            }
+          }
+        ],
+        "fails": [
+          {
+            "name": "maze-trail-vs-board",
+            "fgHex": "#3c3e4d",
+            "bgHex": "#2e2342",
+            "ratio": 1.38,
+            "srgbDist": 32.32,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3a3f4e",
+                "bgHex": "#1b2943",
+                "ratio": 1.4,
+                "srgbDist": 40.14
+              },
+              "deuteranopia": {
+                "fgHex": "#393e4d",
+                "bgHex": "#1d2841",
+                "ratio": 1.37,
+                "srgbDist": 37.58
+              },
+              "tritanopia": {
+                "fgHex": "#384043",
+                "bgHex": "#2a282f",
+                "ratio": 1.38,
+                "srgbDist": 34.44
+              }
+            }
+          },
+          {
+            "name": "maze-start-vs-board",
+            "fgHex": "#465054",
+            "bgHex": "#2e2342",
+            "ratio": 1.77,
+            "srgbDist": 54.5,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#4e5055",
+                "bgHex": "#1b2943",
+                "ratio": 1.8,
+                "srgbDist": 66.75
+              },
+              "deuteranopia": {
+                "fgHex": "#4c4e54",
+                "bgHex": "#1d2841",
+                "ratio": 1.75,
+                "srgbDist": 63.06
+              },
+              "tritanopia": {
+                "fgHex": "#435251",
+                "bgHex": "#2a282f",
+                "ratio": 1.76,
+                "srgbDist": 59.06
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-exit",
+            "fgHex": "#8fd98a",
+            "bgHex": "#8fd98a",
+            "ratio": 1.0,
+            "srgbDist": 0.0,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#ddcc85",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#d1c58f",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#88d4c5",
+                "ratio": 1.0,
+                "srgbDist": 0.0
+              }
+            }
+          },
+          {
+            "name": "maze-player-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-exit-vs-wall",
+            "fgHex": "#8fd98a",
+            "bgHex": "#4d8fa7",
+            "ratio": 2.14,
+            "srgbDist": 102.74,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#ddcc85",
+                "bgHex": "#828ca8",
+                "ratio": 2.07,
+                "srgbDist": 116.06
+              },
+              "deuteranopia": {
+                "fgHex": "#d1c58f",
+                "bgHex": "#7582a6",
+                "ratio": 2.18,
+                "srgbDist": 116.17
+              },
+              "tritanopia": {
+                "fgHex": "#88d4c5",
+                "bgHex": "#0d9797",
+                "ratio": 2.1,
+                "srgbDist": 145.1
+              }
+            }
+          },
+          {
+            "name": "maze-board-vs-garden-slab",
+            "fgHex": "#2e2342",
+            "bgHex": "#292046",
+            "ratio": 1.04,
+            "srgbDist": 7.3,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#1b2943",
+                "bgHex": "#112647",
+                "ratio": 1.03,
+                "srgbDist": 10.63
+              },
+              "deuteranopia": {
+                "fgHex": "#1d2841",
+                "bgHex": "#132545",
+                "ratio": 1.04,
+                "srgbDist": 11.37
+              },
+              "tritanopia": {
+                "fgHex": "#2a282f",
+                "bgHex": "#22272f",
+                "ratio": 1.03,
+                "srgbDist": 8.44
+              }
+            }
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fgHex": "#504468",
+            "bgHex": "#2c2243",
+            "ratio": 1.67,
+            "srgbDist": 61.06,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3c4a69",
+                "bgHex": "#182845",
+                "ratio": 1.66,
+                "srgbDist": 61.53
+              },
+              "deuteranopia": {
+                "fgHex": "#3e4a67",
+                "bgHex": "#192743",
+                "ratio": 1.67,
+                "srgbDist": 61.49
+              },
+              "tritanopia": {
+                "fgHex": "#4b4a51",
+                "bgHex": "#27282f",
+                "ratio": 1.67,
+                "srgbDist": 59.81
+              }
+            }
+          },
+          {
+            "name": "dpad-button-border-vs-bg",
+            "fgHex": "#4b406c",
+            "bgHex": "#261d49",
+            "ratio": 1.66,
+            "srgbDist": 61.81,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#34476d",
+                "bgHex": "#08254a",
+                "ratio": 1.66,
+                "srgbDist": 66.02
+              },
+              "deuteranopia": {
+                "fgHex": "#35466b",
+                "bgHex": "#092348",
+                "ratio": 1.67,
+                "srgbDist": 66.61
+              },
+              "tritanopia": {
+                "fgHex": "#434851",
+                "bgHex": "#1b262f",
+                "ratio": 1.66,
+                "srgbDist": 61.81
+              }
+            }
+          },
+          {
+            "name": "mute-button-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "chip-border-vs-bg",
+            "fgHex": "#504467",
+            "bgHex": "#2d2243",
+            "ratio": 1.67,
+            "srgbDist": 60.95,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#3d4a68",
+                "bgHex": "#192844",
+                "ratio": 1.66,
+                "srgbDist": 61.21
+              },
+              "deuteranopia": {
+                "fgHex": "#3f4a66",
+                "bgHex": "#1b2842",
+                "ratio": 1.67,
+                "srgbDist": 61.12
+              },
+              "tritanopia": {
+                "fgHex": "#4c4a51",
+                "bgHex": "#29282f",
+                "ratio": 1.67,
+                "srgbDist": 59.6
+              }
+            }
+          },
+          {
+            "name": "overlay-panel-border-vs-backdrop",
+            "fgHex": "#506962",
+            "bgHex": "#271e47",
+            "ratio": 2.59,
+            "srgbDist": 89.65,
+            "pass3to1": false,
+            "cvd": {
+              "protanopia": {
+                "fgHex": "#676662",
+                "bgHex": "#0c2549",
+                "ratio": 2.64,
+                "srgbDist": 114.41
+              },
+              "deuteranopia": {
+                "fgHex": "#626262",
+                "bgHex": "#0d2346",
+                "ratio": 2.55,
+                "srgbDist": 109.75
+              },
+              "tritanopia": {
+                "fgHex": "#4a6967",
+                "bgHex": "#1d262f",
+                "ratio": 2.56,
+                "srgbDist": 97.74
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shapeDifferentiation": {
+      "playerShape": "solid-circle (inset-[18%], bg-accent -> #8fd98a because gameMeta.maze.accent === 'green')",
+      "exitShape": "solid-circle (inset-[8%], bg-neon-green -> #8fd98a)",
+      "dualCodingPresent": false,
+      "note": "CRITICAL: Both player and exit are identical solid #8fd98a green circles (1.00:1 contrast, 0.00 sRGB distance across normal vision AND all 3 Machado CVD simulations), differing only by inset (18% vs 8%) and glow/pulse animation."
+    }
+  },
+  "probes": {
+    "shortcutsAndLifecycle": {
+      "movesAfter1": 1,
+      "ctrlModMovedPlayer": true,
+      "ctrlDefaultPrevented": true,
+      "metaModMovedPlayer": true,
+      "metaDefaultPrevented": true,
+      "keyRRestarts": false,
+      "ux8NewGameImmediateNoConfirm": true,
+      "ux8DifficultySwitchImmediateNoConfirm": true,
+      "rapidMoveTimerFreezeBug": {
+        "stayedZeroForOver1s": true,
+        "lastSampleDuringRapid": {
+          "elapsedRealMs": 1579,
+          "displayed": "0:00"
+        },
+        "timeAfter350msPause": "0:01"
+      },
+      "visibilityBlurPause": {
+        "timeBeforeHidden": "0:01",
+        "timeAfter2200msHidden": "0:04",
+        "pausesOnHiddenOrBlur": false
+      },
+      "overlayShield400ms": {
+        "winVisibleAtMs": 8,
+        "earlyClickAtMs": 9,
+        "overlayStillVisibleAfterEarlyClick": false,
+        "has400msShield": false,
+        "focusInsideOverlayOnWin": false
+      },
+      "storageAfterWin": {
+        "played:all": "[\"maze\"]",
+        "quest:2026-12-22": "[\"maze\"]",
+        "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e",
+        "site:streak": "{\"lastDate\":\"2026-12-22\",\"streak\":1,\"freezes\":0,\"maxStreak\":1}",
+        "recent:games": "[\"maze\"]",
+        "best:maze:easy:bestMs": "4503"
+      },
+      "hasStatsMazeKey": false,
+      "hasBestEasyKey": true,
+      "hitEventsSent": [
+        {
+          "slug": "maze",
+          "event": "pageview",
+          "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e"
+        },
+        {
+          "slug": "maze",
+          "event": "view",
+          "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e"
+        },
+        {
+          "slug": "maze",
+          "event": "dwell",
+          "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e",
+          "dwell": 3
+        },
+        {
+          "slug": "maze",
+          "event": "dwell",
+          "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e",
+          "dwell": 3
+        },
+        {
+          "slug": "maze",
+          "event": "next_show",
+          "vid": "ffaf3bcc-33b6-4ccf-979a-43beaf62949e"
+        }
+      ],
+      "winBeaconSent": false
+    },
+    "touchAndAudio": {
+      "audioBeforeGesture": {
+        "created": 0,
+        "osc": 0,
+        "closed": 0
+      },
+      "blockedDir": "up",
+      "movesAfterBump": 0,
+      "wallBumpPlaysAudio": false,
+      "dpadRetainedFocusAfterClick": "Move up",
+      "audioAfterFirstMove": {
+        "created": 1,
+        "osc": 1,
+        "closed": 0
+      },
+      "shortSwipeIgnored": true,
+      "edgeSwipeIgnored": true,
+      "centerSwipeMoved": true,
+      "tapToMoveSupported": false,
+      "mutePersisted": true,
+      "mutedSilencesAudio": true,
+      "oscillatorsOnWin": 4
+    },
+    "reducedMotion": {
+      "playerAnimationName": "none",
+      "exitAnimationName": "none",
+      "stuckFloatsCount": 5,
+      "confettiCanvasPresentUnderReduced": true
+    }
+  },
+  "naturalPlay3Rounds": [
+    {
+      "round": 1,
+      "viewport": "1440x900",
+      "difficulty": "Easy",
+      "gridSize": 8,
+      "input": "keyboard-arrows",
+      "firstReadyMs": 342,
+      "optimalSteps": 32,
+      "moves": 32,
+      "solved": true,
+      "bestText": "0:01",
+      "bestSavedMs": 1565,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "round": 2,
+      "viewport": "390x844",
+      "difficulty": "Easy",
+      "gridSize": 8,
+      "input": "dpad-taps",
+      "firstReadyMs": 341,
+      "optimalSteps": 26,
+      "moves": 26,
+      "solved": true,
+      "bestText": "0:01",
+      "bestSavedMs": 1335,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "round": 3,
+      "viewport": "390x844",
+      "difficulty": "Medium",
+      "gridSize": 12,
+      "input": "keyboard-wasd",
+      "firstReadyMs": 353,
+      "optimalSteps": 34,
+      "moves": 34,
+      "solved": true,
+      "bestText": "0:01",
+      "bestSavedMs": 1656,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ]
+}
