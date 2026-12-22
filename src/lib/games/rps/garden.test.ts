@@ -7,17 +7,16 @@ import {
   MAX_HISTORY,
   MOVES,
   RPS_COLORS,
-  beatsMove,
   counterOf,
   createDuelSession,
   formatDailyThreeCopy,
   formatOutcomeBanner,
   formatOutcomeDetail,
-  formatOutcomeHeadline,
   gardenerMood,
   hasProgressInMatch,
   isMatchComplete,
   isMatchPoint,
+  judge,
   nextStreak,
   pickAiMove,
   resetDuelForMode,
@@ -44,20 +43,16 @@ describe('Botanical Duel Table pure logic', () => {
     expect(AI_PERSONALITIES.map((p) => p.id)).toEqual(['fair', 'tactician', 'trickster'])
   })
 
-  it('counterOf and beatsMove form a complete rock-paper-scissors cycle', () => {
+  it('counterOf forms a complete rock-paper-scissors winning cycle', () => {
     for (const m of MOVES) {
       const c = counterOf(m)
-      expect(beatsMove(c, m)).toBe(true)
-      expect(beatsMove(m, c)).toBe(false)
-      expect(beatsMove(m, m)).toBe(false)
+      expect(judge(c, m)).toBe('win')
+      expect(judge(m, c)).toBe('lose')
+      expect(judge(m, m)).toBe('draw')
     }
   })
 
   it('formats unambiguous win, lose, and draw copy', () => {
-    expect(formatOutcomeHeadline('win')).toBe('You Win!')
-    expect(formatOutcomeHeadline('lose')).toBe('You Lose')
-    expect(formatOutcomeHeadline('draw')).toBe('Draw')
-
     expect(formatOutcomeDetail('rock', 'scissors', 'win')).toBe('Rock beats Scissors')
     expect(formatOutcomeDetail('rock', 'paper', 'lose')).toBe('Paper beats Rock')
     expect(formatOutcomeDetail('paper', 'paper', 'draw')).toBe('Both picked Paper')
@@ -225,6 +220,9 @@ describe('Botanical Duel Table pure logic', () => {
     expect(cr(RPS_COLORS.winBadgeInk, RPS_COLORS.winBadgeBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.loseBadgeInk, RPS_COLORS.loseBadgeBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.btnDisabledInk, RPS_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(4.5)
+    expect(cr(RPS_COLORS.dimCardInk, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(4.5)
+    expect(cr(RPS_COLORS.dimCardSoftInk, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(4.5)
+    expect(cr(RPS_COLORS.dimCardBorder, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(3.0)
     expect(cr(RPS_COLORS.panelBorder, RPS_COLORS.paper)).toBeGreaterThanOrEqual(3.0)
     expect(cr(RPS_COLORS.focusRingDark, RPS_COLORS.focusRingLight)).toBeGreaterThanOrEqual(3.0)
   })

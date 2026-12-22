@@ -326,4 +326,68 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     // Confetti must NOT mount any <canvas> under prefers-reduced-motion: reduce
     expect(container.querySelectorAll('canvas')).toHaveLength(0)
   })
+
+  it('uses opaque dimmed tokens (opacity: 1) on losing arena cards and blurs focused root buttons on modal open and reset', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Round 1: Player Rock vs AI Paper -> Player loses, player card dimmed with opacity 1 (not 0.72)
+    rngSpy.mockReturnValue(AI_PAPER)
+    const rockBtn = screen.getAllByTestId('rps-choice')[0]
+    rockBtn.focus()
+    expect(document.activeElement).toBe(rockBtn)
+    fireEvent.click(rockBtn)
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+
+    const playerCard = screen.getByTestId('rps-player-hand')
+    const aiCard = screen.getByTestId('rps-computer-hand')
+    expect(playerCard.style.opacity).toBe('1')
+    expect(aiCard.style.opacity).toBe('1')
+
+    // Opening UX #8 confirm modal blurs active focused button inside root
+    const mode5Btn = screen.getByTestId('rps-mode-btn-5')
+    mode5Btn.focus()
+    expect(document.activeElement).toBe(mode5Btn)
+    fireEvent.click(mode5Btn)
+    expect(screen.getByTestId('rps-confirm-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(mode5Btn)
+
+    // Cancel confirm modal after shield
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-cancel'))
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+
+    // Lose 2 more rounds to trigger match-over modal -> focused choice button is blurred
+    for (let i = 0; i < 2; i++) {
+      rockBtn.focus()
+      fireEvent.click(rockBtn)
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    const muteBtn = screen.getByTestId('rps-mute-btn')
+    muteBtn.focus()
+    expect(document.activeElement).toBe(muteBtn)
+
+    act(() => {
+      vi.advanceTimersByTime(MATCH_REVEAL_DELAY_MS + 10)
+    })
+    expect(screen.getByTestId('match-lose')).toBeTruthy()
+    expect(document.activeElement).not.toBe(muteBtn)
+
+    // Focusing Play Again and resetting via executeReset also blurs active root button
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    const playAgainBtn = screen.getByTestId('rps-play-again-btn')
+    playAgainBtn.focus()
+    expect(document.activeElement).toBe(playAgainBtn)
+    fireEvent.click(playAgainBtn)
+    expect(screen.queryByTestId('match-lose')).toBeNull()
+    expect(document.activeElement).not.toBe(playAgainBtn)
+  })
 })

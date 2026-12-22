@@ -324,10 +324,18 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-rps-root] * {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  [data-rps-root] *,
+  [data-rps-root] *::before,
+  [data-rps-root] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-rps-root] button:active,
+  [data-rps-root] .rps-btn:active,
+  [data-rps-root] .rps-primary-btn:active,
+  [data-rps-root] .rps-accent-btn:active,
+  [data-rps-root] .rps-choice-card:active {
+    transform: none !important;
   }
 }
 `
@@ -684,8 +692,14 @@ export function GameRps({ storageKey }: { storageKey: string }) {
   const beatTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
   const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const shieldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const playAgainBtnRef = useRef<HTMLButtonElement | null>(null)
-  const confirmCancelRef = useRef<HTMLButtonElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+
+  const blurActiveInRoot = useCallback(() => {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+      active.blur()
+    }
+  }, [])
 
   sessionRef.current = session
   phaseRef.current = phase
@@ -754,12 +768,19 @@ export function GameRps({ storageKey }: { storageKey: string }) {
     }
   }, [showMatchModal, nav.slug, nav.nextSlug])
 
-  // Refresh Daily Three count & move focus safely when modals open.
+  // Refresh Daily Three count & blur active root button when modals open.
   useEffect(() => {
     if (showMatchModal) {
       setDailyPlayed(loadPlayedToday(todayUTC()).length)
+      blurActiveInRoot()
     }
-  }, [showMatchModal])
+  }, [showMatchModal, blurActiveInRoot])
+
+  useEffect(() => {
+    if (confirmAction !== null) {
+      blurActiveInRoot()
+    }
+  }, [confirmAction, blurActiveInRoot])
 
   // Cancel in-flight countdown safely on tab hide or window blur (no ghost background reveals).
   useEffect(() => {
@@ -875,6 +896,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
   const executeReset = useCallback(
     (nextTarget: MatchTarget, nextPersonality: AiPersonality) => {
+      blurActiveInRoot()
       clearBeatTimers()
       clearModalTimer()
       clearShieldTimer()
@@ -897,7 +919,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         return next
       })
     },
-    [clearBeatTimers, clearModalTimer, clearShieldTimer],
+    [blurActiveInRoot, clearBeatTimers, clearModalTimer, clearShieldTimer],
   )
 
   const requestNewMatch = useCallback(() => {
@@ -909,12 +931,13 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         setPhase('idle')
         setPending(null)
       }
+      blurActiveInRoot()
       setConfirmAction({ kind: 'new' })
       armOverlayShield()
       return
     }
     executeReset(cur.target, cur.personality)
-  }, [armOverlayShield, clearBeatTimers, executeReset])
+  }, [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset])
 
   const requestModeChange = useCallback(
     (nextTarget: MatchTarget) => {
@@ -930,13 +953,14 @@ export function GameRps({ storageKey }: { storageKey: string }) {
           setPhase('idle')
           setPending(null)
         }
+        blurActiveInRoot()
         setConfirmAction({ kind: 'mode', target: nextTarget })
         armOverlayShield()
         return
       }
       executeReset(nextTarget, cur.personality)
     },
-    [armOverlayShield, clearBeatTimers, executeReset],
+    [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset],
   )
 
   const requestAiChange = useCallback(
@@ -953,13 +977,14 @@ export function GameRps({ storageKey }: { storageKey: string }) {
           setPhase('idle')
           setPending(null)
         }
+        blurActiveInRoot()
         setConfirmAction({ kind: 'ai', personality: nextAi })
         armOverlayShield()
         return
       }
       executeReset(cur.target, nextAi)
     },
-    [armOverlayShield, clearBeatTimers, executeReset],
+    [armOverlayShield, blurActiveInRoot, clearBeatTimers, executeReset],
   )
 
   const confirmPendingAction = useCallback(() => {
@@ -1071,28 +1096,34 @@ export function GameRps({ storageKey }: { storageKey: string }) {
     </button>
   )
 
-  // Styling for player & AI arena cards on result (winner highlighted, loser cleanly dimmed).
+  // Styling for player & AI arena cards on result (winner highlighted, loser uses opaque WCAG-safe dimmed tokens).
+  const playerDimmed = phase === 'result' && outcome === 'lose'
+  const aiDimmed = phase === 'result' && outcome === 'win'
+
   const playerCardStyle =
     phase === 'result' && outcome === 'win'
       ? {
           backgroundColor: RPS_COLORS.winBg,
           borderColor: RPS_COLORS.winBorder,
           boxShadow: `0 0 0 2px ${RPS_COLORS.winBorder}`,
+          opacity: 1,
         }
-      : phase === 'result' && outcome === 'lose'
+      : playerDimmed
         ? {
-            backgroundColor: RPS_COLORS.tableMat,
-            borderColor: RPS_COLORS.panelBorder,
-            opacity: 0.72,
+            backgroundColor: RPS_COLORS.dimCardBg,
+            borderColor: RPS_COLORS.dimCardBorder,
+            opacity: 1,
           }
         : phase === 'result' && outcome === 'draw'
           ? {
               backgroundColor: RPS_COLORS.drawBg,
               borderColor: RPS_COLORS.drawBorder,
+              opacity: 1,
             }
           : {
               backgroundColor: RPS_COLORS.cardBg,
               borderColor: RPS_COLORS.cardBorder,
+              opacity: 1,
             }
 
   const aiCardStyle =
@@ -1101,21 +1132,24 @@ export function GameRps({ storageKey }: { storageKey: string }) {
           backgroundColor: RPS_COLORS.loseBg,
           borderColor: RPS_COLORS.loseBorder,
           boxShadow: `0 0 0 2px ${RPS_COLORS.loseBorder}`,
+          opacity: 1,
         }
-      : phase === 'result' && outcome === 'win'
+      : aiDimmed
         ? {
-            backgroundColor: RPS_COLORS.tableMat,
-            borderColor: RPS_COLORS.panelBorder,
-            opacity: 0.72,
+            backgroundColor: RPS_COLORS.dimCardBg,
+            borderColor: RPS_COLORS.dimCardBorder,
+            opacity: 1,
           }
         : phase === 'result' && outcome === 'draw'
           ? {
               backgroundColor: RPS_COLORS.drawBg,
               borderColor: RPS_COLORS.drawBorder,
+              opacity: 1,
             }
           : {
               backgroundColor: RPS_COLORS.cardBg,
               borderColor: RPS_COLORS.cardBorder,
+              opacity: 1,
             }
 
   const outcomeTextColor =
@@ -1141,6 +1175,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
   return (
     <div
+      ref={rootRef}
       data-rps-root=""
       data-overlay-guard={overlayShielded ? 'true' : 'false'}
       style={{ color: RPS_COLORS.inkDeep }}
@@ -1379,7 +1414,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   <div className="flex w-full items-center justify-between gap-1">
                     <span
                       className="text-[11px] font-extrabold uppercase tracking-wide"
-                      style={{ color: RPS_COLORS.inkDeep }}
+                      style={{ color: playerDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                     >
                       You
                     </span>
@@ -1432,7 +1467,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
                   <span
                     className="text-[11px] font-bold"
-                    style={{ color: RPS_COLORS.inkSoft }}
+                    style={{ color: playerDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
                   >
                     {phase === 'result' && last
                       ? MOVE_META[last.player].label
@@ -1512,7 +1547,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     ) : (
                       <span
                         className="text-[11px] font-extrabold uppercase tracking-wide"
-                        style={{ color: RPS_COLORS.inkDeep }}
+                        style={{ color: aiDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                       >
                         {activeAi.label}
                       </span>
@@ -1548,7 +1583,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
                   <span
                     className="text-[11px] font-bold"
-                    style={{ color: RPS_COLORS.inkSoft }}
+                    style={{ color: aiDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
                   >
                     {phase === 'result' && last
                       ? MOVE_META[last.computer].label
@@ -1749,7 +1784,6 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   </p>
                   <div className="mt-1 grid w-full grid-cols-2 gap-2">
                     <button
-                      ref={confirmCancelRef}
                       type="button"
                       data-testid="rps-confirm-cancel"
                       onClick={() => {
@@ -1841,7 +1875,6 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
                   {/* Single Primary CTA */}
                   <button
-                    ref={playAgainBtnRef}
                     type="button"
                     data-testid="rps-play-again-btn"
                     onClick={() => {

@@ -151,6 +151,11 @@ export const RPS_COLORS = {
   drawBadgeBg: '#59422b',
   drawBadgeInk: '#fffdf7',
 
+  dimCardBg: '#e8dbc4',
+  dimCardBorder: '#735130',
+  dimCardInk: '#472d17',
+  dimCardSoftInk: '#593a1e',
+
   matchPointBg: '#fde8c2',
   matchPointBorder: '#8a4f00',
   matchPointInk: '#663800',
@@ -200,11 +205,6 @@ export function counterOf(move: Move): Move {
   if (move === 'rock') return 'paper'
   if (move === 'paper') return 'scissors'
   return 'rock'
-}
-
-/** True iff move `a` beats move `b`. */
-export function beatsMove(a: Move, b: Move): boolean {
-  return MOVE_META[a].beats === b
 }
 
 function mostFrequentPlayerMove(history: readonly RoundRecord[]): Move | null {
@@ -349,12 +349,6 @@ export function resolveGardenRound(
       roundSeq,
     },
   }
-}
-
-export function formatOutcomeHeadline(outcome: Outcome): string {
-  if (outcome === 'win') return 'You Win!'
-  if (outcome === 'lose') return 'You Lose'
-  return 'Draw'
 }
 
 export function formatOutcomeDetail(player: Move, computer: Move, outcome: Outcome): string {
