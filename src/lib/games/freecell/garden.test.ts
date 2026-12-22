@@ -10,32 +10,107 @@ import {
 } from './engine'
 import {
   FREECELL_COLORS,
-  MAX_DEAL_NUMBER,
-  MIN_DEAL_NUMBER,
-  compositeOver,
   computeGardenScore,
   computeHint,
   computeScoreBreakdown,
-  contrast,
-  cvdContrast,
   findSmartMove,
   formatCardName,
   formatTime,
   freshDealNumber,
   getLegalTargets,
-  hasAnyLegalMove,
   isAutoFinishReady,
   isDeadlocked,
-  isSafeFoundationCard,
-  luminance,
   movableRunLength,
   rankLabel,
-  safeAutoToFoundations,
   suitColor,
   suitName,
   toSpecificFreeCell,
-  type CvdType,
 } from './garden'
+
+// ── Test-local WCAG 2.1 + Alpha Src-Over + Machado (2009) CVD helpers ────────
+
+type CvdType = 'protanopia' | 'deuteranopia' | 'tritanopia'
+
+const MACHADO_MATRICES: Record<CvdType, readonly [number, number, number][]> = {
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039],
+  ],
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '')
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
+  return [
+    parseInt(full.slice(0, 2), 16) / 255,
+    parseInt(full.slice(2, 4), 16) / 255,
+    parseInt(full.slice(4, 6), 16) / 255,
+  ]
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const toByte = (v: number) =>
+    Math.round(Math.max(0, Math.min(1, v)) * 255)
+      .toString(16)
+      .padStart(2, '0')
+  return `#${toByte(r)}${toByte(g)}${toByte(b)}`
+}
+
+function srgbToLinear(c: number): number {
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+}
+
+function linearToSrgb(c: number): number {
+  const clamped = Math.max(0, Math.min(1, c))
+  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055
+}
+
+function compositeOver(fgHex: string, alpha: number, bgHex: string): string {
+  const [fr, fg, fb] = hexToRgb(fgHex)
+  const [br, bg, bb] = hexToRgb(bgHex)
+  const a = Math.max(0, Math.min(1, alpha))
+  return rgbToHex(fr * a + br * (1 - a), fg * a + bg * (1 - a), fb * a + bb * (1 - a))
+}
+
+function brightenHex(hex: string, factor: number): string {
+  const [r, g, b] = hexToRgb(hex)
+  return rgbToHex(Math.min(1, r * factor), Math.min(1, g * factor), Math.min(1, b * factor))
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string): number {
+  const la = luminance(a)
+  const lb = luminance(b)
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+function cvdHex(hex: string, type: CvdType): string {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear)
+  const m = MACHADO_MATRICES[type]
+  const nr = linearToSrgb(m[0][0] * r + m[0][1] * g + m[0][2] * b)
+  const ng = linearToSrgb(m[1][0] * r + m[1][1] * g + m[1][2] * b)
+  const nb = linearToSrgb(m[2][0] * r + m[2][1] * g + m[2][2] * b)
+  return rgbToHex(nr, ng, nb)
+}
+
+function cvdContrast(a: string, b: string, type: CvdType): number {
+  return contrast(cvdHex(a, type), cvdHex(b, type))
+}
 
 function c(rank: number, suit: Suit): Card {
   return { rank, suit }
@@ -60,6 +135,8 @@ function foundationPile(suit: Suit, upToRank: number): Card[] {
 
 describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Audit', () => {
   const CVD_MODES: readonly CvdType[] = ['protanopia', 'deuteranopia', 'tritanopia']
+  const PAPER_BG = '#fffaf0'
+  const COZY_OVERLAY_BOTTOM = '#f3d9aa'
 
   const TEXT_PAIRS: readonly [string, string, string][] = [
     ['zoneLabelInk on feltTop', FREECELL_COLORS.zoneLabelInk, FREECELL_COLORS.feltTop],
@@ -80,7 +157,10 @@ describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Au
     ['inkDeep on pillBg', FREECELL_COLORS.inkDeep, FREECELL_COLORS.pillBg],
     ['inkSoft on pillBg', FREECELL_COLORS.inkSoft, FREECELL_COLORS.pillBg],
     ['statAccentInk on pillBg', FREECELL_COLORS.statAccentInk, FREECELL_COLORS.pillBg],
+    ['statAccentInk on cozyOverlayBottom', FREECELL_COLORS.statAccentInk, COZY_OVERLAY_BOTTOM],
+    ['deltaInk on cozyOverlayBottom', FREECELL_COLORS.deltaInk, COZY_OVERLAY_BOTTOM],
     ['primaryBtnInk on primaryBtnBg', FREECELL_COLORS.primaryBtnInk, FREECELL_COLORS.primaryBtnBg],
+    ['primaryBtnInk on primaryBtnBg hover(1.08)', FREECELL_COLORS.primaryBtnInk, brightenHex(FREECELL_COLORS.primaryBtnBg, 1.08)],
     ['forestBtnInk on forestBtnBg', FREECELL_COLORS.forestBtnInk, FREECELL_COLORS.forestBtnBg],
     ['disabledBtnInk on disabledBtnBg', FREECELL_COLORS.disabledBtnInk, FREECELL_COLORS.disabledBtnBg],
     ['deadlockInk on deadlockBg', FREECELL_COLORS.deadlockInk, FREECELL_COLORS.deadlockBg],
@@ -104,10 +184,15 @@ describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Au
     ['legalRing on legalSlotBg', FREECELL_COLORS.legalRing, FREECELL_COLORS.legalSlotBg],
     ['hintRing on feltTop', FREECELL_COLORS.hintRing, FREECELL_COLORS.feltTop],
     ['boardFocusRing on feltTop', FREECELL_COLORS.boardFocusRing, FREECELL_COLORS.feltTop],
-    ['pillBorder on paperBg', FREECELL_COLORS.pillBorder, FREECELL_COLORS.paperBg],
-    ['disabledBtnBorder on paperBg', FREECELL_COLORS.disabledBtnBorder, FREECELL_COLORS.paperBg],
+    ['boardFocusRing on feltBottom', FREECELL_COLORS.boardFocusRing, FREECELL_COLORS.feltBottom],
+    ['pillBorder on paperBg', FREECELL_COLORS.pillBorder, PAPER_BG],
+    ['disabledBtnBorder on paperBg', FREECELL_COLORS.disabledBtnBorder, PAPER_BG],
     ['deadlockBorder on deadlockBg', FREECELL_COLORS.deadlockBorder, FREECELL_COLORS.deadlockBg],
-    ['focusRing on paperBg', FREECELL_COLORS.focusRing, FREECELL_COLORS.paperBg],
+    ['focusRing on paperBg', FREECELL_COLORS.focusRing, PAPER_BG],
+    ['modalRule on modalBg', FREECELL_COLORS.modalRule, FREECELL_COLORS.modalBg],
+    ['modalRule on pillBg', FREECELL_COLORS.modalRule, FREECELL_COLORS.pillBg],
+    ['modalRule on courtAccentBg', FREECELL_COLORS.modalRule, FREECELL_COLORS.courtAccentBg],
+    ['courtGold on courtAccentBg', FREECELL_COLORS.courtGold, FREECELL_COLORS.courtAccentBg],
   ]
 
   it('every text pair meets WCAG AA (>= 4.5:1) in normal vision and all 3 Machado CVD modes', () => {
@@ -119,7 +204,7 @@ describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Au
     }
   })
 
-  it('every non-text UI boundary/ring/slot pair meets WCAG (>= 3.0:1) in normal and CVD modes', () => {
+  it('every non-text UI boundary/ring/slot/court pair meets WCAG (>= 3.0:1) in normal and CVD modes', () => {
     for (const [label, fg, bg] of UI_PAIRS) {
       expect(contrast(fg, bg), `${label} normal`).toBeGreaterThanOrEqual(3.0)
       for (const cvd of CVD_MODES) {
@@ -158,8 +243,8 @@ describe('FreeCell Garden — Labels, Formatting & Deal Numbers', () => {
 
     const lo = freshDealNumber(() => 0)
     const hi = freshDealNumber(() => 0.999999)
-    expect(lo).toBe(MIN_DEAL_NUMBER)
-    expect(hi).toBe(MAX_DEAL_NUMBER)
+    expect(lo).toBe(1000)
+    expect(hi).toBe(99999)
   })
 })
 
@@ -182,7 +267,6 @@ describe('FreeCell Garden — Targeted FreeCell Placement & Legal Targets', () =
     expect(toCell3.freeCells[3]).toEqual(c(9, 'S'))
     expect(toCell3.moves).toBe(2)
 
-    // Illegal: occupied cell or empty column returns identical reference
     expect(toSpecificFreeCell(toCell2, 0, 2)).toBe(toCell2)
     expect(toSpecificFreeCell(toCell2, 1, 0)).toBe(toCell2)
   })
@@ -201,7 +285,6 @@ describe('FreeCell Garden — Targeted FreeCell Placement & Legal Targets', () =
       ],
       freeCells: [c(10, 'C'), null, null, c(9, 'D')],
     })
-    // Ace of Hearts at col 0 index 1 -> Hearts foundation (1), col 1 (2♠), empty col 3, free cells 1 & 2
     const targets = getLegalTargets(state, { kind: 'cascade', col: 0, index: 1 })
     expect([...targets.foundations]).toEqual([1])
     expect([...targets.freeCells].sort()).toEqual([1, 2])
@@ -209,7 +292,6 @@ describe('FreeCell Garden — Targeted FreeCell Placement & Legal Targets', () =
     expect(targets.cascades.has(3)).toBe(true)
     expect(targets.cascades.has(2)).toBe(false)
 
-    // Multi-card run cannot enter freeCells or foundations
     const runState = mkState({
       cascades: [[c(8, 'S'), c(7, 'H')], [c(9, 'D')], [], [], [], [], [], []],
     })
@@ -222,37 +304,12 @@ describe('FreeCell Garden — Targeted FreeCell Placement & Legal Targets', () =
   })
 })
 
-describe('FreeCell Garden — Safe Foundation, Auto-Finish, Smart Move & Hint', () => {
-  it('isSafeFoundationCard allows Aces/Twos always and Rank >= 3 only when opposite foundations >= rank-1', () => {
-    const s1 = mkState({
-      foundations: [foundationPile('S', 2), foundationPile('H', 1), foundationPile('D', 1), foundationPile('C', 2)],
-    })
-    expect(isSafeFoundationCard(s1, c(2, 'H'))).toBe(true) // rank 2 always safe
-    expect(isSafeFoundationCard(s1, c(3, 'S'))).toBe(false) // H & D are only at 1 (< 2)
-
-    const s2 = mkState({
-      foundations: [foundationPile('S', 2), foundationPile('H', 2), foundationPile('D', 2), foundationPile('C', 2)],
-    })
-    expect(isSafeFoundationCard(s2, c(3, 'S'))).toBe(true) // both red foundations >= 2
-  })
-
-  it('safeAutoToFoundations sweeps safe cards without grabbing unsafe high cards', () => {
-    const state = mkState({
-      cascades: [[c(1, 'S')], [c(3, 'H')], [], [], [], [], [], []],
-      foundations: [[], foundationPile('H', 2), [], []],
-    })
-    const swept = safeAutoToFoundations(state)
-    expect(swept.foundations[0]).toHaveLength(1) // A♠ swept
-    expect(swept.foundations[1]).toHaveLength(2) // 3♥ held back because C foundation is 0
-  })
-
+describe('FreeCell Garden — Auto-Finish, Smart Move & Tactical Hint', () => {
   it('isAutoFinishReady is false on fresh deals (even with top Ace) and true ONLY when sweep wins 52/52', () => {
-    // Check 20 initial deals — none should light up Auto-finish at move 0
     for (let seed = 1000; seed < 1020; seed++) {
       expect(isAutoFinishReady(createGame(seed)), `seed ${seed}`).toBe(false)
     }
 
-    // Endgame with 2 cards left on cascades that sweep directly to win
     const endgame = mkState({
       foundations: [
         foundationPile('S', 12),
@@ -269,29 +326,28 @@ describe('FreeCell Garden — Safe Foundation, Auto-Finish, Smart Move & Hint', 
     const state = mkState({
       cascades: [[c(1, 'S')], [c(7, 'H')], [c(8, 'S')], [c(11, 'D'), c(10, 'C')], [], [], [], []],
     })
-    // A♠ goes to Foundation first
     const m1 = findSmartMove(state, { kind: 'cascade', col: 0, index: 0 })
     expect(m1?.to).toEqual({ kind: 'foundation', fi: 0 })
 
-    // 7♥ goes onto 8♠ (non-empty cascade) before empty column or freeCell
     const m2 = findSmartMove(state, { kind: 'cascade', col: 1, index: 0 })
     expect(m2?.to).toEqual({ kind: 'cascade', col: 2 })
   })
 
-  it('computeHint prioritizes safe foundation moves over cascade shuffles', () => {
+  it('computeHint prioritizes safe foundation moves over unsafe higher foundation moves and cascade shuffles', () => {
     const state = mkState({
-      cascades: [[c(1, 'D')], [c(6, 'S')], [c(7, 'H')], [], [], [], [], []],
+      foundations: [[], foundationPile('H', 2), [], []],
+      cascades: [[c(3, 'H')], [c(1, 'D')], [c(6, 'S')], [c(7, 'H')], [], [], [], []],
     })
     const hint = computeHint(state)
     expect(hint).not.toBeNull()
+    // Safe Ace of Diamonds beats unsafe 3 of Hearts (Club foundation is still 0)
     expect(hint?.to).toEqual({ kind: 'foundation', fi: 2 })
-    expect(hint?.card).toEqual(c(1, 'D'))
+    expect(hint?.reason).toContain('A of Diamonds')
   })
 })
 
 describe('FreeCell Garden — Exact Deadlock Detection & Efficiency Scoring', () => {
   it('isDeadlocked detects true zero-move stalemate and returns false when any move exists', () => {
-    // All 4 freeCells occupied, all 8 cascades occupied with non-stackable high cards of incompatible ranks, no foundation moves
     const dead = mkState({
       freeCells: [c(13, 'S'), c(13, 'C'), c(12, 'S'), c(12, 'C')],
       cascades: [
@@ -305,13 +361,10 @@ describe('FreeCell Garden — Exact Deadlock Detection & Efficiency Scoring', ()
         [c(4, 'C')],
       ],
     })
-    expect(hasAnyLegalMove(dead)).toBe(false)
     expect(isDeadlocked(dead)).toBe(true)
     expect(computeHint(dead)).toBeNull()
 
-    // Add one empty free cell -> immediately no longer deadlocked
     const alive = { ...dead, freeCells: [null, c(13, 'C'), c(12, 'S'), c(12, 'C')] }
-    expect(hasAnyLegalMove(alive)).toBe(true)
     expect(isDeadlocked(alive)).toBe(false)
   })
 
@@ -336,7 +389,7 @@ describe('FreeCell Garden — Exact Deadlock Detection & Efficiency Scoring', ()
     expect(fastBreak.moveBonus).toBeGreaterThan(0)
     expect(fastBreak.timeBonus).toBeGreaterThan(0)
     expect(fastBreak.total).toBeGreaterThan(7200)
-    expect(slowBreak.total).toBe(7200) // never below legacy 7,200 win score
+    expect(slowBreak.total).toBe(7200)
     expect(computeGardenScore(wonFast, 90)).toBeGreaterThan(computeGardenScore(wonSlow, 700))
   })
 })

@@ -253,10 +253,15 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     expect(autoBtn).toBeEnabled()
     fireEvent.click(autoBtn)
 
-    // 승리 오버레이 표시 + 400ms 쉴드 활성
+    // 승리 오버레이 표시 + 400ms 쉴드 활성 + 하부 Replay/Deck 토글 비활성화 (H1)
     const overlay = screen.getByTestId('game-over')
     expect(overlay).toBeInTheDocument()
     expect(container.querySelector('[data-freecell-root]')?.getAttribute('data-overlay-guard')).toBe('true')
+    expect(screen.getByTestId('freecell-replay-btn')).toBeDisabled()
+    expect(screen.getByTestId('deck-color-toggle')).toBeDisabled()
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toContain('[data-overlay-guard="true"] [role="alertdialog"] {\n  pointer-events: auto !important;')
+    expect(styleText).toContain('[data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel]')
 
     // HUD Best와 모달 Best 100% 일치 + localStorage plain number 저장 + stats:freecell 기록
     const hudScore = Number(screen.getByTestId('score').textContent)
@@ -322,6 +327,11 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     const confirmDialog = screen.getByTestId('freecell-confirm-dialog')
     expect(confirmDialog).toHaveAttribute('role', 'dialog')
     expect(confirmDialog).toHaveAttribute('aria-modal', 'true')
+    // H2: UX#8 확인 모달 중 헤더 Pause / New deal 및 보드 Replay / Deck 토글 비활성화(우회 차단)
+    expect(screen.getByTestId('freecell-pause-btn')).toBeDisabled()
+    expect(screen.getByTestId('freecell-new-btn')).toBeDisabled()
+    expect(screen.getByTestId('freecell-replay-btn')).toBeDisabled()
+    expect(screen.getByTestId('deck-color-toggle')).toBeDisabled()
     const cancelBtn = screen.getByTestId('freecell-confirm-cancel')
     const okBtn = screen.getByTestId('freecell-confirm-ok')
     expect(document.activeElement).toBe(cancelBtn)
@@ -353,6 +363,10 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     const pauseDialog = screen.getByTestId('gate-paused')
     expect(pauseDialog).toHaveAttribute('role', 'dialog')
     expect(pauseDialog).toHaveAttribute('aria-modal', 'true')
+    // H2: Pause 모달 중 헤더 New deal 및 보드 Replay / Deck 토글 비활성화(우회 차단)
+    expect(screen.getByTestId('freecell-new-btn')).toBeDisabled()
+    expect(screen.getByTestId('freecell-replay-btn')).toBeDisabled()
+    expect(screen.getByTestId('deck-color-toggle')).toBeDisabled()
     const resumeBtn = screen.getByTestId('freecell-resume-btn')
     const pauseNewBtn = screen.getByTestId('freecell-pause-new-btn')
     expect(document.activeElement).toBe(resumeBtn)
@@ -388,6 +402,47 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     expect(screen.getByTestId('score')).toHaveTextContent('100')
     expect(container.querySelectorAll('.anim-float')).toHaveLength(0)
     expect(screen.queryByTestId('freecell-score-delta')).toBeNull()
+  })
+
+  it('H3/H4/M1/L1/L2 회귀: 데스크톱 Tap 누수 0, 모션 축소 rotate-180 보존, 오버레이 대비·44px CSS, 언마운트 포커스 타이머 정리', () => {
+    vi.spyOn(engineMod, 'createGame').mockReturnValue(
+      mkState({
+        cascades: [[c(9, 'S'), c(1, 'S')], [c(8, 'D')], [], [], [], [], [], []],
+      }),
+    )
+    const { container, unmount } = render(<GameFreecell storageKey="best:freecell" />)
+
+    // M1: 카드 선택 시 모바일(sm:hidden)은 Tap, 데스크톱(hidden sm:inline)은 Click 분기(데스크톱 Tap 누수 0)
+    fireEvent.click(screen.getByRole('button', { name: /A of Spades/i }))
+    const statusBar = screen.getByTestId('freecell-status-bar')
+    const desktopStatus = [...statusBar.querySelectorAll('.hidden.sm\\:inline')].map((el) => el.textContent ?? '')
+    expect(desktopStatus.join(' ')).toContain('Click a glowing slot')
+    expect(desktopStatus.join(' ')).not.toMatch(/\bTap\b/i)
+
+    // H3 & H4 & L2 CSS 규칙 검증
+    const css = container.querySelector('style')?.textContent ?? ''
+    expect(css).toContain('[data-testid="overlay-submit"]:disabled')
+    expect(css).toContain('[data-testid="overlay-submit-done"]')
+    expect(css).toContain('[data-testid="freecell-board"] .fc-focus:focus-visible')
+    expect(css).toContain('[data-testid="overlay-next-game"]')
+    expect(css).toContain('[data-testid="overlay-leaderboard"]')
+    expect(css).toContain('[data-testid="overlay-support"]')
+    expect(css).toContain('min-height: 44px;')
+    // L2: prefers-reduced-motion에서 * 전체 transform: none 금지 -> 인터랙티브 셀렉터만 한정하여 rotate-180 보존
+    expect(css).not.toMatch(/prefers-reduced-motion[\s\S]*?\*::after\s*\{[^}]*transform:\s*none/)
+    expect(css).toContain('[data-freecell-root] .fc-card-btn {\n    transform: none !important;')
+
+    // L1: Pause 키보드 종료 직후 즉시 unmount해도 타이머가 정리되어 예외 없음
+    const pauseBtn = screen.getByTestId('freecell-pause-btn')
+    pauseBtn.focus()
+    fireEvent.click(pauseBtn, { detail: 0 })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    unmount()
+    expect(() => {
+      act(() => {
+        vi.advanceTimersByTime(50)
+      })
+    }).not.toThrow()
   })
 
   it('localStorage 접근 예외 시에도 크래시 없이 정상 렌더링한다', () => {

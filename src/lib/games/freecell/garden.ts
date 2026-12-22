@@ -7,9 +7,9 @@
  * - Ivory linen playing cards (#fffdf7) + 2-Color / 4-Color suit mode (WCAG 2.1 + Machado CVD verified)
  * - Targeted FreeCell placement (`toSpecificFreeCell`) so tapping FreeCell #2 or #3 lands there exactly
  * - Legal destination calculator (`getLegalTargets`) for golden landing highlights
- * - Safe foundation check (`isSafeFoundationCard`, `safeAutoToFoundations`) & exact `isAutoFinishReady`
+ * - Exact `isAutoFinishReady` (true only when sweep wins 52/52)
  * - Smart one-tap / double-tap move (`findSmartMove`) & tactical `computeHint`
- * - Exact deadlock detection (`hasAnyLegalMove`, `isDeadlocked`)
+ * - Exact deadlock detection (`isDeadlocked`)
  * - Discriminating efficiency + speed scoring (`computeScoreBreakdown`, `computeGardenScore`)
  * - Deterministic Deal # helpers (`freshDealNumber`)
  */
@@ -50,8 +50,8 @@ export const SCORE_DELTA_MS = 750
 export const MAX_UNDO_HISTORY = 250
 
 /** Human-friendly deterministic Deal # bounds (passed straight to `createGame(dealNumber)`). */
-export const MIN_DEAL_NUMBER = 1000
-export const MAX_DEAL_NUMBER = 99999
+const MIN_DEAL_NUMBER = 1000
+const MAX_DEAL_NUMBER = 99999
 
 export type DeckColorMode = '2-color' | '4-color'
 
@@ -75,8 +75,6 @@ interface LegalTargets {
 export interface HintMove {
   from: MoveSource
   to: MoveDestination
-  card: Card
-  count: number
   reason: string
   nextState: State
 }
@@ -92,13 +90,9 @@ interface ScoreBreakdown {
 // ── Botanical Conservatory Card Table Palette (0 hardcoded hex/rgba in GameFreecell.tsx) ──
 
 export const FREECELL_COLORS = {
-  /** Outer paper backdrop (matches Quick MiniGames GARDEN_PAPER_BOARD) */
-  paperBg: '#fffaf0',
-
   /** Warm walnut wood + antique brass conservatory table frame */
   frameBg: '#5c3b1e',
   frameBorder: '#3a2410',
-  frameInnerHighlight: '#7c532c',
   brassTrim: '#d8b970',
   brassDivider: '#d8b970',
 
@@ -124,7 +118,7 @@ export const FREECELL_COLORS = {
   cardInnerLine: '#ffffff',
   cardShadow: 'rgba(11, 28, 20, 0.45)',
   cardSelectedShadow: 'rgba(11, 28, 20, 0.58)',
-  courtGold: '#d89b28',
+  courtGold: '#9e6308',
   courtLeaf: '#266b47',
   courtAccentBg: '#f4ebd4',
 
@@ -155,14 +149,13 @@ export const FREECELL_COLORS = {
 
   /** Garden ink & 1-row HUD pills */
   inkDeep: '#2b1a0c',
-  ink: '#3f2612',
   inkSoft: '#57381d',
   pillBg: '#fffdf7',
   pillBorder: '#5b3a1e',
   statAccentInk: '#8f2f12',
 
-  /** Buttons (solid opaque states — zero opacity < 1 contrast loss) */
-  primaryBtnBg: '#b3431f',
+  /** Buttons (solid opaque states — zero opacity < 1 contrast loss, >= 5.34:1 even on hover brightness) */
+  primaryBtnBg: '#9e3818',
   primaryBtnInk: '#fffdf7',
   primaryBtnShadow: '#6d250d',
   forestBtnBg: '#1b5e3f',
@@ -186,7 +179,7 @@ export const FREECELL_COLORS = {
   modalBg: '#fff8eb',
   modalBorder: '#4a2e16',
   modalShadow: '#2b1a0c',
-  modalRule: '#d6c3a1',
+  modalRule: '#6c4d2b',
   victoryGoldFill: '#e8b339',
   victoryGoldStroke: '#4a2e16',
   victoryLeaf: '#266b47',
@@ -195,7 +188,6 @@ export const FREECELL_COLORS = {
   /** Focus indicators */
   focusRing: '#1256a3',
   boardFocusRing: '#ffe066',
-  boardFocusOuter: '#122d21',
 } as const
 
 // ── Label, Formatting & Deal Helpers ─────────────────────────────────────────
@@ -240,87 +232,6 @@ export function formatTime(sec: number): string {
 export function freshDealNumber(rand: () => number = Math.random): number {
   const span = MAX_DEAL_NUMBER - MIN_DEAL_NUMBER + 1
   return MIN_DEAL_NUMBER + Math.floor(Math.max(0, Math.min(0.9999999, rand())) * span)
-}
-
-// ── WCAG 2.1 + Alpha Src-Over + Machado (2009) CVD Math Helpers ──────────────
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '')
-  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
-  return [
-    parseInt(full.slice(0, 2), 16) / 255,
-    parseInt(full.slice(2, 4), 16) / 255,
-    parseInt(full.slice(4, 6), 16) / 255,
-  ]
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  const toByte = (v: number) =>
-    Math.round(Math.max(0, Math.min(1, v)) * 255)
-      .toString(16)
-      .padStart(2, '0')
-  return `#${toByte(r)}${toByte(g)}${toByte(b)}`
-}
-
-function srgbToLinear(c: number): number {
-  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
-}
-
-function linearToSrgb(c: number): number {
-  const clamped = Math.max(0, Math.min(1, c))
-  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055
-}
-
-/** Alpha src-over composite of `fgHex` at opacity `alpha` over opaque `bgHex`. */
-export function compositeOver(fgHex: string, alpha: number, bgHex: string): string {
-  const [fr, fg, fb] = hexToRgb(fgHex)
-  const [br, bg, bb] = hexToRgb(bgHex)
-  const a = Math.max(0, Math.min(1, alpha))
-  return rgbToHex(fr * a + br * (1 - a), fg * a + bg * (1 - a), fb * a + bb * (1 - a))
-}
-
-export function luminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex).map(srgbToLinear)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-export function contrast(a: string, b: string): number {
-  const la = luminance(a)
-  const lb = luminance(b)
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
-}
-
-export type CvdType = 'protanopia' | 'deuteranopia' | 'tritanopia'
-
-const MACHADO_MATRICES: Record<CvdType, readonly [number, number, number][]> = {
-  protanopia: [
-    [0.152286, 1.052583, -0.204868],
-    [0.114503, 0.786281, 0.099216],
-    [-0.003882, -0.048116, 1.051998],
-  ],
-  deuteranopia: [
-    [0.367322, 0.860646, -0.227968],
-    [0.280085, 0.672501, 0.047413],
-    [-0.01182, 0.04294, 0.968881],
-  ],
-  tritanopia: [
-    [1.255528, -0.076749, -0.178779],
-    [-0.078411, 0.930809, 0.147602],
-    [0.004733, 0.691367, 0.3039],
-  ],
-}
-
-function cvdHex(hex: string, type: CvdType): string {
-  const [r, g, b] = hexToRgb(hex).map(srgbToLinear)
-  const m = MACHADO_MATRICES[type]
-  const nr = linearToSrgb(m[0][0] * r + m[0][1] * g + m[0][2] * b)
-  const ng = linearToSrgb(m[1][0] * r + m[1][1] * g + m[1][2] * b)
-  const nb = linearToSrgb(m[2][0] * r + m[2][1] * g + m[2][2] * b)
-  return rgbToHex(nr, ng, nb)
-}
-
-export function cvdContrast(a: string, b: string, type: CvdType): number {
-  return contrast(cvdHex(a, type), cvdHex(b, type))
 }
 
 // ── Pure FreeCell Mechanics & Tactical Helpers ───────────────────────────────
@@ -428,12 +339,12 @@ export function getLegalTargets(state: State, sel: Selection): LegalTargets {
 }
 
 /**
- * Standard FreeCell "safe auto-foundation" predicate:
+ * Standard FreeCell "safe auto-foundation" predicate (used to rank hints):
  * - Aces and Twos are always safe to send home.
  * - Rank >= 3 is safe once BOTH opposite-color foundations have top rank >= rank - 1
  *   (so no lower opposite-color card will ever need to stack onto `card`).
  */
-export function isSafeFoundationCard(state: State, card: Card): boolean {
+function isSafeFoundationCard(state: State, card: Card): boolean {
   const fi = suitIndex(card.suit)
   if (!canGoFoundation(card, topCard(state.foundations[fi]))) return false
   if (card.rank <= 2) return true
@@ -445,38 +356,6 @@ export function isSafeFoundationCard(state: State, card: Card): boolean {
     if (!oppTop || oppTop.rank < card.rank - 1) return false
   }
   return true
-}
-
-/**
- * Sweep ONLY mathematically safe cards to foundations (returns same ref if none safe).
- */
-export function safeAutoToFoundations(state: State): State {
-  let cur = state
-  for (;;) {
-    let moved = false
-    for (let cell = 0; cell < FREE_CELLS; cell++) {
-      const card = cur.freeCells[cell]
-      if (card && isSafeFoundationCard(cur, card)) {
-        const next = freeCellToFoundation(cur, cell)
-        if (next !== cur) {
-          cur = next
-          moved = true
-        }
-      }
-    }
-    for (let col = 0; col < CASCADE_COLS; col++) {
-      const card = topCard(cur.cascades[col])
-      if (card && isSafeFoundationCard(cur, card)) {
-        const next = cascadeToFoundation(cur, col)
-        if (next !== cur) {
-          cur = next
-          moved = true
-        }
-      }
-    }
-    if (!moved) break
-  }
-  return cur
 }
 
 /**
@@ -504,8 +383,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
       return {
         from: src,
         to: { kind: 'foundation', fi },
-        card,
-        count: 1,
         reason: `Send ${formatCardName(card)} home`,
         nextState: toFound,
       }
@@ -518,8 +395,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
         return {
           from: src,
           to: { kind: 'cascade', col },
-          card,
-          count: 1,
           reason: `Move ${formatCardName(card)} to column ${col + 1}`,
           nextState: next,
         }
@@ -533,8 +408,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
         return {
           from: src,
           to: { kind: 'cascade', col },
-          card,
-          count: 1,
           reason: `Move ${formatCardName(card)} to empty column ${col + 1}`,
           nextState: next,
         }
@@ -557,8 +430,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
       return {
         from: src,
         to: { kind: 'foundation', fi },
-        card,
-        count: 1,
         reason: `Send ${formatCardName(card)} home`,
         nextState: toFound,
       }
@@ -573,8 +444,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
       return {
         from: src,
         to: { kind: 'cascade', col: toCol },
-        card,
-        count: runLen,
         reason: `Move ${formatCardName(card)} to column ${toCol + 1}`,
         nextState: next,
       }
@@ -590,8 +459,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
         return {
           from: src,
           to: { kind: 'cascade', col: toCol },
-          card,
-          count: runLen,
           reason: `Move ${formatCardName(card)} to empty column ${toCol + 1}`,
           nextState: next,
         }
@@ -608,8 +475,6 @@ export function findSmartMove(state: State, src: MoveSource): HintMove | null {
         return {
           from: src,
           to: { kind: 'free', cell: emptyCell },
-          card,
-          count: 1,
           reason: `Park ${formatCardName(card)} in Free ${emptyCell + 1}`,
           nextState: next,
         }
@@ -643,8 +508,6 @@ export function computeHint(state: State): HintMove | null {
       consider(safe ? 1020 - card.rank : 890 - card.rank, {
         from: { kind: 'free', cell },
         to: { kind: 'foundation', fi: suitIndex(card.suit) },
-        card,
-        count: 1,
         reason: `Send ${formatCardName(card)} from Free ${cell + 1} to Home`,
         nextState: next,
       })
@@ -663,8 +526,6 @@ export function computeHint(state: State): HintMove | null {
       consider((safe ? 1000 : 870) + emptiesBonus - card.rank, {
         from: { kind: 'cascade', col, index: column.length - 1 },
         to: { kind: 'foundation', fi: suitIndex(card.suit) },
-        card,
-        count: 1,
         reason: `Send ${formatCardName(card)} to Home`,
         nextState: next,
       })
@@ -683,8 +544,6 @@ export function computeHint(state: State): HintMove | null {
         consider(710 + card.rank, {
           from: { kind: 'free', cell },
           to: { kind: 'cascade', col: toCol },
-          card,
-          count: 1,
           reason: `Move ${formatCardName(card)} from Free ${cell + 1} onto ${formatCardName(destTop)}`,
           nextState: next,
         })
@@ -720,8 +579,6 @@ export function computeHint(state: State): HintMove | null {
         consider(prio, {
           from: { kind: 'cascade', col: fromCol, index },
           to: { kind: 'cascade', col: toCol },
-          card: head,
-          count,
           reason: `Move ${formatCardName(head)}${count > 1 ? ` (${count} cards)` : ''} onto ${formatCardName(destTop)}`,
           nextState: next,
         })
@@ -747,8 +604,6 @@ export function computeHint(state: State): HintMove | null {
         consider(prio, {
           from: { kind: 'cascade', col: fromCol, index },
           to: { kind: 'cascade', col: toCol },
-          card: head,
-          count,
           reason: `Move ${formatCardName(head)}${count > 1 ? ` (${count} cards)` : ''} to empty column ${toCol + 1}`,
           nextState: next,
         })
@@ -767,8 +622,6 @@ export function computeHint(state: State): HintMove | null {
         consider(390 + card.rank, {
           from: { kind: 'free', cell },
           to: { kind: 'cascade', col: toCol },
-          card,
-          count: 1,
           reason: `Move ${formatCardName(card)} from Free ${cell + 1} to empty column ${toCol + 1}`,
           nextState: next,
         })
@@ -792,8 +645,6 @@ export function computeHint(state: State): HintMove | null {
       consider(prio, {
         from: { kind: 'cascade', col: fromCol, index: src.length - 1 },
         to: { kind: 'free', cell: emptyCell },
-        card,
-        count: 1,
         reason: `Park ${formatCardName(card)} in Free ${emptyCell + 1}`,
         nextState: next,
       })
@@ -804,7 +655,7 @@ export function computeHint(state: State): HintMove | null {
 }
 
 /** True iff at least one legal FreeCell move exists in `state`. */
-export function hasAnyLegalMove(state: State): boolean {
+function hasAnyLegalMove(state: State): boolean {
   if (state.status !== 'playing') return false
   // Any empty free cell + any non-empty cascade -> legal move exists
   const hasEmptyFree = state.freeCells.some((c) => c === null)

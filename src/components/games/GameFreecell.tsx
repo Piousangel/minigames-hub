@@ -196,6 +196,17 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
   outline-offset: 2px;
   z-index: 20;
 }
+[data-freecell-root] [data-testid="freecell-board"] .fc-focus:focus-visible {
+  outline: 3px solid ${FREECELL_COLORS.boardFocusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
+[data-freecell-root] [role="dialog"] .fc-focus:focus-visible,
+[data-freecell-root] [role="alertdialog"] .fc-focus:focus-visible {
+  outline: 3px solid ${FREECELL_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
 [data-freecell-root] .fc-card-btn:focus-visible {
   outline: 2.5px solid ${FREECELL_COLORS.boardFocusRing};
   outline-offset: 1px;
@@ -235,7 +246,8 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
   transform: translateY(1.5px);
 }
 [data-freecell-root] .fc-tool-btn:disabled,
-[data-freecell-root] [data-testid="game-shell-header"] button:disabled {
+[data-freecell-root] [data-testid="game-shell-header"] button:disabled,
+[data-freecell-root] [data-testid="game-shell-header"] > div:last-child button:last-child:disabled {
   opacity: 1;
   background-color: ${FREECELL_COLORS.disabledBtnBg};
   border-color: ${FREECELL_COLORS.disabledBtnBorder};
@@ -253,8 +265,11 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
 [data-freecell-root] .fc-delta-pill {
   animation: fc-delta-pop ${SCORE_DELTA_MS}ms ease-out forwards;
 }
-[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"],
-[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] * {
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] {
+  pointer-events: auto !important;
+}
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel],
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel] * {
   pointer-events: none !important;
 }
 [data-freecell-root] [role="alertdialog"] {
@@ -279,6 +294,29 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
 [data-freecell-root] [data-testid="overlay-goal-hint"] {
   color: ${FREECELL_COLORS.overlayGoalInk};
 }
+[data-freecell-root] [data-testid="overlay-submit"]:disabled {
+  opacity: 1 !important;
+  background-color: ${FREECELL_COLORS.disabledBtnBg} !important;
+  border-color: ${FREECELL_COLORS.disabledBtnBorder} !important;
+  color: ${FREECELL_COLORS.disabledBtnInk} !important;
+  cursor: not-allowed;
+}
+[data-freecell-root] [data-testid="overlay-leaderboard"]:hover,
+[data-freecell-root] [data-testid="overlay-support"]:hover,
+[data-freecell-root] [data-testid="overlay-submit-rename"]:hover,
+[data-freecell-root] [data-testid="overlay-rank"],
+[data-freecell-root] [role="alertdialog"] .text-garden-danger-text {
+  color: ${FREECELL_COLORS.statAccentInk} !important;
+}
+[data-freecell-root] [data-testid="overlay-submit-done"] {
+  color: ${FREECELL_COLORS.deltaInk} !important;
+}
+[data-freecell-root] [data-testid="overlay-next-game"],
+[data-freecell-root] [data-testid="overlay-leaderboard"],
+[data-freecell-root] [data-testid="overlay-support"] {
+  min-height: 44px;
+  padding-inline: 8px;
+}
 [data-freecell-root] > div > p {
   margin-top: 0.375rem;
   font-size: 0.75rem;
@@ -291,6 +329,12 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
   [data-freecell-root] *::after {
     animation: none !important;
     transition: none !important;
+  }
+  [data-freecell-root] .btn-press:active,
+  [data-freecell-root] .fc-primary-btn:active,
+  [data-freecell-root] .fc-forest-btn:active,
+  [data-freecell-root] .fc-secondary-btn:active,
+  [data-freecell-root] .fc-card-btn {
     transform: none !important;
   }
   [data-freecell-root] [role="alertdialog"] > canvas {
@@ -451,8 +495,7 @@ function BotanicalCourtBadge({ rank, ink }: { rank: 11 | 12 | 13; ink: string })
         height="30"
         rx="5"
         fill={FREECELL_COLORS.courtAccentBg}
-        stroke={ink}
-        strokeOpacity="0.32"
+        stroke={FREECELL_COLORS.modalRule}
         strokeWidth="1.2"
       />
       {rank === 11 ? (
@@ -596,19 +639,18 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const { reduced, reducedRef } = useReducedMotion()
 
   const rootRef = useRef<HTMLDivElement>(null)
-  const boardRef = useRef<HTMLDivElement>(null)
   const stateRef = useRef<State | null>(null)
   const dealNumberRef = useRef<number>(0)
   const bestRef = useRef(0)
   const prevOverRef = useRef(false)
   const accumulatedMsRef = useRef(0)
   const tickStartRef = useRef<number | null>(null)
-  const elapsedRef = useRef(0)
   const pausedRef = useRef(false)
   const pendingConfirmRef = useRef<PendingConfirm>(null)
   const overlayGuardRef = useRef(false)
   const overlayGuardTimerRef = useRef<number | null>(null)
   const deltaTimerRef = useRef<number | null>(null)
+  const focusTimerRef = useRef<number | null>(null)
   const deltaSeqRef = useRef(0)
   const lastTapRef = useRef<{ key: string; at: number } | null>(null)
   const lastModalityRef = useRef<InputModality>('pointer')
@@ -663,10 +705,16 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     [clearDelta, reducedRef],
   )
 
+  const clearFocusTimer = useCallback(() => {
+    if (focusTimerRef.current !== null) {
+      window.clearTimeout(focusTimerRef.current)
+      focusTimerRef.current = null
+    }
+  }, [])
+
   const syncElapsedNow = useCallback((): number => {
     const runningMs = tickStartRef.current !== null ? Math.max(0, Date.now() - tickStartRef.current) : 0
     const sec = Math.floor((accumulatedMsRef.current + runningMs) / 1000)
-    elapsedRef.current = sec
     setElapsed(sec)
     return sec
   }, [])
@@ -677,7 +725,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       tickStartRef.current = null
     }
     const sec = Math.floor(accumulatedMsRef.current / 1000)
-    elapsedRef.current = sec
     setElapsed(sec)
     return sec
   }, [])
@@ -685,7 +732,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const resetElapsed = useCallback(() => {
     accumulatedMsRef.current = 0
     tickStartRef.current = null
-    elapsedRef.current = 0
     setElapsed(0)
   }, [])
 
@@ -733,7 +779,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     prevOverRef.current = false
     accumulatedMsRef.current = 0
     tickStartRef.current = null
-    elapsedRef.current = 0
     setHistory([])
     setSel(null)
     setElapsed(0)
@@ -745,6 +790,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     return () => {
       if (overlayGuardTimerRef.current !== null) window.clearTimeout(overlayGuardTimerRef.current)
       if (deltaTimerRef.current !== null) window.clearTimeout(deltaTimerRef.current)
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current)
     }
   }, [])
 
@@ -897,20 +943,28 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
 
   // ── Modal lifecycle (Pause & UX#8 Confirm) with modality-aware focus handoff & restore ──
 
-  const closeConfirm = useCallback((via: InputModality) => {
-    pendingConfirmRef.current = null
-    setPendingConfirm(null)
-    if (via === 'keyboard' && modalTriggerRef.current) {
-      const target = modalTriggerRef.current
-      modalTriggerRef.current = null
-      window.setTimeout(() => target.focus(), 0)
-    } else {
-      modalTriggerRef.current = null
-    }
-  }, [])
+  const closeConfirm = useCallback(
+    (via: InputModality) => {
+      pendingConfirmRef.current = null
+      setPendingConfirm(null)
+      clearFocusTimer()
+      if (via === 'keyboard' && modalTriggerRef.current) {
+        const target = modalTriggerRef.current
+        modalTriggerRef.current = null
+        focusTimerRef.current = window.setTimeout(() => {
+          focusTimerRef.current = null
+          target.focus()
+        }, 0)
+      } else {
+        modalTriggerRef.current = null
+      }
+    },
+    [clearFocusTimer],
+  )
 
   const openConfirm = useCallback(
     (kind: 'new' | 'replay', trigger: HTMLElement | null, modality: InputModality) => {
+      if (overlayGuardRef.current || pendingConfirmRef.current || pausedRef.current) return
       const s = stateRef.current
       if (!s || s.moves === 0 || s.status === 'won') {
         if (kind === 'new') startDeal(freshDealNumber())
@@ -933,17 +987,18 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const confirmResetAction = useCallback(() => {
     const current = pendingConfirmRef.current
     if (!current) return
+    clearFocusTimer()
     pendingConfirmRef.current = null
     setPendingConfirm(null)
     modalTriggerRef.current = null
     if (current.kind === 'new') startDeal(freshDealNumber())
     else startDeal(dealNumberRef.current || freshDealNumber())
-  }, [startDeal])
+  }, [startDeal, clearFocusTimer])
 
   const openPause = useCallback(
     (trigger: HTMLElement | null, modality: InputModality) => {
       const s = stateRef.current
-      if (!s || s.status !== 'playing' || pendingConfirmRef.current) return
+      if (!s || s.status !== 'playing' || pendingConfirmRef.current || pausedRef.current || overlayGuardRef.current) return
       freezeElapsed()
       lastModalityRef.current = modality
       modalTriggerRef.current = trigger
@@ -956,17 +1011,24 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     [freezeElapsed],
   )
 
-  const resumeFromPause = useCallback((via: InputModality) => {
-    pausedRef.current = false
-    setPaused(false)
-    if (via === 'keyboard' && modalTriggerRef.current) {
-      const target = modalTriggerRef.current
-      modalTriggerRef.current = null
-      window.setTimeout(() => target.focus(), 0)
-    } else {
-      modalTriggerRef.current = null
-    }
-  }, [])
+  const resumeFromPause = useCallback(
+    (via: InputModality) => {
+      pausedRef.current = false
+      setPaused(false)
+      clearFocusTimer()
+      if (via === 'keyboard' && modalTriggerRef.current) {
+        const target = modalTriggerRef.current
+        modalTriggerRef.current = null
+        focusTimerRef.current = window.setTimeout(() => {
+          focusTimerRef.current = null
+          target.focus()
+        }, 0)
+      } else {
+        modalTriggerRef.current = null
+      }
+    },
+    [clearFocusTimer],
+  )
 
   // Focus handoff when confirm or pause modal opens via keyboard.
   useEffect(() => {
@@ -1368,7 +1430,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
         <button
           type="button"
           data-testid="freecell-pause-btn"
-          disabled={!isReady || won}
+          disabled={!isReady || won || Boolean(pendingConfirm)}
           onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
             const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
             if (paused) resumeFromPause(modality)
@@ -1383,14 +1445,14 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
         <button
           type="button"
           data-testid="freecell-new-btn"
-          disabled={!isReady || won}
+          disabled={!isReady || won || paused || Boolean(pendingConfirm)}
           aria-hidden={won ? 'true' : undefined}
           tabIndex={won ? -1 : 0}
           onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
             const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
             openConfirm('new', e.currentTarget, modality)
           }}
-          className="btn-press fc-focus inline-flex h-11 items-center justify-center whitespace-nowrap transition-colors"
+          className="btn-press fc-focus fc-tool-btn inline-flex h-11 items-center justify-center whitespace-nowrap transition-colors"
         >
           New deal
         </button>
@@ -1458,7 +1520,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       <div className="mx-auto w-full max-w-full select-none">
         {renderHeader(scoreBreakdown.total, displayBest, true)}
         <div
-          ref={boardRef}
           role="group"
           aria-label="FreeCell botanical card table"
           className="relative overflow-hidden rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3"
@@ -1507,10 +1568,11 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
             <button
               type="button"
               data-testid="deck-color-toggle"
+              disabled={won || paused || Boolean(pendingConfirm)}
               onClick={() => setDeckMode((m) => (m === '2-color' ? '4-color' : '2-color'))}
               aria-pressed={deckMode === '4-color'}
               aria-label={deckMode === '4-color' ? 'Switch to 2-color classic deck' : 'Switch to 4-color botanical deck'}
-              className="btn-press fc-focus fc-secondary-btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
             >
               <DeckModeIcon fourColor={deckMode === '4-color'} />
               <span className="whitespace-nowrap">{deckMode === '4-color' ? '4-Color' : '2-Color'}</span>
@@ -1632,7 +1694,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                       className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[6px] border-2 border-dashed sm:rounded-[8px]"
                       style={{
                         backgroundColor: legalDrop ? FREECELL_COLORS.legalHomeBg : FREECELL_COLORS.homeMatBg,
-                        borderColor: hintDest ? FREECELL_COLORS.hintRing : FREECELL_COLORS.homeMatBorder,
+                        borderColor: FREECELL_COLORS.homeMatBorder,
                         color: ink,
                       }}
                     >
@@ -1780,11 +1842,16 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                 }}
               >
                 <span className="truncate">
-                  {autoReady
-                    ? 'All cards uncovered — Auto-finish ready!'
-                    : sel
-                      ? 'Tap a glowing slot to move, or tap again for home.'
-                      : 'Build HOME A→K by suit · Use FREE cells to open lines.'}
+                  {autoReady ? (
+                    'All cards uncovered — Auto-finish ready!'
+                  ) : sel ? (
+                    <>
+                      <span className="sm:hidden">Tap a glowing slot to move, or tap again for home.</span>
+                      <span className="hidden sm:inline">Click a glowing slot to move, or double-click for home.</span>
+                    </>
+                  ) : (
+                    'Build HOME A→K by suit · Use FREE cells to open lines.'
+                  )}
                 </span>
               </div>
             )}
@@ -1832,6 +1899,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
             <button
               type="button"
               data-testid="freecell-replay-btn"
+              disabled={won || paused || Boolean(pendingConfirm)}
               onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
                 const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
                 openConfirm('replay', e.currentTarget, modality)
