@@ -1,0 +1,2060 @@
+{
+  "meta": {
+    "slug": "sokoban",
+    "sha7": "b9ac7ed",
+    "measuredAt": "2026-12-22T00:00:00.000Z",
+    "levelCount": 8,
+    "vitest": {
+      "file": "src/lib/games/sokoban/engine.test.ts",
+      "passed": 30,
+      "failed": 0
+    },
+    "consistencyStrict": {
+      "games": 118,
+      "contradictions": 0,
+      "unlinked": 0,
+      "passed": true
+    }
+  },
+  "parAndOptimal": {
+    "hasParInEngine": false,
+    "hasParInUI": false,
+    "hasStarRating": false,
+    "hasPushCounter": false,
+    "hasDeadlockDetection": false,
+    "bestShowsZeroWhenUnplayed": true,
+    "difficultyMonotonic": false,
+    "notes": [
+      "Level 1 is a 1-move trivial push; Level 2 is 2 moves (RR).",
+      "Level 6 (4 moves, 1 push) is simpler than Level 4 (5 moves) and Level 5 (7 moves).",
+      "Level 8 final level (11 moves, 4 trivial 1-tile nudges) is simpler than Level 7 (16 moves, 6 pushes).",
+      "No Par / minimum moves target or push-count display exists in engine or UI."
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "width": 5,
+        "height": 3,
+        "boxes": 1,
+        "optMoves": 1,
+        "optPushes": 1
+      },
+      {
+        "level": 2,
+        "width": 6,
+        "height": 5,
+        "boxes": 1,
+        "optMoves": 2,
+        "optPushes": 2
+      },
+      {
+        "level": 3,
+        "width": 7,
+        "height": 5,
+        "boxes": 1,
+        "optMoves": 4,
+        "optPushes": 2
+      },
+      {
+        "level": 4,
+        "width": 8,
+        "height": 6,
+        "boxes": 2,
+        "optMoves": 5,
+        "optPushes": 2
+      },
+      {
+        "level": 5,
+        "width": 7,
+        "height": 7,
+        "boxes": 2,
+        "optMoves": 7,
+        "optPushes": 3
+      },
+      {
+        "level": 6,
+        "width": 6,
+        "height": 6,
+        "boxes": 1,
+        "optMoves": 4,
+        "optPushes": 1
+      },
+      {
+        "level": 7,
+        "width": 8,
+        "height": 7,
+        "boxes": 3,
+        "optMoves": 16,
+        "optPushes": 6
+      },
+      {
+        "level": 8,
+        "width": 8,
+        "height": 7,
+        "boxes": 4,
+        "optMoves": 11,
+        "optPushes": 4
+      }
+    ]
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 369,
+      "level1": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 328,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 195,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 219,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 271,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 328,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 360,
+            "height": 493,
+            "bottom": 699
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 328,
+            "height": 203,
+            "bottom": 513
+          },
+          "controlsRow": {
+            "top": 525,
+            "left": 16,
+            "width": 328,
+            "height": 86,
+            "bottom": 611
+          },
+          "dpad": {
+            "top": 525,
+            "left": 212,
+            "width": 132,
+            "height": 86,
+            "bottom": 611
+          },
+          "hint": {
+            "top": 623,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 683
+          },
+          "reactions": {
+            "top": 715,
+            "left": 16,
+            "width": 328,
+            "height": 74,
+            "bottom": 789
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 513,
+          "boardClippedPx": 0,
+          "controlsBottomY": 611,
+          "controlsClippedPx": 0,
+          "hintBottomY": 683,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "level8": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0.0313,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 328,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 195,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 219,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 271,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 328,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 360,
+            "height": 579,
+            "bottom": 785
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 328,
+            "height": 289,
+            "bottom": 599
+          },
+          "controlsRow": {
+            "top": 611,
+            "left": 16,
+            "width": 328,
+            "height": 86,
+            "bottom": 697
+          },
+          "dpad": {
+            "top": 611,
+            "left": 212,
+            "width": 132,
+            "height": 86,
+            "bottom": 697
+          },
+          "hint": {
+            "top": 709,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 769
+          },
+          "reactions": {
+            "top": 801,
+            "left": 16,
+            "width": 328,
+            "height": 74,
+            "bottom": 875
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 599,
+          "boardClippedPx": 0,
+          "controlsBottomY": 697,
+          "controlsClippedPx": 0,
+          "hintBottomY": 769,
+          "hintClippedPx": 29,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": false
+        }
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeBoardH": 203,
+          "afterBoardH": 316,
+          "boardStretchPx": 113,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level4": {
+          "level": 4,
+          "beforeBoardH": 250,
+          "afterBoardH": 316,
+          "boardStretchPx": 66,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level8": {
+          "level": 8,
+          "beforeBoardH": 289,
+          "afterBoardH": 316,
+          "boardStretchPx": 27,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        }
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 362,
+      "level1": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 328,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 195,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 219,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 271,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 328,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 360,
+            "height": 493,
+            "bottom": 699
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 328,
+            "height": 203,
+            "bottom": 513
+          },
+          "controlsRow": {
+            "top": 525,
+            "left": 16,
+            "width": 328,
+            "height": 86,
+            "bottom": 611
+          },
+          "dpad": {
+            "top": 525,
+            "left": 212,
+            "width": 132,
+            "height": 86,
+            "bottom": 611
+          },
+          "hint": {
+            "top": 623,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 683
+          },
+          "reactions": {
+            "top": 715,
+            "left": 16,
+            "width": 328,
+            "height": 74,
+            "bottom": 789
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 513,
+          "boardClippedPx": 0,
+          "controlsBottomY": 611,
+          "controlsClippedPx": 0,
+          "hintBottomY": 683,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "level8": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0.0334,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 328,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 195,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 219,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 271,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 328,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 360,
+            "height": 579,
+            "bottom": 785
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 328,
+            "height": 289,
+            "bottom": 599
+          },
+          "controlsRow": {
+            "top": 611,
+            "left": 16,
+            "width": 328,
+            "height": 86,
+            "bottom": 697
+          },
+          "dpad": {
+            "top": 611,
+            "left": 212,
+            "width": 132,
+            "height": 86,
+            "bottom": 697
+          },
+          "hint": {
+            "top": 709,
+            "left": 16,
+            "width": 328,
+            "height": 60,
+            "bottom": 769
+          },
+          "reactions": {
+            "top": 801,
+            "left": 16,
+            "width": 328,
+            "height": 74,
+            "bottom": 875
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 599,
+          "boardClippedPx": 0,
+          "controlsBottomY": 697,
+          "controlsClippedPx": 0,
+          "hintBottomY": 769,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeBoardH": 203,
+          "afterBoardH": 316,
+          "boardStretchPx": 113,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level4": {
+          "level": 4,
+          "beforeBoardH": 250,
+          "afterBoardH": 316,
+          "boardStretchPx": 66,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level8": {
+          "level": 8,
+          "beforeBoardH": 289,
+          "afterBoardH": 316,
+          "boardStretchPx": 27,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        }
+      }
+    },
+    "390x844": {
+      "firstReadyMs": 356,
+      "level1": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 358,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 225,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 249,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 301,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 358,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 358,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 390,
+            "height": 511,
+            "bottom": 717
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 358,
+            "height": 221,
+            "bottom": 531
+          },
+          "controlsRow": {
+            "top": 543,
+            "left": 16,
+            "width": 358,
+            "height": 86,
+            "bottom": 629
+          },
+          "dpad": {
+            "top": 543,
+            "left": 242,
+            "width": 132,
+            "height": 86,
+            "bottom": 629
+          },
+          "hint": {
+            "top": 641,
+            "left": 16,
+            "width": 358,
+            "height": 60,
+            "bottom": 701
+          },
+          "reactions": {
+            "top": 733,
+            "left": 16,
+            "width": 358,
+            "height": 74,
+            "bottom": 807
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 531,
+          "boardClippedPx": 0,
+          "controlsBottomY": 629,
+          "controlsClippedPx": 0,
+          "hintBottomY": 701,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "level8": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0.0343,
+        "header": {
+          "rect": {
+            "top": 223,
+            "left": 16,
+            "width": 358,
+            "height": 76,
+            "bottom": 299
+          },
+          "statsRect": {
+            "top": 223,
+            "left": 16,
+            "width": 225,
+            "height": 76,
+            "bottom": 299
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 265,
+            "left": 117,
+            "width": 85,
+            "height": 33,
+            "bottom": 298
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 239,
+              "left": 249,
+              "width": 44,
+              "height": 44,
+              "bottom": 283
+            },
+            {
+              "label": "Restart",
+              "top": 239,
+              "left": 301,
+              "width": 73,
+              "height": 44,
+              "bottom": 283
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 80,
+            "left": 16,
+            "width": 358,
+            "height": 35,
+            "bottom": 115
+          },
+          "objective": {
+            "top": 131,
+            "left": 16,
+            "width": 358,
+            "height": 60,
+            "bottom": 191
+          },
+          "gardenBoard": {
+            "top": 207,
+            "left": 0,
+            "width": 390,
+            "height": 605,
+            "bottom": 812
+          },
+          "board": {
+            "top": 311,
+            "left": 16,
+            "width": 358,
+            "height": 315,
+            "bottom": 626
+          },
+          "controlsRow": {
+            "top": 638,
+            "left": 16,
+            "width": 358,
+            "height": 86,
+            "bottom": 724
+          },
+          "dpad": {
+            "top": 638,
+            "left": 242,
+            "width": 132,
+            "height": 86,
+            "bottom": 724
+          },
+          "hint": {
+            "top": 736,
+            "left": 16,
+            "width": 358,
+            "height": 60,
+            "bottom": 796
+          },
+          "reactions": {
+            "top": 828,
+            "left": 16,
+            "width": 358,
+            "height": 74,
+            "bottom": 901
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 626,
+          "boardClippedPx": 0,
+          "controlsBottomY": 724,
+          "controlsClippedPx": 0,
+          "hintBottomY": 796,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeBoardH": 221,
+          "afterBoardH": 316,
+          "boardStretchPx": 95,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level4": {
+          "level": 4,
+          "beforeBoardH": 272,
+          "afterBoardH": 316,
+          "boardStretchPx": 44,
+          "overlayH": 316,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "316px"
+        },
+        "level8": {
+          "level": 8,
+          "beforeBoardH": 315,
+          "afterBoardH": 315,
+          "boardStretchPx": 0,
+          "overlayH": 315,
+          "panelH": 292,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": null
+        }
+      }
+    },
+    "1440x900": {
+      "firstReadyMs": 359,
+      "level1": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0078,
+        "header": {
+          "rect": {
+            "top": 217,
+            "left": 520,
+            "width": 400,
+            "height": 75,
+            "bottom": 292
+          },
+          "statsRect": {
+            "top": 217,
+            "left": 520,
+            "width": 267,
+            "height": 75,
+            "bottom": 292
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 259,
+            "left": 544,
+            "width": 85,
+            "height": 33,
+            "bottom": 292
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 233,
+              "left": 795,
+              "width": 44,
+              "height": 44,
+              "bottom": 277
+            },
+            {
+              "label": "Restart",
+              "top": 233,
+              "left": 847,
+              "width": 73,
+              "height": 44,
+              "bottom": 277
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 88,
+            "left": 352,
+            "width": 736,
+            "height": 41,
+            "bottom": 129
+          },
+          "objective": {
+            "top": 145,
+            "left": 496,
+            "width": 448,
+            "height": 40,
+            "bottom": 185
+          },
+          "gardenBoard": {
+            "top": 201,
+            "left": 336,
+            "width": 768,
+            "height": 515,
+            "bottom": 716
+          },
+          "board": {
+            "top": 304,
+            "left": 520,
+            "width": 400,
+            "height": 246,
+            "bottom": 550
+          },
+          "controlsRow": {
+            "top": 562,
+            "left": 520,
+            "width": 400,
+            "height": 86,
+            "bottom": 648
+          },
+          "dpad": {
+            "top": 562,
+            "left": 788,
+            "width": 132,
+            "height": 86,
+            "bottom": 648
+          },
+          "hint": {
+            "top": 660,
+            "left": 520,
+            "width": 400,
+            "height": 40,
+            "bottom": 700
+          },
+          "reactions": {
+            "top": 736,
+            "left": 520,
+            "width": 400,
+            "height": 74,
+            "bottom": 810
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 550,
+          "boardClippedPx": 0,
+          "controlsBottomY": 648,
+          "controlsClippedPx": 0,
+          "hintBottomY": 700,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "level8": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.0165,
+        "header": {
+          "rect": {
+            "top": 217,
+            "left": 520,
+            "width": 400,
+            "height": 75,
+            "bottom": 292
+          },
+          "statsRect": {
+            "top": 217,
+            "left": 520,
+            "width": 267,
+            "height": 75,
+            "bottom": 292
+          },
+          "statChildRows": 2,
+          "headerTopRows": 2,
+          "hudWrapped": true,
+          "selectRect": {
+            "top": 259,
+            "left": 544,
+            "width": 85,
+            "height": 33,
+            "bottom": 292
+          },
+          "selectFontSizePx": 14,
+          "rightButtons": [
+            {
+              "label": "Mute sound",
+              "top": 233,
+              "left": 795,
+              "width": 44,
+              "height": 44,
+              "bottom": 277
+            },
+            {
+              "label": "Restart",
+              "top": 233,
+              "left": 847,
+              "width": 73,
+              "height": 44,
+              "bottom": 277
+            }
+          ]
+        },
+        "rects": {
+          "h1": {
+            "top": 88,
+            "left": 352,
+            "width": 736,
+            "height": 41,
+            "bottom": 129
+          },
+          "objective": {
+            "top": 145,
+            "left": 496,
+            "width": 448,
+            "height": 40,
+            "bottom": 185
+          },
+          "gardenBoard": {
+            "top": 201,
+            "left": 336,
+            "width": 768,
+            "height": 621,
+            "bottom": 822
+          },
+          "board": {
+            "top": 304,
+            "left": 520,
+            "width": 400,
+            "height": 352,
+            "bottom": 656
+          },
+          "controlsRow": {
+            "top": 668,
+            "left": 520,
+            "width": 400,
+            "height": 86,
+            "bottom": 754
+          },
+          "dpad": {
+            "top": 668,
+            "left": 788,
+            "width": 132,
+            "height": 86,
+            "bottom": 754
+          },
+          "hint": {
+            "top": 766,
+            "left": 520,
+            "width": 400,
+            "height": 40,
+            "bottom": 806
+          },
+          "reactions": {
+            "top": 842,
+            "left": 520,
+            "width": 400,
+            "height": 74,
+            "bottom": 916
+          }
+        },
+        "foldClipping": {
+          "boardBottomY": 656,
+          "boardClippedPx": 0,
+          "controlsBottomY": 754,
+          "controlsClippedPx": 0,
+          "hintBottomY": 806,
+          "hintClippedPx": 0,
+          "boardFullyAboveFold": true,
+          "controlsFullyAboveFold": true,
+          "hintFullyAboveFold": true
+        }
+      },
+      "modalStretch": {
+        "level1": {
+          "level": 1,
+          "beforeBoardH": 246,
+          "afterBoardH": 296,
+          "boardStretchPx": 50,
+          "overlayH": 296,
+          "panelH": 272,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": "296px"
+        },
+        "level4": {
+          "level": 4,
+          "beforeBoardH": 304,
+          "afterBoardH": 304,
+          "boardStretchPx": 0,
+          "overlayH": 304,
+          "panelH": 272,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": null
+        },
+        "level8": {
+          "level": 8,
+          "beforeBoardH": 352,
+          "afterBoardH": 352,
+          "boardStretchPx": 0,
+          "overlayH": 352,
+          "panelH": 272,
+          "outsidePx": 0,
+          "scrolls": false,
+          "minHeightStyle": null
+        }
+      }
+    }
+  },
+  "uxAudit390": {
+    "smallCount": 5,
+    "small": [
+      {
+        "l": "Jump to level",
+        "tag": "select",
+        "w": 85,
+        "h": 33,
+        "at": "garden-board"
+      },
+      {
+        "l": "Move up",
+        "tag": "button",
+        "w": 40,
+        "h": 40,
+        "at": "garden-board"
+      },
+      {
+        "l": "Move left",
+        "tag": "button",
+        "w": 40,
+        "h": 40,
+        "at": "garden-board"
+      },
+      {
+        "l": "Move down",
+        "tag": "button",
+        "w": 40,
+        "h": 40,
+        "at": "garden-board"
+      },
+      {
+        "l": "Move right",
+        "tag": "button",
+        "w": 40,
+        "h": 40,
+        "at": "garden-board"
+      }
+    ],
+    "zoomInputsCount": 1,
+    "zoomInputs": [
+      {
+        "l": "Jump to level",
+        "tag": "select",
+        "fs": "14px"
+      }
+    ],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "div[data-play-zone] 358x168"
+    ],
+    "noFeedbackCount": 0,
+    "noFeedback": []
+  },
+  "wcagContrast": {
+    "mainText": {
+      "checked": 44,
+      "skipped": 0,
+      "failsCount": 0,
+      "minRatio": 5.11,
+      "minItem": {
+        "text": "Goal",
+        "tag": "span",
+        "fg": "#b3431f",
+        "bg": "#fff3dc",
+        "fontSizePx": 12,
+        "ratio": 5.11,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Goal",
+          "tag": "span",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "fontSizePx": 12,
+          "ratio": 5.11,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Add to calendar",
+          "tag": "span",
+          "fg": "#1d6a86",
+          "bg": "#fff3dc",
+          "fontSizePx": 12,
+          "ratio": 5.52,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1/3",
+          "tag": "span",
+          "fg": "#1d6a86",
+          "bg": "#fff6e4",
+          "fontSizePx": 16,
+          "ratio": 5.65,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "See today's daily games",
+          "tag": "a",
+          "fg": "#1d6a86",
+          "bg": "#fff6e4",
+          "fontSizePx": 12,
+          "ratio": 5.65,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "How was it?",
+          "tag": "span",
+          "fg": "#1d6a86",
+          "bg": "#fffaf0",
+          "fontSizePx": 12,
+          "ratio": 5.84,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "boardText": {
+      "checked": 9,
+      "skipped": 0,
+      "failsCount": 0,
+      "minRatio": 8.39,
+      "minItem": {
+        "text": "Level",
+        "tag": "span",
+        "fg": "#cdbde8",
+        "bg": "#2e2342",
+        "fontSizePx": 14,
+        "ratio": 8.39,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Level",
+          "tag": "span",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Moves",
+          "tag": "span",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Best",
+          "tag": "span",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Go",
+          "tag": "label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Arrow keys / WASD or swipe to move the o",
+          "tag": "p",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 8.39,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "overlayText": {
+      "checked": 7,
+      "skipped": 0,
+      "failsCount": 0,
+      "minRatio": 8.48,
+      "minItem": {
+        "text": "Solved in  moves — new best!",
+        "tag": "p",
+        "fg": "#cdbde8",
+        "bg": "#29214f",
+        "fontSizePx": 14,
+        "ratio": 8.48,
+        "need": 4.5,
+        "pass": true
+      },
+      "fails": [],
+      "lowest5": [
+        {
+          "text": "Solved in  moves — new best!",
+          "tag": "p",
+          "fg": "#cdbde8",
+          "bg": "#29214f",
+          "fontSizePx": 14,
+          "ratio": 8.48,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "Level solved!",
+          "tag": "p",
+          "fg": "#8fd98a",
+          "bg": "#29214f",
+          "fontSizePx": 30,
+          "ratio": 8.77,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "text": "Next: Today’s Fence Garden",
+          "tag": "span",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "ratio": 10.06,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "1",
+          "tag": "span",
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "fontSizePx": 14,
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        },
+        {
+          "text": "2 more games for Daily Three — one more?",
+          "tag": "span",
+          "fg": "#ffd966",
+          "bg": "#29214f",
+          "fontSizePx": 14,
+          "ratio": 10.82,
+          "need": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "nonText": {
+      "checked": 16,
+      "failsCount": 9,
+      "minRatio": 1.06,
+      "minItem": {
+        "id": "floor-vs-board-surface",
+        "fg": "#322746",
+        "bg": "#2e2342",
+        "ratio": 1.06,
+        "need": 3,
+        "note": "faint grid cell vs board background (structural grid)",
+        "pass": false
+      },
+      "items": [
+        {
+          "id": "floor-vs-board-surface",
+          "fg": "#322746",
+          "bg": "#2e2342",
+          "ratio": 1.06,
+          "need": 3,
+          "note": "faint grid cell vs board background (structural grid)",
+          "pass": false
+        },
+        {
+          "id": "wall-fill-top-vs-floor",
+          "fg": "#4a4c7a",
+          "bg": "#322746",
+          "ratio": 1.71,
+          "need": 3,
+          "note": "beveled wall top gradient vs floor",
+          "pass": false
+        },
+        {
+          "id": "wall-fill-bottom-vs-floor",
+          "fg": "#393256",
+          "bg": "#322746",
+          "ratio": 1.17,
+          "need": 3,
+          "note": "beveled wall bottom gradient vs floor",
+          "pass": false
+        },
+        {
+          "id": "wall-inset-outline-vs-floor",
+          "fg": "#6069a7",
+          "bg": "#322746",
+          "ratio": 2.7,
+          "need": 3,
+          "note": "wall inset 1px border vs floor",
+          "pass": false
+        },
+        {
+          "id": "target-ring-vs-floor",
+          "fg": "#ffd966",
+          "bg": "#322746",
+          "ratio": 10.12,
+          "need": 3,
+          "note": "empty target ring border vs floor",
+          "pass": true
+        },
+        {
+          "id": "box-border-vs-floor",
+          "fg": "#ffd966",
+          "bg": "#322746",
+          "ratio": 10.12,
+          "need": 3,
+          "note": "unplaced box border vs floor",
+          "pass": true
+        },
+        {
+          "id": "box-fill-vs-floor",
+          "fg": "#6b584e",
+          "bg": "#322746",
+          "ratio": 2.07,
+          "need": 3,
+          "note": "unplaced box semi-transparent fill vs floor",
+          "pass": false
+        },
+        {
+          "id": "box-on-target-border-vs-floor",
+          "fg": "#8fd98a",
+          "bg": "#322746",
+          "ratio": 8.21,
+          "need": 3,
+          "note": "locked box border vs floor",
+          "pass": true
+        },
+        {
+          "id": "box-on-target-fill-vs-floor",
+          "fg": "#5c7764",
+          "bg": "#322746",
+          "ratio": 2.83,
+          "need": 3,
+          "note": "locked box semi-transparent fill vs floor",
+          "pass": false
+        },
+        {
+          "id": "player-orb-cyan-vs-floor",
+          "fg": "#8fd3ff",
+          "bg": "#322746",
+          "ratio": 8.52,
+          "need": 3,
+          "note": "player orb primary cyan vs floor",
+          "pass": true
+        },
+        {
+          "id": "dpad-button-border-vs-bg",
+          "fg": "#514566",
+          "bg": "#241c4a",
+          "ratio": 1.79,
+          "need": 3,
+          "note": "D-pad button 1px border vs dark garden background",
+          "pass": false
+        },
+        {
+          "id": "dpad-glyph-vs-button-bg",
+          "fg": "#fff3dc",
+          "bg": "#2c2244",
+          "ratio": 13.51,
+          "need": 3,
+          "note": "D-pad arrow symbol vs button fill",
+          "pass": true
+        },
+        {
+          "id": "select-border-vs-bg",
+          "fg": "#514566",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "need": 3,
+          "note": "level select border vs board container",
+          "pass": false
+        },
+        {
+          "id": "undo-border-vs-bg",
+          "fg": "#49406d",
+          "bg": "#241c4a",
+          "ratio": 1.67,
+          "need": 3,
+          "note": "Undo ghost button border vs board container",
+          "pass": false
+        },
+        {
+          "id": "focus-ring-cyan-vs-bg",
+          "fg": "#8fd3ff",
+          "bg": "#241c4a",
+          "ratio": 9.65,
+          "need": 3,
+          "note": "focus-visible neon-cyan ring vs garden board",
+          "pass": true
+        },
+        {
+          "id": "focus-ring-amber-vs-bg",
+          "fg": "#ffd966",
+          "bg": "#241c4a",
+          "ratio": 11.47,
+          "need": 3,
+          "note": "GameButton focus-visible accent ring vs garden board",
+          "pass": true
+        }
+      ]
+    }
+  },
+  "colorAndShape": {
+    "palette": {
+      "boardSurface": "#2e2342",
+      "floor": "#322746",
+      "wallTop": "#4a4c7a",
+      "wallBottom": "#393256",
+      "targetRing": "#ffd966",
+      "boxBorder": "#ffd966",
+      "boxFill": "#6b584e",
+      "boxOnTargetBorder": "#8fd98a",
+      "boxOnTargetFill": "#5c7764",
+      "playerOrb": "#8fd3ff"
+    },
+    "silhouettes": {
+      "target": "hollow circle ring (44% x 44%, 2px amber border, pulsing glow)",
+      "box": "rounded square (70% x 70%, inset 15%, 2px amber border, no inner crate X/plank or icon)",
+      "boxOnTarget": "IDENTICAL rounded square (70% x 70%, inset 15%, 2px green border) over same 44% amber ring — NO checkmark/lock/pattern",
+      "player": "filled radial circle orb (60% x 60%, inset 20%, white center -> cyan)",
+      "playerOnTarget": "60% opaque orb directly covers 44% target ring underneath — target ring visually occluded while standing on it"
+    },
+    "hasInnerGlyphInBox": false,
+    "hasInnerGlyphInBoxOnTarget": false,
+    "pairwiseCVD": [
+      {
+        "pair": "box-border vs box-on-target-border",
+        "normalHex": [
+          "#ffd966",
+          "#8fd98a"
+        ],
+        "normalLuminanceRatio": 1.23,
+        "normalRgbDist": 117.6,
+        "protanopiaRgbDist": 47.3,
+        "deuteranopiaRgbDist": 59.4,
+        "tritanopiaRgbDist": 119.6,
+        "deuteranopiaLuminanceRatio": 1.32
+      },
+      {
+        "pair": "box-fill vs box-on-target-fill",
+        "normalHex": [
+          "#6b584e",
+          "#5c7764"
+        ],
+        "normalLuminanceRatio": 1.37,
+        "normalRgbDist": 41.1,
+        "protanopiaRgbDist": 41.7,
+        "deuteranopiaRgbDist": 33.8,
+        "tritanopiaRgbDist": 51.7,
+        "deuteranopiaLuminanceRatio": 1.31
+      },
+      {
+        "pair": "box-border vs target-ring",
+        "normalHex": [
+          "#ffd966",
+          "#ffd966"
+        ],
+        "normalLuminanceRatio": 1,
+        "normalRgbDist": 0,
+        "protanopiaRgbDist": 0,
+        "deuteranopiaRgbDist": 0,
+        "tritanopiaRgbDist": 0,
+        "deuteranopiaLuminanceRatio": 1
+      },
+      {
+        "pair": "box-on-target-border vs player-orb",
+        "normalHex": [
+          "#8fd98a",
+          "#8fd3ff"
+        ],
+        "normalLuminanceRatio": 1.04,
+        "normalRgbDist": 117.2,
+        "protanopiaRgbDist": 125.8,
+        "deuteranopiaRgbDist": 115.8,
+        "tritanopiaRgbDist": 49.8,
+        "deuteranopiaLuminanceRatio": 1.02
+      }
+    ]
+  },
+  "mobileSwipeAndDpad": {
+    "playZoneInfo": {
+      "touchAction": "none",
+      "boardRect": {
+        "w": 358,
+        "h": 221
+      },
+      "playZoneRect": {
+        "w": 358,
+        "h": 168
+      },
+      "heightCoveragePct": 76
+    },
+    "swipeResults": {
+      "m0": 0,
+      "shortSwipeIgnored": true,
+      "edgeSwipeIgnored": true,
+      "validCenterSwipeMoved": true
+    },
+    "dpadDims": [
+      {
+        "label": "Move up",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "label": "Move left",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "label": "Move down",
+        "w": 40,
+        "h": 40
+      },
+      {
+        "label": "Move right",
+        "w": 40,
+        "h": 40
+      }
+    ],
+    "dpadMovedRight": true,
+    "dpadRetainedFocusAfterClick": "Move right"
+  },
+  "undoResetLevelSelector": {
+    "initialUndoDisabled": true,
+    "initialBestText": "Best 0",
+    "movesAfter3": 3,
+    "undoEnabledAfterMove": true,
+    "movesAfterKeyZ": 2,
+    "restartImmediateNoConfirm": true,
+    "keyRRestarts": false,
+    "undoBtnDisabledWhenSolved": true,
+    "keyZUndoesSolvedStateBug": true,
+    "selectFocusTrapBlocksArrowPlay": true,
+    "selectArrowDownChangesLevelInsteadOfMoving": false,
+    "levelOptionLabels": [
+      "Level 1",
+      "Level 2",
+      "Level 3",
+      "Level 4",
+      "Level 5",
+      "Level 6",
+      "Level 7",
+      "Level 8"
+    ],
+    "hasClearedCheckmarksInSelect": false
+  },
+  "keyboardPointerGuards": {
+    "wasdMoved": true,
+    "modifierKeyHijack": {
+      "ctrlWPreventedDefault": true,
+      "ctrlWMovedPlayer": true,
+      "metaAPreventedDefault": true,
+      "metaAMovedPlayer": true
+    },
+    "typingGuardWorks": null,
+    "activeAfterHeaderRestart": "BODY",
+    "focusInsideOverlayOnWin": false
+  },
+  "reducedMotion": {
+    "targetGlowAnimationName": "none",
+    "stepNudgeClassesApplied": 0,
+    "boxPopAnimationName": "none",
+    "confettiCanvasPresentUnderReduced": true
+  },
+  "audioContext": {
+    "createdBeforeGesture": 0,
+    "blockedBumpCreatesOrPlaysAudio": false,
+    "createdAfterFirstValidMove": 1,
+    "oscillatorsPerWalkMove": 1,
+    "oscillatorsOnWin": 4,
+    "mutePersisted": true,
+    "mutedSilencesAudio": true
+  },
+  "naturalPlay3Rounds": [
+    {
+      "round": 1,
+      "level": 1,
+      "method": "keyboard-arrows",
+      "viewport": "1440x900",
+      "firstReadyMs": 367,
+      "moves": 1,
+      "solved": true,
+      "bestSaved": 1,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    },
+    {
+      "round": 2,
+      "level": 2,
+      "method": "dpad-taps-with-undo",
+      "viewport": "390x844",
+      "firstReadyMs": 359,
+      "moves": 2,
+      "solved": true,
+      "bestSaved": 2,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    },
+    {
+      "round": 3,
+      "level": 3,
+      "method": "keyboard-with-undo-and-solve",
+      "viewport": "390x844",
+      "firstReadyMs": 356,
+      "moves": 4,
+      "solved": true,
+      "bestSaved": 4,
+      "consoleErrorsCount": 0,
+      "consoleErrors": [],
+      "pageErrorsCount": 0,
+      "pageErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "state": "mobile 360x740 initial (Level 1)"
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 initial (Level 1)"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 initial (Level 1)"
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 mid-game move & box push (Level 3, Moves=2)"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 box settled green on target (Level 7, 1/3 locked)"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Undo & Level selector (Level 5, Moves=1)"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 deadlocked box against right wall (Level 3, no warning)"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 8 (8x7 4-box board & controls near fold)"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 1 cleared overlay (huge boardStretchPx on 5x3)"
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "state": "mobile 390x844 Level 8 final win overlay (All levels cleared!)"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 mid-play + keyboard focus ring on Undo (Level 7)"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "state": "desktop 1440x900 Level 4 cleared win overlay"
+    }
+  ],
+  "blindBundle": {
+    "count": 12,
+    "unifiedMtime": "2026-12-22T00:00:00.000Z",
+    "allowedChunksOnly": true,
+    "files": [
+      {
+        "file": "01.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 169515
+      },
+      {
+        "file": "02.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 201107
+      },
+      {
+        "file": "03.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 196107
+      },
+      {
+        "file": "04.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 185571
+      },
+      {
+        "file": "05.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 187456
+      },
+      {
+        "file": "06.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 194694
+      },
+      {
+        "file": "07.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 186290
+      },
+      {
+        "file": "08.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 231856
+      },
+      {
+        "file": "09.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 232647
+      },
+      {
+        "file": "10.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 113791
+      },
+      {
+        "file": "11.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 111115
+      },
+      {
+        "file": "12.png",
+        "keptTypes": [
+          "IHDR",
+          "IDAT",
+          "IEND"
+        ],
+        "strippedTypes": [],
+        "bytes": 132247
+      }
+    ]
+  }
+}
