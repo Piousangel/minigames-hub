@@ -50,9 +50,14 @@ main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] span
   main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] {
     margin-bottom: 0.25rem;
     padding-block: 0.25rem;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.25;
+    padding-inline: 0.375rem;
+    gap: 0.375rem;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] > span:last-child {
+    text-wrap: balance;
   }
   main[data-world="garden"] [data-garden-board]:has([data-flappy-root]) {
     padding: 0.375rem 0.5rem 0.5rem;
@@ -75,22 +80,30 @@ main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] span
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
-[data-flappy-root] .fl-pill-score { width: 50px; }
-[data-flappy-root] .fl-pill-best  { width: 50px; }
-[data-flappy-root] .fl-pill-medal { width: 56px; }
-[data-flappy-root] .fl-btn-new    { width: 48px; font-size: 12px; }
+[data-flappy-root] .fl-hud-medal-val {
+  font-size: 11px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+[data-flappy-root] .fl-pill-score { width: 48px; }
+[data-flappy-root] .fl-pill-best  { width: 48px; }
+[data-flappy-root] .fl-pill-medal { width: 74px; }
+[data-flappy-root] .fl-btn-new    { width: 46px; font-size: 12px; }
 @media (min-width: 380px) {
-  [data-flappy-root] .fl-pill-score { width: 56px; }
-  [data-flappy-root] .fl-pill-best  { width: 56px; }
-  [data-flappy-root] .fl-pill-medal { width: 64px; }
-  [data-flappy-root] .fl-btn-new    { width: 54px; }
+  [data-flappy-root] .fl-hud-medal-val { font-size: 12px; letter-spacing: 0; }
+  [data-flappy-root] .fl-pill-score { width: 54px; }
+  [data-flappy-root] .fl-pill-best  { width: 54px; }
+  [data-flappy-root] .fl-pill-medal { width: 82px; }
+  [data-flappy-root] .fl-btn-new    { width: 50px; }
 }
 @media (min-width: 640px) {
-  [data-flappy-root] .fl-hud-label { font-size: 11px; letter-spacing: 0.05em; }
-  [data-flappy-root] .fl-hud-val   { font-size: 14px; }
+  [data-flappy-root] .fl-hud-label     { font-size: 11px; letter-spacing: 0.05em; }
+  [data-flappy-root] .fl-hud-val       { font-size: 14px; }
+  [data-flappy-root] .fl-hud-medal-val { font-size: 14px; }
   [data-flappy-root] .fl-pill-score { width: 78px; }
   [data-flappy-root] .fl-pill-best  { width: 78px; }
-  [data-flappy-root] .fl-pill-medal { width: 96px; }
+  [data-flappy-root] .fl-pill-medal { width: 116px; }
   [data-flappy-root] .fl-btn-new    { width: 88px; font-size: 14px; }
 }
 [data-flappy-root] .fl-hud-btn {
@@ -161,46 +174,92 @@ main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] span
 [data-flappy-root] .fl-shake-once {
   animation: fl-impact-shake 180ms ease-out 1;
 }
+@keyframes fl-petal-burst {
+  0% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.72); }
+  55% { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.06); }
+  100% { opacity: 0.92; transform: translate3d(0, 0, 0) scale(1); }
+}
+[data-flappy-root] .fl-celebration-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fl-petal-burst 760ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
 [data-flappy-root] [role="alertdialog"] {
   z-index: 25;
   background-color: ${FLAPPY_COLORS.overlayBackdrop};
   border-radius: 0.75rem;
-  padding: 0.375rem;
+  padding: 0.25rem;
   overflow: hidden;
 }
 [data-flappy-root][data-overlay-guard="true"] [role="alertdialog"] {
   pointer-events: none;
 }
 [data-flappy-root] [data-overlay-panel] {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 100%;
   max-height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  gap: 0.1875rem;
+  padding: 0.375rem 0.625rem;
 }
-@media (min-width: 640px) {
-  [data-flappy-root] [data-overlay-panel] {
-    max-width: 360px;
-  }
+[data-flappy-root] [data-overlay-panel] > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+[data-flappy-root] [data-overlay-panel] > p,
+[data-flappy-root] [data-overlay-panel] > a,
+[data-flappy-root] [data-overlay-panel] > form,
+[data-flappy-root] [data-overlay-panel] > div > *:not([data-testid="flappy-celebration"]) {
+  position: relative;
+  z-index: 1;
 }
 [data-flappy-root] [data-overlay-panel] > div {
   gap: 0.25rem;
 }
 [data-flappy-root] [data-testid="overlay-goal-hint"] {
   color: ${FLAPPY_COLORS.overlayGoalInk};
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+[data-flappy-root] [data-testid="overlay-submit-form"] {
+  max-width: 100%;
 }
 [data-flappy-root] [data-testid="overlay-leaderboard"] {
   min-height: 44px;
   padding-inline: 8px;
+}
+@media (min-width: 640px) {
+  [data-flappy-root] [role="alertdialog"] {
+    padding: 0.5rem;
+  }
+  [data-flappy-root] [data-overlay-panel] {
+    max-width: 368px;
+    gap: 0.5rem;
+    padding: 0.875rem 1.25rem;
+  }
+  [data-flappy-root] [data-overlay-panel] > p:first-child {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  [data-flappy-root] [data-overlay-panel] > div {
+    gap: 0.5rem;
+  }
+  [data-flappy-root] [data-testid="overlay-goal-hint"] {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-flappy-root] .anim-board-in,
   [data-flappy-root] .anim-overlay-in,
   [data-flappy-root] .anim-backdrop-in,
   [data-flappy-root] .anim-float,
-  [data-flappy-root] .fl-shake-once {
+  [data-flappy-root] .fl-shake-once,
+  [data-flappy-root] .fl-celebration-piece {
     animation: none !important;
     transition: none !important;
   }
@@ -257,14 +316,69 @@ function PlayIcon() {
 
 function MedalIcon({ color, size = 14 }: { color: string; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-      <path d="M8 2H16L14 9H10L8 2Z" fill={color} opacity="0.78" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      data-icon-color={color}
+      className="shrink-0"
+    >
+      <path d="M8 2H16L14 9H10L8 2Z" fill={color} opacity="0.82" />
       <circle cx="12" cy="15" r="7" fill={color} stroke="currentColor" strokeWidth="1.8" />
       <path
         d="M12 11.4L13.1 13.7L15.6 14L13.8 15.8L14.2 18.2L12 17L9.8 18.2L10.2 15.8L8.4 14L10.9 13.7L12 11.4Z"
         fill={FLAPPY_COLORS.pillBg}
       />
     </svg>
+  )
+}
+
+function CelebrationConfetti() {
+  return (
+    <div
+      data-testid="flappy-celebration"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+    >
+      <svg
+        viewBox="0 0 320 96"
+        preserveAspectRatio="xMidYMin meet"
+        className="absolute inset-x-0 top-0 w-full"
+        fill="none"
+      >
+        <g className="fl-celebration-piece" style={{ animationDelay: '0ms' }}>
+          <ellipse cx="22" cy="20" rx="7.5" ry="4" transform="rotate(-28 22 20)" fill={FLAPPY_COLORS.celebrationCoral} />
+          <path d="M50 14L52.4 20.6L59 23L52.4 25.4L50 32L47.6 25.4L41 23L47.6 20.6Z" fill={FLAPPY_COLORS.celebrationGold} />
+          <ellipse cx="298" cy="20" rx="7.5" ry="4" transform="rotate(28 298 20)" fill={FLAPPY_COLORS.celebrationCoral} />
+          <path d="M270 14L272.4 20.6L279 23L272.4 25.4L270 32L267.6 25.4L261 23L267.6 20.6Z" fill={FLAPPY_COLORS.celebrationGold} />
+        </g>
+        <g className="fl-celebration-piece" style={{ animationDelay: '70ms' }}>
+          <ellipse cx="18" cy="52" rx="6.5" ry="3.4" transform="rotate(32 18 52)" fill={FLAPPY_COLORS.celebrationLeaf} />
+          <circle cx="38" cy="42" r="3" fill={FLAPPY_COLORS.celebrationSky} />
+          <ellipse cx="302" cy="52" rx="6.5" ry="3.4" transform="rotate(-32 302 52)" fill={FLAPPY_COLORS.celebrationLeaf} />
+          <circle cx="282" cy="42" r="3" fill={FLAPPY_COLORS.celebrationSky} />
+        </g>
+        <g className="fl-celebration-piece" style={{ animationDelay: '130ms' }}>
+          <path d="M28 74L29.8 78.8L34.5 80.5L29.8 82.2L28 87L26.2 82.2L21.5 80.5L26.2 78.8Z" fill={FLAPPY_COLORS.celebrationGold} />
+          <path d="M292 74L293.8 78.8L298.5 80.5L293.8 82.2L292 87L290.2 82.2L285.5 80.5L290.2 78.8Z" fill={FLAPPY_COLORS.celebrationGold} />
+        </g>
+      </svg>
+      <svg
+        viewBox="0 0 320 40"
+        preserveAspectRatio="xMidYMax meet"
+        className="absolute inset-x-0 bottom-0 w-full"
+        fill="none"
+      >
+        <g className="fl-celebration-piece" style={{ animationDelay: '160ms' }}>
+          <ellipse cx="22" cy="22" rx="6" ry="3.2" transform="rotate(-22 22 22)" fill={FLAPPY_COLORS.celebrationCoral} />
+          <circle cx="40" cy="28" r="2.6" fill={FLAPPY_COLORS.celebrationLeaf} />
+          <ellipse cx="298" cy="22" rx="6" ry="3.2" transform="rotate(22 298 22)" fill={FLAPPY_COLORS.celebrationCoral} />
+          <circle cx="280" cy="28" r="2.6" fill={FLAPPY_COLORS.celebrationLeaf} />
+        </g>
+      </svg>
+    </div>
   )
 }
 
@@ -614,15 +728,15 @@ export function GameFlappy({ storageKey }: { storageKey: string }) {
 
   const earnedMedal = medalForScore(score)
   const nextMedal = nextMedalForScore(score)
-  const hudMedalColor = earnedMedal
-    ? earnedMedal.icon
-    : nextMedal
-      ? nextMedal.spec.icon
-      : FLAPPY_COLORS.medalPlatinumIcon
-  const hudMedalText = nextMedal ? String(nextMedal.spec.threshold) : 'MAX'
+  const hudMedalTier = nextMedal ? nextMedal.spec.tier : 'platinum'
+  const hudMedalColor = nextMedal
+    ? nextMedal.spec.icon
+    : FLAPPY_COLORS.medalPlatinumIcon
+  const hudMedalText = nextMedal ? `${nextMedal.spec.shortLabel} ${nextMedal.spec.threshold}` : 'PLT'
   const hudMedalDesktop = nextMedal ? `${nextMedal.spec.label} ${nextMedal.spec.threshold}` : 'Platinum'
   const hint = statusHintCopy(phase)
   const modalOpen = phase === 'paused' || phase === 'over'
+  const showCelebration = phase === 'over' && (newBest || earnedMedal !== null)
 
   return (
     <div
@@ -658,13 +772,14 @@ export function GameFlappy({ storageKey }: { storageKey: string }) {
           </div>
           <div
             data-testid="flappy-hud-medal"
-            className="fl-hud-pill fl-pill-medal flex shrink-0 flex-col items-center justify-center rounded-lg px-1 leading-none"
+            data-medal-tier={hudMedalTier}
+            className="fl-hud-pill fl-pill-medal flex shrink-0 flex-col items-center justify-center rounded-lg px-0.5 leading-none sm:px-1"
             aria-label={nextMedal ? `Next medal: ${nextMedal.spec.label} at ${nextMedal.spec.threshold}` : 'Platinum medal reached'}
           >
             <span className="fl-hud-label font-bold uppercase">{nextMedal ? 'Next' : 'Medal'}</span>
-            <span className="fl-hud-val inline-flex items-center justify-center gap-1 font-extrabold">
-              <MedalIcon color={hudMedalColor} size={13} />
-              <span className="sm:hidden">{hudMedalText}</span>
+            <span className="fl-hud-medal-val inline-flex items-center justify-center gap-0.5 font-extrabold sm:gap-1">
+              <MedalIcon color={hudMedalColor} size={12} />
+              <span className="whitespace-nowrap sm:hidden">{hudMedalText}</span>
               <span className="hidden whitespace-nowrap sm:inline">{hudMedalDesktop}</span>
             </span>
           </div>
@@ -831,6 +946,7 @@ export function GameFlappy({ storageKey }: { storageKey: string }) {
             keepSeat
             quietNext
           >
+            {showCelebration && <CelebrationConfetti />}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               {earnedMedal ? (
                 <span
@@ -885,7 +1001,7 @@ export function GameFlappy({ storageKey }: { storageKey: string }) {
             <GameButton
               onClick={onPlayAgainClick}
               data-testid="flappy-play-again-btn"
-              className="fl-primary-btn fl-focus min-h-11 px-5 py-2 text-sm font-extrabold"
+              className="fl-primary-btn fl-focus my-0.5 min-h-11 px-6 py-2 text-sm font-extrabold sm:my-1"
             >
               Play again
             </GameButton>

@@ -125,6 +125,12 @@ export const FLAPPY_COLORS = {
   medalPlatinumInk: '#0f2e47',
   medalPlatinumIcon: '#1d5b85',
 
+  /** 게임오버 축하 정원 꽃잎·별빛 장식 (모달 배경 대비 ≥ 3.0:1, Normal+CVD) */
+  celebrationCoral: '#c24927',
+  celebrationGold: '#9c6306',
+  celebrationLeaf: '#2e6b4a',
+  celebrationSky: '#2b6cb0',
+
   /** 충돌 임팩트 기본 링(테마별 crashRing/crashRingOuter 우선 사용) */
   crashRing: '#9e1914',
   crashFlash: '#fffaf0',
@@ -172,9 +178,13 @@ export interface TimeTheme {
   groundMortar: string
   scoreInk: string
   scoreOutline: string
+  scorePillBg: string
+  scorePillBorder: string
+  scorePillShadow: string
   crashRing: string
   crashRingOuter: string
   sparkleColor: string
+  sparkleAccent: string
   featherColor: string
 }
 
@@ -220,9 +230,13 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     groundMortar: '#5c3c22',
     scoreInk: '#241509',
     scoreOutline: '#fffaf0',
+    scorePillBg: '#fffaf0',
+    scorePillBorder: '#5b3a1e',
+    scorePillShadow: 'rgba(36, 21, 9, 0.22)',
     crashRing: '#9e1914',
     crashRingOuter: '#fffaf0',
-    sparkleColor: '#b3431f',
+    sparkleColor: '#9e3514',
+    sparkleAccent: '#854d0e',
     featherColor: '#245fa3',
   },
   {
@@ -265,9 +279,13 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     groundMortar: '#4d2f1a',
     scoreInk: '#241509',
     scoreOutline: '#fffaf0',
+    scorePillBg: '#fffaf0',
+    scorePillBorder: '#4a2e16',
+    scorePillShadow: 'rgba(36, 21, 9, 0.22)',
     crashRing: '#961712',
     crashRingOuter: '#fffaf0',
     sparkleColor: '#8c2d19',
+    sparkleAccent: '#154a87',
     featherColor: '#1e5899',
   },
   {
@@ -310,9 +328,13 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     groundMortar: '#2e2017',
     scoreInk: '#fffaf0',
     scoreOutline: '#1b1129',
+    scorePillBg: '#1b1129',
+    scorePillBorder: '#f2dfb8',
+    scorePillShadow: 'rgba(10, 8, 22, 0.45)',
     crashRing: '#ffb8a8',
     crashRingOuter: '#1c1209',
     sparkleColor: '#ffe082',
+    sparkleAccent: '#fffaf0',
     featherColor: '#ffe899',
   },
   {
@@ -355,9 +377,13 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     groundMortar: '#211914',
     scoreInk: '#fffaf0',
     scoreOutline: '#0b1021',
+    scorePillBg: '#0e152b',
+    scorePillBorder: '#f2dfb8',
+    scorePillShadow: 'rgba(6, 10, 22, 0.5)',
     crashRing: '#ffb8a8',
     crashRingOuter: '#0d1424',
     sparkleColor: '#ffe082',
+    sparkleAccent: '#fffaf0',
     featherColor: '#ffe899',
   },
 ] as const
@@ -374,6 +400,7 @@ export type MedalTier = 'bronze' | 'silver' | 'gold' | 'platinum'
 export interface MedalSpec {
   tier: MedalTier
   label: string
+  shortLabel: string
   threshold: number
   bg: string
   border: string
@@ -385,6 +412,7 @@ export const MEDAL_TIERS: readonly MedalSpec[] = [
   {
     tier: 'bronze',
     label: 'Bronze',
+    shortLabel: 'BRZ',
     threshold: 5,
     bg: FLAPPY_COLORS.medalBronzeBg,
     border: FLAPPY_COLORS.medalBronzeBorder,
@@ -394,6 +422,7 @@ export const MEDAL_TIERS: readonly MedalSpec[] = [
   {
     tier: 'silver',
     label: 'Silver',
+    shortLabel: 'SLV',
     threshold: 15,
     bg: FLAPPY_COLORS.medalSilverBg,
     border: FLAPPY_COLORS.medalSilverBorder,
@@ -403,6 +432,7 @@ export const MEDAL_TIERS: readonly MedalSpec[] = [
   {
     tier: 'gold',
     label: 'Gold',
+    shortLabel: 'GLD',
     threshold: 30,
     bg: FLAPPY_COLORS.medalGoldBg,
     border: FLAPPY_COLORS.medalGoldBorder,
@@ -412,6 +442,7 @@ export const MEDAL_TIERS: readonly MedalSpec[] = [
   {
     tier: 'platinum',
     label: 'Platinum',
+    shortLabel: 'PLT',
     threshold: 50,
     bg: FLAPPY_COLORS.medalPlatinumBg,
     border: FLAPPY_COLORS.medalPlatinumBorder,
@@ -518,7 +549,7 @@ export interface GardenParticle {
   size: number
   rot: number
   vrot: number
-  kind: 'feather' | 'puff'
+  kind: 'feather' | 'puff' | 'sparkle'
 }
 
 export interface ScoreRing {
@@ -723,22 +754,10 @@ export function stepGardenFlappy(
   let score = state.score
   let scored = false
   let rings = state.rings
-    .map((r) => ({ ...r, life: r.life - 0.055 * dt, radius: r.radius + 1.5 * dt }))
+    .map((r) => ({ ...r, life: r.life - 0.038 * dt, radius: r.radius + 1.45 * dt }))
     .filter((r) => r.life > 0)
 
-  pipes = pipes.map((p) => {
-    if (!p.scored && p.x + GARDEN_PIPE_W < state.birdX) {
-      score += 1
-      scored = true
-      if (!reduced) {
-        rings = [...rings, { x: state.birdX, y, life: 1, radius: GARDEN_BIRD_R + 4 }]
-      }
-      return { ...p, scored: true }
-    }
-    return p
-  })
-
-  // 깃털 · 공기 파동 파티클 (reducedMotion 시 0개)
+  // 깃털 · 공기 파동 · 통과 스파클 파티클 (reducedMotion 시 0개)
   let particles: GardenParticle[] = reduced
     ? []
     : state.particles
@@ -746,11 +765,40 @@ export function stepGardenFlappy(
           ...pt,
           x: pt.x + pt.vx * dt,
           y: pt.y + pt.vy * dt,
-          vy: pt.vy + 0.08 * dt,
+          vy: pt.vy + (pt.kind === 'sparkle' ? 0.035 : 0.08) * dt,
           rot: pt.rot + pt.vrot * dt,
-          life: pt.life - 0.048 * dt,
+          life: pt.life - (pt.kind === 'sparkle' ? 0.032 : 0.048) * dt,
         }))
         .filter((pt) => pt.life > 0)
+
+  pipes = pipes.map((p) => {
+    if (!p.scored && p.x + GARDEN_PIPE_W < state.birdX) {
+      score += 1
+      scored = true
+      if (!reduced) {
+        const popY = Math.max(CEILING_Y + 34, y - 6)
+        rings = [...rings, { x: state.birdX, y: popY, life: 1, radius: GARDEN_BIRD_R + 4 }]
+        const sparkleBurst: GardenParticle[] = Array.from({ length: 6 }, (_, i) => {
+          const angle = (Math.PI * 2 * i) / 6 + (i % 2 === 0 ? 0.2 : -0.15)
+          const speed = 1.85 + (i % 3) * 0.6
+          return {
+            x: state.birdX,
+            y: popY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.75,
+            life: 1,
+            size: i % 2 === 0 ? 6.4 : 4.8,
+            rot: angle,
+            vrot: (i % 2 === 0 ? 1 : -1) * 0.14,
+            kind: 'sparkle',
+          }
+        })
+        particles = [...particles, ...sparkleBurst].slice(-34)
+      }
+      return { ...p, scored: true }
+    }
+    return p
+  })
 
   if (input.flap && !reduced) {
     const burst: GardenParticle[] = [
@@ -822,8 +870,8 @@ export function statusHintCopy(phase: FlappyUiPhase): { mobile: string; desktop:
   switch (phase) {
     case 'ready':
       return {
-        mobile: 'Tap anywhere to flap',
-        desktop: 'Click, Space, or ↑ to take off',
+        mobile: 'Medals at 5 · 15 · 30 · 50 gaps',
+        desktop: 'Space, ↑, or W to flap · P pauses',
       }
     case 'playing':
       return {
@@ -857,6 +905,20 @@ const NIGHT_STARS: readonly { fx: number; fy: number; r: number; phase: number }
   { fx: 0.42, fy: 0.34, r: 1.1, phase: 2.8 },
   { fx: 0.61, fy: 0.32, r: 1.3, phase: 1.1 },
 ]
+
+function drawSparkleStar(ctx: CanvasRenderingContext2D, r: number) {
+  const inner = r * 0.38
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const rad = i % 2 === 0 ? r : inner
+    const ang = (Math.PI / 4) * i
+    const px = Math.cos(ang) * rad
+    const py = Math.sin(ang) * rad
+    if (i === 0) ctx.moveTo(px, py)
+    else ctx.lineTo(px, py)
+  }
+  ctx.closePath()
+}
 
 function roundedRect(
   ctx: CanvasRenderingContext2D,
@@ -1234,16 +1296,42 @@ export function drawGardenFlappy(
   ctx.fillStyle = theme.groundTopEdge
   ctx.fillRect(0, GROUND_Y, fieldW, 2.5)
 
-  // 8. 파이프 통과 스파클 링 & 날갯짓 깃털/공기 파동 파티클
+  // 8. 파이프 통과 +1 스파클 팝 버스트 & 날갯짓 깃털/공기 파동 파티클
   if (!opts.reduced) {
     for (const ring of state.rings) {
+      const alpha = Math.max(0, Math.min(1, ring.life))
+      const rise = (1 - ring.life) * 26
+      const popScale = 1 + Math.sin(ring.life * Math.PI) * 0.24
+
       ctx.save()
-      ctx.globalAlpha = Math.max(0, ring.life)
-      ctx.strokeStyle = theme.sparkleColor
-      ctx.lineWidth = 2.5
+      ctx.globalAlpha = alpha * 0.85
+      ctx.strokeStyle = theme.scoreOutline
+      ctx.lineWidth = 4.5
       ctx.beginPath()
       ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2)
       ctx.stroke()
+
+      ctx.strokeStyle = theme.sparkleColor
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
+
+      // 경쾌한 +1 플로팅 팝 (4시간대 하늘/언덕 대비 ≥ 3.0:1 + 고대비 외곽선)
+      ctx.save()
+      ctx.globalAlpha = Math.min(1, alpha * 1.15)
+      ctx.translate(ring.x + 2, Math.max(CEILING_Y + 24, ring.y - 12 - rise))
+      ctx.scale(popScale, popScale)
+      ctx.font = '900 18px system-ui, -apple-system, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 4.2
+      ctx.strokeStyle = theme.scoreOutline
+      ctx.strokeText('+1', 0, 0)
+      ctx.fillStyle = theme.sparkleColor
+      ctx.fillText('+1', 0, 0)
       ctx.restore()
     }
 
@@ -1252,7 +1340,14 @@ export function drawGardenFlappy(
       ctx.globalAlpha = Math.max(0, pt.life)
       ctx.translate(pt.x, pt.y)
       ctx.rotate(pt.rot)
-      if (pt.kind === 'feather') {
+      if (pt.kind === 'sparkle') {
+        drawSparkleStar(ctx, pt.size)
+        ctx.fillStyle = pt.vrot > 0 ? theme.sparkleColor : theme.sparkleAccent
+        ctx.fill()
+        ctx.lineWidth = 1.2
+        ctx.strokeStyle = theme.scoreOutline
+        ctx.stroke()
+      } else if (pt.kind === 'feather') {
         ctx.fillStyle = theme.featherColor
         ctx.beginPath()
         ctx.ellipse(0, 0, pt.size, pt.size * 0.44, 0, 0, Math.PI * 2)
@@ -1286,21 +1381,45 @@ export function drawGardenFlappy(
     ctx.restore()
   }
 
-  // 11. 상단 중앙 대형 점수 카운터 (비행·일시정지 중, 4시간대 모두 ≥ 9:1 고대비 외곽선+채움)
+  // 11. 상단 중앙 대형 점수 카운터 (반투명 소프트 필 백드롭 + 테두리 + 외곽선: 4시간대 기둥/하늘 대비 ≥ 7.0:1)
   if (opts.showScoreOverlay) {
+    const scoreText = String(state.score)
     const scalePop = opts.reduced ? 1 : 1 + state.scorePop * 0.16
     ctx.save()
     ctx.translate(fieldW / 2, 42)
     ctx.scale(scalePop, scalePop)
-    ctx.font = '800 32px system-ui, -apple-system, sans-serif'
+    ctx.font = '800 30px system-ui, -apple-system, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
+
+    const textW = ctx.measureText(scoreText).width
+    const pillW = Math.max(54, textW + 28)
+    const pillH = 40
+
+    // 소프트 헤일로 섀도
+    ctx.fillStyle = theme.scorePillShadow
+    roundedRect(ctx, -pillW / 2 - 2, -pillH / 2 + 2, pillW + 4, pillH + 2, pillH / 2 + 2)
+    ctx.fill()
+
+    // 반투명 크림/야경 소프트 필 백드롭
+    ctx.save()
+    ctx.globalAlpha = 0.92
+    ctx.fillStyle = theme.scorePillBg
+    roundedRect(ctx, -pillW / 2, -pillH / 2, pillW, pillH, pillH / 2)
+    ctx.fill()
+    ctx.globalAlpha = 0.96
+    ctx.lineWidth = 2
+    ctx.strokeStyle = theme.scorePillBorder
+    ctx.stroke()
+    ctx.restore()
+
+    // 고대비 점수 숫자
     ctx.lineJoin = 'round'
-    ctx.lineWidth = 5
+    ctx.lineWidth = 4
     ctx.strokeStyle = theme.scoreOutline
-    ctx.strokeText(String(state.score), 0, 0)
+    ctx.strokeText(scoreText, 0, 1)
     ctx.fillStyle = theme.scoreInk
-    ctx.fillText(String(state.score), 0, 0)
+    ctx.fillText(scoreText, 0, 1)
     ctx.restore()
   }
 }
@@ -1358,6 +1477,17 @@ function simulateCvd(rgb: Rgb, mat: Matrix3): Rgb {
     linearToSrgb(mat[1][0] * r + mat[1][1] * g + mat[1][2] * b),
     linearToSrgb(mat[2][0] * r + mat[2][1] * g + mat[2][2] * b),
   ]
+}
+
+export function blendHex(fgHex: string, bgHex: string, alpha: number): string {
+  const f = hexToRgb(fgHex)
+  const b = hexToRgb(bgHex)
+  const a = Math.max(0, Math.min(1, alpha))
+  const toByte = (v: number) =>
+    Math.round(Math.max(0, Math.min(1, v)) * 255)
+      .toString(16)
+      .padStart(2, '0')
+  return `#${toByte(a * f[0] + (1 - a) * b[0])}${toByte(a * f[1] + (1 - a) * b[1])}${toByte(a * f[2] + (1 - a) * b[2])}`
 }
 
 export function contrastRatio(fgHex: string, bgHex: string, cvd?: keyof typeof MACHADO_CVD_MATRICES): number {

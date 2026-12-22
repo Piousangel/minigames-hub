@@ -14,6 +14,7 @@ import {
   MEDAL_TIERS,
   TIME_THEMES,
   birdXForWidth,
+  blendHex,
   contrastRatio,
   createGardenFlappy,
   difficultyForScore,
@@ -68,23 +69,38 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
       }
     }
 
-    // M2 회귀 방지: medalGoldIcon 포함 5종 메달 아이콘 모두 pillBg 및 자체 배지 배경 대비 ≥ 3.5:1 (Normal + P/D/T)
-    const medalIcons: [string, string, string][] = [
-      ['none', FLAPPY_COLORS.medalNoneIcon, FLAPPY_COLORS.medalNoneBg],
-      ...MEDAL_TIERS.map((m): [string, string, string] => [m.tier, m.icon, m.bg]),
+    // M2 + 사후 블라인드 회귀 방지: 4종 메달 아이콘은 pillBg 대비 ≥ 5.0:1, 5종 메달 아이콘 모두 자체 배지 배경 대비 ≥ 3.5:1 (Normal + P/D/T)
+    const medalIcons: [string, string, string, number][] = [
+      ['none', FLAPPY_COLORS.medalNoneIcon, FLAPPY_COLORS.medalNoneBg, 3.5],
+      ...MEDAL_TIERS.map((m): [string, string, string, number] => [m.tier, m.icon, m.bg, 5.0]),
     ]
-    for (const [tier, iconHex, badgeBg] of medalIcons) {
-      for (const [bgName, bgHex] of [
-        ['pillBg', FLAPPY_COLORS.pillBg],
-        ['badgeBg', badgeBg],
-      ] as const) {
-        expect(contrastRatio(iconHex, bgHex), `medal ${tier} icon on ${bgName}`).toBeGreaterThanOrEqual(3.5)
-        for (const cvd of CVD_MODES) {
-          expect(
-            contrastRatio(iconHex, bgHex, cvd),
-            `medal ${tier} icon on ${bgName} (${cvd})`,
-          ).toBeGreaterThanOrEqual(3.5)
-        }
+    for (const [tier, iconHex, badgeBg, pillMin] of medalIcons) {
+      expect(contrastRatio(iconHex, FLAPPY_COLORS.pillBg), `medal ${tier} icon on pillBg`).toBeGreaterThanOrEqual(pillMin)
+      for (const cvd of CVD_MODES) {
+        expect(
+          contrastRatio(iconHex, FLAPPY_COLORS.pillBg, cvd),
+          `medal ${tier} icon on pillBg (${cvd})`,
+        ).toBeGreaterThanOrEqual(pillMin)
+      }
+      expect(contrastRatio(iconHex, badgeBg), `medal ${tier} icon on badgeBg`).toBeGreaterThanOrEqual(3.5)
+      for (const cvd of CVD_MODES) {
+        expect(
+          contrastRatio(iconHex, badgeBg, cvd),
+          `medal ${tier} icon on badgeBg (${cvd})`,
+        ).toBeGreaterThanOrEqual(3.5)
+      }
+    }
+
+    // 게임오버 축하 꽃잎·별빛 장식 대비 (modalBg 대비 ≥ 3.0:1, Normal + P/D/T)
+    for (const [name, hex] of [
+      ['celebrationCoral', FLAPPY_COLORS.celebrationCoral],
+      ['celebrationGold', FLAPPY_COLORS.celebrationGold],
+      ['celebrationLeaf', FLAPPY_COLORS.celebrationLeaf],
+      ['celebrationSky', FLAPPY_COLORS.celebrationSky],
+    ] as const) {
+      expect(contrastRatio(hex, FLAPPY_COLORS.modalBg), `${name} on modalBg`).toBeGreaterThanOrEqual(3.0)
+      for (const cvd of CVD_MODES) {
+        expect(contrastRatio(hex, FLAPPY_COLORS.modalBg, cvd), `${name} on modalBg (${cvd})`).toBeGreaterThanOrEqual(3.0)
       }
     }
   })
@@ -100,7 +116,7 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
         ['hillMid', theme.hillMid],
       ] as const
 
-      // 상단 중앙 점수 카운터 (skyTop, skyMid 기준 ≥ 4.5:1)
+      // 상단 중앙 점수 카운터 (skyTop, skyMid 기준 ≥ 4.5:1 + 소프트 필 백드롭 합성 시 하늘·기둥 전 구간 ≥ 7.0:1)
       for (const [stopName, skyHex] of allBgs.slice(0, 2)) {
         expect(contrastRatio(theme.scoreInk, skyHex), `${theme.id} score on ${stopName}`).toBeGreaterThanOrEqual(4.5)
         for (const cvd of CVD_MODES) {
@@ -110,8 +126,33 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
           ).toBeGreaterThanOrEqual(4.5)
         }
       }
+      const behindScoreBgs = [
+        ...allBgs,
+        ['pipeBody', theme.pipeBody],
+        ['pipeHighlight', theme.pipeHighlight],
+        ['pipeShade', theme.pipeShade],
+        ['pipeCap', theme.pipeCap],
+        ['pipeCapHighlight', theme.pipeCapHighlight],
+      ] as const
+      for (const [bgName, bgHex] of behindScoreBgs) {
+        const compositedPill = blendHex(theme.scorePillBg, bgHex, 0.92)
+        expect(
+          contrastRatio(theme.scoreInk, compositedPill),
+          `${theme.id} score on scorePill over ${bgName}`,
+        ).toBeGreaterThanOrEqual(7.0)
+        for (const cvd of CVD_MODES) {
+          expect(
+            contrastRatio(theme.scoreInk, compositedPill, cvd),
+            `${theme.id} score on scorePill over ${bgName} (${cvd})`,
+          ).toBeGreaterThanOrEqual(7.0)
+        }
+      }
+      expect(
+        contrastRatio(theme.scorePillBorder, theme.scorePillBg),
+        `${theme.id} scorePillBorder on scorePillBg`,
+      ).toBeGreaterThanOrEqual(3.0)
 
-      // M3 + L2 회귀 방지: 새(본체/하이라이트)·기둥(본체/음영/캡)·지면·crashRing vs 하늘+언덕 전 구간 (≥ 3.0:1)
+      // M3 + L2 + 사후 블라인드 회귀 방지: 새·기둥·지면·crashRing·스파클(+1/별빛) vs 하늘+언덕 전 구간 (≥ 3.0:1)
       for (const [stopName, bgHex] of allBgs) {
         for (const [objName, fgHex] of [
           ['birdBody', theme.birdBody],
@@ -121,6 +162,8 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
           ['pipeCap', theme.pipeCap],
           ['groundGrass', theme.groundGrass],
           ['crashRing', theme.crashRing],
+          ['sparkleColor', theme.sparkleColor],
+          ['sparkleAccent', theme.sparkleAccent],
         ] as const) {
           expect(
             contrastRatio(fgHex, bgHex),
@@ -172,6 +215,8 @@ describe('4시간대 테마 전환 · 메달 티어 · 점진적 난이도 곡�
     expect(medalForScore(4)).toBeNull()
     expect(nextMedalForScore(0)).toEqual({ spec: MEDAL_TIERS[0], remaining: 5 })
     expect(nextMedalForScore(3)).toEqual({ spec: MEDAL_TIERS[0], remaining: 2 })
+
+    expect(MEDAL_TIERS.map((m) => m.shortLabel)).toEqual(['BRZ', 'SLV', 'GLD', 'PLT'])
 
     expect(medalForScore(5)?.tier).toBe('bronze')
     expect(medalForScore(14)?.tier).toBe('bronze')
@@ -334,6 +379,7 @@ describe('정원 Flappy 물리 · 파이프 · 충돌 · 파티클 · 반응형 
     expect(normal.events.scored).toBe(true)
     expect(normal.rings.length).toBeGreaterThan(0)
     expect(normal.particles.length).toBeGreaterThan(0)
+    expect(normal.particles.some((pt) => pt.kind === 'sparkle')).toBe(true)
 
     const reduced = stepGardenFlappy(state, { dt: 1, flap: true, reducedMotion: true }, () => 0.5)
     expect(reduced.score).toBe(1)
@@ -392,5 +438,7 @@ describe('정원 Flappy 물리 · 파이프 · 충돌 · 파티클 · 반응형 
       expect(copy.mobile).not.toMatch(/Space|P pauses|New Game/i)
       expect(copy.desktop).not.toMatch(/Press New Game/i)
     }
+    // 모바일 초기 화면에서 캔버스 배지('Tap anywhere to fly')와 중복되는 'Tap anywhere to flap' 문구가 나오지 않는다
+    expect(statusHintCopy('ready').mobile).not.toMatch(/Tap anywhere to (fly|flap)/i)
   })
 })

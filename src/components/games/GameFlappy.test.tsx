@@ -299,7 +299,90 @@ describe('GameFlappy — 정원 하늘 종이 판 리마스터 컴포넌트 검�
     expect(screen.getByTestId('flappy-new-best-badge')).toHaveTextContent('New best!')
     expect(screen.getByTestId('flappy-result-summary')).toHaveTextContent('Score: 5 · Best: 5 · 10 to Silver')
     expect(localStorage.getItem('best:flappy')).toBe('5')
-    // reduced-motion 시 충돌 쉐이크 클래스 미적용
+    // reduced-motion 시 충돌 쉐이크 클래스 미적용, 축하 꽃잎 장식은 모달 내부에 정적(CSS animation: none) 렌더링 + 0-스핀 rAF
     expect(container.querySelector('.fl-shake-once')).toBeNull()
+    expect(screen.getByTestId('flappy-celebration')).toBeInTheDocument()
+    expect(rafQueue.size).toBe(0)
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.fl-celebration-piece[\s\S]*animation:\s*none\s*!important/)
+  })
+
+  it('사후 블라인드 회귀 방지: HUD NEXT 메달 아이콘 색상이 브론즈→실버→골드→플래티넘으로 정확히 전환되고 모바일 등급 약어(BRZ/SLV/GLD/PLT)를 표기한다', () => {
+    const stepSpy = vi.spyOn(garden, 'stepGardenFlappy')
+    stepSpy
+      .mockImplementationOnce((state) => ({
+        ...state,
+        score: 5,
+        events: { scored: true, crashed: false, flapped: true },
+      }))
+      .mockImplementationOnce((state) => ({
+        ...state,
+        score: 15,
+        events: { scored: true, crashed: false, flapped: false },
+      }))
+      .mockImplementationOnce((state) => ({
+        ...state,
+        score: 30,
+        events: { scored: true, crashed: false, flapped: false },
+      }))
+      .mockImplementationOnce((state) => ({
+        ...state,
+        score: 50,
+        events: { scored: true, crashed: false, flapped: false },
+      }))
+
+    render(<GameFlappy storageKey="best:flappy" />)
+    const hudMedal = () => screen.getByTestId('flappy-hud-medal')
+    const iconSvg = () => hudMedal().querySelector('svg') as SVGSVGElement
+
+    // 0점: 다음 목표 Bronze (5)
+    expect(hudMedal()).toHaveAttribute('data-medal-tier', 'bronze')
+    expect(hudMedal()).toHaveTextContent('BRZ 5')
+    expect(iconSvg()).toHaveAttribute('data-icon-color', garden.FLAPPY_COLORS.medalBronzeIcon)
+    expect(iconSvg().querySelector('circle')).toHaveAttribute('fill', garden.FLAPPY_COLORS.medalBronzeIcon)
+
+    // 모바일 첫 화면 중복 탭 문구 없음 (하단 힌트가 'Tap anywhere to flap' 중복 노출 안 함)
+    expect(screen.getByTestId('flappy-hint')).not.toHaveTextContent(/Tap anywhere to flap/i)
+
+    fireEvent.keyDown(window, { key: ' ' })
+
+    // 5점: Bronze 획득 → 다음 목표 Silver (15) — 아이콘이 실버 색으로 정확히 전환!
+    flushFrames(1)
+    expect(hudMedal()).toHaveAttribute('data-medal-tier', 'silver')
+    expect(hudMedal()).toHaveTextContent('SLV 15')
+    expect(hudMedal()).toHaveAttribute('aria-label', 'Next medal: Silver at 15')
+    expect(iconSvg()).toHaveAttribute('data-icon-color', garden.FLAPPY_COLORS.medalSilverIcon)
+    expect(iconSvg().querySelector('circle')).toHaveAttribute('fill', garden.FLAPPY_COLORS.medalSilverIcon)
+
+    // 15점: Silver 획득 → 다음 목표 Gold (30) — 아이콘이 골드 색으로 전환!
+    flushFrames(1)
+    expect(hudMedal()).toHaveAttribute('data-medal-tier', 'gold')
+    expect(hudMedal()).toHaveTextContent('GLD 30')
+    expect(iconSvg()).toHaveAttribute('data-icon-color', garden.FLAPPY_COLORS.medalGoldIcon)
+    expect(iconSvg().querySelector('circle')).toHaveAttribute('fill', garden.FLAPPY_COLORS.medalGoldIcon)
+
+    // 30점: Gold 획득 → 다음 목표 Platinum (50) — 아이콘이 플래티넘 색으로 전환!
+    flushFrames(1)
+    expect(hudMedal()).toHaveAttribute('data-medal-tier', 'platinum')
+    expect(hudMedal()).toHaveTextContent('PLT 50')
+    expect(iconSvg()).toHaveAttribute('data-icon-color', garden.FLAPPY_COLORS.medalPlatinumIcon)
+    expect(iconSvg().querySelector('circle')).toHaveAttribute('fill', garden.FLAPPY_COLORS.medalPlatinumIcon)
+
+    // 50점: Platinum 달성 → MAX 상태 유지
+    flushFrames(1)
+    expect(hudMedal()).toHaveAttribute('data-medal-tier', 'platinum')
+    expect(hudMedal()).toHaveTextContent('PLT')
+    expect(iconSvg()).toHaveAttribute('data-icon-color', garden.FLAPPY_COLORS.medalPlatinumIcon)
+  })
+
+  it('점수 0(신기록·메달 없음) 게임오버에서는 축하 꽃잎 장식을 표시하지 않고 0-스핀 rAF를 유지한다', () => {
+    localStorage.setItem('best:flappy', '10')
+    render(<GameFlappy storageKey="best:flappy" />)
+    fireEvent.keyDown(window, { key: ' ' })
+    flushFrames(90)
+
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(screen.queryByTestId('flappy-celebration')).not.toBeInTheDocument()
+    expect(rafQueue.size).toBe(0)
   })
 })
