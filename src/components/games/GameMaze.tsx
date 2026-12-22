@@ -1,6 +1,6 @@
 'use client'
 
-import { PlayZone, inPlayZone } from '@/components/game-shell/PlayZone'
+import { PlayZone } from '@/components/game-shell/PlayZone'
 import {
   useCallback,
   useEffect,
@@ -35,6 +35,8 @@ import {
   DEFAULT_MODE,
   DIFFICULTY_CONFIGS,
   DIR_ROTATION_DEG,
+  FOG_HIDDEN_OPACITY,
+  FOG_SEEN_OPACITY,
   formatMazeTime,
   GARDEN_DIFFICULTIES,
   GARDEN_MODES,
@@ -52,6 +54,8 @@ import {
   solveShortestPath,
   stepWithAutoRun,
   SWIPE_THRESHOLD_PX,
+  TRAIL_ACTIVE_OPACITY,
+  TRAIL_BACKTRACK_OPACITY,
   type MazeMode,
   type TrailTracker,
 } from '@/lib/games/maze/garden'
@@ -535,7 +539,6 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
   const [hintsUsed, setHintsUsed] = useState(0)
   const [viewingPath, setViewingPath] = useState(false)
   const [liveAnnouncement, setLiveAnnouncement] = useState('')
-  const [, setStepKey] = useState(0)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reduced } = useReducedMotion()
@@ -738,7 +741,6 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
       const next = run.nextState
       commit(next)
       setFacing(run.lastDir)
-      setStepKey((k) => k + 1)
       setTrail((prevTrail) => advanceTrail(prevTrail, run.steps))
       if (modeRef.current === 'lantern') {
         const radius = DIFFICULTY_CONFIGS[difficulty].lanternRadius
@@ -921,16 +923,19 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [cancelConfirm, doMove, isOverlayShielded, pauseGame, resumeGame, retrySameMaze, triggerHint])
 
-  // Direct board drag, swipe, and adjacent-cell tap controls.
+  // Direct board drag, swipe, and adjacent-cell tap controls across 100% of grid cells
+  // (including row 0 start cell (0,0) and bottom exit row on 12x12 and 16x16).
   const onBoardPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const s = stateRef.current
     if (!s || s.solved || pausedRef.current || pendingConfirmRef.current !== null) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
-    const isTouch = e.pointerType === 'touch'
-    if (isTouch && !inPlayZone(e)) {
-      dragRef.current = null
+    if (
+      e.target instanceof Element &&
+      e.target.closest('[role="dialog"], [role="alertdialog"], [data-testid="maze-viewing-path-bar"]')
+    ) {
       return
     }
+    const isTouch = e.pointerType === 'touch'
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -957,9 +962,11 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
     if (cell.row === s.player.row && cell.col === s.player.col) return
 
     const adj = adjacentDirection(s.player, cell)
-    if (adj && canMove(s, adj)) {
-      drag.movedCells += 1
-      doMove(adj, { autoRun: false })
+    if (adj) {
+      if (canMove(s, adj)) {
+        drag.movedCells += 1
+        doMove(adj, { autoRun: false })
+      }
       return
     }
 
@@ -1198,7 +1205,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
               onPointerCancel={onBoardPointerCancel}
               onTouchCancel={onBoardPointerCancel}
             >
-              <PlayZone />
+              <PlayZone top={0} bottom={0} left={0} right={0} />
 
               <svg
                 ref={boardSvgRef}
@@ -1241,9 +1248,9 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                           y2={pb.y}
                           stroke={MAZE_COLORS.trailBacktrack}
                           strokeWidth={size >= 16 ? 2.6 : 3.2}
-                          strokeDasharray="3.5 4.5"
+                          strokeDasharray="3.5 5"
                           strokeLinecap="round"
-                          strokeOpacity="0.62"
+                          strokeOpacity={TRAIL_BACKTRACK_OPACITY}
                         />
                       )
                     })}
@@ -1261,7 +1268,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                     strokeWidth={size >= 16 ? 4.2 : 5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeOpacity="0.72"
+                    strokeOpacity={TRAIL_ACTIVE_OPACITY}
                   />
                 )}
 
@@ -1415,7 +1422,7 @@ export function GameMaze({ storageKey }: { storageKey: string }) {
                             width={CELL_UNIT + 0.8}
                             height={CELL_UNIT + 0.8}
                             fill={fog === 'hidden' ? MAZE_COLORS.fogHidden : MAZE_COLORS.fogSeenTint}
-                            fillOpacity={fog === 'hidden' ? 0.94 : 0.54}
+                            fillOpacity={fog === 'hidden' ? FOG_HIDDEN_OPACITY : FOG_SEEN_OPACITY}
                           />
                         )
                       })}

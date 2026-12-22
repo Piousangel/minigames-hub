@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameMaze } from './GameMaze'
-import { OVERLAY_SHIELD_MS } from '@/lib/games/maze/garden'
+import { boardViewBoxSize, cellCenter, OVERLAY_SHIELD_MS } from '@/lib/games/maze/garden'
 
 // Mock GameNav so GameOverlay works cleanly outside GamePageLayout.
 vi.mock('@/components/GameNav', () => ({
@@ -197,5 +197,92 @@ describe('GameMaze (Garden Hedge-Labyrinth Remaster)', () => {
     // No floating "+1" elements on moves
     makeFirstMove()
     expect(container.querySelectorAll('.anim-float').length).toBe(0)
+  })
+
+  it('supports touch drag from (0,0) and row-0 / bottom-row adjacent taps on both 12x12 and 16x16', () => {
+    for (const diff of ['medium', 'hard'] as const) {
+      const { unmount } = render(<GameMaze storageKey="best:maze" />)
+      if (diff === 'hard') {
+        fireEvent.click(screen.getByTestId('maze-diff-hard'))
+      }
+      const board = screen.getByTestId('maze-board')
+      const size = Number(board.getAttribute('data-size'))
+      expect(size).toBe(diff === 'medium' ? 12 : 16)
+
+      const svg = board.querySelector('svg')!
+      const vb = boardViewBoxSize(size)
+      // Mock bounding rect matching SVG viewBox 1:1 at origin (0,0)
+      vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        width: vb,
+        height: vb,
+        right: vb,
+        bottom: vb,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect)
+
+      // 1. Touch drag starting directly on top-row start cell (0,0) -> drag into open neighbor (0,1) or (1,0)
+      const c00 = cellCenter(0, 0)
+      const c01 = cellCenter(0, 1)
+      const c10 = cellCenter(1, 0)
+      fireEvent.pointerDown(board, { pointerId: 1, pointerType: 'touch', clientX: c00.x, clientY: c00.y })
+      fireEvent.pointerMove(board, { pointerId: 1, pointerType: 'touch', clientX: c01.x, clientY: c01.y })
+      let pos = getPlayerPos()
+      if (pos.row === 0 && pos.col === 0) {
+        fireEvent.pointerMove(board, { pointerId: 1, pointerType: 'touch', clientX: c10.x, clientY: c10.y })
+        pos = getPlayerPos()
+      }
+      fireEvent.pointerUp(board, { pointerId: 1, pointerType: 'touch', clientX: c10.x, clientY: c10.y })
+      expect(pos.row + pos.col).toBe(1)
+
+      // 2. Touch tap directly back onto row-0 start cell (0,0)
+      fireEvent.pointerDown(board, { pointerId: 2, pointerType: 'touch', clientX: c00.x, clientY: c00.y })
+      fireEvent.pointerUp(board, { pointerId: 2, pointerType: 'touch', clientX: c00.x, clientY: c00.y })
+      expect(getPlayerPos()).toEqual({ row: 0, col: 0 })
+
+      // 3. Navigate via Hint into the bottom row (size - 1) and verify adjacent touch tap in bottom row works
+      fireEvent.click(screen.getByTestId('maze-glide-btn')) // 1-step precision
+      let reachedBottomRow = false
+      for (let guard = 0; guard < 300; guard++) {
+        const cur = getPlayerPos()
+        if (cur.row === size - 1) {
+          reachedBottomRow = true
+          break
+        }
+        fireEvent.keyDown(window, { key: 'h' })
+        const poly = board.querySelector('[data-testid="maze-hint-layer"] polyline')
+        if (!poly) break
+        const pts = poly
+          .getAttribute('points')!
+          .trim()
+          .split(/\s+/)
+          .map((s) => s.split(',').map(Number))
+        const dx = pts[1][0] - pts[0][0]
+        const dy = pts[1][1] - pts[0][1]
+        const key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp'
+        fireEvent.keyDown(window, { key })
+      }
+      expect(reachedBottomRow).toBe(true)
+
+      // Tap next hinted cell while standing on the bottom row (row === size - 1)
+      const bottomBefore = getPlayerPos()
+      fireEvent.keyDown(window, { key: 'h' })
+      const bottomPoly = board.querySelector('[data-testid="maze-hint-layer"] polyline')!
+      const bottomPts = bottomPoly
+        .getAttribute('points')!
+        .trim()
+        .split(/\s+/)
+        .map((s) => s.split(',').map(Number))
+      const targetX = bottomPts[1][0]
+      const targetY = bottomPts[1][1]
+      fireEvent.pointerDown(board, { pointerId: 3, pointerType: 'touch', clientX: targetX, clientY: targetY })
+      fireEvent.pointerUp(board, { pointerId: 3, pointerType: 'touch', clientX: targetX, clientY: targetY })
+      expect(getPlayerPos()).not.toEqual(bottomBefore)
+
+      unmount()
+    }
   })
 })

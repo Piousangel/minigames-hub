@@ -26,12 +26,15 @@ export const GARDEN_MODES: readonly MazeMode[] = ['classic', 'lantern', 'daily']
 export const DEFAULT_MODE: MazeMode = 'classic'
 
 export const OVERLAY_SHIELD_MS = 400
-export const POINTER_COMPAT_CLICK_MS = 450
 export const BUMP_DURATION_MS = 180
 export const SWIPE_THRESHOLD_PX = 24
 export const HINT_STEP_COUNT = 3
 export const CELL_UNIT = 32
 export const BOARD_PAD = 12
+export const TRAIL_ACTIVE_OPACITY = 0.88
+export const TRAIL_BACKTRACK_OPACITY = 0.86
+export const FOG_SEEN_OPACITY = 0.28
+export const FOG_HIDDEN_OPACITY = 0.94
 
 export interface DifficultyConfig {
   id: Difficulty
@@ -89,7 +92,6 @@ export const MAZE_COLORS = {
   boardShadow: '#4a351f',
   floorLight: '#faf4e6',
   floorAlt: '#f2e8d3',
-  floorGridStroke: '#e3d5ba',
   inkDeep: '#2e1f11',
   inkSoft: '#59422c',
 
@@ -112,16 +114,16 @@ export const MAZE_COLORS = {
   startFill: '#6c5234',
   startRing: '#faf4e6',
 
-  // Path & Hint
-  trailActive: '#1d56a8',
-  trailBacktrack: '#7a6248',
+  // Path & Hint (alpha-composited WCAG 1.4.11 + Machado CVD >= 3.0:1)
+  trailActive: '#15489c',
+  trailBacktrack: '#5c4630',
   hintStroke: '#a84208',
   hintDotFill: '#fffaf0',
   optimalStroke: '#1f6a3a',
 
-  // Lantern Fog
+  // Lantern Fog (seen tint composited over walls & trails keeps >= 3.3:1 across N/P/D/T)
   fogHidden: '#1a3424',
-  fogSeenTint: '#cfc1a4',
+  fogSeenTint: '#9b896a',
   lanternWarmth: '#f5be2c',
 
   // HUD & Controls
@@ -147,8 +149,8 @@ export const MAZE_COLORS = {
   badgeGoldBg: '#fef3c7',
   badgeGoldBorder: '#9a5b08',
   badgeGoldInk: '#633704',
-  starFilled: '#c27803',
-  starEmpty: '#c4b193',
+  starFilled: '#b36b00',
+  starEmpty: '#785c3a',
   overlayBackdrop: 'rgba(30, 22, 13, 0.56)',
   overlayCardBg: '#fffaf0',
   overlayCardBorder: '#5b3a1e',
