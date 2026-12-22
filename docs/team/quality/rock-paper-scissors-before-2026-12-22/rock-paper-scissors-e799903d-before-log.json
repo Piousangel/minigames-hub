@@ -1,0 +1,5479 @@
+{
+  "game": "rock-paper-scissors",
+  "route": "/rock-paper-scissors?ref=qa",
+  "commitSha": "e799903d7a8b83642112f85fbce740aefe394a85",
+  "shortSha": "e799903d",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T13:30:11.561Z",
+  "metricsBaseline": {
+    "unscoredRank": {
+      "2026-12-20": {
+        "rank": 84,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-21": {
+        "rank": 83,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-22": {
+        "rank": 84,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-23": {
+        "rank": 79,
+        "total": 90,
+        "views": 0,
+        "events": 0,
+        "windowUtc": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC"
+      }
+    },
+    "verdict": "표본 부족 (view 0, n = 0 < 30)",
+    "storageAndStatsContract": {
+      "bestKey": "best:rock-paper-scissors",
+      "bestShape": "{ wins, losses, draws }",
+      "mergeRule": "fieldsMax",
+      "hasLeaderboard": false,
+      "winsJsonGameField": "wins",
+      "isEndless": false,
+      "usesRecordResult": true,
+      "statsKey": "stats:rock-paper-scissors",
+      "drawBeaconBug": "GameRps.tsx:111 omits outcome: 'draw'; all 7/7 draws in natural play sent event: 'lose' to /api/hit (draw: 0)"
+    }
+  },
+  "automatedGates": {
+    "vitest5Files": "146/146 passed (rps/engine.test.ts 15, gardenRollout.test.ts 5, gameStats.consistency.test.ts 110, mergeRules.test.ts 8, loadingBox.test.ts 8; GameRps.test.tsx absent)",
+    "pnpmBuild": "succeeded (325/325 static pages, 0 RPS warnings)",
+    "checkRoutes": "OK (118 games + 54 hub routes)",
+    "checkConsistencyStrict": "118 pages, 0 contradictions, 0 unlinked"
+  },
+  "blindBaseline": {
+    "reviewers": [
+      {
+        "id": "rps-blind-1-1222",
+        "score": 3.2,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "axesSum": 5
+      },
+      {
+        "id": "rps-blind-2-1222",
+        "score": 3.8,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "axesSum": 6
+      },
+      {
+        "id": "rps-blind-3-1222",
+        "score": 4.0,
+        "verdict": "출시 불가",
+        "axes8": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "axesSum": 9
+      }
+    ],
+    "mean": 3.67,
+    "median": 3.8,
+    "spread": 0.8,
+    "unanimousVerdict": "3/3 만장일치 출시 불가",
+    "blindAxes8Median": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "ledgerAxes8Median": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "axesMedianSum": 6
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 596,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "idle": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "scrollY": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "overflowX": 0,
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "hudItems": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 71.1,
+            "h": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 84.1,
+            "h": 34
+          },
+          {
+            "text": "Draw 0",
+            "top": 265,
+            "bottom": 299,
+            "w": 72.4,
+            "h": 34
+          },
+          {
+            "text": "EndlessFirst to 3First to 5",
+            "top": 307,
+            "bottom": 361,
+            "w": 201.7,
+            "h": 54
+          },
+          {
+            "text": "🔊",
+            "top": 270,
+            "bottom": 314,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "text": "New match",
+            "top": 266,
+            "bottom": 318,
+            "w": 66.3,
+            "h": 52
+          }
+        ],
+        "newMatchRect": {
+          "x": 277.7,
+          "y": 265.5,
+          "w": 66.3,
+          "h": 52,
+          "top": 265.5,
+          "bottom": 317.5,
+          "left": 277.7,
+          "right": 344
+        },
+        "newMatchLines": 2,
+        "toggleBtns": [
+          {
+            "text": "Endless",
+            "w": 72.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 3",
+            "w": 61.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 5",
+            "w": 61.5,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          }
+        ],
+        "choiceBtns": [
+          {
+            "move": "rock",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          },
+          {
+            "move": "paper",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          },
+          {
+            "move": "scissors",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          }
+        ],
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 308,
+          "top": 372.5,
+          "bottom": 680.5,
+          "left": 16,
+          "right": 344
+        },
+        "gardenRect": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 542,
+          "top": 206.5,
+          "bottom": 748.5,
+          "left": 0,
+          "right": 360
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 692.5,
+          "w": 328,
+          "h": 40,
+          "top": 692.5,
+          "bottom": 732.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintText": "Pick your throw. Rock beats scissors, scissors beats paper, paper beats rock.",
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "gardenFoldClipPx": 8.5,
+        "overlayVisible": false,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "firstTo3Idle": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 344,
+          "top": 372.5,
+          "bottom": 716.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 728.5,
+          "w": 328,
+          "h": 40,
+          "top": 728.5,
+          "bottom": 768.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 28.5
+      },
+      "withStreak": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 380,
+          "top": 372.5,
+          "bottom": 752.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 764.5,
+          "w": 328,
+          "h": 40,
+          "top": 764.5,
+          "bottom": 804.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardFoldClipPx": 12.5,
+        "hintFoldClipPx": 64.5
+      },
+      "matchOver": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 344,
+          "top": 372.5,
+          "bottom": 716.5,
+          "left": 16,
+          "right": 344
+        },
+        "overlayPanelRect": {
+          "x": 17,
+          "y": 381.5,
+          "w": 326,
+          "h": 326,
+          "top": 381.5,
+          "bottom": 707.5,
+          "left": 17,
+          "right": 343
+        },
+        "overlayPanelOverflowPx": 0,
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 28.5
+      },
+      "hudHeightJumpPx": 0,
+      "boardMatchBarJumpPx": 36,
+      "boardStreakJumpPx": 36,
+      "boardStretchPx": 0,
+      "boardStretchVsIdlePx": 36,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "newMatchLines": 2,
+        "hudHeightDeltaFromIdlePx": 0
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 604,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "idle": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "scrollY": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "overflowX": 0,
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "hudItems": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 71.1,
+            "h": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 84.1,
+            "h": 34
+          },
+          {
+            "text": "Draw 0",
+            "top": 265,
+            "bottom": 299,
+            "w": 72.4,
+            "h": 34
+          },
+          {
+            "text": "EndlessFirst to 3First to 5",
+            "top": 307,
+            "bottom": 361,
+            "w": 201.7,
+            "h": 54
+          },
+          {
+            "text": "🔊",
+            "top": 270,
+            "bottom": 314,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "text": "New match",
+            "top": 266,
+            "bottom": 318,
+            "w": 66.3,
+            "h": 52
+          }
+        ],
+        "newMatchRect": {
+          "x": 277.7,
+          "y": 265.5,
+          "w": 66.3,
+          "h": 52,
+          "top": 265.5,
+          "bottom": 317.5,
+          "left": 277.7,
+          "right": 344
+        },
+        "newMatchLines": 2,
+        "toggleBtns": [
+          {
+            "text": "Endless",
+            "w": 72.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 3",
+            "w": 61.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 5",
+            "w": 61.5,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          }
+        ],
+        "choiceBtns": [
+          {
+            "move": "rock",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          },
+          {
+            "move": "paper",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          },
+          {
+            "move": "scissors",
+            "w": 90,
+            "h": 90,
+            "top": 573.5,
+            "bottom": 663.5
+          }
+        ],
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 308,
+          "top": 372.5,
+          "bottom": 680.5,
+          "left": 16,
+          "right": 344
+        },
+        "gardenRect": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 542,
+          "top": 206.5,
+          "bottom": 748.5,
+          "left": 0,
+          "right": 360
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 692.5,
+          "w": 328,
+          "h": 40,
+          "top": 692.5,
+          "bottom": 732.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintText": "Pick your throw. Rock beats scissors, scissors beats paper, paper beats rock.",
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "gardenFoldClipPx": 0,
+        "overlayVisible": false,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "firstTo3Idle": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 344,
+          "top": 372.5,
+          "bottom": 716.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 728.5,
+          "w": 328,
+          "h": 40,
+          "top": 728.5,
+          "bottom": 768.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "withStreak": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 380,
+          "top": 372.5,
+          "bottom": 752.5,
+          "left": 16,
+          "right": 344
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 764.5,
+          "w": 328,
+          "h": 40,
+          "top": 764.5,
+          "bottom": 804.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 24.5
+      },
+      "matchOver": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 328,
+          "h": 344,
+          "top": 372.5,
+          "bottom": 716.5,
+          "left": 16,
+          "right": 344
+        },
+        "overlayPanelRect": {
+          "x": 17,
+          "y": 381.5,
+          "w": 326,
+          "h": 326,
+          "top": 381.5,
+          "bottom": 707.5,
+          "left": 17,
+          "right": 343
+        },
+        "overlayPanelOverflowPx": 0,
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "hudHeightJumpPx": 0,
+      "boardMatchBarJumpPx": 36,
+      "boardStreakJumpPx": 36,
+      "boardStretchPx": 0,
+      "boardStretchVsIdlePx": 36,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 344
+        },
+        "hudRows": 3,
+        "newMatchLines": 2,
+        "hudHeightDeltaFromIdlePx": 0
+      }
+    },
+    "390x844": {
+      "firstReadyMs": 602,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "idle": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollY": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "overflowX": 0,
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 374
+        },
+        "hudRows": 3,
+        "hudItems": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 71.1,
+            "h": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "w": 84.1,
+            "h": 34
+          },
+          {
+            "text": "Draw 0",
+            "top": 265,
+            "bottom": 299,
+            "w": 72.4,
+            "h": 34
+          },
+          {
+            "text": "EndlessFirst to 3First to 5",
+            "top": 307,
+            "bottom": 361,
+            "w": 231.7,
+            "h": 54
+          },
+          {
+            "text": "🔊",
+            "top": 270,
+            "bottom": 314,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "text": "New match",
+            "top": 266,
+            "bottom": 318,
+            "w": 66.3,
+            "h": 52
+          }
+        ],
+        "newMatchRect": {
+          "x": 307.7,
+          "y": 265.5,
+          "w": 66.3,
+          "h": 52,
+          "top": 265.5,
+          "bottom": 317.5,
+          "left": 307.7,
+          "right": 374
+        },
+        "newMatchLines": 2,
+        "toggleBtns": [
+          {
+            "text": "Endless",
+            "w": 72.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 3",
+            "w": 76.6,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 5",
+            "w": 76.5,
+            "h": 48,
+            "lines": 2,
+            "fontSize": "14px"
+          }
+        ],
+        "choiceBtns": [
+          {
+            "move": "rock",
+            "w": 100,
+            "h": 100,
+            "top": 573.5,
+            "bottom": 673.5
+          },
+          {
+            "move": "paper",
+            "w": 100,
+            "h": 100,
+            "top": 573.5,
+            "bottom": 673.5
+          },
+          {
+            "move": "scissors",
+            "w": 100,
+            "h": 100,
+            "top": 573.5,
+            "bottom": 673.5
+          }
+        ],
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 358,
+          "h": 318,
+          "top": 372.5,
+          "bottom": 690.5,
+          "left": 16,
+          "right": 374
+        },
+        "gardenRect": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 552,
+          "top": 206.5,
+          "bottom": 758.5,
+          "left": 0,
+          "right": 390
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 702.5,
+          "w": 358,
+          "h": 40,
+          "top": 702.5,
+          "bottom": 742.5,
+          "left": 16,
+          "right": 374
+        },
+        "hintText": "Pick your throw. Rock beats scissors, scissors beats paper, paper beats rock.",
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "gardenFoldClipPx": 0,
+        "overlayVisible": false,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "firstTo3Idle": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 374
+        },
+        "hudRows": 3,
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 358,
+          "h": 354,
+          "top": 372.5,
+          "bottom": 726.5,
+          "left": 16,
+          "right": 374
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 738.5,
+          "w": 358,
+          "h": 40,
+          "top": 738.5,
+          "bottom": 778.5,
+          "left": 16,
+          "right": 374
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "withStreak": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 374
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 358,
+          "h": 390,
+          "top": 372.5,
+          "bottom": 762.5,
+          "left": 16,
+          "right": 374
+        },
+        "hintRect": {
+          "x": 16,
+          "y": 774.5,
+          "w": 358,
+          "h": 40,
+          "top": 774.5,
+          "bottom": 814.5,
+          "left": 16,
+          "right": 374
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "matchOver": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 374
+        },
+        "boardRect": {
+          "x": 16,
+          "y": 372.5,
+          "w": 358,
+          "h": 354,
+          "top": 372.5,
+          "bottom": 726.5,
+          "left": 16,
+          "right": 374
+        },
+        "overlayPanelRect": {
+          "x": 17,
+          "y": 404.5,
+          "w": 356,
+          "h": 290,
+          "top": 404.5,
+          "bottom": 694.5,
+          "left": 17,
+          "right": 373
+        },
+        "overlayPanelOverflowPx": 0,
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "hudHeightJumpPx": 0,
+      "boardMatchBarJumpPx": 36,
+      "boardStreakJumpPx": 36,
+      "boardStretchPx": 0,
+      "boardStretchVsIdlePx": 36,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 138,
+          "top": 222.5,
+          "bottom": 360.5,
+          "left": 16,
+          "right": 374
+        },
+        "hudRows": 3,
+        "newMatchLines": 2,
+        "hudHeightDeltaFromIdlePx": 0
+      }
+    },
+    "1440x900": {
+      "firstReadyMs": 606,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "idle": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "scrollY": 0,
+        "cls": 0.002612,
+        "clsEntries": [
+          {
+            "value": 0.002611556927297668,
+            "startTime": 67
+          }
+        ],
+        "overflowX": 0,
+        "headerRect": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "top": 217.4,
+          "bottom": 293.4,
+          "left": 520,
+          "right": 920
+        },
+        "hudRows": 3,
+        "hudItems": [
+          {
+            "text": "Wins 0",
+            "top": 217,
+            "bottom": 251,
+            "w": 71.1,
+            "h": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 217,
+            "bottom": 251,
+            "w": 84.1,
+            "h": 34
+          },
+          {
+            "text": "Draw 0",
+            "top": 217,
+            "bottom": 251,
+            "w": 72.4,
+            "h": 34
+          },
+          {
+            "text": "EndlessFirst to 3First to 5",
+            "top": 259,
+            "bottom": 293,
+            "w": 238.7,
+            "h": 34
+          },
+          {
+            "text": "🔊",
+            "top": 233,
+            "bottom": 277,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "text": "New match",
+            "top": 229,
+            "bottom": 281,
+            "w": 66.3,
+            "h": 52
+          }
+        ],
+        "newMatchRect": {
+          "x": 853.7,
+          "y": 229.4,
+          "w": 66.3,
+          "h": 52,
+          "top": 229.4,
+          "bottom": 281.4,
+          "left": 853.7,
+          "right": 920
+        },
+        "newMatchLines": 2,
+        "toggleBtns": [
+          {
+            "text": "Endless",
+            "w": 72.6,
+            "h": 28,
+            "lines": 1,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 3",
+            "w": 80.1,
+            "h": 28,
+            "lines": 1,
+            "fontSize": "14px"
+          },
+          {
+            "text": "First to 5",
+            "w": 80,
+            "h": 28,
+            "lines": 1,
+            "fontSize": "14px"
+          }
+        ],
+        "choiceBtns": [
+          {
+            "move": "rock",
+            "w": 114,
+            "h": 114,
+            "top": 506.4,
+            "bottom": 620.4
+          },
+          {
+            "move": "paper",
+            "w": 114,
+            "h": 114,
+            "top": 506.4,
+            "bottom": 620.4
+          },
+          {
+            "move": "scissors",
+            "w": 114,
+            "h": 114,
+            "top": 506.4,
+            "bottom": 620.4
+          }
+        ],
+        "boardRect": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 332,
+          "top": 305.4,
+          "bottom": 637.4,
+          "left": 520,
+          "right": 920
+        },
+        "gardenRect": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 504,
+          "top": 201.4,
+          "bottom": 705.4,
+          "left": 336,
+          "right": 1104
+        },
+        "hintRect": {
+          "x": 520,
+          "y": 649.4,
+          "w": 400,
+          "h": 40,
+          "top": 649.4,
+          "bottom": 689.4,
+          "left": 520,
+          "right": 920
+        },
+        "hintText": "Pick your throw. Rock beats scissors, scissors beats paper, paper beats rock.",
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "gardenFoldClipPx": 0,
+        "overlayVisible": false,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0
+      },
+      "firstTo3Idle": {
+        "headerRect": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "top": 217.4,
+          "bottom": 293.4,
+          "left": 520,
+          "right": 920
+        },
+        "hudRows": 3,
+        "boardRect": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 368,
+          "top": 305.4,
+          "bottom": 673.4,
+          "left": 520,
+          "right": 920
+        },
+        "hintRect": {
+          "x": 520,
+          "y": 685.4,
+          "w": 400,
+          "h": 40,
+          "top": 685.4,
+          "bottom": 725.4,
+          "left": 520,
+          "right": 920
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "withStreak": {
+        "headerRect": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "top": 217.4,
+          "bottom": 293.4,
+          "left": 520,
+          "right": 920
+        },
+        "boardRect": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 404,
+          "top": 305.4,
+          "bottom": 709.4,
+          "left": 520,
+          "right": 920
+        },
+        "hintRect": {
+          "x": 520,
+          "y": 721.4,
+          "w": 400,
+          "h": 40,
+          "top": 721.4,
+          "bottom": 761.4,
+          "left": 520,
+          "right": 920
+        },
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "matchOver": {
+        "headerRect": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 76,
+          "top": 217.4,
+          "bottom": 293.4,
+          "left": 520,
+          "right": 920
+        },
+        "boardRect": {
+          "x": 520,
+          "y": 305.4,
+          "w": 400,
+          "h": 368,
+          "top": 305.4,
+          "bottom": 673.4,
+          "left": 520,
+          "right": 920
+        },
+        "overlayPanelRect": {
+          "x": 531.9,
+          "y": 354.4,
+          "w": 376.2,
+          "h": 270,
+          "top": 354.4,
+          "bottom": 624.4,
+          "left": 531.9,
+          "right": 908.1
+        },
+        "overlayPanelOverflowPx": 0,
+        "boardFoldClipPx": 0,
+        "hintFoldClipPx": 0
+      },
+      "hudHeightJumpPx": 0,
+      "boardMatchBarJumpPx": 36,
+      "boardStreakJumpPx": 36,
+      "boardStretchPx": 0,
+      "boardStretchVsIdlePx": 36,
+      "threeDigitHud": {
+        "headerRect": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 118,
+          "top": 217.4,
+          "bottom": 335.4,
+          "left": 520,
+          "right": 920
+        },
+        "hudRows": 4,
+        "newMatchLines": 2,
+        "hudHeightDeltaFromIdlePx": 42
+      }
+    }
+  },
+  "naturalPlay": {
+    "nat-390-endless-and-match": {
+      "viewport": "390x844",
+      "firstReadyMs": 602,
+      "totalRoundsPlayed": 9,
+      "outcomesCount": {
+        "win": 2,
+        "lose": 4,
+        "draw": 3
+      },
+      "matchOverlay": {
+        "testId": "match-lose",
+        "score": "1 — 3"
+      },
+      "rounds": [
+        {
+          "mode": "endless",
+          "player": "rock",
+          "resolveMs": 837,
+          "disabledDuringSuspense": true,
+          "outcome": "win",
+          "resultText": "You win! — Scissors",
+          "streak": null
+        },
+        {
+          "mode": "endless",
+          "player": "paper",
+          "resolveMs": 783,
+          "disabledDuringSuspense": true,
+          "outcome": "lose",
+          "resultText": "You lose — Scissors",
+          "streak": null
+        },
+        {
+          "mode": "endless",
+          "player": "scissors",
+          "resolveMs": 781,
+          "disabledDuringSuspense": true,
+          "outcome": "draw",
+          "resultText": "Draw — Scissors",
+          "streak": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 778,
+          "outcome": "win",
+          "resultText": "You win! — Scissors",
+          "matchText": "You 1 — 0 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 775,
+          "outcome": "lose",
+          "resultText": "You lose — Scissors",
+          "matchText": "You 1 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 772,
+          "outcome": "draw",
+          "resultText": "Draw — Scissors",
+          "matchText": "You 1 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 774,
+          "outcome": "draw",
+          "resultText": "Draw — Rock",
+          "matchText": "You 1 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 777,
+          "outcome": "lose",
+          "resultText": "You lose — Scissors",
+          "matchText": "You 1 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 783,
+          "outcome": "lose",
+          "resultText": "You lose — Rock",
+          "matchText": "You 1 — 3 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": "match-lose",
+          "overlayScore": "1 — 3"
+        }
+      ],
+      "storageKeys": [
+        "best:rock-paper-scissors",
+        "played:all",
+        "quest:2026-12-22",
+        "recent:games",
+        "site:streak",
+        "stats:rock-paper-scissors",
+        "vid"
+      ],
+      "bestRps": "{\"wins\":2,\"losses\":4,\"draws\":3}",
+      "statsRps": "{\"plays\":9,\"wins\":2}",
+      "playedAll": "[\"rock-paper-scissors\"]",
+      "afterReload": {
+        "winsShown": "2",
+        "allStats": [
+          "Wins 2",
+          "Losses 4",
+          "Draw 3",
+          "EndlessFirst to 3First to 5"
+        ],
+        "streakShown": false
+      },
+      "apiHits": [
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_seen\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_show\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"dwell\":8,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"dwell\":8,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_seen\",\"vid\":\"2c0b19d9-0576-4bf1-9819-c87b39d78070\",\"internal\":1}"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiHitEventCounts": {
+        "pageview": 2,
+        "view": 2,
+        "next_seen": 2,
+        "win": 2,
+        "lose": 7,
+        "next_show": 1,
+        "dwell": 2
+      }
+    },
+    "nat-1440-match-ft3": {
+      "viewport": "1440x900",
+      "firstReadyMs": 606,
+      "totalRoundsPlayed": 8,
+      "outcomesCount": {
+        "win": 2,
+        "lose": 3,
+        "draw": 3
+      },
+      "matchOverlay": {
+        "testId": "match-lose",
+        "score": "2 — 3"
+      },
+      "rounds": [
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 790,
+          "outcome": "lose",
+          "resultText": "You lose — Paper",
+          "matchText": "You 0 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 779,
+          "outcome": "draw",
+          "resultText": "Draw — Paper",
+          "matchText": "You 0 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 773,
+          "outcome": "draw",
+          "resultText": "Draw — Scissors",
+          "matchText": "You 0 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 780,
+          "outcome": "win",
+          "resultText": "You win! — Scissors",
+          "matchText": "You 1 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 780,
+          "outcome": "win",
+          "resultText": "You win! — Rock",
+          "matchText": "You 2 — 1 Computer · first to 3",
+          "streak": "🔥 2 win streak",
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 783,
+          "outcome": "lose",
+          "resultText": "You lose — Rock",
+          "matchText": "You 2 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 775,
+          "outcome": "draw",
+          "resultText": "Draw — Rock",
+          "matchText": "You 2 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 773,
+          "outcome": "lose",
+          "resultText": "You lose — Scissors",
+          "matchText": "You 2 — 3 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": "match-lose",
+          "overlayScore": "2 — 3"
+        }
+      ],
+      "storageKeys": [
+        "best:rock-paper-scissors",
+        "played:all",
+        "quest:2026-12-22",
+        "recent:games",
+        "site:streak",
+        "stats:rock-paper-scissors",
+        "vid"
+      ],
+      "bestRps": "{\"wins\":2,\"losses\":3,\"draws\":3}",
+      "statsRps": "{\"plays\":8,\"wins\":2}",
+      "playedAll": "[\"rock-paper-scissors\"]",
+      "afterReload": {
+        "winsShown": "2",
+        "allStats": [
+          "Wins 2",
+          "Losses 3",
+          "Draw 3",
+          "EndlessFirst to 3First to 5"
+        ],
+        "streakShown": false
+      },
+      "apiHits": [
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_seen\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_show\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"dwell\":7,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"dwell\":7,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_seen\",\"vid\":\"cd601e07-a351-4065-9f86-01d9c12f2fcd\",\"internal\":1}"
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiHitEventCounts": {
+        "pageview": 2,
+        "view": 2,
+        "next_seen": 2,
+        "lose": 6,
+        "win": 2,
+        "next_show": 1,
+        "dwell": 2
+      }
+    },
+    "nat-360-match-ft3": {
+      "viewport": "360x740",
+      "firstReadyMs": 615,
+      "totalRoundsPlayed": 6,
+      "outcomesCount": {
+        "win": 2,
+        "lose": 3,
+        "draw": 1
+      },
+      "matchOverlay": {
+        "testId": "match-lose",
+        "score": "2 — 3"
+      },
+      "rounds": [
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 794,
+          "outcome": "win",
+          "resultText": "You win! — Scissors",
+          "matchText": "You 1 — 0 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 772,
+          "outcome": "lose",
+          "resultText": "You lose — Scissors",
+          "matchText": "You 1 — 1 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 775,
+          "outcome": "lose",
+          "resultText": "You lose — Rock",
+          "matchText": "You 1 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "rock",
+          "resolveMs": 773,
+          "outcome": "win",
+          "resultText": "You win! — Scissors",
+          "matchText": "You 2 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "paper",
+          "resolveMs": 779,
+          "outcome": "draw",
+          "resultText": "Draw — Paper",
+          "matchText": "You 2 — 2 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": null,
+          "overlayScore": null
+        },
+        {
+          "mode": "first-to-3",
+          "player": "scissors",
+          "resolveMs": 786,
+          "outcome": "lose",
+          "resultText": "You lose — Rock",
+          "matchText": "You 2 — 3 Computer · first to 3",
+          "streak": null,
+          "overlayTestId": "match-lose",
+          "overlayScore": "2 — 3"
+        }
+      ],
+      "storageKeys": [
+        "best:rock-paper-scissors",
+        "played:all",
+        "quest:2026-12-22",
+        "recent:games",
+        "site:streak",
+        "stats:rock-paper-scissors",
+        "vid"
+      ],
+      "bestRps": "{\"wins\":2,\"losses\":3,\"draws\":1}",
+      "statsRps": "{\"plays\":6,\"wins\":2}",
+      "playedAll": "[\"rock-paper-scissors\"]",
+      "afterReload": {
+        "winsShown": "2",
+        "allStats": [
+          "Wins 2",
+          "Losses 3",
+          "Draw 1",
+          "EndlessFirst to 3First to 5"
+        ],
+        "streakShown": false
+      },
+      "apiHits": [
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"win\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"lose\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"next_show\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"dwell\":5,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"dwell\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"dwell\":5,\"internal\":1}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"pageview\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/hit",
+          "params": {},
+          "postData": "{\"slug\":\"rock-paper-scissors\",\"event\":\"view\",\"vid\":\"a1927ea2-ad32-4117-8520-c7ecaa327951\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "path": "/api/reactions",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        },
+        {
+          "path": "/api/comments",
+          "params": {
+            "game": "rock-paper-scissors"
+          },
+          "postData": null
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiHitEventCounts": {
+        "pageview": 2,
+        "view": 2,
+        "win": 2,
+        "lose": 4,
+        "next_show": 1,
+        "dwell": 2
+      }
+    }
+  },
+  "uxAudit390": {
+    "idle": {
+      "small": [],
+      "overlaps": [],
+      "clipped": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "matchOver": {
+      "small": [
+        {
+          "l": "Rock",
+          "w": 100,
+          "h": 100,
+          "at": "board",
+          "cls": "btn-press flex aspect-square flex-col items-center justify-c"
+        },
+        {
+          "l": "Paper",
+          "w": 100,
+          "h": 100,
+          "at": "board",
+          "cls": "btn-press flex aspect-square flex-col items-center justify-c"
+        },
+        {
+          "l": "Scissors",
+          "w": 100,
+          "h": 100,
+          "at": "board",
+          "cls": "btn-press flex aspect-square flex-col items-center justify-c"
+        }
+      ],
+      "overlaps": [],
+      "clipped": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "probes": {
+    "keyboardAndFocusVisible": {
+      "shortcutReaction": {
+        "playerHand": "❔",
+        "resultPresent": false,
+        "anyDisabled": false
+      },
+      "focusStops": [
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "Endless",
+          "matchesFocusVisible": true,
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "none",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "First to 3",
+          "matchesFocusVisible": true,
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "none",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "First to 5",
+          "matchesFocusVisible": true,
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "none",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "Mute sound",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "New match",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(251, 191, 36, 0.45) 0px 0px 14px 0px",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "Rock",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "Paper",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "hasVisibleFocusRing": true
+        },
+        {
+          "insideBoard": true,
+          "tag": "button",
+          "text": "Scissors",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "hasVisibleFocusRing": true
+        }
+      ],
+      "hasKeydownListenerInComponent": false,
+      "hasKeydownModifierGuard": false,
+      "settledFocusCheck220ms": [
+        {
+          "text": "Endless",
+          "customFocusRing": false,
+          "outline": "rgb(153, 200, 255) auto 1px",
+          "parentOverflowHidden": true,
+          "boxShadow": "none"
+        },
+        {
+          "text": "First to 3",
+          "customFocusRing": false,
+          "outline": "rgb(153, 200, 255) auto 1px",
+          "parentOverflowHidden": true,
+          "boxShadow": "none"
+        },
+        {
+          "text": "First to 5",
+          "customFocusRing": false,
+          "outline": "rgb(153, 200, 255) auto 1px",
+          "parentOverflowHidden": true,
+          "boxShadow": "none"
+        },
+        {
+          "text": "Mute sound",
+          "customFocusRing": true,
+          "ring": "2px #8fd3ff + 2px offset #241c4a"
+        },
+        {
+          "text": "New match",
+          "customFocusRing": true,
+          "ring": "2px #ffd966 + 2px offset #241c4a"
+        },
+        {
+          "text": "Rock",
+          "customFocusRing": true,
+          "ring": "2px #ffd966 + 2px offset #241c4a"
+        },
+        {
+          "text": "Paper",
+          "customFocusRing": true,
+          "ring": "2px #ffd966 + 2px offset #241c4a"
+        },
+        {
+          "text": "Scissors",
+          "customFocusRing": true,
+          "ring": "2px #ffd966 + 2px offset #241c4a"
+        }
+      ]
+    },
+    "blurAndVisibility": {
+      "elapsedMs": 911,
+      "resolvedWhileHidden": true,
+      "winsWhileHidden": "1",
+      "resultTextWhileHidden": "You win! — Scissors",
+      "pausedOnHiddenOrBlur": false
+    },
+    "ux8ConfirmModal": {
+      "beforeReset": {
+        "matchText": "You 2 — 0 Computer · first to 3",
+        "streakText": "🔥 3 win streak",
+        "wins": "3"
+      },
+      "after1ClickNewMatch": {
+        "confirmDialogCount": 0,
+        "matchText": "You 0 — 0 Computer · first to 3",
+        "streakText": null,
+        "wins": "3"
+      },
+      "beforeModeSwitch": {
+        "matchText": "You 2 — 0 Computer · first to 3",
+        "streakText": "🔥 2 win streak"
+      },
+      "after1ClickModeSwitch": {
+        "confirmDialogCount": 0,
+        "matchText": "You 0 — 0 Computer · first to 5",
+        "streakText": "🔥 2 win streak"
+      }
+    },
+    "overlayShield400ms": {
+      "earlyClickMs": 309,
+      "immediateProps": {
+        "disabled": false,
+        "pointerEvents": "auto",
+        "overlayPointerEvents": "auto"
+      },
+      "clickPassedThroughImmediately": true
+    },
+    "reducedMotion": {
+      "resolveMsReduced": 37,
+      "animAuditMid": {
+        "board": {
+          "animationName": "none",
+          "animationDuration": "0s",
+          "transitionDuration": "0s"
+        },
+        "playerEmojiSpan": {
+          "animationName": "none",
+          "animationDuration": "0s",
+          "transitionDuration": "0s"
+        },
+        "computerEmojiSpan": {
+          "animationName": "none",
+          "animationDuration": "0s",
+          "transitionDuration": "0s"
+        },
+        "resultSpan": {
+          "animationName": "none",
+          "animationDuration": "0s",
+          "transitionDuration": "0s"
+        },
+        "winsSpan": {
+          "animationName": "none",
+          "animationDuration": "0s",
+          "transitionDuration": "0s"
+        },
+        "activeRunningAnimations": []
+      },
+      "animAuditWin": {
+        "confettiCanvasCount": 1,
+        "confettiCanvasSizes": [
+          "300x150"
+        ],
+        "overlayBackdropAnim": "none",
+        "overlayPanelAnim": "none",
+        "activeRunningAnimations": []
+      }
+    }
+  },
+  "computedColors": {
+    "idle": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 0Losses 0Draw 0EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You❔VSComputer❔✊Rock✋Paper✌️Scissors",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 0",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "0",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "Endless",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "First to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": null,
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "❔",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": null,
+      "streakBadge": null,
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Pick your throw. Rock beats scissors, sc",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "overlayTitle": null,
+      "overlayScore": null,
+      "overlayGoalHint": null,
+      "overlayPlayAgain": null,
+      "overlayNext": null
+    },
+    "winStreak": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 2Losses 0Draw 0EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You✋VSComputer✊You win! — Rock🔥 2 win s",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 2",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "2",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "Endless",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "First to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": null,
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "✋",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": {
+        "text": "You win! — Rock",
+        "color": "rgb(143, 217, 138)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(143, 217, 138)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "24px",
+        "fontWeight": "800"
+      },
+      "streakBadge": {
+        "text": "🔥 2 win streak",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.895884 -0.00255939 0.139263 / 0.15)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Pick your throw. Rock beats scissors, sc",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "overlayTitle": null,
+      "overlayScore": null,
+      "overlayGoalHint": null,
+      "overlayPlayAgain": null,
+      "overlayNext": null
+    },
+    "draw": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 2Losses 0Draw 1EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You✋VSComputer✋Draw — Paper✊Rock✋Paper✌️",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 2",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "2",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "Endless",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "First to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": null,
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "✋",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": {
+        "text": "Draw — Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "24px",
+        "fontWeight": "800"
+      },
+      "streakBadge": null,
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.895884 -0.00255939 0.139263 / 0.15)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Pick your throw. Rock beats scissors, sc",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "overlayTitle": null,
+      "overlayScore": null,
+      "overlayGoalHint": null,
+      "overlayPlayAgain": null,
+      "overlayNext": null
+    },
+    "lose": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 4Losses 1Draw 1EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You 2 — 1 Computer · first to 3You✌️VSCo",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 4",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "4",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "First to 3",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "Endless",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": {
+        "text": "You 2 — 1 Computer · first to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "✌️",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": {
+        "text": "You lose — Rock",
+        "color": "rgb(255, 161, 132)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 161, 132)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "24px",
+        "fontWeight": "800"
+      },
+      "streakBadge": null,
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Pick your throw. Rock beats scissors, sc",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": null,
+      "overlayPanel": null,
+      "overlayTitle": null,
+      "overlayScore": null,
+      "overlayGoalHint": null,
+      "overlayPlayAgain": null,
+      "overlayNext": null
+    },
+    "matchWin": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 5Losses 1Draw 1EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You 3 — 1 Computer · first to 3You✊VSCom",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "5",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "First to 3",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "Endless",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": {
+        "text": "You 3 — 1 Computer · first to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "✊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": {
+        "text": "You win! — Scissors",
+        "color": "rgb(143, 217, 138)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(143, 217, 138)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "24px",
+        "fontWeight": "800"
+      },
+      "streakBadge": null,
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.895884 -0.00255939 0.139263 / 0.15)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "0.5",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "0.5",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Match complete — start a new match to pl",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": {
+        "text": "You won the match!3 — 1Play again2 more ",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.264412 0.0245503 -0.078294 / 0.75)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "overlayPanel": {
+        "text": "You won the match!3 — 1Play again2 more ",
+        "color": "rgb(143, 217, 138)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.85)",
+        "backgroundImage": "none",
+        "borderColor": "oklab(0.817206 -0.104501 0.0792607 / 0.4)",
+        "borderWidth": "1px",
+        "boxShadow": "color(srgb 0.560784 0.85098 0.541176 / 0.55) 0px 0px 0px 1px, color(srgb 0.560784 0.85098 0.541176 / 0.35) 0px 0px 14px ",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "overlayTitle": {
+        "text": "You won the match!",
+        "color": "rgb(143, 217, 138)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(143, 217, 138)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "800"
+      },
+      "overlayScore": {
+        "text": "3 — 1",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayGoalHint": {
+        "text": "2 more games for Daily Three — one more?",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "overlayPlayAgain": {
+        "text": "Play again",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "overlayNext": {
+        "text": "Next: Today’s Fence Garden",
+        "color": "rgb(181, 227, 156)",
+        "backgroundColor": "rgb(46, 35, 66)",
+        "backgroundImage": "none",
+        "borderColor": "oklab(0.865997 -0.0749401 0.0751732 / 0.5)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      }
+    },
+    "matchLose": {
+      "tokens": {
+        "--bg": "#241c4a",
+        "--bg-2": "#2a2150",
+        "--surface": "#2e2342",
+        "--surface-2": "#3a2d58",
+        "--fg": "#fff3dc",
+        "--fg-muted": "#cdbde8",
+        "--border": "#cdbde838",
+        "--accent": "#ffd966",
+        "--neon-green": "#8fd98a",
+        "--neon-red": "#ffa184",
+        "--neon-cyan": "#8fd3ff",
+        "--neon-amber": "#ffd966",
+        "--neon-lime": "#b5e39c",
+        "--garden-paper": "#fffaf0",
+        "--garden-cream": "#fff3dc",
+        "--garden-ink": "#5b3a1e",
+        "--garden-ink-soft": "#7a5636"
+      },
+      "body": {
+        "text": "document.documentElement.classList.add('",
+        "color": "rgb(233, 233, 245)",
+        "backgroundColor": "rgb(255, 250, 240)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(233, 233, 245)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "main": {
+        "text": "Rock Paper ScissorsGoalBeat the computer",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "h1": {
+        "text": "Rock Paper Scissors",
+        "color": "rgb(91, 58, 30)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(91, 58, 30)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "objective": {
+        "text": "GoalBeat the computer with rock, paper, ",
+        "color": "rgb(122, 86, 54)",
+        "backgroundColor": "rgb(255, 243, 220)",
+        "backgroundImage": "none",
+        "borderColor": "color(srgb 0.356863 0.227451 0.117647 / 0.3)",
+        "borderWidth": "2px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "gardenBoard": {
+        "text": "Wins 5Losses 4Draw 0EndlessFirst to 3Fir",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "rgb(91, 58, 30) 0px 0px 0px 3px, rgb(58, 36, 16) 0px 6px 0px 0px",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "rpsBoard": {
+        "text": "You 1 — 3 Computer · first to 3You✊VSCom",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "statPill": {
+        "text": "Wins 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statLabel": {
+        "text": "Wins",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "statValue": {
+        "text": "5",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "700"
+      },
+      "toggleGroup": {
+        "text": "EndlessFirst to 3First to 5",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "toggleActive": {
+        "text": "First to 3",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "toggleInactive": {
+        "text": "Endless",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "muteBtn": {
+        "text": "🔊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.284465 0.0276689 -0.0496539 / 0.8)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "newMatchBtn": {
+        "text": "New match",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "matchProgress": {
+        "text": "You 1 — 3 Computer · first to 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "handHeading": {
+        "text": "You",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "12px",
+        "fontWeight": "700"
+      },
+      "handBox": {
+        "text": "✊",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.6)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "48px",
+        "fontWeight": "400"
+      },
+      "vsText": {
+        "text": "VS",
+        "color": "rgb(205, 189, 232)",
+        "fontSize": "20px",
+        "fontWeight": "900"
+      },
+      "resultBanner": {
+        "text": "You lose — Paper",
+        "color": "rgb(255, 161, 132)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 161, 132)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "24px",
+        "fontWeight": "800"
+      },
+      "streakBadge": null,
+      "choiceBtn0": {
+        "text": "✊Rock",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.895884 -0.00255939 0.139263 / 0.15)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "0.5",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceBtn1": {
+        "text": "✋Paper",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+        "backgroundImage": "none",
+        "borderColor": "rgba(205, 189, 232, 0.22)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "0.5",
+        "fontSize": "36px",
+        "fontWeight": "400"
+      },
+      "choiceLabel": {
+        "text": "Rock",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "12px",
+        "fontWeight": "600"
+      },
+      "hint": {
+        "text": "Match complete — start a new match to pl",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayBackdrop": {
+        "text": "Computer won the match1 — 3Play again2 m",
+        "color": "rgb(255, 243, 220)",
+        "backgroundColor": "oklab(0.264412 0.0245503 -0.078294 / 0.75)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 243, 220)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "overlayPanel": {
+        "text": "Computer won the match1 — 3Play again2 m",
+        "color": "rgb(255, 161, 132)",
+        "backgroundColor": "oklab(0.285762 0.0267829 -0.0783329 / 0.85)",
+        "backgroundImage": "none",
+        "borderColor": "oklab(0.797244 0.0944245 0.0735165 / 0.4)",
+        "borderWidth": "1px",
+        "boxShadow": "color(srgb 1 0.631373 0.517647 / 0.55) 0px 0px 0px 1px, color(srgb 1 0.631373 0.517647 / 0.35) 0px 0px 14px 0px, color(s",
+        "opacity": "1",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "overlayTitle": {
+        "text": "Computer won the match",
+        "color": "rgb(255, 161, 132)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 161, 132)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "30px",
+        "fontWeight": "800"
+      },
+      "overlayScore": {
+        "text": "1 — 3",
+        "color": "rgb(205, 189, 232)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(205, 189, 232)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "400"
+      },
+      "overlayGoalHint": {
+        "text": "2 more games for Daily Three — one more?",
+        "color": "rgb(255, 217, 102)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderColor": "rgb(255, 217, 102)",
+        "borderWidth": "0px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "overlayPlayAgain": {
+        "text": "Play again",
+        "color": "oklch(0.216 0.006 56.043)",
+        "backgroundColor": "rgb(255, 217, 102)",
+        "backgroundImage": "none",
+        "borderColor": "oklch(0.216 0.006 56.043)",
+        "borderWidth": "0px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      },
+      "overlayNext": {
+        "text": "Next: Today’s Fence Garden",
+        "color": "rgb(181, 227, 156)",
+        "backgroundColor": "oklab(0.865997 -0.0749401 0.0751732 / 0.1)",
+        "backgroundImage": "none",
+        "borderColor": "oklab(0.865997 -0.0749401 0.0751732 / 0.5)",
+        "borderWidth": "1px",
+        "boxShadow": "none",
+        "opacity": "1",
+        "fontSize": "14px",
+        "fontWeight": "600"
+      }
+    }
+  },
+  "wcagCvdAudit": {
+    "checkedPairs": 38,
+    "normalFailCount": 13,
+    "cvdAnyFailCount": 13,
+    "worldClashRatios": [
+      {
+        "id": "world-clash-slab-top-vs-paper",
+        "category": "world",
+        "kind": "info",
+        "minRatio": 0.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 14.06,
+          "Protan": 13.94,
+          "Deutan": 14.11,
+          "Tritan": 13.84
+        },
+        "normalPass": null,
+        "cvdAllPass": null,
+        "note": "Night slab #2e2342 vs Garden paper #fffaf0"
+      },
+      {
+        "id": "world-clash-slab-bot-vs-paper",
+        "category": "world",
+        "kind": "info",
+        "minRatio": 0.0,
+        "fgHex": "#241c4a",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 15.06,
+          "Protan": 14.7,
+          "Deutan": 15.26,
+          "Tritan": 14.74
+        },
+        "normalPass": null,
+        "cvdAllPass": null,
+        "note": "Night slab #241c4a vs Garden paper #fffaf0"
+      }
+    ],
+    "pairs": [
+      {
+        "id": "world-clash-slab-top-vs-paper",
+        "category": "world",
+        "kind": "info",
+        "minRatio": 0.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 14.06,
+          "Protan": 13.94,
+          "Deutan": 14.11,
+          "Tritan": 13.84
+        },
+        "normalPass": null,
+        "cvdAllPass": null,
+        "note": "Night slab #2e2342 vs Garden paper #fffaf0"
+      },
+      {
+        "id": "world-clash-slab-bot-vs-paper",
+        "category": "world",
+        "kind": "info",
+        "minRatio": 0.0,
+        "fgHex": "#241c4a",
+        "bgHex": "#fffaf0",
+        "ratios": {
+          "Normal": 15.06,
+          "Protan": 14.7,
+          "Deutan": 15.26,
+          "Tritan": 14.74
+        },
+        "normalPass": null,
+        "cvdAllPass": null,
+        "note": "Night slab #241c4a vs Garden paper #fffaf0"
+      },
+      {
+        "id": "board-surface-vs-slab-top",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "rps-board bg-surface/80 vs slab top"
+      },
+      {
+        "id": "board-surface-vs-slab-bot",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#2c2244",
+        "bgHex": "#241c4a",
+        "ratios": {
+          "Normal": 1.06,
+          "Protan": 1.04,
+          "Deutan": 1.06,
+          "Tritan": 1.05
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "rps-board bg-surface/80 vs slab bottom"
+      },
+      {
+        "id": "board-border-vs-slab-top",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "border-border (rgba 205,189,232,0.22) on slab top"
+      },
+      {
+        "id": "stat-pill-border-vs-slab",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "HUD stat pill border on slab top"
+      },
+      {
+        "id": "hand-box-bg-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#2b224b",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.01,
+          "Deutan": 1.0,
+          "Tritan": 1.01
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Hand box bg-bg-2/60 vs board surface"
+      },
+      {
+        "id": "hand-box-border-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#504467",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Hand box border-border vs board surface"
+      },
+      {
+        "id": "choice-idle-bg-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#352b4a",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 1.12,
+          "Protan": 1.12,
+          "Deutan": 1.12,
+          "Tritan": 1.12
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Choice card bg-white/[0.04] vs board surface"
+      },
+      {
+        "id": "choice-idle-border-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#504467",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Choice card border-border vs board surface"
+      },
+      {
+        "id": "choice-pick-bg-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#4c3e48",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 1.47,
+          "Protan": 1.43,
+          "Deutan": 1.49,
+          "Tritan": 1.46
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Selected choice bg-accent/15 vs board surface"
+      },
+      {
+        "id": "choice-pick-border-vs-board",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#ffd966",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 10.79,
+          "Protan": 10.09,
+          "Deutan": 11.2,
+          "Tritan": 10.02
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Selected choice border-accent (#ffd966) vs board"
+      },
+      {
+        "id": "toggle-active-bg-vs-group",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#ffd966",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 10.71,
+          "Protan": 10.02,
+          "Deutan": 11.11,
+          "Tritan": 9.95
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Active mode button bg-accent vs toggle group"
+      },
+      {
+        "id": "overlay-win-border-vs-backdrop",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#506963",
+        "bgHex": "#261e48",
+        "ratios": {
+          "Normal": 2.59,
+          "Protan": 2.63,
+          "Deutan": 2.56,
+          "Tritan": 2.56
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Win overlay border-current/40 vs backdrop"
+      },
+      {
+        "id": "overlay-lose-border-vs-backdrop",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#7d5260",
+        "bgHex": "#261e48",
+        "ratios": {
+          "Normal": 2.39,
+          "Protan": 2.2,
+          "Deutan": 2.52,
+          "Tritan": 2.37
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Lose overlay border-current/40 vs backdrop"
+      },
+      {
+        "id": "overlay-next-border-vs-panel",
+        "category": "non-text",
+        "kind": "ui",
+        "minRatio": 3.0,
+        "fgHex": "#6f8275",
+        "bgHex": "#29204f",
+        "ratios": {
+          "Normal": 3.6,
+          "Protan": 3.61,
+          "Deutan": 3.58,
+          "Tritan": 3.54
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Overlay Next button border-neon-lime/50 vs panel"
+      },
+      {
+        "id": "stat-label-vs-pill",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 8.39,
+          "Protan": 8.36,
+          "Deutan": 8.41,
+          "Tritan": 8.38
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Wins/Losses/Draw label (14px) on stat pill"
+      },
+      {
+        "id": "stat-value-vs-pill",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#ffd966",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 10.71,
+          "Protan": 10.02,
+          "Deutan": 11.11,
+          "Tritan": 9.95
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Stat numeric value (14px bold) on stat pill"
+      },
+      {
+        "id": "toggle-active-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#ffd966",
+        "ratios": {
+          "Normal": 12.8,
+          "Protan": 12.05,
+          "Deutan": 13.26,
+          "Tritan": 12.0
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Active Endless/First to N text-stone-900 on bg-accent"
+      },
+      {
+        "id": "toggle-inactive-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 8.39,
+          "Protan": 8.36,
+          "Deutan": 8.41,
+          "Tritan": 8.38
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Inactive mode toggle text-fg-muted on group"
+      },
+      {
+        "id": "new-match-btn-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#ffd966",
+        "ratios": {
+          "Normal": 12.8,
+          "Protan": 12.05,
+          "Deutan": 13.26,
+          "Tritan": 12.0
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "New match button text-stone-900 on bg-accent"
+      },
+      {
+        "id": "match-progress-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 8.45,
+          "Protan": 8.41,
+          "Deutan": 8.48,
+          "Tritan": 8.44
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "You X — Y Computer · first to N muted text"
+      },
+      {
+        "id": "match-progress-p-green",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#8fd98a",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 8.75,
+          "Protan": 9.1,
+          "Deutan": 8.47,
+          "Tritan": 8.57
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match player score text-neon-green on board"
+      },
+      {
+        "id": "match-progress-c-red",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#ffa184",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 7.5,
+          "Protan": 6.53,
+          "Deutan": 8.12,
+          "Tritan": 6.83
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Match computer score text-neon-red on board"
+      },
+      {
+        "id": "hand-heading-vs-board",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 8.45,
+          "Protan": 8.41,
+          "Deutan": 8.48,
+          "Tritan": 8.44
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "YOU / COMPUTER 12px bold on board"
+      },
+      {
+        "id": "vs-text-vs-board",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 8.45,
+          "Protan": 8.41,
+          "Deutan": 8.48,
+          "Tritan": 8.44
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "VS 20px font-black on board"
+      },
+      {
+        "id": "result-win-text",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#8fd98a",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 8.75,
+          "Protan": 9.1,
+          "Deutan": 8.47,
+          "Tritan": 8.57
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "You win! — X 24px extrabold text-neon-green"
+      },
+      {
+        "id": "result-lose-text",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#ffa184",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 7.5,
+          "Protan": 6.53,
+          "Deutan": 8.12,
+          "Tritan": 6.83
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "You lose — X 24px extrabold text-neon-red"
+      },
+      {
+        "id": "result-draw-text",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#fff3dc",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 13.41,
+          "Protan": 13.15,
+          "Deutan": 13.55,
+          "Tritan": 13.07
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Draw — X 24px extrabold text-fg"
+      },
+      {
+        "id": "streak-badge-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#ffd966",
+        "bgHex": "#2d2243",
+        "ratios": {
+          "Normal": 10.79,
+          "Protan": 10.09,
+          "Deutan": 11.2,
+          "Tritan": 10.02
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "🔥 N win streak 14px bold text-accent"
+      },
+      {
+        "id": "choice-label-idle",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#352b4a",
+        "ratios": {
+          "Normal": 7.52,
+          "Protan": 7.49,
+          "Deutan": 7.54,
+          "Tritan": 7.51
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Rock/Paper/Scissors 12px semibold on idle button"
+      },
+      {
+        "id": "choice-label-selected",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#4c3e48",
+        "ratios": {
+          "Normal": 5.77,
+          "Protan": 5.87,
+          "Deutan": 5.71,
+          "Tritan": 5.8
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Rock/Paper/Scissors 12px semibold on selected button"
+      },
+      {
+        "id": "choice-label-disabled-suspense",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#817499",
+        "bgHex": "#352b4a",
+        "ratios": {
+          "Normal": 3.06,
+          "Protan": 3.05,
+          "Deutan": 3.07,
+          "Tritan": 3.06
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Disabled choice label (opacity-50) during suspense"
+      },
+      {
+        "id": "choice-label-disabled-picked",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#8d7d98",
+        "bgHex": "#4c3e48",
+        "ratios": {
+          "Normal": 2.65,
+          "Protan": 2.68,
+          "Deutan": 2.63,
+          "Tritan": 2.66
+        },
+        "normalPass": false,
+        "cvdAllPass": false,
+        "note": "Disabled picked choice label (opacity-50) during suspense"
+      },
+      {
+        "id": "hint-text-vs-slab-bot",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "ratios": {
+          "Normal": 8.99,
+          "Protan": 8.82,
+          "Deutan": 9.09,
+          "Tritan": 8.93
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Hint 14px text-fg-muted on night slab bottom"
+      },
+      {
+        "id": "overlay-win-title",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#8fd98a",
+        "bgHex": "#29204f",
+        "ratios": {
+          "Normal": 8.77,
+          "Protan": 9.01,
+          "Deutan": 8.56,
+          "Tritan": 8.54
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "You won the match! 30px extrabold on overlay panel"
+      },
+      {
+        "id": "overlay-lose-title",
+        "category": "text",
+        "kind": "large",
+        "minRatio": 3.0,
+        "fgHex": "#ffa184",
+        "bgHex": "#29204f",
+        "ratios": {
+          "Normal": 7.52,
+          "Protan": 6.46,
+          "Deutan": 8.2,
+          "Tritan": 6.81
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Computer won the match 30px extrabold on overlay panel"
+      },
+      {
+        "id": "overlay-score-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#29204f",
+        "ratios": {
+          "Normal": 8.48,
+          "Protan": 8.33,
+          "Deutan": 8.57,
+          "Tritan": 8.42
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "3 — 1 14px text-fg-muted on overlay panel"
+      },
+      {
+        "id": "overlay-goal-hint",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#ffd966",
+        "bgHex": "#29204f",
+        "ratios": {
+          "Normal": 10.82,
+          "Protan": 9.98,
+          "Deutan": 11.32,
+          "Tritan": 9.99
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Overlay goal hint 14px text-neon-amber on overlay panel"
+      },
+      {
+        "id": "overlay-next-text",
+        "category": "text",
+        "kind": "normal",
+        "minRatio": 4.5,
+        "fgHex": "#b5e39c",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "Normal": 10.06,
+          "Protan": 10.27,
+          "Deutan": 9.87,
+          "Tritan": 9.87
+        },
+        "normalPass": true,
+        "cvdAllPass": true,
+        "note": "Next: <game> text-neon-lime on bg-surface"
+      }
+    ],
+    "semanticDeltaE": [
+      {
+        "pair": "win-green vs lose-red",
+        "hex1": "#8fd98a",
+        "hex2": "#ffa184",
+        "deltaE76": {
+          "Normal": 70.4,
+          "Protan": 17.8,
+          "Deutan": 4.3,
+          "Tritan": 70.7
+        },
+        "minDeltaE": 4.3,
+        "clashUnder15": {
+          "Deutan": 4.3
+        }
+      },
+      {
+        "pair": "win-green vs accent-amber",
+        "hex1": "#8fd98a",
+        "hex2": "#ffd966",
+        "deltaE76": {
+          "Normal": 48.6,
+          "Protan": 25.2,
+          "Deutan": 32.5,
+          "Tritan": 46.6
+        },
+        "minDeltaE": 25.2,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "win-green vs draw-cream",
+        "hex1": "#8fd98a",
+        "hex2": "#fff3dc",
+        "deltaE76": {
+          "Normal": 46.0,
+          "Protan": 28.9,
+          "Deutan": 23.7,
+          "Tritan": 35.9
+        },
+        "minDeltaE": 23.7,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "lose-red vs accent-amber",
+        "hex1": "#ffa184",
+        "hex2": "#ffd966",
+        "deltaE76": {
+          "Normal": 45.7,
+          "Protan": 41.6,
+          "Deutan": 29.2,
+          "Tritan": 27.6
+        },
+        "minDeltaE": 27.6,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "lose-red vs draw-cream",
+        "hex1": "#ffa184",
+        "hex2": "#fff3dc",
+        "deltaE76": {
+          "Normal": 41.7,
+          "Protan": 27.5,
+          "Deutan": 27.6,
+          "Tritan": 44.8
+        },
+        "minDeltaE": 27.5,
+        "clashUnder15": {}
+      },
+      {
+        "pair": "accent-amber vs draw-cream",
+        "hex1": "#ffd966",
+        "hex2": "#fff3dc",
+        "deltaE76": {
+          "Normal": 48.5,
+          "Protan": 51.4,
+          "Deutan": 47.5,
+          "Tritan": 18.4
+        },
+        "minDeltaE": 18.4,
+        "clashUnder15": {}
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/01.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 171598,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8919e6b49e4100dbee09ee3e13be455570d45196e276772de7e68188645f970b",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 328,
+        "h": 308,
+        "top": 372.5,
+        "bottom": 680.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 초기 화면(Endless 기본, 3행 HUD, ❔ VS ❔, 이모지 3버튼)"
+    },
+    {
+      "file": "02.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/02.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 183300,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "4fb1fbbc5f17680aa8c87dbc4add431b1088450e07f30f89a597abc860a6d52f",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 328,
+        "h": 344,
+        "top": 372.5,
+        "bottom": 716.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 8.5,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 First to 3 대결 연출 중(Rock 선택·컴퓨터 흔들림·버튼 50% 비활성)"
+    },
+    {
+      "file": "03.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/03.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 243689,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "d5da4d1c4265536199d59295295e8d87a29fa3cf6221c9d71a27f77df5984de1",
+      "scrollY": 190,
+      "hudRect": {
+        "x": 16,
+        "y": 32.5,
+        "w": 328,
+        "h": 138,
+        "top": 32.5,
+        "bottom": 170.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 182.5,
+        "w": 328,
+        "h": 344,
+        "top": 182.5,
+        "bottom": 526.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 하단 스크롤(scrollY 190, 승리 결과·힌트·HOW WAS IT?·PLAY NEXT, 상단 헤더 충돌 확인)"
+    },
+    {
+      "file": "04.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/04.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 198964,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "49b7eac61efa2652631210612d8e56a24152cb8a37a44460e3b37ded0c7712ce",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 358,
+        "h": 318,
+        "top": 372.5,
+        "bottom": 690.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 초기 화면(Endless 기본, 다크 남보라 슬랩 vs 크림 셸, 3행 HUD)"
+    },
+    {
+      "file": "05.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/05.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 221583,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "6ce5add8d949cd6bcddba59bd5e64350f2ba223ca486292dd46e2af0e0cb77fa",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 358,
+        "h": 354,
+        "top": 372.5,
+        "bottom": 726.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 승리 + 연승(Paper beats Rock, You win! — Rock, 🔥 2 win streak 보드 세로 확장)"
+    },
+    {
+      "file": "06.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/06.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 224600,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "4548578d3b078b4643d515650c5a0e83fa8d038c98254bb86b0166b032df4c8a",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 358,
+        "h": 318,
+        "top": 372.5,
+        "bottom": 690.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 무승부(Draw — Paper, 중립 흰 글씨, 연승 배지 소멸)"
+    },
+    {
+      "file": "07.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/07.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 223181,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8fb67fbd3bf4612c9e5193c6b274eff72655376d55c84d1c1425dd597a83f9de",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 358,
+        "h": 354,
+        "top": 372.5,
+        "bottom": 726.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 First to 3 패배(You 2 — 1 Computer, You lose — Rock 적색 배너)"
+    },
+    {
+      "file": "08.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/08.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 235537,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "6202db5a5a347534c1063d176a00b4bef2cf24b953afae516ca1fe414b9024db",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 138,
+        "top": 222.5,
+        "bottom": 360.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 372.5,
+        "w": 358,
+        "h": 354,
+        "top": 372.5,
+        "bottom": 726.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 매치 승리 오버레이(You won the match!, 3 — 1, tone=\"neon\", 콘페티, 보드 신장 여부)"
+    },
+    {
+      "file": "09.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/09.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 119792,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "b6e779d5b356583dc1cdcc58b99cc963937e22d2b671aa0025376f303f562c24",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "top": 217.4,
+        "bottom": 293.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 520,
+        "y": 305.4,
+        "w": 400,
+        "h": 332,
+        "top": 305.4,
+        "bottom": 637.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 초기 화면(크림 정원 포털 위 다크 남보라 슬랩, 1~2행 HUD 배치 확인)"
+    },
+    {
+      "file": "10.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/10.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 129728,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "4bdc2970b5c98f95bb68725f4a7c76cbff52f223eec40e580ee4cb3884f3567b",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "top": 217.4,
+        "bottom": 293.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 520,
+        "y": 305.4,
+        "w": 400,
+        "h": 404,
+        "top": 305.4,
+        "bottom": 709.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 First to 5 대결 연출 중(You 3 — 1 Computer, Paper 선택·컴퓨터 흔들림·버튼 비활성)"
+    },
+    {
+      "file": "11.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/11.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 138183,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "713483e7fbbb3a3008d1cad5ab190e1a4bf4b54156524a236723dd39907af923",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "top": 217.4,
+        "bottom": 293.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 520,
+        "y": 305.4,
+        "w": 400,
+        "h": 404,
+        "top": 305.4,
+        "bottom": 709.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 First to 5 승리 + 3연승(You 4 — 1 Computer, You win! — Rock, 🔥 3 win streak)"
+    },
+    {
+      "file": "12.png",
+      "path": "docs/team/quality/rock-paper-scissors-before-2026-12-22/12.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 141028,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z",
+      "sha256": "8d90ce080b948f6d6b80667e6347179c0ee542557fa376b20aa9e035e03a6302",
+      "scrollY": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 76,
+        "top": 217.4,
+        "bottom": 293.4,
+        "left": 520,
+        "right": 920
+      },
+      "hudRows": 3,
+      "boardRect": {
+        "x": 520,
+        "y": 305.4,
+        "w": 400,
+        "h": 368,
+        "top": 305.4,
+        "bottom": 673.4,
+        "left": 520,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 매치 패배 오버레이(Computer won the match, 1 — 3, tone=\"neon\" 적색 카드)"
+    }
+  ]
+}
