@@ -24,17 +24,24 @@ import {
 } from '@/lib/games/aim/engine'
 import {
   AIM_COLORS,
+  DEFAULT_STAGE_METRICS,
   HIT_FEEDBACK_MS,
   MISS_FEEDBACK_MS,
+  OVERLAY_POINTER_GUARD_MS,
   POINTER_COMPAT_CLICK_MS,
+  bestDeltaText,
+  clampMissPosition,
   comboPitch,
+  hitChipOffset,
   normalizeTargetCoord,
   paceStage,
+  pickSeparatedTarget,
   resultCoaching,
   statusBadge,
   statusHintCopy,
   targetAriaLabel,
   type AimStatus,
+  type StageMetrics,
 } from '@/lib/games/aim/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useIdleWarm } from '@/lib/sound/audioContext'
@@ -51,6 +58,8 @@ interface Burst {
   u: number
   v: number
   ms: number
+  chipDx: number
+  chipDy: number
 }
 
 interface MissMark {
@@ -64,6 +73,9 @@ interface Result {
   accuracy: number
   tps: number
   avgMs: number
+  maxStreak: number
+  misses: number
+  prevBest: number | null
 }
 
 const TARGET_SIZE_CSS = 'clamp(2.875rem, 12vw, 3.5rem)'
@@ -85,9 +97,9 @@ const AIM_STYLE = `
   100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.3); opacity: 0; }
 }
 @keyframes aim-ms-pop {
-  0%   { opacity: 1; transform: translate(-50%, 0) scale(0.94); }
-  75%  { opacity: 1; transform: translate(-50%, -6px) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -9px) scale(1); }
+  0%   { opacity: 1; transform: translate(calc(-50% + var(--cx, 0px)), 0) scale(0.92); }
+  65%  { opacity: 1; transform: translate(calc(-50% + var(--cx, 0px)), -10px) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--cx, 0px)), -16px) scale(0.98); }
 }
 @keyframes aim-miss-pop {
   0%   { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
@@ -171,11 +183,14 @@ const AIM_STYLE = `
   cursor: not-allowed;
 }
 [data-aim-root] [role="alertdialog"] {
-  z-index: 20;
+  z-index: 30;
   background-color: ${AIM_COLORS.overlayBackdrop};
   border-radius: 1rem;
-  padding: 0.375rem;
+  padding: 0.25rem;
   overflow: hidden;
+}
+[data-aim-root][data-overlay-guard="true"] [data-testid="aim-results"] {
+  pointer-events: none;
 }
 [data-aim-root] [data-overlay-panel] {
   width: 100%;
@@ -183,11 +198,12 @@ const AIM_STYLE = `
   max-height: 100%;
   overflow-y: auto;
   margin-inline: 0;
-  gap: 0.2rem;
-  padding: 0.4rem 0.75rem;
+  gap: 0.1rem;
+  padding: 0.25rem 0.65rem;
 }
 [data-aim-root] [data-overlay-panel] > div {
-  gap: 0.25rem;
+  width: 100%;
+  gap: 0.15rem;
 }
 [data-aim-root] [data-testid="overlay-goal-hint"] {
   color: ${AIM_COLORS.overlayGoalInk};
@@ -241,6 +257,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   const [result, setResult] = useState<Result | null>(null)
   const [best, setBest] = useState(0) // best targets-per-second (higher is better); 0 = none
   const [newBest, setNewBest] = useState(false)
+  const [overlayPointerGuard, setOverlayPointerGuard] = useState(false)
 
   const { play, muted, toggleMuted, warm } = useGameSound()
   const { reduced } = useReducedMotion()
@@ -249,6 +266,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
   const rootRef = useRef<HTMLDivElement | null>(null)
   const areaRef = useRef<HTMLDivElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const stateRef = useRef<AimState | null>(null)
   const targetRef = useRef<Target | null>(null)
   const statusRef = useRef<Status>('idle')
@@ -258,6 +276,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   const rafRef = useRef<number | null>(null)
   const bestRef = useRef(0)
   const streakRef = useRef(0)
+  const maxStreakRef = useRef(0)
   const confirmResetRef = useRef(false)
   const burstSeq = useRef(0)
   const missSeq = useRef(0)
@@ -265,6 +284,12 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   const missFlashTimerRef = useRef<number | null>(null)
   const lastPointerActionAtRef = useRef(-Infinity)
   const lastBlockedTargetKeyAtRef = useRef(-Infinity)
+  const pendingPointerRef = useRef(false)
+  const pointerResetTimerRef = useRef<number | null>(null)
+  const overlayOpenedAtRef = useRef(0)
+  const overlayGuardActiveRef = useRef(false)
+  const overlayGuardTimerRef = useRef<number | null>(null)
+  const overlayPointerGuardTimerRef = useRef<number | null>(null)
 
   confirmResetRef.current = confirmReset
   targetRef.current = target
@@ -295,6 +320,55 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     }
   }, [])
 
+  const clearPointerPending = useCallback(() => {
+    if (pointerResetTimerRef.current !== null) {
+      window.clearTimeout(pointerResetTimerRef.current)
+      pointerResetTimerRef.current = null
+    }
+    pendingPointerRef.current = false
+  }, [])
+
+  const clearOverlayGuard = useCallback(() => {
+    if (overlayGuardTimerRef.current !== null) {
+      window.clearTimeout(overlayGuardTimerRef.current)
+      overlayGuardTimerRef.current = null
+    }
+    if (overlayPointerGuardTimerRef.current !== null) {
+      window.clearTimeout(overlayPointerGuardTimerRef.current)
+      overlayPointerGuardTimerRef.current = null
+    }
+    overlayGuardActiveRef.current = false
+    setOverlayPointerGuard(false)
+  }, [])
+
+  const isOverlayClickGuarded = useCallback((e: ReactMouseEvent<HTMLElement>) => {
+    const isPointerClick =
+      e.detail > 0 ||
+      ('pointerType' in e.nativeEvent &&
+        Boolean((e.nativeEvent as unknown as PointerEvent).pointerType))
+    if (!isPointerClick) return false
+    const sinceOpen = Date.now() - overlayOpenedAtRef.current
+    return (
+      pendingPointerRef.current ||
+      overlayGuardActiveRef.current ||
+      (sinceOpen >= 0 && sinceOpen < POINTER_COMPAT_CLICK_MS)
+    )
+  }, [])
+
+  const getStageMetrics = useCallback((): StageMetrics => {
+    const stageEl = stageRef.current
+    if (!stageEl) return DEFAULT_STAGE_METRICS
+    const rect = stageEl.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return DEFAULT_STAGE_METRICS
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 390
+    const targetSize = Math.min(56, Math.max(46, vw * 0.12))
+    return {
+      stageWidth: rect.width,
+      stageHeight: rect.height,
+      targetSize,
+    }
+  }, [])
+
   // Live timer: runs only while playing, driven by performance.now() in the effect layer.
   const loop = useCallback(() => {
     if (statusRef.current !== 'running') return
@@ -305,8 +379,11 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   const reset = useCallback(() => {
     stopLoop()
     clearFeedbackTimers()
+    clearPointerPending()
+    clearOverlayGuard()
     accumulatedMsRef.current = 0
     streakRef.current = 0
+    maxStreakRef.current = 0
     setStatusBoth('idle')
     setNewBest(false)
     setConfirmReset(false)
@@ -318,7 +395,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     setMissFlash(false)
     setTarget(null)
     commit(newGame(DEFAULT_TARGET_COUNT))
-  }, [clearFeedbackTimers, commit, setStatusBoth, stopLoop])
+  }, [clearFeedbackTimers, clearOverlayGuard, clearPointerPending, commit, setStatusBoth, stopLoop])
 
   useEffect(() => {
     reset()
@@ -332,12 +409,33 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     () => () => {
       stopLoop()
       clearFeedbackTimers()
+      clearPointerPending()
+      clearOverlayGuard()
     },
-    [clearFeedbackTimers, stopLoop],
+    [clearFeedbackTimers, clearOverlayGuard, clearPointerPending, stopLoop],
   )
+
+  // 포인터 드래그 이탈 및 iOS/Android 지연 compat click(10~50ms) 모두 안전 차단
+  useEffect(() => {
+    const scheduleClear = (e: PointerEvent) => {
+      if (e.isPrimary === false || !pendingPointerRef.current) return
+      if (pointerResetTimerRef.current !== null) window.clearTimeout(pointerResetTimerRef.current)
+      pointerResetTimerRef.current = window.setTimeout(() => {
+        pendingPointerRef.current = false
+        pointerResetTimerRef.current = null
+      }, POINTER_COMPAT_CLICK_MS)
+    }
+    window.addEventListener('pointerup', scheduleClear)
+    window.addEventListener('pointercancel', scheduleClear)
+    return () => {
+      window.removeEventListener('pointerup', scheduleClear)
+      window.removeEventListener('pointercancel', scheduleClear)
+    }
+  }, [])
 
   const start = useCallback(() => {
     clearFeedbackTimers()
+    clearOverlayGuard()
     const fresh = newGame(DEFAULT_TARGET_COUNT)
     commit(fresh)
     setResult(null)
@@ -345,6 +443,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     setConfirmReset(false)
     setStreak(0)
     streakRef.current = 0
+    maxStreakRef.current = 0
     setBursts([])
     setMisses([])
     setMissFlash(false)
@@ -358,7 +457,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     stopLoop()
     rafRef.current = requestAnimationFrame(loop)
     play('flip')
-  }, [clearFeedbackTimers, commit, loop, play, setStatusBoth, stopLoop])
+  }, [clearFeedbackTimers, clearOverlayGuard, commit, loop, play, setStatusBoth, stopLoop])
 
   const resume = useCallback(() => {
     if (statusRef.current !== 'paused') return
@@ -394,9 +493,33 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
       setElapsed(timeMs)
       const tps = targetsPerSecond(finalState, timeMs)
       const avgMs = Math.round(timeMs / finalState.targetCount)
-      const res: Result = { timeMs, accuracy: accuracyOf(finalState), tps, avgMs }
+      const priorBest = bestRef.current > 0 ? bestRef.current : null
+      const res: Result = {
+        timeMs,
+        accuracy: accuracyOf(finalState),
+        tps,
+        avgMs,
+        maxStreak: maxStreakRef.current,
+        misses: finalState.misses,
+        prevBest: priorBest,
+      }
       setResult(res)
       setConfirmReset(false)
+      overlayOpenedAtRef.current = Date.now()
+      overlayGuardActiveRef.current = true
+      if (overlayGuardTimerRef.current !== null) window.clearTimeout(overlayGuardTimerRef.current)
+      overlayGuardTimerRef.current = window.setTimeout(() => {
+        overlayGuardActiveRef.current = false
+        overlayGuardTimerRef.current = null
+      }, POINTER_COMPAT_CLICK_MS)
+      setOverlayPointerGuard(true)
+      if (overlayPointerGuardTimerRef.current !== null) {
+        window.clearTimeout(overlayPointerGuardTimerRef.current)
+      }
+      overlayPointerGuardTimerRef.current = window.setTimeout(() => {
+        setOverlayPointerGuard(false)
+        overlayPointerGuardTimerRef.current = null
+      }, OVERLAY_POINTER_GUARD_MS)
       setStatusBoth('done')
       setTarget(null)
       recordFinish(storageKey.replace(/^best:/, ''))
@@ -411,11 +534,14 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     [play, setStatusBoth, stopLoop, storageKey],
   )
 
-  const addBurst = useCallback((t: Target, ms: number) => {
+  const addBurst = useCallback((t: Target, ms: number, upcoming: Target | null) => {
     const id = ++burstSeq.current
     const u = normalizeTargetCoord(t.x)
     const v = normalizeTargetCoord(t.y)
-    setBursts((b) => [...b, { id, u, v, ms }])
+    const nextU = upcoming ? normalizeTargetCoord(upcoming.x) : null
+    const nextV = upcoming ? normalizeTargetCoord(upcoming.y) : null
+    const { dx: chipDx, dy: chipDy } = hitChipOffset(u, v, nextU, nextV)
+    setBursts((b) => [...b, { id, u, v, ms, chipDx, chipDy }])
     const tid = window.setTimeout(() => {
       feedbackTimersRef.current.delete(tid)
       setBursts((cur) => cur.filter((x) => x.id !== id))
@@ -428,15 +554,9 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
     let xPct = 50
     let yPct = 50
     if (area && typeof clientX === 'number' && typeof clientY === 'number') {
-      const rect = area.getBoundingClientRect()
-      if (rect.width > 0 && rect.height > 0) {
-        const padX = Math.min(18, rect.width * 0.15)
-        const padY = Math.min(18, rect.height * 0.15)
-        const cx = Math.max(padX, Math.min(rect.width - padX, clientX - rect.left))
-        const cy = Math.max(padY, Math.min(rect.height - padY, clientY - rect.top))
-        xPct = (cx / rect.width) * 100
-        yPct = (cy / rect.height) * 100
-      }
+      const clamped = clampMissPosition(clientX, clientY, area.getBoundingClientRect())
+      xPct = clamped.xPct
+      yPct = clamped.yPct
     }
     const id = ++missSeq.current
     setMisses((m) => [...m, { id, xPct, yPct }])
@@ -467,19 +587,22 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
     const next = registerHit(cur)
     commit(next)
-    addBurst(hitAt, splitMs)
 
     const nextStreak = streakRef.current + 1
     streakRef.current = nextStreak
+    if (nextStreak > maxStreakRef.current) maxStreakRef.current = nextStreak
     setStreak(nextStreak)
 
     if (isComplete(next)) {
+      addBurst(hitAt, splitMs, null)
       finish(next)
     } else {
-      setTarget(nextTarget(next, Math.random))
+      const upcoming = pickSeparatedTarget(next, hitAt, Math.random, getStageMetrics())
+      addBurst(hitAt, splitMs, upcoming)
+      setTarget(upcoming)
       play('eat', { pitch: comboPitch(nextStreak) })
     }
-  }, [addBurst, commit, finish, play])
+  }, [addBurst, commit, finish, getStageMetrics, play])
 
   const recordMissAt = useCallback(
     (clientX?: number, clientY?: number) => {
@@ -503,6 +626,11 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
         return
       }
       if (e.pointerType === 'mouse' && e.button !== 0) return
+      if (pointerResetTimerRef.current !== null) {
+        window.clearTimeout(pointerResetTimerRef.current)
+        pointerResetTimerRef.current = null
+      }
+      pendingPointerRef.current = true
       lastPointerActionAtRef.current = Date.now()
       e.currentTarget.blur()
       hitTarget()
@@ -581,6 +709,55 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
       recordMissAt(e.clientX, e.clientY)
     },
     [recordMissAt],
+  )
+
+  const handlePlayAgainPointerDown = useCallback(() => {
+    const sinceOpen = Date.now() - overlayOpenedAtRef.current
+    if (!overlayGuardActiveRef.current && sinceOpen >= POINTER_COMPAT_CLICK_MS) {
+      clearPointerPending()
+    }
+  }, [clearPointerPending])
+
+  const handlePlayAgain = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      if (isOverlayClickGuarded(e)) {
+        clearPointerPending()
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      clearPointerPending()
+      start()
+    },
+    [clearPointerPending, isOverlayClickGuarded, start],
+  )
+
+  const handleCardPointerDownCapture = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (statusRef.current !== 'done') return
+      const targetEl = e.target instanceof Element ? e.target : null
+      if (!targetEl?.closest('[data-testid="aim-results"]')) return
+      const sinceOpen = Date.now() - overlayOpenedAtRef.current
+      if (!overlayGuardActiveRef.current && sinceOpen >= POINTER_COMPAT_CLICK_MS) {
+        clearPointerPending()
+      }
+    },
+    [clearPointerPending],
+  )
+
+  // 30번째 타깃 터치로 결과 모달이 마운트된 직후(500ms) Play again·Next 링크로 전달되는 합성 compat click 차단
+  const handleCardClickCapture = useCallback(
+    (e: ReactMouseEvent<HTMLDivElement>) => {
+      if (statusRef.current !== 'done') return
+      const targetEl = e.target instanceof Element ? e.target : null
+      if (!targetEl?.closest('[data-testid="aim-results"]')) return
+      if (isOverlayClickGuarded(e)) {
+        clearPointerPending()
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },
+    [clearPointerPending, isOverlayClickGuarded],
   )
 
   // 탭 전환 시 타이머 일시정지 (숨김 시간 동안 경과 시간 누적 차단)
@@ -664,8 +841,12 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
   const hint = (
     <>
-      <span>{hintCopy.touch}</span>
-      <span className="hidden sm:inline">{hintCopy.desktopExtra}</span>
+      <span data-testid="aim-hint-touch" className="sm:hidden">
+        {hintCopy.touch}
+      </span>
+      <span data-testid="aim-hint-desktop" className="hidden sm:inline">
+        {hintCopy.desktop}
+      </span>
     </>
   )
 
@@ -679,7 +860,12 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
   }
 
   return (
-    <div ref={rootRef} data-aim-root className="w-full">
+    <div
+      ref={rootRef}
+      data-aim-root
+      data-overlay-guard={overlayPointerGuard ? 'true' : undefined}
+      className="w-full"
+    >
       <style>{AIM_STYLE}</style>
       <GameShell
         compactHeader
@@ -730,6 +916,8 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
           data-testid="aim-card"
           data-status={status}
           data-pace={stage}
+          onPointerDownCapture={handleCardPointerDownCapture}
+          onClickCapture={handleCardClickCapture}
           className="anim-board-in relative overflow-hidden rounded-2xl p-2.5 sm:p-3.5"
           style={cardStyle}
         >
@@ -822,13 +1010,13 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
           >
             <ArcheryRangeBackdropSvg />
 
-            {/* 미스 적색 X 마커 (정확한 클릭 좌표, 타이머 자동 정리) */}
+            {/* 미스 적색 X 마커 (코너 레티클과 비겹침 안전 여백, 타이머 자동 정리) */}
             {misses.map((m) => (
               <span
                 key={m.id}
                 data-testid="aim-miss-marker"
                 aria-hidden="true"
-                className="pointer-events-none absolute z-[2] h-7 w-7"
+                className="pointer-events-none absolute z-[2] h-6 w-6"
                 style={{
                   left: `${m.xPct}%`,
                   top: `${m.yPct}%`,
@@ -842,75 +1030,58 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
 
             {/* 경계 안전 좌표 스테이지: 타깃 반지름 + 리플 여백 보장 (360/390/1440 클리핑 0px) */}
             <div
+              ref={stageRef}
               data-testid="aim-stage"
               className="pointer-events-none absolute z-[3]"
               style={{ inset: STAGE_INSET_CSS }}
             >
-              {/* 적중 타격 링 + 파티클 + 개별 반응 ms 칩 (reduced-motion 시 정적 피드백 + 타이머 정리) */}
-              {bursts.map((b) => {
-                const chipBelow = b.v < 0.22
-                return (
+              {/* 1층(z-1): 직전 적중 잔상 링 + 파티클 (신규 타깃 아래에 분리) */}
+              {bursts.map((b) => (
+                <span
+                  key={b.id}
+                  data-testid="aim-hit-feedback"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-[1]"
+                  style={{
+                    left: `${b.u * 100}%`,
+                    top: `${b.v * 100}%`,
+                  }}
+                >
                   <span
-                    key={b.id}
-                    data-testid="aim-hit-feedback"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute"
+                    className="absolute rounded-full border-[3px]"
                     style={{
-                      left: `${b.u * 100}%`,
-                      top: `${b.v * 100}%`,
+                      left: 0,
+                      top: 0,
+                      width: TARGET_SIZE_CSS,
+                      height: TARGET_SIZE_CSS,
+                      borderColor: AIM_COLORS.hitRing,
+                      transform: 'translate(-50%, -50%)',
+                      ...(reduced
+                        ? {}
+                        : { animation: `aim-burst ${HIT_FEEDBACK_MS}ms ease-out forwards` }),
                     }}
-                  >
-                    <span
-                      className="absolute rounded-full border-[3px]"
-                      style={{
-                        left: 0,
-                        top: 0,
-                        width: TARGET_SIZE_CSS,
-                        height: TARGET_SIZE_CSS,
-                        borderColor: AIM_COLORS.hitRing,
-                        transform: 'translate(-50%, -50%)',
-                        ...(reduced
-                          ? {}
-                          : { animation: `aim-burst ${HIT_FEEDBACK_MS}ms ease-out forwards` }),
-                      }}
-                    />
-                    {!reduced &&
-                      SPARK_VECTORS.map(([sx, sy], idx) => (
-                        <span
-                          key={idx}
-                          className="absolute h-2 w-2 rounded-full"
-                          style={
-                            {
-                              left: 0,
-                              top: 0,
-                              backgroundColor: idx % 2 === 0 ? AIM_COLORS.hitSpark : AIM_COLORS.hitRing,
-                              '--sx': `${sx}px`,
-                              '--sy': `${sy}px`,
-                              animation: `aim-spark ${HIT_FEEDBACK_MS}ms ease-out forwards`,
-                            } as CSSProperties
-                          }
-                        />
-                      ))}
-                    <span
-                      data-testid="aim-hit-ms"
-                      className="absolute left-0 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] font-black leading-none tabular-nums"
-                      style={{
-                        top: chipBelow ? '26px' : '-34px',
-                        transform: 'translate(-50%, 0)',
-                        backgroundColor: AIM_COLORS.hitBadgeBg,
-                        color: AIM_COLORS.hitBadgeInk,
-                        borderColor: AIM_COLORS.hitBadgeBorder,
-                        ...(reduced
-                          ? {}
-                          : { animation: `aim-ms-pop ${HIT_FEEDBACK_MS}ms ease-out forwards` }),
-                      }}
-                    >
-                      {b.ms}ms
-                    </span>
-                  </span>
-                )
-              })}
+                  />
+                  {!reduced &&
+                    SPARK_VECTORS.map(([sx, sy], idx) => (
+                      <span
+                        key={idx}
+                        className="absolute h-2 w-2 rounded-full"
+                        style={
+                          {
+                            left: 0,
+                            top: 0,
+                            backgroundColor: idx % 2 === 0 ? AIM_COLORS.hitSpark : AIM_COLORS.hitRing,
+                            '--sx': `${sx}px`,
+                            '--sy': `${sy}px`,
+                            animation: `aim-spark ${HIT_FEEDBACK_MS}ms ease-out forwards`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                </span>
+              ))}
 
+              {/* 2층(z-10): 현재 활성 타깃 */}
               {status === 'running' && target && (
                 <button
                   key={hits}
@@ -922,7 +1093,7 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
                   onClick={onTargetClick}
                   data-testid="aim-target"
                   aria-label={targetAriaLabel(hits, DEFAULT_TARGET_COUNT)}
-                  className="btn-press pointer-events-auto absolute rounded-full transition-transform active:scale-95 focus-visible:outline-none"
+                  className="btn-press pointer-events-auto absolute z-[10] rounded-full transition-transform active:scale-95 focus-visible:outline-none"
                   style={{
                     left: `${targetU * 100}%`,
                     top: `${targetV * 100}%`,
@@ -936,54 +1107,104 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
                   <BullseyeTargetSvg />
                 </button>
               )}
+
+              {/* 3층(z-20): 반응속도 ms 배지 최상단 레이어 (pointer-events-none, 신규 타깃 반대 방향 오프셋) */}
+              <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
+                {bursts.map((b) => (
+                  <span
+                    key={b.id}
+                    data-testid="aim-hit-ms"
+                    className="pointer-events-none absolute whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] font-black leading-none tabular-nums"
+                    style={
+                      {
+                        left: `${b.u * 100}%`,
+                        top: `calc(${b.v * 100}% + ${b.chipDy}px)`,
+                        '--cx': `${b.chipDx}px`,
+                        transform: `translate(calc(-50% + ${b.chipDx}px), 0)`,
+                        backgroundColor: AIM_COLORS.hitBadgeBg,
+                        color: AIM_COLORS.hitBadgeInk,
+                        borderColor: AIM_COLORS.hitBadgeBorder,
+                        ...(reduced
+                          ? {}
+                          : { animation: `aim-ms-pop ${HIT_FEEDBACK_MS}ms ease-out forwards` }),
+                      } as CSSProperties
+                    }
+                  >
+                    {b.ms}ms
+                  </span>
+                ))}
+              </div>
             </div>
 
             {status === 'idle' && (
-              <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-3 px-4 text-center">
-                <span className="h-14 w-14" aria-hidden="true">
-                  <BullseyeTargetSvg />
-                </span>
-                <div className="space-y-1">
-                  <p className="text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: AIM_COLORS.inkDeep }}>
-                    Aim Trainer
-                  </p>
-                  <p className="text-sm font-semibold" style={{ color: AIM_COLORS.inkSoft }}>
-                    {DEFAULT_TARGET_COUNT} bullseyes · speed &amp; accuracy
-                  </p>
-                </div>
-                <GameButton
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={onBoardStart}
-                  className="aim-primary-btn min-h-11 min-w-[116px] px-6 py-2 text-base font-extrabold"
+              <div className="absolute inset-0 z-[4] flex items-center justify-center px-4 text-center">
+                <div
+                  data-testid="aim-start-card"
+                  className="flex w-full max-w-[300px] flex-col items-center gap-2.5 rounded-2xl border-2 px-5 py-4 sm:max-w-[332px] sm:gap-3 sm:px-6 sm:py-5"
+                  style={{
+                    backgroundColor: AIM_COLORS.startCardBg,
+                    borderColor: AIM_COLORS.startCardBorder,
+                    boxShadow: `0 4px 0 ${AIM_COLORS.startCardShadow}`,
+                  }}
                 >
-                  Start
-                </GameButton>
+                  <span className="h-12 w-12 sm:h-14 sm:w-14" aria-hidden="true">
+                    <BullseyeTargetSvg />
+                  </span>
+                  <div className="space-y-1">
+                    <p
+                      className="text-2xl font-extrabold tracking-tight sm:text-3xl"
+                      style={{ color: AIM_COLORS.inkDeep }}
+                    >
+                      Aim Trainer
+                    </p>
+                    <p className="text-sm font-semibold" style={{ color: AIM_COLORS.inkSoft }}>
+                      {DEFAULT_TARGET_COUNT} bullseyes · speed &amp; accuracy
+                    </p>
+                  </div>
+                  <GameButton
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={onBoardStart}
+                    className="aim-primary-btn min-h-11 min-w-[120px] px-6 py-2 text-base font-extrabold"
+                  >
+                    Start
+                  </GameButton>
+                </div>
               </div>
             )}
 
             {status === 'paused' && (
-              <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-3 px-4 text-center">
-                <p className="text-2xl font-extrabold tracking-tight" style={{ color: AIM_COLORS.inkDeep }}>
-                  Paused
-                </p>
-                <p className="text-sm font-semibold tabular-nums" style={{ color: AIM_COLORS.inkSoft }}>
-                  {hits} / {DEFAULT_TARGET_COUNT} hit · {seconds.toFixed(1)}s
-                </p>
-                <GameButton
-                  data-testid="aim-resume"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={onBoardResume}
-                  className="aim-primary-btn min-h-11 min-w-[120px] px-6 py-2 text-base font-extrabold"
+              <div className="absolute inset-0 z-[4] flex items-center justify-center px-4 text-center">
+                <div
+                  data-testid="aim-pause-card"
+                  className="flex w-full max-w-[280px] flex-col items-center gap-2.5 rounded-2xl border-2 px-5 py-4 sm:max-w-[310px]"
+                  style={{
+                    backgroundColor: AIM_COLORS.startCardBg,
+                    borderColor: AIM_COLORS.startCardBorder,
+                    boxShadow: `0 4px 0 ${AIM_COLORS.startCardShadow}`,
+                  }}
                 >
-                  Resume
-                </GameButton>
+                  <p className="text-2xl font-extrabold tracking-tight" style={{ color: AIM_COLORS.inkDeep }}>
+                    Paused
+                  </p>
+                  <p className="text-sm font-semibold tabular-nums" style={{ color: AIM_COLORS.inkSoft }}>
+                    {hits} / {DEFAULT_TARGET_COUNT} hit · {seconds.toFixed(1)}s
+                  </p>
+                  <GameButton
+                    data-testid="aim-resume"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={onBoardResume}
+                    className="aim-primary-btn min-h-11 min-w-[120px] px-6 py-2 text-base font-extrabold"
+                  >
+                    Resume
+                  </GameButton>
+                </div>
               </div>
             )}
           </div>
 
           <GameOverlay
             show={status === 'done' && result !== null}
-            variant="win"
+            variant={newBest ? 'win' : 'draw'}
             title={newBest ? 'New best!' : 'Complete!'}
             testId="aim-results"
             tone="cozy"
@@ -992,23 +1213,67 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
             quietNext
           >
             {result && (
-              <div className="flex flex-col items-center gap-0.5">
-                <p
-                  className="text-2xl font-extrabold leading-tight tabular-nums"
-                  data-testid="result-tps"
-                  style={{ color: AIM_COLORS.inkDeep }}
+              <div
+                data-result-kind={newBest ? 'new-best' : 'complete'}
+                className="flex w-full flex-col items-center gap-1"
+              >
+                <div className="flex items-center justify-center gap-1.5">
+                  {newBest && (
+                    <span
+                      data-testid="result-record-badge"
+                      className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider leading-tight"
+                      style={{
+                        backgroundColor: AIM_COLORS.badgeWarmBg,
+                        color: AIM_COLORS.badgeWarmInk,
+                      }}
+                    >
+                      NEW PB
+                    </span>
+                  )}
+                  <p
+                    className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl"
+                    data-testid="result-tps"
+                    style={{ color: AIM_COLORS.inkDeep }}
+                  >
+                    {showTps(result.tps)} targets/sec
+                  </p>
+                </div>
+                <div
+                  data-testid="result-details"
+                  className="flex w-full flex-col items-center gap-0.5 rounded-xl border-2 px-2.5 py-1 text-center"
+                  style={{
+                    backgroundColor: AIM_COLORS.resultStripBg,
+                    borderColor: AIM_COLORS.resultStripBorder,
+                  }}
                 >
-                  {showTps(result.tps)} targets/sec
-                </p>
-                <p className="text-xs font-bold tabular-nums" style={{ color: AIM_COLORS.ink }}>
-                  <span data-testid="result-time">{round1(result.timeMs / 1000).toFixed(1)}s</span>
-                  {' · '}
-                  <span data-testid="result-avg-ms">{result.avgMs} ms avg</span>
-                  {' · '}
-                  <span>{result.accuracy}% accuracy</span>
-                </p>
+                  <p className="text-[11px] font-bold leading-tight tabular-nums" style={{ color: AIM_COLORS.inkDeep }}>
+                    <span data-testid="result-time">{round1(result.timeMs / 1000).toFixed(1)}s</span>
+                    {' · '}
+                    <span data-testid="result-avg-ms">{result.avgMs} ms avg</span>
+                    {' · '}
+                    <span>{result.accuracy}% accuracy</span>
+                  </p>
+                  <p
+                    data-testid="result-breakdown"
+                    className="text-[11px] font-bold leading-tight tabular-nums"
+                    style={{ color: AIM_COLORS.ink }}
+                  >
+                    <span>Max streak {result.maxStreak}</span>
+                    {' · '}
+                    <span>Misses {result.misses}</span>
+                    {' · '}
+                    <span
+                      data-testid="result-pb-delta"
+                      style={{
+                        color: newBest ? AIM_COLORS.deltaPositiveInk : AIM_COLORS.inkSoft,
+                      }}
+                    >
+                      {bestDeltaText(result.tps, result.prevBest)}
+                    </span>
+                  </p>
+                </div>
                 <p
-                  className="text-xs font-semibold"
+                  className="text-[11px] font-semibold leading-tight"
                   data-testid="result-coaching"
                   style={{ color: AIM_COLORS.inkSoft }}
                 >
@@ -1016,7 +1281,11 @@ export function GameAimTrainer({ storageKey }: { storageKey: string }) {
                 </p>
               </div>
             )}
-            <GameButton onClick={start} className="aim-primary-btn min-h-11 px-5 py-2">
+            <GameButton
+              onPointerDown={handlePlayAgainPointerDown}
+              onClick={handlePlayAgain}
+              className="aim-primary-btn min-h-11 px-5 py-2"
+            >
               Play again
             </GameButton>
           </GameOverlay>
@@ -1062,13 +1331,13 @@ function BullseyeTargetSvg() {
 function MissCrossSvg() {
   return (
     <svg viewBox="0 0 32 32" className="block h-full w-full" aria-hidden="true">
-      <g stroke={AIM_COLORS.missHalo} strokeWidth="7" strokeLinecap="round">
-        <line x1="7" y1="7" x2="25" y2="25" />
-        <line x1="25" y1="7" x2="7" y2="25" />
+      <g stroke={AIM_COLORS.missHalo} strokeWidth="6" strokeLinecap="round">
+        <line x1="8" y1="8" x2="24" y2="24" />
+        <line x1="24" y1="8" x2="8" y2="24" />
       </g>
-      <g stroke={AIM_COLORS.missCross} strokeWidth="3.8" strokeLinecap="round">
-        <line x1="7" y1="7" x2="25" y2="25" />
-        <line x1="25" y1="7" x2="7" y2="25" />
+      <g stroke={AIM_COLORS.missCross} strokeWidth="3.4" strokeLinecap="round">
+        <line x1="8" y1="8" x2="24" y2="24" />
+        <line x1="24" y1="8" x2="8" y2="24" />
       </g>
     </svg>
   )
@@ -1091,12 +1360,12 @@ function ArcheryRangeBackdropSvg() {
         <line x1="0" y1="180" x2="600" y2="180" />
         <line x1="0" y1="270" x2="600" y2="270" />
       </g>
-      {/* 네 모서리 조준 눈금 */}
-      <g stroke={AIM_COLORS.arenaMark} strokeWidth="2" fill="none" strokeLinecap="round">
-        <path d="M14 28 V14 H28" />
-        <path d="M586 28 V14 H572" />
-        <path d="M14 332 V346 H28" />
-        <path d="M586 332 V346 H572" />
+      {/* 네 모서리 조준 눈금 (미스 X 안전 여백 바깥에 정돈 배치) */}
+      <g stroke={AIM_COLORS.arenaMark} strokeWidth="1.8" fill="none" strokeLinecap="round">
+        <path d="M10 22 V10 H22" />
+        <path d="M590 22 V10 H578" />
+        <path d="M10 338 V350 H22" />
+        <path d="M590 338 V350 H578" />
       </g>
     </svg>
   )

@@ -5,18 +5,52 @@
  * 엔진(`engine.ts`) 규칙 및 기존 기록 형식은 변경하지 않는다.
  */
 
-import { DEFAULT_TARGET_COUNT, MARGIN } from './engine'
+import {
+  DEFAULT_TARGET_COUNT,
+  MARGIN,
+  nextTarget,
+  type AimState,
+  type Rng,
+  type Target,
+} from './engine'
 
 export type AimStatus = 'idle' | 'running' | 'paused' | 'done'
 
 export type AimPaceStage = 'warm' | 'steady' | 'final'
 
 /** 적중 버스트 / 미스 X 마커 유지 시간(ms) — 타이머 기반 자동 정리(reduced-motion 누수 0) */
-export const HIT_FEEDBACK_MS = 320
+export const HIT_FEEDBACK_MS = 340
 export const MISS_FEEDBACK_MS = 420
 
 /** 포인터 입력 직후 브라우저 compat click 이중 발화 차단 창(ms) */
 export const POINTER_COMPAT_CLICK_MS = 500
+
+/** 결과 오버레이 오픈 직후 모달 컨테이너 pointer-events 차단 창(ms) — 30번째 타깃 touchend 고스트 클릭 방어 */
+export const OVERLAY_POINTER_GUARD_MS = 400
+
+/** 연속 타깃 간 최소 안전 이격 배수 (타깃 지름 대비 2.2배 이상) */
+export const MIN_TARGET_SEPARATION_FACTOR = 2.2
+
+/** 최소 이격 거리 만족 후보 탐색 최대 시도 횟수 (유한 시도 후 최원거리 후보 폴백) */
+export const TARGET_SPAWN_MAX_ATTEMPTS = 32
+
+/** 미스 X 마커가 아레나 모서리 레티클과 겹치지 않도록 보장하는 안전 안쪽 여백(px) */
+export const MISS_EDGE_PADDING_PX = 34
+
+export interface StageMetrics {
+  /** 안전 스테이지 내부 폭(px) */
+  stageWidth: number
+  /** 안전 스테이지 내부 높이(px) */
+  stageHeight: number
+  /** 현재 뷰포트 타깃 지름(px) */
+  targetSize: number
+}
+
+export const DEFAULT_STAGE_METRICS: StageMetrics = {
+  stageWidth: 260,
+  stageHeight: 246,
+  targetSize: 48,
+}
 
 /** 정원 양궁장 팔레트 (모든 텍스트 ≥ 4.5:1, 핵심 비텍스트 UI ≥ 3.0:1 수학 검증 대상) */
 export const AIM_COLORS = {
@@ -94,6 +128,14 @@ export const AIM_COLORS = {
   overlayGoalInk: '#7c3b0c',
   submitDisabledBg: '#eedbb9',
   overlayBackdrop: 'rgba(36, 22, 11, 0.9)',
+
+  /** 시작/일시정지 안내 종이 카드 & 결과 요약 스트립 (그리드 선 간섭 차단, WCAG ≥ 4.5:1) */
+  startCardBg: '#fffdf7',
+  startCardBorder: '#6b4423',
+  startCardShadow: '#d9c5a0',
+  resultStripBg: '#fffdf7',
+  resultStripBorder: '#6b4423',
+  deltaPositiveInk: '#1b6b3a',
 } as const
 
 /** WCAG 2.1 상대 휘도 */
@@ -122,6 +164,116 @@ export function normalizeTargetCoord(coord: number): number {
   if (span <= 0) return 0.5
   const u = (coord - MARGIN) / span
   return Math.max(0, Math.min(1, u))
+}
+
+/** 두 타깃 중심 간의 안전 스테이지 픽셀 유클리드 거리 */
+export function targetDistancePx(
+  a: Target,
+  b: Target,
+  metrics: StageMetrics = DEFAULT_STAGE_METRICS,
+): number {
+  const w = Math.max(1, metrics.stageWidth)
+  const h = Math.max(1, metrics.stageHeight)
+  const dx = (normalizeTargetCoord(a.x) - normalizeTargetCoord(b.x)) * w
+  const dy = (normalizeTargetCoord(a.y) - normalizeTargetCoord(b.y)) * h
+  return Math.hypot(dx, dy)
+}
+
+/** 직전 타깃 위치와 현재 아레나 크기를 고려한 최소 안전 이격 거리(px, 아레나 최대 도달거리의 85%로 안전 클램프) */
+export function minSafeSeparationPx(
+  prev: Target,
+  metrics: StageMetrics = DEFAULT_STAGE_METRICS,
+): number {
+  const w = Math.max(1, metrics.stageWidth)
+  const h = Math.max(1, metrics.stageHeight)
+  const size = Math.max(1, metrics.targetSize)
+  const px = normalizeTargetCoord(prev.x) * w
+  const py = normalizeTargetCoord(prev.y) * h
+  const maxReachable = Math.max(
+    Math.hypot(px, py),
+    Math.hypot(w - px, py),
+    Math.hypot(px, h - py),
+    Math.hypot(w - px, h - py),
+  )
+  return Math.min(MIN_TARGET_SEPARATION_FACTOR * size, maxReachable * 0.85)
+}
+
+/**
+ * 직전 타깃 중심에서 최소 안전 이격 거리(≥ 2.2 × targetSize, 아레나 안전 클램프)를 확보한 신규 타깃을 고른다.
+ * `engine.ts`의 `nextTarget`만 사용하므로 [MARGIN, 1 - MARGIN] 범위와 0px 에지 클리핑이 100% 유지된다.
+ * 유한 시도(`TARGET_SPAWN_MAX_ATTEMPTS`) 내 미달 시 가장 먼 후보를 선택해 무한 루프를 원천 차단한다.
+ */
+export function pickSeparatedTarget(
+  state: AimState,
+  prev: Target | null,
+  rng: Rng,
+  metrics: StageMetrics = DEFAULT_STAGE_METRICS,
+): Target {
+  if (!prev) return nextTarget(state, rng)
+  const minDist = minSafeSeparationPx(prev, metrics)
+  let best = nextTarget(state, rng)
+  let bestDist = targetDistancePx(prev, best, metrics)
+  if (bestDist >= minDist) return best
+
+  for (let i = 1; i < TARGET_SPAWN_MAX_ATTEMPTS; i++) {
+    const cand = nextTarget(state, rng)
+    const dist = targetDistancePx(prev, cand, metrics)
+    if (dist > bestDist) {
+      best = cand
+      bestDist = dist
+    }
+    if (dist >= minDist) return cand
+  }
+  return best
+}
+
+/**
+ * 적중 반응속도 ms 배지를 신규 타깃 반대편 + 경계 안전 방향으로 배치하기 위한 오프셋(px).
+ * 신규 타깃과 겹치지 않으면서도 스테이지 상·하·좌·우 경계 안쪽에 머물도록 보정한다.
+ */
+export function hitChipOffset(
+  hitU: number,
+  hitV: number,
+  nextU: number | null,
+  nextV: number | null,
+): { dx: number; dy: number } {
+  let placeBelow: boolean
+  if (hitV < 0.22) {
+    placeBelow = true
+  } else if (hitV > 0.78) {
+    placeBelow = false
+  } else if (nextV !== null) {
+    placeBelow = nextV < hitV
+  } else {
+    placeBelow = false
+  }
+  const dy = placeBelow ? 26 : -34
+
+  let dx = 0
+  if (nextU !== null) {
+    if (nextU > hitU + 0.04 && hitU > 0.14) dx = -10
+    else if (nextU < hitU - 0.04 && hitU < 0.86) dx = 10
+  }
+  return { dx, dy }
+}
+
+/**
+ * 미스 X 마커가 아레나 외곽 및 네 모서리 레티클과 겹치지 않도록 안전 여백 안쪽으로 클램프한 좌표(%).
+ */
+export function clampMissPosition(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+): { xPct: number; yPct: number } {
+  if (rect.width <= 0 || rect.height <= 0) return { xPct: 50, yPct: 50 }
+  const padX = Math.min(MISS_EDGE_PADDING_PX, rect.width * 0.2)
+  const padY = Math.min(MISS_EDGE_PADDING_PX, rect.height * 0.2)
+  const cx = Math.max(padX, Math.min(rect.width - padX, clientX - rect.left))
+  const cy = Math.max(padY, Math.min(rect.height - padY, clientY - rect.top))
+  return {
+    xPct: (cx / rect.width) * 100,
+    yPct: (cy / rect.height) * 100,
+  }
 }
 
 /** 현재 적중 수(0..targetCount) 기준 30타깃 구간 페이즈 */
@@ -201,36 +353,51 @@ export function statusBadge(
 }
 
 export interface AimHintCopy {
-  /** 모바일/전 뷰포트 공통 1줄 터치 문구 (360px 1줄, Click/Space 단어 0건) */
+  /** 모바일(<sm) 전용 1줄 터치 문구 (360px 1줄, Click/Space 단어 0건) */
   touch: string
-  /** 데스크톱(sm:) 전용 추가 안내 */
-  desktopExtra: string
+  /** 데스크톱(sm:) 전용 마우스+키보드 문구 (Tap 단어 0건) */
+  desktop: string
 }
 
-/** 전 상태 동기화 하단 힌트 — 모바일에서 Click·press Space 완전 숨김 */
+/** 전 상태 동기화 하단 힌트 — 모바일 Click/Space 0건, 데스크톱 Tap 0건 */
 export function statusHintCopy(status: AimStatus): AimHintCopy {
   switch (status) {
     case 'idle':
       return {
-        touch: `Tap Start, then hit ${DEFAULT_TARGET_COUNT} targets fast.`,
-        desktopExtra: ' Or press Space.',
+        touch: `Tap Start, then tap ${DEFAULT_TARGET_COUNT} targets fast.`,
+        desktop: `Click Start, then click ${DEFAULT_TARGET_COUNT} targets fast — or press Space.`,
       }
     case 'running':
       return {
-        touch: 'Hit each bullseye — misses lower acc.',
-        desktopExtra: ' Aim cleanly to build pace.',
+        touch: 'Tap targets fast — misses lower acc.',
+        desktop: 'Click targets fast — misses lower accuracy.',
       }
     case 'paused':
       return {
         touch: 'Paused — tap Resume to continue.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Paused — click Resume or press Space.',
       }
     case 'done':
       return {
         touch: 'Run complete — tap Play again.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Run complete — click Play again or press Space.',
       }
   }
+}
+
+/** 결과 모달용 이전 PB 대비 증감(Δ) 1줄 요약 (리더보드 0.1 내림 기준과 일관) */
+export function bestDeltaText(tps: number, prevBest: number | null): string {
+  if (prevBest === null || prevBest <= 0) return 'First record'
+  const curFloor = Math.floor(tps * 10) / 10
+  const prevFloor = Math.floor(prevBest * 10) / 10
+  const diff = Math.round((curFloor - prevFloor) * 10) / 10
+  if (tps > prevBest) {
+    return diff > 0 ? `+${diff.toFixed(1)} t/s vs prev best` : '+<0.1 t/s vs prev best'
+  }
+  if (tps < prevBest) {
+    return diff < 0 ? `${diff.toFixed(1)} t/s to PB` : '-<0.1 t/s to PB'
+  }
+  return 'Tied PB'
 }
 
 /** 완주 시 속도(t/s)·정확도(%) 기반 등급/목표 코칭 1줄 */
