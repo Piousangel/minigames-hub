@@ -4,6 +4,8 @@ import {
   BASE_BALL_SPEED,
   COURT_DESKTOP_W,
   COURT_H,
+  COURT_LINE_INSET_Y,
+  COURT_LINE_WIDTH,
   COURT_MOBILE_W,
   COURT_PAD_Y,
   DIFFICULTY_CONFIGS,
@@ -11,16 +13,21 @@ import {
   MACHADO_CVD_MATRICES,
   MAX_BALL_SPEED,
   MAX_DT_FRAMES,
+  PADDLE_H,
   PADDLE_MARGIN_X,
+  PADDLE_MAX_Y,
+  PADDLE_MIN_Y,
   PADDLE_W,
   PONG_COLORS,
   SERVE_HOLD_MS,
+  SPIN_VISUAL_THRESHOLD,
   WIN_SCORE,
   clampPaddleY,
   computeAiTargetY,
   computeCourtWidth,
   contrastRatio,
   createGardenPong,
+  drawGardenPong,
   nextDifficultyTier,
   predictInterceptY,
   resizeGardenPong,
@@ -64,6 +71,9 @@ describe('Garden Table-Tennis Palette — WCAG 2.1 + Machado CVD full matrix', (
       ['inkSoft on statBoxBg', PONG_COLORS.inkSoft, PONG_COLORS.statBoxBg],
       ['overlayGoalInk on modalBg', PONG_COLORS.overlayGoalInk, PONG_COLORS.modalBg],
       ['courtRallyInk on courtRallyBg', PONG_COLORS.courtRallyInk, PONG_COLORS.courtRallyBg],
+      ['rallyWarmInk on rallyWarmBg', PONG_COLORS.rallyWarmInk, PONG_COLORS.rallyWarmBg],
+      ['matchPointInk on matchPointBg', PONG_COLORS.matchPointInk, PONG_COLORS.matchPointBg],
+      ['p2PaddleMark on p2PaddleBadgeBg', PONG_COLORS.p2PaddleMark, PONG_COLORS.p2PaddleBadgeBg],
       ['courtScoreInk on courtBgTop', PONG_COLORS.courtScoreInk, PONG_COLORS.courtBgTop],
       ['courtScoreInk on courtBgBot', PONG_COLORS.courtScoreInk, PONG_COLORS.courtBgBot],
       ['courtScoreInk on courtStripe', PONG_COLORS.courtScoreInk, PONG_COLORS.courtStripe],
@@ -87,7 +97,10 @@ describe('Garden Table-Tennis Palette — WCAG 2.1 + Machado CVD full matrix', (
       ['focusRing on paperBg', PONG_COLORS.focusRing, PONG_COLORS.paperBg],
       ['p1PaddleMark on p1PaddleFill', PONG_COLORS.p1PaddleMark, PONG_COLORS.p1PaddleFill],
       ['p2PaddleMark on p2PaddleFill', PONG_COLORS.p2PaddleMark, PONG_COLORS.p2PaddleFill],
+      ['p2PaddleMark on p2PaddleBadgeBg', PONG_COLORS.p2PaddleMark, PONG_COLORS.p2PaddleBadgeBg],
       ['p2PaddleStripe on p2PaddleFill', PONG_COLORS.p2PaddleStripe, PONG_COLORS.p2PaddleFill],
+      ['rallyWarmBorder on rallyWarmBg', PONG_COLORS.rallyWarmBorder, PONG_COLORS.rallyWarmBg],
+      ['matchPointBorder on matchPointBg', PONG_COLORS.matchPointBorder, PONG_COLORS.matchPointBg],
       ['ballOutline on ballFill', PONG_COLORS.ballOutline, PONG_COLORS.ballFill],
     ]
 
@@ -103,6 +116,8 @@ describe('Garden Table-Tennis Palette — WCAG 2.1 + Machado CVD full matrix', (
       ['p1PaddleFill', PONG_COLORS.p1PaddleFill],
       ['p2PaddleFill', PONG_COLORS.p2PaddleFill],
       ['ballFill', PONG_COLORS.ballFill],
+      ['spinAura', PONG_COLORS.spinAura],
+      ['matchPointRail', PONG_COLORS.matchPointRail],
       ['serveArrow', PONG_COLORS.serveArrow],
       ['sparkP1', PONG_COLORS.sparkP1],
       ['sparkP2', PONG_COLORS.sparkP2],
@@ -256,6 +271,95 @@ describe('Fixed-substep physics — 0 paddle tunneling, spin, rally, serve & sco
     expect(won.playerScore).toBe(WIN_SCORE)
     expect(won.petals.length).toBeGreaterThan(0)
     expect(stepGardenPong(won, { dt: 1 })).toBe(won)
+  })
+
+  it('clamps paddles strictly inside white chalk court inner line (>= 3px clearance) and emits wall sparks + score callouts', () => {
+    const topInnerChalk = COURT_LINE_INSET_Y + COURT_LINE_WIDTH / 2
+    const botInnerChalk = COURT_H - COURT_LINE_INSET_Y - COURT_LINE_WIDTH / 2
+    const paddleTopAtMin = clampPaddleY(-999) - PADDLE_H / 2 - 0.9
+    const paddleBotAtMax = clampPaddleY(999) + PADDLE_H / 2 + 0.9
+    expect(PADDLE_MIN_Y).toBe(clampPaddleY(-999))
+    expect(PADDLE_MAX_Y).toBe(clampPaddleY(999))
+    expect(paddleTopAtMin - topInnerChalk).toBeGreaterThanOrEqual(3)
+    expect(botInnerChalk - paddleBotAtMax).toBeGreaterThanOrEqual(3)
+
+    // Wall bounce spawns spark particles & ring (suppressed under reducedMotion)
+    const wallHitState = makeActiveState({
+      ball: { x: 240, y: COURT_PAD_Y + BALL_R + 1, vx: 5, vy: -8, spin: 0.8 },
+    })
+    const bounced = stepGardenPong(wallHitState, { dt: 1 })
+    expect(bounced.events.wallHit).toBe(true)
+    expect(bounced.sparks.length).toBeGreaterThan(0)
+    expect(bounced.rings.length).toBeGreaterThan(0)
+    expect(bounced.trail.at(-1)?.spin).toBeDefined()
+
+    const bouncedReduced = stepGardenPong(wallHitState, { dt: 1, reducedMotion: true })
+    expect(bouncedReduced.events.wallHit).toBe(true)
+    expect(bouncedReduced.sparks).toHaveLength(0)
+    expect(bouncedReduced.rings).toHaveLength(0)
+
+    // Scoring emits endline flash & +1 callout; reducedMotion omits endline flash
+    const scoreState = makeActiveState({
+      ball: { x: COURT_DESKTOP_W - 1, y: 120, vx: 10, vy: 0, spin: 0 },
+      cpuY: COURT_H - 60,
+    })
+    const scored = stepGardenPong(scoreState, { dt: 1, mode: '2p', p2TargetY: COURT_H - 60 })
+    expect(scored.scoreFlash).toEqual({ side: 'player', life: 1 })
+    expect(scored.scoreCallout).toEqual({ side: 'player', life: 1 })
+
+    const scoredReduced = stepGardenPong(scoreState, { dt: 1, mode: '2p', p2TargetY: COURT_H - 60, reducedMotion: true })
+    expect(scoredReduced.scoreFlash).toBeNull()
+    expect(scoredReduced.scoreCallout).toEqual({ side: 'player', life: 1 })
+
+    // Renderer exercises CPU center medallion, spin aura, Match Point rail, and +1 callout cleanly
+    const calls: string[] = []
+    const mockCtx = {
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      fillRect: () => {},
+      strokeRect: () => {},
+      beginPath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      arcTo: () => {},
+      arc: () => {},
+      ellipse: () => {},
+      closePath: () => {},
+      clip: () => {},
+      fill: () => {},
+      stroke: () => {},
+      setLineDash: () => {},
+      save: () => {},
+      restore: () => {},
+      translate: () => {},
+      rotate: () => {},
+      fillText: (text: string) => calls.push(text),
+      measureText: (t: string) => ({ width: t.length * 8 }),
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      lineCap: 'butt',
+      lineJoin: 'miter',
+      globalAlpha: 1,
+      font: '',
+      textAlign: 'left',
+      textBaseline: 'alphabetic',
+    } as unknown as CanvasRenderingContext2D
+
+    drawGardenPong(
+      mockCtx,
+      {
+        ...scored,
+        playerScore: WIN_SCORE - 1,
+        serveHoldMs: 0,
+        ball: { x: 300, y: 200, vx: 8, vy: 2, spin: SPIN_VISUAL_THRESHOLD + 0.5 },
+        trail: [
+          { x: 280, y: 196, spin: 0.9, speed: 9 },
+          { x: 290, y: 198, spin: 0.9, speed: 9 },
+        ],
+      },
+      { reduced: false, readyMode: false, mode: 'cpu' },
+    )
+    expect(calls).toContain('+1 YOU')
   })
 })
 
