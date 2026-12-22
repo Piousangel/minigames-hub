@@ -127,6 +127,30 @@ describe('GameFlappy — 정원 하늘 종이 판 리마스터 컴포넌트 검�
     expect(rafQueue.size).toBe(0)
   })
 
+  it('M1 회귀 방지: 캔버스 포커스 링이 overflow-hidden 안쪽 이중 inset 헤일로·음수 outline-offset으로 잘리지 않는다', () => {
+    const { container } = render(<GameFlappy storageKey="best:flappy" />)
+    const canvas = screen.getByTestId('flappy-board')
+    const focusRing = screen.getByTestId('flappy-canvas-focus-ring')
+    const stage = canvas.parentElement as HTMLElement
+    const styleText = container.querySelector('style')?.textContent ?? ''
+
+    // 캔버스는 외부 outline(.fl-focus) 대신 내부 .fl-canvas-focus 사용
+    expect(canvas.className).toContain('fl-canvas-focus')
+    expect(canvas.className).not.toContain('fl-focus')
+
+    // overflow-hidden 부모(.fl-board-stage) 안쪽에 pointer-events-none 이중 inset 포커스 레이어 존재
+    expect(stage.className).toContain('fl-board-stage')
+    expect(stage.contains(focusRing)).toBe(true)
+    expect(focusRing.className).toContain('pointer-events-none')
+    expect(focusRing.className).toContain('fl-canvas-focus-ring')
+
+    // 스타일에 음수 outline-offset과 밝음+어두움 이중 inset box-shadow 정의
+    expect(styleText).toMatch(/\.fl-canvas-focus:focus-visible\s*\{[^}]*outline-offset:\s*-\d+px/)
+    expect(styleText).toMatch(
+      /\.fl-board-stage:has\(canvas:focus-visible\)\s+\.fl-canvas-focus-ring\s*\{[^}]*inset 0 0 0 3px[^}]*inset 0 0 0 6px/,
+    )
+  })
+
   it('Ctrl/Meta/Alt/IME/repeat 및 입력창 포커스 키는 절대 무시하고, 정상 1탭/Space로 즉시 이륙한다', () => {
     const { container } = render(<GameFlappy storageKey="best:flappy" />)
 

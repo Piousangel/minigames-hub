@@ -55,7 +55,7 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
     }
   })
 
-  it('포커스 링 및 보드 경계 비텍스트 대비가 정상 및 3종 CVD에서 모두 ≥ 3.0:1이다', () => {
+  it('포커스 링·보드 경계 및 5종 메달 아이콘 대비가 정상 및 3종 CVD에서 모두 기준을 통과한다', () => {
     const uiPairs: [string, string, string][] = [
       ['focusRing on pillBg', FLAPPY_COLORS.focusRing, FLAPPY_COLORS.pillBg],
       ['boardOuterBorder on paperBg', FLAPPY_COLORS.boardOuterBorder, FLAPPY_COLORS.paperBg],
@@ -67,19 +67,41 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
         expect(contrastRatio(fg, bg, cvd), `${label} ${cvd}`).toBeGreaterThanOrEqual(3.0)
       }
     }
+
+    // M2 회귀 방지: medalGoldIcon 포함 5종 메달 아이콘 모두 pillBg 및 자체 배지 배경 대비 ≥ 3.5:1 (Normal + P/D/T)
+    const medalIcons: [string, string, string][] = [
+      ['none', FLAPPY_COLORS.medalNoneIcon, FLAPPY_COLORS.medalNoneBg],
+      ...MEDAL_TIERS.map((m): [string, string, string] => [m.tier, m.icon, m.bg]),
+    ]
+    for (const [tier, iconHex, badgeBg] of medalIcons) {
+      for (const [bgName, bgHex] of [
+        ['pillBg', FLAPPY_COLORS.pillBg],
+        ['badgeBg', badgeBg],
+      ] as const) {
+        expect(contrastRatio(iconHex, bgHex), `medal ${tier} icon on ${bgName}`).toBeGreaterThanOrEqual(3.5)
+        for (const cvd of CVD_MODES) {
+          expect(
+            contrastRatio(iconHex, bgHex, cvd),
+            `medal ${tier} icon on ${bgName} (${cvd})`,
+          ).toBeGreaterThanOrEqual(3.5)
+        }
+      }
+    }
   })
 
-  it('4시간대 정원 하늘 전 구간에서 점수 텍스트(≥ 4.5:1) · 새/기둥/지면/천장(≥ 3.0:1)이 정상 및 3종 CVD 모두 통과한다', () => {
+  it('4시간대 전체 배경(skyTop/skyMid/skyBot/hillFar/hillMid)에서 점수·새·기둥·지면·천장·crashRing·이중 포커스 링이 정상+CVD 전수 통과한다', () => {
     expect(TIME_THEMES).toHaveLength(4)
     for (const theme of TIME_THEMES) {
-      const skyStops = [
+      const allBgs = [
         ['skyTop', theme.skyTop],
         ['skyMid', theme.skyMid],
         ['skyBot', theme.skyBot],
+        ['hillFar', theme.hillFar],
+        ['hillMid', theme.hillMid],
       ] as const
 
       // 상단 중앙 점수 카운터 (skyTop, skyMid 기준 ≥ 4.5:1)
-      for (const [stopName, skyHex] of skyStops.slice(0, 2)) {
+      for (const [stopName, skyHex] of allBgs.slice(0, 2)) {
         expect(contrastRatio(theme.scoreInk, skyHex), `${theme.id} score on ${stopName}`).toBeGreaterThanOrEqual(4.5)
         for (const cvd of CVD_MODES) {
           expect(
@@ -89,31 +111,44 @@ describe('Flappy 정원 팔레트 — WCAG 2.1 + Machado CVD 전수 대비 검�
         }
       }
 
-      // 새 · 기둥 몸통 · 기둥 캡 vs 모든 하늘 구간 (≥ 3.0:1)
-      for (const [stopName, skyHex] of skyStops) {
+      // M3 + L2 회귀 방지: 새(본체/하이라이트)·기둥(본체/음영/캡)·지면·crashRing vs 하늘+언덕 전 구간 (≥ 3.0:1)
+      for (const [stopName, bgHex] of allBgs) {
         for (const [objName, fgHex] of [
           ['birdBody', theme.birdBody],
+          ['birdHighlight', theme.birdHighlight],
           ['pipeBody', theme.pipeBody],
+          ['pipeShade', theme.pipeShade],
           ['pipeCap', theme.pipeCap],
+          ['groundGrass', theme.groundGrass],
+          ['crashRing', theme.crashRing],
         ] as const) {
           expect(
-            contrastRatio(fgHex, skyHex),
+            contrastRatio(fgHex, bgHex),
             `${theme.id} ${objName} on ${stopName}`,
           ).toBeGreaterThanOrEqual(3.0)
           for (const cvd of CVD_MODES) {
             expect(
-              contrastRatio(fgHex, skyHex, cvd),
+              contrastRatio(fgHex, bgHex, cvd),
               `${theme.id} ${objName} on ${stopName} (${cvd})`,
             ).toBeGreaterThanOrEqual(3.0)
           }
         }
+
+        // M1 이중 inset 포커스 링(밝은 링 + 어두운 링) 중 최소 하나는 모든 하늘/언덕 구간에서 ≥ 3.0:1
+        const lightMin = Math.min(
+          contrastRatio(FLAPPY_COLORS.focusRingLight, bgHex),
+          ...CVD_MODES.map((cvd) => contrastRatio(FLAPPY_COLORS.focusRingLight, bgHex, cvd)),
+        )
+        const darkMin = Math.min(
+          contrastRatio(FLAPPY_COLORS.focusRingDark, bgHex),
+          ...CVD_MODES.map((cvd) => contrastRatio(FLAPPY_COLORS.focusRingDark, bgHex, cvd)),
+        )
+        expect(Math.max(lightMin, darkMin), `${theme.id} dual focus halo on ${stopName}`).toBeGreaterThanOrEqual(3.0)
       }
 
-      // 지면 잔디 vs 지평선 하늘 & 상단 천장 빔 vs 상단 하늘 (≥ 3.0:1)
-      expect(contrastRatio(theme.groundGrass, theme.skyBot), `${theme.id} ground`).toBeGreaterThanOrEqual(3.0)
+      // 상단 천장 빔 vs 상단 하늘 (≥ 3.0:1)
       expect(contrastRatio(theme.ceilingFill, theme.skyTop), `${theme.id} ceiling`).toBeGreaterThanOrEqual(3.0)
       for (const cvd of CVD_MODES) {
-        expect(contrastRatio(theme.groundGrass, theme.skyBot, cvd), `${theme.id} ground ${cvd}`).toBeGreaterThanOrEqual(3.0)
         expect(contrastRatio(theme.ceilingFill, theme.skyTop, cvd), `${theme.id} ceiling ${cvd}`).toBeGreaterThanOrEqual(3.0)
       }
     }
@@ -206,10 +241,66 @@ describe('정원 Flappy 물리 · 파이프 · 충돌 · 파티클 · 반응형 
       expect(Math.abs(y - prev)).toBeLessThanOrEqual(MAX_GAP_DELTA + 0.001)
     }
 
-    const oscillating = spawnGardenPipe(400, 20, 3, 160, () => 0.5)
-    expect(oscillating.oscAmp).toBeGreaterThan(0)
-    const steady = spawnGardenPipe(400, 20, 2, 160, () => 0.5)
-    expect(steady.oscAmp).toBe(0)
+    const osc1 = spawnGardenPipe(400, 20, 1, 160, () => 0.5)
+    const steady2 = spawnGardenPipe(400, 20, 2, 160, () => 0.5)
+    const osc3 = spawnGardenPipe(400, 20, 3, 160, () => 0.5)
+    expect(osc1.oscAmp).toBeGreaterThan(0)
+    expect(osc1.oscPhase).toBe(0)
+    expect(steady2.oscAmp).toBe(0)
+    expect(osc3.oscAmp).toBeGreaterThan(0)
+    expect(osc3.oscPhase).toBe(Math.PI)
+  })
+
+  it('L1 회귀 방지: 점수 획득과 파이프 좌측 퇴장 시차가 있어도 nextPipeIndex 진동 패리티가 드리프트하지 않는다', () => {
+    // 점수 20 구간에서 파이프가 birdX를 막 통과(scored=true)했지만 아직 좌측 퇴장 전인 상태에서 새 파이프 스폰
+    let state = {
+      ...createGardenFlappy(GARDEN_DESKTOP_W),
+      score: 20,
+      nextPipeIndex: 1,
+      pipes: [
+        {
+          x: 60, // birdX(118) 통과 직전, 좌측 퇴장(-66)까지는 한참 남음
+          baseGapY: 140,
+          gapY: 140,
+          gap: 118,
+          scored: false,
+          oscAmp: 0,
+          oscPhase: 0,
+          oscSpeed: 0,
+        },
+        {
+          x: 260,
+          baseGapY: 140,
+          gapY: 140,
+          gap: 118,
+          scored: false,
+          oscAmp: 0,
+          oscPhase: 0,
+          oscSpeed: 0,
+        },
+      ],
+    }
+
+    const spawnedFlags: boolean[] = []
+    let prevNextIndex = state.nextPipeIndex
+    for (let i = 0; i < 360; i++) {
+      // 새가 갭 중앙에 안전히 머물도록 유도해 6개 이상 연속 스폰 관찰
+      const targetPipe = state.pipes.find((p) => p.x + GARDEN_PIPE_W >= state.birdX - 10) ?? state.pipes[0]
+      const targetY = targetPipe ? targetPipe.gapY + targetPipe.gap / 2 : 185
+      const shouldFlap = state.y > targetY + 8
+      state = stepGardenFlappy(state, { dt: 1, flap: shouldFlap }, () => 0.5)
+      if (state.nextPipeIndex > prevNextIndex) {
+        const addedCount = state.nextPipeIndex - prevNextIndex
+        const newlyAdded = state.pipes.slice(-addedCount)
+        for (const p of newlyAdded) spawnedFlags.push(p.oscAmp > 0)
+        prevNextIndex = state.nextPipeIndex
+      }
+      if (state.over || spawnedFlags.length >= 6) break
+    }
+
+    expect(spawnedFlags.length).toBeGreaterThanOrEqual(6)
+    // 단조 증가 nextPipeIndex(1,2,3,4,5,6) → 반드시 true, false, true, false, true, false 엄격 교차!
+    expect(spawnedFlags.slice(0, 6)).toEqual([true, false, true, false, true, false])
   })
 
   it('dt 클램프(MAX_DT_FRAMES)로 탭 전환·프레임 드롭 시 순간이동을 방지한다', () => {

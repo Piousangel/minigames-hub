@@ -119,6 +119,13 @@ main[data-world="garden"]:has([data-flappy-root]) [data-testid="objective"] span
   outline: 3px solid ${FLAPPY_COLORS.focusRing};
   outline-offset: 2px;
 }
+[data-flappy-root] .fl-canvas-focus:focus-visible {
+  outline: 3px solid ${FLAPPY_COLORS.focusRingLight};
+  outline-offset: -5px;
+}
+[data-flappy-root] .fl-board-stage:has(canvas:focus-visible) .fl-canvas-focus-ring {
+  box-shadow: inset 0 0 0 3px ${FLAPPY_COLORS.focusRingLight}, inset 0 0 0 6px ${FLAPPY_COLORS.focusRingDark};
+}
 [data-flappy-root] .fl-primary-btn {
   background-color: ${FLAPPY_COLORS.primaryBtnBg};
   color: ${FLAPPY_COLORS.primaryBtnInk};
@@ -709,16 +716,21 @@ export function GameFlappy({ storageKey }: { storageKey: string }) {
       >
         <div
           ref={wrapRef}
-          className="relative h-[372px] w-full overflow-hidden rounded-xl sm:h-auto sm:aspect-[540/400]"
+          className="fl-board-stage relative h-[372px] w-full overflow-hidden rounded-xl sm:h-auto sm:aspect-[540/400]"
           style={{ backgroundColor: FLAPPY_COLORS.paperBg }}
         >
           <canvas
             ref={canvasRef}
             data-testid="flappy-board"
             tabIndex={modalOpen ? -1 : 0}
-            className="fl-focus block h-full w-full cursor-pointer"
+            className="fl-canvas-focus block h-full w-full cursor-pointer"
             style={{ touchAction: 'pan-y' }}
             aria-label="Flappy garden sky game board — tap or press Space to flap"
+          />
+          <div
+            data-testid="flappy-canvas-focus-ring"
+            aria-hidden="true"
+            className="fl-canvas-focus-ring pointer-events-none absolute inset-0 z-[15] rounded-xl"
           />
 
           {/* 조작 구역: 위 8%는 모바일 페이지 스크롤 여유 띠, 나머지는 즉시 1-Tap 이륙/날갯짓 (일시정지·종료 모달은 z-20/z-25 상위 배치) */}

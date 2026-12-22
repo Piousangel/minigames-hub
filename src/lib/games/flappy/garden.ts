@@ -80,6 +80,8 @@ export const FLAPPY_COLORS = {
   primaryBtnInk: '#fffdf7',
   primaryBtnShadow: '#6d250d',
   focusRing: '#b3431f',
+  focusRingLight: '#fffaf0',
+  focusRingDark: '#1c1209',
 
   /** 배지 & 오버레이 */
   badgeBestBg: '#8c2d19',
@@ -97,7 +99,7 @@ export const FLAPPY_COLORS = {
   cardSubBg: '#f7ecda',
   cardSubBorder: '#d6be92',
 
-  /** 메달 티어별 칩 팔레트 (전 티어 텍스트 대비 ≥ 4.5:1) */
+  /** 메달 티어별 칩 팔레트 (전 티어 텍스트 ≥ 4.5:1 · 아이콘 ≥ 3.5:1 on pillBg & badgeBg, Normal+CVD) */
   medalNoneBg: '#efe2c7',
   medalNoneBorder: '#6b4423',
   medalNoneInk: '#3a2410',
@@ -106,25 +108,25 @@ export const FLAPPY_COLORS = {
   medalBronzeBg: '#f7e2cc',
   medalBronzeBorder: '#8c4716',
   medalBronzeInk: '#4a2208',
-  medalBronzeIcon: '#b35c1e',
+  medalBronzeIcon: '#8f4714',
 
   medalSilverBg: '#e8edf2',
   medalSilverBorder: '#475569',
   medalSilverInk: '#1e293b',
-  medalSilverIcon: '#64748b',
+  medalSilverIcon: '#475569',
 
   medalGoldBg: '#fef0c3',
   medalGoldBorder: '#855508',
   medalGoldInk: '#422804',
-  medalGoldIcon: '#c98a12',
+  medalGoldIcon: '#7d4d03',
 
   medalPlatinumBg: '#e0f2fe',
   medalPlatinumBorder: '#1d5b85',
   medalPlatinumInk: '#0f2e47',
-  medalPlatinumIcon: '#256fa3',
+  medalPlatinumIcon: '#1d5b85',
 
-  /** 충돌 임팩트 링 */
-  crashRing: '#e04f3e',
+  /** 충돌 임팩트 기본 링(테마별 crashRing/crashRingOuter 우선 사용) */
+  crashRing: '#9e1914',
   crashFlash: '#fffaf0',
 } as const
 
@@ -170,6 +172,8 @@ export interface TimeTheme {
   groundMortar: string
   scoreInk: string
   scoreOutline: string
+  crashRing: string
+  crashRingOuter: string
   sparkleColor: string
   featherColor: string
 }
@@ -189,8 +193,8 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     starColor: '#fffaf0',
     cloudFill: '#fffdf7',
     cloudShade: '#dce9ee',
-    hillFar: '#a8cca5',
-    hillMid: '#7cac76',
+    hillFar: '#d2e7d0',
+    hillMid: '#bed9bc',
     ceilingFill: '#4a2e16',
     ceilingAccent: '#7c5330',
     pipeBody: '#23593e',
@@ -201,7 +205,7 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     pipeOutline: '#1c1209',
     vineLeaf: '#68b874',
     birdBody: '#174f8f',
-    birdHighlight: '#3474bd',
+    birdHighlight: '#245fa3',
     birdBelly: '#fffaf0',
     birdWing: '#0f3666',
     birdBeak: '#f59e0b',
@@ -216,51 +220,55 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     groundMortar: '#5c3c22',
     scoreInk: '#241509',
     scoreOutline: '#fffaf0',
+    crashRing: '#9e1914',
+    crashRingOuter: '#fffaf0',
     sparkleColor: '#b3431f',
-    featherColor: '#3474bd',
+    featherColor: '#245fa3',
   },
   {
     id: 'golden',
     label: 'Golden Hour',
     minScore: 10,
     isDark: false,
-    skyTop: '#f4b876',
-    skyMid: '#f9d399',
-    skyBot: '#fdebc8',
-    celestialFill: '#fff3c4',
-    celestialGlow: 'rgba(255, 243, 196, 0.42)',
+    skyTop: '#f6c286',
+    skyMid: '#fae0b0',
+    skyBot: '#fef0d2',
+    celestialFill: '#fff5cc',
+    celestialGlow: 'rgba(255, 245, 204, 0.45)',
     starColor: '#fffaf0',
-    cloudFill: '#fff5e0',
-    cloudShade: '#f0cfa0',
-    hillFar: '#cf926b',
-    hillMid: '#a86748',
+    cloudFill: '#fff7e6',
+    cloudShade: '#f5d9b0',
+    hillFar: '#fae1b4',
+    hillMid: '#f2cf94',
     ceilingFill: '#3d210e',
     ceilingAccent: '#734424',
-    pipeBody: '#23593e',
-    pipeHighlight: '#367856',
-    pipeShade: '#183f2b',
+    pipeBody: '#1f543a',
+    pipeHighlight: '#317352',
+    pipeShade: '#153b28',
     pipeCap: '#7a2912',
     pipeCapHighlight: '#a64123',
     pipeOutline: '#1c1209',
     vineLeaf: '#85c97a',
-    birdBody: '#174f8f',
-    birdHighlight: '#3474bd',
+    birdBody: '#154a87',
+    birdHighlight: '#1e5899',
     birdBelly: '#fffaf0',
-    birdWing: '#0f3666',
+    birdWing: '#0d315c',
     birdBeak: '#f59e0b',
     birdOutline: '#122033',
     birdEyeBg: '#fffdf7',
     birdPupil: '#121212',
-    groundGrass: '#23593e',
-    groundGrassHighlight: '#3b8059',
+    groundGrass: '#1f543a',
+    groundGrassHighlight: '#377a54',
     groundTopEdge: '#1a2e1f',
     groundSoil: '#6e4529',
     groundStone: '#8c5d3b',
     groundMortar: '#4d2f1a',
     scoreInk: '#241509',
     scoreOutline: '#fffaf0',
+    crashRing: '#961712',
+    crashRingOuter: '#fffaf0',
     sparkleColor: '#8c2d19',
-    featherColor: '#3474bd',
+    featherColor: '#1e5899',
   },
   {
     id: 'twilight',
@@ -268,20 +276,20 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     minScore: 20,
     isDark: true,
     skyTop: '#342754',
-    skyMid: '#4f3863',
-    skyBot: '#61416b',
+    skyMid: '#49345e',
+    skyBot: '#583b66',
     celestialFill: '#fff3cc',
     celestialGlow: 'rgba(255, 243, 204, 0.25)',
     starColor: '#fff6d6',
     cloudFill: '#785a87',
     cloudShade: '#5d426b',
-    hillFar: '#3e2d54',
-    hillMid: '#2a1e3d',
+    hillFar: '#3b2a52',
+    hillMid: '#291d3b',
     ceilingFill: '#f0d5a8',
     ceilingAccent: '#c9a671',
-    pipeBody: '#dec496',
-    pipeHighlight: '#f0dbb2',
-    pipeShade: '#b39564',
+    pipeBody: '#e0c79b',
+    pipeHighlight: '#f2dfb8',
+    pipeShade: '#cfb382',
     pipeCap: '#f5d89a',
     pipeCapHighlight: '#fff0c9',
     pipeOutline: '#1f1526',
@@ -294,14 +302,16 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     birdOutline: '#241509',
     birdEyeBg: '#fffdf7',
     birdPupil: '#1a120a',
-    groundGrass: '#b9d49a',
-    groundGrassHighlight: '#d4e8bc',
+    groundGrass: '#bed9a0',
+    groundGrassHighlight: '#d9ecc2',
     groundTopEdge: '#f0f5e1',
     groundSoil: '#4a3628',
     groundStone: '#6b513e',
     groundMortar: '#2e2017',
     scoreInk: '#fffaf0',
     scoreOutline: '#1b1129',
+    crashRing: '#ffb8a8',
+    crashRingOuter: '#1c1209',
     sparkleColor: '#ffe082',
     featherColor: '#ffe899',
   },
@@ -322,9 +332,9 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     hillMid: '#132033',
     ceilingFill: '#ebd2a0',
     ceilingAccent: '#bfa06b',
-    pipeBody: '#dec496',
-    pipeHighlight: '#f0dbb2',
-    pipeShade: '#b39564',
+    pipeBody: '#e0c79b',
+    pipeHighlight: '#f2dfb8',
+    pipeShade: '#cfb382',
     pipeCap: '#f5d89a',
     pipeCapHighlight: '#fff0c9',
     pipeOutline: '#0d1424',
@@ -337,14 +347,16 @@ export const TIME_THEMES: readonly TimeTheme[] = [
     birdOutline: '#1c1209',
     birdEyeBg: '#fffdf7',
     birdPupil: '#1a120a',
-    groundGrass: '#9ec989',
-    groundGrassHighlight: '#c1e3b1',
+    groundGrass: '#a8d494',
+    groundGrassHighlight: '#c8ebb8',
     groundTopEdge: '#e6f5dc',
     groundSoil: '#362a22',
     groundStone: '#544337',
     groundMortar: '#211914',
     scoreInk: '#fffaf0',
     scoreOutline: '#0b1021',
+    crashRing: '#ffb8a8',
+    crashRingOuter: '#0d1424',
     sparkleColor: '#ffe082',
     featherColor: '#ffe899',
   },
@@ -528,6 +540,7 @@ export interface GardenFlappyState {
   y: number
   vy: number
   pipes: GardenPipe[]
+  nextPipeIndex: number
   score: number
   over: boolean
   scroll: number
@@ -569,11 +582,11 @@ export function spawnGardenPipe(
   rng: Rng,
 ): GardenPipe {
   const diff = difficultyForScore(score)
-  // 15점 이상에서 짝수·홀수 교차 기둥에 완만한 상하 리듬 부여 (읽기 쉽고 공정)
+  // 15점 이상에서 단조 증가 pipeIndex 기준 홀수 기둥에만 결정론적 교차 위상(0 ↔ π) 상하 리듬 부여
   const oscillates = diff.oscAmp > 0 && pipeIndex % 2 === 1
   const amp = oscillates ? diff.oscAmp : 0
   const baseGapY = pickGardenGapY(diff.gap, amp, prevBaseGapY, rng)
-  const oscPhase = oscillates ? rng() * Math.PI * 2 : 0
+  const oscPhase = oscillates ? (Math.floor(pipeIndex / 2) % 2 === 0 ? 0 : Math.PI) : 0
   const gapY = baseGapY + (amp > 0 ? Math.sin(oscPhase) * amp : 0)
   return {
     x,
@@ -608,6 +621,7 @@ export function createGardenFlappy(fieldW: number = GARDEN_DESKTOP_W): GardenFla
     y: midY,
     vy: 0,
     pipes: [previewPipe],
+    nextPipeIndex: 1,
     score: 0,
     over: false,
     scroll: 0,
@@ -687,18 +701,18 @@ export function stepGardenFlappy(
     })
     .filter((p) => p.x + GARDEN_PIPE_W + 8 > 0)
 
-  // 우측 시야 채우기 (데스크톱 520px에서도 전방 2.5~3개 기둥이 항상 자연스럽게 대기)
-  let spawned = state.score + pipes.length
+  // 우측 시야 채우기 (단조 증가 nextPipeIndex로 점수·퇴장 시점과 무관하게 패리티 드리프트 0)
+  let nextPipeIndex = state.nextPipeIndex
   while (true) {
     const last = pipes.length > 0 ? pipes[pipes.length - 1] : null
     if (!last) {
-      pipes = [...pipes, spawnGardenPipe(state.fieldW + 24, state.score, spawned++, null, rng)]
+      pipes = [...pipes, spawnGardenPipe(state.fieldW + 24, state.score, nextPipeIndex++, null, rng)]
       continue
     }
     if (last.x <= state.fieldW - diff.spacing + 36) {
       pipes = [
         ...pipes,
-        spawnGardenPipe(last.x + diff.spacing, state.score, spawned++, last.baseGapY, rng),
+        spawnGardenPipe(last.x + diff.spacing, state.score, nextPipeIndex++, last.baseGapY, rng),
       ]
       continue
     }
@@ -789,6 +803,7 @@ export function stepGardenFlappy(
     y: clampedY,
     vy,
     pipes,
+    nextPipeIndex,
     score,
     over,
     scroll,
@@ -1255,10 +1270,15 @@ export function drawGardenFlappy(
   // 9. 정원 새
   drawGardenBird(ctx, state, theme, opts.readyMode)
 
-  // 10. 충돌 지점 표시 링 (Game Over 배경에서도 충돌 지점이 한눈에 보이도록)
+  // 10. 충돌 지점 고대비 이중 표시 링 (4시간대 전 배경·CVD ≥ 3.0:1, Game Over 배경에서도 충돌 지점 명확)
   if (state.over) {
     ctx.save()
-    ctx.strokeStyle = FLAPPY_COLORS.crashRing
+    ctx.strokeStyle = theme.crashRingOuter
+    ctx.lineWidth = 6
+    ctx.beginPath()
+    ctx.arc(state.birdX, state.y, GARDEN_BIRD_R + 7, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = theme.crashRing
     ctx.lineWidth = 3
     ctx.beginPath()
     ctx.arc(state.birdX, state.y, GARDEN_BIRD_R + 7, 0, Math.PI * 2)
