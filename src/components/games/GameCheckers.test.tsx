@@ -166,6 +166,15 @@ describe('GameCheckers — Garden Wood & Paper Board remaster', () => {
     fireEvent.click(screen.getByTestId('checkers-diff-easy'))
     const grid = screen.getByTestId('checkers-board')
 
+    // Verify :focus-visible::after paints the 3px gold ring ON TOP of the 5px inner + 2px outer dark separator rings
+    const styleText = document.querySelector('[data-checkers-root] style')?.textContent ?? ''
+    expect(styleText).toMatch(
+      /\.chk-cell:focus-visible\s*\{[^}]*outline:\s*2px solid transparent;/,
+    )
+    expect(styleText).toMatch(
+      /\.chk-cell:focus-visible::after\s*\{[^}]*box-shadow:\s*inset 0 0 0 3px #[0-9a-fA-F]{6},\s*inset 0 0 0 5px #[0-9a-fA-F]{6},\s*0 0 0 2px #[0-9a-fA-F]{6};/,
+    )
+
     // Select A3 -> check valid destination B4 has decorative inner ring, NOT button inline boxShadow
     const a3 = within(grid).getByRole('gridcell', { name: 'A3, your piece' })
     fireEvent.click(a3)

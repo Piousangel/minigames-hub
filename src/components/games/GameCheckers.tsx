@@ -256,9 +256,8 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   z-index: 6;
 }
 [data-checkers-root] .chk-cell:focus-visible {
-  outline: 3px solid ${CHECKERS_COLORS.boardFocusRing};
-  outline-offset: -3px;
-  box-shadow: inset 0 0 0 5px ${CHECKERS_COLORS.boardFocusOuter}, 0 0 0 2px ${CHECKERS_COLORS.boardFocusOuter};
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   z-index: 12;
 }
 [data-checkers-root] .chk-cell:focus-visible::after {
@@ -267,7 +266,7 @@ main[data-world="garden"]:has([data-checkers-root]) [data-testid="objective"] sp
   inset: 0;
   pointer-events: none;
   z-index: 15;
-  box-shadow: inset 0 0 0 5px ${CHECKERS_COLORS.boardFocusOuter};
+  box-shadow: inset 0 0 0 3px ${CHECKERS_COLORS.boardFocusRing}, inset 0 0 0 5px ${CHECKERS_COLORS.boardFocusOuter}, 0 0 0 2px ${CHECKERS_COLORS.boardFocusOuter};
 }
 [data-checkers-root] .chk-primary-btn {
   background-color: ${CHECKERS_COLORS.primaryBtnBg};
