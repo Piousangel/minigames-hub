@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "base=$VERCEL_GIT_PREVIOUS_SHA; if [ -z \"$base\" ] || ! git cat-file -e \"$base^{commit}\" 2>/dev/null; then base=HEAD^; fi; git diff --quiet \"$base\" HEAD -- . ':!*.md' ':!docs/**'",
   "redirects": [
     {
       "source": "/",

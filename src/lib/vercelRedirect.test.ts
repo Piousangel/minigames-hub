@@ -6,12 +6,15 @@ import { siteConfig } from './siteConfig'
 // #729: Vercel 운영 사본(minigames-hub.vercel.app)만 본 도메인으로 영구 리디렉션한다.
 // vercel.json은 Vercel만 읽는다. Cloudflare 빌드(next build → out/)와 deploy.yml은 이 파일을 쓰지 않는다.
 // 다른 키(buildCommand·headers 등)가 끼어들거나 조건이 넓어져 PR 미리보기까지 막히지 않게 구조를 고정한다.
+// ignoreCommand는 문서 전용 커밋의 미리보기 배포를 건너뛰기 위한 키로, 함께 고정한다.
 const config = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8'))
 const PROD_COPY_HOST = 'minigames-hub.vercel.app'
 
 describe('vercel.json — vercel.app 사본 → 본 도메인 영구 리디렉션(#729)', () => {
   it('규칙은 2개(루트 + 나머지 경로): 호스트 조건·경로 보존·본 도메인·영구', () => {
-    expect(Object.keys(config)).toEqual(['redirects'])
+    expect(Object.keys(config)).toEqual(['ignoreCommand', 'redirects'])
+    expect(config.ignoreCommand).toContain("':!*.md'")
+    expect(config.ignoreCommand).toContain("':!docs/**'")
     expect(config.redirects).toEqual([
       // 12-17 라이브: Vercel에서 '/:path*'가 루트 '/'를 잡지 않아 '/'만 200으로 남았다 → 루트 규칙을 따로 둔다.
       {
