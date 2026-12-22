@@ -214,6 +214,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Rock Paper Scissors): 크림 종이 판(#fffaf0) 위 정원 테이블탑 듀얼(Botanical Duel Table)·좌우 대칭 SVG 손 패 3종·표정 변화 가드너 AI 3성향·1-2-3 슛 동시 공개·무승부 연승 유지·1행 44px HUD로 리마스터해 종이 판으로.
 // 12-22(Space Shooter): 크림 종이 판(#fffaf0) 위 정원 스타가든 천문대(Brass Frame + Deep Indigo Starfield)·4티어 고유 실루엣·피아 탄환 분리·1.2s i-frame·파괴형 엄폐물·보너스 UFO·파워업·콤보·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
 // 12-22(Tower Stack): 크림 종이 판(#fffaf0) 위 정원 석탑(Garden Sky Pagoda)·2.5D 세라믹/목재/테라코타/옥빛 블록·석재 기단·4구간 고도 스카이·컬러 회전 절단 조각·전체 타워 줌아웃 리캡·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
+// 12-23(FreeCell): 크림 종이 판(#fffaf0) 위 정원 보태니컬 카드 테이블(포레스트 펠트·호두나무/황동 테두리)·아이보리 리넨 카드·4색 덱 토글·4+4 1:1 8열 정렬·합법 타깃 하이라이트·힌트·안전 자동마무리·자동 교착 감지·1행 44px HUD로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -263,6 +264,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'rock-paper-scissors',
   'space-shooter',
   'tower-stack',
+  'freecell',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */
