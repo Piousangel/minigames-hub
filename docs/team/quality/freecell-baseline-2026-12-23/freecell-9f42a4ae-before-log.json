@@ -1,0 +1,3240 @@
+{
+  "game": "freecell",
+  "route": "/freecell",
+  "commitSha": "9f42a4ae0021adf049f9095c7d2cd07cd942c965",
+  "shortSha": "9f42a4ae",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T16:24:50.456Z",
+  "selectionRationale": {
+    "rankSource": "docs/daily/metrics/2026-12-23.md (scripts/metrics-unscored-rank.mjs) + docs/team/quality/ledger.md",
+    "overallUnscoredRank": 4,
+    "classicUnscoredRank": 1,
+    "people14d": 2,
+    "events14d": 2,
+    "ledgerRow": 67,
+    "category": "Classic",
+    "note": "Ranks 1-3 (duplex Puzzle, morse-relay Skill, stackpot Arcade) are non-classic originals; freecell (Rank 4, Classic, 2 people / 2 events, ledger #67) is the #1 unscored classic ahead of gomoku (Rank 5, 2/2, ledger #77) and solitaire (Rank 12, 1/2, ledger #66)."
+  },
+  "metricsBaseline": {
+    "unscoredRank14d": [
+      {
+        "date": "2026-12-20",
+        "rank": 26,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-21",
+        "rank": 26,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-22",
+        "rank": 26,
+        "people": 1,
+        "events": 1,
+        "poolSize": 100
+      },
+      {
+        "date": "2026-12-23",
+        "rank": 4,
+        "people": 2,
+        "events": 2,
+        "poolSize": 90,
+        "windowUtc": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC"
+      }
+    ],
+    "verdict": "표본 부족 (view 2, n=2 < 30)",
+    "storageContract": {
+      "storageKey": "best:freecell",
+      "mergeRule": "max",
+      "hasLeaderboard": true,
+      "isEndless": false,
+      "statsHook": "recordResult('freecell', { won: true | false })",
+      "knownScoreContractDefect": "engine.ts:343-346 score() = foundationCardCount*100 + (won ? 2000 : 0) always yields constant 7200 on every win regardless of moves/time; GameFreecell.tsx:583 renders Best Math.max(best, score) on manuallyEnded lose overlay without persisting best:freecell."
+    }
+  },
+  "automatedGates": {
+    "pnpmBuild": "PASS (325/325 static pages, 0 warnings in freecell)",
+    "checkRoutes": "PASS (118 games + 54 hub routes in out/)",
+    "checkConsistencyStrict": "PASS (118 games, 0 contradictions, 0 unlinked)",
+    "vitest": "PASS (5 files, 185/185 tests: freecell/engine.test.ts 53, gameStats.consistency.test.ts 111, gardenRollout.test.ts 5, mergeRules.test.ts 8, loadingBox.test.ts 8; no dedicated GameFreecell.test.tsx)"
+  },
+  "blindBaseline": {
+    "reviewers": [
+      {
+        "id": "fc-blind-1-1223",
+        "overall10": 4.0,
+        "verdict": "출시 불가",
+        "axes8": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sum24": 9
+      },
+      {
+        "id": "fc-blind-2-1223",
+        "overall10": 4.2,
+        "verdict": "출시 불가",
+        "axes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "sum24": 7
+      },
+      {
+        "id": "fc-blind-3-1223",
+        "overall10": 4.6,
+        "verdict": "출시 보류 (출시 불가 권고)",
+        "axes8": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sum24": 9
+      }
+    ],
+    "mean10": 4.27,
+    "median10": 4.2,
+    "spread10": 0.6,
+    "axes8Median": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "axes8MedianSum24": 9,
+    "individualSums24": [
+      9,
+      7,
+      9
+    ],
+    "unanimousVerdict": "출시 불가/보류 (3/3)"
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 364,
+      "cls": 0,
+      "clsAfterPlay": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 6,
+      "cardsRightOverflowBoardPx": 6.4,
+      "cardsRightOverflowViewportPx": 0,
+      "sampleCardSize": {
+        "w": 36.8,
+        "h": 51.2
+      },
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 290.1,
+          "y": 234.5,
+          "w": 53.9,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 290.1,
+          "right": 344,
+          "estLines": 2
+        }
+      },
+      "hudPlaying": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "hudJumpPx": 0
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardPlaying": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 331.2,
+        "top": 310.5,
+        "bottom": 641.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 390,
+        "top": 310.5,
+        "bottom": 700.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardStretchPx": 78.8,
+      "overlayPanel": {
+        "x": 15.9,
+        "y": 322.4,
+        "w": 328.2,
+        "h": 366.2,
+        "top": 322.4,
+        "bottom": 688.6,
+        "left": 15.9,
+        "right": 344.1
+      },
+      "overlayPanelOverflowPx": 0.1,
+      "reachedGameOver": true,
+      "gameOverScore": 300,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 362,
+      "cls": 0,
+      "clsAfterPlay": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 6,
+      "cardsRightOverflowBoardPx": 6.4,
+      "cardsRightOverflowViewportPx": 0,
+      "sampleCardSize": {
+        "w": 36.8,
+        "h": 51.2
+      },
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 290.1,
+          "y": 234.5,
+          "w": 53.9,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 290.1,
+          "right": 344,
+          "estLines": 2
+        }
+      },
+      "hudPlaying": {
+        "w": 328,
+        "h": 76,
+        "statRowCount": 2,
+        "hudJumpPx": 0
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardPlaying": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 390,
+        "top": 310.5,
+        "bottom": 700.5,
+        "left": 16,
+        "right": 344
+      },
+      "boardStretchPx": 78.8,
+      "overlayPanel": {
+        "x": 15.9,
+        "y": 322.4,
+        "w": 328.2,
+        "h": 366.2,
+        "top": 322.4,
+        "bottom": 688.6,
+        "left": 15.9,
+        "right": 344.1
+      },
+      "overlayPanelOverflowPx": 0.1,
+      "reachedGameOver": true,
+      "gameOverScore": 200,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 360,
+      "cls": 0,
+      "clsAfterPlay": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "sampleCardSize": {
+        "w": 36.8,
+        "h": 51.2
+      },
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 358,
+        "h": 76,
+        "statRowCount": 2,
+        "newGameBtn": {
+          "x": 320.1,
+          "y": 234.5,
+          "w": 53.9,
+          "h": 52,
+          "top": 234.5,
+          "bottom": 286.5,
+          "left": 320.1,
+          "right": 374,
+          "estLines": 2
+        }
+      },
+      "hudPlaying": {
+        "w": 358,
+        "h": 76,
+        "statRowCount": 2,
+        "hudJumpPx": 0
+      },
+      "boardReady": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardPlaying": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardOver": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 390,
+        "top": 310.5,
+        "bottom": 700.5,
+        "left": 16,
+        "right": 374
+      },
+      "boardStretchPx": 78.8,
+      "overlayPanel": {
+        "x": 15.9,
+        "y": 322.4,
+        "w": 358.2,
+        "h": 366.2,
+        "top": 322.4,
+        "bottom": 688.6,
+        "left": 15.9,
+        "right": 374.1
+      },
+      "overlayPanelOverflowPx": 0.1,
+      "reachedGameOver": true,
+      "gameOverScore": 200,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 357,
+      "cls": 0.004251,
+      "clsAfterPlay": 0.004251,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "cardsRightOverflowBoardPx": 0,
+      "cardsRightOverflowViewportPx": 0,
+      "sampleCardSize": {
+        "w": 49.6,
+        "h": 68.8
+      },
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 720,
+        "h": 44,
+        "statRowCount": 1,
+        "newGameBtn": {
+          "x": 993.9,
+          "y": 217.4,
+          "w": 86.1,
+          "h": 44,
+          "top": 217.4,
+          "bottom": 261.4,
+          "left": 993.9,
+          "right": 1080,
+          "estLines": 2
+        }
+      },
+      "hudPlaying": {
+        "w": 720,
+        "h": 44,
+        "statRowCount": 1,
+        "hudJumpPx": 0
+      },
+      "boardReady": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 336.8,
+        "top": 273.4,
+        "bottom": 610.2,
+        "left": 360,
+        "right": 1080
+      },
+      "boardPlaying": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 336.8,
+        "top": 273.4,
+        "bottom": 610.2,
+        "left": 360,
+        "right": 1080
+      },
+      "boardOver": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 370,
+        "top": 273.4,
+        "bottom": 643.4,
+        "left": 360,
+        "right": 1080
+      },
+      "boardStretchPx": 33.2,
+      "overlayPanel": {
+        "x": 531.8,
+        "y": 285.3,
+        "w": 376.4,
+        "h": 346.2,
+        "top": 285.3,
+        "bottom": 631.5,
+        "left": 531.8,
+        "right": 908.2
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 300,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "hudDigitWrap": {
+    "360x740": {
+      "best_0": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_500": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_7200": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_99999": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      }
+    },
+    "360x780": {
+      "best_0": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_500": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_7200": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_99999": {
+        "hudW": 328,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      }
+    },
+    "390x844": {
+      "best_0": {
+        "hudW": 358,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_500": {
+        "hudW": 358,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_7200": {
+        "hudW": 358,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_99999": {
+        "hudW": 358,
+        "hudH": 76,
+        "statRows": 2,
+        "newGameBtnH": 52,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      }
+    },
+    "1440x900": {
+      "best_0": {
+        "hudW": 720,
+        "hudH": 44,
+        "statRows": 1,
+        "newGameBtnH": 44,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_500": {
+        "hudW": 720,
+        "hudH": 44,
+        "statRows": 1,
+        "newGameBtnH": 44,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_7200": {
+        "hudW": 720,
+        "hudH": 44,
+        "statRows": 1,
+        "newGameBtnH": 44,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      },
+      "best_99999": {
+        "hudW": 720,
+        "hudH": 44,
+        "statRows": 1,
+        "newGameBtnH": 44,
+        "newGameBtnLines": 2,
+        "overflowX": 0
+      }
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-1-390-touch",
+      "viewport": "390x844",
+      "input": "touch/tap (natural random deal + foundation scoring + No moves left)",
+      "firstReadyMs": 366,
+      "finalScore": 1100,
+      "finalMoves": 44,
+      "reachedGameOver": true,
+      "outcome": "lose (No moves left)",
+      "bestMismatchBug": true,
+      "storage": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"freecell\"]",
+        "allKeys": [
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:freecell",
+          "vid"
+        ]
+      },
+      "hitBeacons": [
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"pageview\",\"vid\":\"<redacted-vid>\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"view\",\"vid\":\"<redacted-vid>\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"next_seen\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"lose\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"next_show\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        }
+      ],
+      "modal": {
+        "title": "Round ended",
+        "body": "Round endedScore 1100Moves 44 · Time 0:00Best 1100New deal2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard"
+      },
+      "longFrames": {
+        "count": 1,
+        "max": 83
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-retry",
+      "viewport": "390x844",
+      "input": "touch/tap (overlay New deal retry + Undo + No moves left)",
+      "finalScore": 0,
+      "finalMoves": 2,
+      "reachedGameOver": true,
+      "outcome": "lose (No moves left)",
+      "storage": {
+        "best": null,
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "playedAll": "[\"freecell\"]",
+        "allKeys": [
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:freecell",
+          "vid"
+        ]
+      },
+      "hitBeacons": [
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"lose\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"next_show\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        }
+      ],
+      "modal": {
+        "title": "Round ended",
+        "body": "Round endedScore 0Moves 2 · Time 0:00Best 0New deal2 more games for Daily Three — one more?Next: Today’s Fence GardenSee this week's leaderboard"
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop-win",
+      "viewport": "1440x900",
+      "input": "desktop mouse click (natural random deal solved to 52/52 win)",
+      "firstReadyMs": 360,
+      "solverSolved": true,
+      "solverExpandedNodes": 347,
+      "finalScore": 7200,
+      "finalMoves": 128,
+      "reachedGameOver": true,
+      "outcome": "win (52/52 foundations)",
+      "constantWinScore7200": true,
+      "storage": {
+        "best": "7200",
+        "stats": "{\"plays\":1,\"wins\":1}",
+        "playedAll": "[\"freecell\"]",
+        "allKeys": [
+          "best:freecell",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "spotlight:seen",
+          "stats:freecell",
+          "vid"
+        ]
+      },
+      "hitBeacons": [
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"pageview\",\"vid\":\"<redacted-vid>\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"view\",\"vid\":\"<redacted-vid>\",\"internal\":1,\"tag\":\"qa\"}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"next_seen\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"win\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        },
+        {
+          "method": "POST",
+          "url": "/api/hit",
+          "body": "{\"slug\":\"freecell\",\"event\":\"next_show\",\"vid\":\"<redacted-vid>\",\"internal\":1}"
+        }
+      ],
+      "modal": {
+        "title": "You win!",
+        "body": "You win!Score 7200Moves 128 · Time 0:00Best 7200New deal2 more games for Daily Three — one more?Next: Today’s Fence GardenYour best 7,200 — put it on the boardSubmitSee this week's leaderboard"
+      },
+      "longFrames": {
+        "count": 0,
+        "max": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit390": {
+    "officialScript": {
+      "/freecell": {
+        "small": [
+          {
+            "l": "Free cell 1, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "Free cell 2, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "Free cell 3, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "Free cell 4, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "♠ foundation, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "♥ foundation, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "♦ foundation, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "♣ foundation, empty",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          },
+          {
+            "l": "10 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "5 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "J of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "5 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "Q of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "Q of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "10 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "5 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "9 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "5 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "6 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "7 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "8 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "10 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "K of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "2 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "K of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "8 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "8 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "9 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "Q of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "4 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "4 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "7 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "A of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "9 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "J of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "8 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "J of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "3 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "K of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "3 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "K of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "A of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "10 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "7 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "A of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "2 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "6 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "6 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "2 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "6 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "2 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "3 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "A of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "4 of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "J of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "7 of S",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "4 of C",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "Q of D",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "9 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          },
+          {
+            "l": "3 of H",
+            "w": 37,
+            "h": 51,
+            "at": "board",
+            "cls": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4."
+          }
+        ],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": [
+          "Free cell 1, empty",
+          "Free cell 2, empty",
+          "Free cell 3, empty",
+          "Free cell 4, empty",
+          "♠ foundation, empty",
+          "♥ foundation, empty",
+          "♦ foundation, empty",
+          "♣ foundation, empty",
+          "10 of H",
+          "5 of H",
+          "J of S",
+          "5 of C"
+        ]
+      }
+    }
+  },
+  "probes": {
+    "ssrLoadingBox": {
+      "360x740": {
+        "gardenBoardH": 515.4,
+        "loadingBoxH": 483.4
+      },
+      "360x780": {
+        "gardenBoardH": 515.4,
+        "loadingBoxH": 483.4
+      },
+      "390x844": {
+        "gardenBoardH": 507.6,
+        "loadingBoxH": 475.6
+      },
+      "1440x900": {
+        "gardenBoardH": 477,
+        "loadingBoxH": 445
+      }
+    },
+    "keyboardAndSafety": {
+      "unfocusedGlobalKeys": {
+        "movesBeforeUnfocused": 0,
+        "movesAfter1": 1,
+        "movesAfterUnfocusedU": 1,
+        "movesAfterUnfocusedN": 1,
+        "worksWithoutBoardFocus": false
+      },
+      "enterSpaceBubblingHijack": {
+        "cardSelectedAfterEnter": "false",
+        "cardActivationBlockedByBoardKeyDown": true,
+        "movesAfterUndoEnter": 1,
+        "movesAfterUndoSpace": 1,
+        "undoBlockedByBoardKeyDown": true,
+        "overlayNewDealStillOpenAfterEnter": true
+      },
+      "freeCellTargetSlotBug": {
+        "clickedCellIndex": 3,
+        "resultingFreeCells": [
+          "Free cell 1, 9 of C",
+          "Free cell 2, empty",
+          "Free cell 3, empty",
+          "Free cell 4, empty"
+        ],
+        "droppedIntoWrongCell0InsteadOf3": true
+      },
+      "ctrlModifierGuard": {
+        "movesAfterCtrlU": 0,
+        "ctrlUBypassedModifierGuard": true
+      },
+      "ux8MidGameReset": {
+        "movesBeforeNewDeal": 1,
+        "movesAfterNewDeal": 0,
+        "confirmDialogsNewDeal": 0,
+        "wipedWithoutConfirm": true,
+        "movesBeforeNKey": 1,
+        "movesAfterNKey": 0,
+        "nKeyWipedWithoutConfirm": true,
+        "noMovesLeftImmediateWithoutConfirm": true
+      },
+      "rapidMovesTimerFreeze": {
+        "timeRapidStart": "0:00",
+        "rapidElapsedRealMs": 2935,
+        "timeAfterRapidMoves": "0:00",
+        "timerFrozeDuringRapidPlay": true
+      },
+      "blurAndVisibilityPause": {
+        "timeBeforeBlur": "0:00",
+        "timeAfterHidden": "0:05",
+        "timerPausedOnHidden": false
+      },
+      "timerAfterManualEnd": {
+        "timeAtEndOverlay": "0:07",
+        "time2sAfterEndOverlay": "0:09",
+        "timerKeptRunningBehindRoundEndedOverlay": true
+      },
+      "undoClosesRoundEndedOverlay": {
+        "overlayOpenAfterU": false,
+        "statsAfterU": "{\"plays\":1,\"wins\":0}"
+      },
+      "overlayShield400ms": {
+        "earlyCheckMs": 24,
+        "disabledAtMount": false,
+        "pointerEventsAtMount": "auto",
+        "overlayPointerEvents": "auto",
+        "backgroundHasInert": false,
+        "backgroundCardTabIndex": 0,
+        "shieldClickMs": 848,
+        "clickPassedThroughImmediately": true
+      },
+      "focusRingChecks": [
+        {
+          "target": "Mute",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": "Mute sound",
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(36, 28, 74) 0px 0px 0px 2px, rgb(143, 211, 255) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+            "className": "btn-press min-h-11 min-w-11 rounded-lg border border-border bg-surface/80 px-2.5 py-1.5 text-base ho"
+          }
+        },
+        {
+          "target": "New deal",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": null,
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(36, 28, 74) 0px 0px 0px 2px, rgb(143, 211, 255) 0px 0px 0px 4px, rgba(251, 191, 36, 0.45) 0px 0px 14px 0px",
+            "className": "btn-press hit-44 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50 focus-visible:outl"
+          }
+        },
+        {
+          "target": "Board",
+          "info": {
+            "tag": "DIV",
+            "ariaLabel": "FreeCell board",
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(143, 211, 255) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+            "className": "relative rounded-xl bg-surface p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:rin"
+          }
+        },
+        {
+          "target": "FreeCell 1",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": "Free cell 1, empty",
+            "matchesFocusVisible": true,
+            "outlineStyle": "auto",
+            "outlineWidth": "1px",
+            "boxShadow": "none",
+            "className": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          }
+        },
+        {
+          "target": "Foundation S",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": "♠ foundation, empty",
+            "matchesFocusVisible": true,
+            "outlineStyle": "auto",
+            "outlineWidth": "1px",
+            "boxShadow": "none",
+            "className": "w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] rounded-md"
+          }
+        },
+        {
+          "target": "Cascade Card",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": "8 of S",
+            "matchesFocusVisible": true,
+            "outlineStyle": "auto",
+            "outlineWidth": "1px",
+            "boxShadow": "none",
+            "className": "absolute left-0 w-[2.3rem] sm:w-[3.1rem] h-[3.2rem] sm:h-[4.3rem] touch-manipulation"
+          }
+        },
+        {
+          "target": "No moves left",
+          "info": {
+            "tag": "BUTTON",
+            "ariaLabel": null,
+            "matchesFocusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(36, 28, 74) 0px 0px 0px 2px, rgb(143, 211, 255) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+            "className": "btn-press hit-44 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50 focus-visible:outl"
+          }
+        }
+      ],
+      "sampleAriaLabels": {
+        "freeCellEmpty": "Free cell 1, empty",
+        "foundationEmpty": "♠ foundation, empty",
+        "cascadeCards": [
+          "8 of S",
+          "9 of D",
+          "3 of C",
+          "5 of S"
+        ]
+      }
+    },
+    "zeroSpinRaf": {
+      "rafPlaying2000ms": 0,
+      "rafOver2000ms": 0,
+      "zeroSpinCompliant": true
+    },
+    "reducedMotion": {
+      "selectedCardStyleRM": {
+        "inlineTransform": "",
+        "inlineTransition": "",
+        "computedTransform": "none"
+      },
+      "solvedUnderRM": true,
+      "stuckAnimFloatCountAfter1200ms": 52,
+      "stuckAnimFloatSample": [
+        "+100",
+        "+100",
+        "+100",
+        "+100",
+        "+100",
+        "+100"
+      ],
+      "confettiCanvasesMountedOnWinUnderRM": 1,
+      "overlayPanelAnimationDurationUnderRM": "0s",
+      "rafWinUnderRM1000ms": 0
+    }
+  },
+  "wcagCvdAudit": {
+    "checkedPairs": 37,
+    "normalFails": 15,
+    "anyCvdFails": 16,
+    "worldDisconnect": {
+      "id": "world:night-slab-vs-cream-paper",
+      "category": "world",
+      "fgHex": "#2e2342",
+      "bgHex": "#fffaf0",
+      "threshold": 0.0,
+      "ratios": {
+        "Normal": 14.06,
+        "Protan": 13.94,
+        "Deutan": 14.11,
+        "Tritan": 13.84
+      },
+      "passNormal": true,
+      "passAllCvd": true,
+      "note": "Dark purple night-garden slab (#2e2342) vs cream garden paper (#fffaf0)"
+    },
+    "failedPairs": [
+      {
+        "id": "struct:hud-pill-bg-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill bg-surface/80 on slab #2e2342"
+      },
+      {
+        "id": "struct:hud-pill-border-vs-slab",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill & Mute/Ghost border rgba(205,189,232,0.22) on #2e2342"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Board container bg-surface (#2e2342) vs slab top (#2e2342)"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab-bot",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#241c4a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.07,
+          "Protan": 1.05,
+          "Deutan": 1.08,
+          "Tritan": 1.07
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Board container bg-surface (#2e2342) vs slab bottom (#241c4a)"
+      },
+      {
+        "id": "struct:empty-col-dashed-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Empty cascade column dashed border-border on board #2e2342"
+      },
+      {
+        "id": "struct:card-border-vs-card-face",
+        "category": "non-text",
+        "fgHex": "#b7b8bc",
+        "bgHex": "#f4f5fb",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.82,
+          "Protan": 1.83,
+          "Deutan": 1.82,
+          "Tritan": 1.82
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "CardFace border rgba(0,0,0,0.25) on card face #f4f5fb (stacked card separation)"
+      },
+      {
+        "id": "struct:selected-ring-amber-vs-card-dim",
+        "category": "non-text",
+        "fgHex": "#ffd966",
+        "bgHex": "#c7c9d6",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.21,
+          "Protan": 1.12,
+          "Deutan": 1.26,
+          "Tritan": 1.13
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Selected card 2px amber ring (#ffd966) vs dim card face (#c7c9d6)"
+      },
+      {
+        "id": "board:foundation-red-suit-vs-board",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 2.91,
+          "Protan": 1.99,
+          "Deutan": 3.51,
+          "Tritan": 3.22
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Empty ♥/♦ foundation suit symbol (#d81f3a) on dark purple board (#2e2342)"
+      },
+      {
+        "id": "card:red-suit-vs-face",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#f4f5fb",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 4.62,
+          "Protan": 6.75,
+          "Deutan": 3.82,
+          "Tritan": 4.14
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Normal card red suit/rank (#d81f3a) on white face (#f4f5fb)"
+      },
+      {
+        "id": "card:red-suit-vs-selected-dim",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#c7c9d6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.05,
+          "Protan": 4.48,
+          "Deutan": 2.52,
+          "Tritan": 2.74
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Selected card red suit/rank (#d81f3a) on dim gray face (#c7c9d6)"
+      },
+      {
+        "id": "ctrl:ghost-disabled-text-vs-board",
+        "category": "text",
+        "fgHex": "#968b8f",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 4.46,
+          "Protan": 4.39,
+          "Deutan": 4.49,
+          "Tritan": 4.42
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Undo / No moves left disabled:opacity-50 text on bg-surface"
+      },
+      {
+        "id": "ctrl:ghost-disabled-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#3f3454",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.28,
+          "Protan": 1.28,
+          "Deutan": 1.28,
+          "Tritan": 1.28
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Undo / No moves left disabled:opacity-50 border on bg-surface"
+      },
+      {
+        "id": "overlay:win-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#526a66",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.55,
+          "Protan": 2.59,
+          "Deutan": 2.52,
+          "Tritan": 2.51
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Overlay win border currentColor/40 on panel"
+      },
+      {
+        "id": "overlay:lose-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#7f5464",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.36,
+          "Protan": 2.17,
+          "Deutan": 2.48,
+          "Tritan": 2.33
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Overlay lose border currentColor/40 on panel"
+      },
+      {
+        "id": "overlay:submit-disabled-text-vs-btn",
+        "category": "text",
+        "fgHex": "#5f7eab",
+        "bgHex": "#2f2958",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.21,
+          "Protan": 3.33,
+          "Deutan": 3.12,
+          "Tritan": 3.2
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled Submit button text (opacity-50) on btn bg"
+      },
+      {
+        "id": "overlay:submit-disabled-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#485684",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.07,
+          "Protan": 2.13,
+          "Deutan": 2.03,
+          "Tritan": 2.07
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled Submit border (neon-cyan/60 * 0.5) on panel"
+      }
+    ],
+    "allPairs": [
+      {
+        "id": "world:night-slab-vs-cream-paper",
+        "category": "world",
+        "fgHex": "#2e2342",
+        "bgHex": "#fffaf0",
+        "threshold": 0.0,
+        "ratios": {
+          "Normal": 14.06,
+          "Protan": 13.94,
+          "Deutan": 14.11,
+          "Tritan": 13.84
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Dark purple night-garden slab (#2e2342) vs cream garden paper (#fffaf0)"
+      },
+      {
+        "id": "struct:hud-pill-bg-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill bg-surface/80 on slab #2e2342"
+      },
+      {
+        "id": "struct:hud-pill-border-vs-slab",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "GameShell stat pill & Mute/Ghost border rgba(205,189,232,0.22) on #2e2342"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.0,
+          "Protan": 1.0,
+          "Deutan": 1.0,
+          "Tritan": 1.0
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Board container bg-surface (#2e2342) vs slab top (#2e2342)"
+      },
+      {
+        "id": "struct:board-wrap-vs-slab-bot",
+        "category": "non-text",
+        "fgHex": "#2e2342",
+        "bgHex": "#241c4a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.07,
+          "Protan": 1.05,
+          "Deutan": 1.08,
+          "Tritan": 1.07
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Board container bg-surface (#2e2342) vs slab bottom (#241c4a)"
+      },
+      {
+        "id": "struct:empty-col-dashed-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.67,
+          "Protan": 1.66,
+          "Deutan": 1.67,
+          "Tritan": 1.67
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Empty cascade column dashed border-border on board #2e2342"
+      },
+      {
+        "id": "struct:freecell-dashed-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#8fd3ff",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 9.01,
+          "Protan": 9.64,
+          "Deutan": 8.58,
+          "Tritan": 9.02
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Empty free cell dashed border --neon-cyan (#8fd3ff) on board #2e2342"
+      },
+      {
+        "id": "struct:foundation-dashed-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 7.98,
+          "Protan": 7.99,
+          "Deutan": 7.98,
+          "Tritan": 8.01
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Empty foundation dashed border --neon-purple (#c9b6f2) on board #2e2342"
+      },
+      {
+        "id": "struct:card-border-vs-card-face",
+        "category": "non-text",
+        "fgHex": "#b7b8bc",
+        "bgHex": "#f4f5fb",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.82,
+          "Protan": 1.83,
+          "Deutan": 1.82,
+          "Tritan": 1.82
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "CardFace border rgba(0,0,0,0.25) on card face #f4f5fb (stacked card separation)"
+      },
+      {
+        "id": "struct:card-face-vs-board",
+        "category": "non-text",
+        "fgHex": "#f4f5fb",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 13.45,
+          "Protan": 13.46,
+          "Deutan": 13.42,
+          "Tritan": 13.34
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "CardFace #f4f5fb vs board surface #2e2342"
+      },
+      {
+        "id": "struct:selected-ring-amber-vs-board",
+        "category": "non-text",
+        "fgHex": "#ffd966",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 10.71,
+          "Protan": 10.02,
+          "Deutan": 11.11,
+          "Tritan": 9.95
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Selected card 2px amber ring (#ffd966) vs board #2e2342"
+      },
+      {
+        "id": "struct:selected-ring-amber-vs-card-dim",
+        "category": "non-text",
+        "fgHex": "#ffd966",
+        "bgHex": "#c7c9d6",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.21,
+          "Protan": 1.12,
+          "Deutan": 1.26,
+          "Tritan": 1.13
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Selected card 2px amber ring (#ffd966) vs dim card face (#c7c9d6)"
+      },
+      {
+        "id": "hud:label-muted-vs-pill",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.39,
+          "Protan": 8.36,
+          "Deutan": 8.41,
+          "Tritan": 8.38
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD Score/Best/Moves/Time label (#cdbde8) on stat pill"
+      },
+      {
+        "id": "hud:value-accent-cyan-vs-pill",
+        "category": "text",
+        "fgHex": "#8fd3ff",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.01,
+          "Protan": 9.64,
+          "Deutan": 8.58,
+          "Tritan": 9.02
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD Score/Best/Moves/Time value (--accent #8fd3ff) on stat pill"
+      },
+      {
+        "id": "hud:new-deal-text-vs-accent-cyan",
+        "category": "text",
+        "fgHex": "#1c1917",
+        "bgHex": "#8fd3ff",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.77,
+          "Protan": 11.59,
+          "Deutan": 10.24,
+          "Tritan": 10.88
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "New deal GameButton text-stone-900 (#1c1917) on bg-accent (#8fd3ff)"
+      },
+      {
+        "id": "hud:hint-muted-vs-slab-bot",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.99,
+          "Protan": 8.82,
+          "Deutan": 9.09,
+          "Tritan": 8.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Bottom hint text (#cdbde8) on slab bottom (#241c4a)"
+      },
+      {
+        "id": "board:freecell-glyph-vs-board",
+        "category": "non-text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 8.39,
+          "Protan": 8.36,
+          "Deutan": 8.41,
+          "Tritan": 8.38
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Empty free cell ▢ glyph (#cdbde8) on board #2e2342"
+      },
+      {
+        "id": "board:foundation-red-suit-vs-board",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 2.91,
+          "Protan": 1.99,
+          "Deutan": 3.51,
+          "Tritan": 3.22
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Empty ♥/♦ foundation suit symbol (#d81f3a) on dark purple board (#2e2342)"
+      },
+      {
+        "id": "board:foundation-black-suit-vs-board",
+        "category": "text",
+        "fgHex": "#8fd3ff",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.01,
+          "Protan": 9.64,
+          "Deutan": 8.58,
+          "Tritan": 9.02
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Empty ♠/♣ foundation suit symbol (--neon-cyan #8fd3ff) on dark purple board (#2e2342)"
+      },
+      {
+        "id": "card:red-suit-vs-face",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#f4f5fb",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 4.62,
+          "Protan": 6.75,
+          "Deutan": 3.82,
+          "Tritan": 4.14
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Normal card red suit/rank (#d81f3a) on white face (#f4f5fb)"
+      },
+      {
+        "id": "card:black-suit-vs-face",
+        "category": "text",
+        "fgHex": "#1b2130",
+        "bgHex": "#f4f5fb",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 14.77,
+          "Protan": 14.61,
+          "Deutan": 14.87,
+          "Tritan": 14.73
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Normal card black suit/rank (#1b2130) on white face (#f4f5fb)"
+      },
+      {
+        "id": "card:red-suit-vs-selected-dim",
+        "category": "text",
+        "fgHex": "#d81f3a",
+        "bgHex": "#c7c9d6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.05,
+          "Protan": 4.48,
+          "Deutan": 2.52,
+          "Tritan": 2.74
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Selected card red suit/rank (#d81f3a) on dim gray face (#c7c9d6)"
+      },
+      {
+        "id": "card:black-suit-vs-selected-dim",
+        "category": "text",
+        "fgHex": "#1b2130",
+        "bgHex": "#c7c9d6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.76,
+          "Protan": 9.69,
+          "Deutan": 9.8,
+          "Tritan": 9.75
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Selected card black suit/rank (#1b2130) on dim gray face (#c7c9d6)"
+      },
+      {
+        "id": "ctrl:ghost-text-vs-board",
+        "category": "text",
+        "fgHex": "#fff3dc",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 13.31,
+          "Protan": 13.07,
+          "Deutan": 13.44,
+          "Tritan": 12.98
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Undo / No moves left enabled text (#fff3dc) on bg-surface"
+      },
+      {
+        "id": "ctrl:ghost-disabled-text-vs-board",
+        "category": "text",
+        "fgHex": "#968b8f",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 4.46,
+          "Protan": 4.39,
+          "Deutan": 4.49,
+          "Tritan": 4.42
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Undo / No moves left disabled:opacity-50 text on bg-surface"
+      },
+      {
+        "id": "ctrl:ghost-disabled-border-vs-board",
+        "category": "non-text",
+        "fgHex": "#3f3454",
+        "bgHex": "#2e2342",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 1.28,
+          "Protan": 1.28,
+          "Deutan": 1.28,
+          "Tritan": 1.28
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Undo / No moves left disabled:opacity-50 border on bg-surface"
+      },
+      {
+        "id": "overlay:win-title-green-vs-panel",
+        "category": "large-text",
+        "fgHex": "#8fd98a",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 8.77,
+          "Protan": 9.01,
+          "Deutan": 8.56,
+          "Tritan": 8.54
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay 'You win!' title (#8fd98a) on panel"
+      },
+      {
+        "id": "overlay:lose-title-red-vs-panel",
+        "category": "large-text",
+        "fgHex": "#ffa184",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 7.52,
+          "Protan": 6.46,
+          "Deutan": 8.2,
+          "Tritan": 6.81
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay 'Round ended' title (#ffa184) on panel"
+      },
+      {
+        "id": "overlay:win-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#526a66",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.55,
+          "Protan": 2.59,
+          "Deutan": 2.52,
+          "Tritan": 2.51
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Overlay win border currentColor/40 on panel"
+      },
+      {
+        "id": "overlay:lose-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#7f5464",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.36,
+          "Protan": 2.17,
+          "Deutan": 2.48,
+          "Tritan": 2.33
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "Overlay lose border currentColor/40 on panel"
+      },
+      {
+        "id": "overlay:body-cream-vs-panel",
+        "category": "text",
+        "fgHex": "#fff3dc",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 13.45,
+          "Protan": 13.01,
+          "Deutan": 13.69,
+          "Tritan": 13.03
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay Score/Moves/Time/Best body text (#fff3dc) on panel"
+      },
+      {
+        "id": "overlay:goal-hint-amber-vs-panel",
+        "category": "text",
+        "fgHex": "#ffd966",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.82,
+          "Protan": 9.98,
+          "Deutan": 11.32,
+          "Tritan": 9.99
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay goal hint (#ffd966) on panel"
+      },
+      {
+        "id": "overlay:next-lime-text-vs-surface",
+        "category": "text",
+        "fgHex": "#b5e39c",
+        "bgHex": "#2e2342",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.06,
+          "Protan": 10.27,
+          "Deutan": 9.87,
+          "Tritan": 9.87
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay Next game link (#b5e39c) on bg-surface"
+      },
+      {
+        "id": "overlay:next-lime-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#6f8275",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.6,
+          "Protan": 3.61,
+          "Deutan": 3.58,
+          "Tritan": 3.54
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay Next game border neon-lime/50 on panel"
+      },
+      {
+        "id": "overlay:submit-hint-cyan-vs-panel",
+        "category": "text",
+        "fgHex": "#8fd3ff",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.1,
+          "Protan": 9.6,
+          "Deutan": 8.74,
+          "Tritan": 9.06
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "OverlayScoreSubmit hint text (#8fd3ff) on panel"
+      },
+      {
+        "id": "overlay:submit-disabled-text-vs-btn",
+        "category": "text",
+        "fgHex": "#5f7eab",
+        "bgHex": "#2f2958",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 3.21,
+          "Protan": 3.33,
+          "Deutan": 3.12,
+          "Tritan": 3.2
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled Submit button text (opacity-50) on btn bg"
+      },
+      {
+        "id": "overlay:submit-disabled-border-vs-panel",
+        "category": "non-text",
+        "fgHex": "#485684",
+        "bgHex": "#29214f",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 2.07,
+          "Protan": 2.13,
+          "Deutan": 2.03,
+          "Tritan": 2.07
+        },
+        "passNormal": false,
+        "passAllCvd": false,
+        "note": "OverlayScoreSubmit disabled Submit border (neon-cyan/60 * 0.5) on panel"
+      },
+      {
+        "id": "overlay:lb-link-muted-vs-panel",
+        "category": "text",
+        "fgHex": "#cdbde8",
+        "bgHex": "#29214f",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.47,
+          "Protan": 8.32,
+          "Deutan": 8.56,
+          "Tritan": 8.42
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Overlay 'See this week's leaderboard' link (#cdbde8) on panel"
+      }
+    ],
+    "entityDistinguishability": [
+      {
+        "pair": "freecell_cyan_border vs foundation_purple_border",
+        "hex": [
+          "#8fd3ff",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 29.0,
+          "Protan": 8.1,
+          "Deutan": 4.5,
+          "Tritan": 37.9
+        },
+        "minDeltaE": 4.5
+      },
+      {
+        "pair": "card_dim_selected vs foundation_purple_border",
+        "hex": [
+          "#c7c9d6",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 26.8,
+          "Protan": 22.7,
+          "Deutan": 20.5,
+          "Tritan": 7.4
+        },
+        "minDeltaE": 7.4
+      },
+      {
+        "pair": "card_face vs card_dim_selected",
+        "hex": [
+          "#f4f5fb",
+          "#c7c9d6"
+        ],
+        "deltaE76": {
+          "Normal": 15.9,
+          "Protan": 15.8,
+          "Deutan": 16.0,
+          "Tritan": 15.5
+        },
+        "minDeltaE": 15.5
+      },
+      {
+        "pair": "card_dim_selected vs freecell_cyan_border",
+        "hex": [
+          "#c7c9d6",
+          "#8fd3ff"
+        ],
+        "deltaE76": {
+          "Normal": 24.6,
+          "Protan": 17.8,
+          "Deutan": 23.9,
+          "Tritan": 33.4
+        },
+        "minDeltaE": 17.8
+      },
+      {
+        "pair": "card_face vs foundation_purple_border",
+        "hex": [
+          "#f4f5fb",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 35.7,
+          "Protan": 32.4,
+          "Deutan": 30.6,
+          "Tritan": 19.8
+        },
+        "minDeltaE": 19.8
+      },
+      {
+        "pair": "selected_amber_ring vs foundation_purple_border",
+        "hex": [
+          "#ffd966",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 90.1,
+          "Protan": 92.2,
+          "Deutan": 87.6,
+          "Tritan": 24.1
+        },
+        "minDeltaE": 24.1
+      },
+      {
+        "pair": "card_dim_selected vs selected_amber_ring",
+        "hex": [
+          "#c7c9d6",
+          "#ffd966"
+        ],
+        "deltaE76": {
+          "Normal": 67.4,
+          "Protan": 69.7,
+          "Deutan": 67.1,
+          "Tritan": 24.5
+        },
+        "minDeltaE": 24.5
+      },
+      {
+        "pair": "card_face vs freecell_cyan_border",
+        "hex": [
+          "#f4f5fb",
+          "#8fd3ff"
+        ],
+        "deltaE76": {
+          "Normal": 31.3,
+          "Protan": 24.8,
+          "Deutan": 32.3,
+          "Tritan": 37.7
+        },
+        "minDeltaE": 24.8
+      },
+      {
+        "pair": "card_face vs selected_amber_ring",
+        "hex": [
+          "#f4f5fb",
+          "#ffd966"
+        ],
+        "deltaE76": {
+          "Normal": 63.9,
+          "Protan": 66.8,
+          "Deutan": 63.3,
+          "Tritan": 25.2
+        },
+        "minDeltaE": 25.2
+      },
+      {
+        "pair": "card_red_suit vs card_black_suit",
+        "hex": [
+          "#d81f3a",
+          "#1b2130"
+        ],
+        "deltaE76": {
+          "Normal": 86.9,
+          "Protan": 36.9,
+          "Deutan": 65.6,
+          "Tritan": 103.3
+        },
+        "minDeltaE": 36.9
+      },
+      {
+        "pair": "card_red_suit vs selected_amber_ring",
+        "hex": [
+          "#d81f3a",
+          "#ffd966"
+        ],
+        "deltaE76": {
+          "Normal": 83.3,
+          "Protan": 66.3,
+          "Deutan": 41.7,
+          "Tritan": 77.1
+        },
+        "minDeltaE": 41.7
+      },
+      {
+        "pair": "card_red_suit vs card_dim_selected",
+        "hex": [
+          "#d81f3a",
+          "#c7c9d6"
+        ],
+        "deltaE76": {
+          "Normal": 85.1,
+          "Protan": 51.2,
+          "Deutan": 55.9,
+          "Tritan": 97.6
+        },
+        "minDeltaE": 51.2
+      },
+      {
+        "pair": "selected_amber_ring vs freecell_cyan_border",
+        "hex": [
+          "#ffd966",
+          "#8fd3ff"
+        ],
+        "deltaE76": {
+          "Normal": 89.3,
+          "Protan": 87.2,
+          "Deutan": 91.0,
+          "Tritan": 57.0
+        },
+        "minDeltaE": 57.0
+      },
+      {
+        "pair": "card_red_suit vs foundation_purple_border",
+        "hex": [
+          "#d81f3a",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 84.8,
+          "Protan": 62.5,
+          "Deutan": 72.6,
+          "Tritan": 94.3
+        },
+        "minDeltaE": 62.5
+      },
+      {
+        "pair": "card_red_suit vs card_face",
+        "hex": [
+          "#d81f3a",
+          "#f4f5fb"
+        ],
+        "deltaE76": {
+          "Normal": 91.6,
+          "Protan": 63.7,
+          "Deutan": 62.6,
+          "Tritan": 102.2
+        },
+        "minDeltaE": 62.6
+      },
+      {
+        "pair": "card_red_suit vs freecell_cyan_border",
+        "hex": [
+          "#d81f3a",
+          "#8fd3ff"
+        ],
+        "deltaE76": {
+          "Normal": 106.0,
+          "Protan": 63.7,
+          "Deutan": 76.9,
+          "Tritan": 129.1
+        },
+        "minDeltaE": 63.7
+      },
+      {
+        "pair": "card_black_suit vs foundation_purple_border",
+        "hex": [
+          "#1b2130",
+          "#c9b6f2"
+        ],
+        "deltaE76": {
+          "Normal": 68.7,
+          "Protan": 66.8,
+          "Deutan": 66.9,
+          "Tritan": 65.5
+        },
+        "minDeltaE": 65.5
+      },
+      {
+        "pair": "card_black_suit vs card_dim_selected",
+        "hex": [
+          "#1b2130",
+          "#c7c9d6"
+        ],
+        "deltaE76": {
+          "Normal": 68.5,
+          "Protan": 68.1,
+          "Deutan": 68.7,
+          "Tritan": 68.4
+        },
+        "minDeltaE": 68.1
+      },
+      {
+        "pair": "card_black_suit vs freecell_cyan_border",
+        "hex": [
+          "#1b2130",
+          "#8fd3ff"
+        ],
+        "deltaE76": {
+          "Normal": 72.0,
+          "Protan": 72.1,
+          "Deutan": 70.2,
+          "Tritan": 75.0
+        },
+        "minDeltaE": 70.2
+      },
+      {
+        "pair": "card_black_suit vs selected_amber_ring",
+        "hex": [
+          "#1b2130",
+          "#ffd966"
+        ],
+        "deltaE76": {
+          "Normal": 103.4,
+          "Protan": 102.9,
+          "Deutan": 104.6,
+          "Tritan": 77.8
+        },
+        "minDeltaE": 77.8
+      },
+      {
+        "pair": "card_black_suit vs card_face",
+        "hex": [
+          "#1b2130",
+          "#f4f5fb"
+        ],
+        "deltaE76": {
+          "Normal": 84.2,
+          "Protan": 83.7,
+          "Deutan": 84.5,
+          "Tritan": 83.9
+        },
+        "minDeltaE": 83.7
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/01.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 198176,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "4001a9879ab914d5fcf5b26a8f14952563689a42235eab5f96decafc64572fbe",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 6,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "360×740 초기 진입(Score 0, Best 0, Moves 0, Time 0:00, 2행 HUD+2줄 New deal, 남보라 슬랩, 8열 ♣ 파운데이션·우측 열 보드 밖 6.4px 넘침, Auto-finish 시안 주버튼 경합, 3줄 영어 힌트)"
+    },
+    {
+      "file": "02.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/02.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 188437,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "1cebce2a9ae1313c162f61c5021b84ef6cf45b700c0103bd89de4bb00fb7f19f",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 6,
+      "hud": {
+        "score": 200,
+        "best": 0,
+        "moves": 10,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 331.2,
+        "top": 310.5,
+        "bottom": 641.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "360×740 플레이 중(Score 200, Best 0, Moves 10, Time 0:00 고정 버그, 4프리셀 점유·A♠/A♥ 파운데이션 적재, 선택 카드 5♠ 회색 dim(#c7c9d6)+호박 테두리, 우측 열 압착)"
+    },
+    {
+      "file": "03.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/03.png",
+      "viewport": "360x740",
+      "width": 720,
+      "height": 1480,
+      "bytes": 221912,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "49e394bdab85ba072a75e0ab48cd7760cdfb741a7a9390cbf997b07990b594ed",
+      "scrollY": 240,
+      "overflowX": 0,
+      "boardInnerOverflowX": 6,
+      "hud": {
+        "score": 200,
+        "best": 0,
+        "moves": 10,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": -17.5,
+        "w": 328,
+        "h": 76,
+        "top": -17.5,
+        "bottom": 58.5,
+        "left": 16,
+        "right": 344
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 70.5,
+        "w": 328,
+        "h": 331.2,
+        "top": 70.5,
+        "bottom": 401.7,
+        "left": 16,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "360×740 스크롤 중반(scrollY=240, 상단 반투명 스티키 헤더가 Score 200·Moves 10·New deal HUD를 직접 침범·겹침, 하단 Undo·No moves left·3줄 힌트 및 PLAY NEXT 노출)"
+    },
+    {
+      "file": "04.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/04.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 251753,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "30a194d0bcabb26fcad6a7c13dadfe113c270ba917263af2483a910efd072854",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "390×844 초기 진입(Score 0, Best 0, Moves 0, Time 0:00, 비대칭 3+1행 HUD Time 고아 배치, 2줄 New deal, 8열 36.8×51.2px 초소형 카드·20px 세로 겹침, 저대비 빨강 ♥/♦ 빈 파운데이션 2.91:1)"
+    },
+    {
+      "file": "05.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/05.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 255528,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "b51db88fa28420db952a1c9d4a797da8cb55b9b662b31a1b21e474bb68562a2c",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 300,
+        "best": 0,
+        "moves": 10,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 311.2,
+        "top": 310.5,
+        "bottom": 621.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "390×844 플레이 초반(Score 300, Best 0, Moves 10, Time 0:00 고정 버그, HUD 3+1→2+2 재배치, +100 플로트 남보라 상단 절단, 선택 카드 J♥ 회색 dim+저대비 빨강 3.05:1)"
+    },
+    {
+      "file": "06.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/06.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 210776,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "7c2e7258f186947a69552a44a99cdbf92941b56796ef044f70166d80e2d82fa9",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 600,
+        "best": 0,
+        "moves": 24,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 371.2,
+        "top": 310.5,
+        "bottom": 681.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "390×844 중반·특수 상태(Score 600, Best 0, Moves 24, Time 0:00, 3장 연속 런 K♦-Q♠-J♥ 선택 회색 dim+호박 테두리, 6번 빈 열 점선 테두리 1.67:1 거의 비가시, 2번 열 10장 세로 신장)"
+    },
+    {
+      "file": "07.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/07.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 214637,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "3a0ed1690dc0b9f3876b58d74ea4a7d1efd6d6f758f2e5eba5d91927a65e91b0",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 1100,
+        "best": 0,
+        "moves": 44,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 371.2,
+        "top": 310.5,
+        "bottom": 681.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "390×844 고난도·위기 상태(Score 1100, Best 0, Moves 44, Time 0:00, 프리셀 4/4 전원 포화·3번 빈 열 저대비 점선, Auto-finish 시안 버튼 경합, +100 상단 절단, 교착/남은 수 경고 전무)"
+    },
+    {
+      "file": "08.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/08.png",
+      "viewport": "390x844",
+      "width": 780,
+      "height": 1688,
+      "bytes": 284318,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "663f33d9189eb6ebab2829f464ce79190e78015b8017ce0add11a6633b8efafb",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 1100,
+        "best": 0,
+        "moves": 44,
+        "time": "0:00",
+        "over": true
+      },
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 76,
+        "top": 222.5,
+        "bottom": 298.5,
+        "left": 16,
+        "right": 374
+      },
+      "hudRows": 2,
+      "boardRect": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 371.2,
+        "top": 310.5,
+        "bottom": 681.7,
+        "left": 16,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "390×844 게임오버(Round ended 네온 레드 오버레이, Score 1100·Moves 44·Time 0:00, HUD Best 0 vs 모달 Best 1100 허위 표기 충돌, Daily Three 'one / more?' 고아 줄바꿈, 보드 세로 신장)"
+    },
+    {
+      "file": "09.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/09.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 145497,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "f137b2ed19b4d01f8b98a6f40b8a0af39f0f77a4e85a34dbc63489eb152b85cb",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 0,
+        "best": 0,
+        "moves": 0,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 360,
+        "y": 217.4,
+        "w": 720,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 360,
+        "right": 1080
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 336.8,
+        "top": 273.4,
+        "bottom": 610.2,
+        "left": 360,
+        "right": 1080
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "1440×900 데스크톱 초기 진입(Score 0, Best 0, Moves 0, Time 0:00, 크림 정원 바탕 위 남보라 슬랩 14.06:1 단절, 넓은 여백 대비 49.6×68.8px 소형 카드, 상단 4+4 슬롯과 하단 8열 수직 축 불일치)"
+    },
+    {
+      "file": "10.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/10.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 137044,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "0391b7092486e4d15419933c4a8c83796fa16b54233222abef97b54d087fe988",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 700,
+        "best": 0,
+        "moves": 33,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 360,
+        "y": 217.4,
+        "w": 720,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 360,
+        "right": 1080
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 356.8,
+        "top": 273.4,
+        "bottom": 630.2,
+        "left": 360,
+        "right": 1080
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "1440×900 데스크톱 플레이 초반(Score 700, Best 0, Moves 33, Time 0:00 고정 버그, 6♣ 선택 회색 dim+호박 테두리, +100 플로트 남보라 상단 절단, 5·7번 열 긴 스택 확장)"
+    },
+    {
+      "file": "11.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/11.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 143261,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "228b91b05255be69f18c3ede4de9a12f26377996e2c4eddf6a611b2b7459ef0e",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 2600,
+        "best": 0,
+        "moves": 84,
+        "time": "0:00",
+        "over": false
+      },
+      "hudRect": {
+        "x": 360,
+        "y": 217.4,
+        "w": 720,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 360,
+        "right": 1080
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 316.8,
+        "top": 273.4,
+        "bottom": 590.2,
+        "left": 360,
+        "right": 1080
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "1440×900 데스크톱 중후반(Score 2600, Best 0, Moves 84, Time 0:00, K♠·4♥·8♦·A♣ 파운데이션 누적, 6·7번 빈 열 저대비 점선 1.67:1, Auto-finish 경합, +100 상단 다중 중첩 클리핑)"
+    },
+    {
+      "file": "12.png",
+      "path": "docs/team/quality/freecell-baseline-2026-12-23/12.png",
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "bytes": 148926,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "d5b01d7f8a731f48de61dab75da4ebe235cd9ef41b6f8f6cfff75583e4c2453e",
+      "scrollY": 0,
+      "overflowX": 0,
+      "boardInnerOverflowX": 0,
+      "hud": {
+        "score": 7200,
+        "best": 7200,
+        "moves": 128,
+        "time": "0:00",
+        "over": true
+      },
+      "hudRect": {
+        "x": 360,
+        "y": 217.4,
+        "w": 720,
+        "h": 44,
+        "top": 217.4,
+        "bottom": 261.4,
+        "left": 360,
+        "right": 1080
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 360,
+        "y": 273.4,
+        "w": 720,
+        "h": 450,
+        "top": 273.4,
+        "bottom": 723.4,
+        "left": 360,
+        "right": 1080
+      },
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "1440×900 데스크톱 자연 승리(You win! 52/52 완주 고정 7200점·Moves 128·Time 0:00, Best 7200, 네온 그린 오버레이+컨페티 이탈, 저대비 비활성 Submit 3.21:1, +2100 상단 절단)"
+    }
+  ]
+}
