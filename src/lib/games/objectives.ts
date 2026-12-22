@@ -19,7 +19,7 @@ export const OBJECTIVES: Record<string, string> = {
   'aim-trainer': 'Hit all 30 targets as fast as you can.',
   sudoku: 'Place 1–9 once in every row, column, and box.',
   'rock-paper-scissors': 'Beat the computer with rock, paper, or scissors.',
-  pong: 'Be the first to score seven points.',
+  pong: 'Outrally your rival — first to 7 points wins.',
   'lights-out': 'Turn off every garden lantern.',
   mastermind: 'Crack the hidden 4-color code.',
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
