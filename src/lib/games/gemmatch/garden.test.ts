@@ -337,16 +337,20 @@ describe('cascades, per-tile fallDistances, deadlock shuffle, and hints', () => 
 
 describe('scoring, stars, pointer mapping, and palette tokens', () => {
   it('formats 5+ digit scores consistently with en-US commas and maps star milestones', () => {
+    expect(STAR_THRESHOLDS).toEqual([2500, 5500, 9000])
     expect(formatGemScore(0)).toBe('0')
     expect(formatGemScore(1480)).toBe('1,480')
     expect(formatGemScore(12345)).toBe('12,345')
     expect(starsForScore(0)).toBe(0)
+    expect(starsForScore(2499)).toBe(0)
     expect(starsForScore(STAR_THRESHOLDS[0])).toBe(1)
     expect(starsForScore(STAR_THRESHOLDS[1])).toBe(2)
     expect(starsForScore(STAR_THRESHOLDS[2])).toBe(3)
     expect(starProgressPct(STAR_THRESHOLDS[2])).toBe(100)
-    expect(nextStarTarget(1000)).toEqual({ stars: 1, target: 1500, remaining: 500 })
-    expect(nextStarTarget(7000)).toBeNull()
+    expect(nextStarTarget(1000)).toEqual({ stars: 1, target: 2500, remaining: 1500 })
+    expect(nextStarTarget(3000)).toEqual({ stars: 2, target: 5500, remaining: 2500 })
+    expect(nextStarTarget(6000)).toEqual({ stars: 3, target: 9000, remaining: 3000 })
+    expect(nextStarTarget(9500)).toBeNull()
   })
 
   it('maps client pointer coordinates onto 8x8 cells accurately', () => {

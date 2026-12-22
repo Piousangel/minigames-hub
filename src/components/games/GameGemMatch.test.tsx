@@ -4,10 +4,13 @@ import { GameGemMatch } from './GameGemMatch'
 import {
   AUTO_HINT_IDLE_MS,
   BOARD_SIZE,
+  COMBO_BANNER_MS,
   MOVES_START,
   OVERLAY_SHIELD_MS,
+  STAR_THRESHOLDS,
   createGardenGame,
   createSeededRng,
+  executeGardenSwap,
   findBestHintMove,
 } from '@/lib/games/gemmatch/garden'
 
@@ -86,6 +89,8 @@ describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
     expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START))
     expect(screen.getByTestId('best').textContent).toBe('0')
     expect(screen.getByTestId('gm-star-bar')).toBeTruthy()
+    expect(screen.getByTestId('gm-target-pill').textContent).toBe('1★ 2,500')
+    expect(screen.getByTestId('gm-guide-btn').querySelector('svg')).toBeTruthy()
     expect(screen.getByTestId('gm-mute-btn').querySelector('svg')).toBeTruthy()
     expect(screen.getByTestId('gm-hint-btn').querySelector('svg')).toBeTruthy()
     expect(container.querySelector('[data-play-zone]')).toBeTruthy()
@@ -223,8 +228,11 @@ describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
     const savedStats = JSON.parse(localStorage.getItem('stats:gem-match') ?? '{}')
     expect(savedStats.plays).toBe(1)
 
-    // Top New button is disabled on Game Over
-    expect((screen.getByRole('button', { name: 'New' }) as HTMLButtonElement).disabled).toBe(true)
+    // Top New button is disabled and cleanly hidden via data-game-over on Game Over
+    expect(screen.getByTestId('game-over').closest('[data-gm-root]')?.getAttribute('data-game-over')).toBe('true')
+    const headerNewBtn = screen.getByTestId('game-shell-header').querySelector('div:last-child > button:last-child') as HTMLButtonElement
+    expect(headerNewBtn.disabled).toBe(true)
+    expect(getComputedStyle(headerNewBtn).display).toBe('none')
 
     // 400ms shield blocks immediate Play Again click and R key
     fireEvent.click(screen.getByTestId('gm-play-again-btn'))
@@ -305,6 +313,158 @@ describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
     const cell22 = gems[2 * BOARD_SIZE + 2]
     fireEvent.click(cell22)
     expect(cell22.getAttribute('aria-selected')).toBe('true')
+    expect(cell22.querySelector('[data-testid="gm-selected-ring"]')).toBeTruthy()
     expect(gems[0].getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('opens mobile/desktop ? guide modal with Special Gems & Star Goals and closes on ESC or close button', () => {
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const guideBtn = screen.getByTestId('gm-guide-btn')
+    expect(guideBtn.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(guideBtn)
+    const dialog = screen.getByTestId('gm-guide-overlay')
+    expect(dialog.getAttribute('role')).toBe('dialog')
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(guideBtn.getAttribute('aria-expanded')).toBe('true')
+    expect(dialog.textContent).toContain('Line Gem')
+    expect(dialog.textContent).toContain('Bloom Bomb')
+    expect(dialog.textContent).toContain('Prism')
+    expect(dialog.textContent).toContain('2,500')
+    expect(dialog.textContent).toContain('5,500')
+    expect(dialog.textContent).toContain('9,000')
+
+    // ESC closes dialog
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+    expect(guideBtn.getAttribute('aria-expanded')).toBe('false')
+
+    // ? shortcut opens and close button closes
+    fireEvent.keyDown(window, { key: '?' })
+    expect(screen.getByTestId('gm-guide-overlay')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('gm-guide-close'))
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+  })
+
+  it('syncs BEST in real time with SCORE mid-cascade and auto-dismisses Combo badge after 1.2s', async () => {
+    // Find a deterministic seed whose first best hint triggers a >=2-step cascade
+    let cascadeSeed = 2026
+    for (let s = 1; s <= 200; s++) {
+      const rng = createSeededRng(s)
+      const g = createGardenGame(rng)
+      const h = findBestHintMove(g.grid)
+      if (!h) continue
+      const exec = executeGardenSwap(g, h.a, h.b, rng)
+      if (exec.valid && exec.steps.length >= 2) {
+        cascadeSeed = s
+        break
+      }
+    }
+    vi.restoreAllMocks()
+    mockReducedMotion(false)
+    mockDeterministicRandom(cascadeSeed)
+
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const surface = mockSurfaceRect()
+
+    // Trigger hint and perform the cascade move
+    fireEvent.keyDown(window, { key: 'h' })
+    const hinted = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+    const r1 = Number(hinted[0].getAttribute('data-row'))
+    const c1 = Number(hinted[0].getAttribute('data-col'))
+    const r2 = Number(hinted[1].getAttribute('data-row'))
+    const c2 = Number(hinted[1].getAttribute('data-col'))
+
+    fireEvent.pointerDown(surface, { clientX: (c1 + 0.5) * 40, clientY: (r1 + 0.5) * 40, button: 0, pointerId: 20 })
+    fireEvent.pointerMove(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 20 })
+    fireEvent.pointerUp(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 20 })
+
+    // Mid-cascade (after swap 150ms + first pop 195ms = ~370ms): SCORE > 0 and BEST MUST ALREADY EQUAL SCORE!
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(380)
+    })
+    const midScore = Number(screen.getByTestId('score').textContent?.replace(/,/g, ''))
+    const midBest = Number(screen.getByTestId('best').textContent?.replace(/,/g, ''))
+    expect(midScore).toBeGreaterThan(0)
+    expect(midBest).toBe(midScore)
+
+    // Advance through the second cascade step so Combo x2 banner appears
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(450)
+    })
+    expect(screen.getByTestId('gm-combo-pill').textContent).toContain('Combo')
+
+    // Finish remaining cascade steps, then verify Combo banner disappears after COMBO_BANNER_MS
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500 + COMBO_BANNER_MS)
+    })
+    expect(screen.queryByTestId('gm-combo-pill')).toBeNull()
+    expect(screen.getByTestId('gm-target-pill').textContent).toContain('★')
+    expect(STAR_THRESHOLDS).toEqual([2500, 5500, 9000])
+  })
+
+  it('guards modal focus handoff by input modality: pointer open/close blurs active root button, keyboard restores focus', async () => {
+    mockReducedMotion(true)
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const guideBtn = screen.getByTestId('gm-guide-btn')
+
+    // 1) Pointer open & pointer close: must blur active button inside root and NOT focus gm-guide-btn
+    guideBtn.focus()
+    expect(document.activeElement).toBe(guideBtn)
+    fireEvent.pointerDown(guideBtn)
+    fireEvent.click(guideBtn, { detail: 1 })
+    expect(screen.getByTestId('gm-guide-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(guideBtn)
+    expect(document.activeElement).not.toBe(screen.getByTestId('gm-guide-close'))
+
+    const closeBtn = screen.getByTestId('gm-guide-close')
+    closeBtn.focus()
+    fireEvent.pointerDown(closeBtn)
+    fireEvent.click(closeBtn, { detail: 1 })
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+    expect(document.activeElement).not.toBe(guideBtn)
+    expect(document.activeElement).not.toBe(closeBtn)
+
+    // 2) Keyboard open (?) & keyboard close (Escape): focuses close button on open and restores focus to gm-guide-btn on close
+    fireEvent.keyDown(window, { key: '?' })
+    expect(screen.getByTestId('gm-guide-overlay')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByTestId('gm-guide-close'))
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('gm-guide-overlay')).toBeNull()
+    expect(document.activeElement).toBe(guideBtn)
+
+    // 3) UX #8 Confirm Restart opened & closed by pointer blurs active root button
+    const surface = mockSurfaceRect()
+    fireEvent.keyDown(window, { key: 'h' })
+    const hinted = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+    const r1 = Number(hinted[0].getAttribute('data-row'))
+    const c1 = Number(hinted[0].getAttribute('data-col'))
+    const r2 = Number(hinted[1].getAttribute('data-row'))
+    const c2 = Number(hinted[1].getAttribute('data-col'))
+    await act(async () => {
+      fireEvent.pointerDown(surface, { clientX: (c1 + 0.5) * 40, clientY: (r1 + 0.5) * 40, button: 0, pointerId: 30 })
+      fireEvent.pointerMove(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 30 })
+      fireEvent.pointerUp(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 30 })
+      await Promise.resolve()
+    })
+
+    const newBtn = screen.getByRole('button', { name: 'New' })
+    newBtn.focus()
+    fireEvent.pointerDown(newBtn)
+    fireEvent.click(newBtn, { detail: 1 })
+    expect(screen.getByTestId('gm-confirm-overlay')).toBeTruthy()
+    expect(document.activeElement).not.toBe(newBtn)
+    expect(document.activeElement).not.toBe(screen.getByTestId('gm-confirm-cancel'))
+
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    const cancelBtn = screen.getByTestId('gm-confirm-cancel')
+    cancelBtn.focus()
+    fireEvent.pointerDown(cancelBtn)
+    fireEvent.click(cancelBtn, { detail: 1 })
+    expect(screen.queryByTestId('gm-confirm-overlay')).toBeNull()
+    expect(document.activeElement).not.toBe(cancelBtn)
   })
 })
