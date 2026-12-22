@@ -224,7 +224,8 @@ main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] 
 }
 [data-battleship-root] .bs-sea-cell:focus-visible {
   outline: 3px solid ${BATTLESHIP_COLORS.seaFocusRing};
-  outline-offset: -2px;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px ${BATTLESHIP_COLORS.seaFocusOuter}, 0 0 0 2px ${BATTLESHIP_COLORS.seaFocusOuter};
   z-index: 8;
 }
 [data-battleship-root] .bs-primary-btn {
@@ -470,6 +471,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const [shakeKey, setShakeKey] = useState(0)
   const [viewingBoard, setViewingBoard] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
+  const [tabHidden, setTabHidden] = useState(false)
   const [overlayShielded, setOverlayShielded] = useState(false)
   const [enemyFocus, setEnemyFocus] = useState<Coord>([0, 0])
   const [placeFocus, setPlaceFocus] = useState<Coord>([0, 0])
@@ -484,6 +486,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const enemyGridRef = useRef<HTMLDivElement | null>(null)
   const placeGridRef = useRef<HTMLDivElement | null>(null)
   const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmYesBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmTriggerRef = useRef<HTMLElement | null>(null)
 
   const gameRef = useRef<GameState | null>(null)
   const recordRef = useRef<WinRecord>(EMPTY_RECORD)
@@ -495,6 +499,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const activePointerRef = useRef<{ id: number; cellKey: string } | null>(null)
   const lastPointerActionAtRef = useRef<number>(-Infinity)
   const pendingConfirmRef = useRef<PendingConfirm>(null)
+  const showOverlayRef = useRef(false)
   const phaseRef = useRef<Phase | null>(null)
 
   pendingConfirmRef.current = pendingConfirm
@@ -548,12 +553,14 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     [persist, play, storageKey],
   )
 
-  // Activate 400ms overlay pointer-events shield whenever a winner is decided.
+  // Activate 400ms overlay pointer-events shield and clear any pending confirm whenever a winner is decided.
   useEffect(() => {
     if (!game?.winner) {
       clearOverlayShield()
       return
     }
+    setPendingConfirm(null)
+    confirmTriggerRef.current = null
     endedAtRef.current = Date.now()
     setOverlayShielded(true)
     if (overlayShieldTimerRef.current !== null) {
@@ -568,6 +575,14 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
 
   // Cleanup overlay shield timer on unmount.
   useEffect(() => () => clearOverlayShield(), [clearOverlayShield])
+
+  // Track document visibility so CPU turn timer pauses in hidden tabs and resumes cleanly on return.
+  useEffect(() => {
+    const syncVisibility = () => setTabHidden(document.hidden)
+    syncVisibility()
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => document.removeEventListener('visibilitychange', syncVisibility)
+  }, [])
 
   // Focus "Keep fighting" when confirm modal opens.
   useEffect(() => {
@@ -614,7 +629,11 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
         }
       }
       commitGame(next)
-      if (next.winner) resolve(next)
+      if (next.winner) {
+        setPendingConfirm(null)
+        confirmTriggerRef.current = null
+        resolve(next)
+      }
     },
     [commitGame, play, resolve, showFlash],
   )
@@ -633,9 +652,9 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     [doFire, play, thinking],
   )
 
-  // ── CPU turn: scheduled in an effect with a reduced-motion-aware delay ───────
+  // ── CPU turn: scheduled in an effect, paused during confirm modal or hidden tab ──
   useEffect(() => {
-    if (!game || game.winner || game.turn !== 'cpu') {
+    if (!game || game.winner || game.turn !== 'cpu' || pendingConfirm || tabHidden) {
       setThinking(false)
       return
     }
@@ -643,13 +662,13 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     const delay = reducedRef.current ? CPU_DELAY_REDUCED_MS : CPU_DELAY_MS
     const t = window.setTimeout(() => {
       const cur = gameRef.current
-      if (!cur || cur.winner || cur.turn !== 'cpu') return
+      if (!cur || cur.winner || cur.turn !== 'cpu' || pendingConfirmRef.current || document.hidden) return
       const move = aiMove(cur, difficultyRef.current, mulberry32(seed()))
       if (move) doFire(move)
       setThinking(false)
     }, delay)
     return () => window.clearTimeout(t)
-  }, [game, doFire, reducedRef])
+  }, [game, doFire, reducedRef, pendingConfirm, tabHidden])
 
   useEffect(() => {
     difficultyRef.current = difficulty
@@ -766,8 +785,24 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     setPhase('place')
   }, [clearOverlayShield])
 
+  const cancelPending = useCallback(() => {
+    const trigger = confirmTriggerRef.current
+    confirmTriggerRef.current = null
+    setPendingConfirm(null)
+    if (trigger && trigger.isConnected) {
+      window.setTimeout(() => trigger.focus(), 0)
+    }
+  }, [])
+
   const requestNewFleet = useCallback(() => {
     if (phaseRef.current === 'play' && gameRef.current && !gameRef.current.winner) {
+      const headerNewBtn = rootRef.current?.querySelector<HTMLElement>(
+        '[data-testid="game-shell-header"] > div:last-child button:last-child',
+      )
+      confirmTriggerRef.current =
+        document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+          ? document.activeElement
+          : headerNewBtn ?? null
       setPendingConfirm({ kind: 'new' })
       return
     }
@@ -775,12 +810,17 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   }, [newSetup])
 
   const requestDifficulty = useCallback(
-    (nextDiff: Difficulty) => {
+    (nextDiff: Difficulty, trigger?: HTMLElement | null) => {
       if (nextDiff === difficultyRef.current) {
         setPendingConfirm(null)
         return
       }
       if (phaseRef.current === 'play' && gameRef.current && !gameRef.current.winner) {
+        confirmTriggerRef.current =
+          trigger ??
+          (document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+            ? document.activeElement
+            : null)
         setPendingConfirm({ kind: 'difficulty', difficulty: nextDiff })
         return
       }
@@ -792,6 +832,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const confirmPending = useCallback(() => {
     const p = pendingConfirmRef.current
     if (!p) return
+    confirmTriggerRef.current = null
     setPendingConfirm(null)
     if (p.kind === 'new') {
       newSetup()
@@ -835,10 +876,10 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
       if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isTypingTarget(e.target)) return
       if (e.key === 'Escape' && pendingConfirmRef.current) {
         e.preventDefault()
-        setPendingConfirm(null)
+        cancelPending()
         return
       }
-      if (pendingConfirmRef.current) return
+      if (pendingConfirmRef.current || showOverlayRef.current) return
       if ((e.key === 'r' || e.key === 'R') && phaseRef.current === 'place') {
         if (e.repeat) return
         e.preventDefault()
@@ -847,7 +888,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [rotate])
+  }, [cancelPending, rotate])
 
   // ── pointer + compat-click guard helpers (500ms window, AT detail === 0 passes) ─
   const handleCellPointerDown = useCallback((e: ReactPointerEvent<HTMLButtonElement>, cellKey: string) => {
@@ -920,7 +961,16 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
       c: number,
       activate: () => void,
     ) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.nativeEvent.isComposing || pendingConfirmRef.current) return
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.nativeEvent.isComposing ||
+        pendingConfirmRef.current ||
+        showOverlayRef.current
+      ) {
+        return
+      }
       const next = stepCoord([r, c], e.key)
       if (next) {
         e.preventDefault()
@@ -968,6 +1018,19 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const over = Boolean(game?.winner)
   const won = game?.winner === 'player'
   const showOverlay = over && !viewingBoard
+  showOverlayRef.current = showOverlay
+
+  // Blur board gridcell focus when end-game overlay opens so arrow keys cannot leak behind it.
+  useEffect(() => {
+    if (!showOverlay) return
+    const active = document.activeElement
+    if (
+      active instanceof HTMLElement &&
+      (enemyGridRef.current?.contains(active) || placeGridRef.current?.contains(active))
+    ) {
+      active.blur()
+    }
+  }, [showOverlay])
 
   const enemyStats = useMemo(() => (game ? computeBoardStats(game.cpuBoard) : null), [game])
   const enemyRemaining = game ? shipsRemaining(game.cpuBoard) : FLEET.length
@@ -1029,8 +1092,9 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
             aria-label={`${cfg.label} — ${cfg.aiSummary}`}
             aria-pressed={active}
             onClick={(e) => {
+              const target = e.currentTarget
               blurOnPointer(e)
-              requestDifficulty(d)
+              requestDifficulty(d, target)
             }}
             className="btn-press bs-focus flex h-11 flex-col items-center justify-center rounded-lg px-1 leading-tight transition-colors"
             style={{
@@ -1766,12 +1830,12 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                 </div>
               </div>
 
-              {/* UX #8 Mid-Battle Confirmation Modal (role="dialog", Escape cancels, board tabIndex=-1) */}
+              {/* UX #8 Mid-Battle Confirmation Modal (role="dialog", Escape cancels, focus trap & restore) */}
               {pendingConfirm && !over && (
                 <div
                   data-testid="battleship-confirm-backdrop"
                   onClick={(e) => {
-                    if (e.target === e.currentTarget) setPendingConfirm(null)
+                    if (e.target === e.currentTarget) cancelPending()
                   }}
                   className="absolute inset-0 z-30 flex items-center justify-center rounded-xl p-3"
                   style={{ backgroundColor: BATTLESHIP_COLORS.confirmScrim }}
@@ -1781,6 +1845,19 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                     aria-modal="true"
                     aria-labelledby="battleship-confirm-title"
                     data-testid="battleship-confirm-dialog"
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Tab') return
+                      const first = confirmCancelBtnRef.current
+                      const last = confirmYesBtnRef.current
+                      if (!first || !last) return
+                      if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault()
+                        last.focus()
+                      } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault()
+                        first.focus()
+                      }
+                    }}
                     className="w-full max-w-[296px] rounded-2xl border-[3px] px-4 py-3.5 text-center"
                     style={{
                       backgroundColor: BATTLESHIP_COLORS.confirmBg,
@@ -1802,13 +1879,14 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                         data-testid="battleship-confirm-cancel"
                         onClick={(e) => {
                           blurOnPointer(e)
-                          setPendingConfirm(null)
+                          cancelPending()
                         }}
                         className="btn-press bs-focus bs-secondary-btn min-h-11 whitespace-nowrap rounded-xl px-3 text-xs font-bold sm:text-sm"
                       >
                         Keep fighting
                       </button>
                       <button
+                        ref={confirmYesBtnRef}
                         type="button"
                         data-testid="battleship-confirm-yes"
                         onClick={(e) => {
@@ -2032,26 +2110,28 @@ function SeaGrid({
       className="flex flex-col"
     >
       {/* Column coordinates A..J */}
-      <div role="row" className="mb-0.5 grid grid-cols-[16px_1fr] items-center gap-0.5">
-        <div role="presentation" aria-hidden="true" />
-        <div className="grid grid-cols-10 gap-[2px] px-[2px]">
-          {COL_LABELS.map((col) => (
-            <div
-              key={col}
-              role="columnheader"
-              className="text-center text-[10px] font-extrabold leading-none"
-              style={{ color: BATTLESHIP_COLORS.coordInk }}
-            >
-              {col}
-            </div>
-          ))}
+      <div role="rowgroup">
+        <div role="row" className="mb-0.5 grid grid-cols-[16px_1fr] items-center gap-0.5">
+          <div role="presentation" aria-hidden="true" />
+          <div role="none" className="grid grid-cols-10 gap-[2px] px-[2px]">
+            {COL_LABELS.map((col) => (
+              <div
+                key={col}
+                role="columnheader"
+                className="text-center text-[10px] font-extrabold leading-none"
+                style={{ color: BATTLESHIP_COLORS.coordInk }}
+              >
+                {col}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 10 Rows with 1..10 Row Headers + Harbor Slate Sea Container */}
-      <div className="grid grid-cols-[16px_1fr] gap-0.5">
-        {/* Row coordinates 1..10 */}
-        <div className="grid grid-rows-10 gap-[2px] py-[2px]" aria-hidden="true">
+      {/* 10 Rows with 1..10 Row Labels + Harbor Slate Sea Container */}
+      <div role="none" className="grid grid-cols-[16px_1fr] gap-0.5">
+        {/* Visual row coordinates 1..10 (cell aria-labels carry full A1..J10 coordinates) */}
+        <div role="presentation" aria-hidden="true" className="grid grid-rows-10 gap-[2px] py-[2px]">
           {ROW_LABELS.map((row) => (
             <div
               key={row}
@@ -2065,6 +2145,7 @@ function SeaGrid({
 
         {/* 10x10 Ocean Sea Grid */}
         <div
+          role="rowgroup"
           className="grid grid-rows-10 gap-[2px] overflow-hidden rounded-xl border-2 p-[2px]"
           style={{
             backgroundColor: BATTLESHIP_COLORS.seaGridLine,
@@ -2086,6 +2167,7 @@ function SeaGrid({
                     ? Boolean(hull) && !sunk
                     : Boolean(hull) && revealEnemyShips && !sunk
                 const showSunkHull = Boolean(hull) && sunk
+                const exposeHull = showIntactHull || showSunkHull
 
                 const cellBg = showSunkHull
                   ? BATTLESHIP_COLORS.seaSunkBg
@@ -2137,7 +2219,7 @@ function SeaGrid({
                     data-cell={k}
                     data-shot={shot}
                     data-sunk={sunk ? 'true' : undefined}
-                    data-hull={hull ? `${hull.ship.id}:${hull.part}` : undefined}
+                    data-hull={exposeHull && hull ? `${hull.ship.id}:${hull.part}` : undefined}
                     tabIndex={cellTabIndex}
                     aria-label={ariaDesc}
                     aria-disabled={isAriaDisabled ? 'true' : undefined}
@@ -2196,7 +2278,7 @@ function SeaGrid({
                     <BattleMarker
                       shot={shot}
                       sunk={sunk}
-                      onShip={kind === 'player' && Boolean(hull)}
+                      onShip={showIntactHull}
                       justPlaced={isLastShot && !reduced}
                     />
                   </button>
@@ -2341,7 +2423,12 @@ function BattleMarker({
         className="pointer-events-none relative z-[3] h-[76%] w-[76%]"
         style={justPlaced ? { animation: 'bs-hit 260ms ease-out both' } : undefined}
       >
-        <path d="M12 2.5L21.5 12L12 21.5L2.5 12Z" fill={bg} />
+        <path
+          d="M12 2.5L21.5 12L12 21.5L2.5 12Z"
+          fill={bg}
+          stroke={onShip ? BATTLESHIP_COLORS.shipHullBorder : undefined}
+          strokeWidth={onShip ? '1.4' : undefined}
+        />
         <path
           d="M12 7.5v9M7.5 12h9"
           stroke={ink}
@@ -2466,20 +2553,28 @@ function MiniChartSvg({
                   width="8"
                   height="8"
                   rx="1.5"
-                  fill={h.sunk ? BATTLESHIP_COLORS.sunkHullFill : BATTLESHIP_COLORS.shipHullFill}
+                  fill={h.sunk ? BATTLESHIP_COLORS.miniSunkFill : BATTLESHIP_COLORS.shipHullFill}
+                />
+              )}
+              {h?.sunk && (
+                <path
+                  d={`M${x + 2.4} ${y + 2.4}L${x + 7.6} ${y + 7.6}M${x + 7.6} ${y + 2.4}L${x + 2.4} ${y + 7.6}`}
+                  stroke={BATTLESHIP_COLORS.seaOuterBorder}
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
                 />
               )}
               {shot === 'miss' && (
                 <circle cx={x + 5} cy={y + 5} r="2.2" fill={BATTLESHIP_COLORS.missRingInk} />
               )}
-              {shot === 'hit' && (
+              {shot === 'hit' && !h?.sunk && (
                 <rect
                   x={x + 2}
                   y={y + 2}
                   width="6"
                   height="6"
                   rx="1"
-                  fill={BATTLESHIP_COLORS.hitBurstBg}
+                  fill={h ? BATTLESHIP_COLORS.hitOnShipBg : BATTLESHIP_COLORS.hitBurstBg}
                 />
               )}
               {isLast && (

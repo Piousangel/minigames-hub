@@ -211,4 +211,128 @@ describe('GameBattleship — Nautical Paper Chart remaster', () => {
     fireEvent.click(cellA2, { detail: 0 })
     expect(screen.getByTestId('battleship-ships')).toHaveTextContent('2/5')
   })
+
+  it('pauses CPU timer while pendingConfirm modal is open, resumes on Cancel, traps Tab, and restores focus', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    const playerShotsCount = () =>
+      within(screen.getByTestId('battleship-grid-player'))
+        .getAllByRole('gridcell')
+        .filter((c) => c.getAttribute('data-shot') !== 'none').length
+
+    // Player fires once -> CPU turn starts
+    fireEvent.click(within(enemyGrid).getByRole('gridcell', { name: /^Enemy A1,/ }))
+    expect(playerShotsCount()).toBe(0)
+
+    // Open UX #8 confirm modal via Difficulty button before CPU timer fires
+    const hardBtn = screen.getByTestId('battleship-diff-hard')
+    hardBtn.focus()
+    fireEvent.click(hardBtn)
+    const dialog = screen.getByTestId('battleship-confirm-dialog')
+    const cancelBtn = screen.getByTestId('battleship-confirm-cancel')
+    const yesBtn = screen.getByTestId('battleship-confirm-yes')
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Tab trap cycles between Keep fighting and Play Hard
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(yesBtn)
+    fireEvent.keyDown(dialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Advance well past CPU delay while modal is open -> CPU MUST NOT fire behind the modal
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(playerShotsCount()).toBe(0)
+
+    // Cancel via Escape -> modal closes, trigger regains focus, and CPU timer resumes and fires once
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('battleship-confirm-dialog')).not.toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(10)
+    })
+    expect(document.activeElement).toBe(hardBtn)
+
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(playerShotsCount()).toBe(1)
+  })
+
+  it('pauses CPU turn timer when document becomes hidden and resumes when visible again', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    const playerShotsCount = () =>
+      within(screen.getByTestId('battleship-grid-player'))
+        .getAllByRole('gridcell')
+        .filter((c) => c.getAttribute('data-shot') !== 'none').length
+
+    // Trigger CPU turn
+    fireEvent.click(within(enemyGrid).getByRole('gridcell', { name: /^Enemy A1,/ }))
+
+    // Hide tab before CPU delay elapses
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    fireEvent(document, new Event('visibilitychange'))
+
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(playerShotsCount()).toBe(0)
+
+    // Return to tab -> CPU resumes and fires
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+    fireEvent(document, new Event('visibilitychange'))
+
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(playerShotsCount()).toBe(1)
+  })
+
+  it('enforces WAI-ARIA grid/rowgroup/row structure, hides data-hull on unrevealed enemy cells, and blocks arrow keys behind end overlay', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    // WAI-ARIA ownership: grid contains rowgroup elements (header + body) with no un-roled intermediates
+    const rowgroups = within(enemyGrid).getAllByRole('rowgroup')
+    expect(rowgroups).toHaveLength(2)
+    expect(within(rowgroups[0]).getAllByRole('columnheader')).toHaveLength(10)
+    expect(within(rowgroups[1]).getAllByRole('row')).toHaveLength(10)
+    expect(within(rowgroups[1]).getAllByRole('gridcell')).toHaveLength(100)
+
+    // Unrevealed enemy cells MUST NOT expose data-hull in DOM during active battle
+    const cells = within(enemyGrid).getAllByRole('gridcell')
+    expect(cells.some((c) => c.hasAttribute('data-hull'))).toBe(false)
+
+    // Play out to end-game overlay
+    for (let i = 0; i < cells.length; i++) {
+      if (
+        screen.queryByTestId('battleship-result-win') ||
+        screen.queryByTestId('battleship-result-lose')
+      ) {
+        break
+      }
+      fireEvent.click(cells[i])
+      act(() => {
+        vi.advanceTimersByTime(700)
+      })
+    }
+
+    // After game ends, all 17 enemy ship cells are revealed in DOM
+    const revealedCells = within(enemyGrid)
+      .getAllByRole('gridcell')
+      .filter((c) => c.hasAttribute('data-hull'))
+    expect(revealedCells).toHaveLength(17)
+
+    // Arrow keys on enemy gridcell MUST NOT move focus while end overlay is open
+    const cellA1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy A1,/ })
+    const cellB1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy B1,/ })
+    fireEvent.keyDown(cellA1, { key: 'ArrowRight' })
+    expect(document.activeElement).not.toBe(cellB1)
+  })
 })

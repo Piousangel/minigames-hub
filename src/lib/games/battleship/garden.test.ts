@@ -173,11 +173,12 @@ describe('fleet dock, battle roster & accuracy stats', () => {
 
 describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
   const C = BATTLESHIP_COLORS
+  const GARDEN_PAPER_BG = '#fffaf0'
 
   const textPairs: ReadonlyArray<[string, string, string]> = [
-    ['inkDeep on paperBg', C.inkDeep, C.paperBg],
-    ['ink on paperBg', C.ink, C.paperBg],
-    ['inkSoft on paperBg', C.inkSoft, C.paperBg],
+    ['inkDeep on garden paper', C.inkDeep, GARDEN_PAPER_BG],
+    ['ink on garden paper', C.ink, GARDEN_PAPER_BG],
+    ['inkSoft on garden paper', C.inkSoft, GARDEN_PAPER_BG],
     ['inkDeep on chartFrameBg', C.inkDeep, C.chartFrameBg],
     ['coordInk on chartFrameBg', C.coordInk, C.chartFrameBg],
     ['inkSoft on panelBg', C.inkSoft, C.panelBg],
@@ -197,7 +198,7 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
     ['rosterSunkInk on rosterSunkBg', C.rosterSunkInk, C.rosterSunkBg],
     ['inkDeep on rosterActiveBg', C.inkDeep, C.rosterActiveBg],
     ['confirmInk on confirmBg', C.confirmInk, C.confirmBg],
-    ['overlayGoalInk on paperBg', C.overlayGoalInk, C.paperBg],
+    ['overlayGoalInk on garden paper', C.overlayGoalInk, GARDEN_PAPER_BG],
   ]
 
   it('all text pairs meet WCAG AA (>= 4.5:1)', () => {
@@ -208,7 +209,7 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
   })
 
   const nonTextPairs: ReadonlyArray<[string, string, string]> = [
-    ['chartFrameBorder vs paperBg', C.chartFrameBorder, C.paperBg],
+    ['chartFrameBorder vs garden paper', C.chartFrameBorder, GARDEN_PAPER_BG],
     ['seaOuterBorder vs chartFrameBg', C.seaOuterBorder, C.chartFrameBg],
     ['seaUnfiredBg vs seaGridLine', C.seaUnfiredBg, C.seaGridLine],
     ['seaHoverBg vs seaGridLine', C.seaHoverBg, C.seaGridLine],
@@ -220,27 +221,37 @@ describe('WCAG 2.1 contrast mathematical verification (0 failures)', () => {
     ['revealHullFill vs seaUnfiredBg', C.revealHullFill, C.seaUnfiredBg],
     ['missRingInk vs seaMissBg', C.missRingInk, C.seaMissBg],
     ['hitBurstBg vs seaHitBg', C.hitBurstBg, C.seaHitBg],
+    ['hitBurstBg vs seaUnfiredBg (minimap)', C.hitBurstBg, C.seaUnfiredBg],
     ['hitBurstInk vs hitBurstBg', C.hitBurstInk, C.hitBurstBg],
     ['hitOnShipBg vs shipHullFill', C.hitOnShipBg, C.shipHullFill],
+    ['hitOnShipBg vs revealHullFill (revealed enemy hit)', C.hitOnShipBg, C.revealHullFill],
     ['hitOnShipInk vs hitOnShipBg', C.hitOnShipInk, C.hitOnShipBg],
     ['sunkHullBorder vs seaSunkBg', C.sunkHullBorder, C.seaSunkBg],
     ['sunkHullBorder vs sunkHullFill', C.sunkHullBorder, C.sunkHullFill],
     ['sunkCrossInk vs sunkHullFill', C.sunkCrossInk, C.sunkHullFill],
+    ['miniSunkFill vs seaUnfiredBg (minimap sunk)', C.miniSunkFill, C.seaUnfiredBg],
+    ['seaOuterBorder vs miniSunkFill (minimap sunk X)', C.seaOuterBorder, C.miniSunkFill],
+    ['rosterPipEmpty vs rosterCardBg (unplaced pip)', C.rosterPipEmpty, C.rosterCardBg],
+    ['rosterPipEmpty vs rosterActiveBg (active dock pip)', C.rosterPipEmpty, C.rosterActiveBg],
     ['previewOkFill vs seaUnfiredBg', C.previewOkFill, C.seaUnfiredBg],
     ['previewOkBorder vs previewOkFill', C.previewOkBorder, C.previewOkFill],
     ['previewBadFill vs seaUnfiredBg', C.previewBadFill, C.seaUnfiredBg],
     ['previewBadInk vs previewBadFill', C.previewBadInk, C.previewBadFill],
-    ['segmentBorder vs paperBg', C.segmentBorder, C.paperBg],
+    ['segmentBorder vs garden paper', C.segmentBorder, GARDEN_PAPER_BG],
     ['segmentBorder vs segmentTrackBg', C.segmentBorder, C.segmentTrackBg],
-    ['btnBorder vs paperBg', C.btnBorder, C.paperBg],
+    ['btnBorder vs garden paper', C.btnBorder, GARDEN_PAPER_BG],
     ['btnDisabledBorder vs btnDisabledBg', C.btnDisabledBorder, C.btnDisabledBg],
-    ['focusRing vs paperBg', C.focusRing, C.paperBg],
+    ['focusRing vs garden paper', C.focusRing, GARDEN_PAPER_BG],
     ['focusRing vs chartFrameBg', C.focusRing, C.chartFrameBg],
-    ['seaFocusRing vs seaUnfiredBg', C.seaFocusRing, C.seaUnfiredBg],
+    ['seaFocusRing vs seaUnfiredBg (dark sea focus)', C.seaFocusRing, C.seaUnfiredBg],
+    ['seaFocusRing vs seaFocusOuter (dual focus ring)', C.seaFocusRing, C.seaFocusOuter],
+    ['seaFocusOuter vs shipHullFill (dual focus on hull)', C.seaFocusOuter, C.shipHullFill],
+    ['seaFocusOuter vs previewOkFill (dual focus on valid preview)', C.seaFocusOuter, C.previewOkFill],
+    ['seaFocusOuter vs previewBadFill (dual focus on invalid preview)', C.seaFocusOuter, C.previewBadFill],
     ['lastShotRing vs seaMissBg', C.lastShotRing, C.seaMissBg],
   ]
 
-  it('all non-text UI, grid, hull, marker, and focus ring pairs meet WCAG 1.4.11 (>= 3.0:1)', () => {
+  it('all non-text UI, grid, hull, marker, minimap, and dual focus ring pairs meet WCAG 1.4.11 (>= 3.0:1)', () => {
     for (const [name, fg, bg] of nonTextPairs) {
       const ratio = contrast(fg, bg)
       expect(ratio, `${name} (${fg} on ${bg}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0)

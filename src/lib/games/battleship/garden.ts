@@ -98,8 +98,7 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
  * GameBattleship.tsx imports all colors exclusively from this object (0 hardcoded hex/rgba in TSX).
  */
 export const BATTLESHIP_COLORS = {
-  /** Outer cream parchment & nautical chart card frame */
-  paperBg: '#fffaf0',
+  /** Outer nautical chart card frame & parchment panels */
   chartFrameBg: '#f3e5c8',
   chartFrameBorder: '#4a2e16',
   chartShadow: '#3a2410',
@@ -120,9 +119,8 @@ export const BATTLESHIP_COLORS = {
   shipHullFill: '#dbb878',
   shipHullDeck: '#f0d8a8',
   shipHullBorder: '#3a2410',
-  shipHullSelectedFill: '#f5d27a',
 
-  /** Revealed surviving enemy ships at game over (distinct brass/sage ghosted outline) */
+  /** Revealed surviving enemy ships at game over (distinct brass outline) */
   revealHullFill: '#c9a66b',
   revealHullBorder: '#fffaf0',
 
@@ -130,11 +128,12 @@ export const BATTLESHIP_COLORS = {
   missRingInk: '#f4efe6',
   hitBurstBg: '#e85d2a',
   hitBurstInk: '#fffaf0',
-  hitOnShipBg: '#9e2a1c',
+  hitOnShipBg: '#8f1f14',
   hitOnShipInk: '#fffaf0',
   sunkHullFill: '#8f241c',
   sunkHullBorder: '#ffc2a8',
   sunkCrossInk: '#fffaf0',
+  miniSunkFill: '#ff7a66',
   lastShotRing: '#ffd966',
 
   /** Placement preview (valid sage vs invalid collision coral) */
@@ -196,12 +195,11 @@ export const BATTLESHIP_COLORS = {
   rosterSunkBg: '#f4dfda',
   rosterSunkBorder: '#8f241c',
   rosterSunkInk: '#731811',
-  rosterPipAlive: '#2c583b',
   rosterPipPlaced: '#1f6a3b',
-  rosterPipEmpty: '#c4ad88',
+  rosterPipEmpty: '#876d4b',
   rosterPipSunk: '#8f241c',
 
-  /** Confirm dialog, GameOverlay scrim, and high-contrast focus rings */
+  /** Confirm dialog, GameOverlay scrim, and high-contrast dual focus rings */
   confirmScrim: 'rgba(36, 22, 11, 0.74)',
   confirmBg: '#fff8ea',
   confirmBorder: '#4a2e16',
@@ -212,6 +210,7 @@ export const BATTLESHIP_COLORS = {
   overlayGoalInk: '#7c3b0c',
   focusRing: '#b3431f',
   seaFocusRing: '#ffd966',
+  seaFocusOuter: '#241409',
 } as const
 
 // ── WCAG 2.1 contrast helpers ────────────────────────────────────────────────
