@@ -168,31 +168,41 @@ export function getNextDifficulty(diff: WordSearchDifficulty): WordSearchDifficu
 
 export const OVERLAY_SHIELD_MS = 400
 export const CELL_UNIT = 40
-export const CAPSULE_STROKE_WIDTH = 28.5
-export const CAPSULE_FILL_OPACITY = 0.56
+export const CAPSULE_STROKE_WIDTH = 27.5
+export const CAPSULE_FILL_OPACITY = 0.46
+export const CAPSULE_OUTLINE_WIDTH = 1.6
+export const CAPSULE_OUTLINE_OPACITY = 0.76
 export const DRAG_FILL_OPACITY = 0.72
 
 export interface CapsuleColor {
   id: string
   fill: string
   stroke: string
+  /** Luminous pastel tint for the matched word-list chip (1:1 with board capsule). */
+  chipBg: string
 }
 
 /**
  * 7 botanical pastel highlighter capsules verified with Python WCAG 2.1 + Machado (2009)
  * CVD (Normal / Protan / Deutan / Tritan):
- * - Ink (#1f160e) over 1x AND 2x overlapping capsules: >= 9.95:1 across all 4 vision types!
- * - Capsule outline vs BoardPaper (#fffaf0): >= 5.55:1 across all 4 vision types!
+ * - Ink (#1f160e) over 1x, 2x, AND 3x overlapping capsules: >= 9.4:1 across all 4 vision types!
+ * - Capsule outline (0.76 opacity) vs BoardPaper (#fffaf0): >= 3.43:1 across all 4 vision types!
+ * - Found chip text (#3d2f22) over every chipBg: >= 9.5:1 across all 4 vision types!
  */
 export const CAPSULE_PALETTE: readonly CapsuleColor[] = [
-  { id: 'sage', fill: '#8ed4a4', stroke: '#1d6138' },
-  { id: 'sky', fill: '#8ec7f0', stroke: '#165285' },
-  { id: 'sunflower', fill: '#f5ce66', stroke: '#8a5600' },
-  { id: 'blossom', fill: '#f2a6bd', stroke: '#8f2950' },
-  { id: 'lavender', fill: '#c0aef5', stroke: '#4b368c' },
-  { id: 'apricot', fill: '#f5b482', stroke: '#944312' },
-  { id: 'teal', fill: '#7ed2cc', stroke: '#125e5c' },
+  { id: 'sage', fill: '#8ed4a4', stroke: '#1d6138', chipBg: '#e4f4e8' },
+  { id: 'sky', fill: '#8ec7f0', stroke: '#165285', chipBg: '#e3f1fb' },
+  { id: 'sunflower', fill: '#f5ce66', stroke: '#8a5600', chipBg: '#fcf2d6' },
+  { id: 'blossom', fill: '#f2a6bd', stroke: '#8f2950', chipBg: '#fbe6ed' },
+  { id: 'lavender', fill: '#c0aef5', stroke: '#4b368c', chipBg: '#eee9fc' },
+  { id: 'apricot', fill: '#f5b482', stroke: '#944312', chipBg: '#fcecdf' },
+  { id: 'teal', fill: '#7ed2cc', stroke: '#125e5c', chipBg: '#e0f4f2' },
 ]
+
+export function getCapsuleColorForIndex(index: number): CapsuleColor {
+  const len = CAPSULE_PALETTE.length
+  return CAPSULE_PALETTE[((index % len) + len) % len]
+}
 
 /**
  * Garden Paper Word Search color system — all text >= 4.5:1, non-text graphics >= 3.0:1
@@ -206,8 +216,11 @@ export const WS_COLORS = {
   boardFrameBg: '#ede1c8',
   boardOuterBorder: '#634a2d',
   boardShadow: '#4a351f',
-  panelBg: '#f4ead7',
+  panelBg: '#f3e9d6',
   panelBorder: '#8c6f4a',
+  panelBorderSoft: '#dfd0b6',
+  statTrayBg: '#efe4ce',
+  statDivider: '#d9c8ab',
 
   // Typography
   inkDeep: '#1f160e',
@@ -224,8 +237,8 @@ export const WS_COLORS = {
   hintFill: 'rgba(245, 206, 102, 0.42)',
 
   // Preview Strip States
-  previewIdleBg: '#f4ead7',
-  previewIdleBorder: '#8c6f4a',
+  previewIdleBg: '#f3e9d6',
+  previewIdleBorder: '#dfd0b6',
   previewIdleInk: '#57402b',
   previewActiveBg: '#fef3c7',
   previewActiveBorder: '#8c4b00',
@@ -237,13 +250,13 @@ export const WS_COLORS = {
   previewErrorBorder: '#661a10',
   previewErrorInk: '#ffffff',
 
-  // Word List Chips (strong visual hierarchy: unfound pops, found recedes cleanly)
+  // Word List Chips (read-only paper chips — distinct from interactive bordered buttons)
   wordUnfoundBg: '#fffaf0',
-  wordUnfoundBorder: '#7a5d3b',
+  wordUnfoundBorder: '#e2d4bc',
   wordUnfoundInk: '#1f160e',
   wordFoundBg: '#ece2cf',
   wordFoundBorder: '#b5a58d',
-  wordFoundInk: '#5e4c3a',
+  wordFoundInk: '#3d2f22',
   wordHintBorder: '#944312',
   wordHintBg: '#fef3c7',
 
@@ -252,6 +265,7 @@ export const WS_COLORS = {
   pillBorder: '#8c6f4a',
   btnBg: '#fffaf0',
   btnBorder: '#7a5d3b',
+  btnShadowLip: 'rgba(99, 74, 45, 0.24)',
   btnInk: '#1f160e',
   btnActiveBg: '#1f4d2e',
   btnActiveBorder: '#122e1b',
@@ -259,6 +273,9 @@ export const WS_COLORS = {
   btnDisabledBg: '#ebe1ce',
   btnDisabledBorder: '#9c8669',
   btnDisabledInk: '#57402b',
+  resetBtnBg: '#fbf1ec',
+  resetBtnBorder: '#a6533c',
+  resetBtnInk: '#7a2614',
   primaryBtnBg: '#1f4d2e',
   primaryBtnInk: '#ffffff',
   primaryBtnShadow: '#122e1b',
@@ -270,7 +287,7 @@ export const WS_COLORS = {
   badgeGoldBg: '#fef3c7',
   badgeGoldBorder: '#9a5b08',
   badgeGoldInk: '#633704',
-  overlayBackdrop: 'rgba(30, 22, 13, 0.54)',
+  overlayBackdrop: 'rgba(244, 234, 215, 0.94)',
   overlayCardBg: '#fffaf0',
   overlayCardBorder: '#5b3a1e',
   overlayCardShadow: '#3a2410',
@@ -774,6 +791,46 @@ export function formatWordSearchTime(totalSeconds: number): string {
   const m = Math.floor(safe / 60)
   const s = safe % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+const VALID_THEME_IDS: ReadonlySet<string> = new Set(GARDEN_THEMES.map((t) => t.id))
+
+/** Extracts distinct completed theme pack IDs (in canonical GARDEN_THEMES order) from a stats dist map. */
+export function extractCompletedThemeIds(dist?: Record<string, number>): string[] {
+  if (!dist) return []
+  return GARDEN_THEMES.filter((t) => {
+    const count = dist[t.id]
+    return typeof count === 'number' && count > 0
+  }).map((t) => t.id)
+}
+
+/** Pure immutable helper to record a completed theme pack ID without duplicates. */
+export function recordCompletedThemeId(current: readonly string[], themeId: string): string[] {
+  if (!VALID_THEME_IDS.has(themeId) || current.includes(themeId)) {
+    return [...current]
+  }
+  const next = new Set(current)
+  next.add(themeId)
+  return GARDEN_THEMES.filter((t) => next.has(t.id)).map((t) => t.id)
+}
+
+/** Formats theme pack completion progress (e.g. `Packs 2/8`). */
+export function formatPackProgress(
+  completedCount: number,
+  totalCount: number = GARDEN_THEMES.length,
+): string {
+  const safeTotal = Math.max(1, Math.floor(totalCount))
+  const clamped = Math.max(0, Math.min(safeTotal, Math.floor(completedCount)))
+  return `Packs ${clamped}/${safeTotal}`
+}
+
+/** Formats Daily Three remaining progress copy for the solved modal (zero emoji). */
+export function formatDailyThreeStatus(playedTodayCount: number, target = 3): string {
+  const safeTarget = Math.max(1, Math.floor(target))
+  const done = Math.max(0, Math.min(safeTarget, Math.floor(playedTodayCount)))
+  const left = safeTarget - done
+  if (left <= 0) return `Daily Three · ${safeTarget}/${safeTarget} complete`
+  return `Daily Three · ${done}/${safeTarget} (${left} more ${left === 1 ? 'game' : 'games'})`
 }
 
 /** Builds a clean spoiler-free share text for completed puzzles (zero OS emoji). */

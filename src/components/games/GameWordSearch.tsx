@@ -23,7 +23,8 @@ import {
   boardViewBoxSize,
   buildShareText,
   CAPSULE_FILL_OPACITY,
-  CAPSULE_PALETTE,
+  CAPSULE_OUTLINE_OPACITY,
+  CAPSULE_OUTLINE_WIDTH,
   CAPSULE_STROKE_WIDTH,
   capsuleCoordsForCells,
   CELL_UNIT,
@@ -33,15 +34,20 @@ import {
   DEFAULT_THEME_ID,
   DIFFICULTY_CONFIGS,
   DRAG_FILL_OPACITY,
+  extractCompletedThemeIds,
+  formatDailyThreeStatus,
+  formatPackProgress,
   formatWordSearchTime,
   GARDEN_DIFFICULTIES,
   generateGardenPuzzle,
+  getCapsuleColorForIndex,
   getDailyDateKey,
   getNextDifficulty,
   getNextThemeId,
   getPrevThemeId,
   getThemeById,
   OVERLAY_SHIELD_MS,
+  recordCompletedThemeId,
   snapLineFromClientPoint,
   snapLineToCell,
   WS_COLORS,
@@ -50,8 +56,11 @@ import {
   type WordSearchMode,
   type WordTheme,
 } from '@/lib/games/wordsearch/garden'
+import { todayUTC } from '@/lib/dailyDate'
+import { loadStats, recordResult } from '@/lib/gameStats'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
+import { loadPlayedToday, markPlayed, QUEST_TARGET } from '@/lib/today'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { GameOverlay, GameShell } from '@/components/game-shell'
 
@@ -100,6 +109,10 @@ const SCOPED_CSS = `
 .ws-cell-pop { animation: ws-pop 0.3s ease-out; }
 .ws-preview-shake { animation: ws-shake 0.28s ease-out; }
 .ws-hint-pulse { animation: ws-hint-pulse 1.15s ease-in-out infinite; }
+main[data-world="garden"]:has([data-ws-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span,
+main[data-world="garden"]:has([data-ws-root]) [data-testid="objective"] .controls-glyph {
+  display: none;
+}
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-ws-root]) {
     padding-top: 0.25rem;
@@ -133,6 +146,11 @@ const SCOPED_CSS = `
   align-items: center;
   flex-wrap: nowrap;
 }
+@media (min-width: 1024px) {
+  [data-ws-root] [data-testid="game-shell-stats"] {
+    flex: 1 1 0%;
+  }
+}
 [data-ws-root] [data-testid="game-shell-header"] > div:last-child {
   gap: 0.25rem;
   align-items: center;
@@ -143,27 +161,28 @@ const SCOPED_CSS = `
 [data-ws-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
   display: none;
 }
-[data-ws-root] [data-testid="game-shell-stats"] > div {
+/* Read-only status indicators: soft paper tint without heavy button borders */
+[data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) {
   height: 2.75rem;
   min-width: 0;
   justify-content: center;
   padding-inline: 0.3125rem;
   padding-block: 0;
-  border: 1.5px solid ${WS_COLORS.pillBorder};
+  border: none;
   border-radius: 0.625rem;
-  background-color: ${WS_COLORS.pillBg};
+  background-color: ${WS_COLORS.statTrayBg};
   box-shadow: none;
   color: ${WS_COLORS.inkDeep};
   font-size: 0.75rem;
   line-height: 1.1;
 }
-[data-ws-root] [data-testid="game-shell-stats"] > div > span:first-child {
+[data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) > span:first-child {
   font-size: 0.625rem;
   line-height: 1.05;
   letter-spacing: 0.03em;
   color: ${WS_COLORS.inkSoft};
 }
-[data-ws-root] [data-testid="game-shell-stats"] > div > span:last-child {
+[data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) > span:last-child {
   font-size: 0.8125rem;
   line-height: 1.15;
   color: ${WS_COLORS.inkDeep};
@@ -178,35 +197,42 @@ const SCOPED_CSS = `
   [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 60px; }
 }
 @media (min-width: 640px) {
-  [data-ws-root] [data-testid="game-shell-stats"] > div {
+  [data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) {
     padding-inline: 0.625rem;
   }
-  [data-ws-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  [data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) > span:first-child {
     font-size: 0.6875rem;
   }
-  [data-ws-root] [data-testid="game-shell-stats"] > div > span:last-child {
+  [data-ws-root] [data-testid="game-shell-stats"] > div:not([data-ws-hud-meta]) > span:last-child {
     font-size: 0.875rem;
   }
-  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 78px; }
-  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 84px; }
-  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 84px; }
+  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(1) { width: 74px; }
+  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(2) { width: 80px; }
+  [data-ws-root] [data-testid="game-shell-stats"] > div:nth-child(3) { width: 80px; }
 }
+/* Destructive reset New button: separated from Pause/Sound with warm terracotta tone */
 [data-ws-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
   height: 2.75rem;
   min-height: 2.75rem;
   min-width: 48px;
+  margin-left: 0.375rem;
   padding-inline: 0.5rem;
-  border: 1.5px solid ${WS_COLORS.btnBorder};
+  border: 1.5px solid ${WS_COLORS.resetBtnBorder};
   border-radius: 0.625rem;
-  background-color: ${WS_COLORS.btnBg};
-  color: ${WS_COLORS.btnInk};
-  box-shadow: none;
+  background-color: ${WS_COLORS.resetBtnBg};
+  color: ${WS_COLORS.resetBtnInk};
+  box-shadow: 0 1.5px 0 ${WS_COLORS.btnShadowLip};
   font-size: 0.75rem;
   font-weight: 700;
 }
+[data-ws-root] [data-testid="game-shell-header"] > div:last-child > button:last-child:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
 @media (min-width: 640px) {
   [data-ws-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
-    min-width: 72px;
+    min-width: 68px;
+    margin-left: 0.625rem;
     padding-inline: 0.75rem;
     font-size: 0.875rem;
   }
@@ -215,20 +241,24 @@ const SCOPED_CSS = `
   border: 1.5px solid ${WS_COLORS.btnBorder};
   background-color: ${WS_COLORS.btnBg};
   color: ${WS_COLORS.btnInk};
-  transition: transform 90ms ease, background-color 120ms ease;
+  box-shadow: 0 1.5px 0 ${WS_COLORS.btnShadowLip};
+  transition: transform 90ms ease, background-color 120ms ease, box-shadow 90ms ease;
 }
 [data-ws-root] .ws-btn:active:not(:disabled) {
-  transform: scale(0.96);
+  box-shadow: none;
+  transform: translateY(1px) scale(0.98);
 }
 [data-ws-root] .ws-btn[aria-pressed="true"] {
   background-color: ${WS_COLORS.btnActiveBg};
   border-color: ${WS_COLORS.btnActiveBorder};
   color: ${WS_COLORS.btnActiveInk};
+  box-shadow: none;
 }
 [data-ws-root] .ws-btn:disabled {
   background-color: ${WS_COLORS.btnDisabledBg};
   border-color: ${WS_COLORS.btnDisabledBorder};
   color: ${WS_COLORS.btnDisabledInk};
+  box-shadow: none;
   opacity: 0.8;
   cursor: not-allowed;
 }
@@ -253,6 +283,11 @@ const SCOPED_CSS = `
 [data-ws-root] .ws-accent-btn:active:not(:disabled) {
   box-shadow: none;
   transform: translateY(2px);
+}
+[data-ws-root] button:focus,
+[data-ws-root] a:focus,
+[data-ws-root] [tabindex]:focus {
+  outline: none !important;
 }
 [data-ws-root] button:focus-visible,
 [data-ws-root] a:focus-visible,
@@ -297,7 +332,7 @@ const SCOPED_CSS = `
   animation: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   padding: 0.375rem;
   overflow: hidden;
 }
@@ -320,15 +355,36 @@ const SCOPED_CSS = `
   margin-inline: 0;
   gap: 0.25rem;
   padding: 0.625rem 0.75rem;
+  border-width: 3px !important;
 }
 @media (min-width: 640px) {
   [data-ws-root] [data-overlay-panel] {
-    max-width: 356px;
+    max-width: 364px;
     padding: 0.875rem 1.125rem;
   }
 }
 [data-ws-root] [data-overlay-panel] > div {
+  width: 100%;
   gap: 0.25rem;
+}
+/* Clean garden-paper cross-game link inside Solved modal (no dotted underline, no signpost glyph) */
+[data-ws-root] [data-testid="overlay-next-game"] {
+  text-decoration: none !important;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.625rem;
+  background-color: ${WS_COLORS.statTrayBg};
+  color: ${WS_COLORS.inkDeep};
+  font-weight: 700;
+  gap: 0.375rem;
+}
+[data-ws-root] [data-testid="overlay-next-game"] svg {
+  display: none !important;
+}
+[data-ws-root] [data-testid="overlay-next-game"]::after {
+  content: '\\2192';
+  font-weight: 800;
+  color: ${WS_COLORS.inkSoft};
 }
 @media (prefers-reduced-motion: reduce) {
   [data-ws-root] * {
@@ -483,6 +539,41 @@ function ChevronSvg({ dir }: { dir: 'left' | 'right' }) {
   )
 }
 
+function ChevronDownSvg({ testId }: { testId?: string }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      data-testid={testId}
+      className="shrink-0 opacity-80"
+    >
+      <path
+        d="M6.5 9.5L12 15l5.5-5.5"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function DragGuideSvg() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 function preventPointerFocus(e: ReactMouseEvent<HTMLElement>) {
   if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) {
     e.preventDefault()
@@ -532,6 +623,8 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
   const [overlayGuard, setOverlayGuard] = useState(false)
   const [copiedShare, setCopiedShare] = useState(false)
+  const [completedThemes, setCompletedThemes] = useState<string[]>([])
+  const [playedTodayCount, setPlayedTodayCount] = useState<number>(0)
 
   // Live selection (pointer drag or keyboard) & visual feedback
   const [selection, setSelection] = useState<Cell[]>([])
@@ -551,7 +644,10 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
 
   // Refs for reading the latest values inside pointer/window handlers without stale closures.
   const stateRef = useRef<WordSearchState | null>(null)
+  const activeThemeRef = useRef<WordTheme>(activeTheme)
   const solvedRef = useRef(false)
+  const recordedRunRef = useRef(false)
+  const lastInputModalityRef = useRef<'pointer' | 'keyboard'>('pointer')
   const pausedRef = useRef(false)
   const pendingConfirmRef = useRef<PendingConfirm>(null)
   const bestRef = useRef<number | null>(null)
@@ -633,6 +729,8 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
       accumulatedMsRef.current = 0
       runStartRef.current = Date.now()
       solvedRef.current = false
+      recordedRunRef.current = false
+      activeThemeRef.current = puzzle.theme
       pausedRef.current = false
       pendingConfirmRef.current = null
       draggingRef.current = false
@@ -669,6 +767,8 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
   // Generate initial puzzle on client mount (SSR-safe, immediate render without loading flash).
   useEffect(() => {
     initFreshPuzzle(DEFAULT_DIFFICULTY, DEFAULT_THEME_ID, 'theme')
+    setCompletedThemes(extractCompletedThemeIds(loadStats('word-search').dist))
+    setPlayedTodayCount(loadPlayedToday(todayUTC()).length)
     return () => {
       if (overlayTimerRef.current !== null) window.clearTimeout(overlayTimerRef.current)
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current)
@@ -725,16 +825,20 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
     }
   }, [openPause])
 
-  // Focus management for confirm & win overlays.
+  // Focus management for confirm & win overlays (keyboard-only auto-focus prevents stray pointer focus ring).
   useEffect(() => {
-    if (pendingConfirm !== null) {
+    if (pendingConfirm !== null && lastInputModalityRef.current === 'keyboard') {
       window.setTimeout(() => confirmCancelBtnRef.current?.focus(), 0)
     }
   }, [pendingConfirm])
 
   useEffect(() => {
     if (solved && !viewingBoard) {
-      window.setTimeout(() => winPrimaryBtnRef.current?.focus(), 0)
+      if (lastInputModalityRef.current === 'keyboard') {
+        window.setTimeout(() => winPrimaryBtnRef.current?.focus(), 0)
+      } else if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+        document.activeElement.blur()
+      }
     }
   }, [solved, viewingBoard])
 
@@ -792,6 +896,13 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
   }, [applyGuardedAction, isOverlayShielded])
 
   const startNewGame = useCallback(() => {
+    if (
+      lastInputModalityRef.current === 'pointer' &&
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLButtonElement
+    ) {
+      document.activeElement.blur()
+    }
     requestGuardedAction({ kind: 'new' })
   }, [requestGuardedAction])
 
@@ -810,7 +921,6 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
 
       commit(next)
       play(foundCount(next) % 2 === 0 ? 'match' : 'eat')
-      triggerPreviewFlash({ kind: 'found', word: matched.word }, 1050)
       setActiveHint((cur) => (cur && cur.word === matched.word ? null : cur))
 
       if (!reducedRef.current) {
@@ -819,6 +929,13 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
       }
 
       if (isComplete(next)) {
+        // Clear any pending found toast immediately so it never lingers above the Solved modal.
+        if (flashTimerRef.current !== null) {
+          window.clearTimeout(flashTimerRef.current)
+          flashTimerRef.current = null
+        }
+        setPreviewFlash(null)
+
         const finalSec = Math.max(
           1,
           Math.floor((accumulatedMsRef.current + (Date.now() - runStartRef.current)) / 1000),
@@ -831,6 +948,17 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         setViewingBoard(false)
         armOverlayShield()
         play('win')
+
+        if (!recordedRunRef.current) {
+          recordedRunRef.current = true
+          const completedThemeId = activeThemeRef.current.id
+          recordResult('word-search', { won: true, bucket: completedThemeId })
+          markPlayed(todayUTC(), 'word-search')
+          setCompletedThemes((prev) => recordCompletedThemeId(prev, completedThemeId))
+          setPlayedTodayCount(loadPlayedToday(todayUTC()).length)
+        }
+      } else {
+        triggerPreviewFlash({ kind: 'found', word: matched.word }, 1050)
       }
     },
     [armOverlayShield, commit, play, reducedRef, triggerPreviewFlash],
@@ -905,6 +1033,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
       if (!startCell) return
 
       e.preventDefault()
+      lastInputModalityRef.current = 'pointer'
       setKbVisible(false)
       setKbAnchor(null)
       draggingRef.current = true
@@ -1009,6 +1138,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
 
       if (dr !== 0 || dc !== 0) {
         e.preventDefault()
+        lastInputModalityRef.current = 'keyboard'
         setKbVisible(true)
         const next: Cell = {
           r: Math.max(0, Math.min(s.size - 1, cursor.r + dr)),
@@ -1026,6 +1156,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
 
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
+        lastInputModalityRef.current = 'keyboard'
         setKbVisible(true)
         if (!kbAnchor) {
           setKbAnchor(cursor)
@@ -1055,8 +1186,12 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
 
   // Global keyboard shortcuts (H Hint, P Pause, R New Puzzle, Escape modals)
   useEffect(() => {
+    const onPointerDownGlobal = () => {
+      lastInputModalityRef.current = 'pointer'
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+      lastInputModalityRef.current = 'keyboard'
       if (isTypingTarget(e.target)) return
 
       const key = e.key.toLowerCase()
@@ -1089,8 +1224,12 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         startNewGame()
       }
     }
+    window.addEventListener('pointerdown', onPointerDownGlobal, true)
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDownGlobal, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [cancelConfirm, isOverlayShielded, openPause, resumeFromPause, startNewGame, triggerHint])
 
   const selectionSet = useMemo(() => new Set(selection.map(cellKey)), [selection])
@@ -1164,14 +1303,14 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         color: WS_COLORS.previewActiveInk,
       }
     }
-    if (previewFlash?.kind === 'found') {
+    if (!solved && previewFlash?.kind === 'found') {
       return {
         backgroundColor: WS_COLORS.previewFoundBg,
         borderColor: WS_COLORS.previewFoundBorder,
         color: WS_COLORS.previewFoundInk,
       }
     }
-    if (previewFlash?.kind === 'error') {
+    if (!solved && previewFlash?.kind === 'error') {
       return {
         backgroundColor: WS_COLORS.previewErrorBg,
         borderColor: WS_COLORS.previewErrorBorder,
@@ -1183,10 +1322,36 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
       borderColor: WS_COLORS.previewIdleBorder,
       color: WS_COLORS.previewIdleInk,
     }
-  }, [previewFlash, previewWord.length])
+  }, [previewFlash, previewWord.length, solved])
 
   const nextThemeId = getNextThemeId(activeTheme.id)
   const nextTheme = getThemeById(nextThemeId)
+  const isCurrentThemeCompleted = completedThemes.includes(activeTheme.id)
+  const packProgressLabel = formatPackProgress(completedThemes.length)
+  const dailyThreeStatus = formatDailyThreeStatus(playedTodayCount, QUEST_TARGET)
+
+  const headerExtra = (
+    <div
+      data-ws-hud-meta=""
+      className="mx-auto hidden h-11 min-w-0 items-center gap-2 rounded-[10px] px-3 lg:flex"
+      style={{ backgroundColor: WS_COLORS.statTrayBg, color: WS_COLORS.inkDeep }}
+    >
+      {mode === 'daily' ? <CalendarSvg /> : <LeafSvg />}
+      <span className="truncate text-xs font-extrabold">
+        {mode === 'daily' ? `Daily Grid · ${activeTheme.label}` : activeTheme.label}
+      </span>
+      <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: WS_COLORS.inkSoft }}>
+        · {diffCfg.shortLabel}
+      </span>
+      <span
+        data-testid="ws-pack-progress"
+        className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums"
+        style={{ backgroundColor: WS_COLORS.boardPaper, color: WS_COLORS.inkDeep }}
+      >
+        {packProgressLabel}
+      </span>
+    </div>
+  )
 
   if (!state) {
     return (
@@ -1195,6 +1360,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         <GameShell
           compactHeader
           stats={stats}
+          headerExtra={headerExtra}
           headerActions={headerActions}
           onNewGame={startNewGame}
           newGameLabel="New"
@@ -1204,7 +1370,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
           maxWidthClassName="max-w-[34rem] lg:max-w-[49.5rem]"
         >
           <div
-            className="ws-board-size mx-auto aspect-square rounded-xl border-2 lg:aspect-auto lg:min-h-[547px] lg:w-full lg:max-w-none"
+            className="mx-auto aspect-square w-[min(100%,326px)] rounded-xl border-2 min-[380px]:w-[min(100%,352px)] sm:w-[min(100%,440px)] lg:aspect-auto lg:min-h-[547px] lg:w-full"
             style={{ backgroundColor: WS_COLORS.boardPaper, borderColor: WS_COLORS.boardOuterBorder }}
             data-testid="wordsearch-loading"
           />
@@ -1219,6 +1385,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
       <GameShell
         compactHeader
         stats={stats}
+        headerExtra={headerExtra}
         headerActions={headerActions}
         onNewGame={startNewGame}
         newGameLabel="New"
@@ -1226,7 +1393,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         maxWidthClassName="max-w-[34rem] lg:max-w-[49.5rem]"
       >
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,468px)_minmax(0,296px)] lg:items-start lg:gap-4">
+        <div className="grid grid-cols-1 gap-2 lg:min-h-[547px] lg:grid-cols-[minmax(0,468px)_minmax(0,296px)] lg:items-start lg:gap-4">
           {/* Left column (top on mobile): Live Preview Strip + Square Board */}
           <div className="flex flex-col items-center gap-1.5">
             {/* Fixed-height Live Drag Letter Preview Strip (zero layout jump) */}
@@ -1234,7 +1401,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               data-testid="ws-preview-pill"
               aria-live="polite"
               className={`ws-board-size flex h-9 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-extrabold transition-colors ${
-                previewFlash?.kind === 'error' && !reduced ? 'ws-preview-shake' : ''
+                !solved && previewFlash?.kind === 'error' && !reduced ? 'ws-preview-shake' : ''
               }`}
               style={previewStyle}
             >
@@ -1245,22 +1412,36 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                 >
                   {previewWord.split('').join(' ')}
                 </span>
-              ) : previewFlash?.kind === 'found' ? (
+              ) : !solved && previewFlash?.kind === 'found' ? (
                 <span data-testid="ws-preview-found" className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
                   <CheckSvg size={14} />
                   <span>Found · {previewFlash.word}</span>
                 </span>
-              ) : previewFlash?.kind === 'error' ? (
+              ) : !solved && previewFlash?.kind === 'error' ? (
                 <span data-testid="ws-preview-error" className="text-xs font-extrabold tracking-wide">
                   Not in word list
+                </span>
+              ) : solved ? (
+                <span data-testid="ws-preview-solved" className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-bold">
+                  <CheckSvg size={13} />
+                  <span className="truncate">
+                    {activeTheme.label} · {formatWordSearchTime(elapsed)}
+                  </span>
+                </span>
+              ) : found === 0 ? (
+                <span data-testid="ws-drag-guide" className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-bold">
+                  {mode === 'daily' ? <CalendarSvg /> : <DragGuideSvg />}
+                  <span className="truncate">
+                    {mode === 'daily' ? 'Daily Grid · Drag 8 ways' : 'Drag 8 ways · any direction'}
+                  </span>
                 </span>
               ) : (
                 <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-bold">
                   {mode === 'daily' ? <CalendarSvg /> : <LeafSvg />}
                   <span className="truncate">
                     {mode === 'daily' && dailyDateKey
-                      ? `Daily · ${activeTheme.label}`
-                      : `${activeTheme.label} · ${diffCfg.shortLabel}`}
+                      ? `Daily Grid · ${activeTheme.label}`
+                      : `${activeTheme.label} · ${total - found} left`}
                   </span>
                 </span>
               )}
@@ -1294,7 +1475,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                 className="relative h-full w-full overflow-hidden rounded-xl border"
                 style={{
                   backgroundColor: WS_COLORS.boardPaper,
-                  borderColor: WS_COLORS.panelBorder,
+                  borderColor: WS_COLORS.panelBorderSoft,
                 }}
               >
                 {/* Layer 1: Continuous Rounded SVG Highlighter Capsules (below ink letters) */}
@@ -1315,15 +1496,15 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                     )
                   })}
 
-                  {/* Found Word Continuous Rounded Capsules (translucent botanical pastels + crisp outline) */}
+                  {/* Found Word Continuous Rounded Capsules (translucent botanical pastels + refined stroke for clean 3-way intersections) */}
                   {state.words.map((w, wi) => {
                     if (!w.found) return null
                     const coords = capsuleCoordsForCells(w.cells)
                     if (!coords) return null
-                    const cap = CAPSULE_PALETTE[wi % CAPSULE_PALETTE.length]
+                    const cap = getCapsuleColorForIndex(wi)
                     const t = capsuleTransform(coords.x1, coords.y1, coords.x2, coords.y2, CAPSULE_STROKE_WIDTH)
                     return (
-                      <g key={w.word} data-testid="ws-found-capsule" data-word={w.word}>
+                      <g key={w.word} data-testid="ws-found-capsule" data-word={w.word} data-color={cap.id}>
                         <rect
                           x={-t.w / 2}
                           y={-t.h / 2}
@@ -1335,8 +1516,8 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                           fill={cap.fill}
                           fillOpacity={CAPSULE_FILL_OPACITY}
                           stroke={cap.stroke}
-                          strokeWidth="2.1"
-                          strokeOpacity="0.88"
+                          strokeWidth={CAPSULE_OUTLINE_WIDTH}
+                          strokeOpacity={CAPSULE_OUTLINE_OPACITY}
                         />
                       </g>
                     )
@@ -1601,7 +1782,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               >
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   <span className="text-xs font-extrabold" style={{ color: WS_COLORS.inkDeep }}>
-                    {mode === 'daily' ? `Daily · ${activeTheme.label}` : activeTheme.label}
+                    {mode === 'daily' ? `Daily Grid · ${activeTheme.label}` : activeTheme.label}
                   </span>
                   {isNewBest && (
                     <span
@@ -1616,6 +1797,16 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                       New Best!
                     </span>
                   )}
+                  <span
+                    data-testid="ws-win-pack-progress"
+                    className="rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums"
+                    style={{
+                      backgroundColor: WS_COLORS.statTrayBg,
+                      color: WS_COLORS.inkDeep,
+                    }}
+                  >
+                    {packProgressLabel}
+                  </span>
                 </div>
 
                 <p className="text-xs font-bold tabular-nums" style={{ color: WS_COLORS.inkSoft }}>
@@ -1624,7 +1815,20 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                 </p>
 
                 <div className="mt-0.5 flex w-full flex-col gap-1.5">
-                  <div className="grid grid-cols-2 gap-1.5">
+                  {mode === 'daily' ? (
+                    <button
+                      ref={winPrimaryBtnRef}
+                      type="button"
+                      data-testid="ws-win-new-btn"
+                      onClick={() => {
+                        if (isOverlayShielded()) return
+                        initFreshPuzzle(difficulty, themeId, mode)
+                      }}
+                      className="ws-primary-btn btn-press inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-xs font-extrabold"
+                    >
+                      Replay Daily
+                    </button>
+                  ) : (
                     <button
                       ref={winPrimaryBtnRef}
                       type="button"
@@ -1635,23 +1839,12 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                         setMode('theme')
                         initFreshPuzzle(difficulty, nextThemeId, 'theme')
                       }}
-                      className="ws-primary-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold"
+                      className="ws-primary-btn btn-press inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-xs font-extrabold"
                     >
                       Next: {nextTheme.shortLabel}
                     </button>
-                    <button
-                      type="button"
-                      data-testid="ws-win-new-btn"
-                      onClick={() => {
-                        if (isOverlayShielded()) return
-                        initFreshPuzzle(difficulty, themeId, mode)
-                      }}
-                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-bold"
-                    >
-                      {mode === 'daily' ? 'Replay Daily' : 'New Puzzle'}
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  )}
+                  <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       data-testid="ws-view-board-btn"
@@ -1659,7 +1852,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                         if (isOverlayShielded()) return
                         setViewingBoard(true)
                       }}
-                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold"
+                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
                     >
                       <EyeSvg />
                       <span>View Board</span>
@@ -1671,13 +1864,50 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                         if (isOverlayShielded()) return
                         void handleShare()
                       }}
-                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold"
+                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
                     >
-                      {copiedShare ? <CheckSvg size={14} /> : <ShareSvg />}
+                      {copiedShare ? <CheckSvg size={13} /> : <ShareSvg />}
                       <span>{copiedShare ? 'Copied!' : 'Share'}</span>
                     </button>
+                    {mode === 'daily' ? (
+                      <button
+                        type="button"
+                        data-testid="ws-next-theme-btn"
+                        aria-label={`Next theme: ${nextTheme.label}`}
+                        onClick={() => {
+                          if (isOverlayShielded()) return
+                          setThemeId(nextThemeId)
+                          setMode('theme')
+                          initFreshPuzzle(difficulty, nextThemeId, 'theme')
+                        }}
+                        className="ws-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
+                      >
+                        {nextTheme.shortLabel}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="ws-win-new-btn"
+                        aria-label="New puzzle"
+                        onClick={() => {
+                          if (isOverlayShielded()) return
+                          initFreshPuzzle(difficulty, themeId, mode)
+                        }}
+                        className="ws-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
+                      >
+                        New
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                <p
+                  data-testid="ws-daily-three-status"
+                  className="text-[11px] font-semibold tabular-nums"
+                  style={{ color: WS_COLORS.inkSoft }}
+                >
+                  {dailyThreeStatus}
+                </p>
               </GameOverlay>
             </div>
           </div>
@@ -1693,15 +1923,32 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               className="hidden flex-col gap-2 rounded-2xl border p-3 lg:flex"
               style={{
                 backgroundColor: WS_COLORS.panelBg,
-                borderColor: WS_COLORS.panelBorder,
+                borderColor: WS_COLORS.panelBorderSoft,
                 color: WS_COLORS.inkDeep,
               }}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold">{activeTheme.label}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-extrabold">
+                      {mode === 'daily' ? 'Today’s Grid' : activeTheme.shortLabel + ' Pack'}
+                    </p>
+                    {isCurrentThemeCompleted && (
+                      <span
+                        data-testid="ws-theme-cleared-badge"
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold"
+                        style={{
+                          backgroundColor: WS_COLORS.boardPaper,
+                          color: WS_COLORS.primaryBtnBg,
+                        }}
+                      >
+                        <CheckSvg size={10} />
+                        <span>Cleared</span>
+                      </span>
+                    )}
+                  </div>
                   <p className="truncate text-[11px] font-medium" style={{ color: WS_COLORS.inkSoft }}>
-                    {mode === 'daily' && dailyDateKey ? `Daily Puzzle · ${dailyDateKey}` : activeTheme.tagline}
+                    {mode === 'daily' && dailyDateKey ? `${activeTheme.label} · ${dailyDateKey}` : activeTheme.tagline}
                   </p>
                 </div>
                 <button
@@ -1709,10 +1956,10 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                   data-testid="ws-daily-desktop"
                   aria-pressed={mode === 'daily'}
                   onClick={() => requestGuardedAction({ kind: 'mode', mode: mode === 'daily' ? 'theme' : 'daily' })}
-                  className="ws-btn btn-press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-bold"
+                  className="ws-btn btn-press inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold"
                 >
                   <CalendarSvg />
-                  <span>Daily</span>
+                  <span>Daily Grid</span>
                 </button>
               </div>
               <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5">
@@ -1726,14 +1973,13 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                   <ChevronSvg dir="left" />
                 </button>
                 <div
-                  className="flex h-11 items-center justify-center rounded-xl border px-2 text-xs font-extrabold"
+                  className="flex h-11 items-center justify-center rounded-xl px-2 text-xs font-extrabold"
                   style={{
-                    backgroundColor: WS_COLORS.pillBg,
-                    borderColor: WS_COLORS.pillBorder,
+                    backgroundColor: WS_COLORS.statTrayBg,
                     color: WS_COLORS.inkDeep,
                   }}
                 >
-                  {activeTheme.shortLabel} Pack
+                  {activeTheme.label}
                 </div>
                 <button
                   type="button"
@@ -1752,15 +1998,15 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               className="ws-board-size mx-auto rounded-2xl border px-2.5 py-2 lg:w-full lg:max-w-none lg:p-3"
               style={{
                 backgroundColor: WS_COLORS.panelBg,
-                borderColor: WS_COLORS.panelBorder,
+                borderColor: WS_COLORS.panelBorderSoft,
               }}
             >
               <div className="mb-1.5 hidden items-center justify-between lg:flex">
                 <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: WS_COLORS.inkSoft }}>
-                  Word List
+                  Words to Find
                 </span>
-                <span className="text-xs font-extrabold tabular-nums" style={{ color: WS_COLORS.inkDeep }}>
-                  {found} / {total}
+                <span className="text-xs font-bold tabular-nums" style={{ color: WS_COLORS.inkSoft }}>
+                  {total - found === 0 ? 'All found' : `${total - found} left`}
                 </span>
               </div>
               <ul
@@ -1768,44 +2014,61 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                 data-testid="wordsearch-wordlist"
                 aria-label="Words to find"
               >
-                {state.words.map((w) => {
+                {state.words.map((w, wi) => {
                   const isHinted = !w.found && activeHint?.word === w.word
+                  const cap = getCapsuleColorForIndex(wi)
                   return (
                     <li
                       key={w.word}
                       data-testid="wordsearch-word"
                       data-found={w.found ? 'true' : 'false'}
+                      data-capsule-color={w.found ? cap.id : undefined}
                       className="inline-flex items-center justify-center gap-1 rounded-lg border px-2 py-1 text-xs font-extrabold uppercase tracking-wide transition-colors"
                       style={{
                         backgroundColor: w.found
-                          ? WS_COLORS.wordFoundBg
+                          ? cap.chipBg
                           : isHinted
                             ? WS_COLORS.wordHintBg
                             : WS_COLORS.wordUnfoundBg,
                         borderColor: w.found
-                          ? WS_COLORS.wordFoundBorder
+                          ? 'transparent'
                           : isHinted
                             ? WS_COLORS.wordHintBorder
                             : WS_COLORS.wordUnfoundBorder,
                         color: w.found ? WS_COLORS.wordFoundInk : WS_COLORS.wordUnfoundInk,
                       }}
                     >
-                      {w.found && <CheckSvg size={12} />}
-                      <span className={w.found ? 'line-through decoration-2' : undefined}>{w.word}</span>
+                      {w.found && (
+                        <>
+                          <span
+                            data-testid="ws-word-color-dot"
+                            aria-hidden="true"
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: cap.fill,
+                              border: `1.5px solid ${cap.stroke}`,
+                            }}
+                          />
+                          <span style={{ color: cap.stroke }} aria-hidden="true" className="inline-flex">
+                            <CheckSvg size={11} />
+                          </span>
+                        </>
+                      )}
+                      <span className={w.found ? 'line-through decoration-[1.25px]' : undefined}>{w.word}</span>
                     </li>
                   )
                 })}
               </ul>
             </div>
 
-            {/* Mobile 1-Row Ergonomic Action Dock (all buttons >= 44px height & >= 68px width) */}
-            <div className="ws-board-size mx-auto grid grid-cols-[72px_minmax(0,1fr)_70px_68px] gap-1.5 lg:hidden">
+            {/* Mobile 1-Row Ergonomic Action Dock (all buttons >= 44px height, clear selector affordances, zero wrap) */}
+            <div className="ws-board-size mx-auto grid grid-cols-[62px_minmax(0,1fr)_90px_66px] gap-1.5 lg:hidden">
               <button
                 type="button"
                 data-testid="ws-hint-mobile"
                 onClick={triggerHint}
                 disabled={solved || paused}
-                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
+                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
               >
                 <HintSvg />
                 <span>Hint</span>
@@ -1813,29 +2076,32 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               <button
                 type="button"
                 data-testid="ws-theme-mobile"
+                aria-label={`Theme: ${activeTheme.label}. Switch theme`}
                 onClick={() => requestGuardedAction({ kind: 'theme', themeId: nextThemeId })}
-                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold"
+                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
               >
-                <LeafSvg />
                 <span className="truncate">{activeTheme.shortLabel}</span>
+                <ChevronDownSvg testId="ws-theme-chevron" />
               </button>
               <button
                 type="button"
                 data-testid="ws-daily-mobile"
                 aria-pressed={mode === 'daily'}
                 onClick={() => requestGuardedAction({ kind: 'mode', mode: mode === 'daily' ? 'theme' : 'daily' })}
-                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-bold"
+                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold"
               >
                 <CalendarSvg />
-                <span>Daily</span>
+                <span>Daily Grid</span>
               </button>
               <button
                 type="button"
                 data-testid="ws-size-mobile"
+                aria-label={`Grid size: ${diffCfg.label} (${diffCfg.shortLabel}). Change size`}
                 onClick={() => requestGuardedAction({ kind: 'difficulty', difficulty: getNextDifficulty(difficulty) })}
-                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center rounded-xl px-1.5 text-xs font-extrabold tabular-nums"
+                className="ws-btn btn-press inline-flex h-11 min-h-11 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-[11px] font-extrabold tabular-nums"
               >
-                {diffCfg.shortLabel}
+                <span>{diffCfg.shortLabel}</span>
+                <ChevronDownSvg testId="ws-size-chevron" />
               </button>
             </div>
 
@@ -1845,7 +2111,7 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                 className="rounded-2xl border p-2.5"
                 style={{
                   backgroundColor: WS_COLORS.panelBg,
-                  borderColor: WS_COLORS.panelBorder,
+                  borderColor: WS_COLORS.panelBorderSoft,
                 }}
               >
                 <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: WS_COLORS.inkSoft }}>
@@ -1882,8 +2148,8 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
               <div
                 className="rounded-2xl border px-3 py-2 text-[11px] leading-relaxed"
                 style={{
-                  backgroundColor: WS_COLORS.pillBg,
-                  borderColor: WS_COLORS.panelBorder,
+                  backgroundColor: WS_COLORS.statTrayBg,
+                  borderColor: WS_COLORS.panelBorderSoft,
                   color: WS_COLORS.inkSoft,
                 }}
               >
