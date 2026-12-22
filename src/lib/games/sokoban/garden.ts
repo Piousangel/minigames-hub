@@ -39,6 +39,7 @@ export const SOKOBAN_COLORS = {
   boardStageBg: '#e5d4b1',
   boardOuterBorder: '#4a2e16',
   boardShadow: '#3a2410',
+  boardInnerShadow: 'rgba(58, 36, 16, 0.18)',
   panelBg: '#fff8eb',
   panelBorder: '#6b4423',
 
@@ -109,6 +110,9 @@ export const SOKOBAN_COLORS = {
   /** 레벨 선택기 셀 상태 */
   levelActiveBg: '#b3431f',
   levelActiveInk: '#fffdf7',
+  levelAtParBg: '#fae7b5',
+  levelAtParBorder: '#8c5308',
+  levelAtParInk: '#542f04',
   levelClearedBg: '#d8f0dd',
   levelClearedBorder: '#1f6a3b',
   levelClearedInk: '#144726',
@@ -189,6 +193,161 @@ export const GARDEN_LEVELS: readonly GardenLevelSpec[] = LEVELS.map((rows, index
     rows,
   }
 })
+
+export type ChapterId = 'garden' | 'courtyard' | 'granary'
+
+export interface ChapterTheme {
+  id: ChapterId
+  number: 1 | 2 | 3
+  title: string
+  rangeLabel: string
+  startIndex: number
+  endIndex: number
+  stageBg: string
+  floorLight: string
+  floorAlt: string
+  floorBorder: string
+  wallBody: string
+  wallTopHighlight: string
+  wallMortar: string
+  wallBottomShadow: string
+  wallAccent: string
+  badgeBg: string
+  badgeBorder: string
+  badgeInk: string
+}
+
+/**
+ * 3개 챕터(Lv1–6 정원·이끼 / Lv7–12 석조·등불 / Lv13–18 곡창)별 벽·바닥·스테이지 악센트.
+ * 모든 벽·상자·타깃·교착·캐릭터 대비 ≥ 3.0:1, 배지 텍스트 대비 ≥ 4.5:1을 테스트로 보증한다.
+ */
+export const GARDEN_CHAPTERS: readonly ChapterTheme[] = [
+  {
+    id: 'garden',
+    number: 1,
+    title: 'Moss Garden',
+    rangeLabel: '1–6',
+    startIndex: 0,
+    endIndex: 5,
+    stageBg: '#e5d6b5',
+    floorLight: '#faf1dd',
+    floorAlt: '#f1e3c4',
+    floorBorder: '#d6c199',
+    wallBody: '#523e28',
+    wallTopHighlight: '#735a3d',
+    wallMortar: '#382a1a',
+    wallBottomShadow: '#2a1e12',
+    wallAccent: '#587846',
+    badgeBg: '#e4f0dc',
+    badgeBorder: '#356333',
+    badgeInk: '#214220',
+  },
+  {
+    id: 'courtyard',
+    number: 2,
+    title: 'Lantern Courtyard',
+    rangeLabel: '7–12',
+    startIndex: 6,
+    endIndex: 11,
+    stageBg: '#dfd3bc',
+    floorLight: '#f8f0df',
+    floorAlt: '#ece0c7',
+    floorBorder: '#cebe9e',
+    wallBody: '#4d443b',
+    wallTopHighlight: '#6e6357',
+    wallMortar: '#332d27',
+    wallBottomShadow: '#24201b',
+    wallAccent: '#c48a2b',
+    badgeBg: '#f7ebd1',
+    badgeBorder: '#7c4c10',
+    badgeInk: '#4f2f07',
+  },
+  {
+    id: 'granary',
+    number: 3,
+    title: 'Timber Granary',
+    rangeLabel: '13–18',
+    startIndex: 12,
+    endIndex: 17,
+    stageBg: '#e5d0ab',
+    floorLight: '#fbf0d9',
+    floorAlt: '#f0dfbc',
+    floorBorder: '#d4ba8b',
+    wallBody: '#5c3622',
+    wallTopHighlight: '#804f35',
+    wallMortar: '#3d2214',
+    wallBottomShadow: '#2b170d',
+    wallAccent: '#a86438',
+    badgeBg: '#f5e2d0',
+    badgeBorder: '#7a3c19',
+    badgeInk: '#4d230b',
+  },
+] as const
+
+export function chapterThemeOf(levelIndex: number): ChapterTheme {
+  const clamped = ((levelIndex % GARDEN_LEVELS.length) + GARDEN_LEVELS.length) % GARDEN_LEVELS.length
+  return (
+    GARDEN_CHAPTERS.find((ch) => clamped >= ch.startIndex && clamped <= ch.endIndex) ??
+    GARDEN_CHAPTERS[0]
+  )
+}
+
+export type LevelClearStatus = 'at-par' | 'cleared' | 'idle'
+
+export function levelClearStatus(
+  levelIndex: number,
+  clearedLevels: ReadonlySet<number>,
+  atParLevels: ReadonlySet<number>,
+): LevelClearStatus {
+  if (atParLevels.has(levelIndex)) return 'at-par'
+  if (clearedLevels.has(levelIndex)) return 'cleared'
+  return 'idle'
+}
+
+export interface SokobanSnapshot {
+  boxes: string[]
+  player: Cell
+  moves: number
+  pushes: number
+  facing: Direction
+}
+
+export interface HistoryStacks {
+  undo: SokobanSnapshot[]
+  redo: SokobanSnapshot[]
+}
+
+export function createHistoryStacks(): HistoryStacks {
+  return { undo: [], redo: [] }
+}
+
+/** Record a new move snapshot on the undo stack and clear any pending redo branch. */
+export function pushUndoSnapshot(stacks: HistoryStacks, snap: SokobanSnapshot): void {
+  stacks.undo.push(snap)
+  stacks.redo.length = 0
+}
+
+/** Pop the previous snapshot for Undo and push the current snapshot onto Redo. */
+export function popUndoSnapshot(
+  stacks: HistoryStacks,
+  current: SokobanSnapshot,
+): SokobanSnapshot | null {
+  const prev = stacks.undo.pop()
+  if (!prev) return null
+  stacks.redo.push(current)
+  return prev
+}
+
+/** Pop the next snapshot for Redo and push the current snapshot onto Undo. */
+export function popRedoSnapshot(
+  stacks: HistoryStacks,
+  current: SokobanSnapshot,
+): SokobanSnapshot | null {
+  const next = stacks.redo.pop()
+  if (!next) return null
+  stacks.undo.push(current)
+  return next
+}
 
 export function levelSpecOf(index: number): GardenLevelSpec {
   const clamped = ((index % GARDEN_LEVELS.length) + GARDEN_LEVELS.length) % GARDEN_LEVELS.length
@@ -516,7 +675,7 @@ export function formatPushes(n: number): string {
   return `${n} ${n === 1 ? 'push' : 'pushes'}`
 }
 
-export function statusHintCopy(mode: 'playing' | 'deadlock' | 'solved'): {
+export function statusHintCopy(mode: 'playing' | 'deadlock' | 'solved' | 'all-cleared'): {
   mobile: string
   desktop: string
 } {
@@ -524,6 +683,12 @@ export function statusHintCopy(mode: 'playing' | 'deadlock' | 'solved'): {
     return {
       mobile: 'Box stuck — tap Undo to step back.',
       desktop: 'Box stuck — press Z to undo or R to restart.',
+    }
+  }
+  if (mode === 'all-cleared') {
+    return {
+      mobile: 'All 18 garden puzzles solved! Pick any level to beat Par or replay from Level 1.',
+      desktop: 'All 18 garden puzzles solved! Pick any level in Garden Levels or press R to replay.',
     }
   }
   if (mode === 'solved') {
@@ -534,7 +699,8 @@ export function statusHintCopy(mode: 'playing' | 'deadlock' | 'solved'): {
   }
   return {
     mobile: 'Tap floor to walk, tap adjacent box to push, swipe, or use pad.',
-    desktop: 'Arrows / WASD to move · Click floor to walk or adjacent box to push · Z Undo · R Restart.',
+    desktop:
+      'Arrows / WASD to move · Click floor to walk or adjacent box to push · Z Undo · Y Redo · R Restart.',
   }
 }
 
