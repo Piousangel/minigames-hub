@@ -136,8 +136,7 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   outline-offset: 2px;
 }
 [data-tower-root] .ts-canvas-focus:focus-visible {
-  outline: 3px solid ${TOWER_COLORS.focusRingLight};
-  outline-offset: -5px;
+  outline: none;
 }
 [data-tower-root] .ts-board-stage:has(canvas:focus-visible) .ts-canvas-focus-ring {
   box-shadow: inset 0 0 0 3px ${TOWER_COLORS.focusRingLight}, inset 0 0 0 6px ${TOWER_COLORS.focusRingDark};
@@ -180,7 +179,7 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   -webkit-backdrop-filter: none !important;
   border-radius: 0.75rem;
   justify-content: flex-end;
-  padding: 0.3rem;
+  padding: 0.45rem;
   overflow: hidden;
 }
 [data-tower-root][data-overlay-guard="true"] [role="alertdialog"] {
@@ -198,13 +197,19 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   gap: 0.175rem;
   padding: 0.375rem 0.55rem;
 }
+[data-tower-root][data-submit-open="true"] [data-overlay-panel] {
+  max-height: calc(100% - 4px);
+}
 [data-tower-root] [data-overlay-panel] > p:first-child {
   font-size: 1.1rem;
   line-height: 1.15;
 }
 [data-tower-root] [data-overlay-panel] > div {
-  gap: 0.2rem;
+  gap: 0.175rem;
   width: 100%;
+}
+[data-tower-root] [data-overlay-panel] a:hover {
+  color: ${TOWER_COLORS.badgeBestBg};
 }
 [data-tower-root] [data-testid="overlay-goal-hint"],
 [data-tower-root] [data-testid="overlay-run"] {
@@ -213,8 +218,8 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   line-height: 1.15;
 }
 [data-tower-root] [data-testid="overlay-next-game"] {
-  min-height: 26px;
-  padding-block: 1px;
+  min-height: 44px;
+  padding-inline: 8px;
 }
 [data-tower-root] [data-testid="overlay-submit-form"] {
   max-width: 100%;
@@ -237,17 +242,20 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   color: ${TOWER_COLORS.submitDisabledInk};
 }
 [data-tower-root] [data-testid="overlay-leaderboard"] {
-  min-height: 24px;
+  min-height: 44px;
   padding-inline: 8px;
 }
 @media (min-width: 640px) {
   [data-tower-root] [role="alertdialog"] {
-    padding: 0.45rem;
+    padding: 0.5rem;
   }
   [data-tower-root] [data-overlay-panel] {
-    max-height: 74%;
+    max-height: 76%;
     gap: 0.25rem;
     padding: 0.5rem 0.75rem;
+  }
+  [data-tower-root][data-submit-open="true"] [data-overlay-panel] {
+    max-height: calc(100% - 4px);
   }
   [data-tower-root] [data-overlay-panel] > p:first-child {
     font-size: 1.25rem;
@@ -257,11 +265,16 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   [data-tower-root] *,
   [data-tower-root] .anim-board-in,
   [data-tower-root] .anim-overlay-in,
-  [data-tower-root] .anim-backdrop-in,
-  [data-tower-root] .anim-float,
-  [data-tower-root] .anim-pulse {
+  [data-tower-root] .anim-backdrop-in {
     animation: none !important;
     transition: none !important;
+  }
+  [data-tower-root] .ts-primary-btn:active:not(:disabled),
+  [data-tower-root] .btn-press:active {
+    transform: none !important;
+  }
+  [data-tower-root] [role="alertdialog"] > canvas {
+    display: none !important;
   }
 }
 `
@@ -348,13 +361,47 @@ function blurAfterPointerClick(e: ReactMouseEvent<HTMLDivElement>) {
   if (e.detail > 0) headerButtonOf(e)?.blur()
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+function trapTabInDialog(container: HTMLElement | null, e: KeyboardEvent): boolean {
+  if (!container) return false
+  const items = [...container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+    (el) => el.getAttribute('aria-hidden') !== 'true' && !el.classList.contains('invisible'),
+  )
+  if (items.length === 0) {
+    e.preventDefault()
+    return true
+  }
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  if (!active || !container.contains(active)) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+    return true
+  }
+  if (e.shiftKey && active === first) {
+    e.preventDefault()
+    last.focus()
+    return true
+  }
+  if (!e.shiftKey && active === last) {
+    e.preventDefault()
+    first.focus()
+    return true
+  }
+  return true
+}
+
 export function GameTowerStack({ storageKey }: { storageKey: string }) {
   const [best, setBest] = useState(0)
   const [score, setScore] = useState(0)
   const [combo, setCombo] = useState(0)
+  const [pipsFilled, setPipsFilled] = useState(0)
   const [maxCombo, setMaxCombo] = useState(0)
   const [canGrow, setCanGrow] = useState(false)
-  const [grewFlash, setGrewFlash] = useState(false)
+  const [grewPx, setGrewPx] = useState(0)
   const [phase, setPhase] = useState<TowerPhase>('ready')
   const [ready, setReady] = useState(false)
   const [newBest, setNewBest] = useState(false)
@@ -368,8 +415,12 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const pauseDialogRef = useRef<HTMLDivElement | null>(null)
+  const confirmDialogRef = useRef<HTMLDivElement | null>(null)
+  const resumeBtnRef = useRef<HTMLButtonElement | null>(null)
   const cancelResetBtnRef = useRef<HTMLButtonElement | null>(null)
   const playAgainBtnRef = useRef<HTMLButtonElement | null>(null)
+  const lastModalTriggerRef = useRef<HTMLElement | null>(null)
 
   const gameRef = useRef<StackState | null>(null)
   const effectsRef = useRef<TowerEffectsState>(createTowerEffects(cameraTargetFor(1)))
@@ -535,28 +586,64 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     draw()
   }, [draw])
 
+  const restoreFocusAfterModal = useCallback(() => {
+    if (lastInputModalityRef.current === 'pointer') {
+      blurActiveInRoot()
+      return
+    }
+    const trigger = lastModalTriggerRef.current
+    if (
+      trigger &&
+      trigger.isConnected &&
+      !(trigger instanceof HTMLButtonElement && trigger.disabled) &&
+      trigger.getAttribute('aria-hidden') !== 'true'
+    ) {
+      trigger.focus()
+    } else {
+      canvasRef.current?.focus()
+    }
+  }, [blurActiveInRoot])
+
   // ---- Pause / Resume ----
   const pauseGame = useCallback(() => {
     if (phaseRef.current !== 'playing') return
+    const active = document.activeElement
+    if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+      lastModalTriggerRef.current = active
+    }
     phaseRef.current = 'paused'
     stopLoop()
     setPhase('paused')
     draw()
   }, [draw, stopLoop])
 
-  const resumeGame = useCallback(() => {
-    if (phaseRef.current !== 'paused') return
-    phaseRef.current = 'playing'
-    setPhase('playing')
-    draw()
-    startLoop()
-  }, [draw, startLoop])
+  const resumeGame = useCallback(
+    (e?: ReactMouseEvent<HTMLButtonElement>) => {
+      if (phaseRef.current !== 'paused') return
+      if (e) {
+        lastInputModalityRef.current = e.detail === 0 ? 'keyboard' : 'pointer'
+      }
+      phaseRef.current = 'playing'
+      setPhase('playing')
+      draw()
+      startLoop()
+      restoreFocusAfterModal()
+    },
+    [draw, restoreFocusAfterModal, startLoop],
+  )
 
-  const togglePause = useCallback(() => {
-    if (confirmResetRef.current) return
-    if (phaseRef.current === 'playing') pauseGame()
-    else if (phaseRef.current === 'paused') resumeGame()
-  }, [pauseGame, resumeGame])
+  const togglePause = useCallback(
+    (e?: ReactMouseEvent<HTMLButtonElement>) => {
+      if (confirmResetRef.current) return
+      if (e) {
+        lastInputModalityRef.current = e.detail === 0 ? 'keyboard' : 'pointer'
+        lastModalTriggerRef.current = e.currentTarget
+      }
+      if (phaseRef.current === 'playing') pauseGame()
+      else if (phaseRef.current === 'paused') resumeGame(e)
+    },
+    [pauseGame, resumeGame],
+  )
 
   // ---- Drop / Start ----
   const doDrop = useCallback(() => {
@@ -589,6 +676,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     if (ev.missed) {
       comboRef.current = 0
       setCombo(0)
+      setPipsFilled(0)
       effectsRef.current.shake = isReduced ? 0 : 9
       spawnSlivers(effectsRef.current, ev.slices, level, yTop, true, belowCenterX, isReduced)
       phaseRef.current = 'over'
@@ -616,7 +704,11 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     if (next.score > bestRef.current) {
       bestRef.current = next.score
       setBest(next.score)
+      try {
       localStorage.setItem(storageKey, String(next.score))
+      } catch {
+        // ignore storage quota or privacy-mode errors
+      }
       newBestRef.current = true
     }
 
@@ -635,14 +727,15 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
       perfect: ev.perfect,
       comboAfter: nextCombo,
     })
+    setPipsFilled(feedback.pipsFilled)
     setCanGrow(feedback.canGrowNext)
 
     if (feedback.grew) {
-      setGrewFlash(true)
+      setGrewPx(feedback.growthPx)
       if (grewTimerRef.current !== null) window.clearTimeout(grewTimerRef.current)
       grewTimerRef.current = window.setTimeout(() => {
         grewTimerRef.current = null
-        setGrewFlash(false)
+        setGrewPx(0)
       }, 900)
     }
 
@@ -686,9 +779,10 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     setShowSubmitForm(false)
     setScore(0)
     setCombo(0)
+    setPipsFilled(0)
     setMaxCombo(0)
     setCanGrow(false)
-    setGrewFlash(false)
+    setGrewPx(0)
     setNewBest(false)
     setPhase('ready')
     draw()
@@ -699,6 +793,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     (e: ReactMouseEvent<HTMLButtonElement>) => {
       const viaKeyboard = e.detail === 0
       lastInputModalityRef.current = viaKeyboard ? 'keyboard' : 'pointer'
+      lastModalTriggerRef.current = e.currentTarget
       const curScore = gameRef.current?.score ?? 0
       if (phaseRef.current === 'ready' || phaseRef.current === 'over' || curScore < 1) {
         if (!viaKeyboard) e.currentTarget.blur()
@@ -714,23 +809,36 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     [blurActiveInRoot, restart, stopLoop],
   )
 
-  const cancelConfirmReset = useCallback(() => {
-    confirmResetRef.current = false
-    setConfirmReset(false)
-    if (lastInputModalityRef.current === 'pointer') {
-      blurActiveInRoot()
-    }
-    if (preConfirmPhaseRef.current === 'playing' && phaseRef.current === 'playing') {
-      startLoop()
-    }
-  }, [blurActiveInRoot, startLoop])
+  const cancelConfirmReset = useCallback(
+    (e?: ReactMouseEvent<HTMLButtonElement>) => {
+      if (e) {
+        lastInputModalityRef.current = e.detail === 0 ? 'keyboard' : 'pointer'
+      }
+      confirmResetRef.current = false
+      setConfirmReset(false)
+      if (preConfirmPhaseRef.current === 'playing' && phaseRef.current === 'playing') {
+        startLoop()
+      }
+      restoreFocusAfterModal()
+    },
+    [restoreFocusAfterModal, startLoop],
+  )
 
-  const confirmAndReset = useCallback(() => {
-    if (lastInputModalityRef.current === 'pointer') {
-      blurActiveInRoot()
-    }
-    restart()
-  }, [blurActiveInRoot, restart])
+  const confirmAndReset = useCallback(
+    (e?: ReactMouseEvent<HTMLButtonElement>) => {
+      if (e) {
+        lastInputModalityRef.current = e.detail === 0 ? 'keyboard' : 'pointer'
+      }
+      if (lastInputModalityRef.current === 'pointer') {
+        blurActiveInRoot()
+      }
+      restart()
+      if (lastInputModalityRef.current === 'keyboard') {
+        canvasRef.current?.focus()
+      }
+    },
+    [blurActiveInRoot, restart],
+  )
 
   useEffect(() => {
     if (!confirmReset) return
@@ -741,14 +849,28 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     }
   }, [blurActiveInRoot, confirmReset])
 
+  useEffect(() => {
+    if (phase !== 'paused' || confirmReset) return
+    if (lastInputModalityRef.current === 'keyboard') {
+      resumeBtnRef.current?.focus()
+    } else {
+      blurActiveInRoot()
+    }
+  }, [blurActiveInRoot, confirmReset, phase])
+
   // ---- Init (client only, SSR-safe, 0-spin rAF at idle) ----
   useEffect(() => {
     setReady(true)
     const g = newGame()
     gameRef.current = g
     effectsRef.current = createTowerEffects(cameraTargetFor(g.tower.length))
+    let b = 0
+    try {
     const stored = Number(localStorage.getItem(storageKey))
-    const b = Number.isFinite(stored) && stored > 0 ? stored : 0
+    b = Number.isFinite(stored) && stored > 0 ? stored : 0
+    } catch {
+      b = 0
+    }
     bestRef.current = b
     setBest(b)
     resize()
@@ -783,14 +905,35 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     }
   }, [pauseGame])
 
-  // ---- Keyboard (Space / Enter / ArrowDown drop, P / Escape pause, safe Game Over restart) ----
+  // ---- Keyboard (Space / Enter / ArrowDown drop, P / Escape pause, 3-modal Tab trap, safe Game Over restart) ----
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.isComposing || isTypingTarget(e.target)) return
+      if (e.defaultPrevented || e.isComposing) return
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
 
-      lastInputModalityRef.current = 'keyboard'
       const k = e.key
+
+      // Tab focus trap across all 3 modals (confirm-reset, paused, game-over — works even when an <input> inside game-over is focused)
+      if (k === 'Tab') {
+        lastInputModalityRef.current = 'keyboard'
+        if (confirmResetRef.current) {
+          trapTabInDialog(confirmDialogRef.current, e)
+          return
+        }
+        if (phaseRef.current === 'paused') {
+          trapTabInDialog(pauseDialogRef.current, e)
+          return
+        }
+        if (phaseRef.current === 'over') {
+          const alertEl = rootRef.current?.querySelector<HTMLElement>('[role="alertdialog"]') ?? null
+          trapTabInDialog(alertEl, e)
+          return
+        }
+        return
+      }
+
+      if (isTypingTarget(e.target)) return
+      lastInputModalityRef.current = 'keyboard'
 
       if (confirmResetRef.current) {
         if (k === 'Escape') {
@@ -879,11 +1022,10 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     [isPlayAgainBlocked, restart],
   )
 
-  const pipsFilled =
-    combo <= 0 ? 0 : ((combo - 1) % COMBO_PIPS_COUNT) + 1
   const nextMilestone = nextMilestoneFor(score)
   const hint = towerHintCopy(phase, canGrow)
   const modalOpen = phase === 'paused' || phase === 'over' || confirmReset
+  const submitOpen = phase === 'over' && (newBest || showSubmitForm)
   const topBlockWidth = gameRef.current?.tower[gameRef.current.tower.length - 1]?.width ?? MAX_WIDTH
   const widthPct = Math.round((topBlockWidth / MAX_WIDTH) * 100)
 
@@ -893,6 +1035,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
       data-tower-root=""
       data-phase={phase}
       data-overlay-guard={overlayGuard ? 'true' : undefined}
+      data-submit-open={submitOpen ? 'true' : undefined}
       className="mx-auto w-full max-w-[360px] select-none sm:max-w-[380px]"
     >
       <style>{TOWER_STYLE}</style>
@@ -924,15 +1067,15 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
 
           <div
             data-testid="tower-combo-pill"
-            data-grew={grewFlash ? 'true' : undefined}
+            data-grew={grewPx > 0 ? 'true' : undefined}
             className={`ts-hud-pill ts-pill-streak flex shrink-0 flex-col items-center justify-center rounded-lg px-1 leading-none ${
-              grewFlash || combo >= COMBO_PIPS_COUNT ? 'ts-hud-pill-glow' : ''
+              grewPx > 0 || combo >= COMBO_PIPS_COUNT ? 'ts-hud-pill-glow' : ''
             }`}
             aria-label={`Perfect streak ${combo}, block width ${widthPct} percent`}
           >
             <span className="ts-hud-label inline-flex items-center gap-0.5 font-bold uppercase">
               <SparkStarIcon size={9} />
-              <span>{grewFlash ? 'Wide+' : `×${combo}`}</span>
+              <span>{grewPx > 0 ? `+${grewPx}W` : `×${combo}`}</span>
             </span>
             <span className="mt-1 flex items-center justify-center gap-1" aria-hidden="true">
               {Array.from({ length: COMBO_PIPS_COUNT }, (_, idx) => {
@@ -1077,6 +1220,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
           {/* 일시정지 모달 (blur/visibilitychange 자동 정지 · Resume으로 재개) */}
           {phase === 'paused' && !confirmReset && (
             <div
+              ref={pauseDialogRef}
               role="dialog"
               aria-modal="true"
               aria-label="Game paused"
@@ -1102,6 +1246,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
                 </p>
                 <div className="mt-1 flex w-full items-center justify-center gap-2">
                   <button
+                    ref={resumeBtnRef}
                     type="button"
                     data-testid="tower-resume-btn"
                     onClick={resumeGame}
@@ -1125,6 +1270,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
           {/* UX #8 플레이 중 리셋 2단계 인라인 확인 모달 */}
           {confirmReset && (
             <div
+              ref={confirmDialogRef}
               role="dialog"
               aria-modal="true"
               aria-label="Restart pagoda?"
@@ -1164,7 +1310,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
                     onClick={confirmAndReset}
                     className="btn-press ts-danger-btn ts-focus min-h-11 flex-1 rounded-xl px-3 text-sm font-extrabold"
                   >
-                    Restart?
+                    Restart
                   </button>
                 </div>
               </div>

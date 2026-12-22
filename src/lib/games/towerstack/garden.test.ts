@@ -50,10 +50,25 @@ function relLum([r, g, b]: [number, number, number]): number {
   return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b)
 }
 
-function contrastRatio(hex1: string, hex2: string): number {
-  const l1 = relLum(hexToRgb(hex1))
-  const l2 = relLum(hexToRgb(hex2))
+function rgbaOver(rgbaStr: string, bgHex: string): [number, number, number] {
+  const m = rgbaStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/)
+  if (!m) return hexToRgb(rgbaStr)
+  const r = Number(m[1]) / 255
+  const g = Number(m[2]) / 255
+  const b = Number(m[3]) / 255
+  const a = m[4] === undefined ? 1 : Number(m[4])
+  const [br, bg, bb] = hexToRgb(bgHex)
+  return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)]
+}
+
+function contrastRgb(a: [number, number, number], b: [number, number, number]): number {
+  const l1 = relLum(a)
+  const l2 = relLum(b)
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+function contrastRatio(hex1: string, hex2: string): number {
+  return contrastRgb(hexToRgb(hex1), hexToRgb(hex2))
 }
 
 const MACHADO: Record<'protan' | 'deutan' | 'tritan', number[][]> = {
@@ -138,16 +153,33 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
       ['pillBorder on paperBg', TOWER_COLORS.pillBorder, TOWER_COLORS.paperBg],
       ['focusRing on paperBg', TOWER_COLORS.focusRing, TOWER_COLORS.paperBg],
       ['comboPipFilled on pillBg', TOWER_COLORS.comboPipFilled, TOWER_COLORS.pillBg],
+      ['cardSubBorder on modalBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg],
+      ['cardSubBorder on cardSubBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.cardSubBg],
     ]
     for (const [label, fg, bg] of uiPairs) {
       expect(contrastRatio(fg, bg), label).toBeGreaterThanOrEqual(3.0)
     }
+    expect(contrastRatio(TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg)).toBeGreaterThanOrEqual(4.4)
 
-    // Bounce wall guides & altitude tags across all 4 sky bands
+    // Bounce wall guides, alpha src-over rulerLine, BEST line/border, wide border & dark block rim across all 4 skies × 4 CVD modes
+    const modes: ('normal' | 'protan' | 'deutan' | 'tritan')[] = ['normal', 'protan', 'deutan', 'tritan']
     for (const band of ALTITUDE_BANDS) {
-      expect(contrastRatio(band.wallGuide, band.skyTop), `${band.id} wallGuide vs skyTop`).toBeGreaterThanOrEqual(3.0)
-      expect(contrastRatio(band.wallGuide, band.skyBot), `${band.id} wallGuide vs skyBot`).toBeGreaterThanOrEqual(3.0)
       expect(contrastRatio(band.tagInk, band.tagBg), `${band.id} tagInk vs tagBg`).toBeGreaterThanOrEqual(4.5)
+      for (const skyHex of [band.skyTop, band.skyMid, band.skyBot]) {
+        const skyRgb = hexToRgb(skyHex)
+        const rulerRgb = rgbaOver(band.rulerLine, skyHex)
+        for (const mode of modes) {
+          const bgSim = simCvd(skyRgb, mode)
+          expect(contrastRgb(simCvd(hexToRgb(band.wallGuide), mode), bgSim), `${band.id} wallGuide (${mode})`).toBeGreaterThanOrEqual(3.0)
+          expect(contrastRgb(simCvd(rulerRgb, mode), bgSim), `${band.id} rulerLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+          expect(contrastRgb(simCvd(hexToRgb(band.bestLine), mode), bgSim), `${band.id} bestLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+          expect(contrastRgb(simCvd(hexToRgb(band.bestTagBorder), mode), bgSim), `${band.id} bestTagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+          expect(contrastRgb(simCvd(hexToRgb(band.wideCalloutBorder), mode), bgSim), `${band.id} wideCalloutBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+          if (band.isDark) {
+            expect(contrastRgb(simCvd(hexToRgb(band.darkBlockRim), mode), bgSim), `${band.id} darkBlockRim (${mode})`).toBeGreaterThanOrEqual(5.0)
+          }
+        }
+      }
     }
   })
 
@@ -169,11 +201,11 @@ describe('Altitude bands, milestones, camera & sky interpolation', () => {
   })
 
   it('computes next 10-floor altitude milestone cleanly', () => {
-    expect(nextMilestoneFor(0)).toEqual({ target: 10, remaining: 10, label: 'Golden Sunset' })
-    expect(nextMilestoneFor(9)).toEqual({ target: 10, remaining: 1, label: 'Golden Sunset' })
-    expect(nextMilestoneFor(10)).toEqual({ target: 20, remaining: 10, label: 'Twilight Sky' })
-    expect(nextMilestoneFor(27)).toEqual({ target: 30, remaining: 3, label: 'Starlight Canopy' })
-    expect(nextMilestoneFor(35)).toEqual({ target: 40, remaining: 5, label: 'Starlight Canopy' })
+    expect(nextMilestoneFor(0)).toEqual({ target: 10, label: 'Golden Sunset' })
+    expect(nextMilestoneFor(9)).toEqual({ target: 10, label: 'Golden Sunset' })
+    expect(nextMilestoneFor(10)).toEqual({ target: 20, label: 'Twilight Sky' })
+    expect(nextMilestoneFor(27)).toEqual({ target: 30, label: 'Starlight Canopy' })
+    expect(nextMilestoneFor(35)).toEqual({ target: 40, label: 'Starlight Canopy' })
   })
 
   it('smoothly interpolates sky colors and introduces stars at twilight+', () => {
@@ -320,5 +352,27 @@ describe('Physics slivers, effects lifecycle & renderer smoke', () => {
       reduced: false,
     })
     expect(ctx.scale).toHaveBeenCalled()
+
+    // Dark sky (stratosphere level 32) uses bright rim & bright BEST line
+    const strokes: string[] = []
+    const darkCtx = {
+      ...ctx,
+      set strokeStyle(v: string) {
+        strokes.push(v)
+      },
+      get strokeStyle() {
+        return strokes[strokes.length - 1] ?? ''
+      },
+    } as unknown as CanvasRenderingContext2D
+    const tallTower = Array.from({ length: 33 }, () => ({ x: 95, width: 130 }))
+    const tallFx = createTowerEffects(cameraTargetFor(tallTower.length))
+    drawGardenTower(
+      darkCtx,
+      { ...state, tower: tallTower, score: 32 },
+      tallFx,
+      { phase: 'playing', best: 32, reduced: false },
+    )
+    expect(strokes).toContain('#ffd966')
+    expect(strokes).toContain('#fff3dc')
   })
 })

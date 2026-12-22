@@ -277,11 +277,79 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     fireEvent.click(newBtn, { detail: 0 })
     expect(document.activeElement).toBe(screen.getByTestId('tower-confirm-cancel'))
 
-    // Confirm restarts to ready height 0
+    // Confirm button label is "Restart" (no question mark) & Escape restores focus to trigger
+    const okBtn = screen.getByTestId('tower-confirm-ok')
+    expect(okBtn).toHaveTextContent(/^Restart$/)
+
+    // Tab focus trap inside confirm dialog wraps Cancel <-> Restart
+    const cancelBtn = screen.getByTestId('tower-confirm-cancel')
+    cancelBtn.focus()
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(okBtn)
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Escape closes confirm dialog and restores keyboard focus to trigger button
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('tower-confirm-reset')).toBeNull()
+    expect(document.activeElement).toBe(newBtn)
+
+    // Re-open and confirm restarts to ready height 0
+    fireEvent.click(newBtn, { detail: 0 })
     fireEvent.click(screen.getByTestId('tower-confirm-ok'))
     expect(screen.queryByTestId('tower-confirm-reset')).toBeNull()
     expect(screen.getByTestId('score')).toHaveTextContent('0')
     expect(screen.getByTestId('gate-ready')).toBeInTheDocument()
+  })
+
+  it('gate-paused 및 game-over 모달 Tab 포커스 트랩 + pause 포커스 모달리티/복원 검증', () => {
+    const { container } = render(<GameTowerStack storageKey="best:tower-stack" />)
+    const pz = container.querySelector('[data-play-zone]') as HTMLElement
+
+    // Start via keyboard so modality is keyboard
+    fireEvent.keyDown(window, { key: ' ' })
+    const pauseBtn = screen.getByTestId('tower-pause-btn')
+    pauseBtn.focus()
+    fireEvent.click(pauseBtn, { detail: 0 })
+
+    // Keyboard pause focuses Resume button
+    const resumeBtn = screen.getByTestId('tower-resume-btn')
+    const pauseNewBtn = screen.getByTestId('tower-pause-new-btn')
+    expect(document.activeElement).toBe(resumeBtn)
+
+    // Tab wraps within pause dialog (Shift+Tab -> New, Tab -> Resume)
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(pauseNewBtn)
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(resumeBtn)
+
+    // Keyboard Resume restores focus to pauseBtn trigger
+    fireEvent.click(resumeBtn, { detail: 0 })
+    expect(screen.queryByTestId('gate-paused')).toBeNull()
+    expect(document.activeElement).toBe(pauseBtn)
+
+    // Pointer pause blurs focus & pointer Resume keeps focus blurred
+    fireEvent.click(pauseBtn, { detail: 1 })
+    expect(screen.getByTestId('gate-paused')).toBeInTheDocument()
+    expect(document.activeElement).not.toBe(screen.getByTestId('tower-resume-btn'))
+    fireEvent.click(screen.getByTestId('tower-resume-btn'), { detail: 1 })
+    expect(screen.queryByTestId('gate-paused')).toBeNull()
+
+    // Trigger game-over and verify Tab focus trap inside [role="alertdialog"]
+    fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
+    fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
+    const alertDialog = screen.getByTestId('game-over')
+    const focusables = [
+      ...alertDialog.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ),
+    ]
+    expect(focusables.length).toBeGreaterThanOrEqual(2)
+    focusables[focusables.length - 1].focus()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(focusables[0])
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(focusables[focusables.length - 1])
   })
 
   it('blur 및 visibilitychange 자동 일시정지 + 복귀 시 Paused 유지 + Resume 재개', () => {
@@ -322,11 +390,15 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     reducedMotionMatches = true
     const { container } = render(<GameTowerStack storageKey="best:tower-stack" />)
 
-    // Verify CSS uses animation: none / transition: none (never 0.001ms)
+    // Verify CSS uses animation: none / transition: none (never 0.001ms), suppresses :active transform & Confetti canvas, and has zero dead selectors
     const styleEl = container.querySelector('style')
     expect(styleEl?.textContent).toContain('animation: none !important')
     expect(styleEl?.textContent).toContain('transition: none !important')
+    expect(styleEl?.textContent).toContain('transform: none !important')
+    expect(styleEl?.textContent).toContain('[role="alertdialog"] > canvas')
     expect(styleEl?.textContent).not.toContain('0.001ms')
+    expect(styleEl?.textContent).not.toContain('.anim-float')
+    expect(styleEl?.textContent).not.toContain('.anim-pulse')
 
     const pz = container.querySelector('[data-play-zone]') as HTMLElement
     // Start, score 1 (new best!), then miss

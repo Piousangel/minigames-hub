@@ -36,7 +36,6 @@ export const TOWER_COLORS = {
   boardShadow: '#3a2410',
 
   inkDeep: '#3a2410',
-  ink: '#5b3a1e',
   inkSoft: '#5c381a',
   pillBg: '#fffdf7',
   pillBorder: '#5b3a1e',
@@ -88,16 +87,15 @@ export const TOWER_COLORS = {
   modalBorder: '#4a2e16',
   modalShadow: '#3a2410',
   cardSubBg: '#f7ecda',
-  cardSubBorder: '#c9b086',
+  cardSubBorder: '#6b4423',
 
   submitDisabledBg: '#efe2c7',
   submitDisabledBorder: '#6b4423',
   submitDisabledInk: '#4a2e16',
 } as const
 
-export interface BlockMaterial {
+interface BlockMaterial {
   readonly id: string
-  readonly name: string
   readonly kind: 'clay' | 'stone' | 'ceramic' | 'wood'
   readonly faceTop: string
   readonly faceBot: string
@@ -117,7 +115,6 @@ export interface BlockMaterial {
 export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   {
     id: 'terracotta',
-    name: 'Terracotta Clay',
     kind: 'clay',
     faceTop: '#c4583c',
     faceBot: '#9e3b24',
@@ -130,7 +127,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'limestone',
-    name: 'Cream Limestone',
     kind: 'stone',
     faceTop: '#f5e7cc',
     faceBot: '#dfd0b0',
@@ -143,7 +139,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'jade',
-    name: 'Botanical Jade',
     kind: 'ceramic',
     faceTop: '#296e61',
     faceBot: '#1b4e44',
@@ -156,7 +151,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'cedar',
-    name: 'Honey Cedar',
     kind: 'wood',
     faceTop: '#e9b45a',
     faceBot: '#cc8f32',
@@ -169,7 +163,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'indigo',
-    name: 'Indigo Slate',
     kind: 'stone',
     faceTop: '#39517d',
     faceBot: '#253759',
@@ -182,7 +175,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'apricot',
-    name: 'Apricot Glaze',
     kind: 'ceramic',
     faceTop: '#f5c7a8',
     faceBot: '#e3a57f',
@@ -195,7 +187,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'walnut',
-    name: 'Walnut Timber',
     kind: 'wood',
     faceTop: '#6b422b',
     faceBot: '#4c2c1b',
@@ -208,7 +199,6 @@ export const BLOCK_MATERIALS: readonly BlockMaterial[] = [
   },
   {
     id: 'celadon',
-    name: 'Mist Celadon',
     kind: 'ceramic',
     faceTop: '#c4dfd1',
     faceBot: '#9fc4b2',
@@ -226,9 +216,9 @@ export function blockMaterialForLevel(level: number): BlockMaterial {
   return BLOCK_MATERIALS[((Math.floor(level) % n) + n) % n]
 }
 
-export type AltitudeBandId = 'morning' | 'golden' | 'twilight' | 'stratosphere'
+type AltitudeBandId = 'morning' | 'golden' | 'twilight' | 'stratosphere'
 
-export interface AltitudeBand {
+interface AltitudeBand {
   readonly id: AltitudeBandId
   readonly label: string
   readonly minLevel: number
@@ -241,6 +231,10 @@ export interface AltitudeBand {
   readonly wallGuide: string
   readonly wallGuideAccent: string
   readonly rulerLine: string
+  readonly bestLine: string
+  readonly bestTagBorder: string
+  readonly wideCalloutBorder: string
+  readonly darkBlockRim: string
   readonly tagBg: string
   readonly tagInk: string
   readonly tagBorder: string
@@ -261,7 +255,11 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#e3e8dc',
     wallGuide: '#6b4c2e',
     wallGuideAccent: '#4a2e16',
-    rulerLine: 'rgba(74, 46, 22, 0.28)',
+    rulerLine: 'rgba(74, 46, 22, 0.66)',
+    bestLine: '#8c2d19',
+    bestTagBorder: '#4a2e16',
+    wideCalloutBorder: '#0f362c',
+    darkBlockRim: '#3a2410',
     tagBg: '#fffaf0',
     tagInk: '#3a2410',
     tagBorder: '#5b3a1e',
@@ -280,7 +278,11 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#e5b28c',
     wallGuide: '#4f2814',
     wallGuideAccent: '#381a0c',
-    rulerLine: 'rgba(58, 30, 14, 0.34)',
+    rulerLine: 'rgba(58, 30, 14, 0.76)',
+    bestLine: '#731e0d',
+    bestTagBorder: '#381a0c',
+    wideCalloutBorder: '#0f362c',
+    darkBlockRim: '#3a2410',
     tagBg: '#fffaf0',
     tagInk: '#3a2410',
     tagBorder: '#5b3a1e',
@@ -299,7 +301,11 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#795a73',
     wallGuide: '#fff3dc',
     wallGuideAccent: '#f2dec0',
-    rulerLine: 'rgba(255, 243, 220, 0.36)',
+    rulerLine: 'rgba(255, 243, 220, 0.78)',
+    bestLine: '#ffe27a',
+    bestTagBorder: '#fff3dc',
+    wideCalloutBorder: '#fff3dc',
+    darkBlockRim: '#fff3dc',
     tagBg: '#2a1d12',
     tagInk: '#fff8e8',
     tagBorder: '#e8cfa3',
@@ -318,7 +324,11 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#323a5c',
     wallGuide: '#f2dec0',
     wallGuideAccent: '#e8cfa3',
-    rulerLine: 'rgba(242, 222, 192, 0.36)',
+    rulerLine: 'rgba(242, 222, 192, 0.64)',
+    bestLine: '#ffd966',
+    bestTagBorder: '#fff3dc',
+    wideCalloutBorder: '#fff3dc',
+    darkBlockRim: '#fff3dc',
     tagBg: '#2a1d12',
     tagInk: '#fff8e8',
     tagBorder: '#e8cfa3',
@@ -336,13 +346,12 @@ export function altitudeBandFor(level: number): AltitudeBand {
   return chosen
 }
 
-export function nextMilestoneFor(score: number): { target: number; remaining: number; label: string } {
+export function nextMilestoneFor(score: number): { target: number; label: string } {
   const safe = Math.max(0, Math.floor(score))
   const target = (Math.floor(safe / ALTITUDE_STEP) + 1) * ALTITUDE_STEP
   const band = altitudeBandFor(target)
   return {
     target,
-    remaining: target - safe,
     label: band.label,
   }
 }
@@ -366,7 +375,7 @@ export function lerpHex(a: string, b: string, t: number): string {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${bl.toString(16).padStart(2, '0')}`
 }
 
-export interface SkySample {
+interface SkySample {
   band: AltitudeBand
   skyTop: string
   skyMid: string
@@ -415,11 +424,10 @@ export function cameraTargetFor(towerLen: number): number {
 
 // ---- Perfect Combo & Width Growth Evaluation ----
 
-export interface DropFeedback {
+interface DropFeedback {
   grew: boolean
   growthPx: number
   canGrowNext: boolean
-  widthPct: number
   pipsFilled: number
   calloutText: string
   calloutTone: 'normal' | 'perfect' | 'wide'
@@ -435,7 +443,6 @@ export function evaluateDropFeedback(params: {
   const growthPx = Math.max(0, Math.round(placedWidth - prevWidth))
   const grew = perfect && growthPx > 0
   const canGrowNext = placedWidth < MAX_WIDTH
-  const widthPct = Math.max(1, Math.min(100, Math.round((placedWidth / MAX_WIDTH) * 100)))
   const pipsFilled =
     comboAfter <= 0 ? 0 : ((comboAfter - 1) % COMBO_PIPS_COUNT) + 1
 
@@ -453,7 +460,6 @@ export function evaluateDropFeedback(params: {
     grew,
     growthPx,
     canGrowNext,
-    widthPct,
     pipsFilled,
     calloutText,
     calloutTone,
@@ -496,7 +502,7 @@ export function towerHintCopy(
 
 // ---- Visual Physics & Effects Pool (Pure, Deterministic) ----
 
-export interface GardenSliver {
+interface GardenSliver {
   x: number
   width: number
   y: number
@@ -508,7 +514,7 @@ export interface GardenSliver {
   level: number
 }
 
-export interface PerfectRipple {
+interface PerfectRipple {
   x: number
   y: number
   width: number
@@ -517,7 +523,7 @@ export interface PerfectRipple {
   grew: boolean
 }
 
-export interface GardenSpark {
+interface GardenSpark {
   x: number
   y: number
   vx: number
@@ -528,7 +534,7 @@ export interface GardenSpark {
   rot: number
 }
 
-export interface CanvasCallout {
+interface CanvasCallout {
   x: number
   y: number
   text: string
@@ -536,7 +542,7 @@ export interface CanvasCallout {
   life: number // 1 → 0
 }
 
-export interface SquashPulse {
+interface SquashPulse {
   level: number
   progress: number // 0 → 1
   expanded: boolean
@@ -836,7 +842,7 @@ function draw25DBlock(
   w: number,
   h: number,
   level: number,
-  opts: { moving?: boolean; expandedGlow?: number; castShadow?: boolean } = {},
+  opts: { moving?: boolean; expandedGlow?: number; castShadow?: boolean; isDark?: boolean; darkRim?: string } = {},
 ): void {
   if (w < 0.8) return
   const mat = blockMaterialForLevel(level)
@@ -897,9 +903,14 @@ function draw25DBlock(
 
   ctx.restore()
 
-  // Crisp botanical espresso outline
-  ctx.strokeStyle = opts.moving ? '#3a2410' : mat.outline
-  ctx.lineWidth = opts.moving ? 1.6 : 1.2
+  // Crisp botanical outline — bright cream rim on dark skies for ≥5.3:1 silhouette separation
+  const useLightRim = Boolean(opts.isDark) && (!mat.isLight || Boolean(opts.moving))
+  ctx.strokeStyle = useLightRim
+    ? (opts.darkRim ?? '#fff3dc')
+    : opts.moving
+      ? '#3a2410'
+      : mat.outline
+  ctx.lineWidth = opts.moving || useLightRim ? 1.6 : 1.2
   roundRectPath(ctx, x + 0.5, y + 0.5, Math.max(0, w - 1), bh - 1, r)
   ctx.stroke()
 
@@ -1223,13 +1234,13 @@ export function drawGardenTower(
     )
   }
 
-  // 7. In-canvas BEST height dashed reference line
+  // 7. In-canvas BEST height dashed reference line (band-aware WCAG ≥ 4.0:1 across all 4 skies)
   if (opts.best > 0) {
     const bestY = screenTop(opts.best)
     if (bestY >= 14 && bestY <= VIEW_H - 18) {
       ctx.save()
-      ctx.strokeStyle = TOWER_COLORS.badgeBestBg
-      ctx.lineWidth = 1.6
+      ctx.strokeStyle = band.bestLine
+      ctx.lineWidth = 1.8
       ctx.setLineDash([6, 4])
       ctx.beginPath()
       ctx.moveTo(WALL_RAIL_W + 4, bestY)
@@ -1243,7 +1254,7 @@ export function drawGardenTower(
         `BEST ${opts.best}`,
         TOWER_COLORS.badgeBestBg,
         TOWER_COLORS.badgeBestInk,
-        TOWER_COLORS.boardOuterBorder,
+        band.bestTagBorder,
         'left',
       )
     }
@@ -1271,6 +1282,8 @@ export function drawGardenTower(
     draw25DBlock(ctx, b.x, yTop + squashY, b.width, squashH, i, {
       castShadow: i > 0,
       expandedGlow,
+      isDark: band.isDark,
+      darkRim: band.darkBlockRim,
     })
   }
 
@@ -1280,6 +1293,8 @@ export function drawGardenTower(
     const yTop = screenTop(level)
     draw25DBlock(ctx, state.moving.x, yTop, state.moving.width, BLOCK_H, level, {
       moving: true,
+      isDark: band.isDark,
+      darkRim: band.darkBlockRim,
     })
   }
 
@@ -1305,7 +1320,10 @@ export function drawGardenTower(
     const cy = s.y + BLOCK_H / 2
     ctx.translate(cx, cy)
     ctx.rotate(s.rot)
-    draw25DBlock(ctx, -s.width / 2, -BLOCK_H / 2, s.width, BLOCK_H, s.level)
+    draw25DBlock(ctx, -s.width / 2, -BLOCK_H / 2, s.width, BLOCK_H, s.level, {
+      isDark: band.isDark,
+      darkRim: band.darkBlockRim,
+    })
     ctx.restore()
   }
 
@@ -1355,10 +1373,10 @@ export function drawGardenTower(
           : TOWER_COLORS.inkDeep
     const border =
       c.tone === 'wide'
-        ? '#0f362c'
+        ? band.wideCalloutBorder
         : c.tone === 'perfect'
-          ? TOWER_COLORS.boardOuterBorder
-          : TOWER_COLORS.pillBorder
+          ? band.bestTagBorder
+          : band.tagBorder
     drawPillTag(
       ctx,
       c.x,
