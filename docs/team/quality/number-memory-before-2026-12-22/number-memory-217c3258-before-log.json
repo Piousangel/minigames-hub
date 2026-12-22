@@ -1,0 +1,3170 @@
+{
+  "game": "number-memory",
+  "route": "/number-memory?ref=qa",
+  "commitSha": "217c3258028be245c82c1f66a6206271cd0843ed",
+  "shortSha": "217c3258",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T12:58:26.832Z",
+  "metricsBaseline": {
+    "unscoredRank": {
+      "2026-12-20": {
+        "rank": 73,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-21": {
+        "rank": 72,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-22": {
+        "rank": 73,
+        "total": 100,
+        "views": 0,
+        "events": 0
+      },
+      "2026-12-23": {
+        "rank": 69,
+        "total": 90,
+        "views": 0,
+        "events": 0,
+        "windowUtc": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC"
+      }
+    },
+    "verdict": "표본 부족 (view 0, n = 0 < 30)",
+    "storageAndStatsContract": {
+      "bestKey": "best:number-memory",
+      "mergeRule": "max",
+      "hasLeaderboard": true,
+      "leaderboardLabel": "Level",
+      "isEndless": true,
+      "usesRecordFinish": true,
+      "statsKey": "stats:number-memory"
+    }
+  },
+  "automatedGates": {
+    "vitest7Files": "178/178 passed (numbermemory/engine.test.ts 13, GameNumberMemory.test.tsx 2, gardenRollout.test.ts 5, gameStats.consistency.test.ts 110, mergeRules.test.ts 8, loadingBox.test.ts 8, strategyClaims.test.ts 32)",
+    "pnpmBuild": "succeeded (325/325 static pages, 0 Number Memory warnings)",
+    "checkRoutes": "OK (118 games + 54 hub routes)",
+    "checkConsistencyStrict": "118 pages, 0 contradictions, 0 unlinked"
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 381,
+      "ssrGardenHeight": 386,
+      "hydratedGardenHeight": 386,
+      "cls": 0,
+      "clsEntries": [],
+      "idleStartButtonCount": 2,
+      "hudJumpShowVsIdle": 0,
+      "boardStretchInputVsIdle": 108,
+      "boardStretchOverVsIdle": 170,
+      "boardStretchOverVsInput": 62,
+      "phases": {
+        "idle": {
+          "viewport": "360x740",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "Start",
+          "newGameRect": {
+            "x": 286.3,
+            "y": 222.5,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 246,
+            "bottom": 524.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 386,
+            "bottom": 592.5,
+            "right": 360
+          },
+          "hintText": "Press Start — a number flashes, then type it from memory. It grows each level.",
+          "hintRect": {
+            "x": 16,
+            "y": 536.5,
+            "w": 328,
+            "h": 40,
+            "bottom": 576.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "360x740",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 246,
+            "bottom": 524.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 366,
+            "bottom": 572.5,
+            "right": 360
+          },
+          "hintText": "Memorize the number…",
+          "hintRect": {
+            "x": 16,
+            "y": 536.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 556.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": {
+            "x": 164,
+            "y": 381.5,
+            "w": 32.1,
+            "h": 48,
+            "bottom": 429.5,
+            "right": 196
+          },
+          "numberLines": 1,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "input": {
+          "viewport": "360x740",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 354,
+            "bottom": 632.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 474,
+            "bottom": 680.5,
+            "right": 360
+          },
+          "hintText": "Type the number you saw, then press Enter.",
+          "hintRect": {
+            "x": 16,
+            "y": 644.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 664.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": {
+            "x": 37,
+            "y": 331.5,
+            "w": 286,
+            "h": 56,
+            "bottom": 387.5,
+            "right": 323
+          },
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.026953981008035064,
+          "clsEntries": [
+            {
+              "value": 0.02695,
+              "startTime": 2616
+            }
+          ]
+        },
+        "over": {
+          "viewport": "360x740",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 416,
+            "bottom": 694.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 536,
+            "bottom": 742.5,
+            "right": 360
+          },
+          "hintText": "Press Start to play again.",
+          "hintRect": {
+            "x": 16,
+            "y": 706.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 726.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 17,
+            "y": 325.5,
+            "w": 326,
+            "h": 322,
+            "bottom": 647.5,
+            "right": 343
+          },
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.026953981008035064,
+          "clsEntries": [
+            {
+              "value": 0.02695,
+              "startTime": 2616
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 373,
+      "ssrGardenHeight": 386,
+      "hydratedGardenHeight": 386,
+      "cls": 0,
+      "clsEntries": [],
+      "idleStartButtonCount": 2,
+      "hudJumpShowVsIdle": 0,
+      "boardStretchInputVsIdle": 108,
+      "boardStretchOverVsIdle": 170,
+      "boardStretchOverVsInput": 62,
+      "phases": {
+        "idle": {
+          "viewport": "360x780",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "Start",
+          "newGameRect": {
+            "x": 286.3,
+            "y": 222.5,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 246,
+            "bottom": 524.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 386,
+            "bottom": 592.5,
+            "right": 360
+          },
+          "hintText": "Press Start — a number flashes, then type it from memory. It grows each level.",
+          "hintRect": {
+            "x": 16,
+            "y": 536.5,
+            "w": 328,
+            "h": 40,
+            "bottom": 576.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "360x780",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 246,
+            "bottom": 524.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 366,
+            "bottom": 572.5,
+            "right": 360
+          },
+          "hintText": "Memorize the number…",
+          "hintRect": {
+            "x": 16,
+            "y": 536.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 556.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": {
+            "x": 164,
+            "y": 381.5,
+            "w": 32.1,
+            "h": 48,
+            "bottom": 429.5,
+            "right": 196
+          },
+          "numberLines": 1,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "input": {
+          "viewport": "360x780",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 354,
+            "bottom": 632.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 474,
+            "bottom": 680.5,
+            "right": 360
+          },
+          "hintText": "Type the number you saw, then press Enter.",
+          "hintRect": {
+            "x": 16,
+            "y": 644.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 664.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": {
+            "x": 37,
+            "y": 331.5,
+            "w": 286,
+            "h": 56,
+            "bottom": 387.5,
+            "right": 323
+          },
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.030729783037475346,
+          "clsEntries": [
+            {
+              "value": 0.03073,
+              "startTime": 2505
+            }
+          ]
+        },
+        "over": {
+          "viewport": "360x780",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 328,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 344
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 328,
+            "h": 416,
+            "bottom": 694.5,
+            "right": 344
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 360,
+            "h": 536,
+            "bottom": 742.5,
+            "right": 360
+          },
+          "hintText": "Press Start to play again.",
+          "hintRect": {
+            "x": 16,
+            "y": 706.5,
+            "w": 328,
+            "h": 20,
+            "bottom": 726.5,
+            "right": 344
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 17,
+            "y": 325.5,
+            "w": 326,
+            "h": 322,
+            "bottom": 647.5,
+            "right": 343
+          },
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.030729783037475346,
+          "clsEntries": [
+            {
+              "value": 0.03073,
+              "startTime": 2505
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 361,
+      "ssrGardenHeight": 408.3,
+      "hydratedGardenHeight": 408.5,
+      "cls": 0,
+      "clsEntries": [],
+      "idleStartButtonCount": 2,
+      "hudJumpShowVsIdle": 0,
+      "boardStretchInputVsIdle": 85.5,
+      "boardStretchOverVsIdle": 147.5,
+      "boardStretchOverVsInput": 62,
+      "phases": {
+        "idle": {
+          "viewport": "390x844",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 358,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "hudRows": 1,
+          "newGameLabel": "Start",
+          "newGameRect": {
+            "x": 316.3,
+            "y": 222.5,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 358,
+            "h": 268.5,
+            "bottom": 547,
+            "right": 374
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 390,
+            "h": 408.5,
+            "bottom": 615,
+            "right": 390
+          },
+          "hintText": "Press Start — a number flashes, then type it from memory. It grows each level.",
+          "hintRect": {
+            "x": 16,
+            "y": 559,
+            "w": 358,
+            "h": 40,
+            "bottom": 599,
+            "right": 374
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "show": {
+          "viewport": "390x844",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 358,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 358,
+            "h": 268.5,
+            "bottom": 547,
+            "right": 374
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 390,
+            "h": 388.5,
+            "bottom": 595,
+            "right": 390
+          },
+          "hintText": "Memorize the number…",
+          "hintRect": {
+            "x": 16,
+            "y": 559,
+            "w": 358,
+            "h": 20,
+            "bottom": 579,
+            "right": 374
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": {
+            "x": 179,
+            "y": 392.8,
+            "w": 32.1,
+            "h": 48,
+            "bottom": 440.8,
+            "right": 211
+          },
+          "numberLines": 1,
+          "cls": 0,
+          "clsEntries": []
+        },
+        "input": {
+          "viewport": "390x844",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 358,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 358,
+            "h": 354,
+            "bottom": 632.5,
+            "right": 374
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 390,
+            "h": 474,
+            "bottom": 680.5,
+            "right": 390
+          },
+          "hintText": "Type the number you saw, then press Enter.",
+          "hintRect": {
+            "x": 16,
+            "y": 644.5,
+            "w": 358,
+            "h": 20,
+            "bottom": 664.5,
+            "right": 374
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": {
+            "x": 51,
+            "y": 331.5,
+            "w": 288,
+            "h": 56,
+            "bottom": 387.5,
+            "right": 339
+          },
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.026883726435061758,
+          "clsEntries": [
+            {
+              "value": 0.02688,
+              "startTime": 2478
+            }
+          ]
+        },
+        "over": {
+          "viewport": "390x844",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 16,
+            "y": 222.5,
+            "w": 358,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5,
+            "right": 374
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 16,
+            "y": 278.5,
+            "w": 358,
+            "h": 416,
+            "bottom": 694.5,
+            "right": 374
+          },
+          "gardenRect": {
+            "x": 0,
+            "y": 206.5,
+            "w": 390,
+            "h": 536,
+            "bottom": 742.5,
+            "right": 390
+          },
+          "hintText": "Press Start to play again.",
+          "hintRect": {
+            "x": 16,
+            "y": 706.5,
+            "w": 358,
+            "h": 20,
+            "bottom": 726.5,
+            "right": 374
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 17,
+            "y": 325.5,
+            "w": 356,
+            "h": 322,
+            "bottom": 647.5,
+            "right": 373
+          },
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.026883726435061758,
+          "clsEntries": [
+            {
+              "value": 0.02688,
+              "startTime": 2478
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 363,
+      "ssrGardenHeight": 440,
+      "hydratedGardenHeight": 440,
+      "cls": 0.01517,
+      "clsEntries": [
+        {
+          "value": 0.0065,
+          "startTime": 76
+        },
+        {
+          "value": 0.00867,
+          "startTime": 93
+        }
+      ],
+      "idleStartButtonCount": 2,
+      "hudJumpShowVsIdle": 0,
+      "boardStretchInputVsIdle": 54,
+      "boardStretchOverVsIdle": 116,
+      "boardStretchOverVsInput": 62,
+      "phases": {
+        "idle": {
+          "viewport": "1440x900",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 520,
+            "y": 217.4,
+            "w": 400,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "hudRows": 1,
+          "newGameLabel": "Start",
+          "newGameRect": {
+            "x": 862.3,
+            "y": 217.4,
+            "w": 57.7,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 520,
+            "y": 273.4,
+            "w": 400,
+            "h": 300,
+            "bottom": 573.4,
+            "right": 920
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 440,
+            "bottom": 641.4,
+            "right": 1104
+          },
+          "hintText": "Press Start — a number flashes, then type it from memory. It grows each level.",
+          "hintRect": {
+            "x": 520,
+            "y": 585.4,
+            "w": 400,
+            "h": 40,
+            "bottom": 625.4,
+            "right": 920
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.015172637495713306,
+          "clsEntries": [
+            {
+              "value": 0.0065,
+              "startTime": 76
+            },
+            {
+              "value": 0.00867,
+              "startTime": 93
+            }
+          ]
+        },
+        "show": {
+          "viewport": "1440x900",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 520,
+            "y": 217.4,
+            "w": 400,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 823.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 520,
+            "y": 273.4,
+            "w": 400,
+            "h": 300,
+            "bottom": 573.4,
+            "right": 920
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 420,
+            "bottom": 621.4,
+            "right": 1104
+          },
+          "hintText": "Memorize the number…",
+          "hintRect": {
+            "x": 520,
+            "y": 585.4,
+            "w": 400,
+            "h": 20,
+            "bottom": 605.4,
+            "right": 920
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": {
+            "x": 700,
+            "y": 397.4,
+            "w": 39.9,
+            "h": 60,
+            "bottom": 457.4,
+            "right": 740
+          },
+          "numberLines": 1,
+          "cls": 0.015172637495713306,
+          "clsEntries": [
+            {
+              "value": 0.0065,
+              "startTime": 76
+            },
+            {
+              "value": 0.00867,
+              "startTime": 93
+            }
+          ]
+        },
+        "input": {
+          "viewport": "1440x900",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 520,
+            "y": 217.4,
+            "w": 400,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 823.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 520,
+            "y": 273.4,
+            "w": 400,
+            "h": 354,
+            "bottom": 627.4,
+            "right": 920
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 474,
+            "bottom": 675.4,
+            "right": 1104
+          },
+          "hintText": "Type the number you saw, then press Enter.",
+          "hintRect": {
+            "x": 520,
+            "y": 639.4,
+            "w": 400,
+            "h": 20,
+            "bottom": 659.4,
+            "right": 920
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": null,
+          "overlayPanelOverflowPx": 0,
+          "inputRect": {
+            "x": 576,
+            "y": 326.4,
+            "w": 288,
+            "h": 56,
+            "bottom": 382.4,
+            "right": 864
+          },
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.020950681852280523,
+          "clsEntries": [
+            {
+              "value": 0.0065,
+              "startTime": 76
+            },
+            {
+              "value": 0.00867,
+              "startTime": 93
+            },
+            {
+              "value": 0.00578,
+              "startTime": 2485
+            }
+          ]
+        },
+        "over": {
+          "viewport": "1440x900",
+          "scrollY": 0,
+          "overflowX": 0,
+          "hudRect": {
+            "x": 520,
+            "y": 217.4,
+            "w": 400,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "hudRows": 1,
+          "newGameLabel": "New Game",
+          "newGameRect": {
+            "x": 823.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4,
+            "right": 920
+          },
+          "newGameLines": 1,
+          "boardRect": {
+            "x": 520,
+            "y": 273.4,
+            "w": 400,
+            "h": 416,
+            "bottom": 689.4,
+            "right": 920
+          },
+          "gardenRect": {
+            "x": 336,
+            "y": 201.4,
+            "w": 768,
+            "h": 536,
+            "bottom": 737.4,
+            "right": 1104
+          },
+          "hintText": "Press Start to play again.",
+          "hintRect": {
+            "x": 520,
+            "y": 701.4,
+            "w": 400,
+            "h": 20,
+            "bottom": 721.4,
+            "right": 920
+          },
+          "foldClipPx": 0,
+          "boardFoldClipPx": 0,
+          "overlayPanelRect": {
+            "x": 531.9,
+            "y": 330.4,
+            "w": 376.2,
+            "h": 302,
+            "bottom": 632.4,
+            "right": 908.1
+          },
+          "overlayPanelOverflowPx": 0,
+          "inputRect": null,
+          "inputOverflowX": 0,
+          "numberRect": null,
+          "numberLines": 0,
+          "cls": 0.020950681852280523,
+          "clsEntries": [
+            {
+              "value": 0.0065,
+              "startTime": 76
+            },
+            {
+              "value": 0.00867,
+              "startTime": 93
+            },
+            {
+              "value": 0.00578,
+              "startTime": 2485
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "clsSources": [
+        {
+          "value": 0.0065,
+          "startTime": 85,
+          "sources": [
+            "SECTION#.mt-8"
+          ]
+        },
+        {
+          "value": 0.00867,
+          "startTime": 96,
+          "sources": [
+            "SECTION#.mt-6",
+            "SECTION#.mt-8 rounded-xl border border-border bg-"
+          ]
+        }
+      ]
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-390-touch",
+      "viewport": "390x844",
+      "mode": "keypad",
+      "firstReadyMs": 353,
+      "levelsCleared": 3,
+      "levelsSeen": [
+        {
+          "level": 1,
+          "number": "4",
+          "len": 1
+        },
+        {
+          "level": 2,
+          "number": "87",
+          "len": 2
+        },
+        {
+          "level": 3,
+          "number": "193",
+          "len": 3
+        },
+        {
+          "level": 4,
+          "number": "2777",
+          "len": 4,
+          "intendedFail": true
+        }
+      ],
+      "winTitle": "New best! Level 3",
+      "showsPlayerWrongGuessInOverlay": false,
+      "lsAfterWin": {
+        "best": "3",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"number-memory\"]"
+      },
+      "retryStartedOk": true,
+      "secondRunLose": null,
+      "mobileTextboxFocusResult": {
+        "tagName": "DIV",
+        "role": "textbox",
+        "tabIndex": null,
+        "isActiveElement": false,
+        "activeTag": "DIV",
+        "activeTestId": "numbermemory-board"
+      },
+      "apiHitRequests": 5,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-360-touch",
+      "viewport": "360x740",
+      "mode": "keypad-retry",
+      "firstReadyMs": 356,
+      "levelsCleared": 2,
+      "levelsSeen": [
+        {
+          "level": 1,
+          "number": "3",
+          "len": 1
+        },
+        {
+          "level": 2,
+          "number": "30",
+          "len": 2
+        },
+        {
+          "level": 3,
+          "number": "782",
+          "len": 3,
+          "intendedFail": true
+        }
+      ],
+      "winTitle": "New best! Level 2",
+      "showsPlayerWrongGuessInOverlay": false,
+      "lsAfterWin": {
+        "best": "2",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"number-memory\"]"
+      },
+      "retryStartedOk": true,
+      "secondRunLose": {
+        "loseTitle": "Reached level 0",
+        "lsAfterLose": {
+          "best": "2",
+          "stats": "{\"plays\":2,\"wins\":0}"
+        }
+      },
+      "mobileTextboxFocusResult": null,
+      "apiHitRequests": 7,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-1440-desktop-kbd",
+      "viewport": "1440x900",
+      "mode": "keyboard",
+      "firstReadyMs": 351,
+      "levelsCleared": 4,
+      "levelsSeen": [
+        {
+          "level": 1,
+          "number": "8",
+          "len": 1
+        },
+        {
+          "level": 2,
+          "number": "45",
+          "len": 2
+        },
+        {
+          "level": 3,
+          "number": "526",
+          "len": 3
+        },
+        {
+          "level": 4,
+          "number": "3617",
+          "len": 4
+        },
+        {
+          "level": 5,
+          "number": "37148",
+          "len": 5,
+          "intendedFail": true
+        }
+      ],
+      "winTitle": "New best! Level 4",
+      "showsPlayerWrongGuessInOverlay": false,
+      "lsAfterWin": {
+        "best": "4",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"number-memory\"]"
+      },
+      "retryStartedOk": true,
+      "secondRunLose": null,
+      "mobileTextboxFocusResult": null,
+      "apiHitRequests": 5,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit390": {
+    "officialScript": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    },
+    "byPhase": {
+      "idle": {
+        "small": [],
+        "overlaps": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": []
+      },
+      "show": {
+        "small": [],
+        "overlaps": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": []
+      },
+      "input": {
+        "small": [],
+        "overlaps": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": []
+      },
+      "over": {
+        "small": [
+          {
+            "l": "overlay-leaderboard",
+            "w": 177,
+            "h": 16,
+            "at": "board"
+          }
+        ],
+        "overlaps": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": []
+      }
+    }
+  },
+  "wcagAndMachadoCvd": {
+    "totalPairs": 41,
+    "normalFailCount": 16,
+    "anyCvdFailCount": 16,
+    "worldDisconnect": {
+      "slab_top_vs_garden_paper": 14.06,
+      "slab_bot_vs_garden_paper": 15.06
+    },
+    "normalFails": [
+      {
+        "name": "board-surface vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "desc": "보드 bg-surface(#2e2342) vs 밤정원 슬랩 상단(#2e2342)"
+      },
+      {
+        "name": "board-border vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "desc": "보드 테두리 border-border(22%) vs 슬랩 상단"
+      },
+      {
+        "name": "stat-pill-bg vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "desc": "HUD Level/Best 칩 배경 vs 슬랩 상단"
+      },
+      {
+        "name": "stat-pill-border vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "desc": "HUD 칩 테두리 vs 슬랩 상단"
+      },
+      {
+        "name": "input-box-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.01,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "desc": "입력창 bg-bg-2(#2a2150) vs 보드(#2e2342)"
+      },
+      {
+        "name": "input-box-border vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "desc": "입력창 테두리 vs 보드"
+      },
+      {
+        "name": "keypad-ghost-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "desc": "키패드 숫자 버튼 배경(#2e2342) vs 보드(#2e2342)"
+      },
+      {
+        "name": "keypad-ghost-border vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "desc": "키패드 숫자 버튼 테두리 vs 보드"
+      },
+      {
+        "name": "countdown-track vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.01,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "desc": "카운트다운 트랙(#2a2150) vs 보드(#2e2342)"
+      },
+      {
+        "name": "overlay-panel vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.04,
+          "protan": 1.05,
+          "deutan": 1.04,
+          "tritan": 1.05
+        },
+        "desc": "게임오버 패널 vs 스크림 배경"
+      },
+      {
+        "name": "overlay-win-border vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 2.59,
+          "protan": 2.64,
+          "deutan": 2.56,
+          "tritan": 2.56
+        },
+        "desc": "New best! 모달 테두리(current/40) vs 스크림"
+      },
+      {
+        "name": "overlay-lose-border vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 2.39,
+          "protan": 2.2,
+          "deutan": 2.51,
+          "tritan": 2.37
+        },
+        "desc": "Game over 모달 테두리(current/40) vs 스크림"
+      },
+      {
+        "name": "submit-disabled-text vs disabled-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "ratios": {
+          "normal": 3.44,
+          "protan": 3.46,
+          "deutan": 3.44,
+          "tritan": 3.48
+        },
+        "desc": "비활성 ✓ 버튼 텍스트(opacity-50 합성)"
+      },
+      {
+        "name": "overlay-lb-input-bg vs panel",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.01,
+          "protan": 1.0,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "desc": "리더보드 이름 입력창 배경 vs 모달 패널"
+      },
+      {
+        "name": "overlay-lb-input-border vs panel",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 1.68,
+          "protan": 1.66,
+          "deutan": 1.7,
+          "tritan": 1.68
+        },
+        "desc": "리더보드 이름 입력창 테두리 vs 모달 패널"
+      },
+      {
+        "name": "overlay-lb-submit-disabled-text vs bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "ratios": {
+          "normal": 3.02,
+          "protan": 3.13,
+          "deutan": 2.94,
+          "tritan": 3.01
+        },
+        "desc": "리더보드 Submit 비활성 텍스트 (opacity-50)"
+      }
+    ],
+    "cvdOnlyFails": [],
+    "allResults": [
+      {
+        "name": "board-surface vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "보드 bg-surface(#2e2342) vs 밤정원 슬랩 상단(#2e2342)"
+      },
+      {
+        "name": "board-border vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "보드 테두리 border-border(22%) vs 슬랩 상단"
+      },
+      {
+        "name": "stat-pill-bg vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "HUD Level/Best 칩 배경 vs 슬랩 상단"
+      },
+      {
+        "name": "stat-pill-border vs slab-top",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "HUD 칩 테두리 vs 슬랩 상단"
+      },
+      {
+        "name": "input-box-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2a2150",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.01,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "입력창 bg-bg-2(#2a2150) vs 보드(#2e2342)"
+      },
+      {
+        "name": "input-box-border vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "입력창 테두리 vs 보드"
+      },
+      {
+        "name": "keypad-ghost-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.0,
+          "deutan": 1.0,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "키패드 숫자 버튼 배경(#2e2342) vs 보드(#2e2342)"
+      },
+      {
+        "name": "keypad-ghost-border vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.67,
+          "protan": 1.66,
+          "deutan": 1.67,
+          "tritan": 1.67
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "키패드 숫자 버튼 테두리 vs 보드"
+      },
+      {
+        "name": "countdown-track vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2a2150",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 1.0,
+          "protan": 1.01,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "카운트다운 트랙(#2a2150) vs 보드(#2e2342)"
+      },
+      {
+        "name": "countdown-fill vs countdown-track",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2a2150",
+        "ratios": {
+          "normal": 8.0,
+          "protan": 7.89,
+          "deutan": 8.07,
+          "tritan": 7.98
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "카운트다운 바(--accent #c9b6f2) vs 트랙(#2a2150)"
+      },
+      {
+        "name": "accent-btn-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 7.98,
+          "protan": 7.99,
+          "deutan": 7.98,
+          "tritan": 8.01
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "강조 버튼(Start/New Game/✓) 배경 vs 보드"
+      },
+      {
+        "name": "submit-disabled-bg vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#7c6d9a",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 3.12,
+          "protan": 3.13,
+          "deutan": 3.12,
+          "tritan": 3.14
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "비활성 ✓ 버튼(opacity-50) 배경 vs 보드"
+      },
+      {
+        "name": "overlay-panel vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#29214f",
+        "bgHex": "#261e48",
+        "ratios": {
+          "normal": 1.04,
+          "protan": 1.05,
+          "deutan": 1.04,
+          "tritan": 1.05
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "게임오버 패널 vs 스크림 배경"
+      },
+      {
+        "name": "overlay-win-border vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#506962",
+        "bgHex": "#261e48",
+        "ratios": {
+          "normal": 2.59,
+          "protan": 2.64,
+          "deutan": 2.56,
+          "tritan": 2.56
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "New best! 모달 테두리(current/40) vs 스크림"
+      },
+      {
+        "name": "overlay-lose-border vs backdrop",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#7d5260",
+        "bgHex": "#261e48",
+        "ratios": {
+          "normal": 2.39,
+          "protan": 2.2,
+          "deutan": 2.51,
+          "tritan": 2.37
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "Game over 모달 테두리(current/40) vs 스크림"
+      },
+      {
+        "name": "hud-stat-label vs stat-pill",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.39,
+          "protan": 8.36,
+          "deutan": 8.41,
+          "tritan": 8.38
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "HUD 라벨(Level/Best)"
+      },
+      {
+        "name": "hud-stat-value vs stat-pill",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 7.98,
+          "protan": 7.99,
+          "deutan": 7.98,
+          "tritan": 8.01
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "HUD 값(Level/Best 숫자)"
+      },
+      {
+        "name": "accent-btn-text vs accent-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#c9b6f2",
+        "ratios": {
+          "normal": 9.54,
+          "protan": 9.6,
+          "deutan": 9.53,
+          "tritan": 9.66
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "Start / New Game / Play again / ✓ 버튼 텍스트"
+      },
+      {
+        "name": "submit-disabled-text vs disabled-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#251e2d",
+        "bgHex": "#7c6d9a",
+        "ratios": {
+          "normal": 3.44,
+          "protan": 3.46,
+          "deutan": 3.44,
+          "tritan": 3.48
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "비활성 ✓ 버튼 텍스트(opacity-50 합성)"
+      },
+      {
+        "name": "idle-title vs board-surface",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#fff3dc",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 13.31,
+          "protan": 13.07,
+          "deutan": 13.44,
+          "tritan": 12.98
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "초기 제목 Number Memory (24px bold)"
+      },
+      {
+        "name": "idle-desc vs board-surface",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.39,
+          "protan": 8.36,
+          "deutan": 8.41,
+          "tritan": 8.38
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "초기 설명 문구 (14px)"
+      },
+      {
+        "name": "show-prompt vs board-surface",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.39,
+          "protan": 8.36,
+          "deutan": 8.41,
+          "tritan": 8.38
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "Remember this 라벨 (12px)"
+      },
+      {
+        "name": "show-number vs board-surface",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#c9b6f2",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 7.98,
+          "protan": 7.99,
+          "deutan": 7.98,
+          "tritan": 8.01
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "노출 숫자 (48px~60px extrabold)"
+      },
+      {
+        "name": "correct-check vs board-surface",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#4ade80",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.4,
+          "protan": 9.07,
+          "deutan": 7.91,
+          "tritan": 8.24
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "정답 체크 ✓ (48px green-400)"
+      },
+      {
+        "name": "correct-label vs board-surface",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.39,
+          "protan": 8.36,
+          "deutan": 8.41,
+          "tritan": 8.38
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "Correct — level N (14px)"
+      },
+      {
+        "name": "input-prompt vs board-surface",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 8.39,
+          "protan": 8.36,
+          "deutan": 8.41,
+          "tritan": 8.38
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "What was the number? (12px)"
+      },
+      {
+        "name": "input-placeholder vs input-box",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#7c6f9c",
+        "bgHex": "#2a2150",
+        "ratios": {
+          "normal": 3.22,
+          "protan": 3.18,
+          "deutan": 3.24,
+          "tritan": 3.21
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "입력창 플레이스홀더 ••• (fg-muted/50, 36px)"
+      },
+      {
+        "name": "input-digits vs input-box",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#fff3dc",
+        "bgHex": "#2a2150",
+        "ratios": {
+          "normal": 13.34,
+          "protan": 12.9,
+          "deutan": 13.59,
+          "tritan": 12.92
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "입력된 숫자 (36px extrabold)"
+      },
+      {
+        "name": "keypad-digit-text vs keypad-bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#fff3dc",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 13.31,
+          "protan": 13.07,
+          "deutan": 13.44,
+          "tritan": 12.98
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "키패드 숫자 0-9 / ⌫ (18px)"
+      },
+      {
+        "name": "hint-text vs slab-bot",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "ratios": {
+          "normal": 8.99,
+          "protan": 8.82,
+          "deutan": 9.09,
+          "tritan": 8.93
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "하단 힌트 문구 (14px)"
+      },
+      {
+        "name": "overlay-win-title vs panel",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#8fd98a",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 8.77,
+          "protan": 9.01,
+          "deutan": 8.56,
+          "tritan": 8.54
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "New best! 제목 (30px extrabold)"
+      },
+      {
+        "name": "overlay-lose-title vs panel",
+        "kind": "text-large",
+        "threshold": 3.0,
+        "fgHex": "#ffa184",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 7.52,
+          "protan": 6.46,
+          "deutan": 8.2,
+          "tritan": 6.81
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "Reached level 제목 (30px extrabold)"
+      },
+      {
+        "name": "overlay-body-muted vs panel",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 8.47,
+          "protan": 8.32,
+          "deutan": 8.56,
+          "tritan": 8.42
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "The number was 라벨 (14px)"
+      },
+      {
+        "name": "overlay-body-number vs panel",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#fff3dc",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 13.45,
+          "protan": 13.0,
+          "deutan": 13.69,
+          "tritan": 13.03
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "정답 숫자 강조 (14px bold)"
+      },
+      {
+        "name": "overlay-next-link vs surface",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#b5e39c",
+        "bgHex": "#2e2342",
+        "ratios": {
+          "normal": 10.06,
+          "protan": 10.27,
+          "deutan": 9.87,
+          "tritan": 9.87
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "Next: 게임 링크 버튼"
+      },
+      {
+        "name": "overlay-lb-link vs panel",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 8.47,
+          "protan": 8.32,
+          "deutan": 8.56,
+          "tritan": 8.42
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "See this week's leaderboard 링크"
+      },
+      {
+        "name": "overlay-lb-hint vs panel",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#8fd3ff",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 9.1,
+          "protan": 9.59,
+          "deutan": 8.74,
+          "tritan": 9.06
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "리더보드 제출 안내 (Your best N)"
+      },
+      {
+        "name": "overlay-lb-input-bg vs panel",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#2d2345",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 1.01,
+          "protan": 1.0,
+          "deutan": 1.01,
+          "tritan": 1.0
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "리더보드 이름 입력창 배경 vs 모달 패널"
+      },
+      {
+        "name": "overlay-lb-input-border vs panel",
+        "kind": "non-text",
+        "threshold": 3.0,
+        "fgHex": "#514567",
+        "bgHex": "#29214f",
+        "ratios": {
+          "normal": 1.68,
+          "protan": 1.66,
+          "deutan": 1.7,
+          "tritan": 1.68
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "리더보드 이름 입력창 테두리 vs 모달 패널"
+      },
+      {
+        "name": "overlay-lb-submit-enabled-text vs bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#8fd3ff",
+        "bgHex": "#333361",
+        "ratios": {
+          "normal": 7.25,
+          "protan": 7.55,
+          "deutan": 7.02,
+          "tritan": 7.21
+        },
+        "passed": {
+          "normal": true,
+          "protan": true,
+          "deutan": true,
+          "tritan": true
+        },
+        "normalPass": true,
+        "allPass": true,
+        "desc": "리더보드 Submit 활성 텍스트"
+      },
+      {
+        "name": "overlay-lb-submit-disabled-text vs bg",
+        "kind": "text-normal",
+        "threshold": 4.5,
+        "fgHex": "#5c7aa7",
+        "bgHex": "#2e2a58",
+        "ratios": {
+          "normal": 3.02,
+          "protan": 3.13,
+          "deutan": 2.94,
+          "tritan": 3.01
+        },
+        "passed": {
+          "normal": false,
+          "protan": false,
+          "deutan": false,
+          "tritan": false
+        },
+        "normalPass": false,
+        "allPass": false,
+        "desc": "리더보드 Submit 비활성 텍스트 (opacity-50)"
+      }
+    ],
+    "semanticSeparation": [
+      {
+        "pair": "correct_green400 vs win_neongreen",
+        "deltaE": {
+          "normal": 21.4,
+          "protan": 5.9,
+          "deutan": 2.5,
+          "tritan": 21.6
+        },
+        "minDeltaE": 2.5
+      },
+      {
+        "pair": "accent_lavender vs muted_lavender",
+        "deltaE": {
+          "normal": 9.4,
+          "protan": 8.5,
+          "deutan": 8.3,
+          "tritan": 2.6
+        },
+        "minDeltaE": 2.6
+      },
+      {
+        "pair": "correct_green400 vs lose_neonred",
+        "deltaE": {
+          "normal": 91.5,
+          "protan": 22.8,
+          "deutan": 2.6,
+          "tritan": 92.0
+        },
+        "minDeltaE": 2.6
+      },
+      {
+        "pair": "win_neongreen vs lose_neonred",
+        "deltaE": {
+          "normal": 70.4,
+          "protan": 17.8,
+          "deutan": 4.3,
+          "tritan": 70.7
+        },
+        "minDeltaE": 4.3
+      },
+      {
+        "pair": "win_neongreen vs next_neonlime",
+        "deltaE": {
+          "normal": 12.1,
+          "protan": 5.7,
+          "deutan": 5.8,
+          "tritan": 12.6
+        },
+        "minDeltaE": 5.7
+      },
+      {
+        "pair": "correct_green400 vs next_neonlime",
+        "deltaE": {
+          "normal": 32.9,
+          "protan": 10.4,
+          "deutan": 8.2,
+          "tritan": 33.6
+        },
+        "minDeltaE": 8.2
+      },
+      {
+        "pair": "lose_neonred vs next_neonlime",
+        "deltaE": {
+          "normal": 60.3,
+          "protan": 18.9,
+          "deutan": 8.8,
+          "tritan": 60.3
+        },
+        "minDeltaE": 8.8
+      },
+      {
+        "pair": "next_neonlime vs muted_lavender",
+        "deltaE": {
+          "normal": 64.7,
+          "protan": 55.6,
+          "deutan": 47.2,
+          "tritan": 21.1
+        },
+        "minDeltaE": 21.1
+      },
+      {
+        "pair": "accent_lavender vs next_neonlime",
+        "deltaE": {
+          "normal": 73.9,
+          "protan": 64.1,
+          "deutan": 55.5,
+          "tritan": 21.9
+        },
+        "minDeltaE": 21.9
+      },
+      {
+        "pair": "accent_lavender vs win_neongreen",
+        "deltaE": {
+          "normal": 82.1,
+          "protan": 67.1,
+          "deutan": 56.0,
+          "tritan": 31.0
+        },
+        "minDeltaE": 31.0
+      },
+      {
+        "pair": "win_neongreen vs muted_lavender",
+        "deltaE": {
+          "normal": 73.0,
+          "protan": 58.7,
+          "deutan": 47.9,
+          "tritan": 31.0
+        },
+        "minDeltaE": 31.0
+      },
+      {
+        "pair": "lose_neonred vs muted_lavender",
+        "deltaE": {
+          "normal": 52.4,
+          "protan": 45.5,
+          "deutan": 52.0,
+          "tritan": 42.6
+        },
+        "minDeltaE": 42.6
+      },
+      {
+        "pair": "accent_lavender vs lose_neonred",
+        "deltaE": {
+          "normal": 58.6,
+          "protan": 53.5,
+          "deutan": 60.0,
+          "tritan": 43.6
+        },
+        "minDeltaE": 43.6
+      },
+      {
+        "pair": "correct_green400 vs muted_lavender",
+        "deltaE": {
+          "normal": 91.1,
+          "protan": 64.6,
+          "deutan": 49.4,
+          "tritan": 52.1
+        },
+        "minDeltaE": 49.4
+      },
+      {
+        "pair": "accent_lavender vs correct_green400",
+        "deltaE": {
+          "normal": 99.7,
+          "protan": 72.9,
+          "deutan": 57.4,
+          "tritan": 51.8
+        },
+        "minDeltaE": 51.8
+      }
+    ]
+  },
+  "probes": {
+    "keyboardAndFocus": {
+      "idleBoardTabStops": 3,
+      "idleFocusables": [
+        "Mute sound",
+        "Start",
+        "Start"
+      ],
+      "inputBoardTabStops": 13,
+      "inputFocusables": [
+        "Mute sound",
+        "New Game",
+        "Digit 1",
+        "Digit 2",
+        "Digit 3",
+        "Digit 4",
+        "Digit 5",
+        "Digit 6",
+        "Digit 7",
+        "Digit 8",
+        "Digit 9",
+        "Delete last digit",
+        "Digit 0"
+      ],
+      "ctrl1LeakedDigit": true,
+      "afterCtrl1": "1",
+      "meta2LeakedDigit": true,
+      "afterMeta2": "2",
+      "focusRingOnKeypadButton": {
+        "tag": "BUTTON",
+        "label": "Digit 1",
+        "matchesFocusVisible": true,
+        "outlineStyle": "none",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(153, 200, 255)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      "enterOnFocusedDigitButtonHijackedAsSubmit": true,
+      "afterEnterOnDigit1": {
+        "inputVisible": false,
+        "inputText": null,
+        "gameOverVisible": true
+      },
+      "focusRingAfterTransition250ms": {
+        "label": "Digit 1",
+        "matchesFocusVisible": true,
+        "outline": "rgb(153, 200, 255) none 1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(36, 28, 74) 0px 0px 0px 2px, rgb(201, 182, 242) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        "ringVisible": true,
+        "note": "GameButton focus-visible ring (#c9b6f2, 2px + 2px offset) fades in via 120ms .btn-press transition; role=textbox input div has no tabIndex and is skipped by Tab."
+      },
+      "repeatEnterRestartedOver": true,
+      "keypadFontSizeOverrideBug": {
+        "intendedClass": "text-lg (18px)",
+        "actualComputedFontSize": "14px (overridden by GameButton base text-sm in Tailwind v4 cascade)"
+      }
+    },
+    "visibilityAndBlurPause": {
+      "levelBeforeHidden": "3",
+      "showDurationMsAtLevel3": 1900,
+      "waitedWhileHiddenMs": 2300,
+      "pausedOnHiddenOrBlur": false,
+      "inputNowVisibleWhileHidden": true,
+      "numberStillVisible": false,
+      "level": "3"
+    },
+    "ux8ConfirmModal": {
+      "levelBeforeNewGame": "3",
+      "confirmDialogVisibleCount": 0,
+      "levelAfter1ClickNewGame": "1",
+      "phaseNumberVisible": true,
+      "passed": false
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 53,
+      "overlayPointerEvents": "auto",
+      "buttonDisabledImmediately": false,
+      "buttonPointerEvents": "auto",
+      "clickPassedThroughImmediately": true,
+      "passed": false
+    },
+    "reducedMotion": {
+      "showMotion": {
+        "barClass": "nm-bar nm-bar-run h-full rounded-full bg-accent",
+        "barAnimationName": "nm-shrink",
+        "barAnimationDuration": "1.3s",
+        "barRunningAnimationsCount": 1,
+        "numHasAnimPop": false,
+        "numAnimationName": "none"
+      },
+      "stuckFloatsAfter2Levels": {
+        "count": 2,
+        "texts": [
+          "+1",
+          "+1"
+        ],
+        "opacities": [
+          "1",
+          "1"
+        ],
+        "animationNames": [
+          "none",
+          "none"
+        ]
+      },
+      "overMotion": {
+        "boardHasAnimShake": false,
+        "confettiCanvasCount": 1
+      }
+    },
+    "highLevelOverflow": {
+      "level_8_input_390": {
+        "text": "87654723",
+        "boxWidth": 288,
+        "boxScrollWidth": 286,
+        "overflowPx": 0,
+        "boardWidth": 358,
+        "docOverflowX": 0
+      },
+      "level_10_input_390": {
+        "text": "5776354390",
+        "boxWidth": 288,
+        "boxScrollWidth": 286,
+        "overflowPx": 0,
+        "boardWidth": 358,
+        "docOverflowX": 0
+      },
+      "level_11_input_390": {
+        "text": "21231051234",
+        "boxWidth": 288,
+        "boxScrollWidth": 286,
+        "overflowPx": 0,
+        "boardWidth": 358,
+        "docOverflowX": 0
+      },
+      "level_12_show_390": {
+        "text": "453200545508",
+        "w": 316,
+        "h": 96,
+        "lines": 2
+      },
+      "level_12_input_390": {
+        "text": "453200545508",
+        "boxWidth": 288,
+        "boxScrollWidth": 288,
+        "overflowPx": 2,
+        "docOverflowX": 0
+      }
+    }
+  },
+  "blindReview": {
+    "benchmark": "Commercial memory & cognitive apps (Human Benchmark, Lumosity, Peak, Elevate = 8.5-9.5)",
+    "reviewers": [
+      {
+        "id": "nm-blind-1-1222",
+        "score10": 3.6,
+        "axes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "sum24": 7,
+        "verdict": "출시 불가"
+      },
+      {
+        "id": "nm-blind-2-1222",
+        "score10": 4.2,
+        "axes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sum24": 7,
+        "verdict": "출시 불가"
+      },
+      {
+        "id": "nm-blind-3-1222",
+        "score10": 4.5,
+        "axes8": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sum24": 9,
+        "verdict": "출시 불가"
+      }
+    ],
+    "aggregate": {
+      "mean10": 4.1,
+      "median10": 4.2,
+      "spread10": 0.9,
+      "axes8Medians": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "axes8MedianSum24": 8,
+      "individualSums24": [
+        7,
+        7,
+        9
+      ],
+      "unanimousReleaseVerdict": "3/3 출시 불가"
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "resolution": "720x1480",
+      "scrollY": 0,
+      "hud": "328x44",
+      "hudRows": 1,
+      "board": "328x246",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "360x740 소형 모바일 초기 화면 (idle, 중복 Start CTA, 남보라 슬랩)",
+      "bytes": 162226,
+      "sha256": "3308a75204fc99b45dcfcc950e81dcee7c90a0121e1f0fcaf0db2b741c65a725",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "resolution": "720x1480",
+      "scrollY": 0,
+      "hud": "328x44",
+      "hudRows": 1,
+      "board": "328x246",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "360x740 소형 모바일 Level 3 숫자 노출·카운트다운 바 진행 중",
+      "bytes": 140048,
+      "sha256": "e3cba43a3df7461223522e3847b0b96755955f1a9f504f5755f87c5573c3d74a",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "resolution": "720x1480",
+      "scrollY": 190,
+      "hud": "328x44",
+      "hudRows": 1,
+      "board": "328x354",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "360x740 소형 모바일 하단 스크롤(y=190) 입력 키패드·힌트·하단 섹션 및 스티키 헤더 겹침 확인",
+      "bytes": 178129,
+      "sha256": "7493140bb7a81f7cabe35d24b045b9fe72fc0cf679d00ce886d5407cc6fd315f",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "resolution": "780x1688",
+      "scrollY": 0,
+      "hud": "358x44",
+      "hudRows": 1,
+      "board": "358x268.5",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "390x844 표준 모바일 초기 화면 (idle, 중복 Start CTA, 남보라 슬랩)",
+      "bytes": 223217,
+      "sha256": "8958c80ca34a0d981647cfe0d4bf02ad24a83f04c75f3e4205e916328ceece7a",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "resolution": "780x1688",
+      "scrollY": 0,
+      "hud": "358x44",
+      "hudRows": 1,
+      "board": "358x354",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "390x844 표준 모바일 Level 5 입력 단계 (3/5 입력, 보드 세로 팽창, press Enter 데스크톱 문구)",
+      "bytes": 169387,
+      "sha256": "0437791fe7ac482a63473f0b21d9c16269d049203fbcab3bf56c97c52d3debe0",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "resolution": "780x1688",
+      "scrollY": 0,
+      "hud": "358x44",
+      "hudRows": 1,
+      "board": "358x268.5",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "390x844 표준 모바일 Level 5→6 정답 피드백 플래시 (✓ Correct — level 6)",
+      "bytes": 190347,
+      "sha256": "676580af8e8575cab9a4e9b78aeea302da5bb96eb35bfab023fdbd94915ade60",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "resolution": "780x1688",
+      "scrollY": 0,
+      "hud": "358x44",
+      "hudRows": 1,
+      "board": "358x268.5",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "390x844 표준 모바일 후반 Level 12 (12자리 break-all 임의 줄바꿈·덩어리 구분 부재)",
+      "bytes": 201685,
+      "sha256": "c1aba609d6088918479ff085b81e55fccd9592fb405c6b6f28a1665c9f7e2714",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "resolution": "780x1688",
+      "scrollY": 0,
+      "hud": "358x44",
+      "hudRows": 1,
+      "board": "358x416",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "390x844 표준 모바일 게임오버/신기록 모달 (New best! Level 11, min-h-[26rem] 보드 급팽창·오답 비교 부재)",
+      "bytes": 232654,
+      "sha256": "3762835273b98dd17e68892612b84c7e360ae6b116119f5dd11000ecd6177389",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "scrollY": 0,
+      "hud": "400x44",
+      "hudRows": 1,
+      "board": "400x300",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "1440x900 데스크톱 초기 화면 (크림 정원 vs 남보라 밤판 단절, 중복 Start CTA)",
+      "bytes": 117798,
+      "sha256": "52faefb7ee28db9de3bf4e4e037574db55af769ecdff239f2a47e979deaa296d",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "scrollY": 0,
+      "hud": "400x44",
+      "hudRows": 1,
+      "board": "400x300",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "1440x900 데스크톱 Level 7 숫자 노출·카운트다운 바",
+      "bytes": 108063,
+      "sha256": "89ad365f99d1afd4518342c0f4e0fe10bfd6d67c2c0f02c794ff654e76585c2d",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "scrollY": 0,
+      "hud": "400x44",
+      "hudRows": 1,
+      "board": "400x354",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "1440x900 데스크톱 Level 12 입력 단계 (12자리 text-4xl max-w-72 박스 오버플로 + 터치 키패드)",
+      "bytes": 117227,
+      "sha256": "1c933b7dc3fccf68404a0b21d8b1297833299ae1b9349bff23bd084495a51c0c",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "resolution": "1440x900",
+      "scrollY": 0,
+      "hud": "400x44",
+      "hudRows": 1,
+      "board": "400x416",
+      "foldClipPx": 0,
+      "overlayPanelOverflowPx": 0,
+      "state": "1440x900 데스크톱 오답/게임오버 모달 (Reached level 5, lose 변형, Press Start 문구 불일치·내 입력 미표시)",
+      "bytes": 115780,
+      "sha256": "e8c0ec8e4977a11b5d08dfddd6f336ad6b92edaa94e3318854ae79a614a72c54",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "mtimeUtc": "2026-12-22T00:00:00Z"
+    }
+  ]
+}
