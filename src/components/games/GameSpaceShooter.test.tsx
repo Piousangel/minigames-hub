@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import { GameSpaceShooter } from './GameSpaceShooter'
+import { GameNavProvider } from '@/components/GameNav'
 import { OVERLAY_SHIELD_MS } from '@/lib/games/spaceshooter/garden'
 import { statsKey } from '@/lib/gameStats'
 
@@ -246,7 +247,205 @@ describe('GameSpaceShooter Star Garden Observatory', () => {
     expect(style).toContain('transition: none !important')
     expect(style).toContain('transform: none !important')
     expect(style).toContain('[data-testid="controls-glyph"]')
+    expect(style).toContain('[role="alertdialog"] > canvas')
+    expect(style).toContain('.btn-press:active')
+    expect(style).toContain('[data-testid="overlay-support"]')
+    expect(style).toContain('[data-testid="overlay-submit-done"]')
+    expect(style).toContain('[data-testid="overlay-rank"]')
+    expect(style).toContain('border-style: solid;')
+    expect(style).not.toContain('border-style: dashed;')
+    expect(style).not.toContain('display: block;')
     expect(style).not.toContain('.controls-glyph')
     expect(style).not.toContain('.anim-float')
+  })
+
+  it('exposes mobile in-canvas combo/power-up telemetry during play and deduplicates desktop panel Wave with Max Combo', () => {
+    render(<GameSpaceShooter storageKey="best:space-shooter" />)
+
+    // Desktop right panel shows Combo + Max Combo + Kills (no duplicate Wave stat)
+    const sidePanel = screen.getByTestId('space-side-panel')
+    expect(screen.getByTestId('space-panel-combo')).toHaveTextContent('×1')
+    expect(screen.getByTestId('space-panel-max-combo')).toHaveTextContent('×1')
+    expect(sidePanel.textContent).toContain('Max Combo')
+    expect(sidePanel.textContent).not.toMatch(/\bWave\b/i)
+
+    // Ready phase hides mobile in-canvas telemetry strip to keep start screen clean
+    expect(screen.queryByTestId('space-mobile-telemetry')).not.toBeInTheDocument()
+
+    // Playing phase shows mobile telemetry strip with Combo ×N, Spread (S), and Shield (+)
+    fireEvent.pointerDown(screen.getByTestId('space-play-btn'), { clientX: 160, pointerId: 1 })
+    const mobTel = screen.getByTestId('space-mobile-telemetry')
+    expect(mobTel).toBeInTheDocument()
+    expect(screen.getByTestId('space-mobile-combo')).toHaveTextContent('COMBO×1')
+    expect(screen.getByTestId('space-mobile-spread')).toHaveTextContent('S—')
+    expect(screen.getByTestId('space-mobile-shield')).toHaveTextContent('+—')
+
+    // Playing phase locks touch-action on frame/stage via data-phase="playing"
+    const root = document.querySelector('[data-space-root]')
+    expect(root).toHaveAttribute('data-phase', 'playing')
+  })
+
+  it('labels Game Over combo as Max Combo and collapses leaderboard form on non-new-best finish with toggle', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
+    // Pre-seed a high best score so this run finishes as a non-new-best
+    localStorage.setItem('best:space-shooter', '9999')
+
+    render(
+      <GameNavProvider slug="space-shooter">
+        <GameSpaceShooter storageKey="best:space-shooter" />
+      </GameNavProvider>,
+    )
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    let guard = 0
+    while (!screen.queryByTestId('game-over') && guard < 3600) {
+      runFrames(10)
+      guard += 10
+    }
+
+    const overDialog = screen.getByTestId('game-over')
+    expect(overDialog).toBeInTheDocument()
+    expect(overDialog.textContent).toContain('Max Combo')
+    expect(screen.getByTestId('space-end-combo')).toHaveTextContent(/^×[1-5]$/)
+
+    // Flush OverlayScoreSubmit effect and MutationObserver microtask
+    await act(async () => {
+      vi.advanceTimersByTime(700)
+    })
+
+    // Non-new-best starts collapsed so Play Again stays hero CTA
+    const root = document.querySelector('[data-space-root]')
+    expect(root).toHaveAttribute('data-lb-submit-open', 'false')
+
+    const toggleBtn = screen.getByTestId('space-lb-toggle')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(toggleBtn.textContent).toContain('9,999')
+
+    // Expanding reveals leaderboard submit form
+    fireEvent.click(toggleBtn)
+    expect(root).toHaveAttribute('data-lb-submit-open', 'true')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(toggleBtn.textContent).toBe('Hide leaderboard form')
+
+    // Collapsing hides it again
+    fireEvent.click(toggleBtn)
+    expect(root).toHaveAttribute('data-lb-submit-open', 'false')
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('blocks space-new-btn during 400ms game-over shield and while confirm dialog is open (H1)', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
+
+    render(<GameSpaceShooter storageKey="best:space-shooter" />)
+    fireEvent.keyDown(window, { key: ' ' })
+    runFrames(3)
+    fireEvent.keyUp(window, { key: ' ' })
+
+    // Open UX #8 confirm dialog -> space-new-btn is disabled and cannot bypass confirm
+    const newBtn = screen.getByTestId('space-new-btn')
+    fireEvent.click(newBtn)
+    expect(screen.getByTestId('space-confirm-dialog')).toBeInTheDocument()
+    expect(newBtn).toBeDisabled()
+    fireEvent.click(newBtn)
+    expect(screen.getByTestId('space-confirm-dialog')).toBeInTheDocument()
+
+    // Cancel and run until Game Over
+    fireEvent.click(screen.getByTestId('space-confirm-cancel'))
+    let guard = 0
+    while (!screen.queryByTestId('game-over') && guard < 3600) {
+      runFrames(10)
+      guard += 10
+    }
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+
+    // Immediately after Game Over, space-new-btn is disabled and guarded by 400ms shield
+    expect(newBtn).toBeDisabled()
+    fireEvent.click(newBtn)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+
+    // After 400ms shield lifts, space-new-btn re-enables and starts a fresh run
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 60)
+    })
+    expect(newBtn).not.toBeDisabled()
+    fireEvent.click(newBtn)
+    expect(screen.queryByTestId('game-over')).not.toBeInTheDocument()
+    expect(rafQueue.size).toBe(1)
+  })
+
+  it('restores focus by input modality and traps window Tab when dialogs open via pointer (M2)', () => {
+    render(<GameSpaceShooter storageKey="best:space-shooter" />)
+    const board = screen.getByTestId('space-board')
+    board.focus()
+    fireEvent.keyDown(window, { key: ' ' })
+    runFrames(3)
+    fireEvent.keyUp(window, { key: ' ' })
+
+    // Keyboard pause -> focuses Resume; keyboard Escape resume -> restores focus to board
+    fireEvent.keyDown(window, { key: 'p' })
+    expect(document.activeElement).toBe(screen.getByTestId('gate-resume'))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('gate-paused')).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(board)
+
+    // Pointer-opened Pause dialog: does not steal focus, but pressing Tab/Shift+Tab on window traps into dialog
+    const pauseBtn = screen.getByTestId('gate-pause')
+    fireEvent.pointerDown(pauseBtn)
+    fireEvent.click(pauseBtn, { detail: 1 })
+    expect(screen.getByTestId('gate-paused')).toBeInTheDocument()
+    expect(document.activeElement).not.toBe(screen.getByTestId('gate-resume'))
+
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('gate-resume'))
+
+    // Pointer-opened Confirm dialog: Tab / Shift+Tab from outside traps into confirm dialog buttons
+    fireEvent.pointerDown(screen.getByTestId('gate-resume'))
+    fireEvent.click(screen.getByTestId('gate-resume'), { detail: 1 })
+    const newBtn = screen.getByTestId('space-new-btn')
+    fireEvent.pointerDown(newBtn)
+    fireEvent.click(newBtn, { detail: 1 })
+    expect(screen.getByTestId('space-confirm-dialog')).toBeInTheDocument()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByTestId('space-confirm-accept'))
+  })
+
+  it('auto-removes space-lb-toggle via MutationObserver after leaderboard score submission completes (M4)', async () => {
+    localStorage.setItem('best:space-shooter', '8888')
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ submitted: { score: 8888 }, rank: 1, total: 10 }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(
+      <GameNavProvider slug="space-shooter">
+        <GameSpaceShooter storageKey="best:space-shooter" />
+      </GameNavProvider>,
+    )
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    let guard = 0
+    while (!screen.queryByTestId('game-over') && guard < 3600) {
+      runFrames(10)
+      guard += 10
+    }
+
+    const toggleBtn = await screen.findByTestId('space-lb-toggle')
+    fireEvent.click(toggleBtn)
+    expect(document.querySelector('[data-space-root]')).toHaveAttribute('data-lb-submit-open', 'true')
+
+    const nameInput = screen.getByTestId('overlay-submit-name')
+    fireEvent.change(nameInput, { target: { value: 'Astro' } })
+    await act(async () => {
+      fireEvent.submit(screen.getByTestId('overlay-submit-form'))
+    })
+
+    expect(await screen.findByTestId('overlay-submit-done')).toBeInTheDocument()
+    // MutationObserver detects form removal and cleans up space-lb-toggle immediately
+    expect(screen.queryByTestId('space-lb-toggle')).not.toBeInTheDocument()
   })
 })

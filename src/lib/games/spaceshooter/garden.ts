@@ -12,7 +12,7 @@ const ENEMY_W = 34
 const ENEMY_H = 24
 const ENEMY_HGAP = 14
 const ENEMY_VGAP = 16
-const FORMATION_TOP = 64
+const FORMATION_TOP = 68
 const FORMATION_W = ENEMY_COLS * ENEMY_W + (ENEMY_COLS - 1) * ENEMY_HGAP
 const FORMATION_LEFT = (GARDEN_FIELD_W - FORMATION_W) / 2
 
@@ -49,12 +49,16 @@ export const SPREAD_DURATION_FRAMES = 480
 const COMBO_WINDOW_FRAMES = 156
 const MAX_COMBO_MULT = 5
 
-const UFO_Y = 28
+const UFO_Y = 42
 const UFO_W = 44
 const UFO_H = 18
 const UFO_SPEED = 2.15
 export const UFO_POINTS = 150
 const UFO_SPAWN_FRAMES = 840
+/** Defense line proximity threshold (logical px above DEFENSE_Y) for danger warning. */
+const DEFENSE_DANGER_DIST = 96
+/** Hard cap on simultaneous in-canvas floating score popups so sprites stay clear. */
+export const MAX_CANVAS_POPUPS = 4
 
 const POWERUP_SIZE = 20
 const POWERUP_FALL_SPEED = 2.1
@@ -79,8 +83,8 @@ export const SPACE_COLORS = {
   btnBg: '#fff6e4',
   btnBorder: '#7a5220',
   btnInk: '#2d1b0c',
-  btnActiveBg: '#23476e',
-  btnActiveBorder: '#17314d',
+  btnActiveBg: '#1f5a38',
+  btnActiveBorder: '#133a24',
   btnActiveInk: '#fffdf8',
   btnDisabledBg: '#efe5d2',
   btnDisabledBorder: '#8a7254',
@@ -118,7 +122,7 @@ export const SPACE_COLORS = {
   overlayGoalInk: '#7c3a12',
 
   readyBg: '#fff7e6',
-  readyBorder: '#8c6223',
+  readyBorder: '#a8802a',
   readyShadow: '#4a2f16',
   readyInk: '#2d1b0c',
   readySubInk: '#5c3f24',
@@ -131,11 +135,22 @@ export const SPACE_COLORS = {
   skyTop: '#0b1026',
   skyMid: '#121a3a',
   skyHorizon: '#1a2347',
+  nebulaIndigo: 'rgba(54, 78, 162, 0.24)',
+  nebulaTeal: 'rgba(32, 98, 128, 0.16)',
+  nebulaBrass: 'rgba(136, 94, 42, 0.12)',
   starSoft: '#b4c8f8',
   brassReticle: 'rgba(217, 164, 65, 0.24)',
   defenseLine: 'rgba(255, 186, 73, 0.62)',
+  defenseDanger: '#ff8a80',
+  defenseDangerGlow: 'rgba(255, 112, 112, 0.22)',
   touchTrackBg: 'rgba(10, 14, 34, 0.56)',
   touchTrackLine: 'rgba(217, 164, 65, 0.68)',
+
+  // Mobile In-Canvas Telemetry Strip
+  telemetryBg: 'rgba(11, 16, 38, 0.88)',
+  telemetryBorder: '#c4963a',
+  telemetryTrack: '#25315e',
+  telemetryMuted: '#b4c8f8',
 
   // Player Starfighter & Friendly Beam
   shipHull: '#8ceeff',
@@ -149,7 +164,9 @@ export const SPACE_COLORS = {
   invulnHalo: '#ffe380',
   playerBeam: '#ffd666',
   playerBeamCore: '#fff9dc',
+  beamTrail: 'rgba(255, 214, 102, 0.48)',
   muzzleFlash: '#fff4b8',
+  sparkCore: '#fffdf2',
 
   // Enemy Diamond Shot (distinct shape + crimson-amber + crisp white core)
   enemyShotOuter: '#ff5468',
@@ -157,7 +174,7 @@ export const SPACE_COLORS = {
   enemyShotCore: '#ffffff',
 
   // 4-Tier Enemies + Golden UFO
-  enemyTier0: '#e85278',
+  enemyTier0: '#ef5c80',
   enemyTier0Hi: '#ffe4e9',
   enemyTier1: '#ffba49',
   enemyTier1Hi: '#fff1cc',
@@ -256,7 +273,6 @@ interface EnemyBullet {
 interface BunkerCell {
   bunkerIndex: number
   col: number
-  row: number
   x: number
   y: number
   w: number
@@ -297,7 +313,6 @@ interface GardenFrameEvents {
   waveCleared: boolean
   waveBonus: number
   over: boolean
-  overReason: OverReason
 }
 
 export interface GardenSpaceState {
@@ -341,6 +356,7 @@ interface CanvasPopup {
   y: number
   text: string
   life: number
+  maxLife: number
   accent: boolean
 }
 
@@ -361,6 +377,7 @@ interface StarParticle {
   size: number
   color: string
   life: number
+  kind: 'spark' | 'ember'
 }
 
 interface StarFieldDot {
@@ -369,6 +386,8 @@ interface StarFieldDot {
   r: number
   alpha: number
   speed: number
+  layer: 0 | 1 | 2
+  twinkleOffset: number
 }
 
 export interface RenderFx {
@@ -392,7 +411,6 @@ const NO_EVENTS: GardenFrameEvents = {
   waveCleared: false,
   waveBonus: 0,
   over: false,
-  overReason: null,
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
@@ -444,7 +462,6 @@ function buildBunkers(): BunkerCell[] {
         cells.push({
           bunkerIndex: bi,
           col: c,
-          row: r,
           x: startX + c * cellW,
           y: topY + r * cellH,
           w: cellW,
@@ -549,7 +566,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
     waveCleared: false,
     waveBonus: 0,
     over: false,
-    overReason: null,
   }
 
   // 1) Timers
@@ -828,7 +844,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
   // 12) Check Ship Destroyed (lives <= 0)
   if (lives <= 0) {
     events.over = true
-    events.overReason = 'destroyed'
     return {
       ...state,
       playerX,
@@ -864,7 +879,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
   const breached = enemies.some((e) => e.alive && e.y + ENEMY_H / 2 >= DEFENSE_Y)
   if (breached) {
     events.over = true
-    events.overReason = 'breach'
     return {
       ...state,
       playerX,
@@ -1003,14 +1017,17 @@ export function statusHintCopy(phase: SpaceUiPhase): { mobile: string; desktop: 
 
 export function seedStarField(rng: Rng = Math.random): StarFieldDot[] {
   const stars: StarFieldDot[] = []
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 72; i++) {
     const z = rng()
+    const layer: 0 | 1 | 2 = z < 0.5 ? 0 : z < 0.84 ? 1 : 2
     stars.push({
       x: rng() * GARDEN_FIELD_W,
       y: rng() * GARDEN_FIELD_H,
-      r: 0.6 + z * 1.15,
-      alpha: 0.14 + z * 0.24,
-      speed: 0.18 + z * 0.65,
+      r: layer === 0 ? 0.55 + rng() * 0.45 : layer === 1 ? 0.9 + rng() * 0.55 : 1.35 + rng() * 0.65,
+      alpha: layer === 0 ? 0.14 + rng() * 0.1 : layer === 1 ? 0.24 + rng() * 0.14 : 0.38 + rng() * 0.18,
+      speed: layer === 0 ? 0.14 + rng() * 0.14 : layer === 1 ? 0.34 + rng() * 0.24 : 0.64 + rng() * 0.34,
+      layer,
+      twinkleOffset: rng() * Math.PI * 2,
     })
   }
   return stars
@@ -1291,13 +1308,39 @@ function drawPlayerStarfighter(
     ctx.fill()
   }
 
-  // Muzzle flash flare on fire
+  // Crisp multi-layer muzzle flash flare on fire
   if (state.muzzleFlash > 0 && !reduced) {
-    const r = 4 + state.muzzleFlash * 1.4
-    ctx.fillStyle = SPACE_COLORS.muzzleFlash
+    const t = clamp(state.muzzleFlash / 4.5, 0, 1)
+    const flashY = PLAYER_Y - 3
+    ctx.save()
+    ctx.globalAlpha = 0.35 + t * 0.65
+    // Soft warm amber halo
+    const glowR = 7 + t * 7
+    ctx.fillStyle = SPACE_COLORS.playerBeam
     ctx.beginPath()
-    ctx.arc(cx, PLAYER_Y - 3, r, 0, Math.PI * 2)
+    ctx.arc(cx, flashY, glowR, 0, Math.PI * 2)
     ctx.fill()
+    // Crisp directional starburst + bright white-gold core
+    ctx.fillStyle = SPACE_COLORS.sparkCore
+    ctx.beginPath()
+    ctx.moveTo(cx, flashY - 10 * t - 3)
+    ctx.lineTo(cx + 2.6, flashY - 2)
+    ctx.lineTo(cx + 7 * t + 2, flashY)
+    ctx.lineTo(cx + 2.4, flashY + 2.2)
+    ctx.lineTo(cx, flashY + 4)
+    ctx.lineTo(cx - 2.4, flashY + 2.2)
+    ctx.lineTo(cx - 7 * t - 2, flashY)
+    ctx.lineTo(cx - 2.6, flashY - 2)
+    ctx.closePath()
+    ctx.fill()
+    if (state.spreadFrames > 0) {
+      ctx.fillStyle = SPACE_COLORS.muzzleFlash
+      ctx.beginPath()
+      ctx.arc(cx - 8, flashY + 3, 2.5 + t * 2, 0, Math.PI * 2)
+      ctx.arc(cx + 8, flashY + 3, 2.5 + t * 2, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
   }
 
   // Active 1-Hit Energy Shield Bubble
@@ -1344,6 +1387,24 @@ export function drawGardenSpaceBoard(
   ctx.translate(ox + (reduced ? 0 : fx.shakeX * scale), oy + (reduced ? 0 : fx.shakeY * scale))
   ctx.scale(scale, scale)
 
+  // Subtle multi-layer parallax nebula clouds (static when reduced-motion is enabled)
+  const driftA = reduced ? 0 : Math.sin(fx.tick * 0.008) * 14
+  const driftB = reduced ? 0 : Math.cos(fx.tick * 0.006) * 12
+  const nebulaSpecs: readonly [number, number, number, string][] = [
+    [118 + driftA, 128 + driftB * 0.6, 148, SPACE_COLORS.nebulaIndigo],
+    [364 - driftA * 0.8, 224 + driftB, 134, SPACE_COLORS.nebulaTeal],
+    [244 + driftB * 0.7, 352 - driftA * 0.5, 122, SPACE_COLORS.nebulaBrass],
+  ]
+  for (const [nx, ny, nr, nColor] of nebulaSpecs) {
+    const grad = ctx.createRadialGradient(nx, ny, nr * 0.08, nx, ny, nr)
+    grad.addColorStop(0, nColor)
+    grad.addColorStop(1, 'rgba(11, 16, 38, 0)')
+    ctx.fillStyle = grad
+    ctx.beginPath()
+    ctx.arc(nx, ny, nr, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   // Subtle Observatory corner brass reticle ticks
   ctx.strokeStyle = SPACE_COLORS.brassReticle
   ctx.lineWidth = 1.25
@@ -1368,25 +1429,74 @@ export function drawGardenSpaceBoard(
   ctx.lineTo(GARDEN_FIELD_W - pad, TOUCH_TRACK_Y - tickLen)
   ctx.stroke()
 
-  // Low-contrast calm starfield (projectiles stand out clearly)
-  ctx.fillStyle = SPACE_COLORS.starSoft
+  // Multi-layer parallax starfield (low-contrast so projectiles stand out clearly; static when reduced)
   for (const s of fx.stars) {
-    ctx.globalAlpha = s.alpha
+    const twinkle =
+      reduced || s.layer === 0 ? 1 : 0.78 + 0.22 * Math.sin(fx.tick * (s.layer === 2 ? 0.075 : 0.045) + s.twinkleOffset)
+    ctx.globalAlpha = s.alpha * twinkle
+    ctx.fillStyle = s.layer === 2 ? SPACE_COLORS.popupText : SPACE_COLORS.starSoft
     ctx.beginPath()
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
     ctx.fill()
+    if (s.layer === 2 && s.r > 1.65) {
+      const arm = s.r * 2.4
+      ctx.strokeStyle = SPACE_COLORS.popupText
+      ctx.lineWidth = 0.75
+      ctx.beginPath()
+      ctx.moveTo(s.x - arm, s.y)
+      ctx.lineTo(s.x + arm, s.y)
+      ctx.moveTo(s.x, s.y - arm)
+      ctx.lineTo(s.x, s.y + arm)
+      ctx.stroke()
+    }
   }
   ctx.globalAlpha = 1
 
-  // Defense Breach Horizon Line
+  // Defense Breach Horizon Line (red proximity warning when invaders near DEFENSE_Y; static under reduced-motion)
+  let lowestEnemyBottom = 0
+  for (const e of state.enemies) {
+    if (e.alive && e.y + ENEMY_H / 2 > lowestEnemyBottom) {
+      lowestEnemyBottom = e.y + ENEMY_H / 2
+    }
+  }
+  const defenseDanger = lowestEnemyBottom >= DEFENSE_Y - DEFENSE_DANGER_DIST
   ctx.save()
-  ctx.strokeStyle = SPACE_COLORS.defenseLine
-  ctx.lineWidth = 1.25
-  ctx.setLineDash([6, 6])
-  ctx.beginPath()
-  ctx.moveTo(12, DEFENSE_Y)
-  ctx.lineTo(GARDEN_FIELD_W - 12, DEFENSE_Y)
-  ctx.stroke()
+  if (defenseDanger) {
+    const proximity = clamp((lowestEnemyBottom - (DEFENSE_Y - DEFENSE_DANGER_DIST)) / DEFENSE_DANGER_DIST, 0, 1)
+    const pulse = reduced ? 0.92 : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(fx.tick * 0.22))
+    // Subtle crimson horizon warning band
+    ctx.fillStyle = SPACE_COLORS.defenseDangerGlow
+    ctx.globalAlpha = reduced ? 0.75 : pulse * (0.65 + 0.35 * proximity)
+    ctx.fillRect(12, DEFENSE_Y - 5, GARDEN_FIELD_W - 24, 10)
+    // High-contrast crimson dashed defense line
+    ctx.globalAlpha = pulse
+    ctx.strokeStyle = SPACE_COLORS.defenseDanger
+    ctx.lineWidth = reduced ? 2 : 1.8 + proximity * 0.8
+    ctx.setLineDash([7, 5])
+    ctx.beginPath()
+    ctx.moveTo(12, DEFENSE_Y)
+    ctx.lineTo(GARDEN_FIELD_W - 12, DEFENSE_Y)
+    ctx.stroke()
+    ctx.setLineDash([])
+    // Edge warning chevrons pointing down to defense line
+    ctx.fillStyle = SPACE_COLORS.defenseDanger
+    for (const edgeX of [16, GARDEN_FIELD_W - 16]) {
+      ctx.beginPath()
+      ctx.moveTo(edgeX - 4, DEFENSE_Y - 7)
+      ctx.lineTo(edgeX + 4, DEFENSE_Y - 7)
+      ctx.lineTo(edgeX, DEFENSE_Y - 1.5)
+      ctx.closePath()
+      ctx.fill()
+    }
+  } else {
+    ctx.strokeStyle = SPACE_COLORS.defenseLine
+    ctx.lineWidth = 1.25
+    ctx.setLineDash([6, 6])
+    ctx.beginPath()
+    ctx.moveTo(12, DEFENSE_Y)
+    ctx.lineTo(GARDEN_FIELD_W - 12, DEFENSE_Y)
+    ctx.stroke()
+  }
   ctx.restore()
 
   // Dedicated Bottom Touch Track (gives mobile thumbs 48 logical px below ship hull)
@@ -1399,9 +1509,9 @@ export function drawGardenSpaceBoard(
   ctx.lineTo(GARDEN_FIELD_W, TOUCH_TRACK_Y)
   ctx.stroke()
 
-  // Subtle brass tracking slider caret aligned to player X
+  // High-contrast brass tracking slider rail & caret aligned to player X
   const trackCy = TOUCH_TRACK_Y + (GARDEN_FIELD_H - TOUCH_TRACK_Y) / 2
-  ctx.strokeStyle = SPACE_COLORS.brassReticle
+  ctx.strokeStyle = SPACE_COLORS.touchTrackLine
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(44, trackCy)
@@ -1497,15 +1607,29 @@ export function drawGardenSpaceBoard(
     ctx.restore()
   }
 
-  // Friendly Player Beams (Tall golden-cream lance)
+  // Friendly Player Beams (Tall golden-cream lance + luminous wake trail)
   for (const b of state.bullets) {
     ctx.save()
     ctx.translate(b.x, b.y)
     const angle = Math.atan2(b.vx, -b.vy)
     ctx.rotate(angle)
+    // Luminous wake trail behind projectile
+    const trailLen = reduced ? 7 : 15
+    const trailGrad = ctx.createLinearGradient(0, PLAYER_BULLET_H / 2 - 2, 0, PLAYER_BULLET_H / 2 + trailLen)
+    trailGrad.addColorStop(0, SPACE_COLORS.beamTrail)
+    trailGrad.addColorStop(1, 'rgba(255, 214, 102, 0)')
+    ctx.fillStyle = trailGrad
+    ctx.beginPath()
+    ctx.moveTo(-PLAYER_BULLET_W * 0.52, PLAYER_BULLET_H / 2 - 2)
+    ctx.lineTo(PLAYER_BULLET_W * 0.52, PLAYER_BULLET_H / 2 - 2)
+    ctx.lineTo(0, PLAYER_BULLET_H / 2 + trailLen)
+    ctx.closePath()
+    ctx.fill()
+    // Outer golden lance
     ctx.fillStyle = SPACE_COLORS.playerBeam
     roundRectPath(ctx, -PLAYER_BULLET_W / 2, -PLAYER_BULLET_H / 2, PLAYER_BULLET_W, PLAYER_BULLET_H, 2.2)
     ctx.fill()
+    // Bright ivory core
     ctx.fillStyle = SPACE_COLORS.playerBeamCore
     roundRectPath(ctx, -1.2, -PLAYER_BULLET_H / 2 + 1.5, 2.4, PLAYER_BULLET_H - 3, 1.2)
     ctx.fill()
@@ -1544,27 +1668,57 @@ export function drawGardenSpaceBoard(
     ctx.restore()
   }
 
-  // Shockwave Rings
+  // Crisp Core Flash + Solid Expanding Shockwave Rings + Multi-Layer Spark/Ember Shards
   if (!reduced) {
     for (const r of fx.rings) {
       ctx.save()
-      ctx.globalAlpha = Math.max(0, r.life)
+      // Bright initial core flash on impact
+      if (r.life > 0.55) {
+        const coreT = (r.life - 0.55) / 0.45
+        ctx.globalAlpha = coreT * 0.92
+        ctx.fillStyle = SPACE_COLORS.sparkCore
+        ctx.beginPath()
+        ctx.arc(r.x, r.y, Math.max(2, r.maxR * 0.42 * coreT), 0, Math.PI * 2)
+        ctx.fill()
+      }
+      // Crisp solid outer ring
+      ctx.globalAlpha = Math.max(0, r.life * 0.9)
       ctx.strokeStyle = r.color
-      ctx.lineWidth = 2.2 * r.life + 0.6
+      ctx.lineWidth = 2.4 * r.life + 0.6
       ctx.beginPath()
       ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
     }
 
-    // Starburst Particles
+    // Multi-layer spark streaks & colored ember shards
     for (const p of fx.particles) {
       ctx.save()
       ctx.globalAlpha = Math.max(0, p.life)
-      ctx.fillStyle = p.color
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, Math.max(0.8, p.size * p.life), 0, Math.PI * 2)
-      ctx.fill()
+      if (p.kind === 'spark') {
+        const tail = 2.4 + p.life * 2.2
+        ctx.strokeStyle = p.color
+        ctx.lineWidth = Math.max(1.2, p.size * 0.85)
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        ctx.moveTo(p.x - p.vx * tail, p.y - p.vy * tail)
+        ctx.lineTo(p.x, p.y)
+        ctx.stroke()
+        ctx.fillStyle = SPACE_COLORS.sparkCore
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, Math.max(0.9, p.size * 0.52 * p.life), 0, Math.PI * 2)
+        ctx.fill()
+      } else {
+        const rad = Math.max(1, p.size * p.life)
+        ctx.fillStyle = p.color
+        ctx.beginPath()
+        ctx.moveTo(p.x, p.y - rad)
+        ctx.lineTo(p.x + rad, p.y)
+        ctx.lineTo(p.x, p.y + rad)
+        ctx.lineTo(p.x - rad, p.y)
+        ctx.closePath()
+        ctx.fill()
+      }
       ctx.restore()
     }
   }
@@ -1572,16 +1726,20 @@ export function drawGardenSpaceBoard(
   // Player Starfighter
   drawPlayerStarfighter(ctx, state, fx.tick, reduced)
 
-  // Clamped In-Canvas Score Popups (never overlap HUD or clip outside canvas)
+  // Clamped In-Canvas Score Popups (crisp outline, short rise, clean fade, hard count cap)
   if (!reduced) {
     ctx.save()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
+    ctx.lineJoin = 'round'
     for (const pop of fx.popups) {
       const clamped = clampPopupPosition(pop.x, pop.y)
-      ctx.globalAlpha = Math.min(1, Math.max(0, pop.life * 1.4))
-      ctx.font = pop.accent ? '800 15px system-ui, -apple-system, sans-serif' : '700 13px system-ui, -apple-system, sans-serif'
-      ctx.lineWidth = 3.5
+      const ratio = pop.maxLife > 0 ? clamp(pop.life / pop.maxLife, 0, 1) : clamp(pop.life, 0, 1)
+      ctx.globalAlpha = ratio > 0.45 ? 1 : ratio / 0.45
+      ctx.font = pop.accent
+        ? '800 14px system-ui, -apple-system, sans-serif'
+        : '800 12.5px system-ui, -apple-system, sans-serif'
+      ctx.lineWidth = 4.5
       ctx.strokeStyle = SPACE_COLORS.popupStroke
       ctx.strokeText(pop.text, clamped.x, clamped.y)
       ctx.fillStyle = pop.accent ? SPACE_COLORS.popupBonus : SPACE_COLORS.popupText

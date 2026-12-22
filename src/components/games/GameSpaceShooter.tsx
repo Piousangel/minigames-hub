@@ -14,6 +14,7 @@ import {
   ENEMY_TIER_SPECS,
   GARDEN_FIELD_H,
   GARDEN_FIELD_W,
+  MAX_CANVAS_POPUPS,
   OVERLAY_SHIELD_MS,
   PLAYER_CY,
   PLAYER_SPEED,
@@ -160,9 +161,14 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   opacity: 1;
   background-color: ${SPACE_COLORS.btnDisabledBg};
   border-color: ${SPACE_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${SPACE_COLORS.btnDisabledInk};
   cursor: not-allowed;
+}
+[data-space-root][data-phase="playing"] .sp-board-frame,
+[data-space-root][data-phase="playing"] .sp-board-stage {
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 [data-space-root] button:focus,
 [data-space-root] a:focus,
@@ -270,9 +276,38 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   border-color: ${SPACE_COLORS.btnDisabledBorder};
   color: ${SPACE_COLORS.btnDisabledInk};
 }
-[data-space-root] [data-testid="overlay-leaderboard"] {
+[data-space-root][data-lb-submit-open="false"] [data-testid="overlay-submit-form"],
+[data-space-root][data-lb-submit-open="false"] [data-overlay-panel] > div:has(> [data-testid="overlay-submit"]) {
+  display: none;
+}
+@media (max-width: 639px) {
+  [data-space-root][data-lb-expanded="true"] [data-overlay-panel] {
+    padding: 0.25rem 0.5rem;
+    gap: 0.125rem;
+  }
+  [data-space-root][data-lb-expanded="true"] [data-overlay-panel] > div {
+    gap: 0.125rem;
+  }
+  [data-space-root][data-lb-expanded="true"] [data-testid="space-over-detail"],
+  [data-space-root][data-lb-expanded="true"] [data-testid="overlay-goal-hint"],
+  [data-space-root][data-lb-expanded="true"] [data-testid="overlay-run"] {
+    display: none;
+  }
+}
+[data-space-root] [data-testid="overlay-leaderboard"],
+[data-space-root] [data-testid="overlay-support"] {
   min-height: 44px;
   padding-inline: 8px;
+}
+[data-space-root] [data-overlay-panel] a:hover,
+[data-space-root] [data-testid="overlay-submit-rename"]:hover {
+  color: ${SPACE_COLORS.inkDeep};
+}
+[data-space-root] [data-testid="overlay-submit-done"] {
+  color: ${SPACE_COLORS.primaryBtnBg};
+}
+[data-space-root] [data-testid="overlay-rank"] {
+  color: ${SPACE_COLORS.overlayGoalInk};
 }
 @media (min-width: 640px) {
   [data-space-root] [role="alertdialog"] {
@@ -289,6 +324,9 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  [data-space-root] [role="alertdialog"] > canvas {
+    display: none !important;
+  }
   [data-space-root] .anim-board-in,
   [data-space-root] .anim-overlay-in,
   [data-space-root] .anim-backdrop-in,
@@ -299,6 +337,7 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   [data-space-root] a {
     transition: none !important;
   }
+  [data-space-root] .btn-press:active,
   [data-space-root] .sp-primary-btn:active:not(:disabled) {
     transform: none !important;
   }
@@ -415,6 +454,14 @@ function blurAfterPointerClick(e: ReactMouseEvent<HTMLDivElement>) {
   if (e.detail > 0) headerButtonOf(e)?.blur()
 }
 
+function pushCanvasPopup(fx: RenderFx, popup: { x: number; y: number; text: string; life: number; accent: boolean }) {
+  while (fx.popups.length >= MAX_CANVAS_POPUPS) {
+    const dropIdx = fx.popups.findIndex((p) => !p.accent)
+    fx.popups.splice(dropIdx >= 0 ? dropIdx : 0, 1)
+  }
+  fx.popups.push({ ...popup, maxLife: popup.life })
+}
+
 function createInitialFx(): RenderFx {
   return {
     stars: seedStarField(),
@@ -435,10 +482,13 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const [ready, setReady] = useState(false)
   const [overlayGuard, setOverlayGuard] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState(false)
+  const [showNonBestSubmit, setShowNonBestSubmit] = useState(false)
+  const [hasOverlaySubmit, setHasOverlaySubmit] = useState(false)
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const gameRef = useRef<GardenSpaceState | null>(null)
@@ -464,10 +514,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const overlayGuardTimerRef = useRef<number | null>(null)
   const resumeBtnRef = useRef<HTMLButtonElement | null>(null)
   const pauseNewBtnRef = useRef<HTMLButtonElement | null>(null)
-  const pauseViaKeyboardRef = useRef(false)
   const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
   const confirmAcceptBtnRef = useRef<HTMLButtonElement | null>(null)
-  const confirmViaKeyboardRef = useRef(false)
+  const inputModalityRef = useRef<'pointer' | 'keyboard'>('pointer')
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+  const prevDialogStateRef = useRef<{ phase: SpaceUiPhase; confirm: boolean }>({ phase: 'ready', confirm: false })
   const stopLoopRef = useRef<() => void>(() => {})
   const armOverlayGuardRef = useRef<() => void>(() => {})
 
@@ -550,21 +601,27 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   )
 
   const spawnExplosion = useCallback(
-    (x: number, y: number, color: string, count = 11, ringRadius = 24) => {
+    (x: number, y: number, color: string, count = 12, ringRadius = 24) => {
       if (reducedRef.current) return
       const fx = fxRef.current
+      const sparkCount = Math.ceil(count * 0.55)
       for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.45
-        const sp = 1.3 + Math.random() * 3.1
+        const isSpark = i < sparkCount
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4
+        const sp = isSpark ? 2.1 + Math.random() * 2.8 : 1.1 + Math.random() * 2.1
         fx.particles.push({
           x,
           y,
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp,
-          size: 2.2 + Math.random() * 1.4,
+          size: isSpark ? 2.1 + Math.random() * 1.1 : 2.4 + Math.random() * 1.4,
           color,
           life: 1,
+          kind: isSpark ? 'spark' : 'ember',
         })
+      }
+      if (fx.particles.length > 96) {
+        fx.particles.splice(0, fx.particles.length - 96)
       }
       fx.rings.push({ x, y, r: 4, maxR: ringRadius, color, life: 1 })
     },
@@ -634,13 +691,13 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       if (ev.kills.length > 0) {
         for (const k of ev.kills) {
           const spec = enemyTierForRow(k.row)
-          spawnExplosion(k.x, k.y, spec.fill, 10, 22)
+          spawnExplosion(k.x, k.y, spec.fill, 12, 24)
           if (!reduced) {
-            fx.popups.push({
+            pushCanvasPopup(fx, {
               x: k.x,
-              y: k.y - 6,
+              y: k.y - 10,
               text: k.comboMult > 1 ? `+${k.points} ×${k.comboMult}` : `+${k.points}`,
-              life: 1,
+              life: 0.95,
               accent: k.comboMult >= 3,
             })
           }
@@ -650,13 +707,16 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       }
 
       if (ev.ufoKilled) {
-        spawnExplosion(ev.ufoKilled.x, ev.ufoKilled.y, SPACE_COLORS.ufoGold, 16, 36)
+        spawnExplosion(ev.ufoKilled.x, ev.ufoKilled.y, SPACE_COLORS.ufoGold, 18, 38)
         if (!reduced) {
-          fx.popups.push({
+          pushCanvasPopup(fx, {
             x: ev.ufoKilled.x,
             y: ev.ufoKilled.y + 4,
-            text: `UFO +${ev.ufoKilled.points}`,
-            life: 1.25,
+            text:
+              ev.ufoKilled.comboMult > 1
+                ? `UFO +${ev.ufoKilled.points} ×${ev.ufoKilled.comboMult}`
+                : `UFO +${ev.ufoKilled.points}`,
+            life: 1.15,
             accent: true,
           })
           shakeRef.current = Math.min(shakeRef.current + 3.5, 6)
@@ -666,7 +726,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
 
       if (ev.bunkerHits.length > 0 && !reduced) {
         for (const bh of ev.bunkerHits) {
-          spawnExplosion(bh.x, bh.y, SPACE_COLORS.bunkerIntact, 4, 12)
+          spawnExplosion(bh.x, bh.y, SPACE_COLORS.bunkerIntact, 5, 13)
         }
       }
 
@@ -676,15 +736,15 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
           ev.powerUpCollected.x,
           ev.powerUpCollected.y,
           isSpread ? SPACE_COLORS.powerSpread : SPACE_COLORS.powerShield,
-          10,
+          12,
           28,
         )
         if (!reduced) {
-          fx.popups.push({
+          pushCanvasPopup(fx, {
             x: ev.powerUpCollected.x,
             y: ev.powerUpCollected.y - 12,
             text: isSpread ? 'SPREAD ×3!' : 'SHIELD ON!',
-            life: 1.2,
+            life: 1.1,
             accent: true,
           })
         }
@@ -692,16 +752,16 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       }
 
       if (ev.shieldBroken) {
-        spawnExplosion(s.playerX, PLAYER_CY, SPACE_COLORS.powerShield, 14, 38)
+        spawnExplosion(s.playerX, PLAYER_CY, SPACE_COLORS.powerShield, 16, 38)
         if (!reduced) {
-          fx.popups.push({ x: s.playerX, y: 422, text: 'SHIELD BLOCK!', life: 1.1, accent: true })
+          pushCanvasPopup(fx, { x: s.playerX, y: 422, text: 'SHIELD BLOCK!', life: 1.05, accent: true })
           shakeRef.current = 5
         }
         play('flip')
       }
 
       if (ev.lostLife) {
-        spawnExplosion(s.playerX, PLAYER_CY, SPACE_COLORS.enemyShotOuter, 14, 34)
+        spawnExplosion(s.playerX, PLAYER_CY, SPACE_COLORS.enemyShotOuter, 16, 36)
         play('lose')
         if (!reduced) shakeRef.current = 8
       }
@@ -709,11 +769,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       if (ev.waveCleared) {
         play('win')
         if (!reduced) {
-          fx.popups.push({
+          pushCanvasPopup(fx, {
             x: GARDEN_FIELD_W / 2,
             y: 190,
             text: `WAVE ${s.wave} · +${ev.waveBonus}`,
-            life: 1.35,
+            life: 1.25,
             accent: true,
           })
           shakeRef.current = 4
@@ -751,8 +811,8 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         fx.rings = fx.rings.filter((r) => r.life > 0)
 
         for (const pop of fx.popups) {
-          pop.y -= 0.65 * dt
-          pop.life -= 0.022 * dt
+          pop.y -= (0.42 + 0.48 * Math.min(1, pop.life)) * dt
+          pop.life -= 0.036 * dt
         }
         fx.popups = fx.popups.filter((pop) => pop.life > 0)
 
@@ -831,7 +891,9 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const pauseGame = useCallback(
     (viaKeyboard = false) => {
       if (gatePhaseRef.current !== 'playing') return
-      pauseViaKeyboardRef.current = viaKeyboard
+      inputModalityRef.current = viaKeyboard ? 'keyboard' : 'pointer'
+      const active = document.activeElement
+      returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null
       clearInputs()
       gatePhaseRef.current = 'paused'
       stopLoop()
@@ -841,20 +903,23 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     [clearInputs, draw, stopLoop],
   )
 
-  const resumeGame = useCallback(() => {
-    if (gatePhaseRef.current !== 'paused' || pendingConfirmRef.current) return
-    pauseViaKeyboardRef.current = false
-    gatePhaseRef.current = 'playing'
-    setPhase('playing')
-    draw()
-    startLoop()
-  }, [draw, startLoop])
+  const resumeGame = useCallback(
+    (viaPointer = false) => {
+      if (gatePhaseRef.current !== 'paused' || pendingConfirmRef.current) return
+      if (viaPointer) inputModalityRef.current = 'pointer'
+      gatePhaseRef.current = 'playing'
+      setPhase('playing')
+      draw()
+      startLoop()
+    },
+    [draw, startLoop],
+  )
 
   const togglePause = useCallback(
     (viaKeyboard = false) => {
       if (pendingConfirmRef.current) return
       if (gatePhaseRef.current === 'playing') pauseGame(viaKeyboard)
-      else if (gatePhaseRef.current === 'paused') resumeGame()
+      else if (gatePhaseRef.current === 'paused') resumeGame(!viaKeyboard)
     },
     [pauseGame, resumeGame],
   )
@@ -865,7 +930,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     clearOverlayGuard()
     clearInputs()
     pendingConfirmRef.current = false
+    returnFocusRef.current = null
     setPendingConfirm(false)
+    setShowNonBestSubmit(false)
+    setHasOverlaySubmit(false)
     beatDuringRunRef.current = false
     setIsBest(false)
     const fresh = createGardenSpaceGame()
@@ -882,6 +950,8 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   // ---- UX #8 Mid-Run New Game Confirmation ----
   const requestNewGame = useCallback(
     (viaKeyboard: boolean) => {
+      if (pendingConfirmRef.current) return
+      if (gatePhaseRef.current === 'over' && Date.now() - endedAtRef.current < OVERLAY_SHIELD_MS) return
       const g = gameRef.current
       const curPhase = gatePhaseRef.current
       const hasProgress =
@@ -894,7 +964,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         return
       }
       preConfirmPhaseRef.current = curPhase
-      confirmViaKeyboardRef.current = viaKeyboard
+      inputModalityRef.current = viaKeyboard ? 'keyboard' : 'pointer'
+      if (curPhase !== 'paused') {
+        const active = document.activeElement
+        returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null
+      }
       clearInputs()
       stopLoop()
       pendingConfirmRef.current = true
@@ -906,7 +980,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
 
   const cancelConfirm = useCallback(
     (e?: ReactMouseEvent<HTMLButtonElement>) => {
-      if (e && e.detail > 0) e.currentTarget.blur()
+      if (e && e.detail > 0) {
+        inputModalityRef.current = 'pointer'
+        e.currentTarget.blur()
+      }
       pendingConfirmRef.current = false
       setPendingConfirm(false)
       if (preConfirmPhaseRef.current === 'playing' && gatePhaseRef.current === 'playing') {
@@ -966,18 +1043,96 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     }
   }, [pauseGame])
 
-  // ---- Focus management for Pause & Confirm Dialogs (keyboard modality guarded) ----
+  // ---- Global Input Modality Tracking (capture phase) ----
   useEffect(() => {
-    if (phase === 'paused' && !pendingConfirm && pauseViaKeyboardRef.current) {
-      resumeBtnRef.current?.focus()
+    const onPointerDownCapture = () => {
+      inputModalityRef.current = 'pointer'
+    }
+    const onKeyDownCapture = (e: KeyboardEvent) => {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        inputModalityRef.current = 'keyboard'
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDownCapture, true)
+    window.addEventListener('keydown', onKeyDownCapture, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDownCapture, true)
+      window.removeEventListener('keydown', onKeyDownCapture, true)
+    }
+  }, [])
+
+  // ---- Focus management & restoration for Pause & Confirm Dialogs (input modality guarded) ----
+  useEffect(() => {
+    const prev = prevDialogStateRef.current
+    prevDialogStateRef.current = { phase, confirm: pendingConfirm }
+
+    if (pendingConfirm) {
+      if (inputModalityRef.current === 'keyboard') {
+        confirmCancelBtnRef.current?.focus()
+      }
+      return
+    }
+
+    if (phase === 'paused') {
+      if (inputModalityRef.current === 'keyboard') {
+        resumeBtnRef.current?.focus()
+      } else if (prev.confirm) {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        returnFocusRef.current = null
+      }
+      return
+    }
+
+    const closedDialog = (prev.phase === 'paused' || prev.confirm) && phase === 'playing'
+    if (closedDialog) {
+      if (inputModalityRef.current === 'keyboard') {
+        const target = returnFocusRef.current
+        if (target && target.isConnected && !target.hasAttribute('disabled')) {
+          target.focus()
+        } else {
+          canvasRef.current?.focus()
+        }
+      } else {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        returnFocusRef.current = null
+      }
     }
   }, [phase, pendingConfirm])
 
+  // ---- Non-passive touchmove guard during active gameplay (prevents vertical page scroll) ----
   useEffect(() => {
-    if (pendingConfirm && confirmViaKeyboardRef.current) {
-      confirmCancelBtnRef.current?.focus()
+    const el = wrapRef.current
+    if (!el) return
+    const onTouchMove = (e: TouchEvent) => {
+      if (gatePhaseRef.current === 'playing' && !pendingConfirmRef.current) {
+        e.preventDefault()
+      }
     }
-  }, [pendingConfirm])
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    return () => el.removeEventListener('touchmove', onTouchMove)
+  }, [])
+
+  // ---- Detect GameOverlay leaderboard submit block on non-new-best finish (instant + cleans up after submit) ----
+  useEffect(() => {
+    if (phase !== 'over' || isBest) {
+      setShowNonBestSubmit(false)
+      setHasOverlaySubmit(false)
+      return
+    }
+    setShowNonBestSubmit(false)
+    const root = rootRef.current
+    if (!root) return
+    const probe = () => {
+      const found = root.querySelector('[data-testid="overlay-submit-form"], [data-testid="overlay-submit"]') !== null
+      setHasOverlaySubmit(found)
+      if (!found) setShowNonBestSubmit(false)
+    }
+    probe()
+    if (typeof MutationObserver === 'undefined') return
+    const mo = new MutationObserver(probe)
+    mo.observe(root, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [phase, isBest])
 
   // ---- Coordinate conversion for uniform aspect-fitted playfield ----
   const clientXToLogical = useCallback((clientX: number) => {
@@ -1044,6 +1199,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (!pointerRef.current.active) return
       if (pointerRef.current.pointerId !== null && e.pointerId !== pointerRef.current.pointerId) return
+      e.preventDefault()
       pointerRef.current.x = clientXToLogical(e.clientX)
     },
     [clientXToLogical],
@@ -1067,6 +1223,15 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       const k = e.key
 
       if (pendingConfirmRef.current) {
+        if (k === 'Tab') {
+          const first = confirmCancelBtnRef.current
+          const second = confirmAcceptBtnRef.current
+          if (first && second && document.activeElement !== first && document.activeElement !== second) {
+            e.preventDefault()
+            ;(e.shiftKey ? second : first).focus()
+          }
+          return
+        }
         if (k === 'Escape') {
           e.preventDefault()
           cancelConfirm()
@@ -1096,7 +1261,17 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         return
       }
 
-      if (gatePhaseRef.current === 'paused') return
+      if (gatePhaseRef.current === 'paused') {
+        if (k === 'Tab') {
+          const first = resumeBtnRef.current
+          const second = pauseNewBtnRef.current
+          if (first && second && document.activeElement !== first && document.activeElement !== second) {
+            e.preventDefault()
+            ;(e.shiftKey ? second : first).focus()
+          }
+        }
+        return
+      }
 
       const onInteractive =
         e.target instanceof Element && e.target.closest('button, a, [role="button"], summary') !== null
@@ -1172,10 +1347,13 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
 
   return (
     <div
+      ref={rootRef}
       data-space-root
       data-phase={phase}
       data-low-lives={lowLives ? 'true' : undefined}
       data-overlay-guard={overlayGuard ? 'true' : undefined}
+      data-lb-submit-open={phase === 'over' && !isBest && !showNonBestSubmit ? 'false' : 'true'}
+      data-lb-expanded={phase === 'over' && !isBest && showNonBestSubmit ? 'true' : undefined}
       className="mx-auto w-full max-w-[820px] select-none"
     >
       <style>{SPACE_STYLE}</style>
@@ -1259,7 +1437,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
             type="button"
             data-testid="space-new-btn"
             onClick={(e) => requestNewGame(e.detail === 0)}
-            disabled={!ready}
+            disabled={!ready || pendingConfirm || (phase === 'over' && overlayGuard)}
             aria-label="New Game"
             className="btn-press sp-hud-btn sp-btn-new sp-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold transition-colors"
           >
@@ -1291,6 +1469,81 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                 style={{ touchAction: 'none' }}
                 aria-label="Space Shooter observatory game board"
               />
+
+              {/* Mobile In-Canvas Slim Telemetry Strip (Combo ×N · Spread S gauge · Shield +) */}
+              {(phase === 'playing' || phase === 'paused') && (
+                <div
+                  data-testid="space-mobile-telemetry"
+                  aria-label={`Combo times ${hud.comboMult}, Spread ${hud.spreadPct} percent, Shield ${hud.shieldActive ? 'Active' : 'Standby'}`}
+                  className="pointer-events-none absolute inset-x-1.5 top-0.5 z-[4] flex h-5 items-center justify-between gap-1.5 rounded-md border px-2 text-[10px] font-extrabold leading-none lg:hidden"
+                  style={{
+                    backgroundColor: SPACE_COLORS.telemetryBg,
+                    borderColor: SPACE_COLORS.telemetryBorder,
+                    color: SPACE_COLORS.popupText,
+                  }}
+                >
+                  <span
+                    data-testid="space-mobile-combo"
+                    className="inline-flex shrink-0 items-center gap-1 tabular-nums"
+                    style={{ color: hud.comboMult >= 2 ? SPACE_COLORS.popupBonus : SPACE_COLORS.popupText }}
+                  >
+                    <span>COMBO</span>
+                    <span>×{hud.comboMult}</span>
+                  </span>
+
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      data-testid="space-mobile-spread"
+                      className="inline-flex items-center gap-1 tabular-nums"
+                      style={{ color: hud.spreadPct > 0 ? SPACE_COLORS.powerSpread : SPACE_COLORS.telemetryMuted }}
+                    >
+                      <span
+                        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] text-[9px] font-black"
+                        style={{
+                          backgroundColor: hud.spreadPct > 0 ? SPACE_COLORS.powerSpread : SPACE_COLORS.telemetryTrack,
+                          color: hud.spreadPct > 0 ? SPACE_COLORS.powerSpreadInk : SPACE_COLORS.telemetryMuted,
+                        }}
+                      >
+                        S
+                      </span>
+                      <span
+                        className="h-1.5 w-11 overflow-hidden rounded-full"
+                        style={{
+                          backgroundColor: SPACE_COLORS.telemetryTrack,
+                          border: `1px solid ${SPACE_COLORS.telemetryBorder}`,
+                        }}
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="block h-full rounded-full"
+                          style={{
+                            width: `${hud.spreadPct}%`,
+                            backgroundColor: SPACE_COLORS.powerSpread,
+                          }}
+                        />
+                      </span>
+                      <span className="w-6 text-right">{hud.spreadPct > 0 ? `${hud.spreadPct}%` : '—'}</span>
+                    </span>
+
+                    <span
+                      data-testid="space-mobile-shield"
+                      className="inline-flex shrink-0 items-center gap-0.5 tabular-nums"
+                      style={{ color: hud.shieldActive ? SPACE_COLORS.powerShield : SPACE_COLORS.telemetryMuted }}
+                    >
+                      <span
+                        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[10px] font-black"
+                        style={{
+                          backgroundColor: hud.shieldActive ? SPACE_COLORS.powerShield : SPACE_COLORS.telemetryTrack,
+                          color: hud.shieldActive ? SPACE_COLORS.powerShieldInk : SPACE_COLORS.telemetryMuted,
+                        }}
+                      >
+                        +
+                      </span>
+                      <span>{hud.shieldActive ? 'ON' : '—'}</span>
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Low-Lives (Lives === 1) High-Contrast Danger Pulse Vignette */}
               {lowLives && (
@@ -1338,6 +1591,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                       data-testid="space-play-btn"
                       onPointerDown={onPlayBtnPointerDown}
                       onClick={onPlayBtnClick}
+                      style={{ touchAction: 'none' }}
                       className="btn-press sp-primary-btn sp-focus pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold transition-colors"
                     >
                       <PlayIcon size={15} />
@@ -1389,7 +1643,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                         data-testid="gate-resume"
                         onClick={(e) => {
                           if (e.detail > 0) e.currentTarget.blur()
-                          resumeGame()
+                          resumeGame(e.detail > 0)
                         }}
                         className="btn-press sp-primary-btn sp-focus min-h-11 flex-1 rounded-xl px-4 text-sm font-extrabold transition-colors"
                       >
@@ -1498,7 +1752,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                   )}
                 </div>
 
-                <p className="text-xs font-semibold leading-tight" style={{ color: SPACE_COLORS.inkSoft }}>
+                <p
+                  data-testid="space-over-detail"
+                  className="text-xs font-semibold leading-tight"
+                  style={{ color: SPACE_COLORS.inkSoft }}
+                >
                   {reasonCopy.detail}
                 </p>
 
@@ -1542,7 +1800,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                     }}
                   >
                     <span className="text-[10px] font-bold uppercase leading-none" style={{ color: SPACE_COLORS.inkSoft }}>
-                      Combo
+                      Max Combo
                     </span>
                     <span data-testid="space-end-combo" className="mt-0.5 text-sm font-extrabold tabular-nums leading-none">
                       ×{hud.maxComboMult}
@@ -1554,10 +1812,24 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                   type="button"
                   data-testid="space-play-again-btn"
                   onClick={onPlayAgainClick}
-                  className="btn-press sp-primary-btn sp-focus my-0.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 text-sm font-extrabold transition-colors"
+                  className="btn-press sp-primary-btn sp-focus inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 text-sm font-extrabold transition-colors"
                 >
                   Play Again
                 </button>
+                {!isBest && hasOverlaySubmit && (
+                  <button
+                    type="button"
+                    data-testid="space-lb-toggle"
+                    aria-expanded={showNonBestSubmit}
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur()
+                      setShowNonBestSubmit((open) => !open)
+                    }}
+                    className="btn-press sp-secondary-btn sp-focus inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-xs font-bold transition-colors"
+                  >
+                    {showNonBestSubmit ? 'Hide leaderboard form' : `Post best (${bestFormatted}) to leaderboard`}
+                  </button>
+                )}
               </GameOverlay>
             </div>
           </div>
@@ -1594,16 +1866,18 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
           >
             <div>
               <div className="text-[10px] font-bold uppercase" style={{ color: SPACE_COLORS.inkSoft }}>
-                Wave
-              </div>
-              <div className="text-sm font-extrabold tabular-nums">{hud.wave}</div>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold uppercase" style={{ color: SPACE_COLORS.inkSoft }}>
                 Combo
               </div>
               <div data-testid="space-panel-combo" className="text-sm font-extrabold tabular-nums">
                 ×{hud.comboMult}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase" style={{ color: SPACE_COLORS.inkSoft }}>
+                Max Combo
+              </div>
+              <div data-testid="space-panel-max-combo" className="text-sm font-extrabold tabular-nums">
+                ×{hud.maxComboMult}
               </div>
             </div>
             <div>
@@ -1631,7 +1905,13 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                 {hud.spreadPct > 0 ? `${hud.spreadPct}%` : 'Standby'}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: SPACE_COLORS.btnDisabledBg }}>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full"
+              style={{
+                backgroundColor: SPACE_COLORS.btnDisabledBg,
+                border: `1px solid ${SPACE_COLORS.panelRule}`,
+              }}
+            >
               <div
                 className="h-full rounded-full"
                 style={{
