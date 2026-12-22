@@ -1,0 +1,3459 @@
+{
+  "sha": "289d291ff17563436dc1ba04bbeca9475e2df562",
+  "short7": "289d291",
+  "target": "/aim-trainer?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/aim-trainer",
+  "uxAudit": {
+    "390x844": {
+      "idle": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "running": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "doneNewBest": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      }
+    },
+    "360x780": {
+      "idle": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "running": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      },
+      "doneNewBest": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [],
+        "noFeedback": []
+      }
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-full-newbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 365,
+      "targetSizePx": {
+        "w": 46.8,
+        "h": 46.8
+      },
+      "accAfter1stHit": "100%",
+      "accAfter2Misses": "33%",
+      "missMarkersVisible": 1,
+      "target2Animations": [
+        "aim-spawn"
+      ],
+      "overlayTitle": "New best!",
+      "resultTps": "50.1 targets/sec",
+      "resultTime": "0.6s",
+      "submitVisibleAt0ms": true,
+      "submitVisibleAt700ms": true,
+      "areaHeightBefore": 324,
+      "areaHeightAfterDone": 324,
+      "areaStretchDeltaPx": 0,
+      "cardHeightBefore": 400,
+      "cardHeightAfterDone": 400,
+      "boardStretchPx": 0,
+      "storage": {
+        "best": "50.16722408026756",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 8,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0,
+      "longFramesLoadCount": 1,
+      "longFramesPlayCount": 1,
+      "maxPlayFrameMs": 101,
+      "clsTotal": 0.01786,
+      "afterReplay": {
+        "hits": "0/30",
+        "accuracy": "0%",
+        "overlayVisible": false
+      }
+    },
+    {
+      "id": "nat-390-g2-touch-newbest-then-complete",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 367,
+      "r1Title": "New best!",
+      "r1TitleColor": {
+        "inlineColor": "",
+        "computedColor": "rgb(91, 58, 30)"
+      },
+      "r1Best": "83.47245409568765",
+      "r2Title": "Complete!",
+      "r2TitleColor": {
+        "inlineColor": "",
+        "computedColor": "rgb(91, 58, 30)"
+      },
+      "completeUsesWinVariant": true,
+      "r2BestPreserved": true,
+      "r2ResultTps": "27.6 targets/sec",
+      "r2HudBest": "83.4 t/s",
+      "r2SubmitHint": "Your best 83.4 — put it on the board",
+      "metricUnifiedTps": true,
+      "storage": {
+        "best": "83.47245409568765",
+        "stats": "{\"plays\":2,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 10,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-mute-visibility",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 373,
+      "restartDisabledInIdle": true,
+      "hitsBeforeRestart": "5/30",
+      "ux8TwoTapReset": {
+        "confirmVisibleAfter1stTap": true,
+        "hitsAfter1stTap": "5/30",
+        "targetStillVisible": true,
+        "wipedOnSingleTap": false,
+        "confirmAfterCancel": false,
+        "hitsAfterCancel": "5/30",
+        "afterConfirm": {
+          "hits": "0/30",
+          "targetVisible": false,
+          "startVisible": true,
+          "restartDisabled": true
+        }
+      },
+      "muteToggle": {
+        "mutedOn": "1",
+        "mutedOff": "0"
+      },
+      "visibilityPauseCheck": {
+        "timeBeforeHide": "0.3s",
+        "pausedOverlayVisible": true,
+        "timeWhileHiddenAfter600ms": "0.3s",
+        "timeRightAfterResume": "0.3s",
+        "timerFrozeWhileHidden": true
+      },
+      "storage": {
+        "best": "39.71931682712368",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show"
+      ],
+      "blockedApiCount": 8,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-1440-g4-desktop-mouse-newbest-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 366,
+      "targetSizePx": {
+        "w": 56,
+        "h": 56
+      },
+      "cardHeightBefore": 456,
+      "cardHeightAfterDone": 456,
+      "boardStretchPx": 0,
+      "bestHudBeforeReload": "78.4 t/s",
+      "resultTps": "78.4 targets/sec",
+      "submitHint": "Your best 78.4 — put it on the board",
+      "afterReload": {
+        "bestHud": "78.4 t/s",
+        "hits": "0/30",
+        "accuracy": "0%",
+        "time": "0.0s"
+      },
+      "storage": {
+        "best": "78.4929356259999",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "blockedApiCount": 16,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard-focus-audio-raf",
+      "viewport": "1440x900",
+      "input": "keyboard+mouse",
+      "firstReadyMs": 360,
+      "startedByGlobalSpace": true,
+      "activeTestIdAfterMouseClick": "BODY",
+      "targetTabIndex": "-1",
+      "hitsAfterMouse1": "1/30",
+      "hitsAfterNormalKeySpam": "1/30",
+      "hitsAfterForcedFocusKeySpam": "1/30",
+      "cheat131TpsBlocked": true,
+      "confirmOpened": true,
+      "confirmClosedByEscape": true,
+      "activeAfterDone": "BODY",
+      "overlayStillOpenWhileTypingSpace": true,
+      "typedValue": "Archer One",
+      "restartedByGlobalSpaceAfterDone": true,
+      "rafBeforeUnmount": 1,
+      "probeAfterUnmount": {
+        "pathname": "/",
+        "audioCreated": 1,
+        "audioClosed": 1,
+        "audioLeakCount": 0,
+        "rafRemaining": 0
+      },
+      "apiHitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedApiCount": 13,
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "probes": {
+    "loadingBoxSettle1440": {
+      "before": {
+        "h": 442,
+        "overflow": "clip"
+      },
+      "after": {
+        "h": 544,
+        "overflow": "visible"
+      },
+      "deltaPx": 102
+    },
+    "finalTargetGhostClick390Touch": [
+      {
+        "label": "center-next-link-0.50-0.52",
+        "rx": 0.5,
+        "ry": 0.52,
+        "pathnameAfter30thTap": "/fence-garden",
+        "statusAfter30thTap": null,
+        "hitsAfter30thTap": null
+      },
+      {
+        "label": "upper-playagain-0.50-0.38",
+        "rx": 0.5,
+        "ry": 0.38,
+        "pathnameAfter30thTap": "/aim-trainer",
+        "statusAfter30thTap": "running",
+        "hitsAfter30thTap": "0/30"
+      },
+      {
+        "label": "lower-edge-0.50-0.85",
+        "rx": 0.5,
+        "ry": 0.85,
+        "pathnameAfter30thTap": "/aim-trainer",
+        "statusAfter30thTap": "done",
+        "hitsAfter30thTap": "30/30"
+      }
+    ],
+    "ghostClickNaturalEvents": []
+  },
+  "layouts": {
+    "360x740": {
+      "summary": {
+        "maxStatRows": 1,
+        "headerHeightPx": 44,
+        "headerHeightDeltaPx": 0,
+        "clsDuringLoad": 0.01309,
+        "clsDuringPlay": 0,
+        "loadingBoxSettleDeltaPx": 97.1,
+        "targetSizePx": "46x46",
+        "maxEdgeClipPx": 0,
+        "boardStretchNewBestPx": 0,
+        "boardStretchCompletePx": 0,
+        "maxFirstScreenClipPx": 0,
+        "totalUnder44Count": 0,
+        "mobileClickOrSpaceTotal": 0
+      },
+      "idle": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": {
+          "x": 48,
+          "y": 361.5,
+          "w": 46,
+          "h": 46,
+          "bottom": 407.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": {
+          "x": 266,
+          "y": 603.5,
+          "w": 46,
+          "h": 46,
+          "bottom": 649.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "paused": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 25.7,
+          "y": 295.7,
+          "w": 308.7,
+          "h": 371.5,
+          "bottom": 667.3
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 360,
+          "h": 740
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 24.8,
+          "y": 294.7,
+          "w": 310.4,
+          "h": 373.6,
+          "bottom": 668.3
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      }
+    },
+    "360x780": {
+      "summary": {
+        "maxStatRows": 1,
+        "headerHeightPx": 44,
+        "headerHeightDeltaPx": 0,
+        "clsDuringLoad": 0.0176,
+        "clsDuringPlay": 0,
+        "loadingBoxSettleDeltaPx": 97.1,
+        "targetSizePx": "46x46",
+        "maxEdgeClipPx": 0,
+        "boardStretchNewBestPx": 0,
+        "boardStretchCompletePx": 0,
+        "maxFirstScreenClipPx": 0,
+        "totalUnder44Count": 0,
+        "mobileClickOrSpaceTotal": 0
+      },
+      "idle": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": {
+          "x": 48,
+          "y": 361.5,
+          "w": 46,
+          "h": 46,
+          "bottom": 407.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": {
+          "x": 266,
+          "y": 603.5,
+          "w": 46,
+          "h": 46,
+          "bottom": 649.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "paused": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 25.6,
+          "y": 295.7,
+          "w": 308.7,
+          "h": 371.6,
+          "bottom": 667.3
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 360,
+          "h": 780
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 526,
+          "bottom": 732.5
+        },
+        "header": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 240.2,
+          "y": 225.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartBtn": {
+          "x": 288.2,
+          "y": 225.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 269.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 281.5,
+          "w": 328,
+          "h": 400,
+          "bottom": 681.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 343.5,
+          "w": 300,
+          "h": 324,
+          "bottom": 667.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 24.8,
+          "y": 294.7,
+          "w": 310.3,
+          "h": 373.5,
+          "bottom": 668.3
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      }
+    },
+    "390x844": {
+      "summary": {
+        "maxStatRows": 1,
+        "headerHeightPx": 44,
+        "headerHeightDeltaPx": 0,
+        "clsDuringLoad": 0.01786,
+        "clsDuringPlay": 0,
+        "loadingBoxSettleDeltaPx": 75.7,
+        "targetSizePx": "46.8x46.8",
+        "maxEdgeClipPx": 0,
+        "boardStretchNewBestPx": 0,
+        "boardStretchCompletePx": 0,
+        "maxFirstScreenClipPx": 0,
+        "totalUnder44Count": 0,
+        "mobileClickOrSpaceTotal": 0
+      },
+      "idle": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": {
+          "x": 48,
+          "y": 341.5,
+          "w": 46.8,
+          "h": 46.8,
+          "bottom": 388.3
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": {
+          "x": 295.2,
+          "y": 582.7,
+          "w": 46.8,
+          "h": 46.8,
+          "bottom": 629.5
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "paused": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 25.6,
+          "y": 285.7,
+          "w": 338.8,
+          "h": 351.5,
+          "bottom": 637.3
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 0,
+          "y": 186.5,
+          "w": 390,
+          "h": 526,
+          "bottom": 712.5
+        },
+        "header": {
+          "x": 16,
+          "y": 205.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 270.2,
+          "y": 205.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartBtn": {
+          "x": 318.2,
+          "y": 205.5,
+          "w": 55.8,
+          "h": 44,
+          "bottom": 249.5
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 16,
+          "y": 261.5,
+          "w": 358,
+          "h": 400,
+          "bottom": 661.5
+        },
+        "aimArea": {
+          "x": 30,
+          "y": 323.5,
+          "w": 330,
+          "h": 324,
+          "bottom": 647.5
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 24.7,
+          "y": 284.8,
+          "w": 340.6,
+          "h": 353.4,
+          "bottom": 638.2
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      }
+    },
+    "1440x900": {
+      "summary": {
+        "maxStatRows": 1,
+        "headerHeightPx": 44,
+        "headerHeightDeltaPx": 0,
+        "clsDuringLoad": 0.01956,
+        "clsDuringPlay": 0,
+        "loadingBoxSettleDeltaPx": 102,
+        "targetSizePx": "56x56",
+        "maxEdgeClipPx": 0,
+        "boardStretchNewBestPx": 0,
+        "boardStretchCompletePx": 0,
+        "maxFirstScreenClipPx": 0,
+        "totalUnder44Count": 0,
+        "mobileClickOrSpaceTotal": null
+      },
+      "idle": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [
+            "Space"
+          ],
+          "totalClickOrSpace": 1
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeTopLeft": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": {
+          "x": 426,
+          "y": 357.4,
+          "w": 56,
+          "h": 56,
+          "bottom": 413.4
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "runningEdgeBottomRight": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": {
+          "x": 958,
+          "y": 637.4,
+          "w": 56,
+          "h": 56,
+          "bottom": 693.4
+        },
+        "targetClipPx": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [],
+          "totalClickOrSpace": 0
+        },
+        "clsTotal": 0
+      },
+      "paused": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": false,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": null,
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [
+            "Space"
+          ],
+          "totalClickOrSpace": 1
+        },
+        "clsTotal": 0
+      },
+      "doneNewBest": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 399.3,
+          "y": 325.6,
+          "w": 641.5,
+          "h": 351.5,
+          "bottom": 677.2
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [
+            "Space"
+          ],
+          "totalClickOrSpace": 1
+        },
+        "clsTotal": 0
+      },
+      "doneComplete": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "scrollY": 0,
+        "overflowX": 0,
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 576,
+          "bottom": 777.4
+        },
+        "header": {
+          "x": 390,
+          "y": 217.4,
+          "w": 660,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "muteBtn": {
+          "x": 925.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartBtn": {
+          "x": 977.5,
+          "y": 217.4,
+          "w": 72.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "restartDisabled": true,
+        "aimCard": {
+          "x": 390,
+          "y": 273.4,
+          "w": 660,
+          "h": 456,
+          "bottom": 729.4
+        },
+        "aimArea": {
+          "x": 408,
+          "y": 339.4,
+          "w": 624,
+          "h": 372,
+          "bottom": 711.4
+        },
+        "aimTarget": null,
+        "targetClipPx": null,
+        "overlayCard": {
+          "x": 397.7,
+          "y": 324.7,
+          "w": 644.7,
+          "h": 353.3,
+          "bottom": 678
+        },
+        "firstScreenClip": 0,
+        "under44": [],
+        "truncatedVisible": [],
+        "mobileCopyCheck": {
+          "clickMatches": [],
+          "spaceMatches": [
+            "Space"
+          ],
+          "totalClickOrSpace": 1
+        },
+        "clsTotal": 0
+      }
+    }
+  },
+  "wcagAndMotion": {
+    "summary": {
+      "textChecksTotal": 38,
+      "textFailCount": 0,
+      "textFails": [],
+      "minTextContrast": 5.11,
+      "minTextItem": "board-primary-btn",
+      "nonTextChecksTotal": 40,
+      "nonTextFailCount": 0,
+      "nonTextFails": [],
+      "minNonTextContrast": 5.34,
+      "minNonTextItem": "target-red-ring-vs-arena"
+    },
+    "wcagIdle390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "threshold": 4.5,
+          "ratio": 5.52,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled",
+          "fg": "#5b3a1e",
+          "bg": "#f5e7cb",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 8.3,
+          "pass": true
+        },
+        {
+          "name": "phase-badge",
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "fontSize": 11,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 11.29,
+          "pass": true
+        },
+        {
+          "name": "live-pace",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "board-center-title",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "fontSize": 24,
+          "fontWeight": 800,
+          "threshold": 3,
+          "ratio": 13.8,
+          "pass": true
+        },
+        {
+          "name": "board-center-sub",
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 8.02,
+          "pass": true
+        },
+        {
+          "name": "board-primary-btn",
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 5.11,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "threshold": 4.5,
+          "ratio": 6.28,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "stat-pill-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled-border",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "aim-card-rim-vs-paper",
+          "c1": "#5b3a1e",
+          "c2": "#fffaf0",
+          "ratio": 9.76,
+          "pass": true
+        },
+        {
+          "name": "aim-area-border-vs-card",
+          "c1": "#5b3a1e",
+          "c2": "#f4e8ce",
+          "ratio": 8.35,
+          "pass": true
+        },
+        {
+          "name": "progress-track-vs-hud-strip",
+          "c1": "#3a2410",
+          "c2": "#fffdf7",
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#fffaf0",
+          "c2": "#fffaf0",
+          "ratio": 1,
+          "note": "theme-harmony-same-paper"
+        }
+      ]
+    },
+    "wcagRunning390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "threshold": 4.5,
+          "ratio": 5.52,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-active",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf6",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 9.97,
+          "pass": true
+        },
+        {
+          "name": "phase-badge",
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "fontSize": 11,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 6.49,
+          "pass": true
+        },
+        {
+          "name": "live-pace",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "threshold": 4.5,
+          "ratio": 6.28,
+          "pass": true
+        },
+        {
+          "name": "hit-ms-badge",
+          "fg": "#fffdf7",
+          "bg": "#1b6b3a",
+          "fontSize": 11,
+          "fontWeight": 900,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "stat-pill-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-active-border",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "aim-card-rim-vs-paper",
+          "c1": "#a6261d",
+          "c2": "#fffaf0",
+          "ratio": 6.92,
+          "pass": true
+        },
+        {
+          "name": "aim-area-border-vs-card",
+          "c1": "#a6261d",
+          "c2": "#f4e8ce",
+          "ratio": 5.93,
+          "pass": true
+        },
+        {
+          "name": "progress-track-vs-hud-strip",
+          "c1": "#3a2410",
+          "c2": "#fffdf7",
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "progress-fill-vs-track",
+          "c1": "#5ec94a",
+          "c2": "#3a2410",
+          "ratio": 6.9,
+          "pass": true
+        },
+        {
+          "name": "target-outer-rim-vs-arena",
+          "c1": "#3a2410",
+          "c2": "#fff8ea",
+          "ratio": 13.8,
+          "pass": true
+        },
+        {
+          "name": "target-red-ring-vs-arena",
+          "c1": "#c42b23",
+          "c2": "#fff8ea",
+          "ratio": 5.34,
+          "pass": true
+        },
+        {
+          "name": "target-red-vs-cream-ring",
+          "c1": "#c42b23",
+          "c2": "#fffdf7",
+          "ratio": 5.55,
+          "pass": true
+        },
+        {
+          "name": "target-center-vs-gold",
+          "c1": "#3a2410",
+          "c2": "#ffc933",
+          "ratio": 9.48,
+          "pass": true
+        },
+        {
+          "name": "miss-cross-vs-arena",
+          "c1": "#a6261d",
+          "c2": "#fff8ea",
+          "ratio": 6.81,
+          "pass": true
+        },
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#fffaf0",
+          "c2": "#fffaf0",
+          "ratio": 1,
+          "note": "theme-harmony-same-paper"
+        }
+      ]
+    },
+    "wcagPaused390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "threshold": 4.5,
+          "ratio": 5.52,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-active",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 9.98,
+          "pass": true
+        },
+        {
+          "name": "phase-badge",
+          "fg": "#3a2410",
+          "bg": "#efe1c6",
+          "fontSize": 11,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 11.29,
+          "pass": true
+        },
+        {
+          "name": "live-pace",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "board-center-title",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "fontSize": 24,
+          "fontWeight": 800,
+          "threshold": 3,
+          "ratio": 13.8,
+          "pass": true
+        },
+        {
+          "name": "board-center-sub",
+          "fg": "#6b4423",
+          "bg": "#fff8ea",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 8.02,
+          "pass": true
+        },
+        {
+          "name": "board-primary-btn",
+          "fg": "#fff3dc",
+          "bg": "#b3431f",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 5.11,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "threshold": 4.5,
+          "ratio": 6.28,
+          "pass": true
+        },
+        {
+          "name": "hit-ms-badge",
+          "fg": "#fffdf7",
+          "bg": "#1b6b3a",
+          "fontSize": 11,
+          "fontWeight": 900,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "stat-pill-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-active-border",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "aim-card-rim-vs-paper",
+          "c1": "#a6261d",
+          "c2": "#fffaf0",
+          "ratio": 6.92,
+          "pass": true
+        },
+        {
+          "name": "aim-area-border-vs-card",
+          "c1": "#a6261d",
+          "c2": "#f4e8ce",
+          "ratio": 5.93,
+          "pass": true
+        },
+        {
+          "name": "progress-track-vs-hud-strip",
+          "c1": "#3a2410",
+          "c2": "#fffdf7",
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "progress-fill-vs-track",
+          "c1": "#61c94a",
+          "c2": "#3a2410",
+          "ratio": 6.92,
+          "pass": true
+        },
+        {
+          "name": "miss-cross-vs-arena",
+          "c1": "#a6261d",
+          "c2": "#fff8ea",
+          "ratio": 6.81,
+          "pass": true
+        },
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#fffaf0",
+          "c2": "#fffaf0",
+          "ratio": 1,
+          "note": "theme-harmony-same-paper"
+        }
+      ]
+    },
+    "wcagDoneNewBest390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "threshold": 4.5,
+          "ratio": 5.52,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 9.98,
+          "pass": true
+        },
+        {
+          "name": "phase-badge",
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "fontSize": 11,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 6.49,
+          "pass": true
+        },
+        {
+          "name": "live-pace",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "threshold": 4.5,
+          "ratio": 6.28,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "stat-pill-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled-border",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "aim-card-rim-vs-paper",
+          "c1": "#5b3a1e",
+          "c2": "#fffaf0",
+          "ratio": 9.76,
+          "pass": true
+        },
+        {
+          "name": "aim-area-border-vs-card",
+          "c1": "#5b3a1e",
+          "c2": "#f4e8ce",
+          "ratio": 8.35,
+          "pass": true
+        },
+        {
+          "name": "progress-track-vs-hud-strip",
+          "c1": "#3a2410",
+          "c2": "#fffdf7",
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "progress-fill-vs-track",
+          "c1": "#ff7b54",
+          "c2": "#3a2410",
+          "ratio": 5.7,
+          "pass": true
+        },
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#fffaf0",
+          "c2": "#fffaf0",
+          "ratio": 1,
+          "note": "theme-harmony-same-paper"
+        }
+      ]
+    },
+    "wcagDoneComplete390": {
+      "textChecks": [
+        {
+          "name": "stat-label",
+          "fg": "#7a5636",
+          "bg": "#fffdf7",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "pass": true
+        },
+        {
+          "name": "stat-value",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "threshold": 4.5,
+          "ratio": 5.52,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "threshold": 4.5,
+          "ratio": 9.98,
+          "pass": true
+        },
+        {
+          "name": "phase-badge",
+          "fg": "#fffdf7",
+          "bg": "#1f6a3b",
+          "fontSize": 11,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 6.49,
+          "pass": true
+        },
+        {
+          "name": "live-pace",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "fontSize": 12,
+          "fontWeight": 800,
+          "threshold": 4.5,
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "fg": "#7a5636",
+          "bg": "#fffaf0",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "threshold": 4.5,
+          "ratio": 6.28,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "stat-pill-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "mute-btn-border-vs-paper",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "restart-btn-disabled-border",
+          "c1": "#6b4423",
+          "c2": "#fffaf0",
+          "ratio": 8.15,
+          "pass": true
+        },
+        {
+          "name": "aim-card-rim-vs-paper",
+          "c1": "#5b3a1e",
+          "c2": "#fffaf0",
+          "ratio": 9.76,
+          "pass": true
+        },
+        {
+          "name": "aim-area-border-vs-card",
+          "c1": "#5b3a1e",
+          "c2": "#f4e8ce",
+          "ratio": 8.35,
+          "pass": true
+        },
+        {
+          "name": "progress-track-vs-hud-strip",
+          "c1": "#3a2410",
+          "c2": "#fffdf7",
+          "ratio": 14.34,
+          "pass": true
+        },
+        {
+          "name": "progress-fill-vs-track",
+          "c1": "#ff7b54",
+          "c2": "#3a2410",
+          "ratio": 5.7,
+          "pass": true
+        },
+        {
+          "name": "garden-board-vs-cream-paper",
+          "c1": "#fffaf0",
+          "c2": "#fffaf0",
+          "ratio": 1,
+          "note": "theme-harmony-same-paper"
+        }
+      ]
+    },
+    "reducedMotion390": {
+      "spawnAnimStyle": {
+        "inlineAnim": "",
+        "computedAnimName": "none"
+      },
+      "staticHitFeedbackImmediately": 5,
+      "staticMissMarkerImmediately": 1,
+      "afterTimers": {
+        "burstDomCount": 0,
+        "missDomCount": 0,
+        "stuckAnimFloatCount": 0,
+        "hitsText": "5/30"
+      },
+      "zeroStuck": true
+    }
+  },
+  "stageClipProbe": {
+    "seeds": 500,
+    "targetsPerSeed": 30,
+    "totalSpawns": 15000,
+    "edgeBodyClipRate360Pct": 0,
+    "edgeRingClipRate360Pct": 0,
+    "edgeBodyClipRate390Pct": 0,
+    "edgeRingClipRate390Pct": 0,
+    "edgeBodyClipRate1440Pct": 0,
+    "edgeRingClipRate1440Pct": 0
+  },
+  "captures": [
+    {
+      "blindFile": "01.png",
+      "rawFile": "aim-trainer-289d291-after-360-1first.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0/30",
+      "accuracy": "0%",
+      "best": "0.0 t/s",
+      "time": "0.0s",
+      "phaseBadge": "30 TARGETS",
+      "livePace": "0.0 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "300x324",
+      "aimCardSize": "328x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "02.png",
+      "rawFile": "aim-trainer-289d291-after-360-2play-det.png",
+      "viewport": "360x740",
+      "pixelSize": "720x1480",
+      "scene": "play",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "7/30",
+      "accuracy": "88%",
+      "best": "0.0 t/s",
+      "time": "1.5s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "4.6 t/s",
+      "targetVisible": true,
+      "targetSize": "47.9x47.9",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 2,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "300x324",
+      "aimCardSize": "328x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "03.png",
+      "rawFile": "aim-trainer-289d291-after-390-1first.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0/30",
+      "accuracy": "0%",
+      "best": "0.0 t/s",
+      "time": "0.0s",
+      "phaseBadge": "30 TARGETS",
+      "livePace": "0.0 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "04.png",
+      "rawFile": "aim-trainer-289d291-after-390-2play-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "play",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "7/30",
+      "accuracy": "88%",
+      "best": "0.0 t/s",
+      "time": "1.6s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "4.4 t/s",
+      "targetVisible": true,
+      "targetSize": "47.7x47.7",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 2,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "05.png",
+      "rawFile": "aim-trainer-289d291-after-390-3hitmiss-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "hitmiss",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "5/30",
+      "accuracy": "83%",
+      "best": "0.0 t/s",
+      "time": "0.9s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "5.5 t/s",
+      "targetVisible": true,
+      "targetSize": "46.8x46.8",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 1,
+      "missCount": 1,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "06.png",
+      "rawFile": "aim-trainer-289d291-after-390-4newbest-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "newbest",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30/30",
+      "accuracy": "100%",
+      "best": "5.8 t/s",
+      "time": "5.1s",
+      "phaseBadge": "CLEARED!",
+      "livePace": "5.8 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "resultTps": "5.8 targets/sec",
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "07.png",
+      "rawFile": "aim-trainer-289d291-after-390-5complete-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "complete",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30/30",
+      "accuracy": "100%",
+      "best": "6.5 t/s",
+      "time": "8.0s",
+      "phaseBadge": "CLEARED!",
+      "livePace": "3.7 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "Complete!",
+      "resultTps": "3.7 targets/sec",
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "08.png",
+      "rawFile": "aim-trainer-289d291-after-390-6reduced-det.png",
+      "viewport": "390x844",
+      "pixelSize": "780x1688",
+      "scene": "reduced-play",
+      "reducedMotion": true,
+      "scrollY": 0,
+      "hits": "7/30",
+      "accuracy": "100%",
+      "best": "0.0 t/s",
+      "time": "1.3s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "5.2 t/s",
+      "targetVisible": true,
+      "targetSize": "46.8x46.8",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 2,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "330x324",
+      "aimCardSize": "358x400",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "09.png",
+      "rawFile": "aim-trainer-289d291-after-1440-1first.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "first",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "0/30",
+      "accuracy": "0%",
+      "best": "0.0 t/s",
+      "time": "0.0s",
+      "phaseBadge": "30 TARGETS",
+      "livePace": "0.0 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "624x372",
+      "aimCardSize": "660x456",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "10.png",
+      "rawFile": "aim-trainer-289d291-after-1440-2play-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "play-edge",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "6/30",
+      "accuracy": "100%",
+      "best": "0.0 t/s",
+      "time": "1.1s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "5.5 t/s",
+      "targetVisible": true,
+      "targetSize": "56x56",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 1,
+      "missCount": 0,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "624x372",
+      "aimCardSize": "660x456",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "11.png",
+      "rawFile": "aim-trainer-289d291-after-1440-3hitmiss-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "hitmiss",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "5/30",
+      "accuracy": "83%",
+      "best": "0.0 t/s",
+      "time": "0.9s",
+      "phaseBadge": "WARM-UP",
+      "livePace": "5.7 t/s",
+      "targetVisible": true,
+      "targetSize": "56x56",
+      "targetClipPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "burstCount": 2,
+      "missCount": 1,
+      "overlayVisible": false,
+      "overlayTitle": null,
+      "resultTps": null,
+      "overflowX": 0,
+      "aimAreaSize": "624x372",
+      "aimCardSize": "660x456",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    },
+    {
+      "blindFile": "12.png",
+      "rawFile": "aim-trainer-289d291-after-1440-4newbest-det.png",
+      "viewport": "1440x900",
+      "pixelSize": "1440x900",
+      "scene": "newbest",
+      "reducedMotion": false,
+      "scrollY": 0,
+      "hits": "30/30",
+      "accuracy": "100%",
+      "best": "5.8 t/s",
+      "time": "5.1s",
+      "phaseBadge": "CLEARED!",
+      "livePace": "5.8 t/s",
+      "targetVisible": false,
+      "targetSize": null,
+      "targetClipPx": null,
+      "burstCount": 0,
+      "missCount": 0,
+      "overlayVisible": true,
+      "overlayTitle": "New best!",
+      "resultTps": "5.8 targets/sec",
+      "overflowX": 0,
+      "aimAreaSize": "624x372",
+      "aimCardSize": "660x456",
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "strippedChunksCount": 0,
+      "blindMtimeIso": "2026-12-22T00:00:00.000Z"
+    }
+  ],
+  "uxNotes": [
+    {
+      "severity": "minor-ux",
+      "area": "loading-box-height-reservation",
+      "summary": "src/lib/loadingBox.ts의 aim-trainer 예약 높이(442px, overflow:clip)가 리마스터 후 실제 보드 높이(544px)보다 작아 초기 ~300ms 동안 하단이 102px 확장·클립됨(정착 후 정상).",
+      "detail": {
+        "before": {
+          "h": 442,
+          "overflow": "clip"
+        },
+        "after": {
+          "h": 544,
+          "overflow": "visible"
+        },
+        "deltaPx": 102
+      }
+    },
+    {
+      "severity": "minor-to-moderate-ux",
+      "area": "mobile-touch-30th-target-ghost-click",
+      "summary": "30번째 마지막 타깃이 중앙/하단 오버레이 CTA·링크 좌표와 겹칠 때 pointerdown에서 GameOverlay가 즉시 마운트되어 touchend 합성 click이 오버레이의 Play again 또는 Next(Fence Garden) 링크를 관통 클릭할 수 있음(결과 화면 이탈/즉시 재시작 가능).",
+      "repro": [
+        {
+          "label": "center-next-link-0.50-0.52",
+          "rx": 0.5,
+          "ry": 0.52,
+          "pathnameAfter30thTap": "/fence-garden",
+          "statusAfter30thTap": null,
+          "hitsAfter30thTap": null
+        },
+        {
+          "label": "upper-playagain-0.50-0.38",
+          "rx": 0.5,
+          "ry": 0.38,
+          "pathnameAfter30thTap": "/aim-trainer",
+          "statusAfter30thTap": "running",
+          "hitsAfter30thTap": "0/30"
+        },
+        {
+          "label": "lower-edge-0.50-0.85",
+          "rx": 0.5,
+          "ry": 0.85,
+          "pathnameAfter30thTap": "/aim-trainer",
+          "statusAfter30thTap": "done",
+          "hitsAfter30thTap": "30/30"
+        }
+      ]
+    }
+  ],
+  "blindBundle": {
+    "bundleName": "aim-xy-blind-1222",
+    "mtimeIso": "2026-12-22T00:00:00.000Z",
+    "pairsCount": 12,
+    "crossSymmetryMatchCount": 12,
+    "allDimensionsMatch": true,
+    "onlyIhdrIdatIend": true,
+    "pairs": [
+      {
+        "file": "01.png",
+        "pixelSize": "720x1480",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "c827c6234aba",
+        "afterSha256Prefix": "264198df8a86"
+      },
+      {
+        "file": "02.png",
+        "pixelSize": "720x1480",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "9618c1a68281",
+        "afterSha256Prefix": "efb2385d46a0"
+      },
+      {
+        "file": "03.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "781487eb6ae4",
+        "afterSha256Prefix": "31a3d1a1f721"
+      },
+      {
+        "file": "04.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "4c75c4f441f1",
+        "afterSha256Prefix": "1a156bc05f6c"
+      },
+      {
+        "file": "05.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "814660f36780",
+        "afterSha256Prefix": "faf261f798a7"
+      },
+      {
+        "file": "06.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "ab4aeeeace05",
+        "afterSha256Prefix": "42516584a982"
+      },
+      {
+        "file": "07.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "b792b7becde9",
+        "afterSha256Prefix": "1ffca3d9834f"
+      },
+      {
+        "file": "08.png",
+        "pixelSize": "780x1688",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "a0a18593e0f1",
+        "afterSha256Prefix": "5d02c5318282"
+      },
+      {
+        "file": "09.png",
+        "pixelSize": "1440x900",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "852b822f2651",
+        "afterSha256Prefix": "510874d5034d"
+      },
+      {
+        "file": "10.png",
+        "pixelSize": "1440x900",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "026435dad9c2",
+        "afterSha256Prefix": "99bfefa04b0d"
+      },
+      {
+        "file": "11.png",
+        "pixelSize": "1440x900",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "5a6f7c92c864",
+        "afterSha256Prefix": "f5b574e8baf0"
+      },
+      {
+        "file": "12.png",
+        "pixelSize": "1440x900",
+        "abX_eq_baY": true,
+        "abY_eq_baX": true,
+        "x_neq_y": true,
+        "beforeStripped": 0,
+        "afterStripped": 0,
+        "beforeSha256Prefix": "ca8450f2c679",
+        "afterSha256Prefix": "8ab95e3475b6"
+      }
+    ]
+  }
+}
