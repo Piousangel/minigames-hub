@@ -1,30 +1,64 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  aiMove,
-  drawEdge,
-  DEFAULT_DOTS,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
+import {
   isDrawn,
   isLegal,
   isOver,
-  newGame,
   winner,
-  type Difficulty,
   type Edge,
   type GameState,
+  type Player,
 } from '@/lib/games/dotsandboxes/engine'
+import {
+  applyGardenMove,
+  BOARD_SIZE_MAP,
+  BOARD_SIZES,
+  COMBO_FLASH_MS,
+  CPU_CHAIN_DELAY_MS,
+  CPU_DELAY_REDUCED_MS,
+  CPU_FIRST_DELAY_MS,
+  createGardenSession,
+  DEFAULT_BOARD_SIZE,
+  DEFAULT_DIFFICULTY,
+  DEFAULT_MODE,
+  DIFFICULTY_CONFIGS,
+  DOTS_COLORS,
+  edgeKey,
+  formatEdgeAriaLabel,
+  GARDEN_DIFFICULTIES,
+  gardenAiMove,
+  OVERLAY_SHIELD_MS,
+  POINTER_COMPAT_CLICK_MS,
+  popUndoTarget,
+  pushHistory,
+  remainingEdgeCount,
+  stepEdge,
+  type BoardSizeId,
+  type GameMode,
+  type GardenDifficulty,
+  type GardenSession,
+} from '@/lib/games/dotsandboxes/garden'
+import { isTypingTarget } from '@/lib/isTypingTarget'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
-import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { GameOverlay, GameShell } from '@/components/game-shell'
 
-const CPU_DELAY = 520
-const CPU_DELAY_REDUCED = 200
-
-// Player 0 is You (cyan), player 1 is the Computer (magenta).
-const YOU = 0
-const CPU = 1
+// Player 0 is You / P1 (Forest Teal), Player 1 is CPU / P2 (Terracotta Coral).
+const YOU: Player = 0
+const CPU: Player = 1
 
 interface WinRecord {
   w: number // player wins
@@ -33,48 +67,396 @@ interface WinRecord {
 }
 const EMPTY_RECORD: WinRecord = { w: 0, l: 0, d: 0 }
 
-// Component-scoped keyframes so globals.css stays untouched.
-const STYLE = `
+type PendingConfirm =
+  | { kind: 'new' }
+  | { kind: 'mode'; mode: GameMode }
+  | { kind: 'difficulty'; difficulty: GardenDifficulty }
+  | { kind: 'size'; size: BoardSizeId }
+  | null
+
+interface ComboCallout {
+  text: string
+  actor: Player
+  seq: number
+}
+
+// Component-scoped Garden Notebook Paper styles — zero globals.css edits, zero hardcoded hex/rgba.
+const DAB_STYLE = `
 @keyframes dab-edge-in {
-  0%   { transform: scale(0.2); opacity: 0.3; }
-  60%  { transform: scale(1.12); opacity: 1; }
+  0%   { transform: scale(0.25); opacity: 0.35; }
+  65%  { transform: scale(1.06); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes dab-box-pop {
-  0%   { transform: scale(0.4); opacity: 0; }
-  55%  { transform: scale(1.14); opacity: 1; }
+  0%   { transform: scale(0.42); opacity: 0; }
+  60%  { transform: scale(1.09); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
-}`
+}
+@keyframes dab-last-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.65; }
+}
+@keyframes dab-banner-in {
+  0%   { transform: translateY(-2px) scale(0.97); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
+  display: none;
+}
+@media (max-width: 639px) {
+  main[data-world="garden"]:has([data-dab-root]) {
+    padding-top: 0.25rem;
+  }
+  main[data-world="garden"]:has([data-dab-root]) > h1.garden-page-title {
+    margin-bottom: 0.1875rem;
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+  main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] {
+    margin-bottom: 0.25rem;
+    padding-block: 0.1875rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  main[data-world="garden"] [data-garden-board]:has([data-dab-root]) {
+    padding: 0.375rem 0.5rem 0.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  main[data-world="garden"]:has([data-dab-root]) {
+    max-width: 52rem;
+    padding-top: 0.75rem;
+  }
+  main[data-world="garden"]:has([data-dab-root]) > h1.garden-page-title {
+    margin-bottom: 0.375rem;
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+  main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] {
+    margin-bottom: 0.625rem;
+    padding-block: 0.375rem;
+  }
+}
+[data-dab-root] [data-testid="game-shell-header"] {
+  margin-bottom: 0.375rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-dab-root] [data-testid="game-shell-stats"] {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-dab-root] [data-testid="game-shell-header"] > div:last-child {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-dab-root] [data-testid="game-shell-header"] > div:last-child > button[title="Mute"],
+[data-dab-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
+  display: none;
+}
+[data-dab-root] [data-testid="game-shell-header"] > div:first-child > div,
+[data-dab-root] [data-testid="game-shell-header"] button {
+  border-color: ${DOTS_COLORS.pillBorder};
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 0.625rem;
+  background-color: ${DOTS_COLORS.pillBg};
+  color: ${DOTS_COLORS.inkDeep};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div {
+  min-width: 0;
+  height: 2.75rem;
+  justify-content: center;
+  padding-inline: 7px;
+  padding-block: 0;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: ${DOTS_COLORS.inkSoft};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(1) {
+  min-width: 52px;
+  border-color: ${DOTS_COLORS.p1BoxBorder};
+  background-color: ${DOTS_COLORS.p1BoxBg};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(1) > span:first-child,
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(1) > span:last-child {
+  color: ${DOTS_COLORS.p1BoxInk};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(2) {
+  min-width: 52px;
+  border-color: ${DOTS_COLORS.p2BoxBorder};
+  background-color: ${DOTS_COLORS.p2BoxBg};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(2) > span:first-child,
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(2) > span:last-child {
+  color: ${DOTS_COLORS.p2BoxInk};
+}
+[data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(3) {
+  min-width: 64px;
+}
+[data-dab-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+  min-width: 54px;
+  height: 2.75rem;
+  padding-inline: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1;
+}
+@media (min-width: 640px) {
+  [data-dab-root] [data-testid="game-shell-header"] {
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+  }
+  [data-dab-root] [data-testid="game-shell-stats"] {
+    gap: 0.5rem;
+  }
+  [data-dab-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.5rem;
+  }
+  [data-dab-root] [data-testid="game-shell-stats"] > div {
+    padding-inline: 11px;
+    font-size: 0.875rem;
+  }
+  [data-dab-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.6875rem;
+  }
+  [data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(1),
+  [data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(2) {
+    min-width: 68px;
+  }
+  [data-dab-root] [data-testid="game-shell-stats"] > div:nth-child(3) {
+    min-width: 82px;
+  }
+  [data-dab-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+    min-width: 72px;
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+  }
+}
+[data-dab-root] .dab-focus:focus-visible,
+[data-dab-root] [data-testid="game-shell-header"] button:focus-visible {
+  outline: 3px solid ${DOTS_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 6;
+}
+[data-dab-root] .dab-edge-btn {
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-dab-root] .dab-edge-h {
+  clip-path: polygon(0% 50%, min(22px, 49%) 0%, max(calc(100% - 22px), 51%) 0%, 100% 50%, max(calc(100% - 22px), 51%) 100%, min(22px, 49%) 100%);
+}
+[data-dab-root] .dab-edge-v {
+  clip-path: polygon(50% 0%, 100% min(22px, 49%), 100% max(calc(100% - 22px), 51%), 50% 100%, 0% max(calc(100% - 22px), 51%), 0% min(22px, 49%));
+}
+[data-dab-root] .dab-edge-focus {
+  opacity: 0;
+  border: 3px solid ${DOTS_COLORS.focusOuter};
+  box-shadow: inset 0 0 0 2px ${DOTS_COLORS.focusInner};
+  transition: opacity 100ms ease;
+}
+[data-dab-root] .dab-edge-btn:focus-visible .dab-edge-focus {
+  opacity: 1;
+}
+[data-dab-root] .dab-edge-btn:hover .dab-edge-preview,
+[data-dab-root] .dab-edge-btn:focus-visible .dab-edge-preview {
+  opacity: 0.92;
+}
+[data-dab-root] .dab-primary-btn {
+  background-color: ${DOTS_COLORS.primaryBtnBg};
+  color: ${DOTS_COLORS.primaryBtnInk};
+  border: 2px solid ${DOTS_COLORS.primaryBtnShadow};
+  box-shadow: 0 3px 0 ${DOTS_COLORS.primaryBtnShadow};
+}
+[data-dab-root] .dab-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+[data-dab-root] .dab-teal-btn {
+  background-color: ${DOTS_COLORS.tealBtnBg};
+  color: ${DOTS_COLORS.tealBtnInk};
+  border: 2px solid ${DOTS_COLORS.tealBtnShadow};
+  box-shadow: 0 3px 0 ${DOTS_COLORS.tealBtnShadow};
+}
+[data-dab-root] .dab-teal-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+[data-dab-root] .dab-secondary-btn {
+  background-color: ${DOTS_COLORS.btnBg};
+  color: ${DOTS_COLORS.btnInk};
+  border: 1.5px solid ${DOTS_COLORS.btnBorder};
+}
+[data-dab-root] .dab-secondary-btn:disabled {
+  background-color: ${DOTS_COLORS.btnDisabledBg};
+  color: ${DOTS_COLORS.btnDisabledInk};
+  border-color: ${DOTS_COLORS.btnDisabledBorder};
+  cursor: not-allowed;
+}
+[data-dab-root] [data-overlay-shield="true"] [role="alertdialog"] {
+  pointer-events: none;
+}
+[data-dab-root] [data-testid^="dab-result-"] {
+  background-color: ${DOTS_COLORS.overlayBackdrop};
+}
+[data-dab-root] [data-testid^="dab-result-"] [data-overlay-panel] {
+  max-width: min(94%, 332px);
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  gap: 0.375rem;
+}
+[data-dab-root] [data-testid^="dab-result-"] [data-overlay-panel] > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+`
 
-const YOU_LINE = '#22d3ee' // cyan-400
-const CPU_LINE = '#e879f9' // fuchsia-400
-const YOU_FILL = 'rgba(34,211,238,0.20)'
-const CPU_FILL = 'rgba(232,121,249,0.20)'
-const YOU_FILL_STRONG = 'rgba(34,211,238,0.32)'
-const CPU_FILL_STRONG = 'rgba(232,121,249,0.32)'
+// ── Flat Garden SVG Icons (0 OS emojis) ──────────────────────────────────────
+
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3v6h3l5 4V5Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path
+          d="M16 9l5 6M21 9l-5 6"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  )
+}
+
+function UndoIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M9 7L4 12l5 5M5 12h9a6 6 0 1 1 0 12h-1"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function EyeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="2.8" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** P1 dual-encoded emblem: botanical leaf/diamond. */
+function LeafMark({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="shrink-0">
+      <path d="M8 1.4L14.2 8L8 14.6L1.8 8L8 1.4Z" />
+    </svg>
+  )
+}
+
+/** P2 dual-encoded emblem: 4-point garden star/cross. */
+function StarMark({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="shrink-0">
+      <path d="M8 1.2L9.9 6.1L14.8 8L9.9 9.9L8 14.8L6.1 9.9L1.2 8L6.1 6.1L8 1.2Z" />
+    </svg>
+  )
+}
+
+function blurOnPointer(e: ReactMouseEvent<HTMLButtonElement>) {
+  if (e.detail > 0) e.currentTarget.blur()
+}
 
 export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성.
-  const [state, setState] = useState<GameState | null>(null)
+  const [session, setSession] = useState<GardenSession | null>(null)
   const [record, setRecord] = useState<WinRecord>(EMPTY_RECORD)
-  const [difficulty, setDifficulty] = useState<Difficulty>('hard')
+  const [mode, setMode] = useState<GameMode>(DEFAULT_MODE)
+  const [difficulty, setDifficulty] = useState<GardenDifficulty>(DEFAULT_DIFFICULTY)
+  const [boardSize, setBoardSize] = useState<BoardSizeId>(DEFAULT_BOARD_SIZE)
   const [thinking, setThinking] = useState(false)
-  // Key of the most-recently drawn edge, for the draw-in animation.
-  const [lastEdge, setLastEdge] = useState<string | null>(null)
+  const [historyLen, setHistoryLen] = useState(0)
+  const [callout, setCallout] = useState<ComboCallout | null>(null)
+  const [focusedEdge, setFocusedEdge] = useState<Edge>({ type: 'h', r: 0, c: 0 })
+  const [viewingBoard, setViewingBoard] = useState(false)
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
+  const [tabHidden, setTabHidden] = useState(false)
+  const [overlayShielded, setOverlayShielded] = useState(false)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reducedRef } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
 
-  const stateRef = useRef<GameState | null>(null)
+  useIdleWarm(warm, !muted && session !== null)
+
+  const boardRef = useRef<HTMLDivElement | null>(null)
+  const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmYesBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmTriggerRef = useRef<HTMLElement | null>(null)
+
+  const sessionRef = useRef<GardenSession | null>(null)
+  const historyRef = useRef<GardenSession[]>([])
   const recordRef = useRef<WinRecord>(EMPTY_RECORD)
-  const difficultyRef = useRef<Difficulty>('hard')
+  const modeRef = useRef<GameMode>(DEFAULT_MODE)
+  const difficultyRef = useRef<GardenDifficulty>(DEFAULT_DIFFICULTY)
+  const boardSizeRef = useRef<BoardSizeId>(DEFAULT_BOARD_SIZE)
   const thinkingRef = useRef(false)
   const resolvedRef = useRef(false)
   const timerRef = useRef<number | null>(null)
+  const calloutTimerRef = useRef<number | null>(null)
+  const calloutSeqRef = useRef(0)
+  const overlayShieldTimerRef = useRef<number | null>(null)
+  const endedAtRef = useRef<number>(-Infinity)
+  const activePointerRef = useRef<{ id: number; key: string } | null>(null)
+  const lastPointerActionAtRef = useRef<number>(-Infinity)
+  const pendingConfirmRef = useRef<PendingConfirm>(null)
+  const tabHiddenRef = useRef(false)
+  const cpuStepWasChainRef = useRef(false)
 
-  const commitState = useCallback((s: GameState) => {
-    stateRef.current = s
-    setState(s)
+  pendingConfirmRef.current = pendingConfirm
+  tabHiddenRef.current = tabHidden
+
+  const commitSession = useCallback((next: GardenSession) => {
+    sessionRef.current = next
+    setSession(next)
   }, [])
 
   const clearTimer = useCallback(() => {
@@ -82,6 +464,32 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       window.clearTimeout(timerRef.current)
       timerRef.current = null
     }
+  }, [])
+
+  const clearCallout = useCallback(() => {
+    if (calloutTimerRef.current !== null) {
+      window.clearTimeout(calloutTimerRef.current)
+      calloutTimerRef.current = null
+    }
+    setCallout(null)
+  }, [])
+
+  const clearOverlayShield = useCallback(() => {
+    if (overlayShieldTimerRef.current !== null) {
+      window.clearTimeout(overlayShieldTimerRef.current)
+      overlayShieldTimerRef.current = null
+    }
+    setOverlayShielded(false)
+  }, [])
+
+  const showCallout = useCallback((text: string, actor: Player) => {
+    if (calloutTimerRef.current !== null) window.clearTimeout(calloutTimerRef.current)
+    const seq = ++calloutSeqRef.current
+    setCallout({ text, actor, seq })
+    calloutTimerRef.current = window.setTimeout(() => {
+      calloutTimerRef.current = null
+      setCallout(null)
+    }, COMBO_FLASH_MS)
   }, [])
 
   const bumpRecord = useCallback(
@@ -105,6 +513,10 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       if (resolvedRef.current) return true
       resolvedRef.current = true
       const win = winner(s)
+      if (modeRef.current === '2p') {
+        play(win?.player === null ? 'match' : 'win')
+        return true
+      }
       if (win?.player === YOU) {
         play('win')
         bumpRecord('w')
@@ -121,79 +533,133 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
     [bumpRecord, play, storageKey],
   )
 
-  // Draw a single edge; returns whether it moved and whether the game ended.
+  // Draw a single edge; returns whether it moved, ended, and how many boxes were claimed.
   const doDraw = useCallback(
-    (edge: Edge): { moved: boolean; over: boolean; completed: boolean } => {
-      const s = stateRef.current
-      if (!s) return { moved: false, over: false, completed: false }
-      const before = s.current
-      const next = drawEdge(s, edge)
-      if (next === s) return { moved: false, over: false, completed: false }
-      const completed = next.current === before && !isOver(next)
-      const claimed = next.scores[before] > s.scores[before]
-      play(claimed ? 'eat' : 'move')
-      setLastEdge(`${edge.type}${edge.r}-${edge.c}`)
-      commitState(next)
-      return { moved: true, over: resolve(next), completed: claimed }
+    (edge: Edge): { moved: boolean; over: boolean; claimed: number } => {
+      const cur = sessionRef.current
+      if (!cur) return { moved: false, over: false, claimed: 0 }
+      const actor = cur.state.current
+      const next = applyGardenMove(cur, edge)
+      if (next === cur) return { moved: false, over: false, claimed: 0 }
+
+      historyRef.current = pushHistory(historyRef.current, cur)
+      setHistoryLen(historyRef.current.length)
+
+      const claimed = next.lastCapturedBoxes.length
+      play(claimed > 0 ? 'eat' : 'move')
+
+      const finished = resolve(next.state)
+      commitSession(next)
+
+      if (claimed > 0 && !finished) {
+        const isCpuMode = modeRef.current === 'cpu'
+        const actorLabel = isCpuMode
+          ? actor === YOU
+            ? 'You'
+            : 'CPU'
+          : actor === YOU
+            ? 'Player 1'
+            : 'Player 2'
+        if (next.currentChain >= 2) {
+          const msg =
+            isCpuMode && actor === CPU
+              ? `CPU ${next.currentChain}× CHAIN! (${next.currentChain} boxes)`
+              : `${next.currentChain}× CHAIN! ${actorLabel === 'You' ? 'Extra turn!' : `${actorLabel} goes again!`}`
+          showCallout(msg, actor)
+        } else {
+          const msg =
+            isCpuMode && actor === CPU
+              ? `CPU captured ${claimed} ${claimed === 1 ? 'box' : 'boxes'}!`
+              : `+${claimed} · ${actorLabel === 'You' ? 'Extra turn!' : `${actorLabel} goes again!`}`
+          showCallout(msg, actor)
+        }
+      }
+
+      return { moved: true, over: finished, claimed }
     },
-    [commitState, play, resolve],
+    [commitSession, play, resolve, showCallout],
   )
 
-  // Run the computer's turn, chaining extra moves after each box it completes.
-  const runCpu = useCallback(() => {
-    clearTimer()
-    const delay = reducedRef.current ? CPU_DELAY_REDUCED : CPU_DELAY
-    timerRef.current = window.setTimeout(() => {
-      const s = stateRef.current
-      if (!s || s.current !== CPU || isOver(s)) {
-        thinkingRef.current = false
-        setThinking(false)
-        return
-      }
-      const edge = aiMove(s, difficultyRef.current, Math.random)
-      if (!edge) {
-        thinkingRef.current = false
-        setThinking(false)
-        return
-      }
-      doDraw(edge)
-      const after = stateRef.current
-      if (after && after.current === CPU && !isOver(after)) {
-        runCpu() // completed a box → move again after another beat
-      } else {
-        thinkingRef.current = false
-        setThinking(false)
-      }
-    }, delay)
-  }, [clearTimer, doDraw, reducedRef])
+  // Run the computer's turn sequentially (250ms chain beat) with pause/resume safety.
+  const scheduleCpu = useCallback(
+    (isChainContinuation: boolean) => {
+      clearTimer()
+      cpuStepWasChainRef.current = isChainContinuation
+      if (pendingConfirmRef.current || tabHiddenRef.current) return
+      const delay = reducedRef.current
+        ? CPU_DELAY_REDUCED_MS
+        : isChainContinuation
+          ? CPU_CHAIN_DELAY_MS
+          : CPU_FIRST_DELAY_MS
+
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null
+        if (pendingConfirmRef.current || tabHiddenRef.current) return
+        const cur = sessionRef.current
+        if (!cur || modeRef.current !== 'cpu' || cur.state.current !== CPU || isOver(cur.state)) {
+          thinkingRef.current = false
+          setThinking(false)
+          return
+        }
+        const edge = gardenAiMove(cur.state, difficultyRef.current, Math.random)
+        if (!edge) {
+          thinkingRef.current = false
+          setThinking(false)
+          return
+        }
+        doDraw(edge)
+        const after = sessionRef.current
+        if (after && modeRef.current === 'cpu' && after.state.current === CPU && !isOver(after.state)) {
+          scheduleCpu(true)
+        } else {
+          thinkingRef.current = false
+          setThinking(false)
+        }
+      }, delay)
+    },
+    [clearTimer, doDraw, reducedRef],
+  )
 
   const onEdge = useCallback(
     (edge: Edge) => {
-      const s = stateRef.current
-      if (!s || thinkingRef.current) return
-      if (s.current !== YOU || isOver(s) || !isLegal(s, edge)) return
+      const cur = sessionRef.current
+      if (!cur || pendingConfirmRef.current) return
+      if (modeRef.current === 'cpu' && (thinkingRef.current || cur.state.current !== YOU)) return
+      if (isOver(cur.state) || !isLegal(cur.state, edge)) return
       const { moved, over } = doDraw(edge)
       if (!moved || over) return
-      // If the turn passed to the CPU, let it play. If the player completed a
-      // box, it's still their turn — do nothing and wait for the next click.
-      const after = stateRef.current
-      if (after && after.current === CPU) {
+      const after = sessionRef.current
+      if (after && modeRef.current === 'cpu' && after.state.current === CPU) {
         thinkingRef.current = true
         setThinking(true)
-        runCpu()
+        scheduleCpu(false)
       }
     },
-    [doDraw, runCpu],
+    [doDraw, scheduleCpu],
+  )
+
+  const startFreshGame = useCallback(
+    (sizeOverride?: BoardSizeId) => {
+      const targetSize = sizeOverride ?? boardSizeRef.current
+      clearTimer()
+      clearCallout()
+      clearOverlayShield()
+      thinkingRef.current = false
+      resolvedRef.current = false
+      historyRef.current = []
+      setHistoryLen(0)
+      setThinking(false)
+      setViewingBoard(false)
+      setPendingConfirm(null)
+      setFocusedEdge({ type: 'h', r: 0, c: 0 })
+      commitSession(createGardenSession(targetSize))
+    },
+    [clearCallout, clearOverlayShield, clearTimer, commitSession],
   )
 
   const restart = useCallback(() => {
-    clearTimer()
-    thinkingRef.current = false
-    resolvedRef.current = false
-    setThinking(false)
-    setLastEdge(null)
-    commitState(newGame(DEFAULT_DOTS))
-  }, [clearTimer, commitState])
+    startFreshGame()
+  }, [startFreshGame])
 
   // Init on client + hydrate the wins record.
   useEffect(() => {
@@ -216,262 +682,1344 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
     return clearTimer
   }, [restart, storageKey, clearTimer])
 
+  // Cleanup secondary timers on unmount.
+  useEffect(() => {
+    return () => {
+      clearCallout()
+      clearOverlayShield()
+    }
+  }, [clearCallout, clearOverlayShield])
+
+  useEffect(() => {
+    modeRef.current = mode
+  }, [mode])
+
   useEffect(() => {
     difficultyRef.current = difficulty
   }, [difficulty])
 
-  const win = state ? winner(state) : null
-  const over = !!win
-  const yourScore = state ? state.scores[YOU] : 0
-  const cpuScore = state ? state.scores[CPU] : 0
+  useEffect(() => {
+    boardSizeRef.current = boardSize
+  }, [boardSize])
 
-  const hint = over
-    ? win?.player === YOU
-      ? 'You win! Start a new game.'
-      : win?.player === CPU
-        ? 'Computer wins. Try again!'
-        : "It's a tie — the board is full."
-    : thinking
-      ? 'Computer is thinking…'
-      : state?.current === YOU
-        ? 'Your turn — tap a gap to draw a line. Close the 4th side of a box to claim it and go again. Most boxes wins.'
-        : ' '
+  // Pause CPU timer when tab hides; resume cleanly on return.
+  useEffect(() => {
+    const syncVisibility = () => setTabHidden(document.hidden)
+    syncVisibility()
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => document.removeEventListener('visibilitychange', syncVisibility)
+  }, [])
 
-  const difficultyToggle = (
-    <div className="flex rounded-lg bg-surface p-0.5 text-sm" role="group" aria-label="Difficulty">
-      {(['easy', 'hard'] as const).map((d) => (
-        <button
-          key={d}
-          onClick={() => setDifficulty(d)}
-          aria-pressed={difficulty === d}
-          className={`btn-press rounded-md px-2.5 py-1 font-semibold capitalize ${
-            difficulty === d ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'
-          }`}
-        >
-          {d}
-        </button>
-      ))}
-    </div>
+  // Pause/resume CPU turn around UX#8 confirm modal and document visibility.
+  useEffect(() => {
+    if (pendingConfirm || tabHidden) {
+      clearTimer()
+      return
+    }
+    const cur = sessionRef.current
+    if (
+      cur &&
+      modeRef.current === 'cpu' &&
+      cur.state.current === CPU &&
+      !isOver(cur.state) &&
+      thinkingRef.current
+    ) {
+      scheduleCpu(cpuStepWasChainRef.current)
+    }
+  }, [pendingConfirm, tabHidden, clearTimer, scheduleCpu])
+
+  const state = session?.state ?? null
+  const win = useMemo(() => (state ? winner(state) : null), [state])
+  const over = Boolean(win)
+
+  // Activate 400ms pointer-events overlay shield and clear pending confirm on game over.
+  useEffect(() => {
+    if (!over) {
+      clearOverlayShield()
+      return
+    }
+    setPendingConfirm(null)
+    confirmTriggerRef.current = null
+    endedAtRef.current = Date.now()
+    setOverlayShielded(true)
+    if (overlayShieldTimerRef.current !== null) {
+      window.clearTimeout(overlayShieldTimerRef.current)
+    }
+    overlayShieldTimerRef.current = window.setTimeout(() => {
+      overlayShieldTimerRef.current = null
+      setOverlayShielded(false)
+    }, OVERLAY_SHIELD_MS)
+    return () => clearOverlayShield()
+  }, [over, clearOverlayShield])
+
+  // Focus "Keep playing" whenever UX#8 confirmation dialog opens.
+  useEffect(() => {
+    if (!pendingConfirm) return
+    confirmCancelBtnRef.current?.focus()
+  }, [pendingConfirm])
+
+  const showOverlay = over && !viewingBoard
+
+  // Blur board edge focus when overlay appears so arrow keys do not leak behind it.
+  useEffect(() => {
+    if (!showOverlay) return
+    const active = document.activeElement
+    if (active instanceof HTMLElement && boardRef.current?.contains(active)) {
+      active.blur()
+    }
+  }, [showOverlay])
+
+  // ── Undo handler ───────────────────────────────────────────────────────────
+  const canUndo = Boolean(session && !over && !thinking && !pendingConfirm && historyLen > 0)
+
+  const handleUndo = useCallback(() => {
+    const cur = sessionRef.current
+    if (!cur || isOver(cur.state) || thinkingRef.current || pendingConfirmRef.current) return
+    const popped = popUndoTarget(historyRef.current, modeRef.current)
+    if (!popped) return
+    clearTimer()
+    clearCallout()
+    historyRef.current = popped.remaining
+    setHistoryLen(popped.remaining.length)
+    play('flip')
+    commitSession(popped.target)
+  }, [clearCallout, clearTimer, commitSession, play])
+
+  // ── UX #8 Guarded Actions (New / Mode / Difficulty / Size) ─────────────────
+  const needsConfirm = Boolean(session && session.moveCount > 0 && !over)
+
+  const openConfirm = useCallback((action: NonNullable<PendingConfirm>, trigger?: HTMLElement | null) => {
+    confirmTriggerRef.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+    setPendingConfirm(action)
+  }, [])
+
+  const applyPendingAction = useCallback(
+    (action: NonNullable<PendingConfirm>) => {
+      if (action.kind === 'new') {
+        startFreshGame()
+        return
+      }
+      if (action.kind === 'mode') {
+        modeRef.current = action.mode
+        setMode(action.mode)
+        startFreshGame()
+        return
+      }
+      if (action.kind === 'difficulty') {
+        difficultyRef.current = action.difficulty
+        setDifficulty(action.difficulty)
+        startFreshGame()
+        return
+      }
+      if (action.kind === 'size') {
+        boardSizeRef.current = action.size
+        setBoardSize(action.size)
+        startFreshGame(action.size)
+      }
+    },
+    [startFreshGame],
   )
 
-  if (!state) {
+  const requestAction = useCallback(
+    (action: NonNullable<PendingConfirm>, trigger?: HTMLElement | null) => {
+      if (action.kind === 'mode' && action.mode === modeRef.current) return
+      if (action.kind === 'difficulty' && action.difficulty === difficultyRef.current) return
+      if (action.kind === 'size' && action.size === boardSizeRef.current) return
+      if (needsConfirm) {
+        openConfirm(action, trigger)
+        return
+      }
+      applyPendingAction(action)
+    },
+    [applyPendingAction, needsConfirm, openConfirm],
+  )
+
+  const cancelPending = useCallback(() => {
+    const trigger = confirmTriggerRef.current
+    confirmTriggerRef.current = null
+    setPendingConfirm(null)
+    if (trigger && trigger.isConnected) {
+      window.setTimeout(() => trigger.focus(), 0)
+    }
+  }, [])
+
+  const confirmPending = useCallback(() => {
+    const action = pendingConfirmRef.current
+    confirmTriggerRef.current = null
+    setPendingConfirm(null)
+    if (action) applyPendingAction(action)
+  }, [applyPendingAction])
+
+  // ── Global keyboard shortcuts (U/Z undo, R restart, Escape cancel) ─────────
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      if (isTypingTarget(e.target)) return
+
+      if (e.key === 'Escape' && pendingConfirmRef.current) {
+        e.preventDefault()
+        cancelPending()
+        return
+      }
+
+      if (pendingConfirmRef.current) return
+
+      if (e.key === 'u' || e.key === 'U' || e.key === 'z' || e.key === 'Z') {
+        if (!over && !thinkingRef.current && historyRef.current.length > 0) {
+          e.preventDefault()
+          handleUndo()
+        }
+        return
+      }
+
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault()
+        requestAction({ kind: 'new' })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [cancelPending, handleUndo, over, requestAction])
+
+  // ── Pointer & compat-click guards for edges ────────────────────────────────
+  const handleEdgePointerDown = useCallback((e: ReactPointerEvent<HTMLButtonElement>, key: string) => {
+    if (e.button !== 0) return
+    activePointerRef.current = { id: e.pointerId, key }
+  }, [])
+
+  const handleEdgePointerCancel = useCallback(() => {
+    activePointerRef.current = null
+  }, [])
+
+  const handleEdgePointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLButtonElement>, edge: Edge, key: string) => {
+      if (e.button !== 0) return
+      const active = activePointerRef.current
+      activePointerRef.current = null
+      if (!active || active.id !== e.pointerId || active.key !== key) return
+      lastPointerActionAtRef.current = Date.now()
+      e.currentTarget.blur()
+      onEdge(edge)
+    },
+    [onEdge],
+  )
+
+  const handleEdgeClick = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>, edge: Edge) => {
+      if (e.detail > 0 && Date.now() - lastPointerActionAtRef.current < POINTER_COMPAT_CLICK_MS) {
+        return
+      }
+      if (e.detail > 0) e.currentTarget.blur()
+      onEdge(edge)
+    },
+    [onEdge],
+  )
+
+  const handleEdgeKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLButtonElement>, edge: Edge) => {
+      if (!sessionRef.current || pendingConfirmRef.current || showOverlay) return
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        onEdge(edge)
+        return
+      }
+      const next = stepEdge(sessionRef.current.state.dots, edge, e.key)
+      if (!next) return
+      e.preventDefault()
+      setFocusedEdge(next)
+      const btn = boardRef.current?.querySelector<HTMLButtonElement>(`button[data-edge="${edgeKey(next)}"]`)
+      btn?.focus()
+    },
+    [onEdge, showOverlay],
+  )
+
+  // ── Overlay button guards (400ms pointer shield; AT detail === 0 passes) ───
+  const isShieldedPointerClick = (e: ReactMouseEvent<HTMLButtonElement>): boolean =>
+    e.detail > 0 && Date.now() - endedAtRef.current < OVERLAY_SHIELD_MS
+
+  const onOverlayPlayAgain = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (isShieldedPointerClick(e)) return
+    blurOnPointer(e)
+    startFreshGame()
+  }
+
+  const onOverlayViewBoard = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (isShieldedPointerClick(e)) return
+    blurOnPointer(e)
+    setViewingBoard(true)
+  }
+
+  const onOverlayStepUp = (e: ReactMouseEvent<HTMLButtonElement>, nextDiff: GardenDifficulty) => {
+    if (isShieldedPointerClick(e)) return
+    blurOnPointer(e)
+    difficultyRef.current = nextDiff
+    setDifficulty(nextDiff)
+    startFreshGame()
+  }
+
+  // ── Derived HUD & Banner State ─────────────────────────────────────────────
+  const p1Score = state ? state.scores[YOU] : 0
+  const p2Score = state ? state.scores[CPU] : 0
+  const p1Label = mode === '2p' ? 'P1' : 'You'
+  const p2Label = mode === '2p' ? 'P2' : 'CPU'
+  const wldValue = `${record.w}-${record.l}-${record.d}`
+
+  const stats = [
+    { label: p1Label, value: p1Score, testId: 'dab-you-score' },
+    { label: p2Label, value: p2Score, testId: 'dab-cpu-score' },
+    { label: 'W-L-D', value: wldValue, testId: 'dab-wld' },
+  ]
+
+  const headerActions = (
+    <button
+      type="button"
+      data-testid="dab-mute-btn"
+      onClick={(e) => {
+        blurOnPointer(e)
+        toggleMuted()
+      }}
+      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={muted}
+      className="btn-press dab-focus inline-flex h-11 w-11 items-center justify-center rounded-[10px] transition-colors"
+    >
+      <SoundIcon muted={muted} />
+    </button>
+  )
+
+  if (!session || !state) {
     return (
-      <GameShell
-        stats={[{ label: 'You', value: 0 }]}
-        headerExtra={difficultyToggle}
-        onNewGame={restart}
-        newGameDisabled
-        muted={muted}
-        onToggleMute={toggleMuted}
-        hint="Tap a gap to draw a line. Close the 4th side of a box to claim it and go again. Most boxes wins."
-      >
-        <div className="aspect-square w-full rounded-xl bg-surface" data-testid="dab-loading" />
-      </GameShell>
+      <div data-dab-root className="w-full">
+        <style>{DAB_STYLE}</style>
+        <GameShell
+          compactHeader
+          readableLabels
+          maxWidthClassName="max-w-[780px]"
+          stats={stats}
+          headerActions={headerActions}
+          onNewGame={() => {}}
+          newGameLabel="New"
+          newGameDisabled
+          newGameVariant="ghost"
+          muted={muted}
+          onToggleMute={toggleMuted}
+        >
+          <div
+            className="mx-auto aspect-square w-full max-w-[356px] rounded-2xl border-2"
+            style={{
+              backgroundColor: DOTS_COLORS.frameBg,
+              borderColor: DOTS_COLORS.frameBorder,
+            }}
+            data-testid="dab-loading"
+          />
+        </GameShell>
+      </div>
     )
   }
 
   const dots = state.dots
-  const reduced = reducedRef.current
-  const yourTurn = state.current === YOU && !over && !thinking
+  const boxesPerSide = dots - 1
+  const lastEdgeKey = session.lastEdge ? edgeKey(session.lastEdge) : null
+  const activePlayer: Player = state.current
+  const canInteractBoard = !over && !pendingConfirm && !showOverlay && (mode === '2p' || (!thinking && activePlayer === YOU))
+  const edgesLeft = remainingEdgeCount(state)
+  const focusedKey = edgeKey(focusedEdge)
 
-  // Build a grid of (2*dots-1) tracks: dot columns are fixed, gaps are flexible.
-  const track = (i: number) => (i % 2 === 0 ? '14px' : 'minmax(18px, 1fr)')
-  const template = Array.from({ length: 2 * dots - 1 }, (_, i) => track(i)).join(' ')
+  const banner: { text: string; bg: string; border: string; ink: string; urgent: boolean; actor: Player | null } =
+    callout
+      ? {
+          text: callout.text,
+          bg: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
+          border: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
+          ink: callout.actor === YOU ? DOTS_COLORS.comboInk : DOTS_COLORS.comboCpuInk,
+          urgent: true,
+          actor: callout.actor,
+        }
+      : over
+        ? {
+            text:
+              win?.player === YOU
+                ? mode === '2p'
+                  ? `Player 1 wins ${p1Score}–${p2Score}!`
+                  : `You win ${p1Score}–${p2Score}!`
+                : win?.player === CPU
+                  ? mode === '2p'
+                    ? `Player 2 wins ${p2Score}–${p1Score}!`
+                    : `CPU wins ${p2Score}–${p1Score}`
+                  : `Tie game · ${p1Score}–${p2Score}`,
+            bg:
+              win?.player === YOU
+                ? DOTS_COLORS.turnP1Bg
+                : win?.player === CPU
+                  ? DOTS_COLORS.turnP2Bg
+                  : DOTS_COLORS.turnNeutralBg,
+            border:
+              win?.player === YOU
+                ? DOTS_COLORS.turnP1Border
+                : win?.player === CPU
+                  ? DOTS_COLORS.turnP2Border
+                  : DOTS_COLORS.turnNeutralBorder,
+            ink:
+              win?.player === YOU
+                ? DOTS_COLORS.turnP1Ink
+                : win?.player === CPU
+                  ? DOTS_COLORS.turnP2Ink
+                  : DOTS_COLORS.turnNeutralInk,
+            urgent: false,
+            actor: win?.player ?? null,
+          }
+        : mode === 'cpu' && (thinking || activePlayer === CPU)
+          ? {
+              text: 'CPU thinking…',
+              bg: DOTS_COLORS.turnP2Bg,
+              border: DOTS_COLORS.turnP2Border,
+              ink: DOTS_COLORS.turnP2Ink,
+              urgent: false,
+              actor: CPU,
+            }
+          : activePlayer === YOU
+            ? {
+                text:
+                  mode === '2p'
+                    ? `Player 1's turn · ${edgesLeft} lines left`
+                    : `Your turn · Draw a line (${edgesLeft} left)`,
+                bg: DOTS_COLORS.turnP1Bg,
+                border: DOTS_COLORS.turnP1Border,
+                ink: DOTS_COLORS.turnP1Ink,
+                urgent: false,
+                actor: YOU,
+              }
+            : {
+                text: `Player 2's turn · ${edgesLeft} lines left`,
+                bg: DOTS_COLORS.turnP2Bg,
+                border: DOTS_COLORS.turnP2Border,
+                ink: DOTS_COLORS.turnP2Ink,
+                urgent: false,
+                actor: CPU,
+              }
 
-  // Render one clickable edge cell (horizontal or vertical line segment).
-  const renderEdge = (edge: Edge) => {
-    const key = `${edge.type}${edge.r}-${edge.c}`
+  const confirmTitle =
+    pendingConfirm?.kind === 'new'
+      ? 'Start a fresh notebook board?'
+      : pendingConfirm?.kind === 'mode'
+        ? `Switch to ${pendingConfirm.mode === '2p' ? '2P Pass & Play' : 'vs CPU'}?`
+        : pendingConfirm?.kind === 'difficulty'
+          ? `Switch CPU to ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}?`
+          : pendingConfirm?.kind === 'size'
+            ? `Switch board to ${BOARD_SIZE_MAP[pendingConfirm.size].shortLabel}?`
+            : ''
+
+  const confirmYesLabel =
+    pendingConfirm?.kind === 'new'
+      ? 'New board'
+      : pendingConfirm?.kind === 'mode'
+        ? pendingConfirm.mode === '2p'
+          ? 'Play 2P'
+          : 'Play vs CPU'
+        : pendingConfirm?.kind === 'difficulty'
+          ? `Play ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}`
+          : pendingConfirm?.kind === 'size'
+            ? `Use ${BOARD_SIZE_MAP[pendingConfirm.size].shortLabel}`
+            : 'Confirm'
+
+  const notebookFrameStyle: CSSProperties = {
+    backgroundColor: DOTS_COLORS.frameBg,
+    border: `2.5px solid ${DOTS_COLORS.frameBorder}`,
+    boxShadow: `0 4px 0 ${DOTS_COLORS.frameShadow}`,
+  }
+
+  const nextTier = mode === 'cpu' && win?.player === YOU ? DIFFICULTY_CONFIGS[difficulty].nextTier : null
+  const bestChainDisplay = Math.max(session.bestChain[YOU], session.bestChain[CPU])
+  const yourBestChain = session.bestChain[YOU]
+  const setupSummary =
+    mode === '2p'
+      ? `${BOARD_SIZE_MAP[boardSize].shortLabel} · 2P`
+      : `${BOARD_SIZE_MAP[boardSize].shortLabel} · ${DIFFICULTY_CONFIGS[difficulty].label}`
+
+  // Helper to render one horizontal or vertical edge button with 44px Voronoi hit slab
+  const renderEdgeButton = (edge: Edge) => {
+    const key = edgeKey(edge)
     const drawn = isDrawn(state, edge)
-    const clickable = yourTurn && !drawn
-    const justDrawn = drawn && lastEdge === key && !reduced
+    const owner = session.edgeOwners[key]
     const horizontal = edge.type === 'h'
+    const clickable = canInteractBoard && !drawn
+    const isLast = drawn && lastEdgeKey === key
+    const isFocusedTarget = focusedKey === key
 
-    // Drawn edges are shared between two boxes, so their "owner" is ambiguous;
-    // colour them with a bright neutral neon while owned boxes carry the
-    // per-player fill. Undrawn edges are faint until hovered.
-    const lineColor = '#a5b4fc' // indigo-300
+    const posStyle: CSSProperties = horizontal
+      ? {
+          left: `${(edge.c / boxesPerSide) * 100}%`,
+          width: `${(1 / boxesPerSide) * 100}%`,
+          top: `calc(${(edge.r / boxesPerSide) * 100}% - 22px)`,
+          height: '44px',
+        }
+      : {
+          top: `${(edge.r / boxesPerSide) * 100}%`,
+          height: `${(1 / boxesPerSide) * 100}%`,
+          left: `calc(${(edge.c / boxesPerSide) * 100}% - 22px)`,
+          width: '44px',
+        }
 
-    const label = horizontal
-      ? `Draw horizontal line, row ${edge.r + 1}, column ${edge.c + 1}`
-      : `Draw vertical line, row ${edge.r + 1}, column ${edge.c + 1}`
+    const strokeColor = owner === CPU ? DOTS_COLORS.p2Line : DOTS_COLORS.p1Line
+    const previewColor = activePlayer === CPU ? DOTS_COLORS.guideEdgeHoverP2 : DOTS_COLORS.guideEdgeHoverP1
+    const ariaLabel = formatEdgeAriaLabel(edge, state, session.edgeOwners, mode)
 
     return (
       <button
         key={key}
         type="button"
-        onClick={() => onEdge(edge)}
-        disabled={!clickable}
-        aria-label={label}
-        aria-disabled={drawn || undefined}
-        className={`group relative flex items-center justify-center ${
-          horizontal ? 'px-0.5 py-1.5' : 'px-1.5 py-0.5'
-        } ${clickable ? 'cursor-pointer' : 'cursor-default'} rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-1 focus-visible:ring-offset-bg`}
+        data-edge={key}
+        data-drawn={drawn ? 'true' : 'false'}
+        data-owner={drawn && owner !== undefined ? String(owner) : undefined}
+        data-last-edge={isLast ? 'true' : undefined}
+        tabIndex={isFocusedTarget ? 0 : -1}
+        aria-label={ariaLabel}
+        aria-disabled={!clickable ? 'true' : undefined}
+        onFocus={() => setFocusedEdge(edge)}
+        onPointerDown={(e) => handleEdgePointerDown(e, key)}
+        onPointerCancel={handleEdgePointerCancel}
+        onPointerUp={(e) => handleEdgePointerUp(e, edge, key)}
+        onClick={(e) => handleEdgeClick(e, edge)}
+        onKeyDown={(e) => handleEdgeKeyDown(e, edge)}
+        className={`dab-edge-btn btn-press ${horizontal ? 'dab-edge-h' : 'dab-edge-v'} absolute z-[2] flex items-center justify-center transition-opacity ${
+          clickable ? 'cursor-pointer' : 'cursor-default'
+        }`}
+        style={posStyle}
       >
+        {/* Dual-contrast focus halo strictly inside Voronoi polygon (never clipped, never overwrites inline boxShadow) */}
         <span
           aria-hidden="true"
-          className="rounded-full transition-all duration-150"
-          style={{
-            width: horizontal ? '100%' : '3px',
-            height: horizontal ? '3px' : '100%',
-            background: drawn
-              ? lineColor
-              : clickable
-                ? 'rgba(140,140,200,0.18)'
-                : 'rgba(140,140,200,0.08)',
-            boxShadow: drawn ? `0 0 6px ${lineColor}` : undefined,
-            transformOrigin: horizontal ? 'left center' : 'top center',
-            animation: justDrawn ? 'dab-edge-in 220ms ease-out both' : undefined,
-          }}
+          className={`dab-edge-focus pointer-events-none absolute rounded-full ${
+            horizontal ? 'inset-x-[10px] top-[14px] bottom-[14px]' : 'inset-y-[10px] left-[14px] right-[14px]'
+          }`}
         />
-        {clickable && (
+
+        {/* Undrawn high-contrast guide dashed line OR drawn dual-encoded owner stroke */}
+        {!drawn ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none block"
+              style={
+                horizontal
+                  ? {
+                      width: 'calc(100% - 14px)',
+                      height: '0px',
+                      borderTop: `2.5px dashed ${DOTS_COLORS.guideEdge}`,
+                    }
+                  : {
+                      height: 'calc(100% - 14px)',
+                      width: '0px',
+                      borderLeft: `2.5px dashed ${DOTS_COLORS.guideEdge}`,
+                    }
+              }
+            />
+            {clickable && (
+              <span
+                aria-hidden="true"
+                className="dab-edge-preview pointer-events-none absolute rounded-full opacity-0 transition-opacity duration-100"
+                style={
+                  horizontal
+                    ? {
+                        width: 'calc(100% - 12px)',
+                        height: '6px',
+                        backgroundColor: previewColor,
+                      }
+                    : {
+                        height: 'calc(100% - 12px)',
+                        width: '6px',
+                        backgroundColor: previewColor,
+                      }
+                }
+              />
+            )}
+          </>
+        ) : (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-            style={{
-              width: horizontal ? '100%' : '3px',
-              height: horizontal ? '3px' : '100%',
-              background: YOU_LINE,
-              boxShadow: `0 0 6px ${YOU_LINE}`,
-            }}
-          />
+            className="pointer-events-none relative flex items-center justify-center rounded-full"
+            style={
+              horizontal
+                ? {
+                    width: 'calc(100% - 8px)',
+                    height: boardSize === '5x5' ? '6px' : '7px',
+                    backgroundColor: strokeColor,
+                    outline: isLast ? `2.5px solid ${DOTS_COLORS.lastMoveRing}` : undefined,
+                    outlineOffset: isLast ? '2px' : undefined,
+                    animation: isLast && !reduced ? 'dab-edge-in 200ms ease-out both' : undefined,
+                  }
+                : {
+                    height: 'calc(100% - 8px)',
+                    width: boardSize === '5x5' ? '6px' : '7px',
+                    backgroundColor: strokeColor,
+                    outline: isLast ? `2.5px solid ${DOTS_COLORS.lastMoveRing}` : undefined,
+                    outlineOffset: isLast ? '2px' : undefined,
+                    animation: isLast && !reduced ? 'dab-edge-in 200ms ease-out both' : undefined,
+                  }
+            }
+          >
+            {/* P2 subtle inner dash motif for grayscale/CVD pattern redundancy */}
+            {owner === CPU && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none block"
+                style={
+                  horizontal
+                    ? {
+                        width: 'calc(100% - 12px)',
+                        height: '0px',
+                        borderTop: `2px dotted ${DOTS_COLORS.p2LineStripe}`,
+                      }
+                    : {
+                        height: 'calc(100% - 12px)',
+                        width: '0px',
+                        borderLeft: `2px dotted ${DOTS_COLORS.p2LineStripe}`,
+                      }
+                }
+              />
+            )}
+            {/* Crisp center marker on the most recently drawn edge */}
+            {isLast && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute flex h-3 w-3 items-center justify-center rounded-full"
+                style={{
+                  backgroundColor: DOTS_COLORS.lastMoveBadgeBg,
+                  animation: reduced ? undefined : 'dab-last-pulse 1.6s ease-in-out infinite',
+                }}
+              >
+                <span
+                  className="block h-1 w-1 rounded-full"
+                  style={{ backgroundColor: DOTS_COLORS.lastMoveBadgeInk }}
+                />
+              </span>
+            )}
+          </span>
         )}
       </button>
     )
   }
 
-  const cells: React.ReactNode[] = []
-  for (let row = 0; row < 2 * dots - 1; row++) {
-    for (let col = 0; col < 2 * dots - 1; col++) {
-      const rEven = row % 2 === 0
-      const cEven = col % 2 === 0
+  // Build all boxes, horizontal edges, vertical edges, and espresso peg dots
+  const boxNodes: React.ReactNode[] = []
+  for (let br = 0; br < boxesPerSide; br++) {
+    for (let bc = 0; bc < boxesPerSide; bc++) {
+      const boxOwner = state.owner[br][bc]
+      const isP1 = boxOwner === YOU
+      const initial = mode === '2p' ? (isP1 ? 'P1' : 'P2') : isP1 ? 'Y' : 'C'
+      const markSize = boardSize === '5x5' ? 9 : boardSize === '3x3' ? 14 : 11
+      const initialClass =
+        boardSize === '5x5'
+          ? 'text-[11px] font-black leading-none'
+          : boardSize === '3x3'
+            ? 'text-lg font-black leading-none'
+            : 'text-sm font-black leading-none'
 
-      if (rEven && cEven) {
-        // Dot.
-        cells.push(
-          <div key={`d${row}-${col}`} className="flex items-center justify-center">
-            <span className="h-2 w-2 rounded-full bg-fg-muted/70 shadow-[0_0_4px_rgba(140,140,200,0.5)]" />
-          </div>,
-        )
-        continue
-      }
-
-      if (rEven && !cEven) {
-        // Horizontal edge h[row/2][(col-1)/2].
-        const er = row / 2
-        const ec = (col - 1) / 2
-        const edge: Edge = { type: 'h', r: er, c: ec }
-        cells.push(renderEdge(edge))
-        continue
-      }
-
-      if (!rEven && cEven) {
-        // Vertical edge v[(row-1)/2][col/2].
-        const er = (row - 1) / 2
-        const ec = col / 2
-        const edge: Edge = { type: 'v', r: er, c: ec }
-        cells.push(renderEdge(edge))
-        continue
-      }
-
-      // Box owner[(row-1)/2][(col-1)/2].
-      const br = (row - 1) / 2
-      const bc = (col - 1) / 2
-      const owner = state.owner[br][bc]
-      const key = `b${br}-${bc}`
-      cells.push(
-        <div key={key} className="flex items-center justify-center p-[3px]">
-          {owner !== null && (
+      boxNodes.push(
+        <div
+          key={`b-${br}-${bc}`}
+          className="pointer-events-none absolute z-[1]"
+          style={{
+            left: `${(bc / boxesPerSide) * 100}%`,
+            top: `${(br / boxesPerSide) * 100}%`,
+            width: `${(1 / boxesPerSide) * 100}%`,
+            height: `${(1 / boxesPerSide) * 100}%`,
+            padding: boardSize === '5x5' ? '5px' : '6px',
+          }}
+        >
+          {boxOwner !== null && (
             <div
-              key={owner}
               data-testid={`dab-box-${br}-${bc}`}
-              className="h-full w-full rounded-[4px]"
+              data-owner={String(boxOwner)}
+              className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-lg"
               style={{
-                background: owner === YOU ? YOU_FILL : CPU_FILL,
-                boxShadow:
-                  owner === YOU
-                    ? `inset 0 0 0 1px ${YOU_FILL_STRONG}`
-                    : `inset 0 0 0 1px ${CPU_FILL_STRONG}`,
-                animation: reduced ? undefined : 'dab-box-pop 320ms cubic-bezier(0.34,1.3,0.64,1) both',
+                backgroundColor: isP1 ? DOTS_COLORS.p1BoxBg : DOTS_COLORS.p2BoxBg,
+                border: `2px solid ${isP1 ? DOTS_COLORS.p1BoxBorder : DOTS_COLORS.p2BoxBorder}`,
+                color: isP1 ? DOTS_COLORS.p1BoxInk : DOTS_COLORS.p2BoxInk,
+                animation: reduced ? undefined : 'dab-box-pop 280ms cubic-bezier(0.34,1.3,0.64,1) both',
               }}
-            />
+            >
+              <span className={initialClass}>{initial}</span>
+              {isP1 ? <LeafMark size={markSize} /> : <StarMark size={markSize} />}
+            </div>
           )}
         </div>,
       )
     }
   }
 
+  const edgeNodes: React.ReactNode[] = []
+  for (let r = 0; r < dots; r++) {
+    for (let c = 0; c < dots - 1; c++) {
+      edgeNodes.push(renderEdgeButton({ type: 'h', r, c }))
+    }
+  }
+  for (let r = 0; r < dots - 1; r++) {
+    for (let c = 0; c < dots; c++) {
+      edgeNodes.push(renderEdgeButton({ type: 'v', r, c }))
+    }
+  }
+
+  const dotNodes: React.ReactNode[] = []
+  const dotSizeClass = boardSize === '5x5' ? 'h-2.5 w-2.5' : 'h-3 w-3'
+  for (let r = 0; r < dots; r++) {
+    for (let c = 0; c < dots; c++) {
+      dotNodes.push(
+        <span
+          key={`d-${r}-${c}`}
+          aria-hidden="true"
+          className={`pointer-events-none absolute z-[4] -translate-x-1/2 -translate-y-1/2 rounded-full ${dotSizeClass}`}
+          style={{
+            left: `${(c / boxesPerSide) * 100}%`,
+            top: `${(r / boxesPerSide) * 100}%`,
+            backgroundColor: DOTS_COLORS.dotPeg,
+            boxShadow: `0 0 0 2px ${DOTS_COLORS.dotRing}`,
+          }}
+        />,
+      )
+    }
+  }
+
+  const overlayTitle =
+    win?.player === YOU
+      ? mode === '2p'
+        ? 'Player 1 wins!'
+        : 'You win!'
+      : win?.player === CPU
+        ? mode === '2p'
+          ? 'Player 2 wins!'
+          : 'CPU wins'
+        : 'Tie game!'
+
+  const overlayVariant: 'win' | 'lose' | 'draw' =
+    win?.player === null ? 'draw' : win?.player === YOU || mode === '2p' ? 'win' : 'lose'
+
+  const overlayTestId =
+    win?.player === YOU ? 'dab-result-win' : win?.player === CPU ? 'dab-result-lose' : 'dab-result-tie'
+
+  const overlaySubtitle =
+    win?.player === null
+      ? `Dead heat on ${setupSummary} — every box claimed.`
+      : win?.player === YOU
+        ? mode === '2p'
+          ? `Player 1 claimed ${p1Score} boxes to ${p2Score}.`
+          : `You outscored ${DIFFICULTY_CONFIGS[difficulty].label} CPU ${p1Score}–${p2Score}.`
+        : mode === '2p'
+          ? `Player 2 claimed ${p2Score} boxes to ${p1Score}.`
+          : `${DIFFICULTY_CONFIGS[difficulty].label} CPU finished ahead ${p2Score}–${p1Score}.`
+
   return (
-    <GameShell
-      stats={[
-        { label: 'You', value: yourScore, testId: 'dab-you-score', float: true },
-        { label: 'CPU', value: cpuScore, testId: 'dab-cpu-score' },
-        { label: 'W', value: record.w, testId: 'dab-wins' },
-        { label: 'L', value: record.l },
-        { label: 'D', value: record.d },
-      ]}
-      headerExtra={difficultyToggle}
-      onNewGame={restart}
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
-      maxWidthClassName="max-w-md"
-    >
-      <style>{STYLE}</style>
-      <div className="anim-board-in relative select-none">
-        {/* Turn indicator — 쉬는 쪽: 점은 흐리게(0.4), 글자는 muted 색(글자를 흐리면 2.1:1, R7d 대비 수정) */}
-        <div className="mb-2 flex items-center justify-center gap-4 text-sm font-semibold">
-          <span
-            className="flex items-center gap-1.5 transition-colors"
-            style={{ color: yourTurn ? YOU_LINE : 'var(--fg-muted)' }}
+    <div data-dab-root data-mode={mode} data-difficulty={difficulty} data-size={boardSize} className="w-full">
+      <style>{DAB_STYLE}</style>
+      <GameShell
+        compactHeader
+        readableLabels
+        maxWidthClassName="max-w-[780px]"
+        stats={stats}
+        headerActions={headerActions}
+        onNewGame={() => requestAction({ kind: 'new' })}
+        newGameLabel="New"
+        newGameVariant="ghost"
+        muted={muted}
+        onToggleMute={toggleMuted}
+      >
+        <div className="anim-board-in flex flex-col gap-1.5 select-none sm:gap-2">
+          {/* Fixed-height Status / Turn / Chain Banner (0px CLS) */}
+          <div
+            aria-live={banner.urgent ? 'assertive' : 'polite'}
+            data-testid="dab-status-bar"
+            className="flex h-9 items-center justify-center gap-2 overflow-hidden rounded-xl border-2 px-3 text-center text-xs font-extrabold sm:text-[13px]"
+            style={{
+              backgroundColor: banner.bg,
+              borderColor: banner.border,
+              color: banner.ink,
+            }}
           >
+            {banner.actor !== null && (
+              <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+                {banner.actor === YOU ? <LeafMark size={12} /> : <StarMark size={12} />}
+              </span>
+            )}
             <span
-              className="h-2.5 w-2.5 rounded-full transition-opacity"
-              style={{ background: YOU_LINE, opacity: yourTurn ? 1 : 0.4 }}
-              aria-hidden="true"
-            />
-            You
-          </span>
-          <span
-            className="flex items-center gap-1.5 transition-colors"
-            style={{ color: !yourTurn && !over ? CPU_LINE : 'var(--fg-muted)' }}
-          >
-            <span
-              className="h-2.5 w-2.5 rounded-full transition-opacity"
-              style={{ background: CPU_LINE, opacity: !yourTurn && !over ? 1 : 0.4 }}
-              aria-hidden="true"
-            />
-            CPU
-          </span>
+              key={callout ? `c-${callout.seq}` : banner.text}
+              className="truncate"
+              style={reduced ? undefined : { animation: 'dab-banner-in 180ms ease-out both' }}
+            >
+              {banner.text}
+            </span>
+          </div>
+
+          {/* Post-Game Review Bar when viewing finished board */}
+          {over && viewingBoard && (
+            <div
+              data-testid="dab-review-bar"
+              className="flex items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-1.5"
+              style={{
+                backgroundColor: DOTS_COLORS.panelBg,
+                borderColor: DOTS_COLORS.panelBorder,
+              }}
+            >
+              <button
+                type="button"
+                data-testid="dab-show-result-btn"
+                onClick={(e) => {
+                  blurOnPointer(e)
+                  setViewingBoard(false)
+                }}
+                className="btn-press dab-focus dab-secondary-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition-colors"
+              >
+                <EyeIcon />
+                <span>Show result</span>
+              </button>
+              <button
+                type="button"
+                data-testid="dab-review-again-btn"
+                onClick={(e) => {
+                  blurOnPointer(e)
+                  startFreshGame()
+                }}
+                className="btn-press dab-focus dab-primary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-extrabold transition-colors"
+              >
+                Play again
+              </button>
+            </div>
+          )}
+
+          {/* Main Arena: Left Notebook Paper Board + Right Desktop Strategy Panel */}
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,444px)_minmax(0,1fr)] lg:items-start lg:gap-4">
+            {/* Garden Notebook Paper Board Container */}
+            <div className="relative mx-auto w-full max-w-[324px] min-[390px]:max-w-[358px] sm:max-w-[408px] lg:max-w-none">
+              <div className="rounded-2xl p-1.5 sm:p-2" style={notebookFrameStyle}>
+                <div
+                  ref={boardRef}
+                  data-testid="dab-board"
+                  role="group"
+                  aria-label={`Dots and Boxes ${BOARD_SIZE_MAP[boardSize].shortLabel} board`}
+                  className="relative aspect-square w-full rounded-xl"
+                  style={{
+                    backgroundColor: DOTS_COLORS.boardBg,
+                    border: `1.5px solid ${DOTS_COLORS.boardRule}`,
+                  }}
+                >
+                  {/* Inner playfield inset 22px so outer-edge 44px Voronoi touch slabs never clip */}
+                  <div className="absolute inset-[22px]">
+                    {boxNodes}
+                    {edgeNodes}
+                    {dotNodes}
+                  </div>
+                </div>
+              </div>
+
+              {/* UX #8 Mid-Game Confirmation Modal (role="dialog", Escape cancels, Tab trap & focus restore) */}
+              {pendingConfirm && !over && (
+                <div
+                  data-testid="dab-confirm-backdrop"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) cancelPending()
+                  }}
+                  className="absolute inset-0 z-30 flex items-center justify-center rounded-2xl p-3"
+                  style={{ backgroundColor: DOTS_COLORS.confirmScrim }}
+                >
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="dab-confirm-title"
+                    data-testid="dab-confirm-dialog"
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Tab') return
+                      const first = confirmCancelBtnRef.current
+                      const last = confirmYesBtnRef.current
+                      if (!first || !last) return
+                      if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault()
+                        last.focus()
+                      } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault()
+                        first.focus()
+                      }
+                    }}
+                    className="w-full max-w-[292px] rounded-2xl border-[3px] px-4 py-3.5 text-center"
+                    style={{
+                      backgroundColor: DOTS_COLORS.confirmBg,
+                      borderColor: DOTS_COLORS.confirmBorder,
+                      color: DOTS_COLORS.confirmInk,
+                      boxShadow: `0 5px 0 ${DOTS_COLORS.frameShadow}`,
+                    }}
+                  >
+                    <p id="dab-confirm-title" className="text-sm font-extrabold tracking-tight sm:text-base">
+                      {confirmTitle}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold" style={{ color: DOTS_COLORS.inkSoft }}>
+                      Your current boxes and lines will be reset.
+                    </p>
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                      <button
+                        ref={confirmCancelBtnRef}
+                        type="button"
+                        data-testid="dab-confirm-cancel"
+                        onClick={(e) => {
+                          blurOnPointer(e)
+                          cancelPending()
+                        }}
+                        className="btn-press dab-focus dab-secondary-btn min-h-11 whitespace-nowrap rounded-xl px-3 text-xs font-bold sm:text-sm"
+                      >
+                        Keep playing
+                      </button>
+                      <button
+                        ref={confirmYesBtnRef}
+                        type="button"
+                        data-testid="dab-confirm-yes"
+                        onClick={(e) => {
+                          blurOnPointer(e)
+                          confirmPending()
+                        }}
+                        className="btn-press dab-focus dab-primary-btn min-h-11 whitespace-nowrap rounded-xl px-3.5 text-xs font-extrabold sm:text-sm"
+                      >
+                        {confirmYesLabel}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* End-Game Overlay (keepSeat => boardStretchPx === 0, 400ms pointer shield, draw variant for tie!) */}
+              <div data-overlay-shield={overlayShielded ? 'true' : undefined}>
+                <GameOverlay
+                  show={showOverlay}
+                  variant={overlayVariant}
+                  tone="cozy"
+                  compact
+                  quietNext
+                  keepSeat
+                  title={overlayTitle}
+                  testId={overlayTestId}
+                >
+                  <div className="flex w-full flex-col items-center gap-1.5">
+                    <p className="text-xs font-bold leading-tight" style={{ color: DOTS_COLORS.inkSoft }}>
+                      {overlaySubtitle}
+                    </p>
+
+                    <div data-testid="dab-end-stats" className="grid w-full grid-cols-3 gap-1.5">
+                      <div
+                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        style={{
+                          backgroundColor: DOTS_COLORS.overlayStatBg,
+                          borderColor: DOTS_COLORS.overlayStatBorder,
+                          color: DOTS_COLORS.inkDeep,
+                        }}
+                      >
+                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
+                          Score
+                        </div>
+                        <div className="text-sm font-extrabold tabular-nums" data-testid="dab-end-score">
+                          {p1Score}–{p2Score}
+                        </div>
+                      </div>
+                      <div
+                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        style={{
+                          backgroundColor: DOTS_COLORS.overlayStatBg,
+                          borderColor: DOTS_COLORS.overlayStatBorder,
+                          color: DOTS_COLORS.inkDeep,
+                        }}
+                      >
+                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
+                          Best chain
+                        </div>
+                        <div className="text-sm font-extrabold tabular-nums" data-testid="dab-end-chain">
+                          ×{mode === '2p' ? bestChainDisplay : Math.max(yourBestChain, bestChainDisplay)}
+                        </div>
+                      </div>
+                      <div
+                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        style={{
+                          backgroundColor: DOTS_COLORS.overlayStatBg,
+                          borderColor: DOTS_COLORS.overlayStatBorder,
+                          color: DOTS_COLORS.inkDeep,
+                        }}
+                      >
+                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
+                          Board
+                        </div>
+                        <div className="truncate text-xs font-extrabold leading-5" data-testid="dab-end-setup">
+                          {setupSummary}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex w-full items-center justify-center gap-1.5">
+                      <button
+                        type="button"
+                        data-testid="dab-play-again-btn"
+                        onClick={onOverlayPlayAgain}
+                        className="btn-press dab-focus dab-primary-btn inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-3 text-xs font-extrabold transition-colors sm:text-sm"
+                      >
+                        Play again
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="dab-view-board-btn"
+                        onClick={onOverlayViewBoard}
+                        className="btn-press dab-focus dab-secondary-btn inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition-colors"
+                      >
+                        <EyeIcon />
+                        <span>View board</span>
+                      </button>
+                    </div>
+
+                    {nextTier && (
+                      <button
+                        type="button"
+                        data-testid="dab-step-up-btn"
+                        onClick={(e) => onOverlayStepUp(e, nextTier)}
+                        className="btn-press dab-focus dab-teal-btn inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-xs font-extrabold transition-colors"
+                      >
+                        Try {DIFFICULTY_CONFIGS[nextTier].label} ({DIFFICULTY_CONFIGS[nextTier].summary})
+                      </button>
+                    )}
+                  </div>
+                </GameOverlay>
+              </div>
+            </div>
+
+            {/* ── Mobile Compact Controls (2 neat 44px rows, fits above 360×740 fold!) ── */}
+            <div className="mx-auto flex w-full max-w-[324px] flex-col gap-1.5 min-[390px]:max-w-[358px] sm:max-w-[408px] lg:hidden">
+              {/* Row 1: Mode (CPU / 2P) + Board Size (3×3 / 4×4 / 5×5) — 5 buttons >= 56×44px */}
+              <div
+                className="grid grid-cols-5 gap-1 rounded-xl border-2 p-0.5"
+                style={{
+                  backgroundColor: DOTS_COLORS.segmentTrackBg,
+                  borderColor: DOTS_COLORS.segmentBorder,
+                }}
+              >
+                {(['cpu', '2p'] as const).map((m) => {
+                  const active = mode === m
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      data-testid={`dab-mobile-mode-${m}`}
+                      aria-pressed={active}
+                      aria-label={m === 'cpu' ? 'Play versus CPU' : 'Play 2 players pass and play'}
+                      onClick={(e) => {
+                        const t = e.currentTarget
+                        blurOnPointer(e)
+                        requestAction({ kind: 'mode', mode: m }, t)
+                      }}
+                      className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold transition-colors"
+                      style={{
+                        backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                        color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
+                        border: active
+                          ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                          : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                      }}
+                    >
+                      {m === 'cpu' ? 'CPU' : '2P'}
+                    </button>
+                  )
+                })}
+                {BOARD_SIZES.map((sz) => {
+                  const active = boardSize === sz.id
+                  return (
+                    <button
+                      key={sz.id}
+                      type="button"
+                      data-testid={`dab-mobile-size-${sz.id}`}
+                      aria-pressed={active}
+                      aria-label={`Board size ${sz.label}`}
+                      onClick={(e) => {
+                        const t = e.currentTarget
+                        blurOnPointer(e)
+                        requestAction({ kind: 'size', size: sz.id }, t)
+                      }}
+                      className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold tabular-nums transition-colors"
+                      style={{
+                        backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                        color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
+                        border: active
+                          ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                          : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                      }}
+                    >
+                      {sz.shortLabel}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Row 2: Difficulty (Easy/Normal/Hard in CPU mode; P1 vs P2 legend in 2P mode) + Undo */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {mode === 'cpu' ? (
+                  GARDEN_DIFFICULTIES.map((d) => {
+                    const cfg = DIFFICULTY_CONFIGS[d]
+                    const active = difficulty === d
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        data-testid={`dab-mobile-diff-${d}`}
+                        aria-pressed={active}
+                        aria-label={`Difficulty ${cfg.label} — ${cfg.summary}`}
+                        onClick={(e) => {
+                          const t = e.currentTarget
+                          blurOnPointer(e)
+                          requestAction({ kind: 'difficulty', difficulty: d }, t)
+                        }}
+                        className="btn-press dab-focus flex h-11 flex-col items-center justify-center rounded-xl px-1 leading-tight transition-colors"
+                        style={{
+                          backgroundColor: active ? DOTS_COLORS.primaryBtnBg : DOTS_COLORS.btnBg,
+                          color: active ? DOTS_COLORS.primaryBtnInk : DOTS_COLORS.btnInk,
+                          border: active
+                            ? `2px solid ${DOTS_COLORS.primaryBtnShadow}`
+                            : `1.5px solid ${DOTS_COLORS.btnBorder}`,
+                        }}
+                      >
+                        <span className="text-xs font-extrabold">{cfg.label}</span>
+                        <span className="text-[10px] font-bold leading-none">{cfg.summary}</span>
+                      </button>
+                    )
+                  })
+                ) : (
+                  <div
+                    className="col-span-3 flex h-11 items-center justify-around rounded-xl border-2 px-2 text-xs font-extrabold"
+                    style={{
+                      backgroundColor: DOTS_COLORS.panelBg,
+                      borderColor: DOTS_COLORS.panelBorder,
+                      color: DOTS_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="inline-flex items-center gap-1" style={{ color: DOTS_COLORS.p1BoxInk }}>
+                      <LeafMark size={11} /> P1 Teal
+                    </span>
+                    <span aria-hidden="true" style={{ color: DOTS_COLORS.inkSoft }}>
+                      vs
+                    </span>
+                    <span className="inline-flex items-center gap-1" style={{ color: DOTS_COLORS.p2BoxInk }}>
+                      <StarMark size={11} /> P2 Coral
+                    </span>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  data-testid="dab-mobile-undo-btn"
+                  disabled={!canUndo}
+                  onClick={(e) => {
+                    blurOnPointer(e)
+                    handleUndo()
+                  }}
+                  aria-label="Undo last turn"
+                  className="btn-press dab-focus dab-secondary-btn flex h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold transition-colors"
+                >
+                  <UndoIcon />
+                  <span>Undo</span>
+                </button>
+              </div>
+            </div>
+
+            {/* ── Desktop Strategy Side Panel (>= 1024px, zero duplicate New button) ── */}
+            <aside
+              aria-label="Match controls and strategy guide"
+              data-testid="dab-strategy-panel"
+              className="hidden flex-col gap-3 rounded-2xl border-2 p-3.5 lg:flex"
+              style={{
+                backgroundColor: DOTS_COLORS.panelBg,
+                borderColor: DOTS_COLORS.panelBorder,
+              }}
+            >
+              {/* Mode selector */}
+              <div>
+                <div
+                  className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: DOTS_COLORS.inkSoft }}
+                >
+                  Mode
+                </div>
+                <div
+                  role="group"
+                  aria-label="Game mode"
+                  className="grid grid-cols-2 gap-1 rounded-xl border-2 p-0.5"
+                  style={{
+                    backgroundColor: DOTS_COLORS.segmentTrackBg,
+                    borderColor: DOTS_COLORS.segmentBorder,
+                  }}
+                >
+                  {(['cpu', '2p'] as const).map((m) => {
+                    const active = mode === m
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        data-testid={`dab-mode-${m}`}
+                        aria-pressed={active}
+                        onClick={(e) => {
+                          const t = e.currentTarget
+                          blurOnPointer(e)
+                          requestAction({ kind: 'mode', mode: m }, t)
+                        }}
+                        className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-2 text-xs font-extrabold transition-colors"
+                        style={{
+                          backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                          color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
+                          border: active
+                            ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                            : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                        }}
+                      >
+                        {m === 'cpu' ? 'vs CPU' : '2P Pass & Play'}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Difficulty selector (CPU mode) */}
+              {mode === 'cpu' && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span
+                      className="text-[11px] font-extrabold uppercase tracking-wider"
+                      style={{ color: DOTS_COLORS.inkSoft }}
+                    >
+                      Difficulty
+                    </span>
+                    <span className="text-[11px] font-bold" style={{ color: DOTS_COLORS.inkDeep }}>
+                      {DIFFICULTY_CONFIGS[difficulty].summary}
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="CPU difficulty"
+                    className="grid grid-cols-3 gap-1 rounded-xl border-2 p-0.5"
+                    style={{
+                      backgroundColor: DOTS_COLORS.segmentTrackBg,
+                      borderColor: DOTS_COLORS.segmentBorder,
+                    }}
+                  >
+                    {GARDEN_DIFFICULTIES.map((d) => {
+                      const cfg = DIFFICULTY_CONFIGS[d]
+                      const active = difficulty === d
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          data-testid={`dab-diff-${d}`}
+                          aria-pressed={active}
+                          title={cfg.description}
+                          onClick={(e) => {
+                            const t = e.currentTarget
+                            blurOnPointer(e)
+                            requestAction({ kind: 'difficulty', difficulty: d }, t)
+                          }}
+                          className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1.5 text-xs font-extrabold transition-colors"
+                          style={{
+                            backgroundColor: active ? DOTS_COLORS.primaryBtnBg : DOTS_COLORS.segmentInactiveBg,
+                            color: active ? DOTS_COLORS.primaryBtnInk : DOTS_COLORS.segmentInactiveInk,
+                            border: active
+                              ? `2px solid ${DOTS_COLORS.primaryBtnShadow}`
+                              : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                          }}
+                        >
+                          {cfg.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-snug" style={{ color: DOTS_COLORS.inkSoft }}>
+                    {DIFFICULTY_CONFIGS[difficulty].description}
+                  </p>
+                </div>
+              )}
+
+              {/* Board Size selector */}
+              <div>
+                <div
+                  className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: DOTS_COLORS.inkSoft }}
+                >
+                  Board Size
+                </div>
+                <div
+                  role="group"
+                  aria-label="Board size"
+                  className="grid grid-cols-3 gap-1 rounded-xl border-2 p-0.5"
+                  style={{
+                    backgroundColor: DOTS_COLORS.segmentTrackBg,
+                    borderColor: DOTS_COLORS.segmentBorder,
+                  }}
+                >
+                  {BOARD_SIZES.map((sz) => {
+                    const active = boardSize === sz.id
+                    return (
+                      <button
+                        key={sz.id}
+                        type="button"
+                        data-testid={`dab-size-${sz.id}`}
+                        aria-pressed={active}
+                        onClick={(e) => {
+                          const t = e.currentTarget
+                          blurOnPointer(e)
+                          requestAction({ kind: 'size', size: sz.id }, t)
+                        }}
+                        className="btn-press dab-focus flex h-11 flex-col items-center justify-center rounded-lg px-1 leading-tight transition-colors"
+                        style={{
+                          backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                          color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
+                          border: active
+                            ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                            : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                        }}
+                      >
+                        <span className="text-xs font-extrabold tabular-nums">{sz.shortLabel}</span>
+                        <span className="text-[10px] font-bold leading-none">{sz.boxes} boxes</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Undo action */}
+              <button
+                type="button"
+                data-testid="dab-undo-btn"
+                disabled={!canUndo}
+                onClick={(e) => {
+                  blurOnPointer(e)
+                  handleUndo()
+                }}
+                className="btn-press dab-focus dab-secondary-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-extrabold transition-colors"
+              >
+                <UndoIcon />
+                <span>Undo turn (U)</span>
+              </button>
+
+              {/* Dual-encoded Player Key + Keyboard Legend */}
+              <div
+                className="rounded-xl border px-3 py-2.5 text-xs"
+                style={{
+                  backgroundColor: DOTS_COLORS.boardBg,
+                  borderColor: DOTS_COLORS.boardRule,
+                  color: DOTS_COLORS.ink,
+                }}
+              >
+                <div className="mb-2 flex items-center justify-between gap-2 font-extrabold">
+                  <span className="inline-flex items-center gap-1.5" style={{ color: DOTS_COLORS.p1BoxInk }}>
+                    <LeafMark size={12} />
+                    <span>{mode === '2p' ? 'P1 · Forest Teal' : 'Y · You (Teal)'}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5" style={{ color: DOTS_COLORS.p2BoxInk }}>
+                    <StarMark size={12} />
+                    <span>{mode === '2p' ? 'P2 · Coral' : 'C · CPU (Coral)'}</span>
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold leading-relaxed" style={{ color: DOTS_COLORS.inkSoft }}>
+                  Arrows move · Enter/Space draws · U undoes · R starts fresh
+                </p>
+              </div>
+            </aside>
+          </div>
         </div>
-
-        <div
-          data-testid="dab-board"
-          role="group"
-          aria-label="Dots and Boxes board"
-          className="grid aspect-square w-full rounded-xl bg-surface p-3 shadow-inner"
-          style={{ gridTemplateColumns: template, gridTemplateRows: template }}
-        >
-          {cells}
-        </div>
-
-        <GameOverlay show={over && win?.player === YOU} variant="win" title="You win!" testId="dab-result-win">
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
-
-        <GameOverlay show={over && win?.player === CPU} variant="lose" title="Computer wins" testId="dab-result-lose">
-          <GameButton onClick={restart} className="px-4 py-2">
-            Try again
-          </GameButton>
-        </GameOverlay>
-
-        <GameOverlay show={over && win?.player === null} variant="lose" title="It's a tie" testId="dab-result-tie">
-          <GameButton onClick={restart} className="px-4 py-2">
-            New Game
-          </GameButton>
-        </GameOverlay>
-      </div>
-    </GameShell>
+      </GameShell>
+    </div>
   )
 }

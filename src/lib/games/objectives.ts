@@ -25,7 +25,7 @@ export const OBJECTIVES: Record<string, string> = {
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
   nonogram: 'Follow the row and column clues to reveal the garden picture.',
   sokoban: 'Push every garden box onto a target square.',
-  'dots-and-boxes': 'Complete more boxes than the computer.',
+  'dots-and-boxes': 'Connect dots to claim more boxes than your opponent.',
   flappy: 'Fly through as many pipe gaps as you can.',
   checkers: 'Capture or block all enemy pieces.',
   maze: 'Find your way from the start to the exit.',
