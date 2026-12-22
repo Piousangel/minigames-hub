@@ -27,10 +27,12 @@ export const STONE = {
   white: { hi: '#ffffff', body: '#fffef9', rim: '#f8f3e6' },
 } as const
 
-/** Winning 5-in-a-row line palette (solid sunlit gold vs dashed rose-ivory over deep ink casing). */
+/** Winning 5-in-a-row line palette (solid sunlit gold vs dashed rose-ivory over deep ink casing + glow halo). */
 export const WIN_LINE = {
   mine: '#fff3b0',
+  mineGlow: '#ffd24c',
   cpu: '#fff2ec',
+  cpuGlow: '#ff7b6b',
   under: '#1f1207',
   cpuUnder: '#331018',
 } as const
@@ -76,7 +78,7 @@ export const KAYA_COLORS = {
   focusRing: '#1e4d38',
   boardFocusInner: '#ffe478',
   boardFocusOuter: '#1f1207',
-  overlayBackdrop: 'rgba(31, 18, 7, 0.56)',
+  overlayBackdrop: 'rgba(31, 18, 7, 0.44)',
   overlayStatBg: '#fff7e8',
   overlayStatBorder: '#6d4827',
   overlayGoalInk: '#7a3507',
@@ -88,8 +90,8 @@ export const KAYA_COLORS = {
   confirmBg: '#fff6e5',
   confirmBorder: '#4a2c14',
   confirmShadow: '#2b1808',
-  hoverBlack: 'rgba(24, 20, 17, 0.88)',
-  hoverWhite: 'rgba(255, 254, 249, 0.92)',
+  hoverBlack: 'rgba(24, 20, 17, 0.40)',
+  hoverWhite: 'rgba(255, 254, 249, 0.42)',
   aimCrossDark: '#241407',
   aimCrossLight: '#fff9eb',
   nopeRing: '#fff2ec',

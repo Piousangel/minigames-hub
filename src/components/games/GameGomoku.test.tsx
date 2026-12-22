@@ -5,6 +5,7 @@ import { loadStats } from '@/lib/gameStats'
 import { mulberry32, newGame, place, SIZE, type Difficulty } from '@/lib/games/gomoku/engine'
 import {
   formatCoord,
+  KAYA_COLORS,
   KAYA_EDGE_UNITS,
   KAYA_FRAME,
   KAYA_STONE_PCT,
@@ -124,6 +125,26 @@ describe('Garden Kaya Tea-House Board geometry & AI quality', () => {
       if (s.status === 'draw') hardDraws++
     }
     expect(hardDraws).toBeLessThanOrEqual(2)
+
+    // Easy AI defends imminent open-4 threats (opponent's open-3 _XXX_) instead of letting 5-in-a-row walk in
+    const openThreeBoard = new Array<number>(SIZE * SIZE).fill(0)
+    openThreeBoard[7 * SIZE + 5] = 1
+    openThreeBoard[7 * SIZE + 6] = 1
+    openThreeBoard[7 * SIZE + 7] = 1
+    openThreeBoard[0] = 2
+    const openThreeState = {
+      board: openThreeBoard,
+      turn: 2 as const,
+      status: 'playing' as const,
+      winner: null,
+      winLine: null,
+      moves: 4,
+      last: 7 * SIZE + 7,
+    }
+    for (let seed = 1; seed <= 10; seed++) {
+      const reply = aiMove(openThreeState, 2, 'easy', mulberry32(seed * 97))
+      expect([7 * SIZE + 4, 7 * SIZE + 8]).toContain(reply)
+    }
     useRealAi = false
   })
 })
@@ -349,5 +370,50 @@ describe('GameGomoku Ha·Hb·Hc UX, keyboard a11y, confirm modal, 400ms shield &
       if (c < 5) fireEvent.click(cell(SIZE, c))
     }
     expect(screen.queryByTestId('gomoku-settings-popover')).toBeNull()
+  })
+
+  it('blind polish fixes: YOUR WINS label, active sound button on game over, unified 2P scoreboard, translucent dashed preview & win-line glow', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+
+    // Hover/focus preview stone uses translucent alpha (0.40/0.42) + dashed aim ring
+    expect(KAYA_COLORS.hoverBlack).toBe('rgba(24, 20, 17, 0.40)')
+    expect(KAYA_COLORS.hoverWhite).toBe('rgba(255, 254, 249, 0.42)')
+    const preview = cell(8, 8).querySelector<HTMLElement>('[data-testid="gomoku-hover-preview"]')!
+    expect(preview).toBeTruthy()
+    expect(preview.style.borderStyle).toBe('dashed')
+
+    // 2 Player mode removes duplicate header B·W pill and shows single unified gomoku-2p-board
+    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    expect(screen.queryByTestId('gomoku-2p-score')).toBeNull()
+    expect(screen.getByTestId('gomoku-2p-board')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'vs CPU' }))
+
+    // Play a CPU loss (let mocked CPU build 5 on last row while player clicks row 2 non-contiguously)
+    const nonLineCols = [1, 3, 5, 7, 9]
+    for (const c of nonLineCols) {
+      fireEvent.click(cell(2, c))
+      act(() => {
+        vi.advanceTimersByTime(360)
+      })
+    }
+    expect(screen.getByTestId('gomoku-win-glow')).toBeTruthy()
+    expect(screen.getByTestId('gomoku-win-line')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+
+    // Loss modal displays 'Your Wins' (NOT 'CPU Wins')
+    const loseOverlay = screen.getByTestId('gomoku-result-lose')
+    expect(loseOverlay.textContent).toContain('Your Wins')
+    expect(loseOverlay.textContent).not.toContain('CPU Wins')
+
+    // Sound toggle button stays enabled & functional during game-over modal
+    const muteBtn = screen.getByTestId('gomoku-mute-btn') as HTMLButtonElement
+    expect(muteBtn.disabled).toBe(false)
+    const beforePressed = muteBtn.getAttribute('aria-pressed')
+    fireEvent.click(muteBtn)
+    expect(muteBtn.getAttribute('aria-pressed')).not.toBe(beforePressed)
+    // Other header buttons (settings/New) stay disabled while overlay is open
+    expect((screen.getByTestId('gomoku-settings-btn') as HTMLButtonElement).disabled).toBe(true)
   })
 })
