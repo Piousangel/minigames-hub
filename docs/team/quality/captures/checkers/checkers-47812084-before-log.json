@@ -1,0 +1,1279 @@
+{
+  "meta": {
+    "slug": "checkers",
+    "shaShort": "47812084",
+    "shaFull": "47812084aac4b5ba361035458d3730ad97a66e07",
+    "measuredAt": "2026-12-22T06:57:42.440Z",
+    "baseUrl": "static-out-bundle",
+    "vitest": {
+      "file": "src/lib/games/checkers/engine.test.ts",
+      "passed": 21,
+      "failed": 0
+    }
+  },
+  "dailyMetricsUnscoredRank": {
+    "source": "docs/daily/metrics/2026-12-20.md .. 2026-12-23.md (scripts/metrics-unscored-rank.mjs)",
+    "history": [
+      {
+        "date": "2026-12-20",
+        "rank": 52,
+        "people": 0,
+        "events": 0
+      },
+      {
+        "date": "2026-12-21",
+        "rank": 52,
+        "people": 0,
+        "events": 0
+      },
+      {
+        "date": "2026-12-22",
+        "rank": 54,
+        "people": 0,
+        "events": 0
+      },
+      {
+        "date": "2026-12-23",
+        "rank": 53,
+        "people": 0,
+        "events": 0,
+        "totalUnscored": 90,
+        "window": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC"
+      }
+    ],
+    "verdict": "표본 부족 (view 0명, n = 0 < 30)",
+    "standaloneCliResult": "측정 없음(CF_ACCOUNT_ID·CF_API_TOKEN 없음)"
+  },
+  "viewports": {
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "true",
+      "hud": {
+        "headerHeight": 116,
+        "headerExceeds44px": true,
+        "statsHeight": 116,
+        "rowCount": 3,
+        "wrapsToMultiRow": true,
+        "items": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 84,
+            "height": 34
+          },
+          {
+            "text": "Red 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Black 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 81,
+            "height": 34
+          },
+          {
+            "text": "easyhard",
+            "top": 307,
+            "bottom": 339,
+            "width": 109,
+            "height": 32
+          },
+          {
+            "text": "Mute sound",
+            "top": 259,
+            "bottom": 303,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New Game",
+            "top": 255,
+            "bottom": 307,
+            "width": 63,
+            "height": 52
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "text": "easy",
+          "w": 52,
+          "h": 28,
+          "pressed": "false"
+        },
+        {
+          "text": "hard",
+          "w": 53,
+          "h": 28,
+          "pressed": "true"
+        }
+      ],
+      "board": {
+        "top": 351,
+        "bottom": 709,
+        "width": 358,
+        "height": 358,
+        "squarePx": 44.5
+      },
+      "gardenFrame": {
+        "top": 207,
+        "bottom": 757,
+        "height": 550
+      },
+      "hint": {
+        "text": "Your turn — tap one of your pieces.",
+        "top": 721,
+        "bottom": 741
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "hintClipPx": 0,
+        "gardenFrameClipPx": 0
+      },
+      "firstReadyMs": 373,
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 358,
+        "boardHeightAfter": 358,
+        "seatHeightAfter": 358,
+        "seatMinHeightStyle": "",
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "top": 152,
+          "bottom": 510,
+          "height": 358
+        },
+        "panelRect": {
+          "top": 202,
+          "bottom": 460,
+          "width": 358,
+          "height": 258
+        },
+        "panelScrollHeight": 256,
+        "panelClientHeight": 256,
+        "panelInternalOverflowY": 0,
+        "panelExceedsOverlayHeight": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "360x740": {
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "true",
+      "hud": {
+        "headerHeight": 116,
+        "headerExceeds44px": true,
+        "statsHeight": 116,
+        "rowCount": 3,
+        "wrapsToMultiRow": true,
+        "items": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 84,
+            "height": 34
+          },
+          {
+            "text": "Red 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Black 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 81,
+            "height": 34
+          },
+          {
+            "text": "easyhard",
+            "top": 307,
+            "bottom": 339,
+            "width": 109,
+            "height": 32
+          },
+          {
+            "text": "Mute sound",
+            "top": 259,
+            "bottom": 303,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New Game",
+            "top": 255,
+            "bottom": 307,
+            "width": 63,
+            "height": 52
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "text": "easy",
+          "w": 52,
+          "h": 28,
+          "pressed": "false"
+        },
+        {
+          "text": "hard",
+          "w": 53,
+          "h": 28,
+          "pressed": "true"
+        }
+      ],
+      "board": {
+        "top": 351,
+        "bottom": 679,
+        "width": 328,
+        "height": 328,
+        "squarePx": 40.75
+      },
+      "gardenFrame": {
+        "top": 207,
+        "bottom": 727,
+        "height": 520
+      },
+      "hint": {
+        "text": "Your turn — tap one of your pieces.",
+        "top": 691,
+        "bottom": 711
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "hintClipPx": 0,
+        "gardenFrameClipPx": 0
+      },
+      "firstReadyMs": 372,
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 328,
+        "boardHeightAfter": 328,
+        "seatHeightAfter": 328,
+        "seatMinHeightStyle": "",
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "top": 351,
+          "bottom": 679,
+          "height": 328
+        },
+        "panelRect": {
+          "top": 386,
+          "bottom": 644,
+          "width": 328,
+          "height": 258
+        },
+        "panelScrollHeight": 256,
+        "panelClientHeight": 256,
+        "panelInternalOverflowY": 0,
+        "panelExceedsOverlayHeight": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "360x780": {
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "gardenBoardAttr": "true",
+      "hud": {
+        "headerHeight": 116,
+        "headerExceeds44px": true,
+        "statsHeight": 116,
+        "rowCount": 3,
+        "wrapsToMultiRow": true,
+        "items": [
+          {
+            "text": "Wins 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 223,
+            "bottom": 257,
+            "width": 84,
+            "height": 34
+          },
+          {
+            "text": "Red 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Black 12",
+            "top": 265,
+            "bottom": 299,
+            "width": 81,
+            "height": 34
+          },
+          {
+            "text": "easyhard",
+            "top": 307,
+            "bottom": 339,
+            "width": 109,
+            "height": 32
+          },
+          {
+            "text": "Mute sound",
+            "top": 259,
+            "bottom": 303,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New Game",
+            "top": 255,
+            "bottom": 307,
+            "width": 63,
+            "height": 52
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "text": "easy",
+          "w": 52,
+          "h": 28,
+          "pressed": "false"
+        },
+        {
+          "text": "hard",
+          "w": 53,
+          "h": 28,
+          "pressed": "true"
+        }
+      ],
+      "board": {
+        "top": 351,
+        "bottom": 679,
+        "width": 328,
+        "height": 328,
+        "squarePx": 40.75
+      },
+      "gardenFrame": {
+        "top": 207,
+        "bottom": 727,
+        "height": 520
+      },
+      "hint": {
+        "text": "Your turn — tap one of your pieces.",
+        "top": 691,
+        "bottom": 711
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "hintClipPx": 0,
+        "gardenFrameClipPx": 0
+      },
+      "firstReadyMs": 360,
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 328,
+        "boardHeightAfter": 328,
+        "seatHeightAfter": 328,
+        "seatMinHeightStyle": "",
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "top": 351,
+          "bottom": 679,
+          "height": 328
+        },
+        "panelRect": {
+          "top": 386,
+          "bottom": 644,
+          "width": 328,
+          "height": 258
+        },
+        "panelScrollHeight": 256,
+        "panelClientHeight": 256,
+        "panelInternalOverflowY": 0,
+        "panelExceedsOverlayHeight": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "cls": 0.00277,
+      "clsEntries": [
+        {
+          "value": 0.00277,
+          "t": 88
+        }
+      ],
+      "gardenBoardAttr": "true",
+      "hud": {
+        "headerHeight": 76,
+        "headerExceeds44px": true,
+        "statsHeight": 76,
+        "rowCount": 3,
+        "wrapsToMultiRow": true,
+        "items": [
+          {
+            "text": "Wins 0",
+            "top": 217,
+            "bottom": 251,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Losses 0",
+            "top": 217,
+            "bottom": 251,
+            "width": 84,
+            "height": 34
+          },
+          {
+            "text": "Red 12",
+            "top": 217,
+            "bottom": 251,
+            "width": 71,
+            "height": 34
+          },
+          {
+            "text": "Black 12",
+            "top": 259,
+            "bottom": 293,
+            "width": 81,
+            "height": 34
+          },
+          {
+            "text": "easyhard",
+            "top": 260,
+            "bottom": 292,
+            "width": 109,
+            "height": 32
+          },
+          {
+            "text": "Mute sound",
+            "top": 233,
+            "bottom": 277,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "text": "New Game",
+            "top": 229,
+            "bottom": 281,
+            "width": 63,
+            "height": 52
+          }
+        ]
+      },
+      "difficultyButtons": [
+        {
+          "text": "easy",
+          "w": 52,
+          "h": 28,
+          "pressed": "false"
+        },
+        {
+          "text": "hard",
+          "w": 53,
+          "h": 28,
+          "pressed": "true"
+        }
+      ],
+      "board": {
+        "top": 305,
+        "bottom": 753,
+        "width": 448,
+        "height": 448,
+        "squarePx": 55.75
+      },
+      "gardenFrame": {
+        "top": 201,
+        "bottom": 801,
+        "height": 600
+      },
+      "hint": {
+        "text": "Your turn — tap one of your pieces.",
+        "top": 765,
+        "bottom": 785
+      },
+      "foldClipPx": {
+        "boardClipPx": 0,
+        "hintClipPx": 0,
+        "gardenFrameClipPx": 0
+      },
+      "firstReadyMs": 368,
+      "modal": {
+        "overlayTestId": "checkers-result-win",
+        "boardHeightBefore": 448,
+        "boardHeightAfter": 448,
+        "seatHeightAfter": 448,
+        "seatMinHeightStyle": "",
+        "boardStretchPx": 0,
+        "overlayRect": {
+          "top": 303,
+          "bottom": 751,
+          "height": 448
+        },
+        "panelRect": {
+          "top": 408,
+          "bottom": 646,
+          "width": 376,
+          "height": 238
+        },
+        "panelScrollHeight": 236,
+        "panelClientHeight": 236,
+        "panelInternalOverflowY": 0,
+        "panelExceedsOverlayHeight": 0,
+        "panelClipsViewportBottomPx": 0
+      }
+    }
+  },
+  "uxAudit390": {
+    "/checkers": {
+      "small": [
+        {
+          "l": "easy",
+          "w": 52,
+          "h": 28,
+          "at": "main",
+          "cls": "btn-press rounded-md px-2.5 py-1 font-semibold capitalize te"
+        },
+        {
+          "l": "hard",
+          "w": 53,
+          "h": 28,
+          "at": "main",
+          "cls": "btn-press rounded-md px-2.5 py-1 font-semibold capitalize bg"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "wcagContrastAndCvd": {
+    "rootVars": {
+      "bg": "#241c4a",
+      "bg2": "#2a2150",
+      "surface": "#2e2342",
+      "surface2": "#3a2d58",
+      "fg": "#fff3dc",
+      "fgMuted": "#cdbde8",
+      "border": "#cdbde838",
+      "accent": "#ffa184",
+      "neonCyan": "#8fd3ff",
+      "neonGreen": "#8fd98a",
+      "neonRed": "#ffa184",
+      "neonAmber": "#ffd966",
+      "neonLime": "#b5e39c"
+    },
+    "computedSquares": {
+      "lightRaw": "oklab(0.284465 0.0276689 -0.0496539 / 0.4)",
+      "darkRaw": "oklab(0.264412 0.0245503 -0.078294 / 0.7)",
+      "lightComposited": "#2e2342",
+      "darkComposited": "#271e48"
+    },
+    "text": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "items": [
+        {
+          "name": "page-h1",
+          "text": "Checkers",
+          "fgHex": "#5b3a1e",
+          "bgHex": "#fffaf0",
+          "fontSize": 30,
+          "fontWeight": 400,
+          "ratio": 9.76,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "goal-text",
+          "text": "GoalCapture or block all the computer's ",
+          "fgHex": "#7a5636",
+          "bgHex": "#fff3dc",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 5.95,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hud-stat-label",
+          "text": "Wins",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2d2243",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.45,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hud-stat-value",
+          "text": "1",
+          "fgHex": "#ffa184",
+          "bgHex": "#2d2243",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "ratio": 7.5,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "difficulty-active",
+          "text": "easy",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "difficulty-inactive",
+          "text": "hard",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.39,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "new-game-btn",
+          "text": "New Game",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "text": "Tap a highlighted square to move.",
+          "fgHex": "#cdbde8",
+          "bgHex": "#241c4a",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "ratio": 8.99,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "text": "You win!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#29204f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "ratio": 8.79,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-goal-hint",
+          "text": "2 more games for Daily Three — one more?",
+          "fgHex": "#ffd966",
+          "bgHex": "#29204f",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 10.84,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next-game",
+          "text": "Next: Today’s Fence Garden",
+          "fgHex": "#b5e39c",
+          "bgHex": "#373457",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.06,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-primary-btn",
+          "text": "New Game",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffa184",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "ratio": 8.9,
+          "threshold": 4.5,
+          "pass": true
+        }
+      ]
+    },
+    "nonText": {
+      "total": 15,
+      "passed": 8,
+      "failed": 7,
+      "items": [
+        {
+          "name": "light-square vs dark-square",
+          "c1Hex": "#2e2342",
+          "c2Hex": "#271e48",
+          "ratio": 1.05,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "red-piece(mid) vs dark-square",
+          "c1Hex": "#ea4c4c",
+          "c2Hex": "#271e48",
+          "ratio": 4.12,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "red-piece(dark-edge) vs dark-square",
+          "c1Hex": "#dc2626",
+          "c2Hex": "#271e48",
+          "ratio": 3.18,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "black-piece(mid) vs dark-square",
+          "c1Hex": "#2b364a",
+          "c2Hex": "#271e48",
+          "ratio": 1.27,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "black-piece(light-top) vs dark-square",
+          "c1Hex": "#475569",
+          "c2Hex": "#271e48",
+          "ratio": 2.03,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "black-piece(dark-edge) vs dark-square",
+          "c1Hex": "#0f172a",
+          "c2Hex": "#271e48",
+          "ratio": 1.16,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "red-piece(mid) vs black-piece(mid)",
+          "c1Hex": "#ea4c4c",
+          "c2Hex": "#2b364a",
+          "ratio": 3.25,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "king-crown(amber-200) vs red-piece(mid)",
+          "c1Hex": "#fde68a",
+          "c2Hex": "#ea4c4c",
+          "ratio": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "king-crown(amber-200) vs red-piece(light)",
+          "c1Hex": "#fde68a",
+          "c2Hex": "#f87171",
+          "ratio": 2.22,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "king-crown(amber-200) vs black-piece(mid)",
+          "c1Hex": "#fde68a",
+          "c2Hex": "#2b364a",
+          "ratio": 9.76,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "movable-ring(cyan/40) vs dark-square",
+          "c1Hex": "#516691",
+          "c2Hex": "#271e48",
+          "ratio": 2.69,
+          "threshold": 3,
+          "pass": false
+        },
+        {
+          "name": "selected-ring(neon-cyan) vs dark-square",
+          "c1Hex": "#8fd3ff",
+          "c2Hex": "#271e48",
+          "ratio": 9.47,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "dest-dot(neon-green/80) vs dark-square",
+          "c1Hex": "#7ab47d",
+          "c2Hex": "#271e48",
+          "ratio": 6.32,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "focus-ring(neon-cyan) vs dark-square",
+          "c1Hex": "#8fd3ff",
+          "c2Hex": "#271e48",
+          "ratio": 9.47,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "board-border(22%) vs night-garden-bg",
+          "c1Hex": "#4d436a",
+          "c2Hex": "#292046",
+          "ratio": 1.67,
+          "threshold": 3,
+          "pass": false
+        }
+      ]
+    },
+    "machadoCvd": [
+      {
+        "pair": "red-piece(mid) vs black-piece(mid)",
+        "normal": {
+          "c1": "#ea4c4c",
+          "c2": "#2b364a",
+          "contrast": 3.25,
+          "deltaRgb": 192.2
+        },
+        "protanopia": {
+          "c1": "#776e4a",
+          "c2": "#2f374a",
+          "contrast": 2.34,
+          "deltaRgb": 90.9
+        },
+        "deuteranopia": {
+          "c1": "#9f9147",
+          "c2": "#2c3449",
+          "contrast": 3.88,
+          "deltaRgb": 147.6
+        },
+        "tritanopia": {
+          "c1": "#ff1d4d",
+          "c2": "#213a3d",
+          "contrast": 3.18,
+          "deltaRgb": 224.2
+        }
+      },
+      {
+        "pair": "light-square vs dark-square",
+        "normal": {
+          "c1": "#2e2342",
+          "c2": "#271e48",
+          "contrast": 1.05,
+          "deltaRgb": 10.2
+        },
+        "protanopia": {
+          "c1": "#1b2843",
+          "c2": "#0c2549",
+          "contrast": 1.04,
+          "deltaRgb": 16.2
+        },
+        "deuteranopia": {
+          "c1": "#1d2841",
+          "c2": "#0d2447",
+          "contrast": 1.06,
+          "deltaRgb": 17.2
+        },
+        "tritanopia": {
+          "c1": "#2a282f",
+          "c2": "#1e272f",
+          "contrast": 1.04,
+          "deltaRgb": 11.8
+        }
+      },
+      {
+        "pair": "black-piece(mid) vs dark-square",
+        "normal": {
+          "c1": "#2b364a",
+          "c2": "#271e48",
+          "contrast": 1.27,
+          "deltaRgb": 24.3
+        },
+        "protanopia": {
+          "c1": "#2f374a",
+          "c2": "#0c2549",
+          "contrast": 1.28,
+          "deltaRgb": 39.4
+        },
+        "deuteranopia": {
+          "c1": "#2c3449",
+          "c2": "#0d2447",
+          "contrast": 1.25,
+          "deltaRgb": 35.2
+        },
+        "tritanopia": {
+          "c1": "#213a3d",
+          "c2": "#1e272f",
+          "contrast": 1.26,
+          "deltaRgb": 23.8
+        }
+      },
+      {
+        "pair": "red-piece(mid) vs dark-square",
+        "normal": {
+          "c1": "#ea4c4c",
+          "c2": "#271e48",
+          "contrast": 4.12,
+          "deltaRgb": 200.3
+        },
+        "protanopia": {
+          "c1": "#776e4a",
+          "c2": "#0c2549",
+          "contrast": 2.99,
+          "deltaRgb": 129.8
+        },
+        "deuteranopia": {
+          "c1": "#9f9147",
+          "c2": "#0d2447",
+          "contrast": 4.86,
+          "deltaRgb": 182.2
+        },
+        "tritanopia": {
+          "c1": "#ff1d4d",
+          "c2": "#1e272f",
+          "contrast": 4,
+          "deltaRgb": 227.2
+        }
+      },
+      {
+        "pair": "king-crown(amber-200) vs red-piece(mid)",
+        "normal": {
+          "c1": "#fde68a",
+          "c2": "#ea4c4c",
+          "contrast": 3,
+          "deltaRgb": 167.7
+        },
+        "protanopia": {
+          "c1": "#f7e283",
+          "c2": "#776e4a",
+          "contrast": 3.9,
+          "deltaRgb": 181.2
+        },
+        "deuteranopia": {
+          "c1": "#fdea8e",
+          "c2": "#9f9147",
+          "contrast": 2.62,
+          "deltaRgb": 147.5
+        },
+        "tritanopia": {
+          "c1": "#ffd9d0",
+          "c2": "#ff1d4d",
+          "contrast": 2.91,
+          "deltaRgb": 229
+        }
+      },
+      {
+        "pair": "dest-dot(green/80) vs selected-ring(cyan)",
+        "normal": {
+          "c1": "#7ab47d",
+          "c2": "#8fd3ff",
+          "contrast": 1.5,
+          "deltaRgb": 135.6
+        },
+        "protanopia": {
+          "c1": "#b6aa79",
+          "c2": "#bfd2ff",
+          "contrast": 1.54,
+          "deltaRgb": 140
+        },
+        "deuteranopia": {
+          "c1": "#ada480",
+          "c2": "#b0c6fe",
+          "contrast": 1.47,
+          "deltaRgb": 131
+        },
+        "tritanopia": {
+          "c1": "#74b1a5",
+          "c2": "#60dee1",
+          "contrast": 1.53,
+          "deltaRgb": 78.2
+        }
+      },
+      {
+        "pair": "movable-ring(cyan/40) vs dark-square",
+        "normal": {
+          "c1": "#516691",
+          "c2": "#271e48",
+          "contrast": 2.69,
+          "deltaRgb": 111.1
+        },
+        "protanopia": {
+          "c1": "#576a93",
+          "c2": "#0c2549",
+          "contrast": 2.8,
+          "deltaRgb": 125.3
+        },
+        "deuteranopia": {
+          "c1": "#506490",
+          "c2": "#0d2447",
+          "contrast": 2.62,
+          "deltaRgb": 118.2
+        },
+        "tritanopia": {
+          "c1": "#396f75",
+          "c2": "#1e272f",
+          "contrast": 2.69,
+          "deltaRgb": 104.7
+        }
+      }
+    ]
+  },
+  "interactionAndA11yProbes": {
+    "audioContext": {
+      "createdBeforeGesture": 0,
+      "createdAfterFirstMove": 1,
+      "lazyInitPass": true,
+      "muteTogglePressed": true
+    },
+    "ariaAndKeyboard": {
+      "gridRole": "grid",
+      "directChildrenCount": 64,
+      "rowWrappersCount": 0,
+      "gridcellsCount": 64,
+      "invalidAriaGridMissingRows": true,
+      "hasAriaLiveRegion": false,
+      "muteButtonText": "🔊",
+      "usesOsEmojiInMute": true,
+      "hasBoardCoordinates": false,
+      "beforeLabel": "Row 6, column 1, your man — move here",
+      "arrowKeys": {
+        "ArrowRight": {
+          "prevented": false,
+          "movedFocus": false
+        },
+        "ArrowDown": {
+          "prevented": false,
+          "movedFocus": false
+        },
+        "ArrowLeft": {
+          "prevented": false,
+          "movedFocus": false
+        },
+        "ArrowUp": {
+          "prevented": false,
+          "movedFocus": false
+        }
+      },
+      "modifierShortcuts": {
+        "Ctrl+R": {
+          "defaultPrevented": false
+        },
+        "Meta+R": {
+          "defaultPrevented": false
+        },
+        "Ctrl+Z": {
+          "defaultPrevented": false
+        }
+      },
+      "focusLostToBodyAfterMove": true,
+      "activeElementAfterMove": "BODY"
+    },
+    "cpuTurnAndReset": {
+      "resetDuringCpuThinkImmediateNoConfirm": true,
+      "orphanCpuTimerFiredAfter900ms": false,
+      "hintAfterReset": "Your turn — tap one of your pieces.",
+      "midGameDifficultySilentSwitch": true,
+      "ux8NewGameImmediateWipeNoConfirm": true
+    },
+    "reducedMotion": {
+      "cpuReplyMs": 302,
+      "inlineLandingAnimOmitted": true
+    }
+  },
+  "naturalRuns": [
+    {
+      "run": 1,
+      "label": "1440x900-vs-easy-win",
+      "viewport": "1440x900",
+      "difficulty": "easy",
+      "firstReadyMs": 375,
+      "elapsedMs": 15727,
+      "playerTurns": 21,
+      "finished": true,
+      "result": "win",
+      "storageBestCheckers": "{\"w\":1,\"l\":0}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":1}",
+      "overlayShieldMissing": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 2,
+      "label": "390x844-vs-easy-win",
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "firstReadyMs": 360,
+      "elapsedMs": 14571,
+      "playerTurns": 20,
+      "finished": true,
+      "result": "win",
+      "storageBestCheckers": "{\"w\":1,\"l\":0}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":1}",
+      "overlayShieldMissing": null,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "run": 3,
+      "label": "390x844-vs-hard-lose",
+      "viewport": "390x844",
+      "difficulty": "hard",
+      "firstReadyMs": 373,
+      "elapsedMs": 15963,
+      "playerTurns": 21,
+      "finished": true,
+      "result": "lose",
+      "storageBestCheckers": "{\"w\":0,\"l\":1}",
+      "storageStatsCheckers": "{\"plays\":1,\"wins\":0}",
+      "overlayShieldMissing": null,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "blindBundle": {
+    "rawDir": "docs/team/quality/captures/checkers",
+    "blindDir": "isolated-blind-bundle",
+    "files": [
+      {
+        "file": "01.png",
+        "bytes": 201332,
+        "sha256": "59978d21a23237e456ff72e3784a286a5d9e455e86abb9e614d99a36f5b4ec84",
+        "match": true,
+        "description": "Mobile 390x844 initial screen (before scroll)"
+      },
+      {
+        "file": "02.png",
+        "bytes": 245200,
+        "sha256": "bbe8d2d0ca1349d7f2a2d00d3fb8c6dcd27f7fb8df8d011982b00de6faa30de2",
+        "match": true,
+        "description": "Mobile 390x844 full board, HUD, controls composition"
+      },
+      {
+        "file": "03.png",
+        "bytes": 251468,
+        "sha256": "6066c985241cb78b1c0eb97922c8477499e3faa669b953f4c6d600f406a1438f",
+        "match": true,
+        "description": "Mobile 390x844 piece selected at (5,2) with valid destinations"
+      },
+      {
+        "file": "04.png",
+        "bytes": 254486,
+        "sha256": "3efa44a70a0e6bfd8739a5fce1fc6c7ba153ce7a348442622b766ea276d116bd",
+        "match": true,
+        "description": "Mobile 390x844 right after first move and CPU reply"
+      },
+      {
+        "file": "05.png",
+        "bytes": 246513,
+        "sha256": "c0f556bd3699a0b26fd91262b0ef29752d2ef78c7dc98286af69976825020b9c",
+        "match": true,
+        "description": "Mobile 390x844 mid multi-jump chain (2 captures, 'Keep jumping' prompt)"
+      },
+      {
+        "file": "06.png",
+        "bytes": 246789,
+        "sha256": "d069161f0dd8929b8328327a406c5c58f2a317c1efbc744b491272be74d1ca2e",
+        "match": true,
+        "description": "Mobile 390x844 midgame (Red 9/1K vs Black 7/0K, Easy mode)"
+      },
+      {
+        "file": "07.png",
+        "bytes": 165497,
+        "sha256": "8b559f7b198f0941510494239482c4608106d23fbb9a8ad7b6f2d35d77ebd953",
+        "match": true,
+        "description": "Mobile 360x740 small viewport initial screen (fold clip & HUD wrap)"
+      },
+      {
+        "file": "08.png",
+        "bytes": 274831,
+        "sha256": "3b6ce682be11c2ea3c6000e64a4eab147c77157464109a167f00b495608d7962",
+        "match": true,
+        "description": "Mobile 390x844 game-over modal (win)"
+      },
+      {
+        "file": "09.png",
+        "bytes": 245711,
+        "sha256": "53dd1c256695b9ca59a8c0ba69a4ee9af904ef5095a15638784040702f0290a0",
+        "match": true,
+        "description": "Mobile 390x844 post-game-over New Game reset state (Wins incremented)"
+      },
+      {
+        "file": "10.png",
+        "bytes": 123973,
+        "sha256": "fd5a421b0f5e80b7bf05760aa30c6f1fa7de9a1c29f377f1c52d6577c2b2fd1e",
+        "match": true,
+        "description": "Desktop 1440x900 initial screen"
+      },
+      {
+        "file": "11.png",
+        "bytes": 130903,
+        "sha256": "56cc63cdbe85d11ff608adeb6522b9ea1fbf0fc56b0775ff9e4b147f2c7354a3",
+        "match": true,
+        "description": "Desktop 1440x900 midgame selection (Red 11/1K vs Black 9/0K, forcedJump=false)"
+      },
+      {
+        "file": "12.png",
+        "bytes": 128952,
+        "sha256": "57ecb6a24db28e8970d0f65235ea74817f107c93762fe7afeb144a81e51be71e",
+        "match": true,
+        "description": "Desktop 1440x900 game-over modal (win)"
+      }
+    ],
+    "all12Match": true
+  }
+}
