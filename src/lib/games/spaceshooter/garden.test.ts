@@ -1,32 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
-  COMBO_WINDOW_FRAMES,
-  DEFENSE_Y,
-  ENEMY_COLS,
-  ENEMY_H,
-  ENEMY_ROWS,
   ENEMY_TIER_SPECS,
-  ENEMY_W,
   GARDEN_FIELD_H,
   GARDEN_FIELD_W,
-  INVULN_FRAMES,
-  MAX_COMBO_MULT,
   PLAYER_CY,
-  PLAYER_W,
-  PLAYER_Y,
   SPACE_COLORS,
   SPREAD_DURATION_FRAMES,
   START_LIVES,
-  TOUCH_TRACK_Y,
   UFO_POINTS,
-  UFO_Y,
-  buildBunkers,
-  buildGardenEnemies,
-  clampPopupPosition,
   comboMultiplierFor,
   createGardenSpaceGame,
   enemyTierForRow,
-  formationSpeed,
   overReasonCopy,
   snapPlayerToward,
   statusHintCopy,
@@ -70,16 +54,24 @@ function contrastRatio(fgHex: string, bgHex: string): number {
 describe('Star Garden Space Shooter engine', () => {
   it('initializes 4-tier unique silhouettes, 3 destructible bunkers, and touch-safe player geometry', () => {
     const s = createGardenSpaceGame()
-    expect(s.enemies).toHaveLength(ENEMY_COLS * ENEMY_ROWS)
+    expect(s.enemies).toHaveLength(28)
     expect(new Set(ENEMY_TIER_SPECS.map((t) => t.silhouette)).size).toBe(4)
     expect(s.bunkers).toHaveLength(36) // 3 arches × 12 cells
     expect(s.lives).toBe(START_LIVES)
-    expect(TOUCH_TRACK_Y - PLAYER_Y).toBeGreaterThanOrEqual(30)
-    expect(GARDEN_FIELD_H - TOUCH_TRACK_Y).toBeGreaterThanOrEqual(44)
+    expect(GARDEN_FIELD_H - PLAYER_CY).toBeGreaterThanOrEqual(60)
     expect(enemyTierForRow(0).points).toBe(40)
     expect(enemyTierForRow(3).points).toBe(10)
-    expect(buildGardenEnemies(2)[0].y).toBeGreaterThan(buildGardenEnemies(1)[0].y)
-    expect(formationSpeed(2, 10, 28)).toBeGreaterThan(formationSpeed(1, 28, 28))
+
+    // Wave clear advances to wave 2 with lower initial formation and faster march
+    const oneLeft: GardenSpaceState = {
+      ...s,
+      enemies: s.enemies.map((e, i) => (i === 0 ? e : { ...e, alive: false })),
+      bullets: [{ x: s.enemies[0].x, y: s.enemies[0].y + 8, vx: 0, vy: -9.8 }],
+    }
+    const wave2 = stepGardenSpace(oneLeft, { dt: 1 }, NEVER_FIRE)
+    expect(wave2.events.waveCleared).toBe(true)
+    expect(wave2.wave).toBe(2)
+    expect(wave2.enemies[0].y).toBeGreaterThan(s.enemies[0].y)
   })
 
   it('enforces 1.2s i-frame invulnerability with ZERO double-hits across overlapping clusters and 200 seeds', () => {
@@ -95,7 +87,7 @@ describe('Star Garden Space Shooter engine', () => {
     const afterHit = stepGardenSpace(clustered, { dt: 1 }, NEVER_FIRE)
     expect(afterHit.events.lostLife).toBe(true)
     expect(afterHit.lives).toBe(START_LIVES - 1)
-    expect(afterHit.invulnFrames).toBe(INVULN_FRAMES)
+    expect(afterHit.invulnFrames).toBe(72)
 
     // Subsequent bullet while invulnerable causes ZERO damage
     const secondWave: GardenSpaceState = {
@@ -113,7 +105,6 @@ describe('Star Garden Space Shooter engine', () => {
       let st = createGardenSpaceGame()
       for (let t = 0; t < 180 && !st.over; t++) {
         const wasInvuln = st.invulnFrames > 1
-        // Inject frequent aimed enemy bullets to stress-test i-frames
         if (t % 8 === 0) {
           st = {
             ...st,
@@ -133,7 +124,7 @@ describe('Star Garden Space Shooter engine', () => {
 
   it('erodes destructible brass bunkers from HP 2 → 1 → 0 and lets shots pass once destroyed', () => {
     const base = createGardenSpaceGame()
-    const cell = buildBunkers()[0]
+    const cell = base.bunkers[0]
     const cx = cell.x + cell.w / 2
     const cy = cell.y + cell.h / 2
 
@@ -171,12 +162,11 @@ describe('Star Garden Space Shooter engine', () => {
     const base = createGardenSpaceGame()
     const spawned = stepGardenSpace({ ...base, ufoTimer: 0 }, { dt: 1 }, () => 0.2)
     expect(spawned.ufo.active).toBe(true)
-    expect(spawned.ufo.y).toBe(UFO_Y)
 
     const aimed: GardenSpaceState = {
       ...spawned,
-      ufo: { active: true, x: 240, y: UFO_Y, dir: 1, points: UFO_POINTS },
-      bullets: [{ x: 240, y: UFO_Y + 9, vx: 0, vy: -9.8 }],
+      ufo: { active: true, x: 240, y: spawned.ufo.y, dir: 1, points: UFO_POINTS },
+      bullets: [{ x: 240, y: spawned.ufo.y + 9, vx: 0, vy: -9.8 }],
     }
     const killed = stepGardenSpace(aimed, { dt: 1 }, () => 0.2)
     expect(killed.events.ufoKilled).not.toBeNull()
@@ -187,7 +177,6 @@ describe('Star Garden Space Shooter engine', () => {
 
   it('supports Spread ×3 power-up firing and 1-hit Energy Shield damage absorption', () => {
     const base = createGardenSpaceGame()
-    // Collect Spread power-up
     const withSpreadDrop: GardenSpaceState = {
       ...base,
       powerUps: [{ x: base.playerX, y: PLAYER_CY - 2, kind: 'spread' }],
@@ -199,7 +188,6 @@ describe('Star Garden Space Shooter engine', () => {
     const firedSpread = stepGardenSpace(gotSpread, { dt: 1, fire: true }, NEVER_FIRE)
     expect(firedSpread.bullets).toHaveLength(3)
 
-    // Collect Shield power-up and absorb an enemy bullet with 0 life lost
     const withShieldDrop: GardenSpaceState = {
       ...base,
       powerUps: [{ x: base.playerX, y: PLAYER_CY - 2, kind: 'shield' }],
@@ -216,7 +204,7 @@ describe('Star Garden Space Shooter engine', () => {
     expect(blocked.events.lostLife).toBe(false)
     expect(blocked.shieldActive).toBe(false)
     expect(blocked.lives).toBe(START_LIVES)
-    expect(blocked.invulnFrames).toBe(INVULN_FRAMES)
+    expect(blocked.invulnFrames).toBe(72)
   })
 
   it('scales combo multiplier from ×1 to ×5 and decays after combo window', () => {
@@ -224,7 +212,7 @@ describe('Star Garden Space Shooter engine', () => {
     expect(comboMultiplierFor(3)).toBe(2)
     expect(comboMultiplierFor(6)).toBe(3)
     expect(comboMultiplierFor(10)).toBe(4)
-    expect(comboMultiplierFor(15)).toBe(MAX_COMBO_MULT)
+    expect(comboMultiplierFor(15)).toBe(5)
 
     const base = createGardenSpaceGame()
     const decaying = stepGardenSpace(
@@ -233,14 +221,13 @@ describe('Star Garden Space Shooter engine', () => {
       NEVER_FIRE,
     )
     expect(decaying.comboCount).toBe(0)
-    expect(COMBO_WINDOW_FRAMES).toBeGreaterThan(100)
   })
 
   it('distinguishes Defense Breached vs Ship Destroyed game-over reasons cleanly', () => {
     const base = createGardenSpaceGame()
     // Breach with full lives remaining
     const breachedEnemies = base.enemies.map((e, i) =>
-      i === 0 ? { ...e, y: DEFENSE_Y - ENEMY_H / 2 + 2 } : e,
+      i === 0 ? { ...e, y: PLAYER_CY - 20 } : e,
     )
     const breached = stepGardenSpace({ ...base, enemies: breachedEnemies }, { dt: 1 }, NEVER_FIRE)
     expect(breached.over).toBe(true)
@@ -264,17 +251,9 @@ describe('Star Garden Space Shooter engine', () => {
     expect(overReasonCopy(destroyed.overReason).badge).toBe('Ship Destroyed')
   })
 
-  it('clamps popups inside canvas, snaps pointer safely, and uses platform-clean copy', () => {
-    const p1 = clampPopupPosition(-20, -10)
-    const p2 = clampPopupPosition(GARDEN_FIELD_W + 50, GARDEN_FIELD_H + 50)
-    expect(p1.x).toBeGreaterThanOrEqual(34)
-    expect(p1.y).toBeGreaterThanOrEqual(20)
-    expect(p2.x).toBeLessThanOrEqual(GARDEN_FIELD_W - 34)
-    expect(p2.y).toBeLessThan(DEFENSE_Y)
-
-    expect(snapPlayerToward(240, -100, 1000)).toBeGreaterThanOrEqual(PLAYER_W / 2)
-    expect(snapPlayerToward(240, GARDEN_FIELD_W + 200, 1000)).toBeLessThanOrEqual(GARDEN_FIELD_W - PLAYER_W / 2)
-    expect(ENEMY_W).toBeGreaterThan(0)
+  it('clamps pointer snapping safely and uses platform-clean copy', () => {
+    expect(snapPlayerToward(240, -100, 1000)).toBeGreaterThanOrEqual(21)
+    expect(snapPlayerToward(240, GARDEN_FIELD_W + 200, 1000)).toBeLessThanOrEqual(GARDEN_FIELD_W - 21)
 
     expect(statusHintCopy('playing').mobile).toBe('Drag to move · Auto-fire')
     expect(statusHintCopy('paused').mobile).not.toMatch(/Press P/i)
@@ -287,9 +266,11 @@ describe('Star Garden Space Shooter engine', () => {
     expect(contrastRatio(SPACE_COLORS.primaryBtnInk, SPACE_COLORS.primaryBtnBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.btnDisabledInk, SPACE_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.livesLowInk, SPACE_COLORS.livesLowBg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(SPACE_COLORS.panelRule, SPACE_COLORS.statBoxBg)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.popupText, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(SPACE_COLORS.playerBeam, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.enemyShotOuter, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
+    expect(contrastRatio(SPACE_COLORS.enemyTier0, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.shipHull, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
   })
 })

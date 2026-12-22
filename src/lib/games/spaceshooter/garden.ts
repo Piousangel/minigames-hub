@@ -1,15 +1,15 @@
 // Star Garden Observatory Space Shooter — pure gameplay engine, CVD-safe palette, and canvas renderer.
 // Logical playfield: 480 × 520 with a dedicated bottom touch-offset track (y >= 472) so mobile thumbs never obscure the ship.
 
-export type Rng = () => number
+type Rng = () => number
 
 export const GARDEN_FIELD_W = 480
 export const GARDEN_FIELD_H = 520
 
-export const ENEMY_COLS = 7
-export const ENEMY_ROWS = 4
-export const ENEMY_W = 34
-export const ENEMY_H = 24
+const ENEMY_COLS = 7
+const ENEMY_ROWS = 4
+const ENEMY_W = 34
+const ENEMY_H = 24
 const ENEMY_HGAP = 14
 const ENEMY_VGAP = 16
 const FORMATION_TOP = 64
@@ -19,14 +19,14 @@ const FORMATION_LEFT = (GARDEN_FIELD_W - FORMATION_W) / 2
 const ENEMY_SPEED = 0.88
 const ENEMY_DROP = 18
 
-export const PLAYER_W = 42
+const PLAYER_W = 42
 const PLAYER_H = 22
 /** Defense line just above the starfighter; enemies reaching this line trigger a Defense Breached loss. */
-export const DEFENSE_Y = 434
-export const PLAYER_Y = 442
+const DEFENSE_Y = 434
+const PLAYER_Y = 442
 export const PLAYER_CY = PLAYER_Y + PLAYER_H / 2
 /** Dedicated bottom thumb track below the ship (48 logical px clear below hull). */
-export const TOUCH_TRACK_Y = 472
+const TOUCH_TRACK_Y = 472
 export const PLAYER_SPEED = 6.2
 
 const PLAYER_BULLET_W = 4.5
@@ -42,19 +42,19 @@ const ENEMY_FIRE_CHANCE = 0.032
 
 export const START_LIVES = 3
 /** 1.2 seconds of invulnerability frames at 60fps — eliminates double-hit bugs. */
-export const INVULN_FRAMES = 72
+const INVULN_FRAMES = 72
 /** 8 seconds of 3-way Spread Shot power-up at 60fps. */
 export const SPREAD_DURATION_FRAMES = 480
 /** 2.6 seconds to keep the kill combo alive at 60fps. */
-export const COMBO_WINDOW_FRAMES = 156
-export const MAX_COMBO_MULT = 5
+const COMBO_WINDOW_FRAMES = 156
+const MAX_COMBO_MULT = 5
 
-export const UFO_Y = 28
+const UFO_Y = 28
 const UFO_W = 44
 const UFO_H = 18
 const UFO_SPEED = 2.15
 export const UFO_POINTS = 150
-export const UFO_SPAWN_FRAMES = 840
+const UFO_SPAWN_FRAMES = 840
 
 const POWERUP_SIZE = 20
 const POWERUP_FALL_SPEED = 2.1
@@ -66,7 +66,7 @@ export const POINTER_COMPAT_CLICK_MS = 500
 
 export type SpaceUiPhase = 'ready' | 'playing' | 'paused' | 'over'
 export type OverReason = 'destroyed' | 'breach' | null
-export type PowerUpKind = 'spread' | 'shield'
+type PowerUpKind = 'spread' | 'shield'
 export type EnemySilhouette = 'crown' | 'interceptor' | 'diamond' | 'scout'
 
 /** WCAG 2.1 AA + Machado CVD (N/P/D/T) verified Star Garden Observatory tokens. */
@@ -108,7 +108,7 @@ export const SPACE_COLORS = {
 
   panelBg: '#fbf2df',
   panelBorder: '#7a5220',
-  panelRule: '#c9ae82',
+  panelRule: '#917244',
   statBoxBg: '#fffaf0',
 
   modalBg: '#fff7e6',
@@ -133,9 +133,9 @@ export const SPACE_COLORS = {
   skyHorizon: '#1a2347',
   starSoft: '#b4c8f8',
   brassReticle: 'rgba(217, 164, 65, 0.24)',
-  defenseLine: 'rgba(255, 186, 73, 0.42)',
+  defenseLine: 'rgba(255, 186, 73, 0.62)',
   touchTrackBg: 'rgba(10, 14, 34, 0.56)',
-  touchTrackLine: 'rgba(217, 164, 65, 0.34)',
+  touchTrackLine: 'rgba(217, 164, 65, 0.68)',
 
   // Player Starfighter & Friendly Beam
   shipHull: '#8ceeff',
@@ -157,7 +157,7 @@ export const SPACE_COLORS = {
   enemyShotCore: '#ffffff',
 
   // 4-Tier Enemies + Golden UFO
-  enemyTier0: '#ff758f',
+  enemyTier0: '#e85278',
   enemyTier0Hi: '#ffe4e9',
   enemyTier1: '#ffba49',
   enemyTier1Hi: '#fff1cc',
@@ -191,14 +191,12 @@ export const SPACE_COLORS = {
   popupStroke: '#0b1026',
 } as const
 
-export interface EnemyTierSpec {
+interface EnemyTierSpec {
   row: number
   silhouette: EnemySilhouette
   name: string
-  shortName: string
   points: number
   fill: string
-  highlight: string
 }
 
 export const ENEMY_TIER_SPECS: readonly EnemyTierSpec[] = [
@@ -206,41 +204,33 @@ export const ENEMY_TIER_SPECS: readonly EnemyTierSpec[] = [
     row: 0,
     silhouette: 'crown',
     name: 'Crown Commander',
-    shortName: 'Crown',
     points: 40,
     fill: SPACE_COLORS.enemyTier0,
-    highlight: SPACE_COLORS.enemyTier0Hi,
   },
   {
     row: 1,
     silhouette: 'interceptor',
     name: 'Twin-Wing Interceptor',
-    shortName: 'Wing',
     points: 30,
     fill: SPACE_COLORS.enemyTier1,
-    highlight: SPACE_COLORS.enemyTier1Hi,
   },
   {
     row: 2,
     silhouette: 'diamond',
     name: 'Diamond Guard',
-    shortName: 'Guard',
     points: 20,
     fill: SPACE_COLORS.enemyTier2,
-    highlight: SPACE_COLORS.enemyTier2Hi,
   },
   {
     row: 3,
     silhouette: 'scout',
     name: 'Orb Scout',
-    shortName: 'Scout',
     points: 10,
     fill: SPACE_COLORS.enemyTier3,
-    highlight: SPACE_COLORS.enemyTier3Hi,
   },
 ] as const
 
-export interface GardenEnemy {
+interface GardenEnemy {
   col: number
   row: number
   x: number
@@ -248,14 +238,14 @@ export interface GardenEnemy {
   alive: boolean
 }
 
-export interface GardenBullet {
+interface GardenBullet {
   x: number
   y: number
   vx: number
   vy: number
 }
 
-export interface EnemyBullet {
+interface EnemyBullet {
   x: number
   y: number
   vx: number
@@ -263,7 +253,7 @@ export interface EnemyBullet {
   spin: number
 }
 
-export interface BunkerCell {
+interface BunkerCell {
   bunkerIndex: number
   col: number
   row: number
@@ -274,7 +264,7 @@ export interface BunkerCell {
   hp: number // 2 intact, 1 cracked, 0 destroyed
 }
 
-export interface BonusUfo {
+interface BonusUfo {
   active: boolean
   x: number
   y: number
@@ -282,13 +272,13 @@ export interface BonusUfo {
   points: number
 }
 
-export interface PowerUpDrop {
+interface PowerUpDrop {
   x: number
   y: number
   kind: PowerUpKind
 }
 
-export interface KillEvent {
+interface KillEvent {
   x: number
   y: number
   row: number
@@ -296,7 +286,7 @@ export interface KillEvent {
   comboMult: number
 }
 
-export interface GardenFrameEvents {
+interface GardenFrameEvents {
   fired: boolean
   kills: KillEvent[]
   ufoKilled: { x: number; y: number; points: number; comboMult: number } | null
@@ -340,13 +330,13 @@ export interface GardenSpaceState {
   events: GardenFrameEvents
 }
 
-export interface GardenStepInput {
+interface GardenStepInput {
   dt?: number
   moveDir?: -1 | 0 | 1
   fire?: boolean
 }
 
-export interface CanvasPopup {
+interface CanvasPopup {
   x: number
   y: number
   text: string
@@ -354,7 +344,7 @@ export interface CanvasPopup {
   accent: boolean
 }
 
-export interface ShockwaveRing {
+interface ShockwaveRing {
   x: number
   y: number
   r: number
@@ -363,7 +353,7 @@ export interface ShockwaveRing {
   life: number
 }
 
-export interface StarParticle {
+interface StarParticle {
   x: number
   y: number
   vx: number
@@ -373,7 +363,7 @@ export interface StarParticle {
   life: number
 }
 
-export interface StarFieldDot {
+interface StarFieldDot {
   x: number
   y: number
   r: number
@@ -414,14 +404,14 @@ export function enemyTierForRow(row: number): EnemyTierSpec {
 }
 
 export function comboMultiplierFor(comboCount: number): number {
-  if (comboCount >= 15) return 5
+  if (comboCount >= 15) return MAX_COMBO_MULT
   if (comboCount >= 10) return 4
   if (comboCount >= 6) return 3
   if (comboCount >= 3) return 2
   return 1
 }
 
-export function buildGardenEnemies(wave = 1): GardenEnemy[] {
+function buildGardenEnemies(wave = 1): GardenEnemy[] {
   const topOffset = Math.min(28, (wave - 1) * 7)
   const enemies: GardenEnemy[] = []
   for (let row = 0; row < ENEMY_ROWS; row++) {
@@ -438,8 +428,8 @@ export function buildGardenEnemies(wave = 1): GardenEnemy[] {
   return enemies
 }
 
-/** 3 symmetrical Observatory Brass Arch Bunkers (each 5×3 grid with center bottom arch cutout = 13 cells). */
-export function buildBunkers(): BunkerCell[] {
+/** 3 symmetrical Observatory Brass Arch Bunkers (each 5×3 grid with center bottom arch cutout = 12 cells). */
+function buildBunkers(): BunkerCell[] {
   const centers = [104, 240, 376]
   const cellW = 12
   const cellH = 8
@@ -499,7 +489,7 @@ export function createGardenSpaceGame(): GardenSpaceState {
   }
 }
 
-export function formationSpeed(wave: number, aliveCount: number, total: number): number {
+function formationSpeed(wave: number, aliveCount: number, total: number): number {
   const waveFactor = 1 + (wave - 1) * 0.24
   const killed = total - aliveCount
   const clearFactor = 1 + (total > 0 ? killed / total : 0) * 0.85
@@ -513,7 +503,7 @@ export function snapPlayerToward(curX: number, targetX: number, maxStep: number)
   return curX + Math.sign(diff) * maxStep
 }
 
-export function clampPopupPosition(x: number, y: number): { x: number; y: number } {
+function clampPopupPosition(x: number, y: number): { x: number; y: number } {
   return {
     x: clamp(x, 38, GARDEN_FIELD_W - 38),
     y: clamp(y, 26, DEFENSE_Y - 14),

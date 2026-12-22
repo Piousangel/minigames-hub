@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
@@ -49,7 +50,6 @@ interface HudSnapshot {
   comboMult: number
   maxComboMult: number
   killsTotal: number
-  shotsFired: number
   spreadPct: number
   shieldActive: boolean
   overReason: OverReason
@@ -62,15 +62,13 @@ const INITIAL_HUD: HudSnapshot = {
   comboMult: 1,
   maxComboMult: 1,
   killsTotal: 0,
-  shotsFired: 0,
   spreadPct: 0,
   shieldActive: false,
   overReason: null,
 }
 
 const SPACE_STYLE = `
-main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span,
-main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] .controls-glyph {
+main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
   display: none;
 }
 @media (min-width: 640px) {
@@ -79,9 +77,6 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] .cont
   }
   main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] > span.text-fg {
     flex: 1 1 0%;
-  }
-  main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) {
-    display: block;
   }
 }
 @media (max-width: 639px) {
@@ -297,10 +292,15 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] .cont
   [data-space-root] .anim-board-in,
   [data-space-root] .anim-overlay-in,
   [data-space-root] .anim-backdrop-in,
-  [data-space-root] .anim-float,
   [data-space-root] .sp-danger-vignette {
     animation: none !important;
     transition: none !important;
+  }
+  [data-space-root] a {
+    transition: none !important;
+  }
+  [data-space-root] .sp-primary-btn:active:not(:disabled) {
+    transform: none !important;
   }
   [data-space-root] .sp-danger-vignette {
     opacity: 0.68 !important;
@@ -364,7 +364,7 @@ function LifeHeartIcon({ active }: { active: boolean }) {
         fill={active ? 'currentColor' : 'none'}
         stroke="currentColor"
         strokeWidth="1.6"
-        opacity={active ? 1 : 0.35}
+        opacity={active ? 1 : 0.75}
       />
     </svg>
   )
@@ -463,8 +463,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const lastBoardPointerAtRef = useRef(-Infinity)
   const overlayGuardTimerRef = useRef<number | null>(null)
   const resumeBtnRef = useRef<HTMLButtonElement | null>(null)
+  const pauseNewBtnRef = useRef<HTMLButtonElement | null>(null)
   const pauseViaKeyboardRef = useRef(false)
   const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmAcceptBtnRef = useRef<HTMLButtonElement | null>(null)
   const confirmViaKeyboardRef = useRef(false)
   const stopLoopRef = useRef<() => void>(() => {})
   const armOverlayGuardRef = useRef<() => void>(() => {})
@@ -513,7 +515,6 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         prev.comboMult === comboMult &&
         prev.maxComboMult === s.maxComboMult &&
         prev.killsTotal === s.killsTotal &&
-        prev.shotsFired === s.shotsFired &&
         prev.spreadPct === spreadPct &&
         prev.shieldActive === s.shieldActive &&
         prev.overReason === s.overReason
@@ -525,7 +526,6 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
               comboMult,
               maxComboMult: s.maxComboMult,
               killsTotal: s.killsTotal,
-              shotsFired: s.shotsFired,
               spreadPct,
               shieldActive: s.shieldActive,
               overReason: s.overReason,
@@ -1146,6 +1146,23 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     [startFreshRun],
   )
 
+  const trapTwoButtonFocus = useCallback(
+    (
+      e: ReactKeyboardEvent<HTMLDivElement>,
+      first: HTMLButtonElement | null,
+      second: HTMLButtonElement | null,
+    ) => {
+      if (e.key !== 'Tab' || !first || !second) return
+      e.preventDefault()
+      if (document.activeElement === first) {
+        second.focus()
+      } else {
+        first.focus()
+      }
+    },
+    [],
+  )
+
   const modalOpen = phase === 'paused' || phase === 'over' || pendingConfirm
   const lowLives = phase === 'playing' && hud.lives === 1
   const hint = statusHintCopy(phase)
@@ -1344,6 +1361,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                   aria-modal="true"
                   aria-label="Game paused"
                   data-testid="gate-paused"
+                  onKeyDown={(e) => trapTwoButtonFocus(e, resumeBtnRef.current, pauseNewBtnRef.current)}
                   className="absolute inset-0 z-20 flex items-center justify-center rounded-xl p-3"
                   style={{ backgroundColor: SPACE_COLORS.overlayBackdrop }}
                 >
@@ -1378,6 +1396,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                         Resume
                       </button>
                       <button
+                        ref={pauseNewBtnRef}
                         type="button"
                         data-testid="space-pause-new-btn"
                         onClick={(e) => {
@@ -1400,6 +1419,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                   aria-modal="true"
                   aria-label="Confirm new game"
                   data-testid="space-confirm-dialog"
+                  onKeyDown={(e) => trapTwoButtonFocus(e, confirmCancelBtnRef.current, confirmAcceptBtnRef.current)}
                   className="absolute inset-0 z-30 flex items-center justify-center rounded-xl p-3"
                   style={{ backgroundColor: SPACE_COLORS.overlayBackdrop }}
                 >
@@ -1427,6 +1447,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                         Keep Playing
                       </button>
                       <button
+                        ref={confirmAcceptBtnRef}
                         type="button"
                         data-testid="space-confirm-accept"
                         onClick={acceptConfirm}

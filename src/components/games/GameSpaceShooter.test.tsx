@@ -209,12 +209,44 @@ describe('GameSpaceShooter Star Garden Observatory', () => {
     expect(rafQueue.size).toBe(1)
   })
 
+  it('wraps Tab focus between buttons inside paused and confirm dialogs', () => {
+    render(<GameSpaceShooter storageKey="best:space-shooter" />)
+    fireEvent.keyDown(window, { key: ' ' })
+    runFrames(3)
+    fireEvent.keyUp(window, { key: ' ' })
+
+    // Paused dialog Tab wrap
+    fireEvent.keyDown(window, { key: 'p' })
+    const pausedDialog = screen.getByTestId('gate-paused')
+    const resumeBtn = screen.getByTestId('gate-resume')
+    const pauseNewBtn = screen.getByTestId('space-pause-new-btn')
+    expect(document.activeElement).toBe(resumeBtn)
+    fireEvent.keyDown(pausedDialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(pauseNewBtn)
+    fireEvent.keyDown(pausedDialog, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(resumeBtn)
+
+    // Confirm dialog Tab wrap
+    fireEvent.click(pauseNewBtn, { detail: 0 })
+    const confirmDialog = screen.getByTestId('space-confirm-dialog')
+    const cancelBtn = screen.getByTestId('space-confirm-cancel')
+    const acceptBtn = screen.getByTestId('space-confirm-accept')
+    expect(document.activeElement).toBe(cancelBtn)
+    fireEvent.keyDown(confirmDialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(acceptBtn)
+    fireEvent.keyDown(confirmDialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelBtn)
+  })
+
   it('includes reduced-motion CSS guards and zero-animation support', () => {
     const { container } = render(<GameSpaceShooter storageKey="best:space-shooter" />)
     const style = container.querySelector('style')?.textContent ?? ''
     expect(style).toContain('@media (prefers-reduced-motion: reduce)')
     expect(style).toContain('animation: none !important')
     expect(style).toContain('transition: none !important')
-    expect(style).toContain('.controls-glyph')
+    expect(style).toContain('transform: none !important')
+    expect(style).toContain('[data-testid="controls-glyph"]')
+    expect(style).not.toContain('.controls-glyph')
+    expect(style).not.toContain('.anim-float')
   })
 })
