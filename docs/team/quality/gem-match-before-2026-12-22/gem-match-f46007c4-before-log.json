@@ -1291,73 +1291,97 @@
       "file": "01.png",
       "viewport": "360x740",
       "scrollY": 0,
-      "state": "Small mobile initial screen (Score 0, Moves 30, Best 0, HUD wrap & fold check)"
+      "state": "Small mobile initial screen (Score 0, Moves 30, Best 0, HUD wrap & fold check)",
+      "bytes": 296752,
+      "sha256": "691af506ce11f576bc91fe59760e9f81b53cd64707ceb2ebec02e67b531837e2"
     },
     {
       "file": "02.png",
       "viewport": "360x740",
       "scrollY": 0,
-      "state": "Small mobile active selection (Score 100, Moves 27, selected gem glow ring)"
+      "state": "Small mobile active selection (Score 100, Moves 27, selected gem glow ring)",
+      "bytes": 301494,
+      "sha256": "da22e4428636abb45e1389f86fb923aba37c5bf0302b6d141ca394e24c69c8c1"
     },
     {
       "file": "03.png",
       "viewport": "360x740",
       "scrollY": 180,
-      "state": "Small mobile scrolled view (scrollY=180, hint text & below-fold layout)"
+      "state": "Small mobile scrolled view (scrollY=180, hint text & below-fold layout)",
+      "bytes": 345709,
+      "sha256": "dd7e87661a61124c40393cfbb198b3cfd52b05c4c0731817dfc2cd46683ade8e"
     },
     {
       "file": "04.png",
       "viewport": "390x844",
       "scrollY": 0,
-      "state": "Standard mobile initial screen (Score 0, Moves 30, 8x8 6-gem dark board in cream garden shell)"
+      "state": "Standard mobile initial screen (Score 0, Moves 30, 8x8 6-gem dark board in cream garden shell)",
+      "bytes": 308964,
+      "sha256": "cfc88f42b89783a36a5d9848ab717e33946dec6dbc2859e993fae156018901ce"
     },
     {
       "file": "05.png",
       "viewport": "390x844",
       "scrollY": 0,
-      "state": "Standard mobile gem selected (1st tap active scale + outer glow ring, no valid-swap preview)"
+      "state": "Standard mobile gem selected (1st tap active scale + outer glow ring, no valid-swap preview)",
+      "bytes": 319838,
+      "sha256": "23761e804cbf18396fb9b09843b4acb11858646be0507e024a59300e60301779"
     },
     {
       "file": "06.png",
       "viewport": "390x844",
       "scrollY": 0,
-      "state": "Standard mobile live cascade feedback (Combo ×2 banner + pop/drop transition)"
+      "state": "Standard mobile live cascade feedback (Combo ×2 banner + pop/drop transition)",
+      "bytes": 334243,
+      "sha256": "018ad2df1f333045fd9aabdb2e094977a77107e5b1dcb1cd51faf3828847e49a"
     },
     {
       "file": "07.png",
       "viewport": "390x844",
       "scrollY": 0,
-      "state": "Standard mobile late-game progress (Score 1140, Moves 8, Best updated live)"
+      "state": "Standard mobile late-game progress (Score 1140, Moves 8, Best updated live)",
+      "bytes": 324447,
+      "sha256": "b6d31df236f4340d27a228ed6d714019e292785eaa6825ba4128fffa1452d93e"
     },
     {
       "file": "08.png",
       "viewport": "390x844",
       "scrollY": 0,
-      "state": "Standard mobile game-over overlay (New best!, Final score 1480, neon modal over dark slab)"
+      "state": "Standard mobile game-over overlay (New best!, Final score 1480, neon modal over dark slab)",
+      "bytes": 259352,
+      "sha256": "fe2b202e4400cb2ed84ec9f3d72a31975b62d4b5c5b6242f738fad3c8ed0605d"
     },
     {
       "file": "09.png",
       "viewport": "1440x900",
       "scrollY": 0,
-      "state": "Desktop initial screen (cream garden frame vs dark purple slab, 8x8 gem grid, HUD & hint)"
+      "state": "Desktop initial screen (cream garden frame vs dark purple slab, 8x8 gem grid, HUD & hint)",
+      "bytes": 186841,
+      "sha256": "e5035acab48374ddfe99992a26114f16bdbe96f5a9163735a72f48c29d665b8e"
     },
     {
       "file": "10.png",
       "viewport": "1440x900",
       "scrollY": 0,
-      "state": "Desktop mid-game active selection (Score 250, Moves 24, selected gem highlight)"
+      "state": "Desktop mid-game active selection (Score 250, Moves 24, selected gem highlight)",
+      "bytes": 190091,
+      "sha256": "a29872a0ae77b80ab88965cbd4bd2755376acc521cf7166cb7ecfd33b041e08b"
     },
     {
       "file": "11.png",
       "viewport": "1440x900",
       "scrollY": 0,
-      "state": "Desktop live cascade combo (Combo ×2, Score 440, Moves 18)"
+      "state": "Desktop live cascade combo (Combo ×2, Score 440, Moves 18)",
+      "bytes": 194687,
+      "sha256": "53ed4e7cb086bbebace6c054e86f755ceb56d5faeba392bdfdeb09c905fa6074"
     },
     {
       "file": "12.png",
       "viewport": "1440x900",
       "scrollY": 0,
-      "state": "Desktop game-over overlay (New best!, Final score 1230, neon modal + leaderboard submit/Next)"
+      "state": "Desktop game-over overlay (New best!, Final score 1230, neon modal + leaderboard submit/Next)",
+      "bytes": 158869,
+      "sha256": "18ab81ae65abcf6f8be4ae28d72c44205d7e71bda73bd86086be41d3fdaac304"
     }
   ]
 }
