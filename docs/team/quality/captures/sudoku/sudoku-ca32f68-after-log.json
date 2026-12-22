@@ -1,0 +1,1592 @@
+{
+  "game": "sudoku",
+  "route": "/sudoku?ref=qa",
+  "pr": 922,
+  "sha": "ca32f68843c2c9b35802d4c0e46f56477d52ef87",
+  "shortSha": "ca32f68",
+  "measuredAt": "2026-12-22",
+  "blindBundle": "sudoku-xy-blind-1222",
+  "uxAuditSummary": {
+    "viewport": "390x844",
+    "smallTotal": 0,
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": [],
+    "boardCellSizePx": {
+      "w": 34.2,
+      "h": 34.2
+    }
+  },
+  "viewportAudits": {
+    "360x740": {
+      "viewport": {
+        "vw": 360,
+        "vh": 740
+      },
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "headerRowCount": 1,
+      "headerSingleRow44px": true,
+      "newGameBtnSize": {
+        "w": 46,
+        "h": 44
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 732.2,
+        "bottom": 938.7,
+        "right": 360
+      },
+      "board": {
+        "x": 39,
+        "y": 340.5,
+        "w": 282,
+        "h": 282,
+        "bottom": 622.5,
+        "right": 321
+      },
+      "cellSize": {
+        "w": 30.7,
+        "h": 30.7
+      },
+      "diffGroup": {
+        "x": 16,
+        "y": 275.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 325.5,
+        "right": 344
+      },
+      "toolsGroup": {
+        "x": 16,
+        "y": 637.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 681.5,
+        "right": 344
+      },
+      "padGroup": {
+        "x": 16,
+        "y": 687.5,
+        "w": 328,
+        "h": 92,
+        "bottom": 779.5,
+        "right": 344
+      },
+      "hintRect": {
+        "y": 785.5,
+        "bottom": 800.5,
+        "h": 15
+      },
+      "maxControlBottom": 779.5,
+      "controlsBottomOverFold": 39.5,
+      "hintBottomOverFold": 60.5,
+      "gardenBoardBottomOverFold": 198.7,
+      "isTwoColumn": false,
+      "confirmClsPx": 0,
+      "headerClsPx": 0,
+      "boardHeightBeforeWin": 282,
+      "boardHeightAfterWin": 282,
+      "boardStretchPx": 0,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a cell, then choose 1–9 or toggle Notes.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "notes": {
+            "hintText": "Notes ON — tap a cell & digit to mark candidates.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "paused": {
+            "hintText": "Paused — tap Resume to continue.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "Puzzle solved — choose your next challenge above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 3,
+        "pass": true
+      }
+    },
+    "360x780": {
+      "viewport": {
+        "vw": 360,
+        "vh": 780
+      },
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 344
+      },
+      "headerRowCount": 1,
+      "headerSingleRow44px": true,
+      "newGameBtnSize": {
+        "w": 46,
+        "h": 44
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 732.2,
+        "bottom": 938.7,
+        "right": 360
+      },
+      "board": {
+        "x": 39,
+        "y": 340.5,
+        "w": 282,
+        "h": 282,
+        "bottom": 622.5,
+        "right": 321
+      },
+      "cellSize": {
+        "w": 30.7,
+        "h": 30.7
+      },
+      "diffGroup": {
+        "x": 16,
+        "y": 275.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 325.5,
+        "right": 344
+      },
+      "toolsGroup": {
+        "x": 16,
+        "y": 637.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 681.5,
+        "right": 344
+      },
+      "padGroup": {
+        "x": 16,
+        "y": 687.5,
+        "w": 328,
+        "h": 92,
+        "bottom": 779.5,
+        "right": 344
+      },
+      "hintRect": {
+        "y": 785.5,
+        "bottom": 800.5,
+        "h": 15
+      },
+      "maxControlBottom": 779.5,
+      "controlsBottomOverFold": 0,
+      "hintBottomOverFold": 20.5,
+      "gardenBoardBottomOverFold": 158.7,
+      "isTwoColumn": false,
+      "confirmClsPx": 0,
+      "headerClsPx": 0,
+      "boardHeightBeforeWin": 282,
+      "boardHeightAfterWin": 282,
+      "boardStretchPx": 0,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a cell, then choose 1–9 or toggle Notes.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "notes": {
+            "hintText": "Notes ON — tap a cell & digit to mark candidates.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "paused": {
+            "hintText": "Paused — tap Resume to continue.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "Puzzle solved — choose your next challenge above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 3,
+        "pass": true
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "vw": 390,
+        "vh": 844
+      },
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "header": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "right": 374
+      },
+      "headerRowCount": 1,
+      "headerSingleRow44px": true,
+      "newGameBtnSize": {
+        "w": 46,
+        "h": 44
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 774.2,
+        "bottom": 980.7,
+        "right": 390
+      },
+      "board": {
+        "x": 38,
+        "y": 340.5,
+        "w": 314,
+        "h": 314,
+        "bottom": 654.5,
+        "right": 352
+      },
+      "cellSize": {
+        "w": 34.2,
+        "h": 34.2
+      },
+      "diffGroup": {
+        "x": 16,
+        "y": 275.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 325.5,
+        "right": 374
+      },
+      "toolsGroup": {
+        "x": 16,
+        "y": 669.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 713.5,
+        "right": 374
+      },
+      "padGroup": {
+        "x": 16,
+        "y": 719.5,
+        "w": 358,
+        "h": 92,
+        "bottom": 811.5,
+        "right": 374
+      },
+      "hintRect": {
+        "y": 817.5,
+        "bottom": 832.5,
+        "h": 15
+      },
+      "maxControlBottom": 811.5,
+      "controlsBottomOverFold": 0,
+      "hintBottomOverFold": 0,
+      "gardenBoardBottomOverFold": 136.7,
+      "isTwoColumn": false,
+      "confirmClsPx": 0,
+      "headerClsPx": 0,
+      "boardHeightBeforeWin": 314,
+      "boardHeightAfterWin": 314,
+      "boardStretchPx": 0,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a cell, then choose 1–9 or toggle Notes.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "notes": {
+            "hintText": "Notes ON — tap a cell & digit to mark candidates.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "paused": {
+            "hintText": "Paused — tap Resume to continue.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "Puzzle solved — choose your next challenge above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 3,
+        "pass": true
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "vw": 1440,
+        "vh": 900
+      },
+      "overflowX": 0,
+      "truncatedVisible": [
+        "NotesOFF"
+      ],
+      "header": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "headerRowCount": 1,
+      "headerSingleRow44px": true,
+      "newGameBtnSize": {
+        "w": 64,
+        "h": 44
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 828,
+        "bottom": 1029.4,
+        "right": 1104
+      },
+      "board": {
+        "x": 365,
+        "y": 284.4,
+        "w": 406,
+        "h": 406,
+        "bottom": 690.4,
+        "right": 771
+      },
+      "cellSize": {
+        "w": 44.4,
+        "h": 44.4
+      },
+      "diffGroup": {
+        "x": 804,
+        "y": 271.4,
+        "w": 284,
+        "h": 54,
+        "bottom": 325.4,
+        "right": 1088
+      },
+      "toolsGroup": {
+        "x": 804,
+        "y": 345.4,
+        "w": 284,
+        "h": 44,
+        "bottom": 389.4,
+        "right": 1088
+      },
+      "padGroup": {
+        "x": 804,
+        "y": 409.4,
+        "w": 284,
+        "h": 224,
+        "bottom": 633.4,
+        "right": 1088
+      },
+      "hintRect": {
+        "y": 741.9,
+        "bottom": 759.4,
+        "h": 17.5
+      },
+      "maxControlBottom": 690.4,
+      "controlsBottomOverFold": 0,
+      "hintBottomOverFold": 0,
+      "gardenBoardBottomOverFold": 129.4,
+      "isTwoColumn": true,
+      "confirmClsPx": 0,
+      "headerClsPx": 0,
+      "boardHeightBeforeWin": 406,
+      "boardHeightAfterWin": 406,
+      "boardStretchPx": 0,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Click a cell or use arrows + 1–9 · N notes · Z undo · H hint · P pause.",
+            "clickCount": 1,
+            "spaceCount": 0,
+            "tapCount": 0
+          },
+          "notes": {
+            "hintText": "Notes ON — click a cell & press 1–9 to mark candidates · N exits notes.",
+            "clickCount": 1,
+            "spaceCount": 0,
+            "tapCount": 0
+          },
+          "paused": {
+            "hintText": "Paused — click Resume or press P to continue.",
+            "clickCount": 1,
+            "spaceCount": 0,
+            "tapCount": 0
+          },
+          "solved": {
+            "hintText": "Puzzle solved — pick your next challenge in the card above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 3,
+        "totalSpace": 0,
+        "totalTap": 0,
+        "pass": true
+      }
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-390-g1-touch-full-solve-reload",
+      "viewport": "390x844",
+      "firstReadyMs": 759,
+      "clueCount": 43,
+      "borderProbe": {
+        "boxRightPx": 3,
+        "thinRightPx": 1,
+        "boxBottomPx": 3,
+        "thinBottomPx": 1
+      },
+      "givenImmutable": true,
+      "highlightProbe": {
+        "peerCount": 20,
+        "sameNumberCount": 4,
+        "selectedBg": "rgb(251, 217, 139)",
+        "selectedBoxShadow": "rgb(158, 56, 22) 0px 0px 0px 3px inset",
+        "peerBg": "rgb(236, 221, 185)",
+        "sameNumberBg": "rgb(214, 232, 208)",
+        "defaultBg": "rgb(255, 253, 247)"
+      },
+      "notesCheck": {
+        "notesBadgeOn": "ON",
+        "notesBadgeOff": "OFF",
+        "fontSizePx": 10
+      },
+      "nonDupWrongProbe": {
+        "dataError": true,
+        "ariaInvalid": true,
+        "dataConflict": false,
+        "hasColorblindDot": true,
+        "selectedRingPreserved": true,
+        "mistakesAfter": 1,
+        "peerNotesTextAfterWrong": "26",
+        "peerNotesPreserved": true,
+        "remainingAfterWrong": 5,
+        "remainingUnchangedOnWrong": true
+      },
+      "blockedNotesBehindFilledCell": true,
+      "conflictProbe": {
+        "targetHasConflict": true,
+        "targetHasError": true,
+        "targetSelectionRingPreserved": true,
+        "givenHasConflict": true,
+        "givenFontWeight": 800,
+        "givenKeptExtraBold": true
+      },
+      "undoRestoredEmpty": true,
+      "correctNotesProbe": {
+        "peerNoteCleared": true,
+        "peerOtherNotePreserved": true,
+        "unrelatedNotePreserved": true,
+        "remAfterText": "4",
+        "remainingDecremented": true
+      },
+      "hintWorked": true,
+      "boardHeightBeforeWin": 314,
+      "boardHeightAfterWin": 314,
+      "boardStretchDeltaPx": 0,
+      "notesBlockedBehindSolved": true,
+      "storageAfterWin": {
+        "bestSudoku": "{\"easy\":2}",
+        "statsSudoku": "{\"plays\":1,\"wins\":1}"
+      },
+      "bestTimeAfterReload": "00:02",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view"
+      ],
+      "blockedApiCount": 12,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-390-g2-ux8-pause-visibility-mute-audio",
+      "viewport": "390x844",
+      "firstReadyMs": 747,
+      "ux8NewGame": {
+        "confirmBarVisible1Tap": true,
+        "confirmTextNew": "Reset current puzzle?\nCancel\nConfirm",
+        "cellPreservedOn1Tap": true,
+        "confirmHiddenAfterCancel": true,
+        "resetSucceededOn2Tap": true
+      },
+      "ux8Difficulty": {
+        "confirmBarVisible1Tap": true,
+        "cluesAfter1TapHard": 43,
+        "cluesAfter2TapHard": 28,
+        "switchedOnlyAfter2Tap": true
+      },
+      "pauseTimerProbe": {
+        "pauseCurtainVisible": true,
+        "tBeforePause": "00:01",
+        "tDuringPause": "00:01",
+        "stoppedWhilePaused": true,
+        "tAfterResume": "00:02",
+        "pauseResumeDeltaSec": 1,
+        "noDoubleAccumulation": true
+      },
+      "visibilityTimerProbe": {
+        "curtainOnHidden": true,
+        "tBeforeHidden": "00:02",
+        "tDuringHidden": "00:02",
+        "stoppedWhileHidden": true,
+        "tAfterHiddenResume": "00:03",
+        "hiddenResumeDeltaSec": 1,
+        "noDoubleAccumulation": true
+      },
+      "muteStorage": {
+        "mutedOn": "1",
+        "mutedOff": "0"
+      },
+      "audioContextLeakProbe": {
+        "beforeUnmount": {
+          "created": 1,
+          "closed": 0
+        },
+        "afterUnmount": {
+          "created": 1,
+          "closed": 1,
+          "openNonClosedStates": []
+        },
+        "zeroLeak": true
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedApiCount": 9,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-1440-g3-keyboard-focusguard-aria-compat",
+      "viewport": "1440x900",
+      "firstReadyMs": 744,
+      "focusVisibleProbe": {
+        "isCell": true,
+        "row": "1",
+        "col": "1",
+        "boxShadow": "rgb(158, 56, 22) 0px 0px 0px 3px inset",
+        "hasVisibleRing": true
+      },
+      "btnFocusVisibleProbe": {
+        "tag": "BUTTON",
+        "ariaLabel": "Mute sound",
+        "matchesFocusVisible": true,
+        "outlineStyle": "none",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      "sudokuBtnFocusRing": {
+        "testId": "sudoku-notes-btn",
+        "matchesFocusVisible": true,
+        "boxShadow": "rgb(255, 250, 240) 0px 0px 0px 2px, rgb(179, 67, 31) 0px 0px 0px 4px",
+        "hasVisibleRing": true
+      },
+      "valAfterKeyDigit": "3",
+      "valAfterBackspace": "",
+      "ctrlNBlocked": true,
+      "altNBlocked": true,
+      "externalFocusGuard": {
+        "digitBlockedWhileMuteFocused": true,
+        "notesBlockedWhileMuteFocused": true,
+        "pauseBlockedWhileMuteFocused": true
+      },
+      "ariaGridAudit": {
+        "boardRole": "grid",
+        "rowCount": 9,
+        "gridcellCount": 81,
+        "selectedCount": 1,
+        "invalidCount": 1,
+        "readonlyCount": 43,
+        "tabbableCellCount": 1,
+        "tabbableWhilePaused": 0,
+        "tabbableWhileSolved": 0,
+        "resumedByEscape": true
+      },
+      "compatClick500msGuard": {
+        "immediateClickDtMs": 43,
+        "stillSolvedAfterImmediateClick": true,
+        "overlayClosedAfter500ms": true,
+        "activeDiffAfterNext": "Medium",
+        "pass": true
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "blockedApiCount": 7,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-390-g4-reduced-motion",
+      "viewport": "390x844",
+      "reducedWrongProbe": {
+        "boardAnimName": "none",
+        "wrongEntryAnimClass": "",
+        "wrongEntryAnimName": "none",
+        "staticErrorVisible": true
+      },
+      "reducedWinCheck": {
+        "canvasCount": 1,
+        "confettiDrawnPixels": 0,
+        "stuckAnimFloatCount": 0
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "win",
+        "next_show"
+      ],
+      "blockedApiCount": 6,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "contrastAudit": {
+    "textCount": 39,
+    "textFailCount": 0,
+    "minTextRatio": {
+      "name": "solved-next-cta",
+      "ratio": 5.11,
+      "fg": "#fff3dc",
+      "bg": "#b3431f"
+    },
+    "nonTextCount": 10,
+    "nonTextFailCount": 0,
+    "minNonTextRatio": {
+      "name": "cell-thin-border vs cell",
+      "ratio": 4.09,
+      "c1": "#8a6c4b",
+      "c2": "#f4ebd7"
+    },
+    "text": [
+      {
+        "name": "notes-btn-on",
+        "fg": "#fffdf7",
+        "bg": "#1f6a3b",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 6.49,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "notes-badge-on",
+        "fg": "#144726",
+        "bg": "#d8f3dc",
+        "fontSizePx": 10,
+        "fontWeight": 800,
+        "ratio": 9.07,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-stat-label",
+        "fg": "#6b4423",
+        "bg": "#fffdf7",
+        "fontSizePx": 10,
+        "fontWeight": 600,
+        "ratio": 8.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-stat-value",
+        "fg": "#b3431f",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "ratio": 5.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-new-btn-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "difficulty-active",
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 5.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "difficulty-inactive",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-undo-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-hint-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-erase-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 11,
+        "fontWeight": 800,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "numpad-done-digit",
+        "fg": "#4f3218",
+        "bg": "#e8dcc3",
+        "fontSizePx": 16,
+        "fontWeight": 400,
+        "ratio": 8.58,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "numpad-active-digit",
+        "fg": "#2f1c0c",
+        "bg": "#fffdf7",
+        "fontSizePx": 16,
+        "fontWeight": 400,
+        "ratio": 15.98,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "numpad-active-rem-count",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "fontSizePx": 10,
+        "fontWeight": 700,
+        "ratio": 9.98,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "bottom-hint-notes",
+        "fg": "#6b4423",
+        "bg": "#fffaf0",
+        "fontSizePx": 12,
+        "fontWeight": 400,
+        "ratio": 8.15,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "notes-btn-off",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "notes-badge-off",
+        "fg": "#3a2410",
+        "bg": "#e8d6b3",
+        "fontSizePx": 10,
+        "fontWeight": 800,
+        "ratio": 10.21,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-selected-user-digit",
+        "fg": "#174e70",
+        "bg": "#fbd98b",
+        "fontSizePx": 18,
+        "fontWeight": 700,
+        "ratio": 6.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-given-digit",
+        "fg": "#2f1c0c",
+        "bg": "#f4ebd7",
+        "fontSizePx": 18,
+        "fontWeight": 800,
+        "ratio": 13.71,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-given-peer-digit",
+        "fg": "#2f1c0c",
+        "bg": "#ecddb9",
+        "fontSizePx": 18,
+        "fontWeight": 800,
+        "ratio": 12.08,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-user-peer-digit",
+        "fg": "#174e70",
+        "bg": "#ecddb9",
+        "fontSizePx": 18,
+        "fontWeight": 700,
+        "ratio": 6.61,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-same-number-digit",
+        "fg": "#2f1c0c",
+        "bg": "#d6e8d0",
+        "fontSizePx": 18,
+        "fontWeight": 800,
+        "ratio": 12.62,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-note-normal",
+        "fg": "#4a2e16",
+        "bg": "#fffdf7",
+        "fontSizePx": 10,
+        "fontWeight": 700,
+        "ratio": 12.19,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-note-matched",
+        "fg": "#134b28",
+        "bg": "#fffdf7",
+        "fontSizePx": 10,
+        "fontWeight": 800,
+        "ratio": 10,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "numpad-matched-digit",
+        "fg": "#2f1c0c",
+        "bg": "#d6e8d0",
+        "fontSizePx": 16,
+        "fontWeight": 400,
+        "ratio": 12.62,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-error-user-digit",
+        "fg": "#931b14",
+        "bg": "#fae0db",
+        "fontSizePx": 18,
+        "fontWeight": 700,
+        "ratio": 6.96,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "cell-conflict-given-digit",
+        "fg": "#72120d",
+        "bg": "#f5cfc7",
+        "fontSizePx": 18,
+        "fontWeight": 800,
+        "ratio": 8.09,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "confirm-bar-text",
+        "fg": "#72120d",
+        "bg": "#fff3dc",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 10.57,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "confirm-yes-btn",
+        "fg": "#fffdf7",
+        "bg": "#931b14",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 8.58,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "pause-title",
+        "fg": "#3a2410",
+        "bg": "#fff8ea",
+        "fontSizePx": 20,
+        "fontWeight": 800,
+        "ratio": 13.8,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "pause-subtitle",
+        "fg": "#6b4423",
+        "bg": "#fff8ea",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "ratio": 8.02,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "pause-resume-btn",
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "fontSizePx": 14,
+        "fontWeight": 800,
+        "ratio": 5.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-undo-disabled",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-erase-disabled",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 11,
+        "fontWeight": 800,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-flawless-badge",
+        "fg": "#fffdf7",
+        "bg": "#1f6a3b",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 6.49,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-new-best-badge",
+        "fg": "#fffdf7",
+        "bg": "#7c3b0c",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "ratio": 8.3,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-next-cta",
+        "fg": "#fff3dc",
+        "bg": "#b3431f",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "ratio": 5.11,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-replay-btn",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 600,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-goal-hint",
+        "fg": "#7c3b0c",
+        "bg": "#f3d9aa",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "ratio": 6.16,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-new-btn-disabled-solved",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      }
+    ],
+    "nonText": [
+      {
+        "name": "board-outer-border vs paper",
+        "c1": "#4a2e16",
+        "c2": "#fffaf0",
+        "ratio": 11.92,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "box-3x3-divider vs cell",
+        "c1": "#4a2e16",
+        "c2": "#fffdf7",
+        "ratio": 12.19,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "cell-thin-border vs cell",
+        "c1": "#8a6c4b",
+        "c2": "#f4ebd7",
+        "ratio": 4.09,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "hud-pill-border vs paper",
+        "c1": "#6b4423",
+        "c2": "#fffaf0",
+        "ratio": 8.15,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tool-btn-border vs paper",
+        "c1": "#5b3a1e",
+        "c2": "#fffaf0",
+        "ratio": 9.76,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "numpad-done-border vs done-bg",
+        "c1": "#6b4423",
+        "c2": "#e8dcc3",
+        "ratio": 6.24,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "cell-selected-ring vs cell-selected-bg",
+        "c1": "#9e3816",
+        "c2": "#fbd98b",
+        "ratio": 5.08,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "cell-selected-ring vs cell-error-bg",
+        "c1": "#9e3816",
+        "c2": "#fae0db",
+        "ratio": 5.53,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "confirm-bar-border vs confirm-bg",
+        "c1": "#931b14",
+        "c2": "#fff3dc",
+        "ratio": 7.94,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tool-disabled-border vs disabled-bg",
+        "c1": "#6b4423",
+        "c2": "#efe2c7",
+        "ratio": 6.61,
+        "req": 3,
+        "pass": true
+      }
+    ]
+  },
+  "captures": [
+    {
+      "index": 1,
+      "blindFile": "01.png",
+      "rawFile": "sudoku-ca32f68-after-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x740",
+      "pngResolution": "720x1480",
+      "bytes": 121891,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "소형 모바일(360x740) 첫 화면 (Easy, 초기 보드·1행 HUD·난이도·도구바·숫자 패드)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 2,
+      "blindFile": "02.png",
+      "rawFile": "sudoku-ca32f68-after-360-2play-det.png",
+      "suffix": "360-2play-det",
+      "viewport": "360x740",
+      "pngResolution": "720x1480",
+      "bytes": 129312,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "소형 모바일(360x740) 진행 중 (01:42, 셀 선택·충돌·메모·다 쓴 숫자 1 완료 표시)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 3,
+      "blindFile": "03.png",
+      "rawFile": "sudoku-ca32f68-after-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 141484,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 첫 화면 (정원 종이 판·1행 HUD·3x3 굵은 경계·도구바·숫자 패드)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 4,
+      "blindFile": "04.png",
+      "rawFile": "sudoku-ca32f68-after-390-2select-det.png",
+      "suffix": "390-2select-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 145740,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 셀 선택·피어/동일 숫자 하이라이트·다 쓴 숫자(1) 완료 표시",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 5,
+      "blindFile": "05.png",
+      "rawFile": "sudoku-ca32f68-after-390-3conflict-det.png",
+      "suffix": "390-3conflict-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 144375,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 행 중복 충돌 오류 표시 (선택 링·given 볼드 보존·Mistakes 1)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 6,
+      "blindFile": "06.png",
+      "rawFile": "sudoku-ca32f68-after-390-4notes-det.png",
+      "suffix": "390-4notes-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 147603,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) Notes 메모 모드 활성 (Notes ON 배지·가독 후보 숫자)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 7,
+      "blindFile": "07.png",
+      "rawFile": "sudoku-ca32f68-after-390-5hard-det.png",
+      "suffix": "390-5hard-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 140767,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) Hard 난이도 전환 (28 단서)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 8,
+      "blindFile": "08.png",
+      "rawFile": "sudoku-ca32f68-after-390-6solved-det.png",
+      "suffix": "390-6solved-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 196260,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) Solved! 승리 모달 (정상 모션·Flawless/New best·Try Medium)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 9,
+      "blindFile": "09.png",
+      "rawFile": "sudoku-ca32f68-after-390-7reduced-det.png",
+      "suffix": "390-7reduced-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "bytes": 193297,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) prefers-reduced-motion: reduce Solved! 승리 모달",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 10,
+      "blindFile": "10.png",
+      "rawFile": "sudoku-ca32f68-after-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "bytes": 124418,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) 첫 화면 (정원 종이 판·2컬럼 균형 배치·키보드 단축키 안내)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 11,
+      "blindFile": "11.png",
+      "rawFile": "sudoku-ca32f68-after-1440-2play-det.png",
+      "suffix": "1440-2play-det",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "bytes": 129030,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) 진행 중 (01:42, 셀 선택·충돌·메모·다 쓴 숫자 1 완료 표시)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 12,
+      "blindFile": "12.png",
+      "rawFile": "sudoku-ca32f68-after-1440-3solved-det.png",
+      "suffix": "1440-3solved-det",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "bytes": 161838,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) Solved! 승리 모달 (정원 코지 카드·Try Medium)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "blindBundleVerification": {
+    "bundleName": "sudoku-xy-blind-1222",
+    "unifiedMtime": "2026-12-22T00:00:00.000Z",
+    "pairCount": 12,
+    "allResolutionsMatch": true,
+    "symmetricCrossMatchCount": 12,
+    "allSymmetricCrossMatch": true,
+    "pairs": [
+      {
+        "blindFile": "01.png",
+        "beforeResolution": "720x1480",
+        "afterResolution": "720x1480",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "c8e3210c84194bc3db83fdd2c5424bc5321a070e7b7ccd219947838158235a60",
+        "afterSha256": "f1db1348e9ceee5d3a656a25b8296e3c9603f8012fa07dafcddc9cc61c67425f",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "02.png",
+        "beforeResolution": "720x1480",
+        "afterResolution": "720x1480",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "823966a7043ee3bd0b0347775566655d1b25e7e10433047033a0840c67c93b45",
+        "afterSha256": "50b87783927e2b051baec746b7cff7e5de1de69bc6e84a2f97f5030cc12c41a7",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "03.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "fbe5338d7338f04a706c0bf7307ff6311bb3157f32bc1a7d55bd89b337eac587",
+        "afterSha256": "9b618445f0708b268e9b7a158f652e78c27f5491d5dc35296304d124e5fa2f3b",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "04.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "be67462e5bc963936708987425a4928e7f1fe44cc877c7f6763f573a2244ed6b",
+        "afterSha256": "882fd02eb2cec22b0c427186bf140c0eadd2c3f451d764b71a9164f4bc914506",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "05.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "112cb4ec5c910677ddf7e2e3284e4ddc0b6d28981a67c29f7ea0d83a03068b38",
+        "afterSha256": "a4a7e0b5a10af01b7e9c008318ae9a5c37a71cb1b18cebafb5cf786ea9568e2e",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "06.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "d81ba70bf9e31454bfa658313d4f40a0268fe7b8f22deac20c7e045c299e94d9",
+        "afterSha256": "5dc466e763bec8feb0d35f2104744d3a188dca78066022d475132e38fc05b223",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "07.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "c4e75ed5d3b627f1aaf6bd62a167b5261aa2bac668b7080ce58a92626d22cf4e",
+        "afterSha256": "2b0e56153c9624afa5645397e1e69c478402a039baa9227a595c2502149d15b1",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "08.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "e1b7f6d0a2c01d0a60861d7a0df671fad0d747120bfc3d0617a5b48fe649a902",
+        "afterSha256": "89bc253e14b2608e18c3b835cf6b9577e8f33a3b54d751d189b6cbde1356a6d3",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "09.png",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "d051ae96284157f90e88d12bb144ed98a6ffde953d2f437891848b60484e2c3b",
+        "afterSha256": "71a4e47a333b2de5f4af90545c43c777d108c66b12282e60f52ac607ded425e5",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "10.png",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "e7c19163bead51e1fa050b18eab0bbe5f8d13a2446f4bf83ae342201549cbf5a",
+        "afterSha256": "c1a685a4342564db78eef26f94f3fe8e235a6cdebecbd2919fd6c35c3e3cb9cc",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "11.png",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "b314edd9d7b4a5a3cfb1f928f5716cf4d5fd5a67a68eef66ecc8745bf3f79ac7",
+        "afterSha256": "4075a853daefbc6aeda4cd7a9da6969ac152dbd12010e5e56b1626cac70faa94",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      },
+      {
+        "blindFile": "12.png",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "466a32df71a3d41a52731e2276fe8db8c0ddbebf6fe3800048d598b1677b2db5",
+        "afterSha256": "e3f973f766c28f8b8a2a3adde984c9b802c420f822ab3c4bde3f6079834c6211",
+        "mtimeIso": "2026-12-22T00:00:00.000Z"
+      }
+    ]
+  },
+  "uxObservations": [
+    "1440x900 데스크톱 우측 도구바(폭 284px, 3열 균등 분할 각 ~91px)에서 Notes OFF 버튼 내부(아이콘+Notes+OFF 배지)가 좌우 테두리에 근접해 scrollWidth > clientWidth 검출됨(NotesOFF).",
+    "360x780에서는 보드·도구바·1~9+Erase 조작부 전부가 1화면 수용(controlsBottomOverFold=0px, 하단 1줄 힌트만 +20.5px)되나, 360x740 초소형 높이에서는 키패드 2행(6~9·Erase)이 +39.5px 폴드 아래로 걸침 (Before +125.3px 대비 대폭 개선; 390x844·1440x900은 조작부·힌트 모두 0px).",
+    "모바일 9x9 보드 셀은 <div role=\"gridcell\">로 구현되어 ux-audit smallTotal=0건(버튼·컨트롤 전부 ≥44px)이나, 물리적 셀 크기는 360px 기준 30.7x30.7px, 390px 기준 34.2x34.2px임 (9x9 격자 구조상 360~390px 폭의 물리적 한계).",
+    "GameShell 공용 헤더 무침범 정책으로 상단 음소거 버튼의 OS 스피커 아이콘과 GOAL 배너 끝 포인터 이모지가 기존 셸 그대로 유지됨."
+  ]
+}
