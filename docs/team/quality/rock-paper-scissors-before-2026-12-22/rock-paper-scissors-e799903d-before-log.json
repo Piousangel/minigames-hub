@@ -5011,7 +5011,7 @@
       "hintFoldClipPx": 0,
       "overlayVisible": false,
       "overlayPanelOverflowPx": 0,
-      "description": "소형 모바일 초기 화면(Endless 기본, 2행 HUD, ❔ VS ❔, 이모지 3버튼)"
+      "description": "소형 모바일 초기 화면(Endless 기본, 3행 HUD, ❔ VS ❔, 이모지 3버튼)"
     },
     {
       "file": "02.png",
@@ -5137,7 +5137,7 @@
       "hintFoldClipPx": 0,
       "overlayVisible": false,
       "overlayPanelOverflowPx": 0,
-      "description": "표준 모바일 초기 화면(Endless 기본, 다크 남보라 슬랩 vs 크림 셸, 2행 HUD)"
+      "description": "표준 모바일 초기 화면(Endless 기본, 다크 남보라 슬랩 vs 크림 셸, 3행 HUD)"
     },
     {
       "file": "05.png",
