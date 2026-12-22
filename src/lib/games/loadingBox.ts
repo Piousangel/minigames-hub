@@ -46,7 +46,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   nonogram: { m: 589, d: 685, l: 482 },
   'bubble-shooter': { m: { a: 108, b: 1 }, d: 508 },
   sokoban: { m: 491, d: 538, l: 546 },
-  'dots-and-boxes': { m: { a: 459, b: 0.226 }, d: 614 },
+  'dots-and-boxes': { m: { a: 192, b: 1.133, max: 598 }, d: 654, l: 584 },
   flappy: { m: { a: 290, b: 0.51 }, d: 488 },
   checkers: { m: { a: 373, b: 0.387 }, d: 568 },
   'number-memory': { m: { a: 110, b: 0.744 }, d: 408 },

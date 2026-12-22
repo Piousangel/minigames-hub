@@ -48,6 +48,15 @@ export const CPU_DELAY_REDUCED_MS = 160
 /** Duration for transient combo/capture banner callout (ms). */
 export const COMBO_FLASH_MS = 2000
 
+/** Duration for transient on-board "+N" box capture pop (ms). */
+export const CAPTURE_POP_MS = 900
+
+/** Reduced-motion duration for static on-board "+N" capture badge (ms). */
+export const CAPTURE_POP_REDUCED_MS = 650
+
+/** Concise 1-line core rule shown above the board and in the desktop strategy card. */
+export const CORE_RULE_HINT = 'Close a box for an extra turn'
+
 // ── Board sizes, modes & difficulties ────────────────────────────────────────
 
 export type BoardSizeId = '3x3' | '4x4' | '5x5'
@@ -674,6 +683,43 @@ export function remainingEdgeCount(state: GameState): number {
 /** Check whether a box currently has 3 drawn sides (one edge away from capture). */
 export function isBoxThreatened(state: GameState, br: number, bc: number): boolean {
   return state.owner[br][bc] === null && boxSides(state, br, bc) === 3
+}
+
+/** Format the final top status banner summary once the match ends (never leaves Extra turn! behind). */
+export function formatGameOverSummary(
+  winPlayer: Player | null,
+  scores: readonly [number, number],
+  mode: GameMode,
+): string {
+  const [p1, p2] = scores
+  if (winPlayer === 0) {
+    return mode === '2p' ? `Player 1 wins! ${p1}–${p2}` : `You win! ${p1}–${p2}`
+  }
+  if (winPlayer === 1) {
+    return mode === '2p' ? `Player 2 wins! ${p1}–${p2}` : `CPU wins · ${p1}–${p2}`
+  }
+  return `Draw · ${p1}–${p2}`
+}
+
+/**
+ * Compute normalized (0..100%) center inside the square playfield for 1 or 2 boxes
+ * captured on a single move, used to place the on-board "+N" capture feedback badge.
+ */
+export function computeCaptureCenterPct(
+  boxes: ReadonlyArray<readonly [number, number]>,
+  boxesPerSide: number,
+): { xPct: number; yPct: number } | null {
+  if (boxes.length === 0 || boxesPerSide <= 0) return null
+  let sumX = 0
+  let sumY = 0
+  for (const [br, bc] of boxes) {
+    sumX += ((bc + 0.5) / boxesPerSide) * 100
+    sumY += ((br + 0.5) / boxesPerSide) * 100
+  }
+  return {
+    xPct: sumX / boxes.length,
+    yPct: sumY / boxes.length,
+  }
 }
 
 /** List all edges of a given box (re-exported convenience for UI/tests). */

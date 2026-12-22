@@ -3,12 +3,14 @@ import { aiMove, drawEdge, isOver, newGame, totalBoxes, totalEdges, type Edge, t
 import {
   applyGardenMove,
   BOARD_SIZES,
+  computeCaptureCenterPct,
   contrast,
   createGardenSession,
   cvdContrast,
   DOTS_COLORS,
   edgeKey,
   formatEdgeAriaLabel,
+  formatGameOverSummary,
   gardenAiMove,
   hardAiMove,
   popUndoTarget,
@@ -59,6 +61,10 @@ describe('WCAG 2.1 + Machado CVD contrast verification (0 failures)', () => {
     ['comboCpuInk on comboCpuBg', C.comboCpuInk, C.comboCpuBg],
     ['confirmInk on confirmBg', C.confirmInk, C.confirmBg],
     ['inkDeep on overlayStatBg', C.inkDeep, C.overlayStatBg],
+    ['p1BoxInk on overlayStatBg', C.p1BoxInk, C.overlayStatBg],
+    ['p2BoxInk on overlayStatBg', C.p2BoxInk, C.overlayStatBg],
+    ['p1BoxInk on panelBg', C.p1BoxInk, C.panelBg],
+    ['p2BoxInk on panelBg', C.p2BoxInk, C.panelBg],
     ['lastMoveBadgeInk on lastMoveBadgeBg', C.lastMoveBadgeInk, C.lastMoveBadgeBg],
   ]
 
@@ -75,6 +81,12 @@ describe('WCAG 2.1 + Machado CVD contrast verification (0 failures)', () => {
     ['p2BoxBorder on p2BoxBg', C.p2BoxBorder, C.p2BoxBg],
     ['p1BoxInk symbol on p1BoxBg', C.p1BoxInk, C.p1BoxBg],
     ['p2BoxInk symbol on p2BoxBg', C.p2BoxInk, C.p2BoxBg],
+    ['comboBg on boardBg', C.comboBg, C.boardBg],
+    ['comboBg on p1BoxBg', C.comboBg, C.p1BoxBg],
+    ['comboCpuBg on boardBg', C.comboCpuBg, C.boardBg],
+    ['comboCpuBg on p2BoxBg', C.comboCpuBg, C.p2BoxBg],
+    ['btnDisabledBorder on btnDisabledBg', C.btnDisabledBorder, C.btnDisabledBg],
+    ['btnDisabledBorder on gardenPaper', C.btnDisabledBorder, C.gardenPaper],
     ['guideEdgeHoverP1 on boardBg', C.guideEdgeHoverP1, C.boardBg],
     ['guideEdgeHoverP2 on boardBg', C.guideEdgeHoverP2, C.boardBg],
     ['lastMoveRing on boardBg', C.lastMoveRing, C.boardBg],
@@ -107,6 +119,30 @@ describe('WCAG 2.1 + Machado CVD contrast verification (0 failures)', () => {
         expect(cvdContrast(fg, bg, cvd), `${label} (${cvd})`).toBeGreaterThanOrEqual(3.0)
       }
     }
+  })
+
+  it('keeps p2LineStripe >= 3.5:1 against p2Line across normal and all 3 CVD modes', () => {
+    expect(contrast(C.p2LineStripe, C.p2Line)).toBeGreaterThanOrEqual(3.5)
+    for (const cvd of CVD_TYPES) {
+      expect(cvdContrast(C.p2LineStripe, C.p2Line, cvd), `p2LineStripe (${cvd})`).toBeGreaterThanOrEqual(3.5)
+    }
+  })
+})
+
+describe('Game-over summary & on-board capture center helpers', () => {
+  it('formats unambiguous final banner summaries for win, loss, and draw in CPU & 2P modes', () => {
+    expect(formatGameOverSummary(0, [12, 4], 'cpu')).toBe('You win! 12–4')
+    expect(formatGameOverSummary(1, [0, 16], 'cpu')).toBe('CPU wins · 0–16')
+    expect(formatGameOverSummary(null, [8, 8], 'cpu')).toBe('Draw · 8–8')
+    expect(formatGameOverSummary(0, [10, 6], '2p')).toBe('Player 1 wins! 10–6')
+    expect(formatGameOverSummary(1, [5, 11], '2p')).toBe('Player 2 wins! 5–11')
+    expect(formatGameOverSummary(null, [8, 8], '2p')).toBe('Draw · 8–8')
+  })
+
+  it('computes centered coordinates inside the square playfield for 1-box and 2-box captures', () => {
+    expect(computeCaptureCenterPct([], 4)).toBeNull()
+    expect(computeCaptureCenterPct([[0, 0]], 4)).toEqual({ xPct: 12.5, yPct: 12.5 })
+    expect(computeCaptureCenterPct([[1, 1], [1, 2]], 4)).toEqual({ xPct: 50, yPct: 37.5 })
   })
 })
 
