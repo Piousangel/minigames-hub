@@ -204,6 +204,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Sea Battle / Battleship): 크림 종이 판(#fffaf0) 위 정원 해도(Nautical Paper Chart)·연결 선체·A-J/1-10 좌표·5척 함종 트래커·색각 SVG 마커·크림 덮개로 리마스터해 종이 판으로.
 // 12-22(Checkers): 크림 종이 판(#fffaf0) 위 정원 원목·양피지 8×8 판·A-H/1-8 좌표·색각 이중 부호화 원목 기물·2단 킹 왕관·강제 점프/직전 수/Undo/Hint·1행 44px HUD로 리마스터해 종이 판으로.
 // 12-22(Dots and Boxes): 크림 종이 판(#fffaf0) 위 정원 노트 종이 판·고대비 소유자 이중 부호화(포레스트 틸/테라코타)·44px 보로노이 히트 타깃·3×3/4×4/5×5·2P·min-chain Hard AI·1행 44px HUD로 리마스터해 종이 판으로.
+// 12-22(Flappy): 크림 종이 판(#fffaf0) 위 4시간대 정원 하늘·입체 석조/테라코타 기둥·정원 새·메달 4티어·점진 난이도 곡선·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -243,6 +244,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'battleship',
   'checkers',
   'dots-and-boxes',
+  'flappy',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */

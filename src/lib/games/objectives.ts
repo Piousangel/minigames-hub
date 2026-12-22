@@ -26,7 +26,7 @@ export const OBJECTIVES: Record<string, string> = {
   nonogram: 'Follow the row and column clues to reveal the garden picture.',
   sokoban: 'Push every garden box onto a target square.',
   'dots-and-boxes': 'Connect dots to claim more boxes than your opponent.',
-  flappy: 'Fly through as many pipe gaps as you can.',
+  flappy: 'Fly through as many garden pillar gaps as you can.',
   checkers: 'Capture or block all enemy pieces.',
   maze: 'Find your way from the start to the exit.',
   'number-memory': 'Recall the number as it grows one digit each level.',
