@@ -208,6 +208,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Paddle Ball / Pong): 크림 종이 판(#fffaf0) 위 정원 탁구 코트·서브스텝 0터널링 물리·스핀·3단계 AI·2P 로컬·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
 // 12-22(Maze): 크림 종이 판(#fffaf0) 위 정원 울타리 미궁·연속 라운드 조인 SVG 울타리·색각 이중 부호화 탐험가/황금 아치 출구·Par/힌트/교차로 자동질주/Lantern/Daily·0.1초 타이머·1행 44px HUD로 리마스터해 종이 판으로.
 // 12-22(Bubble Shooter): 크림 종이 판(#fffaf0) 위 정원 이슬방울 온실·5색 색각 이중부호화·11행 보드·위험선 분리·벽반사 조준·고스트 스냅·스왑·천장 하강·콤보·1행 44px HUD·0-스핀 rAF로 리마스터해 종이 판으로.
+// 12-22(Word Search): 크림 종이 판(#fffaf0) 위 정원 종이 낱말찾기·연속 라운드 SVG 형광펜 캡슐·8방향 각도 스냅 드래그·8종 테마/Daily·3단계 크기·실시간 철자 프리뷰·힌트·1행 44px HUD로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -251,6 +252,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'pong',
   'maze',
   'bubble-shooter',
+  'word-search',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */

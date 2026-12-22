@@ -51,7 +51,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   checkers: { m: { a: 94, b: 1.2, max: 524 }, d: 563, l: 517 },
   'number-memory': { m: { a: 110, b: 0.744 }, d: 408 },
   maze: { m: { a: 249, b: 1 }, d: 701, l: 538 },
-  'word-search': { m: { a: 297, b: 0.742 }, d: 688 },
+  'word-search': { m: { a: 297, b: 0.742 }, d: 688, l: 597 },
   reversi: { m: { a: 289, b: 0.742 }, d: 640 },
   'gem-match': { m: { a: 140, b: 1 }, d: 540 },
   'space-shooter': { m: { a: 246, b: 0.694 }, d: 520 },
