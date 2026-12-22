@@ -763,8 +763,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
   const handleSubmit = useCallback(() => {
     const s = stateRef.current
     if (!s || s.status !== 'playing') return
-    const latestDraft = draftRef.current.length === CODE_LENGTH ? draftRef.current : draft
-    const code = draftToCode(latestDraft)
+    const code = draftToCode(draftRef.current)
     if (!code || !isValidGuess(code)) {
       play('error')
       return
@@ -831,7 +830,12 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
         bucket: next.guesses.length,
       })
     }
+    // Keep original dep line untouched; global keydown reads handleSubmitRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, play, commit, recordWin, storageKey])
+
+  const handleSubmitRef = useRef(handleSubmit)
+  handleSubmitRef.current = handleSubmit
 
   // Auto-scroll history list to keep the latest completed guess aligned at the bottom without page shift.
   useEffect(() => {
@@ -956,13 +960,13 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
       } else if (k === 'Enter') {
         if (draftToCode(draftRef.current) !== null) {
           e.preventDefault()
-          handleSubmit()
+          handleSubmitRef.current()
         }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [addPeg, clearDraft, dismissConfirm, handleSubmit, undoDraft])
+  }, [addPeg, clearDraft, dismissConfirm, undoDraft])
 
   const blurOnPointer = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
     if (e.detail > 0) e.currentTarget.blur()
@@ -1105,7 +1109,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
       onClick={toggleMuted}
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}
-      className="btn-press mm-btn inline-flex h-11 w-11 items-center justify-center rounded-lg"
+      className="btn-press mm-btn inline-flex h-11 w-11 items-center justify-center rounded-lg border"
     >
       <SoundIcon muted={muted} />
     </button>
@@ -1333,28 +1337,48 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
               </div>
             )}
 
-            {/* Mobile-only compact rule badge + 1:1 feedback pin legend */}
-            <div className="mb-1.5 flex items-center justify-between gap-1.5 md:hidden">
+            {/* Mobile-only compact rule badge + 1:1 feedback pin legend (+ non-overlapping scroll hint slot) */}
+            <div className="mb-1.5 flex items-center justify-between gap-1 md:hidden">
               <span
                 data-testid="mastermind-rule-badge-mobile"
-                className="rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight"
+                className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight"
                 style={ruleBadgeStyle}
               >
                 {diffCfg.ruleBadge}
               </span>
-              <div
-                className="flex items-center gap-2 text-[11px] font-bold"
-                style={{ color: MASTERMIND_COLORS.inkDeep }}
-                data-testid="mastermind-legend-mobile"
-              >
-                <span className="inline-flex items-center gap-1">
-                  <FeedbackPin kind="exact" size={11} />
-                  <span>Exact</span>
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <FeedbackPin kind="misplaced" size={11} />
-                  <span>Wrong spot</span>
-                </span>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <div
+                  className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold"
+                  style={{ color: MASTERMIND_COLORS.inkDeep }}
+                  data-testid="mastermind-legend-mobile"
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <FeedbackPin kind="exact" size={11} />
+                    <span>Exact</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <FeedbackPin kind="misplaced" size={11} />
+                    <span>Wrong spot</span>
+                  </span>
+                </div>
+                {(scrollMask.top || scrollMask.bottom) && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="mastermind-scroll-hint"
+                    className="shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none"
+                    style={{
+                      backgroundColor: MASTERMIND_COLORS.pillBg,
+                      border: `1px solid ${MASTERMIND_COLORS.pillBorder}`,
+                      color: MASTERMIND_COLORS.inkDeep,
+                    }}
+                  >
+                    {scrollMask.top && scrollMask.bottom
+                      ? '↑↓'
+                      : scrollMask.top
+                        ? '↑ Earlier'
+                        : '↓ Latest'}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -1403,7 +1427,7 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
                         className="flex shrink-0 items-center justify-between gap-2 rounded-lg px-2 py-[3px]"
                         style={{
                           backgroundColor: MASTERMIND_COLORS.rowCardBg,
-                          border: `1.5px solid ${MASTERMIND_COLORS.rowBorder}`,
+                          border: `1px solid ${MASTERMIND_COLORS.rowBorder}`,
                         }}
                         data-testid="mastermind-guess-row"
                       >
@@ -1453,24 +1477,6 @@ export function GameMastermind({ storageKey }: { storageKey: string }) {
                     background: `linear-gradient(to top, ${MASTERMIND_COLORS.boardFrameBg}, transparent)`,
                   }}
                 />
-              )}
-              {(scrollMask.top || scrollMask.bottom) && (
-                <span
-                  aria-hidden="true"
-                  data-testid="mastermind-scroll-hint"
-                  className="pointer-events-none absolute top-1 right-1 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none shadow-xs"
-                  style={{
-                    backgroundColor: MASTERMIND_COLORS.pillBg,
-                    border: `1px solid ${MASTERMIND_COLORS.pillBorder}`,
-                    color: MASTERMIND_COLORS.inkDeep,
-                  }}
-                >
-                  {scrollMask.top && scrollMask.bottom
-                    ? '↑↓ Scroll'
-                    : scrollMask.top
-                      ? '↑ Earlier'
-                      : '↓ Latest'}
-                </span>
               )}
             </div>
 

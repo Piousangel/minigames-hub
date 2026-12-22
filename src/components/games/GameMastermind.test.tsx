@@ -50,11 +50,12 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(mobileLegend).toHaveTextContent('Exact')
     expect(mobileLegend).toHaveTextContent('Wrong spot')
 
-    // Flat inline SVG mute button replaces OS 3D speaker emoji
+    // Flat inline SVG mute button replaces OS 3D speaker emoji and matches header border
     const muteBtn = screen.getByTestId('mastermind-mute-btn')
     expect(muteBtn.querySelector('svg')).not.toBeNull()
     expect(muteBtn.textContent).toBe('')
     expect(muteBtn).toHaveAttribute('aria-label', 'Mute sound')
+    expect(muteBtn.className.split(/\s+/)).toContain('border')
 
     // 0-turn starter guide row replaces duplicate empty/future rows
     expect(screen.getByTestId('mastermind-empty-state')).toHaveTextContent('#1')
@@ -319,13 +320,21 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(shield).toHaveAttribute('data-overlay-shield', 'true')
     expect(shield.className).toContain('pointer-events-none')
 
+    // < 400ms pointer click (detail: 1) is blocked by onClickCapture & onOverlayViewBoard
+    const prematureViewEvent = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
+    const viewBtn = screen.getByTestId('mastermind-view-board-btn')
+    viewBtn.dispatchEvent(prematureViewEvent)
+    expect(prematureViewEvent.defaultPrevented).toBe(true)
+    expect(screen.getByTestId('mastermind-win')).toBeInTheDocument()
+    expect(screen.queryByTestId('mastermind-review-banner')).not.toBeInTheDocument()
+
     // 500ms overlay compat-click guard blocks premature Play again / Try Master
-    fireEvent.click(screen.getByTestId('mastermind-play-again-btn'))
-    fireEvent.click(screen.getByTestId('mastermind-next-difficulty-btn'))
+    fireEvent.click(screen.getByTestId('mastermind-play-again-btn'), { detail: 1 })
+    fireEvent.click(screen.getByTestId('mastermind-next-difficulty-btn'), { detail: 1 })
     expect(screen.getByTestId('mastermind-win')).toBeInTheDocument()
     expect(spy).toHaveBeenCalledTimes(1)
 
-    // After 400ms, shield lifts cleanly so overlay interactions & View board work
+    // After 400ms, shield lifts cleanly so detail:1 View board click succeeds
     act(() => {
       vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 10)
     })
@@ -333,7 +342,7 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     expect(shield.className).toContain('pointer-events-auto')
 
     // View board toggles overlay off, shows docked secret banner + Back to result, keeps inputs locked
-    fireEvent.click(screen.getByTestId('mastermind-view-board-btn'))
+    fireEvent.click(screen.getByTestId('mastermind-view-board-btn'), { detail: 1 })
     expect(screen.queryByTestId('mastermind-win')).not.toBeInTheDocument()
     expect(screen.getByTestId('mastermind-review-banner')).toBeInTheDocument()
     expect(screen.getByTestId('mastermind-review-secret').querySelectorAll('[data-peg-color]')).toHaveLength(4)
@@ -448,6 +457,36 @@ describe('GameMastermind — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가
     // After startRound synchronous ref reset, Enter with empty draft must NOT submit stale draft
     fireEvent.keyDown(window, { key: 'Enter' })
     expect(screen.queryAllByTestId('mastermind-guess-row')).toHaveLength(0)
+  })
+
+  it('스크롤 힌트 배지가 행 리스트(mastermind-history) 바깥에 렌더되어 2x2 단서 핀을 가리지 않고, 완료 행은 1px 테두리를 사용한다', () => {
+    renderWithSecret([0, 0, 0, 0])
+
+    // Submit 2 guesses so guess rows mount
+    for (let t = 0; t < 2; t++) {
+      act(() => {
+        for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: '2' })
+        fireEvent.keyDown(window, { key: 'Enter' })
+      })
+    }
+
+    const history = screen.getByTestId('mastermind-history')
+    const rows = screen.getAllByTestId('mastermind-guess-row')
+    expect(rows[0].style.borderWidth).toBe('1px')
+
+    // Simulate scrollable overflow inside history list and fire scroll event
+    Object.defineProperty(history, 'scrollHeight', { value: 420, configurable: true })
+    Object.defineProperty(history, 'clientHeight', { value: 226, configurable: true })
+    Object.defineProperty(history, 'scrollTop', { value: 194, configurable: true })
+    fireEvent.scroll(history)
+
+    const hint = screen.getByTestId('mastermind-scroll-hint')
+    expect(hint).toHaveTextContent('↑ Earlier')
+    // Scroll hint must NOT live inside history list or its relative wrapper (zero overlap over FeedbackPegs)
+    expect(history.contains(hint)).toBe(false)
+    expect(history.parentElement!.contains(hint)).toBe(false)
+    // Soft fade remains pointer-events-none inside wrapper
+    expect(screen.getByTestId('mastermind-scroll-fade-top').className).toContain('pointer-events-none')
   })
 
   it('.mm-peg/.mm-slot/.mm-btn:focus-visible이 인라인 box-shadow와 충돌하지 않는 outline으로 정의된다', () => {
