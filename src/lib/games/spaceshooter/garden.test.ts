@@ -302,8 +302,9 @@ describe('Star Garden Space Shooter engine', () => {
     expect(contrastRatio(SPACE_COLORS.playerBeam, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.enemyShotOuter, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
     expect(contrastRatio(SPACE_COLORS.defenseDanger, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
-    expect(protanContrastRatio(SPACE_COLORS.defenseDanger, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
-    expect(contrastRatio(SPACE_COLORS.enemyTier0, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
+    expect(protanContrastRatio(SPACE_COLORS.defenseDanger, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(4.0)
+    expect(contrastRatio(SPACE_COLORS.enemyTier0, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(4.0)
+    expect(protanContrastRatio(SPACE_COLORS.enemyTier0, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.3)
     expect(contrastRatio(SPACE_COLORS.shipHull, SPACE_COLORS.skyHorizon)).toBeGreaterThanOrEqual(3.0)
 
     // Stage 1 Protan regression guard: ready-border vs skyMid & skyHorizon >= 3.30:1 and vs readyBg >= 3.0:1
@@ -313,10 +314,11 @@ describe('Star Garden Space Shooter engine', () => {
     expect(contrastRatio(SPACE_COLORS.telemetryBorder, SPACE_COLORS.skyTop)).toBeGreaterThanOrEqual(3.0)
   })
 
-  it('seeds multi-layer parallax starfield and caps floating score popups', () => {
+  it('seeds multi-layer parallax starfield, keeps UFO clear of top telemetry strip, and caps floating score popups', () => {
     const stars = seedStarField(makeRng(42))
     expect(stars.length).toBeGreaterThanOrEqual(64)
     expect(new Set(stars.map((s) => s.layer)).size).toBe(3)
     expect(MAX_CANVAS_POPUPS).toBeLessThanOrEqual(5)
+    expect(createGardenSpaceGame().ufo.y).toBeGreaterThanOrEqual(42)
   })
 })

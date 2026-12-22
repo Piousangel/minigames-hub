@@ -49,7 +49,7 @@ export const SPREAD_DURATION_FRAMES = 480
 const COMBO_WINDOW_FRAMES = 156
 const MAX_COMBO_MULT = 5
 
-const UFO_Y = 36
+const UFO_Y = 42
 const UFO_W = 44
 const UFO_H = 18
 const UFO_SPEED = 2.15
@@ -141,7 +141,7 @@ export const SPACE_COLORS = {
   starSoft: '#b4c8f8',
   brassReticle: 'rgba(217, 164, 65, 0.24)',
   defenseLine: 'rgba(255, 186, 73, 0.62)',
-  defenseDanger: '#ff7070',
+  defenseDanger: '#ff8a80',
   defenseDangerGlow: 'rgba(255, 112, 112, 0.22)',
   touchTrackBg: 'rgba(10, 14, 34, 0.56)',
   touchTrackLine: 'rgba(217, 164, 65, 0.68)',
@@ -174,7 +174,7 @@ export const SPACE_COLORS = {
   enemyShotCore: '#ffffff',
 
   // 4-Tier Enemies + Golden UFO
-  enemyTier0: '#e85278',
+  enemyTier0: '#ef5c80',
   enemyTier0Hi: '#ffe4e9',
   enemyTier1: '#ffba49',
   enemyTier1Hi: '#fff1cc',
@@ -273,7 +273,6 @@ interface EnemyBullet {
 interface BunkerCell {
   bunkerIndex: number
   col: number
-  row: number
   x: number
   y: number
   w: number
@@ -314,7 +313,6 @@ interface GardenFrameEvents {
   waveCleared: boolean
   waveBonus: number
   over: boolean
-  overReason: OverReason
 }
 
 export interface GardenSpaceState {
@@ -413,7 +411,6 @@ const NO_EVENTS: GardenFrameEvents = {
   waveCleared: false,
   waveBonus: 0,
   over: false,
-  overReason: null,
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
@@ -465,7 +462,6 @@ function buildBunkers(): BunkerCell[] {
         cells.push({
           bunkerIndex: bi,
           col: c,
-          row: r,
           x: startX + c * cellW,
           y: topY + r * cellH,
           w: cellW,
@@ -570,7 +566,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
     waveCleared: false,
     waveBonus: 0,
     over: false,
-    overReason: null,
   }
 
   // 1) Timers
@@ -849,7 +844,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
   // 12) Check Ship Destroyed (lives <= 0)
   if (lives <= 0) {
     events.over = true
-    events.overReason = 'destroyed'
     return {
       ...state,
       playerX,
@@ -885,7 +879,6 @@ export function stepGardenSpace(state: GardenSpaceState, input: GardenStepInput,
   const breached = enemies.some((e) => e.alive && e.y + ENEMY_H / 2 >= DEFENSE_Y)
   if (breached) {
     events.over = true
-    events.overReason = 'breach'
     return {
       ...state,
       playerX,
@@ -1470,7 +1463,7 @@ export function drawGardenSpaceBoard(
   ctx.save()
   if (defenseDanger) {
     const proximity = clamp((lowestEnemyBottom - (DEFENSE_Y - DEFENSE_DANGER_DIST)) / DEFENSE_DANGER_DIST, 0, 1)
-    const pulse = reduced ? 0.88 : 0.56 + 0.42 * (0.5 + 0.5 * Math.sin(fx.tick * 0.22))
+    const pulse = reduced ? 0.92 : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(fx.tick * 0.22))
     // Subtle crimson horizon warning band
     ctx.fillStyle = SPACE_COLORS.defenseDangerGlow
     ctx.globalAlpha = reduced ? 0.75 : pulse * (0.65 + 0.35 * proximity)
@@ -1516,9 +1509,9 @@ export function drawGardenSpaceBoard(
   ctx.lineTo(GARDEN_FIELD_W, TOUCH_TRACK_Y)
   ctx.stroke()
 
-  // Subtle brass tracking slider caret aligned to player X
+  // High-contrast brass tracking slider rail & caret aligned to player X
   const trackCy = TOUCH_TRACK_Y + (GARDEN_FIELD_H - TOUCH_TRACK_Y) / 2
-  ctx.strokeStyle = SPACE_COLORS.brassReticle
+  ctx.strokeStyle = SPACE_COLORS.touchTrackLine
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(44, trackCy)

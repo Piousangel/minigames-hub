@@ -79,9 +79,6 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] > span.text-fg {
     flex: 1 1 0%;
   }
-  main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] > span.text-fg > span:has(> [data-testid="controls-glyph"]) {
-    display: block;
-  }
 }
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-space-root]) {
@@ -297,9 +294,20 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
     display: none;
   }
 }
-[data-space-root] [data-testid="overlay-leaderboard"] {
+[data-space-root] [data-testid="overlay-leaderboard"],
+[data-space-root] [data-testid="overlay-support"] {
   min-height: 44px;
   padding-inline: 8px;
+}
+[data-space-root] [data-overlay-panel] a:hover,
+[data-space-root] [data-testid="overlay-submit-rename"]:hover {
+  color: ${SPACE_COLORS.inkDeep};
+}
+[data-space-root] [data-testid="overlay-submit-done"] {
+  color: ${SPACE_COLORS.primaryBtnBg};
+}
+[data-space-root] [data-testid="overlay-rank"] {
+  color: ${SPACE_COLORS.overlayGoalInk};
 }
 @media (min-width: 640px) {
   [data-space-root] [role="alertdialog"] {
@@ -329,6 +337,7 @@ main[data-world="garden"]:has([data-space-root]) [data-testid="objective"] span:
   [data-space-root] a {
     transition: none !important;
   }
+  [data-space-root] .btn-press:active,
   [data-space-root] .sp-primary-btn:active:not(:disabled) {
     transform: none !important;
   }
@@ -505,10 +514,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const overlayGuardTimerRef = useRef<number | null>(null)
   const resumeBtnRef = useRef<HTMLButtonElement | null>(null)
   const pauseNewBtnRef = useRef<HTMLButtonElement | null>(null)
-  const pauseViaKeyboardRef = useRef(false)
   const confirmCancelBtnRef = useRef<HTMLButtonElement | null>(null)
   const confirmAcceptBtnRef = useRef<HTMLButtonElement | null>(null)
-  const confirmViaKeyboardRef = useRef(false)
+  const inputModalityRef = useRef<'pointer' | 'keyboard'>('pointer')
+  const returnFocusRef = useRef<HTMLElement | null>(null)
+  const prevDialogStateRef = useRef<{ phase: SpaceUiPhase; confirm: boolean }>({ phase: 'ready', confirm: false })
   const stopLoopRef = useRef<() => void>(() => {})
   const armOverlayGuardRef = useRef<() => void>(() => {})
 
@@ -702,7 +712,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
           pushCanvasPopup(fx, {
             x: ev.ufoKilled.x,
             y: ev.ufoKilled.y + 4,
-            text: `UFO +${ev.ufoKilled.points}`,
+            text:
+              ev.ufoKilled.comboMult > 1
+                ? `UFO +${ev.ufoKilled.points} ×${ev.ufoKilled.comboMult}`
+                : `UFO +${ev.ufoKilled.points}`,
             life: 1.15,
             accent: true,
           })
@@ -878,7 +891,9 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   const pauseGame = useCallback(
     (viaKeyboard = false) => {
       if (gatePhaseRef.current !== 'playing') return
-      pauseViaKeyboardRef.current = viaKeyboard
+      inputModalityRef.current = viaKeyboard ? 'keyboard' : 'pointer'
+      const active = document.activeElement
+      returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null
       clearInputs()
       gatePhaseRef.current = 'paused'
       stopLoop()
@@ -888,20 +903,23 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     [clearInputs, draw, stopLoop],
   )
 
-  const resumeGame = useCallback(() => {
-    if (gatePhaseRef.current !== 'paused' || pendingConfirmRef.current) return
-    pauseViaKeyboardRef.current = false
-    gatePhaseRef.current = 'playing'
-    setPhase('playing')
-    draw()
-    startLoop()
-  }, [draw, startLoop])
+  const resumeGame = useCallback(
+    (viaPointer = false) => {
+      if (gatePhaseRef.current !== 'paused' || pendingConfirmRef.current) return
+      if (viaPointer) inputModalityRef.current = 'pointer'
+      gatePhaseRef.current = 'playing'
+      setPhase('playing')
+      draw()
+      startLoop()
+    },
+    [draw, startLoop],
+  )
 
   const togglePause = useCallback(
     (viaKeyboard = false) => {
       if (pendingConfirmRef.current) return
       if (gatePhaseRef.current === 'playing') pauseGame(viaKeyboard)
-      else if (gatePhaseRef.current === 'paused') resumeGame()
+      else if (gatePhaseRef.current === 'paused') resumeGame(!viaKeyboard)
     },
     [pauseGame, resumeGame],
   )
@@ -912,6 +930,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     clearOverlayGuard()
     clearInputs()
     pendingConfirmRef.current = false
+    returnFocusRef.current = null
     setPendingConfirm(false)
     setShowNonBestSubmit(false)
     setHasOverlaySubmit(false)
@@ -931,6 +950,8 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
   // ---- UX #8 Mid-Run New Game Confirmation ----
   const requestNewGame = useCallback(
     (viaKeyboard: boolean) => {
+      if (pendingConfirmRef.current) return
+      if (gatePhaseRef.current === 'over' && Date.now() - endedAtRef.current < OVERLAY_SHIELD_MS) return
       const g = gameRef.current
       const curPhase = gatePhaseRef.current
       const hasProgress =
@@ -943,7 +964,11 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         return
       }
       preConfirmPhaseRef.current = curPhase
-      confirmViaKeyboardRef.current = viaKeyboard
+      inputModalityRef.current = viaKeyboard ? 'keyboard' : 'pointer'
+      if (curPhase !== 'paused') {
+        const active = document.activeElement
+        returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null
+      }
       clearInputs()
       stopLoop()
       pendingConfirmRef.current = true
@@ -955,7 +980,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
 
   const cancelConfirm = useCallback(
     (e?: ReactMouseEvent<HTMLButtonElement>) => {
-      if (e && e.detail > 0) e.currentTarget.blur()
+      if (e && e.detail > 0) {
+        inputModalityRef.current = 'pointer'
+        e.currentTarget.blur()
+      }
       pendingConfirmRef.current = false
       setPendingConfirm(false)
       if (preConfirmPhaseRef.current === 'playing' && gatePhaseRef.current === 'playing') {
@@ -1015,18 +1043,61 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     }
   }, [pauseGame])
 
-  // ---- Focus management for Pause & Confirm Dialogs (keyboard modality guarded) ----
+  // ---- Global Input Modality Tracking (capture phase) ----
   useEffect(() => {
-    if (phase === 'paused' && !pendingConfirm && pauseViaKeyboardRef.current) {
-      resumeBtnRef.current?.focus()
+    const onPointerDownCapture = () => {
+      inputModalityRef.current = 'pointer'
+    }
+    const onKeyDownCapture = (e: KeyboardEvent) => {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        inputModalityRef.current = 'keyboard'
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDownCapture, true)
+    window.addEventListener('keydown', onKeyDownCapture, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDownCapture, true)
+      window.removeEventListener('keydown', onKeyDownCapture, true)
+    }
+  }, [])
+
+  // ---- Focus management & restoration for Pause & Confirm Dialogs (input modality guarded) ----
+  useEffect(() => {
+    const prev = prevDialogStateRef.current
+    prevDialogStateRef.current = { phase, confirm: pendingConfirm }
+
+    if (pendingConfirm) {
+      if (inputModalityRef.current === 'keyboard') {
+        confirmCancelBtnRef.current?.focus()
+      }
+      return
+    }
+
+    if (phase === 'paused') {
+      if (inputModalityRef.current === 'keyboard') {
+        resumeBtnRef.current?.focus()
+      } else if (prev.confirm) {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        returnFocusRef.current = null
+      }
+      return
+    }
+
+    const closedDialog = (prev.phase === 'paused' || prev.confirm) && phase === 'playing'
+    if (closedDialog) {
+      if (inputModalityRef.current === 'keyboard') {
+        const target = returnFocusRef.current
+        if (target && target.isConnected && !target.hasAttribute('disabled')) {
+          target.focus()
+        } else {
+          canvasRef.current?.focus()
+        }
+      } else {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        returnFocusRef.current = null
+      }
     }
   }, [phase, pendingConfirm])
-
-  useEffect(() => {
-    if (pendingConfirm && confirmViaKeyboardRef.current) {
-      confirmCancelBtnRef.current?.focus()
-    }
-  }, [pendingConfirm])
 
   // ---- Non-passive touchmove guard during active gameplay (prevents vertical page scroll) ----
   useEffect(() => {
@@ -1041,7 +1112,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
     return () => el.removeEventListener('touchmove', onTouchMove)
   }, [])
 
-  // ---- Detect GameOverlay leaderboard submit block on non-new-best finish ----
+  // ---- Detect GameOverlay leaderboard submit block on non-new-best finish (instant + cleans up after submit) ----
   useEffect(() => {
     if (phase !== 'over' || isBest) {
       setShowNonBestSubmit(false)
@@ -1049,15 +1120,18 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       return
     }
     setShowNonBestSubmit(false)
+    const root = rootRef.current
+    if (!root) return
     const probe = () => {
-      const root = rootRef.current
-      if (!root) return
-      const found = root.querySelector('[data-testid="overlay-submit-form"], [data-testid="overlay-submit"]')
-      setHasOverlaySubmit(found !== null)
+      const found = root.querySelector('[data-testid="overlay-submit-form"], [data-testid="overlay-submit"]') !== null
+      setHasOverlaySubmit(found)
+      if (!found) setShowNonBestSubmit(false)
     }
     probe()
-    const t = window.setTimeout(probe, 650)
-    return () => window.clearTimeout(t)
+    if (typeof MutationObserver === 'undefined') return
+    const mo = new MutationObserver(probe)
+    mo.observe(root, { childList: true, subtree: true })
+    return () => mo.disconnect()
   }, [phase, isBest])
 
   // ---- Coordinate conversion for uniform aspect-fitted playfield ----
@@ -1149,6 +1223,15 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
       const k = e.key
 
       if (pendingConfirmRef.current) {
+        if (k === 'Tab') {
+          const first = confirmCancelBtnRef.current
+          const second = confirmAcceptBtnRef.current
+          if (first && second && document.activeElement !== first && document.activeElement !== second) {
+            e.preventDefault()
+            ;(e.shiftKey ? second : first).focus()
+          }
+          return
+        }
         if (k === 'Escape') {
           e.preventDefault()
           cancelConfirm()
@@ -1178,7 +1261,17 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
         return
       }
 
-      if (gatePhaseRef.current === 'paused') return
+      if (gatePhaseRef.current === 'paused') {
+        if (k === 'Tab') {
+          const first = resumeBtnRef.current
+          const second = pauseNewBtnRef.current
+          if (first && second && document.activeElement !== first && document.activeElement !== second) {
+            e.preventDefault()
+            ;(e.shiftKey ? second : first).focus()
+          }
+        }
+        return
+      }
 
       const onInteractive =
         e.target instanceof Element && e.target.closest('button, a, [role="button"], summary') !== null
@@ -1344,7 +1437,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
             type="button"
             data-testid="space-new-btn"
             onClick={(e) => requestNewGame(e.detail === 0)}
-            disabled={!ready}
+            disabled={!ready || pendingConfirm || (phase === 'over' && overlayGuard)}
             aria-label="New Game"
             className="btn-press sp-hud-btn sp-btn-new sp-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold transition-colors"
           >
@@ -1382,7 +1475,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                 <div
                   data-testid="space-mobile-telemetry"
                   aria-label={`Combo times ${hud.comboMult}, Spread ${hud.spreadPct} percent, Shield ${hud.shieldActive ? 'Active' : 'Standby'}`}
-                  className="pointer-events-none absolute inset-x-1.5 top-1 z-[4] flex h-5 items-center justify-between gap-1.5 rounded-md border px-2 text-[10px] font-extrabold leading-none lg:hidden"
+                  className="pointer-events-none absolute inset-x-1.5 top-0.5 z-[4] flex h-5 items-center justify-between gap-1.5 rounded-md border px-2 text-[10px] font-extrabold leading-none lg:hidden"
                   style={{
                     backgroundColor: SPACE_COLORS.telemetryBg,
                     borderColor: SPACE_COLORS.telemetryBorder,
@@ -1415,7 +1508,10 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                       </span>
                       <span
                         className="h-1.5 w-11 overflow-hidden rounded-full"
-                        style={{ backgroundColor: SPACE_COLORS.telemetryTrack }}
+                        style={{
+                          backgroundColor: SPACE_COLORS.telemetryTrack,
+                          border: `1px solid ${SPACE_COLORS.telemetryBorder}`,
+                        }}
                         aria-hidden="true"
                       >
                         <span
@@ -1547,7 +1643,7 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                         data-testid="gate-resume"
                         onClick={(e) => {
                           if (e.detail > 0) e.currentTarget.blur()
-                          resumeGame()
+                          resumeGame(e.detail > 0)
                         }}
                         className="btn-press sp-primary-btn sp-focus min-h-11 flex-1 rounded-xl px-4 text-sm font-extrabold transition-colors"
                       >
@@ -1809,7 +1905,13 @@ export function GameSpaceShooter({ storageKey }: { storageKey: string }) {
                 {hud.spreadPct > 0 ? `${hud.spreadPct}%` : 'Standby'}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: SPACE_COLORS.btnDisabledBg }}>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full"
+              style={{
+                backgroundColor: SPACE_COLORS.btnDisabledBg,
+                border: `1px solid ${SPACE_COLORS.panelRule}`,
+              }}
+            >
               <div
                 className="h-full rounded-full"
                 style={{
