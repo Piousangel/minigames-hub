@@ -1,0 +1,291 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GameGemMatch } from './GameGemMatch'
+import {
+  AUTO_HINT_IDLE_MS,
+  BOARD_SIZE,
+  MOVES_START,
+  OVERLAY_SHIELD_MS,
+  createGardenGame,
+  createSeededRng,
+  findBestHintMove,
+} from '@/lib/games/gemmatch/garden'
+
+vi.mock('@/components/GameNav', () => ({
+  useGameNav: () => ({ slug: 'gem-match', nextSlug: 'word-search', nextTitle: 'Word Search', runCount: 1 }),
+}))
+
+function mockDeterministicRandom(seed = 2026) {
+  let a = seed >>> 0
+  return vi.spyOn(Math, 'random').mockImplementation(() => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  })
+}
+
+function mockSurfaceRect() {
+  const surface = screen.getByTestId('gm-grid-surface')
+  const px = BOARD_SIZE * 40
+  vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    right: px,
+    bottom: px,
+    width: px,
+    height: px,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  })
+  return surface
+}
+
+function mockReducedMotion(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? matches : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
+describe('GameGemMatch (Botanical Jewel Box Remaster)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    mockReducedMotion(false)
+    mockDeterministicRandom(2026)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('mounts 8x8 Botanical Jewel Box with 0 cell buttons, 1 tab stop, PlayZone, and custom SVG buttons', () => {
+    const { container } = render(<GameGemMatch storageKey="best:gem-match" />)
+    const board = screen.getByTestId('gemmatch-board')
+    expect(board.getAttribute('role')).toBe('grid')
+    expect(board.getAttribute('tabindex')).toBe('0')
+
+    // Zero <button> elements inside the 8x8 grid (guarantees ux-audit small === 0)
+    expect(board.querySelectorAll('button')).toHaveLength(0)
+    expect(screen.getAllByTestId('gem')).toHaveLength(64)
+
+    expect(screen.getByTestId('score').textContent).toBe('0')
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START))
+    expect(screen.getByTestId('best').textContent).toBe('0')
+    expect(screen.getByTestId('gm-star-bar')).toBeTruthy()
+    expect(screen.getByTestId('gm-mute-btn').querySelector('svg')).toBeTruthy()
+    expect(screen.getByTestId('gm-hint-btn').querySelector('svg')).toBeTruthy()
+    expect(container.querySelector('[data-play-zone]')).toBeTruthy()
+  })
+
+  it('supports keyboard roving navigation, Space/Enter grab + Arrow swap, and ignores modified shortcuts', async () => {
+    mockReducedMotion(true)
+    const expected = createGardenGame(createSeededRng(2026))
+    const hint = findBestHintMove(expected.grid)!
+    expect(hint).not.toBeNull()
+
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const board = screen.getByTestId('gemmatch-board')
+
+    // Modified shortcuts must not trigger hint or mute
+    fireEvent.keyDown(window, { key: 'm', ctrlKey: true })
+    expect(screen.getByTestId('gm-mute-btn').getAttribute('aria-pressed')).toBe('false')
+
+    // Focus board and navigate to hint.a
+    fireEvent.focus(board)
+    for (let r = 0; r < hint.a.row; r++) fireEvent.keyDown(board, { key: 'ArrowDown' })
+    for (let c = 0; c < hint.a.col; c++) fireEvent.keyDown(board, { key: 'ArrowRight' })
+
+    // Grab gem with Space, then swap toward hint.b with Arrow
+    fireEvent.keyDown(board, { key: ' ' })
+    const dr = hint.b.row - hint.a.row
+    const dc = hint.b.col - hint.a.col
+    const dirKey = dr === 1 ? 'ArrowDown' : dr === -1 ? 'ArrowUp' : dc === 1 ? 'ArrowRight' : 'ArrowLeft'
+    await act(async () => {
+      fireEvent.keyDown(board, { key: dirKey })
+      await Promise.resolve()
+    })
+
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START - 1))
+    expect(Number(screen.getByTestId('score').textContent?.replace(/,/g, ''))).toBeGreaterThan(0)
+  })
+
+  it('guards mid-game New button with UX #8 confirm modal and cancels in-flight async cascades on restart', async () => {
+    const expected = createGardenGame(createSeededRng(2026))
+    const hint = findBestHintMove(expected.grid)!
+
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const surface = mockSurfaceRect()
+
+    // Perform a drag swap to start async animation
+    const x1 = (hint.a.col + 0.5) * 40
+    const y1 = (hint.a.row + 0.5) * 40
+    const x2 = (hint.b.col + 0.5) * 40
+    const y2 = (hint.b.row + 0.5) * 40
+
+    fireEvent.pointerDown(surface, { clientX: x1, clientY: y1, button: 0, pointerId: 1, pointerType: 'mouse' })
+    fireEvent.pointerMove(surface, { clientX: x2, clientY: y2, pointerId: 1, pointerType: 'mouse' })
+    fireEvent.pointerUp(surface, { clientX: x2, clientY: y2, pointerId: 1, pointerType: 'mouse' })
+
+    // Advance through the swap & cascade so 1 move is spent
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+    })
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START - 1))
+
+    // Pressing New mid-game opens UX #8 confirm modal
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    expect(screen.getByTestId('gm-confirm-overlay')).toBeTruthy()
+
+    // Immediate click within 400ms shield is blocked
+    fireEvent.click(screen.getByTestId('gm-confirm-accept'))
+    expect(screen.getByTestId('gm-confirm-overlay')).toBeTruthy()
+
+    // After 400ms shield expires, Restart resets cleanly
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('gm-confirm-accept'))
+    expect(screen.queryByTestId('gm-confirm-overlay')).toBeNull()
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START))
+    expect(screen.getByTestId('score').textContent).toBe('0')
+  })
+
+  it('pauses auto-hint timer on blur/visibilitychange and triggers hint after 4s idle when focused', () => {
+    render(<GameGemMatch storageKey="best:gem-match" />)
+
+    // Blur window -> auto-hint must NOT trigger while unfocused
+    act(() => {
+      window.dispatchEvent(new Event('blur'))
+      vi.advanceTimersByTime(AUTO_HINT_IDLE_MS + 500)
+    })
+    const gemsBlurred = screen.getAllByTestId('gem')
+    expect(gemsBlurred.some((el) => el.querySelector('.gm-hint-pulse'))).toBe(false)
+
+    // Focus window -> auto-hint triggers after 4s
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+      vi.advanceTimersByTime(AUTO_HINT_IDLE_MS + 100)
+    })
+    const gemsFocused = screen.getAllByTestId('gem')
+    expect(gemsFocused.filter((el) => el.querySelector('.gm-hint-pulse')).length).toBe(2)
+  })
+
+  it('plays full 30-move game to Game Over, enforces 400ms shield, persists best:gem-match & stats:gem-match, and avoids New Best hype on first run', async () => {
+    mockReducedMotion(true)
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const surface = mockSurfaceRect()
+
+    // Play 30 valid moves using the H hint shortcut + drag on hinted pair
+    for (let turn = 0; turn < MOVES_START; turn++) {
+      // Trigger hint so we can locate the 2 hinted cells cleanly from DOM styles
+      fireEvent.keyDown(window, { key: 'h' })
+      // Find cells with hint background (#fcecc4 -> rgb(252, 236, 196))
+      const hinted = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+      expect(hinted.length).toBe(2)
+      const r1 = Number(hinted[0].getAttribute('data-row'))
+      const c1 = Number(hinted[0].getAttribute('data-col'))
+      const r2 = Number(hinted[1].getAttribute('data-row'))
+      const c2 = Number(hinted[1].getAttribute('data-col'))
+
+      await act(async () => {
+        fireEvent.pointerDown(surface, { clientX: (c1 + 0.5) * 40, clientY: (r1 + 0.5) * 40, button: 0, pointerId: 1 })
+        fireEvent.pointerMove(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 1 })
+        fireEvent.pointerUp(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 1 })
+        await Promise.resolve()
+      })
+    }
+
+    // Game Over modal visible!
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    expect(screen.getByTestId('moves').textContent).toBe('0')
+
+    // First run (prior best === 0): must NOT hype with "New Best!" title
+    expect(screen.queryByTestId('gm-new-best-badge')).toBeNull()
+    expect(screen.getByTestId('gm-first-best-badge')).toBeTruthy()
+
+    // Persisted best:gem-match & stats:gem-match
+    const savedBest = Number(localStorage.getItem('best:gem-match'))
+    expect(savedBest).toBeGreaterThan(0)
+    const savedStats = JSON.parse(localStorage.getItem('stats:gem-match') ?? '{}')
+    expect(savedStats.plays).toBe(1)
+
+    // Top New button is disabled on Game Over
+    expect((screen.getByRole('button', { name: 'New' }) as HTMLButtonElement).disabled).toBe(true)
+
+    // 400ms shield blocks immediate Play Again click and R key
+    fireEvent.click(screen.getByTestId('gm-play-again-btn'))
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+
+    // After 400ms shield, Play Again starts a fresh run
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 25)
+    })
+    fireEvent.click(screen.getByTestId('gm-play-again-btn'))
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START))
+  })
+
+  it('cancels in-flight async cascades on mid-animation restart without leaking score or moves', async () => {
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    const surface = mockSurfaceRect()
+    fireEvent.keyDown(window, { key: 'h' })
+    const hinted = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+    const r1 = Number(hinted[0].getAttribute('data-row'))
+    const c1 = Number(hinted[0].getAttribute('data-col'))
+    const r2 = Number(hinted[1].getAttribute('data-row'))
+    const c2 = Number(hinted[1].getAttribute('data-col'))
+
+    fireEvent.pointerDown(surface, { clientX: (c1 + 0.5) * 40, clientY: (r1 + 0.5) * 40, button: 0, pointerId: 2 })
+    fireEvent.pointerMove(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 2 })
+    fireEvent.pointerUp(surface, { clientX: (c2 + 0.5) * 40, clientY: (r2 + 0.5) * 40, pointerId: 2 })
+
+    // Mid-swap (before SWAP_MS completes), click New -> movesLeft is still 30 so immediate restart fires
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+    })
+    // Cancelled async cascade must NOT leak moves or score into the fresh run!
+    expect(screen.getByTestId('score').textContent).toBe('0')
+    expect(screen.getByTestId('moves').textContent).toBe(String(MOVES_START))
+  })
+
+  it('shows New Best badge when beating a positive prior best via beatDuringRunRef', async () => {
+    mockReducedMotion(true)
+    localStorage.setItem('best:gem-match', '50')
+    render(<GameGemMatch storageKey="best:gem-match" />)
+    expect(screen.getByTestId('best').textContent).toBe('50')
+
+    const surface = mockSurfaceRect()
+    for (let turn = 0; turn < MOVES_START; turn++) {
+      fireEvent.keyDown(window, { key: 'h' })
+      const h = screen.getAllByTestId('gem').filter((el) => el.style.backgroundColor.includes('252, 236, 196'))
+      const hr1 = Number(h[0].getAttribute('data-row'))
+      const hc1 = Number(h[0].getAttribute('data-col'))
+      const hr2 = Number(h[1].getAttribute('data-row'))
+      const hc2 = Number(h[1].getAttribute('data-col'))
+      await act(async () => {
+        fireEvent.pointerDown(surface, { clientX: (hc1 + 0.5) * 40, clientY: (hr1 + 0.5) * 40, button: 0, pointerId: 3 })
+        fireEvent.pointerMove(surface, { clientX: (hc2 + 0.5) * 40, clientY: (hr2 + 0.5) * 40, pointerId: 3 })
+        fireEvent.pointerUp(surface, { clientX: (hc2 + 0.5) * 40, clientY: (hr2 + 0.5) * 40, pointerId: 3 })
+        await Promise.resolve()
+      })
+    }
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    expect(screen.getByTestId('gm-new-best-badge')).toBeTruthy()
+  })
+})
