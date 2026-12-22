@@ -17,7 +17,7 @@ export const OBJECTIVES: Record<string, string> = {
   simon: 'Repeat the growing color sequence without a mistake.',
   'whack-a-mole': 'Bonk as many moles as you can in 30 seconds.',
   'aim-trainer': 'Hit all 30 targets as fast as you can.',
-  sudoku: 'Fill every row, column, and box with 1 to 9.',
+  sudoku: 'Place 1–9 once in every row, column, and box.',
   'rock-paper-scissors': 'Beat the computer with rock, paper, or scissors.',
   pong: 'Be the first to score seven points.',
   'lights-out': 'Turn every light off.',
