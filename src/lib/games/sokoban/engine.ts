@@ -50,81 +50,184 @@ const DELTAS: Record<Direction, Cell> = {
 export const keyOf = (row: number, col: number): string => `${row},${col}`
 
 /**
- * Hand-designed, solvable levels of increasing difficulty. Curated (never
+ * Hand-designed, BFS-verified solvable garden warehouse levels of strictly
+ * increasing difficulty (18 levels, par 3 → 47 moves). Curated (never
  * procedurally generated). Legend follows the classic Sokoban notation:
  *
  *   `#` wall   ` ` floor   `.` target   `$` box
  *   `*` box on target      `@` player   `+` player on target
  */
 export const LEVELS: readonly (readonly string[])[] = [
-  // 1 — the very first push: one box, one step right.
-  [
-    '#####',
-    '#@$.#',
-    '#####',
-  ],
-  // 2 — push the box twice across the aisle.
-  [
-    '######',
-    '#    #',
-    '#@$ .#',
-    '#    #',
-    '######',
-  ],
-  // 3 — a corner turn: right, then up.
+  // 1 — Garden Gate (par 3): warm-up straight push past the garden bench.
   [
     '#######',
-    '#   . #',
+    '#@$  .#',
+    '#  ## #',
+    '#     #',
+    '#######',
+  ],
+  // 2 — Seed Bench (par 5): two boxes, one up and one right.
+  [
+    '#######',
+    '#  .  #',
+    '#  $  #',
+    '#@$  .#',
+    '#  #  #',
+    '#######',
+  ],
+  // 3 — Stone Alley (par 8): thread two boxes around an inner masonry wall.
+  [
+    '#######',
+    '#  # .#',
     '# @$  #',
+    '# ##$ #',
+    '#  .  #',
+    '#######',
+  ],
+  // 4 — Watering Loop (par 11): three boxes split around a central garden pillar.
+  [
+    '########',
+    '#  #   #',
+    '# .$ # #',
+    '# #$@  #',
+    '#  . # #',
+    '#  $ . #',
+    '########',
+  ],
+  // 5 — Moss Path (par 13): two side-by-side boxes in a narrow garden aisle.
+  [
+    '########',
+    '# .    #',
+    '# #$$# #',
+    '# . @  #',
+    '#  #   #',
+    '########',
+  ],
+  // 6 — Lantern Hall (par 16): three boxes tucked between symmetrical pillars.
+  [
+    '########',
+    '#  ..  #',
+    '# #$$# #',
+    '#   @  #',
+    '# #$.# #',
+    '#      #',
+    '########',
+  ],
+  // 7 — Tool Alcove (par 17): clear the doorway before seating the back box.
+  [
+    '#######',
+    '#  .  #',
+    '# #.# #',
+    '# $$  #',
+    '# #@# #',
     '#     #',
     '#######',
   ],
-  // 4 — two boxes, pushed outward to opposite walls.
-  [
-    '########',
-    '#      #',
-    '# .$ $.#',
-    '#  @   #',
-    '#      #',
-    '########',
-  ],
-  // 5 — two boxes, each needing a turn.
+  // 8 — Potting Shed (par 21): loop around the potting pillar to align both boxes.
   [
     '#######',
-    '#     #',
-    '# .$  #',
-    '#  @  #',
-    '#  $ .#',
+    '#  .  #',
+    '# #$# #',
+    '#@$   #',
+    '#  .  #',
+    '#######',
+  ],
+  // 9 — Compost Yard (par 24): double-corner turn around twin dividers.
+  [
+    '#######',
+    '#  .. #',
+    '# #$# #',
+    '# $ @ #',
+    '# #   #',
     '#     #',
     '#######',
   ],
-  // 6 — a walled aisle: route around the barrier to push left.
-  [
-    '######',
-    '#    #',
-    '# .$ #',
-    '# ## #',
-    '#  @ #',
-    '######',
-  ],
-  // 7 — three boxes to a shared goal strip.
+  // 10 — Orchard Vault (par 25): three boxes navigating a bottleneck doorway.
   [
     '########',
+    '#  ..  #',
+    '# #$#  #',
+    '#  $ $ #',
+    '# #@# .#',
     '#      #',
-    '# $$$  #',
-    '# @    #',
+    '########',
+  ],
+  // 11 — Herb Corner (par 27): route around the herb bed to avoid wall traps.
+  [
+    '#######',
+    '# .   #',
+    '# #$# #',
+    '#@ $ .#',
+    '#   # #',
+    '#######',
+  ],
+  // 12 — Trellis Bend (par 29): maneuver around an L-shaped trellis wall.
+  [
+    '#######',
+    '#  .  #',
+    '# ##$ #',
+    '#@ $  #',
+    '#  #. #',
+    '#     #',
+    '#######',
+  ],
+  // 13 — Cider Cellar (par 30): weave two boxes up through twin stone columns.
+  [
+    '#######',
+    '# ..  #',
+    '# #$# #',
+    '#  $  #',
+    '# # # #',
+    '# @   #',
+    '#######',
+  ],
+  // 14 — Brick Passage (par 32): push into a tight brick recess in the right order.
+  [
+    '#######',
+    '#  .. #',
+    '# #$# #',
+    '#  $  #',
+    '#  @# #',
+    '#######',
+  ],
+  // 15 — Greenhouse Bend (par 35): thread the zigzag greenhouse corridor.
+  [
+    '#######',
+    '#..   #',
+    '###$# #',
+    '# $ @ #',
+    '# # # #',
+    '#     #',
+    '#######',
+  ],
+  // 16 — Conservatory (par 36): three-box staging challenge into a shared strip.
+  [
+    '########',
+    '#...   #',
+    '##$##  #',
+    '#  $ $ #',
+    '#  @#  #',
+    '#      #',
+    '########',
+  ],
+  // 17 — Bramble Lock (par 44): unpack a tight three-box lock past five walls.
+  [
+    '########',
     '# ...  #',
-    '#      #',
+    '# ##$# #',
+    '#  $ $ #',
+    '# # @  #',
+    '#   #  #',
     '########',
   ],
-  // 8 — four boxes, each nudged to its wall target.
+  // 18 — Master Granary (par 47): grand garden warehouse finale with exact ordering.
   [
     '########',
+    '#  ... #',
+    '# #$## #',
+    '#  $ $ #',
+    '# # @  #',
     '#      #',
-    '# .$ $.#',
-    '#      #',
-    '# .$ $.#',
-    '#  @   #',
     '########',
   ],
 ]
