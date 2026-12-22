@@ -1,0 +1,4277 @@
+{
+  "meta": {
+    "game": "pong",
+    "shortSha": "18062157",
+    "prMergeSha": "18062157558cf4b6230f389de5b5f3f876d3660a",
+    "headSha": "dd813f6cfac8f7a6b7f00e98df3756974e111a46",
+    "baseUrl": "static-out-bundle",
+    "capturedAt": "2026-12-22T10:34:44.420Z"
+  },
+  "captures": [
+    {
+      "file": "after-01.png",
+      "scene": "390x844 initial ready (scrollY=0)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 215602,
+      "width": 780,
+      "height": 1688,
+      "sha256": "e65b57b7ade9dac9c463799f590966278ea3e7092611726bf47e509e32837549",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 91.95,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-02.png",
+      "scene": "390x844 slight scroll / board + mode strip + hint + Play next framing (scrollY=160)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 219597,
+      "width": 780,
+      "height": 1688,
+      "sha256": "7a54df9a32f9be26de4f5f02b622473a45eb8836240b7e0667f224be5c5caf63",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 90.93,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-03.png",
+      "scene": "390x844 right after play start (serve hold with direction arrow, Pause active)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 202348,
+      "width": 780,
+      "height": 1688,
+      "sha256": "c03373266e52c3d091ab9dce40602dba1b6e01ee40a2273e9d8ccbb4624d5f76",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 93.12,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-04.png",
+      "scene": "390x844 rally in progress (active court ball + trail)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 205005,
+      "width": 780,
+      "height": 1688,
+      "sha256": "02f8699112a3c0cca1e750fcedc37f3c38dc09bc50b1864dc4b64bb0d4a43723",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 93.05,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-05.png",
+      "scene": "390x844 score change moment (You 0 - CPU 1)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 200667,
+      "width": 780,
+      "height": 1688,
+      "sha256": "9c50bc0b79e6f2d730113725c8f8f68f2657c754833e2d50599b35f42314ea81",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 93.14,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-06.png",
+      "scene": "390x844 Hard difficulty + Paused overlay (You 0 - CPU 1)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 195076,
+      "width": 780,
+      "height": 1688,
+      "sha256": "b4a3b62e31ffc81b0cfe8408e2afbb4cb9e757ed6e8c4c6350c114ffe80d9e9d",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 96.64,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-07.png",
+      "scene": "360x740 narrow mobile initial ready (scrollY=0)",
+      "expectedDims": [
+        720,
+        1480
+      ],
+      "bytes": 173077,
+      "width": 720,
+      "height": 1480,
+      "sha256": "12a83a971122f387e4718e7c2bcae1add062ba1fadb5463f41d69612597edcad",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 93.5,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-08.png",
+      "scene": "390x844 Game Over modal (You 0 - CPU 7)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 226285,
+      "width": 780,
+      "height": 1688,
+      "sha256": "ee64390425c5474e6f7c3bf44d8f225ce78e231d6181c1d9c7c5fda74d7a3fb4",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 78.52,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-09.png",
+      "scene": "390x844 right after Play again restart (You 0 - CPU 0)",
+      "expectedDims": [
+        780,
+        1688
+      ],
+      "bytes": 202319,
+      "width": 780,
+      "height": 1688,
+      "sha256": "0f32225adfc39533f321a6a83e8d8657c7d11dc87f295982744ab943207b7f25",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 93.14,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-10.png",
+      "scene": "1440x900 desktop initial ready (scrollY=0)",
+      "expectedDims": [
+        1440,
+        900
+      ],
+      "bytes": 143538,
+      "width": 1440,
+      "height": 900,
+      "sha256": "23d09d2435195b72a031bf0740ca984968933f0864d6e80f54c347dacf77d980",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 77.68,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-11.png",
+      "scene": "1440x900 desktop active play + keyboard focus",
+      "expectedDims": [
+        1440,
+        900
+      ],
+      "bytes": 136015,
+      "width": 1440,
+      "height": 900,
+      "sha256": "ca80d3873cabd4c252d2d30ca7170274e59258c31cc315ea338b2b210f23b20e",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 78.99,
+      "blankScreen": false,
+      "dimsOk": true
+    },
+    {
+      "file": "after-12.png",
+      "scene": "1440x900 desktop Game Over modal (You 0 - CPU 7)",
+      "expectedDims": [
+        1440,
+        900
+      ],
+      "bytes": 148586,
+      "width": 1440,
+      "height": 900,
+      "sha256": "5857536db81826eb52a99c855b4af209d5d9e46dce6043ef03ae7c47b3a785f8",
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ],
+      "rgbStddev": 74.18,
+      "blankScreen": false,
+      "dimsOk": true
+    }
+  ],
+  "viewports": {
+    "390x844": {
+      "ready": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 326,
+            "y": 129.9,
+            "w": 56,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 232,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 279,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 374,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 374,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 104.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 197,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 289.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 374,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1157.2,
+          "w": 358,
+          "h": 160,
+          "bottom": 1317.2,
+          "foldClipPx": 473.2
+        },
+        "overlay": null,
+        "firstReadyMs": 874
+      },
+      "playing": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 326,
+            "y": 129.9,
+            "w": 56,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 232,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 279,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 374,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 374,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 104.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 197,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 289.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 374,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1157.2,
+          "w": 358,
+          "h": 160,
+          "bottom": 1317.2,
+          "foldClipPx": 473.2
+        },
+        "overlay": null
+      },
+      "playingAfterScore": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 326,
+            "y": 129.9,
+            "w": 56,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 232,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 279,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 374,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 374,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 104.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 197,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 289.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 374,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1157.2,
+          "w": 358,
+          "h": 160,
+          "bottom": 1317.2,
+          "foldClipPx": 473.2
+        },
+        "overlay": null
+      },
+      "paused": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 498.5,
+          "bottom": 619.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 326,
+            "y": 129.9,
+            "w": 56,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 232,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 279,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 374,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 374,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 104.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 197,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 289.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Match paused — tap Resume to continue.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 374,
+            "h": 16.5,
+            "bottom": 608.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1140.7,
+          "w": 358,
+          "h": 160,
+          "bottom": 1300.7,
+          "foldClipPx": 456.7
+        },
+        "overlay": null
+      },
+      "gameOver": {
+        "viewport": "390x844",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.013403,
+        "clsEntries": [
+          {
+            "value": 0.013403,
+            "startTime": 20695
+          }
+        ],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 390,
+          "h": 498.5,
+          "bottom": 619.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 374,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 326,
+            "y": 129.9,
+            "w": 56,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 232,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 279,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 374,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 358,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 374,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 104.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 197,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 289.5,
+              "y": 537.9,
+              "w": 88.5,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Match complete — tap Play again or View court.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 374,
+            "h": 16.5,
+            "bottom": 608.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1140.7,
+          "w": 358,
+          "h": 160,
+          "bottom": 1300.7,
+          "foldClipPx": 456.7
+        },
+        "overlay": {
+          "backdropRect": {
+            "x": 16,
+            "y": 187.9,
+            "w": 358,
+            "h": 332,
+            "bottom": 519.9,
+            "foldClipPx": 0
+          },
+          "panelRect": {
+            "x": 22,
+            "y": 223.9,
+            "w": 346,
+            "h": 260,
+            "bottom": 483.9,
+            "foldClipPx": 0
+          },
+          "ctaRect": {
+            "x": 83,
+            "y": 307.9,
+            "w": 113.2,
+            "h": 44,
+            "bottom": 351.9,
+            "foldClipPx": 0
+          },
+          "viewCourtRect": {
+            "x": 202.2,
+            "y": 307.9,
+            "w": 104.9,
+            "h": 44,
+            "bottom": 351.9,
+            "foldClipPx": 0
+          },
+          "stepUpRect": null,
+          "nextLinkRect": {
+            "x": 102.1,
+            "y": 379.9,
+            "w": 185.8,
+            "h": 44,
+            "bottom": 423.9,
+            "foldClipPx": 0
+          },
+          "boardStretchPx": 0,
+          "overlayPanelOverflowPx": 0
+        }
+      }
+    },
+    "360x740": {
+      "ready": {
+        "viewport": "360x740",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1193.2,
+          "w": 328,
+          "h": 160,
+          "bottom": 1353.2,
+          "foldClipPx": 613.2
+        },
+        "overlay": null,
+        "firstReadyMs": 610
+      },
+      "playing": {
+        "viewport": "360x740",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1193.2,
+          "w": 328,
+          "h": 160,
+          "bottom": 1353.2,
+          "foldClipPx": 613.2
+        },
+        "overlay": null
+      },
+      "gameOver": {
+        "viewport": "360x740",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.006791,
+        "clsEntries": [
+          {
+            "value": 0.006791,
+            "startTime": 12247
+          }
+        ],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 498.5,
+          "bottom": 619.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Match complete — tap Play again or View court.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 16.5,
+            "bottom": 608.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1176.7,
+          "w": 328,
+          "h": 160,
+          "bottom": 1336.7,
+          "foldClipPx": 596.7
+        },
+        "overlay": {
+          "backdropRect": {
+            "x": 16,
+            "y": 187.9,
+            "w": 328,
+            "h": 332,
+            "bottom": 519.9,
+            "foldClipPx": 0
+          },
+          "panelRect": {
+            "x": 22,
+            "y": 213.9,
+            "w": 316,
+            "h": 280,
+            "bottom": 493.9,
+            "foldClipPx": 0
+          },
+          "ctaRect": {
+            "x": 68,
+            "y": 297.9,
+            "w": 113.2,
+            "h": 44,
+            "bottom": 341.9,
+            "foldClipPx": 0
+          },
+          "viewCourtRect": {
+            "x": 187.2,
+            "y": 297.9,
+            "w": 104.9,
+            "h": 44,
+            "bottom": 341.9,
+            "foldClipPx": 0
+          },
+          "stepUpRect": null,
+          "nextLinkRect": {
+            "x": 87.1,
+            "y": 389.9,
+            "w": 185.8,
+            "h": 44,
+            "bottom": 433.9,
+            "foldClipPx": 0
+          },
+          "boardStretchPx": 0,
+          "overlayPanelOverflowPx": 0
+        }
+      }
+    },
+    "360x780": {
+      "ready": {
+        "viewport": "360x780",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1193.2,
+          "w": 328,
+          "h": 160,
+          "bottom": 1353.2,
+          "foldClipPx": 573.2
+        },
+        "overlay": null,
+        "firstReadyMs": 875
+      },
+      "playing": {
+        "viewport": "360x780",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 515,
+          "bottom": 635.9,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Drag anywhere on the court to move your paddle. Fast swings add spin.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 33,
+            "bottom": 624.9,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1193.2,
+          "w": 328,
+          "h": 160,
+          "bottom": 1353.2,
+          "foldClipPx": 573.2
+        },
+        "overlay": null
+      },
+      "gameOver": {
+        "viewport": "360x780",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.008302,
+        "clsEntries": [
+          {
+            "value": 0.008302,
+            "startTime": 14823
+          }
+        ],
+        "gardenBoard": {
+          "x": 0,
+          "y": 120.9,
+          "w": 360,
+          "h": 498.5,
+          "bottom": 619.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 8,
+            "y": 129.9,
+            "w": 344,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 302,
+            "y": 129.9,
+            "w": 50,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 208,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 255,
+            "y": 129.9,
+            "w": 44,
+            "h": 44,
+            "bottom": 173.9,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 8,
+          "y": 179.9,
+          "w": 344,
+          "h": 348,
+          "bottom": 527.9,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 16,
+          "y": 187.9,
+          "w": 328,
+          "h": 332,
+          "bottom": 519.9,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": {
+          "x": 8,
+          "y": 533.9,
+          "w": 344,
+          "h": 52,
+          "bottom": 585.9,
+          "foldClipPx": 0
+        },
+        "sidePanel": null,
+        "modeBtns": [
+          {
+            "testId": "pong-mobile-diff-easy",
+            "text": "EasyCasual",
+            "rect": {
+              "x": 12,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-normal",
+            "text": "NormalClub",
+            "rect": {
+              "x": 97,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-diff-hard",
+            "text": "HardPro",
+            "rect": {
+              "x": 182,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mobile-mode-2p",
+            "text": "2PLocal",
+            "rect": {
+              "x": 267,
+              "y": 537.9,
+              "w": 81,
+              "h": 44,
+              "bottom": 581.9,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Match complete — tap Play again or View court.",
+          "rect": {
+            "x": 8,
+            "y": 591.9,
+            "w": 344,
+            "h": 16.5,
+            "bottom": 608.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 16,
+          "y": 1176.7,
+          "w": 328,
+          "h": 160,
+          "bottom": 1336.7,
+          "foldClipPx": 556.7
+        },
+        "overlay": {
+          "backdropRect": {
+            "x": 16,
+            "y": 187.9,
+            "w": 328,
+            "h": 332,
+            "bottom": 519.9,
+            "foldClipPx": 0
+          },
+          "panelRect": {
+            "x": 22,
+            "y": 213.9,
+            "w": 316,
+            "h": 280,
+            "bottom": 493.9,
+            "foldClipPx": 0
+          },
+          "ctaRect": {
+            "x": 68,
+            "y": 297.9,
+            "w": 113.2,
+            "h": 44,
+            "bottom": 341.9,
+            "foldClipPx": 0
+          },
+          "viewCourtRect": {
+            "x": 187.2,
+            "y": 297.9,
+            "w": 104.9,
+            "h": 44,
+            "bottom": 341.9,
+            "foldClipPx": 0
+          },
+          "stepUpRect": null,
+          "nextLinkRect": {
+            "x": 87.1,
+            "y": 389.9,
+            "w": 185.8,
+            "h": 44,
+            "bottom": 433.9,
+            "foldClipPx": 0
+          },
+          "boardStretchPx": 0,
+          "overlayPanelOverflowPx": 0
+        }
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "ready": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.035661,
+        "clsEntries": [
+          {
+            "value": 0.0334,
+            "startTime": 312
+          },
+          {
+            "value": 0.002261,
+            "startTime": 913
+          }
+        ],
+        "gardenBoard": {
+          "x": 256,
+          "y": 201.4,
+          "w": 928,
+          "h": 518,
+          "bottom": 719.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 272,
+            "y": 217.4,
+            "w": 896,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 1076,
+            "y": 217.4,
+            "w": 92,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 976,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 1026,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 272,
+          "y": 271.4,
+          "w": 632,
+          "h": 404.8,
+          "bottom": 676.1,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": null,
+        "sidePanel": {
+          "x": 920,
+          "y": 271.4,
+          "w": 248,
+          "h": 427.8,
+          "bottom": 699.1,
+          "foldClipPx": 0
+        },
+        "modeBtns": [
+          {
+            "testId": "pong-mode-cpu",
+            "text": "vs CPU",
+            "rect": {
+              "x": 940,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mode-2p",
+            "text": "2P Local",
+            "rect": {
+              "x": 1046,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-easy",
+            "text": "Easy",
+            "rect": {
+              "x": 940,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-normal",
+            "text": "Normal",
+            "rect": {
+              "x": 1010.7,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-hard",
+            "text": "Hard",
+            "rect": {
+              "x": 1081.3,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Move with mouse, drag, or ↑ / ↓ (W / S) · Fast swings add spin · P pauses.",
+          "rect": {
+            "x": 272,
+            "y": 684.1,
+            "w": 632,
+            "h": 19.3,
+            "bottom": 703.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 272,
+          "y": 1116.7,
+          "w": 896,
+          "h": 108,
+          "bottom": 1224.7,
+          "foldClipPx": 324.7
+        },
+        "overlay": null,
+        "firstReadyMs": 611
+      },
+      "playing": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.035661,
+        "clsEntries": [
+          {
+            "value": 0.0334,
+            "startTime": 312
+          },
+          {
+            "value": 0.002261,
+            "startTime": 913
+          }
+        ],
+        "gardenBoard": {
+          "x": 256,
+          "y": 201.4,
+          "w": 928,
+          "h": 518,
+          "bottom": 719.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 272,
+            "y": 217.4,
+            "w": 896,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 1076,
+            "y": 217.4,
+            "w": 92,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 976,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 1026,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": false,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 272,
+          "y": 271.4,
+          "w": 632,
+          "h": 404.8,
+          "bottom": 676.1,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": null,
+        "sidePanel": {
+          "x": 920,
+          "y": 271.4,
+          "w": 248,
+          "h": 427.8,
+          "bottom": 699.1,
+          "foldClipPx": 0
+        },
+        "modeBtns": [
+          {
+            "testId": "pong-mode-cpu",
+            "text": "vs CPU",
+            "rect": {
+              "x": 940,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mode-2p",
+            "text": "2P Local",
+            "rect": {
+              "x": 1046,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-easy",
+            "text": "Easy",
+            "rect": {
+              "x": 940,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-normal",
+            "text": "Normal",
+            "rect": {
+              "x": 1010.7,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-hard",
+            "text": "Hard",
+            "rect": {
+              "x": 1081.3,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Move with mouse, drag, or ↑ / ↓ (W / S) · Fast swings add spin · P pauses.",
+          "rect": {
+            "x": 272,
+            "y": 684.1,
+            "w": 632,
+            "h": 19.3,
+            "bottom": 703.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 272,
+          "y": 1116.7,
+          "w": 896,
+          "h": 108,
+          "bottom": 1224.7,
+          "foldClipPx": 324.7
+        },
+        "overlay": null
+      },
+      "gameOver": {
+        "viewport": "1440x900",
+        "scrollY": 0,
+        "overflowX": 0,
+        "cls": 0.036039,
+        "clsEntries": [
+          {
+            "value": 0.0334,
+            "startTime": 312
+          },
+          {
+            "value": 0.002261,
+            "startTime": 913
+          },
+          {
+            "value": 0.000378,
+            "startTime": 15313
+          }
+        ],
+        "gardenBoard": {
+          "x": 256,
+          "y": 201.4,
+          "w": 928,
+          "h": 518,
+          "bottom": 719.4,
+          "foldClipPx": 0
+        },
+        "hud": {
+          "rect": {
+            "x": 272,
+            "y": 217.4,
+            "w": 896,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "rowCount": 1,
+          "exceeds44px": false,
+          "newGameRect": {
+            "x": 1076,
+            "y": 217.4,
+            "w": 92,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "newGameLines": 1,
+          "muteRect": {
+            "x": 976,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseRect": {
+            "x": 1026,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4,
+            "foldClipPx": 0
+          },
+          "pauseDisabled": true,
+          "distinctTopBuckets": 1
+        },
+        "boardWrap": {
+          "x": 272,
+          "y": 271.4,
+          "w": 632,
+          "h": 404.8,
+          "bottom": 676.1,
+          "foldClipPx": 0
+        },
+        "boardStage": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "canvas": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "boardStretchPx": 0,
+        "playZone": {
+          "x": 285,
+          "y": 284.4,
+          "w": 606,
+          "h": 378.8,
+          "bottom": 663.1,
+          "foldClipPx": 0
+        },
+        "mobileModeStrip": null,
+        "sidePanel": {
+          "x": 920,
+          "y": 271.4,
+          "w": 248,
+          "h": 427.8,
+          "bottom": 699.1,
+          "foldClipPx": 0
+        },
+        "modeBtns": [
+          {
+            "testId": "pong-mode-cpu",
+            "text": "vs CPU",
+            "rect": {
+              "x": 940,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-mode-2p",
+            "text": "2P Local",
+            "rect": {
+              "x": 1046,
+              "y": 313.9,
+              "w": 102,
+              "h": 44,
+              "bottom": 357.9,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-easy",
+            "text": "Easy",
+            "rect": {
+              "x": 940,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-normal",
+            "text": "Normal",
+            "rect": {
+              "x": 1010.7,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          },
+          {
+            "testId": "pong-diff-hard",
+            "text": "Hard",
+            "rect": {
+              "x": 1081.3,
+              "y": 400.4,
+              "w": 66.7,
+              "h": 44,
+              "bottom": 444.4,
+              "foldClipPx": 0
+            }
+          }
+        ],
+        "hint": {
+          "text": "Match complete — choose Play again or View court.",
+          "rect": {
+            "x": 272,
+            "y": 684.1,
+            "w": 632,
+            "h": 19.3,
+            "bottom": 703.4,
+            "foldClipPx": 0
+          }
+        },
+        "playNextRect": {
+          "x": 272,
+          "y": 1116.7,
+          "w": 896,
+          "h": 108,
+          "bottom": 1224.7,
+          "foldClipPx": 324.7
+        },
+        "overlay": {
+          "backdropRect": {
+            "x": 285,
+            "y": 284.4,
+            "w": 606,
+            "h": 378.8,
+            "bottom": 663.1,
+            "foldClipPx": 0
+          },
+          "panelRect": {
+            "x": 406,
+            "y": 343.8,
+            "w": 364,
+            "h": 260,
+            "bottom": 603.8,
+            "foldClipPx": 0
+          },
+          "ctaRect": {
+            "x": 476,
+            "y": 427.8,
+            "w": 113.2,
+            "h": 44,
+            "bottom": 471.8,
+            "foldClipPx": 0
+          },
+          "viewCourtRect": {
+            "x": 595.2,
+            "y": 427.8,
+            "w": 104.9,
+            "h": 44,
+            "bottom": 471.8,
+            "foldClipPx": 0
+          },
+          "stepUpRect": null,
+          "nextLinkRect": {
+            "x": 495.1,
+            "y": 499.8,
+            "w": 185.8,
+            "h": 44,
+            "bottom": 543.8,
+            "foldClipPx": 0
+          },
+          "boardStretchPx": 0,
+          "overlayPanelOverflowPx": 0
+        }
+      }
+    }
+  },
+  "uxAudit": {
+    "cliIdle": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [
+        "canvas#pong-board 358x332",
+        "div 358x332"
+      ],
+      "noFeedback": []
+    },
+    "liveReady": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "livePlaying": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "livePaused": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "liveGameOver": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    }
+  },
+  "probes": {
+    "mobileCopyAndEmoji": {
+      "ready": {
+        "text": "YOU\n0\nCPU\n0\nWINS\n0\nNew\nTap or drag anywhere to serve\nNormal (Club) · Swing fast for spin\nEasy\nCasual\nNormal\nClub\nHard\nPro\n2P\nLocal\n\nDrag anywhere on the court to move your paddle. Fast swings add spin.",
+        "hasDesktopCopyOnMobile": false,
+        "osEmojisInBoard": [],
+        "inlineButtonSvgCount": 2
+      },
+      "playing": {
+        "text": "YOU\n0\nCPU\n0\nWINS\n0\nNew\nEasy\nCasual\nNormal\nClub\nHard\nPro\n2P\nLocal\n\nDrag anywhere on the court to move your paddle. Fast swings add spin.",
+        "hasDesktopCopyOnMobile": false,
+        "osEmojisInBoard": []
+      }
+    },
+    "desktopCanvasFocusRing": {
+      "activeTag": "CANVAS",
+      "activeTestId": "pong-board",
+      "ringBoxShadow": "rgb(255, 250, 240) 0px 0px 0px 3px inset, rgb(20, 38, 28) 0px 0px 0px 6px inset",
+      "clipPx": 0
+    },
+    "rafAndAudioLifecycle": {
+      "windowMs": 500,
+      "ready": {
+        "calls": 0,
+        "active": 0
+      },
+      "playing": {
+        "calls": 61,
+        "active": 1
+      },
+      "paused": {
+        "calls": 0,
+        "active": 0
+      },
+      "over": {
+        "calls": 0,
+        "active": 0
+      },
+      "afterSpaUnmount400ms": {
+        "calls": 0,
+        "active": 0
+      },
+      "spinsWhileReady": false,
+      "spinsWhilePaused": false,
+      "spinsWhileOver": false,
+      "audioContextBeforeUnmount": {
+        "created": 1,
+        "closed": 0
+      },
+      "audioContextAfterUnmount": {
+        "created": 1,
+        "closed": 1
+      }
+    },
+    "overlayShield400ms": {
+      "has400msShield": true,
+      "earlyCheckMs": 31.3,
+      "overlayGuardAtEarlyCheck": "true",
+      "pointerEventsAtEarlyCheck": {
+        "overlay": "none",
+        "button": "none"
+      },
+      "blockedEarlyClick": true,
+      "lateCheckMs": 580.4,
+      "overlayGuardAtLateCheck": null,
+      "pointerEventsAtLateCheck": "auto",
+      "restartedAfterShieldCleared": true
+    },
+    "interactionGuards": {
+      "keyGuards": {
+        "ctrlArrowUp": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "metaArrowDown": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "altArrowUp": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "composingArrowUp": {
+          "defaultPrevented": false,
+          "startedGame": false
+        },
+        "repeatArrowUp": {
+          "defaultPrevented": true,
+          "startedGame": false
+        },
+        "inputArrowUp": {
+          "defaultPrevented": false,
+          "startedGame": false
+        }
+      },
+      "touchControl": {
+        "playZoneCoversFullWidth": true,
+        "startedOnLeftPaddleTouch": true,
+        "leftPaddleTouchIgnoredOnStart": false
+      },
+      "blur": {
+        "pausedOnBlur": true
+      },
+      "visibilityHidden": {
+        "pausedOnHidden": true,
+        "staysPausedOnReturn": true
+      },
+      "ux8MidMatchConfirm": {
+        "scoreBefore": {
+          "you": 0,
+          "cpu": 1
+        },
+        "newGameShowsConfirm": true,
+        "confirmClosedOnEscape": true,
+        "scorePreservedOnCancel": true,
+        "diffSwitchShowsConfirm": true,
+        "modeSwitchShowsConfirm": true,
+        "after2pConfirm": {
+          "is2pPressed": true,
+          "hudStatsText": "P1 0 P2 0 WINS 0",
+          "you": 0,
+          "cpu": 0
+        }
+      }
+    },
+    "reducedMotion": {
+      "mediaMatches": true,
+      "boardInAnimName": "none",
+      "stuckAnimFloatCount": 0
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-1-390-touch-complete-reload",
+      "viewport": "390x844",
+      "input": "touch/pointer",
+      "firstReadyMs": 860,
+      "elapsedMs": 10927,
+      "finalScore": {
+        "you": 0,
+        "cpu": 7
+      },
+      "completed": true,
+      "localStorageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "localStorageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "hitEventNames": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-pause-resume-reduced-reload",
+      "viewport": "390x844",
+      "input": "touch/pointer + pause/resume (reducedMotion)",
+      "firstReadyMs": 858,
+      "elapsedMs": 12157,
+      "pausedOk": true,
+      "resumedOk": true,
+      "finalScore": {
+        "you": 0,
+        "cpu": 7
+      },
+      "completed": true,
+      "localStorageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "localStorageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "hitEventNames": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-keyboard-hard-gameover-reload",
+      "viewport": "1440x900",
+      "input": "keyboard (W/S + ArrowUp/ArrowDown) + Hard",
+      "firstReadyMs": 602,
+      "elapsedMs": 17236,
+      "finalScore": {
+        "you": 0,
+        "cpu": 7
+      },
+      "completed": true,
+      "localStorageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "localStorageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "hitEventNames": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "contrastAndCvd": {
+    "dom": {
+      "ready": {
+        "state": "ready",
+        "textCount": 18,
+        "textFails": 0,
+        "textMinNormal": 7.72,
+        "textMinCvd": 7.19,
+        "uiCount": 11,
+        "uiFails": 0,
+        "uiMinNormal": 6.18,
+        "uiMinCvd": 5.52,
+        "boardVsMainRatio": 1.16,
+        "mainBg": "#fffaf0",
+        "gardenBoardBg": "#ffe6cc",
+        "gardenBoardAttr": "paper",
+        "fails": []
+      },
+      "playing": {
+        "state": "playing",
+        "textCount": 16,
+        "textFails": 0,
+        "textMinNormal": 7.72,
+        "textMinCvd": 7.19,
+        "uiCount": 11,
+        "uiFails": 0,
+        "uiMinNormal": 6.18,
+        "uiMinCvd": 5.52,
+        "boardVsMainRatio": 1.16,
+        "mainBg": "#fffaf0",
+        "gardenBoardBg": "#ffe6cc",
+        "gardenBoardAttr": "paper",
+        "fails": []
+      },
+      "paused": {
+        "state": "paused",
+        "textCount": 20,
+        "textFails": 0,
+        "textMinNormal": 6.25,
+        "textMinCvd": 5.49,
+        "uiCount": 13,
+        "uiFails": 0,
+        "uiMinNormal": 6.18,
+        "uiMinCvd": 5.52,
+        "boardVsMainRatio": 1.16,
+        "mainBg": "#fffaf0",
+        "gardenBoardBg": "#ffe6cc",
+        "gardenBoardAttr": "paper",
+        "fails": []
+      },
+      "gameOver": {
+        "state": "gameOver",
+        "textCount": 28,
+        "textFails": 0,
+        "textMinNormal": 4.77,
+        "textMinCvd": 4.66,
+        "uiCount": 14,
+        "uiFails": 0,
+        "uiMinNormal": 6.18,
+        "uiMinCvd": 5.52,
+        "boardVsMainRatio": 1.16,
+        "mainBg": "#fffaf0",
+        "gardenBoardBg": "#ffe6cc",
+        "gardenBoardAttr": "paper",
+        "fails": []
+      }
+    },
+    "tokensAndCanvas": {
+      "totalPairs": 68,
+      "textPairsCount": 24,
+      "uiPairsCount": 44,
+      "failsNormal": [],
+      "failsCvd": [],
+      "minTextNormal": 6.25,
+      "minTextCvd": 5.49,
+      "minUiNormal": 5.13,
+      "minUiCvd": 4.6,
+      "dualEncodedPaddles": {
+        "p1": {
+          "fill": "#7de3e6",
+          "pattern": "solid + center mark (#0b2b29)",
+          "markVsFill": 10.06
+        },
+        "p2": {
+          "fill": "#ffb082",
+          "pattern": "diagonal stripes (#59200e) + mark (#421507)",
+          "stripeVsFill": 7.2
+        }
+      },
+      "pairs": [
+        {
+          "name": "inkDeep on paperBg",
+          "fg": "#3a2410",
+          "bg": "#fffaf0",
+          "minRatio": 4.5,
+          "normal": 14.02,
+          "protanopia": 14.49,
+          "deuteranopia": 13.73,
+          "tritanopia": 13.97,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkSoft on paperBg",
+          "fg": "#5e3b1c",
+          "bg": "#fffaf0",
+          "minRatio": 4.5,
+          "normal": 9.53,
+          "protanopia": 10.21,
+          "deuteranopia": 9.14,
+          "tritanopia": 9.52,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkDeep on pillBg",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "minRatio": 4.5,
+          "normal": 14.34,
+          "protanopia": 14.88,
+          "deuteranopia": 14.01,
+          "tritanopia": 14.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkSoft on pillBg",
+          "fg": "#5e3b1c",
+          "bg": "#fffdf7",
+          "minRatio": 4.5,
+          "normal": 9.75,
+          "protanopia": 10.48,
+          "deuteranopia": 9.33,
+          "tritanopia": 9.77,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkDeep on panelBg",
+          "fg": "#3a2410",
+          "bg": "#fbf3e2",
+          "minRatio": 4.5,
+          "normal": 13.21,
+          "protanopia": 13.59,
+          "deuteranopia": 12.98,
+          "tritanopia": 13.2,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkSoft on panelBg",
+          "fg": "#5e3b1c",
+          "bg": "#fbf3e2",
+          "minRatio": 4.5,
+          "normal": 8.98,
+          "protanopia": 9.57,
+          "deuteranopia": 8.64,
+          "tritanopia": 9,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PillInk on p1PillBg",
+          "fg": "#0a423b",
+          "bg": "#e2f4ef",
+          "minRatio": 4.5,
+          "normal": 9.93,
+          "protanopia": 9.58,
+          "deuteranopia": 10.18,
+          "tritanopia": 9.75,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PillInk on p2PillBg",
+          "fg": "#6e210c",
+          "bg": "#fdebe2",
+          "minRatio": 4.5,
+          "normal": 9.63,
+          "protanopia": 11.13,
+          "deuteranopia": 8.87,
+          "tritanopia": 9.58,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "btnInk on btnBg",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "minRatio": 4.5,
+          "normal": 14.34,
+          "protanopia": 14.88,
+          "deuteranopia": 14.01,
+          "tritanopia": 14.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "btnActiveInk on btnActiveBg",
+          "fg": "#fffdf7",
+          "bg": "#0f5c52",
+          "minRatio": 4.5,
+          "normal": 7.72,
+          "protanopia": 7.19,
+          "deuteranopia": 8.12,
+          "tritanopia": 7.5,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "btnDisabledInk on btnDisabledBg",
+          "fg": "#4a2e16",
+          "bg": "#efe2c7",
+          "minRatio": 4.5,
+          "normal": 9.67,
+          "protanopia": 10.03,
+          "deuteranopia": 9.45,
+          "tritanopia": 9.67,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "primaryBtnInk on primaryBtnBg",
+          "fg": "#fffdf7",
+          "bg": "#a83b18",
+          "minRatio": 4.5,
+          "normal": 6.25,
+          "protanopia": 7.93,
+          "deuteranopia": 5.49,
+          "tritanopia": 6.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "tealBtnInk on tealBtnBg",
+          "fg": "#fffdf7",
+          "bg": "#0f5c52",
+          "minRatio": 4.5,
+          "normal": 7.72,
+          "protanopia": 7.19,
+          "deuteranopia": 8.12,
+          "tritanopia": 7.5,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "readyPillInk on readyPillBg",
+          "fg": "#3a2410",
+          "bg": "#fffaf0",
+          "minRatio": 4.5,
+          "normal": 14.02,
+          "protanopia": 14.49,
+          "deuteranopia": 13.73,
+          "tritanopia": 13.97,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "readyPillSubInk on readyPillBg",
+          "fg": "#5e3b1c",
+          "bg": "#fffaf0",
+          "minRatio": 4.5,
+          "normal": 9.53,
+          "protanopia": 10.21,
+          "deuteranopia": 9.14,
+          "tritanopia": 9.52,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkDeep on modalBg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "minRatio": 4.5,
+          "normal": 13.8,
+          "protanopia": 14.22,
+          "deuteranopia": 13.54,
+          "tritanopia": 13.71,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkSoft on modalBg",
+          "fg": "#5e3b1c",
+          "bg": "#fff8ea",
+          "minRatio": 4.5,
+          "normal": 9.38,
+          "protanopia": 10.02,
+          "deuteranopia": 9.01,
+          "tritanopia": 9.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkDeep on statBoxBg",
+          "fg": "#3a2410",
+          "bg": "#fffdf7",
+          "minRatio": 4.5,
+          "normal": 14.34,
+          "protanopia": 14.88,
+          "deuteranopia": 14.01,
+          "tritanopia": 14.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "inkSoft on statBoxBg",
+          "fg": "#5e3b1c",
+          "bg": "#fffdf7",
+          "minRatio": 4.5,
+          "normal": 9.75,
+          "protanopia": 10.48,
+          "deuteranopia": 9.33,
+          "tritanopia": 9.77,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "overlayGoalInk on modalBg",
+          "fg": "#7c3b0c",
+          "bg": "#fff8ea",
+          "minRatio": 4.5,
+          "normal": 7.99,
+          "protanopia": 9.14,
+          "deuteranopia": 7.38,
+          "tritanopia": 7.97,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtRallyInk on courtRallyBg",
+          "fg": "#3a2410",
+          "bg": "#fff8ea",
+          "minRatio": 4.5,
+          "normal": 13.8,
+          "protanopia": 14.22,
+          "deuteranopia": 13.54,
+          "tritanopia": 13.71,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtScoreInk on courtBgTop",
+          "fg": "#e8f3e9",
+          "bg": "#1d4435",
+          "minRatio": 4.5,
+          "normal": 9.55,
+          "protanopia": 9.25,
+          "deuteranopia": 9.76,
+          "tritanopia": 9.56,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtScoreInk on courtBgBot",
+          "fg": "#e8f3e9",
+          "bg": "#17382b",
+          "minRatio": 4.5,
+          "normal": 11.26,
+          "protanopia": 10.99,
+          "deuteranopia": 11.45,
+          "tritanopia": 11.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtScoreInk on courtStripe",
+          "fg": "#e8f3e9",
+          "bg": "#224d3c",
+          "minRatio": 4.5,
+          "normal": 8.4,
+          "protanopia": 8.1,
+          "deuteranopia": 8.61,
+          "tritanopia": 8.42,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "boardOuterBorder on paperBg",
+          "fg": "#4a2e16",
+          "bg": "#fffaf0",
+          "minRatio": 3,
+          "normal": 11.92,
+          "protanopia": 12.53,
+          "deuteranopia": 11.56,
+          "tritanopia": 11.89,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "pillBorder on pillBg",
+          "fg": "#5b3a1e",
+          "bg": "#fffdf7",
+          "minRatio": 3,
+          "normal": 9.98,
+          "protanopia": 10.68,
+          "deuteranopia": 9.58,
+          "tritanopia": 10,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PillBorder on p1PillBg",
+          "fg": "#0f5c52",
+          "bg": "#e2f4ef",
+          "minRatio": 3,
+          "normal": 6.89,
+          "protanopia": 6.53,
+          "deuteranopia": 7.16,
+          "tritanopia": 6.72,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PillBorder on p2PillBg",
+          "fg": "#9c3518",
+          "bg": "#fdebe2",
+          "minRatio": 3,
+          "normal": 6.18,
+          "protanopia": 7.63,
+          "deuteranopia": 5.52,
+          "tritanopia": 6.16,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRing on pillBg",
+          "fg": "#a83b18",
+          "bg": "#fffdf7",
+          "minRatio": 3,
+          "normal": 6.25,
+          "protanopia": 7.93,
+          "deuteranopia": 5.49,
+          "tritanopia": 6.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRing on paperBg",
+          "fg": "#a83b18",
+          "bg": "#fffaf0",
+          "minRatio": 3,
+          "normal": 6.11,
+          "protanopia": 7.72,
+          "deuteranopia": 5.38,
+          "tritanopia": 6.11,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRingLight on focusRingDark",
+          "fg": "#fffaf0",
+          "bg": "#14261c",
+          "minRatio": 3,
+          "normal": 15.25,
+          "protanopia": 14.92,
+          "deuteranopia": 15.47,
+          "tritanopia": 15.17,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PaddleMark on p1PaddleFill",
+          "fg": "#0b2b29",
+          "bg": "#7de3e6",
+          "minRatio": 3,
+          "normal": 10.06,
+          "protanopia": 10.57,
+          "deuteranopia": 9.71,
+          "tritanopia": 10.03,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PaddleMark on p2PaddleFill",
+          "fg": "#421507",
+          "bg": "#ffb082",
+          "minRatio": 3,
+          "normal": 8.78,
+          "protanopia": 8.46,
+          "deuteranopia": 8.96,
+          "tritanopia": 8.16,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PaddleStripe on p2PaddleFill",
+          "fg": "#59200e",
+          "bg": "#ffb082",
+          "minRatio": 3,
+          "normal": 7.2,
+          "protanopia": 7.2,
+          "deuteranopia": 7.19,
+          "tritanopia": 6.69,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "ballOutline on ballFill",
+          "fg": "#14261c",
+          "bg": "#fffdf4",
+          "minRatio": 3,
+          "normal": 15.57,
+          "protanopia": 15.28,
+          "deuteranopia": 15.74,
+          "tritanopia": 15.52,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtLine on courtBgTop",
+          "fg": "#f7edd6",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 9.34,
+          "protanopia": 8.85,
+          "deuteranopia": 9.69,
+          "tritanopia": 9.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNet on courtBgTop",
+          "fg": "#fff7e4",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 10.19,
+          "protanopia": 9.69,
+          "deuteranopia": 10.55,
+          "tritanopia": 10.1,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNetPost on courtBgTop",
+          "fg": "#d9b98c",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 5.84,
+          "protanopia": 5.34,
+          "deuteranopia": 6.18,
+          "tritanopia": 5.81,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PaddleFill on courtBgTop",
+          "fg": "#7de3e6",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 7.25,
+          "protanopia": 7.54,
+          "deuteranopia": 7.06,
+          "tritanopia": 7.29,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PaddleFill on courtBgTop",
+          "fg": "#ffb082",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 6.1,
+          "protanopia": 5.25,
+          "deuteranopia": 6.7,
+          "tritanopia": 5.68,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "ballFill on courtBgTop",
+          "fg": "#fffdf4",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 10.68,
+          "protanopia": 10.23,
+          "deuteranopia": 10.98,
+          "tritanopia": 10.66,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "serveArrow on courtBgTop",
+          "fg": "#ffe58f",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 8.73,
+          "protanopia": 8.03,
+          "deuteranopia": 9.21,
+          "tritanopia": 8.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP1 on courtBgTop",
+          "fg": "#8ef0f2",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 8.23,
+          "protanopia": 8.52,
+          "deuteranopia": 8.04,
+          "tritanopia": 8.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP2 on courtBgTop",
+          "fg": "#ffc199",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 6.91,
+          "protanopia": 6.12,
+          "deuteranopia": 7.46,
+          "tritanopia": 6.54,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkWall on courtBgTop",
+          "fg": "#fff4cc",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 9.88,
+          "protanopia": 9.31,
+          "deuteranopia": 10.25,
+          "tritanopia": 9.68,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRingLight on courtBgTop",
+          "fg": "#fffaf0",
+          "bg": "#1d4435",
+          "minRatio": 3,
+          "normal": 10.46,
+          "protanopia": 9.99,
+          "deuteranopia": 10.79,
+          "tritanopia": 10.42,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtLine on courtBgBot",
+          "fg": "#f7edd6",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 11.02,
+          "protanopia": 10.52,
+          "deuteranopia": 11.37,
+          "tritanopia": 11.01,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNet on courtBgBot",
+          "fg": "#fff7e4",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 12.02,
+          "protanopia": 11.51,
+          "deuteranopia": 12.37,
+          "tritanopia": 11.9,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNetPost on courtBgBot",
+          "fg": "#d9b98c",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 6.88,
+          "protanopia": 6.35,
+          "deuteranopia": 7.25,
+          "tritanopia": 6.85,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PaddleFill on courtBgBot",
+          "fg": "#7de3e6",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 8.55,
+          "protanopia": 8.96,
+          "deuteranopia": 8.28,
+          "tritanopia": 8.59,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PaddleFill on courtBgBot",
+          "fg": "#ffb082",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 7.2,
+          "protanopia": 6.24,
+          "deuteranopia": 7.86,
+          "tritanopia": 6.69,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "ballFill on courtBgBot",
+          "fg": "#fffdf4",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 12.59,
+          "protanopia": 12.15,
+          "deuteranopia": 12.88,
+          "tritanopia": 12.56,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "serveArrow on courtBgBot",
+          "fg": "#ffe58f",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 10.3,
+          "protanopia": 9.54,
+          "deuteranopia": 10.8,
+          "tritanopia": 9.83,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP1 on courtBgBot",
+          "fg": "#8ef0f2",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 9.71,
+          "protanopia": 10.12,
+          "deuteranopia": 9.43,
+          "tritanopia": 9.75,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP2 on courtBgBot",
+          "fg": "#ffc199",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 8.15,
+          "protanopia": 7.28,
+          "deuteranopia": 8.75,
+          "tritanopia": 7.71,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkWall on courtBgBot",
+          "fg": "#fff4cc",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 11.65,
+          "protanopia": 11.07,
+          "deuteranopia": 12.02,
+          "tritanopia": 11.41,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRingLight on courtBgBot",
+          "fg": "#fffaf0",
+          "bg": "#17382b",
+          "minRatio": 3,
+          "normal": 12.33,
+          "protanopia": 11.87,
+          "deuteranopia": 12.65,
+          "tritanopia": 12.28,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtLine on courtStripe",
+          "fg": "#f7edd6",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 8.22,
+          "protanopia": 7.75,
+          "deuteranopia": 8.55,
+          "tritanopia": 8.22,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNet on courtStripe",
+          "fg": "#fff7e4",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 8.97,
+          "protanopia": 8.48,
+          "deuteranopia": 9.31,
+          "tritanopia": 8.89,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "courtNetPost on courtStripe",
+          "fg": "#d9b98c",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 5.13,
+          "protanopia": 4.68,
+          "deuteranopia": 5.46,
+          "tritanopia": 5.12,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p1PaddleFill on courtStripe",
+          "fg": "#7de3e6",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 6.38,
+          "protanopia": 6.6,
+          "deuteranopia": 6.23,
+          "tritanopia": 6.42,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "p2PaddleFill on courtStripe",
+          "fg": "#ffb082",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 5.37,
+          "protanopia": 4.6,
+          "deuteranopia": 5.91,
+          "tritanopia": 4.99,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "ballFill on courtStripe",
+          "fg": "#fffdf4",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 9.39,
+          "protanopia": 8.96,
+          "deuteranopia": 9.69,
+          "tritanopia": 9.38,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "serveArrow on courtStripe",
+          "fg": "#ffe58f",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 7.68,
+          "protanopia": 7.03,
+          "deuteranopia": 8.13,
+          "tritanopia": 7.34,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP1 on courtStripe",
+          "fg": "#8ef0f2",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 7.24,
+          "protanopia": 7.46,
+          "deuteranopia": 7.1,
+          "tritanopia": 7.28,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkP2 on courtStripe",
+          "fg": "#ffc199",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 6.08,
+          "protanopia": 5.36,
+          "deuteranopia": 6.58,
+          "tritanopia": 5.75,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "sparkWall on courtStripe",
+          "fg": "#fff4cc",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 8.69,
+          "protanopia": 8.16,
+          "deuteranopia": 9.04,
+          "tritanopia": 8.52,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "focusRingLight on courtStripe",
+          "fg": "#fffaf0",
+          "bg": "#224d3c",
+          "minRatio": 3,
+          "normal": 9.2,
+          "protanopia": 8.75,
+          "deuteranopia": 9.52,
+          "tritanopia": 9.17,
+          "passNormal": true,
+          "passCvd": true
+        }
+      ]
+    }
+  },
+  "captureSessionErrors": {
+    "390x844": {
+      "console": [],
+      "page": []
+    },
+    "360x740": {
+      "console": [],
+      "page": []
+    },
+    "1440x900": {
+      "console": [],
+      "page": []
+    }
+  },
+  "blindBundle": {
+    "targetMtimeIso": "2026-12-22T00:00:00Z",
+    "targetMtimeEpoch": 1797897600,
+    "mapping": {
+      "r1": {
+        "X": "Before",
+        "Y": "After"
+      },
+      "r2": {
+        "X": "After",
+        "Y": "Before"
+      },
+      "r3": {
+        "X": "Before",
+        "Y": "After"
+      }
+    },
+    "sets": {
+      "r1": {
+        "fileCount": 24,
+        "zeroByteFiles": 0,
+        "shaMatches": 24,
+        "metadataLeaks": 0,
+        "mtimeMismatches": 0,
+        "crossDiffOk": 12,
+        "passed": true
+      },
+      "r2": {
+        "fileCount": 24,
+        "zeroByteFiles": 0,
+        "shaMatches": 24,
+        "metadataLeaks": 0,
+        "mtimeMismatches": 0,
+        "crossDiffOk": 12,
+        "passed": true
+      },
+      "r3": {
+        "fileCount": 24,
+        "zeroByteFiles": 0,
+        "shaMatches": 24,
+        "metadataLeaks": 0,
+        "mtimeMismatches": 0,
+        "crossDiffOk": 12,
+        "passed": true
+      }
+    },
+    "allChecksPassed": true
+  },
+  "automatedGates": {
+    "buildStaticPages": "325/325",
+    "checkRoutes": "118 games + 54 hub routes OK",
+    "consistencyStrict": "118 pages, 0 contradictions, 0 unlinked",
+    "vitest": {
+      "filesPassed": 3,
+      "testsPassed": 33,
+      "breakdown": {
+        "src/lib/games/pong/engine.test.ts": 15,
+        "src/lib/games/pong/garden.test.ts": 11,
+        "src/components/games/GamePong.test.tsx": 7
+      }
+    }
+  },
+  "blindReview": {
+    "streakUnanimous": "23/23 (역대 23전 23승 전원 만장일치)",
+    "reviewers": [
+      {
+        "id": "pg-xy-1-1222",
+        "bundle": "r1",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 7.1,
+        "beforeScore": 2.9,
+        "deltaScore": 4.2,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterAxesSum": 16,
+        "beforeAxes": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "beforeAxesSum": 3,
+        "axesDelta": 13
+      },
+      {
+        "id": "pg-xy-2-1222",
+        "bundle": "r2",
+        "order": "X=After, Y=Before (역순)",
+        "winner": "X (After)",
+        "afterScore": 6.8,
+        "beforeScore": 3.2,
+        "deltaScore": 3.6,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "afterAxesSum": 15,
+        "beforeAxes": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "beforeAxesSum": 4,
+        "axesDelta": 11
+      },
+      {
+        "id": "pg-xy-3-1222",
+        "bundle": "r3",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 7.2,
+        "beforeScore": 3.2,
+        "deltaScore": 4.0,
+        "afterVerdict": "조건부 출시",
+        "beforeVerdict": "출시 불가",
+        "afterAxes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterAxesSum": 16,
+        "beforeAxes": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "beforeAxesSum": 4,
+        "axesDelta": 12
+      }
+    ],
+    "aggregate": {
+      "unanimousAfterWin": true,
+      "afterWinCount": 3,
+      "totalReviewers": 3,
+      "verdictBreakdown": {
+        "shippable": 0,
+        "conditional": 3,
+        "notShippable": 0
+      },
+      "afterMean": 7.03,
+      "afterMedian": 7.1,
+      "afterSpread": 0.4,
+      "beforePairMean": 3.1,
+      "beforePairMedian": 3.2,
+      "beforePairSpread": 0.3,
+      "pairDelta": 3.93,
+      "baselineStandaloneMean": 3.2,
+      "vsBaselineDelta": 3.83,
+      "afterAxisMedians": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "afterAxisMedianSum": 16,
+      "afterSumMedian": 16,
+      "beforePairAxisMedians": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beforePairAxisMedianSum": 3,
+      "beforePairSumMedian": 4,
+      "ledgerBeforeSum": 7,
+      "ledgerAfterSum": 16,
+      "ledgerDelta": 9,
+      "hypothesisTargetSum": 18,
+      "shortfallFromTarget": -2
+    },
+    "commonSPolishItems": [
+      "1. 모바일·데스크톱 공통 인코트 실시간 랠리 배지 + 스핀 곡선/컬러 궤적 + 벽 바운스 스파크 + 득점/+1/MATCH POINT 콜아웃",
+      "2. 모바일(다크틸) vs 데스크톱(테라코타) 난이도 활성 색 토큰 통일 + 비활성 일시정지 점선→저투명 실선 + CPU 패들 빗금-< 겹침 분리 + 공/패들 그림자",
+      "3. 패들 코트 내곽선 2~4px 안전 클램핑 + 모바일 라이브 플레이 중 하단 모드 버튼 오터치 방지 디밍/안전여백",
+      "4. 결과 모달 난이도/모드 배지·신기록 강조·모달 높이 압축(배경 대형 스코어 잘림 완화)",
+      "5. 중복 조작 문구 축소·고아 줄바꿈(spin./arrow) 제거·모바일 서브 카드 여백 조정",
+      "6. 1440x900 콜드 CLS 0.035661 (loadingBox.ts) 해소"
+    ]
+  }
+}
