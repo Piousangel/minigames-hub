@@ -21,7 +21,7 @@ const BASE_SOLUTION: sudokuEngine.Grid = [
 ]
 
 /**
- * Deterministic puzzle with 4 empty cells:
+ * Deterministic puzzle with 7 empty cells:
  * - (0,0) solution = 5  (peers: row 0 has (0,2)=4, col 0 has (2,0)=1, box 0 has (1,1)=7)
  * - (0,1) solution = 3
  * - (1,0) solution = 6
@@ -209,6 +209,42 @@ describe('GameSudoku — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가드 
     expect(getCell(2, 2).textContent).toContain('5')
   })
 
+  it('비중복 오답 입력 시 동료 셀의 정상 후보 메모를 보존하고, 정답 입력 시 동료 셀 메모를 자동 소거한다', () => {
+    const nonDupNoteFactory = (d: sudokuEngine.Difficulty): sudokuEngine.SudokuGame => {
+      const puzzle = BASE_SOLUTION.map((row) => [...row])
+      // Clear (0,0)=5, (0,1)=3, (8,0)=3 → 3 has NO duplicate in row 0, col 0, or box 0
+      puzzle[0][0] = 0
+      puzzle[0][1] = 0
+      puzzle[8][0] = 0
+      return { puzzle, solution: BASE_SOLUTION.map((row) => [...row]), difficulty: d }
+    }
+    renderReady(nonDupNoteFactory)
+
+    // Add valid candidate note "3" and "5" into peer cell (0,1) (row & box peer of (0,0), solution=3)
+    const notesBtn = screen.getByTestId('sudoku-notes-btn')
+    fireEvent.click(notesBtn)
+    fireEvent.click(getCell(0, 1))
+    fireEvent.click(screen.getByTestId('numpad-3'))
+    fireEvent.click(screen.getByTestId('numpad-5'))
+    expect(getCell(0, 1).textContent).toContain('3')
+    expect(getCell(0, 1).textContent).toContain('5')
+
+    // Turn Notes OFF and enter non-duplicate WRONG digit 3 at (0,0) (solution is 5)
+    fireEvent.click(notesBtn)
+    fireEvent.click(getCell(0, 0))
+    fireEvent.click(screen.getByTestId('numpad-3'))
+    expect(screen.getByTestId('mistakes')).toHaveTextContent('1')
+    expect(getCell(0, 0)).toHaveAttribute('aria-invalid', 'true')
+    // Peer cell (0,1) MUST preserve its valid candidate note "3"!
+    expect(getCell(0, 1).textContent).toContain('3')
+    expect(getCell(0, 1).textContent).toContain('5')
+
+    // Now enter CORRECT digit 5 at (0,0) → peer cell (0,1) auto-clears note "5" while keeping "3"!
+    fireEvent.click(screen.getByTestId('numpad-5'))
+    expect(getCell(0, 1).textContent).toContain('3')
+    expect(getCell(0, 1).textContent).not.toContain('5')
+  })
+
   it('UX #8: 진행 중 New 및 난이도 전환은 1탭 즉시 초기화하지 않고 2탭/확인 바를 요구하며 타임아웃/취소로 해제된다', () => {
     renderReady()
 
@@ -294,10 +330,18 @@ describe('GameSudoku — 정원 종이 판 Ha·Hb·Hc 동작·접근성·가드 
     })
     expect(screen.getByTestId('time')).toHaveTextContent('00:02')
 
-    // Resume via button
+    // Resume via button — verify timer was NOT double-accumulated on visibilitychange!
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
     fireEvent.click(screen.getByTestId('sudoku-resume-btn'))
     expect(screen.queryByTestId('sudoku-pause-curtain')).not.toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('00:02')
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('00:03')
 
     // Non-primary pointerDown on a cell must be ignored
     fireEvent.pointerDown(getCell(0, 5), { isPrimary: false, button: 0, pointerType: 'touch' })

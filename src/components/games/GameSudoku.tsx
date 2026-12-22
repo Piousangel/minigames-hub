@@ -14,7 +14,6 @@ import {
 import {
   findConflicts,
   isSolved,
-  isValidPlacement,
   newGame,
   setCell,
   SIZE,
@@ -374,7 +373,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
   const givensRef = useRef<boolean[][] | null>(null)
   const bestRef = useRef<BestTimes>({})
   const undoStackRef = useRef<UndoSnapshot[]>([])
-  const startRef = useRef<number>(0)
+  const runningStartRef = useRef<number | null>(null)
   const accumulatedMsRef = useRef<number>(0)
   const seqRef = useRef(0)
   const solvedAtRef = useRef<number>(-Infinity)
@@ -424,6 +423,14 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
     setSel(s)
   }, [])
 
+  const flushElapsed = useCallback((): number => {
+    if (runningStartRef.current !== null) {
+      accumulatedMsRef.current += Math.max(0, Date.now() - runningStartRef.current)
+      runningStartRef.current = null
+    }
+    return accumulatedMsRef.current
+  }, [])
+
   // Load persisted best times once.
   useEffect(() => {
     setBest(loadBest(storageKey))
@@ -438,7 +445,10 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
     setPendingConfirm(null)
     setGame(null)
     setGrid(null)
+    gameRef.current = null
     gridRef.current = null
+    runningStartRef.current = null
+    accumulatedMsRef.current = 0
     let cancelled = false
     const id = window.setTimeout(() => {
       if (cancelled) return
@@ -447,7 +457,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
       gameRef.current = g
       givensRef.current = mask
       accumulatedMsRef.current = 0
-      startRef.current = Date.now()
+      runningStartRef.current = Date.now()
       solvedRef.current = false
       pausedRef.current = false
       pencilRef.current = false
@@ -476,23 +486,23 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
   // Wall-clock timer, counting up only while active (unsolved & unpaused).
   useEffect(() => {
     if (!game || solved || paused) return
-    startRef.current = Date.now()
+    runningStartRef.current = Date.now()
     const id = window.setInterval(() => {
-      const totalMs = accumulatedMsRef.current + Math.max(0, Date.now() - startRef.current)
-      setElapsed(Math.floor(totalMs / 1000))
+      const liveDelta = runningStartRef.current !== null ? Math.max(0, Date.now() - runningStartRef.current) : 0
+      setElapsed(Math.floor((accumulatedMsRef.current + liveDelta) / 1000))
     }, 250)
     return () => {
-      accumulatedMsRef.current += Math.max(0, Date.now() - startRef.current)
+      flushElapsed()
       window.clearInterval(id)
     }
-  }, [game, solved, paused])
+  }, [game, solved, paused, flushElapsed])
 
   // Auto-pause when tab becomes hidden so timer never ticks away off-screen.
   useEffect(() => {
     const onVisibility = () => {
       if (document.hidden && gameRef.current && !solvedRef.current && !pausedRef.current) {
-        accumulatedMsRef.current += Math.max(0, Date.now() - startRef.current)
-        setElapsed(Math.floor(accumulatedMsRef.current / 1000))
+        const totalMs = flushElapsed()
+        setElapsed(Math.floor(totalMs / 1000))
         pausedRef.current = true
         setPaused(true)
         dismissConfirm()
@@ -500,7 +510,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [dismissConfirm])
+  }, [dismissConfirm, flushElapsed])
 
   // Blur any internal element when paused or solved so keyboard focus never stays trapped behind overlay.
   useEffect(() => {
@@ -645,15 +655,15 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
       const beforeBox = unitComplete(g, boxCells(r, c))
 
       const next = setCell(g, r, c, d)
-      // Auto-clear peer notes on valid placements; always clear notes in this cell.
-      if (isValidPlacement(g, r, c, d)) {
+      const correct = d === gm.solution[r][c]
+      // Auto-clear peer notes only on correct placements so non-duplicate wrong entries never erase valid candidates; always clear notes in this cell.
+      if (correct) {
         commitNotes(clearPeerNotes(notesRef.current, r, c, d))
       } else if (notesRef.current[i]?.length) {
         commitNotes(notesRef.current.map((arr, k) => (k === i ? [] : arr)))
       }
       commitGrid(next)
 
-      const correct = d === gm.solution[r][c]
       if (!correct) {
         setMistakes((m) => m + 1)
         setAnimFor([[i, 'anim-shake']])
@@ -676,9 +686,8 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
       if (isSolved(next)) {
         solvedRef.current = true
         solvedAtRef.current = Date.now()
-        const finalTotalMs = accumulatedMsRef.current + Math.max(0, Date.now() - startRef.current)
+        const finalTotalMs = flushElapsed()
         const finalSec = Math.floor(finalTotalMs / 1000)
-        accumulatedMsRef.current = finalTotalMs
         const prevBest = bestRef.current[gm.difficulty]
         setIsNewBest(prevBest === undefined || finalSec < prevBest)
         setSolved(true)
@@ -689,7 +698,7 @@ export function GameSudoku({ storageKey }: { storageKey: string }) {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [commitGrid, commitNotes, dismissConfirm, play, pushUndo, setAnimFor],
+    [commitGrid, commitNotes, dismissConfirm, flushElapsed, play, pushUndo, setAnimFor],
   )
 
   const eraseCell = useCallback(() => {
