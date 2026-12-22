@@ -311,6 +311,10 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
 [data-gomoku-root] [data-testid="overlay-submit-done"] {
   color: ${KAYA_COLORS.overlayDoneInk} !important;
 }
+[data-gomoku-root] [role="alertdialog"] .text-garden-danger-text,
+[data-gomoku-root] [data-testid="gomoku-lb-drawer"] .text-garden-danger-text {
+  color: ${KAYA_COLORS.overlayDangerInk} !important;
+}
 [data-gomoku-root] [data-testid="overlay-rank"],
 [data-gomoku-root] [data-testid="overlay-leaderboard"]:hover,
 [data-gomoku-root] [data-testid="overlay-support"]:hover,
@@ -324,7 +328,7 @@ main[data-world="garden"]:has([data-gomoku-root]) [data-testid="objective"] {
   padding-inline: 8px;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-gomoku-root] *,
+  [data-gomoku-root] *:not([data-fx="nope"]),
   [data-gomoku-root] *::before,
   [data-gomoku-root] *::after {
     animation: none !important;
@@ -686,7 +690,6 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
 
   // Init on client + hydrate the wins counter.
   useEffect(() => {
-    seedRef.current = (Math.floor(Math.random() * 0xffffffff) >>> 0) || 1
     restart()
     try {
       const raw = localStorage.getItem(storageKey)
@@ -759,6 +762,11 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
     const t = window.setTimeout(() => setUnshieldedKey(overlayKey), OVERLAY_SHIELD_MS)
     return () => window.clearTimeout(t)
   }, [overlayKey])
+
+  // Close settings popover automatically on game over or when any modal opens.
+  useEffect(() => {
+    if (over || pendingConfirm) setSettingsOpen(false)
+  }, [over, pendingConfirm])
 
   // Close settings popover on outside click.
   useEffect(() => {
@@ -862,10 +870,15 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
       if (nodes.length === 0) return
       const first = nodes[0]
       const last = nodes[nodes.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
+      const active = document.activeElement as HTMLElement | null
+      const inside = Boolean(active && root.contains(active))
+      if (!inside) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      } else if (e.shiftKey && active === first) {
         e.preventDefault()
         last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && active === last) {
         e.preventDefault()
         first.focus()
       }
@@ -1036,7 +1049,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
   }
 
   const confirmPendingCell = () => {
-    if (pendingCell === null) return
+    if (pendingCell === null || modalOpen) return
     const target = pendingCell
     setPendingCell(null)
     onCell(target)
@@ -1072,7 +1085,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
       </button>
 
       {/* Compact Board Settings Popover (coords, move numbers, and player stone color on mobile) */}
-      {settingsOpen && (
+      {settingsOpen && !modalOpen && (
         <div
           ref={settingsPopoverRef}
           role="dialog"
@@ -1574,7 +1587,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                   data-testid={aim !== null ? 'gomoku-aim' : 'gomoku-pending'}
                   data-point={previewCell}
                 >
-                  {/* Dual-tone crosshair lines (espresso casing + warm cream hairline >= 4:1 on Kaya) */}
+                  {/* Dual-tone crosshair lines (espresso casing + warm cream hairline >= 3.0:1 on Kaya center & edge across all CVD) */}
                   <g strokeLinecap="round">
                     <line
                       x1={at(0)}
@@ -1583,7 +1596,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                       y2={at(Math.floor(previewCell / SIZE))}
                       stroke={KAYA_COLORS.aimCrossDark}
                       strokeWidth="0.14"
-                      opacity="0.72"
+                      opacity="0.95"
                     />
                     <line
                       x1={at(previewCell % SIZE)}
@@ -1592,7 +1605,7 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                       y2={at(SIZE - 1)}
                       stroke={KAYA_COLORS.aimCrossDark}
                       strokeWidth="0.14"
-                      opacity="0.72"
+                      opacity="0.95"
                     />
                     <line
                       x1={at(0)}
@@ -2017,8 +2030,9 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                   <button
                     type="button"
                     data-testid="gomoku-confirm-place"
+                    disabled={modalOpen}
                     onClick={confirmPendingCell}
-                    className="btn-press gm-focus gm-forest-btn inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap sm:text-sm"
+                    className="btn-press gm-focus gm-forest-btn gm-tool-btn inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap sm:text-sm"
                   >
                     <CheckIcon />
                     <span>Place Stone ({formatCoord(pendingCell, SIZE)})</span>
@@ -2027,8 +2041,11 @@ export function GameGomoku({ storageKey }: { storageKey: string }) {
                     type="button"
                     data-testid="gomoku-cancel-place"
                     aria-label="Cancel aimed stone"
-                    onClick={() => setPendingCell(null)}
-                    className="btn-press gm-focus gm-secondary-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+                    disabled={modalOpen}
+                    onClick={() => {
+                      if (!modalOpen) setPendingCell(null)
+                    }}
+                    className="btn-press gm-focus gm-secondary-btn gm-tool-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
                   >
                     <CloseIcon />
                   </button>

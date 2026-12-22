@@ -35,11 +35,8 @@ export const WIN_LINE = {
   cpuUnder: '#331018',
 } as const
 
-/** Complete Garden Kaya Tea-House palette — verified 66/66 PASS under WCAG 2.1 + Machado Protan/Deutan/Tritan. */
+/** Complete Garden Kaya Tea-House palette — verified PASS under WCAG 2.1 + Machado Protan/Deutan/Tritan. */
 export const KAYA_COLORS = {
-  pagePaper: '#fffaf0',
-  creamCard: '#fff6e5',
-  creamDeep: '#f3d9aa',
   kayaCenter: SOIL_HI,
   kayaEdge: SOIL_LO,
   kayaGrain: '#8d5f24',
@@ -50,7 +47,6 @@ export const KAYA_COLORS = {
   frameBrass: '#e5c17b',
   coordInk: '#fff7e4',
   furrow: FURROW,
-  whiteOutline: '#352110',
   lastOnBlack: '#ffe494',
   lastOnWhite: '#962912',
   inkDeep: '#3d2410',
@@ -85,7 +81,7 @@ export const KAYA_COLORS = {
   overlayStatBorder: '#6d4827',
   overlayGoalInk: '#7a3507',
   overlayDoneInk: '#1c5434',
-  overlayRankInk: '#8c2b10',
+  overlayDangerInk: '#7a2210',
   overlayLinkHover: '#8c2b10',
   panelBg: '#fff7e8',
   panelBorder: '#6d4827',

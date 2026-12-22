@@ -290,4 +290,64 @@ describe('GameGomoku Ha·Hb·Hc UX, keyboard a11y, confirm modal, 400ms shield &
     expect(screen.queryByTestId('gomoku-thinking')).toBeNull()
     expect(document.querySelectorAll('[data-testid="gomoku-stone"]')).toHaveLength(2)
   })
+
+  it('audit fixes (H1/M1/L2/L3): confirm modal locks pending touch buttons & traps outside Tab, game-over closes settings, CSS overrides danger text and preserves nope gm-still', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    const css = Array.from(document.querySelectorAll('style'), (el) => el.textContent ?? '').join('\n')
+    expect(css).toContain('[role="alertdialog"] .text-garden-danger-text')
+    expect(css).toContain('[data-gomoku-root] *:not([data-fx="nope"])')
+
+    // Make 1 move, then stage a pending touch target so gomoku-confirm-place / gomoku-cancel-place mount
+    fireEvent.click(cell(8, 8))
+    act(() => {
+      vi.advanceTimersByTime(360)
+    })
+    const board = screen.getByTestId('gomoku-board')
+    vi.spyOn(board, 'getBoundingClientRect').mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 360,
+      right: 360,
+      bottom: 360,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const x = (kayaPointPct(6, SIZE) / 100) * 360
+    const y = (kayaPointPct(6, SIZE) / 100) * 360
+    fireEvent.pointerDown(board, { pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })
+    fireEvent.pointerUp(board, { pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })
+    fireEvent.click(board, { detail: 1, clientX: x, clientY: y })
+    expect(screen.getByTestId('gomoku-confirm-place')).toBeTruthy()
+
+    // Open UX#8 confirm modal -> pending place/cancel buttons MUST be disabled & cannot place stones
+    fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
+    expect(screen.getByTestId('gomoku-confirm-modal')).toBeTruthy()
+    const placeBtn = screen.getByTestId('gomoku-confirm-place') as HTMLButtonElement
+    const cancelBtn = screen.getByTestId('gomoku-cancel-place') as HTMLButtonElement
+    expect(placeBtn.disabled).toBe(true)
+    expect(cancelBtn.disabled).toBe(true)
+    fireEvent.click(placeBtn)
+    expect(cell(7, 7).getAttribute('aria-label')).toContain('empty')
+
+    // L3: If focus escapes outside the confirm modal, Tab / Shift+Tab pulls it right back inside
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    expect(document.activeElement).toBe(document.body)
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('gomoku-confirm-cancel'))
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByTestId('gomoku-confirm-yes'))
+
+    // Switch to 2P, open settings popover, then win -> settings popover auto-closes on game over
+    fireEvent.click(screen.getByTestId('gomoku-confirm-yes'))
+    fireEvent.click(screen.getByTestId('gomoku-settings-btn'))
+    expect(screen.getByTestId('gomoku-settings-popover')).toBeTruthy()
+    for (let c = 1; c <= 5; c++) {
+      fireEvent.click(cell(1, c))
+      if (c < 5) fireEvent.click(cell(SIZE, c))
+    }
+    expect(screen.queryByTestId('gomoku-settings-popover')).toBeNull()
+  })
 })
