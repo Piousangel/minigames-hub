@@ -1,0 +1,3791 @@
+{
+  "game": "tower-stack",
+  "route": "/tower-stack",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T17:30:36.400Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 373,
+      "cls": 0,
+      "clsEntries": [],
+      "ssrBoardOuterH": 552.6,
+      "hydratedBoardOuterH": 534.1,
+      "ssrDeltaPx": -18.5,
+      "initial": {
+        "vw": 360,
+        "vh": 740,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "ready",
+        "header": {
+          "x": 8,
+          "y": 126.2,
+          "w": 344,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 8,
+          "y": 126.2,
+          "w": 164,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 308,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 214,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 261,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 8,
+          "y": 176.2,
+          "w": 344,
+          "h": 442.4,
+          "bottom": 618.6
+        },
+        "canvas": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "hint": {
+          "x": 8,
+          "y": 624.6,
+          "w": 344,
+          "h": 16.5,
+          "bottom": 641.1,
+          "text": "Tap to start, then tap to drop each block."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": null,
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "0",
+        "bestText": "0",
+        "comboText": "×0"
+      },
+      "after1Score": "1",
+      "hudJumpPx": 0,
+      "hudJumpAfter1Px": 0,
+      "hudJumpBest120Px": 0,
+      "best120": {
+        "headerH": 44,
+        "hudRowCount": 1,
+        "bestText": "120",
+        "newBtnLines": 2,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overflowX": 0
+      },
+      "stickyOverlapPx": 0,
+      "gameOver": {
+        "vw": 360,
+        "vh": 740,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "over",
+        "header": {
+          "x": 8,
+          "y": 126.2,
+          "w": 344,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 8,
+          "y": 126.2,
+          "w": 164,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 308,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 214,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 261,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 8,
+          "y": 176.2,
+          "w": 344,
+          "h": 442.4,
+          "bottom": 618.6
+        },
+        "canvas": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "hint": {
+          "x": 8,
+          "y": 624.6,
+          "w": 344,
+          "h": 16.5,
+          "bottom": 641.1,
+          "text": "Tap Stack again to build a new pagoda."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "overlayPanel": {
+          "x": 23.2,
+          "y": 335.3,
+          "w": 313.6,
+          "h": 268.1,
+          "bottom": 603.4
+        },
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "1",
+        "bestText": "1",
+        "comboText": "×0"
+      },
+      "boardStretchPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 365,
+      "cls": 0,
+      "clsEntries": [],
+      "ssrBoardOuterH": 552.6,
+      "hydratedBoardOuterH": 534.1,
+      "ssrDeltaPx": -18.5,
+      "initial": {
+        "vw": 360,
+        "vh": 780,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "ready",
+        "header": {
+          "x": 8,
+          "y": 126.2,
+          "w": 344,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 8,
+          "y": 126.2,
+          "w": 164,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 308,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 214,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 261,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 8,
+          "y": 176.2,
+          "w": 344,
+          "h": 442.4,
+          "bottom": 618.6
+        },
+        "canvas": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "hint": {
+          "x": 8,
+          "y": 624.6,
+          "w": 344,
+          "h": 16.5,
+          "bottom": 641.1,
+          "text": "Tap to start, then tap to drop each block."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": null,
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "0",
+        "bestText": "0",
+        "comboText": "×0"
+      },
+      "after1Score": "1",
+      "hudJumpPx": 0,
+      "hudJumpAfter1Px": 0,
+      "hudJumpBest120Px": 0,
+      "best120": {
+        "headerH": 44,
+        "hudRowCount": 1,
+        "bestText": "120",
+        "newBtnLines": 2,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overflowX": 0
+      },
+      "stickyOverlapPx": 0,
+      "gameOver": {
+        "vw": 360,
+        "vh": 780,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "over",
+        "header": {
+          "x": 8,
+          "y": 126.2,
+          "w": 344,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 8,
+          "y": 126.2,
+          "w": 164,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 308,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 214,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 261,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 8,
+          "y": 176.2,
+          "w": 344,
+          "h": 442.4,
+          "bottom": 618.6
+        },
+        "canvas": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "hint": {
+          "x": 8,
+          "y": 624.6,
+          "w": 344,
+          "h": 16.5,
+          "bottom": 641.1,
+          "text": "Tap Stack again to build a new pagoda."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": {
+          "x": 16,
+          "y": 184.2,
+          "w": 328,
+          "h": 426.4,
+          "bottom": 610.6
+        },
+        "overlayPanel": {
+          "x": 23.2,
+          "y": 335.3,
+          "w": 313.6,
+          "h": 268.1,
+          "bottom": 603.4
+        },
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "1",
+        "bestText": "1",
+        "comboText": "×0"
+      },
+      "boardStretchPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 366,
+      "cls": 0,
+      "clsEntries": [],
+      "ssrBoardOuterH": 573.6,
+      "hydratedBoardOuterH": 554.9,
+      "ssrDeltaPx": -18.7,
+      "initial": {
+        "vw": 390,
+        "vh": 844,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "ready",
+        "header": {
+          "x": 15,
+          "y": 126.2,
+          "w": 360,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 15,
+          "y": 126.2,
+          "w": 186,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 327,
+          "y": 126.2,
+          "w": 48,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 233,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 280,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 15,
+          "y": 176.2,
+          "w": 360,
+          "h": 463.2,
+          "bottom": 639.4
+        },
+        "canvas": {
+          "x": 23,
+          "y": 184.2,
+          "w": 344,
+          "h": 447.2,
+          "bottom": 631.4
+        },
+        "hint": {
+          "x": 15,
+          "y": 645.4,
+          "w": 360,
+          "h": 16.5,
+          "bottom": 661.9,
+          "text": "Tap to start, then tap to drop each block."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": null,
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "0",
+        "bestText": "0",
+        "comboText": "×0"
+      },
+      "after1Score": "1",
+      "hudJumpPx": 0,
+      "hudJumpAfter1Px": 0,
+      "hudJumpBest120Px": 0,
+      "best120": {
+        "headerH": 44,
+        "hudRowCount": 1,
+        "bestText": "120",
+        "newBtnLines": 2,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overflowX": 0
+      },
+      "stickyOverlapPx": 0,
+      "gameOver": {
+        "vw": 390,
+        "vh": 844,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "over",
+        "header": {
+          "x": 15,
+          "y": 126.2,
+          "w": 360,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 15,
+          "y": 126.2,
+          "w": 186,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "newBtn": {
+          "x": 327,
+          "y": 126.2,
+          "w": 48,
+          "h": 44,
+          "bottom": 170.2,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 233,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "pauseBtn": {
+          "x": 280,
+          "y": 126.2,
+          "w": 44,
+          "h": 44,
+          "bottom": 170.2
+        },
+        "boardFrame": {
+          "x": 15,
+          "y": 176.2,
+          "w": 360,
+          "h": 463.2,
+          "bottom": 639.4
+        },
+        "canvas": {
+          "x": 23,
+          "y": 184.2,
+          "w": 344,
+          "h": 447.2,
+          "bottom": 631.4
+        },
+        "hint": {
+          "x": 15,
+          "y": 645.4,
+          "w": 360,
+          "h": 16.5,
+          "bottom": 661.9,
+          "text": "Tap Stack again to build a new pagoda."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 56,
+          "bottom": 56
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": {
+          "x": 23,
+          "y": 184.2,
+          "w": 344,
+          "h": 447.2,
+          "bottom": 631.4
+        },
+        "overlayPanel": {
+          "x": 30.2,
+          "y": 356.1,
+          "w": 329.6,
+          "h": 268.1,
+          "bottom": 624.2
+        },
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "1",
+        "bestText": "1",
+        "comboText": "×0"
+      },
+      "boardStretchPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 360,
+      "cls": 5.5e-05,
+      "clsEntries": [
+        {
+          "value": 5.5e-05,
+          "startTime": 315
+        }
+      ],
+      "ssrBoardOuterH": 598,
+      "hydratedBoardOuterH": 598.6,
+      "ssrDeltaPx": 0.6,
+      "initial": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "ready",
+        "header": {
+          "x": 530,
+          "y": 217.4,
+          "w": 380,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 530,
+          "y": 217.4,
+          "w": 216,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "newBtn": {
+          "x": 854,
+          "y": 217.4,
+          "w": 56,
+          "h": 44,
+          "bottom": 261.4,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 754,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "pauseBtn": {
+          "x": 804,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "boardFrame": {
+          "x": 530,
+          "y": 269.4,
+          "w": 380,
+          "h": 487.4,
+          "bottom": 756.8
+        },
+        "canvas": {
+          "x": 541,
+          "y": 280.4,
+          "w": 358,
+          "h": 465.4,
+          "bottom": 745.8
+        },
+        "hint": {
+          "x": 530,
+          "y": 764.8,
+          "w": 380,
+          "h": 19.3,
+          "bottom": 784,
+          "text": "Click or press Space to start and drop."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": null,
+        "overlayPanel": null,
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "0",
+        "bestText": "0",
+        "comboText": "×0"
+      },
+      "after1Score": "1",
+      "hudJumpPx": 0,
+      "hudJumpAfter1Px": 0,
+      "hudJumpBest120Px": 0,
+      "best120": {
+        "headerH": 44,
+        "hudRowCount": 1,
+        "bestText": "120",
+        "newBtnLines": 2,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overflowX": 0
+      },
+      "stickyOverlapPx": 0,
+      "gameOver": {
+        "vw": 1440,
+        "vh": 900,
+        "scrollY": 0,
+        "overflowX": 0,
+        "phase": "over",
+        "header": {
+          "x": 530,
+          "y": 217.4,
+          "w": 380,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "hudRowCount": 1,
+        "statsWrap": {
+          "x": 530,
+          "y": 217.4,
+          "w": 216,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "newBtn": {
+          "x": 854,
+          "y": 217.4,
+          "w": 56,
+          "h": 44,
+          "bottom": 261.4,
+          "lines": 2,
+          "text": "New"
+        },
+        "muteBtn": {
+          "x": 754,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "pauseBtn": {
+          "x": 804,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "boardFrame": {
+          "x": 530,
+          "y": 269.4,
+          "w": 380,
+          "h": 487.4,
+          "bottom": 756.8
+        },
+        "canvas": {
+          "x": 541,
+          "y": 280.4,
+          "w": 358,
+          "h": 465.4,
+          "bottom": 745.8
+        },
+        "hint": {
+          "x": 530,
+          "y": 764.8,
+          "w": 380,
+          "h": 19.3,
+          "bottom": 784,
+          "text": "Click Stack again or press Space to retry."
+        },
+        "siteHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "stickyOverlapPx": 0,
+        "foldClipBoardPx": 0,
+        "foldClipHintPx": 0,
+        "overlay": {
+          "x": 541,
+          "y": 280.4,
+          "w": 358,
+          "h": 465.4,
+          "bottom": 745.8
+        },
+        "overlayPanel": {
+          "x": 549,
+          "y": 459.3,
+          "w": 342,
+          "h": 278.5,
+          "bottom": 737.8
+        },
+        "overlayPanelOverflowPx": 0,
+        "scoreText": "1",
+        "bestText": "1",
+        "comboText": "×0"
+      },
+      "boardStretchPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-1-390-touch",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 845,
+      "score": "5",
+      "best": "5",
+      "modalTitle": "New best!",
+      "summaryText": "Height5Best5Max Perf×1",
+      "bestStorage": "5",
+      "statsStorage": "{\"plays\":1,\"wins\":0}",
+      "playedAll": "[\"tower-stack\"]",
+      "retryResetScore": "0",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-retry",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 0,
+      "score": "1",
+      "best": "5",
+      "modalTitle": "Pagoda complete",
+      "summaryText": "Height1Best5Max Perf×0",
+      "submitFormFoldedByDefault": true,
+      "bestStorage": "5",
+      "statsStorage": "{\"plays\":2,\"wins\":0}",
+      "playedAll": "[\"tower-stack\"]",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop",
+      "viewport": "1440x900",
+      "input": "space+click",
+      "firstReadyMs": 609,
+      "score": "5",
+      "best": "5",
+      "modalTitle": "New best!",
+      "summaryText": "Height5Best5Max Perf×1",
+      "bestStorage": "5",
+      "statsStorage": "{\"plays\":1,\"wins\":0}",
+      "playedAll": "[\"tower-stack\"]",
+      "retryResetScore": "0",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit390": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": []
+  },
+  "probes": {
+    "readyGateNoAutoStart": {
+      "gateReadyVisible": true,
+      "xAtT0": null,
+      "xAtT1500ms": null,
+      "movedWithoutInput": false
+    },
+    "playZoneDeadzone": {
+      "canvasH": 447.2,
+      "playZoneH": 447.2,
+      "deadzonePercent": 0,
+      "topStyle": "0%",
+      "bottomStyle": "0%",
+      "touchAction": "manipulation",
+      "top7pctStarted": true,
+      "bottom93pctDroppedScore": "1"
+    },
+    "blurAndVisibilityPause": {
+      "pausedOnBlur": true,
+      "resumedAfterBlur": true,
+      "pausedOnHidden": true,
+      "staysPausedOnVisible": true
+    },
+    "ux8ResetConfirm": {
+      "scoreBeforeUx8": "1",
+      "confirmVisible": true,
+      "scoreWhileConfirmOpen": "1",
+      "scoreAfterCancel": "1",
+      "scoreAfterConfirm": "0",
+      "phaseAfterConfirm": "ready"
+    },
+    "rafZeroSpin": {
+      "readyCallsIn1500ms": 0,
+      "pausedCallsIn1500ms": 0,
+      "overSettledCallsIn1500ms": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "overlayShield450msAndCompatClick": {
+      "dataOverlayGuard": "true",
+      "overlayPointerEvents": "none",
+      "overlayVisible": true,
+      "btnExists": true,
+      "stillVisibleAfter50msClick": true,
+      "guardAfter470ms": null,
+      "stillVisibleAfter470msCompatClick": true,
+      "restartedAfterShield": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "keyboardAndFocus": {
+      "canvasTabIndex": 0,
+      "ctrlSpaceBlocked": true,
+      "repeatKeyBlocked": true,
+      "pausedOnP": true,
+      "resumedOnEscape": true,
+      "activeTestIdOnOver": "tower-play-again-btn",
+      "focusedStackAgainEnterRestarted": true,
+      "focusedStackAgainSpaceRestarted": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "reducedMotion": {
+      "stuckAnimFloatRemaining": 0,
+      "confettiCanvasMounted": 0,
+      "visibleConfettiCount": 0,
+      "rafCallsIn1500msImmediate": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "capture360Errors": {
+      "console": [],
+      "page": []
+    },
+    "capture390Errors": {
+      "console": [],
+      "page": []
+    },
+    "capture1440Errors": {
+      "console": [],
+      "page": []
+    }
+  },
+  "liveDomColors": {
+    "body": {
+      "color": "rgb(233, 233, 245)",
+      "bg": "rgb(255, 250, 240)",
+      "border": "rgb(233, 233, 245)",
+      "opacity": "1"
+    },
+    "gardenBoard": {
+      "color": "rgb(91, 58, 30)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "rgb(91, 58, 30)",
+      "opacity": "1"
+    },
+    "hudPill": {
+      "color": "rgb(58, 36, 16)",
+      "bg": "rgb(255, 253, 247)",
+      "border": "rgb(91, 58, 30)",
+      "opacity": "1"
+    },
+    "hudLabel": {
+      "color": "rgb(92, 56, 26)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "rgb(92, 56, 26)",
+      "opacity": "1"
+    },
+    "hudVal": {
+      "color": "rgb(58, 36, 16)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "rgb(58, 36, 16)",
+      "opacity": "1"
+    },
+    "muteBtn": {
+      "color": "rgb(58, 36, 16)",
+      "bg": "rgb(255, 253, 247)",
+      "border": "rgb(91, 58, 30)",
+      "opacity": "1"
+    },
+    "pauseBtnDisabled": {
+      "color": "rgb(74, 46, 22)",
+      "bg": "rgb(239, 226, 199)",
+      "border": "rgb(107, 68, 35)",
+      "opacity": "1"
+    },
+    "boardFrame": {
+      "color": "rgb(91, 58, 30)",
+      "bg": "rgb(234, 217, 183)",
+      "border": "rgb(74, 46, 22)",
+      "opacity": "1"
+    },
+    "overlayPanel": {
+      "color": "rgb(91, 58, 30)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "rgb(91, 58, 30)",
+      "opacity": "1"
+    },
+    "playAgainBtn": {
+      "color": "rgb(255, 253, 247)",
+      "bg": "rgb(169, 59, 26)",
+      "border": "rgb(104, 33, 11)",
+      "opacity": "1"
+    },
+    "submitBtnDisabled": null,
+    "hint": {
+      "color": "rgb(92, 56, 26)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "rgb(92, 56, 26)",
+      "opacity": "1"
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "phase": "ready",
+      "hud": {
+        "height": 0,
+        "best": 0,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 8,
+        "y": 126.2,
+        "w": 344,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 8,
+        "y": 176.2,
+        "w": 344,
+        "h": 442.4,
+        "bottom": 618.6
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": 184.2,
+        "w": 328,
+        "h": 426.4,
+        "bottom": 610.6
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 초기 화면(Garden Sky Pagoda, 1행 44px HUD, Tap to start 게이트, 원스크린)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 133637,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "9723d1996909eb8324d9ceaa8a7a4cb5c43b2ec5308e93cf9b3f8f4b64a9e51a",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/01.png"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 3,
+        "best": 3,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 8,
+        "y": 126.2,
+        "w": 344,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 8,
+        "y": 176.2,
+        "w": 344,
+        "h": 442.4,
+        "bottom": 618.6
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": 184.2,
+        "w": 328,
+        "h": 426.4,
+        "bottom": 610.6
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 초반 드롭·잘림(Height 3, 좌측 컬러 2.5D 회전 슬리버 낙하, 1행 44px HUD)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 139670,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "fd7c625e786016f2d6d66016b0421a6df27093b822fc02a25957c90180f08755",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/02.png"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 200,
+      "phase": "playing",
+      "hud": {
+        "height": 3,
+        "best": 3,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 8,
+        "y": -73.8,
+        "w": 344,
+        "h": 44,
+        "bottom": -29.8
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 8,
+        "y": -23.8,
+        "w": 344,
+        "h": 442.4,
+        "bottom": 418.6
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": -15.8,
+        "w": 328,
+        "h": 426.4,
+        "bottom": 410.6
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "소형 모바일 하단 스크롤(scrollY=200, 스티키 헤더 충돌 0, 모바일 전용 안내·PLAY NEXT)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 161372,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "c7ad945a5645be7d5fcd10bfd1d90c4cc15b36f673b1b4d5676d86f6169d5920",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/03.png"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "phase": "ready",
+      "hud": {
+        "height": 0,
+        "best": 0,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 15,
+        "y": 126.2,
+        "w": 360,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 15,
+        "y": 176.2,
+        "w": 360,
+        "h": 463.2,
+        "bottom": 639.4
+      },
+      "canvasRect": {
+        "x": 23,
+        "y": 184.2,
+        "w": 344,
+        "h": 447.2,
+        "bottom": 631.4
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 초기 화면(크림 정원 종이 판, 2.5D 석재 기단, 플랫 SVG 아이콘, 1행 44px HUD)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 178129,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "5fda75fe78adb5967e701730ed3f75536b901fd99e17ae65846b9040ad6ddb7e",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/04.png"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 3,
+        "best": 3,
+        "combo": "×3",
+        "over": false
+      },
+      "hudRect": {
+        "x": 15,
+        "y": 126.2,
+        "w": 360,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 15,
+        "y": 176.2,
+        "w": 360,
+        "h": 463.2,
+        "bottom": 639.4
+      },
+      "canvasRect": {
+        "x": 23,
+        "y": 184.2,
+        "w": 344,
+        "h": 447.2,
+        "bottom": 631.4
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 연속 퍼펙트 콤보(Height 3, 골든 리플·스파크·PERFECT ×3 캔버스 콜아웃·3피프 점등)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 186313,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "804705e8c08cc225c565f5646af815534543d3d1f39400c9a380424d45f5fc3c",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/05.png"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 4,
+        "best": 4,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 15,
+        "y": 126.2,
+        "w": 360,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 15,
+        "y": 176.2,
+        "w": 360,
+        "h": 463.2,
+        "bottom": 639.4
+      },
+      "canvasRect": {
+        "x": 23,
+        "y": 184.2,
+        "w": 344,
+        "h": 447.2,
+        "bottom": 631.4
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 오버행 잘림(Height 4, 우측 컬러 2.5D 회전 슬리버 낙하, 좁아진 블록)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 182401,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "26ea0e5b7841c1358f9746a9f7112416b56bf0a3e3ae012ae65cc1a91a5dae35",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/06.png"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 13,
+        "best": 13,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 15,
+        "y": 126.2,
+        "w": 360,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 15,
+        "y": 176.2,
+        "w": 360,
+        "h": 463.2,
+        "bottom": 639.4
+      },
+      "canvasRect": {
+        "x": 23,
+        "y": 184.2,
+        "w": 344,
+        "h": 447.2,
+        "bottom": 631.4
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 고층 타워(Height 13, 골든 노을 고도 하늘·10F 눈금·BEST 기준선·컬러 회전 슬리버)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 189752,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "ae2f6bad1b16e3e24ccc5522de2eb482fec18b571e8a2167554b49f6bd79fdc9",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/07.png"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "phase": "over",
+      "hud": {
+        "height": 14,
+        "best": 14,
+        "combo": "×0",
+        "over": true
+      },
+      "hudRect": {
+        "x": 15,
+        "y": 126.2,
+        "w": 360,
+        "h": 44,
+        "bottom": 170.2
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 15,
+        "y": 176.2,
+        "w": 360,
+        "h": 463.2,
+        "bottom": 639.4
+      },
+      "canvasRect": {
+        "x": 23,
+        "y": 184.2,
+        "w": 344,
+        "h": 447.2,
+        "bottom": 631.4
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "표준 모바일 게임오버 New best!(전체 석탑 줌아웃 리캡, 단일 Stack again CTA, Height·Best·Max Perf 요약)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 249916,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "579856f2fd9f337c386235d5b73a68a88c2762a31c91e486411734532cc08748",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/08.png"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "phase": "ready",
+      "hud": {
+        "height": 0,
+        "best": 0,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 530,
+        "y": 217.4,
+        "w": 380,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 530,
+        "y": 269.4,
+        "w": 380,
+        "h": 487.4,
+        "bottom": 756.8
+      },
+      "canvasRect": {
+        "x": 541,
+        "y": 280.4,
+        "w": 358,
+        "h": 465.4,
+        "bottom": 745.8
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 초기 화면(크림 정원 종이 판, 2.5D 석재 기단, 1행 44px HUD, Click or press Space to start)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 92724,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "b07ae9d65ed3f3683d6ef89bbd28e93ba833e7f192602385d38d7077aad91664",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/09.png"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 3,
+        "best": 3,
+        "combo": "×3",
+        "over": false
+      },
+      "hudRect": {
+        "x": 530,
+        "y": 217.4,
+        "w": 380,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 530,
+        "y": 269.4,
+        "w": 380,
+        "h": 487.4,
+        "bottom": 756.8
+      },
+      "canvasRect": {
+        "x": 541,
+        "y": 280.4,
+        "w": 358,
+        "h": 465.4,
+        "bottom": 745.8
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 연속 퍼펙트 콤보(Height 3, 골든 리플·스파크·PERFECT ×3·3피프 점등)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 94977,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "0a4e41733e2897d90d240b5123bb82a2868b19142f56380262c64542ca8e80d2",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/10.png"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "phase": "playing",
+      "hud": {
+        "height": 12,
+        "best": 12,
+        "combo": "×0",
+        "over": false
+      },
+      "hudRect": {
+        "x": 530,
+        "y": 217.4,
+        "w": 380,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 530,
+        "y": 269.4,
+        "w": 380,
+        "h": 487.4,
+        "bottom": 756.8
+      },
+      "canvasRect": {
+        "x": 541,
+        "y": 280.4,
+        "w": 358,
+        "h": 465.4,
+        "bottom": 745.8
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": false,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 고층 타워(Height 12, 골든 노을 하늘·10F 눈금·BEST 기준선·컬러 회전 슬리버)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 94670,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "877a912dfd6917b244794691ed18e930c1e554820f84d07aa15807519a0d022d",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/11.png"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "phase": "over",
+      "hud": {
+        "height": 3,
+        "best": 12,
+        "combo": "×0",
+        "over": true
+      },
+      "hudRect": {
+        "x": 530,
+        "y": 217.4,
+        "w": 380,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 530,
+        "y": 269.4,
+        "w": 380,
+        "h": 487.4,
+        "bottom": 756.8
+      },
+      "canvasRect": {
+        "x": 541,
+        "y": 280.4,
+        "w": 358,
+        "h": 465.4,
+        "bottom": 745.8
+      },
+      "stickyOverlapPx": 0,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "overflowX": 0,
+      "overlayVisible": true,
+      "overlayPanelOverflowPx": 0,
+      "description": "데스크톱 게임오버 비신기록(Pagoda complete, Height 3 · Best 12, 리더보드 접기 토글, 전체 석탑 줌아웃 리캡)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 117372,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "9683fb81d47c0eb63318677b3c27f94f184f3bcf0e0007ee8030142b34b425ca",
+      "dimsMatchBefore": true,
+      "path": "docs/team/quality/tower-stack-after-2026-12-23/12.png"
+    }
+  ],
+  "commitSha": "27e9d412f3574c11bae715809ecdec27a29b3832",
+  "shortSha": "27e9d412",
+  "remasterPr": 991,
+  "remasterCommitSha": "2292b786cd12cf008f5aa90c4c73e09ba8674976",
+  "automatedGates": {
+    "vitest": "PASS (3 files, 33/33 tests: towerstack/engine.test.ts 13, towerstack/garden.test.ts 12, GameTowerStack.test.tsx 8)",
+    "pnpmBuild": "PASS (325/325 static pages, 0 warnings in tower-stack)",
+    "checkRoutes": "PASS (118 games + 54 hub routes in out/)",
+    "checkConsistencyStrict": "PASS (118 games, 0 contradictions, 0 unlinked)"
+  },
+  "wcagCvdAudit": {
+    "summary": {
+      "totalCheckedPairs": 106,
+      "failNormalCount": 0,
+      "failCvdCount": 0,
+      "minTextNormal": 6.2,
+      "minTextAllCvd": 5.45,
+      "minNonTextNormal": 3.82,
+      "minNonTextAllCvd": 3.66,
+      "worldHarmonyRatio": {
+        "normal": 1.0,
+        "protan": 1.0,
+        "deutan": 1.0,
+        "tritan": 1.0
+      },
+      "adjacentBlockPairsCount": 8,
+      "adjacentBlockLowDeltaECvdCount": 0,
+      "adjacentBlockMinDeltaE": {
+        "normal": 51.34,
+        "protan": 48.63,
+        "deutan": 46.02,
+        "tritan": 50.91
+      }
+    },
+    "worldHarmony": {
+      "name": "world-harmony: garden-paper vs portal-cream",
+      "fg": "#fffaf0",
+      "bg": "#fffaf0",
+      "fgRaw": "#fffaf0",
+      "bgRaw": "#fffaf0",
+      "threshold": 1.0,
+      "kind": "world-harmony",
+      "ratios": {
+        "normal": 1.0,
+        "protan": 1.0,
+        "deutan": 1.0,
+        "tritan": 1.0
+      },
+      "passNormal": true,
+      "passAllCvd": true
+    },
+    "failedPairs": [],
+    "adjacentBlockDeltaE": [
+      {
+        "pair": "terracotta -> limestone",
+        "deltaE": {
+          "normal": 62.15,
+          "protan": 48.74,
+          "deutan": 46.02,
+          "tritan": 68.08
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "limestone -> jade",
+        "deltaE": {
+          "normal": 57.94,
+          "protan": 48.65,
+          "deutan": 54.46,
+          "tritan": 62.51
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "jade -> cedar",
+        "deltaE": {
+          "normal": 71.06,
+          "protan": 56.8,
+          "deutan": 65.91,
+          "tritan": 71.46
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "cedar -> indigo",
+        "deltaE": {
+          "normal": 90.57,
+          "protan": 87.78,
+          "deutan": 93.45,
+          "tritan": 69.3
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "indigo -> apricot",
+        "deltaE": {
+          "normal": 70.0,
+          "protan": 64.82,
+          "deutan": 73.39,
+          "tritan": 66.03
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "apricot -> walnut",
+        "deltaE": {
+          "normal": 51.34,
+          "protan": 51.5,
+          "deutan": 51.13,
+          "tritan": 50.91
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "walnut -> celadon",
+        "deltaE": {
+          "normal": 63.0,
+          "protan": 58.94,
+          "deutan": 56.02,
+          "tritan": 66.76
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      },
+      {
+        "pair": "celadon -> terracotta",
+        "deltaE": {
+          "normal": 71.89,
+          "protan": 48.63,
+          "deutan": 49.35,
+          "tritan": 82.9
+        },
+        "lowNormal": false,
+        "lowAnyCvd": false
+      }
+    ],
+    "pairs": [
+      {
+        "name": "HUD value inkDeep on pillBg",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffdf7",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.34,
+          "protan": 14.88,
+          "deutan": 14.01,
+          "tritan": 14.34
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "HUD label inkSoft on pillBg",
+        "fg": "#5c381a",
+        "bg": "#fffdf7",
+        "fgRaw": "#5c381a",
+        "bgRaw": "#fffdf7",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 10.14,
+          "protan": 10.92,
+          "deutan": 9.7,
+          "tritan": 10.16
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "HUD btnInk on btnBg",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffdf7",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.34,
+          "protan": 14.88,
+          "deutan": 14.01,
+          "tritan": 14.34
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "HUD btnActiveInk on btnActiveBg",
+        "fg": "#3a2410",
+        "bg": "#f3d9aa",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#f3d9aa",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 10.64,
+          "protan": 10.65,
+          "deutan": 10.62,
+          "tritan": 10.6
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "HUD btnDisabledInk on btnDisabledBg",
+        "fg": "#4a2e16",
+        "bg": "#efe2c7",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#efe2c7",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.67,
+          "protan": 10.03,
+          "deutan": 9.45,
+          "tritan": 9.67
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Primary CTA primaryBtnInk on primaryBtnBg",
+        "fg": "#fffdf7",
+        "bg": "#a93b1a",
+        "fgRaw": "#fffdf7",
+        "bgRaw": "#a93b1a",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 6.2,
+          "protan": 7.88,
+          "deutan": 5.45,
+          "tritan": 6.22
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Danger CTA dangerBtnInk on dangerBtnBg",
+        "fg": "#fffdf7",
+        "bg": "#8c2d19",
+        "fgRaw": "#fffdf7",
+        "bgRaw": "#8c2d19",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 8.24,
+          "protan": 10.14,
+          "deutan": 7.34,
+          "tritan": 8.25
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Canvas BEST badge ink on bg",
+        "fg": "#fffdf7",
+        "bg": "#8c2d19",
+        "fgRaw": "#fffdf7",
+        "bgRaw": "#8c2d19",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 8.24,
+          "protan": 10.14,
+          "deutan": 7.34,
+          "tritan": 8.25
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Canvas WIDE+ callout ink on bg",
+        "fg": "#fffdf7",
+        "bg": "#1d5c4c",
+        "fgRaw": "#fffdf7",
+        "bgRaw": "#1d5c4c",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 7.68,
+          "protan": 7.21,
+          "deutan": 8.03,
+          "tritan": 7.61
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Canvas PERFECT callout ink on bg",
+        "fg": "#3a2410",
+        "bg": "#f7d87c",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#f7d87c",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 10.47,
+          "protan": 10.33,
+          "deutan": 10.53,
+          "tritan": 10.15
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Canvas +1 callout ink on paperBg",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.02,
+          "protan": 14.49,
+          "deutan": 13.73,
+          "tritan": 13.97
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Ready pill title on readyPillBg",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.02,
+          "protan": 14.49,
+          "deutan": 13.73,
+          "tritan": 13.97
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Ready pill subcopy on readyPillBg",
+        "fg": "#5c381a",
+        "bg": "#fffaf0",
+        "fgRaw": "#5c381a",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.92,
+          "protan": 10.64,
+          "deutan": 9.5,
+          "tritan": 9.9
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay goal-hint on modalBg",
+        "fg": "#78350f",
+        "bg": "#fff8ea",
+        "fgRaw": "#78350f",
+        "bgRaw": "#fff8ea",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 8.58,
+          "protan": 9.86,
+          "deutan": 7.92,
+          "tritan": 8.55
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Overlay disabled Submit ink on bg",
+        "fg": "#4a2e16",
+        "bg": "#efe2c7",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#efe2c7",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.67,
+          "protan": 10.03,
+          "deutan": 9.45,
+          "tritan": 9.67
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Modal summary inkDeep on cardSubBg",
+        "fg": "#3a2410",
+        "bg": "#f7ecda",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#f7ecda",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 12.48,
+          "protan": 12.79,
+          "deutan": 12.28,
+          "tritan": 12.49
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Modal summary inkSoft on cardSubBg",
+        "fg": "#5c381a",
+        "bg": "#f7ecda",
+        "fgRaw": "#5c381a",
+        "bgRaw": "#f7ecda",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 8.83,
+          "protan": 9.39,
+          "deutan": 8.5,
+          "tritan": 8.85
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "Hint inkSoft on paperBg",
+        "fg": "#5c381a",
+        "bg": "#fffaf0",
+        "fgRaw": "#5c381a",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.92,
+          "protan": 10.64,
+          "deutan": 9.5,
+          "tritan": 9.9
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "boardOuterBorder on paperBg",
+        "fg": "#4a2e16",
+        "bg": "#fffaf0",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#fffaf0",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.92,
+          "protan": 12.53,
+          "deutan": 11.56,
+          "tritan": 11.89
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "pillBorder on paperBg",
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "fgRaw": "#5b3a1e",
+        "bgRaw": "#fffaf0",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.76,
+          "protan": 10.4,
+          "deutan": 9.39,
+          "tritan": 9.74
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "btnBorder on paperBg",
+        "fg": "#5b3a1e",
+        "bg": "#fffaf0",
+        "fgRaw": "#5b3a1e",
+        "bgRaw": "#fffaf0",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.76,
+          "protan": 10.4,
+          "deutan": 9.39,
+          "tritan": 9.74
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "focusRing on paperBg",
+        "fg": "#a93b1a",
+        "bg": "#fffaf0",
+        "fgRaw": "#a93b1a",
+        "bgRaw": "#fffaf0",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.07,
+          "protan": 7.68,
+          "deutan": 5.34,
+          "tritan": 6.06
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "comboPipFilled on pillBg",
+        "fg": "#9c5a06",
+        "bg": "#fffdf7",
+        "fgRaw": "#9c5a06",
+        "bgRaw": "#fffdf7",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.32,
+          "protan": 6.11,
+          "deutan": 4.91,
+          "tritan": 5.36
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "comboPipBorder on pillBg",
+        "fg": "#5b3a1e",
+        "bg": "#fffdf7",
+        "fgRaw": "#5b3a1e",
+        "bgRaw": "#fffdf7",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.98,
+          "protan": 10.68,
+          "deutan": 9.58,
+          "tritan": 10.0
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "readyPillBorder on morning skyMid",
+        "fg": "#4a2e16",
+        "bg": "#e8efe2",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.56,
+          "protan": 11.2,
+          "deutan": 10.17,
+          "tritan": 10.58
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "modalBorder on paperBg",
+        "fg": "#4a2e16",
+        "bg": "#fffaf0",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#fffaf0",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.92,
+          "protan": 12.53,
+          "deutan": 11.56,
+          "tritan": 11.89
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "cardSubBorder on modalBg",
+        "fg": "#6b4423",
+        "bg": "#fff8ea",
+        "fgRaw": "#6b4423",
+        "bgRaw": "#fff8ea",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 8.02,
+          "protan": 8.65,
+          "deutan": 7.67,
+          "tritan": 8.0
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "cardSubBorder on cardSubBg",
+        "fg": "#6b4423",
+        "bg": "#f7ecda",
+        "fgRaw": "#6b4423",
+        "bgRaw": "#f7ecda",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.26,
+          "protan": 7.78,
+          "deutan": 6.96,
+          "tritan": 7.28
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "submitDisabledBorder on modalBg",
+        "fg": "#6b4423",
+        "bg": "#fff8ea",
+        "fgRaw": "#6b4423",
+        "bgRaw": "#fff8ea",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 8.02,
+          "protan": 8.65,
+          "deutan": 7.67,
+          "tritan": 8.0
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning tagInk on tagBg",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.02,
+          "protan": 14.49,
+          "deutan": 13.73,
+          "tritan": 13.97
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wallGuide vs skyTop",
+        "fg": "#6b4c2e",
+        "bg": "#f7f0dc",
+        "fgRaw": "#6b4c2e",
+        "bgRaw": "#f7f0dc",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.84,
+          "protan": 7.23,
+          "deutan": 6.61,
+          "tritan": 6.86
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning rulerLine(alpha) vs skyTop",
+        "fg": "#857059",
+        "bg": "#f7f0dc",
+        "fgRaw": "rgba(74, 46, 22, 0.66)",
+        "bgRaw": "#f7f0dc",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.14,
+          "protan": 4.27,
+          "deutan": 4.07,
+          "tritan": 4.15
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestLine vs skyTop",
+        "fg": "#8c2d19",
+        "bg": "#f7f0dc",
+        "fgRaw": "#8c2d19",
+        "bgRaw": "#f7f0dc",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.37,
+          "protan": 8.99,
+          "deutan": 6.6,
+          "tritan": 7.38
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestTagBorder vs skyTop",
+        "fg": "#4a2e16",
+        "bg": "#f7f0dc",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#f7f0dc",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.9,
+          "protan": 11.4,
+          "deutan": 10.6,
+          "tritan": 10.91
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wideCalloutBorder vs skyTop",
+        "fg": "#0f362c",
+        "bg": "#f7f0dc",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#f7f0dc",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.65,
+          "protan": 11.12,
+          "deutan": 12.01,
+          "tritan": 11.59
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wallGuide vs skyMid",
+        "fg": "#6b4c2e",
+        "bg": "#e8efe2",
+        "fgRaw": "#6b4c2e",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.62,
+          "protan": 7.1,
+          "deutan": 6.35,
+          "tritan": 6.66
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning rulerLine(alpha) vs skyMid",
+        "fg": "#80705b",
+        "bg": "#e8efe2",
+        "fgRaw": "rgba(74, 46, 22, 0.66)",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.09,
+          "protan": 4.24,
+          "deutan": 4.0,
+          "tritan": 4.11
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestLine vs skyMid",
+        "fg": "#8c2d19",
+        "bg": "#e8efe2",
+        "fgRaw": "#8c2d19",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.14,
+          "protan": 8.83,
+          "deutan": 6.33,
+          "tritan": 7.16
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestTagBorder vs skyMid",
+        "fg": "#4a2e16",
+        "bg": "#e8efe2",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.56,
+          "protan": 11.2,
+          "deutan": 10.17,
+          "tritan": 10.58
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wideCalloutBorder vs skyMid",
+        "fg": "#0f362c",
+        "bg": "#e8efe2",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#e8efe2",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.28,
+          "protan": 10.93,
+          "deutan": 11.53,
+          "tritan": 11.24
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wallGuide vs skyBot",
+        "fg": "#6b4c2e",
+        "bg": "#d2e2d4",
+        "fgRaw": "#6b4c2e",
+        "bgRaw": "#d2e2d4",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.77,
+          "protan": 6.24,
+          "deutan": 5.5,
+          "tritan": 5.8
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning rulerLine(alpha) vs skyBot",
+        "fg": "#786b57",
+        "bg": "#d2e2d4",
+        "fgRaw": "rgba(74, 46, 22, 0.66)",
+        "bgRaw": "#d2e2d4",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 3.84,
+          "protan": 4.0,
+          "deutan": 3.75,
+          "tritan": 3.86
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestLine vs skyBot",
+        "fg": "#8c2d19",
+        "bg": "#d2e2d4",
+        "fgRaw": "#8c2d19",
+        "bgRaw": "#d2e2d4",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.22,
+          "protan": 7.76,
+          "deutan": 5.49,
+          "tritan": 6.23
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning bestTagBorder vs skyBot",
+        "fg": "#4a2e16",
+        "bg": "#d2e2d4",
+        "fgRaw": "#4a2e16",
+        "bgRaw": "#d2e2d4",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.19,
+          "protan": 9.83,
+          "deutan": 8.81,
+          "tritan": 9.22
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band morning wideCalloutBorder vs skyBot",
+        "fg": "#0f362c",
+        "bg": "#d2e2d4",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#d2e2d4",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.83,
+          "protan": 9.59,
+          "deutan": 9.99,
+          "tritan": 9.79
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden tagInk on tagBg",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "fgRaw": "#3a2410",
+        "bgRaw": "#fffaf0",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.02,
+          "protan": 14.49,
+          "deutan": 13.73,
+          "tritan": 13.97
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wallGuide vs skyTop",
+        "fg": "#4f2814",
+        "bg": "#f6d7ac",
+        "fgRaw": "#4f2814",
+        "bgRaw": "#f6d7ac",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.26,
+          "protan": 9.57,
+          "deutan": 9.07,
+          "tritan": 9.15
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden rulerLine(alpha) vs skyTop",
+        "fg": "#674a34",
+        "bg": "#f6d7ac",
+        "fgRaw": "rgba(58, 30, 14, 0.76)",
+        "bgRaw": "#f6d7ac",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.82,
+          "protan": 5.92,
+          "deutan": 5.76,
+          "tritan": 5.76
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestLine vs skyTop",
+        "fg": "#731e0d",
+        "bg": "#f6d7ac",
+        "fgRaw": "#731e0d",
+        "bgRaw": "#f6d7ac",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.93,
+          "protan": 9.11,
+          "deutan": 7.34,
+          "tritan": 7.8
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestTagBorder vs skyTop",
+        "fg": "#381a0c",
+        "bg": "#f6d7ac",
+        "fgRaw": "#381a0c",
+        "bgRaw": "#f6d7ac",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.53,
+          "protan": 11.58,
+          "deutan": 11.49,
+          "tritan": 11.38
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wideCalloutBorder vs skyTop",
+        "fg": "#0f362c",
+        "bg": "#f6d7ac",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#f6d7ac",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.62,
+          "protan": 8.89,
+          "deutan": 10.11,
+          "tritan": 9.45
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wallGuide vs skyMid",
+        "fg": "#4f2814",
+        "bg": "#eba97c",
+        "fgRaw": "#4f2814",
+        "bgRaw": "#eba97c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.38,
+          "protan": 6.24,
+          "deutan": 6.45,
+          "tritan": 6.35
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden rulerLine(alpha) vs skyMid",
+        "fg": "#643f28",
+        "bg": "#eba97c",
+        "fgRaw": "rgba(58, 30, 14, 0.76)",
+        "bgRaw": "#eba97c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.57,
+          "protan": 4.48,
+          "deutan": 4.62,
+          "tritan": 4.56
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestLine vs skyMid",
+        "fg": "#731e0d",
+        "bg": "#eba97c",
+        "fgRaw": "#731e0d",
+        "bgRaw": "#eba97c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.47,
+          "protan": 5.94,
+          "deutan": 5.23,
+          "tritan": 5.42
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestTagBorder vs skyMid",
+        "fg": "#381a0c",
+        "bg": "#eba97c",
+        "fgRaw": "#381a0c",
+        "bgRaw": "#eba97c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.95,
+          "protan": 7.56,
+          "deutan": 8.17,
+          "tritan": 7.9
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wideCalloutBorder vs skyMid",
+        "fg": "#0f362c",
+        "bg": "#eba97c",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#eba97c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.63,
+          "protan": 5.8,
+          "deutan": 7.2,
+          "tritan": 6.57
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wallGuide vs skyBot",
+        "fg": "#4f2814",
+        "bg": "#dc8d6a",
+        "fgRaw": "#4f2814",
+        "bgRaw": "#dc8d6a",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.9,
+          "protan": 4.66,
+          "deutan": 5.04,
+          "tritan": 4.88
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden rulerLine(alpha) vs skyBot",
+        "fg": "#613924",
+        "bg": "#dc8d6a",
+        "fgRaw": "rgba(58, 30, 14, 0.76)",
+        "bgRaw": "#dc8d6a",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 3.82,
+          "protan": 3.66,
+          "deutan": 3.91,
+          "tritan": 3.81
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestLine vs skyBot",
+        "fg": "#731e0d",
+        "bg": "#dc8d6a",
+        "fgRaw": "#731e0d",
+        "bgRaw": "#dc8d6a",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.2,
+          "protan": 4.43,
+          "deutan": 4.08,
+          "tritan": 4.16
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden bestTagBorder vs skyBot",
+        "fg": "#381a0c",
+        "bg": "#dc8d6a",
+        "fgRaw": "#381a0c",
+        "bgRaw": "#dc8d6a",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.1,
+          "protan": 5.64,
+          "deutan": 6.38,
+          "tritan": 6.07
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band golden wideCalloutBorder vs skyBot",
+        "fg": "#0f362c",
+        "bg": "#dc8d6a",
+        "fgRaw": "#0f362c",
+        "bgRaw": "#dc8d6a",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.09,
+          "protan": 4.33,
+          "deutan": 5.62,
+          "tritan": 5.05
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight tagInk on tagBg",
+        "fg": "#fff8e8",
+        "bg": "#2a1d12",
+        "fgRaw": "#fff8e8",
+        "bgRaw": "#2a1d12",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 15.47,
+          "protan": 15.62,
+          "deutan": 15.37,
+          "tritan": 15.33
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wallGuide vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#40365e",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.02,
+          "protan": 9.76,
+          "deutan": 10.15,
+          "tritan": 9.72
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight rulerLine(alpha) vs skyTop",
+        "fg": "#d5c9c0",
+        "bg": "#40365e",
+        "fgRaw": "rgba(255, 243, 220, 0.78)",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.81,
+          "protan": 6.64,
+          "deutan": 6.9,
+          "tritan": 6.71
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestLine vs skyTop",
+        "fg": "#ffe27a",
+        "bg": "#40365e",
+        "fgRaw": "#ffe27a",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 8.6,
+          "protan": 8.09,
+          "deutan": 8.9,
+          "tritan": 8.03
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestTagBorder vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#40365e",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.02,
+          "protan": 9.76,
+          "deutan": 10.15,
+          "tritan": 9.72
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wideCalloutBorder vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#40365e",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.02,
+          "protan": 9.76,
+          "deutan": 10.15,
+          "tritan": 9.72
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight darkBlockRim vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#40365e",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#40365e",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.02,
+          "protan": 9.76,
+          "deutan": 10.15,
+          "tritan": 9.72
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wallGuide vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#5f4870",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.22,
+          "protan": 7.2,
+          "deutan": 7.2,
+          "tritan": 7.01
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight rulerLine(alpha) vs skyMid",
+        "fg": "#dccdc4",
+        "bg": "#5f4870",
+        "fgRaw": "rgba(255, 243, 220, 0.78)",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.14,
+          "protan": 5.12,
+          "deutan": 5.13,
+          "tritan": 5.07
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestLine vs skyMid",
+        "fg": "#ffe27a",
+        "bg": "#5f4870",
+        "fgRaw": "#ffe27a",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 6.2,
+          "protan": 5.97,
+          "deutan": 6.31,
+          "tritan": 5.79
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestTagBorder vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#5f4870",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.22,
+          "protan": 7.2,
+          "deutan": 7.2,
+          "tritan": 7.01
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wideCalloutBorder vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#5f4870",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.22,
+          "protan": 7.2,
+          "deutan": 7.2,
+          "tritan": 7.01
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight darkBlockRim vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#5f4870",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#5f4870",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 7.22,
+          "protan": 7.2,
+          "deutan": 7.2,
+          "tritan": 7.01
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wallGuide vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#7d5773",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.49,
+          "protan": 5.67,
+          "deutan": 5.36,
+          "tritan": 5.36
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight rulerLine(alpha) vs skyBot",
+        "fg": "#e2d1c5",
+        "bg": "#7d5773",
+        "fgRaw": "rgba(255, 243, 220, 0.78)",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.06,
+          "protan": 4.18,
+          "deutan": 3.98,
+          "tritan": 4.02
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestLine vs skyBot",
+        "fg": "#ffe27a",
+        "bg": "#7d5773",
+        "fgRaw": "#ffe27a",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.71,
+          "protan": 4.7,
+          "deutan": 4.7,
+          "tritan": 4.43
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight bestTagBorder vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#7d5773",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.49,
+          "protan": 5.67,
+          "deutan": 5.36,
+          "tritan": 5.36
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight wideCalloutBorder vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#7d5773",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.49,
+          "protan": 5.67,
+          "deutan": 5.36,
+          "tritan": 5.36
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band twilight darkBlockRim vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#7d5773",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#7d5773",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.49,
+          "protan": 5.67,
+          "deutan": 5.36,
+          "tritan": 5.36
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere tagInk on tagBg",
+        "fg": "#fff8e8",
+        "bg": "#2a1d12",
+        "fgRaw": "#fff8e8",
+        "bgRaw": "#2a1d12",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 15.47,
+          "protan": 15.62,
+          "deutan": 15.37,
+          "tritan": 15.33
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wallGuide vs skyTop",
+        "fg": "#f2dec0",
+        "bg": "#192038",
+        "fgRaw": "#f2dec0",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 12.25,
+          "protan": 11.69,
+          "deutan": 12.6,
+          "tritan": 12.11
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere rulerLine(alpha) vs skyTop",
+        "fg": "#a49a8f",
+        "bg": "#192038",
+        "fgRaw": "rgba(242, 222, 192, 0.64)",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.8,
+          "protan": 5.6,
+          "deutan": 5.93,
+          "tritan": 5.75
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestLine vs skyTop",
+        "fg": "#ffd966",
+        "bg": "#192038",
+        "fgRaw": "#ffd966",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.78,
+          "protan": 10.84,
+          "deutan": 12.36,
+          "tritan": 10.97
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestTagBorder vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#192038",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 14.64,
+          "protan": 14.13,
+          "deutan": 14.96,
+          "tritan": 14.3
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wideCalloutBorder vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#192038",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 14.64,
+          "protan": 14.13,
+          "deutan": 14.96,
+          "tritan": 14.3
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere darkBlockRim vs skyTop",
+        "fg": "#fff3dc",
+        "bg": "#192038",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#192038",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 14.64,
+          "protan": 14.13,
+          "deutan": 14.96,
+          "tritan": 14.3
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wallGuide vs skyMid",
+        "fg": "#f2dec0",
+        "bg": "#232c4c",
+        "fgRaw": "#f2dec0",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.41,
+          "protan": 9.83,
+          "deutan": 10.77,
+          "tritan": 10.25
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere rulerLine(alpha) vs skyMid",
+        "fg": "#a79e96",
+        "bg": "#232c4c",
+        "fgRaw": "rgba(242, 222, 192, 0.64)",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 5.2,
+          "protan": 4.97,
+          "deutan": 5.34,
+          "tritan": 5.13
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestLine vs skyMid",
+        "fg": "#ffd966",
+        "bg": "#232c4c",
+        "fgRaw": "#ffd966",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.01,
+          "protan": 9.11,
+          "deutan": 10.57,
+          "tritan": 9.28
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestTagBorder vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#232c4c",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 12.44,
+          "protan": 11.88,
+          "deutan": 12.79,
+          "tritan": 12.1
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wideCalloutBorder vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#232c4c",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 12.44,
+          "protan": 11.88,
+          "deutan": 12.79,
+          "tritan": 12.1
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere darkBlockRim vs skyMid",
+        "fg": "#fff3dc",
+        "bg": "#232c4c",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#232c4c",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 12.44,
+          "protan": 11.88,
+          "deutan": 12.79,
+          "tritan": 12.1
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wallGuide vs skyBot",
+        "fg": "#f2dec0",
+        "bg": "#2f3557",
+        "fgRaw": "#f2dec0",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 9.04,
+          "protan": 8.55,
+          "deutan": 9.35,
+          "tritan": 8.9
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere rulerLine(alpha) vs skyBot",
+        "fg": "#aca19a",
+        "bg": "#2f3557",
+        "fgRaw": "rgba(242, 222, 192, 0.64)",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 4.71,
+          "protan": 4.51,
+          "deutan": 4.84,
+          "tritan": 4.65
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestLine vs skyBot",
+        "fg": "#ffd966",
+        "bg": "#2f3557",
+        "fgRaw": "#ffd966",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 8.69,
+          "protan": 7.92,
+          "deutan": 9.18,
+          "tritan": 8.06
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere bestTagBorder vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#2f3557",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.81,
+          "protan": 10.33,
+          "deutan": 11.1,
+          "tritan": 10.51
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere wideCalloutBorder vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#2f3557",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.81,
+          "protan": 10.33,
+          "deutan": 11.1,
+          "tritan": 10.51
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "band stratosphere darkBlockRim vs skyBot",
+        "fg": "#fff3dc",
+        "bg": "#2f3557",
+        "fgRaw": "#fff3dc",
+        "bgRaw": "#2f3557",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 10.81,
+          "protan": 10.33,
+          "deutan": 11.1,
+          "tritan": 10.51
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: hudLabel on hudPill",
+        "fg": "#5c381a",
+        "bg": "#fffdf7",
+        "fgRaw": "rgb(92, 56, 26)",
+        "bgRaw": "rgb(255, 253, 247)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 10.14,
+          "protan": 10.92,
+          "deutan": 9.7,
+          "tritan": 10.16
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: hudVal on hudPill",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fgRaw": "rgb(58, 36, 16)",
+        "bgRaw": "rgb(255, 253, 247)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.34,
+          "protan": 14.88,
+          "deutan": 14.01,
+          "tritan": 14.34
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: muteBtn ink on bg",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fgRaw": "rgb(58, 36, 16)",
+        "bgRaw": "rgb(255, 253, 247)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 14.34,
+          "protan": 14.88,
+          "deutan": 14.01,
+          "tritan": 14.34
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: pauseBtnDisabled ink on bg",
+        "fg": "#4a2e16",
+        "bg": "#efe2c7",
+        "fgRaw": "rgb(74, 46, 22)",
+        "bgRaw": "rgb(239, 226, 199)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.67,
+          "protan": 10.03,
+          "deutan": 9.45,
+          "tritan": 9.67
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: playAgainBtn ink on bg",
+        "fg": "#fffdf7",
+        "bg": "#a93b1a",
+        "fgRaw": "rgb(255, 253, 247)",
+        "bgRaw": "rgb(169, 59, 26)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 6.2,
+          "protan": 7.88,
+          "deutan": 5.45,
+          "tritan": 6.22
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: hint on gardenBoard",
+        "fg": "#5c381a",
+        "bg": "#fffaf0",
+        "fgRaw": "rgb(92, 56, 26)",
+        "bgRaw": "rgba(0, 0, 0, 0)",
+        "threshold": 4.5,
+        "kind": "text",
+        "ratios": {
+          "normal": 9.92,
+          "protan": 10.64,
+          "deutan": 9.5,
+          "tritan": 9.9
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "liveDOM: boardFrame border on gardenBoard",
+        "fg": "#4a2e16",
+        "bg": "#fffaf0",
+        "fgRaw": "rgb(74, 46, 22)",
+        "bgRaw": "rgba(0, 0, 0, 0)",
+        "threshold": 3.0,
+        "kind": "non-text",
+        "ratios": {
+          "normal": 11.92,
+          "protan": 12.53,
+          "deutan": 11.56,
+          "tritan": 11.89
+        },
+        "passNormal": true,
+        "passAllCvd": true
+      }
+    ]
+  },
+  "bundleIntegrity": {
+    "totalPngs": 72,
+    "hintFiles": 0,
+    "xyDiffPairs": 36,
+    "dimsMatchBefore": true,
+    "allCleanChunksOnly": true,
+    "mtimeUtc": "2026-12-23T00:00:00Z",
+    "reverseLayoutVerified": true
+  },
+  "remasterShortSha": "2292b786",
+  "blindAfter": {
+    "bundle": "3-reviewer reverse X/Y double-blind (72 PNGs, IHDR/IDAT/IEND only, mtime 2026-12-23T00:00:00Z, 0 pixel diff)",
+    "reviewers": [
+      {
+        "id": "ts-xy-1-1223",
+        "order": "r1 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.6,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "delta10": 4.4,
+        "delta24": 11
+      },
+      {
+        "id": "ts-xy-2-1223",
+        "order": "r2 (X=Before, Y=After, reversed)",
+        "winner": "Y (After)",
+        "afterScore": 7.4,
+        "afterVerdict": "출시 가능",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeScore": 3.4,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "delta10": 4.0,
+        "delta24": 11
+      },
+      {
+        "id": "ts-xy-3-1223",
+        "order": "r3 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.1,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 17,
+        "beforeScore": 3.5,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "beforeAxesSum": 7,
+        "delta10": 3.6,
+        "delta24": 10
+      }
+    ],
+    "summary": {
+      "unanimousAfterWins": "3/3",
+      "cumulativeUnanimousStreak": "31/31",
+      "afterMean10": 7.37,
+      "afterMedian10": 7.4,
+      "afterSpread10": 0.5,
+      "afterAxes8Median": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "afterAxes8MedianSum24": 18,
+      "afterIndividualSums24": [
+        18,
+        18,
+        17
+      ],
+      "afterVerdictBreakdown": "1인 출시 가능 (역순 r2 7.4/10) · 2인 조건부 출시",
+      "beforeMean10": 3.37,
+      "beforeMedian10": 3.4,
+      "beforeSpread10": 0.3,
+      "beforeAxes8Median": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "beforeAxes8MedianSum24": 7,
+      "beforeIndividualSums24": [
+        7,
+        7,
+        7
+      ],
+      "beforeUnanimousVerdict": "출시 불가 (3/3)",
+      "pairedDeltaMean10": 4.0,
+      "pairedDeltaMedian10": 4.0,
+      "pairedDelta24": 11,
+      "vsBaselineStandalone10": 4.23,
+      "vsBaselineDelta10": 3.14,
+      "vsBaselineStandalone24": 9,
+      "vsBaselineDelta24": 9
+    },
+    "commonTop3FollowUps": [
+      "인캔버스 BEST/PERFECT/+1 배지 이동 블록 충돌 제거 + 캔버스 이음새/초기 블록 여백",
+      "게임오버 HUD New 버튼 슬롯 유지 + 실선 Pause + :focus-visible",
+      "모바일 신기록 리더보드 기본 접힘 + STREAK 라벨 + 5F/10F/20F 파고다 처마/피버 + 맥락형 종료 타이틀 + 모바일 touch-action: none"
+    ]
+  }
+}
