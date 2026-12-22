@@ -96,6 +96,12 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     expect(deckToggle).toHaveAttribute('aria-pressed', 'true')
     expect(deckToggle).toHaveTextContent('4-Color')
 
+    // Supermove 최대 동시 이동 장수 배지 초기값(빈 프리셀 4 + 빈 열 0 = Max 5)
+    expect(screen.getByTestId('freecell-supermove-badge')).toHaveTextContent('Max 5')
+    // Deal # 말줄임 방지(truncate 클래스 제거, whitespace-nowrap 유지)
+    expect(screen.getByTestId('deal-number').className).not.toContain('truncate')
+    expect(screen.getByTestId('deal-number').className).toContain('whitespace-nowrap')
+
     // 모바일 카피에 Click/Z/H 키보드 용어 누수 0건
     const mobileSpans = [...container.querySelectorAll('.sm\\:hidden')].map((el) => el.textContent ?? '')
     for (const txt of mobileSpans) {
@@ -259,17 +265,23 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
     expect(container.querySelector('[data-freecell-root]')?.getAttribute('data-overlay-guard')).toBe('true')
     expect(screen.getByTestId('freecell-replay-btn')).toBeDisabled()
     expect(screen.getByTestId('deck-color-toggle')).toBeDisabled()
+    // 승리 모달 중 HUD New deal 슬롯은 증발(visibility:hidden)하지 않고 disabled 상태로 자리 유지
+    const newBtn = screen.getByTestId('freecell-new-btn')
+    expect(newBtn).toBeDisabled()
+    expect(newBtn).not.toHaveAttribute('aria-hidden')
     const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).not.toContain('visibility: hidden;')
     expect(styleText).toContain('[data-overlay-guard="true"] [role="alertdialog"] {\n  pointer-events: auto !important;')
     expect(styleText).toContain('[data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel]')
 
-    // HUD Best와 모달 Best 100% 일치 + localStorage plain number 저장 + stats:freecell 기록
+    // HUD Best와 모달 Best 100% 일치 + 개인 전적 Wins 표시 + localStorage plain number 저장 + stats:freecell 기록
     const hudScore = Number(screen.getByTestId('score').textContent)
     const hudBest = Number(screen.getByTestId('best').textContent)
     const modalBest = Number(screen.getByTestId('modal-best').textContent)
     expect(hudScore).toBeGreaterThan(7200)
     expect(hudBest).toBe(hudScore)
     expect(modalBest).toBe(hudBest)
+    expect(screen.getByTestId('modal-wins')).toHaveTextContent('1')
     expect(localStorage.getItem('best:freecell')).toBe(String(hudScore))
     const stats = JSON.parse(localStorage.getItem('stats:freecell') || '{}')
     expect(stats.plays).toBe(1)
@@ -443,6 +455,52 @@ describe('GameFreecell — Botanical Conservatory Card Table 리마스터 회귀
         vi.advanceTimersByTime(50)
       })
     }).not.toThrow()
+  })
+
+  it('S-폴리시: 10장+ 동적 세로 압축 CSS 변수, +100 SCORE 칩 플로팅 분리, Supermove 실시간 갱신, 누적 개인 전적 및 J/Q/K 코트 랭크 표시', () => {
+    localStorage.setItem('stats:freecell', JSON.stringify({ plays: 4, wins: 3 }))
+    const deepCol: engineMod.Card[] = [
+      c(13, 'S'),
+      c(12, 'H'),
+      c(11, 'C'),
+      c(10, 'D'),
+      c(9, 'S'),
+      c(8, 'H'),
+      c(7, 'C'),
+      c(6, 'D'),
+      c(5, 'S'),
+      c(4, 'H'),
+      c(3, 'C'),
+    ]
+    vi.spyOn(engineMod, 'createGame').mockReturnValue(
+      mkState({
+        cascades: [deepCol, [c(1, 'S')], [c(11, 'D')], [c(12, 'C')], [c(13, 'H')], [c(2, 'D')], [c(2, 'C')], [c(2, 'H')]],
+      }),
+    )
+    render(<GameFreecell storageKey="best:freecell" />)
+
+    // 11장 열은 동적 압축 스텝(15.2px / 18px) 적용, 1장 열은 기본 스텝(22px / 24px) 유지
+    const cols = screen.getAllByTestId('cascade-col')
+    expect(cols[0]).toHaveAttribute('data-card-count', '11')
+    expect(cols[0].style.getPropertyValue('--fc-col-step-sm')).toBe('15.2px')
+    expect(cols[0].style.getPropertyValue('--fc-col-step-lg')).toBe('18px')
+    expect(cols[1].style.getPropertyValue('--fc-col-step-sm')).toBe('22px')
+
+    // J/Q/K 코트 카드에 보태니컬 크레스트 랭크 문자 포함
+    const kingCard = screen.getByRole('button', { name: /K of Hearts/i })
+    expect(kingCard.querySelector('svg text')?.textContent).toBe('K')
+
+    // 초기 Max 5 -> A♠를 파운데이션으로 보내 열 1이 비면 Max 10으로 실시간 갱신 + '+100'이 SCORE 칩 내부에 절대 위치 플로팅 표시
+    expect(screen.getByTestId('freecell-supermove-badge')).toHaveTextContent('Max 5')
+    fireEvent.click(screen.getByRole('button', { name: /A of Spades/i }))
+    fireEvent.click(screen.getAllByTestId('foundation')[0])
+    expect(screen.getByTestId('freecell-supermove-badge')).toHaveTextContent('Max 10')
+
+    const delta = screen.getByTestId('freecell-score-delta')
+    expect(delta).toHaveTextContent('+100')
+    expect(delta.className).toContain('absolute')
+    expect(screen.getByTestId('game-shell-stats').contains(delta)).toBe(true)
+    expect(screen.getByTestId('freecell-board').contains(delta)).toBe(false)
   })
 
   it('localStorage 접근 예외 시에도 크래시 없이 정상 렌더링한다', () => {

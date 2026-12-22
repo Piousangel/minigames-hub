@@ -9,7 +9,11 @@ import {
   type Suit,
 } from './engine'
 import {
+  DESKTOP_CASCADE_LAYOUT,
   FREECELL_COLORS,
+  MOBILE_CASCADE_LAYOUT,
+  computeCascadeHeightPx,
+  computeCascadeStepPx,
   computeGardenScore,
   computeHint,
   computeScoreBreakdown,
@@ -18,6 +22,7 @@ import {
   formatTime,
   freshDealNumber,
   getLegalTargets,
+  getSupermoveCapacity,
   isAutoFinishReady,
   isDeadlocked,
   movableRunLength,
@@ -154,9 +159,23 @@ describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Au
     ['suitHeart on homeMatBg', FREECELL_COLORS.suitHeart, FREECELL_COLORS.homeMatBg],
     ['suitDiamond4 on homeMatBg', FREECELL_COLORS.suitDiamond4, FREECELL_COLORS.homeMatBg],
     ['suitClub4 on homeMatBg', FREECELL_COLORS.suitClub4, FREECELL_COLORS.homeMatBg],
+    ['suitSpade on legalCardBg', FREECELL_COLORS.suitSpade, FREECELL_COLORS.legalCardBg],
+    ['suitHeart on legalCardBg', FREECELL_COLORS.suitHeart, FREECELL_COLORS.legalCardBg],
+    ['suitDiamond4 on legalCardBg', FREECELL_COLORS.suitDiamond4, FREECELL_COLORS.legalCardBg],
+    ['suitClub4 on legalCardBg', FREECELL_COLORS.suitClub4, FREECELL_COLORS.legalCardBg],
+    ['suitSpade on legalCardBgBottom', FREECELL_COLORS.suitSpade, FREECELL_COLORS.legalCardBgBottom],
+    ['suitHeart on legalCardBgBottom', FREECELL_COLORS.suitHeart, FREECELL_COLORS.legalCardBgBottom],
+    ['suitDiamond4 on legalCardBgBottom', FREECELL_COLORS.suitDiamond4, FREECELL_COLORS.legalCardBgBottom],
+    ['suitClub4 on legalCardBgBottom', FREECELL_COLORS.suitClub4, FREECELL_COLORS.legalCardBgBottom],
+    ['suitSpade on courtAccentBg', FREECELL_COLORS.suitSpade, FREECELL_COLORS.courtAccentBg],
+    ['suitHeart on courtAccentBg', FREECELL_COLORS.suitHeart, FREECELL_COLORS.courtAccentBg],
+    ['suitDiamond4 on courtAccentBg', FREECELL_COLORS.suitDiamond4, FREECELL_COLORS.courtAccentBg],
+    ['suitClub4 on courtAccentBg', FREECELL_COLORS.suitClub4, FREECELL_COLORS.courtAccentBg],
+    ['supermoveInk on supermoveBg', FREECELL_COLORS.supermoveInk, FREECELL_COLORS.supermoveBg],
     ['inkDeep on pillBg', FREECELL_COLORS.inkDeep, FREECELL_COLORS.pillBg],
     ['inkSoft on pillBg', FREECELL_COLORS.inkSoft, FREECELL_COLORS.pillBg],
     ['statAccentInk on pillBg', FREECELL_COLORS.statAccentInk, FREECELL_COLORS.pillBg],
+    ['deltaInk on pillBg', FREECELL_COLORS.deltaInk, FREECELL_COLORS.pillBg],
     ['statAccentInk on cozyOverlayBottom', FREECELL_COLORS.statAccentInk, COZY_OVERLAY_BOTTOM],
     ['deltaInk on cozyOverlayBottom', FREECELL_COLORS.deltaInk, COZY_OVERLAY_BOTTOM],
     ['primaryBtnInk on primaryBtnBg', FREECELL_COLORS.primaryBtnInk, FREECELL_COLORS.primaryBtnBg],
@@ -193,6 +212,12 @@ describe('FreeCell Garden — WCAG 2.1 + Alpha Src-Over + Machado CVD Palette Au
     ['modalRule on pillBg', FREECELL_COLORS.modalRule, FREECELL_COLORS.pillBg],
     ['modalRule on courtAccentBg', FREECELL_COLORS.modalRule, FREECELL_COLORS.courtAccentBg],
     ['courtGold on courtAccentBg', FREECELL_COLORS.courtGold, FREECELL_COLORS.courtAccentBg],
+    ['courtLeaf on courtAccentBg', FREECELL_COLORS.courtLeaf, FREECELL_COLORS.courtAccentBg],
+    ['courtGold on legalCardBg', FREECELL_COLORS.courtGold, FREECELL_COLORS.legalCardBg],
+    ['supermoveBorder on supermoveBg', FREECELL_COLORS.supermoveBorder, FREECELL_COLORS.supermoveBg],
+    ['supermoveBorder on feltTop', FREECELL_COLORS.supermoveBorder, FREECELL_COLORS.feltTop],
+    ['deltaBorder on paperBg', FREECELL_COLORS.deltaBorder, PAPER_BG],
+    ['deltaBorder on pillBg', FREECELL_COLORS.deltaBorder, FREECELL_COLORS.pillBg],
   ]
 
   it('every text pair meets WCAG AA (>= 4.5:1) in normal vision and all 3 Machado CVD modes', () => {
@@ -391,5 +416,69 @@ describe('FreeCell Garden — Exact Deadlock Detection & Efficiency Scoring', ()
     expect(fastBreak.total).toBeGreaterThan(7200)
     expect(slowBreak.total).toBe(7200)
     expect(computeGardenScore(wonFast, 90)).toBeGreaterThan(computeGardenScore(wonSlow, 700))
+  })
+})
+
+describe('FreeCell Garden — Dynamic Cascade Compression & Supermove Capacity', () => {
+  it('compresses cascade overlap dynamically for 8+ cards while preserving minimum safe index step', () => {
+    // 1-7 cards stay at full base step
+    expect(computeCascadeStepPx(1, MOBILE_CASCADE_LAYOUT)).toBe(MOBILE_CASCADE_LAYOUT.baseStepPx)
+    expect(computeCascadeStepPx(7, MOBILE_CASCADE_LAYOUT)).toBe(MOBILE_CASCADE_LAYOUT.baseStepPx)
+    expect(computeCascadeStepPx(7, DESKTOP_CASCADE_LAYOUT)).toBe(DESKTOP_CASCADE_LAYOUT.baseStepPx)
+
+    // 8+ cards dynamically compress monotonically down to minStepPx
+    const m8 = computeCascadeStepPx(8, MOBILE_CASCADE_LAYOUT)
+    const m10 = computeCascadeStepPx(10, MOBILE_CASCADE_LAYOUT)
+    const m13 = computeCascadeStepPx(13, MOBILE_CASCADE_LAYOUT)
+    const m16 = computeCascadeStepPx(16, MOBILE_CASCADE_LAYOUT)
+    expect(m8).toBeLessThan(MOBILE_CASCADE_LAYOUT.baseStepPx)
+    expect(m10).toBeLessThan(m8)
+    expect(m13).toBe(MOBILE_CASCADE_LAYOUT.minStepPx)
+    expect(m16).toBe(MOBILE_CASCADE_LAYOUT.minStepPx)
+
+    const d8 = computeCascadeStepPx(8, DESKTOP_CASCADE_LAYOUT)
+    const d10 = computeCascadeStepPx(10, DESKTOP_CASCADE_LAYOUT)
+    const d12 = computeCascadeStepPx(12, DESKTOP_CASCADE_LAYOUT)
+    expect(d8).toBeLessThan(DESKTOP_CASCADE_LAYOUT.baseStepPx)
+    expect(d10).toBeLessThan(d8)
+    expect(d12).toBe(DESKTOP_CASCADE_LAYOUT.minStepPx)
+
+    // Heights stay tightly bounded on 9-11 card stacks and scale linearly once clamped at minStepPx
+    expect(computeCascadeHeightPx(0, MOBILE_CASCADE_LAYOUT)).toBe(MOBILE_CASCADE_LAYOUT.cardHeightPx)
+    expect(computeCascadeHeightPx(10, MOBILE_CASCADE_LAYOUT)).toBeLessThanOrEqual(MOBILE_CASCADE_LAYOUT.targetHeightPx + 0.5)
+    expect(computeCascadeHeightPx(13, MOBILE_CASCADE_LAYOUT)).toBeLessThanOrEqual(240)
+    expect(computeCascadeHeightPx(12, DESKTOP_CASCADE_LAYOUT)).toBeLessThanOrEqual(296)
+  })
+
+  it('computes exact supermove capacities for non-empty vs empty destination columns', () => {
+    const start = createGame(12345)
+    expect(getSupermoveCapacity(start)).toEqual({
+      toCascade: 5,
+      toEmpty: 5,
+      emptyFree: 4,
+      emptyCols: 0,
+    })
+
+    const oneEmptyCol = mkState({
+      cascades: [[c(5, 'S')], [c(6, 'H')], [c(7, 'C')], [c(8, 'D')], [c(9, 'S')], [c(10, 'H')], [c(11, 'C')], []],
+      freeCells: [c(2, 'D'), null, null, null],
+    })
+    expect(getSupermoveCapacity(oneEmptyCol)).toEqual({
+      toCascade: 8,
+      toEmpty: 4,
+      emptyFree: 3,
+      emptyCols: 1,
+    })
+
+    const locked = mkState({
+      cascades: [[c(5, 'S')], [c(6, 'H')], [c(7, 'C')], [c(8, 'D')], [c(9, 'S')], [c(10, 'H')], [c(11, 'C')], [c(12, 'D')]],
+      freeCells: [c(2, 'D'), c(3, 'D'), c(4, 'D'), c(5, 'D')],
+    })
+    expect(getSupermoveCapacity(locked)).toEqual({
+      toCascade: 1,
+      toEmpty: 1,
+      emptyFree: 0,
+      emptyCols: 0,
+    })
   })
 })

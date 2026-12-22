@@ -25,11 +25,15 @@ import {
   suitIndex,
 } from '@/lib/games/freecell/engine'
 import {
+  DESKTOP_CASCADE_LAYOUT,
   DOUBLE_TAP_MS,
   FREECELL_COLORS,
   MAX_UNDO_HISTORY,
+  MOBILE_CASCADE_LAYOUT,
   OVERLAY_SHIELD_MS,
   SCORE_DELTA_MS,
+  computeCascadeHeightPx,
+  computeCascadeStepPx,
   computeGardenScore,
   computeHint,
   computeScoreBreakdown,
@@ -38,6 +42,7 @@ import {
   formatTime,
   freshDealNumber,
   getLegalTargets,
+  getSupermoveCapacity,
   isAutoFinishReady,
   isDeadlocked,
   movableRunLength,
@@ -51,7 +56,7 @@ import {
   type Selection,
 } from '@/lib/games/freecell/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
-import { recordResult } from '@/lib/gameStats'
+import { loadStats, recordResult, type GameStats } from '@/lib/gameStats'
 import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -86,17 +91,23 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
 [data-freecell-root] {
   --fc-col-gap: 2px;
   --fc-mid-gap: 4px;
-  --fc-card-h: 60px;
-  --fc-step: 22px;
-  --fc-tableau-min: 208px;
+  --fc-card-h: ${MOBILE_CASCADE_LAYOUT.cardHeightPx}px;
+  --fc-tableau-min: 202px;
+}
+[data-freecell-root] .fc-cascade-col {
+  --fc-col-step: var(--fc-col-step-sm);
+  min-height: var(--fc-col-h-sm);
 }
 @media (min-width: 640px) {
   [data-freecell-root] {
     --fc-col-gap: 7px;
     --fc-mid-gap: 12px;
-    --fc-card-h: 94px;
-    --fc-step: 24px;
-    --fc-tableau-min: 256px;
+    --fc-card-h: ${DESKTOP_CASCADE_LAYOUT.cardHeightPx}px;
+    --fc-tableau-min: 252px;
+  }
+  [data-freecell-root] .fc-cascade-col {
+    --fc-col-step: var(--fc-col-step-lg);
+    min-height: var(--fc-col-h-lg);
   }
 }
 [data-freecell-root] .fc-grid-9 {
@@ -185,10 +196,6 @@ main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] sp
     padding-inline: 14px;
     font-size: 0.8125rem;
   }
-}
-[data-freecell-root][data-game-won="true"] [data-testid="game-shell-header"] > div:last-child button:last-child {
-  visibility: hidden;
-  pointer-events: none;
 }
 [data-freecell-root] .fc-focus:focus-visible,
 [data-freecell-root] [data-testid="game-shell-header"] button:focus-visible {
@@ -484,53 +491,94 @@ function EmptyCascadeGlyph() {
   )
 }
 
-/** Botanical Court Badge for J / Q / K — crown + conservatory petals in geometric SVG. */
+/** Botanical Court Badge for J / Q / K — crown + conservatory petals + crisp suit-ink crest. */
 function BotanicalCourtBadge({ rank, ink }: { rank: 11 | 12 | 13; ink: string }) {
+  const rankChar = rank === 11 ? 'J' : rank === 12 ? 'Q' : 'K'
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="h-[26px] w-[26px] shrink-0 sm:h-[40px] sm:w-[40px]">
+    <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="h-[24px] w-[24px] shrink-0 sm:h-[38px] sm:w-[38px]">
       <rect
-        x="3"
-        y="3"
-        width="30"
-        height="30"
+        x="2.5"
+        y="2.5"
+        width="31"
+        height="31"
         rx="5"
         fill={FREECELL_COLORS.courtAccentBg}
         stroke={FREECELL_COLORS.modalRule}
-        strokeWidth="1.2"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="5"
+        y="5"
+        width="26"
+        height="26"
+        rx="3"
+        fill="none"
+        stroke={FREECELL_COLORS.courtGold}
+        strokeWidth="0.9"
       />
       {rank === 11 ? (
         <>
-          <path d="M18 27V14" stroke={FREECELL_COLORS.courtLeaf} strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M18 20c-5 0-8-3-8-7 4.5 0 8 2.5 8 7Z" fill={FREECELL_COLORS.courtLeaf} />
-          <path d="M18 17.5c0-4.5 3-7.5 7.5-7.5 0 4.2-2.8 7.5-7.5 7.5Z" fill={ink} />
-          <path d="M11 26.5h14" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M12.5 26V13.5" stroke={FREECELL_COLORS.courtLeaf} strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M12.5 20.5c-4 0-6.2-2.6-6.2-6.2 3.8 0 6.2 2.2 6.2 6.2Z" fill={FREECELL_COLORS.courtLeaf} />
+          <path d="M12.5 16.5c0-3.6 2.3-6 5.8-6 0 3.5-2.2 6-5.8 6Z" fill={ink} />
+          <path d="M8.5 26h8" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+          <text
+            x="24"
+            y="25.5"
+            textAnchor="middle"
+            fill={ink}
+            fontSize="13.5"
+            fontWeight="900"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+          >
+            {rankChar}
+          </text>
         </>
       ) : rank === 12 ? (
         <>
-          <path d="M18 28V18" stroke={FREECELL_COLORS.courtLeaf} strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M18 26c-4-.5-6.5-3-7-6.5 3.8.4 6.5 2.8 7 6.5Z" fill={FREECELL_COLORS.courtLeaf} />
-          <path d="M18 26c4-.5 6.5-3 7-6.5-3.8.4-6.5 2.8-7 6.5Z" fill={FREECELL_COLORS.courtLeaf} />
           <path
-            d="M11 10.5l3.5 3L18 8l3.5 5.5 3.5-3-1.2 8.5H12.2L11 10.5Z"
+            d="M8.5 11.5l3.5 3.2L15.5 8.5l3.5 6.2 3.5-3.2-1.1 7.2H9.6L8.5 11.5Z"
             fill={ink}
             stroke={FREECELL_COLORS.courtGold}
-            strokeWidth="1.2"
+            strokeWidth="1.1"
             strokeLinejoin="round"
           />
-          <circle cx="18" cy="7.5" r="1.8" fill={FREECELL_COLORS.courtGold} />
+          <circle cx="15.5" cy="7.5" r="1.5" fill={FREECELL_COLORS.courtGold} />
+          <path d="M8.5 26.5c1.5-2.6 3.8-4.2 6.5-4.5-1.5 2.4-3.8 4-6.5 4.5Z" fill={FREECELL_COLORS.courtLeaf} />
+          <text
+            x="23.5"
+            y="28.5"
+            textAnchor="middle"
+            fill={ink}
+            fontSize="12.5"
+            fontWeight="900"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+          >
+            {rankChar}
+          </text>
         </>
       ) : (
         <>
           <path
-            d="M9 23.5L7.5 12l5.8 4.4L18 8.5l4.7 7.9 5.8-4.4-1.5 11.5H9Z"
+            d="M8.5 17.5L7.5 9.5l4.8 3.6L16 7.5l3.7 5.6 4.8-3.6-1 8H8.5Z"
             fill={FREECELL_COLORS.courtGold}
             stroke={ink}
-            strokeWidth="1.5"
+            strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <rect x="9.5" y="24.5" width="17" height="3.2" rx="1.4" fill={ink} />
-          <circle cx="18" cy="18.5" r="2.2" fill={ink} />
-          <circle cx="18" cy="7.2" r="1.6" fill={ink} />
+          <rect x="8.5" y="18.2" width="15" height="2.4" rx="1.1" fill={ink} />
+          <path d="M8.5 27.5c1.6-2.4 3.8-3.8 6.4-4-1.5 2.2-3.7 3.6-6.4 4Z" fill={FREECELL_COLORS.courtLeaf} />
+          <text
+            x="23.5"
+            y="29"
+            textAnchor="middle"
+            fill={ink}
+            fontSize="12.5"
+            fontWeight="900"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+          >
+            {rankChar}
+          </text>
         </>
       )}
     </svg>
@@ -562,37 +610,49 @@ function BotanicalCardFace({
   card,
   deckMode,
   selected,
+  legalTarget,
 }: {
   card: Card
   deckMode: DeckColorMode
   selected?: boolean
+  legalTarget?: boolean
 }) {
   const ink = suitColor(card.suit, deckMode)
   const label = rankLabel(card.rank)
   const isTen = card.rank === 10
+  const isFaceOrAce = card.rank === 1 || card.rank >= 11
 
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[6px] border leading-none sm:rounded-[8px]"
       style={{
-        background: `linear-gradient(180deg, ${FREECELL_COLORS.cardBg}, ${FREECELL_COLORS.cardBgBottom})`,
-        borderColor: selected ? FREECELL_COLORS.selectedOuter : FREECELL_COLORS.cardBorder,
+        background: legalTarget
+          ? `linear-gradient(180deg, ${FREECELL_COLORS.legalCardBg}, ${FREECELL_COLORS.legalCardBgBottom})`
+          : `linear-gradient(180deg, ${FREECELL_COLORS.cardBg}, ${FREECELL_COLORS.cardBgBottom})`,
+        borderColor: selected || legalTarget ? FREECELL_COLORS.selectedOuter : FREECELL_COLORS.cardBorder,
         color: ink,
         boxShadow: `inset 0 1px 0 ${FREECELL_COLORS.cardInnerLine}, 0 2px 3px ${FREECELL_COLORS.cardShadow}`,
       }}
     >
-      {/* Top-left rank + suit index (always fully visible even in stacked cascades) */}
-      <div className="flex items-center justify-between px-[3px] pt-[2px] sm:px-1.5 sm:pt-1">
+      {/* Top-left rank + suit index (always fully visible even in compressed cascades) */}
+      <div className="flex items-center justify-between px-[3px] pt-[1.5px] sm:px-1.5 sm:pt-[3px]">
         <span
-          className={`inline-flex items-center font-extrabold leading-none ${
+          className={`inline-flex items-center leading-none ${isFaceOrAce ? 'font-black' : 'font-extrabold'} ${
             isTen
-              ? 'text-[11px] tracking-[-0.09em] sm:text-[15px] sm:tracking-[-0.06em]'
-              : 'text-[12px] tracking-[-0.02em] sm:text-[16px]'
+              ? 'text-[11px] tracking-[-0.09em] sm:text-[14px] sm:tracking-[-0.06em]'
+              : 'text-[12px] tracking-[-0.02em] sm:text-[15px]'
           }`}
         >
           <span>{label}</span>
           <SuitSvg suit={card.suit} className="ml-[1px] h-[10px] w-[10px] shrink-0 sm:ml-[2px] sm:h-[13px] sm:w-[13px]" />
         </span>
+        {legalTarget && (
+          <span
+            aria-hidden="true"
+            className="h-[6px] w-[6px] rotate-45 rounded-[1px] sm:h-[7px] sm:w-[7px]"
+            style={{ backgroundColor: FREECELL_COLORS.courtGold }}
+          />
+        )}
       </div>
 
       {/* Center botanical court badge (J/Q/K) or large SVG suit emblem */}
@@ -600,12 +660,12 @@ function BotanicalCardFace({
         {card.rank >= 11 ? (
           <BotanicalCourtBadge rank={card.rank as 11 | 12 | 13} ink={ink} />
         ) : (
-          <SuitSvg suit={card.suit} className="h-[20px] w-[20px] sm:h-[30px] sm:w-[30px]" />
+          <SuitSvg suit={card.suit} className="h-[19px] w-[19px] sm:h-[28px] sm:w-[28px]" />
         )}
       </div>
 
       {/* Desktop bottom-right inverted mini index */}
-      <div className="pointer-events-none hidden items-center justify-end px-1.5 pb-1 sm:flex">
+      <div className="pointer-events-none hidden items-center justify-end px-1.5 pb-0.5 sm:flex">
         <span
           className={`inline-flex rotate-180 items-center font-bold leading-none ${
             isTen ? 'text-[11px] tracking-[-0.07em]' : 'text-[12px]'
@@ -629,6 +689,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const [statusNote, setStatusNote] = useState<string | null>(null)
   const [deckMode, setDeckMode] = useState<DeckColorMode>('2-color')
   const [best, setBest] = useState(0)
+  const [personalStats, setPersonalStats] = useState<GameStats>({ plays: 0, wins: 0 })
   const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
@@ -785,6 +846,11 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     commit(createGame(initialDeal))
   }, [storageKey, commit])
 
+  // Load personal cumulative FreeCell stats on mount (compatible with stats:freecell).
+  useEffect(() => {
+    setPersonalStats(loadStats(slug))
+  }, [slug])
+
   // Cleanup timers on unmount.
   useEffect(() => {
     return () => {
@@ -856,7 +922,8 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
         setBest(s)
       }
       // FreeCell has no hard "lose": we only record an actual win.
-      recordResult(slug, { won: true })
+      const nextStats = recordResult(slug, { won: true })
+      setPersonalStats(nextStats)
     },
     [storageKey, slug],
   )
@@ -892,6 +959,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           play(forced ?? 'move')
         }
       } else {
+        clearDelta()
         const finalSec = freezeElapsed()
         prevOverRef.current = true
         armOverlayGuard()
@@ -900,7 +968,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       }
       return true
     },
-    [commit, play, persistWin, showScoreDelta, freezeElapsed, armOverlayGuard],
+    [commit, play, persistWin, showScoreDelta, clearDelta, freezeElapsed, armOverlayGuard],
   )
 
   const undo = useCallback(() => {
@@ -1387,7 +1455,13 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const deadlocked = state ? isDeadlocked(state) : false
   const autoReady = state ? isAutoFinishReady(state) : false
   const foundCount = state ? foundationCardCount(state) : 0
-  const emptyFreeCount = state ? state.freeCells.filter((c) => c === null).length : 4
+  const supermove = useMemo(
+    () => (state ? getSupermoveCapacity(state) : { toCascade: 5, toEmpty: 5, emptyFree: 4, emptyCols: 0 }),
+    [state],
+  )
+  const emptyFreeCount = supermove.emptyFree
+  const selectedRunLen =
+    state && sel?.kind === 'cascade' ? state.cascades[sel.col].length - sel.index : 0
   const scoreBreakdown = useMemo(
     () => (state ? computeScoreBreakdown(state, elapsed) : { foundation: 0, clearBonus: 0, moveBonus: 0, timeBonus: 0, total: 0 }),
     [state, elapsed],
@@ -1402,11 +1476,26 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       onClick={onHeaderClick}
     >
       <div data-testid="game-shell-stats" className="flex min-w-0 flex-nowrap items-center gap-1 sm:gap-2">
-        <div className="flex flex-col items-center whitespace-nowrap leading-tight">
+        <div className="relative flex flex-col items-center whitespace-nowrap leading-tight">
           <span className="font-semibold uppercase tracking-wide">Score</span>
           <span data-testid="score" className="tabular-nums font-extrabold">
             {scoreVal}
           </span>
+          {scoreDelta && !reduced && (
+            <span
+              key={scoreDelta.id}
+              data-testid="freecell-score-delta"
+              aria-hidden="true"
+              className="fc-delta-pill pointer-events-none absolute -top-3 right-0.5 z-30 inline-flex items-center rounded-full border px-1.5 py-[1px] text-[10px] font-extrabold leading-none"
+              style={{
+                backgroundColor: FREECELL_COLORS.deltaBg,
+                borderColor: FREECELL_COLORS.deltaBorder,
+                color: FREECELL_COLORS.deltaInk,
+              }}
+            >
+              +{scoreDelta.amount}
+            </span>
+          )}
         </div>
         <div className="flex flex-col items-center whitespace-nowrap leading-tight">
           <span className="font-semibold uppercase tracking-wide">Best</span>
@@ -1446,8 +1535,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           type="button"
           data-testid="freecell-new-btn"
           disabled={!isReady || won || paused || Boolean(pendingConfirm)}
-          aria-hidden={won ? 'true' : undefined}
-          tabIndex={won ? -1 : 0}
           onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
             const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
             openConfirm('new', e.currentTarget, modality)
@@ -1476,19 +1563,19 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           {renderHeader(0, 0, false)}
           <div
             data-testid="freecell-board"
-            className="relative rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3"
+            className="relative rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-2.5"
             style={{
               background: `linear-gradient(180deg, ${FREECELL_COLORS.feltTop}, ${FREECELL_COLORS.feltBottom})`,
               borderColor: FREECELL_COLORS.frameBorder,
               boxShadow: `inset 0 0 0 2px ${FREECELL_COLORS.frameBg}`,
             }}
           >
-            <div className="mb-1.5 h-11" />
-            <div className="mb-1 h-4" />
-            <div className="mb-2" style={{ height: 'var(--fc-card-h)' }} />
+            <div className="mb-1 h-11 sm:mb-2" />
+            <div className="mb-1 h-4 sm:mb-1.5" />
+            <div className="mb-1.5 sm:mb-2" style={{ height: 'var(--fc-card-h)' }} />
             <div style={{ minHeight: 'var(--fc-tableau-min)' }} />
-            <div className="mt-2 h-9" />
-            <div className="mt-2 h-11" />
+            <div className="mt-1.5 h-8 sm:mt-2 sm:h-9" />
+            <div className="mt-1.5 h-11 sm:mt-2" />
           </div>
           {footerHint}
         </div>
@@ -1513,7 +1600,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       ref={rootRef}
       data-freecell-root=""
       data-overlay-guard={overlayGuard ? 'true' : undefined}
-      data-game-won={won ? 'true' : undefined}
       className="mx-auto w-full select-none"
     >
       <style>{FC_STYLE}</style>
@@ -1522,7 +1608,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
         <div
           role="group"
           aria-label="FreeCell botanical card table"
-          className="relative overflow-hidden rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3"
+          className="relative overflow-hidden rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-2.5"
           style={{
             background: `linear-gradient(180deg, ${FREECELL_COLORS.feltTop}, ${FREECELL_COLORS.feltBottom})`,
             borderColor: FREECELL_COLORS.frameBorder,
@@ -1530,10 +1616,10 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           }}
           data-testid="freecell-board"
         >
-          {/* Conservatory info strip: Deal #, Moves, Time, safe-area +100 delta, 2C/4C toggle */}
-          <div className="mb-1.5 flex min-h-11 items-center justify-between gap-1.5 rounded-lg px-2 py-1 sm:mb-2 sm:px-3" style={{ backgroundColor: FREECELL_COLORS.feltDeep }}>
-            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
-              <span data-testid="deal-number" className="truncate font-bold tracking-tight">
+          {/* Conservatory info strip: Deal # (never truncated), Moves, Time, 2C/4C toggle */}
+          <div className="mb-1 flex min-h-11 items-center justify-between gap-1 rounded-lg px-1.5 py-0.5 sm:mb-2 sm:gap-2 sm:px-3 sm:py-1" style={{ backgroundColor: FREECELL_COLORS.feltDeep }}>
+            <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold sm:gap-3 sm:text-sm" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
+              <span data-testid="deal-number" className="shrink-0 whitespace-nowrap font-bold tracking-tight">
                 Deal #{dealNumber}
               </span>
               <span className="tabular-nums whitespace-nowrap">
@@ -1548,21 +1634,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                   {formatTime(elapsed)}
                 </strong>
               </span>
-              {scoreDelta && !reduced && (
-                <span
-                  key={scoreDelta.id}
-                  data-testid="freecell-score-delta"
-                  aria-hidden="true"
-                  className="fc-delta-pill inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-extrabold leading-none"
-                  style={{
-                    backgroundColor: FREECELL_COLORS.deltaBg,
-                    borderColor: FREECELL_COLORS.deltaBorder,
-                    color: FREECELL_COLORS.deltaInk,
-                  }}
-                >
-                  +{scoreDelta.amount}
-                </span>
-              )}
             </div>
 
             <button
@@ -1572,18 +1643,33 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
               onClick={() => setDeckMode((m) => (m === '2-color' ? '4-color' : '2-color'))}
               aria-pressed={deckMode === '4-color'}
               aria-label={deckMode === '4-color' ? 'Switch to 2-color classic deck' : 'Switch to 4-color botanical deck'}
-              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold transition-colors sm:gap-1.5 sm:px-2.5"
             >
               <DeckModeIcon fourColor={deckMode === '4-color'} />
               <span className="whitespace-nowrap">{deckMode === '4-color' ? '4-Color' : '2-Color'}</span>
             </button>
           </div>
 
-          {/* Zone Labels Row: FREE (left 4) | divider | HOME (right 4) */}
+          {/* Zone Labels Row: FREE 4/4 + Max N supermove capacity | divider | HOME 0/52 */}
           <div className="fc-grid-9 mb-1 items-center text-[10px] font-extrabold uppercase tracking-[0.09em] sm:mb-1.5 sm:text-xs">
-            <div className="col-span-4 flex items-center justify-between px-0.5" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
-              <span>FREE</span>
-              <span className="tabular-nums font-semibold">{emptyFreeCount}/4</span>
+            <div className="col-span-4 flex items-center justify-between gap-1 px-0.5" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span>FREE</span>
+                <span className="tabular-nums font-semibold">{emptyFreeCount}/4</span>
+              </span>
+              <span
+                data-testid="freecell-supermove-badge"
+                title={`Max movable run: ${supermove.toCascade} cards${supermove.toEmpty !== supermove.toCascade ? ` (${supermove.toEmpty} to empty column)` : ''}`}
+                aria-label={`Maximum movable stack ${supermove.toCascade} cards`}
+                className="inline-flex items-center rounded border px-1.5 py-[1px] text-[10px] font-extrabold normal-case tracking-normal tabular-nums whitespace-nowrap sm:px-2 sm:text-[11px]"
+                style={{
+                  backgroundColor: FREECELL_COLORS.supermoveBg,
+                  borderColor: FREECELL_COLORS.supermoveBorder,
+                  color: FREECELL_COLORS.supermoveInk,
+                }}
+              >
+                Max {supermove.toCascade}
+              </span>
             </div>
             <div aria-hidden="true" className="flex justify-center">
               <span className="h-3 w-[1.5px] rounded-full" style={{ backgroundColor: FREECELL_COLORS.brassDivider }} />
@@ -1595,7 +1681,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           </div>
 
           {/* Top 4+4 Slots Row (1:1 aligned with the 8 cascades below) */}
-          <div className="fc-grid-9 mb-2 items-stretch sm:mb-3">
+          <div className="fc-grid-9 mb-1.5 items-stretch sm:mb-2">
             {/* 4 Free Cells */}
             {state.freeCells.map((card, cell) => {
               const selected = isSelectedFree(cell)
@@ -1626,7 +1712,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                     boxShadow: selected
                       ? `0 0 0 2.5px ${FREECELL_COLORS.selectedRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 6px 12px ${FREECELL_COLORS.cardSelectedShadow}`
                       : legalDrop
-                        ? `0 0 0 2px ${FREECELL_COLORS.legalRing}`
+                        ? `0 0 0 2px ${FREECELL_COLORS.legalRing}, 0 0 0 3.5px ${FREECELL_COLORS.selectedOuter}`
                         : undefined,
                     transition: cardTransition,
                   }}
@@ -1683,12 +1769,14 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                   }`}
                   style={{
                     height: 'var(--fc-card-h)',
-                    boxShadow: legalDrop ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}` : undefined,
+                    boxShadow: legalDrop
+                      ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 0 10px ${FREECELL_COLORS.legalGlow}`
+                      : undefined,
                     transition: cardTransition,
                   }}
                 >
                   {topCard ? (
-                    <BotanicalCardFace card={topCard} deckMode={deckMode} />
+                    <BotanicalCardFace card={topCard} deckMode={deckMode} legalTarget={legalDrop} />
                   ) : (
                     <div
                       className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[6px] border-2 border-dashed sm:rounded-[8px]"
@@ -1712,22 +1800,26 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
             {state.cascades.map((column, col) => {
               const legalCol = legalTargets.cascades.has(col)
               const hintDestCol = isHintToCascade(col)
-              // Compress spacing smoothly only on very deep stacks (>= 11 cards) so board stays ergonomic.
-              const stepScale = column.length > 10 ? Math.max(0.76, 10 / column.length) : 1
-              const topExpr = (idx: number) => `calc(${idx} * var(--fc-step) * ${stepScale.toFixed(3)})`
-              const colMinH =
-                column.length === 0
-                  ? 'var(--fc-card-h)'
-                  : `calc(${column.length - 1} * var(--fc-step) * ${stepScale.toFixed(3)} + var(--fc-card-h) + 6px)`
+              const mobileStep = computeCascadeStepPx(column.length, MOBILE_CASCADE_LAYOUT)
+              const desktopStep = computeCascadeStepPx(column.length, DESKTOP_CASCADE_LAYOUT)
+              const mobileColH = computeCascadeHeightPx(column.length, MOBILE_CASCADE_LAYOUT)
+              const desktopColH = computeCascadeHeightPx(column.length, DESKTOP_CASCADE_LAYOUT)
+              const colVars = {
+                '--fc-col-step-sm': `${mobileStep}px`,
+                '--fc-col-step-lg': `${desktopStep}px`,
+                '--fc-col-h-sm': `${mobileColH}px`,
+                '--fc-col-h-lg': `${desktopColH}px`,
+              } as CSSProperties
 
               const colEl = (
                 <div
                   key={`col-${col}`}
                   data-testid="cascade-col"
                   data-col={col}
+                  data-card-count={column.length}
                   data-legal-target={legalCol ? 'true' : undefined}
-                  className="relative w-full"
-                  style={{ minHeight: colMinH }}
+                  className="fc-cascade-col relative w-full"
+                  style={colVars}
                 >
                   {column.length === 0 ? (
                     <button
@@ -1750,7 +1842,9 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                             ? FREECELL_COLORS.legalRing
                             : FREECELL_COLORS.slotBorder,
                         color: FREECELL_COLORS.slotGlyphInk,
-                        boxShadow: legalCol ? `0 0 0 2px ${FREECELL_COLORS.legalRing}` : undefined,
+                        boxShadow: legalCol
+                          ? `0 0 0 2px ${FREECELL_COLORS.legalRing}, 0 0 0 3.5px ${FREECELL_COLORS.selectedOuter}`
+                          : undefined,
                       }}
                     >
                       <EmptyCascadeGlyph />
@@ -1776,19 +1870,19 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                             hintFrom || hintDest ? 'fc-hint-active' : ''
                           }`}
                           style={{
-                            top: topExpr(index),
+                            top: `calc(${index} * var(--fc-col-step))`,
                             height: 'var(--fc-card-h)',
                             zIndex: index + 1,
                             transform: selectedRun && !reduced ? 'translateY(-3px)' : undefined,
                             boxShadow: selectedRun
                               ? `0 0 0 2.5px ${FREECELL_COLORS.selectedRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 6px 12px ${FREECELL_COLORS.cardSelectedShadow}`
                               : highlightDrop
-                                ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}`
+                                ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 0 10px ${FREECELL_COLORS.legalGlow}`
                                 : undefined,
                             transition: cardTransition,
                           }}
                         >
-                          <BotanicalCardFace card={card} deckMode={deckMode} selected={selectedRun} />
+                          <BotanicalCardFace card={card} deckMode={deckMode} selected={selectedRun} legalTarget={highlightDrop} />
                         </button>
                       )
                     })
@@ -1805,13 +1899,13 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           </div>
 
           {/* Fixed-height contextual status / hint / automatic deadlock banner (0px reflow) */}
-          <div className="mt-2 min-h-9" data-testid="freecell-status-bar">
+          <div className="mt-1.5 min-h-8 sm:mt-2 sm:min-h-9" data-testid="freecell-status-bar">
             {deadlocked ? (
               <div
                 role="status"
                 aria-live="polite"
                 data-testid="freecell-deadlock-banner"
-                className="flex min-h-9 items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-1 text-xs font-bold sm:text-sm"
+                className="flex min-h-8 items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-0.5 text-xs font-bold sm:min-h-9 sm:py-1 sm:text-sm"
                 style={{
                   backgroundColor: FREECELL_COLORS.deadlockBg,
                   borderColor: FREECELL_COLORS.deadlockBorder,
@@ -1824,7 +1918,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
               <div
                 role="status"
                 aria-live="polite"
-                className="flex min-h-9 items-center rounded-lg border px-2.5 py-1 text-xs font-semibold sm:text-sm"
+                className="flex min-h-8 items-center rounded-lg border px-2.5 py-0.5 text-xs font-semibold sm:min-h-9 sm:py-1 sm:text-sm"
                 style={{
                   backgroundColor: FREECELL_COLORS.hintBannerBg,
                   borderColor: FREECELL_COLORS.hintBannerBorder,
@@ -1835,7 +1929,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
               </div>
             ) : (
               <div
-                className="flex h-9 items-center justify-between rounded-lg px-2.5 text-xs font-medium"
+                className="flex h-8 items-center justify-between rounded-lg px-2.5 text-xs font-medium sm:h-9"
                 style={{
                   backgroundColor: FREECELL_COLORS.feltDeep,
                   color: FREECELL_COLORS.zoneLabelInk,
@@ -1844,6 +1938,8 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                 <span className="truncate">
                   {autoReady ? (
                     'All cards uncovered — Auto-finish ready!'
+                  ) : selectedRunLen > supermove.toCascade ? (
+                    `Run of ${selectedRunLen} exceeds Max ${supermove.toCascade} — free a cell or column first.`
                   ) : sel ? (
                     <>
                       <span className="sm:hidden">Tap a glowing slot to move, or tap again for home.</span>
@@ -1858,7 +1954,7 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
           </div>
 
           {/* Fixed 4-slot bottom action bar (0px horizontal button jump!) */}
-          <div className="mt-2 grid grid-cols-4 gap-1 sm:gap-2">
+          <div className="mt-1.5 grid grid-cols-4 gap-1 sm:mt-2 sm:gap-2" data-testid="freecell-action-bar">
             <button
               type="button"
               data-testid="freecell-undo-btn"
@@ -2029,21 +2125,37 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
                 Deal #{dealNumber} · {state.moves} moves · {formatTime(elapsed)}
               </p>
               <div
-                className="flex w-full items-center justify-center gap-4 rounded-xl border px-3 py-1.5"
+                data-testid="freecell-personal-stats"
+                className="grid w-full grid-cols-3 rounded-xl border px-1 py-1.5 text-center"
                 style={{
                   backgroundColor: FREECELL_COLORS.pillBg,
                   borderColor: FREECELL_COLORS.modalRule,
                 }}
               >
-                <span>
-                  Score <strong className="font-extrabold" style={{ color: FREECELL_COLORS.statAccentInk }}>{scoreBreakdown.total}</strong>
-                </span>
-                <span>
-                  Best{' '}
-                  <strong data-testid="modal-best" className="font-extrabold" style={{ color: FREECELL_COLORS.inkDeep }}>
+                <div className="flex flex-col items-center px-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: FREECELL_COLORS.inkSoft }}>
+                    Score
+                  </span>
+                  <strong className="tabular-nums text-xs font-extrabold sm:text-sm" style={{ color: FREECELL_COLORS.statAccentInk }}>
+                    {scoreBreakdown.total}
+                  </strong>
+                </div>
+                <div className="flex flex-col items-center border-l px-1" style={{ borderColor: FREECELL_COLORS.modalRule }}>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: FREECELL_COLORS.inkSoft }}>
+                    Best
+                  </span>
+                  <strong data-testid="modal-best" className="tabular-nums text-xs font-extrabold sm:text-sm" style={{ color: FREECELL_COLORS.inkDeep }}>
                     {displayBest}
                   </strong>
-                </span>
+                </div>
+                <div className="flex flex-col items-center border-l px-1" style={{ borderColor: FREECELL_COLORS.modalRule }}>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: FREECELL_COLORS.inkSoft }}>
+                    Wins
+                  </span>
+                  <strong data-testid="modal-wins" className="tabular-nums text-xs font-extrabold sm:text-sm" style={{ color: FREECELL_COLORS.deltaInk }}>
+                    {Math.max(1, personalStats.wins)}
+                  </strong>
+                </div>
               </div>
               <p className="text-[11px] font-medium" style={{ color: FREECELL_COLORS.inkSoft }}>
                 Cards {scoreBreakdown.foundation} + Clear {scoreBreakdown.clearBonus} + Moves +{scoreBreakdown.moveBonus} + Speed +{scoreBreakdown.timeBonus}
