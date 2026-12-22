@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameWordSearch } from './GameWordSearch'
-import { createSeededRng, generateGardenPuzzle, OVERLAY_SHIELD_MS } from '@/lib/games/wordsearch/garden'
+import { createSeededRng, GARDEN_THEMES, generateGardenPuzzle, OVERLAY_SHIELD_MS } from '@/lib/games/wordsearch/garden'
+import * as gameStats from '@/lib/gameStats'
 
 vi.mock('@/components/GameNav', () => ({
   useGameNav: () => ({ slug: 'word-search', nextSlug: null, nextTitle: null, runCount: 1 }),
@@ -76,6 +77,13 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     // Custom SVG mute & pause buttons exist
     expect(screen.getByTestId('ws-mute-btn').querySelector('svg')).toBeTruthy()
     expect(screen.getByTestId('ws-pause-btn').querySelector('svg')).toBeTruthy()
+    // Initial 8-direction guide, selector chevrons, Daily Grid label, and Pack progress exist
+    expect(screen.getByTestId('ws-drag-guide').textContent).toContain('Drag 8 ways · any direction')
+    expect(screen.getByTestId('ws-theme-chevron')).toBeTruthy()
+    expect(screen.getByTestId('ws-size-chevron')).toBeTruthy()
+    expect(screen.getByTestId('ws-daily-mobile').textContent).toContain('Daily Grid')
+    expect(screen.getByTestId('ws-daily-desktop').textContent).toContain('Daily Grid')
+    expect(screen.getByTestId('ws-pack-progress').textContent).toBe(`Packs 0/${GARDEN_THEMES.length}`)
     // Full PlayZone mounted
     expect(container.querySelector('[data-play-zone]')).toBeTruthy()
   })
@@ -127,6 +135,10 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
       .getAllByTestId('wordsearch-word')
       .find((el) => el.textContent?.includes(firstWord.word))
     expect(wordItem?.getAttribute('data-found')).toBe('true')
+    // 1:1 capsule color link between board capsule and found word chip
+    const capsule = screen.getByTestId('ws-found-capsule')
+    expect(wordItem?.getAttribute('data-capsule-color')).toBe(capsule.getAttribute('data-color'))
+    expect(wordItem?.querySelector('[data-testid="ws-word-color-dot"]')).toBeTruthy()
   })
 
   it('supports keyboard roving cursor selection, Escape cancel, and ignores modified shortcuts', () => {
@@ -213,6 +225,34 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(screen.queryByTestId('ws-pause-overlay')).toBeNull()
   })
 
+  it('guards pause auto-focus by input modality (pointer click avoids focus ring, keyboard P focuses Resume)', () => {
+    render(<GameWordSearch storageKey="best:word-search" />)
+
+    // Pointer click on Pause button should not auto-focus Resume button
+    fireEvent.pointerDown(screen.getByTestId('ws-pause-btn'))
+    fireEvent.click(screen.getByTestId('ws-pause-btn'))
+    expect(screen.getByTestId('ws-pause-overlay')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(document.activeElement).not.toBe(screen.getByTestId('ws-resume-btn'))
+
+    // Resume via pointer after shield
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS)
+    })
+    fireEvent.click(screen.getByTestId('ws-resume-btn'))
+    expect(screen.queryByTestId('ws-pause-overlay')).toBeNull()
+
+    // Keyboard P pause focuses Resume button
+    fireEvent.keyDown(window, { key: 'p' })
+    expect(screen.getByTestId('ws-pause-overlay')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(document.activeElement).toBe(screen.getByTestId('ws-resume-btn'))
+  })
+
   it('guards destructive mid-game switches with UX #8 confirm modal', () => {
     const expected = generateGardenPuzzle({
       difficulty: 'normal',
@@ -240,7 +280,8 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(screen.getByTestId('found').textContent).toBe('0/9')
   })
 
-  it('completes puzzle, persists positive best time (>=1s), shows New Best + View Board + Next Theme', () => {
+  it('completes puzzle, calls recordResult once, clears FOUND toast, updates pack progress, and avoids pointer auto-focus ring', () => {
+    const recordSpy = vi.spyOn(gameStats, 'recordResult')
     const expected = generateGardenPuzzle({
       difficulty: 'normal',
       themeId: 'garden',
@@ -259,11 +300,39 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(Number(JSON.parse(localStorage.getItem('best:word-search') ?? '0'))).toBeGreaterThanOrEqual(1)
     expect(screen.getByTestId('best-time').textContent).toBe('00:01')
 
-    // Single Primary CTA hierarchy: Next Theme is ws-primary-btn, New Puzzle is secondary ws-btn
+    // recordResult called exactly once per run and persisted stats:word-search
+    expect(recordSpy).toHaveBeenCalledTimes(1)
+    expect(recordSpy).toHaveBeenCalledWith('word-search', { won: true, bucket: 'garden' })
+    expect(gameStats.loadStats('word-search')).toMatchObject({
+      plays: 1,
+      wins: 1,
+      dist: { garden: 1 },
+    })
+
+    // Repeated drag on solved board must not re-call recordResult
+    dragCells(surface, expected.state.words[0].cells[0], expected.state.words[0].cells[expected.state.words[0].cells.length - 1])
+    expect(recordSpy).toHaveBeenCalledTimes(1)
+
+    // FOUND toast is cleared immediately on Solved modal open
+    expect(screen.queryByTestId('ws-preview-found')).toBeNull()
+    expect(screen.getByTestId('ws-preview-solved')).toBeTruthy()
+
+    // Pointer completion must NOT auto-focus the primary CTA (no stray focus ring)
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(document.activeElement).not.toBe(screen.getByTestId('ws-next-theme-btn'))
+
+    // Pack progress and Daily Three status displayed
+    expect(screen.getByTestId('ws-pack-progress').textContent).toBe(`Packs 1/${GARDEN_THEMES.length}`)
+    expect(screen.getByTestId('ws-win-pack-progress').textContent).toBe(`Packs 1/${GARDEN_THEMES.length}`)
+    expect(screen.getByTestId('ws-daily-three-status').textContent).toContain('Daily Three')
+
+    // Single Primary CTA hierarchy: Next Theme is ws-primary-btn, New is secondary ws-btn
     expect(screen.getByTestId('ws-next-theme-btn').className).toContain('ws-primary-btn')
     expect(screen.getByTestId('ws-win-new-btn').className).toContain('ws-btn')
-    expect(screen.getByTestId('ws-win-new-btn').className).not.toContain('ws-accent-btn')
-    expect(screen.getByTestId('ws-win-new-btn').textContent).toBe('New Puzzle')
+    expect(screen.getByTestId('ws-win-new-btn').className).not.toContain('ws-primary-btn')
+    expect(screen.getByTestId('ws-win-new-btn').textContent).toBe('New')
 
     // R shortcut is blocked during 400ms victory overlay shield
     fireEvent.keyDown(window, { key: 'r' })
@@ -286,7 +355,7 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(screen.getByTestId('found').textContent).toBe('0/7')
   })
 
-  it('switches into Daily mode cleanly and labels win replay button as Replay Daily', () => {
+  it('switches into Daily Grid mode cleanly and promotes Replay Daily as the single Primary CTA', () => {
     render(<GameWordSearch storageKey="best:word-search" />)
     fireEvent.click(screen.getByTestId('ws-daily-desktop'))
     expect(screen.getByTestId('wordsearch-board').getAttribute('data-mode')).toBe('daily')
@@ -299,6 +368,9 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     }
     expect(screen.getByTestId('wordsearch-win')).toBeTruthy()
     expect(screen.getByTestId('ws-win-new-btn').textContent).toBe('Replay Daily')
+    expect(screen.getByTestId('ws-win-new-btn').className).toContain('ws-primary-btn')
+    expect(screen.getByTestId('ws-next-theme-btn').className).toContain('ws-btn')
+    expect(screen.getByTestId('ws-next-theme-btn').className).not.toContain('ws-primary-btn')
 
     // After 400ms shield, R shortcut resets puzzle cleanly
     act(() => {
@@ -307,5 +379,13 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     fireEvent.keyDown(window, { key: 'r' })
     expect(screen.queryByTestId('wordsearch-win')).toBeNull()
     expect(screen.getByTestId('found').textContent).toBe('0/7')
+  })
+
+  it('restores completed theme pack count from stats:word-search on remount', () => {
+    gameStats.recordResult('word-search', { won: true, bucket: 'garden' })
+    gameStats.recordResult('word-search', { won: true, bucket: 'ocean' })
+    render(<GameWordSearch storageKey="best:word-search" />)
+    expect(screen.getByTestId('ws-pack-progress').textContent).toBe(`Packs 2/${GARDEN_THEMES.length}`)
+    expect(screen.getByTestId('ws-theme-cleared-badge')).toBeTruthy()
   })
 })

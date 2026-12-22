@@ -3,6 +3,9 @@ import { checkSelection, isComplete, readLetters } from './engine'
 import {
   boardViewBoxSize,
   buildShareText,
+  CAPSULE_FILL_OPACITY,
+  CAPSULE_OUTLINE_OPACITY,
+  CAPSULE_OUTLINE_WIDTH,
   CAPSULE_PALETTE,
   capsuleCoordsForCells,
   CELL_UNIT,
@@ -13,12 +16,17 @@ import {
   dailySeedFor,
   dailyThemeFor,
   DIFFICULTY_CONFIGS,
+  extractCompletedThemeIds,
+  formatDailyThreeStatus,
+  formatPackProgress,
   formatWordSearchTime,
   GARDEN_DIFFICULTIES,
   GARDEN_THEMES,
   generateGardenPuzzle,
+  getCapsuleColorForIndex,
   getNextDifficulty,
   getNextThemeId,
+  recordCompletedThemeId,
   snapLineFromClientPoint,
   snapLineFromDelta,
   snapLineToCell,
@@ -45,9 +53,36 @@ describe('GARDEN_THEMES & difficulty configs', () => {
     expect(getNextDifficulty('hard')).toBe('easy')
   })
 
-  it('has at least 7 distinct capsule palette entries', () => {
+  it('has at least 7 distinct capsule palette entries with matching chip tints and refined intersection stroke', () => {
     expect(CAPSULE_PALETTE.length).toBeGreaterThanOrEqual(7)
     expect(new Set(CAPSULE_PALETTE.map((c) => c.id)).size).toBe(CAPSULE_PALETTE.length)
+    for (const c of CAPSULE_PALETTE) {
+      expect(c.chipBg).toMatch(/^#[0-9a-f]{6}$/i)
+    }
+    expect(getCapsuleColorForIndex(0)).toEqual(CAPSULE_PALETTE[0])
+    expect(getCapsuleColorForIndex(CAPSULE_PALETTE.length)).toEqual(CAPSULE_PALETTE[0])
+    expect(CAPSULE_FILL_OPACITY).toBeLessThan(0.55)
+    expect(CAPSULE_OUTLINE_WIDTH).toBeLessThan(2)
+    expect(CAPSULE_OUTLINE_OPACITY).toBeLessThan(0.85)
+  })
+
+  it('tracks completed theme pack progress and Daily Three copy purely', () => {
+    expect(extractCompletedThemeIds(undefined)).toEqual([])
+    expect(extractCompletedThemeIds({ ocean: 2, garden: 1, invalid: 3, cosmos: 0 })).toEqual(['garden', 'ocean'])
+
+    const s1 = recordCompletedThemeId([], 'ocean')
+    expect(s1).toEqual(['ocean'])
+    expect(recordCompletedThemeId(s1, 'ocean')).toEqual(['ocean'])
+    expect(recordCompletedThemeId(s1, 'unknown')).toEqual(['ocean'])
+    expect(recordCompletedThemeId(s1, 'garden')).toEqual(['garden', 'ocean'])
+
+    expect(formatPackProgress(0)).toBe(`Packs 0/${GARDEN_THEMES.length}`)
+    expect(formatPackProgress(3)).toBe(`Packs 3/${GARDEN_THEMES.length}`)
+    expect(formatPackProgress(99)).toBe(`Packs ${GARDEN_THEMES.length}/${GARDEN_THEMES.length}`)
+
+    expect(formatDailyThreeStatus(1, 3)).toBe('Daily Three · 1/3 (2 more games)')
+    expect(formatDailyThreeStatus(2, 3)).toBe('Daily Three · 2/3 (1 more game)')
+    expect(formatDailyThreeStatus(3, 3)).toBe('Daily Three · 3/3 complete')
   })
 })
 
