@@ -24,6 +24,8 @@ import {
   cascadeToCascade,
   cascadeToFoundation,
   color,
+  emptyCascades,
+  emptyFreeCells,
   foundationCardCount,
   freeCellToCascade,
   freeCellToFoundation,
@@ -48,6 +50,49 @@ export const SCORE_DELTA_MS = 750
 
 /** Maximum undo states kept per deal. */
 export const MAX_UNDO_HISTORY = 250
+
+interface CascadeLayoutSpec {
+  baseStepPx: number
+  minStepPx: number
+  cardHeightPx: number
+  targetHeightPx: number
+  bottomPadPx: number
+}
+
+/**
+ * Compact mobile (<640px) cascade vertical geometry:
+ * Compresses stacks of 8+ cards dynamically so 9-13 card stacks keep the bottom action bar
+ * inside 360x740 while preserving a 15px minimum step for top-left rank + suit legibility.
+ */
+export const MOBILE_CASCADE_LAYOUT: CascadeLayoutSpec = {
+  baseStepPx: 22,
+  minStepPx: 15,
+  cardHeightPx: 56,
+  targetHeightPx: 210,
+  bottomPadPx: 2,
+}
+
+/**
+ * Desktop/tablet (>=640px) cascade vertical geometry:
+ * Compresses stacks of 8+ cards dynamically so 12-card stacks and the shortcut bar
+ * fit cleanly in a single 1440x900 viewport while preserving an 18px minimum step.
+ */
+export const DESKTOP_CASCADE_LAYOUT: CascadeLayoutSpec = {
+  baseStepPx: 24,
+  minStepPx: 18,
+  cardHeightPx: 90,
+  targetHeightPx: 260,
+  bottomPadPx: 4,
+}
+
+interface SupermoveCapacity {
+  /** Maximum cards movable as a run onto a non-empty cascade column. */
+  toCascade: number
+  /** Maximum cards movable as a run into an empty cascade column. */
+  toEmpty: number
+  emptyFree: number
+  emptyCols: number
+}
 
 /** Human-friendly deterministic Deal # bounds (passed straight to `createGame(dealNumber)`). */
 const MIN_DEAL_NUMBER = 1000
@@ -120,7 +165,12 @@ export const FREECELL_COLORS = {
   cardSelectedShadow: 'rgba(11, 28, 20, 0.58)',
   courtGold: '#9e6308',
   courtLeaf: '#266b47',
-  courtAccentBg: '#f4ebd4',
+  courtAccentBg: '#f8f2e2',
+
+  /** Supermove capacity badge on the felt zone strip */
+  supermoveBg: '#10291e',
+  supermoveBorder: '#d8b970',
+  supermoveInk: '#fff6df',
 
   /** Suit inks (2-Color classic & 4-Color botanical deck — all >= 4.5:1 on cardBg & homeMatBg across Normal + Machado CVD) */
   suitSpade: '#1a202c',
@@ -134,6 +184,9 @@ export const FREECELL_COLORS = {
   selectedRing: '#f5c542',
   selectedOuter: '#3a2410',
   legalRing: '#ffd452',
+  legalGlow: 'rgba(255, 212, 82, 0.28)',
+  legalCardBg: '#fff8dc',
+  legalCardBgBottom: '#f5e8be',
   legalSlotBg: '#245840',
   legalHomeBg: '#fff7de',
   hintRing: '#7ef5e2',
@@ -232,6 +285,36 @@ export function formatTime(sec: number): string {
 export function freshDealNumber(rand: () => number = Math.random): number {
   const span = MAX_DEAL_NUMBER - MIN_DEAL_NUMBER + 1
   return MIN_DEAL_NUMBER + Math.floor(Math.max(0, Math.min(0.9999999, rand())) * span)
+}
+
+/**
+ * Compute per-card vertical overlap step (px) for a cascade column of `cardCount` cards.
+ * Keeps 1-7 card stacks at `baseStepPx`, compresses 8+ card stacks dynamically within
+ * `targetHeightPx`, and never drops below `minStepPx` so top rank + suit remain legible.
+ */
+export function computeCascadeStepPx(cardCount: number, spec: CascadeLayoutSpec): number {
+  if (cardCount <= 1) return spec.baseStepPx
+  const available = Math.max(0, spec.targetHeightPx - spec.cardHeightPx - spec.bottomPadPx)
+  const ideal = available / (cardCount - 1)
+  const clamped = Math.max(spec.minStepPx, Math.min(spec.baseStepPx, ideal))
+  return Math.round(clamped * 100) / 100
+}
+
+/** Total rendered height (px) of a cascade column for `cardCount` cards under `spec`. */
+export function computeCascadeHeightPx(cardCount: number, spec: CascadeLayoutSpec): number {
+  if (cardCount <= 0) return spec.cardHeightPx
+  const step = computeCascadeStepPx(cardCount, spec)
+  return Math.round(((cardCount - 1) * step + spec.cardHeightPx + spec.bottomPadPx) * 100) / 100
+}
+
+/** Current supermove capacity derived from open free cells and empty cascade columns. */
+export function getSupermoveCapacity(state: State): SupermoveCapacity {
+  return {
+    toCascade: maxSupermove(state, false),
+    toEmpty: maxSupermove(state, true),
+    emptyFree: emptyFreeCells(state),
+    emptyCols: emptyCascades(state),
+  }
 }
 
 // ── Pure FreeCell Mechanics & Tactical Helpers ───────────────────────────────
