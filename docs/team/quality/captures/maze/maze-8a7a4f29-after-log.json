@@ -1,0 +1,2356 @@
+{
+  "slug": "maze",
+  "head8": "8a7a4f29",
+  "headSha": "8a7a4f298d76819929f38788cda7b1f081c6a038",
+  "baseUrl": "static-out-bundle",
+  "capturedAt": "2026-12-22T11:26:03.190Z",
+  "screenshots": [
+    {
+      "file": "01.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 initial entry (Medium 12x12 Classic)",
+      "hud": {
+        "rect": {
+          "top": 126.9,
+          "bottom": 170.9,
+          "left": 4,
+          "right": 386,
+          "width": 382,
+          "height": 44
+        },
+        "rowCount": 1,
+        "itemTops": [
+          127
+        ],
+        "exceeds44px": false,
+        "newGameRect": {
+          "w": 48,
+          "h": 44
+        },
+        "newGameWrapped": false,
+        "newGameLines": 1
+      },
+      "boardRect": {
+        "top": 226.9,
+        "bottom": 574.9,
+        "left": 21,
+        "right": 369,
+        "width": 348,
+        "height": 348
+      },
+      "foldClipPx": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 scrolled down (D-pad, action dock, hint, lower page)",
+      "scrollY": 380,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 early movement (4 moves via D-pad, active trail + timer running)",
+      "moves": "4",
+      "time": "0:01.1",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 mid-game exploration + dead-end backtrack trail + hint + wall bump",
+      "moves": "33",
+      "time": "0:04.1",
+      "blockedDirPressed": "right",
+      "backtrackVisible": true,
+      "hintVisible": true,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 near exit (1 step remaining, player vs golden archway + trail)",
+      "moves": "43",
+      "time": "0:05.0",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 Hard 16x16 mid-game (12 moves, sharp continuous walls, timer running)",
+      "gridSize": 16,
+      "moves": "12",
+      "time": "0:01.5",
+      "boardRect": {
+        "top": 226.9,
+        "bottom": 574.9,
+        "left": 21,
+        "right": 369,
+        "width": 348,
+        "height": 348
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "07.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "scene": "360x740 narrow mobile initial entry (Medium 12x12 Classic)",
+      "hud": {
+        "rect": {
+          "top": 141.3,
+          "bottom": 185.3,
+          "left": 4,
+          "right": 356,
+          "width": 352,
+          "height": 44
+        },
+        "rowCount": 1,
+        "itemTops": [
+          141
+        ],
+        "exceeds44px": false,
+        "newGameRect": {
+          "w": 48,
+          "h": 44
+        },
+        "newGameWrapped": false,
+        "newGameLines": 1
+      },
+      "boardRect": {
+        "top": 241.3,
+        "bottom": 557.3,
+        "left": 22,
+        "right": 338,
+        "width": 316,
+        "height": 316
+      },
+      "foldClipPx": 0,
+      "dpadFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 clear modal (Maze Cleared, stars, New Best, Par, 0.1s time)",
+      "boardRect": {
+        "top": 226.9,
+        "bottom": 574.9,
+        "left": 21,
+        "right": 369,
+        "width": 348,
+        "height": 348
+      },
+      "overlayPanelRect": {
+        "top": 277.6,
+        "bottom": 524.1,
+        "left": 29,
+        "right": 361,
+        "width": 332,
+        "height": 246.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "moves": "44",
+      "time": "0:05.1",
+      "best": "0:05.1",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "390x844 immediately after restart (Best saved in HUD)",
+      "moves": "0",
+      "time": "0:00.0",
+      "best": "0:05.1",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop initial entry (Medium 12x12 Classic, 2-column sidebar)",
+      "hud": {
+        "rect": {
+          "top": 217.4,
+          "bottom": 261.4,
+          "left": 352,
+          "right": 1088,
+          "width": 736,
+          "height": 44
+        },
+        "rowCount": 1,
+        "itemTops": [
+          217
+        ],
+        "exceeds44px": false,
+        "newGameRect": {
+          "w": 84,
+          "h": 44
+        },
+        "newGameWrapped": false,
+        "newGameLines": 1
+      },
+      "boardRect": {
+        "top": 267.4,
+        "bottom": 707.4,
+        "left": 352,
+        "right": 792,
+        "width": 440,
+        "height": 440
+      },
+      "dpadVisible": false,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop play (Medium 12x12 Lantern fog mode, 10 moves, timer running) + keyboard focus",
+      "focusedControl": "New",
+      "moves": "10",
+      "time": "0:01.5",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "1440x900 desktop clear modal (Maze Cleared, 0.1s precision time, cozy card)",
+      "boardRect": {
+        "top": 267.4,
+        "bottom": 707.4,
+        "left": 352,
+        "right": 792,
+        "width": 440,
+        "height": 440
+      },
+      "overlayPanelRect": {
+        "top": 360.1,
+        "bottom": 614.6,
+        "left": 398,
+        "right": 746,
+        "width": 348,
+        "height": 254.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "moves": "62",
+      "time": "0:03.0",
+      "best": "0:03.0",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 367,
+      "initial": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoardMode": "paper",
+        "gardenBoardHeight": 594,
+        "gardenBoardFoldClipPx": 0,
+        "hud": {
+          "rect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 4,
+            "right": 356,
+            "width": 352,
+            "height": 44
+          },
+          "rowCount": 1,
+          "itemTops": [
+            141
+          ],
+          "exceeds44px": false,
+          "newGameRect": {
+            "w": 48,
+            "h": 44
+          },
+          "newGameWrapped": false,
+          "newGameLines": 1
+        },
+        "boardRect": {
+          "top": 241.3,
+          "bottom": 557.3,
+          "left": 22,
+          "right": 338,
+          "width": 316,
+          "height": 316
+        },
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 567.3,
+          "bottom": 663.3,
+          "left": 107,
+          "right": 253,
+          "width": 146,
+          "height": 96
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "top": 567.3,
+            "bottom": 613.3,
+            "left": 157,
+            "right": 203,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move left",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 107,
+            "right": 153,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move down",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 157,
+            "right": 203,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move right",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 207,
+            "right": 253,
+            "width": 46,
+            "height": 46
+          }
+        ],
+        "hintText": "Swipe, drag the garden paths, tap adjacent tiles, or use the D-pad.",
+        "hintRect": {
+          "top": 675.3,
+          "bottom": 715.3,
+          "left": 4,
+          "right": 356,
+          "width": 352,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "foldClipPx": 0,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0,
+        "moves": "0",
+        "time": "0:00.0",
+        "best": "—"
+      },
+      "solved": {
+        "boardRect": {
+          "top": 241.3,
+          "bottom": 557.3,
+          "left": 22,
+          "right": 338,
+          "width": 316,
+          "height": 316
+        },
+        "boardStretchPx": 0,
+        "hudHeight": 44,
+        "hudJumpPx": 0,
+        "overlayRect": {
+          "top": 243.3,
+          "bottom": 555.3,
+          "left": 24,
+          "right": 336,
+          "width": 312,
+          "height": 312
+        },
+        "overlayPanelRect": {
+          "top": 276,
+          "bottom": 522.5,
+          "left": 30,
+          "right": 330,
+          "width": 300,
+          "height": 246.5
+        },
+        "overlayPanelOverflowPx": 0,
+        "overflowX": 0,
+        "foldClipPx": 0,
+        "clsAfterSolve": 0
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "9a15dea9-6678-4653-9f31-12db30eca087"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "9a15dea9-6678-4653-9f31-12db30eca087"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "9a15dea9-6678-4653-9f31-12db30eca087"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 349,
+      "initial": {
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoardMode": "paper",
+        "gardenBoardHeight": 594,
+        "gardenBoardFoldClipPx": 0,
+        "hud": {
+          "rect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 4,
+            "right": 356,
+            "width": 352,
+            "height": 44
+          },
+          "rowCount": 1,
+          "itemTops": [
+            141
+          ],
+          "exceeds44px": false,
+          "newGameRect": {
+            "w": 48,
+            "h": 44
+          },
+          "newGameWrapped": false,
+          "newGameLines": 1
+        },
+        "boardRect": {
+          "top": 241.3,
+          "bottom": 557.3,
+          "left": 22,
+          "right": 338,
+          "width": 316,
+          "height": 316
+        },
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 567.3,
+          "bottom": 663.3,
+          "left": 107,
+          "right": 253,
+          "width": 146,
+          "height": 96
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "top": 567.3,
+            "bottom": 613.3,
+            "left": 157,
+            "right": 203,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move left",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 107,
+            "right": 153,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move down",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 157,
+            "right": 203,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move right",
+            "top": 617.3,
+            "bottom": 663.3,
+            "left": 207,
+            "right": 253,
+            "width": 46,
+            "height": 46
+          }
+        ],
+        "hintText": "Swipe, drag the garden paths, tap adjacent tiles, or use the D-pad.",
+        "hintRect": {
+          "top": 675.3,
+          "bottom": 715.3,
+          "left": 4,
+          "right": 356,
+          "width": 352,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "foldClipPx": 0,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0,
+        "moves": "0",
+        "time": "0:00.0",
+        "best": "—"
+      },
+      "solved": {
+        "boardRect": {
+          "top": 241.3,
+          "bottom": 557.3,
+          "left": 22,
+          "right": 338,
+          "width": 316,
+          "height": 316
+        },
+        "boardStretchPx": 0,
+        "hudHeight": 44,
+        "hudJumpPx": 0,
+        "overlayRect": {
+          "top": 243.3,
+          "bottom": 555.3,
+          "left": 24,
+          "right": 336,
+          "width": 312,
+          "height": 312
+        },
+        "overlayPanelRect": {
+          "top": 276,
+          "bottom": 522.5,
+          "left": 30,
+          "right": 330,
+          "width": 300,
+          "height": 246.5
+        },
+        "overlayPanelOverflowPx": 0,
+        "overflowX": 0,
+        "foldClipPx": 0,
+        "clsAfterSolve": 0
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "6c296823-534b-4cf5-8f7b-3577aff51edd"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "6c296823-534b-4cf5-8f7b-3577aff51edd"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "6c296823-534b-4cf5-8f7b-3577aff51edd"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 349,
+      "initial": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "cls": 0,
+        "clsEntries": [],
+        "gardenBoardMode": "paper",
+        "gardenBoardHeight": 626,
+        "gardenBoardFoldClipPx": 0,
+        "hud": {
+          "rect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 4,
+            "right": 386,
+            "width": 382,
+            "height": 44
+          },
+          "rowCount": 1,
+          "itemTops": [
+            127
+          ],
+          "exceeds44px": false,
+          "newGameRect": {
+            "w": 48,
+            "h": 44
+          },
+          "newGameWrapped": false,
+          "newGameLines": 1
+        },
+        "boardRect": {
+          "top": 226.9,
+          "bottom": 574.9,
+          "left": 21,
+          "right": 369,
+          "width": 348,
+          "height": 348
+        },
+        "dpadVisible": true,
+        "dpadRect": {
+          "top": 584.9,
+          "bottom": 680.9,
+          "left": 122,
+          "right": 268,
+          "width": 146,
+          "height": 96
+        },
+        "dpadButtons": [
+          {
+            "label": "Move up",
+            "top": 584.9,
+            "bottom": 630.9,
+            "left": 172,
+            "right": 218,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move left",
+            "top": 634.9,
+            "bottom": 680.9,
+            "left": 122,
+            "right": 168,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move down",
+            "top": 634.9,
+            "bottom": 680.9,
+            "left": 172,
+            "right": 218,
+            "width": 46,
+            "height": 46
+          },
+          {
+            "label": "Move right",
+            "top": 634.9,
+            "bottom": 680.9,
+            "left": 222,
+            "right": 268,
+            "width": 46,
+            "height": 46
+          }
+        ],
+        "hintText": "Swipe, drag the garden paths, tap adjacent tiles, or use the D-pad.",
+        "hintRect": {
+          "top": 692.9,
+          "bottom": 732.9,
+          "left": 4,
+          "right": 386,
+          "width": 382,
+          "height": 40
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "foldClipPx": 0,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0,
+        "moves": "0",
+        "time": "0:00.0",
+        "best": "—"
+      },
+      "solved": {
+        "boardRect": {
+          "top": 226.9,
+          "bottom": 574.9,
+          "left": 21,
+          "right": 369,
+          "width": 348,
+          "height": 348
+        },
+        "boardStretchPx": 0,
+        "hudHeight": 44,
+        "hudJumpPx": 0,
+        "overlayRect": {
+          "top": 228.9,
+          "bottom": 572.9,
+          "left": 23,
+          "right": 367,
+          "width": 344,
+          "height": 344
+        },
+        "overlayPanelRect": {
+          "top": 277.6,
+          "bottom": 524.1,
+          "left": 29,
+          "right": 361,
+          "width": 332,
+          "height": 246.5
+        },
+        "overlayPanelOverflowPx": 0,
+        "overflowX": 0,
+        "foldClipPx": 0,
+        "clsAfterSolve": 0
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "a0deb04a-7853-43b2-a0dc-eab03efc8f1b"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "a0deb04a-7853-43b2-a0dc-eab03efc8f1b"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "a0deb04a-7853-43b2-a0dc-eab03efc8f1b"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 352,
+      "initial": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "cls": 0.002547,
+        "clsEntries": [
+          {
+            "value": 0.002547,
+            "startTime": 87
+          }
+        ],
+        "gardenBoardMode": "paper",
+        "gardenBoardHeight": 605.6,
+        "gardenBoardFoldClipPx": 0,
+        "hud": {
+          "rect": {
+            "top": 217.4,
+            "bottom": 261.4,
+            "left": 352,
+            "right": 1088,
+            "width": 736,
+            "height": 44
+          },
+          "rowCount": 1,
+          "itemTops": [
+            217
+          ],
+          "exceeds44px": false,
+          "newGameRect": {
+            "w": 84,
+            "h": 44
+          },
+          "newGameWrapped": false,
+          "newGameLines": 1
+        },
+        "boardRect": {
+          "top": 267.4,
+          "bottom": 707.4,
+          "left": 352,
+          "right": 792,
+          "width": 440,
+          "height": 440
+        },
+        "dpadVisible": false,
+        "dpadRect": null,
+        "dpadButtons": [],
+        "hintText": "Use Arrow keys or WASD (hold Shift for 1 step), or drag along the garden paths to reach the golden gate.",
+        "hintRect": {
+          "top": 771,
+          "bottom": 791,
+          "left": 352,
+          "right": 1088,
+          "width": 736,
+          "height": 20
+        },
+        "boardFoldClipPx": 0,
+        "dpadFoldClipPx": 0,
+        "hintFoldClipPx": 0,
+        "foldClipPx": 0,
+        "overlayVisible": false,
+        "overlayRect": null,
+        "overlayPanelRect": null,
+        "overlayPanelOverflowPx": 0,
+        "moves": "0",
+        "time": "0:00.0",
+        "best": "—"
+      },
+      "solved": {
+        "boardRect": {
+          "top": 267.4,
+          "bottom": 707.4,
+          "left": 352,
+          "right": 792,
+          "width": 440,
+          "height": 440
+        },
+        "boardStretchPx": 0,
+        "hudHeight": 44,
+        "hudJumpPx": 0,
+        "overlayRect": {
+          "top": 270.4,
+          "bottom": 704.4,
+          "left": 355,
+          "right": 789,
+          "width": 434,
+          "height": 434
+        },
+        "overlayPanelRect": {
+          "top": 360.1,
+          "bottom": 614.6,
+          "left": 398,
+          "right": 746,
+          "width": 348,
+          "height": 254.5
+        },
+        "overlayPanelOverflowPx": 0,
+        "overflowX": 0,
+        "foldClipPx": 0,
+        "clsAfterSolve": 0.002547
+      },
+      "hitLog": [
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "pageview",
+            "vid": "877d6562-5973-446b-838f-1d795f539865"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "view",
+            "vid": "877d6562-5973-446b-838f-1d795f539865"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_seen",
+            "vid": "877d6562-5973-446b-838f-1d795f539865"
+          }
+        },
+        {
+          "url": "/api/hit",
+          "method": "POST",
+          "body": {
+            "slug": "maze",
+            "event": "next_show",
+            "vid": "877d6562-5973-446b-838f-1d795f539865"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "cli": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [
+        "div 344x344"
+      ],
+      "noFeedback": []
+    },
+    "ready": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "playing": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "paused": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "solved": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noFeedback": []
+    }
+  },
+  "probes": {
+    "raf0Spin": {
+      "windowMs": 500,
+      "ready": 0,
+      "paused": 0,
+      "solved": 0,
+      "spinsWhileIdle": false
+    },
+    "rapidMoveTimer": {
+      "totalSteps": 14,
+      "firstSample": {
+        "step": 1,
+        "elapsedRealMs": 119,
+        "displayed": "0:00.2"
+      },
+      "midSample": {
+        "step": 8,
+        "elapsedRealMs": 957,
+        "displayed": "0:01.0"
+      },
+      "lastSample": {
+        "step": 14,
+        "elapsedRealMs": 1669,
+        "displayed": "0:01.7"
+      },
+      "timerAdvancedDuringRapidInput": true,
+      "oldFreezeBugResolved": true
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 8.1,
+      "earlyGuardAttr": "true",
+      "earlyPointerEvents": "none",
+      "blockedEarlyClick": true,
+      "focusInsideOverlayOnWin": true,
+      "lateCheckMs": 473.7,
+      "lateGuardAttr": "false",
+      "latePointerEvents": "auto",
+      "restartedAfterShield": true,
+      "has400msShield": true
+    },
+    "visibilityBlurPause": {
+      "timeBeforeBlur": "0:01.7",
+      "pausedOnBlur": true,
+      "timeAfterBlurWait": "0:01.7",
+      "blurFrozeTimer": true,
+      "timeAtHidden": "0:02.1",
+      "pausedOnHidden": true,
+      "timeAfterHiddenWait": "0:02.1",
+      "hiddenFrozeTimer": true,
+      "staysPausedOnReturn": true
+    },
+    "ux8AndShortcuts": {
+      "movesAfter1": 1,
+      "modifierGuard": {
+        "ctrlArrowRight": {
+          "defaultPrevented": false
+        },
+        "metaArrowLeft": {
+          "defaultPrevented": false
+        },
+        "altArrowDown": {
+          "defaultPrevented": false
+        },
+        "ctrlW": {
+          "defaultPrevented": false
+        },
+        "movedOrCountChanged": false
+      },
+      "confirmShownOnNew": true,
+      "cancelRestoredMoves": true,
+      "confirmShownOnDiff": true,
+      "acceptedDiffGridSize": 8,
+      "keyRRestarts": true
+    },
+    "wallBumpAndAudio": {
+      "audioBeforeGesture": {
+        "created": 0,
+        "osc": 0,
+        "closed": 0
+      },
+      "audioAfterFirstMove": {
+        "created": 1,
+        "osc": 1,
+        "closed": 0
+      },
+      "blockedDir": "up",
+      "bumpAttr": "up",
+      "movesAfterBump": 0,
+      "wallBumpPlaysAudio": true,
+      "oscillatorsOnWin": 4,
+      "muteTogglePressed": true,
+      "mutedSilencesAudio": true,
+      "mutePersisted": true
+    },
+    "storageAndTelemetry": {
+      "hasBestEasyKey": true,
+      "bestEasyMs": 100,
+      "hasStatsMazeKey": false,
+      "hitEventsSent": [
+        "pageview",
+        "view",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view"
+      ],
+      "winBeaconSent": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "reducedMotion": {
+      "playerTransition": "1e-06s",
+      "exitRingAnimationName": "none",
+      "stuckFloatsCount": 0,
+      "plusOneElementsCount": 0,
+      "confettiCanvasPresentUnderReduced": true,
+      "stuckFloatsAfterWin": 0
+    },
+    "touchDragAndEdgeTaps": {
+      "playZoneCoversFullBoard": true,
+      "boardW": 348,
+      "boardH": 348,
+      "pzW": 344,
+      "pzH": 344,
+      "startCellDragTarget": {
+        "row": 1,
+        "col": 0
+      },
+      "afterStartDrag": {
+        "row": 1,
+        "col": 0
+      },
+      "startCellDragMoved": true,
+      "row0TapTarget": {
+        "row": 0,
+        "col": 0
+      },
+      "afterRow0Tap": {
+        "row": 0,
+        "col": 0
+      },
+      "row0TapMoved": true,
+      "lastRowTapTarget": {
+        "row": 7,
+        "col": 7
+      },
+      "lastRowTapSolved": true,
+      "dpadRetainedFocusAfterClick": null
+    }
+  },
+  "naturalPlay3Rounds": [
+    {
+      "round": 1,
+      "viewport": "1440x900",
+      "difficulty": "medium",
+      "mode": "classic",
+      "gridSize": 12,
+      "input": "keyboard-arrows",
+      "firstReadyMs": 345,
+      "optimalSteps": 56,
+      "moves": 56,
+      "solved": true,
+      "bestKey": "best:maze:medium:bestMs",
+      "bestText": "0:00.9",
+      "bestSavedMs": 925,
+      "bestPersistedAfterReload": true,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "round": 2,
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "mode": "classic",
+      "gridSize": 8,
+      "input": "dpad-taps",
+      "firstReadyMs": 348,
+      "optimalSteps": 20,
+      "moves": 20,
+      "solved": true,
+      "bestKey": "best:maze:easy:bestMs",
+      "bestText": "0:00.7",
+      "bestSavedMs": 797,
+      "bestPersistedAfterReload": true,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "round": 3,
+      "viewport": "390x844",
+      "difficulty": "hard",
+      "mode": "lantern",
+      "gridSize": 16,
+      "input": "keyboard-wasd",
+      "firstReadyMs": 348,
+      "optimalSteps": 52,
+      "moves": 52,
+      "solved": true,
+      "bestKey": "best:maze:hard:bestMs",
+      "bestText": "0:00.9",
+      "bestSavedMs": 926,
+      "bestPersistedAfterReload": true,
+      "statsMazeSaved": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "wcagAndMachadoCvd": {
+    "tokenAndSvg": {
+      "totalPairs": 55,
+      "textPairs": 16,
+      "uiPairs": 39,
+      "failuresCount": 0,
+      "textMinNormal": 6.84,
+      "textMinCvd": 6.27,
+      "uiMinNormal": 3.85,
+      "uiMinCvd": 3.58,
+      "playerVsExitFlag": {
+        "label": "svg:playerFill-vs-exitFlag",
+        "kind": "ui",
+        "fgHex": "#10348c",
+        "bgHex": "#f5be2c",
+        "threshold": 3.0,
+        "ratios": {
+          "normal": 6.49,
+          "protan": 5.18,
+          "deutan": 6.83,
+          "tritan": 5.42
+        },
+        "minRatio": 5.18,
+        "pass": true
+      },
+      "failures": [],
+      "allPairs": [
+        {
+          "label": "text:inkDeep-on-paperBg",
+          "kind": "text",
+          "fgHex": "#2e1f11",
+          "bgHex": "#fbf5e8",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 14.64,
+            "protan": 14.87,
+            "deutan": 14.49,
+            "tritan": 14.65
+          },
+          "minRatio": 14.49,
+          "pass": true
+        },
+        {
+          "label": "text:inkSoft-on-paperBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#fbf5e8",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 8.63,
+            "protan": 8.98,
+            "deutan": 8.41,
+            "tritan": 8.65
+          },
+          "minRatio": 8.41,
+          "pass": true
+        },
+        {
+          "label": "text:inkDeep-on-panelBg",
+          "kind": "text",
+          "fgHex": "#2e1f11",
+          "bgHex": "#f6ecd7",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 13.56,
+            "protan": 13.69,
+            "deutan": 13.47,
+            "tritan": 13.55
+          },
+          "minRatio": 13.47,
+          "pass": true
+        },
+        {
+          "label": "text:inkSoft-on-panelBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#f6ecd7",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 7.99,
+            "protan": 8.27,
+            "deutan": 7.82,
+            "tritan": 8.0
+          },
+          "minRatio": 7.82,
+          "pass": true
+        },
+        {
+          "label": "text:inkDeep-on-pillBg",
+          "kind": "text",
+          "fgHex": "#2e1f11",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 15.29,
+            "protan": 15.56,
+            "deutan": 15.12,
+            "tritan": 15.22
+          },
+          "minRatio": 15.12,
+          "pass": true
+        },
+        {
+          "label": "text:inkSoft-on-pillBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.01,
+            "protan": 9.4,
+            "deutan": 8.78,
+            "tritan": 8.99
+          },
+          "minRatio": 8.78,
+          "pass": true
+        },
+        {
+          "label": "text:btnInk-on-btnBg",
+          "kind": "text",
+          "fgHex": "#2e1f11",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 15.29,
+            "protan": 15.56,
+            "deutan": 15.12,
+            "tritan": 15.22
+          },
+          "minRatio": 15.12,
+          "pass": true
+        },
+        {
+          "label": "text:btnActiveInk-on-btnActiveBg",
+          "kind": "text",
+          "fgHex": "#ffffff",
+          "bgHex": "#1f4d2e",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.73,
+            "protan": 9.34,
+            "deutan": 10.02,
+            "tritan": 9.79
+          },
+          "minRatio": 9.34,
+          "pass": true
+        },
+        {
+          "label": "text:btnDisabledInk-on-btnDisabledBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#ede4d2",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 7.42,
+            "protan": 7.69,
+            "deutan": 7.26,
+            "tritan": 7.44
+          },
+          "minRatio": 7.26,
+          "pass": true
+        },
+        {
+          "label": "text:primaryBtnInk-on-primaryBtnBg",
+          "kind": "text",
+          "fgHex": "#ffffff",
+          "bgHex": "#1f4d2e",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.73,
+            "protan": 9.34,
+            "deutan": 10.02,
+            "tritan": 9.79
+          },
+          "minRatio": 9.34,
+          "pass": true
+        },
+        {
+          "label": "text:accentBtnInk-on-accentBtnBg",
+          "kind": "text",
+          "fgHex": "#ffffff",
+          "bgHex": "#9c3614",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 7.12,
+            "protan": 8.94,
+            "deutan": 6.28,
+            "tritan": 7.16
+          },
+          "minRatio": 6.28,
+          "pass": true
+        },
+        {
+          "label": "text:badgeGoldInk-on-badgeGoldBg",
+          "kind": "text",
+          "fgHex": "#633704",
+          "bgHex": "#fef3c7",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.07,
+            "protan": 9.79,
+            "deutan": 8.65,
+            "tritan": 8.93
+          },
+          "minRatio": 8.65,
+          "pass": true
+        },
+        {
+          "label": "text:inkDeep-on-overlayCardBg",
+          "kind": "text",
+          "fgHex": "#2e1f11",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 15.29,
+            "protan": 15.56,
+            "deutan": 15.12,
+            "tritan": 15.22
+          },
+          "minRatio": 15.12,
+          "pass": true
+        },
+        {
+          "label": "text:inkSoft-on-overlayCardBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.01,
+            "protan": 9.4,
+            "deutan": 8.78,
+            "tritan": 8.99
+          },
+          "minRatio": 8.78,
+          "pass": true
+        },
+        {
+          "label": "text:overlayGoalInk-on-overlayCardBg",
+          "kind": "text",
+          "fgHex": "#8c4410",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 6.84,
+            "protan": 7.98,
+            "deutan": 6.27,
+            "tritan": 6.85
+          },
+          "minRatio": 6.27,
+          "pass": true
+        },
+        {
+          "label": "text:overlayLinkInk-on-overlayCardBg",
+          "kind": "text",
+          "fgHex": "#59422c",
+          "bgHex": "#fffaf0",
+          "threshold": 4.5,
+          "ratios": {
+            "normal": 9.01,
+            "protan": 9.4,
+            "deutan": 8.78,
+            "tritan": 8.99
+          },
+          "minRatio": 8.78,
+          "pass": true
+        },
+        {
+          "label": "svg:playerFill-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#10348c",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 10.12,
+            "protan": 8.77,
+            "deutan": 10.14,
+            "tritan": 8.87
+          },
+          "minRatio": 8.77,
+          "pass": true
+        },
+        {
+          "label": "svg:playerFill-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#10348c",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 9.12,
+            "protan": 7.86,
+            "deutan": 9.18,
+            "tritan": 7.98
+          },
+          "minRatio": 7.86,
+          "pass": true
+        },
+        {
+          "label": "svg:playerArrow-vs-playerFill",
+          "kind": "ui",
+          "fgHex": "#ffffff",
+          "bgHex": "#10348c",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 11.1,
+            "protan": 9.71,
+            "deutan": 11.06,
+            "tritan": 9.75
+          },
+          "minRatio": 9.71,
+          "pass": true
+        },
+        {
+          "label": "svg:exitArch-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#8c2310",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 8.1,
+            "protan": 10.14,
+            "deutan": 7.17,
+            "tritan": 7.92
+          },
+          "minRatio": 7.17,
+          "pass": true
+        },
+        {
+          "label": "svg:exitArch-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#8c2310",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 7.3,
+            "protan": 9.08,
+            "deutan": 6.48,
+            "tritan": 7.13
+          },
+          "minRatio": 6.48,
+          "pass": true
+        },
+        {
+          "label": "svg:exitRing-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#b33814",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.48,
+            "protan": 7.13,
+            "deutan": 4.77,
+            "tritan": 5.51
+          },
+          "minRatio": 4.77,
+          "pass": true
+        },
+        {
+          "label": "svg:exitRing-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#b33814",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.94,
+            "protan": 6.39,
+            "deutan": 4.31,
+            "tritan": 4.96
+          },
+          "minRatio": 4.31,
+          "pass": true
+        },
+        {
+          "label": "svg:exitFlag-vs-exitArch",
+          "kind": "ui",
+          "fgHex": "#f5be2c",
+          "bgHex": "#8c2310",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.2,
+            "protan": 5.98,
+            "deutan": 4.83,
+            "tritan": 4.84
+          },
+          "minRatio": 4.83,
+          "pass": true
+        },
+        {
+          "label": "svg:playerFill-vs-exitFlag",
+          "kind": "ui",
+          "fgHex": "#10348c",
+          "bgHex": "#f5be2c",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 6.49,
+            "protan": 5.18,
+            "deutan": 6.83,
+            "tritan": 5.42
+          },
+          "minRatio": 5.18,
+          "pass": true
+        },
+        {
+          "label": "svg:hedgeBody-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#1d4628",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 9.77,
+            "protan": 9.35,
+            "deutan": 10.09,
+            "tritan": 9.82
+          },
+          "minRatio": 9.35,
+          "pass": true
+        },
+        {
+          "label": "svg:hedgeBody-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#1d4628",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 8.81,
+            "protan": 8.37,
+            "deutan": 9.12,
+            "tritan": 8.84
+          },
+          "minRatio": 8.37,
+          "pass": true
+        },
+        {
+          "label": "svg:startFill-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#6c5234",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 6.62,
+            "protan": 6.94,
+            "deutan": 6.43,
+            "tritan": 6.65
+          },
+          "minRatio": 6.43,
+          "pass": true
+        },
+        {
+          "label": "svg:startFill-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#6c5234",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.96,
+            "protan": 6.22,
+            "deutan": 5.81,
+            "tritan": 5.98
+          },
+          "minRatio": 5.81,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:trailActive(0.88)-on-floorLight",
+          "kind": "ui",
+          "fgHex": "#305da5",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.94,
+            "protan": 5.35,
+            "deutan": 6.35,
+            "tritan": 5.49
+          },
+          "minRatio": 5.35,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:trailActive(0.88)-on-floorAlt",
+          "kind": "ui",
+          "fgHex": "#305ba3",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.47,
+            "protan": 4.91,
+            "deutan": 5.87,
+            "tritan": 5.06
+          },
+          "minRatio": 4.91,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:trailBacktrack(0.86)-on-floorLight",
+          "kind": "ui",
+          "fgHex": "#725e49",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.58,
+            "protan": 5.77,
+            "deutan": 5.48,
+            "tritan": 5.6
+          },
+          "minRatio": 5.48,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:trailBacktrack(0.86)-on-floorAlt",
+          "kind": "ui",
+          "fgHex": "#715d47",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.16,
+            "protan": 5.3,
+            "deutan": 5.07,
+            "tritan": 5.17
+          },
+          "minRatio": 5.07,
+          "pass": true
+        },
+        {
+          "label": "svg:hintStroke-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#a84208",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.55,
+            "protan": 6.89,
+            "deutan": 4.93,
+            "tritan": 5.59
+          },
+          "minRatio": 4.93,
+          "pass": true
+        },
+        {
+          "label": "svg:hintStroke-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#a84208",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.01,
+            "protan": 6.18,
+            "deutan": 4.46,
+            "tritan": 5.03
+          },
+          "minRatio": 4.46,
+          "pass": true
+        },
+        {
+          "label": "svg:optimalStroke-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#1f6a3a",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 6.02,
+            "protan": 5.62,
+            "deutan": 6.32,
+            "tritan": 6.06
+          },
+          "minRatio": 5.62,
+          "pass": true
+        },
+        {
+          "label": "svg:optimalStroke-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#1f6a3a",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.43,
+            "protan": 5.04,
+            "deutan": 5.72,
+            "tritan": 5.45
+          },
+          "minRatio": 5.04,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:fogHidden(0.94)-vs-floorLight",
+          "kind": "ui",
+          "fgHex": "#274030",
+          "bgHex": "#faf4e6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 10.34,
+            "protan": 10.0,
+            "deutan": 10.57,
+            "tritan": 10.35
+          },
+          "minRatio": 10.0,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:fogHidden(0.94)-vs-floorAlt",
+          "kind": "ui",
+          "fgHex": "#273f2f",
+          "bgHex": "#f2e8d3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 9.42,
+            "protan": 9.06,
+            "deutan": 9.66,
+            "tritan": 9.42
+          },
+          "minRatio": 9.06,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:hedge-under-fogSeen(0.28)-vs-floorLight-under-fogSeen(0.28)",
+          "kind": "ui",
+          "fgHex": "#40593a",
+          "bgHex": "#dfd6c3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.39,
+            "protan": 5.2,
+            "deutan": 5.52,
+            "tritan": 5.41
+          },
+          "minRatio": 5.2,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:hedge-under-fogSeen(0.28)-vs-floorAlt-under-fogSeen(0.28)",
+          "kind": "ui",
+          "fgHex": "#40593a",
+          "bgHex": "#dacdb6",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.96,
+            "protan": 4.76,
+            "deutan": 5.1,
+            "tritan": 4.98
+          },
+          "minRatio": 4.76,
+          "pass": true
+        },
+        {
+          "label": "svg-alpha:trailActive(0.88)-under-fogSeen(0.28)-vs-floorLight-under-fogSeen(0.28)",
+          "kind": "ui",
+          "fgHex": "#4e6994",
+          "bgHex": "#dfd6c3",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 3.85,
+            "protan": 3.58,
+            "deutan": 4.03,
+            "tritan": 3.79
+          },
+          "minRatio": 3.58,
+          "pass": true
+        },
+        {
+          "label": "ui:pillBorder-vs-paperBg",
+          "kind": "ui",
+          "fgHex": "#8c6f4a",
+          "bgHex": "#fbf5e8",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.31,
+            "protan": 4.53,
+            "deutan": 4.18,
+            "tritan": 4.33
+          },
+          "minRatio": 4.18,
+          "pass": true
+        },
+        {
+          "label": "ui:panelBorder-vs-paperBg",
+          "kind": "ui",
+          "fgHex": "#8c6f4a",
+          "bgHex": "#fbf5e8",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.31,
+            "protan": 4.53,
+            "deutan": 4.18,
+            "tritan": 4.33
+          },
+          "minRatio": 4.18,
+          "pass": true
+        },
+        {
+          "label": "ui:btnBorder-vs-paperBg",
+          "kind": "ui",
+          "fgHex": "#7a5d3b",
+          "bgHex": "#fbf5e8",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.59,
+            "protan": 5.9,
+            "deutan": 5.41,
+            "tritan": 5.62
+          },
+          "minRatio": 5.41,
+          "pass": true
+        },
+        {
+          "label": "ui:btnBorder-vs-panelBg",
+          "kind": "ui",
+          "fgHex": "#7a5d3b",
+          "bgHex": "#f6ecd7",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.18,
+            "protan": 5.43,
+            "deutan": 5.03,
+            "tritan": 5.2
+          },
+          "minRatio": 5.03,
+          "pass": true
+        },
+        {
+          "label": "ui:btnActiveBg-vs-paperBg",
+          "kind": "ui",
+          "fgHex": "#1f4d2e",
+          "bgHex": "#fbf5e8",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 8.95,
+            "protan": 8.52,
+            "deutan": 9.27,
+            "tritan": 8.99
+          },
+          "minRatio": 8.52,
+          "pass": true
+        },
+        {
+          "label": "ui:btnActiveBg-vs-panelBg",
+          "kind": "ui",
+          "fgHex": "#1f4d2e",
+          "bgHex": "#f6ecd7",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 8.29,
+            "protan": 7.84,
+            "deutan": 8.61,
+            "tritan": 8.32
+          },
+          "minRatio": 7.84,
+          "pass": true
+        },
+        {
+          "label": "ui:boardOuterBorder-vs-paperBg",
+          "kind": "ui",
+          "fgHex": "#634a2d",
+          "bgHex": "#fbf5e8",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 7.59,
+            "protan": 7.95,
+            "deutan": 7.37,
+            "tritan": 7.62
+          },
+          "minRatio": 7.37,
+          "pass": true
+        },
+        {
+          "label": "ui:overlayCardBorder-vs-overlayCardBg",
+          "kind": "ui",
+          "fgHex": "#5b3a1e",
+          "bgHex": "#fffaf0",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 9.76,
+            "protan": 10.4,
+            "deutan": 9.39,
+            "tritan": 9.74
+          },
+          "minRatio": 9.39,
+          "pass": true
+        },
+        {
+          "label": "ui:badgeGoldBorder-vs-badgeGoldBg",
+          "kind": "ui",
+          "fgHex": "#9a5b08",
+          "bgHex": "#fef3c7",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.87,
+            "protan": 5.46,
+            "deutan": 4.55,
+            "tritan": 4.81
+          },
+          "minRatio": 4.55,
+          "pass": true
+        },
+        {
+          "label": "ui:starFilled-vs-overlayCardBg",
+          "kind": "ui",
+          "fgHex": "#b36b00",
+          "bgHex": "#fffaf0",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 4.02,
+            "protan": 4.62,
+            "deutan": 3.71,
+            "tritan": 4.04
+          },
+          "minRatio": 3.71,
+          "pass": true
+        },
+        {
+          "label": "ui:starEmpty-vs-overlayCardBg",
+          "kind": "ui",
+          "fgHex": "#785c3a",
+          "bgHex": "#fffaf0",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 5.95,
+            "protan": 6.28,
+            "deutan": 5.76,
+            "tritan": 5.95
+          },
+          "minRatio": 5.76,
+          "pass": true
+        },
+        {
+          "label": "ui:focusRingDark-vs-focusRingLight",
+          "kind": "ui",
+          "fgHex": "#10348c",
+          "bgHex": "#fffaf0",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 10.67,
+            "protan": 9.27,
+            "deutan": 10.68,
+            "tritan": 9.3
+          },
+          "minRatio": 9.27,
+          "pass": true
+        },
+        {
+          "label": "ui:focusRingDark-vs-btnBg",
+          "kind": "ui",
+          "fgHex": "#10348c",
+          "bgHex": "#fffaf0",
+          "threshold": 3.0,
+          "ratios": {
+            "normal": 10.67,
+            "protan": 9.27,
+            "deutan": 10.68,
+            "tritan": 9.3
+          },
+          "minRatio": 9.27,
+          "pass": true
+        }
+      ]
+    },
+    "liveDom390": {
+      "states": {
+        "ready": {
+          "textCount": 19,
+          "textFailures": 0,
+          "textMinNormal": 5.43,
+          "textMinCvd": 5.29,
+          "uiCount": 16,
+          "uiFailures": 0,
+          "uiMinNormal": 5.05,
+          "uiMinCvd": 4.95,
+          "disabledExemptUiCount": 0
+        },
+        "playing": {
+          "textCount": 19,
+          "textFailures": 0,
+          "textMinNormal": 5.43,
+          "textMinCvd": 5.29,
+          "uiCount": 16,
+          "uiFailures": 0,
+          "uiMinNormal": 5.05,
+          "uiMinCvd": 4.95,
+          "disabledExemptUiCount": 0
+        },
+        "solved": {
+          "textCount": 26,
+          "textFailures": 0,
+          "textMinNormal": 5.43,
+          "textMinCvd": 5.29,
+          "uiCount": 14,
+          "uiFailures": 0,
+          "uiMinNormal": 5.05,
+          "uiMinCvd": 4.95,
+          "disabledExemptUiCount": 6
+        },
+        "paused": {
+          "textCount": 24,
+          "textFailures": 0,
+          "textMinNormal": 5.43,
+          "textMinCvd": 5.29,
+          "uiCount": 14,
+          "uiFailures": 0,
+          "uiMinNormal": 5.05,
+          "uiMinCvd": 4.95,
+          "disabledExemptUiCount": 5
+        }
+      },
+      "totalFailures": 0,
+      "failures": [],
+      "disabledExemptCount": 11
+    },
+    "totalFailuresAll": 0
+  },
+  "pngValidation": {
+    "total": 12,
+    "allDimsOk": true,
+    "blankCount": 0,
+    "zeroByteCount": 0,
+    "metadataLeakCount": 0,
+    "uniformMtime": "2026-12-22T00:00:00.000Z",
+    "files": [
+      {
+        "file": "01.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 152666,
+        "isBlank": false,
+        "rgbStddev": 64.86,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "c8b6d6f4d809477e05a05bdfc28b378189df21f3a552db3ab7b76f29e1aeef7d",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "02.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 207705,
+        "isBlank": false,
+        "rgbStddev": 55.8,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "a6270dc8f02e803a0ca18c80ed6672f68c563fff000d0b5ebde01b4fa9227823",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "03.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 154531,
+        "isBlank": false,
+        "rgbStddev": 62.85,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "32f41669ba540e4b72445fd4457df4c2d7c9d88dd9cb260b1dddff79a8dea968",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "04.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 167061,
+        "isBlank": false,
+        "rgbStddev": 63.71,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "2e2df4653a6cd1f4b1f57abaa01cf810cb9e65dcafff7f1c248b631ce440f8b4",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "05.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 159167,
+        "isBlank": false,
+        "rgbStddev": 64.09,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "30823d882dc1737aa938199498573d4c84f36a13357d58678d6997046b383abe",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "06.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 158082,
+        "isBlank": false,
+        "rgbStddev": 60.43,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "f0196dd2eb0bc412765e2e68aaaad2e7f359b6d89ff90c9c7168528d72d5c7db",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "07.png",
+        "width": 720,
+        "height": 1480,
+        "expectedWidth": 720,
+        "expectedHeight": 1480,
+        "dimsOk": true,
+        "bytes": 124481,
+        "isBlank": false,
+        "rgbStddev": 65.33,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "e7e888008e81291edf9c7c2d8e68045c63bb2eeb99a77c559082c146aea7a30c",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "08.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 214204,
+        "isBlank": false,
+        "rgbStddev": 68.38,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "00a8bebb610d8100cc372cb8e489202708f53d19fa71cd36b89d6b699c83c83f",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "09.png",
+        "width": 780,
+        "height": 1688,
+        "expectedWidth": 780,
+        "expectedHeight": 1688,
+        "dimsOk": true,
+        "bytes": 153288,
+        "isBlank": false,
+        "rgbStddev": 62.76,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "1bc840ceca1e777f8750eb04cd7c91936dbdc5fe8fede739f1e6345e26d59ccf",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "10.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 114410,
+        "isBlank": false,
+        "rgbStddev": 48.1,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "c2b3d1f925fac5df8e8d20ec74cd39a4f2e62971dce5e93d288af887892ad0fd",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "11.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 120878,
+        "isBlank": false,
+        "rgbStddev": 68.04,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "ef34c923493ff9af5e3c52e0f45ff05f1685119a20e40b5b49f153a26a8ade19",
+        "strippedAncillaryChunks": []
+      },
+      {
+        "file": "12.png",
+        "width": 1440,
+        "height": 900,
+        "expectedWidth": 1440,
+        "expectedHeight": 900,
+        "dimsOk": true,
+        "bytes": 144818,
+        "isBlank": false,
+        "rgbStddev": 56.83,
+        "keptChunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "ancillaryChunks": [],
+        "sha256": "3cdf6bbd6be99ec254c3460840930bdb426baddd41347b3ef3983ec3398ca2ab",
+        "strippedAncillaryChunks": []
+      }
+    ]
+  },
+  "blindBundleVerification": {
+    "sets": 3,
+    "totalFiles": 72,
+    "sha256Matches": "72/72",
+    "zeroByteFiles": 0,
+    "metadataLeakFiles": 0,
+    "mtimeMismatchFiles": 0,
+    "xyDistinctPairs": "36/36",
+    "uniformMtime": "2026-12-22T00:00:00.000Z",
+    "mapping": {
+      "r1": {
+        "X": "before",
+        "Y": "after"
+      },
+      "r2": {
+        "X": "after",
+        "Y": "before"
+      },
+      "r3": {
+        "X": "before",
+        "Y": "after"
+      }
+    }
+  }
+}
