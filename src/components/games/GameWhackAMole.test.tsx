@@ -128,7 +128,7 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
     setHidden(false)
   })
 
-  it('renders 9 direct-clickable holes without PlayZone or hamster emoji, and a single Start CTA', () => {
+  it('renders 9 direct-clickable holes without PlayZone or hamster emoji, fixed-height HUD strip, dashed disabled Restart, and device-aligned hints', () => {
     const { container } = render(<GameWhackAMole storageKey={STORAGE_KEY} />)
 
     expect(screen.getByTestId('whack-board')).toBeInTheDocument()
@@ -137,17 +137,36 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
     expect(container.textContent).not.toContain('🐹')
     expect(screen.getAllByRole('button', { name: 'Start' })).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Restart' })).toBeDisabled()
+    expect(screen.getByTestId('whack-hud-strip').className).toContain('h-14')
+
+    // Mobile hint uses Tap without keyboard; desktop hint uses Click + Space without Tap
+    const mobileHint = screen.getByTestId('whack-hint-mobile')
+    const desktopHint = screen.getByTestId('whack-hint-desktop')
+    expect(mobileHint.className).toContain('sm:hidden')
+    expect(desktopHint.className).toContain('hidden sm:inline')
+    expect(mobileHint.textContent).toMatch(/Tap Start/)
+    expect(mobileHint.textContent).not.toMatch(/Space|1–9|Click/i)
+    expect(desktopHint.textContent).toMatch(/Click Start.*Space/)
+    expect(desktopHint.textContent).not.toMatch(/\btap\b/i)
+
+    // Scoped CSS separates disabled Restart with dashed border
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toContain('border-style: dashed;')
   })
 
-  it('supports direct onClick and onPointerDown across all 9 holes without double-firing', () => {
-    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+  it('supports direct onClick and onPointerDown across all 9 holes without double-firing or Score HUD float escape', () => {
+    const { container } = render(<GameWhackAMole storageKey={STORAGE_KEY} />)
     fireEvent.click(screen.getByTestId('whack-start'))
+    expect(screen.getByTestId('whack-hud-strip').className).toContain('h-14')
+    expect(screen.getByTestId('whack-hint-desktop').textContent).toMatch(/Click or press 1–9/)
 
-    // Direct onClick on active mole
+    // Direct onClick on active mole — zero HUD .anim-float even in normal motion (hole badge handles +1)
     untilHole0Up()
     fireEvent.click(holes()[0])
     expect(screen.getByTestId('score')).toHaveTextContent('1')
     expect(isUp(0)).toBe(false)
+    expect(container.querySelectorAll('.anim-float')).toHaveLength(0)
+    expect(screen.getByTestId('whack-feedback-badge')).toHaveTextContent('+1')
 
     // PointerDown followed by compat click (even after >450ms long press) must only count as ONE miss
     fireEvent.pointerDown(holes()[8], { button: 0 })
@@ -278,6 +297,8 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
     advance(12_000)
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
     expect(screen.getByText('New best!')).toBeInTheDocument()
+    const newBestCoaching = screen.getByTestId('whack-coaching').textContent ?? ''
+    expect(newBestCoaching).toMatch(/First record set/i)
     expect(screen.getAllByRole('button', { name: 'Play again' })).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Restart' })).toBeDisabled()
     expect(screen.queryByText(/press Start/i)).not.toBeInTheDocument()
@@ -293,11 +314,12 @@ describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
       .sort()
     expect(gameKeys).toEqual(['best:whack-a-mole', 'stats:whack-a-mole'])
 
-    // Play again resets round and restores Time's up when not beating best
+    // Play again resets round and restores Time's up with different coaching when not beating best
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
     expect(screen.getByTestId('score')).toHaveTextContent('0')
     advance(31_000)
     expect(screen.getByText("Time's up!")).toBeInTheDocument()
+    expect(screen.getByTestId('whack-coaching').textContent).not.toBe(newBestCoaching)
     expect(localStorage.getItem(STORAGE_KEY)).toBe('2')
   })
 
