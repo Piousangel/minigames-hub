@@ -16,7 +16,7 @@ export const OBJECTIVES: Record<string, string> = {
   hangman: 'Guess the word before six wrong letters.',
   simon: 'Repeat the growing color sequence without a mistake.',
   'whack-a-mole': 'Bonk as many moles as you can in 30 seconds.',
-  'aim-trainer': 'Click all 30 targets as fast as you can.',
+  'aim-trainer': 'Hit all 30 targets as fast as you can.',
   sudoku: 'Fill every row, column, and box with 1 to 9.',
   'rock-paper-scissors': 'Beat the computer with rock, paper, or scissors.',
   pong: 'Be the first to score seven points.',
