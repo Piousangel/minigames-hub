@@ -1,0 +1,2221 @@
+{
+  "game": "word-search",
+  "route": "/word-search",
+  "commitSha": "5c591b059dde7407019983addbffb036b5d49b0b",
+  "shortSha": "5c591b05",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T11:47:10.862Z",
+  "engineProbe": {
+    "seeds": 200,
+    "defaultSize": 11,
+    "defaultWordCount": 7,
+    "themeCount": 7,
+    "themeCounts": {
+      "animals": 15,
+      "food": 14,
+      "space": 12,
+      "nature": 14,
+      "color": 12,
+      "tech": 13,
+      "misc": 12
+    },
+    "rawThemeWordTotal": 92,
+    "uniqueWordPoolSize": 90,
+    "duplicatesAcrossThemes": [
+      {
+        "word": "OLIVE",
+        "themes": [
+          "food",
+          "color"
+        ]
+      },
+      {
+        "word": "CLOUD",
+        "themes": [
+          "nature",
+          "tech"
+        ]
+      }
+    ],
+    "wordLengthRange": [
+      3,
+      6
+    ],
+    "boardsWithFull7Words": 200,
+    "avgWordsPlaced": 7,
+    "boardsWithCrossings": 60,
+    "avgCrossingsPerBoard": 0.38,
+    "maxCrossingsOnBoard": 3,
+    "directionHistogram": {
+      "0,1": 210,
+      "0,-1": 186,
+      "1,0": 207,
+      "-1,0": 156,
+      "1,1": 157,
+      "1,-1": 158,
+      "-1,1": 173,
+      "-1,-1": 153
+    },
+    "forwardNaturalWords": 574,
+    "reverseOrUpWords": 826,
+    "wordsTouchingRow0Or10": 436,
+    "boardsTouchingRow0Or10": 193,
+    "boardsWithStrayFillerCopyOfTargetWord": 10,
+    "totalStrayFillerCopies": 12
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 372,
+      "viewport": {
+        "width": 360,
+        "height": 740
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 328,
+        "h": 74,
+        "bottom": 276.5,
+        "right": 344
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Found 0",
+          "top": 203,
+          "height": 34,
+          "width": 80
+        },
+        {
+          "text": "of 7",
+          "top": 204,
+          "height": 32,
+          "width": 50
+        },
+        {
+          "text": "Time 00:00",
+          "top": 245,
+          "height": 32,
+          "width": 101
+        },
+        {
+          "text": "Best —",
+          "top": 245,
+          "height": 32,
+          "width": 69
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 281,
+        "y": 213.5,
+        "w": 63,
+        "h": 52,
+        "bottom": 265.5,
+        "right": 344
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 288.5,
+        "w": 328,
+        "h": 328.1,
+        "bottom": 616.6,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 296.5,
+        "w": 28.4,
+        "h": 28.4,
+        "bottom": 324.9,
+        "right": 52.4
+      },
+      "cellFontSizePx": 11.2,
+      "wordListRect": {
+        "x": 16,
+        "y": 632.6,
+        "w": 328,
+        "h": 46,
+        "bottom": 678.6,
+        "right": 344
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 690.6,
+        "w": 328,
+        "h": 60,
+        "bottom": 750.6,
+        "right": 344
+      },
+      "foldClipPx": {
+        "board": 0,
+        "wordList": 0,
+        "hint": 10.6
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x740",
+      "hudHeightLoadedPx": 74,
+      "boardAfterHeight": 328.1,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 18,
+        "y": 343.6,
+        "w": 324,
+        "h": 298,
+        "bottom": 641.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 353,
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 328,
+        "h": 74,
+        "bottom": 276.5,
+        "right": 344
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Found 0",
+          "top": 203,
+          "height": 34,
+          "width": 80
+        },
+        {
+          "text": "of 7",
+          "top": 204,
+          "height": 32,
+          "width": 50
+        },
+        {
+          "text": "Time 00:00",
+          "top": 245,
+          "height": 32,
+          "width": 101
+        },
+        {
+          "text": "Best —",
+          "top": 245,
+          "height": 32,
+          "width": 69
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 281,
+        "y": 213.5,
+        "w": 63,
+        "h": 52,
+        "bottom": 265.5,
+        "right": 344
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 288.5,
+        "w": 328,
+        "h": 328.1,
+        "bottom": 616.6,
+        "right": 344
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 296.5,
+        "w": 28.4,
+        "h": 28.4,
+        "bottom": 324.9,
+        "right": 52.4
+      },
+      "cellFontSizePx": 11.2,
+      "wordListRect": {
+        "x": 16,
+        "y": 632.6,
+        "w": 328,
+        "h": 46,
+        "bottom": 678.6,
+        "right": 344
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 690.6,
+        "w": 328,
+        "h": 60,
+        "bottom": 750.6,
+        "right": 344
+      },
+      "foldClipPx": {
+        "board": 0,
+        "wordList": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "360x780",
+      "hudHeightLoadedPx": 74,
+      "boardAfterHeight": 328.1,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 18,
+        "y": 343.6,
+        "w": 324,
+        "h": 298,
+        "bottom": 641.6
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 370,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 74,
+        "bottom": 276.5,
+        "right": 374
+      },
+      "hudStatRows": 2,
+      "hudStatItems": [
+        {
+          "text": "Found 0",
+          "top": 203,
+          "height": 34,
+          "width": 80
+        },
+        {
+          "text": "of 7",
+          "top": 204,
+          "height": 32,
+          "width": 50
+        },
+        {
+          "text": "Time 00:00",
+          "top": 245,
+          "height": 32,
+          "width": 101
+        },
+        {
+          "text": "Best —",
+          "top": 245,
+          "height": 32,
+          "width": 69
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 311,
+        "y": 213.5,
+        "w": 63,
+        "h": 52,
+        "bottom": 265.5,
+        "right": 374
+      },
+      "newGameWrapped": true,
+      "newGameApproxLines": 3,
+      "boardRect": {
+        "x": 16,
+        "y": 288.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 646.5,
+        "right": 374
+      },
+      "cellRect": {
+        "x": 24,
+        "y": 296.5,
+        "w": 31.1,
+        "h": 31.1,
+        "bottom": 327.6,
+        "right": 55.1
+      },
+      "cellFontSizePx": 11.2,
+      "wordListRect": {
+        "x": 16,
+        "y": 662.5,
+        "w": 358,
+        "h": 46,
+        "bottom": 708.5,
+        "right": 374
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 720.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 760.5,
+        "right": 374
+      },
+      "foldClipPx": {
+        "board": 0,
+        "wordList": 0,
+        "hint": 0
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "390x844",
+      "hudHeightLoadedPx": 74,
+      "boardAfterHeight": 358,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 18,
+        "y": 318.5,
+        "w": 354,
+        "h": 298,
+        "bottom": 616.5
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 357,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflowX": 0,
+      "hudRect": {
+        "x": 448,
+        "y": 217.4,
+        "w": 544,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 992
+      },
+      "hudStatRows": 1,
+      "hudStatItems": [
+        {
+          "text": "Found 0",
+          "top": 222,
+          "height": 34,
+          "width": 80
+        },
+        {
+          "text": "of 7",
+          "top": 223,
+          "height": 32,
+          "width": 50
+        },
+        {
+          "text": "Time 00:00",
+          "top": 223,
+          "height": 32,
+          "width": 101
+        },
+        {
+          "text": "Best —",
+          "top": 223,
+          "height": 32,
+          "width": 69
+        }
+      ],
+      "newGameBtnRect": {
+        "x": 895.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 992
+      },
+      "newGameWrapped": false,
+      "newGameApproxLines": 2,
+      "boardRect": {
+        "x": 448,
+        "y": 273.4,
+        "w": 544,
+        "h": 544,
+        "bottom": 817.4,
+        "right": 992
+      },
+      "cellRect": {
+        "x": 456,
+        "y": 281.4,
+        "w": 48,
+        "h": 48,
+        "bottom": 329.4,
+        "right": 504
+      },
+      "cellFontSizePx": 16.8,
+      "wordListRect": {
+        "x": 448,
+        "y": 833.4,
+        "w": 544,
+        "h": 20,
+        "bottom": 853.4,
+        "right": 992
+      },
+      "hintRect": {
+        "x": 448,
+        "y": 865.4,
+        "w": 544,
+        "h": 40,
+        "bottom": 905.4,
+        "right": 992
+      },
+      "foldClipPx": {
+        "board": 0,
+        "wordList": 0,
+        "hint": 5.4
+      },
+      "cls": 0,
+      "clsEntries": [],
+      "requestedViewport": "1440x900",
+      "hudHeightLoadedPx": 44,
+      "boardAfterHeight": 544,
+      "boardStretchPx": 0,
+      "overlayPanelRect": {
+        "x": 531.9,
+        "y": 406.4,
+        "w": 376.2,
+        "h": 278,
+        "bottom": 684.4
+      },
+      "overlayPanelOverflowPx": 0,
+      "overlayPanelViewportOverflowBottomPx": 0,
+      "overlaySidesOverflowPx": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "uxAudit390": {
+    "small": [
+      {
+        "l": "row 1, column 1: B",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 2: P",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 3: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 4: C",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 5: R",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 6: S",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 7: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 8: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 9: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 10: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 1, column 11: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 1: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 2: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 3: Y",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 4: B",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 5: I",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 6: H",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 7: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 8: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 9: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 10: I",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 2, column 11: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 1: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 2: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 3: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 4: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 5: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 6: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 7: V",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 8: M",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 9: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 10: M",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 3, column 11: C",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 1: X",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 2: H",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 3: H",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 4: V",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 5: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 6: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 7: A",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 8: H",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 9: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 10: F",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 4, column 11: I",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 1: C",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 2: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 3: B",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 4: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 5: U",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 6: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 7: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 8: M",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 9: Y",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 10: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 5, column 11: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 1: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 2: S",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 3: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 4: X",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 5: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 6: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 7: Y",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 8: I",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 9: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 10: Z",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 6, column 11: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 1: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 2: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 3: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 4: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 5: F",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 6: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 7: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 8: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 9: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 10: R",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 7, column 11: S",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 1: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 2: R",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 3: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 4: K",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 5: T",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 6: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 7: B",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 8: R",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 9: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 10: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 8, column 11: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 1: V",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 2: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 3: F",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 4: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 5: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 6: U",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 7: J",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 8: A",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 9: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 10: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 9, column 11: P",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 1: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 2: F",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 3: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 4: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 5: A",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 6: D",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 7: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 8: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 9: I",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 10: M",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 10, column 11: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 1: G",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 2: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 3: N",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 4: O",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 5: M",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 6: E",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 7: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 8: W",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 9: L",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 10: C",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      },
+      {
+        "l": "row 11, column 11: S",
+        "w": 31,
+        "h": 31,
+        "at": "board",
+        "cls": "relative flex aspect-square items-center justify-center roun"
+      }
+    ],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31",
+      "button#wordsearch-cell 31x31"
+    ],
+    "noFeedback": []
+  },
+  "wcagAndMachadoCvd": {
+    "liveComputedColors": {
+      "bodyBg": "rgb(255, 250, 240)",
+      "boardWrapBgImage": "linear-gradient(rgb(46, 35, 66), rgb(36, 28, 74))",
+      "boardBg": "rgb(46, 35, 66)",
+      "boardBorderColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.25)",
+      "unfoundCellBg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.03)",
+      "unfoundCellColor": "rgb(255, 243, 220)",
+      "foundCellBg": "oklab(0.721419 -0.154524 0.0731027 / 0.541995)",
+      "foundCellColor": "oklab(0.999494 0.000100884 0.000522331)",
+      "unfoundWordColor": "rgb(255, 243, 220)",
+      "foundWordColor": "rgb(93, 226, 159)",
+      "hintColor": "rgb(205, 189, 232)",
+      "newGameBg": "rgb(143, 211, 255)",
+      "newGameColor": "oklch(0.216 0.006 56.043)"
+    },
+    "pairs": [
+      {
+        "name": "board-slab-top vs garden-paper (world clash)",
+        "kind": "world-gap",
+        "minReq": 3,
+        "fgHex": "#2e2342",
+        "bgHex": "#fffaf0",
+        "normal": 14.06,
+        "protan": 13.91,
+        "deutan": 14.16,
+        "tritan": 13.88,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "board-slab-bottom vs garden-paper (world clash)",
+        "kind": "world-gap",
+        "minReq": 3,
+        "fgHex": "#241c4a",
+        "bgHex": "#fffaf0",
+        "normal": 15.06,
+        "protan": 14.77,
+        "deutan": 15.25,
+        "tritan": 14.75,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "board-surface vs slab-top",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "normal": 1,
+        "protan": 1,
+        "deutan": 1,
+        "tritan": 1,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "board-border (white/25) vs slab-top",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#625a71",
+        "bgHex": "#2e2342",
+        "normal": 2.24,
+        "protan": 2.24,
+        "deutan": 2.26,
+        "tritan": 2.24,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "default-cell-bg (white/0.03) vs board-surface",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#342a48",
+        "bgHex": "#2e2342",
+        "normal": 1.09,
+        "protan": 1.09,
+        "deutan": 1.1,
+        "tritan": 1.1,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "default-cell-letter (text-fg) vs default-cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fff3dc",
+        "bgHex": "#342a48",
+        "normal": 12.16,
+        "protan": 11.94,
+        "deutan": 12.24,
+        "tritan": 11.88,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "drag-selection-text (stone-900) vs drag-bg (var(--accent) #8fd3ff)",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#8fd3ff",
+        "normal": 10.77,
+        "protan": 11.61,
+        "deutan": 10.24,
+        "tritan": 10.9,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "drag-selection-bg (var(--accent) #8fd3ff) vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#8fd3ff",
+        "bgHex": "#342a48",
+        "normal": 8.23,
+        "protan": 8.83,
+        "deutan": 7.86,
+        "tritan": 8.23,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "new-game-btn (stone-900) vs btn-bg (#8fd3ff)",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#1c1917",
+        "bgHex": "#8fd3ff",
+        "normal": 10.77,
+        "protan": 11.61,
+        "deutan": 10.24,
+        "tritan": 10.9,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "wordlist-unfound (text-fg) vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#fff3dc",
+        "bgHex": "#241c4a",
+        "normal": 14.26,
+        "protan": 13.78,
+        "deutan": 14.48,
+        "tritan": 13.86,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "hint (text-fg-muted) vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#cdbde8",
+        "bgHex": "#241c4a",
+        "normal": 8.99,
+        "protan": 8.86,
+        "deutan": 9.1,
+        "tritan": 8.95,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-win-title (--neon-green) vs overlay-panel",
+        "kind": "large-text",
+        "minReq": 3,
+        "fgHex": "#8fd98a",
+        "bgHex": "#241c4a",
+        "normal": 9.3,
+        "protan": 9.59,
+        "deutan": 9.1,
+        "tritan": 9.04,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "overlay-next-btn (--neon-lime) vs board-surface",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#c9f28c",
+        "bgHex": "#2e2342",
+        "normal": 11.54,
+        "protan": 11.62,
+        "deutan": 11.47,
+        "tritan": 11.36,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=150 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#277b5d",
+        "normal": 5.15,
+        "protan": 4.82,
+        "deutan": 5.42,
+        "tritan": 5.15,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=150 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#277b5d",
+        "bgHex": "#342a48",
+        "normal": 2.6,
+        "protan": 2.77,
+        "deutan": 2.47,
+        "tritan": 2.58,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=150 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#5ae29e",
+        "bgHex": "#241c4a",
+        "normal": 9.56,
+        "protan": 10.18,
+        "deutan": 9.13,
+        "tritan": 9.37,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=190 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#276c89",
+        "normal": 5.85,
+        "protan": 5.39,
+        "deutan": 6.15,
+        "tritan": 5.59,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=190 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#276c89",
+        "bgHex": "#342a48",
+        "normal": 2.29,
+        "protan": 2.48,
+        "deutan": 2.17,
+        "tritan": 2.37,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=190 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#5acbe2",
+        "bgHex": "#241c4a",
+        "normal": 8.27,
+        "protan": 8.95,
+        "deutan": 7.82,
+        "tritan": 8.36,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=275 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#5b2289",
+        "normal": 10.32,
+        "protan": 10.05,
+        "deutan": 10.08,
+        "tritan": 9.94,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=275 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#5b2289",
+        "bgHex": "#342a48",
+        "normal": 1.3,
+        "protan": 1.33,
+        "deutan": 1.32,
+        "tritan": 1.33,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=275 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#a95ae2",
+        "bgHex": "#241c4a",
+        "normal": 3.92,
+        "protan": 3.73,
+        "deutan": 4.07,
+        "tritan": 4.05,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-cell hue=330 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#80225d",
+        "normal": 9.11,
+        "protan": 10.66,
+        "deutan": 8.29,
+        "tritan": 8.99,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=330 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#80225d",
+        "bgHex": "#342a48",
+        "normal": 1.47,
+        "protan": 1.25,
+        "deutan": 1.61,
+        "tritan": 1.47,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=330 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#e25a9e",
+        "bgHex": "#241c4a",
+        "normal": 4.62,
+        "protan": 3.7,
+        "deutan": 5.22,
+        "tritan": 4.62,
+        "passNormal": true,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-cell hue=45 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#806530",
+        "normal": 5.49,
+        "protan": 5.84,
+        "deutan": 5.28,
+        "tritan": 5.54,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=45 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#806530",
+        "bgHex": "#342a48",
+        "normal": 2.43,
+        "protan": 2.29,
+        "deutan": 2.53,
+        "tritan": 2.39,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=45 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#e2c05a",
+        "bgHex": "#241c4a",
+        "normal": 8.9,
+        "protan": 8.21,
+        "deutan": 9.29,
+        "tritan": 8.66,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=220 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#274089",
+        "normal": 9.63,
+        "protan": 8.92,
+        "deutan": 10.05,
+        "tritan": 8.98,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=220 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#274089",
+        "bgHex": "#342a48",
+        "normal": 1.39,
+        "protan": 1.5,
+        "deutan": 1.33,
+        "tritan": 1.48,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=220 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#5a87e2",
+        "bgHex": "#241c4a",
+        "normal": 4.48,
+        "protan": 4.86,
+        "deutan": 4.24,
+        "tritan": 4.61,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-cell hue=15 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#803930",
+        "normal": 8.25,
+        "protan": 9.58,
+        "deutan": 7.6,
+        "tritan": 8.3,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=15 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#803930",
+        "bgHex": "#342a48",
+        "normal": 1.62,
+        "protan": 1.4,
+        "deutan": 1.76,
+        "tritan": 1.6,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=15 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#e27c5a",
+        "bgHex": "#241c4a",
+        "normal": 5.42,
+        "protan": 4.46,
+        "deutan": 6.01,
+        "tritan": 5.33,
+        "passNormal": true,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-cell hue=100 text (#fff) vs cell-bg",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#ffffff",
+        "bgHex": "#457b30",
+        "normal": 5.09,
+        "protan": 4.89,
+        "deutan": 5.27,
+        "tritan": 5.14,
+        "passNormal": true,
+        "passAllCvd": true
+      },
+      {
+        "name": "found-cell hue=100 bg vs default-cell-bg",
+        "kind": "non-text",
+        "minReq": 3,
+        "fgHex": "#457b30",
+        "bgHex": "#342a48",
+        "normal": 2.63,
+        "protan": 2.73,
+        "deutan": 2.53,
+        "tritan": 2.58,
+        "passNormal": false,
+        "passAllCvd": false
+      },
+      {
+        "name": "found-wordlist hue=100 text vs slab-bottom",
+        "kind": "text",
+        "minReq": 4.5,
+        "fgHex": "#87e25a",
+        "bgHex": "#241c4a",
+        "normal": 9.74,
+        "protan": 10.06,
+        "deutan": 9.49,
+        "tritan": 9.43,
+        "passNormal": true,
+        "passAllCvd": true
+      }
+    ],
+    "summary": {
+      "totalChecked": 37,
+      "normalFailures": 13,
+      "cvdAnyModeFailures": 15
+    },
+    "foundHuePairwiseCollisionsDeltaELt15": {
+      "normal": [],
+      "protan": [
+        {
+          "hues": [
+            275,
+            220
+          ],
+          "deltaE": 8.6
+        },
+        {
+          "hues": [
+            45,
+            100
+          ],
+          "deltaE": 8.6
+        }
+      ],
+      "deutan": [
+        {
+          "hues": [
+            275,
+            220
+          ],
+          "deltaE": 0.7
+        },
+        {
+          "hues": [
+            45,
+            15
+          ],
+          "deltaE": 14.2
+        },
+        {
+          "hues": [
+            45,
+            100
+          ],
+          "deltaE": 2.1
+        },
+        {
+          "hues": [
+            15,
+            100
+          ],
+          "deltaE": 12.8
+        }
+      ],
+      "tritan": [
+        {
+          "hues": [
+            150,
+            190
+          ],
+          "deltaE": 7.1
+        },
+        {
+          "hues": [
+            150,
+            100
+          ],
+          "deltaE": 11
+        },
+        {
+          "hues": [
+            190,
+            100
+          ],
+          "deltaE": 11.7
+        },
+        {
+          "hues": [
+            330,
+            15
+          ],
+          "deltaE": 7.9
+        }
+      ]
+    }
+  },
+  "probes": {
+    "touchActionByRow": {
+      "row0": "pan-y",
+      "row5": "none",
+      "row10": "pan-y"
+    },
+    "keyboardAndFocusVisible": {
+      "totalGridCellTabStops": 121,
+      "cellOutlineStyle": "none",
+      "cellOutlineWidth": "1px",
+      "cellBoxShadow": "none",
+      "cellClassName": "relative flex aspect-square items-center justify-center rounded-[3px] text-[clamp(0.7rem,2.6vw,1.05rem)] font-semibold uppercase outline-none transition-colors bg-white/[0.03] text-fg",
+      "afterArrowRightAndEnter": {
+        "activeR": "0",
+        "activeC": "0",
+        "selectionHighlightedCount": 0
+      },
+      "hasKeydownListenerInComponent": false,
+      "hasKeydownModifierGuard": false
+    },
+    "visibilityAndBlurTimerPause": {
+      "timeBeforeHide": "00:01",
+      "hiddenWaitMs": 2300,
+      "timeAfterHide": "00:04",
+      "pausedOnHiddenOrBlur": false
+    },
+    "ux8ConfirmModal": {
+      "foundBeforeNewGame": "2",
+      "foundAfter1ClickNewGame": "0",
+      "confirmDialogVisibleCount": 0,
+      "immediateResetWithoutConfirm": true
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 62,
+      "buttonDisabledImmediately": false,
+      "clickPassedThroughImmediately": true,
+      "winStillVisibleAfterEarlyClick": false,
+      "foundAfterEarlyClick": "0"
+    },
+    "reducedMotion": {
+      "midGame": {
+        "popClassCount": 0,
+        "strikeAnim": "none",
+        "strikeWidth": "52.7812px",
+        "foundSpanAnim": "none"
+      },
+      "onWin": {
+        "hasSolvedFlash": false,
+        "confettiCount": 1
+      }
+    },
+    "naturalPlayCompletions": [
+      {
+        "runId": "nat-390-touch",
+        "firstReadyMs": 352,
+        "wordsSolved": 7,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "bestWordSearch": "1",
+        "statsWordSearch": null,
+        "playedAll": "[\"word-search\"]",
+        "winTitle": "Solved!",
+        "winSummary": "All 7 words · 00:01",
+        "bestChipText": "00:01",
+        "timeChipText": "00:01"
+      },
+      {
+        "runId": "nat-1440-desktop",
+        "firstReadyMs": 357,
+        "wordsSolved": 7,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "bestWordSearch": "1",
+        "statsWordSearch": null,
+        "playedAll": "[\"word-search\"]",
+        "winTitle": "Solved!",
+        "winSummary": "All 7 words · 00:01",
+        "bestChipText": "00:01",
+        "timeChipText": "00:01"
+      }
+    ]
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Initial first screen (0/7 found, 11x11 board, HUD wrapping & fold check)"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "Mid-drag selection active (STORM, cyan --accent highlight with amber glow)"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 190,
+      "state": "Scrolled to reveal word list & hint (2/7 found: STORM + RIDDLE strikethrough)"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Initial first screen (0/7 found, mobile touch baseline)"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Mid-drag diagonal selection active (FOREST)"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "3/7 found (FOREST, STORM, RIDDLE)"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "6/7 found (multi-hue density, 1 remaining word: FLOWER)"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "Solved! win overlay modal on mobile (neon overlay over dark slab)"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop initial first screen (cream garden frame vs dark purple slab, 11x11 board + word list)"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop mid-drag diagonal selection (FOREST) with 1/7 already found (STORM)"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop 5/7 found (STORM, FOREST, RIDDLE, SNAKE, MODEM)"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "Desktop Solved! win overlay modal (neon win panel + updated Best chip)"
+    }
+  ]
+}
