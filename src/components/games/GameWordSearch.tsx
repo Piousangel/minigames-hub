@@ -798,7 +798,11 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
     setSelection([])
     setKbAnchor(null)
     armOverlayShield()
-    window.setTimeout(() => resumeBtnRef.current?.focus(), 0)
+    if (lastInputModalityRef.current === 'keyboard') {
+      window.setTimeout(() => resumeBtnRef.current?.focus(), 0)
+    } else if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+      document.activeElement.blur()
+    }
   }, [armOverlayShield])
 
   const resumeFromPause = useCallback(() => {
@@ -806,7 +810,9 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
     runStartRef.current = Date.now()
     pausedRef.current = false
     setPaused(false)
-    window.setTimeout(() => boardRef.current?.focus(), 0)
+    if (lastInputModalityRef.current === 'keyboard') {
+      window.setTimeout(() => boardRef.current?.focus(), 0)
+    }
   }, [isOverlayShielded])
 
   // Auto-pause timer on tab switch (visibilitychange) or window blur.

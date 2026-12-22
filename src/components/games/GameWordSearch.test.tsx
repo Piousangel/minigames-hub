@@ -225,6 +225,34 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(screen.queryByTestId('ws-pause-overlay')).toBeNull()
   })
 
+  it('guards pause auto-focus by input modality (pointer click avoids focus ring, keyboard P focuses Resume)', () => {
+    render(<GameWordSearch storageKey="best:word-search" />)
+
+    // Pointer click on Pause button should not auto-focus Resume button
+    fireEvent.pointerDown(screen.getByTestId('ws-pause-btn'))
+    fireEvent.click(screen.getByTestId('ws-pause-btn'))
+    expect(screen.getByTestId('ws-pause-overlay')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(document.activeElement).not.toBe(screen.getByTestId('ws-resume-btn'))
+
+    // Resume via pointer after shield
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS)
+    })
+    fireEvent.click(screen.getByTestId('ws-resume-btn'))
+    expect(screen.queryByTestId('ws-pause-overlay')).toBeNull()
+
+    // Keyboard P pause focuses Resume button
+    fireEvent.keyDown(window, { key: 'p' })
+    expect(screen.getByTestId('ws-pause-overlay')).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(document.activeElement).toBe(screen.getByTestId('ws-resume-btn'))
+  })
+
   it('guards destructive mid-game switches with UX #8 confirm modal', () => {
     const expected = generateGardenPuzzle({
       difficulty: 'normal',

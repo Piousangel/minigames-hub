@@ -210,17 +210,14 @@ export function getCapsuleColorForIndex(index: number): CapsuleColor {
  */
 export const WS_COLORS = {
   // Paper & Frame
-  paperBg: '#faf4e8',
   boardPaper: '#fffaf0',
   boardGridLine: '#e6d9c2',
   boardFrameBg: '#ede1c8',
   boardOuterBorder: '#634a2d',
   boardShadow: '#4a351f',
   panelBg: '#f3e9d6',
-  panelBorder: '#8c6f4a',
   panelBorderSoft: '#dfd0b6',
   statTrayBg: '#efe4ce',
-  statDivider: '#d9c8ab',
 
   // Typography
   inkDeep: '#1f160e',
@@ -254,15 +251,11 @@ export const WS_COLORS = {
   wordUnfoundBg: '#fffaf0',
   wordUnfoundBorder: '#e2d4bc',
   wordUnfoundInk: '#1f160e',
-  wordFoundBg: '#ece2cf',
-  wordFoundBorder: '#b5a58d',
   wordFoundInk: '#3d2f22',
   wordHintBorder: '#944312',
   wordHintBg: '#fef3c7',
 
   // HUD & Controls
-  pillBg: '#fffaf0',
-  pillBorder: '#8c6f4a',
   btnBg: '#fffaf0',
   btnBorder: '#7a5d3b',
   btnShadowLip: 'rgba(99, 74, 45, 0.24)',
