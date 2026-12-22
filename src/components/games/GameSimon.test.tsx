@@ -460,5 +460,52 @@ describe('GameSimon garden remaster (Ha · Hb · Hc)', () => {
       expect((tone.stop - tone.start) * 1000).toBeLessThanOrEqual(240)
     }
   })
+
+  it('uses neutral espresso WATCH progress dots, hides keyboard hints on mobile via sm:inline, separates Round 0 New Game, and tones board under open overlay', () => {
+    render(<GameSimon storageKey={STORAGE_KEY} />)
+
+    // Round 0 idle: New Game is disabled, mobile hint has no keyboard copy, desktop suffix is hidden sm:inline
+    expect(screen.getByRole('button', { name: 'New Game' })).toBeDisabled()
+    const idleHintKbd = screen.getByTestId('simon-hint-kbd')
+    expect(idleHintKbd.className).toContain('hidden')
+    expect(idleHintKbd.className).toContain('sm:inline')
+    expect(idleHintKbd).toHaveTextContent(/Space/i)
+    const idleBase = screen.getByTestId('simon-hint').firstElementChild
+    expect(idleBase).not.toHaveTextContent(/Space|1[–-]4|press/i)
+
+    // Start → WATCH flashes first step and fills dot with neutral espresso (#3a2410, rgb(58, 36, 16)), never green pad (#227d44)
+    fireEvent.click(screen.getByTestId('simon-start'))
+    act(() => {
+      vi.advanceTimersByTime(450)
+    })
+    const dots = screen.getAllByTestId('simon-progress-dot')
+    expect(dots).toHaveLength(1)
+    expect(dots[0]).toHaveAttribute('data-done', 'true')
+    expect(dots[0].style.backgroundColor).toBe('rgb(58, 36, 16)')
+
+    // Advance to input phase: desktop keyboard suffix (1–4) is hidden sm:inline, base has no keyboard copy
+    act(() => {
+      vi.advanceTimersByTime(900)
+    })
+    const inputHintKbd = screen.getByTestId('simon-hint-kbd')
+    expect(inputHintKbd.className).toContain('hidden')
+    expect(inputHintKbd.className).toContain('sm:inline')
+    expect(inputHintKbd).toHaveTextContent(/1–4/)
+    expect(screen.getByTestId('simon-hint').firstElementChild).not.toHaveTextContent(/Space|1[–-]4|press/i)
+
+    // Wrong pad → GameOver sets data-overlay-open="true" on board, mistake banner renders phrase-grouped nowrap spans
+    fireEvent.click(screen.getAllByTestId('simon-pad')[1])
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(screen.getByTestId('simon-board')).toHaveAttribute('data-overlay-open', 'true')
+    const mistake = screen.getByTestId('simon-mistake')
+    expect(mistake).toHaveTextContent('Step 1/1: pressed ● Red, expected ▲ Green')
+    expect(mistake.querySelectorAll('span.whitespace-nowrap')).toHaveLength(3)
+
+    // View board clears data-overlay-open so full vivid board returns
+    fireEvent.click(screen.getByTestId('simon-view-board'))
+    expect(screen.getByTestId('simon-board')).not.toHaveAttribute('data-overlay-open')
+  })
 })
 

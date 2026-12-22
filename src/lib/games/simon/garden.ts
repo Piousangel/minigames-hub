@@ -60,6 +60,8 @@ export const SIMON_COLORS = {
   /** 헤더 스탯·버튼·확인 바·보조 버튼 */
   headerPillBg: '#fffdf7',
   headerPillBorder: '#6b4423',
+  newGameDisabledBg: '#f7ecd8',
+  newGameDisabledBorder: '#8c7253',
   confirmBg: '#fff3dc',
   secondaryBtnBg: '#fffdf7',
   startBtnBg: '#b3431f',
@@ -71,12 +73,13 @@ export const SIMON_COLORS = {
   cozyPanelBottom: '#f3d9aa',
   overlayGoalInk: '#7c3b0c',
   submitDisabledBg: '#eedbb9',
+  overlayBackdrop: 'rgba(36, 22, 11, 0.92)',
 
-  /** 오답 원인 복기 칩 */
+  /** 오답 원인 복기 칩 + 중립 진행 도트(게임 4색과 완전 분리된 에스프레소/브론즈) */
   mistakeBg: '#fdebe6',
   mistakeBorder: '#9e1f1c',
   mistakeInk: '#7d1613',
-  progressDotDone: '#227d44',
+  progressDotDone: '#3a2410',
   progressDotPending: '#8c7253',
 } as const
 
@@ -245,11 +248,27 @@ export interface MistakeInfo {
   expected: Pad
 }
 
-/** 게임오버 오답 원인 1줄 요약 */
-export function formatMistakeSummary(m: MistakeInfo): string {
+export interface MistakeSummaryParts {
+  step: string
+  pressed: string
+  expected: string
+}
+
+/** 게임오버 오답 원인 구절 분리 — 데스크톱 1줄 유지 및 좁은 화면 고아 1단어 줄바꿈 방지 */
+export function mistakeSummaryParts(m: MistakeInfo): MistakeSummaryParts {
   const pressed = SIMON_PADS[m.pressed]
   const expected = SIMON_PADS[m.expected]
-  return `Step ${m.step}/${m.total}: pressed ${pressed.shapeSymbol} ${pressed.name}, expected ${expected.shapeSymbol} ${expected.name}`
+  return {
+    step: `Step ${m.step}/${m.total}:`,
+    pressed: `pressed ${pressed.shapeSymbol} ${pressed.name},`,
+    expected: `expected ${expected.shapeSymbol} ${expected.name}`,
+  }
+}
+
+/** 게임오버 오답 원인 1줄 요약 */
+export function formatMistakeSummary(m: MistakeInfo): string {
+  const p = mistakeSummaryParts(m)
+  return `${p.step} ${p.pressed} ${p.expected}`
 }
 
 export interface HubDisplay {
@@ -320,16 +339,14 @@ export function hubStatus({
   }
 }
 
-/** 전 페이즈 실시간 동기화 하단 힌트 (GameOver/roundwait에 stale "Press Start" 0건, color 표기 통일) */
-export function statusHint({
-  phase,
-  round,
-  step,
-  total,
-  mistake,
-  peekBoard,
-  resultReady,
-}: {
+export interface StatusHintParts {
+  /** 모바일·데스크톱 공통 터치 중심 1줄 안내 (키보드 문구 제외, 360px 고아 줄바꿈 0) */
+  base: string
+  /** 데스크톱(sm: 이상)에서만 덧붙이는 키보드 단축키 힌트 */
+  desktopSuffix?: string
+}
+
+export interface StatusHintInput {
   phase: SimonPhase
   round: number
   step: number
@@ -337,25 +354,59 @@ export function statusHint({
   mistake: MistakeInfo | null
   peekBoard: boolean
   resultReady: boolean
-}): string {
+}
+
+/** 전 페이즈 실시간 동기화 하단 힌트 — 모바일은 터치 중심 1줄, 데스크톱(sm:)만 키보드 힌트 노출 */
+export function statusHintParts({
+  phase,
+  round,
+  step,
+  total,
+  mistake,
+  peekBoard,
+  resultReady,
+}: StatusHintInput): StatusHintParts {
   switch (phase) {
     case 'idle':
-      return 'Tap Start or press Space, then repeat the color sequence.'
+      return {
+        base: 'Tap Start to watch',
+        desktopSuffix: ' · Space',
+      }
     case 'showing':
-      return `Watch the pattern (${round} ${round === 1 ? 'color' : 'colors'}) — pads unlock on your turn.`
+      return {
+        base: `Watch closely (${round} ${round === 1 ? 'color' : 'colors'})…`,
+      }
     case 'input':
-      return `Your turn (${step}/${total}) — tap pads or press 1–4.`
+      return {
+        base: `Tap the pads (${step}/${total})`,
+        desktopSuffix: ' · 1–4',
+      }
     case 'roundwait':
-      return 'Nice! Get ready for the next color…'
+      return {
+        base: 'Nice! Next color coming…',
+      }
     case 'over':
       if (!resultReady && mistake) {
-        return `Missed step ${mistake.step}/${mistake.total} — expected ${SIMON_PADS[mistake.expected].name}.`
+        return {
+          base: `Missed ${mistake.step}/${mistake.total} — expected ${SIMON_PADS[mistake.expected].name}`,
+        }
       }
       if (peekBoard) {
-        return 'Reviewing the board — tap Show result to return.'
+        return {
+          base: 'Tap Show result to return',
+        }
       }
-      return `Run ended at round ${round} — tap Play again or press Space.`
+      return {
+        base: `Run ended at round ${round}`,
+        desktopSuffix: ' · Space',
+      }
   }
+}
+
+/** 전 페이즈 실시간 동기화 하단 힌트 (GameOver/roundwait에 stale "Press Start" 0건, color 표기 통일) */
+export function statusHint(input: StatusHintInput): string {
+  const { base, desktopSuffix } = statusHintParts(input)
+  return desktopSuffix ? `${base}${desktopSuffix}` : base
 }
 
 /** 패드 접근성 이름 (색 + 도형/모티프 + 키 힌트) */
