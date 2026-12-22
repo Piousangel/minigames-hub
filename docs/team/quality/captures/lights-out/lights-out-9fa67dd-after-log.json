@@ -1,0 +1,3904 @@
+{
+  "game": "lights-out",
+  "route": "/lights-out?ref=qa",
+  "pr": 926,
+  "sha": "9fa67dd53dc73dc308366f6652225c02d1b7c56a",
+  "shortSha": "9fa67dd",
+  "beforeShortSha": "756d563",
+  "measuredAt": "2026-12-22",
+  "blindBundle": "lo-xy-blind-1222",
+  "uxAuditSummary": {
+    "viewport": "390x844",
+    "route": "/lights-out",
+    "smallTotal": 0,
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": [],
+    "midplayState": {
+      "small": [],
+      "coveredBoardCellsCount": 0,
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "confirmBarState": {
+      "small": [],
+      "coveredBoardCellsCount": 5,
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "solvedState": {
+      "small": [],
+      "coveredBoardCellsCount": 25,
+      "overflowX": 0,
+      "noFeedback": []
+    }
+  },
+  "viewportAudits": {
+    "360x740": {
+      "viewport": "360x740",
+      "vw": 360,
+      "vh": 740,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 250,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 294
+      },
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 515,
+        "bottom": 701.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 30,
+        "y": 311.5,
+        "w": 300,
+        "h": 300,
+        "bottom": 611.5,
+        "right": 330
+      },
+      "boardRect": {
+        "x": 41,
+        "y": 322.5,
+        "w": 278,
+        "h": 278,
+        "bottom": 600.5,
+        "right": 319
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 344
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 617.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 661.5,
+        "right": 344
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 661.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 667.5,
+        "w": 328,
+        "h": 15,
+        "bottom": 682.5,
+        "right": 344
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 12,
+      "cellSizeMin": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "cellSizeMax": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "statsText": {
+        "lit": "12",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [],
+      "unplayedBestIsDash": true,
+      "confirmClsPx": 0,
+      "boardHeightBeforeWin": 278,
+      "boardHeightAfterWin": 278,
+      "boardStretchPx": 0,
+      "gardenHeightBeforeWin": 515,
+      "gardenHeightAfterWin": 530,
+      "gardenStretchPx": 15,
+      "solvedOverlayCardRect": {
+        "x": 45.9,
+        "y": 338.5,
+        "w": 268.2,
+        "h": 246,
+        "bottom": 584.5,
+        "right": 314.1
+      },
+      "solvedPlayAgainRect": {
+        "x": 73.4,
+        "y": 435.3,
+        "w": 97.2,
+        "h": 44.4,
+        "bottom": 479.6,
+        "right": 170.5
+      },
+      "solvedTryMediumRect": {
+        "x": 178.6,
+        "y": 435.3,
+        "w": 108,
+        "h": 44.4,
+        "bottom": 479.6,
+        "right": 286.6
+      },
+      "solvedButtonsGe44px": true,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a lantern to flip it and its 4 neighbors.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "hint": {
+            "hintText": "Hint highlighted — tap the ringed lantern to step toward Par.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "All lanterns off — choose Play again or try the next level above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 2,
+        "pass": true
+      }
+    },
+    "360x780": {
+      "viewport": "360x780",
+      "vw": 360,
+      "vh": 780,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 250,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 294
+      },
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 515,
+        "bottom": 701.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 30,
+        "y": 311.5,
+        "w": 300,
+        "h": 300,
+        "bottom": 611.5,
+        "right": 330
+      },
+      "boardRect": {
+        "x": 41,
+        "y": 322.5,
+        "w": 278,
+        "h": 278,
+        "bottom": 600.5,
+        "right": 319
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 344
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 617.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 661.5,
+        "right": 344
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 661.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 667.5,
+        "w": 328,
+        "h": 15,
+        "bottom": 682.5,
+        "right": 344
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 6,
+      "cellSizeMin": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "cellSizeMax": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "statsText": {
+        "lit": "6",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [],
+      "unplayedBestIsDash": true,
+      "confirmClsPx": 0,
+      "boardHeightBeforeWin": 278,
+      "boardHeightAfterWin": 278,
+      "boardStretchPx": 0,
+      "gardenHeightBeforeWin": 515,
+      "gardenHeightAfterWin": 530,
+      "gardenStretchPx": 15,
+      "solvedOverlayCardRect": {
+        "x": 46,
+        "y": 338.6,
+        "w": 268,
+        "h": 245.8,
+        "bottom": 584.4,
+        "right": 314
+      },
+      "solvedPlayAgainRect": {
+        "x": 73.5,
+        "y": 435.3,
+        "w": 97.1,
+        "h": 44.3,
+        "bottom": 479.6,
+        "right": 170.6
+      },
+      "solvedTryMediumRect": {
+        "x": 178.6,
+        "y": 435.3,
+        "w": 107.9,
+        "h": 44.3,
+        "bottom": 479.6,
+        "right": 286.5
+      },
+      "solvedButtonsGe44px": true,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a lantern to flip it and its 4 neighbors.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "hint": {
+            "hintText": "Hint highlighted — tap the ringed lantern to step toward Par.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "All lanterns off — choose Play again or try the next level above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 2,
+        "pass": true
+      }
+    },
+    "390x844": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 7,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "7",
+        "moves": "0",
+        "par": "3",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [],
+      "unplayedBestIsDash": true,
+      "confirmClsPx": 0,
+      "boardHeightBeforeWin": 310,
+      "boardHeightAfterWin": 310,
+      "boardStretchPx": 0,
+      "gardenHeightBeforeWin": 547,
+      "gardenHeightAfterWin": 547,
+      "gardenStretchPx": 0,
+      "solvedOverlayCardRect": {
+        "x": 44.8,
+        "y": 354.5,
+        "w": 300.5,
+        "h": 246,
+        "bottom": 600.5,
+        "right": 345.2
+      },
+      "solvedPlayAgainRect": {
+        "x": 88.4,
+        "y": 451.3,
+        "w": 97.2,
+        "h": 44.4,
+        "bottom": 495.6,
+        "right": 185.5
+      },
+      "solvedTryMediumRect": {
+        "x": 193.6,
+        "y": 451.3,
+        "w": 108,
+        "h": 44.4,
+        "bottom": 495.6,
+        "right": 301.6
+      },
+      "solvedButtonsGe44px": true,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Tap a lantern to flip it and its 4 neighbors.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "hint": {
+            "hintText": "Hint highlighted — tap the ringed lantern to step toward Par.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 1
+          },
+          "solved": {
+            "hintText": "All lanterns off — choose Play again or try the next level above.",
+            "clickCount": 0,
+            "spaceCount": 0,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 0,
+        "totalSpace": 0,
+        "totalTap": 2,
+        "pass": true
+      }
+    },
+    "1440x900": {
+      "viewport": "1440x900",
+      "vw": 1440,
+      "vh": 900,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.001,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 496,
+          "y": 145.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 185.4
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "statsWrapRect": {
+        "x": 352,
+        "y": 221,
+        "w": 296,
+        "h": 36.7,
+        "bottom": 257.7,
+        "right": 648
+      },
+      "muteBtnRect": {
+        "x": 972,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1016
+      },
+      "newGameBtnRect": {
+        "x": 1024,
+        "y": 217.4,
+        "w": 64,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 545.5,
+        "bottom": 746.9,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 352,
+        "y": 271.4,
+        "w": 432,
+        "h": 432,
+        "bottom": 703.4,
+        "right": 784
+      },
+      "boardRect": {
+        "x": 367,
+        "y": 286.4,
+        "w": 402,
+        "h": 402,
+        "bottom": 688.4,
+        "right": 769
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 804,
+        "y": 271.4,
+        "w": 284,
+        "h": 54,
+        "bottom": 325.4,
+        "right": 1088
+      },
+      "toolsGroupRect": {
+        "x": 804,
+        "y": 433.4,
+        "w": 284,
+        "h": 44,
+        "bottom": 477.4,
+        "right": 1088
+      },
+      "desktopStatusRect": {
+        "x": 804,
+        "y": 337.4,
+        "w": 284,
+        "h": 84,
+        "bottom": 421.4,
+        "right": 1088
+      },
+      "controlsBottom": 703.4,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 352,
+        "y": 713.4,
+        "w": 736,
+        "h": 17.5,
+        "bottom": 730.9,
+        "right": 1088
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Click a lantern or use arrows + Space · U undo · R reset · H hint.",
+      "isTwoColumn": true,
+      "cellCount": 25,
+      "litCount": 10,
+      "cellSizeMin": {
+        "w": 74,
+        "h": 74
+      },
+      "cellSizeMax": {
+        "w": 74,
+        "h": 74
+      },
+      "statsText": {
+        "lit": "10",
+        "moves": "0",
+        "par": "3",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [],
+      "unplayedBestIsDash": true,
+      "confirmClsPx": 0,
+      "boardHeightBeforeWin": 402,
+      "boardHeightAfterWin": 402,
+      "boardStretchPx": 0,
+      "gardenHeightBeforeWin": 545.5,
+      "gardenHeightAfterWin": 545.5,
+      "gardenStretchPx": 0,
+      "solvedOverlayCardRect": {
+        "x": 371.3,
+        "y": 372.4,
+        "w": 393.5,
+        "h": 230,
+        "bottom": 602.4,
+        "right": 764.7
+      },
+      "solvedPlayAgainRect": {
+        "x": 461.3,
+        "y": 473.3,
+        "w": 97.2,
+        "h": 44.4,
+        "bottom": 517.7,
+        "right": 558.5
+      },
+      "solvedTryMediumRect": {
+        "x": 566.6,
+        "y": 473.3,
+        "w": 108.1,
+        "h": 44.4,
+        "bottom": 517.7,
+        "right": 674.7
+      },
+      "solvedButtonsGe44px": true,
+      "copyAudit": {
+        "states": {
+          "playing": {
+            "hintText": "Click a lantern or use arrows + Space · U undo · R reset · H hint.",
+            "clickCount": 1,
+            "spaceCount": 2,
+            "tapCount": 0
+          },
+          "hint": {
+            "hintText": "Hint highlighted — click the ringed lantern or press arrows + Space.",
+            "clickCount": 1,
+            "spaceCount": 2,
+            "tapCount": 0
+          },
+          "solved": {
+            "hintText": "All lanterns off — pick Play again or step up a level in the card above.",
+            "clickCount": 0,
+            "spaceCount": 1,
+            "tapCount": 0
+          }
+        },
+        "totalClick": 2,
+        "totalSpace": 5,
+        "totalTap": 0,
+        "pass": true
+      }
+    }
+  },
+  "featureProbes": {
+    "difficultyParHint": {
+      "easy": {
+        "activePressed": true,
+        "displayedPar": 4,
+        "gf2MinMoves": 4,
+        "parExactMatch": true,
+        "parInRange": true,
+        "hintCell": {
+          "row": 1,
+          "col": 4
+        },
+        "hintInOptimalSolution": true,
+        "optimalAfterHintClick": 3,
+        "hintDecrementedOptimalBy1": true
+      },
+      "medium": {
+        "activePressed": true,
+        "displayedPar": 7,
+        "gf2MinMoves": 7,
+        "parExactMatch": true,
+        "parInRange": true,
+        "hintCell": {
+          "row": 0,
+          "col": 0
+        },
+        "hintInOptimalSolution": true,
+        "optimalAfterHintClick": 6,
+        "hintDecrementedOptimalBy1": true
+      },
+      "hard": {
+        "activePressed": true,
+        "displayedPar": 8,
+        "gf2MinMoves": 8,
+        "parExactMatch": true,
+        "parInRange": true,
+        "hintCell": {
+          "row": 0,
+          "col": 0
+        },
+        "hintInOptimalSolution": true,
+        "optimalAfterHintClick": 7,
+        "hintDecrementedOptimalBy1": true
+      }
+    },
+    "longPress500msGuard": {
+      "holdMs": 650,
+      "cell00Before": "true",
+      "cell00AfterDown": "false",
+      "cell00AfterLongPressCompat": "false",
+      "movesRightAfterDown": "1",
+      "movesAfterLongPressCompat": "1",
+      "blockedDoubleToggle": true,
+      "movesAfterSingleUndo": "0",
+      "gridAfterSingleUndoMatchesInit": true,
+      "previewCountAfterTouch": 0
+    },
+    "undoResetUx8": {
+      "initialTools": {
+        "undoDisabled": true,
+        "undoBorderStyle": "dashed",
+        "resetDisabled": true,
+        "resetBorderStyle": "dashed"
+      },
+      "movesAfter2": "2",
+      "movesAfterUndo": "1",
+      "reset1TapOpenedConfirm": true,
+      "movesAfterReset1Tap": "1",
+      "movesAfterReset2Tap": "0",
+      "sameBoardAfterReset": true,
+      "parPreservedAfterReset": true,
+      "litPreservedAfterReset": true,
+      "new1TapOpenedConfirm": true,
+      "newBtnLabel1Tap": "Confirm?",
+      "movesAfterNew1Tap": "1",
+      "confirmGoneAfterCancel": true,
+      "movesAfterCancel": "1",
+      "movesAfterNewConfirm": "0",
+      "diff1TapOpenedConfirm": true,
+      "easyStillActiveAfter1Tap": true,
+      "mediumActiveAfter2Tap": true
+    },
+    "crossPreview": {
+      "hoverOn22Coords": [
+        "1,2",
+        "2,1",
+        "2,2",
+        "2,3",
+        "3,2"
+      ],
+      "hoverCountOn22": 5,
+      "hoverExactCross": true,
+      "hoverClearedOnLeave": true,
+      "keyboardFocusOn22Coords": [
+        "1,2",
+        "2,1",
+        "2,2",
+        "2,3",
+        "3,2"
+      ],
+      "keyboardExactCross": true
+    },
+    "keyboardFocusGuards": {
+      "focusAfterTab": {
+        "testId": "lightsout-cell",
+        "row": "0",
+        "col": "0",
+        "matchesFocusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(179, 67, 31)",
+        "outlineOffset": "2px"
+      },
+      "focusAfterArrows": {
+        "row": "2",
+        "col": "2",
+        "tabIndex": "0",
+        "matchesFocusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(179, 67, 31)",
+        "outlineOffset": "2px",
+        "previewCoords": [
+          "1,2",
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,2"
+        ]
+      },
+      "arrowNavWorked": true,
+      "focusVisibleOutline3px": true,
+      "movesAfterSpace": "1",
+      "modifierRepeatImeBlocked": true,
+      "externalFocusGuard": {
+        "movesUnchanged": true,
+        "hintBlocked": true,
+        "activeStillNotCell": true
+      },
+      "movesAfterPlainU": "0",
+      "solvedShortcutsBlocked": true
+    },
+    "ariaAndBehindModal": {
+      "boardRole": "grid",
+      "boardAriaLabel": "Lights Out board",
+      "rowRoleCount": 5,
+      "gridcellRoleCount": 25,
+      "cellCount": 25,
+      "cellsWithAriaPressed": 25,
+      "cellsWithAriaLabel": 25,
+      "tabbableCellCountPlaying": 1,
+      "rovingTabIndex": true,
+      "tabbableCellCountWhileSolved": 0,
+      "all25CellsTabIndexMinus1": true,
+      "focusOnAnyCellWhileSolved": false,
+      "headerNewDisabledWhileSolved": true,
+      "overlayStillOpenAfterSolvedShortcuts": true
+    },
+    "overlayCompatClick500ms": {
+      "immediateClickDtMs": 314,
+      "stillSolvedAfterImmediateClick": true,
+      "overlayClosedAfter500ms": true,
+      "mediumActiveAfterUpgrade": true,
+      "pass": true
+    },
+    "audioContextLifecycle": {
+      "beforeUnmount": {
+        "created": 1,
+        "closed": 0
+      },
+      "afterUnmount": {
+        "pathname": "/",
+        "created": 1,
+        "closed": 1,
+        "leaked": 0,
+        "zeroLeak": true
+      }
+    },
+    "reducedMotion": {
+      "viewport": "390x844",
+      "boardAnimName": "none",
+      "cellRippleAfterPress": {
+        "inlineAnimation": "",
+        "computedAnimName": "none"
+      },
+      "solvedReducedStats": {
+        "canvasCount": 1,
+        "confettiDrawnPixels": 0,
+        "stuckAnimFloatCount": 0
+      },
+      "pass": true
+    },
+    "winningTapOverlayNextLinkGhostClick": {
+      "viewport": "390x844",
+      "finalWinningCell": [
+        3,
+        2
+      ],
+      "pathnameBefore": "/lights-out",
+      "pathnameAfter": "/fence-garden",
+      "navigatedAwayOnWinningTap": true,
+      "overlayVisibleAfter": false,
+      "rootCause": "onPointerDown solves and mounts GameOverlay before touchend/compat-click; Play again/Try Medium guard 500ms, but GameOverlay Next link (overlay-next-link) has no 500ms compat-click/pointer-events guard, so a winning touch tap over row 3 col 2 immediately navigates away."
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-390-g1-touch-solve-reload-minbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 865,
+      "initialMoves": "0",
+      "initialBest": "—",
+      "initialPar": 4,
+      "initialLit": 10,
+      "optimalMovesGame1": 4,
+      "rating1": "★ Perfect · At Par!",
+      "newBestBadge1": "New best!",
+      "summary1": "Easy · 4 moves · Par 4 · Streak ×1",
+      "boardHeightBeforeWin": 310,
+      "boardHeightAfterWin": 310,
+      "boardStretchDeltaPx": 0,
+      "storageAfterWin1": {
+        "bestLightsOut": "4",
+        "statsLightsOut": "{\"plays\":1,\"wins\":1,\"dist\":{\"4\":1}}",
+        "allKeys": [
+          "best:lights-out",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:lights-out",
+          "vid"
+        ]
+      },
+      "bestAfterReload": "4",
+      "bestPersistedAfterReload": true,
+      "game2Moves": 6,
+      "rating2": "Great · +2",
+      "storageAfterWin2": {
+        "bestLightsOut": "4",
+        "statsLightsOut": "{\"plays\":2,\"wins\":2,\"dist\":{\"4\":1,\"6\":1}}"
+      },
+      "bestPreservedWhenWorse": true,
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "blockedApiCount": 16,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-390-g2-touch-medium-tools-mute-solve",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 882,
+      "mobileCopy": {
+        "hintText": "Tap a lantern to flip it and its 4 neighbors.",
+        "clickCount": 0,
+        "spaceCount": 0,
+        "tapCount": 1
+      },
+      "mediumPar": 6,
+      "movesAfterUndo": "0",
+      "muteStorage": {
+        "mutedOn": null,
+        "mutedOff": null
+      },
+      "solvedMediumMoves": 6,
+      "tryHardButtonText": "Try Hard",
+      "bestAfterReload": "6",
+      "bestPersistedAfterReload": true,
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "blockedApiCount": 14,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-1440-g3-desktop-streak-upgrade-audio",
+      "viewport": "1440x900",
+      "input": "mouse+keyboard",
+      "firstReadyMs": 876,
+      "desktopCopy": {
+        "hintText": "Click a lantern or use arrows + Space · U undo · R reset · H hint.",
+        "clickCount": 1,
+        "spaceCount": 2,
+        "tapCount": 0
+      },
+      "game1Moves": 3,
+      "streakAfter1": "1",
+      "game2MediumMoves": 5,
+      "streakAfter2": "2",
+      "audioUnmount": {
+        "created": 1,
+        "closed": 1,
+        "leaked": 0
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedApiCount": 14,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "contrastAudit": {
+    "text": [
+      {
+        "name": "hud-stat-label",
+        "fg": "#6b4423",
+        "bg": "#fffdf7",
+        "fontSizePx": 10,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 8.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-stat-value",
+        "fg": "#b3431f",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 5.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-new-btn",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "diff-active",
+        "fg": "#fffdf7",
+        "bg": "#b3431f",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 5.52,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "diff-inactive",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-undo-disabled",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-reset-disabled",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-hint-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "bottom-hint-playing",
+        "fg": "#6b4423",
+        "bg": "#fffaf0",
+        "fontSizePx": 12,
+        "fontWeight": 400,
+        "large": false,
+        "ratio": 8.15,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hint-badge-star",
+        "fg": "#fffdf7",
+        "bg": "#14592d",
+        "fontSizePx": 10,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 8.27,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-undo-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "tool-reset-active",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "confirm-bar-text",
+        "fg": "#72120d",
+        "bg": "#fff3dc",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 10.57,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "confirm-cancel-btn",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "confirm-yes-btn",
+        "fg": "#fffdf7",
+        "bg": "#931b14",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 8.58,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-perfect-badge",
+        "fg": "#fffdf7",
+        "bg": "#1b5e34",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 7.65,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-new-best-badge",
+        "fg": "#fffdf7",
+        "bg": "#8c2d19",
+        "fontSizePx": 12,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 8.24,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-summary-on-cozy-bottom",
+        "fg": "#3a2410",
+        "bg": "#f3d9aa",
+        "fontSizePx": 14,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 10.64,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-play-again-btn",
+        "fg": "#fff3dc",
+        "bg": "#b3431f",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 5.11,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-try-medium-btn",
+        "fg": "#3a2410",
+        "bg": "#fffdf7",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 14.34,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "solved-goal-hint-on-cozy-bottom",
+        "fg": "#7c3b0c",
+        "bg": "#f3d9aa",
+        "fontSizePx": 14,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 6.16,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "hud-new-disabled-solved",
+        "fg": "#5b3a1e",
+        "bg": "#efe2c7",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 7.91,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "desktop-panel-label",
+        "fg": "#6b4423",
+        "bg": "#fffaf0",
+        "fontSizePx": 12,
+        "fontWeight": 700,
+        "large": false,
+        "ratio": 8.15,
+        "req": 4.5,
+        "pass": true
+      },
+      {
+        "name": "desktop-panel-value",
+        "fg": "#3a2410",
+        "bg": "#fffaf0",
+        "fontSizePx": 18,
+        "fontWeight": 800,
+        "large": false,
+        "ratio": 14.02,
+        "req": 4.5,
+        "pass": true
+      }
+    ],
+    "nonText": [
+      {
+        "name": "hud-pill-border-vs-paper",
+        "c1": "#6b4423",
+        "c2": "#fffaf0",
+        "ratio": 8.15,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tool-btn-border-vs-paper",
+        "c1": "#5b3a1e",
+        "c2": "#fffaf0",
+        "ratio": 9.76,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tool-disabled-border-vs-disabled-bg",
+        "c1": "#6b4423",
+        "c2": "#efe2c7",
+        "ratio": 6.61,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-on-border-vs-frame",
+        "c1": "#4a2e16",
+        "c2": "#ead9b7",
+        "ratio": 8.92,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-on-border-vs-on-bg",
+        "c1": "#4a2e16",
+        "c2": "#f6c445",
+        "ratio": 7.62,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-off-border-vs-frame",
+        "c1": "#5b3a1e",
+        "c2": "#ead9b7",
+        "ratio": 7.3,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-off-border-vs-off-bg",
+        "c1": "#5b3a1e",
+        "c2": "#d8c7a6",
+        "ratio": 6.11,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "board-outer-border-vs-paper",
+        "c1": "#4a2e16",
+        "c2": "#fffaf0",
+        "ratio": 11.92,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "board-outer-border-vs-frame-bg",
+        "c1": "#4a2e16",
+        "c2": "#ead9b7",
+        "ratio": 8.92,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-on-icon-vs-on-bg",
+        "c1": "#3a2410",
+        "c2": "#f6c445",
+        "ratio": 8.96,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-on-icon-vs-on-core",
+        "c1": "#3a2410",
+        "c2": "#fff8df",
+        "ratio": 13.71,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "tile-off-icon-vs-off-bg",
+        "c1": "#4a2e16",
+        "c2": "#d8c7a6",
+        "ratio": 7.46,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "hint-ring-vs-hint-tile",
+        "c1": "#14592d",
+        "c2": "#f6c445",
+        "ratio": 5.17,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "hint-ring-vs-frame",
+        "c1": "#14592d",
+        "c2": "#ead9b7",
+        "ratio": 6.05,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "confirm-bar-border-vs-bg",
+        "c1": "#931b14",
+        "c2": "#fff3dc",
+        "ratio": 7.94,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "desktop-panel-border-vs-paper",
+        "c1": "#6b4423",
+        "c2": "#fffaf0",
+        "ratio": 8.15,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "focus-visible-ring-vs-frame",
+        "c1": "#b3431f",
+        "c2": "#ead9b7",
+        "ratio": 4.04,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "focus-visible-ring-vs-paper",
+        "c1": "#b3431f",
+        "c2": "#fffaf0",
+        "ratio": 5.4,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "preview-ring-vs-on-bg",
+        "c1": "#9e3816",
+        "c2": "#f6c445",
+        "ratio": 4.26,
+        "req": 3,
+        "pass": true
+      },
+      {
+        "name": "preview-ring-vs-off-bg",
+        "c1": "#9e3816",
+        "c2": "#d8c7a6",
+        "ratio": 4.17,
+        "req": 3,
+        "pass": true
+      }
+    ],
+    "summary": {
+      "textCount": 24,
+      "textFailCount": 0,
+      "minTextRatio": {
+        "name": "solved-play-again-btn",
+        "ratio": 5.11,
+        "fg": "#fff3dc",
+        "bg": "#b3431f"
+      },
+      "nonTextCount": 20,
+      "nonTextFailCount": 0,
+      "minNonTextRatio": {
+        "name": "focus-visible-ring-vs-frame",
+        "ratio": 4.04,
+        "c1": "#b3431f",
+        "c2": "#ead9b7"
+      },
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#fffaf0",
+        "bg": "#fffaf0",
+        "ratio": 1
+      }
+    }
+  },
+  "captures": [
+    {
+      "index": 1,
+      "blindFile": "01.png",
+      "rawFile": "lights-out-9fa67dd-after-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x780",
+      "dpr": 2,
+      "pngResolution": "720x1560",
+      "bytes": 145522,
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 5,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "소형 모바일(360x780) 첫 화면 (정원 종이 판·1행 44px HUD·Best —·난이도 3단계·도구바)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 2,
+      "blindFile": "02.png",
+      "rawFile": "lights-out-9fa67dd-after-360-2play-det.png",
+      "suffix": "360-2play-det",
+      "viewport": "360x780",
+      "dpr": 2,
+      "pngResolution": "720x1560",
+      "bytes": 145016,
+      "mode": "play1",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "4",
+        "moves": "1",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 4,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "소형 모바일(360x780) 1수 진행 (Undo/Reset 활성·Lit/Moves/Par 실시간 갱신)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 3,
+      "blindFile": "03.png",
+      "rawFile": "lights-out-9fa67dd-after-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 179304,
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 5,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 첫 화면 (정원 종이 판·랜턴 ON/OFF 이중 단서·Best —·모바일 Tap 안내)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 4,
+      "blindFile": "04.png",
+      "rawFile": "lights-out-9fa67dd-after-390-2midplay-det.png",
+      "suffix": "390-2midplay-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 183591,
+      "mode": "midplay-hint",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 3,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 중반 + GF(2) Hint 활성 (포레스트 점선 링·★ 배지·Undo/Reset 활성)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 5,
+      "blindFile": "05.png",
+      "rawFile": "lights-out-9fa67dd-after-390-3nearwin-det.png",
+      "suffix": "390-3nearwin-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 173656,
+      "mode": "nearwin",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "3",
+        "moves": "3",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 3,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 승리 1수 직전 (완료 임박 LIT 강조·남은 랜턴 최소화)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 6,
+      "blindFile": "06.png",
+      "rawFile": "lights-out-9fa67dd-after-390-4reset-ux8-det.png",
+      "suffix": "390-4reset-ux8-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 185977,
+      "mode": "reset-ux8",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 3,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 진행 중 헤더 New 1탭 직후 (UX #8 인라인 확인 배너·0px CLS·진행 보존)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 7,
+      "blindFile": "07.png",
+      "rawFile": "lights-out-9fa67dd-after-390-5solved-det.png",
+      "suffix": "390-5solved-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 214382,
+      "mode": "solved",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "litCount": 0,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) Solved! 승리 모달 (정원 코지 카드·Perfect/New best 배지·44px Play again/Try Medium)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 8,
+      "blindFile": "08.png",
+      "rawFile": "lights-out-9fa67dd-after-390-6best-nextgame-det.png",
+      "suffix": "390-6best-nextgame-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 192123,
+      "mode": "best-next-muted",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "16",
+        "moves": "0",
+        "par": "5",
+        "best": "4"
+      },
+      "litCount": 16,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) 클리어 후 Try Medium 다음 판 + 음소거 (Best 보존·Medium Par 승급)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 9,
+      "blindFile": "09.png",
+      "rawFile": "lights-out-9fa67dd-after-390-7reduced-det.png",
+      "suffix": "390-7reduced-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "bytes": 208557,
+      "mode": "solved",
+      "reducedMotion": true,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "litCount": 0,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "모바일(390x844) prefers-reduced-motion: reduce Solved! 승리 모달 (콘페티 0px 억제)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 10,
+      "blindFile": "10.png",
+      "rawFile": "lights-out-9fa67dd-after-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "bytes": 119852,
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 5,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) 첫 화면 (정원 종이 판·2컬럼 균형 배치·우측 상태 카드·키보드 안내)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 11,
+      "blindFile": "11.png",
+      "rawFile": "lights-out-9fa67dd-after-1440-2play-focus-det.png",
+      "suffix": "1440-2play-focus-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "bytes": 124365,
+      "mode": "midplay-focus",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "litCount": 3,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) 중반 + 중앙 셀(2,2) 키보드 포커스 (3px outline 링 + 십자(+) 프리뷰)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "index": 12,
+      "blindFile": "12.png",
+      "rawFile": "lights-out-9fa67dd-after-1440-3solved-det.png",
+      "suffix": "1440-3solved-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "bytes": 142228,
+      "mode": "solved",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "stats": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "litCount": 0,
+      "keptChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "removedChunks": [],
+      "scene": "데스크톱(1440x900) Solved! 승리 모달 (정원 코지 카드·Perfect/New best·Try Medium·헤더 New 비활성)",
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "captureLayouts": {
+    "360-1first": {
+      "viewport": "360x780",
+      "vw": 360,
+      "vh": 780,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 250,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 294
+      },
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 515,
+        "bottom": 701.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 30,
+        "y": 311.5,
+        "w": 300,
+        "h": 300,
+        "bottom": 611.5,
+        "right": 330
+      },
+      "boardRect": {
+        "x": 41,
+        "y": 322.5,
+        "w": 278,
+        "h": 278,
+        "bottom": 600.5,
+        "right": 319
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 344
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 617.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 661.5,
+        "right": 344
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 661.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 667.5,
+        "w": 328,
+        "h": 15,
+        "bottom": 682.5,
+        "right": 344
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 5,
+      "cellSizeMin": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "cellSizeMax": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "statsText": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "360-2play-det": {
+      "viewport": "360x780",
+      "vw": 360,
+      "vh": 780,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 250,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 294
+      },
+      "newGameBtnRect": {
+        "x": 298,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 515,
+        "bottom": 701.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 30,
+        "y": 311.5,
+        "w": 300,
+        "h": 300,
+        "bottom": 611.5,
+        "right": 330
+      },
+      "boardRect": {
+        "x": 41,
+        "y": 322.5,
+        "w": 278,
+        "h": 278,
+        "bottom": 600.5,
+        "right": 319
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 328,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 344
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 617.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 661.5,
+        "right": 344
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 661.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 667.5,
+        "w": 328,
+        "h": 15,
+        "bottom": 682.5,
+        "right": 344
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 4,
+      "cellSizeMin": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "cellSizeMax": {
+        "w": 50.8,
+        "h": 50.8
+      },
+      "statsText": {
+        "lit": "4",
+        "moves": "1",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-1first": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 5,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-2midplay-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Hint highlighted — tap the ringed lantern to step toward Par.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 3,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-3nearwin-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 3,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "3",
+        "moves": "3",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-4reset-ux8-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 256.5,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 300.5
+      },
+      "newGameBtnRect": {
+        "x": 304.5,
+        "y": 205.5,
+        "w": 69.5,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 3,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-5solved-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "All lanterns off — choose Play again or try the next level above.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 46,
+        "y": 355.5,
+        "w": 298,
+        "h": 244,
+        "bottom": 599.5,
+        "right": 344
+      },
+      "playAgainRect": {
+        "x": 89.3,
+        "y": 451.5,
+        "w": 96.4,
+        "h": 44,
+        "bottom": 495.5,
+        "right": 185.6
+      },
+      "tryNextRect": {
+        "x": 193.6,
+        "y": 451.5,
+        "w": 107.1,
+        "h": 44,
+        "bottom": 495.5,
+        "right": 300.7
+      },
+      "confettiRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": []
+    },
+    "390-6best-nextgame-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Tap a lantern to flip it and its 4 neighbors.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 16,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "16",
+        "moves": "0",
+        "par": "5",
+        "best": "4"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "390-7reduced-det": {
+      "viewport": "390x844",
+      "vw": 390,
+      "vh": 844,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 16,
+          "y": 130.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 170.5
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 16,
+        "y": 205.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 211.5,
+        "w": 196,
+        "h": 32,
+        "bottom": 243.5,
+        "right": 212
+      },
+      "muteBtnRect": {
+        "x": 280,
+        "y": 205.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 324
+      },
+      "newGameBtnRect": {
+        "x": 328,
+        "y": 205.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 249.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 547,
+        "bottom": 733.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 29,
+        "y": 311.5,
+        "w": 332,
+        "h": 332,
+        "bottom": 643.5,
+        "right": 361
+      },
+      "boardRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 16,
+        "y": 255.5,
+        "w": 358,
+        "h": 50,
+        "bottom": 305.5,
+        "right": 374
+      },
+      "toolsGroupRect": {
+        "x": 16,
+        "y": 649.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 693.5,
+        "right": 374
+      },
+      "desktopStatusRect": null,
+      "controlsBottom": 693.5,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 16,
+        "y": 699.5,
+        "w": 358,
+        "h": 15,
+        "bottom": 714.5,
+        "right": 374
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "All lanterns off — choose Play again or try the next level above.",
+      "isTwoColumn": false,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "cellSizeMax": {
+        "w": 57.2,
+        "h": 57.2
+      },
+      "statsText": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 46,
+        "y": 355.5,
+        "w": 298,
+        "h": 244,
+        "bottom": 599.5,
+        "right": 344
+      },
+      "playAgainRect": {
+        "x": 89.3,
+        "y": 451.5,
+        "w": 96.4,
+        "h": 44,
+        "bottom": 495.5,
+        "right": 185.6
+      },
+      "tryNextRect": {
+        "x": 193.6,
+        "y": 451.5,
+        "w": 107.1,
+        "h": 44,
+        "bottom": 495.5,
+        "right": 300.7
+      },
+      "confettiRect": {
+        "x": 40,
+        "y": 322.5,
+        "w": 310,
+        "h": 310,
+        "bottom": 632.5,
+        "right": 350
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": []
+    },
+    "1440-1first": {
+      "viewport": "1440x900",
+      "vw": 1440,
+      "vh": 900,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0007,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 496,
+          "y": 145.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 185.4
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "statsWrapRect": {
+        "x": 352,
+        "y": 221,
+        "w": 296,
+        "h": 36.7,
+        "bottom": 257.7,
+        "right": 648
+      },
+      "muteBtnRect": {
+        "x": 972,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1016
+      },
+      "newGameBtnRect": {
+        "x": 1024,
+        "y": 217.4,
+        "w": 64,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 545.5,
+        "bottom": 746.9,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 352,
+        "y": 271.4,
+        "w": 432,
+        "h": 432,
+        "bottom": 703.4,
+        "right": 784
+      },
+      "boardRect": {
+        "x": 367,
+        "y": 286.4,
+        "w": 402,
+        "h": 402,
+        "bottom": 688.4,
+        "right": 769
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 804,
+        "y": 271.4,
+        "w": 284,
+        "h": 54,
+        "bottom": 325.4,
+        "right": 1088
+      },
+      "toolsGroupRect": {
+        "x": 804,
+        "y": 433.4,
+        "w": 284,
+        "h": 44,
+        "bottom": 477.4,
+        "right": 1088
+      },
+      "desktopStatusRect": {
+        "x": 804,
+        "y": 337.4,
+        "w": 284,
+        "h": 84,
+        "bottom": 421.4,
+        "right": 1088
+      },
+      "controlsBottom": 703.4,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 352,
+        "y": 713.4,
+        "w": 736,
+        "h": 17.5,
+        "bottom": 730.9,
+        "right": 1088
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Click a lantern or use arrows + Space · U undo · R reset · H hint.",
+      "isTwoColumn": true,
+      "cellCount": 25,
+      "litCount": 5,
+      "cellSizeMin": {
+        "w": 74,
+        "h": 74
+      },
+      "cellSizeMax": {
+        "w": 74,
+        "h": 74
+      },
+      "statsText": {
+        "lit": "5",
+        "moves": "0",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "1440-2play-focus-det": {
+      "viewport": "1440x900",
+      "vw": 1440,
+      "vh": 900,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0007,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 496,
+          "y": 145.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 185.4
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "statsWrapRect": {
+        "x": 352,
+        "y": 221,
+        "w": 296,
+        "h": 36.7,
+        "bottom": 257.7,
+        "right": 648
+      },
+      "muteBtnRect": {
+        "x": 972,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1016
+      },
+      "newGameBtnRect": {
+        "x": 1024,
+        "y": 217.4,
+        "w": 64,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 545.5,
+        "bottom": 746.9,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 352,
+        "y": 271.4,
+        "w": 432,
+        "h": 432,
+        "bottom": 703.4,
+        "right": 784
+      },
+      "boardRect": {
+        "x": 367,
+        "y": 286.4,
+        "w": 402,
+        "h": 402,
+        "bottom": 688.4,
+        "right": 769
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 804,
+        "y": 271.4,
+        "w": 284,
+        "h": 54,
+        "bottom": 325.4,
+        "right": 1088
+      },
+      "toolsGroupRect": {
+        "x": 804,
+        "y": 433.4,
+        "w": 284,
+        "h": 44,
+        "bottom": 477.4,
+        "right": 1088
+      },
+      "desktopStatusRect": {
+        "x": 804,
+        "y": 337.4,
+        "w": 284,
+        "h": 84,
+        "bottom": 421.4,
+        "right": 1088
+      },
+      "controlsBottom": 703.4,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 352,
+        "y": 713.4,
+        "w": 736,
+        "h": 17.5,
+        "bottom": 730.9,
+        "right": 1088
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "Click a lantern or use arrows + Space · U undo · R reset · H hint.",
+      "isTwoColumn": true,
+      "cellCount": 25,
+      "litCount": 3,
+      "cellSizeMin": {
+        "w": 74,
+        "h": 74
+      },
+      "cellSizeMax": {
+        "w": 74,
+        "h": 74
+      },
+      "statsText": {
+        "lit": "3",
+        "moves": "2",
+        "par": "4",
+        "best": "—"
+      },
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "playAgainRect": null,
+      "tryNextRect": null,
+      "confettiRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": []
+    },
+    "1440-3solved-det": {
+      "viewport": "1440x900",
+      "vw": 1440,
+      "vh": 900,
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0007,
+      "goalBanner": {
+        "text": "GoalTurn off every garden lantern.·👆",
+        "rect": {
+          "x": 496,
+          "y": 145.4,
+          "w": 448,
+          "h": 40,
+          "bottom": 185.4
+        },
+        "lineCount": 1,
+        "isSingleLine": true
+      },
+      "hudRows": 1,
+      "headerSingleRow44px": true,
+      "headerRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "statsWrapRect": {
+        "x": 352,
+        "y": 221,
+        "w": 296,
+        "h": 36.7,
+        "bottom": 257.7,
+        "right": 648
+      },
+      "muteBtnRect": {
+        "x": 972,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1016
+      },
+      "newGameBtnRect": {
+        "x": 1024,
+        "y": 217.4,
+        "w": 64,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 1088
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 545.5,
+        "bottom": 746.9,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardFrameRect": {
+        "x": 352,
+        "y": 271.4,
+        "w": 432,
+        "h": 432,
+        "bottom": 703.4,
+        "right": 784
+      },
+      "boardRect": {
+        "x": 367,
+        "y": 286.4,
+        "w": 402,
+        "h": 402,
+        "bottom": 688.4,
+        "right": 769
+      },
+      "boardFoldClipPx": 0,
+      "diffGroupRect": {
+        "x": 804,
+        "y": 271.4,
+        "w": 284,
+        "h": 54,
+        "bottom": 325.4,
+        "right": 1088
+      },
+      "toolsGroupRect": {
+        "x": 804,
+        "y": 433.4,
+        "w": 284,
+        "h": 44,
+        "bottom": 477.4,
+        "right": 1088
+      },
+      "desktopStatusRect": {
+        "x": 804,
+        "y": 337.4,
+        "w": 284,
+        "h": 84,
+        "bottom": 421.4,
+        "right": 1088
+      },
+      "controlsBottom": 703.4,
+      "controlsBottomOverFoldPx": 0,
+      "hintRect": {
+        "x": 352,
+        "y": 713.4,
+        "w": 736,
+        "h": 17.5,
+        "bottom": 730.9,
+        "right": 1088
+      },
+      "hintBottomOverFoldPx": 0,
+      "visibleHintText": "All lanterns off — pick Play again or step up a level in the card above.",
+      "isTwoColumn": true,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 74,
+        "h": 74
+      },
+      "cellSizeMax": {
+        "w": 74,
+        "h": 74
+      },
+      "statsText": {
+        "lit": "0",
+        "moves": "4",
+        "par": "4",
+        "best": "4"
+      },
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 373,
+        "y": 373.4,
+        "w": 390,
+        "h": 228,
+        "bottom": 601.4,
+        "right": 763
+      },
+      "playAgainRect": {
+        "x": 462.3,
+        "y": 473.4,
+        "w": 96.4,
+        "h": 44,
+        "bottom": 517.4,
+        "right": 558.6
+      },
+      "tryNextRect": {
+        "x": 566.6,
+        "y": 473.4,
+        "w": 107.1,
+        "h": 44,
+        "bottom": 517.4,
+        "right": 673.7
+      },
+      "confettiRect": {
+        "x": 367,
+        "y": 286.4,
+        "w": 402,
+        "h": 402,
+        "bottom": 688.4,
+        "right": 769
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": []
+    }
+  },
+  "blindBundleVerification": {
+    "bundleName": "lo-xy-blind-1222",
+    "unifiedMtime": "2026-12-22T00:00:00.000Z",
+    "pairCount": 12,
+    "allResolutionsMatch": true,
+    "allChunksStrict": true,
+    "allMtimeUnified": true,
+    "symmetricCrossMatchCount": 12,
+    "allSymmetricCrossMatch": true,
+    "pairs": [
+      {
+        "blindFile": "01.png",
+        "suffix": "360-1first",
+        "beforeResolution": "720x1560",
+        "afterResolution": "720x1560",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "2b72103169254a0440e48cc887bde06ae92db73309995f6bd9ebe5d962126db9",
+        "afterSha256": "59a89700241874da13ae786f1e31e2aa4e362c29d6dbdd9518207263057d096b",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "02.png",
+        "suffix": "360-2play-det",
+        "beforeResolution": "720x1560",
+        "afterResolution": "720x1560",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "5a803d2a6d5a60f2c60bd7d3a5c04a70c842a111f4ccacae38efdcc733a3c298",
+        "afterSha256": "1f3ef8c33d7eb24516adab2a94cf4255eb16e3f585c88956ca429d5afc645ad8",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "03.png",
+        "suffix": "390-1first",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "b6e540c79ad77c96e9f41846095f5393da4d3c6be385f25971d917291b7f1c94",
+        "afterSha256": "03ed4eedaf9189d24d284af9f60024e42e3521781c3d5688137a057bdf29c1a0",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "04.png",
+        "suffix": "390-2midplay-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "1e6617f80d62b0f497176ba35a307b7dc27096daa7daedcd8a44097aac1339f5",
+        "afterSha256": "622d671d93e84f6e153077d5b085d7faa696002c392abc4cc34993220e6e0d28",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "05.png",
+        "suffix": "390-3nearwin-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "61a3089182b85acab32196ab888ef3f75ab6a43c0ddd089bb876970b3685b03a",
+        "afterSha256": "1ca14250d99abefc85e77fda87f6ce0dcbe5e7106043fe17d983eb6a224ca531",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "06.png",
+        "suffix": "390-4reset-ux8-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "f25aea6212efefacfe83b4b96e86df68d3379f274a049c23de3cc3c769ec270f",
+        "afterSha256": "1c9cc44a26e328e02679b25b5bad7bf7fe36bdccf25602569dfc014fa22b25bb",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "07.png",
+        "suffix": "390-5solved-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "6a2df436a996ade3603e98fcc3bc0c882ff555952a7279324c14d815a8a6365d",
+        "afterSha256": "88df008ec9099e2cf525a671c0814aa92b7232e3a60ee990fa2244286a0e6c4e",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "08.png",
+        "suffix": "390-6best-nextgame-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "154fb05a89e72b2c69e1e9dcb043ba923f14973c12318aaafff7c9dd4223b74e",
+        "afterSha256": "f04e144c2d2168cc14407060e5a0e66475a544d213a1e901fcae580520994705",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "09.png",
+        "suffix": "390-7reduced-det",
+        "beforeResolution": "780x1688",
+        "afterResolution": "780x1688",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "9785cb2c95bdd7ea3a63757a538b45caae0f7b70cc6012b57c0a494634d26a4c",
+        "afterSha256": "e298a390577bd06bf28933dd27009082787040b0cb636917d8c6a53ec084565e",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "10.png",
+        "suffix": "1440-1first",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "1ee89fd5d12dd71d5eff10a4a83274b3d51a7cb0293b01a4d840f12d4d8abad1",
+        "afterSha256": "da987da838f62b27a911878868bf29a7c6d742b9fb3d5f6b825759766b81cb43",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "11.png",
+        "suffix": "1440-2play-focus-det",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "e953ff9f4b8b5b19705ed3c20e352b87d33f88e9953ea2878282609497594abf",
+        "afterSha256": "64da64877b7438cd077402be8ab72352370ded24e6f70f73e2198149f8512528",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      },
+      {
+        "blindFile": "12.png",
+        "suffix": "1440-3solved-det",
+        "beforeResolution": "1440x900",
+        "afterResolution": "1440x900",
+        "resolutionMatch": true,
+        "beforeRemovedChunks": [],
+        "afterRemovedChunks": [],
+        "chunksStrictIhdrIdatIend": true,
+        "abXEqualsBaY": true,
+        "abYEqualsBaX": true,
+        "beforeSha256": "4bff87d6fd273e5d6e8034c708f864430778c4c1a9083403889166aa19251272",
+        "afterSha256": "c325b1e6f49a1c199f230b0cd96af2ecb54c126e5488e25f13d882652ab2a6e8",
+        "mtimeIso": "2026-12-22T00:00:00.000Z",
+        "mtimeUnified": true
+      }
+    ]
+  },
+  "uxObservations": [
+    "[UX 버그 실측 발견] 모바일 터치에서 마지막 승리 탭이 보드 하단 중앙(예: row 3, col 2)에 떨어질 때, onPointerDown에서 즉시 GameOverlay가 열리며 후속 compat click이 500ms 가드가 없는 GameOverlay 하단 Next 링크(overlay-next-link)를 통과해 /lights-out → /fence-garden로 즉시 이탈함 (Play again / Try Medium 버튼 자체의 500ms 가드는 정상 동작). 후속 핫픽스 시 Solved 오픈 직후 500ms 동안 [role=\"alertdialog\"]에 pointer-events: none 또는 캡처 단계 click 차단이 필요함.",
+    "360px 폭(360x740·360x780)에서 Solved 시 보드 자체 팽창은 0px(boardStretchPx=0)이나, 하단 상태 힌트 문구(\"All lanterns off — choose Play again or try the next level above.\")가 1줄→2줄로 줄바꿈되며 gardenBoard 전체 높이가 +15px 증가함(여전히 360x740·360x780 모두 폴드 클리핑 0px 유지).",
+    "GameShell·GameOverlay 공용 셸 무침범 정책으로 상단 음소거 버튼의 OS 스피커 아이콘(🔊/🔇), GOAL 배너 끝 조작 글리프(👆), 390px Solved 모달 내 Daily Three 넛지 마지막 단어(\"more?\") 줄바꿈은 공용 셸 원형 그대로 유지됨."
+  ]
+}
