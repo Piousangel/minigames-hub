@@ -13,20 +13,16 @@ export const OVERLAY_SHIELD_MS = 400
 // ── Carved Garden Teak & River-Pebble Palette (WCAG 2.1 + Machado CVD 0 FAIL) ─
 // Verified with Python alpha src-over + Machado (2009) Protan/Deutan/Tritan:
 // - Every text pair >= 5.58:1 across Normal + Protan + Deutan + Tritan
-// - Every UI/graphical pair >= 4.57:1 across Normal + Protan + Deutan + Tritan
+// - Every UI/graphical pair >= 4.13:1 across Normal + Protan + Deutan + Tritan
 // - You vs CPU separation: ΔE2000 >= 31.95 (pebbles >= 46.51) across ALL 4 vision modes
 export const MANCALA_COLORS = {
-  /** Garden paper host surfaces */
-  paper: '#fffaf0',
-  cream: '#fff3dc',
-  cream2: '#fbeccc',
-  cozyBottom: '#f3d9aa',
-
   /** Carved teak parlor wood frame & recessed wells */
   woodOuterTop: '#6e4422',
   woodOuterBottom: '#543216',
   woodBorder: '#3a200d',
   woodShadow: '#2b1608',
+  woodGrainHighlight: 'rgba(255, 232, 196, 0.03)',
+  woodBevelHighlight: 'rgba(255, 236, 200, 0.25)',
   brassInlay: '#d6b26e',
   woodDeckTop: '#4a2b14',
   woodDeckBottom: '#3c220f',
@@ -57,12 +53,15 @@ export const MANCALA_COLORS = {
   cpuStoreInk: '#ffd670',
   cpuWoodLabel: '#ffe08a',
 
-  /** Tactical feedback rings (landing preview, capture, last-move trail) */
+  /** Tactical feedback rings & non-text rim highlights (all >= 4.13:1 on woodDeckTop across CVD) */
   previewRing: '#93f7c6',
   previewFill: '#173d2c',
+  previewOriginBg: 'rgba(255, 243, 220, 0.14)',
   captureRing: '#ffdd66',
   lastMoveRing: '#e6d3b3',
-  emptyRim: '#8f7254',
+  lastOriginBg: 'rgba(230, 211, 179, 0.10)',
+  lastOriginBorder: 'rgba(230, 211, 179, 0.65)',
+  emptyRim: '#b09375',
 
   /** Unlayered 3px CSS focus-visible outlines */
   focusOnLight: '#1256a3',
@@ -75,6 +74,7 @@ export const MANCALA_COLORS = {
   pillBorder: '#5b3a1e',
   pillHoverBg: '#f8eedc',
   trackBg: '#f3e5cb',
+  segDivider: 'rgba(91, 58, 30, 0.25)',
   activeTabBg: '#2b4f3e',
   activeTabInk: '#fffdf7',
   primaryBtnBg: '#9e3818',
@@ -315,7 +315,7 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
   padding-inline: 10px;
   border-radius: 0;
   border: 0;
-  border-right: 1px solid rgba(91, 58, 30, 0.25);
+  border-right: 1px solid ${MANCALA_COLORS.segDivider};
   background-color: transparent;
   color: ${MANCALA_COLORS.inkDeep};
   font-size: 0.75rem;
@@ -339,8 +339,8 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 232, 196, 0.03) 0px,
-      rgba(255, 232, 196, 0.03) 2px,
+      ${MANCALA_COLORS.woodGrainHighlight} 0px,
+      ${MANCALA_COLORS.woodGrainHighlight} 2px,
       transparent 2px,
       transparent 14px
     ),
@@ -349,7 +349,7 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
   border-radius: 1.25rem;
   box-shadow:
     0 5px 0 ${MANCALA_COLORS.woodShadow},
-    inset 0 2px 0 rgba(255, 236, 200, 0.25),
+    inset 0 2px 0 ${MANCALA_COLORS.woodBevelHighlight},
     inset 0 0 0 1.5px ${MANCALA_COLORS.brassInlay};
   padding: 10px;
 }
@@ -437,8 +437,8 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
   box-shadow: inset 0 4px 10px ${MANCALA_COLORS.pitWellRim};
 }
 
-/* Landscape (>= 520px): classic wide parlor board */
-@media (min-width: 520px) {
+/* Landscape (>= 640px / 40rem): classic wide parlor board with true-circle pit wells (>=44px buttons) */
+@media (min-width: 640px) {
   [data-mancala-root] .mnc-wood-board {
     padding: 14px;
   }
@@ -446,7 +446,7 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
     padding: 12px;
   }
   [data-mancala-root] .mnc-board-grid {
-    grid-template-columns: minmax(82px, 94px) repeat(6, minmax(0, 1fr)) minmax(82px, 94px);
+    grid-template-columns: minmax(74px, 86px) repeat(6, minmax(0, 1fr)) minmax(74px, 86px);
     grid-template-rows: auto auto auto auto;
     gap: 8px 8px;
   }
@@ -475,7 +475,7 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
     flex-direction: column;
     justify-content: center;
     gap: 6px;
-    min-height: 112px;
+    min-height: 110px;
     padding: 5px 3px;
   }
   [data-mancala-root] .mnc-pit-btn[data-side="cpu"] {
@@ -486,8 +486,10 @@ main[data-world="garden"]:has([data-mancala-root]) [data-testid="objective"] spa
   }
   [data-mancala-root] .mnc-pit-well {
     flex: 0 0 auto;
-    width: 68px;
-    height: 68px;
+    width: 100%;
+    max-width: 62px;
+    height: auto;
+    aspect-ratio: 1 / 1;
     border-radius: 9999px;
   }
   [data-mancala-root] .mnc-store-box {

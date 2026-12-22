@@ -32,7 +32,6 @@ import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
-import { useGameNav } from '@/components/GameNav'
 import { GameOverlay, GameShell } from '@/components/game-shell'
 import {
   CloseIcon,
@@ -56,6 +55,8 @@ import {
 // Bottom / left player (You / P1, store 6) is 0; top / right player (CPU / P2, store 13) is 1.
 const HUMAN: Player = 0
 const CPU: Player = 1
+// Canonical game slug (matches GameRenderer `case 'mancala'` & `best:mancala` storage key).
+const GAME_SLUG = 'mancala'
 
 type Mode = 'cpu' | 'two'
 
@@ -123,8 +124,8 @@ export function Stones({ count, tone }: { count: number; tone: 'you' | 'cpu' }) 
 
 export function GameMancala({ storageKey }: { storageKey: string }) {
   // Deterministic initial state avoids a 1-frame loading-box collapse (0.0000 cold CLS).
-  const [state, setState] = useState<GameState | null>(() => newGame())
-  const [displayPits, setDisplayPits] = useState<number[] | null>(() => (state ? [...state.pits] : null))
+  const [state, setState] = useState<GameState>(() => newGame())
+  const [displayPits, setDisplayPits] = useState<number[]>(() => [...state.pits])
   const [mode, setMode] = useState<Mode>('cpu')
   const [difficulty, setDifficulty] = useState<Difficulty>('medium')
   const [record, setRecord] = useState<WinRecord>(EMPTY_RECORD)
@@ -153,10 +154,8 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
 
   const { play, muted, toggleMuted } = useGameSound()
   const { reducedRef } = useReducedMotion()
-  const nav = useGameNav()
 
-  const stateRef = useRef<GameState | null>(null)
-  const displayRef = useRef<number[]>([])
+  const stateRef = useRef<GameState>(state)
   const modeRef = useRef<Mode>('cpu')
   const difficultyRef = useRef<Difficulty>('medium')
   const recordRef = useRef<WinRecord>(EMPTY_RECORD)
@@ -165,7 +164,11 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   const calloutTimerRef = useRef<number | null>(null)
   const shieldTimerRef = useRef<number | null>(null)
   const overlayArmedRef = useRef(true)
-  const navSlugRef = useRef(nav.slug || 'mancala')
+  const modalOpenRef = useRef(false)
+  const cpuWaitingRef = useRef(false)
+  const cpuDeferredRef = useRef(false)
+  const deferredFinishRef = useRef<GameState | null>(null)
+  const rovingPitRef = useRef(0)
   const genRef = useRef(0)
   const pulseRef = useRef(0)
   const matchStatsRef = useRef({ captures: 0, extraTurns: 0, moveCount: 0 })
@@ -177,12 +180,9 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   const rulesDialogRef = useRef<HTMLDivElement | null>(null)
   const settingsDialogRef = useRef<HTMLDivElement | null>(null)
   const settingsBtnRef = useRef<HTMLButtonElement | null>(null)
+  const showResultBtnRef = useRef<HTMLButtonElement | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const pitBtnRefs = useRef<Record<number, HTMLButtonElement | null>>({})
-
-  useEffect(() => {
-    navSlugRef.current = nav.slug || 'mancala'
-  }, [nav.slug])
 
   const lock = useCallback((v: boolean) => {
     busyRef.current = v
@@ -194,7 +194,15 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
       window.clearTimeout(timerRef.current)
       timerRef.current = null
     }
+    cpuWaitingRef.current = false
   }, [])
+
+  const pauseCpuIfPending = useCallback(() => {
+    if (cpuWaitingRef.current) {
+      clearTimer()
+      cpuDeferredRef.current = true
+    }
+  }, [clearTimer])
 
   const clearCalloutTimer = useCallback(() => {
     if (calloutTimerRef.current !== null) {
@@ -228,7 +236,6 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   }, [])
 
   const setDisplay = useCallback((pits: number[]) => {
-    displayRef.current = pits
     setDisplayPits(pits)
   }, [])
 
@@ -262,10 +269,11 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         return
       }
       // CPU mode draw: record neutral outcome 'draw' (never misclassify as 'lose').
+      // Uses GAME_SLUG directly (win/lose line below stays verbatim for pr-guard compatibility).
       if (w === 'draw') {
         play('flip')
         bumpRecord('d')
-        recordResult(navSlugRef.current, { won: false, outcome: 'draw' })
+        recordResult(GAME_SLUG, { won: false, outcome: 'draw' })
         lock(false)
         setThinking(false)
         return
@@ -284,9 +292,21 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
 
   const scheduleCpu = useCallback(() => {
     setThinking(true)
+    if (modalOpenRef.current) {
+      cpuWaitingRef.current = false
+      cpuDeferredRef.current = true
+      return
+    }
+    cpuDeferredRef.current = false
     const delay = reducedRef.current ? CPU_DELAY_REDUCED : CPU_DELAY
     clearTimer()
+    cpuWaitingRef.current = true
     timerRef.current = window.setTimeout(() => {
+      cpuWaitingRef.current = false
+      if (modalOpenRef.current) {
+        cpuDeferredRef.current = true
+        return
+      }
       const s = stateRef.current
       if (!s || modeRef.current !== 'cpu' || s.turn !== CPU || winner(s) !== null) {
         setThinking(false)
@@ -307,6 +327,12 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   // unlock the board for the (same or next) human.
   const finalizeMove = useCallback(
     (next: GameState) => {
+      // If a blocking modal (Confirm / Rules / Settings) opened mid-sow, defer finalization
+      // until the modal closes so game-over stats/CPU reply never fire behind a modal.
+      if (modalOpenRef.current) {
+        deferredFinishRef.current = next
+        return
+      }
       commit(next)
       const w = winner(next)
       if (w !== null) {
@@ -320,26 +346,24 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         // Keep roving focus on a legal pit of the active side if focus is inside the board.
         const activeSidePits = ownPits(next.turn)
         const legalNext = activeSidePits.filter((idx) => next.pits[idx] > 0)
-        if (legalNext.length > 0) {
-          setRovingPit((prev) => {
-            if (legalNext.includes(prev)) return prev
-            const nearest = legalNext.reduce((best, cur) =>
-              Math.abs(cur - prev) < Math.abs(best - prev) ? cur : best,
-            )
-            // If keyboard user was focused inside the board, move focus smoothly to nearest legal pit.
-            if (
-              typeof document !== 'undefined' &&
-              boardRef.current &&
-              document.activeElement &&
-              boardRef.current.contains(document.activeElement)
-            ) {
-              const target = pitBtnRefs.current[nearest]
-              if (target) {
-                window.requestAnimationFrame(() => target.focus())
-              }
+        if (legalNext.length > 0 && !legalNext.includes(rovingPitRef.current)) {
+          const prev = rovingPitRef.current
+          const nearest = legalNext.reduce((best, cur) =>
+            Math.abs(cur - prev) < Math.abs(best - prev) ? cur : best,
+          )
+          rovingPitRef.current = nearest
+          setRovingPit(nearest)
+          if (
+            typeof document !== 'undefined' &&
+            boardRef.current &&
+            document.activeElement &&
+            boardRef.current.contains(document.activeElement)
+          ) {
+            const target = pitBtnRefs.current[nearest]
+            if (target) {
+              window.requestAnimationFrame(() => target.focus())
             }
-            return nearest
-          })
+          }
         }
       }
     },
@@ -462,6 +486,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
       setHistory((prev) => [...prev.slice(-(MAX_UNDO - 1)), snap])
       matchStatsRef.current.moveCount += 1
       setMoveCount(matchStatsRef.current.moveCount)
+      rovingPitRef.current = i
       setRovingPit(i)
       runMove(s, i)
     },
@@ -472,6 +497,8 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     clearTimer()
     clearCalloutTimer()
     clearShieldTimer()
+    cpuDeferredRef.current = false
+    deferredFinishRef.current = null
     genRef.current += 1
     lock(false)
     setThinking(false)
@@ -485,6 +512,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     overlayArmedRef.current = true
     setOverlayArmed(true)
     setPendingConfirm(null)
+    rovingPitRef.current = 0
     setRovingPit(0)
     matchStatsRef.current = { captures: 0, extraTurns: 0, moveCount: 0 }
     setMatchCaptures(0)
@@ -532,13 +560,36 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   }, [difficulty])
 
   // ── Derived render data ──────────────────────────────────────────────────
-  const win = state ? winner(state) : null
+  const win = winner(state)
   const over = win !== null
-  const turn = state ? state.turn : HUMAN
+  const turn = state.turn
   const reduced = reducedRef.current
   const inProgress = moveCount > 0 && !over
   const showEndOverlay = over && !overlayHidden
-  const anyModalOpen = showEndOverlay || Boolean(pendingConfirm) || rulesOpen || settingsOpen
+  const blockingModalOpen = Boolean(pendingConfirm) || rulesOpen || settingsOpen
+  const anyModalOpen = showEndOverlay || blockingModalOpen
+
+  // Keep modalOpenRef synced and pause/resume deferred CPU turn or move finalization across modals.
+  modalOpenRef.current = blockingModalOpen
+  useEffect(() => {
+    if (blockingModalOpen) {
+      pauseCpuIfPending()
+      return
+    }
+    const pendingNext = deferredFinishRef.current
+    if (pendingNext) {
+      deferredFinishRef.current = null
+      finalizeMove(pendingNext)
+      return
+    }
+    if (cpuDeferredRef.current) {
+      cpuDeferredRef.current = false
+      const s = stateRef.current
+      if (s && modeRef.current === 'cpu' && s.turn === CPU && winner(s) === null) {
+        scheduleCpu()
+      }
+    }
+  }, [blockingModalOpen, finalizeMove, pauseCpuIfPending, scheduleCpu])
 
   // Arm 400ms backdrop shield whenever the game transitions into `over`.
   useEffect(() => {
@@ -622,13 +673,15 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   // UX #8: guard destructive New / Mode / Difficulty changes when a match is in progress.
   const requestNewGame = useCallback(() => {
     if (inProgress) {
+      modalOpenRef.current = true
+      pauseCpuIfPending()
       captureReturnFocus()
       setSettingsOpen(false)
       setPendingConfirm({ kind: 'new' })
       return
     }
     restart()
-  }, [captureReturnFocus, inProgress, restart])
+  }, [captureReturnFocus, inProgress, pauseCpuIfPending, restart])
 
   const requestModeChange = useCallback(
     (m: Mode) => {
@@ -637,6 +690,8 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         return
       }
       if (inProgress) {
+        modalOpenRef.current = true
+        pauseCpuIfPending()
         if (!settingsOpen) captureReturnFocus()
         else returnFocusRef.current = settingsBtnRef.current
         setSettingsOpen(false)
@@ -646,7 +701,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
       setSettingsOpen(false)
       applyMode(m)
     },
-    [applyMode, captureReturnFocus, inProgress, mode, settingsOpen],
+    [applyMode, captureReturnFocus, inProgress, mode, pauseCpuIfPending, settingsOpen],
   )
 
   const requestDifficultyChange = useCallback(
@@ -656,6 +711,8 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         return
       }
       if (inProgress) {
+        modalOpenRef.current = true
+        pauseCpuIfPending()
         if (!settingsOpen) captureReturnFocus()
         else returnFocusRef.current = settingsBtnRef.current
         setSettingsOpen(false)
@@ -665,11 +722,12 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
       setSettingsOpen(false)
       applyDifficulty(d)
     },
-    [applyDifficulty, captureReturnFocus, difficulty, inProgress, settingsOpen],
+    [applyDifficulty, captureReturnFocus, difficulty, inProgress, pauseCpuIfPending, settingsOpen],
   )
 
   const confirmPending = useCallback(() => {
     const req = pendingConfirm
+    modalOpenRef.current = false
     setPendingConfirm(null)
     if (!req) return
     if (req.kind === 'new') restart()
@@ -678,27 +736,34 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
   }, [applyDifficulty, applyMode, pendingConfirm, restart])
 
   const cancelPending = useCallback(() => {
+    modalOpenRef.current = false
     setPendingConfirm(null)
     restoreFocus(settingsBtnRef.current)
   }, [restoreFocus])
 
   const openRules = useCallback(() => {
+    modalOpenRef.current = true
+    pauseCpuIfPending()
     captureReturnFocus()
     setSettingsOpen(false)
     setRulesOpen(true)
-  }, [captureReturnFocus])
+  }, [captureReturnFocus, pauseCpuIfPending])
 
   const closeRules = useCallback(() => {
+    modalOpenRef.current = false
     setRulesOpen(false)
     restoreFocus()
   }, [restoreFocus])
 
   const openSettings = useCallback(() => {
+    modalOpenRef.current = true
+    pauseCpuIfPending()
     captureReturnFocus()
     setSettingsOpen(true)
-  }, [captureReturnFocus])
+  }, [captureReturnFocus, pauseCpuIfPending])
 
   const closeSettings = useCallback(() => {
+    modalOpenRef.current = false
     setSettingsOpen(false)
     restoreFocus(settingsBtnRef.current)
   }, [restoreFocus])
@@ -711,6 +776,8 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     if (!prev) return
     clearTimer()
     clearCalloutTimer()
+    cpuDeferredRef.current = false
+    deferredFinishRef.current = null
     genRef.current += 1
     lock(false)
     setThinking(false)
@@ -740,10 +807,15 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     restart()
   }, [restart])
 
-  const onViewBoard = useCallback(() => {
+  const hideEndOverlay = useCallback(() => {
     if (!overlayArmedRef.current) return
     setOverlayHidden(true)
+    window.requestAnimationFrame(() => {
+      showResultBtnRef.current?.focus()
+    })
   }, [])
+
+  const onViewBoard = hideEndOverlay
 
   const onStepUp = useCallback(() => {
     if (!overlayArmedRef.current) return
@@ -791,7 +863,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         if (pendingConfirm) cancelPending()
         else if (rulesOpen) closeRules()
         else if (settingsOpen) closeSettings()
-        else if (showEndOverlay && overlayArmedRef.current) setOverlayHidden(true)
+        else if (showEndOverlay && overlayArmedRef.current) hideEndOverlay()
         return
       }
       if (e.key !== 'Tab') return
@@ -819,7 +891,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [cancelPending, closeRules, closeSettings, pendingConfirm, rulesOpen, settingsOpen, showEndOverlay])
+  }, [cancelPending, closeRules, closeSettings, hideEndOverlay, pendingConfirm, rulesOpen, settingsOpen, showEndOverlay])
 
   // Global keyboard shortcuts (1-6 pits, U undo, N new, ? rules, M mute) — blocked behind modals & never hijacks Enter/Space on buttons.
   useEffect(() => {
@@ -833,6 +905,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         if (modeRef.current === 'cpu' && s.turn !== HUMAN) return
         const idx = s.turn === HUMAN ? Number(k) - 1 : 6 + Number(k)
         e.preventDefault()
+        rovingPitRef.current = idx
         setRovingPit(idx)
         pitBtnRefs.current[idx]?.focus()
         onPit(idx)
@@ -928,6 +1001,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
       }
       if (nextPit !== null) {
         e.preventDefault()
+        rovingPitRef.current = nextPit
         setRovingPit(nextPit)
         pitBtnRefs.current[nextPit]?.focus()
       }
@@ -1035,7 +1109,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     </>
   )
 
-  const pits = displayPits ?? (state ? state.pits : Array<number>(14).fill(0))
+  const pits = displayPits
   const youStore = pits[P0_STORE]
   const foeStore = pits[P1_STORE]
 
@@ -1045,34 +1119,6 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
     mode === 'cpu'
       ? [{ label: 'Wins', value: record.w, testId: 'mancala-wins' }]
       : [{ label: 'P1 · P2', value: `${sessionScore.p1}–${sessionScore.p2}`, testId: 'mancala-session-score' }]
-
-  if (!state || !displayPits) {
-    return (
-      <div data-mancala-root>
-        <style>{MANCALA_STYLE}</style>
-        <GameShell
-          stats={[{ label: 'Wins', value: 0 }]}
-          headerExtra={headerExtra}
-          headerActions={headerActions}
-          onNewGame={requestNewGame}
-          newGameLabel="New"
-          newGameVariant="ghost"
-          newGameDisabled
-          compactHeader
-          muted={muted}
-          onToggleMute={toggleMuted}
-          hint="Pick a pit to sow counter-clockwise and collect the most stones in your store."
-          maxWidthClassName="max-w-none"
-        >
-          <div
-            className="h-80 w-full rounded-2xl"
-            style={{ backgroundColor: MANCALA_COLORS.cream2, border: `2px solid ${MANCALA_COLORS.pillBorder}` }}
-            data-testid="mancala-loading"
-          />
-        </GameShell>
-      </div>
-    )
-  }
 
   // Format preview destination text for the fixed-height status bar.
   const formatPreviewSummary = () => {
@@ -1181,6 +1227,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
           setPreviewPit((cur) => (cur === i ? null : cur))
         }}
         onFocus={() => {
+          rovingPitRef.current = i
           setRovingPit(i)
           if (canPick) setPreviewPit(i)
         }}
@@ -1190,14 +1237,14 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
         className={`mnc-pit-btn mnc-pit-${i} ${canPick ? 'cursor-pointer' : 'cursor-default'}`}
         style={{
           backgroundColor: isPreviewOrigin
-            ? 'rgba(255, 243, 220, 0.14)'
+            ? MANCALA_COLORS.previewOriginBg
             : isLastOrigin
-              ? 'rgba(230, 211, 179, 0.09)'
+              ? MANCALA_COLORS.lastOriginBg
               : 'transparent',
           borderColor: isPreviewOrigin
             ? ownerRing
             : isLastOrigin
-              ? 'rgba(230, 211, 179, 0.45)'
+              ? MANCALA_COLORS.lastOriginBorder
               : 'transparent',
         }}
       >
@@ -1393,6 +1440,7 @@ export function GameMancala({ storageKey }: { storageKey: string }) {
           <div className="flex shrink-0 items-center justify-end">
             {over && overlayHidden ? (
               <button
+                ref={showResultBtnRef}
                 type="button"
                 onClick={() => setOverlayHidden(false)}
                 data-testid="mancala-show-result-btn"

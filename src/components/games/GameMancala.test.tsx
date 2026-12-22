@@ -156,7 +156,8 @@ describe('MancalaFx — Carved Teak theme, symmetric pebbles & WCAG CSS', () => 
     expect(MANCALA_STYLE).toContain('[data-testid="overlay-next-game"]')
     expect(MANCALA_STYLE).toContain('min-height: 44px')
     expect(MANCALA_STYLE).toContain('outline: 3px solid')
-    expect(MANCALA_STYLE).toContain('@media (min-width: 520px)')
+    expect(MANCALA_STYLE).toContain('@media (min-width: 640px)')
+    expect(MANCALA_STYLE).toContain('aspect-ratio: 1 / 1')
     expect(MANCALA_STYLE).toContain('@media (prefers-reduced-motion: reduce)')
     expect(MANCALA_STYLE).toContain('[role="alertdialog"] > canvas')
   })
@@ -367,6 +368,11 @@ describe('GameMancala — UI, copy, accessibility, modals, undo, 2P isolation & 
 
     fireEvent.click(screen.getByTestId('mancala-view-board-btn'))
     expect(screen.queryByRole('alertdialog')).toBeNull()
+    // L4: focus moves cleanly to Show result button rather than dropping to document.body
+    await act(async () => {
+      vi.advanceTimersByTime(32)
+    })
+    expect(document.activeElement).toBe(screen.getByTestId('mancala-show-result-btn'))
     // Show result restores the overlay
     fireEvent.click(screen.getByTestId('mancala-show-result-btn'))
     expect(screen.getByRole('alertdialog')).toBeTruthy()
@@ -443,5 +449,73 @@ describe('GameMancala — UI, copy, accessibility, modals, undo, 2P isolation & 
     fireEvent.click(screen.getByTestId('mancala-confirm-cancel'))
     expect(screen.queryByTestId('mancala-confirm-dialog')).toBeNull()
     expect(screen.getByTestId('mancala-you-store').textContent).toBe('1')
+  })
+
+  it('pauses pending CPU turn timer while Confirm/Rules modal is open and resumes on cancel or discards on reset (M2)', async () => {
+    vi.useFakeTimers()
+    const recordSpy = vi.spyOn(gameStats, 'recordResult')
+    // Human pit 0 (1 stone) -> pit 1, hands turn to CPU whose pit 12 (1 stone) ends the game as CPU win (11-21).
+    const nearEnd = (): GameState => ({
+      pits: [1, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 1, 20],
+      turn: 0,
+    })
+    const newGameSpy = vi.spyOn(mancalaEngine, 'newGame').mockImplementation(nearEnd)
+
+    const { container } = render(<GameMancala storageKey="best:mancala" />)
+    const pit0 = container.querySelector<HTMLButtonElement>('button[data-pit="0"]')!
+
+    // Human plays pit 0 -> turn passes to CPU, scheduling CPU_DELAY_REDUCED (160ms).
+    fireEvent.click(pit0)
+    await act(async () => {
+      vi.advanceTimersByTime(20)
+    })
+    expect(screen.getByTestId('mancala-turn-pill').textContent).toContain('CPU thinking')
+
+    // Open UX #8 Confirm modal before CPU timer fires.
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    expect(screen.getByTestId('mancala-confirm-dialog')).toBeTruthy()
+
+    // Even after 2000ms while Confirm modal stays open, CPU MUST NOT move or write game-over stats!
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.getByTestId('mancala-cpu-store').textContent).toBe('20')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(recordSpy).not.toHaveBeenCalled()
+    expect(localStorage.getItem('best:mancala')).toBeNull()
+
+    // Confirm Reset: restores standard game and NEVER fires stale CPU lose stats.
+    newGameSpy.mockRestore()
+    fireEvent.click(screen.getByTestId('mancala-confirm-ok'))
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(screen.getByTestId('mancala-cpu-store').textContent).toBe('0')
+    expect(recordSpy).not.toHaveBeenCalled()
+    expect(localStorage.getItem('best:mancala')).toBeNull()
+
+    // Now verify Cancel ("Keep playing") cleanly resumes the deferred CPU turn!
+    vi.spyOn(mancalaEngine, 'newGame').mockImplementation(nearEnd)
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    const pit0b = container.querySelector<HTMLButtonElement>('button[data-pit="0"]')!
+    fireEvent.click(pit0b)
+    await act(async () => {
+      vi.advanceTimersByTime(20)
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(screen.getByTestId('mancala-cpu-store').textContent).toBe('20')
+    expect(recordSpy).not.toHaveBeenCalled()
+
+    // Cancel returns to match -> deferred CPU turn resumes and finishes cleanly.
+    fireEvent.click(screen.getByTestId('mancala-confirm-cancel'))
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(screen.getByTestId('mancala-cpu-store').textContent).toBe('21')
+    expect(screen.getByTestId('mancala-result-lose')).toBeTruthy()
+    expect(recordSpy).toHaveBeenCalledTimes(1)
   })
 })

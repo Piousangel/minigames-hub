@@ -101,7 +101,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   flow: { m: { a: 276, b: 1 }, d: 692, l: 552 },
   yahtzee: { m: { a: 791, b: -0.29 }, d: 678 },
   unblock: { m: { a: 433, b: 1.298 }, d: 1060, l: 876 },
-  mancala: { m: 639, d: 496 },
+  mancala: { m: 639, d: 492 },
   kakuro: { m: { a: 647, b: -0.074 }, d: 610 },
   battleship: { m: { a: 50, b: 1.567 }, d: 696, l: 596 },
   beatline: { m: { a: 1043, b: -1.185 }, d: 554 },
