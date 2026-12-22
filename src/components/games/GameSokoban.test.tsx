@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { GameSokoban } from './GameSokoban'
-import { OVERLAY_SHIELD_MS, POINTER_COMPAT_CLICK_MS } from '@/lib/games/sokoban/garden'
+import {
+  GARDEN_LEVELS,
+  OVERLAY_SHIELD_MS,
+  POINTER_COMPAT_CLICK_MS,
+  solveLevelBfs,
+} from '@/lib/games/sokoban/garden'
 
 describe('GameSokoban — Garden Paper Board remaster', () => {
   beforeEach(() => {
@@ -249,14 +254,163 @@ describe('GameSokoban — Garden Paper Board remaster', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     fireEvent.keyDown(window, { key: 'ArrowRight' })
 
-    // Open level picker -> Lv 1 shows cleared checkmark
+    // Open level picker -> Lv 1 shows At Par star status (solved in 3 == Par 3)
     fireEvent.click(screen.getByTestId('sokoban-level-trigger'))
     const picker = screen.getByTestId('sokoban-level-picker')
     expect(picker).toHaveTextContent('1/18 cleared')
     expect(within(picker).getByTestId('sokoban-pick-lv-1')).toHaveAttribute(
       'aria-label',
-      expect.stringContaining('cleared'),
+      expect.stringContaining('cleared at par'),
     )
+    expect(within(picker).getByTestId('sokoban-pick-lv-1')).toHaveAttribute('data-level-status', 'at-par')
     expect(within(picker).getAllByRole('button').length).toBe(19) // Close + 18 levels
+
+    // Desktop Garden Levels grid uses unified title (no Garden Warehouse) and consistent Par labels
+    const desktopLevels = screen.getByTestId('sokoban-desktop-levels')
+    expect(desktopLevels).toHaveTextContent('Garden Levels')
+    expect(desktopLevels).not.toHaveTextContent('Garden Warehouse')
+    expect(within(desktopLevels).getByTestId('sokoban-desk-lv-1')).toHaveAttribute('data-level-status', 'at-par')
+    expect(within(desktopLevels).getByTestId('sokoban-desk-lv-18')).toHaveTextContent('P47')
+  })
+
+  it('distinguishes over-par Cleared vs At Par badges across picker and desktop grid', () => {
+    render(<GameSokoban storageKey="best:sokoban" />)
+
+    // Solve Lv 1 in 5 moves (over Par 3): down, up, right, right, right.
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('5')
+    expect(screen.queryByTestId('sokoban-at-par-badge')).toBeNull()
+
+    const deskLv1 = screen.getByTestId('sokoban-desk-lv-1')
+    expect(deskLv1).toHaveAttribute('data-level-status', 'cleared')
+    expect(deskLv1).toHaveAttribute('aria-label', expect.stringContaining(', cleared'))
+    expect(deskLv1.getAttribute('aria-label')).not.toContain('cleared at par')
+
+    fireEvent.click(screen.getByTestId('sokoban-level-trigger'))
+    const pickLv1 = screen.getByTestId('sokoban-pick-lv-1')
+    expect(pickLv1).toHaveAttribute('data-level-status', 'cleared')
+  })
+
+  it('supports Redo via Y, Shift+Z, and buttons, clears redo on new move, and blocks Redo when solved', () => {
+    render(<GameSokoban storageKey="best:sokoban" />)
+
+    const undoMobile = screen.getByTestId('sokoban-undo-mobile')
+    const redoMobile = screen.getByTestId('sokoban-redo-mobile')
+    const redoDesktop = screen.getByTestId('sokoban-redo-desktop')
+    expect(undoMobile).toBeDisabled()
+    expect(redoMobile).toBeDisabled()
+    expect(redoDesktop).toBeDisabled()
+
+    // 2 moves right -> moves = 2
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('2')
+
+    // Undo once (Z) -> moves = 1, Redo enabled
+    fireEvent.keyDown(window, { key: 'z' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    expect(redoMobile).toBeEnabled()
+    expect(redoDesktop).toBeEnabled()
+
+    // Modifier combos (Ctrl+Y, Meta+Y, Alt+Y) must NOT intercept
+    fireEvent.keyDown(window, { key: 'y', ctrlKey: true })
+    fireEvent.keyDown(window, { key: 'y', metaKey: true })
+    fireEvent.keyDown(window, { key: 'y', altKey: true })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+
+    // Redo via Y -> moves = 2
+    fireEvent.keyDown(window, { key: 'y' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('2')
+    expect(redoMobile).toBeDisabled()
+
+    // Undo again and Redo via Shift+Z
+    fireEvent.keyDown(window, { key: 'z' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    fireEvent.keyDown(window, { key: 'Z', shiftKey: true })
+    expect(screen.getByTestId('moves')).toHaveTextContent('2')
+
+    // Undo once then make a different move (ArrowDown) -> redo stack clears
+    fireEvent.keyDown(window, { key: 'z' })
+    expect(redoMobile).toBeEnabled()
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(redoMobile).toBeDisabled()
+    expect(redoDesktop).toBeDisabled()
+
+    // Solve Lv 1 (up, right, right) -> both Undo and Redo disabled and keys blocked
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(screen.getByTestId('sokoban-win')).toBeInTheDocument()
+    expect(undoMobile).toBeDisabled()
+    expect(redoMobile).toBeDisabled()
+    fireEvent.keyDown(window, { key: 'y' })
+    expect(screen.getByTestId('sokoban-win')).toBeInTheDocument()
+  })
+
+  it('disables D-pad and blocks board taps while solved overlay is open, and supports View board / Show result toggle', () => {
+    vi.useFakeTimers()
+    render(<GameSokoban storageKey="best:sokoban" />)
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+
+    expect(screen.getByTestId('sokoban-win')).toBeInTheDocument()
+    for (const dir of ['up', 'down', 'left', 'right'] as const) {
+      expect(screen.getByTestId(`sokoban-dpad-${dir}`)).toBeDisabled()
+    }
+    expect(screen.getByTestId('sokoban-board')).toHaveAttribute('data-interactive', 'false')
+
+    // Clicking disabled D-pad or board cell does not change moves
+    fireEvent.click(screen.getByTestId('sokoban-dpad-left'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('3')
+
+    // Advance past 400ms overlay shield and click View board
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 10)
+    })
+    fireEvent.click(screen.getByTestId('sokoban-view-board'), { detail: 1 })
+    expect(screen.queryByTestId('sokoban-win')).toBeNull()
+    expect(screen.getByTestId('sokoban-show-result')).toBeInTheDocument()
+    // D-pad stays disabled while admiring solved board
+    expect(screen.getByTestId('sokoban-dpad-left')).toBeDisabled()
+
+    // Click Show result -> overlay returns
+    fireEvent.click(screen.getByTestId('sokoban-show-result'), { detail: 1 })
+    expect(screen.getByTestId('sokoban-win')).toBeInTheDocument()
+  })
+
+  it('shows accurate all-clear copy (no Next Level) and X/18 At Par summary on Lv 18 solve, plus chapter transitions and bump state', () => {
+    render(<GameSokoban storageKey="best:sokoban" />)
+
+    // Wall bump sets data-bump attribute
+    expect(screen.getByTestId('sokoban-board')).toHaveAttribute('data-chapter', 'garden')
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByTestId('sokoban-board')).toHaveAttribute('data-bump', 'up')
+
+    // Jump to Chapter 2 (Lv 7) and Chapter 3 (Lv 18)
+    fireEvent.click(screen.getByTestId('sokoban-desk-lv-7'))
+    expect(screen.getByTestId('sokoban-board')).toHaveAttribute('data-chapter', 'courtyard')
+
+    fireEvent.click(screen.getByTestId('sokoban-desk-lv-18'))
+    expect(screen.getByTestId('sokoban-board')).toHaveAttribute('data-chapter', 'granary')
+
+    // Replay exact BFS solution for Lv 18
+    const sol = solveLevelBfs(GARDEN_LEVELS[17].rows)!
+    const keyMap = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } as const
+    for (const dir of sol.directions) {
+      fireEvent.keyDown(window, { key: keyMap[dir] })
+    }
+
+    expect(screen.getByTestId('sokoban-win')).toBeInTheDocument()
+    expect(screen.getByTestId('sokoban-next-level')).toHaveTextContent('Play from Level 1')
+    expect(screen.getByTestId('sokoban-all-clear-par')).toHaveTextContent('1/18 At Par')
+    expect(screen.getByTestId('sokoban-mobile-hint').textContent).not.toMatch(/Next Level/i)
+    expect(screen.getByTestId('sokoban-mobile-hint').textContent).toMatch(/All 18 garden puzzles solved!/i)
+    expect(screen.getByTestId('sokoban-shortcuts-card').textContent).not.toMatch(/Next Level/i)
   })
 })

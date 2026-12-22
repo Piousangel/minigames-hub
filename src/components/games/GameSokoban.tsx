@@ -25,19 +25,28 @@ import {
 } from '@/lib/games/sokoban/engine'
 import {
   BUMP_DURATION_MS,
+  chapterThemeOf,
   countTargetsPlaced,
+  createHistoryStacks,
   findDeadlockedBoxes,
   findTapPath,
   formatMoves,
   formatPushes,
+  GARDEN_CHAPTERS,
   GARDEN_LEVELS,
+  levelClearStatus,
   levelSpecOf,
   OVERLAY_SHIELD_MS,
   POINTER_COMPAT_CLICK_MS,
+  popRedoSnapshot,
+  popUndoSnapshot,
+  pushUndoSnapshot,
   SOKOBAN_COLORS,
   statusHintCopy,
   SWIPE_THRESHOLD_PX,
   wallNeighbors,
+  type ChapterTheme,
+  type HistoryStacks,
   type WallConnectivity,
 } from '@/lib/games/sokoban/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
@@ -67,14 +76,6 @@ function loadBest(storageKey: string, level: number): number | null {
   const raw = localStorage.getItem(bestKey(storageKey, level))
   const n = Number(raw)
   return raw !== null && Number.isFinite(n) && n > 0 ? n : null
-}
-
-interface Snapshot {
-  boxes: string[]
-  player: { row: number; col: number }
-  moves: number
-  pushes: number
-  facing: Direction
 }
 
 function SoundIcon({ muted }: { muted: boolean }) {
@@ -110,7 +111,7 @@ function SoundIcon({ muted }: { muted: boolean }) {
 
 function UndoIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
       <path
         d="M9 7L4 12l5 5M5 12h9a6 6 0 1 1 0 12h-1"
         stroke="currentColor"
@@ -118,6 +119,28 @@ function UndoIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  )
+}
+
+function RedoIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M15 7l5 5-5 5M19 12h-9a6 6 0 1 0 0 12h1"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function StarIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0">
+      <path d="M12 2.4l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 16.95l-5.7 3.01 1.09-6.35-4.62-4.5 6.38-.93L12 2.4Z" />
     </svg>
   )
 }
@@ -194,7 +217,7 @@ function ArrowIcon({ dir }: { dir: Direction }) {
   )
 }
 
-function WallTile({ conn }: { conn: WallConnectivity }) {
+function WallTile({ conn, theme }: { conn: WallConnectivity; theme: ChapterTheme }) {
   const tl = !conn.top && !conn.left ? '6px' : '0'
   const tr = !conn.top && !conn.right ? '6px' : '0'
   const br = !conn.bottom && !conn.right ? '6px' : '0'
@@ -204,16 +227,16 @@ function WallTile({ conn }: { conn: WallConnectivity }) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 block overflow-hidden"
       style={{
-        backgroundColor: SOKOBAN_COLORS.wallBody,
+        backgroundColor: theme.wallBody,
         borderTopLeftRadius: tl,
         borderTopRightRadius: tr,
         borderBottomRightRadius: br,
         borderBottomLeftRadius: bl,
         boxShadow: [
-          !conn.top ? `inset 0 3px 0 ${SOKOBAN_COLORS.wallTopHighlight}` : '',
-          !conn.bottom ? `inset 0 -4px 0 ${SOKOBAN_COLORS.wallBottomShadow}` : '',
-          !conn.left ? `inset 2px 0 0 ${SOKOBAN_COLORS.wallTopHighlight}` : '',
-          !conn.right ? `inset -2px 0 0 ${SOKOBAN_COLORS.wallBottomShadow}` : '',
+          !conn.top ? `inset 0 3px 0 ${theme.wallTopHighlight}` : '',
+          !conn.bottom ? `inset 0 -4px 0 ${theme.wallBottomShadow}` : '',
+          !conn.left ? `inset 2px 0 0 ${theme.wallTopHighlight}` : '',
+          !conn.right ? `inset -2px 0 0 ${theme.wallBottomShadow}` : '',
         ]
           .filter(Boolean)
           .join(', '),
@@ -225,7 +248,7 @@ function WallTile({ conn }: { conn: WallConnectivity }) {
           y1="16"
           x2="32"
           y2="16"
-          stroke={SOKOBAN_COLORS.wallMortar}
+          stroke={theme.wallMortar}
           strokeWidth="1.4"
           opacity="0.7"
         />
@@ -234,7 +257,7 @@ function WallTile({ conn }: { conn: WallConnectivity }) {
           y1="0"
           x2="16"
           y2="16"
-          stroke={SOKOBAN_COLORS.wallMortar}
+          stroke={theme.wallMortar}
           strokeWidth="1.4"
           opacity="0.7"
         />
@@ -243,7 +266,7 @@ function WallTile({ conn }: { conn: WallConnectivity }) {
           y1="16"
           x2="8"
           y2="32"
-          stroke={SOKOBAN_COLORS.wallMortar}
+          stroke={theme.wallMortar}
           strokeWidth="1.4"
           opacity="0.55"
         />
@@ -252,10 +275,22 @@ function WallTile({ conn }: { conn: WallConnectivity }) {
           y1="16"
           x2="24"
           y2="32"
-          stroke={SOKOBAN_COLORS.wallMortar}
+          stroke={theme.wallMortar}
           strokeWidth="1.4"
           opacity="0.55"
         />
+        {!conn.top && (
+          <line
+            x1="4"
+            y1="3.2"
+            x2="28"
+            y2="3.2"
+            stroke={theme.wallAccent}
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.75"
+          />
+        )}
       </svg>
     </span>
   )
@@ -486,8 +521,8 @@ function GardenerPiece({
 }
 
 export function GameSokoban({ storageKey }: { storageKey: string }) {
-  // SSR-safe: state is created on the client only.
-  const [state, setState] = useState<GameState | null>(null)
+  // Deterministic initial level (no rng/storage) avoids first-paint skeleton height jump (CLS).
+  const [state, setState] = useState<GameState>(() => loadLevel(0))
   const [best, setBest] = useState<number | null>(null)
   const [solved, setSolved] = useState(false)
   const [solveSeen, setSolveSeen] = useState(false)
@@ -497,6 +532,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   const [facing, setFacing] = useState<Direction>('right')
   const [isNewBest, setIsNewBest] = useState(false)
   const [clearedLevels, setClearedLevels] = useState<ReadonlySet<number>>(() => new Set())
+  const [atParLevels, setAtParLevels] = useState<ReadonlySet<number>>(() => new Set())
   const [overlayShielded, setOverlayShielded] = useState(false)
   const [levelPickerOpen, setLevelPickerOpen] = useState(false)
   const [confirmRestartOpen, setConfirmRestartOpen] = useState(false)
@@ -507,13 +543,14 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
 
   const rootRef = useRef<HTMLDivElement | null>(null)
   const boardGridRef = useRef<HTMLDivElement | null>(null)
-  const stateRef = useRef<GameState | null>(null)
-  const historyRef = useRef<Snapshot[]>([])
+  const stateRef = useRef<GameState>(state)
+  const stacksRef = useRef<HistoryStacks>(createHistoryStacks())
   const solvedRef = useRef(false)
   const pushesRef = useRef(0)
   const facingRef = useRef<Direction>('right')
   const nudgeSeq = useRef(0)
   const bumpSeq = useRef(0)
+  const lastBumpAudioAtRef = useRef(-Infinity)
   const solvedAtRef = useRef(-Infinity)
   const overlayShieldTimerRef = useRef<number | null>(null)
   const bumpTimerRef = useRef<number | null>(null)
@@ -566,6 +603,11 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     (dir: Direction) => {
       facingRef.current = dir
       setFacing(dir)
+      const now = Date.now()
+      if (now - lastBumpAudioAtRef.current >= 120) {
+        lastBumpAudioAtRef.current = now
+        play('bump')
+      }
       if (reducedRef.current) return
       bumpSeq.current += 1
       setBump({ dir, key: bumpSeq.current })
@@ -575,7 +617,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
         setBump(null)
       }, BUMP_DURATION_MS)
     },
-    [reducedRef],
+    [play, reducedRef],
   )
 
   const triggerBumpRef = useRef(triggerBump)
@@ -596,7 +638,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   const startLevel = useCallback(
     (index: number) => {
       clearTimersRef.current()
-      historyRef.current = []
+      stacksRef.current = createHistoryStacks()
       solvedRef.current = false
       pushesRef.current = 0
       facingRef.current = 'right'
@@ -622,6 +664,26 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     startLevel(0)
   }, [startLevel])
+
+  // Sync in-memory clear/At-Par badges when a loaded level already has a recorded best.
+  useEffect(() => {
+    if (best === null) return
+    const idx = state.levelIndex
+    setClearedLevels((prev) => {
+      if (prev.has(idx)) return prev
+      const updated = new Set(prev)
+      updated.add(idx)
+      return updated
+    })
+    if (best <= levelSpecOf(idx).par) {
+      setAtParLevels((prev) => {
+        if (prev.has(idx)) return prev
+        const updated = new Set(prev)
+        updated.add(idx)
+        return updated
+      })
+    }
+  }, [best, state.levelIndex])
 
   // Focus safety when dialogs open/close or solved activates.
   useEffect(() => {
@@ -651,7 +713,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
       }
 
       const pushed = s.boxes.has(keyOf(next.player.row, next.player.col))
-      historyRef.current.push({
+      pushUndoSnapshot(stacksRef.current, {
         boxes: [...s.boxes],
         player: { ...s.player },
         moves: s.moves,
@@ -690,6 +752,13 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
           updated.add(next.levelIndex)
           return updated
         })
+        if (next.moves <= levelSpecOf(next.levelIndex).par) {
+          setAtParLevels((prev) => {
+            const updated = new Set(prev)
+            updated.add(next.levelIndex)
+            return updated
+          })
+        }
         activateOverlayShieldRef.current()
         play('win')
         // 개인 기록: 클리어한 레벨 수 누적(소코반은 패배 없음 → 항상 승) → 스탯 패널이 읽는다.
@@ -736,7 +805,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
       if (cur === s) return
 
       const lastDir = plan.directions[plan.directions.length - 1]
-      historyRef.current.push({
+      pushUndoSnapshot(stacksRef.current, {
         boxes: [...s.boxes],
         player: { ...s.player },
         moves: s.moves,
@@ -766,7 +835,13 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   const undo = useCallback(() => {
     const s = stateRef.current
     if (!s || solvedRef.current || confirmRestartOpenRef.current || levelPickerOpenRef.current) return
-    const snap = historyRef.current.pop()
+    const snap = popUndoSnapshot(stacksRef.current, {
+      boxes: [...s.boxes],
+      player: { ...s.player },
+      moves: s.moves,
+      pushes: pushesRef.current,
+      facing: facingRef.current,
+    })
     if (!snap) return
     pushesRef.current = snap.pushes
     facingRef.current = snap.facing
@@ -779,11 +854,41 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     play('flip')
   }, [commit, play])
 
+  const redo = useCallback(() => {
+    const s = stateRef.current
+    if (!s || solvedRef.current || confirmRestartOpenRef.current || levelPickerOpenRef.current) return
+    const snap = popRedoSnapshot(stacksRef.current, {
+      boxes: [...s.boxes],
+      player: { ...s.player },
+      moves: s.moves,
+      pushes: pushesRef.current,
+      facing: facingRef.current,
+    })
+    if (!snap) return
+    const nextState: GameState = {
+      ...s,
+      boxes: new Set(snap.boxes),
+      player: snap.player,
+      moves: snap.moves,
+    }
+    const beforePlaced = countTargetsPlaced(s).placed
+    const afterPlaced = countTargetsPlaced(nextState).placed
+    pushesRef.current = snap.pushes
+    facingRef.current = snap.facing
+    setPushes(snap.pushes)
+    setFacing(snap.facing)
+    setNudge(null)
+    setBump(null)
+    setWalkTrail(new Set())
+    commit(nextState)
+    play(afterPlaced > beforePlaced ? 'match' : 'move')
+  }, [commit, play])
+
   const restartLevelNow = useCallback(() => {
     const s = stateRef.current
     if (!s) return
     clearTimersRef.current()
-    historyRef.current = []
+    stacksRef.current = createHistoryStacks()
     solvedRef.current = false
     pushesRef.current = 0
     facingRef.current = 'right'
@@ -846,9 +951,15 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
 
       if (solvedRef.current) return
 
+      if (e.key === 'y' || e.key === 'Y') {
+        e.preventDefault()
+        redo()
+        return
+      }
       if (e.key === 'z' || e.key === 'Z') {
         e.preventDefault()
-        undo()
+        if (e.shiftKey) redo()
+        else undo()
         return
       }
       const dir = KEY_DIRS[e.key]
@@ -859,7 +970,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [doMove, requestRestart, undo])
+  }, [doMove, redo, requestRestart, undo])
 
   const resolveCellFromEvent = useCallback(
     (clientX: number, clientY: number, target: EventTarget | null): Cell | null => {
@@ -890,6 +1001,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   )
 
   const onBoardPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (solvedRef.current || confirmRestartOpenRef.current || levelPickerOpenRef.current) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
     lastBoardPointerAtRef.current = Date.now()
     pointerStartRef.current = {
@@ -906,6 +1018,10 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
 
   const onBoardPointerUp = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (solvedRef.current || confirmRestartOpenRef.current || levelPickerOpenRef.current) {
+        pointerStartRef.current = null
+        return
+      }
       lastBoardPointerAtRef.current = Date.now()
       const start = pointerStartRef.current
       pointerStartRef.current = null
@@ -928,6 +1044,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   // Compat-click guard: blocks pointer-originated click (detail > 0) within 500ms; passes AT detail === 0.
   const onBoardClick = useCallback(
     (e: ReactMouseEvent<HTMLDivElement>) => {
+      if (solvedRef.current || confirmRestartOpenRef.current || levelPickerOpenRef.current) return
       if (e.detail > 0 && Date.now() - lastBoardPointerAtRef.current < POINTER_COMPAT_CLICK_MS) {
         return
       }
@@ -961,19 +1078,35 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     [blurOnPointer, restartLevelNow],
   )
 
-  const deadlock = useMemo(
-    () => (state ? findDeadlockedBoxes(state) : { boxes: new Set<string>(), reasons: new Map() }),
-    [state],
+  const onOverlayViewBoard = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      if (e.detail > 0 && Date.now() - solvedAtRef.current < OVERLAY_SHIELD_MS) return
+      blurOnPointer(e)
+      setSolveSeen(true)
+    },
+    [blurOnPointer],
   )
 
-  const targetCounts = useMemo(
-    () => (state ? countTargetsPlaced(state) : { placed: 0, total: 1 }),
-    [state],
+  const onShowResult = useCallback(
+    (e: ReactMouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      blurOnPointer(e)
+      setSolveSeen(false)
+    },
+    [blurOnPointer],
   )
 
-  const spec = state ? levelSpecOf(state.levelIndex) : GARDEN_LEVELS[0]
+  const deadlock = useMemo(() => findDeadlockedBoxes(state), [state])
+  const targetCounts = useMemo(() => countTargetsPlaced(state), [state])
+
+  const spec = levelSpecOf(state.levelIndex)
+  const chapter = chapterThemeOf(state.levelIndex)
+  const isLastLevel = state.levelIndex === levelCount - 1
   const hasDeadlock = !solved && deadlock.boxes.size > 0
-  const hintCopy = statusHintCopy(solved ? 'solved' : hasDeadlock ? 'deadlock' : 'playing')
+  const hintCopy = statusHintCopy(
+    solved ? (isLastLevel ? 'all-cleared' : 'solved') : hasDeadlock ? 'deadlock' : 'playing',
+  )
 
   const mobileHint = (
     <span className="sm:hidden" data-testid="sokoban-mobile-hint">
@@ -982,7 +1115,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
   )
 
   const stats = [
-    { label: 'Moves', value: state?.moves ?? 0, testId: 'moves' },
+    { label: 'Moves', value: state.moves, testId: 'moves' },
     { label: 'Par', value: spec.par, testId: 'sokoban-par' },
     { label: 'Best', value: best !== null ? best : '—', testId: 'sokoban-best' },
   ]
@@ -998,15 +1131,15 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
       }}
       aria-expanded={levelPickerOpen}
       aria-haspopup="dialog"
-      aria-label={`Select level, currently level ${(state?.levelIndex ?? 0) + 1} of ${levelCount}`}
-      className="btn-press sok-focus sok-level-trigger flex h-11 flex-col items-center justify-center whitespace-nowrap rounded-[10px] leading-tight transition-colors"
+      aria-label={`Select level, currently level ${state.levelIndex + 1} of ${levelCount}`}
+      className="btn-press sok-focus sok-level-trigger flex h-11 flex-col items-center justify-center whitespace-nowrap rounded-[10px] leading-tight transition-colors lg:hidden"
     >
       <span className="text-[10px] font-semibold uppercase tracking-wide sm:text-xs" style={{ color: SOKOBAN_COLORS.inkSoft }}>
         LV
       </span>
       <span className="inline-flex items-center gap-0.5 text-xs font-extrabold tabular-nums sm:text-sm" style={{ color: SOKOBAN_COLORS.inkDeep }}>
         <span>
-          {(state?.levelIndex ?? 0) + 1}/{levelCount}
+          {state.levelIndex + 1}/{levelCount}
         </span>
         <ChevronDownIcon />
       </span>
@@ -1029,46 +1162,16 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     </button>
   )
 
-  const boardFrameStyle: CSSProperties = {
-    backgroundColor: SOKOBAN_COLORS.boardFrameBg,
+  const stageFrameStyle: CSSProperties = {
+    backgroundColor: chapter.stageBg,
     border: `3px solid ${SOKOBAN_COLORS.boardOuterBorder}`,
     boxShadow: `0 4px 0 ${SOKOBAN_COLORS.boardShadow}`,
   }
 
-  if (!state) {
-    return (
-      <div ref={rootRef} data-sokoban-root className="w-full">
-        <style>{SCOPED_CSS}</style>
-        <GameShell
-          compactHeader
-          readableLabels
-          maxWidthClassName="max-w-[760px]"
-          stats={stats}
-          headerExtra={headerExtra}
-          headerActions={headerActions}
-          onNewGame={requestRestart}
-          newGameLabel="Restart"
-          newGameVariant="ghost"
-          newGameDisabled
-          muted={muted}
-          onToggleMute={toggleMuted}
-          hint={mobileHint}
-        >
-          <div className="rounded-2xl p-1.5 sm:p-2 lg:p-2.5" style={boardFrameStyle}>
-            <div
-              className="h-[296px] w-full rounded-xl sm:h-[348px] lg:h-[432px]"
-              style={{ backgroundColor: SOKOBAN_COLORS.boardStageBg }}
-              data-testid="sokoban-loading"
-            />
-          </div>
-        </GameShell>
-      </div>
-    )
-  }
-
   const winOverlayVisible = solved && !solveSeen
-  const isLastLevel = state.levelIndex === levelCount - 1
-  const canUndo = historyRef.current.length > 0 && !solved
+  const controlsDisabled = solved || confirmRestartOpen || levelPickerOpen
+  const canUndo = stacksRef.current.undo.length > 0 && !solved
+  const canRedo = stacksRef.current.redo.length > 0 && !solved
   const atPar = solved && state.moves <= spec.par
 
   let pushedBox: { r: number; c: number } | null = null
@@ -1081,7 +1184,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
     targetCounts.total > 0 ? Math.round((targetCounts.placed / targetCounts.total) * 100) : 0
 
   return (
-    <div ref={rootRef} data-sokoban-root data-level={state.levelIndex + 1} className="w-full">
+    <div ref={rootRef} data-sokoban-root data-level={state.levelIndex + 1} data-chapter={chapter.id} className="w-full">
       <style>{SCOPED_CSS}</style>
       <GameShell
         compactHeader
@@ -1098,10 +1201,16 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
         hint={mobileHint}
       >
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,448px)_minmax(0,1fr)] lg:items-start lg:gap-5">
-          {/* Left column: Status Strip + Fixed-Height Board Stage */}
-          <div className="flex flex-col gap-1.5 lg:col-start-1">
-            {/* Fixed 30px single-line status bar (zero layout jump between normal & deadlock warning) */}
-            <div className="h-[30px] w-full">
+          {/* Left column: Mobile Status Strip + Single Tactile Garden Board Frame */}
+          <div className="relative flex flex-col gap-1.5 lg:col-start-1">
+            {/* Fixed 30px single-line status bar on mobile/tablet; hidden on desktop where sidebar owns level+boxes (deadlock banner floats cleanly on desktop with 0px shift). */}
+            <div
+              className={
+                hasDeadlock
+                  ? 'h-[30px] w-full lg:pointer-events-none lg:absolute lg:inset-x-3 lg:top-2 lg:z-20 lg:h-[30px]'
+                  : 'h-[30px] w-full lg:hidden'
+              }
+            >
               {hasDeadlock ? (
                 <div
                   role="status"
@@ -1155,373 +1264,343 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
               )}
             </div>
 
-            {/* Garden Paper Board Frame — fixed-height inner stage guarantees 0px board stretch */}
-            <div className="anim-board-in relative w-full rounded-2xl p-1.5 sm:p-2 lg:p-2.5" style={boardFrameStyle}>
+            {/* Single Tactile Garden Paper Board Frame — fixed-height stage guarantees 0px board stretch */}
+            <div
+              data-testid="sokoban-stage"
+              className="anim-board-in sok-stage relative flex h-[284px] w-full items-center justify-center overflow-hidden rounded-2xl p-2 sm:h-[348px] sm:p-2.5 lg:h-[432px] lg:p-3"
+              style={stageFrameStyle}
+            >
               <div
-                data-testid="sokoban-stage"
-                className="sok-stage relative flex h-[296px] w-full items-center justify-center overflow-hidden rounded-xl border-2 p-2 sm:h-[348px] lg:h-[432px]"
+                ref={boardGridRef}
+                data-testid="sokoban-board"
+                data-width={state.width}
+                data-height={state.height}
+                data-chapter={chapter.id}
+                data-bump={bump ? bump.dir : undefined}
+                data-interactive={controlsDisabled ? 'false' : 'true'}
+                onPointerDown={onBoardPointerDown}
+                onPointerUp={onBoardPointerUp}
+                onPointerCancel={onBoardPointerCancel}
+                onClick={onBoardClick}
+                className={`relative grid select-none overflow-hidden rounded-lg ${
+                  controlsDisabled ? 'cursor-default' : 'cursor-pointer'
+                }`}
                 style={{
-                  backgroundColor: SOKOBAN_COLORS.boardStageBg,
-                  borderColor: SOKOBAN_COLORS.boardOuterBorder,
+                  width: `min(100%, calc(var(--sok-stage-h) * ${state.width} / ${state.height}))`,
+                  aspectRatio: `${state.width} / ${state.height}`,
+                  gridTemplateColumns: `repeat(${state.width}, minmax(0, 1fr))`,
+                  gridTemplateRows: `repeat(${state.height}, minmax(0, 1fr))`,
+                  backgroundColor: chapter.floorLight,
+                  boxShadow: `0 2px 8px ${SOKOBAN_COLORS.boardInnerShadow}`,
                 }}
               >
-                <div
-                  ref={boardGridRef}
-                  data-testid="sokoban-board"
-                  data-width={state.width}
-                  data-height={state.height}
-                  onPointerDown={onBoardPointerDown}
-                  onPointerUp={onBoardPointerUp}
-                  onPointerCancel={onBoardPointerCancel}
-                  onClick={onBoardClick}
-                  className="relative grid cursor-pointer select-none overflow-hidden rounded-lg border-2"
-                  style={{
-                    width: `min(100%, calc(var(--sok-stage-h) * ${state.width} / ${state.height}))`,
-                    aspectRatio: `${state.width} / ${state.height}`,
-                    gridTemplateColumns: `repeat(${state.width}, minmax(0, 1fr))`,
-                    gridTemplateRows: `repeat(${state.height}, minmax(0, 1fr))`,
-                    borderColor: SOKOBAN_COLORS.wallBottomShadow,
-                    backgroundColor: SOKOBAN_COLORS.floorLight,
-                  }}
-                >
-                  <PlayZone />
-                  {Array.from({ length: state.height }, (_, r) =>
-                    Array.from({ length: state.width }, (_, c) => {
-                      const kind = tileAt(state, r, c)
-                      const cellKey = keyOf(r, c)
-                      const isPlayerCell = kind === 'player' || kind === 'player-on-target'
-                      const isBoxOnTarget = kind === 'box-on-target'
-                      const isBoxCell = kind === 'box' || isBoxOnTarget
-                      const isDeadlocked = isBoxCell && deadlock.boxes.has(cellKey)
-                      const isPushedBox = isBoxCell && pushedBox?.r === r && pushedBox?.c === c
-                      const hasTrail = walkTrail.has(cellKey) && !isPlayerCell && !isBoxCell && kind !== 'wall'
+                <PlayZone />
+                {Array.from({ length: state.height }, (_, r) =>
+                  Array.from({ length: state.width }, (_, c) => {
+                    const kind = tileAt(state, r, c)
+                    const cellKey = keyOf(r, c)
+                    const isPlayerCell = kind === 'player' || kind === 'player-on-target'
+                    const isBoxOnTarget = kind === 'box-on-target'
+                    const isBoxCell = kind === 'box' || isBoxOnTarget
+                    const isDeadlocked = isBoxCell && deadlock.boxes.has(cellKey)
+                    const isPushedBox = isBoxCell && pushedBox?.r === r && pushedBox?.c === c
+                    const hasTrail = walkTrail.has(cellKey) && !isPlayerCell && !isBoxCell && kind !== 'wall'
 
-                      const playerAnim =
-                        isPlayerCell && bump
-                          ? bumpAnim(bump.dir)
-                          : isPlayerCell && nudge
-                            ? nudgeAnim(nudge.dir)
-                            : ''
-
-                      const boxAnim = isBoxOnTarget
-                        ? 'sok-pop'
-                        : isPushedBox && nudge
+                    const playerAnim =
+                      isPlayerCell && bump
+                        ? bumpAnim(bump.dir)
+                        : isPlayerCell && nudge
                           ? nudgeAnim(nudge.dir)
                           : ''
 
-                      return (
-                        <div
-                          key={`${r}-${c}`}
-                          data-testid="sokoban-cell"
-                          data-row={r}
-                          data-col={c}
-                          data-kind={kind}
-                          data-deadlocked={isDeadlocked ? 'true' : undefined}
-                          className="relative flex aspect-square items-center justify-center"
-                          style={{
-                            backgroundColor:
-                              kind === 'wall'
-                                ? SOKOBAN_COLORS.wallBody
-                                : (r + c) % 2 === 0
-                                  ? SOKOBAN_COLORS.floorLight
-                                  : SOKOBAN_COLORS.floorAlt,
-                            boxShadow:
-                              kind === 'wall'
-                                ? undefined
-                                : `inset 0 0 0 0.5px ${SOKOBAN_COLORS.floorBorder}`,
-                          }}
-                        >
-                          {kind === 'wall' && <WallTile conn={wallNeighbors(state, r, c)} />}
+                    const boxAnim = isBoxOnTarget
+                      ? 'sok-pop'
+                      : isPushedBox && nudge
+                        ? nudgeAnim(nudge.dir)
+                        : ''
 
-                          {(kind === 'target' || kind === 'player-on-target') && (
-                            <TargetMarker underPlayer={kind === 'player-on-target'} />
-                          )}
+                    return (
+                      <div
+                        key={`${r}-${c}`}
+                        data-testid="sokoban-cell"
+                        data-row={r}
+                        data-col={c}
+                        data-kind={kind}
+                        data-deadlocked={isDeadlocked ? 'true' : undefined}
+                        className="relative flex aspect-square items-center justify-center"
+                        style={{
+                          backgroundColor:
+                            kind === 'wall'
+                              ? chapter.wallBody
+                              : (r + c) % 2 === 0
+                                ? chapter.floorLight
+                                : chapter.floorAlt,
+                          boxShadow:
+                            kind === 'wall'
+                              ? undefined
+                              : `inset 0 0 0 0.5px ${chapter.floorBorder}`,
+                        }}
+                      >
+                        {kind === 'wall' && <WallTile conn={wallNeighbors(state, r, c)} theme={chapter} />}
 
-                          {hasTrail && (
-                            <span
-                              aria-hidden="true"
-                              className="sok-trail pointer-events-none h-2 w-2 rounded-full"
-                              style={{ backgroundColor: SOKOBAN_COLORS.trailDot }}
-                            />
-                          )}
+                        {(kind === 'target' || kind === 'player-on-target') && (
+                          <TargetMarker underPlayer={kind === 'player-on-target'} />
+                        )}
 
-                          {isBoxCell && (
-                            <CratePiece
-                              key={isPushedBox ? nudge?.key ?? 0 : undefined}
-                              settled={isBoxOnTarget}
-                              deadlocked={isDeadlocked}
-                              animClass={boxAnim}
-                            />
-                          )}
+                        {hasTrail && (
+                          <span
+                            aria-hidden="true"
+                            className="sok-trail pointer-events-none h-2 w-2 rounded-full"
+                            style={{ backgroundColor: SOKOBAN_COLORS.trailDot }}
+                          />
+                        )}
 
-                          {isPlayerCell && (
-                            <GardenerPiece
-                              key={bump ? `b-${bump.key}` : `n-${nudge?.key ?? 0}`}
-                              facing={facing}
-                              animClass={playerAnim}
-                            />
-                          )}
-                        </div>
-                      )
-                    }),
-                  )}
-                </div>
+                        {isBoxCell && (
+                          <CratePiece
+                            key={isPushedBox ? nudge?.key ?? 0 : undefined}
+                            settled={isBoxOnTarget}
+                            deadlocked={isDeadlocked}
+                            animClass={boxAnim}
+                          />
+                        )}
 
-                {/* UX #8 Confirm Restart Modal (inside fixed stage -> 0px layout shift) */}
-                {confirmRestartOpen && !solved && (
-                  <div
-                    data-testid="sokoban-confirm-backdrop"
-                    onClick={(e) => {
-                      if (e.target === e.currentTarget) setConfirmRestartOpen(false)
-                    }}
-                    className="absolute inset-0 z-30 flex items-center justify-center p-3"
-                    style={{ backgroundColor: SOKOBAN_COLORS.confirmScrim }}
-                  >
-                    <div
-                      role="dialog"
-                      aria-modal="true"
-                      aria-labelledby="sokoban-confirm-title"
-                      data-testid="sokoban-confirm-dialog"
-                      className="w-full max-w-[276px] rounded-2xl border-[3px] px-4 py-3.5 text-center"
-                      style={{
-                        backgroundColor: SOKOBAN_COLORS.confirmBg,
-                        borderColor: SOKOBAN_COLORS.confirmBorder,
-                        color: SOKOBAN_COLORS.confirmInk,
-                        boxShadow: `0 5px 0 ${SOKOBAN_COLORS.boardShadow}`,
-                      }}
-                    >
-                      <p id="sokoban-confirm-title" className="text-sm font-extrabold tracking-tight sm:text-base">
-                        Restart Level {state.levelIndex + 1}?
-                      </p>
-                      <p className="mt-1 text-xs font-semibold" style={{ color: SOKOBAN_COLORS.inkSoft }}>
-                        Your {formatMoves(state.moves)} on this level will be reset.
-                      </p>
-                      <div className="mt-3 flex items-center justify-center gap-2">
-                        <button
-                          ref={confirmCancelBtnRef}
-                          type="button"
-                          data-testid="sokoban-confirm-cancel"
-                          onClick={(e) => {
-                            blurOnPointer(e)
-                            setConfirmRestartOpen(false)
-                          }}
-                          className="btn-press sok-focus sok-secondary-btn min-h-11 whitespace-nowrap rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm"
-                        >
-                          Keep playing
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="sokoban-confirm-yes"
-                          onClick={(e) => {
-                            blurOnPointer(e)
-                            restartLevelNow()
-                          }}
-                          className="btn-press sok-focus sok-primary-btn min-h-11 whitespace-nowrap rounded-xl px-3.5 text-xs font-extrabold transition-colors sm:text-sm"
-                        >
-                          Restart
-                        </button>
+                        {isPlayerCell && (
+                          <GardenerPiece
+                            key={bump ? `b-${bump.key}` : `n-${nudge?.key ?? 0}`}
+                            facing={facing}
+                            animClass={playerAnim}
+                          />
+                        )}
                       </div>
-                    </div>
-                  </div>
+                    )
+                  }),
                 )}
+              </div>
 
-                {/* Accessible Level Picker Modal (44px+ buttons, 0 zoom inputs, auto-blur on pick) */}
-                {levelPickerOpen && (
-                  <div
-                    data-testid="sokoban-picker-backdrop"
-                    onClick={(e) => {
-                      if (e.target === e.currentTarget) setLevelPickerOpen(false)
-                    }}
-                    className="absolute inset-0 z-30 flex items-center justify-center p-2.5"
-                    style={{ backgroundColor: SOKOBAN_COLORS.confirmScrim }}
-                  >
-                    <div
-                      role="dialog"
-                      aria-modal="true"
-                      aria-labelledby="sokoban-picker-title"
-                      data-testid="sokoban-level-picker"
-                      className="flex max-h-full w-full flex-col overflow-hidden rounded-2xl border-[3px] p-2.5"
-                      style={{
-                        backgroundColor: SOKOBAN_COLORS.confirmBg,
-                        borderColor: SOKOBAN_COLORS.confirmBorder,
-                        color: SOKOBAN_COLORS.confirmInk,
-                        boxShadow: `0 5px 0 ${SOKOBAN_COLORS.boardShadow}`,
-                      }}
-                    >
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <p id="sokoban-picker-title" className="text-sm font-extrabold">
-                          Garden Levels ({clearedLevels.size}/{levelCount} cleared)
-                        </p>
-                        <button
-                          ref={levelPickerCloseBtnRef}
-                          type="button"
-                          data-testid="sokoban-picker-close"
-                          onClick={(e) => {
-                            blurOnPointer(e)
-                            setLevelPickerOpen(false)
-                          }}
-                          className="btn-press sok-focus sok-secondary-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition-colors"
-                        >
-                          Close
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-3 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-6">
-                        {GARDEN_LEVELS.map((lv) => {
-                          const active = lv.index === state.levelIndex
-                          const cleared = clearedLevels.has(lv.index)
-                          return (
-                            <button
-                              key={lv.id}
-                              type="button"
-                              data-testid={`sokoban-pick-lv-${lv.index + 1}`}
-                              onClick={(e) => {
-                                blurOnPointer(e)
-                                startLevel(lv.index)
-                              }}
-                              aria-label={`Level ${lv.index + 1}: ${lv.name}, par ${lv.par}${cleared ? ', cleared' : ''}`}
-                              aria-current={active ? 'true' : undefined}
-                              className="btn-press sok-focus flex min-h-11 flex-col items-center justify-center rounded-xl border-2 px-1 py-1 leading-tight transition-colors"
-                              style={
-                                active
-                                  ? {
-                                      backgroundColor: SOKOBAN_COLORS.levelActiveBg,
-                                      borderColor: SOKOBAN_COLORS.primaryBtnShadow,
-                                      color: SOKOBAN_COLORS.levelActiveInk,
-                                    }
-                                  : cleared
-                                    ? {
-                                        backgroundColor: SOKOBAN_COLORS.levelClearedBg,
-                                        borderColor: SOKOBAN_COLORS.levelClearedBorder,
-                                        color: SOKOBAN_COLORS.levelClearedInk,
-                                      }
-                                    : {
-                                        backgroundColor: SOKOBAN_COLORS.levelIdleBg,
-                                        borderColor: SOKOBAN_COLORS.levelIdleBorder,
-                                        color: SOKOBAN_COLORS.levelIdleInk,
-                                      }
-                              }
-                            >
-                              <span className="inline-flex items-center gap-0.5 text-xs font-extrabold tabular-nums">
-                                <span>{lv.index + 1}</span>
-                                {cleared && <CheckIcon size={11} />}
-                              </span>
-                              <span className="text-[10px] font-bold tabular-nums opacity-95">
-                                P{lv.par}
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Win Overlay inside fixed stage (keepSeat + overflow-hidden => boardStretchPx === 0) */}
-                <div
-                  data-overlay-shield={overlayShielded ? 'true' : undefined}
-                  className={winOverlayVisible ? 'absolute inset-0 z-20' : 'contents'}
+              {/* Show Result button when player chose View board after solving */}
+              {solved && solveSeen && (
+                <button
+                  type="button"
+                  data-testid="sokoban-show-result"
+                  onClick={onShowResult}
+                  className="btn-press sok-focus sok-primary-btn absolute bottom-2 right-2 z-20 inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 text-xs font-extrabold transition-colors sm:text-sm"
                 >
-                  <GameOverlay
-                    show={winOverlayVisible}
-                    variant="win"
-                    tone="cozy"
-                    compact
-                    keepSeat
-                    quietNext
-                    title={isLastLevel ? 'All 18 levels cleared!' : 'Level cleared!'}
-                    testId="sokoban-win"
+                  Show result
+                </button>
+              )}
+
+              {/* UX #8 Confirm Restart Modal (inside fixed stage -> 0px layout shift) */}
+              {confirmRestartOpen && !solved && (
+                <div
+                  data-testid="sokoban-confirm-backdrop"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) setConfirmRestartOpen(false)
+                  }}
+                  className="absolute inset-0 z-30 flex items-center justify-center p-3"
+                  style={{ backgroundColor: SOKOBAN_COLORS.confirmScrim }}
+                >
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="sokoban-confirm-title"
+                    data-testid="sokoban-confirm-dialog"
+                    className="w-full max-w-[276px] rounded-2xl border-[3px] px-4 py-3.5 text-center"
+                    style={{
+                      backgroundColor: SOKOBAN_COLORS.confirmBg,
+                      borderColor: SOKOBAN_COLORS.confirmBorder,
+                      color: SOKOBAN_COLORS.confirmInk,
+                      boxShadow: `0 5px 0 ${SOKOBAN_COLORS.boardShadow}`,
+                    }}
                   >
-                    {(atPar || isNewBest) && (
-                      <div className="flex flex-wrap items-center justify-center gap-1.5">
-                        {atPar && (
-                          <span
-                            data-testid="sokoban-at-par-badge"
-                            className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                            style={{
-                              backgroundColor: SOKOBAN_COLORS.badgeParBg,
-                              color: SOKOBAN_COLORS.badgeParInk,
-                            }}
-                          >
-                            At Par!
-                          </span>
-                        )}
-                        {isNewBest && (
-                          <span
-                            data-testid="sokoban-new-best-badge"
-                            className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                            style={{
-                              backgroundColor: SOKOBAN_COLORS.badgeBestBg,
-                              color: SOKOBAN_COLORS.badgeBestInk,
-                            }}
-                          >
-                            New best!
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <p
-                      data-testid="sokoban-solved-summary"
-                      className="text-xs font-bold tabular-nums sm:text-sm"
-                      style={{ color: SOKOBAN_COLORS.inkDeep }}
-                    >
-                      Solved in {formatMoves(state.moves)} · {formatPushes(pushes)} (Par {spec.par})
+                    <p id="sokoban-confirm-title" className="text-sm font-extrabold tracking-tight sm:text-base">
+                      Restart Level {state.levelIndex + 1}?
                     </p>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      <GameButton
-                        onClick={onOverlayNext}
-                        data-testid="sokoban-next-level"
-                        className="sok-primary-btn sok-focus min-h-11 px-4 py-2 text-xs font-extrabold sm:text-sm"
+                    <p className="mt-1 text-xs font-semibold" style={{ color: SOKOBAN_COLORS.inkSoft }}>
+                      Your {formatMoves(state.moves)} on this level will be reset.
+                    </p>
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                      <button
+                        ref={confirmCancelBtnRef}
+                        type="button"
+                        data-testid="sokoban-confirm-cancel"
+                        onClick={(e) => {
+                          blurOnPointer(e)
+                          setConfirmRestartOpen(false)
+                        }}
+                        className="btn-press sok-focus sok-secondary-btn min-h-11 whitespace-nowrap rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm"
                       >
-                        {isLastLevel ? 'Play from Level 1' : 'Next Level'}
-                      </GameButton>
-                      <GameButton
-                        variant="ghost"
-                        onClick={onOverlayReplay}
-                        data-testid="sokoban-replay-level"
-                        className="sok-secondary-btn sok-focus min-h-11 px-3.5 py-2 text-xs font-bold sm:text-sm"
+                        Keep playing
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="sokoban-confirm-yes"
+                        onClick={(e) => {
+                          blurOnPointer(e)
+                          restartLevelNow()
+                        }}
+                        className="btn-press sok-focus sok-primary-btn min-h-11 whitespace-nowrap rounded-xl px-3.5 text-xs font-extrabold transition-colors sm:text-sm"
                       >
-                        Replay
-                      </GameButton>
+                        Restart
+                      </button>
                     </div>
-                  </GameOverlay>
+                  </div>
                 </div>
+              )}
+
+              {/* Win Overlay inside fixed stage (keepSeat + overflow-hidden => boardStretchPx === 0) */}
+              <div
+                data-overlay-shield={overlayShielded ? 'true' : undefined}
+                className={winOverlayVisible ? 'absolute inset-0 z-20' : 'contents'}
+              >
+                <GameOverlay
+                  show={winOverlayVisible}
+                  variant="win"
+                  tone="cozy"
+                  compact
+                  keepSeat
+                  quietNext
+                  title={isLastLevel ? 'All 18 levels cleared!' : 'Level cleared!'}
+                  testId="sokoban-win"
+                >
+                  {(atPar || isNewBest || isLastLevel) && (
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      {atPar && (
+                        <span
+                          data-testid="sokoban-at-par-badge"
+                          className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                          style={{
+                            backgroundColor: SOKOBAN_COLORS.badgeParBg,
+                            color: SOKOBAN_COLORS.badgeParInk,
+                          }}
+                        >
+                          At Par!
+                        </span>
+                      )}
+                      {isNewBest && (
+                        <span
+                          data-testid="sokoban-new-best-badge"
+                          className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                          style={{
+                            backgroundColor: SOKOBAN_COLORS.badgeBestBg,
+                            color: SOKOBAN_COLORS.badgeBestInk,
+                          }}
+                        >
+                          New best!
+                        </span>
+                      )}
+                      {isLastLevel && (
+                        <span
+                          data-testid="sokoban-all-clear-par"
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-extrabold tabular-nums"
+                          style={{
+                            backgroundColor: SOKOBAN_COLORS.levelAtParBg,
+                            borderColor: SOKOBAN_COLORS.levelAtParBorder,
+                            color: SOKOBAN_COLORS.levelAtParInk,
+                          }}
+                        >
+                          <StarIcon size={11} />
+                          <span>
+                            {atParLevels.size}/{levelCount} At Par
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <p
+                    data-testid="sokoban-solved-summary"
+                    className="text-xs font-bold tabular-nums sm:text-sm"
+                    style={{ color: SOKOBAN_COLORS.inkDeep }}
+                  >
+                    Solved in {formatMoves(state.moves)} · {formatPushes(pushes)} (Par {spec.par})
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <GameButton
+                      onClick={onOverlayNext}
+                      data-testid="sokoban-next-level"
+                      className="sok-primary-btn sok-focus min-h-11 px-3.5 py-2 text-xs font-extrabold sm:text-sm"
+                    >
+                      {isLastLevel ? 'Play from Level 1' : 'Next Level'}
+                    </GameButton>
+                    <GameButton
+                      variant="ghost"
+                      onClick={onOverlayReplay}
+                      data-testid="sokoban-replay-level"
+                      className="sok-secondary-btn sok-focus min-h-11 px-3 py-2 text-xs font-bold sm:text-sm"
+                    >
+                      Replay
+                    </GameButton>
+                    <GameButton
+                      variant="ghost"
+                      onClick={onOverlayViewBoard}
+                      data-testid="sokoban-view-board"
+                      className="sok-secondary-btn sok-focus min-h-11 px-3 py-2 text-xs font-bold sm:text-sm"
+                    >
+                      View board
+                    </GameButton>
+                  </div>
+                </GameOverlay>
               </div>
             </div>
 
-            {/* Mobile Controls (hidden completely on desktop lg+): Undo + Pushes + 44x44px+ Touch D-pad */}
+            {/* Mobile Controls (hidden completely on desktop lg+): Undo + Redo + Pushes + 44x44px+ Touch D-pad */}
             <div className="mt-0.5 flex items-center justify-between gap-2 lg:hidden">
               <div className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  data-testid="sokoban-undo-mobile"
-                  onClick={(e) => {
-                    blurOnPointer(e)
-                    undo()
-                  }}
-                  disabled={!canUndo}
-                  aria-label="Undo last move"
-                  className={`btn-press sok-focus sok-tool-btn inline-flex min-h-11 min-w-[96px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-xs font-extrabold transition-colors ${
-                    hasDeadlock && canUndo ? 'sok-undo-alert' : ''
-                  }`}
-                  style={
-                    !canUndo
-                      ? undefined
-                      : hasDeadlock
-                        ? {
-                            backgroundColor: SOKOBAN_COLORS.undoAlertBg,
-                            borderColor: SOKOBAN_COLORS.undoAlertBorder,
-                            color: SOKOBAN_COLORS.undoAlertInk,
-                          }
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="sokoban-undo-mobile"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      undo()
+                    }}
+                    disabled={!canUndo}
+                    aria-label="Undo last move"
+                    className={`btn-press sok-focus sok-tool-btn inline-flex min-h-11 min-w-[68px] items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors ${
+                      hasDeadlock && canUndo ? 'sok-undo-alert' : ''
+                    }`}
+                    style={
+                      !canUndo
+                        ? undefined
+                        : hasDeadlock
+                          ? {
+                              backgroundColor: SOKOBAN_COLORS.undoAlertBg,
+                              borderColor: SOKOBAN_COLORS.undoAlertBorder,
+                              color: SOKOBAN_COLORS.undoAlertInk,
+                            }
+                          : {
+                              backgroundColor: SOKOBAN_COLORS.btnBg,
+                              borderColor: SOKOBAN_COLORS.btnBorder,
+                              color: SOKOBAN_COLORS.btnInk,
+                            }
+                    }
+                  >
+                    <UndoIcon />
+                    <span>Undo</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="sokoban-redo-mobile"
+                    onClick={(e) => {
+                      blurOnPointer(e)
+                      redo()
+                    }}
+                    disabled={!canRedo}
+                    aria-label="Redo move"
+                    className="btn-press sok-focus sok-tool-btn inline-flex min-h-11 min-w-[68px] items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors"
+                    style={
+                      !canRedo
+                        ? undefined
                         : {
                             backgroundColor: SOKOBAN_COLORS.btnBg,
                             borderColor: SOKOBAN_COLORS.btnBorder,
                             color: SOKOBAN_COLORS.btnInk,
                           }
-                  }
-                >
-                  <UndoIcon />
-                  <span>Undo</span>
-                </button>
+                    }
+                  >
+                    <RedoIcon />
+                    <span>Redo</span>
+                  </button>
+                </div>
                 <span
                   data-testid="sokoban-pushes-mobile"
                   className="text-center text-xs font-bold tabular-nums"
@@ -1537,30 +1616,62 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
                 aria-label="Direction pad"
                 data-testid="sokoban-dpad"
               >
-                <DpadButton dir="up" label="Move up" onPress={doMove} className="col-start-2 row-start-1" />
-                <DpadButton dir="left" label="Move left" onPress={doMove} className="col-start-1 row-start-2" />
-                <DpadButton dir="down" label="Move down" onPress={doMove} className="col-start-2 row-start-2" />
-                <DpadButton dir="right" label="Move right" onPress={doMove} className="col-start-3 row-start-2" />
+                <DpadButton
+                  dir="up"
+                  label="Move up"
+                  disabled={controlsDisabled}
+                  onPress={doMove}
+                  className="col-start-2 row-start-1"
+                />
+                <DpadButton
+                  dir="left"
+                  label="Move left"
+                  disabled={controlsDisabled}
+                  onPress={doMove}
+                  className="col-start-1 row-start-2"
+                />
+                <DpadButton
+                  dir="down"
+                  label="Move down"
+                  disabled={controlsDisabled}
+                  onPress={doMove}
+                  className="col-start-2 row-start-2"
+                />
+                <DpadButton
+                  dir="right"
+                  label="Move right"
+                  disabled={controlsDisabled}
+                  onPress={doMove}
+                  className="col-start-3 row-start-2"
+                />
               </div>
             </div>
           </div>
 
-          {/* Right column (Desktop lg+ only): Stats/Actions + Level Selector Grid + Keyboard Shortcuts */}
-          <div className="hidden flex-col gap-3 lg:col-start-2 lg:flex">
-            {/* Level Info, Progress & Undo/Restart Actions */}
+          {/* Right column (Desktop lg+ only): Stats/Actions + Garden Levels 18-Grid + Keyboard Shortcuts */}
+          <div className="hidden flex-col gap-2.5 lg:col-start-2 lg:flex">
+            {/* Level Info, Chapter Tag, Progress & Undo/Redo/Restart Actions */}
             <div
               data-testid="sokoban-desktop-stats"
-              className="flex flex-col gap-2.5 rounded-2xl border-2 p-3"
+              className="flex flex-col gap-2 rounded-2xl border-2 p-3"
               style={{
                 backgroundColor: SOKOBAN_COLORS.panelBg,
                 borderColor: SOKOBAN_COLORS.panelBorder,
                 color: SOKOBAN_COLORS.inkDeep,
               }}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-sm font-extrabold">
-                  Level {state.levelIndex + 1}: {spec.name}
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  data-testid="sokoban-chapter-badge"
+                  className="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-extrabold leading-tight"
+                  style={{
+                    backgroundColor: chapter.badgeBg,
+                    borderColor: chapter.badgeBorder,
+                    color: chapter.badgeInk,
+                  }}
+                >
+                  Ch {chapter.number} · {chapter.title}
+                </span>
                 <span
                   data-testid="sokoban-pushes-desktop"
                   className="text-xs font-bold tabular-nums"
@@ -1569,6 +1680,10 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
                   {formatPushes(pushes)}
                 </span>
               </div>
+
+              <p className="text-sm font-extrabold leading-tight">
+                Level {state.levelIndex + 1}: {spec.name}
+              </p>
 
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs font-bold">
@@ -1592,17 +1707,18 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   data-testid="sokoban-undo-desktop"
+                  title="Undo (Z)"
                   onClick={(e) => {
                     blurOnPointer(e)
                     undo()
                   }}
                   disabled={!canUndo}
-                  aria-label="Undo last move"
-                  className="btn-press sok-focus sok-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-xs font-extrabold transition-colors"
+                  aria-label="Undo last move (Z)"
+                  className="btn-press sok-focus sok-tool-btn inline-flex min-h-11 flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1 text-xs font-extrabold leading-tight transition-colors"
                   style={
                     !canUndo
                       ? undefined
@@ -1619,58 +1735,109 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
                           }
                   }
                 >
-                  <UndoIcon />
-                  <span>Undo (Z)</span>
+                  <span className="inline-flex items-center gap-1">
+                    <UndoIcon />
+                    <span>Undo</span>
+                  </span>
+                  <span className="text-[10px] font-bold opacity-85">Z</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="sokoban-redo-desktop"
+                  title="Redo (Y)"
+                  onClick={(e) => {
+                    blurOnPointer(e)
+                    redo()
+                  }}
+                  disabled={!canRedo}
+                  aria-label="Redo move (Y)"
+                  className="btn-press sok-focus sok-tool-btn inline-flex min-h-11 flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1 text-xs font-extrabold leading-tight transition-colors"
+                  style={
+                    !canRedo
+                      ? undefined
+                      : {
+                          backgroundColor: SOKOBAN_COLORS.btnBg,
+                          borderColor: SOKOBAN_COLORS.btnBorder,
+                          color: SOKOBAN_COLORS.btnInk,
+                        }
+                  }
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <RedoIcon />
+                    <span>Redo</span>
+                  </span>
+                  <span className="text-[10px] font-bold opacity-85">Y</span>
                 </button>
                 <button
                   type="button"
                   data-testid="sokoban-restart-desktop"
+                  title="Restart (R)"
                   onClick={(e) => {
                     blurOnPointer(e)
                     requestRestart()
                   }}
-                  aria-label="Restart level"
-                  className="btn-press sok-focus sok-secondary-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors"
+                  aria-label="Restart level (R)"
+                  className="btn-press sok-focus sok-secondary-btn inline-flex min-h-11 flex-col items-center justify-center rounded-xl px-1.5 py-1 text-xs font-bold leading-tight transition-colors"
                 >
-                  <RestartIcon />
-                  <span>Restart (R)</span>
+                  <span className="inline-flex items-center gap-1">
+                    <RestartIcon />
+                    <span>Restart</span>
+                  </span>
+                  <span className="text-[10px] font-bold opacity-85">R</span>
                 </button>
               </div>
             </div>
 
-            {/* 18-Level Garden Selector Grid (Desktop) */}
+            {/* 18-Level Garden Levels Selector Grid (Desktop) */}
             <div
               data-testid="sokoban-desktop-levels"
-              className="flex flex-col gap-2 rounded-2xl border-2 p-3"
+              className="flex flex-col gap-1.5 rounded-2xl border-2 p-3"
               style={{
                 backgroundColor: SOKOBAN_COLORS.panelBg,
                 borderColor: SOKOBAN_COLORS.panelBorder,
                 color: SOKOBAN_COLORS.inkDeep,
               }}
             >
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span>Garden Warehouse</span>
-                <span className="tabular-nums" style={{ color: SOKOBAN_COLORS.inkSoft }}>
+              <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
+                <span>Garden Levels</span>
+                <span className="tabular-nums font-bold" style={{ color: SOKOBAN_COLORS.inkSoft }}>
                   {clearedLevels.size}/{levelCount} cleared
+                  {atParLevels.size > 0 ? ` · ${atParLevels.size}★` : ''}
                 </span>
               </div>
-              <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Select level">
+              <div
+                className="flex items-center gap-3 text-[11px] font-bold"
+                style={{ color: SOKOBAN_COLORS.inkSoft }}
+              >
+                <span className="inline-flex items-center gap-1" style={{ color: SOKOBAN_COLORS.levelAtParInk }}>
+                  <StarIcon size={11} />
+                  <span>At Par</span>
+                </span>
+                <span className="inline-flex items-center gap-1" style={{ color: SOKOBAN_COLORS.levelClearedInk }}>
+                  <CheckIcon size={11} />
+                  <span>Cleared</span>
+                </span>
+              </div>
+              <div className="grid grid-cols-6 gap-1" role="group" aria-label="Garden Levels">
                 {GARDEN_LEVELS.map((lv) => {
                   const active = lv.index === state.levelIndex
-                  const cleared = clearedLevels.has(lv.index)
+                  const status = levelClearStatus(lv.index, clearedLevels, atParLevels)
+                  const ariaStatus =
+                    status === 'at-par' ? ', cleared at par' : status === 'cleared' ? ', cleared' : ''
                   return (
                     <button
                       key={lv.id}
                       type="button"
                       title={`Level ${lv.index + 1}: ${lv.name} (Par ${lv.par})`}
                       data-testid={`sokoban-desk-lv-${lv.index + 1}`}
+                      data-level-status={status}
                       onClick={(e) => {
                         blurOnPointer(e)
                         startLevel(lv.index)
                       }}
-                      aria-label={`Level ${lv.index + 1}: ${lv.name}, par ${lv.par}${cleared ? ', cleared' : ''}`}
+                      aria-label={`Level ${lv.index + 1}: ${lv.name}, par ${lv.par}${ariaStatus}`}
                       aria-current={active ? 'true' : undefined}
-                      className="btn-press sok-focus inline-flex h-10 flex-col items-center justify-center rounded-lg border-2 text-xs font-extrabold tabular-nums transition-colors"
+                      className="btn-press sok-focus inline-flex h-11 flex-col items-center justify-center rounded-lg border-2 px-0.5 leading-tight tabular-nums transition-colors"
                       style={
                         active
                           ? {
@@ -1678,23 +1845,31 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
                               borderColor: SOKOBAN_COLORS.primaryBtnShadow,
                               color: SOKOBAN_COLORS.levelActiveInk,
                             }
-                          : cleared
+                          : status === 'at-par'
                             ? {
-                                backgroundColor: SOKOBAN_COLORS.levelClearedBg,
-                                borderColor: SOKOBAN_COLORS.levelClearedBorder,
-                                color: SOKOBAN_COLORS.levelClearedInk,
+                                backgroundColor: SOKOBAN_COLORS.levelAtParBg,
+                                borderColor: SOKOBAN_COLORS.levelAtParBorder,
+                                color: SOKOBAN_COLORS.levelAtParInk,
                               }
-                            : {
-                                backgroundColor: SOKOBAN_COLORS.levelIdleBg,
-                                borderColor: SOKOBAN_COLORS.levelIdleBorder,
-                                color: SOKOBAN_COLORS.levelIdleInk,
-                              }
+                            : status === 'cleared'
+                              ? {
+                                  backgroundColor: SOKOBAN_COLORS.levelClearedBg,
+                                  borderColor: SOKOBAN_COLORS.levelClearedBorder,
+                                  color: SOKOBAN_COLORS.levelClearedInk,
+                                }
+                              : {
+                                  backgroundColor: SOKOBAN_COLORS.levelIdleBg,
+                                  borderColor: SOKOBAN_COLORS.levelIdleBorder,
+                                  color: SOKOBAN_COLORS.levelIdleInk,
+                                }
                       }
                     >
-                      <span className="inline-flex items-center gap-0.5 leading-none">
+                      <span className="inline-flex items-center gap-0.5 text-xs font-extrabold leading-none">
                         <span>{lv.index + 1}</span>
-                        {cleared && <CheckIcon size={10} />}
+                        {status === 'at-par' && <StarIcon size={10} />}
+                        {status === 'cleared' && <CheckIcon size={10} />}
                       </span>
+                      <span className="text-[10px] font-bold leading-none opacity-90">P{lv.par}</span>
                     </button>
                   )
                 })}
@@ -1704,7 +1879,7 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
             {/* Desktop Controls & Shortcuts Card */}
             <div
               data-testid="sokoban-shortcuts-card"
-              className="rounded-2xl border-2 px-3 py-2.5 text-xs leading-relaxed"
+              className="rounded-2xl border-2 px-3 py-2 text-xs leading-relaxed"
               style={{
                 backgroundColor: SOKOBAN_COLORS.panelBg,
                 borderColor: SOKOBAN_COLORS.panelBorder,
@@ -1719,6 +1894,141 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
           </div>
         </div>
       </GameShell>
+
+      {/* Accessible Viewport Level Picker Modal (all 18 levels immediately visible, 48x48px touch targets, 0px scroll overflow) */}
+      {levelPickerOpen && (
+        <div
+          data-testid="sokoban-picker-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLevelPickerOpen(false)
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4"
+          style={{ backgroundColor: SOKOBAN_COLORS.confirmScrim }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sokoban-picker-title"
+            data-testid="sokoban-level-picker"
+            className="flex max-h-[92dvh] w-full max-w-[388px] flex-col gap-2 overflow-y-auto rounded-2xl border-[3px] p-2.5"
+            style={{
+              backgroundColor: SOKOBAN_COLORS.confirmBg,
+              borderColor: SOKOBAN_COLORS.confirmBorder,
+              color: SOKOBAN_COLORS.confirmInk,
+              boxShadow: `0 6px 0 ${SOKOBAN_COLORS.boardShadow}`,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p id="sokoban-picker-title" className="text-sm font-extrabold leading-tight">
+                  Garden Levels ({clearedLevels.size}/{levelCount} cleared)
+                </p>
+                <div
+                  className="mt-0.5 flex items-center gap-2.5 text-[11px] font-bold"
+                  style={{ color: SOKOBAN_COLORS.inkSoft }}
+                >
+                  <span className="inline-flex items-center gap-1" style={{ color: SOKOBAN_COLORS.levelAtParInk }}>
+                    <StarIcon size={11} />
+                    <span>At Par ({atParLevels.size})</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1" style={{ color: SOKOBAN_COLORS.levelClearedInk }}>
+                    <CheckIcon size={11} />
+                    <span>Cleared</span>
+                  </span>
+                </div>
+              </div>
+              <button
+                ref={levelPickerCloseBtnRef}
+                type="button"
+                data-testid="sokoban-picker-close"
+                onClick={(e) => {
+                  blurOnPointer(e)
+                  setLevelPickerOpen(false)
+                }}
+                className="btn-press sok-focus sok-secondary-btn inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition-colors"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {GARDEN_CHAPTERS.map((ch) => (
+                <div key={ch.id} className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between px-0.5 text-[11px] font-extrabold">
+                    <span style={{ color: ch.badgeInk }}>
+                      Ch {ch.number} · {ch.title}
+                    </span>
+                    <span className="tabular-nums" style={{ color: SOKOBAN_COLORS.inkSoft }}>
+                      Lv {ch.rangeLabel}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {GARDEN_LEVELS.slice(ch.startIndex, ch.endIndex + 1).map((lv) => {
+                      const active = lv.index === state.levelIndex
+                      const status = levelClearStatus(lv.index, clearedLevels, atParLevels)
+                      const ariaStatus =
+                        status === 'at-par'
+                          ? ', cleared at par'
+                          : status === 'cleared'
+                            ? ', cleared'
+                            : ''
+                      return (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          data-testid={`sokoban-pick-lv-${lv.index + 1}`}
+                          data-level-status={status}
+                          onClick={(e) => {
+                            blurOnPointer(e)
+                            startLevel(lv.index)
+                          }}
+                          aria-label={`Level ${lv.index + 1}: ${lv.name}, par ${lv.par}${ariaStatus}`}
+                          aria-current={active ? 'true' : undefined}
+                          className="btn-press sok-focus flex min-h-12 flex-col items-center justify-center rounded-xl border-2 px-0.5 py-1 leading-tight transition-colors"
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: SOKOBAN_COLORS.levelActiveBg,
+                                  borderColor: SOKOBAN_COLORS.primaryBtnShadow,
+                                  color: SOKOBAN_COLORS.levelActiveInk,
+                                }
+                              : status === 'at-par'
+                                ? {
+                                    backgroundColor: SOKOBAN_COLORS.levelAtParBg,
+                                    borderColor: SOKOBAN_COLORS.levelAtParBorder,
+                                    color: SOKOBAN_COLORS.levelAtParInk,
+                                  }
+                                : status === 'cleared'
+                                  ? {
+                                      backgroundColor: SOKOBAN_COLORS.levelClearedBg,
+                                      borderColor: SOKOBAN_COLORS.levelClearedBorder,
+                                      color: SOKOBAN_COLORS.levelClearedInk,
+                                    }
+                                  : {
+                                      backgroundColor: SOKOBAN_COLORS.levelIdleBg,
+                                      borderColor: SOKOBAN_COLORS.levelIdleBorder,
+                                      color: SOKOBAN_COLORS.levelIdleInk,
+                                    }
+                          }
+                        >
+                          <span className="inline-flex items-center gap-0.5 text-xs font-extrabold tabular-nums">
+                            <span>{lv.index + 1}</span>
+                            {status === 'at-par' && <StarIcon size={10} />}
+                            {status === 'cleared' && <CheckIcon size={10} />}
+                          </span>
+                          <span className="text-[10px] font-bold tabular-nums opacity-95">
+                            P{lv.par}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -1726,11 +2036,13 @@ export function GameSokoban({ storageKey }: { storageKey: string }) {
 function DpadButton({
   dir,
   label,
+  disabled = false,
   onPress,
   className,
 }: {
   dir: Direction
   label: string
+  disabled?: boolean
   onPress: (d: Direction) => void
   className: string
 }) {
@@ -1739,17 +2051,23 @@ function DpadButton({
       type="button"
       aria-label={label}
       data-testid={`sokoban-dpad-${dir}`}
+      disabled={disabled}
       onClick={(e) => {
+        if (disabled) return
         if (e.detail > 0) e.currentTarget.blur()
         onPress(dir)
       }}
-      className={`btn-press sok-focus flex h-11 w-12 items-center justify-center rounded-xl border-2 transition-colors ${className}`}
-      style={{
-        backgroundColor: SOKOBAN_COLORS.dpadBg,
-        borderColor: SOKOBAN_COLORS.dpadBorder,
-        color: SOKOBAN_COLORS.dpadInk,
-        boxShadow: `0 2px 0 ${SOKOBAN_COLORS.btnShadow}`,
-      }}
+      className={`btn-press sok-focus sok-tool-btn flex h-11 w-12 items-center justify-center rounded-xl border-2 transition-colors ${className}`}
+      style={
+        disabled
+          ? undefined
+          : {
+              backgroundColor: SOKOBAN_COLORS.dpadBg,
+              borderColor: SOKOBAN_COLORS.dpadBorder,
+              color: SOKOBAN_COLORS.dpadInk,
+              boxShadow: `0 2px 0 ${SOKOBAN_COLORS.btnShadow}`,
+            }
+      }
     >
       <ArrowIcon dir={dir} />
     </button>
@@ -1784,31 +2102,24 @@ function bumpAnim(dir: Direction): string {
 
 // Component-scoped Garden Paper Board styling — zero globals.css edits, zero hardcoded hex/rgba.
 const SCOPED_CSS = `
-[data-sokoban-root] .sok-stage { --sok-stage-h: 276px; }
+[data-sokoban-root] .sok-stage { --sok-stage-h: 262px; }
 @media (min-width: 640px) {
-  [data-sokoban-root] .sok-stage { --sok-stage-h: 328px; }
+  [data-sokoban-root] .sok-stage { --sok-stage-h: 322px; }
 }
 @media (min-width: 1024px) {
-  [data-sokoban-root] .sok-stage { --sok-stage-h: 412px; }
+  [data-sokoban-root] .sok-stage { --sok-stage-h: 402px; }
 }
-@media (max-width: 639px) {
-  main[data-world="garden"]:has([data-sokoban-root]) {
-    padding-top: 0.25rem;
-  }
-  main[data-world="garden"]:has([data-sokoban-root]) > h1.garden-page-title {
-    margin-bottom: 0.1875rem;
-    font-size: 1.375rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-sokoban-root]) [data-testid="objective"] {
-    margin-bottom: 0.25rem;
-    padding-block: 0.1875rem;
-    font-size: 0.75rem;
-    line-height: 1.25;
-  }
-  main[data-world="garden"] [data-garden-board]:has([data-sokoban-root]) {
-    padding: 0.375rem 0.5rem 0.5rem;
-  }
+main[data-world="garden"]:has([data-sokoban-root]) [data-testid="objective"] > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+main[data-world="garden"]:has([data-sokoban-root]) [data-testid="controls-glyph"] {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  vertical-align: middle;
+  letter-spacing: 0.04em;
 }
 [data-sokoban-root] [data-testid="game-shell-header"] {
   margin-bottom: 0.375rem;
@@ -1901,6 +2212,11 @@ const SCOPED_CSS = `
     min-width: 74px;
     padding-inline: 12px;
     font-size: 0.875rem;
+  }
+}
+@media (min-width: 1024px) {
+  [data-sokoban-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+    display: none;
   }
 }
 [data-sokoban-root] [data-testid="game-shell-header"] button:disabled,
