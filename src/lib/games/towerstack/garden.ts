@@ -23,8 +23,61 @@ export const POINTER_COMPAT_CLICK_MS = 550
 
 /** 연속 퍼펙트 콤보 시각 피프 개수 & 고도 눈금 간격 */
 export const COMBO_PIPS_COUNT = 3
+export const PAGODA_TITLE_MIN_LEVEL = 10
+export const TAG_PILL_H = 19
 const ALTITUDE_STEP = 10
-const WALL_RAIL_W = 5
+const WALL_RAIL_W = 4
+const WALL_RAIL_X = 2.5
+const WALL_RAIL_INSET_Y = 14
+export const PLAY_INSET = 12
+const PLAY_SCALE_X = (FIELD_W - PLAY_INSET * 2) / FIELD_W
+const MOVING_CLEAR_GAP = 6
+
+export function fieldToCanvasX(x: number): number {
+  return PLAY_INSET + x * PLAY_SCALE_X
+}
+
+export function fieldToCanvasW(w: number): number {
+  return w * PLAY_SCALE_X
+}
+
+export function milestoneTierForLevel(level: number): 0 | 5 | 10 | 20 {
+  if (level <= 0 || level % 5 !== 0) return 0
+  if (level % 20 === 0) return 20
+  if (level % 10 === 0) return 10
+  return 5
+}
+
+export function streakFeverTier(combo: number): 0 | 1 | 2 | 3 {
+  if (combo >= 8) return 3
+  if (combo >= 5) return 2
+  if (combo >= 3) return 1
+  return 0
+}
+
+export function towerOverTitle(score: number, newBest: boolean): string {
+  if (newBest) return 'New best!'
+  return score >= PAGODA_TITLE_MIN_LEVEL ? 'Pagoda complete' : 'Run complete'
+}
+
+export function computeSafeLaneTagY(naturalY: number, movingTop: number | null): number {
+  if (movingTop === null) return naturalY
+  const half = TAG_PILL_H / 2
+  const minBlocked = movingTop - half - MOVING_CLEAR_GAP
+  const maxBlocked = movingTop + BLOCK_H + half + MOVING_CLEAR_GAP
+  if (naturalY <= minBlocked || naturalY >= maxBlocked) return naturalY
+  const movingMid = movingTop + BLOCK_H / 2
+  if (naturalY <= movingMid) {
+    return minBlocked >= 14 ? minBlocked : maxBlocked
+  }
+  return maxBlocked <= VIEW_H - 18 ? maxBlocked : minBlocked
+}
+
+export function computeSafeCalloutY(calloutY: number, movingTop: number | null): number {
+  if (movingTop === null) return Math.max(18, calloutY)
+  const maxCenterY = movingTop - TAG_PILL_H / 2 - MOVING_CLEAR_GAP - 2
+  return Math.max(18, Math.min(calloutY, maxCenterY))
+}
 
 export type TowerPhase = 'ready' | 'playing' | 'paused' | 'over'
 
@@ -47,8 +100,8 @@ export const TOWER_COLORS = {
   btnActiveBorder: '#4a2e16',
   btnActiveInk: '#3a2410',
   btnDisabledBg: '#efe2c7',
-  btnDisabledBorder: '#6b4423',
-  btnDisabledInk: '#4a2e16',
+  btnDisabledBorder: '#7d5632',
+  btnDisabledInk: '#5c381a',
 
   primaryBtnBg: '#a93b1a',
   primaryBtnInk: '#fffdf7',
@@ -429,6 +482,8 @@ interface DropFeedback {
   growthPx: number
   canGrowNext: boolean
   pipsFilled: number
+  combo: number
+  feverTier: 0 | 1 | 2 | 3
   calloutText: string
   calloutTone: 'normal' | 'perfect' | 'wide'
 }
@@ -445,6 +500,7 @@ export function evaluateDropFeedback(params: {
   const canGrowNext = placedWidth < MAX_WIDTH
   const pipsFilled =
     comboAfter <= 0 ? 0 : ((comboAfter - 1) % COMBO_PIPS_COUNT) + 1
+  const feverTier = perfect ? streakFeverTier(comboAfter) : 0
 
   let calloutText = '+1'
   let calloutTone: 'normal' | 'perfect' | 'wide' = 'normal'
@@ -461,6 +517,8 @@ export function evaluateDropFeedback(params: {
     growthPx,
     canGrowNext,
     pipsFilled,
+    combo: comboAfter,
+    feverTier,
     calloutText,
     calloutTone,
   }
@@ -484,19 +542,19 @@ export function towerHintCopy(
   }
   if (phase === 'ready') {
     return {
-      mobile: 'Tap to start, then tap to drop each block.',
-      desktop: 'Click or press Space to start and drop.',
+      mobile: 'Tap to start — Perfect drops widen & build streak.',
+      desktop: 'Click or press Space — Perfect drops widen & build streak.',
     }
   }
   if (canGrow) {
     return {
-      mobile: 'Land a Perfect drop to widen the block.',
-      desktop: 'Land a Perfect drop to widen the block.',
+      mobile: 'Land a Perfect drop to widen the block & build streak.',
+      desktop: 'Land a Perfect drop to widen the block & build streak.',
     }
   }
   return {
-    mobile: 'Tap anywhere to drop. Perfects build streak.',
-    desktop: 'Click or press Space. Perfects build streak.',
+    mobile: 'Tap to drop — chain 3 Perfects for Gold Streak!',
+    desktop: 'Click or press Space — chain 3 Perfects for Gold Streak!',
   }
 }
 
@@ -521,6 +579,7 @@ interface PerfectRipple {
   height: number
   progress: number // 0 → 1
   grew: boolean
+  tier: 0 | 1 | 2 | 3
 }
 
 interface GardenSpark {
@@ -558,6 +617,8 @@ export interface TowerEffectsState {
   callouts: CanvasCallout[]
   squash: SquashPulse | null
   shake: number
+  feverTier: 0 | 1 | 2 | 3
+  feverGlow: number // 0 → 1
   recapZoom: number // 0 (gameplay) → 1 (full-tower zoom-out recap)
 }
 
@@ -572,6 +633,8 @@ export function createTowerEffects(initialCam: number): TowerEffectsState {
     callouts: [],
     squash: null,
     shake: 0,
+    feverTier: 0,
+    feverGlow: 0,
     recapZoom: 0,
   }
 }
@@ -585,14 +648,18 @@ export function spawnSlivers(
   belowCenterX: number,
   reduced: boolean,
 ): void {
+  if (missed) {
+    effects.feverTier = 0
+    effects.feverGlow = 0
+  }
   if (reduced) return
   for (const sl of slices) {
     const sliverCenter = sl.x + sl.width / 2
     const toRight = sliverCenter >= belowCenterX
     const dir = toRight ? 1 : -1
     effects.slivers.push({
-      x: sl.x,
-      width: sl.width,
+      x: fieldToCanvasX(sl.x),
+      width: fieldToCanvasW(sl.width),
       y: screenY,
       vy: missed ? 1.4 : 0.85,
       vx: missed ? dir * 0.7 : dir * 1.65,
@@ -617,16 +684,25 @@ export function spawnLandFeedback(
   reduced: boolean,
 ): void {
   const { placed, level, screenY, feedback } = params
-  if (reduced) return
+  effects.feverTier = reduced ? 0 : feedback.feverTier
+  if (reduced) {
+    effects.feverGlow = 0
+    return
+  }
 
+  effects.feverGlow = feedback.feverTier > 0 ? 1 : 0
   effects.squash = {
     level,
     progress: 0,
     expanded: feedback.grew,
   }
 
-  const cx = Math.max(46, Math.min(FIELD_W - 46, placed.x + placed.width / 2))
-  const cy = Math.max(30, Math.min(VIEW_H - 44, screenY - 12))
+  const visX = fieldToCanvasX(placed.x)
+  const visW = fieldToCanvasW(placed.width)
+  const cx = Math.max(66, Math.min(FIELD_W - 66, visX + visW / 2))
+  // Spawn safely above the NEXT moving block's sweep lane (screenY - BLOCK_H) so callouts never obstruct aim.
+  const nextMovingTop = screenY - BLOCK_H
+  const cy = computeSafeCalloutY(nextMovingTop - 22, nextMovingTop)
   effects.callouts.push({
     x: cx,
     y: cy,
@@ -636,29 +712,54 @@ export function spawnLandFeedback(
   })
 
   if (feedback.calloutTone !== 'normal') {
+    const tier = feedback.feverTier
     effects.ripples.push({
-      x: placed.x,
+      x: visX,
       y: screenY,
-      width: placed.width,
+      width: visW,
       height: BLOCK_H,
       progress: 0,
       grew: feedback.grew,
+      tier,
     })
+    if (tier >= 1) {
+      effects.ripples.push({
+        x: visX - 3,
+        y: screenY - 2,
+        width: visW + 6,
+        height: BLOCK_H + 4,
+        progress: -0.18,
+        grew: true,
+        tier,
+      })
+    }
+    if (tier >= 3) {
+      effects.ripples.push({
+        x: visX - 6,
+        y: screenY - 4,
+        width: visW + 12,
+        height: BLOCK_H + 8,
+        progress: -0.34,
+        grew: true,
+        tier,
+      })
+    }
 
-    const count = feedback.grew ? 14 : 10
+    const baseCount = feedback.grew ? 14 : 10
+    const count = baseCount + tier * 4
     for (let i = 0; i < count; i++) {
       const fromRight = i % 2 === 1
-      const spread = (Math.floor(i / 2) / Math.max(1, count / 2)) * 1.1
+      const spread = (Math.floor(i / 2) / Math.max(1, count / 2)) * 1.15
       const angle = (fromRight ? -0.35 : Math.PI + 0.35) + (fromRight ? -spread : spread)
-      const speed = 1.6 + (i % 3) * 0.75
+      const speed = 1.6 + (i % 3) * 0.75 + tier * 0.22
       effects.sparks.push({
-        x: fromRight ? placed.x + placed.width - 2 : placed.x + 2,
+        x: fromRight ? visX + visW - 2 : visX + 2,
         y: screenY + BLOCK_H * 0.45,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.9,
-        size: 3 + (i % 3),
+        size: 3 + (i % 3) + (tier >= 2 ? 0.6 : 0),
         life: 1,
-        color: SPARK_COLORS[(level + i) % SPARK_COLORS.length],
+        color: tier >= 2 && i % 2 === 0 ? '#f9d66b' : SPARK_COLORS[(level + i) % SPARK_COLORS.length],
         rot: (i * 0.7) % Math.PI,
       })
     }
@@ -676,7 +777,8 @@ export function hasActiveEffects(effects: TowerEffectsState, isOver: boolean): b
     effects.sparks.length > 0 ||
     effects.callouts.length > 0 ||
     effects.squash !== null ||
-    effects.shake > 0.05
+    effects.shake > 0.05 ||
+    (isOver && effects.feverGlow > 0.02)
   )
 }
 
@@ -698,6 +800,8 @@ export function stepTowerEffects(
     effects.callouts = []
     effects.squash = null
     effects.shake = 0
+    effects.feverTier = 0
+    effects.feverGlow = 0
     effects.recapZoom = isOver ? 1 : 0
     return false
   }
@@ -708,8 +812,19 @@ export function stepTowerEffects(
 
   if (isOver) {
     effects.recapZoom = Math.min(1, effects.recapZoom + 0.065 * safeDt)
+    effects.feverGlow = Math.max(0, effects.feverGlow - 0.08 * safeDt)
+    if (effects.feverGlow <= 0.02) {
+      effects.feverGlow = 0
+      effects.feverTier = 0
+    }
   } else {
     effects.recapZoom = 0
+    const floor = effects.feverTier === 0 ? 0 : 0.28 + effects.feverTier * 0.14
+    if (effects.feverGlow > floor) {
+      effects.feverGlow = Math.max(floor, effects.feverGlow - 0.02 * safeDt)
+    } else if (effects.feverTier === 0) {
+      effects.feverGlow = 0
+    }
   }
 
   if (effects.slivers.length > 0) {
@@ -925,11 +1040,77 @@ function draw25DBlock(
     ctx.restore()
   }
 
-  // Moving block subtle corner alignment pips
-  if (opts.moving && w >= 16) {
-    ctx.fillStyle = '#fffaf0'
-    ctx.fillRect(x + 3, y + bh - 5, 4, 2)
-    ctx.fillRect(x + w - 7, y + bh - 5, 4, 2)
+  ctx.restore()
+}
+
+function drawMilestoneOrnament(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  tier: 5 | 10 | 20,
+  opts: { isDark: boolean; darkRim: string; skyTime: number; reduced: boolean },
+): void {
+  if (w < 24) return
+  const eaveOut = tier === 20 ? 8 : tier === 10 ? 6.5 : 4.5
+  const leftTip = Math.max(WALL_RAIL_X + WALL_RAIL_W + 2, x - eaveOut)
+  const rightTip = Math.min(FIELD_W - WALL_RAIL_X - WALL_RAIL_W - 2, x + w + eaveOut)
+  const roofH = tier === 20 ? 5.5 : tier === 10 ? 4.5 : 3.5
+
+  ctx.save()
+
+  // Sweeping upturned pagoda eaves cap along the top edge of the milestone floor
+  ctx.fillStyle = tier === 20 ? '#5b3a1e' : '#4a2e16'
+  ctx.beginPath()
+  ctx.moveTo(leftTip, y + 1.5)
+  ctx.quadraticCurveTo(x + 2, y + 2.5, x + 5, y - 0.5)
+  ctx.lineTo(x + w - 5, y - 0.5)
+  ctx.quadraticCurveTo(x + w - 2, y + 2.5, rightTip, y + 1.5)
+  ctx.lineTo(rightTip - 1.5, y + roofH)
+  ctx.lineTo(leftTip + 1.5, y + roofH)
+  ctx.closePath()
+  ctx.fill()
+
+  ctx.strokeStyle = opts.isDark ? opts.darkRim : '#3a2410'
+  ctx.lineWidth = 1.1
+  ctx.stroke()
+
+  // Warm golden roof ridge & eave finial studs
+  ctx.fillStyle = '#f9d66b'
+  ctx.fillRect(x + 6, y + 0.8, Math.max(0, w - 12), tier === 20 ? 2 : 1.4)
+  ctx.beginPath()
+  ctx.arc(leftTip + 1.5, y + 1.5, tier === 20 ? 2.1 : 1.5, 0, Math.PI * 2)
+  ctx.arc(rightTip - 1.5, y + 1.5, tier === 20 ? 2.1 : 1.5, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 10F & 20F hanging miniature pagoda lanterns tucked beneath the eaves
+  if (tier >= 10 && w >= 34) {
+    const drawMiniLantern = (lx: number) => {
+      const ly = y + roofH + 1
+      if (tier === 20) {
+        const pulse = opts.reduced ? 0.24 : 0.18 + 0.1 * Math.sin(opts.skyTime * 0.07)
+        ctx.save()
+        ctx.globalAlpha = pulse
+        ctx.fillStyle = '#f9d66b'
+        ctx.beginPath()
+        ctx.arc(lx, ly + 4, 6.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+      ctx.fillStyle = '#3a2410'
+      ctx.fillRect(lx - 0.5, y + roofH - 0.5, 1, 2.2)
+      ctx.fillStyle = '#9e3b24'
+      roundRectPath(ctx, lx - 2.6, ly + 1, 5.2, 6.4, 2)
+      ctx.fill()
+      ctx.fillStyle = '#f9d66b'
+      ctx.fillRect(lx - 1.3, ly + 2.4, 2.6, 3.4)
+      ctx.strokeStyle = opts.isDark ? opts.darkRim : '#3a2410'
+      ctx.lineWidth = 0.8
+      roundRectPath(ctx, lx - 2.6, ly + 1, 5.2, 6.4, 2)
+      ctx.stroke()
+    }
+    drawMiniLantern(leftTip + 3.2)
+    drawMiniLantern(rightTip - 3.2)
   }
 
   ctx.restore()
@@ -940,6 +1121,9 @@ function drawPedestalAndGarden(ctx: CanvasRenderingContext2D, baseBlock: Block, 
   const groundTop = pedTop + PEDESTAL_H
 
   if (pedTop > VIEW_H + 80) return
+
+  const baseVisX = fieldToCanvasX(baseBlock.x)
+  const baseVisW = fieldToCanvasW(baseBlock.width)
 
   // Distant garden hill & foliage silhouette
   ctx.save()
@@ -966,8 +1150,8 @@ function drawPedestalAndGarden(ctx: CanvasRenderingContext2D, baseBlock: Block, 
   ctx.fillRect(0, groundTop - 2, FIELD_W, 3)
 
   // Decorative miniature garden bushes beside pedestal
-  const cx = baseBlock.x + baseBlock.width / 2
-  const pedW = baseBlock.width + 36
+  const cx = baseVisX + baseVisW / 2
+  const pedW = baseVisW + 34
   const pedX = cx - pedW / 2
 
   ctx.fillStyle = '#385d37'
@@ -998,7 +1182,7 @@ function drawPedestalAndGarden(ctx: CanvasRenderingContext2D, baseBlock: Block, 
   ctx.fill()
 
   // Handcrafted 2-tier Stone Foundation Pedestal
-  const capW = baseBlock.width + 18
+  const capW = baseVisW + 18
   const capX = cx - capW / 2
 
   // Upper plinth cap
@@ -1045,19 +1229,31 @@ function drawPedestalAndGarden(ctx: CanvasRenderingContext2D, baseBlock: Block, 
 
 function drawWallGuides(ctx: CanvasRenderingContext2D, band: AltitudeBand): void {
   ctx.save()
-  // Left & right bounce rails (WCAG ≥ 4.6:1 on every sky band)
+  // Clean inset capsule rails clear of the 12px rounded-xl canvas corners (zero 1px corner seam at any DPR)
+  const railTop = WALL_RAIL_INSET_Y
+  const railH = VIEW_H - WALL_RAIL_INSET_Y * 2
+  const leftX = WALL_RAIL_X
+  const rightX = FIELD_W - WALL_RAIL_X - WALL_RAIL_W
+  const r = WALL_RAIL_W / 2
+
   ctx.fillStyle = band.wallGuide
-  ctx.fillRect(0, 0, WALL_RAIL_W, VIEW_H)
-  ctx.fillRect(FIELD_W - WALL_RAIL_W, 0, WALL_RAIL_W, VIEW_H)
+  roundRectPath(ctx, leftX, railTop, WALL_RAIL_W, railH, r)
+  ctx.fill()
+  roundRectPath(ctx, rightX, railTop, WALL_RAIL_W, railH, r)
+  ctx.fill()
 
+  ctx.strokeStyle = band.wallGuideAccent
+  ctx.lineWidth = 1
+  roundRectPath(ctx, leftX + 0.5, railTop + 0.5, WALL_RAIL_W - 1, railH - 1, Math.max(0.5, r - 0.5))
+  ctx.stroke()
+  roundRectPath(ctx, rightX + 0.5, railTop + 0.5, WALL_RAIL_W - 1, railH - 1, Math.max(0.5, r - 0.5))
+  ctx.stroke()
+
+  // Subtle architectural ruler ticks pointing inward from both capsule rails
   ctx.fillStyle = band.wallGuideAccent
-  ctx.fillRect(WALL_RAIL_W - 1, 0, 1, VIEW_H)
-  ctx.fillRect(FIELD_W - WALL_RAIL_W, 0, 1, VIEW_H)
-
-  // Subtle architectural ruler ticks along both rails
-  for (let y = 24; y < VIEW_H - 16; y += 32) {
-    ctx.fillRect(WALL_RAIL_W, y, 4, 1.5)
-    ctx.fillRect(FIELD_W - WALL_RAIL_W - 4, y, 4, 1.5)
+  for (let y = railTop + 16; y <= VIEW_H - railTop - 16; y += 32) {
+    ctx.fillRect(leftX + WALL_RAIL_W, y, 3.5, 1.5)
+    ctx.fillRect(rightX - 3.5, y, 3.5, 1.5)
   }
   ctx.restore()
 }
@@ -1119,6 +1315,37 @@ export function drawGardenTower(
   skyGrad.addColorStop(1, sky.skyBot)
   ctx.fillStyle = skyGrad
   ctx.fillRect(0, 0, FIELD_W, VIEW_H)
+
+  // 1b. Tiered Perfect Streak golden sky aura (3/5/8 streak fever — strictly disabled under reduced-motion)
+  if (!opts.reduced && effects.feverTier > 0 && effects.feverGlow > 0.02) {
+    ctx.save()
+    const tier = effects.feverTier
+    const pulse = 0.88 + 0.12 * Math.sin(effects.skyTime * 0.08)
+    const auraAlpha = (tier === 3 ? 0.28 : tier === 2 ? 0.2 : 0.13) * effects.feverGlow * pulse
+    const auraGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H * 0.65)
+    auraGrad.addColorStop(0, tier === 3 ? 'rgba(255, 232, 148, 0.95)' : 'rgba(249, 214, 107, 0.9)')
+    auraGrad.addColorStop(1, 'rgba(249, 214, 107, 0)')
+    ctx.globalAlpha = auraAlpha
+    ctx.fillStyle = auraGrad
+    ctx.fillRect(0, 0, FIELD_W, VIEW_H * 0.65)
+
+    if (tier >= 2) {
+      const rayCount = tier === 3 ? 5 : 3
+      ctx.globalAlpha = auraAlpha * 0.55
+      ctx.fillStyle = '#fff5d1'
+      for (let i = 0; i < rayCount; i++) {
+        const spread = (i - (rayCount - 1) / 2) * 56
+        ctx.beginPath()
+        ctx.moveTo(FIELD_W / 2 + spread * 0.35 - 10, 0)
+        ctx.lineTo(FIELD_W / 2 + spread * 0.35 + 10, 0)
+        ctx.lineTo(FIELD_W / 2 + spread * 1.45 + 26, VIEW_H * 0.56)
+        ctx.lineTo(FIELD_W / 2 + spread * 1.45 - 26, VIEW_H * 0.56)
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+    ctx.restore()
+  }
 
   // 2. Celestial body (sun / moon) & starfield
   ctx.save()
@@ -1200,7 +1427,13 @@ export function drawGardenTower(
     drawPedestalAndGarden(ctx, baseBlock, screenTop(0))
   }
 
-  // 6. Altitude milestone ruler lines (10, 20, 30...)
+  const activeMovingTop =
+    zoomT < 0.01 && state.moving && !state.over ? screenTop(state.tower.length) : null
+  const railInnerLeft = WALL_RAIL_X + WALL_RAIL_W + 4
+  const railInnerRight = FIELD_W - WALL_RAIL_X - WALL_RAIL_W - 4
+  const deferredAltitudeTags: { lvl: number; y: number }[] = []
+
+  // 6. Altitude milestone ruler lines (10, 20, 30...) — pills deferred to top Z-order with sweep-lane clearance
   const minVisLevel = Math.max(
     ALTITUDE_STEP,
     Math.floor((-(cam + VIEW_H + 24)) / BLOCK_H / ALTITUDE_STEP) * ALTITUDE_STEP,
@@ -1218,23 +1451,17 @@ export function drawGardenTower(
     ctx.lineWidth = 1.2
     ctx.setLineDash([5, 5])
     ctx.beginPath()
-    ctx.moveTo(WALL_RAIL_W + 4, y)
-    ctx.lineTo(FIELD_W - WALL_RAIL_W - 4, y)
+    ctx.moveTo(railInnerLeft, y)
+    ctx.lineTo(railInnerRight, y)
     ctx.stroke()
     ctx.restore()
-    drawPillTag(
-      ctx,
-      FIELD_W - WALL_RAIL_W - 8,
-      y,
-      `${lvl}F`,
-      band.tagBg,
-      band.tagInk,
-      band.tagBorder,
-      'right',
-    )
+    if (zoomT < 0.01) {
+      deferredAltitudeTags.push({ lvl, y })
+    }
   }
 
-  // 7. In-canvas BEST height dashed reference line (band-aware WCAG ≥ 4.0:1 across all 4 skies)
+  // 7. In-canvas BEST height dashed reference line (label pill rendered in top Z-order on right outer rail, clear of moving block)
+  let deferredBestY: number | null = null
   if (opts.best > 0) {
     const bestY = screenTop(opts.best)
     if (bestY >= 14 && bestY <= VIEW_H - 18) {
@@ -1243,24 +1470,17 @@ export function drawGardenTower(
       ctx.lineWidth = 1.8
       ctx.setLineDash([6, 4])
       ctx.beginPath()
-      ctx.moveTo(WALL_RAIL_W + 4, bestY)
-      ctx.lineTo(FIELD_W - WALL_RAIL_W - 4, bestY)
+      ctx.moveTo(railInnerLeft, bestY)
+      ctx.lineTo(railInnerRight, bestY)
       ctx.stroke()
       ctx.restore()
-      drawPillTag(
-        ctx,
-        WALL_RAIL_W + 8,
-        bestY,
-        `BEST ${opts.best}`,
-        TOWER_COLORS.badgeBestBg,
-        TOWER_COLORS.badgeBestInk,
-        band.bestTagBorder,
-        'left',
-      )
+      if (zoomT < 0.01) {
+        deferredBestY = bestY
+      }
     }
   }
 
-  // 8. Placed pagoda tower blocks
+  // 8. Placed pagoda tower blocks + 5F/10F/20F architectural milestone details
   for (let i = 0; i < state.tower.length; i++) {
     const b = state.tower[i]
     const yTop = screenTop(i)
@@ -1279,34 +1499,56 @@ export function drawGardenTower(
       }
     }
 
-    draw25DBlock(ctx, b.x, yTop + squashY, b.width, squashH, i, {
+    const bx = fieldToCanvasX(b.x)
+    const bw = fieldToCanvasW(b.width)
+    draw25DBlock(ctx, bx, yTop + squashY, bw, squashH, i, {
       castShadow: i > 0,
       expandedGlow,
       isDark: band.isDark,
       darkRim: band.darkBlockRim,
     })
+
+    const mTier = milestoneTierForLevel(i)
+    if (mTier !== 0) {
+      drawMilestoneOrnament(ctx, bx, yTop + squashY, bw, mTier, {
+        isDark: band.isDark,
+        darkRim: band.darkBlockRim,
+        skyTime: effects.skyTime,
+        reduced: opts.reduced,
+      })
+    }
   }
 
-  // 9. Moving block
+  // 9. Moving block (rendered inside safe PLAY_INSET lane so ready/bouncing never touch or clip rails)
   if (state.moving && !state.over) {
     const level = state.tower.length
     const yTop = screenTop(level)
-    draw25DBlock(ctx, state.moving.x, yTop, state.moving.width, BLOCK_H, level, {
-      moving: true,
-      isDark: band.isDark,
-      darkRim: band.darkBlockRim,
-    })
+    draw25DBlock(
+      ctx,
+      fieldToCanvasX(state.moving.x),
+      yTop,
+      fieldToCanvasW(state.moving.width),
+      BLOCK_H,
+      level,
+      {
+        moving: true,
+        isDark: band.isDark,
+        darkRim: band.darkBlockRim,
+      },
+    )
   }
 
-  // 10. Golden halo shockwave ripples (replaces legacy grey border)
+  // 10. Golden halo shockwave ripples (tiered for 3/5/8 perfect streaks)
   for (const r of effects.ripples) {
+    if (r.progress < 0) continue
     const ease = 1 - (1 - r.progress) * (1 - r.progress)
-    const padX = ease * (r.grew ? 28 : 20)
-    const padY = ease * (r.grew ? 11 : 8)
+    const tierBoost = r.tier * 6
+    const padX = ease * ((r.grew ? 28 : 20) + tierBoost)
+    const padY = ease * ((r.grew ? 11 : 8) + r.tier * 2)
     ctx.save()
     ctx.globalAlpha = Math.max(0, 1 - r.progress)
-    ctx.strokeStyle = r.grew ? '#f9d66b' : '#fff3c4'
-    ctx.lineWidth = r.grew ? 3.5 : 2.5
+    ctx.strokeStyle = r.tier >= 2 ? '#ffe58f' : r.grew ? '#f9d66b' : '#fff3c4'
+    ctx.lineWidth = r.grew || r.tier >= 2 ? 3.5 : 2.5
     roundRectPath(ctx, r.x - padX, r.y - padY, r.width + padX * 2, r.height + padY * 2, 7)
     ctx.stroke()
     ctx.restore()
@@ -1355,9 +1597,67 @@ export function drawGardenTower(
   // 14. Left & right bounce wall guides
   drawWallGuides(ctx, band)
 
-  // 15. Focal in-canvas callouts (+1 / PERFECT ×N / WIDE +) — full opacity for WCAG contrast
+  // 15. Top Z-order HUD-in-canvas reference labels (10F/20F left, BEST right) — guaranteed 0px overlap with moving block
+  const placedTagYs: number[] = []
+  for (const tag of deferredAltitudeTags) {
+    const safeY = computeSafeLaneTagY(tag.y, activeMovingTop)
+    placedTagYs.push(safeY)
+    if (Math.abs(safeY - tag.y) > 2) {
+      ctx.save()
+      ctx.strokeStyle = band.rulerLine
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.moveTo(railInnerLeft + 10, tag.y)
+      ctx.lineTo(railInnerLeft + 10, safeY)
+      ctx.stroke()
+      ctx.restore()
+    }
+    drawPillTag(
+      ctx,
+      railInnerLeft + 2,
+      safeY,
+      `${tag.lvl}F`,
+      band.tagBg,
+      band.tagInk,
+      band.tagBorder,
+      'left',
+    )
+  }
+
+  if (deferredBestY !== null) {
+    const safeBestY = computeSafeLaneTagY(deferredBestY, activeMovingTop)
+    placedTagYs.push(safeBestY)
+    if (Math.abs(safeBestY - deferredBestY) > 2) {
+      ctx.save()
+      ctx.strokeStyle = band.bestLine
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(railInnerRight - 10, deferredBestY)
+      ctx.lineTo(railInnerRight - 10, safeBestY)
+      ctx.stroke()
+      ctx.restore()
+    }
+    drawPillTag(
+      ctx,
+      railInnerRight - 2,
+      safeBestY,
+      `BEST ${opts.best}`,
+      TOWER_COLORS.badgeBestBg,
+      TOWER_COLORS.badgeBestInk,
+      band.bestTagBorder,
+      'right',
+    )
+  }
+
+  // 16. Focal in-canvas callouts (+1 / PERFECT ×N / WIDE +) — elevated cleanly above the moving block sweep lane & reference tags
   for (const c of effects.callouts) {
     if (c.life <= 0.08) continue
+    let safeCalloutY = computeSafeCalloutY(c.y, activeMovingTop)
+    for (const ty of placedTagYs) {
+      if (Math.abs(safeCalloutY - ty) < TAG_PILL_H + 3) {
+        safeCalloutY = Math.max(18, ty - TAG_PILL_H - 4)
+      }
+    }
     ctx.save()
     const bg =
       c.tone === 'wide'
@@ -1380,7 +1680,7 @@ export function drawGardenTower(
     drawPillTag(
       ctx,
       c.x,
-      c.y,
+      safeCalloutY,
       c.text,
       bg,
       ink,

@@ -9,19 +9,29 @@ import {
   blockMaterialForLevel,
   cameraTargetFor,
   COMBO_PIPS_COUNT,
+  computeSafeCalloutY,
+  computeSafeLaneTagY,
   createTowerEffects,
   drawGardenTower,
   evaluateDropFeedback,
+  fieldToCanvasW,
+  fieldToCanvasX,
   hasActiveEffects,
   lerpHex,
+  milestoneTierForLevel,
   nextMilestoneFor,
   OVERLAY_SHIELD_MS,
+  PAGODA_TITLE_MIN_LEVEL,
+  PLAY_INSET,
   skySampleFor,
   spawnLandFeedback,
   spawnSlivers,
   stepTowerEffects,
+  streakFeverTier,
+  TAG_PILL_H,
   TOWER_COLORS,
   towerHintCopy,
+  towerOverTitle,
   VIEW_H,
   worldTopOf,
 } from './garden'
@@ -151,7 +161,10 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
 
     const uiPairs: [string, string, string][] = [
       ['pillBorder on paperBg', TOWER_COLORS.pillBorder, TOWER_COLORS.paperBg],
+      ['btnDisabledBorder on paperBg', TOWER_COLORS.btnDisabledBorder, TOWER_COLORS.paperBg],
+      ['btnDisabledBorder on btnDisabledBg', TOWER_COLORS.btnDisabledBorder, TOWER_COLORS.btnDisabledBg],
       ['focusRing on paperBg', TOWER_COLORS.focusRing, TOWER_COLORS.paperBg],
+      ['focusRingDark on modalBg', TOWER_COLORS.focusRingDark, TOWER_COLORS.modalBg],
       ['comboPipFilled on pillBg', TOWER_COLORS.comboPipFilled, TOWER_COLORS.pillBg],
       ['cardSubBorder on modalBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg],
       ['cardSubBorder on cardSubBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.cardSubBg],
@@ -374,5 +387,67 @@ describe('Physics slivers, effects lifecycle & renderer smoke', () => {
     )
     expect(strokes).toContain('#ffd966')
     expect(strokes).toContain('#fff3dc')
+  })
+
+  it('enforces safe canvas inset, 0px BEST/callout vs moving-block overlap, milestone tiers, fever tiers & contextual over titles', () => {
+    // 1. Safe horizontal inset keeps ready & bouncing blocks well clear of left/right rails
+    expect(fieldToCanvasX(0)).toBe(PLAY_INSET)
+    expect(fieldToCanvasX(0)).toBeGreaterThanOrEqual(10)
+    expect(fieldToCanvasX(FIELD_W - 130) + fieldToCanvasW(130)).toBeCloseTo(FIELD_W - PLAY_INSET, 5)
+
+    // 2. BEST / 10F tags and callouts never overlap moving block [movingTop, movingTop + BLOCK_H]
+    const movingTop = 180
+    const movingBot = movingTop + BLOCK_H
+    const halfPill = TAG_PILL_H / 2
+    for (const naturalY of [movingTop - 10, movingTop, movingTop + 12, movingBot, movingBot + 10]) {
+      const safeY = computeSafeLaneTagY(naturalY, movingTop)
+      const overlaps = safeY + halfPill > movingTop && safeY - halfPill < movingBot
+      expect(overlaps, `tag naturalY=${naturalY} -> safeY=${safeY}`).toBe(false)
+    }
+
+    const fx = createTowerEffects(cameraTargetFor(5))
+    const fb3 = evaluateDropFeedback({ prevWidth: 110, placedWidth: 116, perfect: true, comboAfter: 3 })
+    expect(fb3.feverTier).toBe(1)
+    spawnLandFeedback(fx, { placed: { x: 100, width: 116 }, level: 5, screenY: 204, feedback: fb3 }, false)
+    // Next moving block is at 204 - 24 = 180; callout bottom must stay strictly above 180
+    expect(fx.callouts[0].y + halfPill).toBeLessThan(180)
+    expect(computeSafeCalloutY(190, 180) + halfPill).toBeLessThan(180)
+
+    // 3. Tiered fever ripples & sparks for 3/5/8 streaks, and strict 0 under reduced-motion
+    expect(streakFeverTier(2)).toBe(0)
+    expect(streakFeverTier(3)).toBe(1)
+    expect(streakFeverTier(5)).toBe(2)
+    expect(streakFeverTier(8)).toBe(3)
+    expect(fx.ripples.length).toBeGreaterThanOrEqual(2)
+    expect(fx.feverGlow).toBe(1)
+
+    const fx8 = createTowerEffects(cameraTargetFor(9))
+    const fb8 = evaluateDropFeedback({ prevWidth: 110, placedWidth: 116, perfect: true, comboAfter: 8 })
+    spawnLandFeedback(fx8, { placed: { x: 100, width: 116 }, level: 9, screenY: 204, feedback: fb8 }, false)
+    expect(fx8.ripples).toHaveLength(3)
+    expect(fx8.feverTier).toBe(3)
+
+    const fxReduced = createTowerEffects(cameraTargetFor(9))
+    spawnLandFeedback(fxReduced, { placed: { x: 100, width: 116 }, level: 9, screenY: 204, feedback: fb8 }, true)
+    expect(fxReduced.ripples).toHaveLength(0)
+    expect(fxReduced.sparks).toHaveLength(0)
+    expect(fxReduced.feverTier).toBe(0)
+    expect(fxReduced.feverGlow).toBe(0)
+
+    // 4. Architectural milestone tiers (5F / 10F / 20F)
+    expect(milestoneTierForLevel(0)).toBe(0)
+    expect(milestoneTierForLevel(4)).toBe(0)
+    expect(milestoneTierForLevel(5)).toBe(5)
+    expect(milestoneTierForLevel(10)).toBe(10)
+    expect(milestoneTierForLevel(15)).toBe(5)
+    expect(milestoneTierForLevel(20)).toBe(20)
+
+    // 5. Contextual game-over title (<10F vs >=10F vs new best)
+    expect(PAGODA_TITLE_MIN_LEVEL).toBe(10)
+    expect(towerOverTitle(0, false)).toBe('Run complete')
+    expect(towerOverTitle(9, false)).toBe('Run complete')
+    expect(towerOverTitle(10, false)).toBe('Pagoda complete')
+    expect(towerOverTitle(24, false)).toBe('Pagoda complete')
+    expect(towerOverTitle(3, true)).toBe('New best!')
   })
 })

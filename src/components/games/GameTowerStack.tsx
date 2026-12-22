@@ -32,6 +32,7 @@ import {
   stepTowerEffects,
   TOWER_COLORS,
   towerHintCopy,
+  towerOverTitle,
   VIEW_H,
   worldTopOf,
   type TowerEffectsState,
@@ -49,7 +50,7 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
 }
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-tower-root]) {
-    padding-top: 0.25rem;
+    padding-top: 0.45rem;
   }
   main[data-world="garden"]:has([data-tower-root]) > h1.garden-page-title {
     margin-bottom: 0.2rem;
@@ -91,22 +92,22 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
-[data-tower-root] .ts-pill-height { width: 52px; }
-[data-tower-root] .ts-pill-best   { width: 52px; }
-[data-tower-root] .ts-pill-streak { width: 54px; }
+[data-tower-root] .ts-pill-height { width: 50px; }
+[data-tower-root] .ts-pill-best   { width: 50px; }
+[data-tower-root] .ts-pill-streak { width: 64px; }
 [data-tower-root] .ts-btn-new     { width: 44px; font-size: 12px; }
 @media (min-width: 380px) {
-  [data-tower-root] .ts-pill-height { width: 58px; }
-  [data-tower-root] .ts-pill-best   { width: 58px; }
-  [data-tower-root] .ts-pill-streak { width: 64px; }
+  [data-tower-root] .ts-pill-height { width: 56px; }
+  [data-tower-root] .ts-pill-best   { width: 56px; }
+  [data-tower-root] .ts-pill-streak { width: 74px; }
   [data-tower-root] .ts-btn-new     { width: 48px; }
 }
 @media (min-width: 640px) {
   [data-tower-root] .ts-hud-label   { font-size: 10px; letter-spacing: 0.04em; }
   [data-tower-root] .ts-hud-val     { font-size: 14px; }
-  [data-tower-root] .ts-pill-height { width: 64px; }
-  [data-tower-root] .ts-pill-best   { width: 64px; }
-  [data-tower-root] .ts-pill-streak { width: 76px; }
+  [data-tower-root] .ts-pill-height { width: 62px; }
+  [data-tower-root] .ts-pill-best   { width: 62px; }
+  [data-tower-root] .ts-pill-streak { width: 84px; }
   [data-tower-root] .ts-btn-new     { width: 56px; font-size: 13px; }
 }
 [data-tower-root] .ts-hud-btn {
@@ -125,7 +126,7 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   opacity: 1;
   background-color: ${TOWER_COLORS.btnDisabledBg};
   border-color: ${TOWER_COLORS.btnDisabledBorder};
-  border-style: dashed;
+  border-style: solid;
   color: ${TOWER_COLORS.btnDisabledInk};
   cursor: not-allowed;
 }
@@ -134,6 +135,15 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
 [data-tower-root] a:focus-visible {
   outline: 3px solid ${TOWER_COLORS.focusRing};
   outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+[data-tower-root] .ts-primary-btn:focus-visible,
+[data-tower-root] .ts-danger-btn:focus-visible {
+  outline: 3px solid ${TOWER_COLORS.focusRingDark};
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
 }
 [data-tower-root] .ts-canvas-focus:focus-visible {
   outline: none;
@@ -887,6 +897,17 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // ---- Mobile touch scroll lock while actively playing (0 vertical scroll leak on board) ----
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || phase !== 'playing' || confirmReset) return
+    const blockTouchMove = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault()
+    }
+    el.addEventListener('touchmove', blockTouchMove, { passive: false })
+    return () => el.removeEventListener('touchmove', blockTouchMove)
+  }, [confirmReset, phase])
+
   // ---- Tab hide / window blur auto-pause ----
   useEffect(() => {
     const autoPause = () => {
@@ -1025,7 +1046,9 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
   const nextMilestone = nextMilestoneFor(score)
   const hint = towerHintCopy(phase, canGrow)
   const modalOpen = phase === 'paused' || phase === 'over' || confirmReset
-  const submitOpen = phase === 'over' && (newBest || showSubmitForm)
+  const activePlayScrollLock = phase === 'playing' && !confirmReset
+  const submitOpen = phase === 'over' && showSubmitForm
+  const overTitle = towerOverTitle(score, newBest)
   const topBlockWidth = gameRef.current?.tower[gameRef.current.tower.length - 1]?.width ?? MAX_WIDTH
   const widthPct = Math.round((topBlockWidth / MAX_WIDTH) * 100)
 
@@ -1068,31 +1091,36 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
           <div
             data-testid="tower-combo-pill"
             data-grew={grewPx > 0 ? 'true' : undefined}
-            className={`ts-hud-pill ts-pill-streak flex shrink-0 flex-col items-center justify-center rounded-lg px-1 leading-none ${
+            className={`ts-hud-pill ts-pill-streak flex shrink-0 flex-col items-center justify-center rounded-lg px-0.5 leading-none ${
               grewPx > 0 || combo >= COMBO_PIPS_COUNT ? 'ts-hud-pill-glow' : ''
             }`}
             aria-label={`Perfect streak ${combo}, block width ${widthPct} percent`}
           >
-            <span className="ts-hud-label inline-flex items-center gap-0.5 font-bold uppercase">
-              <SparkStarIcon size={9} />
-              <span>{grewPx > 0 ? `+${grewPx}W` : `×${combo}`}</span>
+            <span className="ts-hud-label whitespace-nowrap font-bold uppercase">
+              {grewPx > 0 ? '+WIDTH!' : 'Streak'}
             </span>
-            <span className="mt-1 flex items-center justify-center gap-1" aria-hidden="true">
-              {Array.from({ length: COMBO_PIPS_COUNT }, (_, idx) => {
-                const filled = idx < pipsFilled
-                return (
-                  <span
-                    key={idx}
-                    className="inline-block h-2 w-2 rounded-full border"
-                    style={{
-                      backgroundColor: filled
-                        ? TOWER_COLORS.comboPipFilled
-                        : TOWER_COLORS.comboPipEmpty,
-                      borderColor: TOWER_COLORS.comboPipBorder,
-                    }}
-                  />
-                )
-              })}
+            <span className="mt-0.5 flex items-center justify-center gap-1 whitespace-nowrap">
+              <span className="inline-flex items-center gap-[1px] text-[11px] font-extrabold tabular-nums leading-none sm:text-xs">
+                <SparkStarIcon size={9} />
+                <span>×{combo}</span>
+              </span>
+              <span className="flex items-center gap-[3px]" aria-hidden="true">
+                {Array.from({ length: COMBO_PIPS_COUNT }, (_, idx) => {
+                  const filled = idx < pipsFilled
+                  return (
+                    <span
+                      key={idx}
+                      className="inline-block h-[7px] w-[7px] rounded-full border"
+                      style={{
+                        backgroundColor: filled
+                          ? TOWER_COLORS.comboPipFilled
+                          : TOWER_COLORS.comboPipEmpty,
+                        borderColor: TOWER_COLORS.comboPipBorder,
+                      }}
+                    />
+                  )
+                })}
+              </span>
             </span>
           </div>
         </div>
@@ -1128,12 +1156,8 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
             data-testid="tower-new-btn"
             onClick={requestReset}
             disabled={!ready || phase === 'over'}
-            aria-hidden={phase === 'over' ? 'true' : undefined}
-            tabIndex={phase === 'over' ? -1 : 0}
             aria-label="New Game"
-            className={`btn-press ts-hud-btn ts-btn-new ts-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold ${
-              phase === 'over' ? 'invisible pointer-events-none' : ''
-            }`}
+            className="btn-press ts-hud-btn ts-btn-new ts-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold"
           >
             New
           </button>
@@ -1141,13 +1165,18 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
       </div>
 
       {/* Garden Sky Pagoda 보드 액자 */}
-      <div className="ts-board-frame anim-board-in w-full rounded-2xl p-1.5 sm:p-2">
+      <div
+        className="ts-board-frame anim-board-in w-full rounded-2xl p-1.5 sm:p-2"
+        style={activePlayScrollLock ? { touchAction: 'none', overscrollBehavior: 'contain' } : undefined}
+      >
         <div
           ref={wrapRef}
           className="ts-board-stage relative w-full overflow-hidden rounded-xl"
           style={{
             aspectRatio: `${FIELD_W} / ${VIEW_H}`,
             backgroundColor: TOWER_COLORS.paperBg,
+            touchAction: activePlayScrollLock ? 'none' : 'manipulation',
+            overscrollBehavior: activePlayScrollLock ? 'contain' : undefined,
           }}
         >
           <canvas
@@ -1155,7 +1184,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
             data-testid="stack-board"
             tabIndex={modalOpen ? -1 : 0}
             className="ts-canvas-focus block h-full w-full cursor-pointer"
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: activePlayScrollLock ? 'none' : 'manipulation' }}
             aria-label="Tower Stack Garden Sky Pagoda board — tap or press Space to drop the moving block"
           />
 
@@ -1165,11 +1194,11 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
             className="ts-canvas-focus-ring pointer-events-none absolute inset-0 z-[15] rounded-xl"
           />
 
-          {/* 100% 전체 조작 구역 (기존 30% 데드존 0%, touch-action: manipulation으로 스크롤 갇힘 0) */}
+          {/* 100% 전체 조작 구역 (플레이 중 touch-action: none 스크롤 잠금, 대기/일시정지/종료는 manipulation) */}
           <PlayZone
             top={0}
             bottom={0}
-            axis="manipulation"
+            axis={activePlayScrollLock ? 'none' : 'manipulation'}
             className={modalOpen ? 'pointer-events-none' : 'cursor-pointer'}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerEnd}
@@ -1317,17 +1346,17 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
             </div>
           )}
 
-          {/* 게임오버 전체 타워 줌아웃 리캡 + 단일 Primary CTA 'Stack again' + 비신기록 폼 접기 */}
+          {/* 게임오버 전체 타워 줌아웃 리캡 + 단일 Primary CTA 'Stack again' + 신기록·비신기록 공통 폼 기본 접힘 토글 */}
           <GameOverlay
             show={phase === 'over'}
             variant={newBest && !reduced ? 'win' : 'lose'}
-            title={newBest ? 'New best!' : 'Pagoda complete'}
+            title={overTitle}
             testId="game-over"
             tone="cozy"
             compact
             keepSeat
             quietNext
-            noBoard={!newBest && !showSubmitForm}
+            noBoard={!showSubmitForm}
           >
             <div className="flex items-center justify-center">
               <span
@@ -1382,7 +1411,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
               Stack again
             </button>
 
-            {!newBest && best > 0 && (
+            {best > 0 && (
               <button
                 type="button"
                 data-testid="tower-toggle-submit"

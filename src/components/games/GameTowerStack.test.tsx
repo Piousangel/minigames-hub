@@ -120,6 +120,14 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     expect(screen.getByTestId('score')).toHaveTextContent('0')
     expect(screen.getByTestId('best')).toHaveTextContent('120')
     expect(screen.getByTestId('tower-combo-pill')).toBeInTheDocument()
+    expect(screen.getByTestId('tower-combo-pill')).toHaveTextContent(/Streak/i)
+
+    // CSS uses solid disabled border (no border-dashed) & single focus-visible ring (clears box-shadow)
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toContain('border-style: solid')
+    expect(styleText).not.toContain('border-dashed')
+    expect(styleText).not.toContain('border-style: dashed')
+    expect(styleText).toContain('box-shadow: none')
 
     // Ready 상태는 0-스핀 rAF
     expect(rafCalls).toBe(0)
@@ -148,10 +156,12 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     const { container } = render(<GameTowerStack storageKey="best:tower-stack" />)
     const pz = container.querySelector('[data-play-zone]') as HTMLElement
 
-    // 1st tap: ready -> playing
+    // 1st tap: ready -> playing (activates touch-action: none scroll lock during play)
     fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
     expect(screen.queryByTestId('gate-ready')).toBeNull()
     expect(screen.getByTestId('tower-drop-cue')).toBeInTheDocument()
+    expect(pz.style.touchAction).toBe('none')
+    expect(screen.getByTestId('stack-board').style.touchAction).toBe('none')
     expect(rafQueue.size).toBe(1)
 
     // Advance ~43 frames so moving block slides from x=0 to x≈95 (aligned with centered base [95, 225])
@@ -182,10 +192,15 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     // Game over shown
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
     expect(container.querySelector('[data-tower-root]')?.getAttribute('data-overlay-guard')).toBe('true')
-    // Top New button disabled & hidden during game over (zero dual CTA)
+    // Top New button stays seated as visible disabled slot during game over (zero HUD shift & zero dual active CTA)
     const topNew = screen.getByTestId('tower-new-btn') as HTMLButtonElement
     expect(topNew.disabled).toBe(true)
-    expect(topNew.className).toContain('invisible')
+    expect(topNew.className).not.toContain('invisible')
+    // Scroll lock releases when game ends
+    expect(pz.style.touchAction).toBe('manipulation')
+    // New-best game over ALSO defaults to folded leaderboard submit form with expandable toggle
+    expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+    expect(screen.getByTestId('tower-toggle-submit')).toHaveAttribute('aria-expanded', 'false')
 
     // Storage stats recorded via recordFinish
     const stats = JSON.parse(localStorage.getItem('stats:tower-stack') || '{}')
@@ -240,10 +255,31 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
 
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    // Low-height (<10F) non-new-best run uses contextual 'Run complete' title instead of 'Pagoda complete'
+    expect(screen.getByTestId('game-over')).toHaveAttribute('aria-label', 'Run complete')
     // Leaderboard form is folded by default on non-new-best run
     expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
     const toggle = screen.getByTestId('tower-toggle-submit')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('overlay-submit-form')).toBeInTheDocument()
+  })
+
+  it('신기록 게임오버에서도 리더보드 폼을 기본 접힘으로 표시하고 토글 탭으로 즉시 전개한다', () => {
+    const { container } = render(<GameTowerStack storageKey="best:tower-stack" />)
+    const pz = container.querySelector('[data-play-zone]') as HTMLElement
+
+    fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
+    fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
+    fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
+
+    expect(screen.getByTestId('game-over')).toHaveAttribute('aria-label', 'New best!')
+    expect(screen.queryByTestId('overlay-submit-form')).toBeNull()
+    const toggle = screen.getByTestId('tower-toggle-submit')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveTextContent('Submit best to leaderboard')
 
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
