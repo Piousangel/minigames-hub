@@ -4,7 +4,7 @@
     "shaShort": "47812084",
     "shaFull": "47812084aac4b5ba361035458d3730ad97a66e07",
     "measuredAt": "2026-12-22T06:57:42.440Z",
-    "baseUrl": "http://127.0.0.1:3471",
+    "baseUrl": "static-out-bundle",
     "vitest": {
       "file": "src/lib/games/checkers/engine.test.ts",
       "passed": 21,
