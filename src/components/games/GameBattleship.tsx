@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -39,6 +38,7 @@ import {
   COL_LABELS,
   computeBoardStats,
   computePlacementPreview,
+  computeVictoryRating,
   coordKey,
   CPU_DELAY_MS,
   CPU_DELAY_REDUCED_MS,
@@ -48,6 +48,8 @@ import {
   formatCoord,
   getBattleRoster,
   getPlacementRoster,
+  getShipDeckFeature,
+  getShipsHudLabel,
   hullSegmentInset,
   OVERLAY_SHIELD_MS,
   POINTER_COMPAT_CLICK_MS,
@@ -57,6 +59,7 @@ import {
   type FleetShipStatus,
   type HullCellInfo,
   type HullPart,
+  type ShipDeckFeature,
 } from '@/lib/games/battleship/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useIdleWarm } from '@/lib/sound/audioContext'
@@ -91,8 +94,21 @@ const BS_STYLE = `
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes bs-flash-in {
-  0%   { transform: translateY(-2px) scale(0.96); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0%   { transform: translateY(-1px) scale(0.985); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes bs-last-shot-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(0.93); }
+}
+[data-battleship-root] .bs-chart-card {
+  background-color: ${BATTLESHIP_COLORS.chartFrameBg};
+  background-image:
+    linear-gradient(to right, ${BATTLESHIP_COLORS.chartTextureLine} 1px, transparent 1px),
+    linear-gradient(to bottom, ${BATTLESHIP_COLORS.chartTextureLine} 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: 2.5px solid ${BATTLESHIP_COLORS.chartFrameBorder};
+  box-shadow: 0 4px 0 ${BATTLESHIP_COLORS.chartShadow};
 }
 main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
   display: none;
@@ -115,21 +131,6 @@ main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] 
   }
   main[data-world="garden"] [data-garden-board]:has([data-battleship-root]) {
     padding: 0.375rem 0.5rem 0.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  main[data-world="garden"]:has([data-battleship-root]) {
-    max-width: 54rem;
-    padding-top: 0.75rem;
-  }
-  main[data-world="garden"]:has([data-battleship-root]) > h1.garden-page-title {
-    margin-bottom: 0.375rem;
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] {
-    margin-bottom: 0.625rem;
-    padding-block: 0.375rem;
   }
 }
 [data-battleship-root] [data-testid="game-shell-header"] {
@@ -177,9 +178,9 @@ main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] 
   line-height: 1.1;
   color: ${BATTLESHIP_COLORS.inkSoft};
 }
-[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 46px; }
-[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 52px; }
-[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 48px; }
+[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 44px; }
+[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 50px; }
+[data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 54px; }
 [data-battleship-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
   min-width: 56px;
   height: 2.75rem;
@@ -209,7 +210,7 @@ main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] 
   }
   [data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(1) { min-width: 68px; }
   [data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(2) { min-width: 74px; }
-  [data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 68px; }
+  [data-battleship-root] [data-testid="game-shell-stats"] > div:nth-child(3) { min-width: 72px; }
   [data-battleship-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
     min-width: 84px;
     padding-inline: 12px;
@@ -221,6 +222,9 @@ main[data-world="garden"]:has([data-battleship-root]) [data-testid="objective"] 
   outline: 3px solid ${BATTLESHIP_COLORS.focusRing};
   outline-offset: 2px;
   z-index: 6;
+}
+[data-battleship-root] .bs-sea-cell:focus:not(:focus-visible) {
+  outline: none;
 }
 [data-battleship-root] .bs-sea-cell:focus-visible {
   outline: 3px solid ${BATTLESHIP_COLORS.seaFocusRing};
@@ -453,6 +457,35 @@ function EyeIcon() {
   )
 }
 
+function CompassRoseIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 3.5L14.2 10L20.5 12L14.2 14L12 20.5L9.8 14L3.5 12L9.8 10Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+    </svg>
+  )
+}
+
+function StarIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path
+        d="M12 2.6l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.13l-5.7 3 1.09-6.34-4.61-4.49 6.37-.93L12 2.6Z"
+        fill={filled ? BATTLESHIP_COLORS.starFilled : 'none'}
+        stroke={filled ? BATTLESHIP_COLORS.starFilled : BATTLESHIP_COLORS.starEmptyStroke}
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function GameBattleship({ storageKey }: { storageKey: string }) {
   // SSR-safe: nothing until the client mounts (seeds come from an effect).
   const [phase, setPhase] = useState<Phase | null>(null)
@@ -465,6 +498,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
   const [fleetAlertCoord, setFleetAlertCoord] = useState<string | null>(null)
 
   const [game, setGame] = useState<GameState | null>(null)
+  const [lastPlayerShot, setLastPlayerShot] = useState<Coord | null>(null)
+  const [lastCpuShot, setLastCpuShot] = useState<Coord | null>(null)
   const [record, setRecord] = useState<WinRecord>(EMPTY_RECORD)
   const [thinking, setThinking] = useState(false)
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null)
@@ -599,6 +634,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
       if (next === cur) return // illegal / no-op
       const ls = next.lastShot
       if (ls) {
+        if (ls.by === 'player') setLastPlayerShot(ls.cell)
+        else setLastCpuShot(ls.cell)
         const label = formatCoord(ls.cell[0], ls.cell[1])
         if (ls.result === 'sunk') {
           play('match')
@@ -760,6 +797,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
       setPendingConfirm(null)
       setMobileTab('enemy')
       setFleetAlertCoord(null)
+      setLastPlayerShot(null)
+      setLastCpuShot(null)
       setEnemyFocus([0, 0])
       const g = createGame({ ships, shots: emptyBoard().shots }, mulberry32(seed()))
       commitGame(g)
@@ -777,6 +816,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     setViewingBoard(false)
     setPendingConfirm(null)
     setFleetAlertCoord(null)
+    setLastPlayerShot(null)
+    setLastCpuShot(null)
     setSelectedShipId(null)
     setHover(null)
     gameRef.current = null
@@ -906,14 +947,19 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
       activePointerRef.current = null
       if (!active || active.id !== e.pointerId || active.cellKey !== cellKey) return
       lastPointerActionAtRef.current = Date.now()
+      // Blur on pointer interaction so keyboard :focus-visible ring never lingers after a tap/click.
+      e.currentTarget.blur()
       action()
     },
     [],
   )
 
   const handleCellClick = useCallback((e: ReactMouseEvent<HTMLButtonElement>, action: () => void) => {
-    if (e.detail > 0 && Date.now() - lastPointerActionAtRef.current < POINTER_COMPAT_CLICK_MS) {
-      return
+    if (e.detail > 0) {
+      e.currentTarget.blur()
+      if (Date.now() - lastPointerActionAtRef.current < POINTER_COMPAT_CLICK_MS) {
+        return
+      }
     }
     action()
   }, [])
@@ -1047,7 +1093,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
     { label: 'Wins', value: record.w, testId: 'battleship-wins', float: 'above' as const },
     { label: 'Losses', value: record.l, testId: 'battleship-losses' },
     {
-      label: 'Ships',
+      label: getShipsHudLabel(phase),
       value: phase === 'play' ? `${enemyRemaining}/${FLEET.length}` : `${playerShips.length}/${FLEET.length}`,
       testId: 'battleship-ships',
     },
@@ -1136,11 +1182,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
           onToggleMute={toggleMuted}
         >
           <div
-            className="mx-auto aspect-square w-full max-w-[340px] rounded-2xl border-2"
-            style={{
-              backgroundColor: BATTLESHIP_COLORS.chartFrameBg,
-              borderColor: BATTLESHIP_COLORS.chartFrameBorder,
-            }}
+            className="bs-chart-card mx-auto h-[539px] w-full rounded-2xl min-[390px]:h-[586px] sm:h-[644px] lg:h-[544px]"
             data-testid="battleship-loading"
           />
         </GameShell>
@@ -1221,12 +1263,6 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
         ? `Play ${DIFFICULTY_CONFIGS[pendingConfirm.difficulty].label}`
         : 'Confirm'
 
-  const chartCardStyle: CSSProperties = {
-    backgroundColor: BATTLESHIP_COLORS.chartFrameBg,
-    border: `2.5px solid ${BATTLESHIP_COLORS.chartFrameBorder}`,
-    boxShadow: `0 4px 0 ${BATTLESHIP_COLORS.chartShadow}`,
-  }
-
   const modalBlocksBoard = Boolean(pendingConfirm) || showOverlay
 
   return (
@@ -1272,14 +1308,14 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
 
           {/* ── PLACEMENT PHASE ─────────────────────────────────────────────── */}
           {phase === 'place' && (
-            <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,404px)_minmax(0,1fr)] lg:items-start lg:gap-4">
+            <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,364px)_minmax(0,1fr)] lg:items-start lg:gap-3">
               {/* Compact 5-ship Fleet Dock (mobile: 1-row 44px chips; desktop: right-column detailed dock) */}
               <div
                 data-testid="battleship-ship-dock"
                 className="order-1 lg:order-2 lg:flex lg:flex-col lg:gap-3"
               >
                 <div
-                  className="rounded-2xl border-2 p-1.5 lg:p-3"
+                  className="rounded-2xl border-2 p-1 lg:p-3"
                   style={{
                     backgroundColor: BATTLESHIP_COLORS.panelBg,
                     borderColor: BATTLESHIP_COLORS.panelBorder,
@@ -1299,9 +1335,9 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                   <div
                     role="group"
                     aria-label="Fleet dock — select a ship to place or relocate"
-                    className="grid grid-cols-5 gap-1 lg:grid-cols-1 lg:gap-1.5"
+                    className="grid grid-cols-6 gap-1 lg:grid-cols-1 lg:gap-1.5"
                   >
-                    {placementRoster.map((ship) => {
+                    {placementRoster.map((ship, idx) => {
                       const isActive = ship.active
                       return (
                         <button
@@ -1316,7 +1352,9 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                             blurOnPointer(e)
                             selectDockShip(ship.id)
                           }}
-                          className="btn-press bs-focus flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-center transition-colors lg:flex-row lg:justify-between lg:px-3"
+                          className={`btn-press bs-focus flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border-2 px-1.5 py-1 text-center transition-colors lg:flex-row lg:justify-between lg:px-3 ${
+                            idx < 3 ? 'col-span-2 lg:col-span-1' : 'col-span-3 lg:col-span-1'
+                          }`}
                           style={{
                             backgroundColor: isActive
                               ? BATTLESHIP_COLORS.rosterActiveBg
@@ -1327,9 +1365,8 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                             color: BATTLESHIP_COLORS.inkDeep,
                           }}
                         >
-                          <span className="truncate text-[11px] font-extrabold leading-none lg:text-xs">
-                            <span className="lg:hidden">{ship.shortName}</span>
-                            <span className="hidden lg:inline">{ship.name}</span>
+                          <span className="whitespace-nowrap text-[11px] font-extrabold leading-none lg:text-xs">
+                            {ship.name}
                           </span>
                           <div className="flex items-center gap-1">
                             <ShipSilhouettePips
@@ -1350,6 +1387,19 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                     })}
                   </div>
                 </div>
+
+                {/* Mobile 1-line AI Difficulty Hint (zero fold clipping) */}
+                <p
+                  data-testid="battleship-ai-hint-mobile"
+                  className="mt-1 truncate rounded-lg border px-2 py-0.5 text-center text-[11px] font-semibold leading-tight lg:hidden"
+                  style={{
+                    backgroundColor: BATTLESHIP_COLORS.panelBg,
+                    borderColor: BATTLESHIP_COLORS.panelBorder,
+                    color: BATTLESHIP_COLORS.inkSoft,
+                  }}
+                >
+                  {DIFFICULTY_CONFIGS[difficulty].mobileHint}
+                </p>
 
                 {/* Desktop Placement Actions (44px buttons) */}
                 <div className="hidden flex-col gap-2 lg:flex">
@@ -1421,18 +1471,18 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
               {/* Placement 10x10 Nautical Chart */}
               <section
                 aria-label="Your fleet placement chart"
-                className="order-2 mx-auto w-full max-w-[292px] rounded-2xl p-1.5 min-[390px]:max-w-[320px] sm:max-w-[344px] lg:order-1 lg:max-w-none lg:p-2.5"
-                style={chartCardStyle}
+                className="bs-chart-card order-2 mx-auto w-full max-w-[244px] rounded-2xl p-1.5 min-[390px]:max-w-[292px] sm:max-w-[344px] lg:order-1 lg:max-w-none lg:p-2.5"
               >
-                <div className="mb-1 flex items-center justify-between px-1">
+                <div className="mb-1 flex items-center justify-between gap-1 px-0.5 sm:px-1">
                   <h2
-                    className="text-xs font-extrabold uppercase tracking-wider sm:text-sm"
+                    className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-extrabold uppercase tracking-wide sm:text-sm sm:tracking-wider"
                     style={{ color: BATTLESHIP_COLORS.inkDeep }}
                   >
-                    Your Fleet Chart
+                    <CompassRoseIcon />
+                    <span>Your Fleet Chart</span>
                   </h2>
-                  <span className="text-[11px] font-bold" style={{ color: BATTLESHIP_COLORS.inkSoft }}>
-                    {activeDef ? `${activeDef.name} (${activeDef.length}) · ${orient}` : 'Ready to launch'}
+                  <span className="truncate whitespace-nowrap text-[10px] font-bold sm:text-[11px]" style={{ color: BATTLESHIP_COLORS.inkSoft }}>
+                    {activeDef ? `${activeDef.name} (${activeDef.length}) · ${orient}` : 'Ready'}
                   </span>
                 </div>
 
@@ -1565,15 +1615,14 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
               )}
 
               {/* Dual Side-by-Side Boards on Desktop (>= lg); Single Active Board + Switcher on Mobile (< lg) */}
-              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:items-start lg:gap-4">
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3">
                 {/* ENEMY WATERS (Left on desktop; visible on mobile when mobileTab === 'enemy') */}
                 <section
                   aria-label="Enemy waters"
                   data-testid="enemy-waters-section"
-                  className={`mx-auto w-full max-w-[280px] rounded-2xl p-1.5 min-[390px]:max-w-[316px] sm:max-w-[344px] lg:max-w-none lg:p-2.5 ${
+                  className={`bs-chart-card mx-auto w-full max-w-[276px] rounded-2xl p-1.5 min-[390px]:max-w-[312px] sm:max-w-[344px] lg:max-w-none lg:p-2.5 ${
                     mobileTab === 'enemy' ? 'block' : 'hidden lg:block'
                   }`}
-                  style={chartCardStyle}
                 >
                   <div className="mb-1 flex items-center justify-between px-1">
                     <h2
@@ -1610,7 +1659,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                     focusCoord={enemyFocus}
                     interactive={!modalBlocksBoard}
                     canAct={!over && game.turn === 'player' && !thinking && !pendingConfirm}
-                    lastShotCell={game.lastShot?.by === 'player' ? game.lastShot.cell : null}
+                    lastShotCell={lastPlayerShot}
                     revealEnemyShips={over}
                     reduced={reduced}
                     onCellActivate={(r, c) => onFire(r, c)}
@@ -1637,10 +1686,9 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                   aria-label="Your fleet"
                   data-testid="your-fleet-section"
                   key={shakeKey}
-                  className={`mx-auto w-full max-w-[280px] rounded-2xl p-1.5 min-[390px]:max-w-[316px] sm:max-w-[344px] lg:max-w-none lg:p-2.5 ${
+                  className={`bs-chart-card mx-auto w-full max-w-[276px] rounded-2xl p-1.5 min-[390px]:max-w-[312px] sm:max-w-[344px] lg:max-w-none lg:p-2.5 ${
                     mobileTab === 'player' ? 'block' : 'hidden lg:block'
                   } ${shakeKey > 0 && !reduced ? 'anim-shake' : ''}`}
-                  style={chartCardStyle}
                 >
                   <div className="mb-1 flex items-center justify-between px-1">
                     <h2
@@ -1675,7 +1723,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                     preview={null}
                     focusCoord={[0, 0]}
                     interactive={false}
-                    lastShotCell={game.lastShot?.by === 'cpu' ? game.lastShot.cell : null}
+                    lastShotCell={lastCpuShot}
                     revealEnemyShips={false}
                     reduced={reduced}
                     onCellActivate={() => {}}
@@ -1816,15 +1864,7 @@ export function GameBattleship({ storageKey }: { storageKey: string }) {
                     <MiniChartSvg
                       board={mobileTab === 'enemy' ? game.playerBoard : game.cpuBoard}
                       showShips={mobileTab === 'enemy' || over}
-                      lastShot={
-                        mobileTab === 'enemy'
-                          ? game.lastShot?.by === 'cpu'
-                            ? game.lastShot.cell
-                            : null
-                          : game.lastShot?.by === 'player'
-                            ? game.lastShot.cell
-                            : null
-                      }
+                      lastShot={mobileTab === 'enemy' ? lastCpuShot : lastPlayerShot}
                     />
                   </button>
                 </div>
@@ -1963,8 +2003,36 @@ function EndGameSummary({
   onViewBoard: (e: ReactMouseEvent<HTMLButtonElement>) => void
   onNewFleet: (e: ReactMouseEvent<HTMLButtonElement>) => void
 }) {
+  const victoryRating = won && stats ? computeVictoryRating(stats.shots) : null
   return (
-    <div className="flex w-full flex-col items-center gap-2">
+    <div className="flex w-full flex-col items-center gap-1.5">
+      {victoryRating && (
+        <div
+          data-testid="battleship-victory-stars"
+          data-stars={victoryRating.stars}
+          aria-label={`${victoryRating.stars} of 3 stars — ${victoryRating.label}`}
+          className="flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1"
+          style={{
+            backgroundColor: BATTLESHIP_COLORS.starBadgeBg,
+            borderColor: BATTLESHIP_COLORS.starBadgeBorder,
+            color: BATTLESHIP_COLORS.inkDeep,
+          }}
+        >
+          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+            {[1, 2, 3].map((idx) => (
+              <StarIcon key={idx} filled={idx <= victoryRating.stars} />
+            ))}
+          </span>
+          <span className="text-right text-[11px] font-extrabold leading-tight">
+            <span>{victoryRating.label}</span>
+            {victoryRating.nextGoalHint && (
+              <span className="ml-1 font-bold" style={{ color: BATTLESHIP_COLORS.inkSoft }}>
+                ({victoryRating.nextGoalHint})
+              </span>
+            )}
+          </span>
+        </div>
+      )}
       <p className="text-xs font-bold" style={{ color: BATTLESHIP_COLORS.inkSoft }}>
         {won ? 'You sank the entire enemy fleet.' : 'Remaining enemy ships are now revealed on the chart.'}
       </p>
@@ -2146,7 +2214,7 @@ function SeaGrid({
         {/* 10x10 Ocean Sea Grid */}
         <div
           role="rowgroup"
-          className="grid grid-rows-10 gap-[2px] overflow-hidden rounded-xl border-2 p-[2px]"
+          className="relative grid grid-rows-10 gap-[2px] overflow-hidden rounded-xl border-2 p-[2px]"
           style={{
             backgroundColor: BATTLESHIP_COLORS.seaGridLine,
             borderColor: BATTLESHIP_COLORS.seaOuterBorder,
@@ -2219,6 +2287,7 @@ function SeaGrid({
                     data-cell={k}
                     data-shot={shot}
                     data-sunk={sunk ? 'true' : undefined}
+                    data-last-shot={isLastShot ? 'true' : undefined}
                     data-hull={exposeHull && hull ? `${hull.ship.id}:${hull.part}` : undefined}
                     tabIndex={cellTabIndex}
                     aria-label={ariaDesc}
@@ -2250,14 +2319,30 @@ function SeaGrid({
                     }`}
                     style={{
                       backgroundColor: cellBg,
-                      boxShadow: isLastShot
-                        ? `inset 0 0 0 2px ${BATTLESHIP_COLORS.lastShotRing}`
-                        : undefined,
                     }}
                   >
-                    {/* Connected Intact Ship Hull (Player Fleet / Placement / Post-Game Revealed Enemy Ships) */}
+                    {/* Subtle nautical rhumb-line accent on unfired open water */}
+                    {shot === 'none' && !exposeHull && !previewCell && (r + c) % 4 === 0 && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full"
+                      >
+                        <path
+                          d="M4 12h16M12 4v16"
+                          stroke={BATTLESHIP_COLORS.seaChartAccent}
+                          strokeWidth="0.9"
+                          strokeDasharray="2 3"
+                        />
+                      </svg>
+                    )}
+
+                    {/* Connected Intact Ship Hull with Ship-Class Top-Down Deck Details */}
                     {showIntactHull && hull && !previewCell && (
                       <ConnectedHullPiece
+                        shipId={hull.ship.id}
+                        index={hull.index}
+                        length={hull.ship.length}
                         part={hull.part}
                         dir={hull.dir}
                         variant={kind === 'enemy' ? 'revealed' : 'intact'}
@@ -2266,7 +2351,14 @@ function SeaGrid({
 
                     {/* Connected Sunk Ship Hull Silhouette */}
                     {showSunkHull && hull && (
-                      <ConnectedHullPiece part={hull.part} dir={hull.dir} variant="sunk" />
+                      <ConnectedHullPiece
+                        shipId={hull.ship.id}
+                        index={hull.index}
+                        length={hull.ship.length}
+                        part={hull.part}
+                        dir={hull.dir}
+                        variant="sunk"
+                      />
                     )}
 
                     {/* Placement Ghost Preview (Valid Sage vs Invalid Collision Coral) */}
@@ -2281,6 +2373,9 @@ function SeaGrid({
                       onShip={showIntactHull}
                       justPlaced={isLastShot && !reduced}
                     />
+
+                    {/* Distinct Cyan Corner Reticle for Most Recent Shot (separate from yellow :focus-visible ring) */}
+                    {isLastShot && <LastShotReticle reduced={reduced} />}
                   </button>
                 )
               })}
@@ -2292,16 +2387,51 @@ function SeaGrid({
   )
 }
 
+function LastShotReticle({ reduced }: { reduced: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      data-testid="last-shot-reticle"
+      className="pointer-events-none absolute inset-0 z-[4] h-full w-full"
+      style={reduced ? undefined : { animation: 'bs-last-shot-pulse 1400ms ease-in-out infinite' }}
+    >
+      <path
+        d="M2.5 9V2.5H9M23 2.5H29.5V9M29.5 23V29.5H23M9 29.5H2.5V23"
+        fill="none"
+        stroke={BATTLESHIP_COLORS.lastShotOuter}
+        strokeWidth="4.4"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+      <path
+        d="M2.5 9V2.5H9M23 2.5H29.5V9M29.5 23V29.5H23M9 29.5H2.5V23"
+        fill="none"
+        stroke={BATTLESHIP_COLORS.lastShotRing}
+        strokeWidth="2.2"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+    </svg>
+  )
+}
+
 function ConnectedHullPiece({
+  shipId,
+  index,
+  length,
   part,
   dir,
   variant,
 }: {
+  shipId: ShipId
+  index: number
+  length: number
   part: HullPart
   dir: Orientation
   variant: 'intact' | 'sunk' | 'revealed'
 }) {
-  const inset = hullSegmentInset(part, dir)
+  const inset = hullSegmentInset(part, dir, shipId)
   const fill =
     variant === 'sunk'
       ? BATTLESHIP_COLORS.sunkHullFill
@@ -2314,11 +2444,13 @@ function ConnectedHullPiece({
       : variant === 'revealed'
         ? BATTLESHIP_COLORS.revealHullBorder
         : BATTLESHIP_COLORS.shipHullBorder
+  const feature = getShipDeckFeature(shipId, index, length)
 
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute"
+      data-deck-feature={variant === 'sunk' ? undefined : feature}
+      className="pointer-events-none absolute z-[1] flex items-center justify-center overflow-hidden"
       style={{
         ...inset,
         backgroundColor: fill,
@@ -2326,13 +2458,150 @@ function ConnectedHullPiece({
         borderColor: border,
       }}
     >
-      {variant === 'intact' && part === 'mid' && (
-        <span
-          className="absolute inset-x-[26%] inset-y-[26%] rounded-full"
-          style={{ backgroundColor: BATTLESHIP_COLORS.shipHullDeck }}
-        />
-      )}
+      {variant !== 'sunk' && <ShipDeckDetailSvg feature={feature} dir={dir} />}
     </span>
+  )
+}
+
+/** Distinct top-down naval vector deck architecture for each of the 5 vessel classes. */
+function ShipDeckDetailSvg({ feature, dir }: { feature: ShipDeckFeature; dir: Orientation }) {
+  const ink = BATTLESHIP_COLORS.shipDetailInk
+  const accent = BATTLESHIP_COLORS.shipDeckAccent
+  const stripe = BATTLESHIP_COLORS.shipDeckStripe
+  const deck = BATTLESHIP_COLORS.shipHullDeck
+
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      className="h-full w-full"
+    >
+      <g transform={dir === 'V' ? 'rotate(90 16 16)' : undefined}>
+        {/* ── Carrier (5): angled flight deck runway, catapults, starboard island ── */}
+        {feature === 'carrier-bow-catapult' && (
+          <>
+            <rect x="4" y="6" width="28" height="20" rx="2" fill={accent} />
+            <path d="M8 12h22M8 20h22" stroke={stripe} strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M6 16h24" stroke={deck} strokeWidth="1.2" strokeDasharray="3 3" />
+          </>
+        )}
+        {feature === 'carrier-runway' && (
+          <>
+            <rect x="0" y="6" width="32" height="20" fill={accent} />
+            <path d="M2 16h28" stroke={stripe} strokeWidth="1.8" strokeDasharray="5 4" />
+            <path d="M0 9l32 3" stroke={deck} strokeWidth="1.1" />
+          </>
+        )}
+        {feature === 'carrier-island' && (
+          <>
+            <rect x="0" y="6" width="32" height="20" fill={accent} />
+            <path d="M2 18h28" stroke={stripe} strokeWidth="1.6" strokeDasharray="5 4" />
+            <rect x="9" y="6" width="14" height="7" rx="1.5" fill={deck} stroke={ink} strokeWidth="1.5" />
+            <circle cx="16" cy="9.5" r="1.7" fill={ink} />
+          </>
+        )}
+        {feature === 'carrier-stern-deck' && (
+          <>
+            <rect x="0" y="6" width="28" height="20" rx="2" fill={accent} />
+            <path d="M2 16h18" stroke={stripe} strokeWidth="1.8" strokeDasharray="4 3" />
+            <path d="M22 9v14M25.5 9v14" stroke={stripe} strokeWidth="1.6" />
+          </>
+        )}
+
+        {/* ── Battleship (4): heavy twin-barrel turrets + armored bridge & funnels ── */}
+        {feature === 'battleship-twin-bow' && (
+          <>
+            <circle cx="20" cy="16" r="6" fill={deck} stroke={ink} strokeWidth="2" />
+            <path d="M5 13.8h12M5 18.2h12" stroke={ink} strokeWidth="2.1" strokeLinecap="round" />
+            <circle cx="20" cy="16" r="1.8" fill={ink} />
+          </>
+        )}
+        {feature === 'battleship-bridge' && (
+          <>
+            <rect x="6" y="7" width="20" height="18" rx="3" fill={accent} stroke={ink} strokeWidth="1.8" />
+            <rect x="11" y="10" width="10" height="12" rx="1.5" fill={deck} stroke={ink} strokeWidth="1.4" />
+            <path d="M16 5v22" stroke={ink} strokeWidth="1.6" />
+          </>
+        )}
+        {feature === 'battleship-funnel' && (
+          <>
+            <rect x="4" y="9" width="24" height="14" rx="3" fill={deck} stroke={ink} strokeWidth="1.6" />
+            <circle cx="11.5" cy="16" r="3.4" fill={ink} />
+            <circle cx="21" cy="16" r="3.4" fill={ink} />
+          </>
+        )}
+        {feature === 'battleship-twin-aft' && (
+          <>
+            <circle cx="12" cy="16" r="6" fill={deck} stroke={ink} strokeWidth="2" />
+            <path d="M15 13.8h12M15 18.2h12" stroke={ink} strokeWidth="2.1" strokeLinecap="round" />
+            <circle cx="12" cy="16" r="1.8" fill={ink} />
+          </>
+        )}
+
+        {/* ── Cruiser (3): breakwater bow turret + compact bridge + stern mount ── */}
+        {feature === 'cruiser-turret-bow' && (
+          <>
+            <path d="M10 9l-4 7 4 7" fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="21" cy="16" r="4.8" fill={deck} stroke={ink} strokeWidth="1.9" />
+            <path d="M11 16h7" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        )}
+        {feature === 'cruiser-bridge' && (
+          <>
+            <rect x="5" y="8.5" width="22" height="15" rx="3" fill={accent} stroke={ink} strokeWidth="1.6" />
+            <rect x="9" y="12" width="6" height="8" rx="1" fill={deck} />
+            <circle cx="20.5" cy="13" r="2.1" fill={deck} />
+            <circle cx="20.5" cy="19" r="2.1" fill={deck} />
+          </>
+        )}
+        {feature === 'cruiser-aft' && (
+          <>
+            <rect x="5" y="10" width="10" height="12" rx="2" fill={deck} stroke={ink} strokeWidth="1.5" />
+            <circle cx="20" cy="16" r="3.6" fill={ink} />
+            <path d="M22 16h5.5" stroke={ink} strokeWidth="2.1" strokeLinecap="round" />
+          </>
+        )}
+
+        {/* ── Submarine (3): streamlined dive planes + circular conning tower & periscope ── */}
+        {feature === 'sub-bow-planes' && (
+          <>
+            <path d="M15 6v20" stroke={ink} strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M8 16h24" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+            <circle cx="15" cy="16" r="2.5" fill={deck} stroke={ink} strokeWidth="1.6" />
+          </>
+        )}
+        {feature === 'sub-conning-tower' && (
+          <>
+            <path d="M0 16h32" stroke={ink} strokeWidth="2" />
+            <circle cx="16" cy="16" r="7.2" fill={accent} stroke={ink} strokeWidth="2" />
+            <circle cx="16" cy="16" r="3.2" fill={deck} stroke={ink} strokeWidth="1.4" />
+            <circle cx="14.5" cy="16" r="1.3" fill={ink} />
+          </>
+        )}
+        {feature === 'sub-stern-fins' && (
+          <>
+            <path d="M0 16h23" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+            <path d="M18 8l6 8-6 8" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+
+        {/* ── Destroyer (2): sleek chevron bow gun + angular bridge/depth racks ── */}
+        {feature === 'destroyer-bow-gun' && (
+          <>
+            <path d="M13 8l-6 8 6 8" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="22" cy="16" r="4.4" fill={deck} stroke={ink} strokeWidth="1.8" />
+            <path d="M13 16h6" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
+          </>
+        )}
+        {feature === 'destroyer-stern-bridge' && (
+          <>
+            <polygon points="5,9 17,11 17,21 5,23" fill={accent} stroke={ink} strokeWidth="1.6" />
+            <path d="M21 11.5h5M21 16h5M21 20.5h5" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+          </>
+        )}
+      </g>
+    </svg>
   )
 }
 
@@ -2491,13 +2760,17 @@ function FleetRosterStrip({
 }) {
   return (
     <div data-testid={testId} aria-label={`${title} status`}>
-      <div className={`grid grid-cols-5 ${compact ? 'gap-1' : 'gap-1.5'}`}>
-        {roster.map((ship) => (
+      <div className={compact ? 'grid grid-cols-6 gap-1' : 'grid grid-cols-5 gap-1'}>
+        {roster.map((ship, idx) => (
           <div
             key={ship.id}
             data-ship-id={ship.id}
             data-ship-sunk={ship.sunk ? 'true' : 'false'}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-center"
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-lg border text-center ${
+              compact
+                ? `${idx < 3 ? 'col-span-2' : 'col-span-3'} px-1 py-0.5`
+                : 'px-0.5 py-1'
+            }`}
             style={{
               backgroundColor: ship.sunk ? BATTLESHIP_COLORS.rosterSunkBg : BATTLESHIP_COLORS.rosterCardBg,
               borderColor: ship.sunk ? BATTLESHIP_COLORS.rosterSunkBorder : BATTLESHIP_COLORS.rosterCardBorder,
@@ -2505,11 +2778,12 @@ function FleetRosterStrip({
             }}
           >
             <span
-              className={`max-w-full truncate text-[10px] font-extrabold leading-none ${
+              data-ship-label={ship.id}
+              className={`whitespace-nowrap text-[10px] font-extrabold leading-none ${
                 ship.sunk ? 'line-through' : ''
               }`}
             >
-              {ship.shortName}
+              {ship.name}
             </span>
             <ShipSilhouettePips length={ship.length} filled={!ship.sunk} sunk={ship.sunk} active={false} />
             <span className="sr-only">

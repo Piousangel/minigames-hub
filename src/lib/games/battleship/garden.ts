@@ -65,6 +65,7 @@ export interface DifficultyConfig {
   aiSummary: string
   shortSummary: string
   description: string
+  mobileHint: string
 }
 
 export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
@@ -74,6 +75,7 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
     aiSummary: 'Random',
     shortSummary: 'Random',
     description: 'Easy AI fires at random unfired squares.',
+    mobileHint: 'Easy · Random — fires at random unfired squares.',
   },
   normal: {
     id: 'normal',
@@ -81,6 +83,7 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
     aiSummary: 'Hunt & Target',
     shortSummary: 'Hunt',
     description: 'Normal AI hunts in a checkerboard pattern, then follows hits.',
+    mobileHint: 'Normal · Hunt & Target — sweeps grid, then tracks hits.',
   },
   hard: {
     id: 'hard',
@@ -88,6 +91,7 @@ export const DIFFICULTY_CONFIGS: Record<Difficulty, DifficultyConfig> = {
     aiSummary: 'Probability Grid',
     shortSummary: 'Prob. Grid',
     description: 'Hard AI scores every remaining ship placement to pick the densest square.',
+    mobileHint: 'Hard · Probability Grid — targets highest-density squares.',
   },
 }
 
@@ -102,6 +106,7 @@ export const BATTLESHIP_COLORS = {
   chartFrameBg: '#f3e5c8',
   chartFrameBorder: '#4a2e16',
   chartShadow: '#3a2410',
+  chartTextureLine: '#e2cea7',
   panelBg: '#fff8eb',
   panelBorder: '#5b3a1e',
   coordInk: '#4a2e16',
@@ -110,15 +115,19 @@ export const BATTLESHIP_COLORS = {
   seaGridLine: '#8cb3c7',
   seaOuterBorder: '#3a2410',
   seaUnfiredBg: '#16384c',
+  seaChartAccent: '#214d66',
   seaHoverBg: '#1f4f6b',
   seaMissBg: '#0f2736',
   seaHitBg: '#2b1b1c',
   seaSunkBg: '#2e1414',
 
-  /** Connected ship hulls (warm oak-brass on harbor water, espresso keel border) */
+  /** Connected ship hulls (warm oak-brass on harbor water, espresso keel & deck detail ink) */
   shipHullFill: '#dbb878',
-  shipHullDeck: '#f0d8a8',
+  shipHullDeck: '#f5e4be',
   shipHullBorder: '#3a2410',
+  shipDetailInk: '#3a2410',
+  shipDeckAccent: '#4a2e16',
+  shipDeckStripe: '#fff5de',
 
   /** Revealed surviving enemy ships at game over (distinct brass outline) */
   revealHullFill: '#c9a66b',
@@ -134,7 +143,8 @@ export const BATTLESHIP_COLORS = {
   sunkHullBorder: '#ffc2a8',
   sunkCrossInk: '#fffaf0',
   miniSunkFill: '#ff7a66',
-  lastShotRing: '#ffd966',
+  lastShotRing: '#7be3f6',
+  lastShotOuter: '#142634',
 
   /** Placement preview (valid sage vs invalid collision coral) */
   previewOkFill: '#7ec472',
@@ -172,7 +182,7 @@ export const BATTLESHIP_COLORS = {
   btnDisabledBorder: '#6e5640',
   btnDisabledInk: '#4d3826',
 
-  /** Turn indicators & event flash badges */
+  /** Turn indicators & event flash badges (all >= 7.0:1 WCAG AAA text contrast) */
   turnPlayerBg: '#dff0da',
   turnPlayerBorder: '#1f6a3b',
   turnPlayerInk: '#144726',
@@ -182,9 +192,9 @@ export const BATTLESHIP_COLORS = {
   turnNeutralBg: '#f6ebd5',
   turnNeutralBorder: '#5b3a1e',
   turnNeutralInk: '#3a2410',
-  flashGoodBg: '#1f6a3b',
+  flashGoodBg: '#16572f',
   flashGoodInk: '#fffdf7',
-  flashBadBg: '#a3221a',
+  flashBadBg: '#941b14',
   flashBadInk: '#fffdf7',
 
   /** Fleet roster pills (afloat / active / sunk) */
@@ -208,6 +218,10 @@ export const BATTLESHIP_COLORS = {
   overlayStatBg: '#fffdf7',
   overlayStatBorder: '#5b3a1e',
   overlayGoalInk: '#7c3b0c',
+  starBadgeBg: '#fdf2d6',
+  starBadgeBorder: '#7c4a14',
+  starFilled: '#9a5200',
+  starEmptyStroke: '#6e5640',
   focusRing: '#b3431f',
   seaFocusRing: '#ffd966',
   seaFocusOuter: '#241409',
@@ -326,12 +340,100 @@ export function removeShip(ships: readonly Ship[], id: ShipId): Ship[] {
 
 // ── Fleet dock & battle roster trackers ──────────────────────────────────────
 
+/** Canonical ship class names unified across placement dock, battle chips, and announcements. */
 export const SHIP_SHORT_NAMES: Record<ShipId, string> = {
   carrier: 'Carrier',
-  battleship: 'Flagship',
+  battleship: 'Battleship',
   cruiser: 'Cruiser',
-  submarine: 'Sub',
+  submarine: 'Submarine',
   destroyer: 'Destroyer',
+}
+
+/** Explicit phase-specific HUD label so the ships counter never changes meaning silently. */
+export function getShipsHudLabel(phase: 'place' | 'play' | null): 'Placed' | 'Enemy' {
+  return phase === 'play' ? 'Enemy' : 'Placed'
+}
+
+// ── Victory efficiency 3-star rating (pure calculation, zero persistence) ────
+
+export const VICTORY_THREE_STAR_SHOTS = 45
+export const VICTORY_TWO_STAR_SHOTS = 65
+
+export interface VictoryRating {
+  stars: 1 | 2 | 3
+  label: string
+  nextGoalHint: string | null
+}
+
+/**
+ * Pure firing-efficiency rating shown on the victory overlay.
+ * - <= 45 shots: 3 stars (Admiral Precision)
+ * - <= 65 shots: 2 stars (Seasoned Captain)
+ * - > 65 shots: 1 star (Fleet Victor)
+ */
+export function computeVictoryRating(shots: number): VictoryRating {
+  if (shots <= VICTORY_THREE_STAR_SHOTS) {
+    return { stars: 3, label: 'Admiral Precision', nextGoalHint: null }
+  }
+  if (shots <= VICTORY_TWO_STAR_SHOTS) {
+    return {
+      stars: 2,
+      label: 'Seasoned Captain',
+      nextGoalHint: `≤ ${VICTORY_THREE_STAR_SHOTS} shots for 3 stars`,
+    }
+  }
+  return {
+    stars: 1,
+    label: 'Fleet Victor',
+    nextGoalHint: `≤ ${VICTORY_TWO_STAR_SHOTS} shots for 2 stars`,
+  }
+}
+
+// ── Ship-class top-down deck feature descriptors ─────────────────────────────
+
+export type ShipDeckFeature =
+  | 'carrier-bow-catapult'
+  | 'carrier-runway'
+  | 'carrier-island'
+  | 'carrier-stern-deck'
+  | 'battleship-twin-bow'
+  | 'battleship-bridge'
+  | 'battleship-funnel'
+  | 'battleship-twin-aft'
+  | 'cruiser-turret-bow'
+  | 'cruiser-bridge'
+  | 'cruiser-aft'
+  | 'sub-bow-planes'
+  | 'sub-conning-tower'
+  | 'sub-stern-fins'
+  | 'destroyer-bow-gun'
+  | 'destroyer-stern-bridge'
+
+/** Map each cell of each ship class to its distinct top-down naval deck feature. */
+export function getShipDeckFeature(shipId: ShipId, index: number, length: number): ShipDeckFeature {
+  if (shipId === 'carrier') {
+    if (index === 0) return 'carrier-bow-catapult'
+    if (index === length - 1) return 'carrier-stern-deck'
+    if (index === Math.floor(length / 2)) return 'carrier-island'
+    return 'carrier-runway'
+  }
+  if (shipId === 'battleship') {
+    if (index === 0) return 'battleship-twin-bow'
+    if (index === 1) return 'battleship-bridge'
+    if (index === length - 1) return 'battleship-twin-aft'
+    return 'battleship-funnel'
+  }
+  if (shipId === 'cruiser') {
+    if (index === 0) return 'cruiser-turret-bow'
+    if (index === length - 1) return 'cruiser-aft'
+    return 'cruiser-bridge'
+  }
+  if (shipId === 'submarine') {
+    if (index === 0) return 'sub-bow-planes'
+    if (index === length - 1) return 'sub-stern-fins'
+    return 'sub-conning-tower'
+  }
+  return index === 0 ? 'destroyer-bow-gun' : 'destroyer-stern-bridge'
 }
 
 export interface FleetShipStatus {
@@ -430,9 +532,14 @@ export function stepCoord(pos: Coord, key: string): Coord | null {
 
 /**
  * Connected hull CSS border-radius & inset geometry for a single cell.
- * Leaves a crisp 2px water channel around outer ship edges while joining segments of the same ship.
+ * Leaves a crisp 2px water channel around outer ship edges so adjacent touching ships stay
+ * visually distinct, while bridging the 2px sea-grid seam between segments of the SAME ship.
  */
-export function hullSegmentInset(part: HullPart, dir: Orientation): {
+export function hullSegmentInset(
+  part: HullPart,
+  dir: Orientation,
+  shipId?: ShipId,
+): {
   top: string
   right: string
   bottom: string
@@ -443,6 +550,9 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
   borderBottomWidth: string
   borderLeftWidth: string
 } {
+  const bowRadius = shipId === 'carrier' ? '5px' : '999px'
+  const sternRadius = shipId === 'submarine' ? '999px' : shipId === 'carrier' ? '4px' : '6px'
+
   if (part === 'single') {
     return {
       top: '2px',
@@ -460,10 +570,10 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
     if (part === 'bow') {
       return {
         top: '2px',
-        right: '0px',
+        right: '-2px',
         bottom: '2px',
         left: '2px',
-        borderRadius: '999px 0 0 999px',
+        borderRadius: `${bowRadius} 0 0 ${bowRadius}`,
         borderTopWidth: '2px',
         borderRightWidth: '0px',
         borderBottomWidth: '2px',
@@ -476,7 +586,7 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
         right: '2px',
         bottom: '2px',
         left: '0px',
-        borderRadius: '0 6px 6px 0',
+        borderRadius: `0 ${sternRadius} ${sternRadius} 0`,
         borderTopWidth: '2px',
         borderRightWidth: '2px',
         borderBottomWidth: '2px',
@@ -485,7 +595,7 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
     }
     return {
       top: '2px',
-      right: '0px',
+      right: '-2px',
       bottom: '2px',
       left: '0px',
       borderRadius: '0',
@@ -500,9 +610,9 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
     return {
       top: '2px',
       right: '2px',
-      bottom: '0px',
+      bottom: '-2px',
       left: '2px',
-      borderRadius: '999px 999px 0 0',
+      borderRadius: `${bowRadius} ${bowRadius} 0 0`,
       borderTopWidth: '2px',
       borderRightWidth: '2px',
       borderBottomWidth: '0px',
@@ -515,7 +625,7 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
       right: '2px',
       bottom: '2px',
       left: '2px',
-      borderRadius: '0 0 6px 6px',
+      borderRadius: `0 0 ${sternRadius} ${sternRadius}`,
       borderTopWidth: '0px',
       borderRightWidth: '2px',
       borderBottomWidth: '2px',
@@ -525,7 +635,7 @@ export function hullSegmentInset(part: HullPart, dir: Orientation): {
   return {
     top: '0px',
     right: '2px',
-    bottom: '0px',
+    bottom: '-2px',
     left: '2px',
     borderRadius: '0',
     borderTopWidth: '0px',

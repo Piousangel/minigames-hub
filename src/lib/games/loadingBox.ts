@@ -103,7 +103,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   unblock: { m: { a: 433, b: 1.298 }, d: 1060, l: 876 },
   mancala: { m: { a: 554, b: -0.505 }, d: 349 },
   kakuro: { m: { a: 647, b: -0.074 }, d: 610 },
-  battleship: { m: { a: 505, b: 0.406 }, d: 730 },
+  battleship: { m: { a: 50, b: 1.567 }, d: 696, l: 596 },
   beatline: { m: { a: 1043, b: -1.185 }, d: 554 },
   skew: { m: { a: 170, b: 1.328 }, d: 702 },
   turntile: { m: { a: 839, b: -1.084 }, d: 432 },

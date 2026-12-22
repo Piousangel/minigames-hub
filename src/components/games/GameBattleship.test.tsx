@@ -109,11 +109,16 @@ describe('GameBattleship — Nautical Paper Chart remaster', () => {
     expect(document.activeElement).toBe(cellB1)
     expect(document.activeElement?.tagName).not.toBe('BODY')
 
-    // Advance CPU turn delay -> player turn resumes
+    // Advance CPU turn delay -> player turn resumes (unfired cell A1 becomes aimable again)
     act(() => {
       vi.advanceTimersByTime(700)
     })
-    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Your Turn|Enemy hit|Enemy sank/)
+    expect(cellA1).not.toHaveAttribute('aria-disabled', 'true')
+    // Advance past any hit/sunk flash banner duration -> steady Your Turn banner displays
+    act(() => {
+      vi.advanceTimersByTime(2300)
+    })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Your Turn/)
   })
 
   it('guards mid-battle New Fleet and Difficulty switches with UX #8 confirmation modal (Escape cancels)', () => {
@@ -334,5 +339,132 @@ describe('GameBattleship — Nautical Paper Chart remaster', () => {
     const cellB1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy B1,/ })
     fireEvent.keyDown(cellA1, { key: 'ArrowRight' })
     expect(document.activeElement).not.toBe(cellB1)
+  })
+
+  it('separates Placed vs Enemy HUD labels, unifies all 5 ship names, renders mobile AI hint, and shows distinct ship deck SVGs', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+
+    // Placement HUD shows explicit "Placed" label (never ambiguous "Ships")
+    const statsBar = screen.getByTestId('game-shell-stats')
+    expect(statsBar).toHaveTextContent(/Placed/i)
+    expect(statsBar).not.toHaveTextContent(/Enemy/i)
+
+    // Placement dock uses canonical names across all 5 vessels (no Flagship/Sub mismatch)
+    const dock = screen.getByTestId('battleship-ship-dock')
+    for (const name of ['Carrier', 'Battleship', 'Cruiser', 'Submarine', 'Destroyer']) {
+      expect(dock).toHaveTextContent(name)
+    }
+    expect(dock).not.toHaveTextContent(/Flagship/)
+
+    // Mobile 1-line AI difficulty hint reflects selected difficulty
+    const mobileHint = screen.getByTestId('battleship-ai-hint-mobile')
+    expect(mobileHint).toHaveTextContent(/Normal · Hunt & Target/)
+    fireEvent.click(screen.getByTestId('battleship-diff-hard'))
+    expect(mobileHint).toHaveTextContent(/Hard · Probability Grid/)
+    fireEvent.click(screen.getByTestId('battleship-diff-easy'))
+    expect(mobileHint).toHaveTextContent(/Easy · Random/)
+
+    // All 5 ship classes render their unique top-down deck architecture features
+    const placeGrid = screen.getByTestId('battleship-grid-place')
+    const deckFeatures = new Set(
+      Array.from(placeGrid.querySelectorAll('[data-deck-feature]')).map((el) =>
+        el.getAttribute('data-deck-feature'),
+      ),
+    )
+    expect(deckFeatures.has('carrier-island')).toBe(true)
+    expect(deckFeatures.has('battleship-twin-bow')).toBe(true)
+    expect(deckFeatures.has('cruiser-bridge')).toBe(true)
+    expect(deckFeatures.has('sub-conning-tower')).toBe(true)
+    expect(deckFeatures.has('destroyer-bow-gun')).toBe(true)
+
+    // Start battle -> HUD switches explicitly to "Enemy" and battle rosters keep canonical names
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+    expect(statsBar).toHaveTextContent(/Enemy/i)
+    expect(statsBar).not.toHaveTextContent(/Placed/i)
+
+    for (const rosterId of ['mobile-fleet-roster', 'enemy-fleet-roster-desktop']) {
+      const roster = screen.getByTestId(rosterId)
+      for (const name of ['Carrier', 'Battleship', 'Cruiser', 'Submarine', 'Destroyer']) {
+        expect(roster).toHaveTextContent(name)
+      }
+      expect(roster).not.toHaveTextContent(/Flagship/)
+    }
+  })
+
+  it('separates pointer clicks from keyboard focus and keeps independent lastPlayerShot / lastCpuShot reticles', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    const cellA1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy A1,/ })
+    cellA1.focus()
+    expect(document.activeElement).toBe(cellA1)
+
+    // Pointer click on B2 fires and blurs the cell so no yellow focus ring lingers
+    const cellB2 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy B2,/ })
+    fireEvent.pointerDown(cellB2, { pointerId: 1, button: 0 })
+    fireEvent.pointerUp(cellB2, { pointerId: 1, button: 0 })
+    expect(document.activeElement).not.toBe(cellB2)
+    expect(cellB2).toHaveAttribute('data-last-shot', 'true')
+    expect(within(cellB2).getByTestId('last-shot-reticle')).toBeInTheDocument()
+
+    // After CPU fires its shot, player's last shot reticle STILL marks B2 while CPU's last shot is marked on Your Fleet
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(cellB2).toHaveAttribute('data-last-shot', 'true')
+    const playerGrid = screen.getByTestId('battleship-grid-player')
+    const cpuLastShotCells = within(playerGrid)
+      .getAllByRole('gridcell')
+      .filter((c) => c.getAttribute('data-last-shot') === 'true')
+    expect(cpuLastShotCells).toHaveLength(1)
+  })
+
+  it('displays 3-star efficiency rating badge on the victory overlay without touching storage', () => {
+    // Deterministic Math.random so Easy CPU misses while player sweeps to a guaranteed win
+    let step = 0
+    const rngSpy = vi.spyOn(Math, 'random').mockImplementation(() => {
+      step = (step + 1) % 97
+      return step / 97
+    })
+    try {
+      render(<GameBattleship storageKey="best:battleship" />)
+      fireEvent.click(screen.getByTestId('battleship-diff-easy'))
+      fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+      const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+      const cells = within(enemyGrid).getAllByRole('gridcell')
+      // Try up to 5 rounds with the deterministic sequence until a victory occurs
+      let won = false
+      for (let round = 0; round < 5 && !won; round++) {
+        const currentCells = within(screen.getByTestId('battleship-grid-enemy')).getAllByRole('gridcell')
+        for (let i = 0; i < currentCells.length; i++) {
+          if (screen.queryByTestId('battleship-result-win')) {
+            won = true
+            break
+          }
+          if (screen.queryByTestId('battleship-result-lose')) {
+            act(() => {
+              vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+            })
+            fireEvent.click(screen.getByTestId('battleship-rematch-btn'))
+            break
+          }
+          fireEvent.click(currentCells[i])
+          act(() => {
+            vi.advanceTimersByTime(700)
+          })
+        }
+        if (screen.queryByTestId('battleship-result-win')) won = true
+      }
+
+      expect(won).toBe(true)
+      const starsBadge = screen.getByTestId('battleship-victory-stars')
+      expect(starsBadge).toBeInTheDocument()
+      expect(['1', '2', '3']).toContain(starsBadge.getAttribute('data-stars'))
+      expect(cells).toHaveLength(100)
+    } finally {
+      rngSpy.mockRestore()
+    }
   })
 })
