@@ -262,6 +262,7 @@ main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] span:ha
   clip-path: polygon(50% 0%, 100% min(22px, 49%), 100% max(calc(100% - 22px), 51%), 50% 100%, 0% max(calc(100% - 22px), 51%), 0% min(22px, 49%));
 }
 [data-dab-root] .dab-edge-focus {
+  z-index: 5;
   opacity: 0;
   border: 3px solid ${DOTS_COLORS.focusOuter};
   box-shadow: inset 0 0 0 2px ${DOTS_COLORS.focusInner};
@@ -704,7 +705,11 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
 
   // Pause CPU timer when tab hides; resume cleanly on return.
   useEffect(() => {
-    const syncVisibility = () => setTabHidden(document.hidden)
+    const syncVisibility = () => {
+      const hidden = document.hidden
+      tabHiddenRef.current = hidden
+      setTabHidden(hidden)
+    }
     syncVisibility()
     document.addEventListener('visibilitychange', syncVisibility)
     return () => document.removeEventListener('visibilitychange', syncVisibility)
@@ -839,7 +844,9 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
     confirmTriggerRef.current = null
     setPendingConfirm(null)
     if (trigger && trigger.isConnected) {
-      window.setTimeout(() => trigger.focus(), 0)
+      window.setTimeout(() => {
+        if (trigger.isConnected) trigger.focus()
+      }, 0)
     }
   }, [])
 
@@ -1129,7 +1136,6 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
 
   const nextTier = mode === 'cpu' && win?.player === YOU ? DIFFICULTY_CONFIGS[difficulty].nextTier : null
   const bestChainDisplay = Math.max(session.bestChain[YOU], session.bestChain[CPU])
-  const yourBestChain = session.bestChain[YOU]
   const setupSummary =
     mode === '2p'
       ? `${BOARD_SIZE_MAP[boardSize].shortLabel} · 2P`
@@ -1185,20 +1191,12 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
         }`}
         style={posStyle}
       >
-        {/* Dual-contrast focus halo strictly inside Voronoi polygon (never clipped, never overwrites inline boxShadow) */}
-        <span
-          aria-hidden="true"
-          className={`dab-edge-focus pointer-events-none absolute rounded-full ${
-            horizontal ? 'inset-x-[10px] top-[14px] bottom-[14px]' : 'inset-y-[10px] left-[14px] right-[14px]'
-          }`}
-        />
-
         {/* Undrawn high-contrast guide dashed line OR drawn dual-encoded owner stroke */}
         {!drawn ? (
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none block"
+              className="pointer-events-none relative z-[1] block"
               style={
                 horizontal
                   ? {
@@ -1216,7 +1214,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
             {clickable && (
               <span
                 aria-hidden="true"
-                className="dab-edge-preview pointer-events-none absolute rounded-full opacity-0 transition-opacity duration-100"
+                className="dab-edge-preview pointer-events-none absolute z-[2] rounded-full opacity-0 transition-opacity duration-100"
                 style={
                   horizontal
                     ? {
@@ -1236,7 +1234,8 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
         ) : (
           <span
             aria-hidden="true"
-            className="pointer-events-none relative flex items-center justify-center rounded-full"
+            data-edge-stroke="true"
+            className="pointer-events-none relative z-[1] flex items-center justify-center rounded-full"
             style={
               horizontal
                 ? {
@@ -1295,6 +1294,15 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
             )}
           </span>
         )}
+
+        {/* Dual-contrast focus halo painted ABOVE stroke/isLast outline and strictly outside isLast outline bounds */}
+        <span
+          aria-hidden="true"
+          data-edge-focus="true"
+          className={`dab-edge-focus pointer-events-none absolute z-[5] rounded-full ${
+            horizontal ? 'inset-x-[12px] top-[9px] bottom-[9px]' : 'inset-y-[12px] left-[9px] right-[9px]'
+          }`}
+        />
       </button>
     )
   }
@@ -1626,7 +1634,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
                           Best chain
                         </div>
                         <div className="text-sm font-extrabold tabular-nums" data-testid="dab-end-chain">
-                          ×{mode === '2p' ? bestChainDisplay : Math.max(yourBestChain, bestChainDisplay)}
+                          ×{bestChainDisplay}
                         </div>
                       </div>
                       <div

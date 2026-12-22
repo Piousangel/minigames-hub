@@ -144,14 +144,13 @@ export const DOTS_COLORS = {
 
   /** Player 1 (You / P1): Deep Forest Teal + Soft Mint box fill + Leaf/Diamond emblem */
   p1Line: '#042e33',
-  p1LineAccent: '#0b5d63',
   p1BoxBg: '#e2f5f2',
   p1BoxBorder: '#0a5c5e',
   p1BoxInk: '#063d40',
 
   /** Player 2 (CPU / P2): Vibrant Terracotta Coral + Soft Blush box fill + Star emblem */
   p2Line: '#dd6132',
-  p2LineStripe: '#8f2410',
+  p2LineStripe: '#560d02',
   p2BoxBg: '#ffefe6',
   p2BoxBorder: '#b5331a',
   p2BoxInk: '#7a1c0d',
@@ -161,7 +160,7 @@ export const DOTS_COLORS = {
   lastMoveBadgeBg: '#4a2e16',
   lastMoveBadgeInk: '#fffcf5',
   focusOuter: '#241409',
-  focusInner: '#e69b19',
+  focusInner: '#c4760a',
   focusRing: '#b3431f',
 
   /** HUD pills & segmented selectors */

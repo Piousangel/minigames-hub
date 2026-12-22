@@ -282,4 +282,34 @@ describe('GameDotsAndBoxes — Garden Notebook Paper Board remaster', () => {
     fireEvent.click(screen.getByTestId('dab-show-result-btn'))
     expect(screen.getByTestId('dab-result-tie')).toBeInTheDocument()
   })
+
+  it('paints .dab-edge-focus above the drawn stroke and isLast outline with non-overlapping bounds', () => {
+    render(<GameDotsAndBoxes storageKey="best:dots-and-boxes" />)
+    fireEvent.click(screen.getByTestId('dab-mode-2p'))
+
+    const board = screen.getByTestId('dab-board')
+    const assertFocusOnTop = (edgeKey: string, expectedClasses: readonly string[]) => {
+      const btn = board.querySelector<HTMLButtonElement>(`button[data-edge="${edgeKey}"]`)!
+      btn.focus()
+      fireEvent.keyDown(btn, { key: 'Enter' })
+      expect(btn).toHaveAttribute('data-drawn', 'true')
+      expect(btn).toHaveAttribute('data-last-edge', 'true')
+
+      const stroke = btn.querySelector<HTMLElement>('[data-edge-stroke="true"]')!
+      const focusRing = btn.querySelector<HTMLElement>('[data-edge-focus="true"]')!
+      expect(stroke).toBeInTheDocument()
+      expect(focusRing).toBeInTheDocument()
+
+      // Focus ring MUST follow the drawn stroke in DOM paint order AND sit on a higher z-index layer
+      expect(stroke.compareDocumentPosition(focusRing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(stroke.className).toContain('z-[1]')
+      expect(focusRing.className).toContain('z-[5]')
+      for (const cls of expectedClasses) {
+        expect(focusRing.className).toContain(cls)
+      }
+    }
+
+    assertFocusOnTop('h0-0', ['top-[9px]', 'bottom-[9px]', 'inset-x-[12px]'])
+    assertFocusOnTop('v0-0', ['left-[9px]', 'right-[9px]', 'inset-y-[12px]'])
+  })
 })
