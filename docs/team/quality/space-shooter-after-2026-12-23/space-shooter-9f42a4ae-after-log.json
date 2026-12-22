@@ -1,0 +1,2710 @@
+{
+  "game": "space-shooter",
+  "route": "/space-shooter",
+  "baseUrl": "static-out-bundle",
+  "measuredAtUtc": "2026-12-22T16:18:16.462Z",
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 816,
+      "clsCold": 0,
+      "clsAfterPlay": 0.0007,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 344,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "newBtn": {
+          "x": 306,
+          "y": 144.3,
+          "w": 46,
+          "h": 44,
+          "top": 144.3,
+          "bottom": 188.3,
+          "left": 306,
+          "right": 352
+        }
+      },
+      "hudRunning": {
+        "w": 344,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "hudJumpPx": 0
+      },
+      "fiveDigitHudProbe": {
+        "headerHeightBefore": 44,
+        "headerHeightAt5Digits": 44,
+        "hudJumpPx5Digits": 0,
+        "rowCountAt5Digits": 1,
+        "pillOverlapPxAt5Digits": 0,
+        "overflowXAt5Digits": 0,
+        "scoreScrollOverflowPx": 0
+      },
+      "boardReady": {
+        "x": 8,
+        "y": 194.3,
+        "w": 344,
+        "h": 404,
+        "top": 194.3,
+        "bottom": 598.3,
+        "left": 8,
+        "right": 352
+      },
+      "boardOver": {
+        "x": 8,
+        "y": 194.3,
+        "w": 344,
+        "h": 404,
+        "top": 194.3,
+        "bottom": 598.3,
+        "left": 8,
+        "right": 352
+      },
+      "boardStretchPx": 0,
+      "overlayPanel": {
+        "x": 20,
+        "y": 216.6,
+        "w": 320,
+        "h": 359.4,
+        "top": 216.6,
+        "bottom": 576,
+        "left": 20,
+        "right": 340
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 230,
+      "gameOverReason": "Ship Destroyed",
+      "newBestBadge": true,
+      "confettiOnOver": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 1062,
+      "clsCold": 0,
+      "clsAfterPlay": 0.0006,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 344,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "newBtn": {
+          "x": 306,
+          "y": 144.3,
+          "w": 46,
+          "h": 44,
+          "top": 144.3,
+          "bottom": 188.3,
+          "left": 306,
+          "right": 352
+        }
+      },
+      "hudRunning": {
+        "w": 344,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "hudJumpPx": 0
+      },
+      "fiveDigitHudProbe": {
+        "headerHeightBefore": 44,
+        "headerHeightAt5Digits": 44,
+        "hudJumpPx5Digits": 0,
+        "rowCountAt5Digits": 1,
+        "pillOverlapPxAt5Digits": 0,
+        "overflowXAt5Digits": 0,
+        "scoreScrollOverflowPx": 0
+      },
+      "boardReady": {
+        "x": 8,
+        "y": 194.3,
+        "w": 344,
+        "h": 404,
+        "top": 194.3,
+        "bottom": 598.3,
+        "left": 8,
+        "right": 352
+      },
+      "boardOver": {
+        "x": 8,
+        "y": 194.3,
+        "w": 344,
+        "h": 404,
+        "top": 194.3,
+        "bottom": 598.3,
+        "left": 8,
+        "right": 352
+      },
+      "boardStretchPx": 0,
+      "overlayPanel": {
+        "x": 20,
+        "y": 216.6,
+        "w": 320,
+        "h": 359.4,
+        "top": 216.6,
+        "bottom": 576,
+        "left": 20,
+        "right": 340
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 210,
+      "gameOverReason": "Ship Destroyed",
+      "newBestBadge": true,
+      "confettiOnOver": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 807,
+      "clsCold": 0,
+      "clsAfterPlay": 0.0005,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 374,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "newBtn": {
+          "x": 332,
+          "y": 129.9,
+          "w": 50,
+          "h": 44,
+          "top": 129.9,
+          "bottom": 173.9,
+          "left": 332,
+          "right": 382
+        }
+      },
+      "hudRunning": {
+        "w": 374,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "hudJumpPx": 0
+      },
+      "fiveDigitHudProbe": {
+        "headerHeightBefore": 44,
+        "headerHeightAt5Digits": 44,
+        "hudJumpPx5Digits": 0,
+        "rowCountAt5Digits": 1,
+        "pillOverlapPxAt5Digits": 0,
+        "overflowXAt5Digits": 0,
+        "scoreScrollOverflowPx": 0
+      },
+      "boardReady": {
+        "x": 8,
+        "y": 179.9,
+        "w": 374,
+        "h": 404,
+        "top": 179.9,
+        "bottom": 583.9,
+        "left": 8,
+        "right": 382
+      },
+      "boardOver": {
+        "x": 8,
+        "y": 179.9,
+        "w": 374,
+        "h": 404,
+        "top": 179.9,
+        "bottom": 583.9,
+        "left": 8,
+        "right": 382
+      },
+      "boardStretchPx": 0,
+      "overlayPanel": {
+        "x": 20,
+        "y": 202.2,
+        "w": 350,
+        "h": 359.4,
+        "top": 202.2,
+        "bottom": 561.6,
+        "left": 20,
+        "right": 370
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 210,
+      "gameOverReason": "Ship Destroyed",
+      "newBestBadge": true,
+      "confettiOnOver": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 811,
+      "clsCold": 0.0013,
+      "clsAfterPlay": 0.0013,
+      "overflowX": 0,
+      "foldClipPx": 0,
+      "foldClipBoardPx": 0,
+      "foldClipHintPx": 0,
+      "hudReady": {
+        "w": 736,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "newBtn": {
+          "x": 1006,
+          "y": 237.4,
+          "w": 82,
+          "h": 44,
+          "top": 237.4,
+          "bottom": 281.4,
+          "left": 1006,
+          "right": 1088
+        }
+      },
+      "hudRunning": {
+        "w": 736,
+        "h": 44,
+        "rowCount": 1,
+        "pillOverlapPx": 0,
+        "hudJumpPx": 0
+      },
+      "fiveDigitHudProbe": {
+        "headerHeightBefore": 44,
+        "headerHeightAt5Digits": 44,
+        "hudJumpPx5Digits": 0,
+        "rowCountAt5Digits": 1,
+        "pillOverlapPxAt5Digits": 0,
+        "overflowXAt5Digits": 0,
+        "scoreScrollOverflowPx": 0
+      },
+      "boardReady": {
+        "x": 352,
+        "y": 289.4,
+        "w": 448,
+        "h": 465.8,
+        "top": 289.4,
+        "bottom": 755.1,
+        "left": 352,
+        "right": 800
+      },
+      "boardOver": {
+        "x": 352,
+        "y": 289.4,
+        "w": 448,
+        "h": 465.8,
+        "top": 289.4,
+        "bottom": 755.1,
+        "left": 352,
+        "right": 800
+      },
+      "boardStretchPx": 0,
+      "overlayPanel": {
+        "x": 396,
+        "y": 332.1,
+        "w": 360,
+        "h": 380.3,
+        "top": 332.1,
+        "bottom": 712.4,
+        "left": 396,
+        "right": 756
+      },
+      "overlayPanelOverflowPx": 0,
+      "reachedGameOver": true,
+      "gameOverScore": 80,
+      "gameOverReason": "Defense Breached",
+      "newBestBadge": true,
+      "confettiOnOver": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "naturalPlay": [
+    {
+      "id": "nat-1-390-touch",
+      "viewport": "390x844",
+      "input": "touch/drag",
+      "firstReadyMs": 807,
+      "finalScore": 210,
+      "finalWave": 1,
+      "finalLives": 0,
+      "overReason": "Ship Destroyed",
+      "reachedGameOver": true,
+      "storage": {
+        "best": "210",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "Game Over",
+        "reasonBadge": "Ship Destroyed",
+        "newBestBadge": true
+      },
+      "longFrames": {
+        "count": 0,
+        "max": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-retry",
+      "viewport": "390x844",
+      "input": "touch/drag (Play Again)",
+      "skippedGateOnRestart": true,
+      "finalScore": 20,
+      "finalWave": 1,
+      "finalLives": 0,
+      "overReason": "Ship Destroyed",
+      "reachedGameOver": true,
+      "storage": {
+        "best": "210",
+        "stats": "{\"plays\":2,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "Game Over",
+        "reasonBadge": "Ship Destroyed",
+        "newBestBadge": false
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop",
+      "viewport": "1440x900",
+      "input": "keyboard (A/D + ArrowLeft/Right + Space + P)",
+      "firstReadyMs": 811,
+      "pauseResumeCheck": {
+        "pausedByP": true,
+        "resumeFocused": true,
+        "resumedByP": true
+      },
+      "finalScore": 80,
+      "finalWave": 1,
+      "finalLives": 3,
+      "overReason": "Defense Breached",
+      "reachedGameOver": true,
+      "storage": {
+        "best": "80",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "playedAll": "[\"space-shooter\"]",
+        "allKeys": [
+          "best:space-shooter",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:space-shooter",
+          "vid"
+        ]
+      },
+      "modal": {
+        "title": "Game Over",
+        "reasonBadge": "Defense Breached",
+        "newBestBadge": true
+      },
+      "longFrames": {
+        "count": 0,
+        "max": 0
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "uxAudit390": {
+    "extendedStates": {
+      "ready": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "overflowX": 0
+      },
+      "running": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "overflowX": 0
+      },
+      "paused": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "overflowX": 0
+      },
+      "confirm": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "overflowX": 0
+      },
+      "over": {
+        "small": [],
+        "overlap": [],
+        "clipped": [],
+        "noFeedback": [],
+        "zoomInputs": [],
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "overflowX": 0
+      }
+    },
+    "officialScript": {
+      "/space-shooter": {
+        "small": [],
+        "zoomInputs": [],
+        "meta": "width=device-width, initial-scale=1",
+        "overflowX": 0,
+        "noSelectCallout": 0,
+        "touchNone": [
+          "canvas#space-board 358x388",
+          "div 358x388"
+        ],
+        "noFeedback": []
+      }
+    }
+  },
+  "probes": {
+    "keyboardAndSafety": {
+      "canvasTabIndexReady": "0",
+      "modifierGuardIntact": true,
+      "dragOnPlayBtnStartedGame": true,
+      "blurPause": {
+        "scoreBeforeBlur": 110,
+        "phaseAfterBlur": "paused",
+        "pausedOnBlur": true,
+        "rafPaused2000ms": 0,
+        "scoreUnchangedAfterBlur": true
+      },
+      "visibilityPause": {
+        "pausedOnHidden": true,
+        "stayedPausedOnVisible": true
+      },
+      "ux8MidGameReset": {
+        "scoreBeforeNewGame": 170,
+        "confirmDialog": {
+          "visible": true,
+          "role": "dialog",
+          "ariaModal": "true"
+        },
+        "afterEscCancel": {
+          "confirmVisible": 0,
+          "phase": "playing",
+          "scorePreserved": true
+        },
+        "afterConfirmAccept": {
+          "phase": "playing",
+          "scoreResetToZero": true
+        }
+      },
+      "overlayShield400ms": {
+        "mount": {
+          "guardAtMount": true,
+          "alertDialogPointerEventsAtMount": "none",
+          "earlyClickBlocked": true
+        },
+        "after500ms": {
+          "overlayGuard": false,
+          "pointerEvents": "auto"
+        },
+        "restartedAfterShield": true
+      },
+      "zeroSpinRafNormal": {
+        "rafReady2000ms": 0,
+        "rafPaused2000ms": 0,
+        "rafOver2000ms": 0,
+        "zeroSpinCompliant": true
+      }
+    },
+    "reducedMotionAndZeroSpinRaf": {
+      "rafReady2000ms": 0,
+      "rafPaused2000ms": 0,
+      "rafOver2000ms": 0,
+      "zeroSpinCompliant": true,
+      "staticStarsPresentUnderRM": true,
+      "boardFrameAnimationNameUnderRM": "none",
+      "animFloatSpansDuringPlayUnderRM": 0,
+      "scoreReachedUnderRM": 210,
+      "gameOverReachedUnderRM": true,
+      "newBestBadgeUnderRM": true,
+      "overReasonUnderRM": "Ship Destroyed",
+      "confettiCanvasesOnOverUnderRM": 0,
+      "alertDialogAnimationNameUnderRM": "none",
+      "runningAnimationsInSpaceRootUnderRM": 0
+    },
+    "ssrLoadingBox": {
+      "360x740": {
+        "gardenBoardH": 514,
+        "loadingBoxH": 476
+      },
+      "390x844": {
+        "gardenBoardH": 514,
+        "loadingBoxH": 476
+      },
+      "1440x900": {
+        "gardenBoardH": 578,
+        "loadingBoxH": 546
+      }
+    }
+  },
+  "captures12": [
+    {
+      "file": "01.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "ready",
+      "description": "소형 모바일 콜드 로드 ready 게이트 (44px 1행 HUD, 브래스 천문대 프레임, 4종 실루엣 적·벙커)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 168981,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "5fbc0d7f00fa430a45c36343e546557ebd3bc721944d9c56f3b0dbbf8e13a4ab",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/01.png"
+    },
+    {
+      "file": "02.png",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "state": "playing",
+      "description": "소형 모바일 교전 중 (Score 180, 44px 1행 HUD 점프 0px, +30×3 인캔버스 팝업, S/+ 파워업)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 172201,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "4cf3bc55a8d2dcc8b6db09cfcae6da18e145bae017caf10d473e4dd2c85d8c33",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/02.png"
+    },
+    {
+      "file": "03.png",
+      "viewport": "360x740",
+      "scrollY": 180,
+      "state": "scrolled",
+      "description": "소형 모바일 하단 스크롤 (scrollY=180, 크림 정원 조화 및 PLAY NEXT 카드)",
+      "width": 720,
+      "height": 1480,
+      "bytes": 171311,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "34112b85f8fb1f9b2fa4ed33ab9a8896291b02888d4ac8af966c488d5e0f0012",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/03.png"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "ready",
+      "description": "표준 모바일 콜드 로드 ready 게이트 (GARDEN_PAPER_BOARD 크림 종이 + 44px 1행 HUD)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 211790,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "81e2636082a3a246ff940744c4c077b6e43dc2c6c1f3b36f68e4a4986562e29c",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/04.png"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "playing",
+      "description": "표준 모바일 교전·폭발 (Score 180, +60×3 충격파·벙커 침식·적 다이아 탄환)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 212987,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "2df3a3eab0f6158e493caef0a25febd3692255ca41a42ce677498220c93816f0",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/05.png"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "paused",
+      "description": "표준 모바일 일시정지 (Paused 모달, Tap Resume 모바일 전용 카피, Press P 미노출)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 205492,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "dc02ab7392e6bd09cc01b02863b99d4162fd56db0f5ef77fb20f83e91c432edc",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/06.png"
+    },
+    {
+      "file": "07.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "low-lives",
+      "description": "표준 모바일 피격/위기 (Score 940, Lives 1 붉은 HUD 배지 + 위험 비네트 경고)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 224155,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "3cfca7a7b85fa6f4c74daaa7f5072c42b8629b451fa9f0336918269af0c5a6a7",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/07.png"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "state": "over",
+      "description": "표준 모바일 게임오버 (Game Over + Defense Breached + New Best! 배지 + 보드 신장 0px + 컨페티 0)",
+      "width": 780,
+      "height": 1688,
+      "bytes": 248961,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "855c9fe66e4d03c374077ccdf2b1dc7077169a975af189b3492b9dc8b4cdaa58",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/08.png"
+    },
+    {
+      "file": "09.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "ready",
+      "description": "데스크톱 콜드 로드 ready 게이트 (44px 1행 HUD + 우측 천문대 텔레메트리 패널)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 145490,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "5150921ddcde9beb15a9f49a88a51a62a052b8aa2489205e98112e655bebd60f",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/09.png"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "low-lives",
+      "description": "데스크톱 키보드 전투 위기 (Score 1,190, Lives 1 위험 비네트 + 텔레메트리 Kills 17)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 144717,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "cec872bd694254e3fc10b3e6ab7ed2db39833a57849dc0f30784c0bee4ad3248",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/10.png"
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "playing-healthy",
+      "description": "데스크톱 교전 중 (Score 310, Lives 3, Combo ×4, +40×4 팝업·실드 드롭)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 145253,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "61bb51314c3121ff48bf9b6440a9aef5dd914a18e34f517702200669f7c8cd41",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/11.png"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "state": "over",
+      "description": "데스크톱 게임오버 (Game Over + Defense Breached + New Best! 배지 + 보드 신장 0px + 모순 카피 0)",
+      "width": 1440,
+      "height": 900,
+      "bytes": 156736,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "mtimeUtc": "2026-12-23T00:00:00Z",
+      "sha256": "21d0f91a4d4517ec6b21d8d61741664f48b30547773b7ac0099c2a34282eaea2",
+      "path": "docs/team/quality/space-shooter-after-2026-12-23/12.png"
+    }
+  ],
+  "commitSha": "9f42a4ae0021adf049f9095c7d2cd07cd942c965",
+  "shortSha": "9f42a4ae",
+  "automatedGates": {
+    "vitest": "PASS (3 files, 34/34 tests: spaceshooter/engine.test.ts 17, spaceshooter/garden.test.ts 9, GameSpaceShooter.test.tsx 8)",
+    "pnpmBuild": "PASS (325/325 static pages, 0 warnings in space-shooter)",
+    "checkRoutes": "PASS (118 games + 54 hub routes in out/)",
+    "checkConsistencyStrict": "PASS (118 games, 0 contradictions, 0 unlinked)"
+  },
+  "wcagCvdAudit": {
+    "checkedPairs": 44,
+    "totalEntries": 46,
+    "normalFails": 0,
+    "anyCvdFails": 1,
+    "worldHarmony": {
+      "id": "world:board-frame-vs-cream-paper",
+      "category": "world",
+      "fgHex": "#f4e6ca",
+      "bgHex": "#fffaf0",
+      "threshold": 0.0,
+      "ratios": {
+        "Normal": 1.19,
+        "Protan": 1.2,
+        "Deutan": 1.18,
+        "Tritan": 1.18
+      },
+      "passNormal": true,
+      "passAllCvd": true,
+      "note": "Warm cream-brass frame vs cream garden paper (seamless world harmony)"
+    },
+    "failedPairs": [
+      {
+        "id": "overlay:ready-border-vs-sky",
+        "category": "non-text",
+        "fgHex": "#8c6223",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.15,
+          "Protan": 2.81,
+          "Deutan": 3.37,
+          "Tritan": 3.08
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Ready launch card border vs observatory sky"
+      }
+    ],
+    "allPairs": [
+      {
+        "id": "world:board-frame-vs-cream-paper",
+        "category": "world",
+        "fgHex": "#f4e6ca",
+        "bgHex": "#fffaf0",
+        "threshold": 0.0,
+        "ratios": {
+          "Normal": 1.19,
+          "Protan": 1.2,
+          "Deutan": 1.18,
+          "Tritan": 1.18
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Warm cream-brass frame vs cream garden paper (seamless world harmony)"
+      },
+      {
+        "id": "struct:board-outer-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#6e491c",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 7.67,
+          "Protan": 8.27,
+          "Deutan": 7.32,
+          "Tritan": 7.68
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Observatory frame outer border vs cream paper"
+      },
+      {
+        "id": "struct:board-sky-vs-frame",
+        "category": "non-text",
+        "fgHex": "#0b1026",
+        "bgHex": "#f4e6ca",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 15.24,
+          "Protan": 14.77,
+          "Deutan": 15.54,
+          "Tritan": 15.11
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Deep indigo observatory sky vs brass-cream frame"
+      },
+      {
+        "id": "struct:hud-pill-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#8c6223",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 5.19,
+          "Protan": 5.66,
+          "Deutan": 4.94,
+          "Tritan": 5.21
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD pill border vs cream paper"
+      },
+      {
+        "id": "struct:hud-btn-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#7a5220",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 6.61,
+          "Protan": 7.17,
+          "Deutan": 6.29,
+          "Tritan": 6.62
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD button border vs cream paper"
+      },
+      {
+        "id": "struct:hud-btn-disabled-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#8a7254",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.37,
+          "Protan": 4.56,
+          "Deutan": 4.26,
+          "Tritan": 4.37
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Disabled pause button dashed border vs cream paper"
+      },
+      {
+        "id": "struct:panel-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#7a5220",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 6.61,
+          "Protan": 7.17,
+          "Deutan": 6.29,
+          "Tritan": 6.62
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Telemetry panel border vs cream paper"
+      },
+      {
+        "id": "struct:panel-rule-vs-statbox",
+        "category": "non-text",
+        "fgHex": "#917244",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.3,
+          "Protan": 4.56,
+          "Deutan": 4.15,
+          "Tritan": 4.31
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Telemetry inner stat-box border vs cream stat box"
+      },
+      {
+        "id": "struct:lives-low-border-vs-cream",
+        "category": "non-text",
+        "fgHex": "#b42318",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 6.32,
+          "Protan": 8.63,
+          "Deutan": 5.38,
+          "Tritan": 5.81
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Low-lives pill crimson border vs cream paper"
+      },
+      {
+        "id": "hud:label-vs-pill",
+        "category": "text",
+        "fgHex": "#5c3f24",
+        "bgHex": "#fff9ee",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.14,
+          "Protan": 9.66,
+          "Deutan": 8.84,
+          "Tritan": 9.12
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD uppercase label vs pill bg"
+      },
+      {
+        "id": "hud:value-vs-pill",
+        "category": "text",
+        "fgHex": "#2d1b0c",
+        "bgHex": "#fff9ee",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 15.73,
+          "Protan": 16.04,
+          "Deutan": 15.54,
+          "Tritan": 15.64
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD numeric value vs pill bg"
+      },
+      {
+        "id": "hud:btn-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#2d1b0c",
+        "bgHex": "#fff6e4",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 15.35,
+          "Protan": 15.58,
+          "Deutan": 15.21,
+          "Tritan": 15.19
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD button icon/text vs button bg"
+      },
+      {
+        "id": "hud:btn-active-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#fffdf8",
+        "bgHex": "#23476e",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.4,
+          "Protan": 8.78,
+          "Deutan": 9.82,
+          "Tritan": 9.03
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD pressed/active button ink vs navy active bg"
+      },
+      {
+        "id": "hud:btn-disabled-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#59422b",
+        "bgHex": "#efe5d2",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.51,
+          "Protan": 7.78,
+          "Deutan": 7.35,
+          "Tritan": 7.52
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "HUD disabled button ink vs disabled bg"
+      },
+      {
+        "id": "hud:lives-low-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#8e1b14",
+        "bgHex": "#fde7e4",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.65,
+          "Protan": 9.63,
+          "Deutan": 6.77,
+          "Tritan": 7.17
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Low-lives HUD text/hearts vs blush alert bg"
+      },
+      {
+        "id": "hud:hint-vs-cream",
+        "category": "text",
+        "fgHex": "#5c3f24",
+        "bgHex": "#fffaf0",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 9.21,
+          "Protan": 9.74,
+          "Deutan": 8.9,
+          "Tritan": 9.2
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Bottom 1-line hint text vs cream paper"
+      },
+      {
+        "id": "overlay:primary-btn-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#fffdf8",
+        "bgHex": "#1f5a38",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.01,
+          "Protan": 7.59,
+          "Deutan": 8.33,
+          "Tritan": 8.05
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Primary CTA (Play/Resume/Play Again/Start New) ink vs forest green"
+      },
+      {
+        "id": "overlay:ready-sub-vs-bg",
+        "category": "text",
+        "fgHex": "#5c3f24",
+        "bgHex": "#fff7e6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.99,
+          "Protan": 9.46,
+          "Deutan": 8.71,
+          "Tritan": 8.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Ready launch subtitle vs cream card"
+      },
+      {
+        "id": "overlay:ready-border-vs-sky",
+        "category": "non-text",
+        "fgHex": "#8c6223",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 3.15,
+          "Protan": 2.81,
+          "Deutan": 3.37,
+          "Tritan": 3.08
+        },
+        "passNormal": true,
+        "passAllCvd": false,
+        "note": "Ready launch card border vs observatory sky"
+      },
+      {
+        "id": "overlay:modal-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#2d1b0c",
+        "bgHex": "#fff7e6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 15.47,
+          "Protan": 15.72,
+          "Deutan": 15.31,
+          "Tritan": 15.32
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Modal headline & stat values vs warm modal bg"
+      },
+      {
+        "id": "overlay:modal-soft-vs-bg",
+        "category": "text",
+        "fgHex": "#5c3f24",
+        "bgHex": "#fff7e6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 8.99,
+          "Protan": 9.46,
+          "Deutan": 8.71,
+          "Tritan": 8.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Modal subtitle & labels vs warm modal bg"
+      },
+      {
+        "id": "overlay:modal-vs-backdrop-composited",
+        "category": "non-text",
+        "fgHex": "#fff7e6",
+        "bgHex": "#0d132c",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 17.21,
+          "Protan": 16.78,
+          "Deutan": 17.47,
+          "Tritan": 16.91
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Modal card vs alpha src-over backdrop over sky"
+      },
+      {
+        "id": "overlay:reason-badge-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#8e1b14",
+        "bgHex": "#fde7e4",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.65,
+          "Protan": 9.63,
+          "Deutan": 6.77,
+          "Tritan": 7.17
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Game Over reason badge (Breach/Destroyed) ink vs bg"
+      },
+      {
+        "id": "overlay:best-badge-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#2d1b0c",
+        "bgHex": "#f6d889",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 11.86,
+          "Protan": 11.6,
+          "Deutan": 12.0,
+          "Tritan": 11.56
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "New Best! gold badge ink vs warm gold bg"
+      },
+      {
+        "id": "overlay:goal-hint-vs-modal",
+        "category": "text",
+        "fgHex": "#7c3a12",
+        "bgHex": "#fff7e6",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.97,
+          "Protan": 9.12,
+          "Deutan": 7.37,
+          "Tritan": 7.93
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Daily Three goal hint ink vs modal bg"
+      },
+      {
+        "id": "overlay:submit-disabled-vs-bg",
+        "category": "text",
+        "fgHex": "#59422b",
+        "bgHex": "#efe5d2",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 7.51,
+          "Protan": 7.78,
+          "Deutan": 7.35,
+          "Tritan": 7.52
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Disabled Submit button ink vs disabled bg (opacity:1 override)"
+      },
+      {
+        "id": "focus:ring-vs-cream",
+        "category": "non-text",
+        "fgHex": "#1c4f82",
+        "bgHex": "#fffaf0",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 8.11,
+          "Protan": 7.39,
+          "Deutan": 8.61,
+          "Tritan": 7.49
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Keyboard focus-visible ring vs cream paper"
+      },
+      {
+        "id": "focus:canvas-ring-light-vs-dark",
+        "category": "non-text",
+        "fgHex": "#ffe380",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 13.41,
+          "Protan": 12.47,
+          "Deutan": 13.99,
+          "Tritan": 12.56
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Canvas inset dual focus ring light vs dark"
+      },
+      {
+        "id": "canvas:enemy-tier0-crown-vs-sky",
+        "category": "non-text",
+        "fgHex": "#e85278",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.79,
+          "Protan": 3.6,
+          "Deutan": 5.59,
+          "Tritan": 4.74
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 0 Crown Commander vs sky"
+      },
+      {
+        "id": "canvas:enemy-tier1-interceptor-vs-sky",
+        "category": "non-text",
+        "fgHex": "#ffba49",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 10.02,
+          "Protan": 8.79,
+          "Deutan": 10.82,
+          "Tritan": 9.08
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 1 Twin-Wing Interceptor vs sky"
+      },
+      {
+        "id": "canvas:enemy-tier2-diamond-vs-sky",
+        "category": "non-text",
+        "fgHex": "#4ce8ad",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 10.9,
+          "Protan": 11.61,
+          "Deutan": 10.37,
+          "Tritan": 10.84
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 2 Diamond Guard vs sky"
+      },
+      {
+        "id": "canvas:enemy-tier3-scout-vs-sky",
+        "category": "non-text",
+        "fgHex": "#8bb8ff",
+        "bgHex": "#121a3a",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 8.42,
+          "Protan": 8.8,
+          "Deutan": 8.16,
+          "Tritan": 8.47
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 3 Orb Scout vs sky"
+      },
+      {
+        "id": "canvas:enemy-visor-vs-tier0",
+        "category": "non-text",
+        "fgHex": "#121a3a",
+        "bgHex": "#e85278",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.79,
+          "Protan": 3.6,
+          "Deutan": 5.59,
+          "Tritan": 4.74
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Row 0 Crown Commander visor vs crimson body"
+      },
+      {
+        "id": "canvas:ufo-gold-vs-sky",
+        "category": "non-text",
+        "fgHex": "#ffe066",
+        "bgHex": "#0b1026",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 14.43,
+          "Protan": 13.49,
+          "Deutan": 15.0,
+          "Tritan": 13.51
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Golden Bonus UFO vs top sky"
+      },
+      {
+        "id": "canvas:ship-hull-vs-sky",
+        "category": "non-text",
+        "fgHex": "#8ceeff",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 11.48,
+          "Protan": 12.02,
+          "Deutan": 11.07,
+          "Tritan": 11.39
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Player Starfighter hull vs horizon sky"
+      },
+      {
+        "id": "canvas:player-beam-vs-sky",
+        "category": "non-text",
+        "fgHex": "#ffd666",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 10.95,
+          "Protan": 9.94,
+          "Deutan": 11.6,
+          "Tritan": 10.13
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Player golden laser beam vs sky"
+      },
+      {
+        "id": "canvas:enemy-shot-outer-vs-sky",
+        "category": "non-text",
+        "fgHex": "#ff5468",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.89,
+          "Protan": 3.5,
+          "Deutan": 5.84,
+          "Tritan": 4.14
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Enemy crimson diamond shot vs sky"
+      },
+      {
+        "id": "canvas:enemy-shot-core-vs-sky",
+        "category": "non-text",
+        "fgHex": "#ffffff",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 15.27,
+          "Protan": 14.82,
+          "Deutan": 15.54,
+          "Tritan": 15.09
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Enemy shot white core vs sky"
+      },
+      {
+        "id": "canvas:bunker-intact-vs-sky",
+        "category": "non-text",
+        "fgHex": "#d9a441",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 6.79,
+          "Protan": 6.0,
+          "Deutan": 7.3,
+          "Tritan": 6.62
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Intact brass bunker vs horizon sky"
+      },
+      {
+        "id": "canvas:bunker-cracked-vs-sky",
+        "category": "non-text",
+        "fgHex": "#b37d2b",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.28,
+          "Protan": 3.73,
+          "Deutan": 4.64,
+          "Tritan": 4.18
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Cracked brass bunker vs horizon sky"
+      },
+      {
+        "id": "canvas:defense-line-composited-vs-sky",
+        "category": "non-text",
+        "fgHex": "#a88148",
+        "bgHex": "#1a2347",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.27,
+          "Protan": 3.84,
+          "Deutan": 4.55,
+          "Tritan": 4.18
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Defense line rgba(255,186,73,0.62) src-over sky vs sky"
+      },
+      {
+        "id": "canvas:touch-track-line-composited-vs-track",
+        "category": "non-text",
+        "fgHex": "#99773c",
+        "bgHex": "#111732",
+        "threshold": 3.0,
+        "ratios": {
+          "Normal": 4.23,
+          "Protan": 3.87,
+          "Deutan": 4.46,
+          "Tritan": 4.16
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Touch thumb track brass rule src-over track bg"
+      },
+      {
+        "id": "canvas:power-spread-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#241404",
+        "bgHex": "#ffb703",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.22,
+          "Protan": 9.31,
+          "Deutan": 10.79,
+          "Tritan": 9.29
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Spread (S) power-up badge ink vs amber capsule"
+      },
+      {
+        "id": "canvas:power-shield-ink-vs-bg",
+        "category": "text",
+        "fgHex": "#082624",
+        "bgHex": "#4ce8d0",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 10.48,
+          "Protan": 11.22,
+          "Deutan": 9.96,
+          "Tritan": 10.67
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Shield (+) power-up badge ink vs teal capsule"
+      },
+      {
+        "id": "canvas:popup-text-vs-sky",
+        "category": "text",
+        "fgHex": "#fff8dc",
+        "bgHex": "#1a2347",
+        "threshold": 4.5,
+        "ratios": {
+          "Normal": 14.33,
+          "Protan": 13.73,
+          "Deutan": 14.66,
+          "Tritan": 13.94
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "In-canvas score popup text vs horizon sky"
+      },
+      {
+        "id": "canvas:danger-vignette-composited-vs-sky",
+        "category": "informational",
+        "fgHex": "#892325",
+        "bgHex": "#1a2347",
+        "threshold": 0.0,
+        "ratios": {
+          "Normal": 1.69,
+          "Protan": 1.32,
+          "Deutan": 1.95,
+          "Tritan": 1.68
+        },
+        "passNormal": true,
+        "passAllCvd": true,
+        "note": "Low-lives crimson vignette rgba(180,35,24,0.72) src-over sky"
+      }
+    ],
+    "entityPairsCount": 21,
+    "entityCriticalCollisionsUnder15Count": 3,
+    "entityWeakCollisionsUnder25Count": 6,
+    "entityCriticalCollisionsUnder15": [
+      {
+        "pair": "tier0_crown_40pt vs enemy_shot",
+        "hex": [
+          "#e85278",
+          "#ff5468"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 16.4,
+          "Protan": 13.9,
+          "Deutan": 16.2,
+          "Tritan": 4.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs player_beam",
+        "hex": [
+          "#ffba49",
+          "#ffd666"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 15.4,
+          "Protan": 9.1,
+          "Deutan": 8.4,
+          "Tritan": 15.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs player_ship",
+        "hex": [
+          "#4ce8ad",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 45.7,
+          "Protan": 37.4,
+          "Deutan": 33.6,
+          "Tritan": 10.9
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      }
+    ],
+    "entityWeakCollisionsUnder25": [
+      {
+        "pair": "tier0_crown_40pt vs tier2_diamond_20pt",
+        "hex": [
+          "#e85278",
+          "#4ce8ad"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "diamond-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 118.0,
+          "Protan": 45.6,
+          "Deutan": 20.5,
+          "Tritan": 128.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs enemy_shot",
+        "hex": [
+          "#e85278",
+          "#ff5468"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 16.4,
+          "Protan": 13.9,
+          "Deutan": 16.2,
+          "Tritan": 4.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs player_beam",
+        "hex": [
+          "#ffba49",
+          "#ffd666"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 15.4,
+          "Protan": 9.1,
+          "Deutan": 8.4,
+          "Tritan": 15.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs tier3_scout_10pt",
+        "hex": [
+          "#4ce8ad",
+          "#8bb8ff"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "orb-scout-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 81.3,
+          "Protan": 61.7,
+          "Deutan": 55.5,
+          "Tritan": 24.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs player_ship",
+        "hex": [
+          "#4ce8ad",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 45.7,
+          "Protan": 37.4,
+          "Deutan": 33.6,
+          "Tritan": 10.9
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier3_scout_10pt vs player_ship",
+        "hex": [
+          "#8bb8ff",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "orb-scout-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 38.8,
+          "Protan": 28.5,
+          "Deutan": 26.1,
+          "Tritan": 20.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      }
+    ],
+    "entityAllPairs": [
+      {
+        "pair": "tier0_crown_40pt vs tier1_interceptor_30pt",
+        "hex": [
+          "#e85278",
+          "#ffba49"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "twin-wing-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 74.5,
+          "Protan": 73.0,
+          "Deutan": 52.0,
+          "Tritan": 46.8
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs tier2_diamond_20pt",
+        "hex": [
+          "#e85278",
+          "#4ce8ad"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "diamond-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 118.0,
+          "Protan": 45.6,
+          "Deutan": 20.5,
+          "Tritan": 128.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": true,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs tier3_scout_10pt",
+        "hex": [
+          "#e85278",
+          "#8bb8ff"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "orb-scout-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 78.3,
+          "Protan": 43.7,
+          "Deutan": 60.5,
+          "Tritan": 109.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs player_ship",
+        "hex": [
+          "#e85278",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 95.3,
+          "Protan": 43.8,
+          "Deutan": 45.7,
+          "Tritan": 124.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs player_beam",
+        "hex": [
+          "#e85278",
+          "#ffd666"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 82.2,
+          "Protan": 73.1,
+          "Deutan": 50.2,
+          "Tritan": 62.2
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier0_crown_40pt vs enemy_shot",
+        "hex": [
+          "#e85278",
+          "#ff5468"
+        ],
+        "shapes": [
+          "crown-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 16.4,
+          "Protan": 13.9,
+          "Deutan": 16.2,
+          "Tritan": 4.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs tier2_diamond_20pt",
+        "hex": [
+          "#ffba49",
+          "#4ce8ad"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "diamond-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 83.7,
+          "Protan": 42.2,
+          "Deutan": 51.8,
+          "Tritan": 84.0
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs tier3_scout_10pt",
+        "hex": [
+          "#ffba49",
+          "#8bb8ff"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "orb-scout-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 105.0,
+          "Protan": 101.9,
+          "Deutan": 107.0,
+          "Tritan": 66.8
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs player_ship",
+        "hex": [
+          "#ffba49",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 91.0,
+          "Protan": 79.4,
+          "Deutan": 84.9,
+          "Tritan": 79.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs player_beam",
+        "hex": [
+          "#ffba49",
+          "#ffd666"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 15.4,
+          "Protan": 9.1,
+          "Deutan": 8.4,
+          "Tritan": 15.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": true,
+          "Protan": true,
+          "Deutan": true,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier1_interceptor_30pt vs enemy_shot",
+        "hex": [
+          "#ffba49",
+          "#ff5468"
+        ],
+        "shapes": [
+          "twin-wing-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 66.9,
+          "Protan": 59.4,
+          "Deutan": 36.0,
+          "Tritan": 51.3
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs tier3_scout_10pt",
+        "hex": [
+          "#4ce8ad",
+          "#8bb8ff"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "orb-scout-silhouette"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 81.3,
+          "Protan": 61.7,
+          "Deutan": 55.5,
+          "Tritan": 24.7
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs player_ship",
+        "hex": [
+          "#4ce8ad",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 45.7,
+          "Protan": 37.4,
+          "Deutan": 33.6,
+          "Tritan": 10.9
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs player_beam",
+        "hex": [
+          "#4ce8ad",
+          "#ffd666"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 70.5,
+          "Protan": 37.2,
+          "Deutan": 46.9,
+          "Tritan": 70.5
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier2_diamond_20pt vs enemy_shot",
+        "hex": [
+          "#4ce8ad",
+          "#ff5468"
+        ],
+        "shapes": [
+          "diamond-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 122.3,
+          "Protan": 36.9,
+          "Deutan": 25.3,
+          "Tritan": 133.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier3_scout_10pt vs player_ship",
+        "hex": [
+          "#8bb8ff",
+          "#8ceeff"
+        ],
+        "shapes": [
+          "orb-scout-silhouette",
+          "starfighter-hull"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 38.8,
+          "Protan": 28.5,
+          "Deutan": 26.1,
+          "Tritan": 20.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": true
+        }
+      },
+      {
+        "pair": "tier3_scout_10pt vs player_beam",
+        "hex": [
+          "#8bb8ff",
+          "#ffd666"
+        ],
+        "shapes": [
+          "orb-scout-silhouette",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 100.1,
+          "Protan": 98.5,
+          "Deutan": 102.3,
+          "Tritan": 54.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "tier3_scout_10pt vs enemy_shot",
+        "hex": [
+          "#8bb8ff",
+          "#ff5468"
+        ],
+        "shapes": [
+          "orb-scout-silhouette",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 91.6,
+          "Protan": 54.0,
+          "Deutan": 75.2,
+          "Tritan": 114.3
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "player_ship vs player_beam",
+        "hex": [
+          "#8ceeff",
+          "#ffd666"
+        ],
+        "shapes": [
+          "starfighter-hull",
+          "vertical-beam"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 81.1,
+          "Protan": 74.5,
+          "Deutan": 79.3,
+          "Tritan": 65.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "player_ship vs enemy_shot",
+        "hex": [
+          "#8ceeff",
+          "#ff5468"
+        ],
+        "shapes": [
+          "starfighter-hull",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 104.0,
+          "Protan": 46.8,
+          "Deutan": 57.2,
+          "Tritan": 129.4
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      },
+      {
+        "pair": "player_beam vs enemy_shot",
+        "hex": [
+          "#ffd666",
+          "#ff5468"
+        ],
+        "shapes": [
+          "vertical-beam",
+          "spinning-diamond-white-core"
+        ],
+        "dualCoded": true,
+        "deltaE76": {
+          "Normal": 76.9,
+          "Protan": 60.1,
+          "Deutan": 35.1,
+          "Tritan": 66.6
+        },
+        "criticalCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        },
+        "weakCollision": {
+          "Normal": false,
+          "Protan": false,
+          "Deutan": false,
+          "Tritan": false
+        }
+      }
+    ]
+  },
+  "blindBundleIntegrity": {
+    "totalPngs": 72,
+    "folders": 6,
+    "pngsPerFolder": 12,
+    "nonPngFiles": 0,
+    "chunksOnly": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "pixelDiffMax": 0,
+    "mtimeUtc": "2026-12-23T00:00:00Z",
+    "assignment": {
+      "r1": {
+        "X": "After",
+        "Y": "Before"
+      },
+      "r2": {
+        "X": "Before",
+        "Y": "After"
+      },
+      "r3": {
+        "X": "After",
+        "Y": "Before"
+      }
+    },
+    "crossCheckByteIdentical": true
+  },
+  "remasterPr": {
+    "pr": 988,
+    "commitSha": "cdd45ef95e41164cf1a92f5815de47d6abc51290",
+    "shortSha": "cdd45ef9",
+    "baselinePr": 990,
+    "baselineSha": "7bc8be352f0e8a47501ecf5a1d61debfb94d5b07",
+    "followUpPolishPr": 995,
+    "followUpPolishSha": "88c4768af7f76a8b1300db4d0d2f524c58e6a319"
+  },
+  "blindAfter": {
+    "bundle": "3-reviewer reverse X/Y double-blind (72 PNGs, IHDR/IDAT/IEND only, mtime 2026-12-23T00:00:00Z, 0 pixel diff)",
+    "reviewers": [
+      {
+        "id": "ss-xy-1-1223",
+        "order": "r1 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.1,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 17,
+        "beforeScore": 2.8,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "beforeAxesSum": 6,
+        "delta10": 4.3,
+        "delta24": 11
+      },
+      {
+        "id": "ss-xy-2-1223",
+        "order": "r2 (X=Before, Y=After, reversed)",
+        "winner": "Y (After)",
+        "afterScore": 7.4,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 18,
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "beforeAxesSum": 5,
+        "delta10": 4.2,
+        "delta24": 13
+      },
+      {
+        "id": "ss-xy-3-1223",
+        "order": "r3 (X=After, Y=Before)",
+        "winner": "X (After)",
+        "afterScore": 7.2,
+        "afterVerdict": "조건부 출시",
+        "afterAxes8": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "afterAxesSum": 17,
+        "beforeScore": 3.4,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes8": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "beforeAxesSum": 6,
+        "delta10": 3.8,
+        "delta24": 11
+      }
+    ],
+    "summary": {
+      "unanimousAfterWins": "3/3",
+      "cumulativeUnanimousStreak": "30/30",
+      "afterMean10": 7.23,
+      "afterMedian10": 7.2,
+      "afterSpread10": 0.3,
+      "afterAxes8Median": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "afterAxes8MedianSum24": 17,
+      "afterIndividualSums24": [
+        17,
+        18,
+        17
+      ],
+      "afterUnanimousVerdict": "조건부 출시 (3/3)",
+      "beforeMean10": 3.13,
+      "beforeMedian10": 3.2,
+      "beforeSpread10": 0.6,
+      "beforeAxes8Median": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "beforeAxes8MedianSum24": 5,
+      "beforeIndividualSums24": [
+        6,
+        5,
+        6
+      ],
+      "beforeUnanimousVerdict": "출시 불가 (3/3)",
+      "pairedDeltaMean10": 4.1,
+      "pairedDeltaMedian10": 4.2,
+      "pairedDelta24": 12,
+      "vsBaselineStandalone10": 3.13,
+      "vsBaselineDelta10": 4.1,
+      "vsBaselineStandalone24": 6,
+      "vsBaselineDelta24": 11
+    },
+    "commonTop3FollowUps": [
+      "모바일 HUD 실시간 COMBO·Spread/Shield 지속 게이지 + 플레이 중 터치 스크롤 잠금",
+      "인캔버스 팝업 외곽선/오프셋 분리 + 전투 타격 주스·성운 패럴랙스",
+      "모달 MAX COMBO 라벨·사이드바 중복 WAVE 교체·Pause 코발트 블루 브랜드 통일 + ready-border-vs-sky Protan 2.81→≥3.3:1"
+    ]
+  }
+}
