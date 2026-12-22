@@ -16,8 +16,7 @@ export const HUMAN_AVG_DIGITS = 7
  * - Correct vs Wrong chip fills: Deutan ΔE = 65.2, Protan ΔE = 69.5, Tritan ΔE = 99.3 (>= 20)
  */
 export const NM_COLORS = {
-  // Paper, Desk & Archival Card
-  paperBg: '#faf4e8',
+  // Desk & Archival Card
   deskBg: '#ede1c8',
   cardBg: '#fffaf0',
   cardBorder: '#634a2d',
@@ -46,9 +45,6 @@ export const NM_COLORS = {
   primaryBtnBg: '#165235',
   primaryBtnShadow: '#0c3320',
   primaryBtnInk: '#ffffff',
-  submitReadyBg: '#165235',
-  submitReadyBorder: '#0c3320',
-  submitReadyInk: '#ffffff',
   submitSubtleBg: '#efe4ce',
   submitSubtleBorder: '#6e5435',
   submitSubtleInk: '#2e2012',

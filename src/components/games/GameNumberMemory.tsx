@@ -325,6 +325,10 @@ main[data-world="garden"]:has([data-nm-root]) [data-testid="objective"] .control
   [data-nm-root] .nm-bar-run,
   [data-nm-root] .nm-caret,
   [data-nm-root] .nm-shake,
+  [data-nm-root] .nm-btn,
+  [data-nm-root] .nm-primary-btn,
+  [data-nm-root] .nm-submit-subtle,
+  [data-nm-root] button,
   [data-nm-root] .anim-board-in,
   [data-nm-root] .anim-overlay-in,
   [data-nm-root] .anim-backdrop-in,
@@ -500,7 +504,19 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
   const feedbackRef = useRef<'correct' | null>(null)
   const confirmResetRef = useRef(false)
   const overShieldUntilRef = useRef(0)
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const boardRef = useRef<HTMLDivElement | null>(null)
+
+  const blurActiveRootButton = useCallback(() => {
+    const active = document.activeElement
+    if (
+      active instanceof HTMLElement &&
+      rootRef.current?.contains(active) &&
+      active.closest('button') !== null
+    ) {
+      active.blur()
+    }
+  }, [])
 
   const commit = useCallback((s: NumberMemoryState) => {
     stateRef.current = s
@@ -641,6 +657,7 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
   )
 
   const start = useCallback(() => {
+    blurActiveRootButton()
     clearTimers()
     pausedRef.current = false
     setPaused(false)
@@ -652,10 +669,11 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
     setLastGuess('')
     bestBeforeRef.current = bestRef.current
     reveal(newGame(Math.random))
-  }, [clearTimers, reveal])
+  }, [blurActiveRootButton, clearTimers, reveal])
 
   // UX #8: Guard in-run New Game click when level >= 2 && !over.
   const requestNewGame = useCallback(() => {
+    blurActiveRootButton()
     const cur = stateRef.current
     if (!cur || cur.phase === 'idle' || cur.over) {
       start()
@@ -668,7 +686,7 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
       return
     }
     start()
-  }, [pauseShowCountdown, start])
+  }, [blurActiveRootButton, pauseShowCountdown, start])
 
   const cancelResetConfirm = useCallback(() => {
     confirmResetRef.current = false
@@ -900,6 +918,7 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
 
   return (
     <div
+      ref={rootRef}
       data-nm-root
       data-phase={phase}
       data-overlay-guard={overlayShielded ? 'true' : 'false'}
@@ -1010,9 +1029,9 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
                     }}
                   >
                     <span>453</span>
-                    <span style={{ color: NM_COLORS.panelBorder }}>·</span>
+                    <span style={{ color: NM_COLORS.inkSoft }}>·</span>
                     <span>200</span>
-                    <span style={{ color: NM_COLORS.panelBorder }}>·</span>
+                    <span style={{ color: NM_COLORS.inkSoft }}>·</span>
                     <span>545</span>
                   </div>
 
@@ -1369,6 +1388,9 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
             {/* UX #8 In-Run Reset Confirmation Dialog */}
             {confirmReset && (
               <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Restart game confirmation"
                 data-testid="nm-reset-confirm"
                 className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 rounded-xl px-5 text-center"
                 style={{ backgroundColor: NM_COLORS.pauseVeilBg }}
@@ -1505,7 +1527,7 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
                     </div>
                   ))}
                 </div>
-                <div className="mt-1.5 flex items-center justify-center gap-2 text-[10px] font-bold" style={{ color: NM_COLORS.inkSoft }}>
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[10px] font-bold" style={{ color: NM_COLORS.inkSoft }}>
                   <span className="inline-flex items-center gap-0.5" style={{ color: NM_COLORS.correctInk }}>
                     <CheckSvg size={11} />
                     <span>Match</span>
@@ -1627,7 +1649,7 @@ export function GameNumberMemory({ storageKey }: { storageKey: string }) {
                     </div>
                   ))}
                 </div>
-                <div className="mt-1.5 flex items-center justify-center gap-2 text-[10px] font-bold" style={{ color: NM_COLORS.inkSoft }}>
+                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[10px] font-bold" style={{ color: NM_COLORS.inkSoft }}>
                   <span className="inline-flex items-center gap-0.5" style={{ color: NM_COLORS.correctInk }}>
                     <CheckSvg size={11} />
                     <span>Match</span>

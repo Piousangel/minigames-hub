@@ -183,21 +183,45 @@ describe('GameNumberMemory', () => {
     expect(screen.getByTestId('numbermemory-number')).toHaveTextContent('1')
   }, TEST_TIMEOUT_MS)
 
-  it('UX #8: asks confirmation before resetting during level >= 2 and lets user cancel or confirm', () => {
+  it('UX #8: asks confirmation before resetting during level >= 2, exposes modal dialog semantics, and blurs New button focus', () => {
     advanceToLevel2Input()
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
-    expect(screen.getByTestId('nm-reset-confirm')).toBeInTheDocument()
+    const newBtn = screen.getByRole('button', { name: 'New' })
+    newBtn.focus()
+    expect(document.activeElement).toBe(newBtn)
+    fireEvent.click(newBtn)
+
+    // Keyboard-triggered New must immediately blur residual button focus to prevent Enter hijacking.
+    expect(document.activeElement).not.toBe(newBtn)
+
+    const dialog = screen.getByRole('dialog', { name: 'Restart game confirmation' })
+    expect(dialog).toHaveAttribute('data-testid', 'nm-reset-confirm')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
 
     // Cancel keeps current level 2 run intact
     fireEvent.click(screen.getByTestId('nm-reset-cancel'))
     expect(screen.queryByTestId('nm-reset-confirm')).not.toBeInTheDocument()
     expect(screen.getByTestId('level')).toHaveTextContent('2')
 
-    // Confirm restarts cleanly to level 1
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
-    fireEvent.click(screen.getByTestId('nm-reset-accept'))
+    // Confirm restarts cleanly to level 1 and clears residual button focus
+    const newBtnAgain = screen.getByRole('button', { name: 'New' })
+    newBtnAgain.focus()
+    fireEvent.click(newBtnAgain)
+    const acceptBtn = screen.getByTestId('nm-reset-accept')
+    acceptBtn.focus()
+    fireEvent.click(acceptBtn)
+    expect(document.activeElement).not.toBe(acceptBtn)
     expect(screen.queryByTestId('nm-reset-confirm')).not.toBeInTheDocument()
     expect(screen.getByTestId('level')).toHaveTextContent('1')
+    expect(screen.getByTestId('numbermemory-number')).toHaveTextContent('1')
+  }, TEST_TIMEOUT_MS)
+
+  it('blurs focused New button on direct level-1 restart so subsequent Enter submits cleanly', () => {
+    startAndWaitForInput()
+    const newBtn = screen.getByRole('button', { name: 'New' })
+    newBtn.focus()
+    expect(document.activeElement).toBe(newBtn)
+    fireEvent.click(newBtn)
+    expect(document.activeElement).not.toBe(newBtn)
     expect(screen.getByTestId('numbermemory-number')).toHaveTextContent('1')
   }, TEST_TIMEOUT_MS)
 
