@@ -20,7 +20,7 @@ export const OBJECTIVES: Record<string, string> = {
   sudoku: 'Place 1–9 once in every row, column, and box.',
   'rock-paper-scissors': 'Beat the computer with rock, paper, or scissors.',
   pong: 'Be the first to score seven points.',
-  'lights-out': 'Turn every light off.',
+  'lights-out': 'Turn off every garden lantern.',
   mastermind: 'Crack the hidden four-colour code in ten guesses.',
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
   nonogram: 'Fill the right cells from the clues to reveal the picture.',
