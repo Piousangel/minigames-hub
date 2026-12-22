@@ -1,0 +1,1941 @@
+{
+  "meta": {
+    "game": "bubble-shooter",
+    "shortSha": "dc26544f",
+    "fullSha": "dc26544f14794c36ba4dd8b82782568b0d56014f",
+    "baseUrl": "static-out-bundle",
+    "capturedAt": "2026-12-22T12:14:59.860Z"
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 628,
+      "coldCls": 0,
+      "clsAfterGameOver": 0.006472,
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 292,
+        "y": 225.5,
+        "w": 52,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 192,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "pauseRect": {
+        "x": 242,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "swapRect": {
+        "x": 214.5,
+        "y": 574.1,
+        "w": 101.5,
+        "h": 44,
+        "bottom": 618.1,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "highScoreHudProbe": {
+        "hudRectAt5DigitBest": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudRowsAt5DigitBest": 1,
+        "hudExceeds44pxAt5DigitBest": false,
+        "newGameLinesAt5DigitBest": 1,
+        "newGameRectAt5DigitBest": {
+          "x": 292,
+          "y": 225.5,
+          "w": 52,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudJumpPx": 0
+      },
+      "boardRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "dangerSepLogicalPx": 70,
+      "dangerSepCssPx": 45.5,
+      "playZoneRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 642.1,
+        "w": 328,
+        "h": 16,
+        "bottom": 658.1,
+        "foldClipPx": 0
+      },
+      "sidePanelRect": null,
+      "foldClipPx": 0,
+      "gameOverReached": true,
+      "gameOverShots": 13,
+      "gameOverScore": 50,
+      "seatExpansionPx": 0,
+      "overlay": {
+        "title": "Game over",
+        "overlayRect": {
+          "x": 24,
+          "y": 285.5,
+          "w": 312,
+          "h": 340.6,
+          "bottom": 626.1,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 30,
+          "y": 291.5,
+          "w": 300,
+          "h": 328.6,
+          "bottom": 620.1,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 83.3,
+          "y": 414.3,
+          "w": 80,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "viewBoardRect": {
+          "x": 169.3,
+          "y": 414.3,
+          "w": 107.3,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 33,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 33,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 33,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "360x780": {
+      "firstReadyMs": 627,
+      "coldCls": 0,
+      "clsAfterGameOver": 0.012354,
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 292,
+        "y": 225.5,
+        "w": 52,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 192,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "pauseRect": {
+        "x": 242,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "swapRect": {
+        "x": 214.5,
+        "y": 574.1,
+        "w": 101.5,
+        "h": 44,
+        "bottom": 618.1,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "highScoreHudProbe": {
+        "hudRectAt5DigitBest": {
+          "x": 16,
+          "y": 225.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudRowsAt5DigitBest": 1,
+        "hudExceeds44pxAt5DigitBest": false,
+        "newGameLinesAt5DigitBest": 1,
+        "newGameRectAt5DigitBest": {
+          "x": 292,
+          "y": 225.5,
+          "w": 52,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudJumpPx": 0
+      },
+      "boardRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "dangerSepLogicalPx": 70,
+      "dangerSepCssPx": 45.5,
+      "playZoneRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 642.1,
+        "w": 328,
+        "h": 16,
+        "bottom": 658.1,
+        "foldClipPx": 0
+      },
+      "sidePanelRect": null,
+      "foldClipPx": 0,
+      "gameOverReached": true,
+      "gameOverShots": 13,
+      "gameOverScore": 50,
+      "seatExpansionPx": 0,
+      "overlay": {
+        "title": "Game over",
+        "overlayRect": {
+          "x": 24,
+          "y": 285.5,
+          "w": 312,
+          "h": 340.6,
+          "bottom": 626.1,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 30,
+          "y": 291.5,
+          "w": 300,
+          "h": 328.6,
+          "bottom": 620.1,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 83.3,
+          "y": 414.3,
+          "w": 80,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "viewBoardRect": {
+          "x": 169.3,
+          "y": 414.3,
+          "w": 107.3,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 33,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 33,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 33,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 620,
+      "coldCls": 0,
+      "clsAfterGameOver": 0.014872,
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 318,
+        "y": 225.5,
+        "w": 56,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 218,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "pauseRect": {
+        "x": 268,
+        "y": 225.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "swapRect": {
+        "x": 244.5,
+        "y": 606.8,
+        "w": 101.5,
+        "h": 44,
+        "bottom": 650.8,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "highScoreHudProbe": {
+        "hudRectAt5DigitBest": {
+          "x": 16,
+          "y": 225.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudRowsAt5DigitBest": 1,
+        "hudExceeds44pxAt5DigitBest": false,
+        "newGameLinesAt5DigitBest": 1,
+        "newGameRectAt5DigitBest": {
+          "x": 318,
+          "y": 225.5,
+          "w": 56,
+          "h": 44,
+          "bottom": 269.5,
+          "foldClipPx": 0
+        },
+        "hudJumpPx": 0
+      },
+      "boardRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 342,
+        "h": 373.3,
+        "bottom": 658.8,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 342,
+        "h": 373.3,
+        "bottom": 658.8,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0.1,
+      "dangerSepLogicalPx": 70,
+      "dangerSepCssPx": 49.9,
+      "playZoneRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 342,
+        "h": 373.3,
+        "bottom": 658.8,
+        "foldClipPx": 0
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 674.8,
+        "w": 358,
+        "h": 16,
+        "bottom": 690.8,
+        "foldClipPx": 0
+      },
+      "sidePanelRect": null,
+      "foldClipPx": 0,
+      "gameOverReached": true,
+      "gameOverShots": 13,
+      "gameOverScore": 50,
+      "seatExpansionPx": 0,
+      "overlay": {
+        "title": "Game over",
+        "overlayRect": {
+          "x": 24,
+          "y": 285.5,
+          "w": 342,
+          "h": 373.3,
+          "bottom": 658.8,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 30,
+          "y": 291.5,
+          "w": 330,
+          "h": 361.3,
+          "bottom": 652.8,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 98.3,
+          "y": 414.3,
+          "w": 80,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "viewBoardRect": {
+          "x": 184.3,
+          "y": 414.3,
+          "w": 107.3,
+          "h": 44,
+          "bottom": 458.3,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 1,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 1,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 1,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 623,
+      "coldCls": 0.006468,
+      "clsAfterGameOver": 0.006491,
+      "overflowX": 0,
+      "gardenBoardMode": "paper",
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 996,
+        "y": 217.4,
+        "w": 92,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 892,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "pauseRect": {
+        "x": 944,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "swapRect": {
+        "x": 619.5,
+        "y": 641,
+        "w": 101.5,
+        "h": 44,
+        "bottom": 685,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "highScoreHudProbe": {
+        "hudRectAt5DigitBest": {
+          "x": 352,
+          "y": 217.4,
+          "w": 736,
+          "h": 44,
+          "bottom": 261.4,
+          "foldClipPx": 0
+        },
+        "hudRowsAt5DigitBest": 1,
+        "hudExceeds44pxAt5DigitBest": false,
+        "newGameLinesAt5DigitBest": 1,
+        "newGameRectAt5DigitBest": {
+          "x": 996,
+          "y": 217.4,
+          "w": 92,
+          "h": 44,
+          "bottom": 261.4,
+          "foldClipPx": 0
+        },
+        "hudJumpPx": 0
+      },
+      "boardRect": {
+        "x": 363,
+        "y": 280.4,
+        "w": 378,
+        "h": 412.6,
+        "bottom": 693,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 363,
+        "y": 280.4,
+        "w": 378,
+        "h": 412.6,
+        "bottom": 693,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "dangerSepLogicalPx": 70,
+      "dangerSepCssPx": 55.1,
+      "playZoneRect": {
+        "x": 363,
+        "y": 280.4,
+        "w": 378,
+        "h": 412.6,
+        "bottom": 693,
+        "foldClipPx": 0
+      },
+      "hintRect": {
+        "x": 352,
+        "y": 712,
+        "w": 400,
+        "h": 20,
+        "bottom": 732,
+        "foldClipPx": 0
+      },
+      "sidePanelRect": {
+        "x": 768,
+        "y": 269.4,
+        "w": 320,
+        "h": 421.3,
+        "bottom": 690.6,
+        "foldClipPx": 0
+      },
+      "foldClipPx": 0,
+      "gameOverReached": true,
+      "gameOverShots": 8,
+      "gameOverScore": 60,
+      "seatExpansionPx": 0,
+      "overlay": {
+        "title": "Game over",
+        "overlayRect": {
+          "x": 363,
+          "y": 280.4,
+          "w": 378,
+          "h": 412.6,
+          "bottom": 693,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 380,
+          "y": 326.9,
+          "w": 344,
+          "h": 319.6,
+          "bottom": 646.5,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 422.5,
+          "y": 407.7,
+          "w": 145.8,
+          "h": 44,
+          "bottom": 451.7,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "viewBoardRect": {
+          "x": 574.2,
+          "y": 407.7,
+          "w": 107.3,
+          "h": 44,
+          "bottom": 451.7,
+          "foldClipPx": 0
+        },
+        "overlayPanelOverflowPx": 0,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 0,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "captures": [
+    {
+      "file": "07.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "scene": "Narrow mobile 360x740 initial landing (scrollY=0, 1-row 44px HUD, full greenhouse board + hint in fold)",
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 312,
+        "h": 340.6,
+        "bottom": 626.1,
+        "foldClipPx": 0
+      },
+      "foldClipPx": 0
+    },
+    {
+      "file": "01.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 initial landing (scrollY=0, cream paper board, 5-color CVD dewdrop symbols, danger line 70px above turret)",
+      "hudRect": {
+        "x": 16,
+        "y": 225.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 269.5,
+        "foldClipPx": 0
+      },
+      "boardRect": {
+        "x": 24,
+        "y": 285.5,
+        "w": 342,
+        "h": 373.3,
+        "bottom": 658.8,
+        "foldClipPx": 0
+      },
+      "foldClipPx": 0
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 scrolled (scrollY=180, greenhouse board + mobile-only hint + PLAY NEXT strip)"
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 left-wall bank shot aiming preview (beaded wall-bounce guide, brass rebound diamond, hex landing ghost snap)"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 mid-flight bank shot trajectory with dewdrop trail"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 mid-game scored state (Score=60, swapped dewdrop, right-wall bank aim + landing ghost snap)",
+      "score": 60
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 danger-line proximity warning & Muted SVG state (Score=60, dangerBadgeVisible=true, muted=true)",
+      "score": 60,
+      "dangerBadgeVisible": true
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 Game Over modal (Score=60, tone=\"cozy\", 4-stat summary, Try again & View board >=44px)",
+      "score": 60,
+      "overlayPanelOverflowPx": 1
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 after Try again restart (Score=0, Best=60 preserved)",
+      "score": 0,
+      "best": 60
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 initial landing (scrollY=0, 1-row 44px HUD, 2-col greenhouse board + right desk panel)",
+      "hudRect": {
+        "x": 352,
+        "y": 217.4,
+        "w": 736,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "boardRect": {
+        "x": 363,
+        "y": 280.4,
+        "w": 378,
+        "h": 412.6,
+        "bottom": 693,
+        "foldClipPx": 0
+      },
+      "foldClipPx": 0
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 mid-game with left-wall bank aim guide, landing ghost snap & keyboard :focus-visible on New Game (Score=50)",
+      "score": 50
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 Game Over modal (Score=50, tone=\"cozy\", 4-stat summary, Try again + View board)",
+      "score": 50,
+      "overlayPanelOverflowPx": 0
+    }
+  ],
+  "uxAudit": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "canvas#bubble-board 342x373",
+      "div 342x373"
+    ],
+    "noFeedback": []
+  },
+  "uxAuditLiveStates": {
+    "ready": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "playing": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "paused": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "confirm": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    },
+    "gameOver": {
+      "small": [],
+      "zoomInputs": [],
+      "overflowX": 0,
+      "noFeedback": []
+    }
+  },
+  "probes": {
+    "rafAndAudioLifecycle": {
+      "ready500ms": 0,
+      "shooting500ms": 15,
+      "idle500ms": 0,
+      "paused500ms": 0,
+      "over500ms": 0,
+      "unmounted400ms": 0,
+      "zeroSpinReady": true,
+      "zeroSpinIdle": true,
+      "zeroSpinPaused": true,
+      "zeroSpinOver": true,
+      "cleansUpOnUnmount": true,
+      "audioBeforeShot": {
+        "created": 0,
+        "closed": 0
+      },
+      "audioAfterShot": {
+        "created": 1,
+        "closed": 0
+      },
+      "audioAfterUnmount": {
+        "created": 1,
+        "closed": 1
+      }
+    },
+    "overlayShield400ms": {
+      "overMounted": true,
+      "earlyCheckMs": 1.8,
+      "earlyGuardAttr": "true",
+      "earlyOverlayPointerEvents": "none",
+      "blockedEarlyClick": true,
+      "lateCheckMs": 439.3,
+      "lateGuardAttr": null,
+      "lateOverlayPointerEvents": "auto",
+      "restartedCleanly": true,
+      "has400msShield": true
+    },
+    "interactionGuards": {
+      "touchAndPlayZone": {
+        "playZoneCoversFullBoard": true,
+        "topInsetPx": 0,
+        "bottomInsetPx": 0,
+        "rafOnPointerDown": 0,
+        "firesImmediatelyOnPointerDown": false,
+        "cancelHintText": "Shot cancelled — lift finger or drag upward to aim.",
+        "rafAfterCancelRelease": 0,
+        "pullDownCancelsWithoutFiring": true,
+        "rafAfterFireRelease": 15,
+        "releasesAboveFiresCleanly": true
+      },
+      "swap": {
+        "swapLabelBefore": "Swap bubble — next is Sunflower Gold (star)",
+        "swapLabelAfterClick": "Swap bubble — next is Berry Crimson (heart)",
+        "swapLabelAfterKeyS": "Swap bubble — next is Sunflower Gold (star)",
+        "clickSwaps": true,
+        "keySSwapsBack": true
+      },
+      "pauseAndVisibility": {
+        "pausedByKeyP": true,
+        "resumeFocusedOnPause": true,
+        "pausedByBlur": true,
+        "pausedByVisibilityHidden": true,
+        "staysPausedOnReturn": true
+      },
+      "ux8NewGameConfirm": {
+        "confirmVisible": true,
+        "cancelFocused": true,
+        "confirmClosedOnCancel": true,
+        "phaseAfterConfirmReset": "ready"
+      },
+      "keydown": {
+        "ctrlSpacePrevented": false,
+        "metaSpacePrevented": false,
+        "altSpacePrevented": false,
+        "isComposingSpacePrevented": false,
+        "repeatSpacePrevented": false,
+        "typingInputSpacePrevented": false,
+        "rafDuringGuards": 0,
+        "arrowLeftPrevented": true,
+        "arrowRightPrevented": true,
+        "spaceOnGameOverPrevented": false,
+        "guardsPassedCount": 7
+      },
+      "mobileCopyAndEmoji": {
+        "osEmojisInGameBoard": [],
+        "hintGameOverMobile": "Bubbles crossed the danger line. Tap Try again.",
+        "ctaText": "Try again",
+        "ctaMatchesHint": true,
+        "hintPlayingOnMobile": "Drag to aim bank shots · lift to fire · drag down to cancel.",
+        "hasDesktopCopyOnMobile": false
+      }
+    },
+    "reducedMotion": {
+      "animBoardInAnimationName": "none",
+      "scoreAchieved": 50,
+      "domFloatGhostsCount": 0,
+      "rafAfterScore500ms": 0,
+      "zeroGhostVerified": true
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-1-390-touch-play-gameover-reload",
+      "viewport": "390x844",
+      "input": "touch-drag-aim-release",
+      "reducedMotion": "no-preference",
+      "seedPriorBest": null,
+      "firstReadyMs": 621,
+      "elapsedMs": 3433,
+      "shotsFired": 11,
+      "finalScore": 0,
+      "completed": true,
+      "midRunNewBestBeat": false,
+      "overlayTitle": "Game over",
+      "displaysNewBest": false,
+      "storageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "0"
+      },
+      "apiHitCount": 10,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-midrun-newbest-reduced-motion-reload",
+      "viewport": "390x844",
+      "input": "touch-drag-aim-release",
+      "reducedMotion": "reduce",
+      "seedPriorBest": "10",
+      "firstReadyMs": 629,
+      "elapsedMs": 3177,
+      "shotsFired": 10,
+      "finalScore": 170,
+      "completed": true,
+      "midRunNewBestBeat": true,
+      "overlayTitle": "New best!",
+      "displaysNewBest": true,
+      "storageBeforeReload": {
+        "best": "170",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": "170",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "170"
+      },
+      "apiHitCount": 15,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop-mouse-space-reload",
+      "viewport": "1440x900",
+      "input": "mouse+swap+space",
+      "reducedMotion": "no-preference",
+      "seedPriorBest": null,
+      "firstReadyMs": 627,
+      "elapsedMs": 1910,
+      "shotsFired": 7,
+      "finalScore": 210,
+      "completed": true,
+      "midRunNewBestBeat": false,
+      "overlayTitle": "New best!",
+      "displaysNewBest": true,
+      "storageBeforeReload": {
+        "best": "210",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": "210",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "210"
+      },
+      "apiHitCount": 9,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "errorsSummary": {
+    "capture360": {
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "capture390": {
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "capture1440": {
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "contrastAndCvd": {
+    "tokens": {
+      "paperBg": "#fffaf0",
+      "boardFrameBg": "#dfc59c",
+      "canvasBgTop": "#0d1e1b",
+      "canvasBgBot": "#132724",
+      "hasShapeOrPatternDualEncoding": true,
+      "symbolCount": 5
+    },
+    "radialGradient21x21": {
+      "gridSize": "21x21",
+      "symbolBboxNormalized": "[-0.48r, +0.48r]",
+      "totalSamples": 2205,
+      "failsNormalCount": 0,
+      "failsCvdCount": 0,
+      "globalMinNormal": 4.93,
+      "globalMinCvd": 4.57,
+      "bubbles": [
+        {
+          "id": 0,
+          "name": "Berry Crimson",
+          "symbol": "heart",
+          "symbolInk": "#ffffff",
+          "samples": 441,
+          "minNormal": 5.64,
+          "minProtanopia": 7.79,
+          "minDeuteranopia": 4.77,
+          "minTritanopia": 5.32,
+          "worstSample": {
+            "nx": -0.48,
+            "ny": -0.48,
+            "bgHex": "#c42840"
+          },
+          "passNormal45": true,
+          "passCvd45": true
+        },
+        {
+          "id": 1,
+          "name": "Sunflower Gold",
+          "symbol": "star",
+          "symbolInk": "#231404",
+          "samples": 441,
+          "minNormal": 7.42,
+          "minProtanopia": 6.8,
+          "minDeuteranopia": 7.8,
+          "minTritanopia": 7.33,
+          "worstSample": {
+            "nx": 0.48,
+            "ny": 0.48,
+            "bgHex": "#d79c15"
+          },
+          "passNormal45": true,
+          "passCvd45": true
+        },
+        {
+          "id": 2,
+          "name": "Sage Emerald",
+          "symbol": "leaf",
+          "symbolInk": "#ffffff",
+          "samples": 441,
+          "minNormal": 4.93,
+          "minProtanopia": 4.57,
+          "minDeuteranopia": 5.21,
+          "minTritanopia": 4.85,
+          "worstSample": {
+            "nx": -0.48,
+            "ny": -0.48,
+            "bgHex": "#168058"
+          },
+          "passNormal45": true,
+          "passCvd45": true
+        },
+        {
+          "id": 3,
+          "name": "Cobalt Dew",
+          "symbol": "drop",
+          "symbolInk": "#ffffff",
+          "samples": 441,
+          "minNormal": 5.35,
+          "minProtanopia": 4.71,
+          "minDeuteranopia": 5.73,
+          "minTritanopia": 4.67,
+          "worstSample": {
+            "nx": -0.48,
+            "ny": -0.48,
+            "bgHex": "#2468cc"
+          },
+          "passNormal45": true,
+          "passCvd45": true
+        },
+        {
+          "id": 4,
+          "name": "Plum Violet",
+          "symbol": "diamond",
+          "symbolInk": "#ffffff",
+          "samples": 441,
+          "minNormal": 5.03,
+          "minProtanopia": 4.99,
+          "minDeuteranopia": 4.94,
+          "minTritanopia": 4.8,
+          "worstSample": {
+            "nx": -0.48,
+            "ny": -0.48,
+            "bgHex": "#924ad6"
+          },
+          "passNormal45": true,
+          "passCvd45": true
+        }
+      ]
+    },
+    "canvasElements": {
+      "total": 27,
+      "failsNormalCount": 0,
+      "failsCvdCount": 0,
+      "minNormal": 5.1,
+      "minCvd": 4.69,
+      "failsNormal": [],
+      "failsCvd": [],
+      "items": [
+        {
+          "name": "Danger safe line rgba(255,184,170,0.68) vs bgBot",
+          "fg": "#b38a7f",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 5.1,
+          "protanopia": 4.69,
+          "deuteranopia": 5.37,
+          "tritanopia": 5.08,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Danger hot line #ff8a7a vs bgBot",
+          "fg": "#ff8a7a",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 6.82,
+          "protanopia": 5.6,
+          "deuteranopia": 7.66,
+          "tritanopia": 6.16,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Danger badge text #fffaf0 vs #9e1c1c",
+          "fg": "#fffaf0",
+          "bg": "#9e1c1c",
+          "threshold": 4.5,
+          "normal": 7.66,
+          "protanopia": 10.1,
+          "deuteranopia": 6.61,
+          "tritanopia": 7.08,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Danger badge border #ffd4cc vs bgBot",
+          "fg": "#ffd4cc",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 11.57,
+          "protanopia": 10.84,
+          "deuteranopia": 12.07,
+          "tritanopia": 11.24,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Wall brass trim #d8b26e vs bgMid",
+          "fg": "#d8b26e",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 7.92,
+          "protanopia": 7.29,
+          "deuteranopia": 8.33,
+          "tritanopia": 7.84,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Ceiling warn glow #f2b722 vs bgTop",
+          "fg": "#f2b722",
+          "bg": "#0d1e1b",
+          "threshold": 3.0,
+          "normal": 9.5,
+          "protanopia": 8.49,
+          "deuteranopia": 10.15,
+          "tritanopia": 9.1,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bounce spark #ffd966 vs aimHalo/bgMid",
+          "fg": "#ffd966",
+          "bg": "#0e1f1c",
+          "threshold": 3.0,
+          "normal": 12.43,
+          "protanopia": 11.49,
+          "deuteranopia": 13.03,
+          "tritanopia": 11.66,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Aim chevron #fff5d6 vs bgBot",
+          "fg": "#fff5d6",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 14.35,
+          "protanopia": 13.85,
+          "deuteranopia": 14.69,
+          "tritanopia": 14.09,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Turret brass ring #d8b26e vs bgBot",
+          "fg": "#d8b26e",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 7.83,
+          "protanopia": 7.2,
+          "deuteranopia": 8.24,
+          "tritanopia": 7.75,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Miss gauge label #fffdf7 vs bayBg #19312d",
+          "fg": "#fffdf7",
+          "bg": "#19312d",
+          "threshold": 4.5,
+          "normal": 13.6,
+          "protanopia": 13.21,
+          "deuteranopia": 13.86,
+          "tritanopia": 13.55,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Miss gauge border #e8cfa0 vs bgBot",
+          "fg": "#e8cfa0",
+          "bg": "#132724",
+          "threshold": 3.0,
+          "normal": 10.32,
+          "protanopia": 9.74,
+          "deuteranopia": 10.7,
+          "tritanopia": 10.25,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Miss orb filled #ffd966 vs bayBg",
+          "fg": "#ffd966",
+          "bg": "#19312d",
+          "threshold": 3.0,
+          "normal": 10.12,
+          "protanopia": 9.26,
+          "deuteranopia": 10.69,
+          "tritanopia": 9.49,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Miss orb warn #ff8a7a vs bayBg",
+          "fg": "#ff8a7a",
+          "bg": "#19312d",
+          "threshold": 3.0,
+          "normal": 6.04,
+          "protanopia": 4.92,
+          "deuteranopia": 6.8,
+          "tritanopia": 5.45,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Miss orb empty stroke #b8cfc9 vs bayBg",
+          "fg": "#b8cfc9",
+          "bg": "#19312d",
+          "threshold": 3.0,
+          "normal": 8.43,
+          "protanopia": 8.39,
+          "deuteranopia": 8.46,
+          "tritanopia": 8.43,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Popup text #fffaf0 vs popupBg #1c1208",
+          "fg": "#fffaf0",
+          "bg": "#1c1208",
+          "threshold": 4.5,
+          "normal": 17.71,
+          "protanopia": 17.8,
+          "deuteranopia": 17.66,
+          "tritanopia": 17.61,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Popup gold #ffd966 vs popupBg #1c1208",
+          "fg": "#ffd966",
+          "bg": "#1c1208",
+          "threshold": 4.5,
+          "normal": 13.49,
+          "protanopia": 12.8,
+          "deuteranopia": 13.9,
+          "tritanopia": 12.66,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Popup border #e8cfa0 vs bgMid",
+          "fg": "#e8cfa0",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 10.45,
+          "protanopia": 9.86,
+          "deuteranopia": 10.83,
+          "tritanopia": 10.37,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Berry Crimson rim #ffe4e8 vs bgMid",
+          "fg": "#ffe4e8",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 13.2,
+          "protanopia": 12.64,
+          "deuteranopia": 13.58,
+          "tritanopia": 13.04,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Berry Crimson guide #ff99a8 vs bgMid",
+          "fg": "#ff99a8",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 7.82,
+          "protanopia": 6.71,
+          "deuteranopia": 8.57,
+          "tritanopia": 7.31,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Sunflower Gold rim #fff8d6 vs bgMid",
+          "fg": "#fff8d6",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 14.81,
+          "protanopia": 14.31,
+          "deuteranopia": 15.05,
+          "tritanopia": 14.54,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Sunflower Gold guide #fff0a8 vs bgMid",
+          "fg": "#fff0a8",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 13.77,
+          "protanopia": 13.11,
+          "deuteranopia": 14.11,
+          "tritanopia": 13.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Sage Emerald rim #dff7ec vs bgMid",
+          "fg": "#dff7ec",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 14.05,
+          "protanopia": 14.04,
+          "deuteranopia": 14.06,
+          "tritanopia": 14.04,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Sage Emerald guide #7ee8bc vs bgMid",
+          "fg": "#7ee8bc",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 10.67,
+          "protanopia": 11.2,
+          "deuteranopia": 10.28,
+          "tritanopia": 10.6,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Cobalt Dew rim #e3f0ff vs bgMid",
+          "fg": "#e3f0ff",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 13.69,
+          "protanopia": 13.65,
+          "deuteranopia": 13.73,
+          "tritanopia": 13.73,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Cobalt Dew guide #94c7ff vs bgMid",
+          "fg": "#94c7ff",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 8.95,
+          "protanopia": 9.36,
+          "deuteranopia": 8.68,
+          "tritanopia": 9.07,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Plum Violet rim #f2e6ff vs bgMid",
+          "fg": "#f2e6ff",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 13.21,
+          "protanopia": 12.92,
+          "deuteranopia": 13.42,
+          "tritanopia": 13.27,
+          "passNormal": true,
+          "passCvd": true
+        },
+        {
+          "name": "Bubble Plum Violet guide #d9b5ff vs bgMid",
+          "fg": "#d9b5ff",
+          "bg": "#122623",
+          "threshold": 3.0,
+          "normal": 9.04,
+          "protanopia": 8.76,
+          "deuteranopia": 9.25,
+          "tritanopia": 9.18,
+          "passNormal": true,
+          "passCvd": true
+        }
+      ]
+    },
+    "dom": {
+      "ready": {
+        "textTotal": 8,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 8.23,
+        "textMinCvd": 8.02,
+        "textFailsDetail": [],
+        "uiTotal": 5,
+        "uiFailsNormalCount": 0,
+        "uiFailsCvdCount": 0,
+        "uiMinNormal": 8.43,
+        "uiMinCvd": 8.23,
+        "uiFailsDetail": []
+      },
+      "playing": {
+        "textTotal": 6,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 8.23,
+        "textMinCvd": 8.02,
+        "textFailsDetail": [],
+        "uiTotal": 5,
+        "uiFailsNormalCount": 0,
+        "uiFailsCvdCount": 0,
+        "uiMinNormal": 8.43,
+        "uiMinCvd": 8.23,
+        "uiFailsDetail": []
+      },
+      "paused": {
+        "textTotal": 10,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 6.25,
+        "textMinCvd": 5.49,
+        "textFailsDetail": [],
+        "uiTotal": 7,
+        "uiFailsNormalCount": 0,
+        "uiFailsCvdCount": 0,
+        "uiMinNormal": 8.43,
+        "uiMinCvd": 8.23,
+        "uiFailsDetail": []
+      },
+      "confirm": {
+        "textTotal": 10,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 6.25,
+        "textMinCvd": 5.49,
+        "textFailsDetail": [],
+        "uiTotal": 6,
+        "uiFailsNormalCount": 0,
+        "uiFailsCvdCount": 0,
+        "uiMinNormal": 8.43,
+        "uiMinCvd": 8.23,
+        "uiFailsDetail": []
+      },
+      "gameOver": {
+        "textTotal": 21,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 4.77,
+        "textMinCvd": 4.66,
+        "textFailsDetail": [],
+        "uiTotal": 8,
+        "uiFailsNormalCount": 0,
+        "uiFailsCvdCount": 0,
+        "uiMinNormal": 7.4,
+        "uiMinCvd": 7.26,
+        "uiFailsDetail": []
+      }
+    }
+  },
+  "blindBundle": {
+    "afterCount": 12,
+    "blindTotalFiles": 72,
+    "sha256MatchCount": 72,
+    "sha256AllMatched": true,
+    "zeroByteCount": 0,
+    "metadataLeakCount": 0,
+    "mtimeMismatchCount": 0,
+    "xyDistinctPairsCount": 36,
+    "xyAllDistinct": true,
+    "allowedChunksOnly": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "unifiedMtimeUtc": "2026-12-22T00:00:00Z",
+    "mapping": {
+      "r1": {
+        "X": "Before",
+        "Y": "After"
+      },
+      "r2": {
+        "X": "After",
+        "Y": "Before"
+      },
+      "r3": {
+        "X": "Before",
+        "Y": "After"
+      }
+    },
+    "afterFiles": [
+      {
+        "file": "01.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 343860,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "f17b017f866be0f08bc887103ed53a2a6605cc8d91e850b36eedb451c05fdbeb",
+        "beforeSha256": "de3f7c5010dfb42694423c47ffa61993d761d9af2971f21d6685c05cb07a1373",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "02.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 395165,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "f7cca1a880663b1c43fd65c8cc37baf0109c654b023570c5a6715860a9f0c8ea",
+        "beforeSha256": "69e89476ee3a3281fbb23ec31a082b0c17e094c7c8ee870125ac4cb953fb942f",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "03.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 348375,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "eb5acb49c04dad0690e480403ea15c941cd36a120ec90854796fe642f6046246",
+        "beforeSha256": "e8627f3ba908cd7725195b0e05759f4607c9c30d14b139a1da4d88896751b512",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "04.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 334347,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "884ca8a3edcd802789e8ace48c18148165fbaa1f79cb144fbaa8b87b8b963b68",
+        "beforeSha256": "1117d696e76b79de3a366c7f6d804988a242f4998e17419ce4c468bc76424276",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "05.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 341864,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "0f75f9db0df0839dd00c08a3c1f694dd44a1e76090159dfdd31e25b1181e3a4c",
+        "beforeSha256": "c9d7466345e760e2a7f962d2caffa11993b391ea20b26f632a538a1931080ba1",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "06.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 395677,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "380092487061c391c7670fd1a82158697fbf4d6dff6024185884026b5294a950",
+        "beforeSha256": "d53b450518a1c0c8734bd571e6bc20d27e60cb1c3ea0495650cd708f55a32e47",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "07.png",
+        "width": 720,
+        "height": 1480,
+        "bytes": 298136,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "97ae8141dcd79b50413719cc1325c2b0c77cd747fdb0da256b37c1318ec3b29f",
+        "beforeSha256": "b61ebd5f865edbbcfb0aaf776f2220bd7adc6dacdda97768af8902474f7b53f1",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "08.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 192927,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "cb06525655931e34d610529e8425a68154369b49b009f6bd0fad6641ee1fc934",
+        "beforeSha256": "8f1b8248079da1eec6c9bf1878d8d487c9e56cfe5ea38098f1dd207b440930ae",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "09.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 345975,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "266d8099db5aef2074b43ce4a5b2eaa335e24d7afcc29c4e22ce76436ed44f44",
+        "beforeSha256": "c249b0d72f35383ab83dae00cfa544021c08ed921388283a6456d311f79eefbd",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "10.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 214183,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "a2f73e9ec0baaef7f7fec48cdba314fbf2e51817a374cdb88aa03e40e8af0888",
+        "beforeSha256": "2513feeef7fc140649939e1e889485cca6474e907084d3d8cfe35d98833a1386",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "11.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 241763,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "d2cfcf066a27ba151b4f7b2d7268440ca5cee082d7febc69e8536ee280fb4519",
+        "beforeSha256": "2416332b05153bbb2c006658a3de3778c290f1763f90a734f0c1d9ea1b226fc3",
+        "dimsMatchBefore": true
+      },
+      {
+        "file": "12.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 171021,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "a60a299ef725629a597bd5bfcfa85262e430b3d5602a54db081eb572699676ce",
+        "beforeSha256": "a8833904d09efa96b5e94b2de4e61c4586fab45a40f84e3388ee679f0bcb7d55",
+        "dimsMatchBefore": true
+      }
+    ]
+  },
+  "automatedGates": {
+    "vitestRelevant": {
+      "files": 3,
+      "passed": 30,
+      "failed": 0,
+      "breakdown": "engine.test.ts (11) + garden.test.ts (11) + GameBubbleShooter.test.tsx (8)"
+    },
+    "buildStaticPages": 325,
+    "routeCheck": "route-check OK (118 games + 54 hub routes)",
+    "consistencyStrict": "118 games, 0 contradictions, 0 unlinked"
+  },
+  "blindReview": {
+    "reviewers": [
+      {
+        "id": "bs-xy-1-1222",
+        "bundle": "r1",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 7.1,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          2,
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterSum": 17,
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "beforeSum": 6,
+        "pairDelta": 3.9
+      },
+      {
+        "id": "bs-xy-2-1222",
+        "bundle": "r2",
+        "order": "X=After, Y=Before",
+        "winner": "X (After)",
+        "afterScore": 6.8,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          2,
+          3,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "afterSum": 16,
+        "beforeScore": 3.2,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "beforeSum": 6,
+        "pairDelta": 3.6
+      },
+      {
+        "id": "bs-xy-3-1222",
+        "bundle": "r3",
+        "order": "X=Before, Y=After",
+        "winner": "Y (After)",
+        "afterScore": 6.9,
+        "afterVerdict": "조건부 출시",
+        "afterAxes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "afterSum": 16,
+        "beforeScore": 3.8,
+        "beforeVerdict": "출시 불가",
+        "beforeAxes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "beforeSum": 6,
+        "pairDelta": 3.1
+      }
+    ],
+    "ledgerAxisNames": [
+      "첫 10초",
+      "조작감",
+      "손맛(피드백·사운드)",
+      "읽기 쉬움",
+      "난이도 곡선",
+      "다시 하고 싶음",
+      "모바일 390",
+      "세계관"
+    ],
+    "afterWins": 3,
+    "totalReviewers": 3,
+    "afterMeanScore": 6.93,
+    "afterMedianScore": 6.9,
+    "afterSpread": 0.3,
+    "beforeMeanScore": 3.4,
+    "beforeMedianScore": 3.2,
+    "beforeSpread": 0.6,
+    "pairMeanDelta": 3.53,
+    "baselineDelta": 3.36,
+    "afterAxisMedians": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "afterMedianAxisSum": 16,
+    "afterIndividualSums": [
+      17,
+      16,
+      16
+    ],
+    "afterMedianOfSums": 16,
+    "beforeAxisMedians": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "beforeMedianAxisSum": 7,
+    "beforeIndividualSums": [
+      6,
+      6,
+      6
+    ],
+    "beforeMedianOfSums": 6,
+    "unanimousAfterVerdict": "조건부 출시",
+    "unanimousBeforeVerdict": "출시 불가"
+  }
+}
