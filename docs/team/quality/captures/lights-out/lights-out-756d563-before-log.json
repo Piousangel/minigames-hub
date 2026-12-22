@@ -1,0 +1,3877 @@
+{
+  "game": "lights-out",
+  "route": "/lights-out?ref=qa",
+  "sha": "756d56304c7e010a7ab142ae77bf139f6009c524",
+  "shortSha": "756d563",
+  "measuredAt": "2026-12-22",
+  "blindBundle": "lo-blind-1222",
+  "captureDirRel": "docs/team/quality/captures/lights-out",
+  "uxAuditSummary": {
+    "viewport": "390x844",
+    "route": "/lights-out",
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": [],
+    "smallTotal": 0
+  },
+  "modalStretchByViewport": {
+    "390x844": {
+      "boardHeightBefore": 358,
+      "boardHeightAfter": 358,
+      "boardStretchPx": 0,
+      "gardenHeightBefore": 498,
+      "gardenHeightAfter": 498,
+      "gardenStretchPx": 0
+    },
+    "1440x900": {
+      "boardHeightBefore": 400,
+      "boardHeightAfter": 400,
+      "boardStretchPx": 0,
+      "gardenHeightBefore": 540,
+      "gardenHeightAfter": 540,
+      "gardenStretchPx": 0
+    },
+    "360x780": {
+      "boardHeightBefore": 328,
+      "boardHeightAfter": 328,
+      "boardStretchPx": 0,
+      "gardenHeightBefore": 468,
+      "gardenHeightAfter": 468,
+      "gardenStretchPx": 0
+    }
+  },
+  "reducedMotionProbe": {
+    "viewport": "390x844",
+    "boardAnimName": "none",
+    "cellRippleAfterPress": {
+      "inlineAnimation": "",
+      "computedAnimName": "none",
+      "transitionDuration": "0.2s"
+    },
+    "solvedReducedStats": {
+      "canvasCount": 1,
+      "confettiDrawnPixels": 0,
+      "stuckAnimFloatCount": 0
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-390-g1-touch-solve-reload-minbest",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 388,
+      "initialMoves": "0",
+      "initialBest": "0",
+      "initialLit": 14,
+      "optimalMovesGame1": 6,
+      "winTitle": "Lights out!",
+      "boardHeightBeforeWin": 358,
+      "boardHeightAfterWin": 358,
+      "boardStretchDeltaPx": 0,
+      "storageAfterWin1": {
+        "bestLightsOut": "6",
+        "statsLightsOut": "{\"plays\":1,\"wins\":1,\"dist\":{\"6\":1}}",
+        "allKeys": [
+          "best:lights-out",
+          "played:all",
+          "quest:2026-12-22",
+          "recent:games",
+          "site:streak",
+          "stats:lights-out",
+          "vid"
+        ]
+      },
+      "bestAfterReload": "6",
+      "bestPersistedAfterReload": true,
+      "game2Moves": 8,
+      "storageAfterWin2": {
+        "bestLightsOut": "6",
+        "statsLightsOut": "{\"plays\":2,\"wins\":2,\"dist\":{\"6\":1,\"8\":1}}"
+      },
+      "bestPreservedWhenWorse": true,
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "blockedApiCount": 16,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-390-g2-touch-ux8-mute-mobilecopy-solve",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 363,
+      "mobileTextAudit": {
+        "boardAreaHasClickWord": true,
+        "boardAreaHasSpaceWord": false,
+        "matchedHintLine": [
+          "Turn every light off. Clicking a cell flips it and its 4 neighbours."
+        ],
+        "goalBannerText": "GoalTurn every light off.·👆",
+        "mainHasClickWord": true
+      },
+      "ux8Probe": {
+        "movesBeforeReset": "3",
+        "movesAfter1TapNewGame": "0",
+        "ux8NewGame1TapResetsWithoutConfirm": true,
+        "boardChangedImmediately": true
+      },
+      "muteStorage": {
+        "mutedOnVal": "1",
+        "mutedOffVal": "0"
+      },
+      "solvedMoves": 2,
+      "bestAfterReload": "2",
+      "bestPersistedAfterReload": true,
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "blockedApiCount": 14,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-1440-g3-desktop-keyboard-aria-audio-solve",
+      "viewport": "1440x900",
+      "input": "mouse+keyboard",
+      "firstReadyMs": 376,
+      "ariaAudit": {
+        "boardRole": null,
+        "boardAriaLabel": null,
+        "rowRoleCount": 0,
+        "gridcellRoleCount": 0,
+        "cellCount": 25,
+        "cellsWithAriaPressed": 25,
+        "cellsWithAriaLabel": 25,
+        "sampleAriaLabelOn": "Light row 1, column 3: on",
+        "sampleAriaLabelOff": "Light row 1, column 1: off",
+        "tabbableCellCount": 25,
+        "rovingTabIndex": false,
+        "liveRegionsInBoard": 0,
+        "cellHasOutlineNoneClass": true,
+        "cellHasFocusVisibleRingClass": true
+      },
+      "keyboardProbe": {
+        "focusAfterTab": {
+          "tag": "BUTTON",
+          "testId": "lightsout-cell",
+          "ariaLabel": "Light row 1, column 1: off",
+          "matchesFocusVisible": true,
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(153, 200, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(36, 28, 74, 0.88) 0px 0px 0px 1.75721px, rgba(143, 211, 255, 0.88) 0px 0px 0px 3.51443px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "twRingColor": "#8fd3ff",
+          "twRingOffsetColor": "#241c4a"
+        },
+        "arrowKeyNavWorks": false,
+        "focusAfterArrows": "Light row 1, column 1: off",
+        "hasGlobalKeydownShortcuts": false,
+        "modifierKeysHijacked": false,
+        "isComposingTriggeredMove": false,
+        "enterHoldRepeatMovesAdded": 1,
+        "enterHoldRepeatUnguarded": false,
+        "afterMouseClickFocus": {
+          "activeTestId": "lightsout-cell",
+          "outlineStyle": "none",
+          "boxShadow": "none"
+        },
+        "behindOverlayProbe": {
+          "disabledCellCountWhileSolved": 0,
+          "tabbableCellCountWhileSolved": 25
+        }
+      },
+      "audioLifecycle": {
+        "beforeReload": {
+          "created": 1,
+          "closed": 0
+        },
+        "beforeSpaNav": {
+          "created": 1,
+          "closed": 0
+        },
+        "afterSpaUnmount": {
+          "pathname": "/",
+          "created": 1,
+          "closed": 1,
+          "leaked": 0
+        }
+      },
+      "bestStored": "10",
+      "bestAfterReload": "10",
+      "bestPersistedAfterReload": true,
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedApiCount": 19,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "captures": [
+    {
+      "blindFile": "01.png",
+      "rawFile": "lights-out-756d563-before-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x780",
+      "dpr": 2,
+      "pngResolution": "720x1560",
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "0",
+      "best": "0",
+      "litCount": 12,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "02.png",
+      "rawFile": "lights-out-756d563-before-360-2play-det.png",
+      "suffix": "360-2play-det",
+      "viewport": "360x780",
+      "dpr": 2,
+      "pngResolution": "720x1560",
+      "mode": "midplay",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "1",
+      "best": "0",
+      "litCount": 13,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "03.png",
+      "rawFile": "lights-out-756d563-before-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "0",
+      "best": "0",
+      "litCount": 12,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "04.png",
+      "rawFile": "lights-out-756d563-before-390-2midplay-det.png",
+      "suffix": "390-2midplay-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "midplay",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "2",
+      "best": "0",
+      "litCount": 8,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "05.png",
+      "rawFile": "lights-out-756d563-before-390-3nearwin-det.png",
+      "suffix": "390-3nearwin-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "nearwin",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "3",
+      "best": "0",
+      "litCount": 3,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "06.png",
+      "rawFile": "lights-out-756d563-before-390-4reset-ux8-det.png",
+      "suffix": "390-4reset-ux8-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "reset-ux8",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "0",
+      "best": "0",
+      "litCount": 16,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "07.png",
+      "rawFile": "lights-out-756d563-before-390-5solved-det.png",
+      "suffix": "390-5solved-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "solved",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "4",
+      "best": "4",
+      "litCount": 0,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "08.png",
+      "rawFile": "lights-out-756d563-before-390-6best-nextgame-det.png",
+      "suffix": "390-6best-nextgame-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "best-next-muted",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "0",
+      "best": "4",
+      "litCount": 11,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "09.png",
+      "rawFile": "lights-out-756d563-before-390-7reduced-det.png",
+      "suffix": "390-7reduced-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "pngResolution": "780x1688",
+      "mode": "solved",
+      "reducedMotion": true,
+      "optimalMovesFromStart": 4,
+      "moves": "4",
+      "best": "4",
+      "litCount": 0,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "10.png",
+      "rawFile": "lights-out-756d563-before-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "mode": "first",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "0",
+      "best": "0",
+      "litCount": 12,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "11.png",
+      "rawFile": "lights-out-756d563-before-1440-2play-focus-det.png",
+      "suffix": "1440-2play-focus-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "mode": "midplay-focus",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "2",
+      "best": "0",
+      "litCount": 8,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    },
+    {
+      "blindFile": "12.png",
+      "rawFile": "lights-out-756d563-before-1440-3solved-det.png",
+      "suffix": "1440-3solved-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "pngResolution": "1440x900",
+      "mode": "solved",
+      "reducedMotion": false,
+      "optimalMovesFromStart": 4,
+      "moves": "4",
+      "best": "4",
+      "litCount": 0,
+      "blindChunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "droppedChunks": []
+    }
+  ],
+  "layouts": {
+    "360-1first": {
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.5,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "muteBtnRect": {
+        "x": 195.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 239.5
+      },
+      "newGameBtnRect": {
+        "x": 247.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 468,
+        "bottom": 654.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 586.5,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 12,
+      "cellSizeMin": {
+        "w": 56,
+        "h": 56
+      },
+      "cellSizeMax": {
+        "w": 56,
+        "h": 56
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 598.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 638.5,
+        "right": 344
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "0",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "360-2play-det": {
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 155.1,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 171.1
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 78.9,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 94.9
+      },
+      "bestPillRect": {
+        "x": 102.9,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 171.1
+      },
+      "muteBtnRect": {
+        "x": 195.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 239.5
+      },
+      "newGameBtnRect": {
+        "x": 247.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 468,
+        "bottom": 654.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 586.5,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 13,
+      "cellSizeMin": {
+        "w": 56,
+        "h": 56
+      },
+      "cellSizeMax": {
+        "w": 56,
+        "h": 56
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 598.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 638.5,
+        "right": 344
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "1",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-1first": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.5,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 12,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "0",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-2midplay-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 80.8,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 96.8
+      },
+      "bestPillRect": {
+        "x": 104.8,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 8,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "2",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-3nearwin-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.3,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.3
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.1,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.1
+      },
+      "bestPillRect": {
+        "x": 105.1,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.3
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 3,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "3",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-4reset-ux8-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.5,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.5
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 16,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "0",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-5solved-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.6,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "4",
+      "bestText": "4",
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 16,
+        "y": 292.5,
+        "w": 358,
+        "h": 290,
+        "bottom": 582.5,
+        "right": 374
+      },
+      "overlayPlayAgainRect": {
+        "x": 144.6,
+        "y": 401.5,
+        "w": 100.8,
+        "h": 36,
+        "bottom": 437.5,
+        "right": 245.4
+      },
+      "overlayNextRect": {
+        "x": 69.9,
+        "y": 513.5,
+        "w": 250.3,
+        "h": 44,
+        "bottom": 557.5,
+        "right": 320.1
+      },
+      "confettiCanvasRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        },
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ],
+      "modalBoardStretchPx": 0,
+      "modalGardenStretchPx": 0
+    },
+    "390-6best-nextgame-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.6,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 11,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "0",
+      "bestText": "4",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "390-7reduced-det": {
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.6,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "muteBtnRect": {
+        "x": 225.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 269.5
+      },
+      "newGameBtnRect": {
+        "x": 277.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 374
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 684.5,
+        "right": 390
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 62,
+        "h": 62
+      },
+      "cellSizeMax": {
+        "w": 62,
+        "h": 62
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 628.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 668.5,
+        "right": 374
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "4",
+      "bestText": "4",
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 16,
+        "y": 292.5,
+        "w": 358,
+        "h": 290,
+        "bottom": 582.5,
+        "right": 374
+      },
+      "overlayPlayAgainRect": {
+        "x": 144.6,
+        "y": 401.5,
+        "w": 100.8,
+        "h": 36,
+        "bottom": 437.5,
+        "right": 245.4
+      },
+      "overlayNextRect": {
+        "x": 69.9,
+        "y": 513.5,
+        "w": 250.3,
+        "h": 44,
+        "bottom": 557.5,
+        "right": 320.1
+      },
+      "confettiCanvasRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 616.5,
+        "right": 374
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        },
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        },
+        {
+          "label": "measurement script",
+          "w": 125.2,
+          "h": 17,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Zero Hour to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Prismbox to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Bankshot to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Moss Isle to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Overload to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        },
+        {
+          "label": "Add Flow to My Games",
+          "w": 36,
+          "h": 36,
+          "inOverlay": false
+        }
+      ],
+      "modalBoardStretchPx": 0,
+      "modalGardenStretchPx": 0
+    },
+    "1440-1first": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0007,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "statsWrapRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 157.5,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677.5
+      },
+      "movesPillRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 601.4
+      },
+      "bestPillRect": {
+        "x": 609.4,
+        "y": 222.4,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677.5
+      },
+      "muteBtnRect": {
+        "x": 771.5,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 815.5
+      },
+      "newGameBtnRect": {
+        "x": 823.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 540,
+        "bottom": 741.4,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 12,
+      "cellSizeMin": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "cellSizeMax": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "hintRect": {
+        "x": 520,
+        "y": 685.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 725.4,
+        "right": 920
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "0",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "1440-2play-focus-det": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0004,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "statsWrapRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 157,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677
+      },
+      "movesPillRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 80.8,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 600.8
+      },
+      "bestPillRect": {
+        "x": 608.8,
+        "y": 222.4,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677
+      },
+      "muteBtnRect": {
+        "x": 771.5,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 815.5
+      },
+      "newGameBtnRect": {
+        "x": 823.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 540,
+        "bottom": 741.4,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 8,
+      "cellSizeMin": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "cellSizeMax": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "hintRect": {
+        "x": 520,
+        "y": 685.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 725.4,
+        "right": 920
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "2",
+      "bestText": "0",
+      "overlayVisible": false,
+      "overlayCardRect": null,
+      "overlayPlayAgainRect": null,
+      "overlayNextRect": null,
+      "confettiCanvasRect": null,
+      "confettiOverflowBoardPx": null,
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ]
+    },
+    "1440-3solved-det": {
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0.0004,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "statsWrapRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 157.6,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677.6
+      },
+      "movesPillRect": {
+        "x": 520,
+        "y": 222.4,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 601.4
+      },
+      "bestPillRect": {
+        "x": 609.4,
+        "y": 222.4,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 256.4,
+        "right": 677.6
+      },
+      "muteBtnRect": {
+        "x": 771.5,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 815.5
+      },
+      "newGameBtnRect": {
+        "x": 823.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "right": 920
+      },
+      "gardenBoardRect": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 540,
+        "bottom": 741.4,
+        "right": 1104
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "right": 920
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "cellSizeMax": {
+        "w": 70.4,
+        "h": 70.4
+      },
+      "hintRect": {
+        "x": 520,
+        "y": 685.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 725.4,
+        "right": 920
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "4",
+      "bestText": "4",
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 531.9,
+        "y": 338.4,
+        "w": 376.2,
+        "h": 270,
+        "bottom": 608.4,
+        "right": 908.1
+      },
+      "overlayPlayAgainRect": {
+        "x": 669.6,
+        "y": 447.4,
+        "w": 100.8,
+        "h": 36,
+        "bottom": 483.4,
+        "right": 770.4
+      },
+      "overlayNextRect": {
+        "x": 594.9,
+        "y": 539.4,
+        "w": 250.3,
+        "h": 44,
+        "bottom": 583.4,
+        "right": 845.1
+      },
+      "confettiCanvasRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "right": 920
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        },
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ],
+      "modalBoardStretchPx": 0,
+      "modalGardenStretchPx": 0
+    },
+    "360-solved-probe": {
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "clsTotal": 0,
+      "hudRows": 1,
+      "headerRect": {
+        "x": 16,
+        "y": 202.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "statsWrapRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 157.6,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "movesPillRect": {
+        "x": 16,
+        "y": 207.5,
+        "w": 81.4,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 97.4
+      },
+      "bestPillRect": {
+        "x": 105.4,
+        "y": 207.5,
+        "w": 68.2,
+        "h": 34,
+        "bottom": 241.5,
+        "right": 173.6
+      },
+      "muteBtnRect": {
+        "x": 195.5,
+        "y": 202.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 239.5
+      },
+      "newGameBtnRect": {
+        "x": 247.5,
+        "y": 202.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 246.5,
+        "right": 344
+      },
+      "gardenBoardRect": {
+        "x": 0,
+        "y": 186.5,
+        "w": 360,
+        "h": 468,
+        "bottom": 654.5,
+        "right": 360
+      },
+      "gardenBoardFoldClipPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 586.5,
+        "right": 344
+      },
+      "boardFoldClipPx": 0,
+      "boardAspectRatio": 1,
+      "cellCount": 25,
+      "litCount": 0,
+      "cellSizeMin": {
+        "w": 56,
+        "h": 56
+      },
+      "cellSizeMax": {
+        "w": 56,
+        "h": 56
+      },
+      "hintRect": {
+        "x": 16,
+        "y": 598.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 638.5,
+        "right": 344
+      },
+      "hintFoldClipPx": 0,
+      "hintText": "Turn every light off. Clicking a cell flips it and its 4 neighbours.",
+      "movesText": "4",
+      "bestText": "4",
+      "overlayVisible": true,
+      "overlayCardRect": {
+        "x": 16,
+        "y": 277.5,
+        "w": 328,
+        "h": 290,
+        "bottom": 567.5,
+        "right": 344
+      },
+      "overlayPlayAgainRect": {
+        "x": 129.6,
+        "y": 386.5,
+        "w": 100.8,
+        "h": 36,
+        "bottom": 422.5,
+        "right": 230.4
+      },
+      "overlayNextRect": {
+        "x": 54.9,
+        "y": 498.5,
+        "w": 250.3,
+        "h": 44,
+        "bottom": 542.5,
+        "right": 305.1
+      },
+      "confettiCanvasRect": {
+        "x": 16,
+        "y": 258.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 586.5,
+        "right": 344
+      },
+      "confettiOverflowBoardPx": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "truncatedVisible": [
+        {
+          "text": "Mystery game",
+          "scrollW": 78,
+          "clientW": 1
+        }
+      ],
+      "smallInteractiveInMain": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        },
+        {
+          "label": "See today's daily games",
+          "w": 142.6,
+          "h": 16,
+          "inOverlay": false
+        }
+      ],
+      "modalBoardStretchPx": 0,
+      "modalGardenStretchPx": 0
+    }
+  },
+  "wcagSummary": {
+    "390-1first": {
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "textTotal": 6,
+      "textFailCount": 0,
+      "textFailures": [],
+      "nonTextTotal": 10,
+      "nonTextFailCount": 7,
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "390-2midplay-det": {
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "textTotal": 6,
+      "textFailCount": 0,
+      "textFailures": [],
+      "nonTextTotal": 10,
+      "nonTextFailCount": 7,
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "390-5solved-det": {
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "textTotal": 12,
+      "textFailCount": 0,
+      "textFailures": [],
+      "nonTextTotal": 9,
+      "nonTextFailCount": 9,
+      "nonTextFailures": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "1440-1first": {
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "textTotal": 6,
+      "textFailCount": 0,
+      "textFailures": [],
+      "nonTextTotal": 10,
+      "nonTextFailCount": 7,
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "1440-3solved-det": {
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "textTotal": 12,
+      "textFailCount": 0,
+      "textFailures": [],
+      "nonTextTotal": 9,
+      "nonTextFailCount": 9,
+      "nonTextFailures": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    }
+  },
+  "wcagReports": {
+    "390-1first": {
+      "context": "390-1first",
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "text": [
+        {
+          "name": "moves-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "moves-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "cell-on-bg-vs-board-bg",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "ratio": 10.71,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-bg-vs-cell-off-bg",
+          "fg": "#ffd966",
+          "bg": "#3a304d",
+          "ratio": 8.99,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-dot-vs-cell-on-bg",
+          "fg": "#60532f",
+          "bg": "#ffd966",
+          "ratio": 5.54,
+          "req": 3,
+          "pass": true
+        }
+      ],
+      "textFailures": [],
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "390-2midplay-det": {
+      "context": "390-2midplay-det",
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "text": [
+        {
+          "name": "moves-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "moves-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "cell-on-bg-vs-board-bg",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "ratio": 10.71,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-bg-vs-cell-off-bg",
+          "fg": "#ffd966",
+          "bg": "#3a304d",
+          "ratio": 8.99,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-dot-vs-cell-on-bg",
+          "fg": "#60532f",
+          "bg": "#ffd966",
+          "ratio": 5.54,
+          "req": 3,
+          "pass": true
+        }
+      ],
+      "textFailures": [],
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "390-5solved-det": {
+      "context": "390-5solved-det",
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "text": [
+        {
+          "name": "moves-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "moves-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#8fd98a",
+          "bg": "#2a214f",
+          "fontSizePx": 30,
+          "fontWeight": 800,
+          "large": true,
+          "ratio": 8.72,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-solved-summary",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-solved-moves-accent",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.76,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-goal-hint",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.76,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next-link",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.06,
+          "req": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ],
+      "textFailures": [],
+      "nonTextFailures": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "1440-1first": {
+      "context": "1440-1first",
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "text": [
+        {
+          "name": "moves-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "moves-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "cell-on-bg-vs-board-bg",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "ratio": 10.71,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-bg-vs-cell-off-bg",
+          "fg": "#ffd966",
+          "bg": "#3a304d",
+          "ratio": 8.99,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "cell-on-dot-vs-cell-on-bg",
+          "fg": "#60532f",
+          "bg": "#ffd966",
+          "ratio": 5.54,
+          "req": 3,
+          "pass": true
+        }
+      ],
+      "textFailures": [],
+      "nonTextFailures": [
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    },
+    "1440-3solved-det": {
+      "context": "1440-3solved-det",
+      "portalWorldContrast": {
+        "name": "garden-board-vs-cream-paper",
+        "fg": "#2e2342",
+        "bg": "#fffaf0",
+        "ratio": 14.06
+      },
+      "text": [
+        {
+          "name": "moves-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "moves-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "best-value",
+          "fg": "#ffd966",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.71,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#8fd98a",
+          "bg": "#2a214f",
+          "fontSizePx": 30,
+          "fontWeight": 800,
+          "large": true,
+          "ratio": 8.72,
+          "req": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-solved-summary",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-solved-moves-accent",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 10.76,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "fg": "#1c1917",
+          "bg": "#ffd966",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 12.8,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-goal-hint",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.76,
+          "req": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next-link",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.06,
+          "req": 4.5,
+          "pass": true
+        }
+      ],
+      "nonText": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ],
+      "textFailures": [],
+      "nonTextFailures": [
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#546c5f",
+          "bg": "#2e2342",
+          "ratio": 2.57,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "req": 3,
+          "pass": false
+        },
+        {
+          "name": "lightsout-board-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "req": 3,
+          "pass": false,
+          "note": "no outer border on board"
+        },
+        {
+          "name": "cell-off-bg-vs-board-bg",
+          "fg": "#3a304d",
+          "bg": "#2e2342",
+          "ratio": 1.19,
+          "req": 3,
+          "pass": false,
+          "note": "bg-white/[0.06] without border"
+        },
+        {
+          "name": "cell-off-dot-vs-cell-off-bg",
+          "fg": "#615971",
+          "bg": "#3a304d",
+          "ratio": 1.86,
+          "req": 3,
+          "pass": false
+        }
+      ]
+    }
+  }
+}
