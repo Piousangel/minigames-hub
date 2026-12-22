@@ -1,0 +1,6274 @@
+{
+  "game": "mastermind",
+  "route": "/mastermind?ref=qa",
+  "sha": "d9f74c64d9cfef43ac4e4e1df5bfff592e9f034c",
+  "shortSha": "d9f74c6",
+  "measuredAt": "2026-12-22",
+  "blindBundle": "mm-blind-1222",
+  "captureDirRel": "docs/team/quality/captures/mastermind",
+  "detSecret": [
+    5,
+    5,
+    4,
+    4
+  ],
+  "uxAuditSummary": {
+    "viewport": "390x844",
+    "route": "/mastermind",
+    "small": [
+      {
+        "l": "Add Cyan peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      },
+      {
+        "l": "Add Magenta peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      },
+      {
+        "l": "Add Lime peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      },
+      {
+        "l": "Add Amber peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      },
+      {
+        "l": "Add Rose peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      },
+      {
+        "l": "Add Violet peg",
+        "w": 36,
+        "h": 36,
+        "at": "board",
+        "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+      }
+    ],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": [],
+    "smallTotal": 6
+  },
+  "uxAuditExtraStates": {
+    "draftFilled": {
+      "small": [
+        {
+          "l": "Cyan peg, tap to remove",
+          "w": 34,
+          "h": 34,
+          "at": "board",
+          "cls": "h-8 w-8 rounded-full border border-white/25 mm-pop btn-press"
+        },
+        {
+          "l": "Magenta peg, tap to remove",
+          "w": 35,
+          "h": 35,
+          "at": "board",
+          "cls": "h-8 w-8 rounded-full border border-white/25 mm-pop btn-press"
+        },
+        {
+          "l": "Lime peg, tap to remove",
+          "w": 35,
+          "h": 35,
+          "at": "board",
+          "cls": "h-8 w-8 rounded-full border border-white/25 mm-pop btn-press"
+        },
+        {
+          "l": "Amber peg, tap to remove",
+          "w": 33,
+          "h": 33,
+          "at": "board",
+          "cls": "h-8 w-8 rounded-full border border-white/25 mm-pop btn-press"
+        },
+        {
+          "l": "Add Cyan peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Magenta peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Lime peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Amber peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Rose peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Violet peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": [],
+      "smallTotal": 10
+    },
+    "winModal": {
+      "small": [
+        {
+          "l": "Add Cyan peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Magenta peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Lime peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Amber peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Rose peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        },
+        {
+          "l": "Add Violet peg",
+          "w": 36,
+          "h": 36,
+          "at": "board",
+          "cls": "h-9 w-9 rounded-full border border-white/25  btn-press focus"
+        }
+      ],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": [],
+      "smallTotal": 6
+    }
+  },
+  "modalStretchByViewport": {
+    "360x740": {
+      "earlyWin1Guess": {
+        "boardHeightBefore": 144,
+        "boardHeightAfter": 122,
+        "boardStretchPx": -22,
+        "seatHeightBefore": 144,
+        "seatHeightAfter": 318,
+        "seatStretchPx": 174,
+        "gardenHeightBefore": 284,
+        "gardenHeightAfter": 458,
+        "gardenStretchPx": 174,
+        "overlayPanel": {
+          "x": 15.2,
+          "y": 289.8,
+          "w": 329.6,
+          "h": 295.4,
+          "bottom": 585.2
+        },
+        "overlayCta": {
+          "x": 127.5,
+          "y": 403.3,
+          "w": 105,
+          "h": 36.2,
+          "bottom": 439.5
+        }
+      },
+      "lose10Guesses": {
+        "boardHeightBefore": 604,
+        "boardHeightAfter": 590,
+        "boardStretchPx": -14,
+        "seatHeightBefore": 604,
+        "seatHeightAfter": 590,
+        "seatStretchPx": -14,
+        "gardenHeightBefore": 744,
+        "gardenHeightAfter": 730,
+        "gardenStretchPx": -14
+      }
+    },
+    "360x780": {
+      "earlyWin1Guess": {
+        "boardHeightBefore": 144,
+        "boardHeightAfter": 122,
+        "boardStretchPx": -22,
+        "seatHeightBefore": 144,
+        "seatHeightAfter": 318,
+        "seatStretchPx": 174,
+        "gardenHeightBefore": 284,
+        "gardenHeightAfter": 458,
+        "gardenStretchPx": 174,
+        "overlayPanel": {
+          "x": 15.2,
+          "y": 289.8,
+          "w": 329.6,
+          "h": 295.4,
+          "bottom": 585.2
+        },
+        "overlayCta": {
+          "x": 127.5,
+          "y": 403.3,
+          "w": 105,
+          "h": 36.2,
+          "bottom": 439.5
+        }
+      },
+      "lose10Guesses": {
+        "boardHeightBefore": 604,
+        "boardHeightAfter": 590,
+        "boardStretchPx": -14,
+        "seatHeightBefore": 604,
+        "seatHeightAfter": 590,
+        "seatStretchPx": -14,
+        "gardenHeightBefore": 744,
+        "gardenHeightAfter": 730,
+        "gardenStretchPx": -14
+      }
+    },
+    "390x844": {
+      "earlyWin1Guess": {
+        "boardHeightBefore": 144,
+        "boardHeightAfter": 122,
+        "boardStretchPx": -22,
+        "seatHeightBefore": 144,
+        "seatHeightAfter": 318,
+        "seatStretchPx": 174,
+        "gardenHeightBefore": 284,
+        "gardenHeightAfter": 458,
+        "gardenStretchPx": 174,
+        "overlayPanel": {
+          "x": 15.3,
+          "y": 289.9,
+          "w": 359.4,
+          "h": 295.2,
+          "bottom": 585.1
+        },
+        "overlayCta": {
+          "x": 142.5,
+          "y": 403.4,
+          "w": 104.9,
+          "h": 36.1,
+          "bottom": 439.5
+        }
+      },
+      "lose10Guesses": {
+        "boardHeightBefore": 604,
+        "boardHeightAfter": 590,
+        "boardStretchPx": -14,
+        "seatHeightBefore": 604,
+        "seatHeightAfter": 590,
+        "seatStretchPx": -14,
+        "gardenHeightBefore": 744,
+        "gardenHeightAfter": 730,
+        "gardenStretchPx": -14
+      }
+    },
+    "1440x900": {
+      "earlyWin1Guess": {
+        "boardHeightBefore": 144,
+        "boardHeightAfter": 122,
+        "boardStretchPx": -22,
+        "seatHeightBefore": 144,
+        "seatHeightAfter": 298,
+        "seatStretchPx": 154,
+        "gardenHeightBefore": 284,
+        "gardenHeightAfter": 438,
+        "gardenStretchPx": 154,
+        "overlayPanel": {
+          "x": 531.2,
+          "y": 284.8,
+          "w": 377.7,
+          "h": 275.1,
+          "bottom": 559.9
+        },
+        "overlayCta": {
+          "x": 667.5,
+          "y": 398.3,
+          "w": 104.9,
+          "h": 36.1,
+          "bottom": 434.4
+        }
+      },
+      "lose10Guesses": {
+        "boardHeightBefore": 604,
+        "boardHeightAfter": 590,
+        "boardStretchPx": -14,
+        "seatHeightBefore": 604,
+        "seatHeightAfter": 590,
+        "seatStretchPx": -14,
+        "gardenHeightBefore": 744,
+        "gardenHeightAfter": 730,
+        "gardenStretchPx": -14
+      }
+    }
+  },
+  "reducedMotionProbe": {
+    "boardAnimName": "none",
+    "draftAnim": {
+      "hasMmPopClass": false,
+      "computedAnimName": "none"
+    },
+    "fbAnim": {
+      "hasMmRevealClass": false,
+      "computedAnimName": "none"
+    },
+    "canvasCount": 1,
+    "confettiDrawnPixels": 0,
+    "stuckAnimFloatCount": 0
+  },
+  "audioContextProbe": {
+    "beforeUnmount": {
+      "created": 1,
+      "closed": 0
+    },
+    "afterUnmount": {
+      "created": 1,
+      "closed": 1
+    },
+    "leaked": 0
+  },
+  "keyboardAriaCopyProbe": {
+    "hasGlobalKeydownShortcuts": false,
+    "draftBeforeKeys": 0,
+    "draftAfterKeys": 0,
+    "historyAfterKeys": 0,
+    "draftAfterModifiersAndComposing": 0,
+    "draftAfterButtonEnter": 2,
+    "draftLabelsAfterRemoveFirst": [
+      "Cyan peg, tap to remove",
+      "Lime peg, tap to remove"
+    ],
+    "focusAudit": {
+      "activeTag": "BUTTON",
+      "activeTestId": "mastermind-color-1",
+      "outlineStyle": "none",
+      "boxShadow": "rgba(232, 121, 249, 0.7) 0px 0px 10px 0px, rgba(0, 0, 0, 0.35) 0px -2px 6px 0px inset",
+      "outlineNoneButtonCount": 19,
+      "focusVisibleRingButtonCount": 19
+    },
+    "ariaAudit": {
+      "boardRole": null,
+      "boardAriaLabel": null,
+      "historyTag": "OL",
+      "historyListStyleType": "none",
+      "emptySlotCount": 2,
+      "emptySlotsMissingRole": 2,
+      "liveRegionCount": 2,
+      "liveRegions": [
+        {
+          "tag": "P",
+          "role": null,
+          "ariaLive": "polite"
+        },
+        {
+          "tag": "P",
+          "role": "status",
+          "ariaLive": "polite"
+        }
+      ],
+      "hasClearOrUndoButton": false,
+      "hasDifficultySelector": false
+    },
+    "copyAudit": {
+      "hintText": "Pick 4 pegs, then Guess. ● right color & spot, ○ right color, wrong spot.",
+      "clickOccurrencesInMain": 0,
+      "clickSamples": [],
+      "spaceOccurrencesInMain": 0,
+      "ukColourCount": 29,
+      "usColorCount": 2,
+      "spellingInconsistency": true
+    },
+    "behindOverlayAudit": {
+      "paletteVisibleBehindWinModal": 6,
+      "paletteDisabledCount": 0,
+      "paletteTabbableCount": 6,
+      "hasLeaderboardSubmitInModal": false,
+      "modalHeading": "Code cracked!"
+    }
+  },
+  "colorblindAnalysis": {
+    "hasVisualDualCoding": false,
+    "dualCodingNote": "Zero visible numbers, letters, symbols, SVG shapes, or surface patterns inside ColorPeg; relies 100% on hue/glow for sighted users (screen-reader aria-label only).",
+    "pegLuminances": [
+      {
+        "name": "Cyan",
+        "hex": "#22d3ee",
+        "relLum": 0.531,
+        "contrastVsBoardBg": 8.1
+      },
+      {
+        "name": "Magenta",
+        "hex": "#e879f9",
+        "relLum": 0.377,
+        "contrastVsBoardBg": 5.95
+      },
+      {
+        "name": "Lime",
+        "hex": "#a3e635",
+        "relLum": 0.646,
+        "contrastVsBoardBg": 9.7
+      },
+      {
+        "name": "Amber",
+        "hex": "#fbbf24",
+        "relLum": 0.579,
+        "contrastVsBoardBg": 8.76
+      },
+      {
+        "name": "Rose",
+        "hex": "#fb7185",
+        "relLum": 0.34,
+        "contrastVsBoardBg": 5.44
+      },
+      {
+        "name": "Violet",
+        "hex": "#a78bfa",
+        "relLum": 0.336,
+        "contrastVsBoardBg": 5.38
+      }
+    ],
+    "cvdSimulation": {
+      "protanopia": {
+        "mostConfusableTop5": [
+          {
+            "pair": "Magenta vs Violet",
+            "simulatedDist": 4,
+            "lumContrast": 1.01
+          },
+          {
+            "pair": "Lime vs Amber",
+            "simulatedDist": 60,
+            "lumContrast": 1.25
+          },
+          {
+            "pair": "Cyan vs Violet",
+            "simulatedDist": 167.5,
+            "lumContrast": 1.64
+          },
+          {
+            "pair": "Cyan vs Magenta",
+            "simulatedDist": 170.9,
+            "lumContrast": 1.67
+          },
+          {
+            "pair": "Magenta vs Rose",
+            "simulatedDist": 204.5,
+            "lumContrast": 1.25
+          }
+        ],
+        "pairsBelowDist80": 2,
+        "pairsBelowLumContrast1_3": 6
+      },
+      "deuteranopia": {
+        "mostConfusableTop5": [
+          {
+            "pair": "Lime vs Amber",
+            "simulatedDist": 36.4,
+            "lumContrast": 1.02
+          },
+          {
+            "pair": "Magenta vs Violet",
+            "simulatedDist": 54.7,
+            "lumContrast": 1.19
+          },
+          {
+            "pair": "Cyan vs Magenta",
+            "simulatedDist": 55.2,
+            "lumContrast": 1.18
+          },
+          {
+            "pair": "Cyan vs Violet",
+            "simulatedDist": 109.6,
+            "lumContrast": 1.4
+          },
+          {
+            "pair": "Lime vs Rose",
+            "simulatedDist": 149.3,
+            "lumContrast": 1.55
+          }
+        ],
+        "pairsBelowDist80": 3,
+        "pairsBelowLumContrast1_3": 8
+      },
+      "tritanopia": {
+        "mostConfusableTop5": [
+          {
+            "pair": "Magenta vs Amber",
+            "simulatedDist": 77.5,
+            "lumContrast": 1.33
+          },
+          {
+            "pair": "Magenta vs Rose",
+            "simulatedDist": 121.1,
+            "lumContrast": 1.23
+          },
+          {
+            "pair": "Lime vs Violet",
+            "simulatedDist": 126.1,
+            "lumContrast": 1.72
+          },
+          {
+            "pair": "Magenta vs Violet",
+            "simulatedDist": 151.4,
+            "lumContrast": 1.1
+          },
+          {
+            "pair": "Amber vs Rose",
+            "simulatedDist": 167.4,
+            "lumContrast": 1.64
+          }
+        ],
+        "pairsBelowDist80": 1,
+        "pairsBelowLumContrast1_3": 6
+      }
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-390-g1-touch-win-reload-win2",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 351,
+      "game1": {
+        "solved": true,
+        "turns": 6
+      },
+      "storageAfterWin1": {
+        "best": "{\"wins\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"6\":1}}"
+      },
+      "hudAfterReload": {
+        "statsText": "Wins 1Left 10",
+        "historyCount": 0
+      },
+      "game2": {
+        "solved": true,
+        "turns": 5
+      },
+      "storageAfterWin2": {
+        "best": "{\"wins\":2}",
+        "stats": "{\"plays\":2,\"wins\":2,\"dist\":{\"5\":1,\"6\":1}}"
+      },
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show"
+      ],
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-390-g2-touch-ux8-mute-lose-reload",
+      "viewport": "390x844",
+      "input": "touch",
+      "firstReadyMs": 369,
+      "ux8Probe": {
+        "rowsBeforeReset": 3,
+        "leftBeforeReset": "7",
+        "rowsAfter1TapReset": 0,
+        "leftAfter1TapReset": "10",
+        "immediateResetWithoutConfirm": true
+      },
+      "muteProbe": {
+        "mutedOn": "1",
+        "mutedOff": "0"
+      },
+      "lossProbe": {
+        "lostVisible": true,
+        "revealCount": 4,
+        "storageAfterLoss": {
+          "best": null,
+          "stats": "{\"plays\":1,\"wins\":0,\"dist\":{\"10\":1}}"
+        }
+      },
+      "hudAfterReload": "Wins 0Left 10",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "lose",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "id": "nat-1440-g3-desktop-win-reload",
+      "viewport": "1440x900",
+      "input": "mouse",
+      "firstReadyMs": 354,
+      "solved": true,
+      "turns": 4,
+      "storageAfterWin": {
+        "best": "{\"wins\":1}",
+        "stats": "{\"plays\":1,\"wins\":1,\"dist\":{\"4\":1}}"
+      },
+      "hudAfterReload": "Wins 1Left 10",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "win",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "nonApiConsoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "captures": [
+    {
+      "blind": "01.png",
+      "fileName": "mastermind-d9f74c6-before-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x740",
+      "pngResolution": "720x1480",
+      "desc": "Small mobile 360x740 initial empty board",
+      "layout": {
+        "label": "360-1first",
+        "viewport": "360x740",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 284,
+          "bottom": 490.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 328,
+          "h": 144,
+          "bottom": 422.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 29,
+          "y": 303.5,
+          "w": 302,
+          "h": 54,
+          "bottom": 357.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 373.5,
+          "w": 302,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 0,
+        "sizes": {
+          "palettePeg": {
+            "x": 52,
+            "y": 373.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 409.5
+          },
+          "draftPeg": null,
+          "historyPeg": null,
+          "feedbackPeg": null,
+          "guessBtn": {
+            "x": 244,
+            "y": 312.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 348.5
+          },
+          "newGameBtn": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 195.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 14,
+        "smallTargets": [
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "02.png",
+      "fileName": "mastermind-d9f74c6-before-360-2midplay-det.png",
+      "suffix": "360-2midplay-det",
+      "viewport": "360x780",
+      "pngResolution": "720x1560",
+      "desc": "Small mobile 360x780 mid-game (4 guesses + 3 draft pegs)",
+      "layout": {
+        "label": "360-2midplay-det",
+        "viewport": "360x780",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 484,
+          "bottom": 690.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 328,
+          "h": 344,
+          "bottom": 622.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 29,
+          "y": 503.5,
+          "w": 302,
+          "h": 54,
+          "bottom": 557.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 573.5,
+          "w": 302,
+          "h": 36,
+          "bottom": 609.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 4,
+        "sizes": {
+          "palettePeg": {
+            "x": 52,
+            "y": 573.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 609.5
+          },
+          "draftPeg": {
+            "x": 42,
+            "y": 514.5,
+            "w": 32,
+            "h": 32,
+            "bottom": 546.5
+          },
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 291,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": {
+            "x": 244,
+            "y": 512.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 548.5
+          },
+          "newGameBtn": {
+            "x": 247.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 195.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 17,
+        "smallTargets": [
+          {
+            "label": "Lime peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Amber peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Violet peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "03.png",
+      "fileName": "mastermind-d9f74c6-before-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 initial screen",
+      "layout": {
+        "label": "390-1first",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 284,
+          "bottom": 490.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 144,
+          "bottom": 422.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 29,
+          "y": 303.5,
+          "w": 332,
+          "h": 54,
+          "bottom": 357.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 373.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 0,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 373.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 409.5
+          },
+          "draftPeg": null,
+          "historyPeg": null,
+          "feedbackPeg": null,
+          "guessBtn": {
+            "x": 274,
+            "y": 312.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 348.5
+          },
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 14,
+        "smallTargets": [
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "04.png",
+      "fileName": "mastermind-d9f74c6-before-390-2draft-det.png",
+      "suffix": "390-2draft-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 4-peg draft filled, Guess enabled",
+      "layout": {
+        "label": "390-2draft-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 284,
+          "bottom": 490.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 144,
+          "bottom": 422.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 29,
+          "y": 303.5,
+          "w": 332,
+          "h": 54,
+          "bottom": 357.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 373.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 0,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 373.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 409.5
+          },
+          "draftPeg": {
+            "x": 42,
+            "y": 314.5,
+            "w": 32,
+            "h": 32,
+            "bottom": 346.5
+          },
+          "historyPeg": null,
+          "feedbackPeg": null,
+          "guessBtn": {
+            "x": 274,
+            "y": 312.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 348.5
+          },
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 18,
+        "smallTargets": [
+          {
+            "label": "Cyan peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Magenta peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Lime peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Amber peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "05.png",
+      "fileName": "mastermind-d9f74c6-before-390-3midfeedback-det.png",
+      "suffix": "390-3midfeedback-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 mid-game (5 guesses mixed feedback + 2 draft pegs)",
+      "layout": {
+        "label": "390-3midfeedback-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 536,
+          "bottom": 742.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 396,
+          "bottom": 674.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 29,
+          "y": 555.5,
+          "w": 332,
+          "h": 54,
+          "bottom": 609.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 625.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 661.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 5,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 625.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 661.5
+          },
+          "draftPeg": {
+            "x": 42,
+            "y": 566.5,
+            "w": 32,
+            "h": 32,
+            "bottom": 598.5
+          },
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 321,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": {
+            "x": 274,
+            "y": 564.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 600.5
+          },
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 16,
+        "smallTargets": [
+          {
+            "label": "Lime peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Amber peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "06.png",
+      "fileName": "mastermind-d9f74c6-before-390-4lastguess-det.png",
+      "suffix": "390-4lastguess-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 9 guesses submitted (Left 1) showing fold clipping",
+      "layout": {
+        "label": "390-4lastguess-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 744,
+          "bottom": 950.5
+        },
+        "gardenBoardFoldClipPx": 106.5,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 604,
+          "bottom": 882.5
+        },
+        "boardFoldClipPx": 38.5,
+        "workingRow": {
+          "x": 29,
+          "y": 763.5,
+          "w": 332,
+          "h": 54,
+          "bottom": 817.5
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 833.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 869.5
+        },
+        "paletteFoldClipPx": 25.5,
+        "historyRowCount": 9,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 833.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 869.5
+          },
+          "draftPeg": {
+            "x": 42,
+            "y": 774.5,
+            "w": 32,
+            "h": 32,
+            "bottom": 806.5
+          },
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 321,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": {
+            "x": 274,
+            "y": 772.5,
+            "w": 74,
+            "h": 36,
+            "bottom": 808.5
+          },
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 17,
+        "smallTargets": [
+          {
+            "label": "Cyan peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Rose peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Violet peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "07.png",
+      "fileName": "mastermind-d9f74c6-before-390-5win-det.png",
+      "suffix": "390-5win-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 Win modal (Code cracked! in 3 guesses)",
+      "layout": {
+        "label": "390-5win-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 458,
+          "bottom": 664.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 226,
+          "bottom": 504.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": null,
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 455.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 491.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 3,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 455.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 491.5
+          },
+          "draftPeg": null,
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 321,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": null,
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": {
+            "x": 16,
+            "y": 290.5,
+            "w": 358,
+            "h": 294,
+            "bottom": 584.5
+          },
+          "overlayCta": {
+            "x": 142.8,
+            "y": 403.5,
+            "w": 104.5,
+            "h": 36,
+            "bottom": 439.5
+          }
+        },
+        "smallTargetsCount": 14,
+        "smallTargets": [
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "New Game",
+            "w": 104.5,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "08.png",
+      "fileName": "mastermind-d9f74c6-before-390-6lose-det.png",
+      "suffix": "390-6lose-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 Lose modal (Out of guesses + secret reveal after 10 guesses)",
+      "layout": {
+        "label": "390-6lose-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 730,
+          "bottom": 936.5
+        },
+        "gardenBoardFoldClipPx": 92.5,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 590,
+          "bottom": 868.5
+        },
+        "boardFoldClipPx": 24.5,
+        "workingRow": null,
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 819.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 855.5
+        },
+        "paletteFoldClipPx": 11.5,
+        "historyRowCount": 10,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 819.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 855.5
+          },
+          "draftPeg": null,
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 321,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": null,
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": {
+            "x": 16,
+            "y": 406.5,
+            "w": 358,
+            "h": 334,
+            "bottom": 740.5
+          },
+          "overlayCta": {
+            "x": 147.9,
+            "y": 559.5,
+            "w": 94.1,
+            "h": 36,
+            "bottom": 595.5
+          }
+        },
+        "smallTargetsCount": 14,
+        "smallTargets": [
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Try again",
+            "w": 94.1,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "09.png",
+      "fileName": "mastermind-d9f74c6-before-390-7reduced-det.png",
+      "suffix": "390-7reduced-det",
+      "viewport": "390x844",
+      "pngResolution": "780x1688",
+      "desc": "Mobile 390x844 prefers-reduced-motion Win modal + muted",
+      "layout": {
+        "label": "390-7reduced-det",
+        "viewport": "390x844",
+        "overflowX": 0,
+        "cls": 0,
+        "hudRows": 1,
+        "header": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 458,
+          "bottom": 664.5
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 174,
+          "bottom": 452.5
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": null,
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 29,
+          "y": 403.5,
+          "w": 332,
+          "h": 36,
+          "bottom": 439.5
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 2,
+        "sizes": {
+          "palettePeg": {
+            "x": 67,
+            "y": 403.5,
+            "w": 36,
+            "h": 36,
+            "bottom": 439.5
+          },
+          "draftPeg": null,
+          "historyPeg": {
+            "x": 41,
+            "y": 299.5,
+            "w": 28,
+            "h": 28,
+            "bottom": 327.5
+          },
+          "feedbackPeg": {
+            "x": 321,
+            "y": 299.5,
+            "w": 12,
+            "h": 12,
+            "bottom": 311.5
+          },
+          "guessBtn": null,
+          "newGameBtn": {
+            "x": 277.5,
+            "y": 222.5,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "muteBtn": {
+            "x": 225.5,
+            "y": 222.5,
+            "w": 44,
+            "h": 44,
+            "bottom": 266.5
+          },
+          "overlayPanel": {
+            "x": 16,
+            "y": 290.5,
+            "w": 358,
+            "h": 294,
+            "bottom": 584.5
+          },
+          "overlayCta": {
+            "x": 142.8,
+            "y": 403.5,
+            "w": 104.5,
+            "h": 36,
+            "bottom": 439.5
+          }
+        },
+        "smallTargetsCount": 14,
+        "smallTargets": [
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "New Game",
+            "w": 104.5,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          },
+          {
+            "label": "Add Clusters to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Sokoban to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Gem Match to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Jigsaw Puzzle to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Hogline to My Games",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Overfold to My Games",
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "10.png",
+      "fileName": "mastermind-d9f74c6-before-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "desc": "Desktop 1440x900 initial screen",
+      "layout": {
+        "label": "1440-1first",
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "cls": 0.017,
+        "hudRows": 1,
+        "header": {
+          "x": 528,
+          "y": 217.4,
+          "w": 384,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 284,
+          "bottom": 485.4
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 528,
+          "y": 273.4,
+          "w": 384,
+          "h": 144,
+          "bottom": 417.4
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 541,
+          "y": 298.4,
+          "w": 358,
+          "h": 54,
+          "bottom": 352.4
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 541,
+          "y": 368.4,
+          "w": 358,
+          "h": 36,
+          "bottom": 404.4
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 0,
+        "sizes": {
+          "palettePeg": {
+            "x": 592,
+            "y": 368.4,
+            "w": 36,
+            "h": 36,
+            "bottom": 404.4
+          },
+          "draftPeg": null,
+          "historyPeg": null,
+          "feedbackPeg": null,
+          "guessBtn": {
+            "x": 812,
+            "y": 307.4,
+            "w": 74,
+            "h": 36,
+            "bottom": 343.4
+          },
+          "newGameBtn": {
+            "x": 815.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "muteBtn": {
+            "x": 763.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 8,
+        "smallTargets": [
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "11.png",
+      "fileName": "mastermind-d9f74c6-before-1440-2play-focus-det.png",
+      "suffix": "1440-2play-focus-det",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "desc": "Desktop 1440x900 mid-game (5 guesses + 3 draft pegs) with keyboard focus ring",
+      "layout": {
+        "label": "1440-2play-focus-det",
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "cls": 0.017,
+        "hudRows": 1,
+        "header": {
+          "x": 528,
+          "y": 217.4,
+          "w": 384,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 536,
+          "bottom": 737.4
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 528,
+          "y": 273.4,
+          "w": 384,
+          "h": 396,
+          "bottom": 669.4
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": {
+          "x": 541,
+          "y": 550.4,
+          "w": 358,
+          "h": 54,
+          "bottom": 604.4
+        },
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 541,
+          "y": 620.4,
+          "w": 358,
+          "h": 36,
+          "bottom": 656.4
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 5,
+        "sizes": {
+          "palettePeg": {
+            "x": 592,
+            "y": 620.4,
+            "w": 36,
+            "h": 36,
+            "bottom": 656.4
+          },
+          "draftPeg": {
+            "x": 554,
+            "y": 561.4,
+            "w": 32,
+            "h": 32,
+            "bottom": 593.4
+          },
+          "historyPeg": {
+            "x": 553,
+            "y": 294.4,
+            "w": 28,
+            "h": 28,
+            "bottom": 322.4
+          },
+          "feedbackPeg": {
+            "x": 859,
+            "y": 294.4,
+            "w": 12,
+            "h": 12,
+            "bottom": 306.4
+          },
+          "guessBtn": {
+            "x": 812,
+            "y": 559.4,
+            "w": 74,
+            "h": 36,
+            "bottom": 595.4
+          },
+          "newGameBtn": {
+            "x": 815.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "muteBtn": {
+            "x": 763.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "overlayPanel": null,
+          "overlayCta": null
+        },
+        "smallTargetsCount": 11,
+        "smallTargets": [
+          {
+            "label": "Lime peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Amber peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "Violet peg, tap to remove",
+            "w": 32,
+            "h": 32
+          },
+          {
+            "label": "mastermind-submit",
+            "w": 74,
+            "h": 36
+          },
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    },
+    {
+      "blind": "12.png",
+      "fileName": "mastermind-d9f74c6-before-1440-3win-det.png",
+      "suffix": "1440-3win-det",
+      "viewport": "1440x900",
+      "pngResolution": "1440x900",
+      "desc": "Desktop 1440x900 Win modal (Code cracked! in 4 guesses)",
+      "layout": {
+        "label": "1440-3win-det",
+        "viewport": "1440x900",
+        "overflowX": 0,
+        "cls": 0.0242,
+        "hudRows": 1,
+        "header": {
+          "x": 528,
+          "y": 217.4,
+          "w": 384,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 418,
+          "bottom": 619.4
+        },
+        "gardenBoardFoldClipPx": 0,
+        "board": {
+          "x": 528,
+          "y": 273.4,
+          "w": 384,
+          "h": 278,
+          "bottom": 551.4
+        },
+        "boardFoldClipPx": 0,
+        "workingRow": null,
+        "workingRowFoldClipPx": 0,
+        "palette": {
+          "x": 541,
+          "y": 502.4,
+          "w": 358,
+          "h": 36,
+          "bottom": 538.4
+        },
+        "paletteFoldClipPx": 0,
+        "historyRowCount": 4,
+        "sizes": {
+          "palettePeg": {
+            "x": 592,
+            "y": 502.4,
+            "w": 36,
+            "h": 36,
+            "bottom": 538.4
+          },
+          "draftPeg": null,
+          "historyPeg": {
+            "x": 553,
+            "y": 294.4,
+            "w": 28,
+            "h": 28,
+            "bottom": 322.4
+          },
+          "feedbackPeg": {
+            "x": 859,
+            "y": 294.4,
+            "w": 12,
+            "h": 12,
+            "bottom": 306.4
+          },
+          "guessBtn": null,
+          "newGameBtn": {
+            "x": 815.5,
+            "y": 217.4,
+            "w": 96.5,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "muteBtn": {
+            "x": 763.5,
+            "y": 217.4,
+            "w": 44,
+            "h": 44,
+            "bottom": 261.4
+          },
+          "overlayPanel": {
+            "x": 531.9,
+            "y": 275.4,
+            "w": 376.2,
+            "h": 274,
+            "bottom": 549.4
+          },
+          "overlayCta": {
+            "x": 667.7,
+            "y": 388.4,
+            "w": 104.5,
+            "h": 36,
+            "bottom": 424.4
+          }
+        },
+        "smallTargetsCount": 8,
+        "smallTargets": [
+          {
+            "label": "Add Cyan peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Magenta peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Lime peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Amber peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Rose peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Add Violet peg",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "New Game",
+            "w": 104.5,
+            "h": 36
+          },
+          {
+            "label": "See today's daily games",
+            "w": 142.6,
+            "h": 16
+          }
+        ],
+        "truncatedVisible": [
+          {
+            "text": "Mystery game",
+            "sw": 78,
+            "cw": 1
+          }
+        ]
+      }
+    }
+  ],
+  "layouts": {
+    "360x740-first": {
+      "label": "360x740-first",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 284,
+        "bottom": 490.5
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 144,
+        "bottom": 422.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 303.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 357.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 373.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 409.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 0,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 373.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "draftPeg": null,
+        "historyPeg": null,
+        "feedbackPeg": null,
+        "guessBtn": {
+          "x": 244,
+          "y": 312.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 348.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x740-mid5": {
+      "label": "360x740-mid5",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 536,
+        "bottom": 742.5
+      },
+      "gardenBoardFoldClipPx": 2.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 396,
+        "bottom": 674.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 555.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 609.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 625.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 661.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 5,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 625.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 661.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 244,
+          "y": 564.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 600.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x740-last9": {
+      "label": "360x740-last9",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 744,
+        "bottom": 950.5
+      },
+      "gardenBoardFoldClipPx": 210.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 604,
+        "bottom": 882.5
+      },
+      "boardFoldClipPx": 142.5,
+      "workingRow": {
+        "x": 29,
+        "y": 763.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 817.5
+      },
+      "workingRowFoldClipPx": 77.5,
+      "palette": {
+        "x": 29,
+        "y": 833.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 869.5
+      },
+      "paletteFoldClipPx": 129.5,
+      "historyRowCount": 9,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 833.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 869.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 244,
+          "y": 772.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 808.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x740-lose10": {
+      "label": "360x740-lose10",
+      "viewport": "360x740",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 730,
+        "bottom": 936.5
+      },
+      "gardenBoardFoldClipPx": 196.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 590,
+        "bottom": 868.5
+      },
+      "boardFoldClipPx": 128.5,
+      "workingRow": null,
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 819.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 855.5
+      },
+      "paletteFoldClipPx": 115.5,
+      "historyRowCount": 10,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 819.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 855.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": null,
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": {
+          "x": 15.2,
+          "y": 405.7,
+          "w": 329.6,
+          "h": 335.6,
+          "bottom": 741.3
+        },
+        "overlayCta": {
+          "x": 132.7,
+          "y": 559.4,
+          "w": 94.6,
+          "h": 36.2,
+          "bottom": 595.6
+        }
+      }
+    },
+    "360x780-first": {
+      "label": "360x780-first",
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 284,
+        "bottom": 490.5
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 144,
+        "bottom": 422.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 303.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 357.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 373.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 409.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 0,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 373.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "draftPeg": null,
+        "historyPeg": null,
+        "feedbackPeg": null,
+        "guessBtn": {
+          "x": 244,
+          "y": 312.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 348.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x780-mid5": {
+      "label": "360x780-mid5",
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 536,
+        "bottom": 742.5
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 396,
+        "bottom": 674.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 555.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 609.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 625.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 661.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 5,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 625.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 661.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 244,
+          "y": 564.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 600.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x780-last9": {
+      "label": "360x780-last9",
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 744,
+        "bottom": 950.5
+      },
+      "gardenBoardFoldClipPx": 170.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 604,
+        "bottom": 882.5
+      },
+      "boardFoldClipPx": 102.5,
+      "workingRow": {
+        "x": 29,
+        "y": 763.5,
+        "w": 302,
+        "h": 54,
+        "bottom": 817.5
+      },
+      "workingRowFoldClipPx": 37.5,
+      "palette": {
+        "x": 29,
+        "y": 833.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 869.5
+      },
+      "paletteFoldClipPx": 89.5,
+      "historyRowCount": 9,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 833.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 869.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 244,
+          "y": 772.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 808.5
+        },
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "360x780-lose10": {
+      "label": "360x780-lose10",
+      "viewport": "360x780",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 730,
+        "bottom": 936.5
+      },
+      "gardenBoardFoldClipPx": 156.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 590,
+        "bottom": 868.5
+      },
+      "boardFoldClipPx": 88.5,
+      "workingRow": null,
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 819.5,
+        "w": 302,
+        "h": 36,
+        "bottom": 855.5
+      },
+      "paletteFoldClipPx": 75.5,
+      "historyRowCount": 10,
+      "sizes": {
+        "palettePeg": {
+          "x": 52,
+          "y": 819.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 855.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 291,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": null,
+        "newGameBtn": {
+          "x": 247.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 195.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": {
+          "x": 15.3,
+          "y": 405.8,
+          "w": 329.3,
+          "h": 335.3,
+          "bottom": 741.2
+        },
+        "overlayCta": {
+          "x": 132.7,
+          "y": 559.4,
+          "w": 94.5,
+          "h": 36.1,
+          "bottom": 595.6
+        }
+      }
+    },
+    "390x844-first": {
+      "label": "390x844-first",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 284,
+        "bottom": 490.5
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 144,
+        "bottom": 422.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 303.5,
+        "w": 332,
+        "h": 54,
+        "bottom": 357.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 373.5,
+        "w": 332,
+        "h": 36,
+        "bottom": 409.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 0,
+      "sizes": {
+        "palettePeg": {
+          "x": 67,
+          "y": 373.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 409.5
+        },
+        "draftPeg": null,
+        "historyPeg": null,
+        "feedbackPeg": null,
+        "guessBtn": {
+          "x": 274,
+          "y": 312.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 348.5
+        },
+        "newGameBtn": {
+          "x": 277.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 225.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "390x844-mid5": {
+      "label": "390x844-mid5",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 536,
+        "bottom": 742.5
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 396,
+        "bottom": 674.5
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 29,
+        "y": 555.5,
+        "w": 332,
+        "h": 54,
+        "bottom": 609.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 625.5,
+        "w": 332,
+        "h": 36,
+        "bottom": 661.5
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 5,
+      "sizes": {
+        "palettePeg": {
+          "x": 67,
+          "y": 625.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 661.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 321,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 274,
+          "y": 564.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 600.5
+        },
+        "newGameBtn": {
+          "x": 277.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 225.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "390x844-last9": {
+      "label": "390x844-last9",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 744,
+        "bottom": 950.5
+      },
+      "gardenBoardFoldClipPx": 106.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 604,
+        "bottom": 882.5
+      },
+      "boardFoldClipPx": 38.5,
+      "workingRow": {
+        "x": 29,
+        "y": 763.5,
+        "w": 332,
+        "h": 54,
+        "bottom": 817.5
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 833.5,
+        "w": 332,
+        "h": 36,
+        "bottom": 869.5
+      },
+      "paletteFoldClipPx": 25.5,
+      "historyRowCount": 9,
+      "sizes": {
+        "palettePeg": {
+          "x": 67,
+          "y": 833.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 869.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 321,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": {
+          "x": 274,
+          "y": 772.5,
+          "w": 74,
+          "h": 36,
+          "bottom": 808.5
+        },
+        "newGameBtn": {
+          "x": 277.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 225.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "390x844-lose10": {
+      "label": "390x844-lose10",
+      "viewport": "390x844",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0,
+      "hudRows": 1,
+      "header": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5
+      },
+      "gardenBoard": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 730,
+        "bottom": 936.5
+      },
+      "gardenBoardFoldClipPx": 92.5,
+      "board": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 590,
+        "bottom": 868.5
+      },
+      "boardFoldClipPx": 24.5,
+      "workingRow": null,
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 29,
+        "y": 819.5,
+        "w": 332,
+        "h": 36,
+        "bottom": 855.5
+      },
+      "paletteFoldClipPx": 11.5,
+      "historyRowCount": 10,
+      "sizes": {
+        "palettePeg": {
+          "x": 67,
+          "y": 819.5,
+          "w": 36,
+          "h": 36,
+          "bottom": 855.5
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 41,
+          "y": 299.5,
+          "w": 28,
+          "h": 28,
+          "bottom": 327.5
+        },
+        "feedbackPeg": {
+          "x": 321,
+          "y": 299.5,
+          "w": 12,
+          "h": 12,
+          "bottom": 311.5
+        },
+        "guessBtn": null,
+        "newGameBtn": {
+          "x": 277.5,
+          "y": 222.5,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 225.5,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "overlayPanel": {
+          "x": 15.1,
+          "y": 405.7,
+          "w": 359.7,
+          "h": 335.6,
+          "bottom": 741.3
+        },
+        "overlayCta": {
+          "x": 147.7,
+          "y": 559.4,
+          "w": 94.6,
+          "h": 36.2,
+          "bottom": 595.6
+        }
+      }
+    },
+    "1440x900-first": {
+      "label": "1440x900-first",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0.0242,
+      "hudRows": 1,
+      "header": {
+        "x": 528,
+        "y": 217.4,
+        "w": 384,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 284,
+        "bottom": 485.4
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 528,
+        "y": 273.4,
+        "w": 384,
+        "h": 144,
+        "bottom": 417.4
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 541,
+        "y": 298.4,
+        "w": 358,
+        "h": 54,
+        "bottom": 352.4
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 541,
+        "y": 368.4,
+        "w": 358,
+        "h": 36,
+        "bottom": 404.4
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 0,
+      "sizes": {
+        "palettePeg": {
+          "x": 592,
+          "y": 368.4,
+          "w": 36,
+          "h": 36,
+          "bottom": 404.4
+        },
+        "draftPeg": null,
+        "historyPeg": null,
+        "feedbackPeg": null,
+        "guessBtn": {
+          "x": 812,
+          "y": 307.4,
+          "w": 74,
+          "h": 36,
+          "bottom": 343.4
+        },
+        "newGameBtn": {
+          "x": 815.5,
+          "y": 217.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 763.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "1440x900-mid5": {
+      "label": "1440x900-mid5",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0.0242,
+      "hudRows": 1,
+      "header": {
+        "x": 528,
+        "y": 217.4,
+        "w": 384,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 536,
+        "bottom": 737.4
+      },
+      "gardenBoardFoldClipPx": 0,
+      "board": {
+        "x": 528,
+        "y": 273.4,
+        "w": 384,
+        "h": 396,
+        "bottom": 669.4
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 541,
+        "y": 550.4,
+        "w": 358,
+        "h": 54,
+        "bottom": 604.4
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 541,
+        "y": 620.4,
+        "w": 358,
+        "h": 36,
+        "bottom": 656.4
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 5,
+      "sizes": {
+        "palettePeg": {
+          "x": 592,
+          "y": 620.4,
+          "w": 36,
+          "h": 36,
+          "bottom": 656.4
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 553,
+          "y": 294.4,
+          "w": 28,
+          "h": 28,
+          "bottom": 322.4
+        },
+        "feedbackPeg": {
+          "x": 859,
+          "y": 294.4,
+          "w": 12,
+          "h": 12,
+          "bottom": 306.4
+        },
+        "guessBtn": {
+          "x": 812,
+          "y": 559.4,
+          "w": 74,
+          "h": 36,
+          "bottom": 595.4
+        },
+        "newGameBtn": {
+          "x": 815.5,
+          "y": 217.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 763.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "1440x900-last9": {
+      "label": "1440x900-last9",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0.0242,
+      "hudRows": 1,
+      "header": {
+        "x": 528,
+        "y": 217.4,
+        "w": 384,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 744,
+        "bottom": 945.4
+      },
+      "gardenBoardFoldClipPx": 45.4,
+      "board": {
+        "x": 528,
+        "y": 273.4,
+        "w": 384,
+        "h": 604,
+        "bottom": 877.4
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": {
+        "x": 541,
+        "y": 758.4,
+        "w": 358,
+        "h": 54,
+        "bottom": 812.4
+      },
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 541,
+        "y": 828.4,
+        "w": 358,
+        "h": 36,
+        "bottom": 864.4
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 9,
+      "sizes": {
+        "palettePeg": {
+          "x": 592,
+          "y": 828.4,
+          "w": 36,
+          "h": 36,
+          "bottom": 864.4
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 553,
+          "y": 294.4,
+          "w": 28,
+          "h": 28,
+          "bottom": 322.4
+        },
+        "feedbackPeg": {
+          "x": 859,
+          "y": 294.4,
+          "w": 12,
+          "h": 12,
+          "bottom": 306.4
+        },
+        "guessBtn": {
+          "x": 812,
+          "y": 767.4,
+          "w": 74,
+          "h": 36,
+          "bottom": 803.4
+        },
+        "newGameBtn": {
+          "x": 815.5,
+          "y": 217.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 763.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "overlayPanel": null,
+        "overlayCta": null
+      }
+    },
+    "1440x900-lose10": {
+      "label": "1440x900-lose10",
+      "viewport": "1440x900",
+      "scrollY": 0,
+      "overflowX": 0,
+      "cls": 0.0242,
+      "hudRows": 1,
+      "header": {
+        "x": 528,
+        "y": 217.4,
+        "w": 384,
+        "h": 44,
+        "bottom": 261.4
+      },
+      "gardenBoard": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 730,
+        "bottom": 931.4
+      },
+      "gardenBoardFoldClipPx": 31.4,
+      "board": {
+        "x": 528,
+        "y": 273.4,
+        "w": 384,
+        "h": 590,
+        "bottom": 863.4
+      },
+      "boardFoldClipPx": 0,
+      "workingRow": null,
+      "workingRowFoldClipPx": 0,
+      "palette": {
+        "x": 541,
+        "y": 814.4,
+        "w": 358,
+        "h": 36,
+        "bottom": 850.4
+      },
+      "paletteFoldClipPx": 0,
+      "historyRowCount": 10,
+      "sizes": {
+        "palettePeg": {
+          "x": 592,
+          "y": 814.4,
+          "w": 36,
+          "h": 36,
+          "bottom": 850.4
+        },
+        "draftPeg": null,
+        "historyPeg": {
+          "x": 553,
+          "y": 294.4,
+          "w": 28,
+          "h": 28,
+          "bottom": 322.4
+        },
+        "feedbackPeg": {
+          "x": 859,
+          "y": 294.4,
+          "w": 12,
+          "h": 12,
+          "bottom": 306.4
+        },
+        "guessBtn": null,
+        "newGameBtn": {
+          "x": 815.5,
+          "y": 217.4,
+          "w": 96.5,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 763.5,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "overlayPanel": {
+          "x": 531.2,
+          "y": 410.8,
+          "w": 377.7,
+          "h": 315.3,
+          "bottom": 726
+        },
+        "overlayCta": {
+          "x": 672.7,
+          "y": 564.4,
+          "w": 94.5,
+          "h": 36.1,
+          "bottom": 600.5
+        }
+      }
+    }
+  },
+  "wcagSummary": {
+    "portalVsGardenBoardRatio": 14.06,
+    "gardenBoardHex": "#2e2342",
+    "pageBgHex": "#fffaf0",
+    "uniqueTextFailureCount": 2,
+    "uniqueNonTextFailureCount": 57,
+    "textFailures": [
+      {
+        "state": "initial",
+        "name": "guess-btn-disabled",
+        "fg": "#4c4359",
+        "bg": "#7c6d9b",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 2,
+        "minReq": 4.5,
+        "pass": false,
+        "note": "disabled state (opacity applied)"
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "guess-btn-disabled",
+        "fg": "#4c4359",
+        "bg": "#7c6d9b",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "large": false,
+        "ratio": 2,
+        "minReq": 4.5,
+        "pass": false,
+        "note": "disabled state (opacity applied)"
+      }
+    ],
+    "nonTextFailures": [
+      {
+        "state": "initial",
+        "name": "stat-wins-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "stat-wins-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "stat-left-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "stat-left-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "mute-btn-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "mute-btn-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "board-bg-vs-garden-board",
+        "fg": "#2f2343",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "board-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "working-row-border-vs-board",
+        "fg": "#4e445f",
+        "bg": "#2f2343",
+        "ratio": 1.61,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "empty-slot-bg-vs-board",
+        "fg": "#3a2e4d",
+        "bg": "#2f2343",
+        "ratio": 1.16,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "initial",
+        "name": "empty-slot-border-vs-board",
+        "fg": "#594f69",
+        "bg": "#2f2343",
+        "ratio": 1.9,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "stat-wins-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "stat-wins-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "stat-left-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "stat-left-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "mute-btn-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "mute-btn-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "board-bg-vs-garden-board",
+        "fg": "#2f2343",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "board-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "draft-ready",
+        "name": "working-row-border-vs-board",
+        "fg": "#4e445f",
+        "bg": "#2f2343",
+        "ratio": 1.61,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "stat-wins-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "stat-wins-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "stat-left-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "stat-left-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "mute-btn-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "mute-btn-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "board-bg-vs-garden-board",
+        "fg": "#2f2343",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "board-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "working-row-border-vs-board",
+        "fg": "#4e445f",
+        "bg": "#2f2343",
+        "ratio": 1.61,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "empty-slot-bg-vs-board",
+        "fg": "#3a2e4d",
+        "bg": "#2f2343",
+        "ratio": 1.16,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "empty-slot-border-vs-board",
+        "fg": "#594f69",
+        "bg": "#2f2343",
+        "ratio": 1.9,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "history-row-bg-vs-board",
+        "fg": "#2a2046",
+        "bg": "#2f2343",
+        "ratio": 1.04,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "midplay-feedback",
+        "name": "feedback-empty-dot-border-vs-row",
+        "fg": "#403759",
+        "bg": "#2a2046",
+        "ratio": 1.37,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "stat-wins-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "stat-wins-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "stat-left-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "stat-left-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "mute-btn-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "mute-btn-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "board-bg-vs-garden-board",
+        "fg": "#2f2343",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "board-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "history-row-bg-vs-board",
+        "fg": "#2a2046",
+        "bg": "#2f2343",
+        "ratio": 1.04,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "feedback-empty-dot-border-vs-row",
+        "fg": "#403759",
+        "bg": "#2a2046",
+        "ratio": 1.37,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "overlay-card-bg-vs-board",
+        "fg": "#2a214f",
+        "bg": "#2f2343",
+        "ratio": 1.01,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "win-modal",
+        "name": "overlay-card-border-vs-board",
+        "fg": "#556c5f",
+        "bg": "#2f2343",
+        "ratio": 2.56,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "stat-wins-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "stat-wins-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "stat-left-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "stat-left-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "mute-btn-bg-vs-garden-board",
+        "fg": "#2e2342",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "mute-btn-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "board-bg-vs-garden-board",
+        "fg": "#2f2343",
+        "bg": "#2e2342",
+        "ratio": 1,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "board-border-vs-garden-board",
+        "fg": "#514567",
+        "bg": "#2e2342",
+        "ratio": 1.67,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "history-row-bg-vs-board",
+        "fg": "#2a2046",
+        "bg": "#2f2343",
+        "ratio": 1.04,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "feedback-empty-dot-border-vs-row",
+        "fg": "#403759",
+        "bg": "#2a2046",
+        "ratio": 1.37,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "overlay-card-bg-vs-board",
+        "fg": "#2a214f",
+        "bg": "#2f2343",
+        "ratio": 1.01,
+        "minReq": 3,
+        "pass": false
+      },
+      {
+        "state": "lose-modal",
+        "name": "overlay-card-border-vs-board",
+        "fg": "#82555d",
+        "bg": "#2f2343",
+        "ratio": 2.36,
+        "minReq": 3,
+        "pass": false
+      }
+    ]
+  },
+  "wcagReports": [
+    {
+      "state": "initial",
+      "gardenBoardHex": "#2e2342",
+      "pageBgHex": "#fffaf0",
+      "portalVsGardenBoardRatio": 14.06,
+      "textFailures": [
+        {
+          "name": "guess-btn-disabled",
+          "fg": "#4c4359",
+          "bg": "#7c6d9b",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 2,
+          "minReq": 4.5,
+          "pass": false,
+          "note": "disabled state (opacity applied)"
+        }
+      ],
+      "textPasses": [
+        {
+          "name": "stat-wins-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-wins-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        }
+      ],
+      "nonTextFailures": [
+        {
+          "name": "stat-wins-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-wins-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-bg-vs-garden-board",
+          "fg": "#2f2343",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "working-row-border-vs-board",
+          "fg": "#4e445f",
+          "bg": "#2f2343",
+          "ratio": 1.61,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "empty-slot-bg-vs-board",
+          "fg": "#3a2e4d",
+          "bg": "#2f2343",
+          "ratio": 1.16,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "empty-slot-border-vs-board",
+          "fg": "#594f69",
+          "bg": "#2f2343",
+          "ratio": 1.9,
+          "minReq": 3,
+          "pass": false
+        }
+      ],
+      "nonTextPasses": [
+        {
+          "name": "guess-btn-disabled-bg-vs-board",
+          "fg": "#7c6d9b",
+          "bg": "#2f2343",
+          "ratio": 3.13,
+          "minReq": 3,
+          "pass": true
+        }
+      ],
+      "colorblindDomAudit": {
+        "pegCount": 6,
+        "anyVisibleText": false,
+        "anyChildSvgOrShape": false,
+        "allPureColorRadialCircles": true,
+        "pegs": [
+          {
+            "index": 0,
+            "ariaLabel": "Add Cyan peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(34, 211, 238) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 1,
+            "ariaLabel": "Add Magenta peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(232, 121, 249) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 2,
+            "ariaLabel": "Add Lime peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(163, 230, 53) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 3,
+            "ariaLabel": "Add Amber peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 191, 36) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 4,
+            "ariaLabel": "Add Rose peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 113, 133) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 5,
+            "ariaLabel": "Add Violet peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(167, 139, 250) ",
+            "width": 36,
+            "height": 36
+          }
+        ]
+      }
+    },
+    {
+      "state": "draft-ready",
+      "gardenBoardHex": "#2e2342",
+      "pageBgHex": "#fffaf0",
+      "portalVsGardenBoardRatio": 14.06,
+      "textFailures": [],
+      "textPasses": [
+        {
+          "name": "stat-wins-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-wins-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "guess-btn-enabled",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true,
+          "note": "enabled state"
+        }
+      ],
+      "nonTextFailures": [
+        {
+          "name": "stat-wins-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-wins-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-bg-vs-garden-board",
+          "fg": "#2f2343",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "working-row-border-vs-board",
+          "fg": "#4e445f",
+          "bg": "#2f2343",
+          "ratio": 1.61,
+          "minReq": 3,
+          "pass": false
+        }
+      ],
+      "nonTextPasses": [
+        {
+          "name": "guess-btn-enabled-bg-vs-board",
+          "fg": "#c9b6f2",
+          "bg": "#2f2343",
+          "ratio": 7.94,
+          "minReq": 3,
+          "pass": true
+        }
+      ],
+      "colorblindDomAudit": {
+        "pegCount": 6,
+        "anyVisibleText": false,
+        "anyChildSvgOrShape": false,
+        "allPureColorRadialCircles": true,
+        "pegs": [
+          {
+            "index": 0,
+            "ariaLabel": "Add Cyan peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(34, 211, 238) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 1,
+            "ariaLabel": "Add Magenta peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(232, 121, 249) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 2,
+            "ariaLabel": "Add Lime peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(163, 230, 53) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 3,
+            "ariaLabel": "Add Amber peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 191, 36) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 4,
+            "ariaLabel": "Add Rose peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 113, 133) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 5,
+            "ariaLabel": "Add Violet peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(167, 139, 250) ",
+            "width": 36,
+            "height": 36
+          }
+        ]
+      }
+    },
+    {
+      "state": "midplay-feedback",
+      "gardenBoardHex": "#2e2342",
+      "pageBgHex": "#fffaf0",
+      "portalVsGardenBoardRatio": 14.06,
+      "textFailures": [
+        {
+          "name": "guess-btn-disabled",
+          "fg": "#4c4359",
+          "bg": "#7c6d9b",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 2,
+          "minReq": 4.5,
+          "pass": false,
+          "note": "disabled state (opacity applied)"
+        }
+      ],
+      "textPasses": [
+        {
+          "name": "stat-wins-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-wins-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        }
+      ],
+      "nonTextFailures": [
+        {
+          "name": "stat-wins-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-wins-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-bg-vs-garden-board",
+          "fg": "#2f2343",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "working-row-border-vs-board",
+          "fg": "#4e445f",
+          "bg": "#2f2343",
+          "ratio": 1.61,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "empty-slot-bg-vs-board",
+          "fg": "#3a2e4d",
+          "bg": "#2f2343",
+          "ratio": 1.16,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "empty-slot-border-vs-board",
+          "fg": "#594f69",
+          "bg": "#2f2343",
+          "ratio": 1.9,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "history-row-bg-vs-board",
+          "fg": "#2a2046",
+          "bg": "#2f2343",
+          "ratio": 1.04,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "feedback-empty-dot-border-vs-row",
+          "fg": "#403759",
+          "bg": "#2a2046",
+          "ratio": 1.37,
+          "minReq": 3,
+          "pass": false
+        }
+      ],
+      "nonTextPasses": [
+        {
+          "name": "guess-btn-disabled-bg-vs-board",
+          "fg": "#7c6d9b",
+          "bg": "#2f2343",
+          "ratio": 3.13,
+          "minReq": 3,
+          "pass": true
+        },
+        {
+          "name": "feedback-exact-dot-vs-row",
+          "fg": "#ffffff",
+          "bg": "#2a2046",
+          "ratio": 15.07,
+          "minReq": 3,
+          "pass": true
+        },
+        {
+          "name": "feedback-color-only-ring-vs-row",
+          "fg": "#bfbcc7",
+          "bg": "#2a2046",
+          "ratio": 8.06,
+          "minReq": 3,
+          "pass": true
+        }
+      ],
+      "colorblindDomAudit": {
+        "pegCount": 6,
+        "anyVisibleText": false,
+        "anyChildSvgOrShape": false,
+        "allPureColorRadialCircles": true,
+        "pegs": [
+          {
+            "index": 0,
+            "ariaLabel": "Add Cyan peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(34, 211, 238) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 1,
+            "ariaLabel": "Add Magenta peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(232, 121, 249) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 2,
+            "ariaLabel": "Add Lime peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(163, 230, 53) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 3,
+            "ariaLabel": "Add Amber peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 191, 36) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 4,
+            "ariaLabel": "Add Rose peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 113, 133) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 5,
+            "ariaLabel": "Add Violet peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(167, 139, 250) ",
+            "width": 36,
+            "height": 36
+          }
+        ]
+      }
+    },
+    {
+      "state": "win-modal",
+      "gardenBoardHex": "#2e2342",
+      "pageBgHex": "#fffaf0",
+      "portalVsGardenBoardRatio": 14.06,
+      "textFailures": [],
+      "textPasses": [
+        {
+          "name": "stat-wins-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-wins-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#8fd98a",
+          "bg": "#2a214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "large": true,
+          "ratio": 8.72,
+          "minReq": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-body",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-cta",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-goal-hint",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.76,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next-link",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.06,
+          "minReq": 4.5,
+          "pass": true
+        }
+      ],
+      "nonTextFailures": [
+        {
+          "name": "stat-wins-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-wins-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-bg-vs-garden-board",
+          "fg": "#2f2343",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "history-row-bg-vs-board",
+          "fg": "#2a2046",
+          "bg": "#2f2343",
+          "ratio": 1.04,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "feedback-empty-dot-border-vs-row",
+          "fg": "#403759",
+          "bg": "#2a2046",
+          "ratio": 1.37,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2f2343",
+          "ratio": 1.01,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#556c5f",
+          "bg": "#2f2343",
+          "ratio": 2.56,
+          "minReq": 3,
+          "pass": false
+        }
+      ],
+      "nonTextPasses": [
+        {
+          "name": "feedback-exact-dot-vs-row",
+          "fg": "#ffffff",
+          "bg": "#2a2046",
+          "ratio": 15.07,
+          "minReq": 3,
+          "pass": true
+        },
+        {
+          "name": "feedback-color-only-ring-vs-row",
+          "fg": "#bfbcc7",
+          "bg": "#2a2046",
+          "ratio": 8.06,
+          "minReq": 3,
+          "pass": true
+        }
+      ],
+      "colorblindDomAudit": {
+        "pegCount": 6,
+        "anyVisibleText": false,
+        "anyChildSvgOrShape": false,
+        "allPureColorRadialCircles": true,
+        "pegs": [
+          {
+            "index": 0,
+            "ariaLabel": "Add Cyan peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(34, 211, 238) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 1,
+            "ariaLabel": "Add Magenta peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(232, 121, 249) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 2,
+            "ariaLabel": "Add Lime peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(163, 230, 53) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 3,
+            "ariaLabel": "Add Amber peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 191, 36) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 4,
+            "ariaLabel": "Add Rose peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 113, 133) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 5,
+            "ariaLabel": "Add Violet peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(167, 139, 250) ",
+            "width": 36,
+            "height": 36
+          }
+        ]
+      }
+    },
+    {
+      "state": "lose-modal",
+      "gardenBoardHex": "#2e2342",
+      "pageBgHex": "#fffaf0",
+      "portalVsGardenBoardRatio": 14.06,
+      "textFailures": [],
+      "textPasses": [
+        {
+          "name": "stat-wins-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-wins-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-label",
+          "fg": "#cdbde8",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.39,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "stat-left-value",
+          "fg": "#c9b6f2",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "large": false,
+          "ratio": 7.98,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "header-new-game",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "hint-text",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "fg": "#ffa184",
+          "bg": "#2a214f",
+          "fontSize": 30,
+          "fontWeight": 800,
+          "large": true,
+          "ratio": 7.48,
+          "minReq": 3,
+          "pass": true
+        },
+        {
+          "name": "overlay-body",
+          "fg": "#cdbde8",
+          "bg": "#2a214f",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "large": false,
+          "ratio": 8.43,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-cta",
+          "fg": "#1c1917",
+          "bg": "#c9b6f2",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 9.54,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-goal-hint",
+          "fg": "#ffd966",
+          "bg": "#2a214f",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.76,
+          "minReq": 4.5,
+          "pass": true
+        },
+        {
+          "name": "overlay-next-link",
+          "fg": "#b5e39c",
+          "bg": "#2e2342",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "large": false,
+          "ratio": 10.06,
+          "minReq": 4.5,
+          "pass": true
+        }
+      ],
+      "nonTextFailures": [
+        {
+          "name": "stat-wins-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-wins-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-left-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-bg-vs-garden-board",
+          "fg": "#2e2342",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-bg-vs-garden-board",
+          "fg": "#2f2343",
+          "bg": "#2e2342",
+          "ratio": 1,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "board-border-vs-garden-board",
+          "fg": "#514567",
+          "bg": "#2e2342",
+          "ratio": 1.67,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "history-row-bg-vs-board",
+          "fg": "#2a2046",
+          "bg": "#2f2343",
+          "ratio": 1.04,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "feedback-empty-dot-border-vs-row",
+          "fg": "#403759",
+          "bg": "#2a2046",
+          "ratio": 1.37,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-bg-vs-board",
+          "fg": "#2a214f",
+          "bg": "#2f2343",
+          "ratio": 1.01,
+          "minReq": 3,
+          "pass": false
+        },
+        {
+          "name": "overlay-card-border-vs-board",
+          "fg": "#82555d",
+          "bg": "#2f2343",
+          "ratio": 2.36,
+          "minReq": 3,
+          "pass": false
+        }
+      ],
+      "nonTextPasses": [
+        {
+          "name": "feedback-color-only-ring-vs-row",
+          "fg": "#bfbcc7",
+          "bg": "#2a2046",
+          "ratio": 8.06,
+          "minReq": 3,
+          "pass": true
+        }
+      ],
+      "colorblindDomAudit": {
+        "pegCount": 6,
+        "anyVisibleText": false,
+        "anyChildSvgOrShape": false,
+        "allPureColorRadialCircles": true,
+        "pegs": [
+          {
+            "index": 0,
+            "ariaLabel": "Add Cyan peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(34, 211, 238) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 1,
+            "ariaLabel": "Add Magenta peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(232, 121, 249) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 2,
+            "ariaLabel": "Add Lime peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(163, 230, 53) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 3,
+            "ariaLabel": "Add Amber peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 191, 36) 5",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 4,
+            "ariaLabel": "Add Rose peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(251, 113, 133) ",
+            "width": 36,
+            "height": 36
+          },
+          {
+            "index": 5,
+            "ariaLabel": "Add Violet peg",
+            "visibleText": "",
+            "childElementCount": 0,
+            "hasSvg": false,
+            "backgroundImage": "radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), rgb(167, 139, 250) ",
+            "width": 36,
+            "height": 36
+          }
+        ]
+      }
+    }
+  ]
+}
