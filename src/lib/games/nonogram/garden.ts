@@ -85,6 +85,7 @@ export const NONOGRAM_COLORS = {
   cellHoverActiveBg: '#e8d09e',
   cellBorder: '#8c6f4e',
   majorDivider: '#3a2410',
+  revealGridLine: '#e8dcc4',
 
   /** 채움/X/오답/힌트 상태 */
   cellFilledBg: '#2c583b',
@@ -137,6 +138,7 @@ export const NONOGRAM_COLORS = {
   btnBorder: '#5b3a1e',
   btnInk: '#3a2410',
   btnDisabledBg: '#efe6d4',
+  btnDisabledBadgeBg: '#e4d8c1',
   btnDisabledBorder: '#735c46',
   btnDisabledInk: '#523e2c',
 
@@ -865,11 +867,15 @@ export interface NonogramHintCopy {
   desktop: string
 }
 
+/** 초심자도 3초 만에 이해하는 1줄 핵심 규칙 문구 */
+export const BEGINNER_RULE_COPY =
+  'Numbers show consecutive filled runs — leave a gap between groups.'
+
 export function statusHintCopy(mode: NonogramHintMode): NonogramHintCopy {
   switch (mode) {
     case 'mark':
       return {
-        mobile: 'Mark mode — tap or drag to X out blank cells.',
+        mobile: 'Mark mode — tap or drag to X out blank cells between runs.',
         desktop: 'Mark mode — click or drag to X out blanks · F fill · Z undo · H hint · C check.',
       }
     case 'paused':
@@ -890,7 +896,7 @@ export function statusHintCopy(mode: NonogramHintMode): NonogramHintCopy {
     case 'fill':
     default:
       return {
-        mobile: 'Tap or drag to fill cells · switch to Mark for X.',
+        mobile: 'Numbers show consecutive runs — leave a gap · Tap to fill.',
         desktop: 'Left-click fill · Right-click mark × · Arrows + Space · F/X mode · Z undo · H hint · C check.',
       }
   }

@@ -27,6 +27,7 @@ import {
 } from '@/lib/games/nonogram/engine'
 import {
   applyAutoX,
+  BEGINNER_RULE_COPY,
   countProgress,
   createCuratedGame,
   DIFFICULTIES,
@@ -238,29 +239,38 @@ const SCOPED_CSS = `
 [data-nonogram-root] [role="alertdialog"] {
   z-index: 20;
   background-color: ${NONOGRAM_COLORS.overlayBackdrop};
-  border-radius: 0.75rem;
-  padding: 0.375rem;
+  border-radius: 1rem;
+  padding: 0.5rem;
   overflow: hidden;
 }
 [data-nonogram-root] [data-overlay-panel] {
   width: 100%;
-  max-width: 100%;
+  max-width: 23.5rem;
   max-height: 100%;
   overflow-y: auto;
-  margin-inline: 0;
-  gap: 0.25rem;
-  padding: 0.5rem 0.625rem;
+  margin-inline: auto;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+}
+[data-nonogram-root] [data-overlay-panel] > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 [data-nonogram-root] [data-overlay-panel] > div {
-  gap: 0.3125rem;
+  gap: 0.375rem;
 }
 [data-nonogram-root] [data-testid="overlay-goal-hint"] {
   color: ${NONOGRAM_COLORS.overlayGoalInk};
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+[data-nonogram-root] [data-testid="overlay-next-game"] {
+  color: ${NONOGRAM_COLORS.ink};
 }
 [data-nonogram-root] > div > p {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  line-height: 1.25;
+  margin-top: 0.1875rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
   color: ${NONOGRAM_COLORS.inkSoft};
 }
 @media (min-width: 640px) {
@@ -470,11 +480,11 @@ function MiniArtworkPreview({ puzzle }: { puzzle: GardenPuzzleSpec }) {
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}
-      width="56"
-      height="56"
+      width="48"
+      height="48"
       aria-hidden="true"
       data-testid="nonogram-reveal-preview"
-      className="rounded-lg border-2 p-1"
+      className="shrink-0 rounded-lg border-2 p-1"
       style={{
         backgroundColor: NONOGRAM_COLORS.cellEmptyBg,
         borderColor: NONOGRAM_COLORS.boardOuterBorder,
@@ -606,6 +616,11 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     },
     [clearToastTimer],
   )
+
+  const dismissToast = useCallback(() => {
+    clearToastTimer()
+    setToast(null)
+  }, [clearToastTimer])
 
   /** Idempotent wall-clock accumulator: calling multiple times never double-counts elapsed time. */
   const flushElapsed = useCallback((): number => {
@@ -847,6 +862,8 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     setViewingPicture(false)
     setHover(null)
     setDragCount(0)
+    clearHintTimer()
+    clearToastTimer()
     setHintCell(null)
     setToast(null)
   }
@@ -1017,6 +1034,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
         pendingRef.current = { r, c, value }
         return
       }
+      setHover({ r, c })
       paintCell(r, c, value)
     },
     [actionValue, paintCell],
@@ -1047,7 +1065,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     [paintCell],
   )
 
-  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 보류 중이던 칠하기를 버린다.
+  // 스크롤이 시작되면 브라우저가 pointercancel을 보낸다 — 보류 중이던 칠하기와 활성 하이라이트를 버린다.
   const cancelDrag = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     lastCellPointerAtRef.current = Date.now()
     pendingRef.current = null
@@ -1056,6 +1074,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     strokeChangedRef.current = false
     strokeStartCellRef.current = null
     setDragCount(0)
+    setHover(null)
     try {
       boardRef.current?.releasePointerCapture(e.pointerId)
     } catch {
@@ -1068,7 +1087,10 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
       lastCellPointerAtRef.current = Date.now()
       const pending = pendingRef.current
       pendingRef.current = null
-      if (pending && draggingRef.current) paintCell(pending.r, pending.c, pending.value)
+      if (pending && draggingRef.current) {
+        setHover({ r: pending.r, c: pending.c })
+        paintCell(pending.r, pending.c, pending.value)
+      }
       draggingRef.current = false
       strokeStartGridRef.current = null
       strokeChangedRef.current = false
@@ -1106,6 +1128,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
       if (!s || solvedRef.current || pausedRef.current || pendingConfirmRef.current) return
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
+        setHover(null)
         setActiveCell({ r, c })
         setKeyboardFocusActive(true)
         paintCell(r, c, actionValue(s.grid[r][c], modeRef.current))
@@ -1120,6 +1143,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     const cur = activeCellRef.current
     const nr = Math.max(0, Math.min(s.size - 1, cur.r + dr))
     const nc = Math.max(0, Math.min(s.size - 1, cur.c + dc))
+    setHover(null)
     setActiveCell({ r: nr, c: nc })
     setKeyboardFocusActive(true)
     const nextEl = rootRef.current?.querySelector<HTMLElement>(
@@ -1145,6 +1169,8 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
           togglePause()
         } else {
           setHintCell(null)
+          dismissToast()
+          setHover(null)
           setKeyboardFocusActive(false)
         }
         return
@@ -1199,7 +1225,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [applyHint, checkAnswer, moveFocus, setPaintMode, togglePause, undo])
+  }, [applyHint, checkAnswer, dismissToast, moveFocus, setPaintMode, togglePause, undo])
 
   const blurOnPointer = useCallback((e: ReactMouseEvent<HTMLButtonElement>) => {
     if (e.detail > 0) e.currentTarget.blur()
@@ -1403,10 +1429,18 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
           onToggleMute={toggleMuted}
           hint={mobileHint}
         >
-          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,432px)_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="grid grid-cols-1 gap-1.5 sm:gap-2 lg:grid-cols-[minmax(0,432px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-2.5">
             <div className="lg:col-start-2 lg:row-start-1">{difficultyBar}</div>
             <div
-              className="mx-auto w-full max-w-[342px] rounded-2xl p-1.5 lg:col-start-1 lg:row-span-4 lg:row-start-1 lg:max-w-none lg:p-2.5"
+              className="mx-auto h-7 w-full max-w-[330px] rounded-lg border sm:max-w-[360px] lg:col-start-2 lg:row-start-2 lg:mx-0 lg:h-9 lg:max-w-none"
+              style={{
+                backgroundColor: NONOGRAM_COLORS.panelBg,
+                borderColor: NONOGRAM_COLORS.panelBorder,
+              }}
+              aria-hidden="true"
+            />
+            <div
+              className="mx-auto w-full max-w-[330px] rounded-2xl p-1.5 sm:max-w-[360px] sm:p-2 lg:col-start-1 lg:row-span-5 lg:row-start-1 lg:max-w-none lg:p-2.5"
               style={boardFrameStyle}
             >
               <div
@@ -1414,6 +1448,57 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                 style={{ backgroundColor: NONOGRAM_COLORS.cellEmptyBg }}
                 data-testid="nonogram-loading"
               />
+            </div>
+            <div
+              className="flex flex-col gap-1.5 sm:gap-2 lg:col-start-2 lg:row-start-3"
+              aria-hidden="true"
+            >
+              <div className="grid grid-cols-3 gap-1.5">
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+                <div
+                  className="h-11 rounded-xl border-2"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+                    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+                  }}
+                />
+              </div>
             </div>
           </div>
         </GameShell>
@@ -1424,25 +1509,34 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
   const size = state.size
   const maxRowClue = Math.max(1, ...state.rowClues.map((c) => c.length))
   const maxColClue = Math.max(1, ...state.colClues.map((c) => c.length))
+  const denseCols = maxColClue >= 4
+  const denseRows = maxRowClue >= 4
 
-  // Compact responsive clue gutters so 5x5 cells stay >= 48px on 390px and 10x10 fits 360x740 cleanly.
+  // Responsive clue gutters reserving clean clearance for the ✓ completion mark on 1–4 clue stacks (clipPx === 0).
   const rowGutterPx =
     size === 5
-      ? Math.max(44, maxRowClue * 14 + 12)
+      ? Math.max(48, maxRowClue * 14 + 18)
       : size === 7
-        ? Math.max(52, maxRowClue * 13 + 12)
-        : Math.max(54, maxRowClue * 12 + 10)
-  const colGutterPx =
-    size === 5
-      ? Math.max(34, maxColClue * 14 + 10)
-      : size === 7
-        ? Math.max(40, maxColClue * 13 + 10)
-        : Math.max(44, maxColClue * 12 + 8)
+        ? Math.max(54, maxRowClue * 13 + 18)
+        : denseRows
+          ? Math.max(66, maxRowClue * 11 + 16)
+          : Math.max(56, maxRowClue * 12 + 18)
+  const colGutterPx = denseCols
+    ? Math.max(72, maxColClue * 14 + 16)
+    : Math.max(40, maxColClue * 14 + 22)
 
   const gridTemplateColumns = `${rowGutterPx}px repeat(${size}, minmax(0, 1fr))`
   const gridTemplateRows = `${colGutterPx}px repeat(${size}, minmax(0, 1fr))`
 
   const crosshair = solved || paused ? null : hover ?? (keyboardFocusActive ? activeCell : null)
+  const toolsDisabled = solved || paused
+  const isPictureView = solved && viewingPicture
+  const disabledBtnStyle: CSSProperties = {
+    backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+    borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+    color: NONOGRAM_COLORS.btnDisabledInk,
+    cursor: 'not-allowed',
+  }
   const nextDiffLabel = nextDifficultyCta(difficulty)
   const diffCfg = DIFFICULTY_CONFIGS[difficulty]
 
@@ -1495,28 +1589,93 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
         onToggleMute={toggleMuted}
         hint={mobileHint}
       >
-        <div className="grid grid-cols-1 gap-1.5 sm:gap-2 lg:grid-cols-[minmax(0,432px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-2.5">
+        <div className="relative grid grid-cols-1 gap-1.5 sm:gap-2 lg:grid-cols-[minmax(0,432px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-2.5">
           {/* 3-tier Difficulty selector */}
           <div className="lg:col-start-2 lg:row-start-1">{difficultyBar}</div>
 
-          {/* Nonogram Garden Paper Board */}
+          {/* Dedicated fixed-height inline status slot outside the board (0px layout shift, 0px clue overlap) */}
           <div
-            className="anim-board-in relative mx-auto w-full max-w-[342px] rounded-2xl p-1.5 sm:p-2 lg:col-start-1 lg:row-span-4 lg:row-start-1 lg:max-w-none lg:p-2.5"
-            style={boardFrameStyle}
+            data-testid="nonogram-status-slot"
+            className="mx-auto flex h-7 w-full max-w-[330px] items-center sm:max-w-[360px] lg:col-start-2 lg:row-start-2 lg:mx-0 lg:h-9 lg:max-w-none"
           >
-            {/* Floating Check / Hint feedback toast (0px layout shift) */}
-            {toast && (
+            {toast ? (
               <div
                 role="status"
                 aria-live="polite"
                 data-testid="nonogram-toast"
-                className="pointer-events-none absolute left-1/2 top-2 z-25 -translate-x-1/2 whitespace-nowrap rounded-full border-2 px-3 py-1 text-xs font-extrabold shadow-sm"
+                className="flex h-full w-full items-center justify-between gap-2 rounded-lg border-[1.5px] pl-2.5 pr-1 text-xs font-extrabold shadow-xs"
                 style={toastStyle}
               >
-                {toast.message}
+                <span className="truncate">{toast.message}</span>
+                <button
+                  type="button"
+                  data-testid="nonogram-toast-dismiss"
+                  onClick={(e) => {
+                    blurOnPointer(e)
+                    dismissToast()
+                  }}
+                  aria-label="Dismiss message"
+                  className="btn-press nono-focus inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sm leading-none"
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
               </div>
+            ) : (
+              <>
+                {progress && (
+                  <div
+                    data-testid="nonogram-mobile-progress"
+                    className="flex h-full w-full items-center gap-2 rounded-lg border px-2.5 text-[11px] font-bold lg:hidden"
+                    style={{
+                      backgroundColor: NONOGRAM_COLORS.panelBg,
+                      borderColor: NONOGRAM_COLORS.panelBorder,
+                      color: NONOGRAM_COLORS.inkDeep,
+                    }}
+                  >
+                    <span className="shrink-0 tabular-nums">
+                      {progress.filledCount}/{progress.targetTotal} filled
+                    </span>
+                    <div
+                      className="h-1.5 flex-1 overflow-hidden rounded-full"
+                      style={{ backgroundColor: NONOGRAM_COLORS.progressTrackBg }}
+                      aria-hidden="true"
+                    >
+                      <div
+                        className="h-full rounded-full transition-all duration-200"
+                        style={{
+                          width: `${progress.percent}%`,
+                          backgroundColor: NONOGRAM_COLORS.progressFillBg,
+                        }}
+                      />
+                    </div>
+                    <span
+                      className="shrink-0 tabular-nums"
+                      style={{ color: NONOGRAM_COLORS.inkSoft }}
+                    >
+                      {progress.linesDone}/{progress.totalLines} lines
+                    </span>
+                  </div>
+                )}
+                <div
+                  data-testid="nonogram-rule-banner"
+                  className="hidden h-full w-full items-center rounded-lg border px-2.5 text-[11px] font-semibold leading-tight lg:flex"
+                  style={{
+                    backgroundColor: NONOGRAM_COLORS.panelBg,
+                    borderColor: NONOGRAM_COLORS.panelBorder,
+                    color: NONOGRAM_COLORS.inkSoft,
+                  }}
+                >
+                  <span>{BEGINNER_RULE_COPY}</span>
+                </div>
+              </>
             )}
+          </div>
 
+          {/* Nonogram Garden Paper Board */}
+          <div
+            className="anim-board-in relative mx-auto w-full max-w-[330px] rounded-2xl p-1.5 sm:max-w-[360px] sm:p-2 lg:col-start-1 lg:row-span-5 lg:row-start-1 lg:max-w-none lg:p-2.5"
+            style={boardFrameStyle}
+          >
             {/* Screen-reader status mirror for Check results */}
             <p className="sr-only" aria-live="polite" data-testid="check-result">
               {toast?.message ??
@@ -1631,13 +1790,16 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
               data-puzzle-id={puzzle.id}
               data-puzzle-title={puzzle.title}
               data-revealed={solved ? 'true' : 'false'}
+              data-viewing-picture={isPictureView ? 'true' : 'false'}
               role="grid"
               aria-label={`Nonogram ${diffCfg.sizeLabel} board`}
               onContextMenu={(e) => e.preventDefault()}
               onPointerMove={onBoardPointerMove}
               onPointerUp={endDrag}
               onPointerCancel={cancelDrag}
-              onPointerLeave={() => setHover(null)}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setHover(null)
+              }}
               className="relative grid w-full select-none overflow-hidden rounded-xl border-2"
               style={{
                 gridTemplateColumns,
@@ -1691,7 +1853,12 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       role="columnheader"
                       data-col-clue={c}
                       data-line-done={done ? 'true' : 'false'}
-                      className="flex flex-col items-center justify-end gap-0.5 pb-1 text-[11px] font-extrabold leading-none tabular-nums transition-colors sm:text-xs"
+                      data-active-line={hot ? 'true' : 'false'}
+                      className={`flex flex-col items-center justify-end pt-[3px] pb-[3px] font-extrabold leading-none tabular-nums transition-colors ${
+                        denseCols
+                          ? 'gap-[1px] text-[10px] sm:text-[11px]'
+                          : 'gap-[2px] text-[11px] sm:text-xs'
+                      }`}
                       style={{
                         backgroundColor: done
                           ? NONOGRAM_COLORS.clueGutterDoneBg
@@ -1710,7 +1877,8 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       {done && (
                         <span
                           aria-hidden="true"
-                          className="text-[9px] font-black leading-none"
+                          data-clue-check="col"
+                          className="text-[9px] font-black leading-[10px]"
                           style={{ color: NONOGRAM_COLORS.clueCheckInk }}
                         >
                           ✓
@@ -1752,7 +1920,12 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       role="rowheader"
                       data-row-clue={r}
                       data-line-done={rDone ? 'true' : 'false'}
-                      className="flex items-center justify-end gap-1 pr-1.5 text-[11px] font-extrabold leading-none tabular-nums transition-colors sm:text-xs"
+                      data-active-line={rHot ? 'true' : 'false'}
+                      className={`flex items-center justify-end pl-1 pr-1.5 font-extrabold leading-none tabular-nums transition-colors ${
+                        denseRows
+                          ? 'gap-[2px] text-[10px] sm:text-[11px]'
+                          : 'gap-[3px] text-[11px] sm:text-xs'
+                      }`}
                       style={{
                         backgroundColor: rDone
                           ? NONOGRAM_COLORS.clueGutterDoneBg
@@ -1771,7 +1944,8 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       {rDone && (
                         <span
                           aria-hidden="true"
-                          className="mr-auto pl-1 text-[9px] font-black leading-none"
+                          data-clue-check="row"
+                          className="mr-auto text-[9px] font-black leading-none"
                           style={{ color: NONOGRAM_COLORS.clueCheckInk }}
                         >
                           ✓
@@ -1815,7 +1989,11 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       else if (isActiveCross) cellBg = NONOGRAM_COLORS.cellHoverActiveBg
                       else if (inHoverLine) cellBg = NONOGRAM_COLORS.cellHoverLineBg
 
-                      const blockInset = size === 10 ? 'inset-[1.5px] rounded-[2px]' : 'inset-[2px] rounded-[3px]'
+                      const blockInset = isPictureView
+                        ? 'inset-[0.5px] rounded-[2px]'
+                        : size === 10
+                          ? 'inset-[1.5px] rounded-[2px]'
+                          : 'inset-[2px] rounded-[3px]'
 
                       return (
                         <button
@@ -1845,6 +2023,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                             if (!solvedRef.current && !pausedRef.current) {
                               setActiveCell({ r, c })
                               if (Date.now() - lastCellPointerAtRef.current >= POINTER_COMPAT_CLICK_MS) {
+                                setHover(null)
                                 setKeyboardFocusActive(true)
                               }
                             }
@@ -1862,15 +2041,19 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                             borderRight:
                               c === size - 1
                                 ? 'none'
-                                : isMajorRight
-                                  ? `3px solid ${NONOGRAM_COLORS.majorDivider}`
-                                  : `1px solid ${NONOGRAM_COLORS.cellBorder}`,
+                                : isPictureView
+                                  ? `1px solid ${NONOGRAM_COLORS.revealGridLine}`
+                                  : isMajorRight
+                                    ? `3px solid ${NONOGRAM_COLORS.majorDivider}`
+                                    : `1px solid ${NONOGRAM_COLORS.cellBorder}`,
                             borderBottom:
                               r === size - 1
                                 ? 'none'
-                                : isMajorBottom
-                                  ? `3px solid ${NONOGRAM_COLORS.majorDivider}`
-                                  : `1px solid ${NONOGRAM_COLORS.cellBorder}`,
+                                : isPictureView
+                                  ? `1px solid ${NONOGRAM_COLORS.revealGridLine}`
+                                  : isMajorBottom
+                                    ? `3px solid ${NONOGRAM_COLORS.majorDivider}`
+                                    : `1px solid ${NONOGRAM_COLORS.cellBorder}`,
                             boxShadow: isHint
                               ? `inset 0 0 0 2.5px ${NONOGRAM_COLORS.cellHintRing}`
                               : undefined,
@@ -1915,110 +2098,12 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                   </div>
                 )
               })}
-
-              {/* Cozy Solved Overlay with 400ms pointer-events-none shield + View picture toggle (boardStretchPx = 0) */}
-              <div
-                data-testid="nonogram-overlay-shield"
-                data-overlay-shield={overlayShielded ? 'true' : 'false'}
-                onClickCapture={(e) => {
-                  if (overlayShieldedRef.current && e.detail > 0) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                  }
-                }}
-                className={`absolute inset-0 z-20 ${
-                  !solved || viewingPicture || overlayShielded
-                    ? 'pointer-events-none'
-                    : 'pointer-events-auto'
-                }`}
-              >
-                <GameOverlay
-                  show={solved && !viewingPicture}
-                  variant="win"
-                  title={`${puzzle.title} revealed!`}
-                  testId="you-win"
-                  tone="cozy"
-                  compact
-                  keepSeat
-                  quietNext
-                >
-                  <MiniArtworkPreview puzzle={puzzle} />
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    {checks === 0 && (
-                      <span
-                        data-testid="nonogram-clean-badge"
-                        className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                        style={{
-                          backgroundColor: NONOGRAM_COLORS.badgeCleanBg,
-                          color: NONOGRAM_COLORS.badgeCleanInk,
-                        }}
-                      >
-                        No checks
-                      </span>
-                    )}
-                    {isNewBest && (
-                      <span
-                        data-testid="nonogram-new-best-badge"
-                        className="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
-                        style={{
-                          backgroundColor: NONOGRAM_COLORS.badgeBestBg,
-                          color: NONOGRAM_COLORS.badgeBestInk,
-                        }}
-                      >
-                        New best!
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    data-testid="nonogram-solved-summary"
-                    className="text-sm font-bold tabular-nums"
-                    style={{ color: NONOGRAM_COLORS.inkDeep }}
-                  >
-                    {diffCfg.label} {diffCfg.sizeLabel} · {fmtTime(elapsed)}
-                  </p>
-                  <p
-                    className="text-xs font-semibold"
-                    data-testid="checks-used"
-                    style={{ color: NONOGRAM_COLORS.inkSoft }}
-                  >
-                    {checks === 0 ? 'No checks used' : `${checks} check${checks === 1 ? '' : 's'} used`}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    <GameButton
-                      onClick={onSolvedPlayAgain}
-                      data-testid="nonogram-play-again"
-                      className="nono-primary-btn nono-focus min-h-11 px-3.5 py-2 text-xs font-extrabold sm:text-sm"
-                    >
-                      Play again
-                    </GameButton>
-                    {nextDiffLabel && (
-                      <GameButton
-                        variant="ghost"
-                        onClick={onSolvedNextDifficulty}
-                        data-testid="nonogram-next-difficulty"
-                        className="nono-secondary-btn nono-focus min-h-11 px-3 py-2 text-xs font-bold sm:text-sm"
-                      >
-                        {nextDiffLabel}
-                      </GameButton>
-                    )}
-                    <GameButton
-                      variant="ghost"
-                      onClick={onToggleViewPicture}
-                      data-testid="nonogram-view-picture"
-                      className="nono-secondary-btn nono-focus inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-xs font-bold sm:text-sm"
-                    >
-                      <EyeIcon />
-                      <span>View picture</span>
-                    </GameButton>
-                  </div>
-                </GameOverlay>
-              </div>
             </div>
           </div>
 
           {/* Mode + Auto-X + Action Tools (or Show result bar while viewing revealed picture) */}
-          <div className="flex flex-col gap-1.5 sm:gap-2 lg:col-start-2 lg:row-start-2">
-            {solved && viewingPicture ? (
+          <div className="flex flex-col gap-1.5 sm:gap-2 lg:col-start-2 lg:row-start-3">
+            {isPictureView ? (
               <div
                 data-testid="nonogram-picture-bar"
                 className="flex flex-col gap-2 rounded-xl border-2 p-2.5"
@@ -2029,9 +2114,20 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-extrabold">{puzzle.title}</span>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                      style={{
+                        backgroundColor: NONOGRAM_COLORS.badgeCleanBg,
+                        color: NONOGRAM_COLORS.badgeCleanInk,
+                      }}
+                    >
+                      Revealed
+                    </span>
+                    <span className="truncate text-sm font-extrabold">{puzzle.title}</span>
+                  </div>
                   <span
-                    className="text-xs font-bold tabular-nums"
+                    className="shrink-0 text-xs font-bold tabular-nums"
                     style={{ color: NONOGRAM_COLORS.inkSoft }}
                   >
                     {diffCfg.sizeLabel} · {fmtTime(elapsed)}
@@ -2074,21 +2170,24 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       setPaintMode('fill')
                     }}
-                    disabled={solved || paused}
+                    disabled={toolsDisabled}
+                    aria-disabled={toolsDisabled}
                     aria-pressed={mode === 'fill'}
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
                     style={
-                      mode === 'fill'
-                        ? {
-                            backgroundColor: NONOGRAM_COLORS.modeFillActiveBg,
-                            borderColor: NONOGRAM_COLORS.modeFillActiveBg,
-                            color: NONOGRAM_COLORS.modeFillActiveInk,
-                          }
-                        : {
-                            backgroundColor: NONOGRAM_COLORS.btnBg,
-                            borderColor: NONOGRAM_COLORS.btnBorder,
-                            color: NONOGRAM_COLORS.btnInk,
-                          }
+                      toolsDisabled
+                        ? disabledBtnStyle
+                        : mode === 'fill'
+                          ? {
+                              backgroundColor: NONOGRAM_COLORS.modeFillActiveBg,
+                              borderColor: NONOGRAM_COLORS.modeFillActiveBg,
+                              color: NONOGRAM_COLORS.modeFillActiveInk,
+                            }
+                          : {
+                              backgroundColor: NONOGRAM_COLORS.btnBg,
+                              borderColor: NONOGRAM_COLORS.btnBorder,
+                              color: NONOGRAM_COLORS.btnInk,
+                            }
                     }
                   >
                     <FillIcon />
@@ -2102,21 +2201,24 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       setPaintMode('mark')
                     }}
-                    disabled={solved || paused}
+                    disabled={toolsDisabled}
+                    aria-disabled={toolsDisabled}
                     aria-pressed={mode === 'mark'}
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
                     style={
-                      mode === 'mark'
-                        ? {
-                            backgroundColor: NONOGRAM_COLORS.modeMarkActiveBg,
-                            borderColor: NONOGRAM_COLORS.modeMarkActiveBg,
-                            color: NONOGRAM_COLORS.modeMarkActiveInk,
-                          }
-                        : {
-                            backgroundColor: NONOGRAM_COLORS.btnBg,
-                            borderColor: NONOGRAM_COLORS.btnBorder,
-                            color: NONOGRAM_COLORS.btnInk,
-                          }
+                      toolsDisabled
+                        ? disabledBtnStyle
+                        : mode === 'mark'
+                          ? {
+                              backgroundColor: NONOGRAM_COLORS.modeMarkActiveBg,
+                              borderColor: NONOGRAM_COLORS.modeMarkActiveBg,
+                              color: NONOGRAM_COLORS.modeMarkActiveInk,
+                            }
+                          : {
+                              backgroundColor: NONOGRAM_COLORS.btnBg,
+                              borderColor: NONOGRAM_COLORS.btnBorder,
+                              color: NONOGRAM_COLORS.btnInk,
+                            }
                     }
                   >
                     <MarkIcon />
@@ -2130,38 +2232,47 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       toggleAutoX()
                     }}
-                    disabled={solved || paused}
+                    disabled={toolsDisabled}
+                    aria-disabled={toolsDisabled}
                     aria-pressed={autoX}
                     aria-label={`Auto-X ${autoX ? 'on' : 'off'}`}
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-1.5 text-xs font-extrabold transition-colors"
                     style={
-                      autoX
-                        ? {
-                            backgroundColor: NONOGRAM_COLORS.autoXOnBg,
-                            borderColor: NONOGRAM_COLORS.autoXOnBg,
-                            color: NONOGRAM_COLORS.autoXOnInk,
-                          }
-                        : {
-                            backgroundColor: NONOGRAM_COLORS.btnBg,
-                            borderColor: NONOGRAM_COLORS.btnBorder,
-                            color: NONOGRAM_COLORS.btnInk,
-                          }
+                      toolsDisabled
+                        ? disabledBtnStyle
+                        : autoX
+                          ? {
+                              backgroundColor: NONOGRAM_COLORS.autoXOnBg,
+                              borderColor: NONOGRAM_COLORS.autoXOnBg,
+                              color: NONOGRAM_COLORS.autoXOnInk,
+                            }
+                          : {
+                              backgroundColor: NONOGRAM_COLORS.btnBg,
+                              borderColor: NONOGRAM_COLORS.btnBorder,
+                              color: NONOGRAM_COLORS.btnInk,
+                            }
                     }
                   >
                     <AutoXIcon />
                     <span className="whitespace-nowrap">Auto-X</span>
                     <span
+                      data-testid="nonogram-autox-badge"
                       className="rounded px-1 py-0.5 text-[10px] font-black leading-none"
                       style={
-                        autoX
+                        toolsDisabled
                           ? {
-                              backgroundColor: NONOGRAM_COLORS.autoXOnBadgeBg,
-                              color: NONOGRAM_COLORS.autoXOnBadgeInk,
+                              backgroundColor: NONOGRAM_COLORS.btnDisabledBadgeBg,
+                              color: NONOGRAM_COLORS.btnDisabledInk,
                             }
-                          : {
-                              backgroundColor: NONOGRAM_COLORS.autoXOffBadgeBg,
-                              color: NONOGRAM_COLORS.autoXOffBadgeInk,
-                            }
+                          : autoX
+                            ? {
+                                backgroundColor: NONOGRAM_COLORS.autoXOnBadgeBg,
+                                color: NONOGRAM_COLORS.autoXOnBadgeInk,
+                              }
+                            : {
+                                backgroundColor: NONOGRAM_COLORS.autoXOffBadgeBg,
+                                color: NONOGRAM_COLORS.autoXOffBadgeInk,
+                              }
                       }
                     >
                       {autoX ? 'ON' : 'OFF'}
@@ -2178,12 +2289,13 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       undo()
                     }}
-                    disabled={solved || paused || undoCount === 0}
+                    disabled={toolsDisabled || undoCount === 0}
+                    aria-disabled={toolsDisabled || undoCount === 0}
                     aria-label="Undo"
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
                     style={
-                      solved || paused || undoCount === 0
-                        ? undefined
+                      toolsDisabled || undoCount === 0
+                        ? disabledBtnStyle
                         : {
                             backgroundColor: NONOGRAM_COLORS.btnBg,
                             borderColor: NONOGRAM_COLORS.btnBorder,
@@ -2202,12 +2314,13 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       applyHint()
                     }}
-                    disabled={solved || paused}
+                    disabled={toolsDisabled}
+                    aria-disabled={toolsDisabled}
                     aria-label="Hint"
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
                     style={
-                      solved || paused
-                        ? undefined
+                      toolsDisabled
+                        ? disabledBtnStyle
                         : {
                             backgroundColor: NONOGRAM_COLORS.btnBg,
                             borderColor: NONOGRAM_COLORS.btnBorder,
@@ -2226,12 +2339,13 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
                       blurOnPointer(e)
                       checkAnswer()
                     }}
-                    disabled={solved || paused}
+                    disabled={toolsDisabled}
+                    aria-disabled={toolsDisabled}
                     aria-label="Check filled cells"
                     className="btn-press nono-focus nono-tool-btn inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors sm:text-sm"
                     style={
-                      solved || paused
-                        ? undefined
+                      toolsDisabled
+                        ? disabledBtnStyle
                         : {
                             backgroundColor: NONOGRAM_COLORS.btnBg,
                             borderColor: NONOGRAM_COLORS.btnBorder,
@@ -2251,7 +2365,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
           {progress && (
             <div
               data-testid="nonogram-progress-card"
-              className="hidden flex-col gap-1.5 rounded-xl border-2 px-3 py-2.5 lg:col-start-2 lg:row-start-3 lg:flex"
+              className="hidden flex-col gap-1.5 rounded-xl border-2 px-3 py-2.5 lg:col-start-2 lg:row-start-4 lg:flex"
               style={{
                 backgroundColor: NONOGRAM_COLORS.panelBg,
                 borderColor: NONOGRAM_COLORS.panelBorder,
@@ -2292,7 +2406,7 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
           {/* Desktop-only Shortcuts Card (single source on >= sm; mobile hint hidden at >= sm) */}
           <div
             data-testid="nonogram-shortcuts-card"
-            className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block lg:col-start-2 lg:row-start-4"
+            className="hidden rounded-xl border px-3 py-2 text-xs leading-relaxed sm:block lg:col-start-2 lg:row-start-5"
             style={{
               backgroundColor: NONOGRAM_COLORS.panelBg,
               borderColor: NONOGRAM_COLORS.panelBorder,
@@ -2303,6 +2417,104 @@ export function GameNonogram({ storageKey }: { storageKey: string }) {
               Controls &amp; shortcuts
             </p>
             <p className="mt-0.5">{hintCopy.desktop}</p>
+          </div>
+
+          {/* Cozy Solved Overlay with 400ms pointer-events-none shield (covers full play grid: 0px overflow on mobile, 0px board stretch) */}
+          <div
+            data-testid="nonogram-overlay-shield"
+            data-overlay-shield={overlayShielded ? 'true' : 'false'}
+            onClickCapture={(e) => {
+              if (overlayShieldedRef.current && e.detail > 0) {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
+            className={`absolute inset-0 z-20 ${
+              !solved || viewingPicture || overlayShielded
+                ? 'pointer-events-none'
+                : 'pointer-events-auto'
+            }`}
+          >
+            <GameOverlay
+              show={solved && !viewingPicture}
+              variant="win"
+              title={`${puzzle.title} revealed!`}
+              testId="you-win"
+              tone="cozy"
+              compact
+              keepSeat
+              quietNext
+            >
+              <div className="flex items-center justify-center gap-3">
+                <MiniArtworkPreview puzzle={puzzle} />
+                <div className="flex flex-col items-start gap-1 text-left">
+                  {(checks === 0 || isNewBest) && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      {checks === 0 && (
+                        <span
+                          data-testid="nonogram-clean-badge"
+                          className="rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight"
+                          style={{
+                            backgroundColor: NONOGRAM_COLORS.badgeCleanBg,
+                            color: NONOGRAM_COLORS.badgeCleanInk,
+                          }}
+                        >
+                          No checks
+                        </span>
+                      )}
+                      {isNewBest && (
+                        <span
+                          data-testid="nonogram-new-best-badge"
+                          className="rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight"
+                          style={{
+                            backgroundColor: NONOGRAM_COLORS.badgeBestBg,
+                            color: NONOGRAM_COLORS.badgeBestInk,
+                          }}
+                        >
+                          New best!
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <p
+                    data-testid="nonogram-solved-summary"
+                    className="text-sm font-bold tabular-nums leading-snug"
+                    style={{ color: NONOGRAM_COLORS.inkDeep }}
+                  >
+                    {diffCfg.label} {diffCfg.sizeLabel} · {fmtTime(elapsed)}
+                    {checks > 0 ? ` · ${checks} ${checks === 1 ? 'check' : 'checks'}` : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <GameButton
+                  onClick={onSolvedPlayAgain}
+                  data-testid="nonogram-play-again"
+                  className="nono-primary-btn nono-focus min-h-11 px-3.5 py-2 text-xs font-extrabold sm:text-sm"
+                >
+                  Play again
+                </GameButton>
+                {nextDiffLabel && (
+                  <GameButton
+                    variant="ghost"
+                    onClick={onSolvedNextDifficulty}
+                    data-testid="nonogram-next-difficulty"
+                    className="nono-secondary-btn nono-focus min-h-11 px-3 py-2 text-xs font-bold sm:text-sm"
+                  >
+                    {nextDiffLabel}
+                  </GameButton>
+                )}
+                <GameButton
+                  variant="ghost"
+                  onClick={onToggleViewPicture}
+                  data-testid="nonogram-view-picture"
+                  className="nono-secondary-btn nono-focus inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-xs font-bold sm:text-sm"
+                >
+                  <EyeIcon />
+                  <span>View picture</span>
+                </GameButton>
+              </div>
+            </GameOverlay>
           </div>
         </div>
       </GameShell>
