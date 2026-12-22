@@ -24,7 +24,11 @@ import {
   applyGardenMove,
   BOARD_SIZE_MAP,
   BOARD_SIZES,
+  CAPTURE_POP_MS,
+  CAPTURE_POP_REDUCED_MS,
   COMBO_FLASH_MS,
+  computeCaptureCenterPct,
+  CORE_RULE_HINT,
   CPU_CHAIN_DELAY_MS,
   CPU_DELAY_REDUCED_MS,
   CPU_FIRST_DELAY_MS,
@@ -36,6 +40,7 @@ import {
   DOTS_COLORS,
   edgeKey,
   formatEdgeAriaLabel,
+  formatGameOverSummary,
   GARDEN_DIFFICULTIES,
   gardenAiMove,
   OVERLAY_SHIELD_MS,
@@ -80,6 +85,14 @@ interface ComboCallout {
   seq: number
 }
 
+interface BoardCapturePop {
+  count: number
+  actor: Player
+  xPct: number
+  yPct: number
+  seq: number
+}
+
 // Component-scoped Garden Notebook Paper styles — zero globals.css edits, zero hardcoded hex/rgba.
 const DAB_STYLE = `
 @keyframes dab-edge-in {
@@ -100,8 +113,14 @@ const DAB_STYLE = `
   0%   { transform: translateY(-2px) scale(0.97); opacity: 0; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
+@keyframes dab-capture-float {
+  0%   { transform: translate(-50%, -45%) scale(0.88); opacity: 1; }
+  20%  { transform: translate(-50%, -58%) scale(1.08); opacity: 1; }
+  75%  { transform: translate(-50%, -74%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -94%) scale(0.95); opacity: 0; }
+}
 main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
-  display: none;
+  visibility: hidden;
 }
 @media (max-width: 639px) {
   main[data-world="garden"]:has([data-dab-root]) {
@@ -121,21 +140,6 @@ main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] span:ha
   }
   main[data-world="garden"] [data-garden-board]:has([data-dab-root]) {
     padding: 0.375rem 0.5rem 0.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  main[data-world="garden"]:has([data-dab-root]) {
-    max-width: 52rem;
-    padding-top: 0.75rem;
-  }
-  main[data-world="garden"]:has([data-dab-root]) > h1.garden-page-title {
-    margin-bottom: 0.375rem;
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-  main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] {
-    margin-bottom: 0.625rem;
-    padding-block: 0.375rem;
   }
 }
 [data-dab-root] [data-testid="game-shell-header"] {
@@ -298,12 +302,18 @@ main[data-world="garden"]:has([data-dab-root]) [data-testid="objective"] span:ha
 [data-dab-root] .dab-secondary-btn {
   background-color: ${DOTS_COLORS.btnBg};
   color: ${DOTS_COLORS.btnInk};
-  border: 1.5px solid ${DOTS_COLORS.btnBorder};
+  border: 2px solid ${DOTS_COLORS.btnBorder};
+  box-shadow: 0 2px 0 ${DOTS_COLORS.frameShadow};
+}
+[data-dab-root] .dab-secondary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
 }
 [data-dab-root] .dab-secondary-btn:disabled {
   background-color: ${DOTS_COLORS.btnDisabledBg};
   color: ${DOTS_COLORS.btnDisabledInk};
-  border-color: ${DOTS_COLORS.btnDisabledBorder};
+  border: 2px dashed ${DOTS_COLORS.btnDisabledBorder};
+  box-shadow: none;
   cursor: not-allowed;
 }
 [data-dab-root] [data-overlay-shield="true"] [role="alertdialog"] {
@@ -409,7 +419,7 @@ function blurOnPointer(e: ReactMouseEvent<HTMLButtonElement>) {
 
 export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   // SSR 불일치 방지: 초기 상태는 클라이언트에서만 생성.
-  const [session, setSession] = useState<GardenSession | null>(null)
+  const [session, setSession] = useState<GardenSession | null>(() => createGardenSession(DEFAULT_BOARD_SIZE))
   const [record, setRecord] = useState<WinRecord>(EMPTY_RECORD)
   const [mode, setMode] = useState<GameMode>(DEFAULT_MODE)
   const [difficulty, setDifficulty] = useState<GardenDifficulty>(DEFAULT_DIFFICULTY)
@@ -417,6 +427,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   const [thinking, setThinking] = useState(false)
   const [historyLen, setHistoryLen] = useState(0)
   const [callout, setCallout] = useState<ComboCallout | null>(null)
+  const [capturePop, setCapturePop] = useState<BoardCapturePop | null>(null)
   const [focusedEdge, setFocusedEdge] = useState<Edge>({ type: 'h', r: 0, c: 0 })
   const [viewingBoard, setViewingBoard] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
@@ -444,6 +455,8 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   const timerRef = useRef<number | null>(null)
   const calloutTimerRef = useRef<number | null>(null)
   const calloutSeqRef = useRef(0)
+  const capturePopTimerRef = useRef<number | null>(null)
+  const capturePopSeqRef = useRef(0)
   const overlayShieldTimerRef = useRef<number | null>(null)
   const endedAtRef = useRef<number>(-Infinity)
   const activePointerRef = useRef<{ id: number; key: string } | null>(null)
@@ -475,6 +488,14 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
     setCallout(null)
   }, [])
 
+  const clearCapturePop = useCallback(() => {
+    if (capturePopTimerRef.current !== null) {
+      window.clearTimeout(capturePopTimerRef.current)
+      capturePopTimerRef.current = null
+    }
+    setCapturePop(null)
+  }, [])
+
   const clearOverlayShield = useCallback(() => {
     if (overlayShieldTimerRef.current !== null) {
       window.clearTimeout(overlayShieldTimerRef.current)
@@ -492,6 +513,24 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       setCallout(null)
     }, COMBO_FLASH_MS)
   }, [])
+
+  const showCapturePop = useCallback(
+    (count: number, actor: Player, boxes: ReadonlyArray<readonly [number, number]>, boxesPerSide: number) => {
+      const center = computeCaptureCenterPct(boxes, boxesPerSide)
+      if (!center) return
+      if (capturePopTimerRef.current !== null) window.clearTimeout(capturePopTimerRef.current)
+      const seq = ++capturePopSeqRef.current
+      setCapturePop({ count, actor, xPct: center.xPct, yPct: center.yPct, seq })
+      capturePopTimerRef.current = window.setTimeout(
+        () => {
+          capturePopTimerRef.current = null
+          setCapturePop(null)
+        },
+        reducedRef.current ? CAPTURE_POP_REDUCED_MS : CAPTURE_POP_MS,
+      )
+    },
+    [reducedRef],
+  )
 
   const bumpRecord = useCallback(
     (key: keyof WinRecord) => {
@@ -552,7 +591,11 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       const finished = resolve(next.state)
       commitSession(next)
 
-      if (claimed > 0 && !finished) {
+      if (finished) {
+        clearCallout()
+        clearCapturePop()
+      } else if (claimed > 0) {
+        showCapturePop(claimed, actor, next.lastCapturedBoxes, next.state.dots - 1)
         const isCpuMode = modeRef.current === 'cpu'
         const actorLabel = isCpuMode
           ? actor === YOU
@@ -578,7 +621,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
 
       return { moved: true, over: finished, claimed }
     },
-    [commitSession, play, resolve, showCallout],
+    [clearCallout, clearCapturePop, commitSession, play, resolve, showCallout, showCapturePop],
   )
 
   // Run the computer's turn sequentially (250ms chain beat) with pause/resume safety.
@@ -644,6 +687,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       const targetSize = sizeOverride ?? boardSizeRef.current
       clearTimer()
       clearCallout()
+      clearCapturePop()
       clearOverlayShield()
       thinkingRef.current = false
       resolvedRef.current = false
@@ -655,7 +699,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       setFocusedEdge({ type: 'h', r: 0, c: 0 })
       commitSession(createGardenSession(targetSize))
     },
-    [clearCallout, clearOverlayShield, clearTimer, commitSession],
+    [clearCallout, clearCapturePop, clearOverlayShield, clearTimer, commitSession],
   )
 
   const restart = useCallback(() => {
@@ -687,9 +731,10 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     return () => {
       clearCallout()
+      clearCapturePop()
       clearOverlayShield()
     }
-  }, [clearCallout, clearOverlayShield])
+  }, [clearCallout, clearCapturePop, clearOverlayShield])
 
   useEffect(() => {
     modeRef.current = mode
@@ -737,12 +782,14 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   const win = useMemo(() => (state ? winner(state) : null), [state])
   const over = Boolean(win)
 
-  // Activate 400ms pointer-events overlay shield and clear pending confirm on game over.
+  // Activate 400ms pointer-events overlay shield and clear transient callouts/confirm on game over.
   useEffect(() => {
     if (!over) {
       clearOverlayShield()
       return
     }
+    clearCallout()
+    clearCapturePop()
     setPendingConfirm(null)
     confirmTriggerRef.current = null
     endedAtRef.current = Date.now()
@@ -755,7 +802,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       setOverlayShielded(false)
     }, OVERLAY_SHIELD_MS)
     return () => clearOverlayShield()
-  }, [over, clearOverlayShield])
+  }, [over, clearCallout, clearCapturePop, clearOverlayShield])
 
   // Focus "Keep playing" whenever UX#8 confirmation dialog opens.
   useEffect(() => {
@@ -784,11 +831,12 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
     if (!popped) return
     clearTimer()
     clearCallout()
+    clearCapturePop()
     historyRef.current = popped.remaining
     setHistoryLen(popped.remaining.length)
     play('flip')
     commitSession(popped.target)
-  }, [clearCallout, clearTimer, commitSession, play])
+  }, [clearCallout, clearCapturePop, clearTimer, commitSession, play])
 
   // ── UX #8 Guarded Actions (New / Mode / Difficulty / Size) ─────────────────
   const needsConfirm = Boolean(session && session.moveCount > 0 && !over)
@@ -1032,47 +1080,38 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   const focusedKey = edgeKey(focusedEdge)
 
   const banner: { text: string; bg: string; border: string; ink: string; urgent: boolean; actor: Player | null } =
-    callout
+    over
       ? {
-          text: callout.text,
-          bg: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
-          border: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
-          ink: callout.actor === YOU ? DOTS_COLORS.comboInk : DOTS_COLORS.comboCpuInk,
-          urgent: true,
-          actor: callout.actor,
+          text: formatGameOverSummary(win?.player ?? null, [p1Score, p2Score], mode),
+          bg:
+            win?.player === YOU
+              ? DOTS_COLORS.turnP1Bg
+              : win?.player === CPU
+                ? DOTS_COLORS.turnP2Bg
+                : DOTS_COLORS.turnNeutralBg,
+          border:
+            win?.player === YOU
+              ? DOTS_COLORS.turnP1Border
+              : win?.player === CPU
+                ? DOTS_COLORS.turnP2Border
+                : DOTS_COLORS.turnNeutralBorder,
+          ink:
+            win?.player === YOU
+              ? DOTS_COLORS.turnP1Ink
+              : win?.player === CPU
+                ? DOTS_COLORS.turnP2Ink
+                : DOTS_COLORS.turnNeutralInk,
+          urgent: false,
+          actor: win?.player ?? null,
         }
-      : over
+      : callout
         ? {
-            text:
-              win?.player === YOU
-                ? mode === '2p'
-                  ? `Player 1 wins ${p1Score}–${p2Score}!`
-                  : `You win ${p1Score}–${p2Score}!`
-                : win?.player === CPU
-                  ? mode === '2p'
-                    ? `Player 2 wins ${p2Score}–${p1Score}!`
-                    : `CPU wins ${p2Score}–${p1Score}`
-                  : `Tie game · ${p1Score}–${p2Score}`,
-            bg:
-              win?.player === YOU
-                ? DOTS_COLORS.turnP1Bg
-                : win?.player === CPU
-                  ? DOTS_COLORS.turnP2Bg
-                  : DOTS_COLORS.turnNeutralBg,
-            border:
-              win?.player === YOU
-                ? DOTS_COLORS.turnP1Border
-                : win?.player === CPU
-                  ? DOTS_COLORS.turnP2Border
-                  : DOTS_COLORS.turnNeutralBorder,
-            ink:
-              win?.player === YOU
-                ? DOTS_COLORS.turnP1Ink
-                : win?.player === CPU
-                  ? DOTS_COLORS.turnP2Ink
-                  : DOTS_COLORS.turnNeutralInk,
-            urgent: false,
-            actor: win?.player ?? null,
+            text: callout.text,
+            bg: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
+            border: callout.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
+            ink: callout.actor === YOU ? DOTS_COLORS.comboInk : DOTS_COLORS.comboCpuInk,
+            urgent: true,
+            actor: callout.actor,
           }
         : mode === 'cpu' && (thinking || activePlayer === CPU)
           ? {
@@ -1135,7 +1174,8 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
   }
 
   const nextTier = mode === 'cpu' && win?.player === YOU ? DIFFICULTY_CONFIGS[difficulty].nextTier : null
-  const bestChainDisplay = Math.max(session.bestChain[YOU], session.bestChain[CPU])
+  const yourBestChain = session.bestChain[YOU]
+  const oppBestChain = session.bestChain[CPU]
   const setupSummary =
     mode === '2p'
       ? `${BOARD_SIZE_MAP[boardSize].shortLabel} · 2P`
@@ -1191,23 +1231,26 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
         }`}
         style={posStyle}
       >
-        {/* Undrawn high-contrast guide dashed line OR drawn dual-encoded owner stroke */}
+        {/* Undrawn high-contrast guide dashed line (symmetric & centered) OR drawn dual-encoded owner stroke */}
         {!drawn ? (
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none relative z-[1] block"
+              data-edge-guide="true"
+              className="pointer-events-none relative z-[1] block rounded-full"
               style={
                 horizontal
                   ? {
-                      width: 'calc(100% - 14px)',
-                      height: '0px',
-                      borderTop: `2.5px dashed ${DOTS_COLORS.guideEdge}`,
+                      width: 'calc(100% - 18px)',
+                      height: '2px',
+                      backgroundImage: `repeating-linear-gradient(to right, ${DOTS_COLORS.guideEdge} 0 4px, transparent 4px 10px)`,
+                      backgroundPosition: 'center',
                     }
                   : {
-                      height: 'calc(100% - 14px)',
-                      width: '0px',
-                      borderLeft: `2.5px dashed ${DOTS_COLORS.guideEdge}`,
+                      height: 'calc(100% - 18px)',
+                      width: '2px',
+                      backgroundImage: `repeating-linear-gradient(to bottom, ${DOTS_COLORS.guideEdge} 0 4px, transparent 4px 10px)`,
+                      backgroundPosition: 'center',
                     }
               }
             />
@@ -1325,6 +1368,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
       boxNodes.push(
         <div
           key={`b-${br}-${bc}`}
+          data-testid={`dab-cell-${br}-${bc}`}
           className="pointer-events-none absolute z-[1]"
           style={{
             left: `${(bc / boxesPerSide) * 100}%`,
@@ -1338,7 +1382,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
             <div
               data-testid={`dab-box-${br}-${bc}`}
               data-owner={String(boxOwner)}
-              className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-lg"
+              className="flex aspect-square h-full w-full flex-col items-center justify-center gap-0.5 rounded-lg"
               style={{
                 backgroundColor: isP1 ? DOTS_COLORS.p1BoxBg : DOTS_COLORS.p2BoxBg,
                 border: `2px solid ${isP1 ? DOTS_COLORS.p1BoxBorder : DOTS_COLORS.p2BoxBorder}`,
@@ -1492,8 +1536,31 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
             </div>
           )}
 
+          {/* Mobile 1-line Core Rule + Y/C Dual-Encoded Legend (0px fold clip on 360×740) */}
+          <div
+            data-testid="dab-mobile-legend"
+            className="mx-auto flex h-6 w-full max-w-[324px] items-center justify-between gap-2 rounded-lg border px-2 text-[11px] font-bold min-[390px]:max-w-[358px] sm:max-w-[408px] lg:hidden"
+            style={{
+              backgroundColor: DOTS_COLORS.panelBg,
+              borderColor: DOTS_COLORS.boardRule,
+              color: DOTS_COLORS.inkSoft,
+            }}
+          >
+            <span className="truncate">{CORE_RULE_HINT}</span>
+            <span className="inline-flex shrink-0 items-center gap-2 font-extrabold">
+              <span className="inline-flex items-center gap-0.5" style={{ color: DOTS_COLORS.p1BoxInk }}>
+                <LeafMark size={10} />
+                <span>{mode === '2p' ? 'P1' : 'Y'}</span>
+              </span>
+              <span className="inline-flex items-center gap-0.5" style={{ color: DOTS_COLORS.p2BoxInk }}>
+                <StarMark size={10} />
+                <span>{mode === '2p' ? 'P2' : 'C'}</span>
+              </span>
+            </span>
+          </div>
+
           {/* Main Arena: Left Notebook Paper Board + Right Desktop Strategy Panel */}
-          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,444px)_minmax(0,1fr)] lg:items-start lg:gap-4">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,432px)_minmax(0,1fr)] lg:items-start lg:gap-4">
             {/* Garden Notebook Paper Board Container */}
             <div className="relative mx-auto w-full max-w-[324px] min-[390px]:max-w-[358px] sm:max-w-[408px] lg:max-w-none">
               <div className="rounded-2xl p-1.5 sm:p-2" style={notebookFrameStyle}>
@@ -1504,15 +1571,40 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
                   aria-label={`Dots and Boxes ${BOARD_SIZE_MAP[boardSize].shortLabel} board`}
                   className="relative aspect-square w-full rounded-xl"
                   style={{
+                    aspectRatio: '1 / 1',
                     backgroundColor: DOTS_COLORS.boardBg,
                     border: `1.5px solid ${DOTS_COLORS.boardRule}`,
                   }}
                 >
                   {/* Inner playfield inset 22px so outer-edge 44px Voronoi touch slabs never clip */}
-                  <div className="absolute inset-[22px]">
+                  <div
+                    data-testid="dab-playfield"
+                    className="absolute inset-[22px]"
+                    style={{ aspectRatio: '1 / 1' }}
+                  >
                     {boxNodes}
                     {edgeNodes}
                     {dotNodes}
+                    {capturePop && (
+                      <span
+                        key={capturePop.seq}
+                        data-testid="dab-capture-pop"
+                        data-actor={String(capturePop.actor)}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute z-[6] inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-black leading-none tabular-nums"
+                        style={{
+                          left: `${capturePop.xPct}%`,
+                          top: `${capturePop.yPct}%`,
+                          transform: 'translate(-50%, -50%)',
+                          backgroundColor: capturePop.actor === YOU ? DOTS_COLORS.comboBg : DOTS_COLORS.comboCpuBg,
+                          color: capturePop.actor === YOU ? DOTS_COLORS.comboInk : DOTS_COLORS.comboCpuInk,
+                          boxShadow: `0 0 0 2px ${DOTS_COLORS.boardBg}`,
+                          animation: reduced ? undefined : 'dab-capture-float 850ms ease-out both',
+                        }}
+                      >
+                        +{capturePop.count}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1606,49 +1698,67 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
                       {overlaySubtitle}
                     </p>
 
-                    <div data-testid="dab-end-stats" className="grid w-full grid-cols-3 gap-1.5">
+                    <div
+                      data-testid="dab-end-stats"
+                      className="grid w-full grid-cols-[minmax(0,0.72fr)_minmax(0,1.26fr)_minmax(0,1.02fr)] gap-1.5"
+                    >
                       <div
-                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        className="flex flex-col justify-center rounded-lg border px-1.5 py-0.5 text-center"
                         style={{
                           backgroundColor: DOTS_COLORS.overlayStatBg,
                           borderColor: DOTS_COLORS.overlayStatBorder,
                           color: DOTS_COLORS.inkDeep,
                         }}
                       >
-                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
+                        <div className="text-[10px] font-bold uppercase leading-tight" style={{ color: DOTS_COLORS.inkSoft }}>
                           Score
                         </div>
-                        <div className="text-sm font-extrabold tabular-nums" data-testid="dab-end-score">
+                        <div className="text-sm font-extrabold leading-tight tabular-nums" data-testid="dab-end-score">
                           {p1Score}–{p2Score}
                         </div>
                       </div>
                       <div
-                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        className="flex flex-col justify-center rounded-lg border px-1.5 py-0.5 text-center"
                         style={{
                           backgroundColor: DOTS_COLORS.overlayStatBg,
                           borderColor: DOTS_COLORS.overlayStatBorder,
                           color: DOTS_COLORS.inkDeep,
                         }}
                       >
-                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
-                          Best chain
+                        <div
+                          className="text-[9.5px] font-bold uppercase tracking-tight leading-tight"
+                          data-testid="dab-end-chain-label"
+                          style={{ color: DOTS_COLORS.inkSoft }}
+                        >
+                          {mode === '2p' ? 'Best chain' : 'Your best chain'}
                         </div>
-                        <div className="text-sm font-extrabold tabular-nums" data-testid="dab-end-chain">
-                          ×{bestChainDisplay}
+                        <div
+                          className="text-xs font-extrabold leading-tight tabular-nums"
+                          data-testid="dab-end-chain"
+                          style={{ color: DOTS_COLORS.p1BoxInk }}
+                        >
+                          {mode === '2p' ? `P1 ×${yourBestChain}` : `×${yourBestChain}`}
+                        </div>
+                        <div
+                          className="text-[10px] font-bold leading-tight tabular-nums"
+                          data-testid="dab-end-opp-chain"
+                          style={{ color: DOTS_COLORS.p2BoxInk }}
+                        >
+                          {mode === '2p' ? `P2 ×${oppBestChain}` : `CPU ×${oppBestChain}`}
                         </div>
                       </div>
                       <div
-                        className="rounded-lg border px-1.5 py-0.5 text-center"
+                        className="flex flex-col justify-center rounded-lg border px-1.5 py-0.5 text-center"
                         style={{
                           backgroundColor: DOTS_COLORS.overlayStatBg,
                           borderColor: DOTS_COLORS.overlayStatBorder,
                           color: DOTS_COLORS.inkDeep,
                         }}
                       >
-                        <div className="text-[10px] font-bold uppercase" style={{ color: DOTS_COLORS.inkSoft }}>
+                        <div className="text-[10px] font-bold uppercase leading-tight" style={{ color: DOTS_COLORS.inkSoft }}>
                           Board
                         </div>
-                        <div className="truncate text-xs font-extrabold leading-5" data-testid="dab-end-setup">
+                        <div className="truncate text-xs font-extrabold leading-tight" data-testid="dab-end-setup">
                           {setupSummary}
                         </div>
                       </div>
@@ -1689,107 +1799,135 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
               </div>
             </div>
 
-            {/* ── Mobile Compact Controls (2 neat 44px rows, fits above 360×740 fold!) ── */}
+            {/* ── Mobile Compact Controls (2 separated 44px rows, fits above 360×740 fold!) ── */}
             <div className="mx-auto flex w-full max-w-[324px] flex-col gap-1.5 min-[390px]:max-w-[358px] sm:max-w-[408px] lg:hidden">
-              {/* Row 1: Mode (CPU / 2P) + Board Size (3×3 / 4×4 / 5×5) — 5 buttons >= 56×44px */}
-              <div
-                className="grid grid-cols-5 gap-1 rounded-xl border-2 p-0.5"
-                style={{
-                  backgroundColor: DOTS_COLORS.segmentTrackBg,
-                  borderColor: DOTS_COLORS.segmentBorder,
-                }}
-              >
-                {(['cpu', '2p'] as const).map((m) => {
-                  const active = mode === m
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      data-testid={`dab-mobile-mode-${m}`}
-                      aria-pressed={active}
-                      aria-label={m === 'cpu' ? 'Play versus CPU' : 'Play 2 players pass and play'}
-                      onClick={(e) => {
-                        const t = e.currentTarget
-                        blurOnPointer(e)
-                        requestAction({ kind: 'mode', mode: m }, t)
-                      }}
-                      className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold transition-colors"
-                      style={{
-                        backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
-                        color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
-                        border: active
-                          ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
-                          : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
-                      }}
-                    >
-                      {m === 'cpu' ? 'CPU' : '2P'}
-                    </button>
-                  )
-                })}
-                {BOARD_SIZES.map((sz) => {
-                  const active = boardSize === sz.id
-                  return (
-                    <button
-                      key={sz.id}
-                      type="button"
-                      data-testid={`dab-mobile-size-${sz.id}`}
-                      aria-pressed={active}
-                      aria-label={`Board size ${sz.label}`}
-                      onClick={(e) => {
-                        const t = e.currentTarget
-                        blurOnPointer(e)
-                        requestAction({ kind: 'size', size: sz.id }, t)
-                      }}
-                      className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold tabular-nums transition-colors"
-                      style={{
-                        backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
-                        color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
-                        border: active
-                          ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
-                          : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
-                      }}
-                    >
-                      {sz.shortLabel}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Row 2: Difficulty (Easy/Normal/Hard in CPU mode; P1 vs P2 legend in 2P mode) + Undo */}
-              <div className="grid grid-cols-4 gap-1.5">
-                {mode === 'cpu' ? (
-                  GARDEN_DIFFICULTIES.map((d) => {
-                    const cfg = DIFFICULTY_CONFIGS[d]
-                    const active = difficulty === d
+              {/* Row 1: Two distinct segmented groups — Mode [CPU|2P] + Board Size [3×3|4×4|5×5] */}
+              <div className="flex items-center gap-2.5">
+                <div
+                  role="group"
+                  aria-label="Game mode"
+                  data-testid="dab-mobile-mode-group"
+                  className="grid flex-[2] grid-cols-2 gap-1 rounded-xl border-2 p-0.5"
+                  style={{
+                    backgroundColor: DOTS_COLORS.segmentTrackBg,
+                    borderColor: DOTS_COLORS.segmentBorder,
+                  }}
+                >
+                  {(['cpu', '2p'] as const).map((m) => {
+                    const active = mode === m
                     return (
                       <button
-                        key={d}
+                        key={m}
                         type="button"
-                        data-testid={`dab-mobile-diff-${d}`}
+                        data-testid={`dab-mobile-mode-${m}`}
                         aria-pressed={active}
-                        aria-label={`Difficulty ${cfg.label} — ${cfg.summary}`}
+                        aria-label={m === 'cpu' ? 'Play versus CPU' : 'Play 2 players pass and play'}
                         onClick={(e) => {
                           const t = e.currentTarget
                           blurOnPointer(e)
-                          requestAction({ kind: 'difficulty', difficulty: d }, t)
+                          requestAction({ kind: 'mode', mode: m }, t)
                         }}
-                        className="btn-press dab-focus flex h-11 flex-col items-center justify-center rounded-xl px-1 leading-tight transition-colors"
+                        className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold transition-colors"
                         style={{
-                          backgroundColor: active ? DOTS_COLORS.primaryBtnBg : DOTS_COLORS.btnBg,
-                          color: active ? DOTS_COLORS.primaryBtnInk : DOTS_COLORS.btnInk,
+                          backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                          color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
                           border: active
-                            ? `2px solid ${DOTS_COLORS.primaryBtnShadow}`
-                            : `1.5px solid ${DOTS_COLORS.btnBorder}`,
+                            ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                            : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
                         }}
                       >
-                        <span className="text-xs font-extrabold">{cfg.label}</span>
-                        <span className="text-[10px] font-bold leading-none">{cfg.summary}</span>
+                        {m === 'cpu' ? 'CPU' : '2P'}
                       </button>
                     )
-                  })
+                  })}
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Board size"
+                  data-testid="dab-mobile-size-group"
+                  className="grid flex-[3] grid-cols-3 gap-1 rounded-xl border-2 p-0.5"
+                  style={{
+                    backgroundColor: DOTS_COLORS.segmentTrackBg,
+                    borderColor: DOTS_COLORS.segmentBorder,
+                  }}
+                >
+                  {BOARD_SIZES.map((sz) => {
+                    const active = boardSize === sz.id
+                    return (
+                      <button
+                        key={sz.id}
+                        type="button"
+                        data-testid={`dab-mobile-size-${sz.id}`}
+                        aria-pressed={active}
+                        aria-label={`Board size ${sz.label}`}
+                        onClick={(e) => {
+                          const t = e.currentTarget
+                          blurOnPointer(e)
+                          requestAction({ kind: 'size', size: sz.id }, t)
+                        }}
+                        className="btn-press dab-focus flex h-11 items-center justify-center rounded-lg px-1 text-xs font-extrabold tabular-nums transition-colors"
+                        style={{
+                          backgroundColor: active ? DOTS_COLORS.segmentActiveBg : DOTS_COLORS.segmentInactiveBg,
+                          color: active ? DOTS_COLORS.segmentActiveInk : DOTS_COLORS.segmentInactiveInk,
+                          border: active
+                            ? `2px solid ${DOTS_COLORS.segmentActiveBg}`
+                            : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                        }}
+                      >
+                        {sz.shortLabel}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Row 2: Difficulty segmented group (or 2P legend) clearly separated from standalone Undo */}
+              <div className="flex items-center gap-2.5">
+                {mode === 'cpu' ? (
+                  <div
+                    role="group"
+                    aria-label="CPU difficulty"
+                    data-testid="dab-mobile-diff-group"
+                    className="grid flex-1 grid-cols-3 gap-1 rounded-xl border-2 p-0.5"
+                    style={{
+                      backgroundColor: DOTS_COLORS.segmentTrackBg,
+                      borderColor: DOTS_COLORS.segmentBorder,
+                    }}
+                  >
+                    {GARDEN_DIFFICULTIES.map((d) => {
+                      const cfg = DIFFICULTY_CONFIGS[d]
+                      const active = difficulty === d
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          data-testid={`dab-mobile-diff-${d}`}
+                          aria-pressed={active}
+                          aria-label={`Difficulty ${cfg.label} — ${cfg.summary}`}
+                          onClick={(e) => {
+                            const t = e.currentTarget
+                            blurOnPointer(e)
+                            requestAction({ kind: 'difficulty', difficulty: d }, t)
+                          }}
+                          className="btn-press dab-focus flex h-11 flex-col items-center justify-center rounded-lg px-1 leading-tight transition-colors"
+                          style={{
+                            backgroundColor: active ? DOTS_COLORS.primaryBtnBg : DOTS_COLORS.segmentInactiveBg,
+                            color: active ? DOTS_COLORS.primaryBtnInk : DOTS_COLORS.segmentInactiveInk,
+                            border: active
+                              ? `2px solid ${DOTS_COLORS.primaryBtnShadow}`
+                              : `1.5px solid ${DOTS_COLORS.segmentBorder}`,
+                          }}
+                        >
+                          <span className="text-xs font-extrabold">{cfg.label}</span>
+                          <span className="text-[10px] font-bold leading-none">{cfg.summary}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
                 ) : (
                   <div
-                    className="col-span-3 flex h-11 items-center justify-around rounded-xl border-2 px-2 text-xs font-extrabold"
+                    className="flex h-11 flex-1 items-center justify-around rounded-xl border-2 px-2 text-xs font-extrabold"
                     style={{
                       backgroundColor: DOTS_COLORS.panelBg,
                       borderColor: DOTS_COLORS.panelBorder,
@@ -1817,7 +1955,7 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
                     handleUndo()
                   }}
                   aria-label="Undo last turn"
-                  className="btn-press dab-focus dab-secondary-btn flex h-11 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold transition-colors"
+                  className="btn-press dab-focus dab-secondary-btn flex h-11 w-[74px] shrink-0 items-center justify-center gap-1 rounded-xl px-2 text-xs font-extrabold transition-colors"
                 >
                   <UndoIcon />
                   <span>Undo</span>
@@ -2020,6 +2158,9 @@ export function GameDotsAndBoxes({ storageKey }: { storageKey: string }) {
                     <span>{mode === '2p' ? 'P2 · Coral' : 'C · CPU (Coral)'}</span>
                   </span>
                 </div>
+                <p className="mb-1 text-[11px] font-bold leading-snug" style={{ color: DOTS_COLORS.inkDeep }}>
+                  {CORE_RULE_HINT}.
+                </p>
                 <p className="text-[11px] font-semibold leading-relaxed" style={{ color: DOTS_COLORS.inkSoft }}>
                   Arrows move · Enter/Space draws · U undoes · R starts fresh
                 </p>

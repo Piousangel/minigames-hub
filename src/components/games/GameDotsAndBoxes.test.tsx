@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { GameDotsAndBoxes } from './GameDotsAndBoxes'
-import { CPU_FIRST_DELAY_MS, OVERLAY_SHIELD_MS } from '@/lib/games/dotsandboxes/garden'
+import { CAPTURE_POP_MS, CORE_RULE_HINT, CPU_FIRST_DELAY_MS, OVERLAY_SHIELD_MS } from '@/lib/games/dotsandboxes/garden'
 
 vi.mock('next/link', () => ({
   default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => (
@@ -261,7 +261,12 @@ describe('GameDotsAndBoxes — Garden Notebook Paper Board remaster', () => {
     expect(tieOverlay).toBeInTheDocument()
     expect(tieOverlay).toHaveAttribute('aria-label', 'Tie game!')
     expect(screen.getByTestId('dab-end-score')).toHaveTextContent('8–8')
-    expect(screen.getByTestId('dab-end-chain')).toHaveTextContent('×4')
+    expect(screen.getByTestId('dab-end-chain')).toHaveTextContent('P1 ×4')
+    expect(screen.getByTestId('dab-end-opp-chain')).toHaveTextContent('P2 ×4')
+    // Top status banner immediately switches to final Draw summary and never retains Extra turn! / CHAIN!
+    const statusBar = screen.getByTestId('dab-status-bar')
+    expect(statusBar).toHaveTextContent('Draw · 8–8')
+    expect(statusBar.textContent).not.toMatch(/Extra turn|CHAIN/i)
 
     // 400ms pointer shield is active immediately
     const shieldWrapper = tieOverlay.parentElement!
@@ -311,5 +316,100 @@ describe('GameDotsAndBoxes — Garden Notebook Paper Board remaster', () => {
 
     assertFocusOnTop('h0-0', ['top-[9px]', 'bottom-[9px]', 'inset-x-[12px]'])
     assertFocusOnTop('v0-0', ['left-[9px]', 'right-[9px]', 'inset-y-[12px]'])
+  })
+
+  it('clears Extra turn! banner on game over and attributes YOUR BEST CHAIN vs CPU chain unambiguously on a 0–9 loss', () => {
+    render(<GameDotsAndBoxes storageKey="best:dots-and-boxes" />)
+    // Switch to 3×3 (9 boxes) on Hard CPU
+    fireEvent.click(screen.getByTestId('dab-size-3x3'))
+    fireEvent.click(screen.getByTestId('dab-diff-hard'))
+
+    const board = screen.getByTestId('dab-board')
+    // Play until game over by always picking the first undrawn edge when it's player's turn
+    let guard = 40
+    while (!screen.queryByTestId('dab-result-win') && !screen.queryByTestId('dab-result-lose') && !screen.queryByTestId('dab-result-tie') && guard-- > 0) {
+      const openEdge = board.querySelector<HTMLButtonElement>('button[data-drawn="false"]')
+      if (!openEdge) break
+      fireEvent.click(openEdge, { detail: 0 })
+      act(() => {
+        vi.advanceTimersByTime(4000)
+      })
+    }
+
+    const statusBar = screen.getByTestId('dab-status-bar')
+    expect(statusBar.textContent).not.toMatch(/Extra turn|CHAIN/i)
+    expect(statusBar.textContent).toMatch(/^(You win!|CPU wins ·|Draw ·) \d+–\d+$/)
+
+    // Result modal explicitly labels "Your best chain" separately from "CPU ×N"
+    expect(screen.getByTestId('dab-end-chain-label')).toHaveTextContent(/Your best chain/i)
+    expect(screen.getByTestId('dab-end-chain')).toHaveTextContent(/^×\d+$/)
+    expect(screen.getByTestId('dab-end-opp-chain')).toHaveTextContent(/^CPU ×\d+$/)
+  })
+
+  it('separates mobile [CPU][2P] mode group from [3×3][4×4][5×5] size group and isolates Undo from difficulty buttons', () => {
+    render(<GameDotsAndBoxes storageKey="best:dots-and-boxes" />)
+
+    const modeGroup = screen.getByTestId('dab-mobile-mode-group')
+    const sizeGroup = screen.getByTestId('dab-mobile-size-group')
+    const diffGroup = screen.getByTestId('dab-mobile-diff-group')
+    const undoBtn = screen.getByTestId('dab-mobile-undo-btn')
+
+    expect(modeGroup).toHaveAttribute('role', 'group')
+    expect(sizeGroup).toHaveAttribute('role', 'group')
+    expect(diffGroup).toHaveAttribute('role', 'group')
+
+    // Mode group has ONLY CPU & 2P; Size group has ONLY 3×3, 4×4, 5×5
+    expect(within(modeGroup).getAllByRole('button')).toHaveLength(2)
+    expect(within(sizeGroup).getAllByRole('button')).toHaveLength(3)
+    expect(modeGroup.contains(sizeGroup)).toBe(false)
+    expect(sizeGroup.contains(modeGroup)).toBe(false)
+
+    // Difficulty group has ONLY Easy/Normal/Hard; Undo sits outside it and starts disabled
+    expect(within(diffGroup).getAllByRole('button')).toHaveLength(3)
+    expect(diffGroup.contains(undoBtn)).toBe(false)
+    expect(undoBtn).toBeDisabled()
+  })
+
+  it('enforces 1:1 square board & cell geometry, shows mobile 1-line rule + Y/C legend, and renders on-board +N capture pop', () => {
+    render(<GameDotsAndBoxes storageKey="best:dots-and-boxes" />)
+
+    // 1:1 square board & playfield + equal width/height cell boxes
+    const board = screen.getByTestId('dab-board')
+    const playfield = screen.getByTestId('dab-playfield')
+    expect(board.style.aspectRatio).toBe('1 / 1')
+    expect(playfield.style.aspectRatio).toBe('1 / 1')
+    const cell00 = screen.getByTestId('dab-cell-0-0')
+    expect(cell00.style.width).toBe('25%')
+    expect(cell00.style.height).toBe('25%')
+    expect(board.querySelectorAll('[data-edge-guide="true"]')).toHaveLength(40)
+
+    // Mobile 1-line rule + Y/C mini legend visible initially
+    const legend = screen.getByTestId('dab-mobile-legend')
+    expect(legend).toHaveTextContent(CORE_RULE_HINT)
+    expect(legend).toHaveTextContent('Y')
+    expect(legend).toHaveTextContent('C')
+
+    // Switch to 2P 3×3 and complete 1 box -> on-board "+1" capture pop renders inside playfield then clears
+    fireEvent.click(screen.getByTestId('dab-mode-2p'))
+    fireEvent.click(screen.getByTestId('dab-size-3x3'))
+    expect(screen.getByTestId('dab-mobile-legend')).toHaveTextContent('P1')
+    expect(screen.getByTestId('dab-mobile-legend')).toHaveTextContent('P2')
+
+    const draw = (k: string) =>
+      fireEvent.click(screen.getByTestId('dab-board').querySelector<HTMLButtonElement>(`button[data-edge="${k}"]`)!)
+    draw('h0-0')
+    draw('v0-0')
+    draw('v0-1')
+    draw('h1-0')
+
+    const pop = screen.getByTestId('dab-capture-pop')
+    expect(pop).toBeInTheDocument()
+    expect(pop).toHaveTextContent('+1')
+    expect(screen.getByTestId('dab-playfield').contains(pop)).toBe(true)
+
+    act(() => {
+      vi.advanceTimersByTime(CAPTURE_POP_MS + 50)
+    })
+    expect(screen.queryByTestId('dab-capture-pop')).not.toBeInTheDocument()
   })
 })
