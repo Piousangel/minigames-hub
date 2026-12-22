@@ -1411,7 +1411,7 @@
         "tritan": 4.08,
         "pass_normal": true,
         "pass_all_cvd": true,
-        "source": "src/components/games/solitaireArt.tsx:64,99"
+        "source": "src/components/games/solitaireArt.tsx:64,99-100"
       },
       {
         "id": "slot_border_vs_felt_top",
