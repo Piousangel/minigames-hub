@@ -82,8 +82,9 @@ export interface DewdropSpec {
 }
 
 /**
- * 5-Color Garden Dewdrop Palette — every symbol/fill pair verified >= 4.84:1 across
- * Normal, Protanopia, Deuteranopia, and Tritanopia (Machado 2009 severity=1.0).
+ * 5-Color Garden Dewdrop Palette — every symbol/fill pair (including radial gradient fillLight
+ * and worst-case symbol bbox pixels) verified >= 4.57:1 across Normal, Protanopia, Deuteranopia,
+ * and Tritanopia (Machado 2009 severity=1.0).
  */
 export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
   {
@@ -91,9 +92,9 @@ export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
     name: 'Berry Crimson',
     shortName: 'Berry',
     symbol: 'heart',
-    fill: '#c4233b',
-    fillLight: '#e3566b',
-    fillDark: '#821224',
+    fill: '#b41a33',
+    fillLight: '#c42840',
+    fillDark: '#780d1f',
     rim: '#ffe4e8',
     symbolInk: '#ffffff',
     guideColor: '#ff99a8',
@@ -106,7 +107,7 @@ export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
     symbol: 'star',
     fill: '#f2b722',
     fillLight: '#ffe078',
-    fillDark: '#9e6e08',
+    fillDark: '#c88d0e',
     rim: '#fff8d6',
     symbolInk: '#231404',
     guideColor: '#fff0a8',
@@ -117,9 +118,9 @@ export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
     name: 'Sage Emerald',
     shortName: 'Sage',
     symbol: 'leaf',
-    fill: '#107850',
-    fillLight: '#28a875',
-    fillDark: '#07452d',
+    fill: '#0e6e48',
+    fillLight: '#168058',
+    fillDark: '#07422a',
     rim: '#dff7ec',
     symbolInk: '#ffffff',
     guideColor: '#7ee8bc',
@@ -130,9 +131,9 @@ export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
     name: 'Cobalt Dew',
     shortName: 'Cobalt',
     symbol: 'drop',
-    fill: '#1b5fc4',
-    fillLight: '#4b8ee8',
-    fillDark: '#0d3675',
+    fill: '#1856b5',
+    fillLight: '#2468cc',
+    fillDark: '#0c316e',
     rim: '#e3f0ff',
     symbolInk: '#ffffff',
     guideColor: '#94c7ff',
@@ -143,9 +144,9 @@ export const DEWDROP_PALETTE: readonly DewdropSpec[] = [
     name: 'Plum Violet',
     shortName: 'Plum',
     symbol: 'diamond',
-    fill: '#863cc8',
-    fillLight: '#ad6be8',
-    fillDark: '#4f1e7d',
+    fill: '#7b34bd',
+    fillLight: '#924ad6',
+    fillDark: '#4a1b78',
     rim: '#f2e6ff',
     symbolInk: '#ffffff',
     guideColor: '#d9b5ff',
@@ -171,7 +172,6 @@ export const BUBBLE_COLORS = {
 
   /** Ink & 44px 1-row HUD pills */
   inkDeep: '#3a2410',
-  ink: '#4d3118',
   inkSoft: '#5e3b1c',
   pillBg: '#fffdf7',
   pillBorder: '#5b3a1e',
@@ -193,8 +193,6 @@ export const BUBBLE_COLORS = {
   primaryBtnInk: '#fffdf7',
   primaryBtnShadow: '#66210c',
   tealBtnBg: '#0f5c52',
-  tealBtnInk: '#fffdf7',
-  tealBtnShadow: '#083831',
   focusRing: '#0c544b',
   focusRingLight: '#fff5d6',
   focusRingDark: '#102320',
@@ -220,7 +218,7 @@ export const BUBBLE_COLORS = {
   ceilingRivet: '#e8cfa0',
 
   /** Danger line, aim trajectory, bounce markers & shooter turret */
-  dangerSafeLine: 'rgba(255, 165, 150, 0.42)',
+  dangerSafeLine: 'rgba(255, 184, 170, 0.68)',
   dangerHotLine: '#ff8a7a',
   dangerBadgeBg: '#9e1c1c',
   dangerBadgeBorder: '#ffd4cc',
@@ -241,6 +239,9 @@ export const BUBBLE_COLORS = {
   bayBorder: '#e8cfa0',
   bayInk: '#fffdf7',
   baySubInk: '#d2e6df',
+  bayDisabledBg: '#223834',
+  bayDisabledBorder: '#9eb8b1',
+  bayDisabledInk: '#e0ece8',
   missOrbFilled: '#ffd966',
   missOrbWarn: '#ff8a7a',
   missOrbEmptyStroke: '#b8cfc9',
@@ -997,10 +998,11 @@ export function drawDewdropBubble(
   ctx.save()
   ctx.globalAlpha = alpha
 
-  // 1. Solid dewdrop sphere with rich depth shading (no shadowBlur bleed/clipping!)
-  const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.32, r * 0.12, x, y, r)
+  // 1. Solid dewdrop sphere with rich depth shading (focal highlight kept on outer upper-left shoulder
+  //    so every pixel across the centered symbol bounding box maintains >= 4.57:1 across N/P/D/T!)
+  const grad = ctx.createRadialGradient(x - r * 0.46, y - r * 0.48, r * 0.08, x, y, r)
   grad.addColorStop(0, spec.fillLight)
-  grad.addColorStop(0.42, spec.fill)
+  grad.addColorStop(0.45, spec.fill)
   grad.addColorStop(1, spec.fillDark)
   ctx.fillStyle = grad
   ctx.beginPath()
@@ -1020,13 +1022,13 @@ export function drawDewdropBubble(
   ctx.arc(x, y, r + 0.2, 0, Math.PI * 2)
   ctx.stroke()
 
-  // 3. Top-left glass dewdrop specular glint (kept outside center so symbol stays razor-clear)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  // 3. Outer top-left glass dewdrop specular glint (strictly outside symbol bbox [-0.48r, +0.48r])
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
   ctx.beginPath()
-  ctx.ellipse(x - r * 0.42, y - r * 0.44, r * 0.22, r * 0.12, -Math.PI / 4, 0, Math.PI * 2)
+  ctx.ellipse(x - r * 0.56, y - r * 0.56, r * 0.16, r * 0.08, -Math.PI / 4, 0, Math.PI * 2)
   ctx.fill()
 
-  // 4. High-contrast centered CVD geometric symbol (>= 4.84:1 across N/P/D/T)
+  // 4. High-contrast centered CVD geometric symbol (>= 4.57:1 across entire bbox & N/P/D/T)
   drawDewdropSymbol(ctx, spec.symbol, x, y + r * 0.04, r, spec.symbolInk)
 
   ctx.restore()

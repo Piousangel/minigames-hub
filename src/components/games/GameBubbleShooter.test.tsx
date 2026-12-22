@@ -302,4 +302,61 @@ describe('GameBubbleShooter — Garden Dewdrop Greenhouse remaster verification'
     fireEvent.click(screen.getByTestId('bubble-show-result-btn'), { detail: 1 })
     expect(screen.getByTestId('game-over')).toBeInTheDocument()
   })
+
+  it('preserves mid-run new best flag so subsequent non-scoring game-over displays New best!', () => {
+    // Prior best is 10; Shot 1 pops 3 bubbles (score=30 > 10 mid-run!), Shot 2 lands on DEATH_ROW without scoring
+    localStorage.setItem('best:bubble-shooter', '10')
+    const grid = garden.emptyGardenGrid(0)
+    grid[0][0] = 2 // anchor keeps board non-empty after Shot 1
+    grid[0][4] = 0
+    grid[0][5] = 0
+    // Column 0 vertical chain down to row 9 so firing straight left/down-ish or ceiling drop triggers death
+    for (let r = 1; r <= 9; r++) grid[r][0] = (r % 2) + 2
+    // Start with missesLeft=1 so Shot 2 (non-matching) pushes ceiling -> row 9 shifts to DEATH_ROW (10) -> game over!
+    const startState = garden.gardenStateFromGrid(grid, 0, 1, { missesLeft: 1 })
+    vi.spyOn(garden, 'createGardenBubbleGame').mockReturnValue(startState)
+
+    render(<GameBubbleShooter storageKey="best:bubble-shooter" />)
+
+    // Shot 1: straight up pops (0,4)+(0,5)+shot -> score 30 beats best 10 mid-run (game still playing!)
+    fireEvent.keyDown(window, { key: ' ' })
+    flushFrames(120)
+    expect(screen.getByTestId('score')).toHaveTextContent('30')
+    expect(screen.getByTestId('best')).toHaveTextContent('30')
+    expect(screen.queryByTestId('game-over')).not.toBeInTheDocument()
+
+    // Shot 2: color 1 misses match -> missesLeft hits 0 -> ceiling drops -> row 9 moves to DEATH_ROW -> game over!
+    fireEvent.keyDown(window, { key: ' ' })
+    flushFrames(120)
+
+    const overlay = screen.getByTestId('game-over')
+    expect(overlay).toBeInTheDocument()
+    expect(overlay.textContent).toContain('New best!')
+  })
+
+  it('clears decorative popups immediately under prefers-reduced-motion so 0 extra rAF frames spin after landing', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    const grid = garden.emptyGardenGrid(0)
+    grid[0][0] = 2
+    grid[0][4] = 0
+    grid[0][5] = 0
+    vi.spyOn(garden, 'createGardenBubbleGame').mockReturnValue(garden.gardenStateFromGrid(grid, 0, 1))
+
+    render(<GameBubbleShooter storageKey="best:bubble-shooter" />)
+    fireEvent.keyDown(window, { key: ' ' })
+    // Flight takes ~20 frames; immediately on landing frame, rAF must stop (no floating popup loop!)
+    flushFrames(35)
+    expect(screen.getByTestId('score')).toHaveTextContent('30')
+    expect(rafQueue.size).toBe(0)
+  })
 })

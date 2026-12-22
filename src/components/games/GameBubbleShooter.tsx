@@ -162,6 +162,14 @@ const BUBBLE_STYLE = `
   background-color: ${BUBBLE_COLORS.btnBg};
   color: ${BUBBLE_COLORS.btnInk};
 }
+[data-bubble-root] .bs-secondary-btn:disabled {
+  opacity: 1;
+  background-color: ${BUBBLE_COLORS.btnDisabledBg};
+  border-color: ${BUBBLE_COLORS.btnDisabledBorder};
+  border-style: dashed;
+  color: ${BUBBLE_COLORS.btnDisabledInk};
+  cursor: not-allowed;
+}
 [data-bubble-root] .bs-swap-tray {
   min-height: 44px;
   background-color: ${BUBBLE_COLORS.bayBg};
@@ -169,7 +177,11 @@ const BUBBLE_STYLE = `
   color: ${BUBBLE_COLORS.bayInk};
 }
 [data-bubble-root] .bs-swap-tray:disabled {
-  opacity: 0.72;
+  opacity: 1;
+  background-color: ${BUBBLE_COLORS.bayDisabledBg};
+  border-color: ${BUBBLE_COLORS.bayDisabledBorder};
+  border-style: dashed;
+  color: ${BUBBLE_COLORS.bayDisabledInk};
   cursor: not-allowed;
 }
 [data-bubble-root] .bs-board-frame {
@@ -422,6 +434,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   const cssWidthRef = useRef(GARDEN_FIELD_W)
   const cssHeightRef = useRef(GARDEN_FIELD_H)
   const bestRef = useRef(0)
+  const beatDuringRunRef = useRef(false)
 
   const phaseRef = useRef<'playing' | 'won' | 'over'>('playing')
   const gatePhaseRef = useRef<GatePhase>('ready')
@@ -530,8 +543,20 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   }
 
   const spawnPopupRef = useRef((x: number, y: number, text: string, subtext: string | undefined, gold: boolean) => {
+    if (reducedRef.current) return
     popupsRef.current.push({ x, y, vy: -0.9, text, subtext, gold, life: 1 })
   })
+  spawnPopupRef.current = (x: number, y: number, text: string, subtext: string | undefined, gold: boolean) => {
+    if (reducedRef.current) return
+    popupsRef.current.push({ x, y, vy: -0.9, text, subtext, gold, life: 1 })
+  }
+
+  const triggerShakeRef = useRef(() => {
+    if (!reducedRef.current) shakeRef.current = 1
+  })
+  triggerShakeRef.current = () => {
+    if (!reducedRef.current) shakeRef.current = 1
+  }
 
   // ---- 조준선 갱신 ----
   const updateGuide = useCallback(() => {
@@ -582,6 +607,12 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
 
   const endRunRef = useRef((nextPhase: 'won' | 'over') => {
     phaseRef.current = nextPhase
+    particlesRef.current = []
+    popRingsRef.current = []
+    fallingRef.current = []
+    popupsRef.current = []
+    recoilRef.current = 0
+    shakeRef.current = 0
     setViewingBoard(false)
     armOverlayShield()
     stopLoop()
@@ -589,6 +620,12 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   })
   endRunRef.current = (nextPhase: 'won' | 'over') => {
     phaseRef.current = nextPhase
+    particlesRef.current = []
+    popRingsRef.current = []
+    fallingRef.current = []
+    popupsRef.current = []
+    recoilRef.current = 0
+    shakeRef.current = 0
     setViewingBoard(false)
     armOverlayShield()
     stopLoop()
@@ -606,34 +643,36 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     shotRef.current = null
 
     if (res.events.popped.length) {
-      spawnPops(res.events.popped)
-      if (res.events.dropped.length) {
-        spawnFallingRef.current(res.events.dropped, prevParity)
+      if (!res.cleared && !res.over) {
+        spawnPops(res.events.popped)
+        if (res.events.dropped.length) {
+          spawnFallingRef.current(res.events.dropped, prevParity)
+        }
+        // Compute cluster centroid for floating score/combo/drop popup (spawnPopupRef skips under reduced-motion)
+        let sumX = 0
+        let sumY = 0
+        for (const c of res.events.popped) {
+          const pt = gardenCellCenter(c.row, c.col, prevParity)
+          sumX += pt.x
+          sumY += pt.y
+        }
+        const cx = sumX / res.events.popped.length
+        const cy = sumY / res.events.popped.length
+        const subParts: string[] = []
+        if (res.events.comboMult > 1) subParts.push(`COMBO ×${res.events.comboMult}`)
+        if (res.events.dropped.length > 0) subParts.push(`DROP +${res.events.dropped.length}`)
+        spawnPopupRef.current(
+          cx,
+          cy,
+          `+${res.events.pointsEarned}`,
+          subParts.length ? subParts.join(' · ') : undefined,
+          res.events.comboMult > 1 || res.events.dropped.length > 0,
+        )
       }
-      // Compute cluster centroid for floating score/combo/drop popup
-      let sumX = 0
-      let sumY = 0
-      for (const c of res.events.popped) {
-        const pt = gardenCellCenter(c.row, c.col, prevParity)
-        sumX += pt.x
-        sumY += pt.y
-      }
-      const cx = sumX / res.events.popped.length
-      const cy = sumY / res.events.popped.length
-      const subParts: string[] = []
-      if (res.events.comboMult > 1) subParts.push(`COMBO ×${res.events.comboMult}`)
-      if (res.events.dropped.length > 0) subParts.push(`DROP +${res.events.dropped.length}`)
-      spawnPopupRef.current(
-        cx,
-        cy,
-        `+${res.events.pointsEarned}`,
-        subParts.length ? subParts.join(' · ') : undefined,
-        res.events.comboMult > 1 || res.events.dropped.length > 0,
-      )
       play('eat', { pitch: 1 + (res.events.comboMult - 1) * 0.14 })
     } else {
       if (res.events.ceilingDropped) {
-        shakeRef.current = 1
+        if (!res.over) triggerShakeRef.current()
         play('bump')
       } else {
         play('move')
@@ -641,15 +680,17 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     }
 
     const beat = syncHud(res)
+    if (beat) beatDuringRunRef.current = true
+    const achievedBest = beatDuringRunRef.current || beat
     if (res.cleared) {
-      setIsBest((v) => v || beat)
+      setIsBest((v) => v || achievedBest)
       setPhase('won')
       play('win')
       recordResult(storageKey.replace(/^best:/, ''), { won: true })
       endRunRef.current('won')
     } else if (res.over) {
       setPhase('over')
-      setIsBest((v) => v || beat)
+      setIsBest((v) => v || achievedBest)
       play('lose')
       recordResult(storageKey.replace(/^best:/, ''), { won: false })
       endRunRef.current('over')
@@ -662,8 +703,8 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
   // ---- 0-스핀 조건부 애니메이션 루프 ----
   const hasActiveAnimation = useCallback((): boolean => {
     if (shotRef.current) return true
-    if (popupsRef.current.length > 0) return true
     if (reducedRef.current) return false
+    if (popupsRef.current.length > 0) return true
     return (
       particlesRef.current.length > 0 ||
       popRingsRef.current.length > 0 ||
@@ -722,15 +763,18 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
       particlesRef.current = []
       popRingsRef.current = []
       fallingRef.current = []
+      popupsRef.current = []
       recoilRef.current = 0
       shakeRef.current = 0
     }
 
-    for (const pop of popupsRef.current) {
-      pop.y += pop.vy
-      pop.life -= 0.028
+    if (!reducedRef.current) {
+      for (const pop of popupsRef.current) {
+        pop.y += pop.vy
+        pop.life -= 0.028
+      }
+      popupsRef.current = popupsRef.current.filter((p) => p.life > 0)
     }
-    popupsRef.current = popupsRef.current.filter((p) => p.life > 0)
 
     draw()
 
@@ -786,6 +830,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
     setPendingConfirm(false)
     setOverlayGuard(false)
     setViewingBoard(false)
+    beatDuringRunRef.current = false
     setIsBest(false)
     setPhase('playing')
     setGate('ready')
@@ -1583,7 +1628,7 @@ export function GameBubbleShooter({ storageKey }: { storageKey: string }) {
                 blurOnPointer(e)
                 doSwap()
               }}
-              className="btn-press bs-secondary-btn bs-focus inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-press bs-secondary-btn bs-focus inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition-colors"
             >
               <SwapIcon />
               <span>Swap (S)</span>
