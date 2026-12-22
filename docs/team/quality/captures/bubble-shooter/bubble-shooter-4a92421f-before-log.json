@@ -1,0 +1,2153 @@
+{
+  "meta": {
+    "game": "bubble-shooter",
+    "shortSha": "4a92421f",
+    "fullSha": "4a92421f57d7c7d573d0b0fce2fc8f449bc6effa",
+    "baseUrl": "static-out-bundle",
+    "capturedAt": "2026-12-22T10:53:03.863Z"
+  },
+  "viewports": {
+    "360x740": {
+      "firstReadyMs": 633,
+      "coldCls": 0,
+      "clsAfterGameOver": 0,
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 247.5,
+        "y": 222.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 195.5,
+        "y": 222.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 606.5,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 606.5,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "foldClipPx": 0,
+      "playZoneRect": {
+        "x": 16,
+        "y": 317.9,
+        "w": 328,
+        "h": 249.3,
+        "bottom": 567.1,
+        "foldClipPx": 0
+      },
+      "playNextClipPx": null,
+      "hintRect": {
+        "x": 16,
+        "y": 618.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 658.5,
+        "foldClipPx": 0
+      },
+      "gameOverReached": true,
+      "gameOverShots": 9,
+      "gameOverScore": 50,
+      "overlay": {
+        "overlayRect": {
+          "x": 16,
+          "y": 278.5,
+          "w": 328,
+          "h": 430,
+          "bottom": 708.5,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 16,
+          "y": 290.5,
+          "w": 328,
+          "h": 406,
+          "bottom": 696.5,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 132.9,
+          "y": 403.5,
+          "w": 94.1,
+          "h": 36,
+          "bottom": 439.5,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "overlayPanelOverflowPx": 0,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 0,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "highScoreHudProbe": {
+        "hudRectAt5DigitBest": {
+          "w": 328,
+          "h": 76
+        },
+        "hudRowsAt5DigitBest": 3,
+        "newGameLinesAt5DigitBest": 2,
+        "newGameRectAt5DigitBest": {
+          "w": 89.5,
+          "h": 52
+        }
+      }
+    },
+    "360x780": {
+      "firstReadyMs": 630,
+      "coldCls": 0,
+      "clsAfterGameOver": 0,
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 247.5,
+        "y": 222.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 195.5,
+        "y": 222.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 606.5,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 606.5,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "foldClipPx": 0,
+      "playZoneRect": {
+        "x": 16,
+        "y": 317.9,
+        "w": 328,
+        "h": 249.3,
+        "bottom": 567.1,
+        "foldClipPx": 0
+      },
+      "playNextClipPx": null,
+      "hintRect": {
+        "x": 16,
+        "y": 618.5,
+        "w": 328,
+        "h": 40,
+        "bottom": 658.5,
+        "foldClipPx": 0
+      },
+      "gameOverReached": true,
+      "gameOverShots": 9,
+      "gameOverScore": 50,
+      "overlay": {
+        "overlayRect": {
+          "x": 16,
+          "y": 278.5,
+          "w": 328,
+          "h": 430,
+          "bottom": 708.5,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 16,
+          "y": 290.5,
+          "w": 328,
+          "h": 406,
+          "bottom": 696.5,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 132.9,
+          "y": 403.5,
+          "w": 94.1,
+          "h": 36,
+          "bottom": 439.5,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "overlayPanelOverflowPx": 0,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 0,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "firstReadyMs": 623,
+      "coldCls": 0,
+      "clsAfterGameOver": 0,
+      "overflowX": 0,
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 277.5,
+        "y": 222.5,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 225.5,
+        "y": 222.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "boardRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 636.5,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 636.5,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "foldClipPx": 0,
+      "playZoneRect": {
+        "x": 16,
+        "y": 321.5,
+        "w": 358,
+        "h": 272.1,
+        "bottom": 593.5,
+        "foldClipPx": 0
+      },
+      "playNextClipPx": null,
+      "hintRect": {
+        "x": 16,
+        "y": 648.5,
+        "w": 358,
+        "h": 40,
+        "bottom": 688.5,
+        "foldClipPx": 0
+      },
+      "gameOverReached": true,
+      "gameOverShots": 8,
+      "gameOverScore": 30,
+      "overlay": {
+        "overlayRect": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 430,
+          "bottom": 708.5,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 16,
+          "y": 290.5,
+          "w": 358,
+          "h": 406,
+          "bottom": 696.5,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 147.9,
+          "y": 403.5,
+          "w": 94.1,
+          "h": 36,
+          "bottom": 439.5,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "overlayPanelOverflowPx": 0,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 0,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "1440x900": {
+      "firstReadyMs": 616,
+      "coldCls": 0.000425,
+      "clsAfterGameOver": 0.000425,
+      "overflowX": 0,
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "hudExceeds44px": false,
+      "newGameRect": {
+        "x": 823.5,
+        "y": 217.4,
+        "w": 96.5,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "newGameLines": 1,
+      "muteRect": {
+        "x": 771.5,
+        "y": 217.4,
+        "w": 44,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "hudJumpPx": 0,
+      "boardRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "foldClipPx": 0
+      },
+      "canvasRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "foldClipPx": 0
+      },
+      "boardStretchPx": 0,
+      "foldClipPx": 0,
+      "playZoneRect": {
+        "x": 520,
+        "y": 321.4,
+        "w": 400,
+        "h": 304,
+        "bottom": 625.4,
+        "foldClipPx": 0
+      },
+      "playNextClipPx": null,
+      "hintRect": {
+        "x": 520,
+        "y": 685.4,
+        "w": 400,
+        "h": 40,
+        "bottom": 725.4,
+        "foldClipPx": 0
+      },
+      "gameOverReached": true,
+      "gameOverShots": 7,
+      "gameOverScore": 30,
+      "overlay": {
+        "overlayRect": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 400,
+          "bottom": 673.4,
+          "foldClipPx": 0
+        },
+        "panelRect": {
+          "x": 531.9,
+          "y": 280.4,
+          "w": 376.2,
+          "h": 386,
+          "bottom": 666.4,
+          "foldClipPx": 0
+        },
+        "ctaRect": {
+          "x": 672.9,
+          "y": 393.4,
+          "w": 94.1,
+          "h": 36,
+          "bottom": 429.4,
+          "foldClipPx": 0
+        },
+        "ctaText": "Try again",
+        "overlayPanelOverflowPx": 0,
+        "panelOverflowH": 0,
+        "panelOverflowW": 0,
+        "internalScrollOverflow": 0,
+        "overlayScrollOverflow": 0
+      },
+      "overlayPanelOverflowPx": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "captures": [
+    {
+      "file": "07.png",
+      "viewport": "360x740",
+      "dpr": 2,
+      "scene": "Narrow mobile 360x740 initial landing (scrollY=0)",
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 328,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "hudRows": 1,
+      "boardRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 328,
+        "h": 328,
+        "bottom": 606.5,
+        "foldClipPx": 0
+      },
+      "foldClipPx": 0
+    },
+    {
+      "file": "01.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 initial landing (scrollY=0, dark purple neon slab inside cream garden shell)",
+      "hudRect": {
+        "x": 16,
+        "y": 222.5,
+        "w": 358,
+        "h": 44,
+        "bottom": 266.5,
+        "foldClipPx": 0
+      },
+      "boardRect": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 358,
+        "bottom": 636.5,
+        "foldClipPx": 0
+      }
+    },
+    {
+      "file": "02.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 scrolled (scrollY=180, board + desktop-phrased hint + PLAY NEXT strip)"
+    },
+    {
+      "file": "03.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 left-wall bank shot aiming preview (faint 0.35 white dashed guide line, no target snap ghost)"
+    },
+    {
+      "file": "04.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 mid-flight shot trajectory (guide line disappears in flight)"
+    },
+    {
+      "file": "05.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 mid-game scored state (Score=50, right-wall aim guide, no combo/swap/pause UI)"
+    },
+    {
+      "file": "06.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 danger-line proximity & Muted state (Score=50, bubbles approaching faint red dashed DEATH_ROW line, OS emoji 🔇, no Pause/Settings)"
+    },
+    {
+      "file": "08.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 Game Over modal (Score=50, tone=\"neon\", Try again CTA 36px, bottom hint mismatch)"
+    },
+    {
+      "file": "09.png",
+      "viewport": "390x844",
+      "dpr": 2,
+      "scene": "Mobile 390x844 after Try again restart (Score=0, Best preserved, immediate play without start gate)"
+    },
+    {
+      "file": "10.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 initial landing (scrollY=0, 400x400 board inside wide dark neon slab on cream garden page)",
+      "hudRect": {
+        "x": 520,
+        "y": 217.4,
+        "w": 400,
+        "h": 44,
+        "bottom": 261.4,
+        "foldClipPx": 0
+      },
+      "boardRect": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 400,
+        "bottom": 673.4,
+        "foldClipPx": 0
+      }
+    },
+    {
+      "file": "11.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 mid-game with bank aim guide & keyboard :focus-visible on New Game (Score=40)"
+    },
+    {
+      "file": "12.png",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "scene": "Desktop 1440x900 Game Over modal (Score=40, tone=\"neon\", CTA 36px)"
+    }
+  ],
+  "uxAudit": {
+    "small": [],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [
+      "div 358x272"
+    ],
+    "noFeedback": []
+  },
+  "probes": {
+    "rafAndAudioLifecycle": {
+      "idle500ms": 61,
+      "shooting500ms": 64,
+      "over500ms": 61,
+      "unmounted400ms": 0,
+      "spinsWhileIdle": true,
+      "spinsWhileOver": true,
+      "cleansUpOnUnmount": true,
+      "audioBeforeShot": {
+        "created": 0,
+        "closed": 0
+      },
+      "audioAfterShot": {
+        "created": 1,
+        "closed": 0
+      },
+      "audioAfterUnmount": {
+        "created": 1,
+        "closed": 1
+      }
+    },
+    "overlayShield400ms": {
+      "earlyCheckMs": 40.9,
+      "mountCheckMs": 0.2,
+      "overlayPointerEvents": "auto",
+      "buttonPointerEvents": "auto",
+      "nextLinkPointerEvents": "auto",
+      "overlayVisibleBeforeClick": true,
+      "overlayVisibleAfterClick": false,
+      "dismissedImmediatelyOnEarlyClick": true,
+      "has400msShield": false
+    },
+    "interactionGuards": {
+      "touchAndPlayZone": {
+        "canvasTouchAction": "pan-y",
+        "playZoneTouchAction": "none",
+        "topStripPx": 43,
+        "bottomStripPx": 43,
+        "topRowHitTargetIsPlayZone": false,
+        "shooterHitTargetIsPlayZone": false,
+        "centerHitTargetIsPlayZone": true,
+        "firesImmediatelyOnPointerDown": true
+      },
+      "pauseAndVisibility": {
+        "hasPauseBtn": false,
+        "hasSwapBtn": false,
+        "hasStartGate": false,
+        "pausedOnHiddenOrBlur": false
+      },
+      "keydown": {
+        "ctrlSpacePrevented": true,
+        "metaSpacePrevented": true,
+        "altSpacePrevented": true,
+        "shiftSpacePrevented": true,
+        "isComposingSpacePrevented": true,
+        "repeatSpacePrevented": true,
+        "arrowLeftPrevented": false,
+        "arrowRightPrevented": false,
+        "keyPPrevented": false,
+        "escapePrevented": false,
+        "spaceOnGameOverPrevented": true
+      },
+      "ux8NewGameConfirm": {
+        "scoreBeforeNewGame": 30,
+        "scoreAfterNewGame": 0,
+        "confirmDialogVisible": false,
+        "resetsWithoutConfirm": true
+      },
+      "mobileCopyAndEmoji": {
+        "hintPlayingOnMobile": "Aim with your mouse or finger. Click / tap / Space to shoot. Match 3+ to pop.",
+        "hasDesktopCopyOnMobile": true,
+        "osEmojisInGameBoard": [
+          "🔊"
+        ],
+        "hintGameOver": "The bubbles reached the line. Press New Game to try again.",
+        "ctaVsHintMismatch": true
+      }
+    },
+    "reducedMotion": {
+      "animBoardInAnimationName": "none",
+      "floatSpawnedUnderReducedMotion": true,
+      "floatText": "+80",
+      "score": 80
+    },
+    "gameOverSeatAndControls": {
+      "boardWrapHeightBeforeOver": 358,
+      "boardWrapHeightOnGameOver": 430,
+      "boardWrapMinHeightStyle": "430px",
+      "canvasHeightOnGameOver": 358,
+      "seatExpansionPx": 72,
+      "tryAgainRect": {
+        "w": 94.1,
+        "h": 36
+      },
+      "nameInput": {
+        "w": 174,
+        "h": 44,
+        "fontSize": "16px"
+      },
+      "submitBtn": {
+        "w": 74,
+        "h": 38
+      },
+      "beaconsSent": [
+        "[object Blob]",
+        "[object Blob]",
+        "[object Blob]",
+        "[object Blob]",
+        "[object Blob]"
+      ],
+      "score": 170,
+      "beaconsCapturedViaRoute": []
+    }
+  },
+  "contrastAndCvd": {
+    "tokens": {
+      "outerBg": "#fffaf0",
+      "gardenBoardBgTop": "#2e2342",
+      "gardenBoardBgBottom": "#241c4a",
+      "surfaceBg": "#2e2342",
+      "outerVsGardenBoardContrast": 14.06
+    },
+    "dom": {
+      "playing": {
+        "textTotal": 7,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 8.39,
+        "textMinCvd": 8.36,
+        "textFailsDetail": [],
+        "uiTotal": 7,
+        "uiFailsNormalCount": 6,
+        "uiFailsCvdCount": 6,
+        "uiFailsDetail": [
+          {
+            "label": "Score 0",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Score 0",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Best 0",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Best 0",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Mute sound",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Mute sound",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          }
+        ],
+        "controlsGeometry": [
+          {
+            "label": "Score 0",
+            "tag": "div",
+            "w": 76.6,
+            "h": 34,
+            "fontSize": 14
+          },
+          {
+            "label": "Best 0",
+            "tag": "div",
+            "w": 68.2,
+            "h": 34,
+            "fontSize": 14
+          },
+          {
+            "label": "Mute sound",
+            "tag": "button",
+            "w": 44,
+            "h": 44,
+            "fontSize": 16
+          },
+          {
+            "label": "New Game",
+            "tag": "button",
+            "w": 96.5,
+            "h": 44,
+            "fontSize": 14
+          }
+        ]
+      },
+      "gameOver": {
+        "textTotal": 20,
+        "textFailsNormalCount": 0,
+        "textFailsCvdCount": 0,
+        "textMinNormal": 7.29,
+        "textMinCvd": 6.46,
+        "textFailsDetail": [],
+        "uiTotal": 14,
+        "uiFailsNormalCount": 10,
+        "uiFailsCvdCount": 10,
+        "uiFailsDetail": [
+          {
+            "label": "Score 170",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Score 170",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Best 170",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Best 170",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Mute sound",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#2e2342",
+            "normal": 1,
+            "protanopia": 1,
+            "deuteranopia": 1,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Mute sound",
+            "kind": "border",
+            "fg": "#514566",
+            "bg": "#2e2342",
+            "normal": 1.67,
+            "protanopia": 1.67,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.68,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "overlay-next-game",
+            "kind": "surface",
+            "fg": "#2e2342",
+            "bg": "#29214f",
+            "normal": 1.01,
+            "protanopia": 1,
+            "deuteranopia": 1.02,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Your name for the leaderboard",
+            "kind": "surface",
+            "fg": "#2d2345",
+            "bg": "#29214f",
+            "normal": 1.01,
+            "protanopia": 1,
+            "deuteranopia": 1.01,
+            "tritanopia": 1,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "Your name for the leaderboard",
+            "kind": "border",
+            "fg": "#4d4370",
+            "bg": "#29214f",
+            "normal": 1.66,
+            "protanopia": 1.66,
+            "deuteranopia": 1.67,
+            "tritanopia": 1.67,
+            "passNormal": false,
+            "passCvd": false
+          },
+          {
+            "label": "overlay-submit",
+            "kind": "surface",
+            "fg": "#333261",
+            "bg": "#29214f",
+            "normal": 1.25,
+            "protanopia": 1.26,
+            "deuteranopia": 1.24,
+            "tritanopia": 1.25,
+            "passNormal": false,
+            "passCvd": false
+          }
+        ],
+        "controlsGeometry": [
+          {
+            "label": "Score 170",
+            "tag": "div",
+            "w": 91.8,
+            "h": 34,
+            "fontSize": 14
+          },
+          {
+            "label": "Best 170",
+            "tag": "div",
+            "w": 83.3,
+            "h": 34,
+            "fontSize": 14
+          },
+          {
+            "label": "Mute sound",
+            "tag": "button",
+            "w": 44,
+            "h": 44,
+            "fontSize": 16
+          },
+          {
+            "label": "New Game",
+            "tag": "button",
+            "w": 96.5,
+            "h": 44,
+            "fontSize": 14
+          },
+          {
+            "label": "Try again",
+            "tag": "button",
+            "w": 94.1,
+            "h": 36,
+            "fontSize": 14
+          },
+          {
+            "label": "overlay-next-game",
+            "tag": "a",
+            "w": 250.3,
+            "h": 44,
+            "fontSize": 14
+          },
+          {
+            "label": "Your name for the leaderboard",
+            "tag": "input",
+            "w": 174,
+            "h": 44,
+            "fontSize": 16
+          },
+          {
+            "label": "overlay-submit",
+            "tag": "button",
+            "w": 74,
+            "h": 38,
+            "fontSize": 14
+          },
+          {
+            "label": "overlay-leaderboard",
+            "tag": "a",
+            "w": 177.2,
+            "h": 16,
+            "fontSize": 12
+          }
+        ]
+      }
+    },
+    "canvas": {
+      "surfaceHex": "#2e2342",
+      "bgTopHex": "#342a48",
+      "bgBotHex": "#281f3a",
+      "hasShapeOrPatternDualEncoding": false,
+      "canvasFillTextCount": 0,
+      "bubblePalette": [
+        {
+          "idx": 0,
+          "name": "Cyan",
+          "hex": "#22d3ee"
+        },
+        {
+          "idx": 1,
+          "name": "Pink",
+          "hex": "#f472b6"
+        },
+        {
+          "idx": 2,
+          "name": "Yellow",
+          "hex": "#facc15"
+        },
+        {
+          "idx": 3,
+          "name": "Green",
+          "hex": "#4ade80"
+        },
+        {
+          "idx": 4,
+          "name": "Purple",
+          "hex": "#a78bfa"
+        }
+      ],
+      "bubblePairs": [
+        {
+          "pair": "Cyan(#22d3ee) vs Pink(#f472b6)",
+          "normal": {
+            "wcag": 1.47,
+            "dE76": 91.1,
+            "dE2000": 64.28,
+            "simA": "#22d3ee",
+            "simB": "#f472b6"
+          },
+          "protanopia": {
+            "wcag": 1.95,
+            "dE76": 21.88,
+            "dE2000": 16.63,
+            "simA": "#becbf0",
+            "simB": "#8191b8"
+          },
+          "deuteranopia": {
+            "wcag": 1.22,
+            "dE76": 23.91,
+            "dE2000": 13.69,
+            "simA": "#a4b9ee",
+            "simB": "#a4a7b3"
+          },
+          "tritanopia": {
+            "wcag": 1.59,
+            "dE76": 105.73,
+            "dE2000": 76.05,
+            "simA": "#00dedb",
+            "simB": "#ff6e8c"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": [
+            "normal",
+            "deuteranopia"
+          ]
+        },
+        {
+          "pair": "Cyan(#22d3ee) vs Yellow(#facc15)",
+          "normal": {
+            "wcag": 1.18,
+            "dE76": 112.9,
+            "dE2000": 48.16,
+            "simA": "#22d3ee",
+            "simB": "#facc15"
+          },
+          "protanopia": {
+            "wcag": 1.03,
+            "dE76": 101.64,
+            "dE2000": 45.9,
+            "simA": "#becbf0",
+            "simB": "#e4c900"
+          },
+          "deuteranopia": {
+            "wcag": 1.34,
+            "dE76": 109.64,
+            "dE2000": 51.72,
+            "simA": "#a4b9ee",
+            "simB": "#f0d629"
+          },
+          "tritanopia": {
+            "wcag": 1.03,
+            "dE76": 72.98,
+            "dE2000": 47.11,
+            "simA": "#00dedb",
+            "simB": "#ffbaae"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": [
+            "normal",
+            "protanopia",
+            "deuteranopia",
+            "tritanopia"
+          ]
+        },
+        {
+          "pair": "Cyan(#22d3ee) vs Green(#4ade80)",
+          "normal": {
+            "wcag": 1.04,
+            "dE76": 65.93,
+            "dE2000": 34.41,
+            "simA": "#22d3ee",
+            "simB": "#4ade80"
+          },
+          "protanopia": {
+            "wcag": 1,
+            "dE76": 63.36,
+            "dE2000": 38.79,
+            "simA": "#becbf0",
+            "simB": "#dfcc79"
+          },
+          "deuteranopia": {
+            "wcag": 1.06,
+            "dE76": 59.88,
+            "dE2000": 39.43,
+            "simA": "#a4b9ee",
+            "simB": "#ccbf86"
+          },
+          "tritanopia": {
+            "wcag": 1.05,
+            "dE76": 9.64,
+            "dE2000": 5.62,
+            "simA": "#00dedb",
+            "simB": "#00dbc7"
+          },
+          "severeCvdConfusion": [
+            "tritanopia"
+          ],
+          "lowLuminanceContrastModes": [
+            "normal",
+            "protanopia",
+            "deuteranopia",
+            "tritanopia"
+          ]
+        },
+        {
+          "pair": "Cyan(#22d3ee) vs Purple(#a78bfa)",
+          "normal": {
+            "wcag": 1.51,
+            "dE76": 73.1,
+            "dE2000": 35.55,
+            "simA": "#22d3ee",
+            "simB": "#a78bfa"
+          },
+          "protanopia": {
+            "wcag": 1.65,
+            "dE76": 38.26,
+            "dE2000": 17.28,
+            "simA": "#becbf0",
+            "simB": "#679efe"
+          },
+          "deuteranopia": {
+            "wcag": 1.4,
+            "dE76": 25.29,
+            "dE2000": 11.19,
+            "simA": "#a4b9ee",
+            "simB": "#6b9bf7"
+          },
+          "tritanopia": {
+            "wcag": 1.57,
+            "dE76": 47.12,
+            "dE2000": 26.78,
+            "simA": "#00dedb",
+            "simB": "#94a0b7"
+          },
+          "severeCvdConfusion": [
+            "deuteranopia"
+          ],
+          "lowLuminanceContrastModes": [
+            "deuteranopia"
+          ]
+        },
+        {
+          "pair": "Pink(#f472b6) vs Yellow(#facc15)",
+          "normal": {
+            "wcag": 1.73,
+            "dE76": 111,
+            "dE2000": 62.31,
+            "simA": "#f472b6",
+            "simB": "#facc15"
+          },
+          "protanopia": {
+            "wcag": 1.9,
+            "dE76": 106.69,
+            "dE2000": 50.32,
+            "simA": "#8191b8",
+            "simB": "#e4c900"
+          },
+          "deuteranopia": {
+            "wcag": 1.64,
+            "dE76": 87.84,
+            "dE2000": 37.6,
+            "simA": "#a4a7b3",
+            "simB": "#f0d629"
+          },
+          "tritanopia": {
+            "wcag": 1.64,
+            "dE76": 38.18,
+            "dE2000": 18.76,
+            "simA": "#ff6e8c",
+            "simB": "#ffbaae"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": []
+        },
+        {
+          "pair": "Pink(#f472b6) vs Green(#4ade80)",
+          "normal": {
+            "wcag": 1.52,
+            "dE76": 126.41,
+            "dE2000": 80.86,
+            "simA": "#f472b6",
+            "simB": "#4ade80"
+          },
+          "protanopia": {
+            "wcag": 1.96,
+            "dE76": 69.85,
+            "dE2000": 43.79,
+            "simA": "#8191b8",
+            "simB": "#dfcc79"
+          },
+          "deuteranopia": {
+            "wcag": 1.29,
+            "dE76": 37.83,
+            "dE2000": 25.91,
+            "simA": "#a4a7b3",
+            "simB": "#ccbf86"
+          },
+          "tritanopia": {
+            "wcag": 1.52,
+            "dE76": 108.24,
+            "dE2000": 69.66,
+            "simA": "#ff6e8c",
+            "simB": "#00dbc7"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": [
+            "deuteranopia"
+          ]
+        },
+        {
+          "pair": "Pink(#f472b6) vs Purple(#a78bfa)",
+          "normal": {
+            "wcag": 1.03,
+            "dE76": 45.87,
+            "dE2000": 22.25,
+            "simA": "#f472b6",
+            "simB": "#a78bfa"
+          },
+          "protanopia": {
+            "wcag": 1.19,
+            "dE76": 31.93,
+            "dE2000": 11.73,
+            "simA": "#8191b8",
+            "simB": "#679efe"
+          },
+          "deuteranopia": {
+            "wcag": 1.15,
+            "dE76": 46.02,
+            "dE2000": 19.56,
+            "simA": "#a4a7b3",
+            "simB": "#6b9bf7"
+          },
+          "tritanopia": {
+            "wcag": 1.01,
+            "dE76": 62.5,
+            "dE2000": 31.9,
+            "simA": "#ff6e8c",
+            "simB": "#94a0b7"
+          },
+          "severeCvdConfusion": [
+            "protanopia"
+          ],
+          "lowLuminanceContrastModes": [
+            "normal",
+            "protanopia",
+            "deuteranopia",
+            "tritanopia"
+          ]
+        },
+        {
+          "pair": "Yellow(#facc15) vs Green(#4ade80)",
+          "normal": {
+            "wcag": 1.14,
+            "dE76": 77.62,
+            "dE2000": 34.67,
+            "simA": "#facc15",
+            "simB": "#4ade80"
+          },
+          "protanopia": {
+            "wcag": 1.03,
+            "dE76": 38.36,
+            "dE2000": 10.08,
+            "simA": "#e4c900",
+            "simB": "#dfcc79"
+          },
+          "deuteranopia": {
+            "wcag": 1.26,
+            "dE76": 50.08,
+            "dE2000": 15.28,
+            "simA": "#f0d629",
+            "simB": "#ccbf86"
+          },
+          "tritanopia": {
+            "wcag": 1.08,
+            "dE76": 74.5,
+            "dE2000": 48.93,
+            "simA": "#ffbaae",
+            "simB": "#00dbc7"
+          },
+          "severeCvdConfusion": [
+            "protanopia"
+          ],
+          "lowLuminanceContrastModes": [
+            "normal",
+            "protanopia",
+            "deuteranopia",
+            "tritanopia"
+          ]
+        },
+        {
+          "pair": "Yellow(#facc15) vs Purple(#a78bfa)",
+          "normal": {
+            "wcag": 1.78,
+            "dE76": 139.6,
+            "dE2000": 66.51,
+            "simA": "#facc15",
+            "simB": "#a78bfa"
+          },
+          "protanopia": {
+            "wcag": 1.61,
+            "dE76": 136.88,
+            "dE2000": 61.65,
+            "simA": "#e4c900",
+            "simB": "#679efe"
+          },
+          "deuteranopia": {
+            "wcag": 1.88,
+            "dE76": 133.54,
+            "dE2000": 62.09,
+            "simA": "#f0d629",
+            "simB": "#6b9bf7"
+          },
+          "tritanopia": {
+            "wcag": 1.62,
+            "dE76": 40.2,
+            "dE2000": 28.97,
+            "simA": "#ffbaae",
+            "simB": "#94a0b7"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": []
+        },
+        {
+          "pair": "Green(#4ade80) vs Purple(#a78bfa)",
+          "normal": {
+            "wcag": 1.56,
+            "dE76": 128.77,
+            "dE2000": 52.33,
+            "simA": "#4ade80",
+            "simB": "#a78bfa"
+          },
+          "protanopia": {
+            "wcag": 1.65,
+            "dE76": 99.2,
+            "dE2000": 53.81,
+            "simA": "#dfcc79",
+            "simB": "#679efe"
+          },
+          "deuteranopia": {
+            "wcag": 1.49,
+            "dE76": 83.61,
+            "dE2000": 48.15,
+            "simA": "#ccbf86",
+            "simB": "#6b9bf7"
+          },
+          "tritanopia": {
+            "wcag": 1.5,
+            "dE76": 51.79,
+            "dE2000": 28.17,
+            "simA": "#00dbc7",
+            "simB": "#94a0b7"
+          },
+          "severeCvdConfusion": [],
+          "lowLuminanceContrastModes": [
+            "deuteranopia"
+          ]
+        }
+      ],
+      "bubblePairsSevereCvdConfusionCount": 4,
+      "canvasElements": [
+        {
+          "name": "Bubble Cyan vs bgTop",
+          "fg": "#22d3ee",
+          "bg": "#342a48",
+          "normal": 7.42,
+          "protanopia": 8.29,
+          "deuteranopia": 6.84,
+          "tritanopia": 7.9,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Cyan vs bgBot",
+          "fg": "#22d3ee",
+          "bg": "#281f3a",
+          "normal": 8.62,
+          "protanopia": 9.63,
+          "deuteranopia": 7.96,
+          "tritanopia": 9.2,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Next Bubble Cyan (0.7a) vs bgBot",
+          "fg": "#249db8",
+          "bg": "#281f3a",
+          "normal": 4.89,
+          "protanopia": 5.41,
+          "deuteranopia": 4.54,
+          "tritanopia": 5.18,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Pink vs bgTop",
+          "fg": "#f472b6",
+          "bg": "#342a48",
+          "normal": 5.06,
+          "protanopia": 4.25,
+          "deuteranopia": 5.61,
+          "tritanopia": 4.97,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Pink vs bgBot",
+          "fg": "#f472b6",
+          "bg": "#281f3a",
+          "normal": 5.88,
+          "protanopia": 4.94,
+          "deuteranopia": 6.52,
+          "tritanopia": 5.78,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Next Bubble Pink (0.7a) vs bgBot",
+          "fg": "#b75991",
+          "bg": "#281f3a",
+          "normal": 3.6,
+          "protanopia": 3.13,
+          "deuteranopia": 3.91,
+          "tritanopia": 3.61,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Yellow vs bgTop",
+          "fg": "#facc15",
+          "bg": "#342a48",
+          "normal": 8.76,
+          "protanopia": 8.09,
+          "deuteranopia": 9.17,
+          "tritanopia": 8.13,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Yellow vs bgBot",
+          "fg": "#facc15",
+          "bg": "#281f3a",
+          "normal": 10.18,
+          "protanopia": 9.4,
+          "deuteranopia": 10.66,
+          "tritanopia": 9.47,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Next Bubble Yellow (0.7a) vs bgBot",
+          "fg": "#bb9820",
+          "bg": "#281f3a",
+          "normal": 5.66,
+          "protanopia": 5.25,
+          "deuteranopia": 5.91,
+          "tritanopia": 5.54,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Green vs bgTop",
+          "fg": "#4ade80",
+          "bg": "#342a48",
+          "normal": 7.7,
+          "protanopia": 8.31,
+          "deuteranopia": 7.25,
+          "tritanopia": 7.55,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Green vs bgBot",
+          "fg": "#4ade80",
+          "bg": "#281f3a",
+          "normal": 8.94,
+          "protanopia": 9.66,
+          "deuteranopia": 8.43,
+          "tritanopia": 8.79,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Next Bubble Green (0.7a) vs bgBot",
+          "fg": "#40a56b",
+          "bg": "#281f3a",
+          "normal": 5.04,
+          "protanopia": 5.4,
+          "deuteranopia": 4.78,
+          "tritanopia": 4.95,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Purple vs bgTop",
+          "fg": "#a78bfa",
+          "bg": "#342a48",
+          "normal": 4.93,
+          "protanopia": 5.04,
+          "deuteranopia": 4.88,
+          "tritanopia": 5.04,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Bubble Purple vs bgBot",
+          "fg": "#a78bfa",
+          "bg": "#281f3a",
+          "normal": 5.73,
+          "protanopia": 5.85,
+          "deuteranopia": 5.67,
+          "tritanopia": 5.86,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Next Bubble Purple (0.7a) vs bgBot",
+          "fg": "#816bc0",
+          "bg": "#281f3a",
+          "normal": 3.55,
+          "protanopia": 3.61,
+          "deuteranopia": 3.52,
+          "tritanopia": 3.62,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Danger line rgba(248,113,113,0.35) vs bgBot",
+          "fg": "#713c4d",
+          "bg": "#281f3a",
+          "normal": 1.82,
+          "protanopia": 1.65,
+          "deuteranopia": 1.93,
+          "tritanopia": 1.81,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Aim guide rgba(255,255,255,0.35) vs bgTop",
+          "fg": "#7b7488",
+          "bg": "#342a48",
+          "normal": 3.01,
+          "protanopia": 3,
+          "deuteranopia": 3.01,
+          "tritanopia": 3,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Aim guide rgba(255,255,255,0.35) vs bgBot",
+          "fg": "#746d7f",
+          "bg": "#281f3a",
+          "normal": 3.15,
+          "protanopia": 3.14,
+          "deuteranopia": 3.15,
+          "tritanopia": 3.14,
+          "passNormal3": true,
+          "passCvd3": true
+        },
+        {
+          "name": "Shooter ring rgba(255,255,255,0.25) vs bgBot",
+          "fg": "#5e576b",
+          "bg": "#281f3a",
+          "normal": 2.26,
+          "protanopia": 2.26,
+          "deuteranopia": 2.27,
+          "tritanopia": 2.26,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Bubble border rgba(0,0,0,0.25) vs bgTop",
+          "fg": "#271f36",
+          "bg": "#342a48",
+          "normal": 1.17,
+          "protanopia": 1.17,
+          "deuteranopia": 1.17,
+          "tritanopia": 1.17,
+          "passNormal3": false,
+          "passCvd3": false
+        }
+      ],
+      "canvasElementsFailsNormal": [
+        {
+          "name": "Danger line rgba(248,113,113,0.35) vs bgBot",
+          "fg": "#713c4d",
+          "bg": "#281f3a",
+          "normal": 1.82,
+          "protanopia": 1.65,
+          "deuteranopia": 1.93,
+          "tritanopia": 1.81,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Shooter ring rgba(255,255,255,0.25) vs bgBot",
+          "fg": "#5e576b",
+          "bg": "#281f3a",
+          "normal": 2.26,
+          "protanopia": 2.26,
+          "deuteranopia": 2.27,
+          "tritanopia": 2.26,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Bubble border rgba(0,0,0,0.25) vs bgTop",
+          "fg": "#271f36",
+          "bg": "#342a48",
+          "normal": 1.17,
+          "protanopia": 1.17,
+          "deuteranopia": 1.17,
+          "tritanopia": 1.17,
+          "passNormal3": false,
+          "passCvd3": false
+        }
+      ],
+      "canvasElementsFailsCvd": [
+        {
+          "name": "Danger line rgba(248,113,113,0.35) vs bgBot",
+          "fg": "#713c4d",
+          "bg": "#281f3a",
+          "normal": 1.82,
+          "protanopia": 1.65,
+          "deuteranopia": 1.93,
+          "tritanopia": 1.81,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Shooter ring rgba(255,255,255,0.25) vs bgBot",
+          "fg": "#5e576b",
+          "bg": "#281f3a",
+          "normal": 2.26,
+          "protanopia": 2.26,
+          "deuteranopia": 2.27,
+          "tritanopia": 2.26,
+          "passNormal3": false,
+          "passCvd3": false
+        },
+        {
+          "name": "Bubble border rgba(0,0,0,0.25) vs bgTop",
+          "fg": "#271f36",
+          "bg": "#342a48",
+          "normal": 1.17,
+          "protanopia": 1.17,
+          "deuteranopia": 1.17,
+          "tritanopia": 1.17,
+          "passNormal3": false,
+          "passCvd3": false
+        }
+      ]
+    }
+  },
+  "naturalRuns": [
+    {
+      "id": "nat-1-390-touch-play-gameover-reload",
+      "viewport": "390x844",
+      "input": "touch-pointer",
+      "reducedMotion": "no-preference",
+      "firstReadyMs": 625,
+      "elapsedMs": 33635,
+      "shotsFired": 9,
+      "finalScore": 0,
+      "completed": true,
+      "storageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "Best 0"
+      },
+      "apiHitEvents": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-2-390-touch-reduced-motion-reload",
+      "viewport": "390x844",
+      "input": "touch-pointer",
+      "reducedMotion": "reduce",
+      "firstReadyMs": 617,
+      "elapsedMs": 32386,
+      "shotsFired": 6,
+      "finalScore": 40,
+      "completed": true,
+      "storageBeforeReload": {
+        "best": "40",
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": "40",
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "Best 40"
+      },
+      "apiHitEvents": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "id": "nat-3-1440-desktop-mouse-space-reload",
+      "viewport": "1440x900",
+      "input": "mouse+space",
+      "reducedMotion": "no-preference",
+      "firstReadyMs": 619,
+      "elapsedMs": 3340,
+      "shotsFired": 8,
+      "finalScore": 0,
+      "completed": true,
+      "storageBeforeReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}"
+      },
+      "storageAfterReload": {
+        "best": null,
+        "stats": "{\"plays\":1,\"wins\":0}",
+        "hudBest": "Best 0"
+      },
+      "apiHitEvents": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "errorsSummary": {
+    "capture390": {
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "capture1440": {
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "blindBundle": {
+    "count": 12,
+    "zeroByteCount": 0,
+    "allowedChunksOnly": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "unifiedMtimeUtc": "2026-12-22T00:00:00Z",
+    "allPixelExactMatch": true,
+    "files": [
+      {
+        "file": "01.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 382033,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "de3f7c5010dfb42694423c47ffa61993d761d9af2971f21d6685c05cb07a1373",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "02.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 384243,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "69e89476ee3a3281fbb23ec31a082b0c17e094c7c8ee870125ac4cb953fb942f",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "03.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 382757,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "e8627f3ba908cd7725195b0e05759f4607c9c30d14b139a1da4d88896751b512",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "04.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 384138,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "1117d696e76b79de3a366c7f6d804988a242f4998e17419ce4c468bc76424276",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "05.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 388454,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "c9d7466345e760e2a7f962d2caffa11993b391ea20b26f632a538a1931080ba1",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "06.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 411881,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "d53b450518a1c0c8734bd571e6bc20d27e60cb1c3ea0495650cd708f55a32e47",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "07.png",
+        "width": 720,
+        "height": 1480,
+        "bytes": 275461,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "b61ebd5f865edbbcfb0aaf776f2220bd7adc6dacdda97768af8902474f7b53f1",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "08.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 240775,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "8f1b8248079da1eec6c9bf1878d8d487c9e56cfe5ea38098f1dd207b440930ae",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "09.png",
+        "width": 780,
+        "height": 1688,
+        "bytes": 382126,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "c249b0d72f35383ab83dae00cfa544021c08ed921388283a6456d311f79eefbd",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "10.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 190812,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "2513feeef7fc140649939e1e889485cca6474e907084d3d8cfe35d98833a1386",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "11.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 199033,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "2416332b05153bbb2c006658a3de3778c290f1763f90a734f0c1d9ea1b226fc3",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      },
+      {
+        "file": "12.png",
+        "width": 1440,
+        "height": 900,
+        "bytes": 156282,
+        "mtime": "2026-12-22T00:00:00Z",
+        "chunks": [
+          "IDAT",
+          "IEND",
+          "IHDR"
+        ],
+        "strippedChunks": [],
+        "sha256": "a8833904d09efa96b5e94b2de4e61c4586fab45a40f84e3388ee679f0bcb7d55",
+        "rawEqualsBlind": true,
+        "pixelExactMatch": true
+      }
+    ]
+  },
+  "unscoredRank": {
+    "metricsWindow": {
+      "2026-12-20": {
+        "rank": 51,
+        "people": 0,
+        "events": 0,
+        "poolSize": 100
+      },
+      "2026-12-21": {
+        "rank": 51,
+        "people": 0,
+        "events": 0,
+        "poolSize": 100
+      },
+      "2026-12-22": {
+        "rank": 53,
+        "people": 0,
+        "events": 0,
+        "poolSize": 100
+      },
+      "2026-12-23": {
+        "rank": 52,
+        "people": 0,
+        "events": 0,
+        "poolSize": 90
+      }
+    },
+    "sevenDayTop10Listed": false,
+    "sampleVerdict": "표본 부족",
+    "cliResult": "측정 없음(CF_ACCOUNT_ID·CF_API_TOKEN 없음)"
+  },
+  "automatedGates": {
+    "vitestRelevant": {
+      "files": 5,
+      "passed": 145,
+      "failed": 0,
+      "engineTests": 11,
+      "componentTestExists": false
+    },
+    "buildStaticPages": 325,
+    "routeCheck": "route-check OK (118 games + 54 hub routes)",
+    "consistencyStrict": "118 games, 0 contradictions, 0 unlinked"
+  },
+  "blindReview": {
+    "reviewers": [
+      {
+        "id": "bs-blind-1-1222",
+        "score": 3.8,
+        "verdict": "출시 불가",
+        "axes": [
+          2,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "sum": 8
+      },
+      {
+        "id": "bs-blind-2-1222",
+        "score": 3.5,
+        "verdict": "출시 불가",
+        "axes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "sum": 7
+      },
+      {
+        "id": "bs-blind-3-1222",
+        "score": 3.4,
+        "verdict": "출시 불가",
+        "axes": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "sum": 6
+      }
+    ],
+    "axisNamesBlind": [
+      "첫10초",
+      "조작감",
+      "시각완성",
+      "가독성",
+      "피드백",
+      "깊이·재미",
+      "모바일390",
+      "마무리"
+    ],
+    "axisMediansBlind": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "ledgerAxisNames": [
+      "첫 10초",
+      "조작감",
+      "손맛(피드백·사운드)",
+      "읽기 쉬움",
+      "난이도 곡선",
+      "다시 하고 싶음",
+      "모바일 390",
+      "세계관"
+    ],
+    "ledgerAxisScores": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "meanScore": 3.57,
+    "medianScore": 3.5,
+    "spread": 0.4,
+    "unanimousVerdict": "출시 불가",
+    "medianAxisSum": 7,
+    "individualSums": [
+      8,
+      7,
+      6
+    ],
+    "medianOfSums": 7
+  }
+}
