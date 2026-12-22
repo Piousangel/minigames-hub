@@ -11,7 +11,7 @@ export const OBJECTIVES: Record<string, string> = {
   breakout: 'Break every brick without dropping the ball.',
   'word-guess': 'Guess the hidden 5-letter word in six tries.',
   'tic-tac-toe': 'Get three of your marks in a row.',
-  'reaction-time': 'Click as fast as you can when the screen turns green.',
+  'reaction-time': 'React as fast as you can when the signal turns green.',
   'connect-four': 'Line up four of your discs in a row.',
   hangman: 'Guess the word before six wrong letters.',
   simon: 'Repeat the growing color sequence without a mistake.',
