@@ -1,0 +1,3247 @@
+{
+  "meta": {
+    "game": "battleship",
+    "route": "/battleship",
+    "sha7": "092686a",
+    "capturedAt": "2026-12-22T06:47:33.529Z",
+    "viewports": [
+      "360x740",
+      "360x780",
+      "390x844",
+      "1440x900"
+    ]
+  },
+  "coldLoadCLS": {
+    "390x844": {
+      "runs": [
+        {
+          "cls": 0.00597,
+          "entryCount": 1,
+          "entries": [
+            {
+              "value": 0.00597,
+              "startTime": 908,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 812,
+                  "prevH": 32,
+                  "currY": 758,
+                  "currH": 86
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 688,
+          "csrHydratedGardenH": 617,
+          "heightDeltaPx": -71
+        },
+        {
+          "cls": 0.00597,
+          "entryCount": 1,
+          "entries": [
+            {
+              "value": 0.00597,
+              "startTime": 905,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 812,
+                  "prevH": 32,
+                  "currY": 758,
+                  "currH": 86
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 688,
+          "csrHydratedGardenH": 617,
+          "heightDeltaPx": -71
+        },
+        {
+          "cls": 0.00597,
+          "entryCount": 1,
+          "entries": [
+            {
+              "value": 0.00597,
+              "startTime": 910,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 812,
+                  "prevH": 32,
+                  "currY": 758,
+                  "currH": 86
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 688,
+          "csrHydratedGardenH": 617,
+          "heightDeltaPx": -71
+        }
+      ],
+      "maxCls": 0.00597,
+      "medianCls": 0.00597,
+      "ssrSnapshot": {
+        "ssrGardenBoardH": 688,
+        "ssrGardenBoardTop": 207,
+        "ssrMainWidth": 390
+      },
+      "csrHydratedGardenH": 617,
+      "heightDeltaPx": -71
+    },
+    "1440x900": {
+      "runs": [
+        {
+          "cls": 0.02365,
+          "entryCount": 2,
+          "entries": [
+            {
+              "value": 0.01869,
+              "startTime": 311,
+              "sources": [
+                {
+                  "node": "main.mx-auto max-w-3xl px-4 py-6",
+                  "prevY": 64,
+                  "prevH": 836,
+                  "currY": 64,
+                  "currH": 836
+                },
+                {
+                  "node": "div",
+                  "prevY": 198,
+                  "prevH": 702,
+                  "currY": 162,
+                  "currH": 738
+                }
+              ]
+            },
+            {
+              "value": 0.00496,
+              "startTime": 907,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 0,
+                  "prevH": 0,
+                  "currY": 817,
+                  "currH": 83
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 762,
+          "csrHydratedGardenH": 628,
+          "heightDeltaPx": -134
+        },
+        {
+          "cls": 0.02365,
+          "entryCount": 2,
+          "entries": [
+            {
+              "value": 0.01869,
+              "startTime": 314,
+              "sources": [
+                {
+                  "node": "main.mx-auto max-w-3xl px-4 py-6",
+                  "prevY": 64,
+                  "prevH": 836,
+                  "currY": 64,
+                  "currH": 836
+                },
+                {
+                  "node": "div",
+                  "prevY": 198,
+                  "prevH": 702,
+                  "currY": 162,
+                  "currH": 738
+                }
+              ]
+            },
+            {
+              "value": 0.00496,
+              "startTime": 907,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 0,
+                  "prevH": 0,
+                  "currY": 817,
+                  "currH": 83
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 762,
+          "csrHydratedGardenH": 628,
+          "heightDeltaPx": -134
+        },
+        {
+          "cls": 0.02365,
+          "entryCount": 2,
+          "entries": [
+            {
+              "value": 0.01869,
+              "startTime": 311,
+              "sources": [
+                {
+                  "node": "main.mx-auto max-w-3xl px-4 py-6",
+                  "prevY": 64,
+                  "prevH": 836,
+                  "currY": 64,
+                  "currH": 836
+                },
+                {
+                  "node": "div",
+                  "prevY": 198,
+                  "prevH": 702,
+                  "currY": 162,
+                  "currH": 738
+                }
+              ]
+            },
+            {
+              "value": 0.00496,
+              "startTime": 906,
+              "sources": [
+                {
+                  "node": "section[data-testid=\"next-rail\"]",
+                  "prevY": 0,
+                  "prevH": 0,
+                  "currY": 817,
+                  "currH": 83
+                }
+              ]
+            }
+          ],
+          "ssrLoadingBoxGardenH": 762,
+          "csrHydratedGardenH": 628,
+          "heightDeltaPx": -134
+        }
+      ],
+      "maxCls": 0.02365,
+      "medianCls": 0.02365,
+      "ssrSnapshot": {
+        "ssrGardenBoardH": 762,
+        "ssrGardenBoardTop": 201,
+        "ssrMainWidth": 768
+      },
+      "csrHydratedGardenH": 628,
+      "heightDeltaPx": -134
+    }
+  },
+  "viewports": {
+    "360x740": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "normal",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "hard",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 296,
+            "right": 352,
+            "width": 56,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 248,
+            "right": 292,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 128.3,
+          "statusBar": {
+            "top": 249.3,
+            "bottom": 281.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 132.3,
+            "bottom": 790.5,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 658.2,
+            "clippedBelowFoldPx": 50.5,
+            "visibleAboveFoldPct": 92.3
+          },
+          "battleshipBoard": {
+            "top": 191.3,
+            "bottom": 709.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 518.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": {
+            "top": 287.3,
+            "bottom": 347.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 60,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActions": {
+            "top": 665.8,
+            "bottom": 709.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActionRows": 1,
+          "placeActionBtns": [
+            {
+              "text": "Horiz",
+              "w": 80,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Auto",
+              "w": 80,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Clear",
+              "w": 69,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Start",
+              "w": 96,
+              "h": 44,
+              "top": 666
+            }
+          ],
+          "placeGrid": {
+            "top": 381.8,
+            "bottom": 651.8,
+            "left": 42,
+            "right": 318,
+            "width": 276,
+            "height": 270,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "enemySection": null,
+          "playerSection": null,
+          "enemyGrid": null,
+          "playerGrid": null,
+          "mobileTabEnemy": null,
+          "mobileMinimap": null,
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": null,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": {
+            "w": 23.2,
+            "h": 23.2
+          },
+          "enemy": null,
+          "player": null
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "normal",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "hard",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 277,
+            "right": 352,
+            "width": 75,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 229,
+            "right": 273,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 128.3,
+          "statusBar": {
+            "top": 249.3,
+            "bottom": 281.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 132.3,
+            "bottom": 732.8,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 600.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 191.3,
+            "bottom": 721.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 530.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": null,
+          "placeActions": null,
+          "placeActionRows": null,
+          "placeActionBtns": null,
+          "placeGrid": null,
+          "enemySection": {
+            "top": 287.3,
+            "bottom": 585.8,
+            "left": 40,
+            "right": 320,
+            "width": 280,
+            "height": 298.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerSection": null,
+          "enemyGrid": {
+            "top": 319.8,
+            "bottom": 577.8,
+            "left": 48,
+            "right": 312,
+            "width": 264,
+            "height": 258,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": null,
+          "mobileTabEnemy": {
+            "top": 595.8,
+            "bottom": 639.8,
+            "left": 12,
+            "right": 178,
+            "width": 166,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "mobileMinimap": {
+            "top": 657.8,
+            "bottom": 713.8,
+            "left": 286,
+            "right": 342,
+            "width": 56,
+            "height": 56,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": true,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": null,
+          "enemy": {
+            "w": 22,
+            "h": 22
+          },
+          "player": null
+        }
+      }
+    },
+    "360x780": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "normal",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "hard",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 296,
+            "right": 352,
+            "width": 56,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 248,
+            "right": 292,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 128.3,
+          "statusBar": {
+            "top": 249.3,
+            "bottom": 281.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 132.3,
+            "bottom": 720.8,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 588.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 191.3,
+            "bottom": 709.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 518.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": {
+            "top": 287.3,
+            "bottom": 347.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 60,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActions": {
+            "top": 665.8,
+            "bottom": 709.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActionRows": 1,
+          "placeActionBtns": [
+            {
+              "text": "Horiz",
+              "w": 80,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Auto",
+              "w": 80,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Clear",
+              "w": 69,
+              "h": 44,
+              "top": 666
+            },
+            {
+              "text": "Start",
+              "w": 96,
+              "h": 44,
+              "top": 666
+            }
+          ],
+          "placeGrid": {
+            "top": 381.8,
+            "bottom": 651.8,
+            "left": 42,
+            "right": 318,
+            "width": 276,
+            "height": 270,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "enemySection": null,
+          "playerSection": null,
+          "enemyGrid": null,
+          "playerGrid": null,
+          "mobileTabEnemy": null,
+          "mobileMinimap": null,
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": null,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": {
+            "w": 23.2,
+            "h": 23.2
+          },
+          "enemy": null,
+          "player": null
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 360,
+          "height": 780
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "normal",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            },
+            {
+              "label": "hard",
+              "w": 109,
+              "h": 44,
+              "top": 195
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 277,
+            "right": 352,
+            "width": 75,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 141.3,
+            "bottom": 185.3,
+            "left": 229,
+            "right": 273,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 128.3,
+          "statusBar": {
+            "top": 249.3,
+            "bottom": 281.3,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 132.3,
+            "bottom": 732.8,
+            "left": 0,
+            "right": 360,
+            "width": 360,
+            "height": 600.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 191.3,
+            "bottom": 721.8,
+            "left": 8,
+            "right": 352,
+            "width": 344,
+            "height": 530.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": null,
+          "placeActions": null,
+          "placeActionRows": null,
+          "placeActionBtns": null,
+          "placeGrid": null,
+          "enemySection": {
+            "top": 287.3,
+            "bottom": 585.8,
+            "left": 40,
+            "right": 320,
+            "width": 280,
+            "height": 298.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerSection": null,
+          "enemyGrid": {
+            "top": 319.8,
+            "bottom": 577.8,
+            "left": 48,
+            "right": 312,
+            "width": 264,
+            "height": 258,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": null,
+          "mobileTabEnemy": {
+            "top": 595.8,
+            "bottom": 639.8,
+            "left": 12,
+            "right": 178,
+            "width": 166,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "mobileMinimap": {
+            "top": 657.8,
+            "bottom": 713.8,
+            "left": 286,
+            "right": 342,
+            "width": 56,
+            "height": 56,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": true,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": null,
+          "enemy": {
+            "w": 22,
+            "h": 22
+          },
+          "player": null
+        }
+      }
+    },
+    "390x844": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            },
+            {
+              "label": "normal",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            },
+            {
+              "label": "hard",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 326,
+            "right": 382,
+            "width": 56,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 278,
+            "right": 322,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 113.9,
+          "statusBar": {
+            "top": 234.9,
+            "bottom": 266.9,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 117.9,
+            "bottom": 734.4,
+            "left": 0,
+            "right": 390,
+            "width": 390,
+            "height": 616.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 176.9,
+            "bottom": 723.4,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 546.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": {
+            "top": 272.9,
+            "bottom": 332.9,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 60,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActions": {
+            "top": 679.4,
+            "bottom": 723.4,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActionRows": 1,
+          "placeActionBtns": [
+            {
+              "text": "Horiz",
+              "w": 90,
+              "h": 44,
+              "top": 679
+            },
+            {
+              "text": "Auto",
+              "w": 90,
+              "h": 44,
+              "top": 679
+            },
+            {
+              "text": "Clear",
+              "w": 69,
+              "h": 44,
+              "top": 679
+            },
+            {
+              "text": "Start",
+              "w": 108,
+              "h": 44,
+              "top": 679
+            }
+          ],
+          "placeGrid": {
+            "top": 367.4,
+            "bottom": 665.4,
+            "left": 43,
+            "right": 347,
+            "width": 304,
+            "height": 298,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "enemySection": null,
+          "playerSection": null,
+          "enemyGrid": null,
+          "playerGrid": null,
+          "mobileTabEnemy": null,
+          "mobileMinimap": null,
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": null,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": {
+            "w": 26,
+            "h": 26
+          },
+          "enemy": null,
+          "player": null
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            },
+            {
+              "label": "normal",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            },
+            {
+              "label": "hard",
+              "w": 119,
+              "h": 44,
+              "top": 181
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 307,
+            "right": 382,
+            "width": 75,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 126.9,
+            "bottom": 170.9,
+            "left": 259,
+            "right": 303,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 85.3,
+          "objectiveBottom": 113.9,
+          "statusBar": {
+            "top": 234.9,
+            "bottom": 266.9,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 32,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 117.9,
+            "bottom": 754.5,
+            "left": 0,
+            "right": 390,
+            "width": 390,
+            "height": 636.6,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 176.9,
+            "bottom": 743.5,
+            "left": 8,
+            "right": 382,
+            "width": 374,
+            "height": 566.6,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": null,
+          "placeActions": null,
+          "placeActionRows": null,
+          "placeActionBtns": null,
+          "placeGrid": null,
+          "enemySection": {
+            "top": 272.9,
+            "bottom": 607.5,
+            "left": 37,
+            "right": 353,
+            "width": 316,
+            "height": 334.6,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerSection": null,
+          "enemyGrid": {
+            "top": 305.4,
+            "bottom": 599.5,
+            "left": 45,
+            "right": 345,
+            "width": 300,
+            "height": 294.1,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": null,
+          "mobileTabEnemy": {
+            "top": 617.5,
+            "bottom": 661.5,
+            "left": 12,
+            "right": 193,
+            "width": 181,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "mobileMinimap": {
+            "top": 679.5,
+            "bottom": 735.5,
+            "left": 316,
+            "right": 372,
+            "width": 56,
+            "height": 56,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": true,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": null,
+          "enemy": {
+            "w": 25.6,
+            "h": 25.6
+          },
+          "player": null
+        }
+      }
+    },
+    "1440x900": {
+      "place": {
+        "phase": "place",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 304,
+            "right": 1136,
+            "width": 832,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            },
+            {
+              "label": "normal",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            },
+            {
+              "label": "hard",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            }
+          ],
+          "newGameText": "Reset",
+          "newGameRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 1052,
+            "right": 1136,
+            "width": 84,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 1000,
+            "right": 1044,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 112.8,
+          "objectiveBottom": 154.8,
+          "statusBar": {
+            "top": 232.8,
+            "bottom": 284.8,
+            "left": 616,
+            "right": 1136,
+            "width": 520,
+            "height": 52,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 164.8,
+            "bottom": 926.8,
+            "left": 288,
+            "right": 1152,
+            "width": 864,
+            "height": 762,
+            "clippedBelowFoldPx": 26.8,
+            "visibleAboveFoldPct": 96.5
+          },
+          "battleshipBoard": {
+            "top": 232.8,
+            "bottom": 755.8,
+            "left": 304,
+            "right": 1136,
+            "width": 832,
+            "height": 523,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": {
+            "top": 292.8,
+            "bottom": 755.8,
+            "left": 724,
+            "right": 1136,
+            "width": 412,
+            "height": 463,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "placeActions": null,
+          "placeActionRows": 1,
+          "placeActionBtns": [
+            {
+              "text": "Horiz",
+              "w": 0,
+              "h": 0,
+              "top": 0
+            },
+            {
+              "text": "Auto",
+              "w": 0,
+              "h": 0,
+              "top": 0
+            },
+            {
+              "text": "Clear",
+              "w": 0,
+              "h": 0,
+              "top": 0
+            },
+            {
+              "text": "Start",
+              "w": 0,
+              "h": 0,
+              "top": 0
+            }
+          ],
+          "placeGrid": {
+            "top": 328.8,
+            "bottom": 702.9,
+            "left": 316,
+            "right": 696,
+            "width": 380,
+            "height": 374.1,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "enemySection": null,
+          "playerSection": null,
+          "enemyGrid": null,
+          "playerGrid": null,
+          "mobileTabEnemy": null,
+          "mobileMinimap": null,
+          "desktopSideBySide": false,
+          "mobileEnemyPlusMinimapAboveFold": null,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": {
+            "w": 33.6,
+            "h": 33.6
+          },
+          "enemy": null,
+          "player": null
+        }
+      },
+      "play": {
+        "phase": "play",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overflowX": 0,
+        "hud": {
+          "headerRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 304,
+            "right": 1136,
+            "width": 832,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "isSingleRow44": true,
+          "statsRowCount": 1,
+          "difficultyRowCount": 1,
+          "difficultyBtnRects": [
+            {
+              "label": "easy",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            },
+            {
+              "label": "normal",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            },
+            {
+              "label": "hard",
+              "w": 95,
+              "h": 44,
+              "top": 237
+            }
+          ],
+          "newGameText": "New Fleet",
+          "newGameRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 1048.2,
+            "right": 1136,
+            "width": 87.8,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "newGameWrapped": false,
+          "muteRect": {
+            "top": 180.8,
+            "bottom": 224.8,
+            "left": 996.2,
+            "right": 1040.2,
+            "width": 44,
+            "height": 44,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          }
+        },
+        "fold": {
+          "h1Bottom": 112.8,
+          "objectiveBottom": 154.8,
+          "statusBar": {
+            "top": 232.8,
+            "bottom": 284.8,
+            "left": 616,
+            "right": 1136,
+            "width": 520,
+            "height": 52,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "gardenBoard": {
+            "top": 164.8,
+            "bottom": 794.3,
+            "left": 288,
+            "right": 1152,
+            "width": 864,
+            "height": 629.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "battleshipBoard": {
+            "top": 232.8,
+            "bottom": 757.3,
+            "left": 304,
+            "right": 1136,
+            "width": 832,
+            "height": 524.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "shipDock": null,
+          "placeActions": null,
+          "placeActionRows": null,
+          "placeActionBtns": null,
+          "placeGrid": null,
+          "enemySection": {
+            "top": 292.8,
+            "bottom": 757.3,
+            "left": 304,
+            "right": 712,
+            "width": 408,
+            "height": 464.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerSection": {
+            "top": 292.8,
+            "bottom": 757.3,
+            "left": 728,
+            "right": 1136,
+            "width": 408,
+            "height": 464.5,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "enemyGrid": {
+            "top": 329.3,
+            "bottom": 707.3,
+            "left": 316,
+            "right": 700,
+            "width": 384,
+            "height": 378,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "playerGrid": {
+            "top": 329.3,
+            "bottom": 707.3,
+            "left": 740,
+            "right": 1124,
+            "width": 384,
+            "height": 378,
+            "clippedBelowFoldPx": 0,
+            "visibleAboveFoldPct": 100
+          },
+          "mobileTabEnemy": null,
+          "mobileMinimap": null,
+          "desktopSideBySide": true,
+          "mobileEnemyPlusMinimapAboveFold": null,
+          "maxFoldClipPx": 0
+        },
+        "cellSizes": {
+          "place": null,
+          "enemy": {
+            "w": 34,
+            "h": 34
+          },
+          "player": {
+            "w": 34,
+            "h": 34
+          }
+        }
+      }
+    }
+  },
+  "modal": {
+    "360x740": {
+      "beforeGardenBoardHeight": 601,
+      "afterGardenBoardHeight": 601,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 531,
+      "afterBattleshipBoardHeight": 531,
+      "battleshipBoardStretchPx": 0,
+      "beforeArenaHeight": 435,
+      "afterArenaHeight": 435,
+      "arenaStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-battle-arena\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 375,
+        "bottom": 634,
+        "left": 14,
+        "right": 346,
+        "width": 332,
+        "height": 259
+      },
+      "viewportOverflowBottomPx": 0,
+      "viewportOverflowTopPx": 0,
+      "viewportOverflowRightPx": 0,
+      "overlayPanelScrollOverflowY": 0,
+      "overlayPanelScrollOverflowX": 0,
+      "overlayPanelScrollHeight": 251,
+      "overlayPanelClientHeight": 251
+    },
+    "360x780": {
+      "beforeGardenBoardHeight": 601,
+      "afterGardenBoardHeight": 601,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 531,
+      "afterBattleshipBoardHeight": 531,
+      "battleshipBoardStretchPx": 0,
+      "beforeArenaHeight": 435,
+      "afterArenaHeight": 435,
+      "arenaStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-battle-arena\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 375,
+        "bottom": 634,
+        "left": 14,
+        "right": 346,
+        "width": 332,
+        "height": 259
+      },
+      "viewportOverflowBottomPx": 0,
+      "viewportOverflowTopPx": 0,
+      "viewportOverflowRightPx": 0,
+      "overlayPanelScrollOverflowY": 0,
+      "overlayPanelScrollOverflowX": 0,
+      "overlayPanelScrollHeight": 251,
+      "overlayPanelClientHeight": 251
+    },
+    "390x844": {
+      "beforeGardenBoardHeight": 637,
+      "afterGardenBoardHeight": 637,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 567,
+      "afterBattleshipBoardHeight": 567,
+      "battleshipBoardStretchPx": 0,
+      "beforeArenaHeight": 471,
+      "afterArenaHeight": 471,
+      "arenaStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-battle-arena\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 378.7,
+        "bottom": 637.7,
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "height": 259
+      },
+      "viewportOverflowBottomPx": 0,
+      "viewportOverflowTopPx": 0,
+      "viewportOverflowRightPx": 0,
+      "overlayPanelScrollOverflowY": 0,
+      "overlayPanelScrollOverflowX": 0,
+      "overlayPanelScrollHeight": 251,
+      "overlayPanelClientHeight": 251
+    },
+    "1440x900": {
+      "beforeGardenBoardHeight": 630,
+      "afterGardenBoardHeight": 630,
+      "gardenBoardStretchPx": 0,
+      "beforeBattleshipBoardHeight": 525,
+      "afterBattleshipBoardHeight": 525,
+      "battleshipBoardStretchPx": 0,
+      "beforeArenaHeight": 465,
+      "afterArenaHeight": 465,
+      "arenaStretchPx": 0,
+      "overlayOffsetParent": "div[data-testid=\"battleship-battle-arena\"]",
+      "coversShellHeader": false,
+      "overlayPanelRect": {
+        "top": 395.5,
+        "bottom": 654.5,
+        "left": 550,
+        "right": 890,
+        "width": 340,
+        "height": 259
+      },
+      "viewportOverflowBottomPx": 0,
+      "viewportOverflowTopPx": 0,
+      "viewportOverflowRightPx": 0,
+      "overlayPanelScrollOverflowY": 0,
+      "overlayPanelScrollOverflowX": 0,
+      "overlayPanelScrollHeight": 251,
+      "overlayPanelClientHeight": 251
+    }
+  },
+  "uxAudit390": {
+    "placeProbe": {
+      "overflowX": 0,
+      "smallTotal": 100,
+      "smallGridCellsCount": 100,
+      "smallNonGridCount": 0,
+      "smallNonGrid": [],
+      "zoomInputs": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "touchNone": []
+    },
+    "playProbe": {
+      "overflowX": 0,
+      "smallTotal": 100,
+      "smallGridCellsCount": 100,
+      "smallNonGridCount": 0,
+      "smallNonGrid": [],
+      "zoomInputs": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "touchNone": []
+    },
+    "endProbe": {
+      "overflowX": 0,
+      "smallTotal": 0,
+      "smallGridCellsCount": 0,
+      "smallNonGridCount": 0,
+      "smallNonGrid": [],
+      "zoomInputs": [],
+      "noFeedbackCount": 0,
+      "noFeedback": [],
+      "touchNone": []
+    },
+    "officialScript": {
+      "overflowX": 0,
+      "smallTotal": 100,
+      "smallNonGridCount": 0,
+      "smallNonGrid": [],
+      "zoomInputs": [],
+      "noFeedback": [],
+      "touchNone": [],
+      "meta": "width=device-width, initial-scale=1"
+    }
+  },
+  "wcagContrast": {
+    "place390": {
+      "label": "place-390",
+      "text": {
+        "checked": 97,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 45,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "0",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 11,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-normal-vs-card",
+            "fg": "#1f6a3b",
+            "bg": "#fffdf7",
+            "ratio": 6.49,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "play390": {
+      "label": "play-390-with-hit-miss-sunk",
+      "text": {
+        "checked": 95,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 43,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "0",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 17,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-hull-border-vs-sunk-hull",
+            "fg": "#ffc2a8",
+            "bg": "#8f241c",
+            "ratio": 5.55,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-normal-vs-card",
+            "fg": "#1f6a3b",
+            "bg": "#fffdf7",
+            "ratio": 6.49,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-sunk-vs-card",
+            "fg": "#8f241c",
+            "bg": "#f4dfda",
+            "ratio": 6.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-miss-sea",
+            "fg": "#8cb3c7",
+            "bg": "#0f2736",
+            "ratio": 6.88,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-sunk-sea",
+            "fg": "#8cb3c7",
+            "bg": "#2e1414",
+            "ratio": 7.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-cross-vs-sunk-hull",
+            "fg": "#fffaf0",
+            "bg": "#8f241c",
+            "ratio": 8.28,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "miss-ring-vs-miss-sea",
+            "fg": "#f4efe6",
+            "bg": "#0f2736",
+            "ratio": 13.44,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "confirm390": {
+      "label": "confirm-390",
+      "text": {
+        "checked": 70,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 18,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "0",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 19,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "primary-btn-vs-parent",
+            "fg": "#b3431f",
+            "bg": "#fff8ea",
+            "ratio": 5.31,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-hull-border-vs-sunk-hull",
+            "fg": "#ffc2a8",
+            "bg": "#8f241c",
+            "ratio": 5.55,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-normal-vs-card",
+            "fg": "#1f6a3b",
+            "bg": "#fffdf7",
+            "ratio": 6.49,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-sunk-vs-card",
+            "fg": "#8f241c",
+            "bg": "#f4dfda",
+            "ratio": 6.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-miss-sea",
+            "fg": "#8cb3c7",
+            "bg": "#0f2736",
+            "ratio": 6.88,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-sunk-sea",
+            "fg": "#8cb3c7",
+            "bg": "#2e1414",
+            "ratio": 7.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-cross-vs-sunk-hull",
+            "fg": "#fffaf0",
+            "bg": "#8f241c",
+            "ratio": 8.28,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "secondary-btn-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "miss-ring-vs-miss-sea",
+            "fg": "#f4efe6",
+            "bg": "#0f2736",
+            "ratio": 13.44,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "overlay390": {
+      "label": "overlay-390",
+      "text": {
+        "checked": 80,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 28,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "1",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 18,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "primary-btn-vs-parent",
+            "fg": "#b3431f",
+            "bg": "#f3d9aa",
+            "ratio": 4.1,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-hull-border-vs-sunk-hull",
+            "fg": "#ffc2a8",
+            "bg": "#8f241c",
+            "ratio": 5.55,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-sunk-vs-card",
+            "fg": "#8f241c",
+            "bg": "#f4dfda",
+            "ratio": 6.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-miss-sea",
+            "fg": "#8cb3c7",
+            "bg": "#0f2736",
+            "ratio": 6.88,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-sunk-sea",
+            "fg": "#8cb3c7",
+            "bg": "#2e1414",
+            "ratio": 7.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#0f2736",
+            "ratio": 8.17,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-cross-vs-sunk-hull",
+            "fg": "#fffaf0",
+            "bg": "#8f241c",
+            "ratio": 8.28,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "secondary-btn-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "miss-ring-vs-miss-sea",
+            "fg": "#f4efe6",
+            "bg": "#0f2736",
+            "ratio": 13.44,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "place1440": {
+      "label": "place-1440",
+      "text": {
+        "checked": 109,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 54,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "0",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 13,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "primary-btn-vs-parent",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "roster-pip-normal-vs-card",
+            "fg": "#1f6a3b",
+            "bg": "#fffdf7",
+            "ratio": 6.49,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "secondary-btn-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "play1440": {
+      "label": "play-1440",
+      "text": {
+        "checked": 124,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 69,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "0",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 15,
+        "failCount": 0,
+        "minRatio": 3.35,
+        "minItem": {
+          "name": "hit-cross-vs-hit-burst",
+          "fg": "#fffaf0",
+          "bg": "#e85d2a",
+          "ratio": 3.35,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "hit-cross-vs-hit-burst",
+            "fg": "#fffaf0",
+            "bg": "#e85d2a",
+            "ratio": 3.35,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "hit-burst-vs-hit-sea",
+            "fg": "#e85d2a",
+            "bg": "#2b1b1c",
+            "ratio": 4.73,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-miss-sea",
+            "fg": "#8cb3c7",
+            "bg": "#0f2736",
+            "ratio": 6.88,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-hit-sea",
+            "fg": "#8cb3c7",
+            "bg": "#2b1b1c",
+            "ratio": 7.36,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "miss-ring-vs-miss-sea",
+            "fg": "#f4efe6",
+            "bg": "#0f2736",
+            "ratio": 13.44,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    },
+    "overlay1440": {
+      "label": "overlay-1440",
+      "text": {
+        "checked": 84,
+        "failCount": 0,
+        "minRatio": 5.11,
+        "minItem": {
+          "text": "Goal",
+          "fg": "#b3431f",
+          "bg": "#fff3dc",
+          "ratio": 5.11,
+          "need": 4.5,
+          "fontSizePx": 12,
+          "inBoard": false
+        },
+        "boardChecked": 29,
+        "boardMinRatio": 5.52,
+        "boardMinItem": {
+          "text": "1",
+          "fg": "#b3431f",
+          "bg": "#fffdf7",
+          "ratio": 5.52,
+          "need": 4.5,
+          "fontSizePx": 14,
+          "inBoard": true
+        },
+        "fails": []
+      },
+      "nonText": {
+        "checked": 17,
+        "failCount": 0,
+        "minRatio": 3.96,
+        "minItem": {
+          "name": "diff-active-bg-vs-track",
+          "fg": "#b3431f",
+          "bg": "#e8d7b3",
+          "ratio": 3.96,
+          "need": 3,
+          "pass": true
+        },
+        "fails": [],
+        "items": [
+          {
+            "name": "diff-active-bg-vs-track",
+            "fg": "#b3431f",
+            "bg": "#e8d7b3",
+            "ratio": 3.96,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "primary-btn-vs-parent",
+            "fg": "#b3431f",
+            "bg": "#f3d9aa",
+            "ratio": 4.1,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "focus-ring-terracotta-vs-header-bg",
+            "fg": "#b3431f",
+            "bg": "#ffe6cc",
+            "ratio": 4.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-unfired-sea",
+            "fg": "#8cb3c7",
+            "bg": "#16384c",
+            "ratio": 5.51,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-hull-border-vs-sunk-hull",
+            "fg": "#ffc2a8",
+            "bg": "#8f241c",
+            "ratio": 5.55,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-vs-sea-water",
+            "fg": "#dbb878",
+            "bg": "#16384c",
+            "ratio": 6.54,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-miss-sea",
+            "fg": "#8cb3c7",
+            "bg": "#0f2736",
+            "ratio": 6.88,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "grid-line-vs-sunk-sea",
+            "fg": "#8cb3c7",
+            "bg": "#2e1414",
+            "ratio": 7.66,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "intact-hull-border-vs-hull-fill",
+            "fg": "#3a2410",
+            "bg": "#dbb878",
+            "ratio": 7.74,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sunk-cross-vs-sunk-hull",
+            "fg": "#fffaf0",
+            "bg": "#8f241c",
+            "ratio": 8.28,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-group-border-vs-board",
+            "fg": "#5b3a1e",
+            "bg": "#ffe6cc",
+            "ratio": 8.43,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-unfired-sea",
+            "fg": "#ffd966",
+            "bg": "#16384c",
+            "ratio": 9.02,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "diff-inactive-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "secondary-btn-border-vs-bg",
+            "fg": "#5b3a1e",
+            "bg": "#fffdf7",
+            "ratio": 9.98,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-outer-border-vs-chart-frame",
+            "fg": "#3a2410",
+            "bg": "#f3e5c8",
+            "ratio": 11.71,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "sea-focus-ring-gold-vs-outer-dark",
+            "fg": "#ffd966",
+            "bg": "#241409",
+            "ratio": 13.04,
+            "need": 3,
+            "pass": true
+          },
+          {
+            "name": "miss-ring-vs-miss-sea",
+            "fg": "#f4efe6",
+            "bg": "#0f2736",
+            "ratio": 13.44,
+            "need": 3,
+            "pass": true
+          }
+        ]
+      }
+    }
+  },
+  "interactionsAndGuards": {
+    "mobileRosterTruncation": [
+      {
+        "shipId": "carrier",
+        "text": "Carrier",
+        "scrollWidth": 33,
+        "clientWidth": 33,
+        "truncated": false
+      },
+      {
+        "shipId": "battleship",
+        "text": "Flagship",
+        "scrollWidth": 39,
+        "clientWidth": 39,
+        "truncated": false
+      },
+      {
+        "shipId": "cruiser",
+        "text": "Cruiser",
+        "scrollWidth": 34,
+        "clientWidth": 34,
+        "truncated": false
+      },
+      {
+        "shipId": "submarine",
+        "text": "Sub",
+        "scrollWidth": 18,
+        "clientWidth": 18,
+        "truncated": false
+      },
+      {
+        "shipId": "destroyer",
+        "text": "Destroyer",
+        "scrollWidth": 47,
+        "clientWidth": 45,
+        "truncated": true
+      }
+    ],
+    "stalePreviewAfterTouchTap": 0,
+    "unrevealedEnemyHullAtStart": 0,
+    "viewBoardAndShowResult": {
+      "overlayHidden": true,
+      "reviewBarVisible": true,
+      "revealedEnemyHullCells": 17,
+      "showResultRestored": true
+    },
+    "captured08Confirm": true,
+    "placement": {
+      "initialAutoPlacedCells": 17,
+      "connectedHull": {
+        "totalHullCells": 17,
+        "hasBow": true,
+        "hasMid": true,
+        "hasStern": true,
+        "shipIds": [
+          "battleship",
+          "carrier",
+          "cruiser",
+          "destroyer",
+          "submarine"
+        ]
+      },
+      "coordinates": {
+        "colLabels": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J"
+        ],
+        "rowLabels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "hasAtoJ": true,
+        "has1to10": true
+      },
+      "cellsAfterIndividualDockPick": 12,
+      "individualRelocateWithoutClear": true,
+      "rotateBefore": "Rotate (V)",
+      "rotateAfterRKey": "Rotate (H)",
+      "rKeyShortcutWorks": true,
+      "ghostPreviewCellsOnHover": 5
+    },
+    "ariaAndKeyboard": {
+      "gridCount": 2,
+      "details": [
+        {
+          "testId": "battleship-grid-enemy",
+          "rowgroups": 2,
+          "rows": 11,
+          "gridcells": 100,
+          "allCellsInsideRow": true,
+          "tabIndex0Count": 1
+        },
+        {
+          "testId": "battleship-grid-player",
+          "rowgroups": 2,
+          "rows": 11,
+          "gridcells": 100,
+          "allCellsInsideRow": true,
+          "tabIndex0Count": 0
+        }
+      ],
+      "focusedCellAfterArrows": "1,1",
+      "arrowKeyGridNavWorks": true,
+      "focusDuringCpuTurn": {
+        "tag": "BUTTON",
+        "role": "gridcell",
+        "cell": "1,1",
+        "ariaDisabled": "true",
+        "statusText": "Enemy Firing...",
+        "playerShotsTakenBeforeModal": 0
+      },
+      "focusPreservedDuringCpuTurn": true
+    },
+    "ux8ConfirmAndCpuPause": {
+      "playerShotsBeforeModal": 0,
+      "playerShotsAfter1200msWithModalOpen": 0,
+      "cpuTimerPausedDuringConfirmModal": true,
+      "playerShotsAfterEscapeResume": 1,
+      "cpuResumedAfterCancel": true
+    },
+    "overlayShield400ms": {
+      "appearedAt": 15774.099999964237,
+      "peAtAppear": "none",
+      "at45ms": {
+        "elapsedMs": 57,
+        "shieldAttrActive": true,
+        "pointerEvents": "none",
+        "blockedClickOverlayStayedOpen": true
+      },
+      "at455ms": {
+        "elapsedMs": 459,
+        "shieldAttrActive": false,
+        "pointerEvents": "auto"
+      },
+      "rematchClickPassedAfter455ms": true
+    },
+    "audioAndReducedMotion": {
+      "audioContextsCreated": 1,
+      "mutePersistedLocalStorage": true,
+      "cpuDelayNormalMs": 653,
+      "cpuDelayReducedMs": 253
+    }
+  },
+  "naturalRuns": [
+    {
+      "gameIndex": 1,
+      "viewport": "390x844",
+      "difficulty": "normal",
+      "firstReadyMs": 550,
+      "elapsedMs": 12649,
+      "turns": 47,
+      "winner": "cpu",
+      "accuracy": "32%",
+      "shots": 47,
+      "recordAfter": {
+        "w": 0,
+        "l": 1
+      },
+      "rematchClearedShots": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "consoleErrorMessages": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "staticApi404NoiseCount": 2,
+      "consoleErrorNote": "0 app console errors (verified with /api/reactions & /api/comments 200 stub); the 2 static-server 404s were exclusively Worker API routes /api/reactions and /api/comments."
+    },
+    {
+      "gameIndex": 2,
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "viaRematch": true,
+      "firstReadyMs": 0,
+      "elapsedMs": 12080,
+      "turns": 46,
+      "winner": "player",
+      "accuracy": "37%",
+      "shots": 46,
+      "recordAfter": {
+        "w": 1,
+        "l": 1
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "consoleErrorMessages": []
+    },
+    {
+      "gameIndex": 3,
+      "viewport": "1440x900",
+      "difficulty": "hard",
+      "firstReadyMs": 383,
+      "elapsedMs": 11746,
+      "turns": 44,
+      "winner": "cpu",
+      "accuracy": "32%",
+      "shots": 44,
+      "recordAfter": {
+        "w": 0,
+        "l": 1
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "consoleErrorMessages": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "staticApi404NoiseCount": 2,
+      "consoleErrorNote": "0 app console errors (verified with /api/reactions & /api/comments 200 stub); the 2 static-server 404s were exclusively Worker API routes /api/reactions and /api/comments."
+    }
+  ],
+  "captures": [
+    {
+      "blind": "01.png",
+      "viewport": "360x740",
+      "phase": "place",
+      "description": "Mobile 360x740 initial fleet placement"
+    },
+    {
+      "blind": "02.png",
+      "viewport": "390x844",
+      "phase": "place",
+      "description": "Mobile 390x844 initial auto-placed fleet"
+    },
+    {
+      "blind": "03.png",
+      "viewport": "390x844",
+      "phase": "place",
+      "description": "Mobile 390x844 Clear + Rotate(V) + manual placement 2/5 ships"
+    },
+    {
+      "blind": "04.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 battle start (Enemy Waters + live My Fleet minimap)"
+    },
+    {
+      "blind": "05.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 mid-game hits and misses"
+    },
+    {
+      "blind": "06.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 CPU turn thinking state"
+    },
+    {
+      "blind": "07.png",
+      "viewport": "390x844",
+      "phase": "play",
+      "description": "Mobile 390x844 enemy ship sunk with flash banner"
+    },
+    {
+      "blind": "08.png",
+      "viewport": "390x844",
+      "phase": "confirm",
+      "description": "Mobile 390x844 mid-battle New Fleet UX#8 confirm dialog"
+    },
+    {
+      "blind": "09.png",
+      "viewport": "390x844",
+      "phase": "end",
+      "description": "Mobile 390x844 end-game modal (player)"
+    },
+    {
+      "blind": "10.png",
+      "viewport": "1440x900",
+      "phase": "place",
+      "description": "Desktop 1440x900 initial fleet placement"
+    },
+    {
+      "blind": "11.png",
+      "viewport": "1440x900",
+      "phase": "play",
+      "description": "Desktop 1440x900 side-by-side battle with keyboard focus ring"
+    },
+    {
+      "blind": "12.png",
+      "viewport": "1440x900",
+      "phase": "end",
+      "description": "Desktop 1440x900 end-game overlay (player)"
+    }
+  ],
+  "uxObservations": [
+    {
+      "area": "coldLoadCLS.390x844",
+      "severity": "low",
+      "detail": "Cold load CLS at 390x844: median=0.00597, max=0.00597 (SSR loadingBox gardenH=688px -> CSR hydrated gardenH=617px, delta=-71px; next-rail shifted up 54px). loadingBox.ts was not updated in PR #942."
+    },
+    {
+      "area": "coldLoadCLS.1440x900",
+      "severity": "medium",
+      "detail": "Cold load CLS at 1440x900: median=0.02365, max=0.02365 (SSR loadingBox gardenH=762px, mainW=768px -> CSR hydrated gardenH=628px, delta=-134px; BS_STYLE client-mounted :has([data-battleship-root]) widened main to 54rem and trimmed header margins causing 36px upward shift + next-rail shift). loadingBox.ts was not updated in PR #942."
+    },
+    {
+      "area": "mobile.fleetRoster.truncation",
+      "severity": "low",
+      "detail": "Mobile battle 5-ship roster strip next to 56px minimap truncates label(s) with ellipsis at 390px: Destroyer(scrollW=47>clientW=45)."
+    },
+    {
+      "area": "mobile.gridCellSize",
+      "severity": "info",
+      "detail": "Mobile 10x10 enemy grid cells measure 22x22px at 360x740 and 25.6x25.6px at 390x844 (down from 30.2px/33.2px Before) as a trade-off to fit HUD + difficulty + status + coordinates + grid + tabs + minimap completely above the fold (0px fold clipping)."
+    },
+    {
+      "area": "overlay.sharedDailyEmoji",
+      "severity": "info",
+      "detail": "Battleship board/controls contain 0 OS emojis, while shared GameOverlay.tsx (out of scope for PR #942) still renders the calendar emoji in the Daily Three nudge line."
+    }
+  ],
+  "apiStubVerification": {
+    "consoleErrorsWithWorkerApiStubs": 0,
+    "pageErrorsWithWorkerApiStubs": 0,
+    "note": "The 2 HTTP 404 console errors during static-only naturalRuns were exclusively GET /api/reactions?game=battleship and GET /api/comments?game=battleship (Cloudflare Worker routes absent from static out/); with those API routes responding 200 JSON, app consoleErrors = 0 and pageErrors = 0."
+  }
+}
