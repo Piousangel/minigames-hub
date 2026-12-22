@@ -87,7 +87,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   equate: { m: { a: 536, b: 0.215 }, d: 627 },
   reactor: { m: { a: 1122, b: -0.748 }, d: 827 },
   solitaire: { m: { a: 625, b: -0.268 }, d: 483 },
-  freecell: { m: { a: 568, b: -0.258 }, d: 445 },
+  freecell: { m: 536, d: 641 },
   spider: { m: { a: 699, b: -0.848 }, d: 342 },
   pyramid: { m: { a: 744, b: -0.542 }, d: 586 },
   tripeaks: { m: { a: 700, b: -0.644 }, d: 436 },

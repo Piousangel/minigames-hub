@@ -1,6 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import {
   type Card,
   type State,
@@ -13,137 +21,838 @@ import {
   foundationCardCount,
   freeCellToCascade,
   freeCellToFoundation,
-  isSequence,
   maxSupermove,
-  score as scoreOf,
   suitIndex,
-  toFreeCell,
 } from '@/lib/games/freecell/engine'
+import {
+  DOUBLE_TAP_MS,
+  FREECELL_COLORS,
+  MAX_UNDO_HISTORY,
+  OVERLAY_SHIELD_MS,
+  SCORE_DELTA_MS,
+  computeGardenScore,
+  computeHint,
+  computeScoreBreakdown,
+  findSmartMove,
+  formatCardName,
+  formatTime,
+  freshDealNumber,
+  getLegalTargets,
+  isAutoFinishReady,
+  isDeadlocked,
+  movableRunLength,
+  rankLabel,
+  suitColor,
+  suitName,
+  toSpecificFreeCell,
+  type DeckColorMode,
+  type HintMove,
+  type MoveSource,
+  type Selection,
+} from '@/lib/games/freecell/garden'
 import { isTypingTarget } from '@/lib/isTypingTarget'
 import { recordResult } from '@/lib/gameStats'
+import { useIdleWarm } from '@/lib/sound/audioContext'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
+import { GameOverlay } from '@/components/game-shell'
 
-// -- card presentation -------------------------------------------------------
+type PendingConfirm = { kind: 'new' } | { kind: 'replay' } | null
+type InputModality = 'pointer' | 'keyboard'
 
-const SUIT_SYMBOL: Record<Suit, string> = { S: '♠', H: '♥', D: '♦', C: '♣' }
-const RANK_LABEL = (r: number): string =>
-  r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r)
+const FOCUSABLE_SELECTOR =
+  'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
-function isRedSuit(s: Suit): boolean {
-  return s === 'H' || s === 'D'
+// Component-scoped Botanical Conservatory Card Table CSS (0 hardcoded hex/rgba, 0 globals.css edits).
+const FC_STYLE = `
+@keyframes fc-delta-pop {
+  0%   { transform: translateY(4px) scale(0.92); opacity: 0; }
+  20%  { transform: translateY(0) scale(1); opacity: 1; }
+  80%  { transform: translateY(-2px) scale(1); opacity: 1; }
+  100% { transform: translateY(-4px) scale(0.96); opacity: 0; }
+}
+@keyframes fc-hint-pulse {
+  0%, 100% { box-shadow: 0 0 0 2.5px ${FREECELL_COLORS.hintRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}; }
+  50%      { box-shadow: 0 0 0 3.5px ${FREECELL_COLORS.hintRing}, 0 0 0 5px ${FREECELL_COLORS.selectedOuter}; }
+}
+main[data-world="garden"]:has([data-freecell-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
+  display: none;
+}
+@media (max-width: 639px) {
+  main[data-world="garden"] [data-garden-board]:has([data-freecell-root]) {
+    padding-inline: 0.25rem;
+  }
+}
+[data-freecell-root] {
+  --fc-col-gap: 2px;
+  --fc-mid-gap: 4px;
+  --fc-card-h: 60px;
+  --fc-step: 22px;
+  --fc-tableau-min: 208px;
+}
+@media (min-width: 640px) {
+  [data-freecell-root] {
+    --fc-col-gap: 7px;
+    --fc-mid-gap: 12px;
+    --fc-card-h: 94px;
+    --fc-step: 24px;
+    --fc-tableau-min: 256px;
+  }
+}
+[data-freecell-root] .fc-grid-9 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) var(--fc-mid-gap) repeat(4, minmax(0, 1fr));
+  column-gap: var(--fc-col-gap);
+}
+[data-freecell-root] [data-testid="game-shell-header"] {
+  margin-bottom: 0.375rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-freecell-root] [data-testid="game-shell-stats"] {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-freecell-root] [data-testid="game-shell-header"] > div:last-child {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-freecell-root] [data-testid="game-shell-header"] > div:first-child > div,
+[data-freecell-root] [data-testid="game-shell-header"] button {
+  border-color: ${FREECELL_COLORS.pillBorder};
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 0.625rem;
+  background-color: ${FREECELL_COLORS.pillBg};
+  color: ${FREECELL_COLORS.inkDeep};
+}
+[data-freecell-root] [data-testid="game-shell-stats"] > div {
+  min-width: 0;
+  height: 2.75rem;
+  justify-content: center;
+  padding-inline: 6px;
+  padding-block: 0;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  width: 68px;
+}
+[data-freecell-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: ${FREECELL_COLORS.inkSoft};
+}
+[data-freecell-root] [data-testid="game-shell-stats"] > div > span:last-child {
+  color: ${FREECELL_COLORS.statAccentInk};
+}
+[data-freecell-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+  min-width: 68px;
+  height: 2.75rem;
+  padding-inline: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1;
+  background-color: ${FREECELL_COLORS.primaryBtnBg};
+  border-color: ${FREECELL_COLORS.primaryBtnShadow};
+  color: ${FREECELL_COLORS.primaryBtnInk};
+}
+@media (min-width: 640px) {
+  [data-freecell-root] [data-testid="game-shell-header"] {
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+  }
+  [data-freecell-root] [data-testid="game-shell-stats"] {
+    gap: 0.5rem;
+  }
+  [data-freecell-root] [data-testid="game-shell-header"] > div:last-child {
+    gap: 0.5rem;
+  }
+  [data-freecell-root] [data-testid="game-shell-stats"] > div {
+    width: 92px;
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+  [data-freecell-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.6875rem;
+  }
+  [data-freecell-root] [data-testid="game-shell-header"] > div:last-child button:last-child {
+    min-width: 96px;
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+  }
+}
+[data-freecell-root][data-game-won="true"] [data-testid="game-shell-header"] > div:last-child button:last-child {
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-freecell-root] .fc-focus:focus-visible,
+[data-freecell-root] [data-testid="game-shell-header"] button:focus-visible {
+  outline: 3px solid ${FREECELL_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
+[data-freecell-root] [data-testid="freecell-board"] .fc-focus:focus-visible {
+  outline: 3px solid ${FREECELL_COLORS.boardFocusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
+[data-freecell-root] [role="dialog"] .fc-focus:focus-visible,
+[data-freecell-root] [role="alertdialog"] .fc-focus:focus-visible {
+  outline: 3px solid ${FREECELL_COLORS.focusRing};
+  outline-offset: 2px;
+  z-index: 20;
+}
+[data-freecell-root] .fc-card-btn:focus-visible {
+  outline: 2.5px solid ${FREECELL_COLORS.boardFocusRing};
+  outline-offset: 1px;
+  z-index: 30 !important;
+}
+[data-freecell-root] .fc-primary-btn {
+  background-color: ${FREECELL_COLORS.primaryBtnBg};
+  color: ${FREECELL_COLORS.primaryBtnInk};
+  border: 2px solid ${FREECELL_COLORS.primaryBtnShadow};
+  box-shadow: 0 2px 0 ${FREECELL_COLORS.primaryBtnShadow};
+}
+[data-freecell-root] .fc-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-freecell-root] .fc-forest-btn {
+  background-color: ${FREECELL_COLORS.forestBtnBg};
+  color: ${FREECELL_COLORS.forestBtnInk};
+  border: 2px solid ${FREECELL_COLORS.forestBtnShadow};
+  box-shadow: 0 2px 0 ${FREECELL_COLORS.forestBtnShadow};
+}
+[data-freecell-root] .fc-forest-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-freecell-root] .fc-secondary-btn {
+  background-color: ${FREECELL_COLORS.secondaryBtnBg};
+  color: ${FREECELL_COLORS.secondaryBtnInk};
+  border: 1.5px solid ${FREECELL_COLORS.secondaryBtnBorder};
+  box-shadow: 0 2px 0 ${FREECELL_COLORS.secondaryBtnBorder};
+}
+[data-freecell-root] .fc-secondary-btn:hover:not(:disabled) {
+  background-color: ${FREECELL_COLORS.secondaryBtnHoverBg};
+}
+[data-freecell-root] .fc-secondary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1.5px);
+}
+[data-freecell-root] .fc-tool-btn:disabled,
+[data-freecell-root] [data-testid="game-shell-header"] button:disabled,
+[data-freecell-root] [data-testid="game-shell-header"] > div:last-child button:last-child:disabled {
+  opacity: 1;
+  background-color: ${FREECELL_COLORS.disabledBtnBg};
+  border-color: ${FREECELL_COLORS.disabledBtnBorder};
+  border-width: 1.5px;
+  border-style: dashed;
+  color: ${FREECELL_COLORS.disabledBtnInk};
+  box-shadow: none;
+  transform: none !important;
+  transition: none;
+  cursor: not-allowed;
+}
+[data-freecell-root] .fc-hint-active {
+  animation: fc-hint-pulse 1.2s ease-in-out infinite;
+}
+[data-freecell-root] .fc-delta-pill {
+  animation: fc-delta-pop ${SCORE_DELTA_MS}ms ease-out forwards;
+}
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] {
+  pointer-events: auto !important;
+}
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel],
+[data-freecell-root][data-overlay-guard="true"] [role="alertdialog"] [data-overlay-panel] * {
+  pointer-events: none !important;
+}
+[data-freecell-root] [role="alertdialog"] {
+  z-index: 40;
+  background-color: ${FREECELL_COLORS.overlayBackdrop};
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+[data-freecell-root] [data-overlay-panel] {
+  width: 100%;
+  max-width: 344px;
+  max-height: 100%;
+  overflow-y: auto;
+  margin-inline: 0;
+  gap: 0.375rem;
+  padding: 0.75rem 0.875rem;
+}
+[data-freecell-root] [data-overlay-panel] > div {
+  gap: 0.375rem;
+}
+[data-freecell-root] [data-testid="overlay-goal-hint"] {
+  color: ${FREECELL_COLORS.overlayGoalInk};
+}
+[data-freecell-root] [data-testid="overlay-submit"]:disabled {
+  opacity: 1 !important;
+  background-color: ${FREECELL_COLORS.disabledBtnBg} !important;
+  border-color: ${FREECELL_COLORS.disabledBtnBorder} !important;
+  color: ${FREECELL_COLORS.disabledBtnInk} !important;
+  cursor: not-allowed;
+}
+[data-freecell-root] [data-testid="overlay-leaderboard"]:hover,
+[data-freecell-root] [data-testid="overlay-support"]:hover,
+[data-freecell-root] [data-testid="overlay-submit-rename"]:hover,
+[data-freecell-root] [data-testid="overlay-rank"],
+[data-freecell-root] [role="alertdialog"] .text-garden-danger-text {
+  color: ${FREECELL_COLORS.statAccentInk} !important;
+}
+[data-freecell-root] [data-testid="overlay-submit-done"] {
+  color: ${FREECELL_COLORS.deltaInk} !important;
+}
+[data-freecell-root] [data-testid="overlay-next-game"],
+[data-freecell-root] [data-testid="overlay-leaderboard"],
+[data-freecell-root] [data-testid="overlay-support"] {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+[data-freecell-root] > div > p {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: ${FREECELL_COLORS.inkSoft};
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-freecell-root] *,
+  [data-freecell-root] *::before,
+  [data-freecell-root] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-freecell-root] .btn-press:active,
+  [data-freecell-root] .fc-primary-btn:active,
+  [data-freecell-root] .fc-forest-btn:active,
+  [data-freecell-root] .fc-secondary-btn:active,
+  [data-freecell-root] .fc-card-btn {
+    transform: none !important;
+  }
+  [data-freecell-root] [role="alertdialog"] > canvas {
+    display: none !important;
+  }
+}
+`
+
+// ── Custom Flat Inline SVG Icons (0 OS emojis) ───────────────────────────────
+
+const SUIT_PATHS: Record<Suit, string> = {
+  H: 'M12 21.2C6.2 16.4 2.5 13 2.5 8.6c0-3 2.3-5.2 5.1-5.2 1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4 2.8 0 5.1 2.2 5.1 5.2 0 4.4-3.7 7.8-9.5 12.6z',
+  D: 'M12 1.8L20.2 12 12 22.2 3.8 12z',
+  S: 'M12 2.2c-3.6 4.1-8.6 7.3-8.6 11.4 0 2.6 2 4.5 4.5 4.5 1.4 0 2.6-.6 3.3-1.5-.3 2-1.2 3.6-2.8 4.8h7.2c-1.6-1.2-2.5-2.8-2.8-4.8.7.9 1.9 1.5 3.3 1.5 2.5 0 4.5-1.9 4.5-4.5 0-4.1-5-7.3-8.6-11.4z',
+  C: 'M12 2.6a4.4 4.4 0 0 1 3.9 6.5 4.4 4.4 0 1 1-2.6 6.7c.2 2.2 1.1 3.9 2.8 5.3H7.9c1.7-1.4 2.6-3.1 2.8-5.3a4.4 4.4 0 1 1-2.6-6.7A4.4 4.4 0 0 1 12 2.6z',
 }
 
-/** Random-free seed for a "New deal": OK in the COMPONENT (never in the engine). */
-function freshSeed(): number {
-  return (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0
+function SuitSvg({ suit, className, style }: { suit: Suit; className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className} style={style}>
+      <path d={SUIT_PATHS[suit]} fill="currentColor" />
+    </svg>
+  )
 }
 
-function fmtTime(sec: number): string {
-  const m = Math.floor(sec / 60)
-  const s = sec % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3v6h3l5 4V5Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path
+          d="M16 9l5 6M21 9l-5 6"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  )
 }
 
-// Selection: a source waiting for a destination click.
-type Sel =
-  | { kind: 'free'; cell: number }
-  | { kind: 'cascade'; col: number; index: number }
-  | null
+function PauseIcon({ paused }: { paused: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      {paused ? (
+        <path d="M7 5.5L19 12L7 18.5V5.5Z" fill="currentColor" />
+      ) : (
+        <>
+          <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+          <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  )
+}
 
-// Card face — light face so suit colours read; red suits red, black suits ink.
-function CardFace({ card, dim }: { card: Card; dim?: boolean }) {
-  const red = isRedSuit(card.suit)
+function UndoIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M9 14L4 9l5-5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function HintIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.77c.52.38.8.95.8 1.58V17h6v-.65c0-.63.28-1.2.8-1.58A6.5 6.5 0 0 0 12 3Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function FinishIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M12 3l2.2 5.4L20 9l-4.4 3.8 1.4 5.7L12 15.4 7 18.5l1.4-5.7L4 9l5.8-.6L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ReplayIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 4.5v4.2h4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function DeckModeIcon({ fourColor }: { fourColor: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
+      <circle cx="4.5" cy="4.5" r="2.7" fill={FREECELL_COLORS.suitSpade} />
+      <circle cx="11.5" cy="4.5" r="2.7" fill={FREECELL_COLORS.suitHeart} />
+      <circle cx="4.5" cy="11.5" r="2.7" fill={fourColor ? FREECELL_COLORS.suitDiamond4 : FREECELL_COLORS.suitDiamond2} />
+      <circle cx="11.5" cy="11.5" r="2.7" fill={fourColor ? FREECELL_COLORS.suitClub4 : FREECELL_COLORS.suitClub2} />
+    </svg>
+  )
+}
+
+function FreeSlotGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6">
+      <path
+        d="M12 4.5L19.5 12L12 19.5L4.5 12L12 4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+    </svg>
+  )
+}
+
+function EmptyCascadeGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6">
+      <path
+        d="M12 5v14M7 10c2.2 0 5-1.2 5-5M17 10c-2.2 0-5-1.2-5-5M7 15c2.2 0 5-1.2 5-4M17 15c-2.2 0-5-1.2-5-4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+/** Botanical Court Badge for J / Q / K — crown + conservatory petals in geometric SVG. */
+function BotanicalCourtBadge({ rank, ink }: { rank: 11 | 12 | 13; ink: string }) {
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="h-[26px] w-[26px] shrink-0 sm:h-[40px] sm:w-[40px]">
+      <rect
+        x="3"
+        y="3"
+        width="30"
+        height="30"
+        rx="5"
+        fill={FREECELL_COLORS.courtAccentBg}
+        stroke={FREECELL_COLORS.modalRule}
+        strokeWidth="1.2"
+      />
+      {rank === 11 ? (
+        <>
+          <path d="M18 27V14" stroke={FREECELL_COLORS.courtLeaf} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M18 20c-5 0-8-3-8-7 4.5 0 8 2.5 8 7Z" fill={FREECELL_COLORS.courtLeaf} />
+          <path d="M18 17.5c0-4.5 3-7.5 7.5-7.5 0 4.2-2.8 7.5-7.5 7.5Z" fill={ink} />
+          <path d="M11 26.5h14" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      ) : rank === 12 ? (
+        <>
+          <path d="M18 28V18" stroke={FREECELL_COLORS.courtLeaf} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M18 26c-4-.5-6.5-3-7-6.5 3.8.4 6.5 2.8 7 6.5Z" fill={FREECELL_COLORS.courtLeaf} />
+          <path d="M18 26c4-.5 6.5-3 7-6.5-3.8.4-6.5 2.8-7 6.5Z" fill={FREECELL_COLORS.courtLeaf} />
+          <path
+            d="M11 10.5l3.5 3L18 8l3.5 5.5 3.5-3-1.2 8.5H12.2L11 10.5Z"
+            fill={ink}
+            stroke={FREECELL_COLORS.courtGold}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="18" cy="7.5" r="1.8" fill={FREECELL_COLORS.courtGold} />
+        </>
+      ) : (
+        <>
+          <path
+            d="M9 23.5L7.5 12l5.8 4.4L18 8.5l4.7 7.9 5.8-4.4-1.5 11.5H9Z"
+            fill={FREECELL_COLORS.courtGold}
+            stroke={ink}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <rect x="9.5" y="24.5" width="17" height="3.2" rx="1.4" fill={ink} />
+          <circle cx="18" cy="18.5" r="2.2" fill={ink} />
+          <circle cx="18" cy="7.2" r="1.6" fill={ink} />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** Victory laurel & crown crest (zero OS emojis). */
+function VictoryCrestSvg() {
+  return (
+    <svg width="96" height="22" viewBox="0 0 110 26" fill="none" aria-hidden="true" className="h-5 w-24 shrink-0">
+      <path d="M36 20c-8-1-14-4.5-18-10" stroke={FREECELL_COLORS.victoryLeaf} strokeWidth="2" strokeLinecap="round" />
+      <path d="M30 18c-3-4-2-7.5 1-9.5 3 2 4 5.5 1 9.5Z" fill={FREECELL_COLORS.victoryLeaf} />
+      <path d="M74 20c8-1 14-4.5 18-10" stroke={FREECELL_COLORS.victoryLeaf} strokeWidth="2" strokeLinecap="round" />
+      <path d="M80 18c3-4 2-7.5-1-9.5-3 2-4 5.5-1 9.5Z" fill={FREECELL_COLORS.victoryLeaf} />
+      <path
+        d="M44 19.5L42 9l7 4.8L55 5l6 8.8 7-4.8-2 10.5H44Z"
+        fill={FREECELL_COLORS.victoryGoldFill}
+        stroke={FREECELL_COLORS.victoryGoldStroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <rect x="44.5" y="20.5" width="21" height="3" rx="1.3" fill={FREECELL_COLORS.victoryGoldFill} stroke={FREECELL_COLORS.victoryGoldStroke} strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+/** Custom Ivory Linen Card Face: crisp top index (with tight 10 kerning), center emblem/court badge, desktop bottom-right index. */
+function BotanicalCardFace({
+  card,
+  deckMode,
+  selected,
+}: {
+  card: Card
+  deckMode: DeckColorMode
+  selected?: boolean
+}) {
+  const ink = suitColor(card.suit, deckMode)
+  const label = rankLabel(card.rank)
+  const isTen = card.rank === 10
+
   return (
     <div
-      className="flex h-full w-full flex-col justify-between rounded-[0.35rem] border px-1 py-0.5 leading-none"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[6px] border leading-none sm:rounded-[8px]"
       style={{
-        background: dim ? '#c7c9d6' : '#f4f5fb',
-        borderColor: 'rgba(0,0,0,0.25)',
-        color: red ? '#d81f3a' : '#1b2130',
-        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.5)',
+        background: `linear-gradient(180deg, ${FREECELL_COLORS.cardBg}, ${FREECELL_COLORS.cardBgBottom})`,
+        borderColor: selected ? FREECELL_COLORS.selectedOuter : FREECELL_COLORS.cardBorder,
+        color: ink,
+        boxShadow: `inset 0 1px 0 ${FREECELL_COLORS.cardInnerLine}, 0 2px 3px ${FREECELL_COLORS.cardShadow}`,
       }}
     >
-      <span className="text-[0.7rem] font-extrabold sm:text-sm">
-        {RANK_LABEL(card.rank)}
-        <span className="ml-[1px]">{SUIT_SYMBOL[card.suit]}</span>
-      </span>
-      <span className="self-end text-[0.7rem] sm:text-base" aria-hidden="true">
-        {SUIT_SYMBOL[card.suit]}
-      </span>
+      {/* Top-left rank + suit index (always fully visible even in stacked cascades) */}
+      <div className="flex items-center justify-between px-[3px] pt-[2px] sm:px-1.5 sm:pt-1">
+        <span
+          className={`inline-flex items-center font-extrabold leading-none ${
+            isTen
+              ? 'text-[11px] tracking-[-0.09em] sm:text-[15px] sm:tracking-[-0.06em]'
+              : 'text-[12px] tracking-[-0.02em] sm:text-[16px]'
+          }`}
+        >
+          <span>{label}</span>
+          <SuitSvg suit={card.suit} className="ml-[1px] h-[10px] w-[10px] shrink-0 sm:ml-[2px] sm:h-[13px] sm:w-[13px]" />
+        </span>
+      </div>
+
+      {/* Center botanical court badge (J/Q/K) or large SVG suit emblem */}
+      <div className="pointer-events-none flex flex-1 items-center justify-center">
+        {card.rank >= 11 ? (
+          <BotanicalCourtBadge rank={card.rank as 11 | 12 | 13} ink={ink} />
+        ) : (
+          <SuitSvg suit={card.suit} className="h-[20px] w-[20px] sm:h-[30px] sm:w-[30px]" />
+        )}
+      </div>
+
+      {/* Desktop bottom-right inverted mini index */}
+      <div className="pointer-events-none hidden items-center justify-end px-1.5 pb-1 sm:flex">
+        <span
+          className={`inline-flex rotate-180 items-center font-bold leading-none ${
+            isTen ? 'text-[11px] tracking-[-0.07em]' : 'text-[12px]'
+          }`}
+        >
+          <span>{label}</span>
+          <SuitSvg suit={card.suit} className="ml-[1px] h-[10px] w-[10px] shrink-0" />
+        </span>
+      </div>
     </div>
   )
 }
 
-// A fixed card footprint. Tuned to fit 8 columns on small screens.
-const CARD_W = 'w-[2.3rem] sm:w-[3.1rem]'
-const CARD_H = 'h-[3.2rem] sm:h-[4.3rem]'
-
-/** Length of the largest legal movable run whose TOP is cascades[col][index]. */
-function runLenAt(state: State, col: number, index: number): number {
-  const run = state.cascades[col].slice(index)
-  return isSequence(run) ? run.length : 0
-}
-
 export function GameFreecell({ storageKey }: { storageKey: string }) {
-  // SSR safety: build the deal on the client only (never Date/random in render).
+  // SSR safety: build deterministic deal on client mount (never Date/random in render).
   const [state, setState] = useState<State | null>(null)
+  const [dealNumber, setDealNumber] = useState<number>(0)
   const [history, setHistory] = useState<State[]>([])
-  const [sel, setSel] = useState<Sel>(null)
+  const [sel, setSel] = useState<Selection>(null)
+  const [hintMove, setHintMove] = useState<HintMove | null>(null)
+  const [statusNote, setStatusNote] = useState<string | null>(null)
+  const [deckMode, setDeckMode] = useState<DeckColorMode>('2-color')
   const [best, setBest] = useState(0)
   const [elapsed, setElapsed] = useState(0)
-  const [manuallyEnded, setManuallyEnded] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null)
+  const [overlayGuard, setOverlayGuard] = useState(false)
+  const [scoreDelta, setScoreDelta] = useState<{ id: number; amount: number } | null>(null)
 
-  const { play, muted, toggleMuted } = useGameSound()
-  const { reduced } = useReducedMotion()
+  const { play, muted, toggleMuted, warm } = useGameSound()
+  const { reduced, reducedRef } = useReducedMotion()
 
+  const rootRef = useRef<HTMLDivElement>(null)
   const stateRef = useRef<State | null>(null)
+  const dealNumberRef = useRef<number>(0)
+  const bestRef = useRef(0)
   const prevOverRef = useRef(false)
-  const startRef = useRef(0)
-  // manuallyEnded is UI state (Undo resets it so the overlay can close and play resume) —
-  // this ref tracks whether THIS deal already recorded a loss, independent of Undo, so
-  // click "No moves left" → Undo → click "No moves left" again can't double-record a loss.
-  const lossRecordedRef = useRef(false)
+  const accumulatedMsRef = useRef(0)
+  const tickStartRef = useRef<number | null>(null)
+  const pausedRef = useRef(false)
+  const pendingConfirmRef = useRef<PendingConfirm>(null)
+  const overlayGuardRef = useRef(false)
+  const overlayGuardTimerRef = useRef<number | null>(null)
+  const deltaTimerRef = useRef<number | null>(null)
+  const focusTimerRef = useRef<number | null>(null)
+  const deltaSeqRef = useRef(0)
+  const lastTapRef = useRef<{ key: string; at: number } | null>(null)
+  const lastModalityRef = useRef<InputModality>('pointer')
+  const modalTriggerRef = useRef<HTMLElement | null>(null)
+  const pauseModalRef = useRef<HTMLDivElement>(null)
+  const confirmModalRef = useRef<HTMLDivElement>(null)
+  const cancelConfirmBtnRef = useRef<HTMLButtonElement>(null)
+  const resumeBtnRef = useRef<HTMLButtonElement>(null)
   const slug = storageKey.replace(/^best:/, '')
+
+  useIdleWarm(warm, !muted, { timeout: 2000, fallbackMs: 1200 })
+
+  const clearOverlayGuard = useCallback(() => {
+    if (overlayGuardTimerRef.current !== null) {
+      window.clearTimeout(overlayGuardTimerRef.current)
+      overlayGuardTimerRef.current = null
+    }
+    overlayGuardRef.current = false
+    setOverlayGuard(false)
+  }, [])
+
+  const armOverlayGuard = useCallback(() => {
+    clearOverlayGuard()
+    overlayGuardRef.current = true
+    setOverlayGuard(true)
+    overlayGuardTimerRef.current = window.setTimeout(() => {
+      overlayGuardTimerRef.current = null
+      overlayGuardRef.current = false
+      setOverlayGuard(false)
+    }, OVERLAY_SHIELD_MS)
+  }, [clearOverlayGuard])
+
+  const clearDelta = useCallback(() => {
+    if (deltaTimerRef.current !== null) {
+      window.clearTimeout(deltaTimerRef.current)
+      deltaTimerRef.current = null
+    }
+    setScoreDelta(null)
+  }, [])
+
+  const showScoreDelta = useCallback(
+    (amount: number) => {
+      if (amount <= 0 || reducedRef.current) return
+      clearDelta()
+      const id = ++deltaSeqRef.current
+      setScoreDelta({ id, amount })
+      deltaTimerRef.current = window.setTimeout(() => {
+        deltaTimerRef.current = null
+        setScoreDelta(null)
+      }, SCORE_DELTA_MS)
+    },
+    [clearDelta, reducedRef],
+  )
+
+  const clearFocusTimer = useCallback(() => {
+    if (focusTimerRef.current !== null) {
+      window.clearTimeout(focusTimerRef.current)
+      focusTimerRef.current = null
+    }
+  }, [])
+
+  const syncElapsedNow = useCallback((): number => {
+    const runningMs = tickStartRef.current !== null ? Math.max(0, Date.now() - tickStartRef.current) : 0
+    const sec = Math.floor((accumulatedMsRef.current + runningMs) / 1000)
+    setElapsed(sec)
+    return sec
+  }, [])
+
+  const freezeElapsed = useCallback((): number => {
+    if (tickStartRef.current !== null) {
+      accumulatedMsRef.current += Math.max(0, Date.now() - tickStartRef.current)
+      tickStartRef.current = null
+    }
+    const sec = Math.floor(accumulatedMsRef.current / 1000)
+    setElapsed(sec)
+    return sec
+  }, [])
+
+  const resetElapsed = useCallback(() => {
+    accumulatedMsRef.current = 0
+    tickStartRef.current = null
+    setElapsed(0)
+  }, [])
 
   const commit = useCallback((next: State) => {
     stateRef.current = next
     setState(next)
   }, [])
 
+  const startDeal = useCallback(
+    (seed: number) => {
+      clearOverlayGuard()
+      clearDelta()
+      resetElapsed()
+      prevOverRef.current = false
+      pausedRef.current = false
+      pendingConfirmRef.current = null
+      lastTapRef.current = null
+      dealNumberRef.current = seed
+      setDealNumber(seed)
+      setPaused(false)
+      setPendingConfirm(null)
+      setHistory([])
+      setSel(null)
+      setHintMove(null)
+      setStatusNote(null)
+      commit(createGame(seed))
+    },
+    [clearOverlayGuard, clearDelta, resetElapsed, commit],
+  )
+
   // Bootstrap (client only).
   useEffect(() => {
+    let loadedBest = 0
+    try {
     const stored = Number(localStorage.getItem(storageKey))
-    setBest(Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0)
+      loadedBest = Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0
+    } catch {
+      loadedBest = 0
+    }
+    bestRef.current = loadedBest
+    setBest(loadedBest)
+    const initialDeal = freshDealNumber()
+    dealNumberRef.current = initialDeal
+    setDealNumber(initialDeal)
     prevOverRef.current = false
-    startRef.current = Date.now()
+    accumulatedMsRef.current = 0
+    tickStartRef.current = null
     setHistory([])
     setSel(null)
     setElapsed(0)
-    commit(createGame(freshSeed()))
+    commit(createGame(initialDeal))
   }, [storageKey, commit])
 
-  // Display-only timer (component-owned; NOT part of the pure engine).
+  // Cleanup timers on unmount.
   useEffect(() => {
-    if (!state || state.status !== 'playing') return
-    const id = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
+    return () => {
+      if (overlayGuardTimerRef.current !== null) window.clearTimeout(overlayGuardTimerRef.current)
+      if (deltaTimerRef.current !== null) window.clearTimeout(deltaTimerRef.current)
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current)
+    }
+  }, [])
+
+  // Independent 1-second timer: starts on first move (moves > 0), stops on pause/confirm/win/blur/hidden.
+  // Dependency is ONLY `timerActive` (never `[state]`), so rapid moves never reset the interval!
+  const timerActive = Boolean(state && state.status === 'playing' && state.moves > 0 && !paused && !pendingConfirm)
+  useEffect(() => {
+    if (!timerActive) {
+      freezeElapsed()
+      return
+    }
+    if (tickStartRef.current === null) {
+      tickStartRef.current = Date.now()
+    }
+    const id = window.setInterval(() => {
+      syncElapsedNow()
     }, 1000)
-    return () => clearInterval(id)
-  }, [state])
+    return () => {
+      window.clearInterval(id)
+      freezeElapsed()
+    }
+  }, [timerActive, syncElapsedNow, freezeElapsed])
+
+  // Auto-pause on window blur or tab hidden; stay Paused when returning!
+  useEffect(() => {
+    const autoPause = () => {
+      const s = stateRef.current
+      if (!s || s.status !== 'playing' || s.moves === 0) return
+      if (pausedRef.current || pendingConfirmRef.current) return
+      freezeElapsed()
+      pausedRef.current = true
+      modalTriggerRef.current = null
+      setPaused(true)
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) autoPause()
+    }
+    window.addEventListener('blur', autoPause)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('blur', autoPause)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [freezeElapsed])
 
   const persistWin = useCallback(
-    (next: State) => {
-      const s = scoreOf(next)
+    (next: State, finalElapsedSec: number) => {
+      const s = computeGardenScore(next, finalElapsedSec)
+      let prev = bestRef.current
+      try {
       const stored = Number(localStorage.getItem(storageKey))
-      const prev = Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0
+        prev = Math.max(prev, Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0)
+      } catch {
+        // storage unavailable
+      }
       if (s > prev) {
         try {
           localStorage.setItem(storageKey, String(s)) // PLAIN NUMBER — leaderboard reads Number()
         } catch {
           /* storage unavailable */
         }
+        bestRef.current = s
         setBest(s)
       }
       // FreeCell has no hard "lose": we only record an actual win.
@@ -152,118 +861,430 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     [storageKey, slug],
   )
 
-  /** Apply a computed next-state. Same ref ⇒ illegal ⇒ error + deselect. */
+  /** Apply a computed next-state. Same ref => illegal => error + deselect. */
   const apply = useCallback(
     (next: State, forced?: 'move' | 'match' | 'flip'): boolean => {
       const prev = stateRef.current
-      if (!prev) return false
+      if (!prev || pausedRef.current || pendingConfirmRef.current) return false
       if (next === prev) {
         play('error')
         setSel(null)
         return false
       }
-      setHistory((h) => [...h, prev])
+      const prevFound = foundationCardCount(prev)
+      const nextFound = foundationCardCount(next)
+
+      setHistory((h) => {
+        const appended = [...h, prev]
+        return appended.length > MAX_UNDO_HISTORY ? appended.slice(appended.length - MAX_UNDO_HISTORY) : appended
+      })
       commit(next)
       setSel(null)
+      setHintMove(null)
+      setStatusNote(null)
 
-      const won = next.status === 'won' && !prevOverRef.current
-      if (!won) {
-        if (forced) play(forced)
-        else if (foundationCardCount(next) > foundationCardCount(prev)) play('match')
-        else play('move')
-      }
-      if (won) {
+      const wonNow = next.status === 'won' && !prevOverRef.current
+      if (!wonNow) {
+        if (nextFound > prevFound) {
+          showScoreDelta((nextFound - prevFound) * 100)
+          play(forced ?? 'match')
+        } else {
+          play(forced ?? 'move')
+        }
+      } else {
+        const finalSec = freezeElapsed()
         prevOverRef.current = true
+        armOverlayGuard()
         play('win')
-        persistWin(next)
+        persistWin(next, finalSec)
       }
       return true
     },
-    [commit, play, persistWin],
+    [commit, play, persistWin, showScoreDelta, freezeElapsed, armOverlayGuard],
   )
 
-  const newDeal = useCallback(() => {
-    prevOverRef.current = false
-    startRef.current = Date.now()
-    setHistory([])
-    setSel(null)
-    setElapsed(0)
-    setManuallyEnded(false)
-    lossRecordedRef.current = false
-    commit(createGame(freshSeed()))
-  }, [commit])
-
-  const endNoMoves = useCallback(() => {
-    if (stateRef.current?.status === 'won' || manuallyEnded) return
-    setManuallyEnded(true)
-    play('lose')
-    if (!lossRecordedRef.current) {
-      lossRecordedRef.current = true
-      recordResult(slug, { won: false })
-    }
-  }, [manuallyEnded, play, slug])
-
   const undo = useCallback(() => {
+    if (pausedRef.current || pendingConfirmRef.current) return
     setHistory((h) => {
       if (h.length === 0) return h
       const prev = h[h.length - 1]
       commit(prev)
       prevOverRef.current = prev.status === 'won'
-      setManuallyEnded(false)
       setSel(null)
+      setHintMove(null)
+      setStatusNote(null)
       play('flip')
       return h.slice(0, -1)
     })
   }, [commit, play])
 
-  const doAuto = useCallback(() => {
+  const doAutoFinish = useCallback(() => {
     const s = stateRef.current
-    if (!s) return
-    apply(autoToFoundations(s))
+    if (!s || pausedRef.current || pendingConfirmRef.current) return
+    if (!isAutoFinishReady(s)) return
+    apply(autoToFoundations(s), 'match')
   }, [apply])
 
-  // -- interactions ----------------------------------------------------------
+  const showHint = useCallback(() => {
+    const s = stateRef.current
+    if (!s || s.status !== 'playing' || pausedRef.current || pendingConfirmRef.current) return
+    const nextHint = computeHint(s)
+    if (!nextHint) {
+      setHintMove(null)
+      setStatusNote('No legal moves left — Undo or Replay this deal.')
+      play('error')
+      return
+    }
+    setSel(nextHint.from)
+    setHintMove(nextHint)
+    setStatusNote(nextHint.reason)
+    play('flip')
+  }, [play])
+
+  // ── Modal lifecycle (Pause & UX#8 Confirm) with modality-aware focus handoff & restore ──
+
+  const closeConfirm = useCallback(
+    (via: InputModality) => {
+      pendingConfirmRef.current = null
+      setPendingConfirm(null)
+      clearFocusTimer()
+      if (via === 'keyboard' && modalTriggerRef.current) {
+        const target = modalTriggerRef.current
+        modalTriggerRef.current = null
+        focusTimerRef.current = window.setTimeout(() => {
+          focusTimerRef.current = null
+          target.focus()
+        }, 0)
+      } else {
+        modalTriggerRef.current = null
+      }
+    },
+    [clearFocusTimer],
+  )
+
+  const openConfirm = useCallback(
+    (kind: 'new' | 'replay', trigger: HTMLElement | null, modality: InputModality) => {
+      if (overlayGuardRef.current || pendingConfirmRef.current || pausedRef.current) return
+      const s = stateRef.current
+      if (!s || s.moves === 0 || s.status === 'won') {
+        if (kind === 'new') startDeal(freshDealNumber())
+        else startDeal(dealNumberRef.current || freshDealNumber())
+        return
+      }
+      freezeElapsed()
+      lastModalityRef.current = modality
+      modalTriggerRef.current = trigger
+      const next: PendingConfirm = { kind }
+      pendingConfirmRef.current = next
+      setPendingConfirm(next)
+      if (modality === 'pointer' && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur()
+      }
+    },
+    [startDeal, freezeElapsed],
+  )
+
+  const confirmResetAction = useCallback(() => {
+    const current = pendingConfirmRef.current
+    if (!current) return
+    clearFocusTimer()
+    pendingConfirmRef.current = null
+    setPendingConfirm(null)
+    modalTriggerRef.current = null
+    if (current.kind === 'new') startDeal(freshDealNumber())
+    else startDeal(dealNumberRef.current || freshDealNumber())
+  }, [startDeal, clearFocusTimer])
+
+  const openPause = useCallback(
+    (trigger: HTMLElement | null, modality: InputModality) => {
+      const s = stateRef.current
+      if (!s || s.status !== 'playing' || pendingConfirmRef.current || pausedRef.current || overlayGuardRef.current) return
+      freezeElapsed()
+      lastModalityRef.current = modality
+      modalTriggerRef.current = trigger
+      pausedRef.current = true
+      setPaused(true)
+      if (modality === 'pointer' && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur()
+      }
+    },
+    [freezeElapsed],
+  )
+
+  const resumeFromPause = useCallback(
+    (via: InputModality) => {
+      pausedRef.current = false
+      setPaused(false)
+      clearFocusTimer()
+      if (via === 'keyboard' && modalTriggerRef.current) {
+        const target = modalTriggerRef.current
+        modalTriggerRef.current = null
+        focusTimerRef.current = window.setTimeout(() => {
+          focusTimerRef.current = null
+          target.focus()
+        }, 0)
+      } else {
+        modalTriggerRef.current = null
+      }
+    },
+    [clearFocusTimer],
+  )
+
+  // Focus handoff when confirm or pause modal opens via keyboard.
+  useEffect(() => {
+    if (pendingConfirm && lastModalityRef.current === 'keyboard') {
+      cancelConfirmBtnRef.current?.focus()
+    }
+  }, [pendingConfirm])
+
+  useEffect(() => {
+    if (paused && !pendingConfirm && lastModalityRef.current === 'keyboard') {
+      resumeBtnRef.current?.focus()
+    }
+  }, [paused, pendingConfirm])
+
+  // Pointer focus guard on HUD buttons (keeps keyboard Tab/Enter intact while preventing mouse/touch sticky focus ring).
+  const onHeaderMouseDown = useCallback((e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) {
+      e.preventDefault()
+    }
+  }, [])
+
+  const onHeaderClick = useCallback((e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.detail > 0 && e.target instanceof Element) {
+      const btn = e.target.closest('button')
+      if (btn instanceof HTMLElement) btn.blur()
+    }
+  }, [])
+
+  // Global keyboard shortcuts & 3-modal Tab focus trap (never hijacks Enter/Space on buttons!).
+  useEffect(() => {
+    const onPointerDown = () => {
+      lastModalityRef.current = 'pointer'
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      lastModalityRef.current = 'keyboard'
+
+      // 1) Active modal Tab focus trap & Escape handling (covers confirm, paused, and game-over alertdialog)
+      const activeModal: HTMLElement | null = pendingConfirmRef.current
+        ? confirmModalRef.current
+        : pausedRef.current
+          ? pauseModalRef.current
+          : stateRef.current?.status === 'won'
+            ? (rootRef.current?.querySelector<HTMLElement>('[role="alertdialog"]') ?? null)
+            : null
+
+      if (activeModal) {
+        if (e.key === 'Tab') {
+          const focusables = [...activeModal.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((el) => {
+            if (el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') return false
+            const style = window.getComputedStyle(el)
+            return style.display !== 'none' && style.visibility !== 'hidden'
+          })
+          if (focusables.length > 0) {
+            const first = focusables[0]
+            const last = focusables[focusables.length - 1]
+            const cur = document.activeElement as HTMLElement | null
+            if (e.shiftKey) {
+              if (!cur || !activeModal.contains(cur) || cur === first) {
+                e.preventDefault()
+                last.focus()
+              }
+            } else if (!cur || !activeModal.contains(cur) || cur === last) {
+              e.preventDefault()
+              first.focus()
+            }
+          }
+          return
+        }
+        if (e.key === 'Escape') {
+          if (pendingConfirmRef.current) {
+            e.preventDefault()
+            closeConfirm('keyboard')
+            return
+          }
+          if (pausedRef.current) {
+            e.preventDefault()
+            resumeFromPause('keyboard')
+            return
+          }
+        }
+        return
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      if (isTypingTarget(e.target)) return
+
+      // Never intercept Enter or Space when focus is on an interactive control (button/link/input)!
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target instanceof Element && e.target.closest('button, a, input, select, textarea, [role="button"]')) {
+          return
+        }
+        return
+      }
+
+      switch (e.key) {
+        case 'z':
+        case 'Z':
+        case 'u':
+        case 'U':
+          e.preventDefault()
+          undo()
+          break
+        case 'h':
+        case 'H':
+          e.preventDefault()
+          showHint()
+          break
+        case 'a':
+        case 'A':
+          if (stateRef.current && isAutoFinishReady(stateRef.current)) {
+            e.preventDefault()
+            doAutoFinish()
+          }
+          break
+        case 'p':
+        case 'P':
+          if (stateRef.current?.status === 'playing') {
+            e.preventDefault()
+            const pauseBtn = rootRef.current?.querySelector<HTMLElement>('[data-testid="freecell-pause-btn"]') ?? null
+            openPause(pauseBtn, 'keyboard')
+          }
+          break
+        case 'c':
+        case 'C':
+          e.preventDefault()
+          setDeckMode((m) => (m === '2-color' ? '4-color' : '2-color'))
+          break
+        case 'n':
+        case 'N': {
+          e.preventDefault()
+          const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+          openConfirm('new', trigger, 'keyboard')
+          break
+        }
+        case 'r':
+        case 'R': {
+          e.preventDefault()
+          const trigger = rootRef.current?.querySelector<HTMLElement>('[data-testid="freecell-replay-btn"]') ?? null
+          openConfirm('replay', trigger, 'keyboard')
+          break
+        }
+        case 'Escape':
+          e.preventDefault()
+          setSel(null)
+          setHintMove(null)
+          setStatusNote(null)
+          break
+      }
+    }
+
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [undo, showHint, doAutoFinish, openPause, openConfirm, closeConfirm, resumeFromPause])
+
+  // ── Card & Slot Interactions ───────────────────────────────────────────────
+
+  const runSmartMove = useCallback(
+    (src: MoveSource): boolean => {
+      const s = stateRef.current
+      if (!s) return false
+      const smart = findSmartMove(s, src)
+      if (!smart) return false
+      const sound = smart.to.kind === 'foundation' ? 'match' : smart.to.kind === 'free' ? 'flip' : 'move'
+      return apply(smart.nextState, sound)
+    },
+    [apply],
+  )
 
   const onFreeCell = useCallback(
     (cell: number) => {
       const s = stateRef.current
-      if (!s) return
+      if (!s || pausedRef.current || pendingConfirmRef.current) return
+      const now = Date.now()
+      const tapKey = `free:${cell}`
+
       if (!sel) {
-        // Select the card in this free cell (if any).
-        if (s.freeCells[cell]) setSel({ kind: 'free', cell })
+        if (s.freeCells[cell]) {
+          setSel({ kind: 'free', cell })
+          setHintMove(null)
+          lastTapRef.current = { key: tapKey, at: now }
+        }
         return
       }
+
       if (sel.kind === 'free') {
-        if (sel.cell === cell) setSel(null) // tap-again deselect
-        else setSel(s.freeCells[cell] ? { kind: 'free', cell } : sel)
+        if (sel.cell === cell) {
+          // Quick second tap on same free-cell card -> smart-move! Slow second tap -> deselect.
+          if (lastTapRef.current && lastTapRef.current.key === tapKey && now - lastTapRef.current.at < DOUBLE_TAP_MS) {
+            lastTapRef.current = null
+            if (!runSmartMove({ kind: 'free', cell })) setSel(null)
+          } else {
+            lastTapRef.current = null
+            setSel(null)
+          }
+          return
+        }
+        if (s.freeCells[cell]) {
+          setSel({ kind: 'free', cell })
+          lastTapRef.current = { key: tapKey, at: now }
+        } else {
+          setSel(null)
+        }
         return
       }
-      // A cascade card is selected → drop onto this free cell (single card only).
+
+      // Cascade top card selected -> place into THIS EXACT clicked empty FreeCell index!
       const col = sel.col
       const isTop = sel.index === s.cascades[col].length - 1
-      if (isTop && s.freeCells[cell] === null) apply(toFreeCell(s, col), 'flip')
-      else {
+      if (isTop && s.freeCells[cell] === null) {
+        apply(toSpecificFreeCell(s, col, cell), 'flip')
+      } else if (s.freeCells[cell]) {
+        // Switching selection to an occupied free cell feels much nicer than throwing an error.
+        setSel({ kind: 'free', cell })
+        lastTapRef.current = { key: tapKey, at: now }
+      } else {
         play('error')
         setSel(null)
       }
     },
-    [apply, sel, play],
+    [apply, sel, play, runSmartMove],
+  )
+
+  const onFreeCellDouble = useCallback(
+    (cell: number) => {
+      const s = stateRef.current
+      if (!s || !s.freeCells[cell] || pausedRef.current || pendingConfirmRef.current) return
+      lastTapRef.current = null
+      runSmartMove({ kind: 'free', cell })
+    },
+    [runSmartMove],
   )
 
   const onFoundation = useCallback(
     (fi: number) => {
       const s = stateRef.current
-      if (!s || !sel) {
-        play('error')
+      if (!s || !sel || pausedRef.current || pendingConfirmRef.current) {
+        if (!sel) play('error')
         return
       }
       if (sel.kind === 'free') {
-        apply(freeCellToFoundation(s, sel.cell), 'match')
+        const card = s.freeCells[sel.cell]
+        if (card && suitIndex(card.suit) === fi) {
+          apply(freeCellToFoundation(s, sel.cell), 'match')
+        } else {
+          play('error')
+          setSel(null)
+        }
       } else if (sel.index === s.cascades[sel.col].length - 1) {
-        // Only the top card of a cascade can go to a foundation.
         const card = s.cascades[sel.col][sel.index]
-        if (suitIndex(card.suit) === fi) apply(cascadeToFoundation(s, sel.col), 'match')
-        else {
+        if (card && suitIndex(card.suit) === fi) {
+          apply(cascadeToFoundation(s, sel.col), 'match')
+        } else {
           play('error')
           setSel(null)
         }
@@ -275,7 +1296,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
     [apply, sel, play],
   )
 
-  /** Drop the current selection onto cascade `toCol`, clamping run size legally. */
   const dropOnCascade = useCallback(
     (toCol: number) => {
       const s = stateRef.current
@@ -287,7 +1307,6 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
       const col = sel.col
       const selLen = s.cascades[col].length - sel.index
       const destEmpty = s.cascades[toCol].length === 0
-      // Auto-clamp the selected run to what the free cells / empty columns allow.
       const max = maxSupermove(s, destEmpty)
       const count = destEmpty ? Math.min(selLen, max) : selLen
       apply(cascadeToCascade(s, col, count, toCol))
@@ -298,294 +1317,766 @@ export function GameFreecell({ storageKey }: { storageKey: string }) {
   const onCascadeCard = useCallback(
     (col: number, index: number) => {
       const s = stateRef.current
-      if (!s) return
+      if (!s || pausedRef.current || pendingConfirmRef.current) return
+      const now = Date.now()
+      const tapKey = `cascade:${col}:${index}`
+
       if (!sel) {
-        // Select the largest legal run whose top is this card.
-        if (runLenAt(s, col, index) > 0) setSel({ kind: 'cascade', col, index })
-        else play('error')
+        if (movableRunLength(s, col, index) > 0) {
+          setSel({ kind: 'cascade', col, index })
+          setHintMove(null)
+          lastTapRef.current = { key: tapKey, at: now }
+        } else {
+          play('error')
+        }
         return
       }
+
       if (sel.kind === 'cascade' && sel.col === col) {
-        // Re-target within the same column (or deselect the same card).
-        if (sel.index === index) setSel(null)
-        else if (runLenAt(s, col, index) > 0) setSel({ kind: 'cascade', col, index })
-        else play('error')
+        if (sel.index === index) {
+          // Quick second tap on same selected card -> smart move (Foundation -> Cascade -> FreeCell)!
+          if (lastTapRef.current && lastTapRef.current.key === tapKey && now - lastTapRef.current.at < DOUBLE_TAP_MS) {
+            lastTapRef.current = null
+            if (!runSmartMove({ kind: 'cascade', col, index })) setSel(null)
+          } else {
+            lastTapRef.current = null
+            setSel(null)
+          }
+          return
+        }
+        if (movableRunLength(s, col, index) > 0) {
+          setSel({ kind: 'cascade', col, index })
+          lastTapRef.current = { key: tapKey, at: now }
+        } else {
+          play('error')
+        }
         return
       }
-      // A different pile → this column is the destination.
+
       dropOnCascade(col)
     },
-    [sel, play, dropOnCascade],
+    [sel, play, dropOnCascade, runSmartMove],
   )
 
   const onCascadeDouble = useCallback(
     (col: number, index: number) => {
       const s = stateRef.current
-      if (!s) return
-      if (index !== s.cascades[col].length - 1) return // only the top card auto-lifts
-      apply(cascadeToFoundation(s, col), 'match')
+      if (!s || pausedRef.current || pendingConfirmRef.current) return
+      if (movableRunLength(s, col, index) === 0) return
+      lastTapRef.current = null
+      runSmartMove({ kind: 'cascade', col, index })
     },
-    [apply],
+    [runSmartMove],
   )
 
   const onEmptyColumn = useCallback(
     (col: number) => {
       const s = stateRef.current
-      if (!s || !sel) return
+      if (!s || !sel || pausedRef.current || pendingConfirmRef.current) return
       dropOnCascade(col)
     },
     [sel, dropOnCascade],
   )
 
-  // Keyboard: Space/Enter auto-move, N new, U undo, Esc deselect.
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (isTypingTarget(e.target)) return
-      switch (e.key) {
-        case ' ':
-        case 'Enter':
-          e.preventDefault()
-          doAuto()
-          break
-        case 'n':
-        case 'N':
-          e.preventDefault()
-          newDeal()
-          break
-        case 'u':
-        case 'U':
-          e.preventDefault()
-          undo()
-          break
-        case 'Escape':
-          e.preventDefault()
-          setSel(null)
-          break
-      }
-    },
-    [doAuto, newDeal, undo],
+  const legalTargets = useMemo(
+    () => (state ? getLegalTargets(state, sel) : { freeCells: new Set<number>(), foundations: new Set<number>(), cascades: new Set<number>() }),
+    [state, sel],
   )
 
+  const won = state?.status === 'won'
+  const deadlocked = state ? isDeadlocked(state) : false
+  const autoReady = state ? isAutoFinishReady(state) : false
+  const foundCount = state ? foundationCardCount(state) : 0
+  const emptyFreeCount = state ? state.freeCells.filter((c) => c === null).length : 4
+  const scoreBreakdown = useMemo(
+    () => (state ? computeScoreBreakdown(state, elapsed) : { foundation: 0, clearBonus: 0, moveBonus: 0, timeBonus: 0, total: 0 }),
+    [state, elapsed],
+  )
+  const displayBest = Math.max(best, scoreBreakdown.total)
+
+  const renderHeader = (scoreVal: number, bestVal: number, isReady: boolean) => (
+    <div
+      data-testid="game-shell-header"
+      className="mb-2 flex min-h-11 flex-nowrap items-center justify-between gap-1 sm:gap-2"
+      onMouseDown={onHeaderMouseDown}
+      onClick={onHeaderClick}
+    >
+      <div data-testid="game-shell-stats" className="flex min-w-0 flex-nowrap items-center gap-1 sm:gap-2">
+        <div className="flex flex-col items-center whitespace-nowrap leading-tight">
+          <span className="font-semibold uppercase tracking-wide">Score</span>
+          <span data-testid="score" className="tabular-nums font-extrabold">
+            {scoreVal}
+          </span>
+        </div>
+        <div className="flex flex-col items-center whitespace-nowrap leading-tight">
+          <span className="font-semibold uppercase tracking-wide">Best</span>
+          <span data-testid="best" className="tabular-nums font-extrabold">
+            {bestVal}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          data-testid="freecell-mute-btn"
+          onClick={toggleMuted}
+          aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+          aria-pressed={muted}
+          className="btn-press fc-focus inline-flex h-11 w-11 items-center justify-center transition-colors"
+        >
+          <SoundIcon muted={muted} />
+        </button>
+        <button
+          type="button"
+          data-testid="freecell-pause-btn"
+          disabled={!isReady || won || Boolean(pendingConfirm)}
+          onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
+            const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
+            if (paused) resumeFromPause(modality)
+            else openPause(e.currentTarget, modality)
+          }}
+          aria-label={paused ? 'Resume game' : 'Pause game'}
+          aria-pressed={paused}
+          className="btn-press fc-focus fc-tool-btn inline-flex h-11 w-11 items-center justify-center transition-colors"
+        >
+          <PauseIcon paused={paused} />
+        </button>
+        <button
+          type="button"
+          data-testid="freecell-new-btn"
+          disabled={!isReady || won || paused || Boolean(pendingConfirm)}
+          aria-hidden={won ? 'true' : undefined}
+          tabIndex={won ? -1 : 0}
+          onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
+            const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
+            openConfirm('new', e.currentTarget, modality)
+          }}
+          className="btn-press fc-focus fc-tool-btn inline-flex h-11 items-center justify-center whitespace-nowrap transition-colors"
+        >
+          New deal
+        </button>
+      </div>
+    </div>
+  )
+
+  const footerHint = (
+    <p className="mt-2 text-center text-xs leading-tight" style={{ color: FREECELL_COLORS.inkSoft }}>
+      <span className="sm:hidden">Tap to move · Double-tap for home</span>
+      <span className="hidden sm:inline">Click to move · Double-click for home · Z Undo · H Hint · P Pause</span>
+    </p>
+  )
+
+  // SSR / pre-hydration skeleton matched to exact mounted dimensions -> 0.000 cold CLS!
   if (!state) {
     return (
-      <div className="mx-auto w-full max-w-180 select-none">
-        <div className="h-80 rounded-xl bg-surface" data-testid="freecell-board" />
-        <p className="mt-3 text-center text-sm text-fg-muted">Loading…</p>
+      <div data-freecell-root="" className="mx-auto w-full select-none">
+        <style>{FC_STYLE}</style>
+        <div className="mx-auto w-full max-w-full select-none">
+          {renderHeader(0, 0, false)}
+          <div
+            data-testid="freecell-board"
+            className="relative rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3"
+            style={{
+              background: `linear-gradient(180deg, ${FREECELL_COLORS.feltTop}, ${FREECELL_COLORS.feltBottom})`,
+              borderColor: FREECELL_COLORS.frameBorder,
+              boxShadow: `inset 0 0 0 2px ${FREECELL_COLORS.frameBg}`,
+            }}
+          >
+            <div className="mb-1.5 h-11" />
+            <div className="mb-1 h-4" />
+            <div className="mb-2" style={{ height: 'var(--fc-card-h)' }} />
+            <div style={{ minHeight: 'var(--fc-tableau-min)' }} />
+            <div className="mt-2 h-9" />
+            <div className="mt-2 h-11" />
+          </div>
+          {footerHint}
+        </div>
       </div>
     )
   }
 
-  const won = state.status === 'won'
-  const score = scoreOf(state)
-  const autoReady = autoToFoundations(state) !== state
-
   const isSelectedCascade = (col: number, index: number) =>
     sel?.kind === 'cascade' && sel.col === col && index >= sel.index
   const isSelectedFree = (cell: number) => sel?.kind === 'free' && sel.cell === cell
+  const isHintFromFree = (cell: number) => hintMove?.from.kind === 'free' && hintMove.from.cell === cell
+  const isHintToFree = (cell: number) => hintMove?.to.kind === 'free' && hintMove.to.cell === cell
+  const isHintToFoundation = (fi: number) => hintMove?.to.kind === 'foundation' && hintMove.to.fi === fi
+  const isHintFromCascade = (col: number, index: number) =>
+    hintMove?.from.kind === 'cascade' && hintMove.from.col === col && index >= hintMove.from.index
+  const isHintToCascade = (col: number) => hintMove?.to.kind === 'cascade' && hintMove.to.col === col
 
-  const trans = reduced ? undefined : 'transform .12s ease, box-shadow .12s ease'
-
-  const hint = won
-    ? 'Solved! Every card is home.'
-    : 'Tap a card to pick up a run, then tap a cascade, free cell, or foundation to drop it. Double-tap sends a card home. Auto-finish sweeps safe cards.'
-
-  const headerExtra = (
-    <>
-      <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-        <span className="text-fg-muted">Moves</span>{' '}
-        <span className="font-bold text-accent" data-testid="moves">
-          {state.moves}
-        </span>
-      </span>
-      <span className="rounded-lg border border-border bg-surface/80 px-3 py-1.5 text-sm">
-        <span className="text-fg-muted">Time</span>{' '}
-        <span className="font-bold text-accent" data-testid="time">
-          {fmtTime(elapsed)}
-        </span>
-      </span>
-    </>
-  )
+  const cardTransition = reduced ? undefined : 'transform 130ms ease, box-shadow 130ms ease'
 
   return (
-    <GameShell
-      stats={[
-        { label: 'Score', value: score, testId: 'score', float: true },
-        { label: 'Best', value: best, testId: 'best' },
-      ]}
-      headerExtra={headerExtra}
-      onNewGame={newDeal}
-      newGameLabel="New deal"
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
-      maxWidthClassName="max-w-180"
+    <div
+      ref={rootRef}
+      data-freecell-root=""
+      data-overlay-guard={overlayGuard ? 'true' : undefined}
+      data-game-won={won ? 'true' : undefined}
+      className="mx-auto w-full select-none"
     >
-      <div
-        role="group"
-        aria-label="FreeCell board"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        className="relative rounded-xl bg-surface p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-3"
-        data-testid="freecell-board"
-      >
-        {/* Top row: free cells (left) + foundations (right) */}
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <div className="flex gap-1 sm:gap-1.5">
+      <style>{FC_STYLE}</style>
+      <div className="mx-auto w-full max-w-full select-none">
+        {renderHeader(scoreBreakdown.total, displayBest, true)}
+        <div
+          role="group"
+          aria-label="FreeCell botanical card table"
+          className="relative overflow-hidden rounded-xl border-2 p-1.5 sm:rounded-2xl sm:p-3"
+          style={{
+            background: `linear-gradient(180deg, ${FREECELL_COLORS.feltTop}, ${FREECELL_COLORS.feltBottom})`,
+            borderColor: FREECELL_COLORS.frameBorder,
+            boxShadow: `inset 0 0 0 2px ${FREECELL_COLORS.frameBg}, inset 0 0 0 3px ${FREECELL_COLORS.brassTrim}, 0 4px 0 ${FREECELL_COLORS.frameBorder}`,
+          }}
+          data-testid="freecell-board"
+        >
+          {/* Conservatory info strip: Deal #, Moves, Time, safe-area +100 delta, 2C/4C toggle */}
+          <div className="mb-1.5 flex min-h-11 items-center justify-between gap-1.5 rounded-lg px-2 py-1 sm:mb-2 sm:px-3" style={{ backgroundColor: FREECELL_COLORS.feltDeep }}>
+            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
+              <span data-testid="deal-number" className="truncate font-bold tracking-tight">
+                Deal #{dealNumber}
+              </span>
+              <span className="tabular-nums whitespace-nowrap">
+                Moves{' '}
+                <strong data-testid="moves" className="font-extrabold">
+                  {state.moves}
+                </strong>
+              </span>
+              <span className="tabular-nums whitespace-nowrap">
+                Time{' '}
+                <strong data-testid="time" className="font-extrabold">
+                  {formatTime(elapsed)}
+                </strong>
+              </span>
+              {scoreDelta && !reduced && (
+                <span
+                  key={scoreDelta.id}
+                  data-testid="freecell-score-delta"
+                  aria-hidden="true"
+                  className="fc-delta-pill inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-extrabold leading-none"
+                  style={{
+                    backgroundColor: FREECELL_COLORS.deltaBg,
+                    borderColor: FREECELL_COLORS.deltaBorder,
+                    color: FREECELL_COLORS.deltaInk,
+                  }}
+                >
+                  +{scoreDelta.amount}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              data-testid="deck-color-toggle"
+              disabled={won || paused || Boolean(pendingConfirm)}
+              onClick={() => setDeckMode((m) => (m === '2-color' ? '4-color' : '2-color'))}
+              aria-pressed={deckMode === '4-color'}
+              aria-label={deckMode === '4-color' ? 'Switch to 2-color classic deck' : 'Switch to 4-color botanical deck'}
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors sm:px-2.5"
+            >
+              <DeckModeIcon fourColor={deckMode === '4-color'} />
+              <span className="whitespace-nowrap">{deckMode === '4-color' ? '4-Color' : '2-Color'}</span>
+            </button>
+          </div>
+
+          {/* Zone Labels Row: FREE (left 4) | divider | HOME (right 4) */}
+          <div className="fc-grid-9 mb-1 items-center text-[10px] font-extrabold uppercase tracking-[0.09em] sm:mb-1.5 sm:text-xs">
+            <div className="col-span-4 flex items-center justify-between px-0.5" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
+              <span>FREE</span>
+              <span className="tabular-nums font-semibold">{emptyFreeCount}/4</span>
+            </div>
+            <div aria-hidden="true" className="flex justify-center">
+              <span className="h-3 w-[1.5px] rounded-full" style={{ backgroundColor: FREECELL_COLORS.brassDivider }} />
+            </div>
+            <div className="col-span-4 flex items-center justify-between px-0.5" style={{ color: FREECELL_COLORS.zoneLabelInk }}>
+              <span>HOME</span>
+              <span className="tabular-nums font-semibold">{foundCount}/52</span>
+            </div>
+          </div>
+
+          {/* Top 4+4 Slots Row (1:1 aligned with the 8 cascades below) */}
+          <div className="fc-grid-9 mb-2 items-stretch sm:mb-3">
+            {/* 4 Free Cells */}
             {state.freeCells.map((card, cell) => {
               const selected = isSelectedFree(cell)
+              const legalDrop = !card && legalTargets.freeCells.has(cell)
+              const hintSource = isHintFromFree(cell)
+              const hintDest = isHintToFree(cell)
               return (
                 <button
-                  key={cell}
+                  key={`free-${cell}`}
                   type="button"
                   onClick={() => onFreeCell(cell)}
+                  onDoubleClick={() => onFreeCellDouble(cell)}
                   aria-label={
                     card
-                      ? `Free cell ${cell + 1}, ${RANK_LABEL(card.rank)} of ${card.suit}`
-                      : `Free cell ${cell + 1}, empty`
+                      ? `Free cell ${cell + 1}, ${formatCardName(card)}`
+                      : `Free cell ${cell + 1}, empty${legalDrop ? ', legal target' : ''}`
                   }
                   data-testid="freecell"
                   data-cell={cell}
                   data-selected={selected}
-                  className={`${CARD_W} ${CARD_H} rounded-md`}
+                  data-legal-target={legalDrop ? 'true' : undefined}
+                  className={`btn-press fc-card-btn relative w-full touch-manipulation rounded-[6px] transition-transform sm:rounded-[8px] ${
+                    hintSource || hintDest ? 'fc-hint-active' : ''
+                  }`}
                   style={{
-                    transform: selected && !reduced ? 'translateY(-4px)' : undefined,
-                    boxShadow: selected ? '0 0 0 2px var(--neon-amber)' : undefined,
-                    transition: trans,
+                    height: 'var(--fc-card-h)',
+                    transform: selected && !reduced ? 'translateY(-3px)' : undefined,
+                    boxShadow: selected
+                      ? `0 0 0 2.5px ${FREECELL_COLORS.selectedRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 6px 12px ${FREECELL_COLORS.cardSelectedShadow}`
+                      : legalDrop
+                        ? `0 0 0 2px ${FREECELL_COLORS.legalRing}`
+                        : undefined,
+                    transition: cardTransition,
                   }}
                 >
                   {card ? (
-                    <CardFace card={card} dim={selected} />
+                    <BotanicalCardFace card={card} deckMode={deckMode} selected={selected} />
                   ) : (
                     <div
-                      className="flex h-full w-full items-center justify-center rounded-[0.35rem] border border-dashed text-xs text-fg-muted"
-                      style={{ borderColor: 'var(--neon-cyan)' }}
+                      className="flex h-full w-full items-center justify-center rounded-[6px] border-2 border-dashed sm:rounded-[8px]"
+                      style={{
+                        backgroundColor: hintDest
+                          ? FREECELL_COLORS.hintSlotBg
+                          : legalDrop
+                            ? FREECELL_COLORS.legalSlotBg
+                            : FREECELL_COLORS.slotBg,
+                        borderColor: hintDest
+                          ? FREECELL_COLORS.hintRing
+                          : legalDrop
+                            ? FREECELL_COLORS.legalRing
+                            : FREECELL_COLORS.slotBorder,
+                        color: FREECELL_COLORS.slotGlyphInk,
+                      }}
                     >
-                      ▢
+                      <FreeSlotGlyph />
                     </div>
                   )}
                 </button>
               )
             })}
-          </div>
 
-          {/* Foundations */}
-          <div className="flex gap-1 sm:gap-1.5">
+            {/* Center vertical conservatory brass divider */}
+            <div aria-hidden="true" className="flex items-center justify-center py-1">
+              <span className="h-full w-[1.5px] rounded-full" style={{ backgroundColor: FREECELL_COLORS.brassDivider }} />
+            </div>
+
+            {/* 4 Foundations (HOME) */}
             {SUITS.map((suit, fi) => {
               const pile = state.foundations[fi]
               const topCard = pile[pile.length - 1]
+              const legalDrop = legalTargets.foundations.has(fi)
+              const hintDest = isHintToFoundation(fi)
+              const ink = suitColor(suit, deckMode)
               return (
                 <button
-                  key={suit}
+                  key={`home-${suit}`}
                   type="button"
                   onClick={() => onFoundation(fi)}
-                  aria-label={`${SUIT_SYMBOL[suit]} foundation${topCard ? `, top ${RANK_LABEL(topCard.rank)}` : ', empty'}`}
+                  aria-label={`${suitName(suit)} foundation${topCard ? `, top ${formatCardName(topCard)}` : ', empty'}${legalDrop ? ', legal target' : ''}`}
                   data-testid="foundation"
                   data-suit={suit}
-                  className={`${CARD_W} ${CARD_H} rounded-md`}
+                  data-legal-target={legalDrop ? 'true' : undefined}
+                  className={`btn-press fc-card-btn relative w-full touch-manipulation rounded-[6px] transition-transform sm:rounded-[8px] ${
+                    hintDest ? 'fc-hint-active' : ''
+                  }`}
+                  style={{
+                    height: 'var(--fc-card-h)',
+                    boxShadow: legalDrop ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}` : undefined,
+                    transition: cardTransition,
+                  }}
                 >
                   {topCard ? (
-                    <CardFace card={topCard} />
+                    <BotanicalCardFace card={topCard} deckMode={deckMode} />
                   ) : (
                     <div
-                      className="flex h-full w-full items-center justify-center rounded-[0.35rem] border border-dashed text-lg"
+                      className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[6px] border-2 border-dashed sm:rounded-[8px]"
                       style={{
-                        borderColor: 'var(--neon-purple)',
-                        color: isRedSuit(suit) ? '#d81f3a' : 'var(--neon-cyan)',
+                        backgroundColor: legalDrop ? FREECELL_COLORS.legalHomeBg : FREECELL_COLORS.homeMatBg,
+                        borderColor: FREECELL_COLORS.homeMatBorder,
+                        color: ink,
                       }}
                     >
-                      {SUIT_SYMBOL[suit]}
+                      <span className="text-[10px] font-extrabold leading-none sm:text-xs">A</span>
+                      <SuitSvg suit={suit} className="h-4 w-4 sm:h-6 sm:w-6" />
                     </div>
                   )}
                 </button>
               )
             })}
           </div>
-        </div>
 
-        {/* Cascades */}
-        <div className="flex justify-between gap-1 sm:gap-1.5">
-          {state.cascades.map((column, col) => {
-            const positions = column.map((_, i) => i * 20)
-            const height = (positions[positions.length - 1] ?? 0) + 70
-            return (
+          {/* Cascades (8 columns in matching 9-track grid -> 1:1 aligned under FREE & HOME!) */}
+          <div className="fc-grid-9 items-start" style={{ minHeight: 'var(--fc-tableau-min)' }}>
+            {state.cascades.map((column, col) => {
+              const legalCol = legalTargets.cascades.has(col)
+              const hintDestCol = isHintToCascade(col)
+              // Compress spacing smoothly only on very deep stacks (>= 11 cards) so board stays ergonomic.
+              const stepScale = column.length > 10 ? Math.max(0.76, 10 / column.length) : 1
+              const topExpr = (idx: number) => `calc(${idx} * var(--fc-step) * ${stepScale.toFixed(3)})`
+              const colMinH =
+                column.length === 0
+                  ? 'var(--fc-card-h)'
+                  : `calc(${column.length - 1} * var(--fc-step) * ${stepScale.toFixed(3)} + var(--fc-card-h) + 6px)`
+
+              const colEl = (
+                <div
+                  key={`col-${col}`}
+                  data-testid="cascade-col"
+                  data-col={col}
+                  data-legal-target={legalCol ? 'true' : undefined}
+                  className="relative w-full"
+                  style={{ minHeight: colMinH }}
+                >
+                  {column.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => onEmptyColumn(col)}
+                      aria-label={`Empty column ${col + 1}${legalCol ? ', legal target' : ''}`}
+                      className={`btn-press fc-card-btn flex w-full touch-manipulation items-center justify-center rounded-[6px] border-2 border-dashed transition-colors sm:rounded-[8px] ${
+                        hintDestCol ? 'fc-hint-active' : ''
+                      }`}
+                      style={{
+                        height: 'var(--fc-card-h)',
+                        backgroundColor: hintDestCol
+                          ? FREECELL_COLORS.hintSlotBg
+                          : legalCol
+                            ? FREECELL_COLORS.legalSlotBg
+                            : FREECELL_COLORS.slotBg,
+                        borderColor: hintDestCol
+                          ? FREECELL_COLORS.hintRing
+                          : legalCol
+                            ? FREECELL_COLORS.legalRing
+                            : FREECELL_COLORS.slotBorder,
+                        color: FREECELL_COLORS.slotGlyphInk,
+                        boxShadow: legalCol ? `0 0 0 2px ${FREECELL_COLORS.legalRing}` : undefined,
+                      }}
+                    >
+                      <EmptyCascadeGlyph />
+                    </button>
+                  ) : (
+                    column.map((card, index) => {
+                      const selectedRun = isSelectedCascade(col, index)
+                      const isBottom = index === column.length - 1
+                      const highlightDrop = isBottom && legalCol
+                      const hintFrom = isHintFromCascade(col, index)
+                      const hintDest = isBottom && hintDestCol
+                      return (
+                        <button
+                          key={`${card.suit}-${card.rank}`}
+                          type="button"
+                          onClick={() => onCascadeCard(col, index)}
+                          onDoubleClick={() => onCascadeDouble(col, index)}
+                          aria-label={`${formatCardName(card)}, column ${col + 1}${selectedRun ? ', selected' : ''}${highlightDrop ? ', legal target' : ''}`}
+                          data-testid="cascade-card"
+                          data-selected={selectedRun}
+                          data-legal-target={highlightDrop ? 'true' : undefined}
+                          className={`btn-press fc-card-btn absolute left-0 w-full touch-manipulation rounded-[6px] transition-transform sm:rounded-[8px] ${
+                            hintFrom || hintDest ? 'fc-hint-active' : ''
+                          }`}
+                          style={{
+                            top: topExpr(index),
+                            height: 'var(--fc-card-h)',
+                            zIndex: index + 1,
+                            transform: selectedRun && !reduced ? 'translateY(-3px)' : undefined,
+                            boxShadow: selectedRun
+                              ? `0 0 0 2.5px ${FREECELL_COLORS.selectedRing}, 0 0 0 4px ${FREECELL_COLORS.selectedOuter}, 0 6px 12px ${FREECELL_COLORS.cardSelectedShadow}`
+                              : highlightDrop
+                                ? `0 0 0 2.5px ${FREECELL_COLORS.legalRing}`
+                                : undefined,
+                            transition: cardTransition,
+                          }}
+                        >
+                          <BotanicalCardFace card={card} deckMode={deckMode} selected={selectedRun} />
+                        </button>
+                      )
+                    })
+                  )}
+                </div>
+              )
+
+              // Insert spacer cell in column 5 of the 9-track grid between cascade col 3 and col 4!
+              if (col === 3) {
+                return [colEl, <div key="cascade-mid-spacer" aria-hidden="true" />]
+              }
+              return colEl
+            })}
+          </div>
+
+          {/* Fixed-height contextual status / hint / automatic deadlock banner (0px reflow) */}
+          <div className="mt-2 min-h-9" data-testid="freecell-status-bar">
+            {deadlocked ? (
               <div
-                key={col}
-                data-testid="cascade-col"
-                data-col={col}
-                className={`relative ${CARD_W}`}
-                style={{ minHeight: column.length === 0 ? undefined : height }}
+                role="status"
+                aria-live="polite"
+                data-testid="freecell-deadlock-banner"
+                className="flex min-h-9 items-center justify-between gap-2 rounded-lg border-2 px-2.5 py-1 text-xs font-bold sm:text-sm"
+                style={{
+                  backgroundColor: FREECELL_COLORS.deadlockBg,
+                  borderColor: FREECELL_COLORS.deadlockBorder,
+                  color: FREECELL_COLORS.deadlockInk,
+                }}
               >
-                {column.length === 0 ? (
+                <span>No moves left — Undo or Replay this deal</span>
+              </div>
+            ) : statusNote ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex min-h-9 items-center rounded-lg border px-2.5 py-1 text-xs font-semibold sm:text-sm"
+                style={{
+                  backgroundColor: FREECELL_COLORS.hintBannerBg,
+                  borderColor: FREECELL_COLORS.hintBannerBorder,
+                  color: FREECELL_COLORS.hintBannerInk,
+                }}
+              >
+                {statusNote}
+              </div>
+            ) : (
+              <div
+                className="flex h-9 items-center justify-between rounded-lg px-2.5 text-xs font-medium"
+                style={{
+                  backgroundColor: FREECELL_COLORS.feltDeep,
+                  color: FREECELL_COLORS.zoneLabelInk,
+                }}
+              >
+                <span className="truncate">
+                  {autoReady ? (
+                    'All cards uncovered — Auto-finish ready!'
+                  ) : sel ? (
+                    <>
+                      <span className="sm:hidden">Tap a glowing slot to move, or tap again for home.</span>
+                      <span className="hidden sm:inline">Click a glowing slot to move, or double-click for home.</span>
+                    </>
+                  ) : (
+                    'Build HOME A→K by suit · Use FREE cells to open lines.'
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Fixed 4-slot bottom action bar (0px horizontal button jump!) */}
+          <div className="mt-2 grid grid-cols-4 gap-1 sm:gap-2">
+            <button
+              type="button"
+              data-testid="freecell-undo-btn"
+              onClick={undo}
+              disabled={history.length === 0 || won}
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-bold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
+            >
+              <UndoIcon />
+              <span>Undo</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="freecell-hint-btn"
+              onClick={showHint}
+              disabled={won || deadlocked}
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-bold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
+            >
+              <HintIcon />
+              <span>Hint</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="freecell-auto-btn"
+              aria-label="Auto-finish"
+              onClick={doAutoFinish}
+              disabled={!autoReady || won}
+              className={`btn-press fc-focus fc-tool-btn inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-bold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm ${
+                autoReady && !won ? 'fc-forest-btn' : 'fc-secondary-btn'
+              }`}
+            >
+              <FinishIcon />
+              <span className="sm:hidden">Finish</span>
+              <span className="hidden sm:inline">Auto-finish</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="freecell-replay-btn"
+              disabled={won || paused || Boolean(pendingConfirm)}
+              onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
+                const modality: InputModality = e.detail === 0 ? 'keyboard' : 'pointer'
+                openConfirm('replay', e.currentTarget, modality)
+              }}
+              className="btn-press fc-focus fc-secondary-btn fc-tool-btn inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-bold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
+            >
+              <ReplayIcon />
+              <span>Replay</span>
+            </button>
+          </div>
+
+          {/* Pause Modal (covers felt to prevent peeking, Tab-trapped, modality-aware focus) */}
+          {paused && !pendingConfirm && !won && (
+            <div
+              ref={pauseModalRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Game paused"
+              data-testid="gate-paused"
+              className="absolute inset-0 z-30 flex items-center justify-center rounded-xl p-3"
+              style={{ backgroundColor: FREECELL_COLORS.overlayBackdrop }}
+            >
+              <div
+                className="flex w-full max-w-[310px] flex-col items-center gap-3 rounded-2xl border-[3px] px-5 py-5 text-center"
+                style={{
+                  backgroundColor: FREECELL_COLORS.modalBg,
+                  borderColor: FREECELL_COLORS.modalBorder,
+                  boxShadow: `0 5px 0 ${FREECELL_COLORS.modalShadow}`,
+                  color: FREECELL_COLORS.inkDeep,
+                }}
+              >
+                <p className="text-xl font-extrabold tracking-tight">Game Paused</p>
+                <p className="text-xs font-semibold sm:text-sm" style={{ color: FREECELL_COLORS.inkSoft }}>
+                  Deal #{dealNumber} · {state.moves} moves · {formatTime(elapsed)}
+                </p>
+                <div className="flex w-full flex-col gap-2">
+                  <button
+                    ref={resumeBtnRef}
+                    type="button"
+                    data-testid="freecell-resume-btn"
+                    onClick={(e: ReactMouseEvent<HTMLButtonElement>) =>
+                      resumeFromPause(e.detail === 0 ? 'keyboard' : 'pointer')
+                    }
+                    className="btn-press fc-focus fc-forest-btn inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-extrabold transition-colors"
+                  >
+                    Resume
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      data-testid="freecell-pause-replay-btn"
+                      onClick={() => startDeal(dealNumber)}
+                      className="btn-press fc-focus fc-secondary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm"
+                    >
+                      Replay
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="freecell-pause-new-btn"
+                      onClick={() => startDeal(freshDealNumber())}
+                      className="btn-press fc-focus fc-primary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm"
+                    >
+                      New deal
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* UX#8 Confirmation Modal for New Deal / Replay during active game */}
+          {pendingConfirm && (
+            <div
+              ref={confirmModalRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={pendingConfirm.kind === 'new' ? 'Start a new deal?' : `Replay Deal #${dealNumber}?`}
+              data-testid="freecell-confirm-dialog"
+              className="absolute inset-0 z-35 flex items-center justify-center rounded-xl p-3"
+              style={{ backgroundColor: FREECELL_COLORS.overlayBackdrop }}
+            >
+              <div
+                className="flex w-full max-w-[310px] flex-col items-center gap-3 rounded-2xl border-[3px] px-5 py-5 text-center"
+                style={{
+                  backgroundColor: FREECELL_COLORS.modalBg,
+                  borderColor: FREECELL_COLORS.modalBorder,
+                  boxShadow: `0 5px 0 ${FREECELL_COLORS.modalShadow}`,
+                  color: FREECELL_COLORS.inkDeep,
+                }}
+              >
+                <p className="text-lg font-extrabold tracking-tight">
+                  {pendingConfirm.kind === 'new' ? 'Start a new deal?' : `Replay Deal #${dealNumber}?`}
+                </p>
+                <p className="text-xs font-medium sm:text-sm" style={{ color: FREECELL_COLORS.inkSoft }}>
+                  Current progress ({state.moves} moves, {formatTime(elapsed)}) will be reset.
+                </p>
+                <div className="grid w-full grid-cols-2 gap-2">
+                  <button
+                    ref={cancelConfirmBtnRef}
+                    type="button"
+                    data-testid="freecell-confirm-cancel"
+                    onClick={(e: ReactMouseEvent<HTMLButtonElement>) =>
+                      closeConfirm(e.detail === 0 ? 'keyboard' : 'pointer')
+                    }
+                    className="btn-press fc-focus fc-secondary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold transition-colors"
+                  >
+                    Cancel
+                  </button>
                   <button
                     type="button"
-                    onClick={() => onEmptyColumn(col)}
-                    aria-label={`Empty column ${col + 1}`}
-                    className={`${CARD_H} w-full rounded-[0.35rem] border border-dashed border-border`}
-                  />
-                ) : (
-                  column.map((card, index) => {
-                    const selectedRun = isSelectedCascade(col, index)
-                    return (
-                      <button
-                        key={index}
-                        type="button"
-                        onClick={() => onCascadeCard(col, index)}
-                        onDoubleClick={() => onCascadeDouble(col, index)}
-                        aria-label={`${RANK_LABEL(card.rank)} of ${card.suit}`}
-                        data-testid="cascade-card"
-                        data-selected={selectedRun}
-                        className={`absolute left-0 ${CARD_W} ${CARD_H} touch-manipulation`}
-                        style={{
-                          top: positions[index],
-                          zIndex: index,
-                          transform:
-                            selectedRun && !reduced ? 'translateY(-4px)' : undefined,
-                          boxShadow: selectedRun ? '0 0 0 2px var(--neon-amber)' : undefined,
-                          transition: trans,
-                        }}
-                      >
-                        <CardFace card={card} dim={selectedRun} />
-                      </button>
-                    )
-                  })
-                )}
+                    data-testid="freecell-confirm-ok"
+                    onClick={confirmResetAction}
+                    className="btn-press fc-focus fc-primary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-extrabold transition-colors"
+                  >
+                    {pendingConfirm.kind === 'new' ? 'New deal' : 'Replay'}
+                  </button>
+                </div>
               </div>
-            )
-          })}
-        </div>
+            </div>
+          )}
 
-        {/* Controls */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <GameButton variant="ghost" onClick={undo} disabled={history.length === 0}>
-            Undo
-          </GameButton>
-          {autoReady && !won && <GameButton onClick={doAuto}>Auto-finish</GameButton>}
-          <GameButton variant="ghost" onClick={endNoMoves} disabled={won || manuallyEnded} data-testid="end-round">
-            No moves left
-          </GameButton>
+          {/* Victory Overlay (400ms shield, unified Best, detailed score breakdown, cozy garden tone) */}
+          <GameOverlay show={Boolean(won)} variant="win" title="Deal Solved!" testId="game-over" tone="cozy" compact>
+            <VictoryCrestSvg />
+            <div className="flex w-full flex-col items-center gap-1 text-xs sm:text-sm" style={{ color: FREECELL_COLORS.inkDeep }}>
+              <p className="font-semibold" style={{ color: FREECELL_COLORS.inkSoft }}>
+                Deal #{dealNumber} · {state.moves} moves · {formatTime(elapsed)}
+              </p>
+              <div
+                className="flex w-full items-center justify-center gap-4 rounded-xl border px-3 py-1.5"
+                style={{
+                  backgroundColor: FREECELL_COLORS.pillBg,
+                  borderColor: FREECELL_COLORS.modalRule,
+                }}
+              >
+                <span>
+                  Score <strong className="font-extrabold" style={{ color: FREECELL_COLORS.statAccentInk }}>{scoreBreakdown.total}</strong>
+                </span>
+                <span>
+                  Best{' '}
+                  <strong data-testid="modal-best" className="font-extrabold" style={{ color: FREECELL_COLORS.inkDeep }}>
+                    {displayBest}
+                  </strong>
+                </span>
+              </div>
+              <p className="text-[11px] font-medium" style={{ color: FREECELL_COLORS.inkSoft }}>
+                Cards {scoreBreakdown.foundation} + Clear {scoreBreakdown.clearBonus} + Moves +{scoreBreakdown.moveBonus} + Speed +{scoreBreakdown.timeBonus}
+              </p>
+            </div>
+            <div className="flex w-full items-center justify-center gap-2">
+              <button
+                type="button"
+                data-testid="freecell-win-replay-btn"
+                onClick={() => {
+                  if (overlayGuardRef.current) return
+                  startDeal(dealNumber)
+                }}
+                className="btn-press fc-focus fc-secondary-btn inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-bold transition-colors"
+              >
+                Replay
+              </button>
+              <button
+                type="button"
+                data-testid="freecell-win-new-btn"
+                onClick={() => {
+                  if (overlayGuardRef.current) return
+                  startDeal(freshDealNumber())
+                }}
+                className="btn-press fc-focus fc-primary-btn inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-extrabold transition-colors"
+              >
+                New deal
+              </button>
+            </div>
+          </GameOverlay>
         </div>
-
-        <GameOverlay
-          show={won || manuallyEnded}
-          variant={won ? 'win' : 'lose'}
-          title={won ? 'You win!' : 'Round ended'}
-          testId="game-over"
-        >
-          <div className="flex flex-col items-center gap-1 text-sm">
-            <p>
-              Score <span className="font-bold text-accent">{score}</span>
-            </p>
-            <p>
-              Moves <span className="font-bold text-accent">{state.moves}</span> · Time{' '}
-              <span className="font-bold text-accent">{fmtTime(elapsed)}</span>
-            </p>
-            <p>
-              Best <span className="font-bold text-accent">{Math.max(best, score)}</span>
-            </p>
-          </div>
-          <GameButton onClick={newDeal}>New deal</GameButton>
-        </GameOverlay>
+        {footerHint}
       </div>
-    </GameShell>
+    </div>
   )
 }
