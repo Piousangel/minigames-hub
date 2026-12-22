@@ -1,0 +1,5958 @@
+{
+  "sha": "cc26f2726e3dac398fd65f8387af00e3222a7797",
+  "short7": "cc26f27",
+  "target": "/reaction-time?ref=qa",
+  "captureDirRel": "docs/team/quality/captures/reaction-time",
+  "blindBundle": "rt-blind-1222",
+  "uxAudit390": {
+    "/reaction-time": {
+      "small": [],
+      "zoomInputs": [],
+      "meta": "width=device-width, initial-scale=1",
+      "overflowX": 0,
+      "noSelectCallout": 0,
+      "touchNone": [],
+      "noFeedback": []
+    }
+  },
+  "naturalGames": [
+    {
+      "id": "nat-390-g1-touch-5rounds-newbest",
+      "viewport": "390x844 touch",
+      "firstReadyMs": 640,
+      "rounds": [
+        {
+          "attempt": 1,
+          "padText": "260 ms Click to try again",
+          "stats": {
+            "Last": "260",
+            "Avg": "260",
+            "Best": "260"
+          },
+          "newBestModal": true
+        },
+        {
+          "attempt": 2,
+          "padText": "301 ms Click to try again",
+          "stats": {
+            "Last": "301",
+            "Avg": "281",
+            "Best": "260"
+          },
+          "newBestModal": false
+        },
+        {
+          "attempt": 3,
+          "padText": "218 ms Click to try again",
+          "stats": {
+            "Last": "218",
+            "Avg": "260",
+            "Best": "218"
+          },
+          "newBestModal": true
+        },
+        {
+          "attempt": 4,
+          "padText": "251 ms Click to try again",
+          "stats": {
+            "Last": "251",
+            "Avg": "258",
+            "Best": "218"
+          },
+          "newBestModal": false
+        },
+        {
+          "attempt": 5,
+          "padText": "184 ms Click to try again",
+          "stats": {
+            "Last": "184",
+            "Avg": "243",
+            "Best": "184"
+          },
+          "newBestModal": true
+        }
+      ],
+      "earlyProbe": {
+        "padText": "Too soon! Click to retry",
+        "statsUnchangedAfterEarly": "{\"plays\":1,\"wins\":0}"
+      },
+      "padBeforeH": 268.5,
+      "padDuringNewBestH": 268.5,
+      "wrapDuringNewBest": {
+        "w": 358,
+        "h": 326
+      },
+      "padStretchDeltaPx": 57.5,
+      "bestStored": "184",
+      "statsStored": "{\"plays\":5,\"wins\":0}",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "finish",
+        "next_show",
+        "finish",
+        "finish",
+        "next_show"
+      ],
+      "blockedCount": 13,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "longTasksLoad": [],
+      "longTasksPlay": [
+        177
+      ],
+      "maxPlayLongTaskMs": 177
+    },
+    {
+      "id": "nat-390-g2-touch-best-reload",
+      "viewport": "390x844 touch",
+      "firstReadyMs": 626,
+      "r1Best": "77",
+      "r1ModalShown": true,
+      "r2PadText": "353 ms Click to try again",
+      "r2BestPreserved": true,
+      "r2ModalSuppressed": true,
+      "afterReloadStats": {
+        "Last": "0",
+        "Avg": "0",
+        "Best": "77"
+      },
+      "afterReloadPadText": "Ready? Click to start",
+      "bestRestoredOnReload": true,
+      "bestStored": "77",
+      "statsStored": "{\"plays\":2,\"wins\":0}",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "dwell",
+        "dwell",
+        "pageview",
+        "view",
+        "next_seen"
+      ],
+      "blockedCount": 15,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "longTasksLoad": [],
+      "longTasksPlay": [],
+      "maxPlayLongTaskMs": 0
+    },
+    {
+      "id": "nat-390-g3-touch-ux8-mute-visibility",
+      "viewport": "390x844 touch",
+      "firstReadyMs": 611,
+      "ux8BeforeRestart": {
+        "stats": {
+          "Last": "158",
+          "Avg": "158",
+          "Best": "158"
+        },
+        "padAria": "Wait for green"
+      },
+      "ux8AfterOneTapRestart": {
+        "stats": {
+          "Last": "0",
+          "Avg": "0",
+          "Best": "158"
+        },
+        "padAria": "Reaction pad — click to start"
+      },
+      "ux8WipedWithoutConfirm": true,
+      "muteToggleValues": [
+        "1",
+        "0"
+      ],
+      "visibilityChangeTimerFiredWhileHidden": true,
+      "afterHiddenReactPadText": "135 ms Click to try again",
+      "bestStored": "135",
+      "statsStored": "{\"plays\":2,\"wins\":0}",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show"
+      ],
+      "blockedCount": 9,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "longTasksLoad": [],
+      "longTasksPlay": [],
+      "maxPlayLongTaskMs": 0
+    },
+    {
+      "id": "nat-1440-g4-desktop-mouse-transition-mousedown",
+      "viewport": "1440x900 mouse",
+      "firstReadyMs": 649,
+      "transitionSamplesAfterGreen": [
+        {
+          "elapsedMs": 11,
+          "bgHex": "#fb2c36"
+        },
+        {
+          "elapsedMs": 47,
+          "bgHex": "#eb563a"
+        },
+        {
+          "elapsedMs": 75,
+          "bgHex": "#b19744"
+        },
+        {
+          "elapsedMs": 115,
+          "bgHex": "#5ebb4d"
+        },
+        {
+          "elapsedMs": 165,
+          "bgHex": "#00c750"
+        },
+        {
+          "elapsedMs": 240,
+          "bgHex": "#00c950"
+        }
+      ],
+      "stillReadyDuring180msMouseDownHold": true,
+      "desktopPadHDuringModal": {
+        "padH": 300,
+        "wrapH": 300
+      },
+      "roundsSummary": [
+        "501 ms Click to try again",
+        "149 ms Click to try again",
+        "186 ms Click to try again"
+      ],
+      "finalStats": {
+        "Last": "186",
+        "Avg": "279",
+        "Best": "149"
+      },
+      "bestStored": "149",
+      "statsStored": "{\"plays\":3,\"wins\":0}",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "finish",
+        "next_show",
+        "finish"
+      ],
+      "blockedCount": 10,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "longTasksLoad": [],
+      "longTasksPlay": [],
+      "maxPlayLongTaskMs": 0
+    },
+    {
+      "id": "nat-1440-g5-desktop-keyboard-focusguard-cleanup",
+      "viewport": "1440x900 keyboard",
+      "firstReadyMs": 611,
+      "spaceStartWorked": true,
+      "spaceReactWorked": true,
+      "focusGuardMuteEnter": {
+        "mutedBefore": null,
+        "mutedAfter": null,
+        "muteToggled": false,
+        "padHijackedToWaiting": true
+      },
+      "focusGuardRestartSpace": {
+        "padTextAfterRestartSpace": "Too soon! Click to retry",
+        "statsAfterRestartSpace": {
+          "Last": "75",
+          "Avg": "75",
+          "Best": "75"
+        },
+        "hijackedToEarlyInsteadOfRestart": true
+      },
+      "repeatKeyBug": {
+        "beforeRepeatAria": "Wait for green",
+        "afterRepeatPadText": "Too soon! Click to retry",
+        "triggeredTooSoonOnRepeat": true
+      },
+      "unmountCleanup": {
+        "beforeNav": {
+          "audioCreated": 1,
+          "audioClosed": 0,
+          "activeTimeouts": 1
+        },
+        "afterNav": {
+          "audioCreated": 1,
+          "audioClosed": 1,
+          "timeoutsCreated": 4,
+          "timeoutsCleared": 3,
+          "activeTimeouts": 0
+        },
+        "timerCleanedUp": true,
+        "audioClosedOnUnmount": true
+      },
+      "bestStored": "75",
+      "statsStored": "{\"plays\":1,\"wins\":0}",
+      "hitEvents": [
+        "pageview",
+        "view",
+        "next_seen",
+        "finish",
+        "next_show",
+        "dwell",
+        "dwell",
+        "pageview"
+      ],
+      "blockedCount": 12,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "longTasksLoad": [],
+      "longTasksPlay": [],
+      "maxPlayLongTaskMs": 0
+    }
+  ],
+  "layouts": {
+    "360-1first": {
+      "label": "360-1first",
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 418,
+          "bottom": 624.5
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 16,
+            "y": 222.5,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Avg 0",
+            "x": 90.7,
+            "y": 222.5,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Best 0",
+            "x": 16,
+            "y": 264.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 270.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "muteBtn": {
+          "x": 218.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "pad": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 568.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 608.5
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Ready?",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to start",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "360-2newbest-det": {
+      "label": "360-2newbest-det",
+      "viewport": {
+        "w": 360,
+        "h": 740
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 360,
+          "h": 498,
+          "bottom": 704.5
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 328,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Last 182",
+            "x": 16,
+            "y": 222.5,
+            "w": 82.7,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Avg 205",
+            "x": 106.7,
+            "y": 222.5,
+            "w": 81.1,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Best 182",
+            "x": 16,
+            "y": 264.5,
+            "w": 84.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 270.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "muteBtn": {
+          "x": 218.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 326,
+          "bottom": 636.5
+        },
+        "pad": {
+          "x": 16,
+          "y": 310.5,
+          "w": 328,
+          "h": 246,
+          "bottom": 556.5
+        },
+        "hint": {
+          "x": 16,
+          "y": 648.5,
+          "w": 328,
+          "h": 40,
+          "bottom": 688.5
+        },
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 328,
+          "h": 302,
+          "bottom": 624.5
+        },
+        "overlayPlayAgain": {
+          "text": "Play again",
+          "x": 129.6,
+          "y": 443.5,
+          "w": 100.8,
+          "h": 36,
+          "bottom": 479.5
+        },
+        "overlayNext": {
+          "text": "Next: Today’s Fence Garden",
+          "x": 54.9,
+          "y": 555.5,
+          "w": 250.3,
+          "h": 44,
+          "bottom": 599.5
+        }
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": true,
+      "smallButtons": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        }
+      ],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to try again",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "205",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "24px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.37,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "2 more games for Daily Three — one more?",
+          "fgHex": "#ffd966",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.76,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fgHex": "#b5e39c",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-bg vs garden-board",
+          "fgHex": "#2a214f",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-border vs garden-board",
+          "fgHex": "#546c5f",
+          "bgHex": "#2e2342",
+          "ratio": 2.57,
+          "pass": false
+        }
+      ]
+    },
+    "390-1first": {
+      "label": "390-1first",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 408.5,
+          "bottom": 615
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 16,
+            "y": 227.5,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Avg 0",
+            "x": 90.7,
+            "y": 227.5,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Best 0",
+            "x": 161.8,
+            "y": 227.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 261.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 222.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "pad": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "hint": {
+          "x": 16,
+          "y": 559,
+          "w": 358,
+          "h": 40,
+          "bottom": 599
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Ready?",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to start",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "390-2waiting-det": {
+      "label": "390-2waiting-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 388.5,
+          "bottom": 595
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 16,
+            "y": 227.5,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Avg 0",
+            "x": 90.7,
+            "y": 227.5,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Best 0",
+            "x": 161.8,
+            "y": 227.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 261.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 222.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "pad": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "hint": {
+          "x": 16,
+          "y": 559,
+          "w": 358,
+          "h": 20,
+          "bottom": 579
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#fb2c36",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-red-500 text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Wait for green…",
+          "fgHex": "#ffffff",
+          "bgHex": "#fb2c36",
+          "opacity": 1,
+          "fontSize": "24px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 3.81,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Don’t click yet",
+          "fgHex": "#fed5d7",
+          "bgHex": "#fb2c36",
+          "opacity": 0.8,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 2.85,
+          "pass": false
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Wait for green — don’t click yet.",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#fb2c36",
+          "bgHex": "#2e2342",
+          "ratio": 3.84,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "390-3ready-det": {
+      "label": "390-3ready-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 388.5,
+          "bottom": 595
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 16,
+            "y": 227.5,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Avg 0",
+            "x": 90.7,
+            "y": 227.5,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Best 0",
+            "x": 161.8,
+            "y": 227.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 261.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 222.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "pad": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "hint": {
+          "x": 16,
+          "y": 559,
+          "w": 358,
+          "h": 20,
+          "bottom": 579
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#00c950",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-green-500 text-stone-900 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Click!",
+          "fgHex": "#1c1917",
+          "bgHex": "#00c950",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 7.89,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click now!",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#00c950",
+          "bgHex": "#2e2342",
+          "ratio": 6.6,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "390-4early-det": {
+      "label": "390-4early-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 408.5,
+          "bottom": 615
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 16,
+            "y": 227.5,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Avg 0",
+            "x": 90.7,
+            "y": 227.5,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 261.5
+          },
+          {
+            "text": "Best 0",
+            "x": 161.8,
+            "y": 227.5,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 261.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 222.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 222.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 266.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "pad": {
+          "x": 16,
+          "y": 278.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 547
+        },
+        "hint": {
+          "x": 16,
+          "y": 559,
+          "w": 358,
+          "h": 40,
+          "bottom": 599
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#e7000b",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-red-600 text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Too soon!",
+          "fgHex": "#ffffff",
+          "bgHex": "#e7000b",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 4.77,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to retry",
+          "fgHex": "#fde6e7",
+          "bgHex": "#e7000b",
+          "opacity": 0.9,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 4.01,
+          "pass": false
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#e7000b",
+          "bgHex": "#2e2342",
+          "ratio": 3.07,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "390-5result-det": {
+      "label": "390-5result-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 440.5,
+          "bottom": 647
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Last 246",
+            "x": 16,
+            "y": 222.5,
+            "w": 84.9,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Avg 224",
+            "x": 108.9,
+            "y": 222.5,
+            "w": 80.8,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Best 198",
+            "x": 16,
+            "y": 264.5,
+            "w": 84.8,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 579
+        },
+        "pad": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 579
+        },
+        "hint": {
+          "x": 16,
+          "y": 591,
+          "w": 358,
+          "h": 40,
+          "bottom": 631
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "246 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to try again",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "246",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "224",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "198",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "390-6newbest-det": {
+      "label": "390-6newbest-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 498,
+          "bottom": 704.5
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Last 182",
+            "x": 16,
+            "y": 222.5,
+            "w": 82.7,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Avg 205",
+            "x": 106.7,
+            "y": 222.5,
+            "w": 81.1,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Best 182",
+            "x": 16,
+            "y": 264.5,
+            "w": 84.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 326,
+          "bottom": 636.5
+        },
+        "pad": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 579
+        },
+        "hint": {
+          "x": 16,
+          "y": 648.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 688.5
+        },
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 358,
+          "h": 302,
+          "bottom": 624.5
+        },
+        "overlayPlayAgain": {
+          "text": "Play again",
+          "x": 144.6,
+          "y": 443.5,
+          "w": 100.8,
+          "h": 36,
+          "bottom": 479.5
+        },
+        "overlayNext": {
+          "text": "Next: Today’s Fence Garden",
+          "x": 69.9,
+          "y": 555.5,
+          "w": 250.3,
+          "h": 44,
+          "bottom": 599.5
+        }
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": true,
+      "smallButtons": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        }
+      ],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to try again",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "205",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "24px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.37,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "2 more games for Daily Three — one more?",
+          "fgHex": "#ffd966",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.76,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fgHex": "#b5e39c",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-bg vs garden-board",
+          "fgHex": "#2a214f",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-border vs garden-board",
+          "fgHex": "#546c5f",
+          "bgHex": "#2e2342",
+          "ratio": 2.57,
+          "pass": false
+        }
+      ]
+    },
+    "390-7reduced-det": {
+      "label": "390-7reduced-det",
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 0,
+          "y": 206.5,
+          "w": 390,
+          "h": 498,
+          "bottom": 704.5
+        },
+        "headerOuter": {
+          "x": 16,
+          "y": 222.5,
+          "w": 358,
+          "h": 76,
+          "bottom": 298.5
+        },
+        "statRows": 2,
+        "statPills": [
+          {
+            "text": "Last 182",
+            "x": 16,
+            "y": 222.5,
+            "w": 82.7,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Avg 205",
+            "x": 106.7,
+            "y": 222.5,
+            "w": 81.1,
+            "h": 34,
+            "bottom": 256.5
+          },
+          {
+            "text": "Best 182",
+            "x": 16,
+            "y": 264.5,
+            "w": 84.2,
+            "h": 34,
+            "bottom": 298.5
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 300.6,
+          "y": 238.5,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "muteBtn": {
+          "x": 248.6,
+          "y": 238.5,
+          "w": 44,
+          "h": 44,
+          "bottom": 282.5
+        },
+        "padWrap": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 326,
+          "bottom": 636.5
+        },
+        "pad": {
+          "x": 16,
+          "y": 310.5,
+          "w": 358,
+          "h": 268.5,
+          "bottom": 579
+        },
+        "hint": {
+          "x": 16,
+          "y": 648.5,
+          "w": 358,
+          "h": 40,
+          "bottom": 688.5
+        },
+        "overlayPanel": {
+          "x": 16,
+          "y": 322.5,
+          "w": 358,
+          "h": 302,
+          "bottom": 624.5
+        },
+        "overlayPlayAgain": {
+          "text": "Play again",
+          "x": 144.6,
+          "y": 443.5,
+          "w": 100.8,
+          "h": 36,
+          "bottom": 479.5
+        },
+        "overlayNext": {
+          "text": "Next: Today’s Fence Garden",
+          "x": 69.9,
+          "y": 555.5,
+          "w": 250.3,
+          "h": 44,
+          "bottom": 599.5
+        }
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "all",
+        "transitionDuration": "0s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": true,
+      "smallButtons": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        }
+      ],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to try again",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "205",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "24px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.37,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "2 more games for Daily Three — one more?",
+          "fgHex": "#ffd966",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.76,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fgHex": "#b5e39c",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-bg vs garden-board",
+          "fgHex": "#2a214f",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-border vs garden-board",
+          "fgHex": "#546c5f",
+          "bgHex": "#2e2342",
+          "ratio": 2.57,
+          "pass": false
+        }
+      ]
+    },
+    "1440-1first": {
+      "label": "1440-1first",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 440,
+          "bottom": 641.4
+        },
+        "headerOuter": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 520,
+            "y": 222.4,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Avg 0",
+            "x": 594.7,
+            "y": 222.4,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Best 0",
+            "x": 665.8,
+            "y": 222.4,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 256.4
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 846.6,
+          "y": 217.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 794.6,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "padWrap": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "pad": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 585.4,
+          "w": 400,
+          "h": 40,
+          "bottom": 625.4
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Ready?",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "36px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to start",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "1440-2ready-det": {
+      "label": "1440-2ready-det",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 420,
+          "bottom": 621.4
+        },
+        "headerOuter": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 0",
+            "x": 520,
+            "y": 222.4,
+            "w": 66.7,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Avg 0",
+            "x": 594.7,
+            "y": 222.4,
+            "w": 63.1,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Best 0",
+            "x": 665.8,
+            "y": 222.4,
+            "w": 68.2,
+            "h": 34,
+            "bottom": 256.4
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 846.6,
+          "y": 217.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 794.6,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "padWrap": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "pad": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 585.4,
+          "w": 400,
+          "h": 20,
+          "bottom": 605.4
+        },
+        "overlayPanel": null,
+        "overlayPlayAgain": null,
+        "overlayNext": null
+      },
+      "padStyles": {
+        "backgroundColor": "#00c950",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-green-500 text-stone-900 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": false,
+      "smallButtons": [],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "Click!",
+          "fgHex": "#1c1917",
+          "bgHex": "#00c950",
+          "opacity": 1,
+          "fontSize": "48px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 7.89,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "0",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click now!",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#00c950",
+          "bgHex": "#2e2342",
+          "ratio": 6.6,
+          "pass": true
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        }
+      ]
+    },
+    "1440-3newbest-det": {
+      "label": "1440-3newbest-det",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scrollY": 0,
+      "overflowX": 0,
+      "truncatedVisible": [],
+      "bounds": {
+        "gardenBoard": {
+          "x": 336,
+          "y": 201.4,
+          "w": 768,
+          "h": 440,
+          "bottom": 641.4
+        },
+        "headerOuter": {
+          "x": 520,
+          "y": 217.4,
+          "w": 400,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "statRows": 1,
+        "statPills": [
+          {
+            "text": "Last 182",
+            "x": 520,
+            "y": 222.4,
+            "w": 82.7,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Avg 205",
+            "x": 610.7,
+            "y": 222.4,
+            "w": 81.1,
+            "h": 34,
+            "bottom": 256.4
+          },
+          {
+            "text": "Best 182",
+            "x": 699.8,
+            "y": 222.4,
+            "w": 84.2,
+            "h": 34,
+            "bottom": 256.4
+          }
+        ],
+        "restartBtn": {
+          "text": "Restart",
+          "x": 846.6,
+          "y": 217.4,
+          "w": 73.4,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "muteBtn": {
+          "x": 794.6,
+          "y": 217.4,
+          "w": 44,
+          "h": 44,
+          "bottom": 261.4
+        },
+        "padWrap": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "pad": {
+          "x": 520,
+          "y": 273.4,
+          "w": 400,
+          "h": 300,
+          "bottom": 573.4
+        },
+        "hint": {
+          "x": 520,
+          "y": 585.4,
+          "w": 400,
+          "h": 40,
+          "bottom": 625.4
+        },
+        "overlayPanel": {
+          "x": 531.9,
+          "y": 282.4,
+          "w": 376.2,
+          "h": 282,
+          "bottom": 564.4
+        },
+        "overlayPlayAgain": {
+          "text": "Play again",
+          "x": 669.6,
+          "y": 403.4,
+          "w": 100.8,
+          "h": 36,
+          "bottom": 439.4
+        },
+        "overlayNext": {
+          "text": "Next: Today’s Fence Garden",
+          "x": 594.9,
+          "y": 495.4,
+          "w": 250.3,
+          "h": 44,
+          "bottom": 539.4
+        }
+      },
+      "padStyles": {
+        "backgroundColor": "#2e2342",
+        "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+        "transitionDuration": "0.2s",
+        "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      },
+      "boardWrapOverflow": "visible",
+      "hasConfettiCanvas": true,
+      "smallButtons": [
+        {
+          "label": "Play again",
+          "w": 100.8,
+          "h": 36,
+          "inOverlay": true
+        }
+      ],
+      "textChecks": [
+        {
+          "name": "pad-span-0",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "60px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.31,
+          "pass": true
+        },
+        {
+          "name": "pad-span-1",
+          "text": "Click to try again",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-label-0",
+          "text": "Last",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-0",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-1",
+          "text": "Avg",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-1",
+          "text": "205",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "stat-label-2",
+          "text": "Best",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "stat-value-2",
+          "text": "182",
+          "fgHex": "#ffd966",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 700,
+          "isLarge": false,
+          "ratio": 10.71,
+          "pass": true
+        },
+        {
+          "name": "header-restart-btn",
+          "text": "Restart",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "hint-bottom",
+          "text": "Click the pad (or press Space) to start,",
+          "fgHex": "#cdbde8",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "isLarge": false,
+          "ratio": 8.39,
+          "pass": true
+        },
+        {
+          "name": "overlay-title",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-0",
+          "text": "New best!",
+          "fgHex": "#8fd98a",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "30px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 8.72,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-1",
+          "text": "182 ms",
+          "fgHex": "#fff3dc",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "24px",
+          "fontWeight": 800,
+          "isLarge": true,
+          "ratio": 13.37,
+          "pass": true
+        },
+        {
+          "name": "overlay-p-2",
+          "text": "2 more games for Daily Three — one more?",
+          "fgHex": "#ffd966",
+          "bgHex": "#2a214f",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.76,
+          "pass": true
+        },
+        {
+          "name": "overlay-play-again",
+          "text": "Play again",
+          "fgHex": "#1c1917",
+          "bgHex": "#ffd966",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 12.8,
+          "pass": true
+        },
+        {
+          "name": "overlay-next",
+          "text": "Next: Today’s Fence Garden",
+          "fgHex": "#b5e39c",
+          "bgHex": "#2e2342",
+          "opacity": 1,
+          "fontSize": "14px",
+          "fontWeight": 600,
+          "isLarge": false,
+          "ratio": 10.06,
+          "pass": true
+        }
+      ],
+      "nonTextChecks": [
+        {
+          "name": "garden-board vs outer-paper",
+          "fgHex": "#2e2342",
+          "bgHex": "#fffaf0",
+          "ratio": 14.06,
+          "pass": true
+        },
+        {
+          "name": "reaction-pad vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-bg vs garden-board",
+          "fgHex": "#2e2342",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "mute-btn-border vs garden-board",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-bg vs garden-board",
+          "fgHex": "#2a214f",
+          "bgHex": "#2e2342",
+          "ratio": 1,
+          "pass": false
+        },
+        {
+          "name": "overlay-panel-border vs garden-board",
+          "fgHex": "#546c5f",
+          "bgHex": "#2e2342",
+          "ratio": 2.57,
+          "pass": false
+        }
+      ]
+    }
+  },
+  "wcagAndMotion": {
+    "textFailures": [
+      {
+        "state": "390-2waiting-det",
+        "name": "pad-span-1",
+        "text": "Don’t click yet",
+        "fgHex": "#fed5d7",
+        "bgHex": "#fb2c36",
+        "opacity": 0.8,
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "isLarge": false,
+        "ratio": 2.85,
+        "pass": false
+      },
+      {
+        "state": "390-4early-det",
+        "name": "pad-span-1",
+        "text": "Click to retry",
+        "fgHex": "#fde6e7",
+        "bgHex": "#e7000b",
+        "opacity": 0.9,
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "isLarge": false,
+        "ratio": 4.01,
+        "pass": false
+      }
+    ],
+    "nonTextFailures": [
+      {
+        "state": "390-1first",
+        "name": "reaction-pad vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-1first",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-1first",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-1first",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-2waiting-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-2waiting-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-2waiting-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-3ready-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-3ready-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-3ready-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-4early-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-4early-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-4early-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-5result-det",
+        "name": "reaction-pad vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-5result-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-5result-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-5result-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "reaction-pad vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "overlay-panel-bg vs garden-board",
+        "fgHex": "#2a214f",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-6newbest-det",
+        "name": "overlay-panel-border vs garden-board",
+        "fgHex": "#546c5f",
+        "bgHex": "#2e2342",
+        "ratio": 2.57,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "reaction-pad vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "stat-pill-bg vs garden-board",
+        "fgHex": "#2e2342",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "stat-pill-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "mute-btn-border vs garden-board",
+        "fgHex": "#514566",
+        "bgHex": "#2e2342",
+        "ratio": 1.67,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "overlay-panel-bg vs garden-board",
+        "fgHex": "#2a214f",
+        "bgHex": "#2e2342",
+        "ratio": 1,
+        "pass": false
+      },
+      {
+        "state": "390-7reduced-det",
+        "name": "overlay-panel-border vs garden-board",
+        "fgHex": "#546c5f",
+        "bgHex": "#2e2342",
+        "ratio": 2.57,
+        "pass": false
+      }
+    ],
+    "byState": {
+      "390-1first": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "Ready?",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.31,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Click to start",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click the pad (or press Space) to start,",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#2e2342",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": false
+      },
+      "390-2waiting-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "Wait for green…",
+            "fgHex": "#ffffff",
+            "bgHex": "#fb2c36",
+            "opacity": 1,
+            "fontSize": "24px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 3.81,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Don’t click yet",
+            "fgHex": "#fed5d7",
+            "bgHex": "#fb2c36",
+            "opacity": 0.8,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 2.85,
+            "pass": false
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Wait for green — don’t click yet.",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#fb2c36",
+            "bgHex": "#2e2342",
+            "ratio": 3.84,
+            "pass": true
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#fb2c36",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-red-500 text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": false
+      },
+      "390-3ready-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "Click!",
+            "fgHex": "#1c1917",
+            "bgHex": "#00c950",
+            "opacity": 1,
+            "fontSize": "36px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 7.89,
+            "pass": true
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click now!",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#00c950",
+            "bgHex": "#2e2342",
+            "ratio": 6.6,
+            "pass": true
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#00c950",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-green-500 text-stone-900 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": false
+      },
+      "390-4early-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "Too soon!",
+            "fgHex": "#ffffff",
+            "bgHex": "#e7000b",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 4.77,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Click to retry",
+            "fgHex": "#fde6e7",
+            "bgHex": "#e7000b",
+            "opacity": 0.9,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 4.01,
+            "pass": false
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "0",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click the pad (or press Space) to start,",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#e7000b",
+            "bgHex": "#2e2342",
+            "ratio": 3.07,
+            "pass": true
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#e7000b",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-red-600 text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": false
+      },
+      "390-5result-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "246 ms",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "36px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.31,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Click to try again",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "246",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "224",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "198",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click the pad (or press Space) to start,",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#2e2342",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": false
+      },
+      "390-6newbest-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "182 ms",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "36px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.31,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Click to try again",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "182",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "205",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "182",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click the pad (or press Space) to start,",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "overlay-title",
+            "text": "New best!",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 8.72,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-0",
+            "text": "New best!",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 8.72,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-1",
+            "text": "182 ms",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "24px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.37,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-2",
+            "text": "2 more games for Daily Three — one more?",
+            "fgHex": "#ffd966",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 10.76,
+            "pass": true
+          },
+          {
+            "name": "overlay-play-again",
+            "text": "Play again",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "overlay-next",
+            "text": "Next: Today’s Fence Garden",
+            "fgHex": "#b5e39c",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 10.06,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "overlay-panel-bg vs garden-board",
+            "fgHex": "#2a214f",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "overlay-panel-border vs garden-board",
+            "fgHex": "#546c5f",
+            "bgHex": "#2e2342",
+            "ratio": 2.57,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#2e2342",
+          "transitionProperty": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to",
+          "transitionDuration": "0.2s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": true
+      },
+      "390-7reduced-det": {
+        "textChecks": [
+          {
+            "name": "pad-span-0",
+            "text": "182 ms",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "36px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.31,
+            "pass": true
+          },
+          {
+            "name": "pad-span-1",
+            "text": "Click to try again",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-label-0",
+            "text": "Last",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-0",
+            "text": "182",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-1",
+            "text": "Avg",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-1",
+            "text": "205",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "stat-label-2",
+            "text": "Best",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "stat-value-2",
+            "text": "182",
+            "fgHex": "#ffd966",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 700,
+            "isLarge": false,
+            "ratio": 10.71,
+            "pass": true
+          },
+          {
+            "name": "header-restart-btn",
+            "text": "Restart",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "hint-bottom",
+            "text": "Click the pad (or press Space) to start,",
+            "fgHex": "#cdbde8",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "isLarge": false,
+            "ratio": 8.39,
+            "pass": true
+          },
+          {
+            "name": "overlay-title",
+            "text": "New best!",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 8.72,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-0",
+            "text": "New best!",
+            "fgHex": "#8fd98a",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "30px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 8.72,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-1",
+            "text": "182 ms",
+            "fgHex": "#fff3dc",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "24px",
+            "fontWeight": 800,
+            "isLarge": true,
+            "ratio": 13.37,
+            "pass": true
+          },
+          {
+            "name": "overlay-p-2",
+            "text": "2 more games for Daily Three — one more?",
+            "fgHex": "#ffd966",
+            "bgHex": "#2a214f",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 10.76,
+            "pass": true
+          },
+          {
+            "name": "overlay-play-again",
+            "text": "Play again",
+            "fgHex": "#1c1917",
+            "bgHex": "#ffd966",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 12.8,
+            "pass": true
+          },
+          {
+            "name": "overlay-next",
+            "text": "Next: Today’s Fence Garden",
+            "fgHex": "#b5e39c",
+            "bgHex": "#2e2342",
+            "opacity": 1,
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "isLarge": false,
+            "ratio": 10.06,
+            "pass": true
+          }
+        ],
+        "nonTextChecks": [
+          {
+            "name": "garden-board vs outer-paper",
+            "fgHex": "#2e2342",
+            "bgHex": "#fffaf0",
+            "ratio": 14.06,
+            "pass": true
+          },
+          {
+            "name": "reaction-pad vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-bg vs garden-board",
+            "fgHex": "#2e2342",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "stat-pill-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "mute-btn-border vs garden-board",
+            "fgHex": "#514566",
+            "bgHex": "#2e2342",
+            "ratio": 1.67,
+            "pass": false
+          },
+          {
+            "name": "overlay-panel-bg vs garden-board",
+            "fgHex": "#2a214f",
+            "bgHex": "#2e2342",
+            "ratio": 1,
+            "pass": false
+          },
+          {
+            "name": "overlay-panel-border vs garden-board",
+            "fgHex": "#546c5f",
+            "bgHex": "#2e2342",
+            "ratio": 2.57,
+            "pass": false
+          }
+        ],
+        "padStyles": {
+          "backgroundColor": "#2e2342",
+          "transitionProperty": "all",
+          "transitionDuration": "0s",
+          "className": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        },
+        "hasConfettiCanvas": true
+      }
+    },
+    "reducedMotionProbe": {
+      "idlePadInfo": {
+        "padClass": "flex aspect-[4/3] w-full touch-manipulation select-none flex-col items-center justify-center rounded-xl bg-surface text-fg  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "padTransitionDuration": "0s",
+        "padMatchesNoFeedbackRegex": true,
+        "boardInAnimationName": "none"
+      },
+      "resultReducedInfo": {
+        "reactionMsText": "240 ms",
+        "reactionMsHasAnimPop": false,
+        "stuckAnimFloatCount": 0,
+        "statPulseAnimationNames": [
+          "none"
+        ]
+      }
+    }
+  },
+  "engineProbe": {
+    "seeds": 500,
+    "roundsPerSeed": 20,
+    "totalDelaySamples": 10000,
+    "minDelayMs": 1000,
+    "maxDelayMs": 2999,
+    "meanDelayMs": 1998,
+    "bins10": [
+      965,
+      1014,
+      988,
+      1068,
+      1002,
+      974,
+      981,
+      1019,
+      1028,
+      961
+    ],
+    "chiSqDf9": 9.896,
+    "chiSqDf9Critical005": 16.919,
+    "uniformPass": true,
+    "invariantViolations": 0,
+    "noopViolations": 0
+  },
+  "captures": [
+    {
+      "blindId": "01.png",
+      "rawFile": "reaction-time-cc26f27-before-360-1first.png",
+      "suffix": "360-1first",
+      "viewport": "360x740",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "idle",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "blindBytes": 167221,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 246,
+        "bottom": 556.5
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 418,
+        "bottom": 624.5
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "02.png",
+      "rawFile": "reaction-time-cc26f27-before-360-2newbest-det.png",
+      "suffix": "360-2newbest-det",
+      "viewport": "360x740",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "newbest",
+      "pngWidth": 720,
+      "pngHeight": 1480,
+      "blindBytes": 208015,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 182",
+        "Avg 205",
+        "Best 182"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 310.5,
+        "w": 328,
+        "h": 246,
+        "bottom": 556.5
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 360,
+        "h": 498,
+        "bottom": 704.5
+      },
+      "overlayPanelBounds": {
+        "x": 16,
+        "y": 322.5,
+        "w": 328,
+        "h": 302,
+        "bottom": 624.5
+      }
+    },
+    {
+      "blindId": "03.png",
+      "rawFile": "reaction-time-cc26f27-before-390-1first.png",
+      "suffix": "390-1first",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "idle",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 198469,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 547
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 408.5,
+        "bottom": 615
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "04.png",
+      "rawFile": "reaction-time-cc26f27-before-390-2waiting-det.png",
+      "suffix": "390-2waiting-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "waiting",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 188268,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 547
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 388.5,
+        "bottom": 595
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "05.png",
+      "rawFile": "reaction-time-cc26f27-before-390-3ready-det.png",
+      "suffix": "390-3ready-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "ready",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 178213,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 547
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 388.5,
+        "bottom": 595
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "06.png",
+      "rawFile": "reaction-time-cc26f27-before-390-4early-det.png",
+      "suffix": "390-4early-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "early",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 197076,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 278.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 547
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 408.5,
+        "bottom": 615
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "07.png",
+      "rawFile": "reaction-time-cc26f27-before-390-5result-det.png",
+      "suffix": "390-5result-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "result",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 204633,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 246",
+        "Avg 224",
+        "Best 198"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 579
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 440.5,
+        "bottom": 647
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "08.png",
+      "rawFile": "reaction-time-cc26f27-before-390-6newbest-det.png",
+      "suffix": "390-6newbest-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "no-preference",
+      "mode": "newbest",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 267156,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 182",
+        "Avg 205",
+        "Best 182"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 579
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 704.5
+      },
+      "overlayPanelBounds": {
+        "x": 16,
+        "y": 322.5,
+        "w": 358,
+        "h": 302,
+        "bottom": 624.5
+      }
+    },
+    {
+      "blindId": "09.png",
+      "rawFile": "reaction-time-cc26f27-before-390-7reduced-det.png",
+      "suffix": "390-7reduced-det",
+      "viewport": "390x844",
+      "dpr": 2,
+      "reducedMotion": "reduce",
+      "mode": "newbest",
+      "pngWidth": 780,
+      "pngHeight": 1688,
+      "blindBytes": 247140,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 182",
+        "Avg 205",
+        "Best 182"
+      ],
+      "padBounds": {
+        "x": 16,
+        "y": 310.5,
+        "w": 358,
+        "h": 268.5,
+        "bottom": 579
+      },
+      "gardenBoardBounds": {
+        "x": 0,
+        "y": 206.5,
+        "w": 390,
+        "h": 498,
+        "bottom": 704.5
+      },
+      "overlayPanelBounds": {
+        "x": 16,
+        "y": 322.5,
+        "w": 358,
+        "h": 302,
+        "bottom": 624.5
+      }
+    },
+    {
+      "blindId": "10.png",
+      "rawFile": "reaction-time-cc26f27-before-1440-1first.png",
+      "suffix": "1440-1first",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "reducedMotion": "no-preference",
+      "mode": "idle",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "blindBytes": 115064,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 300,
+        "bottom": 573.4
+      },
+      "gardenBoardBounds": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 440,
+        "bottom": 641.4
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "11.png",
+      "rawFile": "reaction-time-cc26f27-before-1440-2ready-det.png",
+      "suffix": "1440-2ready-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "reducedMotion": "no-preference",
+      "mode": "ready",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "blindBytes": 107625,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 0",
+        "Avg 0",
+        "Best 0"
+      ],
+      "padBounds": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 300,
+        "bottom": 573.4
+      },
+      "gardenBoardBounds": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 420,
+        "bottom": 621.4
+      },
+      "overlayPanelBounds": null
+    },
+    {
+      "blindId": "12.png",
+      "rawFile": "reaction-time-cc26f27-before-1440-3newbest-det.png",
+      "suffix": "1440-3newbest-det",
+      "viewport": "1440x900",
+      "dpr": 1,
+      "reducedMotion": "no-preference",
+      "mode": "newbest",
+      "pngWidth": 1440,
+      "pngHeight": 900,
+      "blindBytes": 145739,
+      "ancillaryChunksAfterStrip": 0,
+      "strippedChunkTypes": [],
+      "mtimeIso": "2026-12-22T00:00:00.000Z",
+      "stats": [
+        "Last 182",
+        "Avg 205",
+        "Best 182"
+      ],
+      "padBounds": {
+        "x": 520,
+        "y": 273.4,
+        "w": 400,
+        "h": 300,
+        "bottom": 573.4
+      },
+      "gardenBoardBounds": {
+        "x": 336,
+        "y": 201.4,
+        "w": 768,
+        "h": 440,
+        "bottom": 641.4
+      },
+      "overlayPanelBounds": {
+        "x": 531.9,
+        "y": 282.4,
+        "w": 376.2,
+        "h": 282,
+        "bottom": 564.4
+      }
+    }
+  ]
+}
