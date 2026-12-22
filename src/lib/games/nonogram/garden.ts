@@ -623,8 +623,9 @@ export function contrast(a: string, b: string): number {
 /**
  * Match individual clue numbers for a single row or column.
  * - If the entire line's filled runs equal `clue`, every clue number is marked done.
- * - Otherwise, scan from both the left edge and right edge across X-bounded runs so
- *   unambiguously anchored runs get struck through immediately without false positives.
+ * - Rejects overfilled / excess-run / contradictory lines so wrong fills never trigger false strikethroughs.
+ * - Otherwise scans anchored runs from left and right with strict 1:1 non-overlapping run & cell tracking
+ *   so the same filled run can never satisfy both a prefix clue and a suffix clue.
  */
 export function matchLineClues(clue: Clue, line: readonly Cell[]): boolean[] {
   const n = line.length
@@ -636,7 +637,35 @@ export function matchLineClues(clue: Clue, line: readonly Cell[]): boolean[] {
     return [false]
   }
 
+  // Extract every contiguous FILLED run with a unique id and inclusive [start, end] cell span.
+  const runs: Array<{ id: number; start: number; end: number; len: number }> = []
+  const runAtCell = new Int32Array(n).fill(-1)
+  let filledCount = 0
+  for (let i = 0; i < n; ) {
+    if (line[i] !== FILLED) {
+      i++
+      continue
+    }
+    const start = i
+    while (i < n && line[i] === FILLED) i++
+    const end = i - 1
+    const len = end - start + 1
+    const id = runs.length
+    runs.push({ id, start, end, len })
+    for (let k = start; k <= end; k++) runAtCell[k] = id
+    filledCount += len
+  }
+
+  const clueSum = clue.reduce((acc, v) => acc + v, 0)
+  const maxClue = Math.max(...clue)
+  // Guard against overfilled lines, too many runs, or any run longer than the largest clue.
+  if (filledCount > clueSum || runs.length > clue.length || runs.some((r) => r.len > maxClue)) {
+    return clue.map(() => false)
+  }
+
   const done = clue.map(() => false)
+  const consumedRunIds = new Set<number>()
+  let leftMaxCell = -1
 
   // Left-to-right anchored scan
   let pos = 0
@@ -644,12 +673,14 @@ export function matchLineClues(clue: Clue, line: readonly Cell[]): boolean[] {
   while (pos < n && leftCi < clue.length) {
     while (pos < n && line[pos] === MARKED) pos++
     if (pos >= n || line[pos] === EMPTY) break
-    let run = 0
-    while (pos + run < n && line[pos + run] === FILLED) run++
-    const after = pos + run
-    if (run !== clue[leftCi]) break
+    const runId = runAtCell[pos]
+    const run = runs[runId]
+    if (!run || run.start !== pos || run.len !== clue[leftCi]) break
     done[leftCi] = true
+    consumedRunIds.add(run.id)
+    leftMaxCell = run.end
     leftCi++
+    const after = run.end + 1
     if (after >= n) break
     if (line[after] === MARKED) {
       pos = after + 1
@@ -659,24 +690,44 @@ export function matchLineClues(clue: Clue, line: readonly Cell[]): boolean[] {
     }
   }
 
-  // Right-to-left anchored scan (never overlaps left-matched clues)
+  // Right-to-left anchored scan (strictly disjoint from left-consumed runs and cell spans)
   let rpos = n - 1
   let rightCi = clue.length - 1
-  while (rpos >= 0 && rightCi >= leftCi) {
-    while (rpos >= 0 && line[rpos] === MARKED) rpos--
-    if (rpos < 0 || line[rpos] === EMPTY) break
-    let run = 0
-    while (rpos - run >= 0 && line[rpos - run] === FILLED) run++
-    const before = rpos - run
-    if (run !== clue[rightCi]) break
+  while (rpos > leftMaxCell && rightCi >= leftCi) {
+    while (rpos > leftMaxCell && line[rpos] === MARKED) rpos--
+    if (rpos <= leftMaxCell || line[rpos] === EMPTY) break
+    const runId = runAtCell[rpos]
+    const run = runs[runId]
+    if (
+      !run ||
+      run.end !== rpos ||
+      run.start <= leftMaxCell ||
+      consumedRunIds.has(run.id) ||
+      run.len !== clue[rightCi]
+    ) {
+      break
+    }
     done[rightCi] = true
+    consumedRunIds.add(run.id)
     rightCi--
-    if (before < 0) break
+    const before = run.start - 1
+    if (before <= leftMaxCell) break
     if (line[before] === MARKED) {
       rpos = before - 1
     } else {
       break
     }
+  }
+
+  // Validate remaining unconsumed runs against remaining unmatched clues (prevents false positives on contradictory middle runs).
+  const remainingClues = clue.filter((_, idx) => !done[idx])
+  const remainingRuns = runs.filter((r) => !consumedRunIds.has(r.id))
+  if (remainingRuns.length > remainingClues.length) {
+    return clue.map(() => false)
+  }
+  const remainingMaxClue = remainingClues.length > 0 ? Math.max(...remainingClues) : 0
+  if (remainingRuns.some((r) => r.len > remainingMaxClue)) {
+    return clue.map(() => false)
   }
 
   return done

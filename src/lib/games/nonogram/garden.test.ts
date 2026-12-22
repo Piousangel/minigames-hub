@@ -98,6 +98,12 @@ describe('curated garden pixel-art puzzles', () => {
 describe('matchLineClues (individual clue strikethrough)', () => {
   it('marks all clues done when the full line matches', () => {
     expect(matchLineClues([2, 1], [FILLED, FILLED, EMPTY, FILLED, EMPTY])).toEqual([true, true])
+    expect(matchLineClues([1, 1], [FILLED, MARKED, FILLED])).toEqual([true, true])
+    expect(matchLineClues([2, 1, 2], [FILLED, FILLED, MARKED, FILLED, MARKED, FILLED, FILLED])).toEqual([
+      true,
+      true,
+      true,
+    ])
   })
 
   it('strikes through an anchored left prefix run without marking remaining clues', () => {
@@ -118,7 +124,36 @@ describe('matchLineClues (individual clue strikethrough)', () => {
     ])
   })
 
-  it('does not falsely strike through an overfilled or ambiguous run', () => {
+  it('never double-matches a single run from both left and right scans', () => {
+    expect(matchLineClues([1, 1], [MARKED, FILLED, MARKED, MARKED, MARKED])).toEqual([true, false])
+    expect(matchLineClues([1, 1], [MARKED, MARKED, FILLED, MARKED, MARKED])).toEqual([true, false])
+    expect(matchLineClues([1, 1, 1], [MARKED, FILLED, MARKED, MARKED, MARKED])).toEqual([
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('matches disjoint prefix and suffix clues cleanly on multi-clue lines like [2,1,2]', () => {
+    expect(
+      matchLineClues([2, 1, 2], [FILLED, FILLED, MARKED, EMPTY, EMPTY, MARKED, FILLED, FILLED]),
+    ).toEqual([true, false, true])
+    expect(
+      matchLineClues([2, 1, 2], [FILLED, FILLED, EMPTY, EMPTY, EMPTY, EMPTY, FILLED, FILLED]),
+    ).toEqual([true, false, true])
+    expect(
+      matchLineClues([2, 1, 2], [FILLED, FILLED, MARKED, FILLED, EMPTY, EMPTY, EMPTY, EMPTY]),
+    ).toEqual([true, true, false])
+    expect(matchLineClues([1, 1, 1], [FILLED, MARKED, EMPTY, MARKED, FILLED])).toEqual([
+      true,
+      false,
+      true,
+    ])
+  })
+
+  it('blocks false strikethroughs on overfilled, excess-run, or contradictory lines', () => {
+    expect(matchLineClues([1, 1], [FILLED, EMPTY, FILLED, EMPTY, FILLED])).toEqual([false, false])
+    expect(matchLineClues([2], [FILLED, FILLED, EMPTY, FILLED, EMPTY])).toEqual([false])
     expect(matchLineClues([2, 3], [FILLED, FILLED, FILLED, EMPTY, EMPTY, EMPTY])).toEqual([
       false,
       false,
@@ -127,6 +162,10 @@ describe('matchLineClues (individual clue strikethrough)', () => {
       false,
       false,
     ])
+    // Remaining unconsumed run (len 2) exceeds max remaining unmatched clue (1)
+    expect(
+      matchLineClues([3, 1, 1], [FILLED, FILLED, FILLED, MARKED, FILLED, FILLED, EMPTY]),
+    ).toEqual([false, false, false])
   })
 })
 
