@@ -1085,12 +1085,13 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
         triggerHint()
       } else if (key === 'r') {
         e.preventDefault()
+        if (solvedRef.current && isOverlayShielded()) return
         startNewGame()
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [cancelConfirm, openPause, resumeFromPause, startNewGame, triggerHint])
+  }, [cancelConfirm, isOverlayShielded, openPause, resumeFromPause, startNewGame, triggerHint])
 
   const selectionSet = useMemo(() => new Set(selection.map(cellKey)), [selection])
   const previewWord = useMemo(() => (state && selection.length > 0 ? readLetters(state, selection) : ''), [state, selection])
@@ -1645,9 +1646,9 @@ export function GameWordSearch({ storageKey }: { storageKey: string }) {
                         if (isOverlayShielded()) return
                         initFreshPuzzle(difficulty, themeId, mode)
                       }}
-                      className="ws-accent-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-extrabold"
+                      className="ws-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-2.5 text-xs font-bold"
                     >
-                      New Puzzle
+                      {mode === 'daily' ? 'Replay Daily' : 'New Puzzle'}
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">

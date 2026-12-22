@@ -169,7 +169,6 @@ export function getNextDifficulty(diff: WordSearchDifficulty): WordSearchDifficu
 export const OVERLAY_SHIELD_MS = 400
 export const CELL_UNIT = 40
 export const CAPSULE_STROKE_WIDTH = 28.5
-export const CAPSULE_OUTLINE_WIDTH = 31.5
 export const CAPSULE_FILL_OPACITY = 0.56
 export const DRAG_FILL_OPACITY = 0.72
 

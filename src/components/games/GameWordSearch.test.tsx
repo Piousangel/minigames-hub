@@ -259,6 +259,16 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(Number(JSON.parse(localStorage.getItem('best:word-search') ?? '0'))).toBeGreaterThanOrEqual(1)
     expect(screen.getByTestId('best-time').textContent).toBe('00:01')
 
+    // Single Primary CTA hierarchy: Next Theme is ws-primary-btn, New Puzzle is secondary ws-btn
+    expect(screen.getByTestId('ws-next-theme-btn').className).toContain('ws-primary-btn')
+    expect(screen.getByTestId('ws-win-new-btn').className).toContain('ws-btn')
+    expect(screen.getByTestId('ws-win-new-btn').className).not.toContain('ws-accent-btn')
+    expect(screen.getByTestId('ws-win-new-btn').textContent).toBe('New Puzzle')
+
+    // R shortcut is blocked during 400ms victory overlay shield
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.getByTestId('wordsearch-win')).toBeTruthy()
+
     // View Board toggle works after 400ms shield
     act(() => {
       vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
@@ -276,9 +286,26 @@ describe('GameWordSearch (Garden Paper Word Search Remaster)', () => {
     expect(screen.getByTestId('found').textContent).toBe('0/7')
   })
 
-  it('switches into Daily mode cleanly', () => {
+  it('switches into Daily mode cleanly and labels win replay button as Replay Daily', () => {
     render(<GameWordSearch storageKey="best:word-search" />)
     fireEvent.click(screen.getByTestId('ws-daily-desktop'))
     expect(screen.getByTestId('wordsearch-board').getAttribute('data-mode')).toBe('daily')
+
+    // Solve daily puzzle using deterministic daily generator
+    const expected = generateGardenPuzzle({ difficulty: 'normal', mode: 'daily' })
+    const surface = mockSurfaceRect(10)
+    for (const pw of expected.state.words) {
+      dragCells(surface, pw.cells[0], pw.cells[pw.cells.length - 1])
+    }
+    expect(screen.getByTestId('wordsearch-win')).toBeTruthy()
+    expect(screen.getByTestId('ws-win-new-btn').textContent).toBe('Replay Daily')
+
+    // After 400ms shield, R shortcut resets puzzle cleanly
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.queryByTestId('wordsearch-win')).toBeNull()
+    expect(screen.getByTestId('found').textContent).toBe('0/7')
   })
 })
