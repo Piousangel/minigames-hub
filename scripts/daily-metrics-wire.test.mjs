@@ -25,7 +25,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const ROW = { n: 3, k: 'minesweeper', day: '2026-12-11', visitors: 5, slug: 'minesweeper', text: 'hi', created_at: NOW - 3600000 }
 const VIEW = [
   ...['v1', 'v2', 'v3', 'v4'].map((vid) => ({ slug: 'battleship', vid, n: 1 })),
-  { slug: 'nonogram', vid: 'v5', n: 2 },
+  { slug: 'solitaire', vid: 'v5', n: 2 },
 ]
 // #642 외부 사람: 표식 vid(90일) v-int · 15일 시간×vid×이벤트 행(사람 2 + 표식 1 + 1이벤트 1). FAKE_EXT=500이면 15일 조회 실패.
 const EXT = [
@@ -185,8 +185,8 @@ describe('daily-metrics.mjs 연결(자식 프로세스, 가짜 fetch)', () => {
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(rank).toContain('| 1 | battleship | 4 | 4 |')
-    expect(rank).toContain('| 2 | nonogram | 1 | 2 |')
-    expect(rank).toContain('판정: 1위 battleship — 1위 battleship 4명 · 2위 nonogram 1명, 차이 3 > 2')
+    expect(rank).toContain('| 2 | solitaire | 1 | 2 |')
+    expect(rank).toContain('판정: 1위 battleship — 1위 battleship 4명 · 2위 solitaire 1명, 차이 3 > 2')
     expect(rank).not.toContain('크롤·유입') // 크롤 절과 섞이지 않음
     expect(out).not.toContain(TOKEN)
   })
