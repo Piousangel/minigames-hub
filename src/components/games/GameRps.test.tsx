@@ -121,15 +121,31 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     render(<GameRps storageKey="best:rock-paper-scissors" />)
 
     // Win 2 rounds in a row (First to 3 -> 2-0, Match Point, 2 Win Streak)
+    // Idle state: shoot dots hidden, neutral ready medallion rendered (not rock fist)
+    expect(screen.queryByTestId('rps-shoot-dots')).toBeNull()
+    expect(screen.getByTestId('rps-player-hand').querySelector('[data-medallion="ready"]')).toBeTruthy()
+    expect(screen.getByTestId('rps-computer-hand').querySelector('[data-medallion="ready"]')).toBeTruthy()
+
     rngSpy.mockReturnValue(AI_SCISSORS)
     fireEvent.click(screen.getAllByTestId('rps-choice')[0]) // Rock beats Scissors
     expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('ready')
     expect(screen.getByTestId('rps-computer-hand').getAttribute('data-move')).toBe('ready')
-    expect(screen.getByTestId('rps-countdown-text').textContent).toBe('Rock…')
+    expect(screen.getByTestId('rps-shoot-dots')).toBeTruthy()
+    const countdownEl = screen.getByTestId('rps-countdown-text')
+    expect(countdownEl.textContent).toContain('1 · Rock')
+    expect(countdownEl.textContent).toContain('2 · Paper')
+    expect(countdownEl.textContent).toContain('3 · Shoot!')
+    expect(countdownEl.querySelector('[data-beat-step="0"]')?.getAttribute('data-active')).toBe('true')
 
     act(() => {
-      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      vi.advanceTimersByTime(SHOOT_BEAT_MS + 5)
     })
+    expect(countdownEl.querySelector('[data-beat-step="1"]')?.getAttribute('data-active')).toBe('true')
+
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 2 + 10)
+    })
+    expect(screen.queryByTestId('rps-shoot-dots')).toBeNull()
     expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('rock')
     expect(screen.getByTestId('rps-computer-hand').getAttribute('data-move')).toBe('scissors')
 
@@ -140,7 +156,8 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
       vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
     })
     expect(screen.getByTestId('rps-streak').textContent).toContain('2 Win Streak')
-    expect(screen.getByTestId('rps-match-point')).toBeTruthy()
+    expect(screen.getByTestId('rps-match-point').textContent).toContain('2–0')
+    expect(screen.getByTestId('rps-match-point').textContent).toContain('Match Point')
 
     // Round 3: Start a throw -> during suspense, hand is hidden AND previous streak badge is hidden
     rngSpy.mockReturnValue(AI_PAPER)
@@ -148,12 +165,15 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     expect(screen.getByTestId('rps-player-hand').getAttribute('data-move')).toBe('ready')
     expect(screen.queryByTestId('rps-streak')).toBeNull()
 
-    // Reveal draw -> streak stays intact at 2
+    // Reveal draw -> streak stays intact at 2 AND coexists with recent move log
     act(() => {
       vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
     })
     expect(screen.getByTestId('rps-streak').textContent).toContain('2 Win Streak')
     expect(screen.getByTestId('rps-streak').textContent).toContain('Streak intact')
+    expect(screen.getByTestId('rps-recent-log').textContent).toContain('Last 3:')
+    expect(screen.getByTestId('rps-recent-log').textContent).toContain('W R·S')
+    expect(screen.getByTestId('rps-recent-log').textContent).toContain('D P·P')
   })
 
   it('supports keyboard shortcuts 1/2/3, R/P/S, M, N and ignores modified shortcuts', () => {
@@ -389,5 +409,121 @@ describe('GameRps (Botanical Duel Table Remaster)', () => {
     fireEvent.click(playAgainBtn)
     expect(screen.queryByTestId('match-lose')).toBeNull()
     expect(document.activeElement).not.toBe(playAgainBtn)
+  })
+
+  it('keeps AI personality label alongside WIN/TIE badges, updates AI tagline, and shows Final Point score', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Switch AI to Tactician before play -> tagline and AI card label reflect Tactician
+    fireEvent.click(screen.getByTestId('rps-ai-btn-tactician'))
+    expect(screen.getByTestId('rps-ai-label').textContent).toBe('Tactician')
+    expect(screen.getByTestId('rps-ai-tagline').textContent).toContain('Reads your last throw')
+
+    // Round 1: Player Rock vs AI Paper -> AI wins; BOTH AI label AND WIN badge coexist
+    rngSpy.mockReturnValue(AI_PAPER)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-ai-label').textContent).toBe('Tactician')
+    expect(screen.getByTestId('rps-ai-badge').textContent).toContain('Win')
+
+    // Round 2: Player Rock vs AI Rock -> Tie; BOTH AI label AND TIE badge coexist
+    // Tactician after player loss predicts player switches to scissors (beats paper) and plays rock on roll < 0.55
+    rngSpy.mockReturnValue(0.1)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+    expect(screen.getByTestId('rps-ai-label').textContent).toBe('Tactician')
+    expect(screen.getByTestId('rps-ai-badge').textContent).toContain('Tie')
+    expect(screen.getByTestId('rps-player-label').textContent).toBe('You')
+    expect(screen.getByTestId('rps-player-badge').textContent).toContain('Tie')
+
+    // Reach 2-2 Final Point in Fair mode to verify numeric score stays visible alongside Final Point
+    fireEvent.click(screen.getByTestId('rps-ai-btn-fair'))
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.click(screen.getByTestId('rps-confirm-accept'))
+    expect(screen.getByTestId('rps-ai-label').textContent).toBe('Fair')
+
+    // 2 wins + 2 losses -> 2–2 Final Point
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    rngSpy.mockReturnValue(AI_PAPER)
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    const mp = screen.getByTestId('rps-match-point')
+    expect(mp.textContent).toContain('2–2')
+    expect(mp.textContent).toContain('Final Point')
+  })
+
+  it('renders final round summary, Gardener AI reaction, Tab focus trap, and Escape focus restoration on modals', () => {
+    const rngSpy = vi.spyOn(Math, 'random')
+    render(<GameRps storageKey="best:rock-paper-scissors" />)
+
+    // Win 1 round then open confirm modal via keyboard focus on mode-5
+    rngSpy.mockReturnValue(AI_SCISSORS)
+    fireEvent.click(screen.getAllByTestId('rps-choice')[0])
+    act(() => {
+      vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+    })
+
+    const mode5Btn = screen.getByTestId('rps-mode-btn-5')
+    mode5Btn.focus()
+    fireEvent.click(mode5Btn)
+    const confirmDialog = screen.getByTestId('rps-confirm-overlay')
+    expect(confirmDialog.getAttribute('role')).toBe('dialog')
+    expect(confirmDialog.getAttribute('aria-modal')).toBe('true')
+
+    // Tab traps focus inside confirm dialog
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-cancel'))
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByTestId('rps-confirm-accept'))
+
+    // Escape after shield closes confirm dialog and restores focus to trigger
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('rps-confirm-overlay')).toBeNull()
+    expect(document.activeElement).toBe(mode5Btn)
+
+    // Lose 3 rounds -> Defeat modal shows role="dialog", final round summary, smug Gardener AI reaction, and traps Tab
+    rngSpy.mockReturnValue(AI_PAPER)
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getAllByTestId('rps-choice')[0]) // Rock loses to Paper
+      act(() => {
+        vi.advanceTimersByTime(SHOOT_BEAT_MS * 3 + 10)
+      })
+    }
+    act(() => {
+      vi.advanceTimersByTime(MATCH_REVEAL_DELAY_MS + 10)
+    })
+
+    const loseDialog = screen.getByTestId('match-lose')
+    expect(loseDialog.getAttribute('role')).toBe('dialog')
+    expect(loseDialog.getAttribute('aria-modal')).toBe('true')
+    expect(screen.getByTestId('rps-modal-final-round').textContent).toBe('Final: Paper beats Rock')
+    expect(screen.getByTestId('rps-modal-gardener').getAttribute('data-mood')).toBe('smug')
+    expect(screen.getByTestId('rps-modal-reaction').textContent).toContain('rematch')
+
+    // Tab traps inside match-over dialog between Play Again and Next game link
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(screen.getByTestId('rps-play-again-btn'))
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByTestId('overlay-next-game'))
   })
 })

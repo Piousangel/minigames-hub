@@ -30,6 +30,8 @@ import {
   SHOOT_BEAT_MS,
   createDuelSession,
   formatDailyThreeCopy,
+  formatFinalRoundSummary,
+  formatGardenerReaction,
   formatOutcomeBanner,
   gardenerMood,
   hasProgressInMatch,
@@ -199,8 +201,10 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
 }
 [data-rps-root] [data-testid="game-shell-header"] > div:last-child > button:last-child:disabled {
   background-color: ${RPS_COLORS.btnDisabledBg};
+  border-style: dashed;
   border-color: ${RPS_COLORS.btnDisabledBorder};
   color: ${RPS_COLORS.btnDisabledInk};
+  box-shadow: none;
   opacity: 1;
   cursor: not-allowed;
 }
@@ -240,10 +244,46 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
 }
 [data-rps-root] .rps-btn:disabled {
   background-color: ${RPS_COLORS.btnDisabledBg};
+  border-style: dashed;
   border-color: ${RPS_COLORS.btnDisabledBorder};
   color: ${RPS_COLORS.btnDisabledInk};
   opacity: 1;
   cursor: not-allowed;
+}
+
+/* Slim segmented controls on mobile (< 1024px) expanding to full desktop buttons (>= 1024px) */
+[data-rps-root] .rps-seg-tray {
+  background-color: ${RPS_COLORS.panelBg};
+  border: 1.5px solid ${RPS_COLORS.panelBorder};
+}
+[data-rps-root] .rps-seg-btn {
+  border: 1.5px solid transparent;
+  background-color: transparent;
+  color: ${RPS_COLORS.btnInk};
+  transition: transform 90ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+[data-rps-root] .rps-seg-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+[data-rps-root] .rps-seg-btn[aria-pressed="true"] {
+  background-color: ${RPS_COLORS.btnActiveBg};
+  border-color: ${RPS_COLORS.btnActiveBorder};
+  color: ${RPS_COLORS.btnActiveInk};
+}
+@media (min-width: 1024px) {
+  [data-rps-root] .rps-seg-tray {
+    background-color: transparent;
+    border: 0;
+  }
+  [data-rps-root] .rps-seg-btn {
+    border: 1.5px solid ${RPS_COLORS.btnBorder};
+    background-color: ${RPS_COLORS.btnBg};
+  }
+  [data-rps-root] .rps-seg-btn[aria-pressed="true"] {
+    background-color: ${RPS_COLORS.btnActiveBg};
+    border-color: ${RPS_COLORS.btnActiveBorder};
+    color: ${RPS_COLORS.btnActiveInk};
+  }
 }
 
 [data-rps-root] .rps-primary-btn {
@@ -294,7 +334,6 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
 }
 
 /* Modal & Overlay containment: single opaque paper card, confetti confined, zero clipping */
-[data-rps-root] [role="alertdialog"],
 [data-rps-root] [role="dialog"] {
   z-index: 30;
   background-color: ${RPS_COLORS.overlayBackdrop};
@@ -302,10 +341,9 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
   padding: 0.5rem;
   overflow: hidden;
 }
-[data-rps-root] [role="alertdialog"] canvas {
+[data-rps-root] [role="dialog"] canvas {
   z-index: 1;
 }
-[data-rps-root][data-overlay-guard="true"] [role="alertdialog"],
 [data-rps-root][data-overlay-guard="true"] [role="dialog"] {
   pointer-events: none;
 }
@@ -319,7 +357,7 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
 }
 @media (min-width: 640px) {
   [data-rps-root] [data-overlay-panel] {
-    max-width: 344px;
+    max-width: 356px;
   }
 }
 
@@ -332,6 +370,7 @@ main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:ha
   }
   [data-rps-root] button:active,
   [data-rps-root] .rps-btn:active,
+  [data-rps-root] .rps-seg-btn:active,
   [data-rps-root] .rps-primary-btn:active,
   [data-rps-root] .rps-accent-btn:active,
   [data-rps-root] .rps-choice-card:active {
@@ -427,7 +466,7 @@ function HandSvg({
         ? { bg: RPS_COLORS.paperFill, shade: RPS_COLORS.paperShade, stroke: RPS_COLORS.paperStroke }
         : move === 'scissors'
           ? { bg: RPS_COLORS.scissorsFill, shade: RPS_COLORS.scissorsShade, stroke: RPS_COLORS.scissorsStroke }
-          : { bg: RPS_COLORS.tableMat, shade: RPS_COLORS.pipEmptyBg, stroke: RPS_COLORS.inkDeep }
+          : { bg: RPS_COLORS.readyBg, shade: RPS_COLORS.readyShade, stroke: RPS_COLORS.readyStroke }
 
   return (
     <svg viewBox="0 0 88 88" fill="none" aria-hidden="true" className={`${sizeClass} shrink-0`}>
@@ -435,8 +474,39 @@ function HandSvg({
       <circle cx="44" cy="44" r="39" fill={palette.bg} stroke={palette.stroke} strokeWidth="2.4" />
       <circle cx="44" cy="44" r="33.5" fill="none" stroke={palette.shade} strokeWidth="1.4" strokeDasharray="3 3" />
 
+      {/* Neutral Botanical Waiting / Concealed Seal (visually distinct from Rock fist, never mirrored) */}
+      {move === 'ready' && (
+        <g data-medallion="ready">
+          <circle cx="44" cy="44" r="24" fill={RPS_COLORS.paper} stroke={palette.shade} strokeWidth="1.8" />
+          {/* Top & bottom botanical leaf crests */}
+          <path
+            d="M44 13 C41 17 41 21 44 23 C47 21 47 17 44 13 Z"
+            fill={RPS_COLORS.leafGreen}
+            stroke={palette.stroke}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M44 75 C41 71 41 67 44 65 C47 67 47 71 44 75 Z"
+            fill={RPS_COLORS.leafGreen}
+            stroke={palette.stroke}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          {/* Crisp botanical '?' silhouette */}
+          <path
+            d="M36.5 36.2 C36.5 31.4 40 28.5 44.4 28.5 C48.9 28.5 52 31.3 52 35.4 C52 39 49.5 41 46.7 42.6 C44.7 43.8 44 45 44 47.4 V48.8"
+            stroke={palette.stroke}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="44" cy="56.5" r="2.7" fill={palette.stroke} />
+        </g>
+      )}
+
       <g transform={flip}>
-        {(move === 'rock' || move === 'ready') && (
+        {move === 'rock' && (
           <g>
             {/* Wrist sleeve cuff */}
             <rect
@@ -570,9 +640,11 @@ function HandSvg({
 function GardenerAvatarSvg({
   mood,
   personality,
+  sizeClass = 'h-6 w-6 shrink-0 sm:h-7 sm:w-7',
 }: {
   mood: GardenerMood
   personality: AiPersonality
+  sizeClass?: string
 }) {
   const spec = AI_PERSONALITIES.find((p) => p.id === personality) ?? AI_PERSONALITIES[0]
   const ribbonColor = RPS_COLORS[spec.ribbonKey]
@@ -582,13 +654,13 @@ function GardenerAvatarSvg({
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className="h-7 w-7 shrink-0 sm:h-[34px] sm:w-[34px]"
+      className={sizeClass}
     >
       {/* Face */}
       <circle cx="32" cy="39" r="18" fill={RPS_COLORS.skinTone} stroke={RPS_COLORS.hatStroke} strokeWidth="2.8" />
-      {/* Rosy cheeks */}
-      <ellipse cx="21.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} opacity="0.7" />
-      <ellipse cx="42.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} opacity="0.7" />
+      {/* Opaque pre-blended rosy cheeks */}
+      <ellipse cx="21.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} />
+      <ellipse cx="42.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} />
 
       {/* Straw Sunhat */}
       <ellipse cx="32" cy="24.5" rx="26" ry="6.5" fill={RPS_COLORS.hatStraw} stroke={RPS_COLORS.hatStroke} strokeWidth="2.6" />
@@ -693,11 +765,27 @@ export function GameRps({ storageKey }: { storageKey: string }) {
   const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const shieldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const modalPanelRef = useRef<HTMLDivElement | null>(null)
+  const lastTriggerRef = useRef<HTMLElement | null>(null)
 
-  const blurActiveInRoot = useCallback(() => {
+  const blurActiveInRoot = useCallback((rememberTrigger = false) => {
     const active = document.activeElement
     if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+      if (rememberTrigger) lastTriggerRef.current = active
       active.blur()
+    }
+  }, [])
+
+  const restoreTriggerFocus = useCallback(() => {
+    const target = lastTriggerRef.current
+    lastTriggerRef.current = null
+    if (
+      target &&
+      target.isConnected &&
+      rootRef.current?.contains(target) &&
+      !target.hasAttribute('disabled')
+    ) {
+      target.focus()
     }
   }, [])
 
@@ -772,13 +860,13 @@ export function GameRps({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (showMatchModal) {
       setDailyPlayed(loadPlayedToday(todayUTC()).length)
-      blurActiveInRoot()
+      blurActiveInRoot(true)
     }
   }, [showMatchModal, blurActiveInRoot])
 
   useEffect(() => {
     if (confirmAction !== null) {
-      blurActiveInRoot()
+      blurActiveInRoot(true)
     }
   }, [confirmAction, blurActiveInRoot])
 
@@ -931,7 +1019,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         setPhase('idle')
         setPending(null)
       }
-      blurActiveInRoot()
+      blurActiveInRoot(true)
       setConfirmAction({ kind: 'new' })
       armOverlayShield()
       return
@@ -953,7 +1041,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
           setPhase('idle')
           setPending(null)
         }
-        blurActiveInRoot()
+        blurActiveInRoot(true)
         setConfirmAction({ kind: 'mode', target: nextTarget })
         armOverlayShield()
         return
@@ -977,7 +1065,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
           setPhase('idle')
           setPending(null)
         }
-        blurActiveInRoot()
+        blurActiveInRoot(true)
         setConfirmAction({ kind: 'ai', personality: nextAi })
         armOverlayShield()
         return
@@ -1005,6 +1093,32 @@ export function GameRps({ storageKey }: { storageKey: string }) {
       const key = e.key.toLowerCase()
 
       if (showMatchModalRef.current || confirmRef.current !== null) {
+        if (e.key === 'Tab') {
+          const panel = modalPanelRef.current
+          if (panel) {
+            const focusables = Array.from(
+              panel.querySelectorAll<HTMLElement>(
+                'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+              ),
+            )
+            if (focusables.length > 0) {
+              const first = focusables[0]
+              const lastEl = focusables[focusables.length - 1]
+              const curEl = document.activeElement
+              if (!panel.contains(curEl)) {
+                e.preventDefault()
+                ;(e.shiftKey ? lastEl : first).focus()
+              } else if (e.shiftKey && curEl === first) {
+                e.preventDefault()
+                lastEl.focus()
+              } else if (!e.shiftKey && curEl === lastEl) {
+                e.preventDefault()
+                first.focus()
+              }
+            }
+          }
+          return
+        }
         if (isOverlayShielded()) {
           if (
             key === 'enter' ||
@@ -1024,6 +1138,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         if (key === 'escape' && confirmRef.current !== null) {
           e.preventDefault()
           setConfirmAction(null)
+          restoreTriggerFocus()
           return
         }
         if ((key === 'enter' || key === ' ') && showMatchModalRef.current) {
@@ -1055,7 +1170,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [executeReset, isOverlayShielded, pick, requestNewMatch, toggleMuted])
+  }, [executeReset, isOverlayShielded, pick, requestNewMatch, restoreTriggerFocus, toggleMuted])
 
   const last = session.last
   const outcome: Outcome | null = phase === 'result' && last ? last.outcome : null
@@ -1173,6 +1288,8 @@ export function GameRps({ storageKey }: { storageKey: string }) {
       ? `Current match (${session.match.p}–${session.match.c}) and streak will reset. All-time totals stay saved.`
       : `Current session streak and round history will reset. All-time totals stay saved.`
 
+  const finalSummary = formatFinalRoundSummary(session.last)
+
   return (
     <div
       ref={rootRef}
@@ -1194,103 +1311,118 @@ export function GameRps({ storageKey }: { storageKey: string }) {
         maxWidthClassName="max-w-[34rem] lg:max-w-[47.5rem]"
       >
         <div
-          className="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,444px)_minmax(0,276px)] lg:items-start lg:gap-4"
+          className="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,444px)_minmax(0,276px)] lg:grid-rows-[auto_1fr] lg:items-stretch lg:gap-3"
           onMouseDown={preventPointerFocus}
           onClick={blurAfterPointerClick}
         >
-          {/* Controls Deck: top strip on mobile, top-right card on desktop (single DOM instance!) */}
+          {/* Controls Deck: slim 1-row segmented bar + AI tagline on mobile, top-right card on desktop */}
           <section
             aria-label="Match rules and opponent"
-            className="rps-controls-card flex flex-col gap-1.5 lg:col-start-2 lg:row-start-1 lg:rounded-2xl lg:border lg:p-3"
+            className="rps-controls-card flex flex-col gap-1 lg:col-start-2 lg:row-start-1 lg:gap-1.5 lg:rounded-2xl lg:border lg:p-3"
             style={{
               borderColor: RPS_COLORS.panelBorder,
             }}
           >
-            <div className="hidden items-center justify-between lg:flex">
-              <span
-                className="text-[11px] font-extrabold uppercase tracking-wider"
-                style={{ color: RPS_COLORS.inkSoft }}
-              >
-                Match Mode
-              </span>
-              <span className="text-[11px] font-bold" style={{ color: RPS_COLORS.inkSoft }}>
-                {session.target === 0 ? 'Open Play' : `Best of ${session.target * 2 - 1}`}
-              </span>
-            </div>
-
-            {/* 1-Line Mode Segmented Control (>= 44px height, whitespace-nowrap) */}
-            <div
-              role="group"
-              aria-label="Match length"
-              className="grid grid-cols-3 gap-1.5"
-            >
-              {MATCH_MODES.map((m) => (
-                <button
-                  key={m.target}
-                  type="button"
-                  data-testid={`rps-mode-btn-${m.target}`}
-                  aria-pressed={session.target === m.target}
-                  onClick={() => requestModeChange(m.target)}
-                  className="rps-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-extrabold sm:text-[13px]"
+            <div className="flex items-center gap-1.5 lg:flex-col lg:items-stretch lg:gap-1.5">
+              <div className="hidden items-center justify-between lg:flex">
+                <span
+                  className="text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: RPS_COLORS.inkSoft }}
                 >
-                  {m.label}
-                </button>
-              ))}
-            </div>
+                  Match Mode
+                </span>
+                <span className="text-[11px] font-bold" style={{ color: RPS_COLORS.inkSoft }}>
+                  {session.target === 0 ? 'Open Play' : `Best of ${session.target * 2 - 1}`}
+                </span>
+              </div>
 
-            <div className="hidden items-center justify-between pt-1 lg:flex">
-              <span
-                className="text-[11px] font-extrabold uppercase tracking-wider"
-                style={{ color: RPS_COLORS.inkSoft }}
+              {/* Mode Segmented Control: slim 1-row segment on mobile (hit-44), 3-col buttons on desktop */}
+              <div
+                role="group"
+                aria-label="Match length"
+                className="rps-seg-tray inline-flex shrink-0 items-center rounded-xl p-0.5 lg:grid lg:grid-cols-3 lg:gap-1.5 lg:p-0"
               >
-                Gardener AI Style
-              </span>
-            </div>
+                {MATCH_MODES.map((m) => (
+                  <button
+                    key={m.target}
+                    type="button"
+                    data-testid={`rps-mode-btn-${m.target}`}
+                    aria-label={m.label}
+                    aria-pressed={session.target === m.target}
+                    onClick={() => requestModeChange(m.target)}
+                    className="rps-seg-btn hit-44 btn-press inline-flex h-[36px] min-w-[44px] items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-[11px] font-extrabold sm:px-2.5 sm:text-xs lg:h-11 lg:rounded-xl lg:px-2 lg:text-[13px]"
+                  >
+                    <span className="sm:hidden">{m.shortLabel}</span>
+                    <span className="hidden sm:inline">{m.label}</span>
+                  </button>
+                ))}
+              </div>
 
-            {/* 1-Line AI Personality Selector (>= 44px height, whitespace-nowrap) */}
-            <div
-              role="group"
-              aria-label="Opponent personality"
-              className="grid grid-cols-3 gap-1.5"
-            >
-              {AI_PERSONALITIES.map((ai) => (
-                <button
-                  key={ai.id}
-                  type="button"
-                  data-testid={`rps-ai-btn-${ai.id}`}
-                  aria-pressed={session.personality === ai.id}
-                  onClick={() => requestAiChange(ai.id)}
-                  className="rps-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-extrabold sm:text-[13px]"
+              <div className="hidden items-center justify-between pt-1 lg:flex">
+                <span
+                  className="text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: RPS_COLORS.inkSoft }}
                 >
-                  {ai.label}
-                </button>
-              ))}
+                  Gardener AI Style
+                </span>
+              </div>
+
+              {/* AI Personality Segmented Control: slim 1-row segment on mobile (hit-44), 3-col buttons on desktop */}
+              <div
+                role="group"
+                aria-label="Opponent personality"
+                className="rps-seg-tray flex min-w-0 flex-1 items-center rounded-xl p-0.5 lg:grid lg:grid-cols-3 lg:gap-1.5 lg:p-0"
+              >
+                {AI_PERSONALITIES.map((ai) => (
+                  <button
+                    key={ai.id}
+                    type="button"
+                    data-testid={`rps-ai-btn-${ai.id}`}
+                    aria-pressed={session.personality === ai.id}
+                    onClick={() => requestAiChange(ai.id)}
+                    className={`rps-seg-btn hit-44 btn-press inline-flex h-[36px] min-w-[44px] items-center justify-center whitespace-nowrap rounded-lg px-1 text-[11px] font-extrabold sm:px-2 sm:text-xs lg:h-11 lg:rounded-xl lg:px-2 lg:text-[13px] ${
+                      ai.id === 'fair' ? 'flex-[0.82]' : 'flex-[1.09]'
+                    }`}
+                  >
+                    {ai.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
+            {/* 1-Line AI Style Description (mobile & desktop parity) */}
             <p
-              className="hidden text-[11px] leading-snug lg:block"
+              data-testid="rps-ai-tagline"
+              className="flex items-center gap-1.5 px-1 text-[11px] font-semibold leading-tight lg:px-0 lg:pt-0.5 lg:leading-snug"
               style={{ color: RPS_COLORS.inkSoft }}
             >
-              {activeAi.tagline}
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: RPS_COLORS[activeAi.ribbonKey] }}
+              />
+              <span className="truncate lg:whitespace-normal">
+                <strong style={{ color: RPS_COLORS.inkDeep }}>{activeAi.label}:</strong> {activeAi.tagline}
+              </span>
             </p>
           </section>
 
           {/* Primary Botanical Duel Table Arena (left column on desktop, full width on mobile) */}
           <div
             data-testid="rps-board"
-            className="rps-wood-frame relative rounded-2xl p-2 sm:p-3 lg:col-start-1 lg:row-start-1 lg:row-span-2"
+            className="rps-wood-frame relative rounded-2xl p-1.5 sm:p-3 lg:col-start-1 lg:row-start-1 lg:row-span-2"
           >
             <div
-              className="flex flex-col gap-1.5 rounded-xl border p-2 sm:gap-2.5 sm:p-3"
+              className="flex flex-col gap-1.5 rounded-xl border p-1.5 sm:gap-2.5 sm:p-3"
               style={{
                 backgroundColor: RPS_COLORS.tableMat,
                 borderColor: RPS_COLORS.panelBorder,
               }}
             >
-              {/* Fixed-Height Match Pips / Mode Header Bar (32px, zero shift across all modes) */}
+              {/* Fixed-Height Match Pips / Mode Header Bar (32px, always preserves numeric score) */}
               <div
                 data-testid="rps-match"
-                className="flex h-8 items-center justify-between gap-2 rounded-lg border px-2.5"
+                className="flex h-8 items-center justify-between gap-1.5 rounded-lg border px-2 sm:gap-2 sm:px-2.5"
                 style={{
                   backgroundColor: RPS_COLORS.panelBg,
                   borderColor: RPS_COLORS.panelBorder,
@@ -1300,7 +1432,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   <>
                     {/* Player Win Pips */}
                     <div
-                      className="flex items-center gap-1"
+                      className={`flex items-center ${session.target === 5 ? 'gap-0.5 sm:gap-1' : 'gap-1'}`}
                       aria-label={`You ${session.match.p} of ${session.target}`}
                     >
                       <span
@@ -1316,7 +1448,11 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                             key={idx}
                             data-testid="rps-player-pip"
                             data-filled={filled ? 'true' : 'false'}
-                            className="inline-block h-3.5 w-3.5 rounded-full border-2"
+                            className={`inline-block rounded-full border-2 ${
+                              session.target === 5
+                                ? 'h-2.5 w-2.5 sm:h-3.5 sm:w-3.5'
+                                : 'h-3 w-3 sm:h-3.5 sm:w-3.5'
+                            }`}
                             style={{
                               backgroundColor: filled
                                 ? RPS_COLORS.pipPlayerFill
@@ -1330,22 +1466,27 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                       })}
                     </div>
 
-                    {/* Center Status Pill (Match Point tension or Target) */}
+                    {/* Center Status Pill (Always keeps numeric score visible, even on Match Point!) */}
                     {matchPoint !== null ? (
                       <span
                         data-testid="rps-match-point"
-                        className="rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide tabular-nums sm:px-2"
                         style={{
                           backgroundColor: RPS_COLORS.matchPointBg,
                           borderColor: RPS_COLORS.matchPointBorder,
                           color: RPS_COLORS.matchPointInk,
                         }}
                       >
-                        {matchPoint === 'both' ? 'Final Point' : 'Match Point'}
+                        <span data-testid="rps-match-score-inline">
+                          {session.match.p}–{session.match.c}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{matchPoint === 'both' ? 'Final Point' : 'Match Point'}</span>
                       </span>
                     ) : (
                       <span
-                        className="text-[11px] font-extrabold tabular-nums"
+                        data-testid="rps-match-score-inline"
+                        className="whitespace-nowrap text-[11px] font-extrabold tabular-nums"
                         style={{ color: RPS_COLORS.inkSoft }}
                       >
                         {session.match.p} – {session.match.c}
@@ -1354,7 +1495,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
 
                     {/* AI Win Pips */}
                     <div
-                      className="flex items-center gap-1"
+                      className={`flex items-center ${session.target === 5 ? 'gap-0.5 sm:gap-1' : 'gap-1'}`}
                       aria-label={`Gardener AI ${session.match.c} of ${session.target}`}
                     >
                       {Array.from({ length: session.target }, (_, idx) => {
@@ -1364,7 +1505,11 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                             key={idx}
                             data-testid="rps-ai-pip"
                             data-filled={filled ? 'true' : 'false'}
-                            className="inline-block h-3.5 w-3.5 rounded-full border-2"
+                            className={`inline-block rounded-full border-2 ${
+                              session.target === 5
+                                ? 'h-2.5 w-2.5 sm:h-3.5 sm:w-3.5'
+                                : 'h-3 w-3 sm:h-3.5 sm:w-3.5'
+                            }`}
                             style={{
                               backgroundColor: filled
                                 ? RPS_COLORS.pipAiFill
@@ -1402,48 +1547,51 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                 )}
               </div>
 
-              {/* Symmetrical Facing Duel Stage (Fixed Height: 132px mobile / 156px sm / 192px lg) */}
-              <div className="grid h-[132px] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:h-[156px] sm:gap-3 lg:h-[192px]">
-                {/* Player Duel Card (Facing Right) */}
+              {/* Symmetrical Facing Duel Stage (Fixed Height: 140px mobile / 152px sm / 192px lg) */}
+              <div className="grid h-[140px] grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:h-[152px] sm:gap-3 lg:h-[192px]">
+                {/* Player Duel Card (Symmetrical Header: Left role fixed, Right dedicated result badge slot) */}
                 <div
                   data-testid="rps-player-hand"
                   data-move={playerCardMove}
                   className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
                   style={playerCardStyle}
                 >
-                  <div className="flex w-full items-center justify-between gap-1">
+                  <div className="flex h-5 w-full items-center justify-between gap-1">
                     <span
-                      className="text-[11px] font-extrabold uppercase tracking-wide"
+                      data-testid="rps-player-label"
+                      className="truncate text-[10px] font-extrabold uppercase tracking-wide sm:text-[11px]"
                       style={{ color: playerDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                     >
                       You
                     </span>
-                    {phase === 'result' && outcome === 'win' && (
-                      <span
-                        data-testid="rps-player-badge"
-                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
-                        style={{
-                          backgroundColor: RPS_COLORS.winBadgeBg,
-                          color: RPS_COLORS.winBadgeInk,
-                        }}
-                      >
-                        <OutcomeBadgeIcon kind="win" />
-                        <span>Win</span>
-                      </span>
-                    )}
-                    {phase === 'result' && outcome === 'draw' && (
-                      <span
-                        data-testid="rps-player-badge"
-                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
-                        style={{
-                          backgroundColor: RPS_COLORS.drawBadgeBg,
-                          color: RPS_COLORS.drawBadgeInk,
-                        }}
-                      >
-                        <OutcomeBadgeIcon kind="draw" />
-                        <span>Tie</span>
-                      </span>
-                    )}
+                    <div className="flex shrink-0 items-center justify-end">
+                      {phase === 'result' && outcome === 'win' && (
+                        <span
+                          data-testid="rps-player-badge"
+                          className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                          style={{
+                            backgroundColor: RPS_COLORS.winBadgeBg,
+                            color: RPS_COLORS.winBadgeInk,
+                          }}
+                        >
+                          <OutcomeBadgeIcon kind="win" />
+                          <span>Win</span>
+                        </span>
+                      )}
+                      {phase === 'result' && outcome === 'draw' && (
+                        <span
+                          data-testid="rps-player-badge"
+                          className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                          style={{
+                            backgroundColor: RPS_COLORS.drawBadgeBg,
+                            color: RPS_COLORS.drawBadgeInk,
+                          }}
+                        >
+                          <OutcomeBadgeIcon kind="draw" />
+                          <span>Tie</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div
@@ -1461,24 +1609,26 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     <HandSvg
                       move={playerCardMove}
                       facing="right"
-                      sizeClass="h-[58px] w-[58px] sm:h-[82px] sm:w-[82px] lg:h-[104px] lg:w-[104px]"
+                      sizeClass="h-[64px] w-[64px] sm:h-[78px] sm:w-[78px] lg:h-[104px] lg:w-[104px]"
                     />
                   </div>
 
-                  <span
-                    className="text-[11px] font-bold"
-                    style={{ color: playerDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
-                  >
-                    {phase === 'result' && last
-                      ? MOVE_META[last.player].label
-                      : phase === 'suspense'
-                        ? 'Ready…'
-                        : 'Your Throw'}
-                  </span>
+                  <div className="flex h-6 w-full items-center justify-center sm:h-7">
+                    <span
+                      className="text-[11px] font-bold"
+                      style={{ color: playerDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
+                    >
+                      {phase === 'result' && last
+                        ? MOVE_META[last.player].label
+                        : phase === 'suspense'
+                          ? 'Ready…'
+                          : 'Your Throw'}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Center VS & 1-2-3 Shoot Beat Indicator */}
-                <div className="flex w-10 flex-col items-center justify-center gap-1.5 sm:w-12">
+                {/* Center VS & Conditional 1-2-3 Shoot Beat Indicator (dots visible ONLY during suspense) */}
+                <div className="flex w-9 flex-col items-center justify-center gap-1 sm:w-12 sm:gap-1.5">
                   <span
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-black tracking-tight sm:h-9 sm:w-9"
                     style={{
@@ -1489,76 +1639,75 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   >
                     VS
                   </span>
-                  <div
-                    data-testid="rps-shoot-dots"
-                    aria-hidden="true"
-                    className="flex items-center gap-1"
-                  >
-                    {[0, 1, 2].map((dot) => {
-                      const lit = phase === 'suspense' && beatIndex >= dot
-                      return (
-                        <span
-                          key={dot}
-                          className="h-2 w-2 rounded-full border"
-                          style={{
-                            backgroundColor: lit
-                              ? RPS_COLORS.inkDeep
-                              : RPS_COLORS.pipEmptyBg,
-                            borderColor: RPS_COLORS.panelBorder,
-                          }}
-                        />
-                      )
-                    })}
+                  <div className="flex h-3 items-center justify-center">
+                    {phase === 'suspense' && (
+                      <div
+                        data-testid="rps-shoot-dots"
+                        aria-hidden="true"
+                        className="flex items-center gap-1"
+                      >
+                        {[0, 1, 2].map((dot) => {
+                          const lit = beatIndex >= dot
+                          return (
+                            <span
+                              key={dot}
+                              className="h-2 w-2 rounded-full border"
+                              style={{
+                                backgroundColor: lit
+                                  ? RPS_COLORS.inkDeep
+                                  : RPS_COLORS.pipEmptyBg,
+                                borderColor: RPS_COLORS.panelBorder,
+                              }}
+                            />
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Gardener AI Duel Card (Facing Left + Expressive Avatar) */}
+                {/* Gardener AI Duel Card (Symmetrical Header: Left AI style fixed, Right dedicated result badge slot) */}
                 <div
                   data-testid="rps-computer-hand"
                   data-move={computerCardMove}
                   className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
                   style={aiCardStyle}
                 >
-                  <div className="flex w-full items-center justify-between gap-1">
-                    {phase === 'result' && outcome === 'lose' ? (
-                      <span
-                        data-testid="rps-ai-badge"
-                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
-                        style={{
-                          backgroundColor: RPS_COLORS.loseBadgeBg,
-                          color: RPS_COLORS.loseBadgeInk,
-                        }}
-                      >
-                        <OutcomeBadgeIcon kind="win" />
-                        <span>Win</span>
-                      </span>
-                    ) : phase === 'result' && outcome === 'draw' ? (
-                      <span
-                        data-testid="rps-ai-badge"
-                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
-                        style={{
-                          backgroundColor: RPS_COLORS.drawBadgeBg,
-                          color: RPS_COLORS.drawBadgeInk,
-                        }}
-                      >
-                        <OutcomeBadgeIcon kind="draw" />
-                        <span>Tie</span>
-                      </span>
-                    ) : (
-                      <span
-                        className="text-[11px] font-extrabold uppercase tracking-wide"
-                        style={{ color: aiDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
-                      >
-                        {activeAi.label}
-                      </span>
-                    )}
-                    <div
-                      data-testid="rps-gardener-avatar"
-                      data-mood={mood}
-                      className="flex items-center"
-                      aria-label={`Gardener AI (${activeAi.label}, ${mood})`}
+                  <div className="flex h-5 w-full items-center justify-between gap-1">
+                    <span
+                      data-testid="rps-ai-label"
+                      className="truncate text-[10px] font-extrabold uppercase tracking-wide sm:text-[11px]"
+                      style={{ color: aiDimmed ? RPS_COLORS.dimCardInk : RPS_COLORS.inkDeep }}
                     >
-                      <GardenerAvatarSvg mood={mood} personality={session.personality} />
+                      {activeAi.label}
+                    </span>
+                    <div className="flex shrink-0 items-center justify-end">
+                      {phase === 'result' && outcome === 'lose' && (
+                        <span
+                          data-testid="rps-ai-badge"
+                          className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                          style={{
+                            backgroundColor: RPS_COLORS.loseBadgeBg,
+                            color: RPS_COLORS.loseBadgeInk,
+                          }}
+                        >
+                          <OutcomeBadgeIcon kind="win" />
+                          <span>Win</span>
+                        </span>
+                      )}
+                      {phase === 'result' && outcome === 'draw' && (
+                        <span
+                          data-testid="rps-ai-badge"
+                          className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                          style={{
+                            backgroundColor: RPS_COLORS.drawBadgeBg,
+                            color: RPS_COLORS.drawBadgeInk,
+                          }}
+                        >
+                          <OutcomeBadgeIcon kind="draw" />
+                          <span>Tie</span>
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -1577,26 +1726,40 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     <HandSvg
                       move={computerCardMove}
                       facing="left"
-                      sizeClass="h-[58px] w-[58px] sm:h-[82px] sm:w-[82px] lg:h-[104px] lg:w-[104px]"
+                      sizeClass="h-[64px] w-[64px] sm:h-[78px] sm:w-[78px] lg:h-[104px] lg:w-[104px]"
                     />
                   </div>
 
-                  <span
-                    className="text-[11px] font-bold"
-                    style={{ color: aiDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
-                  >
-                    {phase === 'result' && last
-                      ? MOVE_META[last.computer].label
-                      : phase === 'suspense'
-                        ? 'Hidden…'
-                        : 'Gardener AI'}
-                  </span>
+                  <div className="flex h-6 w-full items-center justify-center gap-1 sm:h-7">
+                    <div
+                      data-testid="rps-gardener-avatar"
+                      data-mood={mood}
+                      className="flex shrink-0 items-center"
+                      aria-label={`Gardener AI (${activeAi.label}, ${mood})`}
+                    >
+                      <GardenerAvatarSvg
+                        mood={mood}
+                        personality={session.personality}
+                        sizeClass="h-6 w-6 shrink-0 sm:h-7 sm:w-7"
+                      />
+                    </div>
+                    <span
+                      className="truncate text-[11px] font-bold"
+                      style={{ color: aiDimmed ? RPS_COLORS.dimCardSoftInk : RPS_COLORS.inkSoft }}
+                    >
+                      {phase === 'result' && last
+                        ? MOVE_META[last.computer].label
+                        : phase === 'suspense'
+                          ? 'Hidden…'
+                          : 'Gardener AI'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Fixed-Height Result & Streak Banner Slot (44px reserved -> 0px button Y shift!) */}
+              {/* Fixed-Height Result & Streak Banner Slot (48px reserved -> 0px button Y shift!) */}
               <div
-                className="flex h-[44px] flex-col items-center justify-center rounded-lg border px-2 text-center"
+                className="flex h-[48px] flex-col items-center justify-center rounded-lg border px-2 text-center"
                 style={{
                   backgroundColor: RPS_COLORS.panelBg,
                   borderColor: RPS_COLORS.panelBorder,
@@ -1615,13 +1778,36 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     <span>{formatOutcomeBanner(last.player, last.computer, outcome)}</span>
                   </p>
                 ) : phase === 'suspense' ? (
-                  <p
+                  <div
                     data-testid="rps-countdown-text"
-                    className="text-sm font-extrabold tracking-wide sm:text-base"
-                    style={{ color: RPS_COLORS.inkDeep }}
+                    data-beat={beatIndex}
+                    className="flex items-center justify-center gap-1 text-xs font-extrabold tracking-wide sm:gap-1.5 sm:text-sm"
                   >
-                    {SHOOT_BEATS[beatIndex] ?? SHOOT_BEATS[0]}
-                  </p>
+                    {SHOOT_BEATS.map((label, idx) => {
+                      const active = idx === beatIndex
+                      return (
+                        <span
+                          key={label}
+                          data-beat-step={idx}
+                          data-active={active ? 'true' : 'false'}
+                          className="inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5"
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: RPS_COLORS.btnActiveBg,
+                                  color: RPS_COLORS.btnActiveInk,
+                                }
+                              : {
+                                  backgroundColor: 'transparent',
+                                  color: RPS_COLORS.inkSoft,
+                                }
+                          }
+                        >
+                          {idx + 1} · {label}
+                        </span>
+                      )
+                    })}
+                  </div>
                 ) : (
                   <p className="text-xs font-bold sm:text-sm" style={{ color: RPS_COLORS.inkSoft }}>
                     {session.target > 0
@@ -1630,7 +1816,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   </p>
                 )}
 
-                {/* Reserved 20px sub-line: Streak badge (hidden during suspense) or recent-round pips */}
+                {/* Reserved 20px sub-line: Dedicated Win Streak badge (never overwrites Last N log!) */}
                 <div className="mt-0.5 flex h-5 items-center justify-center gap-1.5">
                   {phase !== 'suspense' && session.streak >= 2 && !matchOver ? (
                     <span
@@ -1648,42 +1834,68 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                         {outcome === 'draw' ? ' · Streak intact' : ''}
                       </span>
                     </span>
-                  ) : phase !== 'suspense' && session.history.length > 0 ? (
-                    <div className="flex items-center gap-1 text-[10px] font-bold" style={{ color: RPS_COLORS.inkSoft }}>
-                      <span>Last {session.history.length}:</span>
-                      {session.history.map((r) => (
-                        <span
-                          key={r.id}
-                          className="inline-flex h-4 w-4 items-center justify-center rounded text-[10px] font-extrabold"
-                          style={{
-                            backgroundColor:
-                              r.outcome === 'win'
-                                ? RPS_COLORS.winBadgeBg
-                                : r.outcome === 'lose'
-                                  ? RPS_COLORS.loseBadgeBg
-                                  : RPS_COLORS.drawBadgeBg,
-                            color:
-                              r.outcome === 'win'
-                                ? RPS_COLORS.winBadgeInk
-                                : r.outcome === 'lose'
-                                  ? RPS_COLORS.loseBadgeInk
-                                  : RPS_COLORS.drawBadgeInk,
-                          }}
-                          title={`${MOVE_META[r.player].label} vs ${MOVE_META[r.computer].label}`}
-                        >
-                          {r.outcome === 'win' ? 'W' : r.outcome === 'lose' ? 'L' : 'D'}
-                        </span>
-                      ))}
-                    </div>
                   ) : (
                     <span className="text-[11px] font-semibold" style={{ color: RPS_COLORS.inkSoft }}>
-                      Draws keep your streak intact
+                      {phase === 'suspense'
+                        ? 'Simultaneous reveal on Shoot!'
+                        : 'Draws keep your streak intact'}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* 3 Throw Choice Cards (Fixed Height: 84px mobile / 100px sm+, zero residual win-yellow on loss!) */}
+              {/* Dedicated Mobile/Tablet Recent Move Pattern Strip (coexists cleanly with Win Streak!) */}
+              <div
+                data-testid="rps-recent-log"
+                className="flex h-[26px] items-center justify-center gap-1 rounded-lg border px-2 text-[10px] font-bold lg:hidden"
+                style={{
+                  backgroundColor: RPS_COLORS.pillBg,
+                  borderColor: RPS_COLORS.panelBorder,
+                  color: RPS_COLORS.inkSoft,
+                }}
+              >
+                {session.history.length > 0 ? (
+                  <>
+                    <span className="shrink-0">Last {session.history.length}:</span>
+                    <div className="flex items-center gap-1">
+                      {session.history.map((r) => {
+                        const pKey = MOVE_META[r.player].letterKey
+                        const cKey = MOVE_META[r.computer].letterKey
+                        const outLetter = r.outcome === 'win' ? 'W' : r.outcome === 'lose' ? 'L' : 'D'
+                        return (
+                          <span
+                            key={r.id}
+                            data-testid="rps-recent-chip"
+                            className="inline-flex h-[18px] items-center justify-center whitespace-nowrap rounded px-1 text-[10px] font-extrabold tabular-nums"
+                            style={{
+                              backgroundColor:
+                                r.outcome === 'win'
+                                  ? RPS_COLORS.winBadgeBg
+                                  : r.outcome === 'lose'
+                                    ? RPS_COLORS.loseBadgeBg
+                                    : RPS_COLORS.drawBadgeBg,
+                              color:
+                                r.outcome === 'win'
+                                  ? RPS_COLORS.winBadgeInk
+                                  : r.outcome === 'lose'
+                                    ? RPS_COLORS.loseBadgeInk
+                                    : RPS_COLORS.drawBadgeInk,
+                            }}
+                            title={`#${r.id} ${MOVE_META[r.player].label} vs ${MOVE_META[r.computer].label}`}
+                            aria-label={`Round ${r.id}: ${MOVE_META[r.player].label} vs ${MOVE_META[r.computer].label}, ${r.outcome}`}
+                          >
+                            {outLetter} {pKey}·{cKey}
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <span>Recent throws (R/P/S) appear here for pattern reads</span>
+                )}
+              </div>
+
+              {/* 3 Throw Choice Cards (Fixed Height: 82px mobile / 100px sm / 112px lg, zero residual win-yellow on loss!) */}
               <div
                 className="grid grid-cols-3 gap-2"
                 role="group"
@@ -1736,7 +1948,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                       disabled={choicesDisabled}
                       onClick={() => pick(m)}
                       style={cardStyle}
-                      className="rps-choice-card btn-press relative flex h-[82px] flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 disabled:cursor-not-allowed sm:h-[100px] lg:h-[116px]"
+                      className="rps-choice-card btn-press relative flex h-[82px] flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 disabled:cursor-not-allowed sm:h-[100px] lg:h-[112px]"
                     >
                       <HandSvg move={m} facing="right" sizeClass="h-11 w-11 sm:h-12 sm:w-12" />
                       <span className="text-xs font-extrabold leading-tight sm:text-sm">
@@ -1769,6 +1981,7 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                 className="absolute inset-0 flex items-center justify-center"
               >
                 <div
+                  ref={modalPanelRef}
                   data-overlay-panel=""
                   className="flex flex-col items-center gap-2 rounded-2xl p-4 text-center"
                   style={{
@@ -1786,9 +1999,10 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     <button
                       type="button"
                       data-testid="rps-confirm-cancel"
-                      onClick={() => {
+                      onClick={(e) => {
                         if (isOverlayShielded()) return
                         setConfirmAction(null)
+                        if (e.detail === 0) restoreTriggerFocus()
                       }}
                       className="rps-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
                     >
@@ -1807,10 +2021,10 @@ export function GameRps({ storageKey }: { storageKey: string }) {
               </div>
             )}
 
-            {/* Match Complete Single-Border Opaque Botanical Modal (0 background bleed, 0 Confetti mount under reduced-motion) */}
+            {/* Match Complete Single-Border Opaque Botanical Modal (Final move summary + Gardener AI reaction) */}
             {showMatchModal && matchWinner !== null && (
               <div
-                role="alertdialog"
+                role="dialog"
                 aria-modal="true"
                 aria-label={matchWinner === 'player' ? 'You Won the Match!' : 'Gardener AI Won'}
                 data-testid={matchWinner === 'player' ? 'match-win' : 'match-lose'}
@@ -1818,8 +2032,9 @@ export function GameRps({ storageKey }: { storageKey: string }) {
               >
                 {!reduced && matchWinner === 'player' && <Confetti active={showMatchModal} />}
                 <div
+                  ref={modalPanelRef}
                   data-overlay-panel=""
-                  className="flex flex-col items-center gap-2 rounded-2xl px-4 py-3.5 text-center sm:px-5 sm:py-4"
+                  className="flex flex-col items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-center sm:gap-2 sm:px-5 sm:py-3.5"
                   style={{
                     backgroundColor: RPS_COLORS.overlayCardBg,
                     border: `3px solid ${RPS_COLORS.overlayCardBorder}`,
@@ -1873,6 +2088,60 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                     {session.roundSeq === 1 ? '' : 's'} vs {activeAi.label}
                   </p>
 
+                  {finalSummary && (
+                    <p
+                      data-testid="rps-modal-final-round"
+                      className="rounded-lg border px-2.5 py-0.5 text-xs font-extrabold"
+                      style={
+                        matchWinner === 'player'
+                          ? {
+                              backgroundColor: RPS_COLORS.winBg,
+                              borderColor: RPS_COLORS.winBorder,
+                              color: RPS_COLORS.winInk,
+                            }
+                          : {
+                              backgroundColor: RPS_COLORS.loseBg,
+                              borderColor: RPS_COLORS.loseBorder,
+                              color: RPS_COLORS.loseInk,
+                            }
+                      }
+                    >
+                      {finalSummary}
+                    </p>
+                  )}
+
+                  {/* Gardener AI Reaction Illustration & Quip */}
+                  <div
+                    data-testid="rps-modal-gardener"
+                    data-mood={matchWinner === 'player' ? 'shocked' : 'smug'}
+                    className="flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left"
+                    style={{
+                      backgroundColor: RPS_COLORS.panelBg,
+                      borderColor: RPS_COLORS.panelBorder,
+                    }}
+                  >
+                    <GardenerAvatarSvg
+                      mood={matchWinner === 'player' ? 'shocked' : 'smug'}
+                      personality={session.personality}
+                      sizeClass="h-10 w-10 shrink-0 sm:h-11 sm:w-11"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{ color: RPS_COLORS.inkSoft }}
+                      >
+                        Gardener AI · {activeAi.label}
+                      </p>
+                      <p
+                        data-testid="rps-modal-reaction"
+                        className="text-xs font-bold leading-snug"
+                        style={{ color: RPS_COLORS.inkDeep }}
+                      >
+                        &ldquo;{formatGardenerReaction(matchWinner, session.personality)}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+
                   {/* Single Primary CTA */}
                   <button
                     type="button"
@@ -1912,15 +2181,15 @@ export function GameRps({ storageKey }: { storageKey: string }) {
             )}
           </div>
 
-          {/* Desktop Right-Bottom Strategy & Read Ledger (hidden < 1024px) */}
+          {/* Desktop Right-Bottom Strategy & Read Ledger (hidden < 1024px, evenly spaced flush with board) */}
           <aside
             aria-label="Recent rounds and session tally"
-            className="hidden flex-col gap-2.5 lg:col-start-2 lg:row-start-2 lg:flex"
+            className="hidden flex-col justify-between gap-3 lg:col-start-2 lg:row-start-2 lg:flex lg:h-full"
           >
             {/* Recent 5 Rounds Mind-Game Read Strip */}
             <div
               data-testid="rps-history"
-              className="rounded-2xl border p-3"
+              className="flex flex-1 flex-col rounded-2xl border p-3"
               style={{
                 backgroundColor: RPS_COLORS.panelBg,
                 borderColor: RPS_COLORS.panelBorder,
@@ -1939,11 +2208,11 @@ export function GameRps({ storageKey }: { storageKey: string }) {
               </div>
 
               {session.history.length === 0 ? (
-                <p className="py-2 text-xs font-medium" style={{ color: RPS_COLORS.inkSoft }}>
+                <p className="my-auto py-2 text-xs font-semibold leading-relaxed" style={{ color: RPS_COLORS.inkSoft }}>
                   Throws appear here so you can read {activeAi.label}&apos;s patterns.
                 </p>
               ) : (
-                <ol className="max-h-[144px] space-y-1 overflow-y-auto text-xs">
+                <ol className="max-h-[152px] space-y-1 overflow-y-auto text-xs">
                   {[...session.history].reverse().map((r) => (
                     <li
                       key={r.id}
@@ -1997,9 +2266,12 @@ export function GameRps({ storageKey }: { storageKey: string }) {
                   {state?.tallies.wins ?? 0}W · {state?.tallies.losses ?? 0}L · {state?.tallies.draws ?? 0}D
                 </span>
               </div>
-              <p className="mt-1">
-                Keys: <strong>1/R</strong> Rock · <strong>2/P</strong> Paper · <strong>3/S</strong> Scissors ·{' '}
-                <strong>M</strong> Mute · <strong>N</strong> New
+              <p className="mt-1 font-medium">
+                Keys: <strong style={{ color: RPS_COLORS.inkDeep }}>1/R</strong> Rock ·{' '}
+                <strong style={{ color: RPS_COLORS.inkDeep }}>2/P</strong> Paper ·{' '}
+                <strong style={{ color: RPS_COLORS.inkDeep }}>3/S</strong> Scissors ·{' '}
+                <strong style={{ color: RPS_COLORS.inkDeep }}>M</strong> Mute ·{' '}
+                <strong style={{ color: RPS_COLORS.inkDeep }}>N</strong> New
               </p>
             </div>
           </aside>

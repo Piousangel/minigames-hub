@@ -7,9 +7,12 @@ import {
   MAX_HISTORY,
   MOVES,
   RPS_COLORS,
+  SHOOT_BEATS,
   counterOf,
   createDuelSession,
   formatDailyThreeCopy,
+  formatFinalRoundSummary,
+  formatGardenerReaction,
   formatOutcomeBanner,
   formatOutcomeDetail,
   gardenerMood,
@@ -40,7 +43,27 @@ describe('Botanical Duel Table pure logic', () => {
     expect(s.personality).toBe('fair')
     expect(DEFAULT_PERSONALITY).toBe('fair')
     expect(MATCH_MODES.map((m) => m.target)).toEqual([3, 5, 0])
+    expect(MATCH_MODES.map((m) => m.shortLabel)).toEqual(['To 3', 'To 5', '∞'])
+    expect(SHOOT_BEATS).toEqual(['Rock', 'Paper', 'Shoot!'])
     expect(AI_PERSONALITIES.map((p) => p.id)).toEqual(['fair', 'tactician', 'trickster'])
+  })
+
+  it('formats final round summary and personality-matched Gardener AI reactions', () => {
+    expect(formatFinalRoundSummary(null)).toBeNull()
+    expect(
+      formatFinalRoundSummary({ id: 4, player: 'rock', computer: 'paper', outcome: 'lose' }),
+    ).toBe('Final: Paper beats Rock')
+    expect(
+      formatFinalRoundSummary({ id: 3, player: 'scissors', computer: 'paper', outcome: 'win' }),
+    ).toBe('Final: Scissors beats Paper')
+
+    for (const ai of AI_PERSONALITIES) {
+      const winLine = formatGardenerReaction('player', ai.id)
+      const loseLine = formatGardenerReaction('computer', ai.id)
+      expect(winLine.length).toBeGreaterThan(8)
+      expect(loseLine.length).toBeGreaterThan(8)
+      expect(winLine).not.toBe(loseLine)
+    }
   })
 
   it('counterOf forms a complete rock-paper-scissors winning cycle', () => {
@@ -220,6 +243,8 @@ describe('Botanical Duel Table pure logic', () => {
     expect(cr(RPS_COLORS.winBadgeInk, RPS_COLORS.winBadgeBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.loseBadgeInk, RPS_COLORS.loseBadgeBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.btnDisabledInk, RPS_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(4.5)
+    expect(cr(RPS_COLORS.btnDisabledBorder, RPS_COLORS.btnDisabledBg)).toBeGreaterThanOrEqual(3.0)
+    expect(cr(RPS_COLORS.readyStroke, RPS_COLORS.readyBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.dimCardInk, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.dimCardSoftInk, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(4.5)
     expect(cr(RPS_COLORS.dimCardBorder, RPS_COLORS.dimCardBg)).toBeGreaterThanOrEqual(3.0)
