@@ -5,6 +5,7 @@ import { applyMove, cellSides, hopGoal, initialState, legalMoves, solveHop, type
 import { dailyKey, dailyPuzzle } from '@/lib/games/fencegarden/daily'
 import { gardenPuzzleAt } from '@/lib/games/fencegarden/garden'
 import { doneKey, readDone } from '@/lib/daily/result'
+import { entryTag } from '@/lib/hit'
 import { FenceGarden } from './FenceGarden'
 
 // 카드 768: 결과 시트는 이제 판 끝 연출 뒤(약 1초)에 뜬다. 이 파일의 판 흐름·기록·시트 내용 검사는 움직임 줄이기(연출 없이 결과 바로)로 본다 —
@@ -129,6 +130,31 @@ describe('FenceGarden ?daily=1 — 오늘의 정원으로 바로(#643)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(screen.getByTestId('fg-play')).toBeTruthy()
     expect(screen.queryByTestId('fg-daily')).toBeNull()
+  })
+
+  // 오답 검사(#344, D-1210-03 ②): 결과 복사 주소 = 기존 /fence-garden + daily=1(받은 사람이 오늘 판에 바로 착지) + ref=share-copy.
+  // 경로가 다르거나 ref가 entryTag로 안 읽히거나 daily=1이 빠지면 실패. 공유 글 첫 줄·화면 주소 줄은 그대로.
+  it('#344 Copy result: 공유 글 그대로 + /fence-garden?daily=1&ref=share-copy', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    returning()
+    render(<FenceGarden storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('fg-today'))
+    const p = dailyPuzzle(DAY)
+    playLine('Daily garden #3 board', solveHop(p, 4).line!)
+    const line = `Fence Garden Daily #3 — ${p.min} turns (fewest: ${p.min})`
+    expect(screen.getByTestId('fg-share').textContent).toBe(line)
+    expect(screen.getByText('quickminigames.site/fence-garden')).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy result' }))
+    })
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText.mock.calls[0][0]).toBe(`${line}\nhttps://quickminigames.site/fence-garden?daily=1&ref=share-copy`)
+    const copied = new URL(writeText.mock.calls[0][0].split('\n').at(-1))
+    expect(copied.pathname).toBe('/fence-garden')
+    expect(copied.searchParams.get('daily')).toBe('1')
+    expect(entryTag(copied.search)).toBe('share-copy')
+    expect(screen.getByRole('button', { name: 'Copied ✓' })).toBeTruthy()
   })
 })
 
