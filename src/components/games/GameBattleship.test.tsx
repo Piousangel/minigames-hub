@@ -1,0 +1,214 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { GameBattleship } from './GameBattleship'
+import { OVERLAY_SHIELD_MS } from '@/lib/games/battleship/garden'
+
+// Mock next/link and GameNav for isolated component tests
+vi.mock('next/link', () => ({
+  default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}))
+
+describe('GameBattleship — Nautical Paper Chart remaster', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('renders placement phase with A-J/1-10 coordinates, 5-ship dock, 1-row HUD, and zero OS emojis', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+
+    expect(screen.getByTestId('battleship-board')).toBeInTheDocument()
+    expect(screen.getByTestId('battleship-wins')).toHaveTextContent('0')
+    expect(screen.getByTestId('battleship-losses')).toHaveTextContent('0')
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('5/5')
+
+    // Coordinates A..J visible as columnheaders
+    const grid = screen.getByTestId('battleship-grid-place')
+    expect(within(grid).getAllByRole('columnheader')).toHaveLength(10)
+    expect(within(grid).getByText('A')).toBeInTheDocument()
+    expect(within(grid).getByText('J')).toBeInTheDocument()
+    expect(within(grid).getByText('10')).toBeInTheDocument()
+
+    // Proper WAI-ARIA row wrappers (1 header row + 10 cell rows)
+    expect(within(grid).getAllByRole('row')).toHaveLength(11)
+    expect(within(grid).getAllByRole('gridcell')).toHaveLength(100)
+
+    // 5-ship dock visible
+    expect(screen.getByTestId('dock-ship-carrier')).toBeInTheDocument()
+    expect(screen.getByTestId('dock-ship-destroyer')).toBeInTheDocument()
+
+    // No OS emojis in component text (🎲 ⚓ 🔥 💥 🔊)
+    const text = screen.getByTestId('battleship-board').textContent ?? ''
+    expect(text).not.toMatch(/[🎲⚓🔥💥🔊🔇☝️👆📅🪧]/)
+  })
+
+  it('supports Clear, Rotate (button & R shortcut with modifier/repeat guards), and individual ship relocation', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+
+    // Clear removes all ships and disables Start
+    fireEvent.click(screen.getByTestId('battleship-clear-btn'))
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('0/5')
+    expect(screen.getByTestId('battleship-start-btn')).toBeDisabled()
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Placing Carrier \(5\)/)
+
+    // R key rotates Horizontal -> Vertical
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Vertical/)
+
+    // Modifier keys & repeat are ignored
+    fireEvent.keyDown(window, { key: 'r', ctrlKey: true })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Vertical/)
+    fireEvent.keyDown(window, { key: 'r', repeat: true })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Vertical/)
+
+    // Rotate back to Horizontal and place Carrier at A1 (0,0)
+    fireEvent.keyDown(window, { key: 'R' })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Horizontal/)
+    const grid = screen.getByTestId('battleship-grid-place')
+    fireEvent.click(within(grid).getByRole('gridcell', { name: /^A1,/ }))
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('1/5')
+
+    // Click Carrier in dock to pick it up for individual relocation
+    fireEvent.click(screen.getByTestId('dock-ship-carrier'))
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('0/5')
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Placing Carrier \(5\)/)
+
+    // Auto-place restores all 5 ships and enables Start
+    fireEvent.click(screen.getByTestId('battleship-auto-btn'))
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('5/5')
+    expect(screen.getByTestId('battleship-start-btn')).toBeEnabled()
+  })
+
+  it('retains keyboard focus on Enemy Waters during CPU turn (no focus drop to document.body) and supports Arrow-key roving nav', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    const cellA1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy A1,/ })
+    cellA1.focus()
+    expect(document.activeElement).toBe(cellA1)
+
+    // ArrowRight moves roving focus to B1
+    fireEvent.keyDown(cellA1, { key: 'ArrowRight' })
+    const cellB1 = within(enemyGrid).getByRole('gridcell', { name: /^Enemy B1,/ })
+    expect(document.activeElement).toBe(cellB1)
+
+    // Press Enter to fire at B1 -> triggers CPU turn, but cellB1 stays focused (aria-disabled, NOT disabled!)
+    fireEvent.keyDown(cellB1, { key: 'Enter' })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Enemy Firing|Direct hit|Sank enemy/)
+    expect(cellB1).not.toBeDisabled()
+    expect(cellB1).toHaveAttribute('aria-disabled', 'true')
+    expect(document.activeElement).toBe(cellB1)
+    expect(document.activeElement?.tagName).not.toBe('BODY')
+
+    // Advance CPU turn delay -> player turn resumes
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(screen.getByTestId('battleship-status-bar')).toHaveTextContent(/Your Turn|Enemy hit|Enemy sank/)
+  })
+
+  it('guards mid-battle New Fleet and Difficulty switches with UX #8 confirmation modal (Escape cancels)', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    // Mid-battle New Fleet opens confirm dialog
+    fireEvent.click(screen.getByRole('button', { name: 'New Fleet' }))
+    const dialog = screen.getByTestId('battleship-confirm-dialog')
+    expect(dialog).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByTestId('battleship-confirm-cancel'))
+
+    // Escape cancels and returns to battle
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('battleship-confirm-dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('battleship-grid-enemy')).toBeInTheDocument()
+
+    // Mid-battle Difficulty change also asks for confirmation
+    fireEvent.click(screen.getByTestId('battleship-diff-hard'))
+    expect(screen.getByTestId('battleship-confirm-dialog')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('battleship-confirm-yes'))
+    expect(screen.queryByTestId('battleship-confirm-dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('battleship-diff-hard')).toHaveAttribute('aria-pressed', 'true')
+
+    // Confirming New Fleet returns to placement phase
+    fireEvent.click(screen.getByRole('button', { name: 'New Fleet' }))
+    fireEvent.click(screen.getByTestId('battleship-confirm-yes'))
+    expect(screen.getByTestId('battleship-grid-place')).toBeInTheDocument()
+  })
+
+  it('shields end-game overlay for 400ms against pointer click-through and supports View board toggle', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-start-btn'))
+
+    // Play out shots rapidly until game ends (win or lose)
+    const enemyGrid = screen.getByTestId('battleship-grid-enemy')
+    const cells = within(enemyGrid).getAllByRole('gridcell')
+    for (let i = 0; i < cells.length; i++) {
+      if (
+        screen.queryByTestId('battleship-result-win') ||
+        screen.queryByTestId('battleship-result-lose')
+      ) {
+        break
+      }
+      fireEvent.click(cells[i])
+      act(() => {
+        vi.advanceTimersByTime(700)
+      })
+    }
+
+    const overlay =
+      screen.queryByTestId('battleship-result-win') ?? screen.queryByTestId('battleship-result-lose')
+    expect(overlay).toBeInTheDocument()
+
+    // Shield is active immediately upon game end
+    const shieldWrapper = overlay!.parentElement!
+    expect(shieldWrapper).toHaveAttribute('data-overlay-shield', 'true')
+    expect(screen.getByTestId('battleship-end-accuracy')).toBeInTheDocument()
+    expect(screen.getByTestId('battleship-end-shots')).toBeInTheDocument()
+    expect(screen.getByTestId('battleship-end-sunk')).toBeInTheDocument()
+
+    // Pointer click (detail: 1) inside 400ms is blocked
+    fireEvent.click(screen.getByTestId('battleship-view-board-btn'), { detail: 1 })
+    expect(screen.queryByTestId('battleship-review-bar')).not.toBeInTheDocument()
+
+    // After 400ms shield clears and View board reveals full chart
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS + 20)
+    })
+    expect(shieldWrapper).not.toHaveAttribute('data-overlay-shield', 'true')
+    fireEvent.click(screen.getByTestId('battleship-view-board-btn'), { detail: 1 })
+    expect(screen.getByTestId('battleship-review-bar')).toBeInTheDocument()
+
+    // Show result restores overlay
+    fireEvent.click(screen.getByTestId('battleship-show-result-btn'))
+    expect(
+      screen.queryByTestId('battleship-result-win') ?? screen.queryByTestId('battleship-result-lose'),
+    ).toBeInTheDocument()
+  })
+
+  it('guards against compat-click double activation within 500ms while allowing AT detail===0 clicks', () => {
+    render(<GameBattleship storageKey="best:battleship" />)
+    fireEvent.click(screen.getByTestId('battleship-clear-btn'))
+    const grid = screen.getByTestId('battleship-grid-place')
+    const cellA1 = within(grid).getByRole('gridcell', { name: /^A1,/ })
+
+    // Pointer down + up places Carrier (1/5); immediate compat click (detail: 1) must not re-fire
+    fireEvent.pointerDown(cellA1, { pointerId: 1, button: 0 })
+    fireEvent.pointerUp(cellA1, { pointerId: 1, button: 0 })
+    fireEvent.click(cellA1, { detail: 1 })
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('1/5')
+
+    // Assistive technology click (detail: 0) on an empty row (row 2 -> A2) passes through immediately
+    const cellA2 = within(grid).getByRole('gridcell', { name: /^A2,/ })
+    fireEvent.click(cellA2, { detail: 0 })
+    expect(screen.getByTestId('battleship-ships')).toHaveTextContent('2/5')
+  })
+})

@@ -201,6 +201,7 @@ export const GARDEN_BATCHES = {
 // 12-22(Brick Breaker): 크림 종이 판(#fffaf0) 위 정원 나무 액자·해질녘 올리브 코트·5스테이지 2-HP 벽돌·콤보·파워업·1행 44px HUD로 리마스터해 종이 판으로.
 // 12-22(Nonogram): 크림 종이 판(#fffaf0) 위 5×5·7×7·10×10 큐레이션 정원 픽셀아트·5×5 구분선·개별 단서 취소선·Auto-X·컬러 리빌·크림 덮개로 리마스터해 종이 판으로.
 // 12-22(Sokoban): 크림 종이 판(#fffaf0) 위 18개 정원 창고 레벨·연속 입체 석재 벽·색각 이중 부호화 상자/타깃·실시간 교착 감지·모바일 탭 길찾기·1행 44px HUD로 리마스터해 종이 판으로.
+// 12-22(Sea Battle / Battleship): 크림 종이 판(#fffaf0) 위 정원 해도(Nautical Paper Chart)·연결 선체·A-J/1-10 좌표·5척 함종 트래커·색각 SVG 마커·크림 덮개로 리마스터해 종이 판으로.
 export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'fence-garden',
   'garden-turf',
@@ -237,6 +238,7 @@ export const GARDEN_PAPER_BOARD: ReadonlySet<string> = new Set([
   'breakout',
   'nonogram',
   'sokoban',
+  'battleship',
 ])
 
 /** 캔버스(getContext)로 판을 직접 그리는 게임 — 정원 틀은 판 밖 DOM만 바꾼다. gardenRollout.test.ts가 소스와 대조한다. */

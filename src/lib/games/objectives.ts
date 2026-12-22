@@ -81,7 +81,7 @@ export const OBJECTIVES: Record<string, string> = {
   unblock: 'Slide blocks to free Bomi the bee.',
   yahtzee: 'Fill all 13 scoring boxes for the highest total.',
   mancala: 'Collect more stones in your store than your opponent.',
-  battleship: "Sink the enemy's entire fleet before yours goes down.",
+  battleship: 'Chart your fleet and sink all five enemy ships first.',
   kakuro: 'Fill the grid so every run of cells adds up to its clue.',
   beatline: 'Hit every falling note in the right lane, on the beat.',
   skew: 'Tilt the board to line up colours before your tilts run out.',
