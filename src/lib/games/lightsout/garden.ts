@@ -10,7 +10,10 @@ import { crossCells, emptyGrid, isSolved, SIZE, toggle, type Grid, type Rng } fr
 /** 포인터 입력 직후 및 오버레이 오픈 직후 compat click 이중/오발화 차단 창(ms) */
 export const POINTER_COMPAT_CLICK_MS = 500
 
-/** UX #8 진행 중 New/Reset/난이도 전환 2탭 확인 자동 해제 시간(ms) */
+/** 승리 직후 동기 마운트되는 GameOverlay의 trailing compat click 관통 차폐 시간(ms) */
+export const OVERLAY_SHIELD_MS = 400
+
+/** UX #8 진행 중 확인 보조 타이밍 상수(ms) */
 export const CONFIRM_TIMEOUT_MS = 3500
 
 /** 남은 불빛이 이 값 이하(1..3)이면 LIT 칩을 완료 임박 세이지 색으로 강조한다 */
@@ -50,6 +53,50 @@ export function nextDifficultyCta(difficulty: LightsOutDifficulty): string | nul
   return null
 }
 
+/** 난이도별 BEST 기록 맵(Easy/Medium/Hard 독립 — 미플레이 시 null) */
+export type BestByDifficulty = Record<LightsOutDifficulty, number | null>
+
+/** 초기 난이도별 BEST 맵 생성: 기존 단일 best 기록은 Easy 초기값으로만 연결해 Medium/Hard 누수를 차단한다. */
+export function createInitialBestByDifficulty(legacyBest: number | null): BestByDifficulty {
+  const valid =
+    typeof legacyBest === 'number' && Number.isFinite(legacyBest) && legacyBest > 0
+      ? legacyBest
+      : null
+  return {
+    easy: valid,
+    medium: null,
+    hard: null,
+  }
+}
+
+/** 현재 난이도의 BEST 이동 수 조회 (기록 없음/비정상 값은 null). */
+export function getBestForDifficulty(
+  map: BestByDifficulty,
+  difficulty: LightsOutDifficulty,
+): number | null {
+  const v = map[difficulty]
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null
+}
+
+/** 현재 난이도 클리어 시 해당 난이도 BEST 갱신 + New best! 판정(순수 함수). */
+export function recordDifficultyBest(
+  map: BestByDifficulty,
+  difficulty: LightsOutDifficulty,
+  moves: number,
+): { next: BestByDifficulty; isNewBest: boolean } {
+  if (!Number.isFinite(moves) || moves <= 0) {
+    return { next: map, isNewBest: false }
+  }
+  const prev = getBestForDifficulty(map, difficulty)
+  if (prev === null || moves < prev) {
+    return {
+      next: { ...map, [difficulty]: moves },
+      isNewBest: true,
+    }
+  }
+  return { next: map, isNewBest: false }
+}
+
 /** 정원 종이 판 팔레트 (전 텍스트 ≥ 4.5:1, 전 핵심 비텍스트 ≥ 3.0:1 수학 검산 대상) */
 export const LIGHTSOUT_COLORS = {
   /** 크림 종이 바탕(상단 노을 ~ 하단 종이) */
@@ -61,15 +108,16 @@ export const LIGHTSOUT_COLORS = {
   boardOuterBorder: '#4a2e16',
   boardShadow: '#3a2410',
 
-  /** 점등(ON) 정원 랜턴 타일 — 따뜻한 꿀빛 금색 + 굵은 에스프레소 테두리/입체 그림자 */
-  tileOnBg: '#f6c445',
+  /** 점등(ON) 정원 랜턴 타일 — 따뜻한 꿀빛 금색 + 내부 광채 + 굵은 에스프레소 테두리/입체 그림자 */
+  tileOnBg: '#f7c948',
+  tileOnGlow: '#fff4c2',
   tileOnBorder: '#4a2e16',
   tileOnShadow: '#4a2e16',
   tileOnIcon: '#3a2410',
-  tileOnIconCore: '#fff8df',
+  tileOnIconCore: '#fffdf5',
 
-  /** 소등(OFF) 오목 타일 — 차분한 웜 스톤/크래프트 + 꺼진 소켓 심볼 */
-  tileOffBg: '#d8c7a6',
+  /** 소등(OFF) 오목 타일 — 차분한 웜 스톤/크래프트 + 꺼진 정원 등불 외곽선 */
+  tileOffBg: '#d8c8aa',
   tileOffBorder: '#5b3a1e',
   tileOffIcon: '#4a2e16',
 
@@ -93,6 +141,11 @@ export const LIGHTSOUT_COLORS = {
   litLowBorder: '#1b5e34',
   litLowInk: '#134726',
 
+  /** 연속 클리어 STREAK 배지 */
+  streakBg: '#fff3dc',
+  streakBorder: '#8c4212',
+  streakInk: '#6e2f08',
+
   /** 난이도 3단계 세그먼트 컨트롤 */
   segmentTrackBg: '#ecdcb9',
   segmentBorder: '#6b4423',
@@ -101,20 +154,21 @@ export const LIGHTSOUT_COLORS = {
   segmentInactiveBg: '#fffdf7',
   segmentInactiveInk: '#3a2410',
 
-  /** 도구 버튼 & 점선 비활성 상태 */
+  /** 도구 버튼 & 절제된 실선 비활성 상태 (힌트 점선 링과 시각 문법 완전 분리) */
   btnBg: '#fffdf7',
   btnBorder: '#5b3a1e',
   btnInk: '#3a2410',
-  btnDisabledBg: '#efe2c7',
-  btnDisabledBorder: '#6b4423',
-  btnDisabledInk: '#5b3a1e',
+  btnDisabledBg: '#efe6d4',
+  btnDisabledBorder: '#735c46',
+  btnDisabledInk: '#523e2c',
 
-  /** UX #8 인라인 확인 배너 */
-  confirmBg: '#fff3dc',
-  confirmBorder: '#931b14',
-  confirmInk: '#72120d',
-  confirmActionBg: '#931b14',
+  /** 보드 중앙 정원 종이 확인 다이얼로그 & 반투명 에스프레소 스크림 */
+  confirmBg: '#fff8eb',
+  confirmBorder: '#4a2e16',
+  confirmInk: '#3a2410',
+  confirmActionBg: '#b3431f',
   confirmActionInk: '#fffdf7',
+  confirmScrim: 'rgba(58, 36, 16, 0.56)',
 
   /** 주요 CTA & Solved 배지 */
   primaryBtnBg: '#b3431f',
@@ -409,23 +463,23 @@ export interface LightsOutHintCopy {
   desktop: string
 }
 
-/** 전 상태 동기화 하단 힌트 — 모바일 Click/Space 0건, 데스크톱 Tap 0건 */
+/** 전 상태 동기화 하단 힌트 — 모바일 360px 1줄 보장(Click/Space 0건), 데스크톱 Tap 0건 */
 export function statusHintCopy(mode: LightsOutHintMode): LightsOutHintCopy {
   switch (mode) {
     case 'hint':
       return {
-        mobile: 'Hint highlighted — tap the ringed lantern to step toward Par.',
+        mobile: 'Tap the ringed lantern for the next step.',
         desktop: 'Hint highlighted — click the ringed lantern or press arrows + Space.',
       }
     case 'solved':
       return {
-        mobile: 'All lanterns off — choose Play again or try the next level above.',
+        mobile: 'All lanterns off — play again or level up.',
         desktop: 'All lanterns off — pick Play again or step up a level in the card above.',
       }
     case 'playing':
     default:
       return {
-        mobile: 'Tap a lantern to flip it and its 4 neighbors.',
+        mobile: 'Tap a lantern to flip it and its neighbors.',
         desktop: 'Click a lantern or use arrows + Space · U undo · R reset · H hint.',
       }
   }
