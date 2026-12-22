@@ -90,9 +90,13 @@ const WAM_SCOPED_CSS = `
 }
 [data-whack-root] [data-testid="game-shell-header"] button:disabled {
   opacity: 1;
-  background-color: ${WAM_COLORS.submitDisabledBg};
-  border-color: ${WAM_COLORS.headerPillBorder};
-  color: ${WAM_COLORS.inkDeep};
+  background-color: ${WAM_COLORS.newGameDisabledBg};
+  border-color: ${WAM_COLORS.newGameDisabledBorder};
+  border-style: dashed;
+  color: ${WAM_COLORS.inkSoft};
+  font-weight: 500;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 [data-whack-root] [data-overlay-panel] {
   gap: 0.25rem;
@@ -535,14 +539,18 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
   const hintCopy = statusHintCopy(phase)
 
   const hint = (
-    <>
-      <span>{hintCopy.touch}</span>
-      <span className="hidden sm:inline">{hintCopy.desktopExtra}</span>
-    </>
+    <span data-testid="whack-hint">
+      <span data-testid="whack-hint-mobile" className="sm:hidden">
+        {hintCopy.touch}
+      </span>
+      <span data-testid="whack-hint-desktop" className="hidden sm:inline">
+        {hintCopy.desktop}
+      </span>
+    </span>
   )
 
   const stats = [
-    { label: 'Score', value: score, testId: 'score', float: 'above' as const },
+    { label: 'Score', value: score, testId: 'score' },
     { label: 'Time', value: secondsLeft },
     { label: 'Best', value: best },
   ]
@@ -567,7 +575,8 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
       {/* 보드 내장 상단 HUD 띠 + 타이머 바 (전 페이즈 고정 높이로 시작 시 레이아웃 점프 0px) */}
       <div className="relative z-[1] mb-2 flex flex-col gap-1.5">
         <div
-          className="flex min-h-11 items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-0.5"
+          data-testid="whack-hud-strip"
+          className="flex h-14 items-center justify-between gap-2 rounded-xl border-2 px-2.5 py-1"
           style={{
             backgroundColor: WAM_COLORS.hudStripBg,
             borderColor: WAM_COLORS.hudStripBorder,
@@ -576,7 +585,7 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
           <div className="flex min-w-0 items-center gap-2">
             <span
               data-testid="whack-phase-badge"
-              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider leading-tight"
+              className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider leading-tight"
               style={{
                 backgroundColor: badge.bg,
                 color: badge.ink,
@@ -586,7 +595,7 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
             </span>
             <span
               data-testid="whack-misses"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold tabular-nums"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-xs font-bold tabular-nums"
               style={{ color: WAM_COLORS.inkDeep }}
             >
               <span style={{ color: WAM_COLORS.inkSoft }}>Misses</span>
@@ -594,13 +603,13 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex h-11 shrink-0 items-center gap-1.5">
             {phase === 'idle' && (
               <button
                 type="button"
                 data-testid="whack-start"
                 onClick={startFresh}
-                className="btn-press wam-primary-btn inline-flex min-h-11 min-w-[78px] cursor-pointer items-center justify-center rounded-xl px-4 text-sm font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2"
+                className="btn-press wam-primary-btn inline-flex h-11 min-h-11 min-w-[78px] cursor-pointer items-center justify-center rounded-xl px-4 text-sm font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2"
               >
                 Start
               </button>
@@ -610,17 +619,17 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
                 type="button"
                 data-testid="whack-resume"
                 onClick={resumeRound}
-                className="btn-press wam-primary-btn inline-flex min-h-11 min-w-[88px] cursor-pointer items-center justify-center rounded-xl px-4 text-sm font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2"
+                className="btn-press wam-primary-btn inline-flex h-11 min-h-11 min-w-[88px] cursor-pointer items-center justify-center rounded-xl px-4 text-sm font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-garden-ink focus-visible:ring-offset-2"
               >
                 Resume
               </button>
             )}
             {(phase === 'running' || phase === 'over') && (
-              <div className="flex min-h-11 items-center gap-1.5">
+              <div className="flex h-11 items-center gap-1.5">
                 {running && streak >= 2 && (
                   <span
                     data-testid="whack-combo"
-                    className="rounded-full px-2 py-0.5 text-xs font-black tabular-nums leading-tight"
+                    className="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-black tabular-nums leading-tight"
                     style={{
                       backgroundColor: WAM_COLORS.badgeComboBg,
                       color: WAM_COLORS.badgeComboInk,
@@ -630,7 +639,7 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
                   </span>
                 )}
                 <span
-                  className="text-xs font-bold tabular-nums"
+                  className="whitespace-nowrap text-xs font-bold tabular-nums"
                   style={{ color: WAM_COLORS.inkDeep }}
                 >
                   {acc !== null ? `${Math.round(acc * 100)}% acc` : 'Ready'}
@@ -758,7 +767,7 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
               <span
                 aria-hidden="true"
                 data-testid="whack-keycap"
-                className="pointer-events-none absolute left-0.5 top-0.5 z-[3] hidden rounded border px-1 py-0.5 text-[10px] font-extrabold leading-none tabular-nums sm:inline-block"
+                className="pointer-events-none absolute left-1 top-1 z-[3] hidden rounded border px-1 py-0.5 text-[10px] font-extrabold leading-none tabular-nums sm:inline-block"
                 style={{
                   backgroundColor: WAM_COLORS.keycapBg,
                   borderColor: WAM_COLORS.keycapBorder,
@@ -809,8 +818,12 @@ export function GameWhackAMole({ storageKey }: { storageKey: string }) {
           Score: {score} · Best: {best} · Misses: {misses}
           {acc !== null && ` (${Math.round(acc * 100)}%)`}
         </p>
-        <p className="text-xs font-semibold" style={{ color: WAM_COLORS.inkSoft }}>
-          {resultCoaching(score, best, acc)}
+        <p
+          data-testid="whack-coaching"
+          className="text-xs font-semibold"
+          style={{ color: WAM_COLORS.inkSoft }}
+        >
+          {resultCoaching(score, best, acc, newBest)}
         </p>
         <GameButton onClick={startFresh} className="min-h-11 px-5 py-2">
           Play again
@@ -1093,17 +1106,18 @@ function DustPuffSvg() {
 function MeadowTuftsSvg() {
   return (
     <svg
+      data-testid="whack-meadow-tufts"
       viewBox="0 0 400 420"
       preserveAspectRatio="none"
       className="pointer-events-none absolute inset-0 z-0 h-full w-full"
       aria-hidden="true"
     >
-      <circle cx="136" cy="212" r="10" fill={WAM_COLORS.meadowAccent} />
-      <circle cx="264" cy="212" r="10" fill={WAM_COLORS.meadowAccent} />
-      <circle cx="136" cy="316" r="10" fill={WAM_COLORS.meadowAccent} />
-      <circle cx="264" cy="316" r="10" fill={WAM_COLORS.meadowAccent} />
-      <circle cx="16" cy="406" r="8" fill={WAM_COLORS.meadowAccent} />
-      <circle cx="384" cy="406" r="8" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="124" cy="176" r="6" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="252" cy="176" r="6" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="124" cy="288" r="6" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="252" cy="288" r="6" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="18" cy="406" r="6" fill={WAM_COLORS.meadowAccent} />
+      <circle cx="382" cy="406" r="6" fill={WAM_COLORS.meadowAccent} />
     </svg>
   )
 }

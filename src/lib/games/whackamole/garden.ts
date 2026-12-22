@@ -87,6 +87,8 @@ export const WAM_COLORS = {
   inkSoft: '#6b4423',
   headerPillBg: '#fffdf7',
   headerPillBorder: '#6b4423',
+  newGameDisabledBg: '#f7ecd8',
+  newGameDisabledBorder: '#8c7253',
   confirmBg: '#fff3dc',
   secondaryBtnBg: '#fffdf7',
   startBtnBg: '#b3431f',
@@ -205,50 +207,77 @@ export function phaseBadge(phase: WhackPhase, timeLeftMs: number): PhaseBadgeSpe
 }
 
 export interface HintCopy {
-  /** 모바일/전 뷰포트 공통 터치 문구 (360px 기준 1줄, 고아 단어 줄바꿈 0, 키보드 문구 0) */
+  /** 모바일(<sm) 전용 1줄 터치 문구 (360px 기준 1줄, 고아 단어 줄바꿈 0, 키보드·Click 문구 0) */
   touch: string
-  /** 데스크톱(sm:) 전용 추가 키보드 안내 */
-  desktopExtra: string
+  /** 데스크톱(sm:) 전용 마우스+키보드 문구 (Tap 문구 0, 400px 기준 1줄) */
+  desktop: string
 }
 
-/** 전 상태 동기화 하단 힌트 (over에 stale "press Start" 0건, 모바일 키보드 문구 0건) */
+/** 전 상태 동기화 하단 힌트 (over에 stale "press Start" 0건, 모바일/데스크톱 카피 정합) */
 export function statusHintCopy(phase: WhackPhase): HintCopy {
   switch (phase) {
     case 'idle':
       return {
         touch: `Tap Start to bonk moles (−${MISS_PENALTY_SEC}s on miss).`,
-        desktopExtra: ' Keys: Space, 1–9.',
+        desktop: `Click Start or press Space (−${MISS_PENALTY_SEC}s on miss).`,
       }
     case 'running':
       return {
         touch: `Tap moles fast! Empty holes cost ${MISS_PENALTY_SEC}s.`,
-        desktopExtra: ' Keys 1–9 work too.',
+        desktop: `Click or press 1–9 fast! Misses cost ${MISS_PENALTY_SEC}s.`,
       }
     case 'paused':
       return {
         touch: 'Paused — tap Resume to continue.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Paused — click Resume or press Space.',
       }
     case 'over':
       return {
         touch: 'Round complete — tap Play again.',
-        desktopExtra: ' Or press Space.',
+        desktop: 'Round complete — click Play again or Space.',
       }
   }
 }
 
-/** 라운드 종료 시 점수/정확도 기반 짧은 다음 목표 코칭 1줄 */
-export function resultCoaching(score: number, best: number, acc: number | null): string {
-  if (score >= 40) return 'Meadow Master — lightning-fast reflexes!'
-  if (score >= 30) return 'Sharp Bonker — push for 40+ next!'
-  if (score >= 20) return 'Quick Paws — aim for 30+ next round!'
-  if (acc !== null && acc < 0.7 && score > 0) {
+/** 라운드 종료 시 점수·신기록·정확도 구간별 동적 코칭 1줄 */
+export function resultCoaching(
+  score: number,
+  best: number,
+  acc: number | null,
+  isNewBest = false,
+): string {
+  if (score >= 40) {
+    return isNewBest
+      ? 'New meadow record — lightning-fast reflexes!'
+      : 'Meadow Master — lightning-fast reflexes!'
+  }
+  if (score >= 30) {
+    return isNewBest
+      ? 'New best! Sharp bonker — push for 40+ next!'
+      : 'Sharp Bonker — push for 40+ next!'
+  }
+  if (score >= 20) {
+    return isNewBest
+      ? 'New best! Quick paws — aim for 30+ next!'
+      : 'Quick Paws — aim for 30+ next round!'
+  }
+  if (isNewBest && score > 0) {
+    if (score >= 10) return 'New record! Keep clean hits to break 20+.'
+    return 'First record set! Catch the rhythm to hit 10+.'
+  }
+  if (score === 0) {
+    return 'Watch for popping moles and bonk as soon as they appear.'
+  }
+  if (acc !== null && acc < 0.7) {
     return `Watch empty holes — each miss costs ${MISS_PENALTY_SEC}s.`
   }
   if (best > score && best - score <= 5) {
     return `${best - score} away from your best (${best}) — try again!`
   }
-  return 'Aim for 20+ by bonking clean without misses.'
+  if (score >= 10) {
+    return 'Solid pace — stay clean to break 20+ next!'
+  }
+  return 'Build a steady rhythm — aim for 10+ without misses.'
 }
 
 /** 구멍 접근성 라벨 (기존 'Mole up — whack it' / 'Empty hole' 계약 유지) */
