@@ -1,16 +1,28 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { GameGomoku } from './GameGomoku'
 import { loadStats } from '@/lib/gameStats'
-import { SIZE } from '@/lib/games/gomoku/engine'
+import { mulberry32, newGame, place, SIZE, type Difficulty } from '@/lib/games/gomoku/engine'
+import {
+  formatCoord,
+  KAYA_EDGE_UNITS,
+  KAYA_FRAME,
+  KAYA_STONE_PCT,
+  kayaBoardUnits,
+  kayaPointPct,
+  nearestKayaPoint,
+  OVERLAY_SHIELD_MS,
+  stepGridIndex,
+} from './gomokuArt'
 
-// A harmless CPU: it always fills the bottom row from the left, far away from
-// the human's five-in-a-row on row 1, so a scripted human win is guaranteed.
+// Keep real aiMove accessible for engine separation assertions while mocking it for deterministic UI win tests.
+let useRealAi = false
 vi.mock('@/lib/games/gomoku/engine', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/lib/games/gomoku/engine')>()
   return {
     ...real,
-    aiMove: (state: { board: number[] }) => {
+    aiMove: (state: Parameters<typeof real.aiMove>[0], player: Parameters<typeof real.aiMove>[1], diff: Difficulty, rng: Parameters<typeof real.aiMove>[3]) => {
+      if (useRealAi) return real.aiMove(state, player, diff, rng)
       const start = (real.SIZE - 1) * real.SIZE
       for (let i = start; i < start + real.SIZE; i++) if (state.board[i] === 0) return i
       return -1
@@ -18,8 +30,6 @@ vi.mock('@/lib/games/gomoku/engine', async (importOriginal) => {
   }
 })
 
-// A direct attribute lookup: getByRole over 225 board buttons is slow enough
-// to time out on a loaded machine.
 const cell = (r: number, c: number) => {
   const el = document.querySelector<HTMLButtonElement>(`button[aria-label^="Row ${r}, column ${c},"]`)
   if (!el) throw new Error(`no cell ${r},${c}`)
@@ -30,6 +40,7 @@ const wins = () => screen.getByTestId('gomoku-wins').textContent
 
 describe('GameGomoku record integrity', { timeout: 20000 }, () => {
   beforeEach(() => {
+    useRealAi = false
     localStorage.clear()
   })
 
@@ -39,15 +50,13 @@ describe('GameGomoku record integrity', { timeout: 20000 }, () => {
       await waitFor(() => expect((cell(1, c) as HTMLButtonElement).disabled).toBe(false))
       fireEvent.click(cell(1, c))
     }
-    // 카드 828: 끝난 순간엔 판 위 다섯 줄 선만 — 결과 창은 그 뒤(기록은 끝난 순간 그대로)
     expect(screen.getByTestId('gomoku-win-line')).toBeTruthy()
     expect(screen.queryByTestId('gomoku-result-win')).toBeNull()
     expect(wins()).toContain('1')
-    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 }) // 카드 828: 결과 창은 다섯 줄 장면(1초) 뒤
+    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 })
     expect(wins()).toContain('1')
     expect(loadStats('gomoku').plays).toBe(1)
 
-    // Undo is dead once the game is decided — button and keyboard alike.
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(true)
     act(() => {
       fireEvent.keyDown(window, { key: 'u' })
@@ -64,12 +73,221 @@ describe('GameGomoku record integrity', { timeout: 20000 }, () => {
     await screen.findByTestId('gomoku-board')
     fireEvent.click(screen.getByRole('button', { name: '2 Player' }))
     for (let c = 1; c <= 5; c++) {
-      fireEvent.click(cell(1, c)) // Black
-      if (c < 5) fireEvent.click(cell(SIZE, c)) // White, far away
+      fireEvent.click(cell(1, c))
+      if (c < 5) fireEvent.click(cell(SIZE, c))
     }
-    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 }) // 카드 828: 결과 창은 다섯 줄 장면(1초) 뒤
+    await screen.findByTestId('gomoku-result-win', {}, { timeout: 4000 })
     expect(wins()).toContain('0')
     expect(localStorage.getItem('best:gomoku')).toBeNull()
     expect(loadStats('gomoku').plays).toBe(0)
+  })
+})
+
+describe('Garden Kaya Tea-House Board geometry & AI quality', () => {
+  it('outer stones never clip the walnut wooden frame (positive Kaya clearance)', () => {
+    const stoneRadius = KAYA_STONE_PCT / 200
+    const outerStoneEdge = KAYA_EDGE_UNITS - stoneRadius
+    expect(outerStoneEdge).toBeGreaterThan(KAYA_FRAME + 0.15)
+    expect(kayaBoardUnits(SIZE)).toBeCloseTo(SIZE - 1 + 2 * KAYA_EDGE_UNITS)
+    expect(formatCoord(0, SIZE)).toBe('A1')
+    expect(formatCoord(7 * SIZE + 7, SIZE)).toBe('H8')
+    expect(formatCoord(SIZE * SIZE - 1, SIZE)).toBe('O15')
+    expect(stepGridIndex(0, -1, 0, SIZE)).toBe(0)
+    expect(stepGridIndex(7 * SIZE + 7, 0, 1, SIZE)).toBe(7 * SIZE + 8)
+    expect(nearestKayaPoint(2, 2, 360, 360, SIZE)).toBe(0)
+    expect(nearestKayaPoint(358, 358, 360, 360, SIZE)).toBe(SIZE * SIZE - 1)
+  })
+
+  it('upgraded AI cleanly separates Hard from Easy and eliminates excessive Hard-vs-Hard draw bias', async () => {
+    const { aiMove } = await import('@/lib/games/gomoku/engine')
+    useRealAi = true
+    let hardVsEasyWins = 0
+    for (let g = 0; g < 10; g++) {
+      let s = newGame()
+      const rng = mulberry32(500 + g * 31)
+      while (s.status === 'playing') {
+        const m = aiMove(s, s.turn, s.turn === 1 ? 'hard' : 'easy', rng)
+        s = place(s, m)
+      }
+      if (s.winner === 1) hardVsEasyWins++
+    }
+    expect(hardVsEasyWins).toBeGreaterThanOrEqual(9)
+
+    let hardDraws = 0
+    const offsets = [-16, -15, -14, -1, 1, 14, 15, 16, -30, 30]
+    for (let g = 0; g < 10; g++) {
+      let s = place(place(newGame(), 112), 112 + offsets[g])
+      const rng = mulberry32(900 + g * 19)
+      while (s.status === 'playing') {
+        s = place(s, aiMove(s, s.turn, 'hard', rng))
+      }
+      if (s.status === 'draw') hardDraws++
+    }
+    expect(hardDraws).toBeLessThanOrEqual(2)
+    useRealAi = false
+  })
+})
+
+describe('GameGomoku Ha·Hb·Hc UX, keyboard a11y, confirm modal, 400ms shield & View board', { timeout: 20000 }, () => {
+  beforeEach(() => {
+    useRealAi = false
+    localStorage.clear()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('roving tabindex has 1 tab stop, Arrow keys move focus, and Ctrl+N / Ctrl+U are ignored', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    const boardButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-testid="gomoku-board"] button')]
+    expect(boardButtons.filter((b) => b.tabIndex === 0)).toHaveLength(1)
+
+    const center = cell(8, 8)
+    center.focus()
+    fireEvent.keyDown(center, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(cell(8, 9))
+    fireEvent.keyDown(cell(8, 9), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(cell(9, 9))
+
+    // Place a stone, then verify Ctrl+N and Ctrl+U do NOT restart or undo.
+    fireEvent.click(cell(8, 8))
+    act(() => {
+      vi.advanceTimersByTime(360)
+    })
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('Black stone')
+    fireEvent.keyDown(window, { key: 'n', ctrlKey: true })
+    fireEvent.keyDown(window, { key: 'u', ctrlKey: true })
+    expect(screen.queryByTestId('gomoku-confirm-modal')).toBeNull()
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('Black stone')
+  })
+
+  it('UX#8 confirm modal guards mid-game New/Mode/Difficulty changes, traps Tab, and restores focus on Esc', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    fireEvent.click(cell(8, 8))
+    act(() => {
+      vi.advanceTimersByTime(360)
+    })
+
+    const twoBtn = screen.getByRole('button', { name: '2 Player' })
+    twoBtn.focus()
+    fireEvent.click(twoBtn)
+    expect(screen.getByTestId('gomoku-confirm-modal')).toBeTruthy()
+    // Board must remain intact until confirmed
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('Black stone')
+
+    // Esc cancels and preserves board
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('gomoku-confirm-modal')).toBeNull()
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('Black stone')
+
+    // Mid-game difficulty switch also requires confirmation
+    fireEvent.click(screen.getByRole('button', { name: 'Hard' }))
+    expect(screen.getByTestId('gomoku-confirm-modal')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('gomoku-confirm-yes'))
+    expect(screen.queryByTestId('gomoku-confirm-modal')).toBeNull()
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('empty')
+  })
+
+  it('400ms game-over shield blocks early dismissal, View board toggles cleanly, and leaderboard starts collapsed', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    for (let c = 1; c <= 5; c++) {
+      fireEvent.click(cell(1, c))
+      if (c < 5) {
+        act(() => {
+          vi.advanceTimersByTime(360)
+        })
+      }
+    }
+    // During 1000ms reveal delay, pressing N must NOT wipe the winning board
+    fireEvent.keyDown(window, { key: 'n' })
+    expect(cell(1, 5).getAttribute('aria-label')).toContain('Black stone')
+
+    // At 1000ms overlay appears with 400ms shield active
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    const root = document.querySelector('[data-gomoku-root]')!
+    expect(screen.getByTestId('gomoku-result-win')).toBeTruthy()
+    expect(root.getAttribute('data-overlay-guard')).toBe('true')
+    // Still shielded at 350ms
+    act(() => {
+      vi.advanceTimersByTime(350)
+    })
+    expect(root.getAttribute('data-overlay-guard')).toBe('true')
+    // Released at >= 400ms
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS - 350 + 10)
+    })
+    expect(root.getAttribute('data-overlay-guard')).toBeNull()
+
+    // Leaderboard submit starts collapsed (no cut-off form at bottom of mobile screen)
+    expect(screen.queryByTestId('gomoku-lb-drawer')).toBeNull()
+    fireEvent.click(screen.getByTestId('gomoku-lb-toggle'))
+    expect(screen.getByTestId('gomoku-lb-drawer')).toBeTruthy()
+
+    // View board hides overlay so player can inspect 5-in-a-row, Show Result restores it
+    fireEvent.click(screen.getByTestId('gomoku-view-board'))
+    expect(screen.queryByTestId('gomoku-result-win')).toBeNull()
+    expect(screen.getByTestId('gomoku-win-line')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('gomoku-show-result'))
+    expect(screen.getByTestId('gomoku-result-win')).toBeTruthy()
+  })
+
+  it('mobile 2-step touch confirm button places stone & settings toggles coords and move numbers', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    const board = screen.getByTestId('gomoku-board')
+    vi.spyOn(board, 'getBoundingClientRect').mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 360,
+      right: 360,
+      bottom: 360,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const x = (kayaPointPct(7, SIZE) / 100) * 360
+    const y = (kayaPointPct(7, SIZE) / 100) * 360
+
+    fireEvent.pointerDown(board, { pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })
+    fireEvent.pointerUp(board, { pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })
+    fireEvent.click(board, { detail: 1, clientX: x, clientY: y })
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('empty')
+    fireEvent.click(screen.getByTestId('gomoku-confirm-place'))
+    expect(cell(8, 8).getAttribute('aria-label')).toContain('Black stone')
+
+    // Coordinates are ON by default; Settings popover toggles Coordinates and Move Numbers
+    expect(screen.getByTestId('gomoku-coords')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('gomoku-settings-btn'))
+    fireEvent.click(screen.getByTestId('gomoku-toggle-coords'))
+    expect(screen.queryByTestId('gomoku-coords')).toBeNull()
+    fireEvent.click(screen.getByTestId('gomoku-toggle-numbers'))
+    expect(document.querySelectorAll('[data-testid="gomoku-move-num"]').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('pauses CPU timer when tab is hidden and resumes when visible', () => {
+    render(<GameGomoku storageKey="best:gomoku" />)
+    fireEvent.click(cell(8, 8))
+    expect(screen.getByTestId('gomoku-thinking')).toBeTruthy()
+
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(1000)
+    })
+    // CPU must NOT have played while hidden
+    expect(screen.getByTestId('gomoku-thinking')).toBeTruthy()
+    expect(document.querySelectorAll('[data-testid="gomoku-stone"]')).toHaveLength(1)
+
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(360)
+    })
+    expect(screen.queryByTestId('gomoku-thinking')).toBeNull()
+    expect(document.querySelectorAll('[data-testid="gomoku-stone"]')).toHaveLength(2)
   })
 })

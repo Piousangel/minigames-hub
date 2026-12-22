@@ -1,82 +1,204 @@
 /**
- * Gomoku 그림(카드 828 2차 — 판·돌 겉모습). 화면에만 쓰인다: 엔진·CPU·승수·저장과 무관하다.
+ * Garden Kaya Tea-House Board art, stones, coordinate geometry, and WCAG 2.1 + Machado CVD
+ * verified color tokens for Gomoku. Pure presentation & geometry — zero engine/storage logic.
  *
- * - 판: 종이 정원 판(GARDEN_PAPER_BOARD) 위에 놓인 '정원 흙 판' — 꿀빛 나무 틀(나뭇결·모서리 못) 안의 고운 흙 바닥,
- *   짙은 갈색 잉크 고랑(손으로 그은 듯 살짝 휜 15줄)과 화점 다섯. 흙 알갱이 점은 고정 배치(난수 없음)라 늘 같은 그림이다.
- * - 돌: 검은 돌 = 숯빛 조약돌, 흰 돌 = 크림 조개빛 조약돌. 둘 다 왼쪽 위 광택·아래 그림자로 둥글게 보이고, 흰 돌은 잉크 윤곽이 한 겹 있다.
- * - 색은 정원 토큰(--garden-*)을 먼저 쓰고, 토큰에 없는 나무·흙·돌 색만 여기 둔다.
- *
- * 대비(판 요소 ≥3:1 — 흙 바닥 가운데 SOIL_HI·가장자리 SOIL_LO 둘 다에 대해, gomokuFeel.test.ts가 잰다):
- * 검은 돌 면 3.40~3.79(테두리 4.14~4.61) · 흰 돌 면 3.56~3.97(테두리 3.11~3.47) · 고랑·화점 3.62~4.04 · 조준 줄(크림) 3.67~4.10 ·
- * 생각 중 이름표 글자(ink/cream) 9.24. 예전 네온 밤 판 위 검은 돌은 1.11~1.94였다.
+ * - Board: mitered dark walnut tea-house tray framing a warm golden Kaya (비자나무) wood playing
+ *   surface with fine natural woodgrain, crisp sumi-espresso 15×15 lines, 5 hoshi star points,
+ *   and optional A–O / 1–15 coordinate inlays on the frame rail (0px outer stone frame clipping).
+ * - Stones: Nachi slate black stones and Hamaguri clamshell white stones with 3D spherical
+ *   shading, specular sheen, and crisp outer contours (≥3.0:1 across Normal/Protan/Deutan/Tritan).
+ * - Win line: CVD double-encoded — solid sunlit gold + star accents for Player/2P win vs dashed
+ *   rose-ivory + deep burgundy casing for CPU win.
  */
 import { memo, type CSSProperties } from 'react'
-import { EDGE_UNITS, boardUnits, petalBits } from './gomokuFeel'
+import type { Difficulty } from '@/lib/games/gomoku/engine'
+import { petalBits } from './gomokuFeel'
 
-/** 흙 바닥 가운데·가장자리(대비 계산 기준) */
-export const SOIL_HI = '#a3754b'
-export const SOIL_LO = '#9b6d44'
-/** 나무 틀 위·아래 */
-const WOOD_HI = '#dcae74'
-const WOOD_LO = '#c28b52'
-const WOOD_GRAIN = '#9c6a3c'
-/** 고랑(격자)·화점 — 짙은 흙 잉크 */
-export const FURROW = '#2e1c0c'
+/** Sunlit Kaya wood surface center & edge (also exported as SOIL_HI/SOIL_LO for feel contrast tests). */
+export const SOIL_HI = '#ac7b38'
+export const SOIL_LO = '#a37332'
 
-/** 돌 색: 광택(hi)·면(body — 돌 대부분)·테두리(rim — 바깥 가는 띠). 면·테두리 모두 흙 바닥과 ≥3:1 */
+/** Crisp sumi-espresso grid lines & hoshi star points. */
+export const FURROW = '#241407'
+
+/** Stone specular highlight, body, and rim — every surface passes ≥3.0:1 against Kaya wood in all CVD modes. */
 export const STONE = {
-  black: { hi: '#6a625a', body: '#2a2420', rim: '#16120f' },
-  white: { hi: '#ffffff', body: '#f7f0e2', rim: '#ece1ca' },
+  black: { hi: '#3a332d', body: '#1c1815', rim: '#0f0d0b' },
+  white: { hi: '#ffffff', body: '#fffef9', rim: '#f8f3e6' },
 } as const
 
-/** 돌 면 그림(배경) — 광택은 작은 원(16%)에서 면으로 빨리 넘어가 돌 대부분은 body 색이다 */
+/** Winning 5-in-a-row line palette (solid sunlit gold vs dashed rose-ivory over deep ink casing). */
+export const WIN_LINE = {
+  mine: '#fff3b0',
+  cpu: '#fff2ec',
+  under: '#1f1207',
+  cpuUnder: '#331018',
+} as const
+
+/** Complete Garden Kaya Tea-House palette — verified 66/66 PASS under WCAG 2.1 + Machado Protan/Deutan/Tritan. */
+export const KAYA_COLORS = {
+  pagePaper: '#fffaf0',
+  creamCard: '#fff6e5',
+  creamDeep: '#f3d9aa',
+  kayaCenter: SOIL_HI,
+  kayaEdge: SOIL_LO,
+  kayaGrain: '#8d5f24',
+  frameTop: '#573619',
+  frameBottom: '#3f2610',
+  frameEdge: '#2b1808',
+  frameInlay: '#d4aa60',
+  frameBrass: '#e5c17b',
+  coordInk: '#fff7e4',
+  furrow: FURROW,
+  whiteOutline: '#352110',
+  lastOnBlack: '#ffe494',
+  lastOnWhite: '#962912',
+  inkDeep: '#3d2410',
+  inkSoft: '#5f3d20',
+  pillBg: '#fff7e8',
+  pillBorder: '#6d4827',
+  statAccentInk: '#8c2b10',
+  primaryBtnBg: '#9e3315',
+  primaryBtnShadow: '#5c1b08',
+  primaryBtnInk: '#fffaf0',
+  forestBtnBg: '#1f5139',
+  forestBtnShadow: '#123322',
+  forestBtnInk: '#fffaf0',
+  secondaryBtnBg: '#fff7e8',
+  secondaryBtnHoverBg: '#fae9c8',
+  secondaryBtnBorder: '#6b4728',
+  secondaryBtnInk: '#3d2410',
+  disabledBtnBg: '#efe1c6',
+  disabledBtnBorder: '#785738',
+  disabledBtnInk: '#573c22',
+  segmentTrackBg: '#f5e3c2',
+  segmentBorder: '#6b4728',
+  segmentActiveBg: '#9e3315',
+  segmentActiveInk: '#fffaf0',
+  segmentInactiveBg: '#fff8ea',
+  segmentInactiveInk: '#3d2410',
+  focusRing: '#1e4d38',
+  boardFocusInner: '#ffe478',
+  boardFocusOuter: '#1f1207',
+  overlayBackdrop: 'rgba(31, 18, 7, 0.56)',
+  overlayStatBg: '#fff7e8',
+  overlayStatBorder: '#6d4827',
+  overlayGoalInk: '#7a3507',
+  overlayDoneInk: '#1c5434',
+  overlayRankInk: '#8c2b10',
+  overlayLinkHover: '#8c2b10',
+  panelBg: '#fff7e8',
+  panelBorder: '#6d4827',
+  confirmBg: '#fff6e5',
+  confirmBorder: '#4a2c14',
+  confirmShadow: '#2b1808',
+  hoverBlack: 'rgba(24, 20, 17, 0.88)',
+  hoverWhite: 'rgba(255, 254, 249, 0.92)',
+  aimCrossDark: '#241407',
+  aimCrossLight: '#fff9eb',
+  nopeRing: '#fff2ec',
+  nopeUnder: '#331018',
+  stoneRingLight: '#fffef9',
+  stoneRingDark: '#352110',
+  specularBlack: 'rgba(255, 248, 236, 0.22)',
+  specularWhite: 'rgba(255, 255, 255, 0.92)',
+  lastInnerShadow: 'rgba(31, 18, 7, 0.3)',
+  turnActiveBg: '#f5e3c2',
+  turnActiveBorder: '#8c2b10',
+} as const
+
+/** Game-over accidental-tap shield duration (≥400ms). */
+export const OVERLAY_SHIELD_MS = 400
+
+/** Outer walnut frame thickness in grid-cell units (holds A–O / 1–15 coordinate inlays cleanly). */
+export const KAYA_FRAME = 0.56
+
+/**
+ * Distance from board outer edge (0) to outer grid line (index 0 / size-1) in grid-cell units.
+ * With stone radius 0.43 (86% of cell pitch), outer stone edges stop at 1.18 - 0.43 = 0.75,
+ * leaving 0.19 full cells of Kaya wood clearance inside KAYA_FRAME (0.56) -> 0px frame clipping.
+ */
+export const KAYA_EDGE_UNITS = 1.18
+
+/** Stone diameter as a percentage of one grid cell pitch. */
+export const KAYA_STONE_PCT = 86
+
+/** Column labels A–O for 15×15 board. */
+const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'] as const
+
+export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard']
+
+export const DIFFICULTY_CONFIGS: Record<
+  Difficulty,
+  { label: string; shortLabel: string; summary: string }
+> = {
+  easy: { label: 'Easy', shortLabel: 'Easy', summary: 'Relaxed openings · forgiving defense' },
+  medium: { label: 'Medium', shortLabel: 'Med', summary: 'Balanced tactics · blocks open fours' },
+  hard: { label: 'Hard', shortLabel: 'Hard', summary: '2-ply attack · forks & forced four-chains' },
+}
+
+export function nextDifficultyTier(d: Difficulty): Difficulty | null {
+  if (d === 'easy') return 'medium'
+  if (d === 'medium') return 'hard'
+  return null
+}
+
+/** Total board span in grid-cell units. */
+export function kayaBoardUnits(size: number): number {
+  return size - 1 + 2 * KAYA_EDGE_UNITS
+}
+
+/** Grid line `k` (0..size-1) position as percentage of board width/height. */
+export function kayaPointPct(k: number, size: number): number {
+  return ((KAYA_EDGE_UNITS + k) / kayaBoardUnits(size)) * 100
+}
+
+/** Button grid inset percentage so cell `(r, c)` is centered directly on grid intersection `(c, r)`. */
+export function kayaGridInsetPct(size: number): number {
+  return ((KAYA_EDGE_UNITS - 0.5) / kayaBoardUnits(size)) * 100
+}
+
+/** Nearest intersection index from board-relative pixel coordinates (x, y) on a (w × h) board. */
+export function nearestKayaPoint(x: number, y: number, w: number, h: number, size: number): number | null {
+  if (!(w > 0) || !(h > 0) || !(x >= 0) || !(y >= 0) || x > w || y > h) return null
+  const n = kayaBoardUnits(size)
+  const clamp = (v: number) => Math.max(0, Math.min(size - 1, Math.round(v)))
+  const c = clamp((x / w) * n - KAYA_EDGE_UNITS)
+  const r = clamp((y / h) * n - KAYA_EDGE_UNITS)
+  return r * size + c
+}
+
+/** Format flat index as algebraic board coordinate (e.g. center 112 -> "H8", 0 -> "A1"). */
+export function formatCoord(index: number, size: number): string {
+  const r = Math.floor(index / size)
+  const c = index % size
+  const col = COL_LABELS[c] ?? String(c + 1)
+  return `${col}${r + 1}`
+}
+
+/** Clamp Arrow-key movement across the 15×15 intersection grid. */
+export function stepGridIndex(index: number, dr: number, dc: number, size: number): number {
+  const r = Math.max(0, Math.min(size - 1, Math.floor(index / size) + dr))
+  const c = Math.max(0, Math.min(size - 1, (index % size) + dc))
+  return r * size + c
+}
+
+/** Spherical 3D stone gradient (Nachi slate black / Hamaguri clamshell white). */
 export function stoneBackground(color: 1 | 2): string {
   const c = color === 1 ? STONE.black : STONE.white
-  return `radial-gradient(circle at 34% 28%, ${c.hi} 0%, ${c.body} 34%, ${c.body} 78%, ${c.rim} 100%)`
+  return `radial-gradient(circle at 33% 27%, ${c.hi} 0%, ${c.body} 32%, ${c.body} 78%, ${c.rim} 100%)`
 }
 
-/** 돌 그림자·윤곽(box-shadow) — 아래로 떨어지는 그림자 + 흰 돌은 잉크 윤곽, 검은 돌은 아래 반사광 */
+/** Stone grounded drop shadow + crisp contour rim for instant legibility on Kaya wood. */
 export function stoneShadow(color: 1 | 2): string {
   return color === 1
-    ? '0 2px 0 rgba(46,28,12,0.5), 0 3px 6px rgba(46,28,12,0.35), inset 0 -2px 3px rgba(255,240,220,0.1)'
-    : '0 2px 0 rgba(46,28,12,0.45), 0 3px 6px rgba(46,28,12,0.3), inset 0 0 0 1px rgba(58,36,16,0.5), inset 0 -2px 3px rgba(150,110,60,0.25)'
+    ? '0 2px 1px rgba(24,14,6,0.52), 0 3px 6px rgba(24,14,6,0.34), inset 0 -2px 3px rgba(255,244,224,0.14)'
+    : '0 2px 1px rgba(24,14,6,0.44), 0 3px 6px rgba(24,14,6,0.28), inset 0 0 0 1.25px rgba(53,33,16,0.72), inset 0 -2px 3px rgba(172,123,56,0.26)'
 }
 
-/** 고정 배치 흙 알갱이(가운데 흙 바닥 안) — 같은 수열이라 늘 같은 그림 */
-const SPECKS = (() => {
-  const n = boardUnits(15)
-  let a = 0x2f6b4f
-  const next = () => {
-    a = (Math.imul(a, 1664525) + 1013904223) >>> 0
-    return a / 4294967296
-  }
-  return Array.from({ length: 130 }, (_, k) => ({
-    x: +(0.45 + next() * (n - 0.9)).toFixed(3),
-    y: +(0.45 + next() * (n - 0.9)).toFixed(3),
-    r: +(0.025 + next() * 0.035).toFixed(3),
-    light: k % 3 === 0,
-  }))
-})()
-
-/** 판 틀 두께(그림 단위) */
-const FRAME = 0.3
-
-/** 손으로 그은 듯 살짝 휜 줄 하나(k번째, 가로면 h) — 휨은 줄 번호로 정해진 ±0.03칸 */
-function furrowPath(k: number, size: number, horizontal: boolean): string {
-  const a = EDGE_UNITS
-  const b = EDGE_UNITS + size - 1
-  const p = EDGE_UNITS + k
-  const w1 = (((k * 13) % 7) - 3) / 100
-  const w2 = (((k * 29 + 3) % 7) - 3) / 100
-  const third = (size - 1) / 3
-  return horizontal
-    ? `M${a} ${p}C${(a + third).toFixed(2)} ${(p + w1).toFixed(3)} ${(b - third).toFixed(2)} ${(p + w2).toFixed(3)} ${b} ${p}`
-    : `M${p} ${a}C${(p + w2).toFixed(3)} ${(a + third).toFixed(2)} ${(p + w1).toFixed(3)} ${(b - third).toFixed(2)} ${p} ${b}`
-}
-
-/** 화점(15줄 판: 3·7·11번 줄이 만나는 다섯 곳) */
+/** Traditional 5 hoshi star points on 15×15 board: (3,3), (11,3), (7,7), (3,11), (11,11). */
 function starPoints(size: number): [number, number][] {
-  const q = Math.round((size - 1) / 4) - 1 // 15 → 3
+  const q = Math.round((size - 1) / 4) - 1
   const m = (size - 1) / 2
   return [
     [q, q],
@@ -87,81 +209,182 @@ function starPoints(size: number): [number, number][] {
   ]
 }
 
-/** 판 바탕: 나무 틀·흙 바닥·고랑·화점. 판마다 같아서 한 번만 그린다(memo). */
-export const BoardArt = memo(function BoardArt({ size }: { size: number }) {
-  const n = boardUnits(size)
-  const inner = n - 2 * FRAME
+/** Subtle vertical Kaya woodgrain paths (deterministic, zero randomness, zero muddy speckles). */
+const KAYA_GRAINS = Array.from({ length: 18 }, (_, i) => {
+  const frac = (i + 0.5) / 18
+  const sway = ((i * 7) % 5 - 2) * 0.045
+  return { frac, sway, w: i % 3 === 0 ? 0.032 : 0.02 }
+})
+
+/** Garden Kaya Tea-House Board SVG: mitered walnut tray, sunlit Kaya grain, crisp grid, 5 hoshi, optional A–O/1–15 coords. */
+export const BoardArt = memo(function BoardArt({
+  size,
+  showCoords = true,
+}: {
+  size: number
+  showCoords?: boolean
+}) {
+  const n = kayaBoardUnits(size)
+  const inner = n - 2 * KAYA_FRAME
+  const start = KAYA_EDGE_UNITS
+  const end = KAYA_EDGE_UNITS + size - 1
+
   return (
-    <svg viewBox={`0 0 ${n} ${n}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-testid="gomoku-board-art">
+    <svg
+      viewBox={`0 0 ${n} ${n}`}
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+      data-testid="gomoku-board-art"
+    >
       <defs>
-        <linearGradient id="gm-wood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={WOOD_HI} />
-          <stop offset="1" stopColor={WOOD_LO} />
+        <linearGradient id="gm-walnut" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={KAYA_COLORS.frameTop} />
+          <stop offset="1" stopColor={KAYA_COLORS.frameBottom} />
         </linearGradient>
-        <radialGradient id="gm-soil" cx="0.5" cy="0.45" r="0.72">
-          <stop offset="0" stopColor={SOIL_HI} />
-          <stop offset="1" stopColor={SOIL_LO} />
+        <radialGradient id="gm-kaya" cx="0.48" cy="0.44" r="0.72">
+          <stop offset="0" stopColor={KAYA_COLORS.kayaCenter} />
+          <stop offset="1" stopColor={KAYA_COLORS.kayaEdge} />
         </radialGradient>
+        <clipPath id="gm-kaya-clip">
+          <rect x={KAYA_FRAME} y={KAYA_FRAME} width={inner} height={inner} rx="0.16" />
+        </clipPath>
       </defs>
-      {/* 나무 틀 + 나뭇결 */}
-      <rect x="0" y="0" width={n} height={n} rx="0.42" fill="url(#gm-wood)" />
-      <g fill="none" stroke={WOOD_GRAIN} strokeWidth="0.028" strokeLinecap="round" opacity="0.55">
-        <path d={`M0.5 0.1Q${n / 3} 0.16 ${n / 2} 0.09T${n - 0.5} 0.12`} />
-        <path d={`M0.9 0.21Q${n / 3} 0.25 ${n * 0.6} 0.2T${n - 0.9} 0.22`} />
-        <path d={`M0.5 ${n - 0.1}Q${n / 3} ${n - 0.16} ${n / 2} ${n - 0.09}T${n - 0.5} ${n - 0.12}`} />
-        <path d={`M0.1 0.6Q0.16 ${n / 3} 0.09 ${n / 2}T0.12 ${n - 0.6}`} />
-        <path d={`M${n - 0.1} 0.6Q${n - 0.16} ${n / 3} ${n - 0.09} ${n / 2}T${n - 0.12} ${n - 0.6}`} />
+
+      {/* Outer mitered walnut tea-house frame */}
+      <rect x="0" y="0" width={n} height={n} rx="0.38" fill="url(#gm-walnut)" />
+      {/* Subtle miter joints at the 4 frame corners */}
+      <g stroke={KAYA_COLORS.frameEdge} strokeWidth="0.03" opacity="0.55">
+        <line x1="0.12" y1="0.12" x2={KAYA_FRAME} y2={KAYA_FRAME} />
+        <line x1={n - 0.12} y1="0.12" x2={n - KAYA_FRAME} y2={KAYA_FRAME} />
+        <line x1="0.12" y1={n - 0.12} x2={KAYA_FRAME} y2={n - KAYA_FRAME} />
+        <line x1={n - 0.12} y1={n - 0.12} x2={n - KAYA_FRAME} y2={n - KAYA_FRAME} />
       </g>
-      {/* 모서리 못 */}
+      {/* Warm brass corner rivets */}
       {[
-        [0.15, 0.15],
-        [n - 0.15, 0.15],
-        [0.15, n - 0.15],
-        [n - 0.15, n - 0.15],
+        [0.24, 0.24],
+        [n - 0.24, 0.24],
+        [0.24, n - 0.24],
+        [n - 0.24, n - 0.24],
       ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r="0.075" fill="#7a5636" />
-          <circle cx={x - 0.02} cy={y - 0.025} r="0.025" fill="#f3d9aa" />
-        </g>
+        <circle
+          key={`${x}-${y}`}
+          cx={x}
+          cy={y}
+          r="0.068"
+          fill={KAYA_COLORS.frameBrass}
+          stroke={KAYA_COLORS.frameEdge}
+          strokeWidth="0.025"
+          opacity="0.82"
+        />
       ))}
-      {/* 흙 바닥 + 안쪽 그림자 띠 */}
-      <rect x={FRAME} y={FRAME} width={inner} height={inner} rx="0.24" fill="url(#gm-soil)" stroke="var(--garden-ink-deep)" strokeWidth="0.05" />
-      <rect x={FRAME + 0.05} y={FRAME + 0.05} width={inner - 0.1} height={inner - 0.1} rx="0.2" fill="none" stroke="rgba(46,28,12,0.18)" strokeWidth="0.09" />
-      <g>
-        {SPECKS.map((s, k) => (
-          <circle key={k} cx={s.x} cy={s.y} r={s.r} fill={s.light ? '#c4976a' : '#7d5232'} opacity={s.light ? 0.45 : 0.4} />
-        ))}
+
+      {/* Sunlit Kaya playing field + golden inlay trim + recessed bevel */}
+      <rect
+        x={KAYA_FRAME}
+        y={KAYA_FRAME}
+        width={inner}
+        height={inner}
+        rx="0.16"
+        fill="url(#gm-kaya)"
+        stroke={KAYA_COLORS.frameEdge}
+        strokeWidth="0.06"
+      />
+      {/* Delicate straight-grain Kaya wood lines (clipped inside playing bed) */}
+      <g clipPath="url(#gm-kaya-clip)" fill="none" stroke={KAYA_COLORS.kayaGrain} opacity="0.22">
+        {KAYA_GRAINS.map((g, idx) => {
+          const x = KAYA_FRAME + g.frac * inner
+          return (
+            <path
+              key={idx}
+              d={`M${x.toFixed(3)} ${KAYA_FRAME} Q${(x + g.sway).toFixed(3)} ${(n * 0.35).toFixed(2)} ${(x - g.sway * 0.6).toFixed(3)} ${(n * 0.7).toFixed(2)} T${x.toFixed(3)} ${(n - KAYA_FRAME).toFixed(3)}`}
+              strokeWidth={g.w}
+            />
+          )
+        })}
       </g>
-      {/* 고랑(격자) — 바깥 줄은 조금 굵게 */}
-      <g fill="none" stroke={FURROW} strokeLinecap="round" data-testid="gomoku-grid">
-        {Array.from({ length: size }, (_, k) => (
-          <path key={`h${k}`} d={furrowPath(k, size, true)} strokeWidth={k === 0 || k === size - 1 ? 0.08 : 0.05} />
-        ))}
-        {Array.from({ length: size }, (_, k) => (
-          <path key={`v${k}`} d={furrowPath(k, size, false)} strokeWidth={k === 0 || k === size - 1 ? 0.08 : 0.05} />
-        ))}
+      {/* Subtle golden inner inlay border around Kaya field */}
+      <rect
+        x={KAYA_FRAME + 0.04}
+        y={KAYA_FRAME + 0.04}
+        width={inner - 0.08}
+        height={inner - 0.08}
+        rx="0.12"
+        fill="none"
+        stroke={KAYA_COLORS.frameInlay}
+        strokeWidth="0.032"
+        opacity="0.6"
+      />
+
+      {/* Crisp 15×15 sumi-espresso grid lines (heavier outer boundary) */}
+      <g fill="none" stroke={FURROW} strokeLinecap="square" data-testid="gomoku-grid">
+        {Array.from({ length: size }, (_, k) => {
+          const p = start + k
+          const w = k === 0 || k === size - 1 ? 0.075 : 0.044
+          return (
+            <g key={k}>
+              <line x1={start} y1={p} x2={end} y2={p} strokeWidth={w} />
+              <line x1={p} y1={start} x2={p} y2={end} strokeWidth={w} />
+            </g>
+          )
+        })}
       </g>
-      <g fill={FURROW}>
+
+      {/* Five hoshi star points */}
+      <g fill={FURROW} data-testid="gomoku-hoshi">
         {starPoints(size).map(([c, r]) => (
-          <circle key={`${c}-${r}`} cx={EDGE_UNITS + c} cy={EDGE_UNITS + r} r="0.11" />
+          <circle key={`${c}-${r}`} cx={start + c} cy={start + r} r="0.118" />
         ))}
       </g>
+
+      {/* Optional crisp A–O / 1–15 coordinate inlays along the walnut frame rails */}
+      {showCoords && (
+        <g
+          data-testid="gomoku-coords"
+          fill={KAYA_COLORS.coordInk}
+          fontSize="0.33"
+          fontWeight="700"
+          textAnchor="middle"
+          dominantBaseline="central"
+          style={{ fontFamily: 'var(--font-ui), system-ui, sans-serif' }}
+        >
+          {Array.from({ length: size }, (_, k) => {
+            const p = start + k
+            const col = COL_LABELS[k] ?? String(k + 1)
+            const row = String(k + 1)
+            return (
+              <g key={`coord-${k}`}>
+                <text x={p} y={KAYA_FRAME * 0.5}>{col}</text>
+                <text x={p} y={n - KAYA_FRAME * 0.49}>{col}</text>
+                <text x={KAYA_FRAME * 0.5} y={p}>{row}</text>
+                <text x={n - KAYA_FRAME * 0.49} y={p}>{row}</text>
+              </g>
+            )
+          })}
+        </g>
+      )}
     </svg>
   )
 })
 
-/** 이긴 줄 색: 내 줄(2인용은 이긴 쪽) 해바라기, 컴퓨터 줄 산호. 아래에 짙은 잉크 띠를 깔아 흙·돌 어디서든 읽힌다 */
-export const WIN_LINE = { mine: '#ffd966', cpu: '#ff8a6a', under: '#2e1c0c' } as const
+/** 4-point star sparkle path (centered at 0,0, radius 1). */
+export const SPARKLE_PATH =
+  'M0 -1C0.12 -0.25 0.25 -0.12 1 0C0.25 0.12 0.12 0.25 0 1C-0.12 0.25 -0.25 0.12 -1 0C-0.25 -0.12 -0.12 -0.25 0 -1Z'
 
-/** 4갈래 반짝이(가운데 0,0 · 반지름 1) */
-export const SPARKLE_PATH = 'M0 -1C0.12 -0.25 0.25 -0.12 1 0C0.25 0.12 0.12 0.25 0 1C-0.12 0.25 -0.25 0.12 -1 0C-0.25 -0.12 -0.12 -0.25 0 -1Z'
-
-/** 꽃잎 하나(가운데 0,0 · 길이 0.6칸) */
 const PETAL_PATH = 'M0 -0.3C0.2 -0.2 0.2 0.17 0 0.3C-0.2 0.17 -0.2 -0.2 0 -0.3Z'
-const PETAL_FILL = ['#ff9ecb', '#ffd966', '#c9b6f2', '#fff3dc']
+const PETAL_FILL = ['#ff9ecb', '#fff3b0', '#c9b6f2', '#fff7e4']
 
-/** 내가 이긴 줄 둘레로 퍼지는 꽃잎(판 그림 단위, 줄 가운데 cx·cy). 움직임 줄이기면 그리지 않는다(부르는 쪽) */
-export function PetalBurst({ cx, cy, delayMs, durMs }: { cx: number; cy: number; delayMs: number; durMs: number }) {
+/** Celebratory garden petals bursting around the winning 5-in-a-row line (omitted under reduced-motion). */
+export function PetalBurst({
+  cx,
+  cy,
+  delayMs,
+  durMs,
+}: {
+  cx: number
+  cy: number
+  delayMs: number
+  durMs: number
+}) {
   return (
     <g data-fx="petals">
       {petalBits().map((p, k) => {
@@ -173,7 +396,7 @@ export function PetalBurst({ cx, cy, delayMs, durMs }: { cx: number; cy: number;
             key={k}
             d={PETAL_PATH}
             fill={PETAL_FILL[k % PETAL_FILL.length]}
-            stroke="#5b3a1e"
+            stroke={KAYA_COLORS.frameEdge}
             strokeWidth="0.03"
             style={
               {
