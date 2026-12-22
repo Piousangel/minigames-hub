@@ -106,7 +106,7 @@ describe('GameNumberMemory', () => {
     expect(board.className).toMatch(/min-h-\[/)
   }, TEST_TIMEOUT_MS)
 
-  it('renders digit-by-digit diff, cognitive benchmark, and saves best & stats keys', () => {
+  it('renders digit-by-digit diff with Target/Yours row labels, growth benchmark, and saves best & stats keys', () => {
     advanceToLevel2Input()
     // Target is "10"; answer "19" (digit 1 match, digit 2 mismatch)
     fireEvent.keyDown(window, { key: '1' })
@@ -114,9 +114,13 @@ describe('GameNumberMemory', () => {
     fireEvent.keyDown(window, { key: 'Enter' })
 
     expect(screen.getByTestId('you-win')).toBeInTheDocument()
-    expect(screen.getByTestId('nm-benchmark')).toBeInTheDocument()
+    const benchmark = screen.getByTestId('nm-benchmark')
+    expect(benchmark).toHaveTextContent('Human avg is 7 · 6 more to match')
+    expect(benchmark.textContent).not.toMatch(/Top\s+95%/i)
     const diff = screen.getByTestId('nm-diff')
     expect(diff).toBeInTheDocument()
+    expect(diff.querySelector('[data-diff-row-label="target"]')).toHaveTextContent('Target')
+    expect(diff.querySelector('[data-diff-row-label="yours"]')).toHaveTextContent('Yours')
     expect(diff.querySelectorAll('[data-diff-status="match"]')).toHaveLength(1)
     expect(diff.querySelectorAll('[data-diff-status="mismatch"]')).toHaveLength(1)
     expect(diff).toHaveTextContent('Missed digit 2 (typed 9, expected 0)')
@@ -128,6 +132,83 @@ describe('GameNumberMemory', () => {
     const stats = JSON.parse(statsRaw!) as { plays: number; wins: number }
     expect(stats.plays).toBe(1)
     expect(stats.wins).toBe(0)
+  }, TEST_TIMEOUT_MS)
+
+  it('shows remaining-digit hint while incomplete and Tap ✓ / Press Enter only when full, with no mobile press Enter leak', () => {
+    advanceToLevel2Input()
+    // Mobile: 0 of 2 entered -> "Enter 2 digits", Submit not ready
+    expect(screen.getByText('Enter 2 digits')).toBeInTheDocument()
+    expect(screen.queryByText('Tap ✓ to submit')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit answer' })).toHaveAttribute('data-ready', 'false')
+
+    // 1 of 2 entered -> "Enter 1 more digit", Submit still subtle
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 1' }))
+    expect(screen.getByText('Enter 1 more digit')).toBeInTheDocument()
+    expect(screen.queryByText('Tap ✓ to submit')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit answer' })).toHaveAttribute('data-ready', 'false')
+
+    // 2 of 2 entered -> "Tap ✓ to submit", Submit ready
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }))
+    expect(screen.getByText('Tap ✓ to submit')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit answer' })).toHaveAttribute('data-ready', 'true')
+
+    // Submit wrong answer -> mobile game over must NEVER show "press Enter"
+    fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
+    expect(screen.getByText('Tap Play Again for a fresh run')).toBeInTheDocument()
+    expect(document.body.textContent ?? '').not.toMatch(/press Enter/i)
+  }, TEST_TIMEOUT_MS)
+
+  it('uses desktop recall/game-over copy and collapses leaderboard form on non-new-best finish', () => {
+    localStorage.setItem(STORAGE_KEY, '5')
+    mockMatchMedia(false, true)
+    render(<GameNumberMemory storageKey={STORAGE_KEY} />)
+
+    // No internal theme labels on idle
+    expect(document.body.textContent ?? '').not.toMatch(/Study Desk/i)
+
+    fireEvent.click(screen.getByTestId('nm-start-btn'))
+    act(() => {
+      vi.advanceTimersByTime(1300)
+    })
+    // Desktop level 1 input: 0 entered -> "Enter 1 digit"
+    expect(screen.getAllByText('Enter 1 digit').length).toBeGreaterThanOrEqual(1)
+    fireEvent.keyDown(window, { key: '9' })
+    expect(screen.getAllByText('Press Enter to submit').length).toBeGreaterThanOrEqual(1)
+
+    // Fail at level 1 (non-new-best since best=5)
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(screen.getByText('Play Again or press Enter for a fresh run')).toBeInTheDocument()
+
+    // Non-new-best collapses leaderboard form so Play Again stays hero CTA
+    const root = document.querySelector('[data-nm-root]')
+    expect(root).toHaveAttribute('data-lb-submit-open', 'false')
+    // Background archival card hides active text during Game Over
+    const bgCard = root?.querySelector('.nm-card-surface')
+    expect(bgCard).toHaveAttribute('aria-hidden', 'true')
+    expect(bgCard?.textContent).toBe('')
+  }, TEST_TIMEOUT_MS)
+
+  it('tracks keyboard vs pointer focus modality for the reset confirmation modal', () => {
+    advanceToLevel2Input()
+    // Keyboard modality: keydown followed by opening New focuses Keep Going inside the modal
+    fireEvent.keyDown(window, { key: 'Tab' })
+    const newBtn = screen.getByRole('button', { name: 'New' })
+    newBtn.focus()
+    fireEvent.click(newBtn)
+
+    const cancelBtn = screen.getByTestId('nm-reset-cancel')
+    const acceptBtn = screen.getByTestId('nm-reset-accept')
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Shift+Tab wraps focus to Restart inside modal
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(acceptBtn)
+
+    // Escape closes modal cleanly without restarting
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('nm-reset-confirm')).not.toBeInTheDocument()
+    expect(screen.getByTestId('level')).toHaveTextContent('2')
   }, TEST_TIMEOUT_MS)
 
   it('blocks Enter hijacking when focus is on a button (Mute / New / Keypad)', () => {
@@ -255,9 +336,15 @@ describe('GameNumberMemory', () => {
     expect(screen.getByTestId('numbermemory-input')).toBeInTheDocument()
   }, TEST_TIMEOUT_MS)
 
-  it('respects prefers-reduced-motion: uses stepped non-animated bar and no stuck animations', () => {
+  it('respects prefers-reduced-motion: uses stepped non-animated bar and animation:none without 0.001ms', () => {
     mockMatchMedia(true, false)
-    render(<GameNumberMemory storageKey={STORAGE_KEY} />)
+    const { container } = render(<GameNumberMemory storageKey={STORAGE_KEY} />)
+    const styleText = container.querySelector('style')?.textContent ?? ''
+    expect(styleText).toContain('prefers-reduced-motion: reduce')
+    expect(styleText).toContain('animation: none !important')
+    expect(styleText).toContain('transition: none !important')
+    expect(styleText).not.toContain('0.001ms')
+
     fireEvent.click(screen.getByTestId('nm-start-btn'))
     const fill = screen.getByTestId('nm-countdown-fill')
     expect(fill.className).not.toContain('nm-bar-run')

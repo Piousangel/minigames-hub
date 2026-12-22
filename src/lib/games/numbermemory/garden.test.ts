@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   buildDigitSlotGroups,
   chunkDigits,
-  chunkSizes,
   computeDigitDiff,
   formatChunkedNumber,
   formatClearedHeadline,
   formatGameOverHeadline,
   formatGameOverSubtitle,
+  formatRecallHint,
   getCognitiveBenchmark,
   HUMAN_AVG_DIGITS,
   inputDisplayFontClass,
@@ -36,24 +36,25 @@ describe('numbermemory/garden — showDurationMs', () => {
   })
 })
 
-describe('numbermemory/garden — chunkSizes & chunkDigits', () => {
-  it('keeps 1–4 digits unchunked and splits 5–24 digits without 1-digit orphans', () => {
-    expect(chunkSizes(0)).toEqual([])
-    expect(chunkSizes(1)).toEqual([1])
-    expect(chunkSizes(4)).toEqual([4])
-    expect(chunkSizes(5)).toEqual([3, 2])
-    expect(chunkSizes(6)).toEqual([3, 3])
-    expect(chunkSizes(7)).toEqual([3, 4])
-    expect(chunkSizes(8)).toEqual([4, 4])
-    expect(chunkSizes(9)).toEqual([3, 3, 3])
-    expect(chunkSizes(10)).toEqual([3, 3, 4])
-    expect(chunkSizes(11)).toEqual([3, 4, 4])
-    expect(chunkSizes(12)).toEqual([3, 3, 3, 3])
-    expect(chunkSizes(16)).toEqual([4, 4, 4, 4])
-    expect(chunkSizes(20)).toEqual([4, 4, 4, 4, 4])
+describe('numbermemory/garden — chunkDigits', () => {
+  it('keeps 1–4 digits unchunked and splits 5–26 digits without 1-digit orphans', () => {
+    const sizesOf = (n: number) => chunkDigits('1'.repeat(n)).map((g) => g.length)
+    expect(sizesOf(0)).toEqual([])
+    expect(sizesOf(1)).toEqual([1])
+    expect(sizesOf(4)).toEqual([4])
+    expect(sizesOf(5)).toEqual([3, 2])
+    expect(sizesOf(6)).toEqual([3, 3])
+    expect(sizesOf(7)).toEqual([3, 4])
+    expect(sizesOf(8)).toEqual([4, 4])
+    expect(sizesOf(9)).toEqual([3, 3, 3])
+    expect(sizesOf(10)).toEqual([3, 3, 4])
+    expect(sizesOf(11)).toEqual([3, 4, 4])
+    expect(sizesOf(12)).toEqual([3, 3, 3, 3])
+    expect(sizesOf(16)).toEqual([4, 4, 4, 4])
+    expect(sizesOf(20)).toEqual([4, 4, 4, 4, 4])
 
     for (let len = 2; len <= 26; len++) {
-      const sizes = chunkSizes(len)
+      const sizes = sizesOf(len)
       expect(sizes.reduce((a, b) => a + b, 0)).toBe(len)
       for (const s of sizes) {
         expect(s).toBeGreaterThanOrEqual(2)
@@ -161,15 +162,35 @@ describe('numbermemory/garden — computeDigitDiff', () => {
 })
 
 describe('numbermemory/garden — cognitive benchmark & unified level copy', () => {
-  it('compares recall span against the 7-digit human average across tiers', () => {
+  it('uses growth-oriented copy below 7-digit avg and preserves Top N% at/above avg', () => {
     expect(HUMAN_AVG_DIGITS).toBe(7)
     expect(getCognitiveBenchmark(0).tier).toBe('Warming Up')
+    expect(getCognitiveBenchmark(0).shortSummary).toContain('Human avg is 7')
+
+    for (let n = 1; n < HUMAN_AVG_DIGITS; n++) {
+      const bm = getCognitiveBenchmark(n)
+      expect(bm.percentileLabel).not.toMatch(/Top\s+/i)
+      expect(bm.shortSummary).not.toMatch(/Top\s+/i)
+      expect(bm.shortSummary).toBe(`Human avg is 7 · ${7 - n} more to match`)
+    }
+    expect(getCognitiveBenchmark(5).shortSummary).toBe('Human avg is 7 · 2 more to match')
+
     expect(getCognitiveBenchmark(7).percentileLabel).toBe('Top 50%')
     expect(getCognitiveBenchmark(7).comparison).toContain('Matches 7-digit avg')
     expect(getCognitiveBenchmark(9).percentileLabel).toBe('Top 18%')
     expect(getCognitiveBenchmark(10).percentileLabel).toBe('Top 10%')
     expect(getCognitiveBenchmark(12).percentileLabel).toBe('Top 2%')
     expect(getCognitiveBenchmark(15).percentileLabel).toBe('Top 1%')
+  })
+
+  it('formats platform-aware recall hints for incomplete vs complete digit entry', () => {
+    expect(formatRecallHint(0, 1, false)).toBe('Enter 1 digit')
+    expect(formatRecallHint(0, 3, false)).toBe('Enter 3 digits')
+    expect(formatRecallHint(1, 3, false)).toBe('Enter 2 more digits')
+    expect(formatRecallHint(2, 3, false)).toBe('Enter 1 more digit')
+    expect(formatRecallHint(3, 3, false)).toBe('Tap ✓ to submit')
+    expect(formatRecallHint(2, 3, true)).toBe('Enter 1 more digit')
+    expect(formatRecallHint(3, 3, true)).toBe('Press Enter to submit')
   })
 
   it('formats unified cleared and game-over headlines without level off-by-one', () => {
@@ -200,11 +221,17 @@ describe('numbermemory/garden — digit slots, interactive target guard, and CVD
     expect(isInteractiveTarget(null)).toBe(false)
   })
 
-  it('exposes valid hex color tokens and 400ms overlay shield constant', () => {
+  it('exposes valid botanical hex color tokens without cobalt blue and with 400ms overlay shield', () => {
     expect(OVERLAY_SHIELD_MS).toBe(400)
     for (const [key, val] of Object.entries(NM_COLORS)) {
       expect(val, key).toMatch(/^#[0-9a-fA-F]{6,8}$/)
     }
+    const vals = Object.values(NM_COLORS).map((v) => v.toLowerCase())
+    expect(vals).not.toContain('#10348c')
+    expect(vals).not.toContain('#e8f1fb')
+    expect(vals).not.toContain('#1b4f8a')
+    expect(vals).not.toContain('#123966')
+    expect(NM_COLORS.slotEmptyBorder).toBe('#735a3b')
     expect(NM_COLORS.correctBg).not.toBe(NM_COLORS.wrongBg)
     expect(NM_COLORS.trackEmptyBg).not.toBe(NM_COLORS.cardBg)
   })

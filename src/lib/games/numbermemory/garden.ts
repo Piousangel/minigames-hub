@@ -9,11 +9,11 @@ export const CORRECT_FLASH_MS = 300
 export const HUMAN_AVG_DIGITS = 7
 
 /**
- * Botanical Study Desk ("정원 종이") color tokens.
+ * Botanical paper ("정원 종이") color tokens.
  * Verified via Python src-over WCAG 2.1 + Machado (2009) CVD (Normal/Protan/Deutan/Tritan):
- * - Every text pair >= 6.55:1 across all 4 vision types (WCAG AA >= 4.5:1)
- * - Every UI / track / border graphic >= 3.07:1 across all 4 vision types (WCAG >= 3.0:1)
- * - Correct vs Wrong chip fills: Deutan ΔE = 65.2, Protan ΔE = 69.5, Tritan ΔE = 99.3 (>= 20)
+ * - Every text pair >= 4.5:1 across all 4 vision types (WCAG AA)
+ * - Every UI / track / border / empty slot graphic >= 3.48:1 across all 4 vision types (WCAG >= 3.0:1)
+ * - Zero cobalt blue accents: cohesive botanical forest green & warm amber focus/badge palette
  */
 export const NM_COLORS = {
   // Desk & Archival Card
@@ -22,46 +22,46 @@ export const NM_COLORS = {
   cardBorder: '#634a2d',
   cardShadow: '#4a351f',
   panelBg: '#f4ead7',
-  panelBorder: '#8c6f4a',
+  panelBorder: '#7c603e',
 
   // Typography
   inkDeep: '#1f160e',
-  inkSoft: '#57402b',
-  inkMuted: '#5c4630',
+  inkSoft: '#523b25',
+  inkMuted: '#57412b',
   accentNumberInk: '#144930',
 
   // HUD Pills & Buttons
   pillBg: '#fffaf0',
-  pillBorder: '#8c6f4a',
+  pillBorder: '#7a5e3c',
   btnBg: '#fffaf0',
-  btnBorder: '#7a5d3b',
+  btnBorder: '#705434',
   btnInk: '#1f160e',
-  btnHoverBg: '#f6ecd8',
-  btnDisabledBg: '#e8dec9',
-  btnDisabledBorder: '#8a7357',
-  btnDisabledInk: '#4f3b26',
+  btnHoverBg: '#f4e7cd',
+  btnDisabledBg: '#e5dac3',
+  btnDisabledBorder: '#785e3f',
+  btnDisabledInk: '#4a3621',
 
   // Primary & Submit States
   primaryBtnBg: '#165235',
   primaryBtnShadow: '#0c3320',
   primaryBtnInk: '#ffffff',
-  submitSubtleBg: '#efe4ce',
-  submitSubtleBorder: '#6e5435',
+  submitSubtleBg: '#ece0c7',
+  submitSubtleBorder: '#694f30',
   submitSubtleInk: '#2e2012',
 
   // Countdown Bar & Digit Progress Slots
-  trackEmptyBg: '#9b8364',
-  trackBorder: '#594228',
-  trackFillBg: '#123e28',
-  slotEmptyBg: '#9b8364',
+  trackEmptyBg: '#998162',
+  trackBorder: '#523c22',
+  trackFillBg: '#0c2e1c',
+  slotEmptyBorder: '#735a3b',
   slotFilledBg: '#144930',
 
-  // Input Well & Focus Rings
+  // Input Well & Botanical Focus Rings (forest green + warm amber)
   inputBg: '#ffffff',
   inputBorder: '#634a2d',
-  inputFocusRing: '#10348c',
+  inputFocusRing: '#165235',
   focusRingLight: '#fffaf0',
-  focusRingDark: '#10348c',
+  focusRingDark: '#8a4408',
 
   // Diff & Semantic States (triple-encoded: lightness + hue + glyph)
   correctBg: '#dcf3ec',
@@ -71,20 +71,20 @@ export const NM_COLORS = {
   wrongBorder: '#5c0e0e',
   wrongInk: '#ffffff',
   missingBg: '#efe2c8',
-  missingBorder: '#6e5232',
+  missingBorder: '#6a4e2e',
   missingInk: '#3a2816',
 
-  // Cognitive Benchmark & Toast Badges
-  badgeBg: '#e8f1fb',
-  badgeBorder: '#1b4f8a',
-  badgeInk: '#123966',
+  // Cognitive Benchmark & Toast Badges (warm amber parchment + forest toast)
+  badgeBg: '#f6e7c8',
+  badgeBorder: '#7d4b12',
+  badgeInk: '#4d2b06',
   toastBg: '#165235',
   toastInk: '#ffffff',
 
   // Pause & Overlay
   pauseVeilBg: '#f4ead7',
-  overlayBackdrop: '#261b10b8',
-  overlayGoalInk: '#6e3b0e',
+  overlayBackdrop: '#261b10eb',
+  overlayGoalInk: '#6b380b',
   dangerBg: '#991b1b',
   dangerInk: '#ffffff',
 } as const
@@ -113,7 +113,7 @@ export function showDurationMs(level: number): number {
  * - 16    -> [4, 4, 4, 4]
  * - 20    -> [4, 4, 4, 4, 4]
  */
-export function chunkSizes(length: number): number[] {
+function chunkSizes(length: number): number[] {
   const n = Math.max(0, Math.floor(Number.isFinite(length) ? length : 0))
   if (n === 0) return []
   if (n <= 4) return [n]
@@ -306,32 +306,18 @@ export function getCognitiveBenchmark(clearedLevel: number): CognitiveBenchmark 
     return {
       tier: 'Warming Up',
       percentileLabel: 'Starter',
-      comparison: `Human avg: ${HUMAN_AVG_DIGITS} digits`,
-      shortSummary: `Warming Up · Human avg is ${HUMAN_AVG_DIGITS} digits`,
+      comparison: `Human avg is ${HUMAN_AVG_DIGITS} · Try grouping in 3s`,
+      shortSummary: `Human avg is ${HUMAN_AVG_DIGITS} · Try grouping in 3s`,
     }
   }
-  if (n <= 3) {
+  if (n < HUMAN_AVG_DIGITS) {
+    const toMatch = HUMAN_AVG_DIGITS - n
+    const tier = n <= 3 ? 'Building Span' : n <= 5 ? 'Getting Closer' : 'Almost There'
     return {
-      tier: 'Sprout',
-      percentileLabel: 'Top 95%',
-      comparison: `Below ${HUMAN_AVG_DIGITS}-digit avg`,
-      shortSummary: `Top 95% · Building toward ${HUMAN_AVG_DIGITS}-digit avg`,
-    }
-  }
-  if (n <= 5) {
-    return {
-      tier: 'Seedling',
-      percentileLabel: 'Top 80%',
-      comparison: `Near ${HUMAN_AVG_DIGITS}-digit avg`,
-      shortSummary: `Top 80% · Human avg is ${HUMAN_AVG_DIGITS} digits`,
-    }
-  }
-  if (n === 6) {
-    return {
-      tier: 'Steady',
-      percentileLabel: 'Top 65%',
-      comparison: `1 below ${HUMAN_AVG_DIGITS}-digit avg`,
-      shortSummary: `Top 65% · Near ${HUMAN_AVG_DIGITS}-digit avg`,
+      tier,
+      percentileLabel: `${toMatch} to avg`,
+      comparison: `${toMatch} more to match ${HUMAN_AVG_DIGITS}-digit avg`,
+      shortSummary: `Human avg is ${HUMAN_AVG_DIGITS} · ${toMatch} more to match`,
     }
   }
   if (n === 7) {
@@ -440,7 +426,30 @@ export function buildDigitSlotGroups(level: number, enteredLength: number): Digi
   return groups
 }
 
-export const INTERACTIVE_SELECTOR =
+/**
+ * Platform-aware recall guidance:
+ * - While digits remain: shows remaining digit count ("Enter 3 digits" / "Enter 1 more digit")
+ * - Once all digits are entered: shows platform-specific submit action ("Tap ✓ to submit" / "Press Enter to submit")
+ */
+export function formatRecallHint(
+  enteredLength: number,
+  targetLength: number,
+  isDesktop: boolean,
+): string {
+  const safeTarget = Math.max(1, Math.floor(Number.isFinite(targetLength) ? targetLength : 1))
+  const safeEntered = Math.max(0, Math.floor(Number.isFinite(enteredLength) ? enteredLength : 0))
+  const remaining = safeTarget - safeEntered
+  if (remaining <= 0) {
+    return isDesktop ? 'Press Enter to submit' : 'Tap ✓ to submit'
+  }
+  const unit = remaining === 1 ? 'digit' : 'digits'
+  if (safeEntered === 0) {
+    return `Enter ${remaining} ${unit}`
+  }
+  return `Enter ${remaining} more ${unit}`
+}
+
+const INTERACTIVE_SELECTOR =
   'input, textarea, select, [contenteditable], button, a[href], summary, [role="button"], [role="link"], [role="tab"]'
 
 /**
