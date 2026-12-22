@@ -1,33 +1,59 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import {
   MOVES,
-  play,
   type GameState,
   type Move,
   type Outcome,
 } from '@/lib/games/rps/engine'
+import {
+  AI_PERSONALITIES,
+  DEFAULT_PERSONALITY,
+  DEFAULT_TARGET,
+  MATCH_MODES,
+  MATCH_REVEAL_DELAY_MS,
+  MAX_HISTORY,
+  MOVE_META,
+  OVERLAY_SHIELD_MS,
+  REDUCED_MATCH_REVEAL_MS,
+  RPS_COLORS,
+  SHOOT_BEATS,
+  SHOOT_BEAT_MS,
+  createDuelSession,
+  formatDailyThreeCopy,
+  formatOutcomeBanner,
+  gardenerMood,
+  hasProgressInMatch,
+  isMatchComplete,
+  isMatchPoint,
+  resetDuelForMode,
+  resolveGardenRound,
+  type AiPersonality,
+  type DuelPhase,
+  type DuelSession,
+  type GardenerMood,
+  type MatchTarget,
+} from '@/lib/games/rps/garden'
+import { isTypingTarget } from '@/lib/isTypingTarget'
 import { useGameSound } from '@/lib/sound/useGameSound'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { recordResult } from '@/lib/gameStats'
-import { GameButton, GameOverlay, GameShell } from '@/components/game-shell'
-
-const SUSPENSE_MS = 750
-
-const EMOJI: Record<Move, string> = {
-  rock: '✊',
-  paper: '✋',
-  scissors: '✌️',
-}
-const LABEL: Record<Move, string> = {
-  rock: 'Rock',
-  paper: 'Paper',
-  scissors: 'Scissors',
-}
-
-type Phase = 'idle' | 'suspense' | 'result'
-type Target = 0 | 3 | 5 // 0 = endless
+import { sendHit } from '@/lib/hit'
+import { todayUTC } from '@/lib/dailyDate'
+import { loadPlayedToday } from '@/lib/today'
+import { useGameNav } from '@/components/GameNav'
+import { GameShell } from '@/components/game-shell'
+import { Confetti } from '@/components/game-shell/Confetti'
+import { GardenGlyph } from '@/components/icons/GardenGlyph'
 
 interface Stored {
   wins: number
@@ -50,32 +76,658 @@ function loadTallies(storageKey: string): Stored {
   }
 }
 
-const RESULT_TEXT: Record<Outcome, string> = {
-  win: 'You win!',
-  lose: 'You lose',
-  draw: 'Draw',
+type PendingConfirm =
+  | { kind: 'new' }
+  | { kind: 'mode'; target: MatchTarget }
+  | { kind: 'ai'; personality: AiPersonality }
+
+// Component-scoped Botanical Duel Table styles — 100% sourced from RPS_COLORS (zero hardcoded hex/rgba).
+const SCOPED_CSS = `
+@keyframes rpsShootLeft {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-9px) rotate(-10deg); }
+}
+@keyframes rpsShootRight {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-9px) rotate(10deg); }
+}
+@keyframes rpsRevealPop {
+  0% { transform: scale(0.76); opacity: 0.4; }
+  62% { transform: scale(1.07); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes rpsBannerIn {
+  0% { transform: translateY(3px); opacity: 0.35; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.rps-pump-left { animation: rpsShootLeft ${SHOOT_BEAT_MS}ms ease-in-out infinite; }
+.rps-pump-right { animation: rpsShootRight ${SHOOT_BEAT_MS}ms ease-in-out infinite; }
+.rps-reveal-pop { animation: rpsRevealPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rps-banner-in { animation: rpsBannerIn 180ms ease-out both; }
+
+/* Remove raw OS emoji controls-glyph & separator dot cleanly (display: none -> 0 CLS, 0 orphan line) */
+main[data-world="garden"]:has([data-rps-root]) [data-testid="objective"] span:has(> [data-testid="controls-glyph"]) > span {
+  display: none;
+}
+
+/* 1-Row 44px HUD locked across 360/390/1440 with zero wrapping even at 3+ digit counters */
+[data-rps-root] [data-testid="game-shell-header"] {
+  margin-bottom: 0.375rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-rps-root] [data-testid="game-shell-stats"] {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+[data-rps-root] [data-testid="game-shell-header"] > div:last-child {
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+/* Replace default emoji mute button with custom vector SVG mute button in headerActions */
+[data-rps-root] [data-testid="game-shell-header"] > div:last-child > button[title="Mute"],
+[data-rps-root] [data-testid="game-shell-header"] > div:last-child > button[title="Unmute"] {
+  display: none;
+}
+[data-rps-root] [data-testid="game-shell-stats"] > div {
+  height: 2.75rem;
+  min-width: 0;
+  width: 56px;
+  justify-content: center;
+  padding-inline: 0.1875rem;
+  padding-block: 0;
+  border: 1.5px solid ${RPS_COLORS.pillBorder};
+  border-radius: 0.625rem;
+  background-color: ${RPS_COLORS.pillBg};
+  box-shadow: none;
+  color: ${RPS_COLORS.inkDeep};
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+[data-rps-root] [data-testid="game-shell-stats"] > div > span:first-child {
+  font-size: 0.625rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: ${RPS_COLORS.inkSoft};
+}
+[data-rps-root] [data-testid="game-shell-stats"] > div > span:last-child {
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: ${RPS_COLORS.inkDeep};
+  text-shadow: none;
+}
+@media (min-width: 380px) {
+  [data-rps-root] [data-testid="game-shell-stats"] > div {
+    width: 64px;
+  }
+  [data-rps-root] [data-testid="game-shell-stats"] > div > span:last-child {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 640px) {
+  [data-rps-root] [data-testid="game-shell-stats"] > div {
+    width: 82px;
+    padding-inline: 0.5rem;
+  }
+  [data-rps-root] [data-testid="game-shell-stats"] > div > span:first-child {
+    font-size: 0.6875rem;
+  }
+  [data-rps-root] [data-testid="game-shell-stats"] > div > span:last-child {
+    font-size: 0.875rem;
+  }
+}
+
+/* Restrained secondary New button in HUD (disabled during match-over modal) */
+[data-rps-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  min-width: 50px;
+  padding-inline: 0.5rem;
+  border: 1.5px solid ${RPS_COLORS.btnBorder};
+  border-radius: 0.625rem;
+  background-color: ${RPS_COLORS.btnBg};
+  color: ${RPS_COLORS.btnInk};
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+[data-rps-root] [data-testid="game-shell-header"] > div:last-child > button:last-child:disabled {
+  background-color: ${RPS_COLORS.btnDisabledBg};
+  border-color: ${RPS_COLORS.btnDisabledBorder};
+  color: ${RPS_COLORS.btnDisabledInk};
+  opacity: 1;
+  cursor: not-allowed;
+}
+@media (min-width: 640px) {
+  [data-rps-root] [data-testid="game-shell-header"] > div:last-child > button:last-child {
+    min-width: 68px;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+[data-rps-root] .rps-wood-frame {
+  background-color: ${RPS_COLORS.woodFrame};
+  border: 2.5px solid ${RPS_COLORS.woodOuter};
+  box-shadow: 0 4px 0 ${RPS_COLORS.woodShadow}, inset 0 1px 0 ${RPS_COLORS.paper};
+}
+@media (min-width: 640px) {
+  [data-rps-root] .rps-wood-frame {
+    border-width: 3px;
+    box-shadow: 0 5px 0 ${RPS_COLORS.woodShadow}, inset 0 1px 0 ${RPS_COLORS.paper};
+  }
+}
+
+[data-rps-root] .rps-btn {
+  border: 1.5px solid ${RPS_COLORS.btnBorder};
+  background-color: ${RPS_COLORS.btnBg};
+  color: ${RPS_COLORS.btnInk};
+  transition: transform 90ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+[data-rps-root] .rps-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+[data-rps-root] .rps-btn[aria-pressed="true"] {
+  background-color: ${RPS_COLORS.btnActiveBg};
+  border-color: ${RPS_COLORS.btnActiveBorder};
+  color: ${RPS_COLORS.btnActiveInk};
+}
+[data-rps-root] .rps-btn:disabled {
+  background-color: ${RPS_COLORS.btnDisabledBg};
+  border-color: ${RPS_COLORS.btnDisabledBorder};
+  color: ${RPS_COLORS.btnDisabledInk};
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+[data-rps-root] .rps-primary-btn {
+  background-color: ${RPS_COLORS.primaryBtnBg};
+  color: ${RPS_COLORS.primaryBtnInk};
+  border: 2px solid ${RPS_COLORS.primaryBtnShadow};
+  box-shadow: 0 3px 0 ${RPS_COLORS.primaryBtnShadow};
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+[data-rps-root] .rps-primary-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+[data-rps-root] .rps-accent-btn {
+  background-color: ${RPS_COLORS.accentBtnBg};
+  color: ${RPS_COLORS.accentBtnInk};
+  border: 2px solid ${RPS_COLORS.accentBtnShadow};
+  box-shadow: 0 3px 0 ${RPS_COLORS.accentBtnShadow};
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+[data-rps-root] .rps-accent-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+[data-rps-root] .rps-choice-card {
+  transition: transform 90ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+[data-rps-root] .rps-choice-card:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+}
+
+/* Crisp double-contrast focus ring (>= 3.0:1 across all vision modes) */
+[data-rps-root] button:focus-visible,
+[data-rps-root] a:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 2px ${RPS_COLORS.focusRingLight}, inset 0 0 0 4.5px ${RPS_COLORS.focusRingDark} !important;
+}
+
+[data-rps-root] .rps-controls-card {
+  background-color: transparent;
+}
+@media (min-width: 1024px) {
+  [data-rps-root] .rps-controls-card {
+    background-color: ${RPS_COLORS.panelBg};
+  }
+}
+
+/* Modal & Overlay containment: single opaque paper card, confetti confined, zero clipping */
+[data-rps-root] [role="alertdialog"],
+[data-rps-root] [role="dialog"] {
+  z-index: 30;
+  background-color: ${RPS_COLORS.overlayBackdrop};
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+[data-rps-root] [role="alertdialog"] canvas {
+  z-index: 1;
+}
+[data-rps-root][data-overlay-guard="true"] [role="alertdialog"],
+[data-rps-root][data-overlay-guard="true"] [role="dialog"] {
+  pointer-events: none;
+}
+[data-rps-root] [data-overlay-panel] {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+@media (min-width: 640px) {
+  [data-rps-root] [data-overlay-panel] {
+    max-width: 344px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rps-root] * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+`
+
+// ---------- Custom Vector SVG Icons & Botanical Hand Illustrations (Zero OS Emojis) ----------
+
+function SoundSvg({ muted }: { muted: boolean }) {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M11 5L6 9H3v6h3l5 4V5Z"
+        fill={muted ? 'none' : 'currentColor'}
+        fillOpacity={muted ? 0 : 0.16}
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <>
+          <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M3 3l18 18" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <path d="M15.3 8.4a5.2 5.2 0 0 1 0 7.2" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+function OutcomeBadgeIcon({ kind }: { kind: 'win' | 'lose' | 'draw' }) {
+  if (kind === 'win') {
+    return (
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+        <path
+          d="M2.5 11.5L1.5 5l3.7 2.4L8 3l2.8 4.4L14.5 5l-1 6.5h-11Z"
+          fill="currentColor"
+        />
+      </svg>
+    )
+  }
+  if (kind === 'lose') {
+    return (
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+        <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M3 5.5h10M3 10.5h10" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function FlameStreakSvg() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M10.8 2.2c.6 2.8-1.4 4.2-1.4 6.2 0 1.2.9 2.1 2 2.1 1.3 0 2.1-1.2 2.1-2.8 1.9 1.6 3 3.8 3 6.1 0 3.4-2.9 5.2-6.5 5.2s-6.5-1.9-6.5-5.3c0-3.4 2.6-6.2 4.3-8.1.9-1 2.2-2.2 3-3.4Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
+/**
+ * Symmetrical Botanical Duel Hand Illustration.
+ * `facing="right"` = player's throw aiming right; `facing="left"` = AI's throw mirrored to face left.
+ */
+function HandSvg({
+  move,
+  facing,
+  sizeClass = 'h-16 w-16 sm:h-20 sm:w-20',
+}: {
+  move: Move | 'ready'
+  facing: 'right' | 'left'
+  sizeClass?: string
+}) {
+  const flip = facing === 'left' ? 'translate(88 0) scale(-1 1)' : undefined
+
+  const palette =
+    move === 'rock'
+      ? { bg: RPS_COLORS.rockFill, shade: RPS_COLORS.rockShade, stroke: RPS_COLORS.rockStroke }
+      : move === 'paper'
+        ? { bg: RPS_COLORS.paperFill, shade: RPS_COLORS.paperShade, stroke: RPS_COLORS.paperStroke }
+        : move === 'scissors'
+          ? { bg: RPS_COLORS.scissorsFill, shade: RPS_COLORS.scissorsShade, stroke: RPS_COLORS.scissorsStroke }
+          : { bg: RPS_COLORS.tableMat, shade: RPS_COLORS.pipEmptyBg, stroke: RPS_COLORS.inkDeep }
+
+  return (
+    <svg viewBox="0 0 88 88" fill="none" aria-hidden="true" className={`${sizeClass} shrink-0`}>
+      {/* Botanical circular tabletop medallion behind the hand */}
+      <circle cx="44" cy="44" r="39" fill={palette.bg} stroke={palette.stroke} strokeWidth="2.4" />
+      <circle cx="44" cy="44" r="33.5" fill="none" stroke={palette.shade} strokeWidth="1.4" strokeDasharray="3 3" />
+
+      <g transform={flip}>
+        {(move === 'rock' || move === 'ready') && (
+          <g>
+            {/* Wrist sleeve cuff */}
+            <rect
+              x="12"
+              y="34"
+              width="14"
+              height="24"
+              rx="4"
+              fill={palette.shade}
+              stroke={palette.stroke}
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            {/* Sculpted clenched fist facing right */}
+            <path
+              d="M25 32 C25 24 33 20 44 20 L58 20 C65 20 69 24.5 69 30.5 C69 33.5 68 35.5 66 37 C68.5 38.5 70 41 70 44 C70 47.2 68.4 49.5 66 51 C68 52.5 69 54.8 69 57.5 C69 63 64 67 56.5 67 L38 67 C30 67 25 61.5 25 53 Z"
+              fill={RPS_COLORS.paper}
+              stroke={palette.stroke}
+              strokeWidth="2.8"
+              strokeLinejoin="round"
+            />
+            {/* Forward knuckle ridges */}
+            <path
+              d="M52 32 H67 M53 44 H68.5 M52 55.5 H66.5"
+              stroke={palette.stroke}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            {/* Tucked thumb locking across fist */}
+            <path
+              d="M36 53 C36 46 43 43 51 44 C56 44.8 58 49 56 53.5 C54 57.5 46 58.5 38 56.5 Z"
+              fill={palette.bg}
+              stroke={palette.stroke}
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            {/* Stone highlight contour */}
+            <path
+              d="M33 27.5 C38 25.5 46 25.5 52 26.5"
+              stroke={palette.shade}
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {move === 'paper' && (
+          <g>
+            {/* Wrist sleeve cuff */}
+            <rect
+              x="10"
+              y="36"
+              width="13"
+              height="22"
+              rx="4"
+              fill={palette.shade}
+              stroke={palette.stroke}
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            {/* Open botanical palm & extended fingers facing right */}
+            <path
+              d="M22 36 C25 32 30 27 35 20.5 C37.2 17.6 41.5 17.5 43.2 20.4 C44.5 22.8 43.4 26 40.5 29 L63 26.5 C67 26 70 28.5 70 31.8 C70 34.8 67.5 36.8 64 37 L69.5 38 C73.2 38.5 75.5 41 75.2 44.2 C74.8 47.4 72 49.4 68 49.2 L65 49.2 L68.5 50.5 C71.8 51.6 73.2 54.4 72 57.2 C70.8 60 67.8 61.2 64 60.4 L54 58.6 L59.5 60.8 C62.5 62 63.6 64.8 62.2 67.2 C60.8 69.6 57.6 70.4 53.5 69.2 L35 64.2 C27 62 22 57 22 49.5 Z"
+              fill={RPS_COLORS.paper}
+              stroke={palette.stroke}
+              strokeWidth="2.7"
+              strokeLinejoin="round"
+            />
+            {/* Finger separation lines */}
+            <path
+              d="M47 37.5 L64 37 M47 48.5 L65.5 49.2 M45 58.2 L56.5 59.5"
+              stroke={palette.stroke}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            {/* Pressed-leaf palm vein detail */}
+            <path
+              d="M31 48 C36 44 41 44 45 47"
+              stroke={palette.shade}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {move === 'scissors' && (
+          <g>
+            {/* Wrist sleeve cuff */}
+            <rect
+              x="10"
+              y="36"
+              width="13"
+              height="22"
+              rx="4"
+              fill={palette.shade}
+              stroke={palette.stroke}
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            {/* Extended V-scissor blades (index + middle fingers) */}
+            <path
+              d="M23 36 C26 30 33 27 42 27 L67 18.5 C71 17.2 74.8 19.4 75.6 23 C76.4 26.6 74 30 69.8 31.4 L50 38 L70.5 42.5 C74.6 43.4 77 46.8 76 50.4 C75 54 71.2 56 67 55 L46 50.5 L49.5 54.5 C52 57.5 51.5 61.8 48.2 64.2 C45 66.5 40.2 66.8 34 65.5 C27 64 23 58.5 23 51.5 Z"
+              fill={RPS_COLORS.paper}
+              stroke={palette.stroke}
+              strokeWidth="2.7"
+              strokeLinejoin="round"
+            />
+            {/* Curled ring/pinky knuckles tucked cleanly */}
+            <path
+              d="M36 53.5 C40 52 46 53 48.5 57.5 M33 60 C38 59.5 43.5 60.5 45.5 63.5"
+              stroke={palette.stroke}
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+            {/* Thumb tucked over curled fingers */}
+            <path
+              d="M34 45.5 C39 44.5 45 46.5 46.5 50.5 C47.5 53.5 44.5 56 39.5 55.2 C35 54.5 32.5 51 34 45.5 Z"
+              fill={palette.bg}
+              stroke={palette.stroke}
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+          </g>
+        )}
+      </g>
+    </svg>
+  )
+}
+
+/** Expressive Gardener AI Opponent Avatar — 4 states (idle, tense, shocked, smug) + personality hatband. */
+function GardenerAvatarSvg({
+  mood,
+  personality,
+}: {
+  mood: GardenerMood
+  personality: AiPersonality
+}) {
+  const spec = AI_PERSONALITIES.find((p) => p.id === personality) ?? AI_PERSONALITIES[0]
+  const ribbonColor = RPS_COLORS[spec.ribbonKey]
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className="h-7 w-7 shrink-0 sm:h-[34px] sm:w-[34px]"
+    >
+      {/* Face */}
+      <circle cx="32" cy="39" r="18" fill={RPS_COLORS.skinTone} stroke={RPS_COLORS.hatStroke} strokeWidth="2.8" />
+      {/* Rosy cheeks */}
+      <ellipse cx="21.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} opacity="0.7" />
+      <ellipse cx="42.5" cy="43" rx="3.4" ry="2.2" fill={RPS_COLORS.cheekRosy} opacity="0.7" />
+
+      {/* Straw Sunhat */}
+      <ellipse cx="32" cy="24.5" rx="26" ry="6.5" fill={RPS_COLORS.hatStraw} stroke={RPS_COLORS.hatStroke} strokeWidth="2.6" />
+      <path
+        d="M17 24 C18 12.5 23 9 32 9 C41 9 46 12.5 47 24 Z"
+        fill={RPS_COLORS.hatStraw}
+        stroke={RPS_COLORS.hatStroke}
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      {/* Personality Ribbon */}
+      <path d="M18 22.5 Q32 25.5 46 22.5" stroke={ribbonColor} strokeWidth="4.2" strokeLinecap="round" />
+      {/* Botanical Leaf Sprig on Hat */}
+      <path
+        d="M42 15 C46 9 52 9 53 14 C48 16.5 44 17 42 15 Z"
+        fill={RPS_COLORS.leafGreen}
+        stroke={RPS_COLORS.hatStroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Dynamic Eyes & Mouth by Mood */}
+      {mood === 'idle' && (
+        <g>
+          <circle cx="25.5" cy="37.5" r="2.5" fill={RPS_COLORS.inkDeep} />
+          <circle cx="38.5" cy="37.5" r="2.5" fill={RPS_COLORS.inkDeep} />
+          <path d="M26.5 45 Q32 49.5 37.5 45" stroke={RPS_COLORS.inkDeep} strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+      {mood === 'tense' && (
+        <g>
+          <path d="M21 33.5 L29 36" stroke={RPS_COLORS.inkDeep} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M43 33.5 L35 36" stroke={RPS_COLORS.inkDeep} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="25.5" cy="38.5" r="2.3" fill={RPS_COLORS.inkDeep} />
+          <circle cx="38.5" cy="38.5" r="2.3" fill={RPS_COLORS.inkDeep} />
+          <path d="M26.5 46.5 Q32 44.5 37.5 46.5" stroke={RPS_COLORS.inkDeep} strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      )}
+      {mood === 'shocked' && (
+        <g>
+          <circle cx="25.5" cy="37.5" r="3.4" fill={RPS_COLORS.paper} stroke={RPS_COLORS.inkDeep} strokeWidth="2.2" />
+          <circle cx="38.5" cy="37.5" r="3.4" fill={RPS_COLORS.paper} stroke={RPS_COLORS.inkDeep} strokeWidth="2.2" />
+          <circle cx="25.5" cy="37.5" r="1.4" fill={RPS_COLORS.inkDeep} />
+          <circle cx="38.5" cy="37.5" r="1.4" fill={RPS_COLORS.inkDeep} />
+          <ellipse cx="32" cy="46.5" rx="3.4" ry="4" fill={RPS_COLORS.inkDeep} />
+          {/* Sweat drop */}
+          <path d="M51 30 C51 30 54.5 34.2 54.5 36.2 A3.5 3.5 0 0 1 47.5 36.2 C47.5 34.2 51 30 51 30 Z" fill={RPS_COLORS.winBorder} />
+        </g>
+      )}
+      {mood === 'smug' && (
+        <g>
+          <path d="M22.5 38 Q25.5 34.5 28.5 38" stroke={RPS_COLORS.inkDeep} strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M35.5 38 Q38.5 34.5 41.5 38" stroke={RPS_COLORS.inkDeep} strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M25.5 44.5 Q32 50.5 38.5 44.5" stroke={RPS_COLORS.inkDeep} strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+function preventPointerFocus(e: ReactMouseEvent<HTMLElement>) {
+  if (e.button === 0 && e.target instanceof Element && e.target.closest('button')) {
+    e.preventDefault()
+  }
+}
+
+function blurAfterPointerClick(e: ReactMouseEvent<HTMLElement>) {
+  if (e.detail > 0 && e.target instanceof Element) {
+    const btn = e.target.closest('button')
+    if (btn instanceof HTMLElement) btn.blur()
+  }
 }
 
 export function GameRps({ storageKey }: { storageKey: string }) {
-  // Engine state (all-time tallies + last round + streak). Client-only to avoid SSR mismatch.
+  // All-time persisted tallies (exact legacy best:rock-paper-scissors compatibility).
   const [state, setState] = useState<GameState | null>(null)
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [pending, setPending] = useState<Move | null>(null) // player's current pick
-  const [target, setTarget] = useState<Target>(0)
-  const [match, setMatch] = useState({ p: 0, c: 0 }) // wins within the current match
+  const [session, setSession] = useState<DuelSession>(() =>
+    createDuelSession(DEFAULT_TARGET, DEFAULT_PERSONALITY),
+  )
+  const [phase, setPhase] = useState<DuelPhase>('idle')
+  const [pending, setPending] = useState<Move | null>(null)
+  const [beatIndex, setBeatIndex] = useState(0)
+  const [showMatchModal, setShowMatchModal] = useState(false)
+  const [confirmAction, setConfirmAction] = useState<PendingConfirm | null>(null)
+  const [overlayShielded, setOverlayShielded] = useState(false)
+  const [dailyPlayed, setDailyPlayed] = useState(0)
 
   const { play: playSound, muted, toggleMuted } = useGameSound()
-  const { reduced, reducedRef } = useReducedMotion()
+  const { reduced } = useReducedMotion()
+  const nav = useGameNav()
 
   const stateRef = useRef<GameState | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isReducedRef = useRef(reduced)
+  isReducedRef.current = reduced
+  const sessionRef = useRef<DuelSession>(session)
+  const phaseRef = useRef<DuelPhase>(phase)
+  const confirmRef = useRef<PendingConfirm | null>(confirmAction)
+  const showMatchModalRef = useRef(showMatchModal)
+  const overlayShieldUntilRef = useRef(0)
 
-  const clearTimer = useCallback(() => {
-    if (timer.current !== null) {
-      clearTimeout(timer.current)
-      timer.current = null
+  const beatTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shieldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const playAgainBtnRef = useRef<HTMLButtonElement | null>(null)
+  const confirmCancelRef = useRef<HTMLButtonElement | null>(null)
+
+  sessionRef.current = session
+  phaseRef.current = phase
+  confirmRef.current = confirmAction
+  showMatchModalRef.current = showMatchModal
+
+  const clearBeatTimers = useCallback(() => {
+    for (const id of beatTimersRef.current) clearTimeout(id)
+    beatTimersRef.current = []
+  }, [])
+
+  const clearModalTimer = useCallback(() => {
+    if (modalTimerRef.current !== null) {
+      clearTimeout(modalTimerRef.current)
+      modalTimerRef.current = null
     }
   }, [])
+
+  const clearShieldTimer = useCallback(() => {
+    if (shieldTimerRef.current !== null) {
+      clearTimeout(shieldTimerRef.current)
+      shieldTimerRef.current = null
+    }
+  }, [])
+
+  const armOverlayShield = useCallback(() => {
+    clearShieldTimer()
+    overlayShieldUntilRef.current = Date.now() + OVERLAY_SHIELD_MS
+    setOverlayShielded(true)
+    shieldTimerRef.current = setTimeout(() => {
+      shieldTimerRef.current = null
+      setOverlayShielded(false)
+    }, OVERLAY_SHIELD_MS)
+  }, [clearShieldTimer])
+
+  const isOverlayShielded = useCallback(
+    () => Date.now() < overlayShieldUntilRef.current,
+    [],
+  )
+
+  const armOverlayShieldRef = useRef(armOverlayShield)
+  armOverlayShieldRef.current = armOverlayShield
 
   // Hydrate persisted tallies after mount.
   useEffect(() => {
@@ -83,335 +735,1243 @@ export function GameRps({ storageKey }: { storageKey: string }) {
     const s: GameState = { tallies: t, last: null, streak: 0 }
     stateRef.current = s
     setState(s)
+    setDailyPlayed(loadPlayedToday(todayUTC()).length)
   }, [storageKey])
 
-  useEffect(() => () => clearTimer(), [clearTimer])
+  useEffect(
+    () => () => {
+      clearBeatTimers()
+      clearModalTimer()
+      clearShieldTimer()
+    },
+    [clearBeatTimers, clearModalTimer, clearShieldTimer],
+  )
 
-  const matchOver =
-    target !== 0 && (match.p >= target || match.c >= target)
+  // Track next_show beacon once per match-complete modal reveal.
+  useEffect(() => {
+    if (showMatchModal && nav.slug && nav.nextSlug) {
+      sendHit(nav.slug, 'next_show')
+    }
+  }, [showMatchModal, nav.slug, nav.nextSlug])
+
+  // Refresh Daily Three count & move focus safely when modals open.
+  useEffect(() => {
+    if (showMatchModal) {
+      setDailyPlayed(loadPlayedToday(todayUTC()).length)
+    }
+  }, [showMatchModal])
+
+  // Cancel in-flight countdown safely on tab hide or window blur (no ghost background reveals).
+  useEffect(() => {
+    const handleInterrupt = () => {
+      if (phaseRef.current === 'suspense') {
+        clearBeatTimers()
+        setPhase('idle')
+        setPending(null)
+        setBeatIndex(0)
+        return
+      }
+      if (modalTimerRef.current !== null) {
+        clearModalTimer()
+        setShowMatchModal(true)
+        armOverlayShieldRef.current()
+      }
+    }
+    const handleVisibility = () => {
+      if (document.hidden) handleInterrupt()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('blur', handleInterrupt)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('blur', handleInterrupt)
+    }
+  }, [clearBeatTimers, clearModalTimer])
 
   const resolve = useCallback(
     (playerMove: Move) => {
       const base = stateRef.current
       if (!base) return
-      const next = play(base, playerMove, Math.random)
+
+      const { next: nextSession, round } = resolveGardenRound(
+        sessionRef.current,
+        playerMove,
+        Math.random,
+      )
+      const outcome: Outcome = round.outcome
+
+      const next: GameState = {
+        tallies: {
+          wins: base.tallies.wins + (outcome === 'win' ? 1 : 0),
+          losses: base.tallies.losses + (outcome === 'lose' ? 1 : 0),
+          draws: base.tallies.draws + (outcome === 'draw' ? 1 : 0),
+        },
+        last: { player: round.player, computer: round.computer, outcome },
+        streak: nextSession.streak,
+      }
+
       stateRef.current = next
+      sessionRef.current = nextSession
       setState(next)
+      setSession(nextSession)
       setPhase('result')
 
       // Persist all-time tallies.
       localStorage.setItem(storageKey, JSON.stringify(next.tallies))
 
-      const outcome = next.last!.outcome
-      // Reveal tick, then the result sound.
       playSound('flip')
       if (outcome === 'win') playSound('win')
       else if (outcome === 'lose') playSound('lose')
       else playSound('match')
-      recordResult(storageKey.replace(/^best:/, ''), { won: outcome === 'win' })
 
-      setMatch((m) => ({
-        p: m.p + (outcome === 'win' ? 1 : 0),
-        c: m.c + (outcome === 'lose' ? 1 : 0),
-      }))
+      // Fix Stage-1 critical bug: draws record neutral outcome:'draw' so /api/hit never logs 'lose'.
+      if (outcome === 'draw') {
+        recordResult('rock-paper-scissors', { won: false, outcome: 'draw' })
+      } else {
+      recordResult(storageKey.replace(/^best:/, ''), { won: outcome === 'win' })
+      }
+
+      const winner = isMatchComplete(nextSession.match, nextSession.target)
+      if (winner !== null) {
+        const delay = isReducedRef.current ? REDUCED_MATCH_REVEAL_MS : MATCH_REVEAL_DELAY_MS
+        if (modalTimerRef.current !== null) clearTimeout(modalTimerRef.current)
+        modalTimerRef.current = setTimeout(() => {
+          modalTimerRef.current = null
+          setShowMatchModal(true)
+          armOverlayShieldRef.current()
+        }, delay)
+      }
     },
     [playSound, storageKey],
   )
 
+  const matchWinner = isMatchComplete(session.match, session.target)
+  const matchOver = matchWinner !== null
+
   const pick = useCallback(
     (move: Move) => {
-      if (phase === 'suspense') return
-      if (matchOver) return
-      clearTimer()
+      if (!stateRef.current) return
+      if (phaseRef.current === 'suspense') return
+      if (isMatchComplete(sessionRef.current.match, sessionRef.current.target) !== null) return
+      if (confirmRef.current !== null || showMatchModalRef.current) return
+
+      clearBeatTimers()
       setPending(move)
+      setBeatIndex(0)
+      setPhase('suspense')
       playSound('move')
 
-      if (reducedRef.current) {
-        // No suspense animation — resolve immediately.
+      // Synchronized 1-2-3 shoot countdown (Rock… -> Paper… -> Scissors… -> simultaneous reveal).
+      const t1 = setTimeout(() => setBeatIndex(1), SHOOT_BEAT_MS)
+      const t2 = setTimeout(() => setBeatIndex(2), SHOOT_BEAT_MS * 2)
+      const t3 = setTimeout(() => {
+        beatTimersRef.current = []
         resolve(move)
-        return
-      }
-      setPhase('suspense')
-      timer.current = setTimeout(() => {
-        timer.current = null
-        resolve(move)
-      }, SUSPENSE_MS)
+      }, SHOOT_BEAT_MS * 3)
+      beatTimersRef.current = [t1, t2, t3]
     },
-    [phase, matchOver, clearTimer, playSound, reducedRef, resolve],
+    [clearBeatTimers, playSound, resolve],
   )
 
-  // Reset just the current match (keeps all-time tallies).
-  const newMatch = useCallback(() => {
-    clearTimer()
-    setMatch({ p: 0, c: 0 })
-    setPhase('idle')
-    setPending(null)
-    setState((s) => {
-      const next: GameState = s
-        ? { ...s, last: null, streak: 0 }
-        : { tallies: { wins: 0, losses: 0, draws: 0 }, last: null, streak: 0 }
-      stateRef.current = next
-      return next
-    })
-  }, [clearTimer])
-
-  const changeTarget = useCallback(
-    (t: Target) => {
-      setTarget(t)
-      clearTimer()
-      setMatch({ p: 0, c: 0 })
+  const executeReset = useCallback(
+    (nextTarget: MatchTarget, nextPersonality: AiPersonality) => {
+      clearBeatTimers()
+      clearModalTimer()
+      clearShieldTimer()
+      overlayShieldUntilRef.current = 0
+      setOverlayShielded(false)
+      setShowMatchModal(false)
+      setConfirmAction(null)
       setPhase('idle')
       setPending(null)
+      setBeatIndex(0)
+
+      const fresh = resetDuelForMode(nextTarget, nextPersonality)
+      sessionRef.current = fresh
+      setSession(fresh)
+      setState((s) => {
+        const next: GameState = s
+          ? { ...s, last: null, streak: 0 }
+          : { tallies: { wins: 0, losses: 0, draws: 0 }, last: null, streak: 0 }
+        stateRef.current = next
+        return next
+      })
     },
-    [clearTimer],
+    [clearBeatTimers, clearModalTimer, clearShieldTimer],
   )
 
-  // During suspense, show a shaking placeholder that cycles for extra juice.
-  const [shakeTick, setShakeTick] = useState(0)
+  const requestNewMatch = useCallback(() => {
+    if (!stateRef.current || showMatchModalRef.current) return
+    const cur = sessionRef.current
+    if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
+      if (phaseRef.current === 'suspense') {
+        clearBeatTimers()
+        setPhase('idle')
+        setPending(null)
+      }
+      setConfirmAction({ kind: 'new' })
+      armOverlayShield()
+      return
+    }
+    executeReset(cur.target, cur.personality)
+  }, [armOverlayShield, clearBeatTimers, executeReset])
+
+  const requestModeChange = useCallback(
+    (nextTarget: MatchTarget) => {
+      const cur = sessionRef.current
+      if (cur.target === nextTarget) return
+      if (showMatchModalRef.current) {
+        executeReset(nextTarget, cur.personality)
+        return
+      }
+      if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
+        if (phaseRef.current === 'suspense') {
+          clearBeatTimers()
+          setPhase('idle')
+          setPending(null)
+        }
+        setConfirmAction({ kind: 'mode', target: nextTarget })
+        armOverlayShield()
+        return
+      }
+      executeReset(nextTarget, cur.personality)
+    },
+    [armOverlayShield, clearBeatTimers, executeReset],
+  )
+
+  const requestAiChange = useCallback(
+    (nextAi: AiPersonality) => {
+      const cur = sessionRef.current
+      if (cur.personality === nextAi) return
+      if (showMatchModalRef.current) {
+        executeReset(cur.target, nextAi)
+        return
+      }
+      if (hasProgressInMatch(cur) || phaseRef.current === 'suspense') {
+        if (phaseRef.current === 'suspense') {
+          clearBeatTimers()
+          setPhase('idle')
+          setPending(null)
+        }
+        setConfirmAction({ kind: 'ai', personality: nextAi })
+        armOverlayShield()
+        return
+      }
+      executeReset(cur.target, nextAi)
+    },
+    [armOverlayShield, clearBeatTimers, executeReset],
+  )
+
+  const confirmPendingAction = useCallback(() => {
+    if (isOverlayShielded()) return
+    const act = confirmRef.current
+    if (!act) return
+    const cur = sessionRef.current
+    if (act.kind === 'new') executeReset(cur.target, cur.personality)
+    else if (act.kind === 'mode') executeReset(act.target, cur.personality)
+    else executeReset(cur.target, act.personality)
+  }, [executeReset, isOverlayShielded])
+
+  // Full keyboard support: 1/R (Rock), 2/P (Paper), 3/S (Scissors), M (Mute), N (New), Escape, 400ms shield.
   useEffect(() => {
-    if (phase !== 'suspense' || reduced) return
-    const id = setInterval(() => setShakeTick((n) => n + 1), 130)
-    return () => clearInterval(id)
-  }, [phase, reduced])
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (isTypingTarget(e.target)) return
+      const key = e.key.toLowerCase()
 
-  const last = state?.last ?? null
-  const outcome = phase === 'result' ? last?.outcome ?? null : null
-  const totalRounds = state
-    ? state.tallies.wins + state.tallies.losses + state.tallies.draws
-    : 0
+      if (showMatchModalRef.current || confirmRef.current !== null) {
+        if (isOverlayShielded()) {
+          if (
+            key === 'enter' ||
+            key === ' ' ||
+            key === '1' ||
+            key === '2' ||
+            key === '3' ||
+            key === 'r' ||
+            key === 'p' ||
+            key === 's' ||
+            key === 'escape'
+          ) {
+            e.preventDefault()
+          }
+          return
+        }
+        if (key === 'escape' && confirmRef.current !== null) {
+          e.preventDefault()
+          setConfirmAction(null)
+          return
+        }
+        if ((key === 'enter' || key === ' ') && showMatchModalRef.current) {
+          if (document.activeElement?.tagName !== 'A') {
+            e.preventDefault()
+            executeReset(sessionRef.current.target, sessionRef.current.personality)
+          }
+          return
+        }
+        return
+      }
 
-  // The computer emoji to display right now.
-  const cycleMove = MOVES[shakeTick % MOVES.length]
-  const computerDisplay: string =
-    phase === 'suspense'
-      ? reduced
-        ? '❔'
-        : EMOJI[cycleMove]
-      : phase === 'result' && last
-        ? EMOJI[last.computer]
-        : '❔'
+      if (key === '1' || key === 'r') {
+        e.preventDefault()
+        pick('rock')
+      } else if (key === '2' || key === 'p') {
+        e.preventDefault()
+        pick('paper')
+      } else if (key === '3' || key === 's') {
+        e.preventDefault()
+        pick('scissors')
+      } else if (key === 'm') {
+        e.preventDefault()
+        toggleMuted()
+      } else if (key === 'n') {
+        e.preventDefault()
+        requestNewMatch()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [executeReset, isOverlayShielded, pick, requestNewMatch, toggleMuted])
 
-  const playerDisplay = pending ? EMOJI[pending] : '❔'
-
-  const overlay = matchOver
-    ? match.p >= (target || Infinity)
-      ? { variant: 'win' as const, title: 'You won the match!', testId: 'match-win' }
-      : { variant: 'lose' as const, title: 'Computer won the match', testId: 'match-lose' }
-    : null
-
-  const stats = [
-    { label: 'Wins', value: state?.tallies.wins ?? 0, testId: 'wins' as const },
-    { label: 'Losses', value: state?.tallies.losses ?? 0 },
-    { label: 'Draw', value: state?.tallies.draws ?? 0 },
-  ]
-
-  const targetToggle = (
-    <div
-      className="flex overflow-hidden rounded-lg border border-border bg-surface/80 p-0.5"
-      role="group"
-      aria-label="Match length"
-    >
-      {([0, 3, 5] as const).map((t) => (
-        <button
-          key={t}
-          onClick={() => changeTarget(t)}
-          aria-pressed={target === t}
-          className={`btn-press rounded-md px-2.5 py-1 text-sm font-semibold transition-colors ${
-            target === t ? 'bg-accent text-stone-900' : 'text-fg-muted hover:text-fg'
-          }`}
-        >
-          {t === 0 ? 'Endless' : `First to ${t}`}
-        </button>
-      ))}
-    </div>
+  const last = session.last
+  const outcome: Outcome | null = phase === 'result' && last ? last.outcome : null
+  const matchPoint = isMatchPoint(session.match, session.target)
+  const mood = gardenerMood(phase, outcome, matchPoint, matchWinner)
+  const activeAi = useMemo(
+    () => AI_PERSONALITIES.find((p) => p.id === session.personality) ?? AI_PERSONALITIES[0],
+    [session.personality],
   )
 
-  const streak = state?.streak ?? 0
+  const choicesDisabled = phase === 'suspense' || matchOver || !state || confirmAction !== null
 
-  const hint = matchOver
-    ? 'Match complete — start a new match to play again.'
-    : phase === 'suspense'
-      ? 'Rock… Paper… Scissors…'
-      : 'Pick your throw. Rock beats scissors, scissors beats paper, paper beats rock.'
+  // During suspense, BOTH hands show closed fists — player throw is never leaked early.
+  const playerCardMove: Move | 'ready' =
+    phase === 'result' && last ? last.player : 'ready'
+  const computerCardMove: Move | 'ready' =
+    phase === 'result' && last ? last.computer : 'ready'
 
-  const resultColor =
-    outcome === 'win'
-      ? 'text-neon-green'
-      : outcome === 'lose'
-        ? 'text-neon-red'
-        : 'text-fg'
+  const stats = useMemo(
+    () => [
+      { label: 'Wins', value: state?.tallies.wins ?? 0, testId: 'wins' as const },
+      { label: 'Losses', value: state?.tallies.losses ?? 0 },
+      { label: 'Draws', value: state?.tallies.draws ?? 0 },
+    ],
+    [state],
+  )
 
-  const choicesDisabled = phase === 'suspense' || matchOver || !state
-
-  return (
-    <GameShell
-      stats={stats}
-      headerExtra={targetToggle}
-      onNewGame={newMatch}
-      newGameLabel="New match"
-      newGameDisabled={!state}
-      muted={muted}
-      onToggleMute={toggleMuted}
-      hint={hint}
+  const headerActions = (
+    <button
+      type="button"
+      data-testid="rps-mute-btn"
+      onClick={toggleMuted}
+      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={muted}
+      className="rps-btn btn-press inline-flex h-11 w-11 items-center justify-center rounded-xl"
     >
-      <style>{RPS_KEYFRAMES}</style>
-      <div
-        data-testid="rps-board"
-        className="anim-board-in relative mx-auto flex w-full max-w-100 flex-col gap-4 rounded-xl border border-border bg-surface/80 p-4"
-      >
-        {/* Match progress (only in first-to-N mode). */}
-        {target !== 0 && (
-          <div
-            className="text-center text-sm font-semibold text-fg-muted"
-            data-testid="rps-match"
-          >
-            You <span className="text-neon-green">{match.p}</span>
-            {' — '}
-            <span className="text-neon-red">{match.c}</span> Computer
-            <span className="text-fg-muted"> · first to {target}</span>
-          </div>
-        )}
+      <SoundSvg muted={muted} />
+    </button>
+  )
 
-        {/* Hands arena */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <Hand
-            heading="You"
-            emoji={playerDisplay}
-            animate={!reduced && phase === 'result' ? 'rps-pop' : undefined}
-            testId="rps-player-hand"
-          />
-          <div className="text-center text-xl font-black text-fg-muted">VS</div>
-          <Hand
-            heading="Computer"
-            emoji={computerDisplay}
-            animate={
-              reduced
-                ? undefined
-                : phase === 'suspense'
-                  ? 'rps-shake'
-                  : phase === 'result'
-                    ? 'rps-pop'
-                    : undefined
+  // Styling for player & AI arena cards on result (winner highlighted, loser cleanly dimmed).
+  const playerCardStyle =
+    phase === 'result' && outcome === 'win'
+      ? {
+          backgroundColor: RPS_COLORS.winBg,
+          borderColor: RPS_COLORS.winBorder,
+          boxShadow: `0 0 0 2px ${RPS_COLORS.winBorder}`,
+        }
+      : phase === 'result' && outcome === 'lose'
+        ? {
+            backgroundColor: RPS_COLORS.tableMat,
+            borderColor: RPS_COLORS.panelBorder,
+            opacity: 0.72,
+          }
+        : phase === 'result' && outcome === 'draw'
+          ? {
+              backgroundColor: RPS_COLORS.drawBg,
+              borderColor: RPS_COLORS.drawBorder,
             }
-            testId="rps-computer-hand"
-          />
-        </div>
+          : {
+              backgroundColor: RPS_COLORS.cardBg,
+              borderColor: RPS_COLORS.cardBorder,
+            }
 
-        {/* Result banner */}
-        <div className="h-8 text-center" aria-live="polite">
-          {outcome && (
-            <span
-              key={totalRounds}
-              data-testid="rps-result"
-              data-outcome={outcome}
-              className={`inline-block text-2xl font-extrabold ${resultColor} ${
-                reduced ? '' : 'rps-flash'
-              }`}
-            >
-              {RESULT_TEXT[outcome]}
-              {last && ` — ${LABEL[last.computer]}`}
-            </span>
-          )}
-        </div>
+  const aiCardStyle =
+    phase === 'result' && outcome === 'lose'
+      ? {
+          backgroundColor: RPS_COLORS.loseBg,
+          borderColor: RPS_COLORS.loseBorder,
+          boxShadow: `0 0 0 2px ${RPS_COLORS.loseBorder}`,
+        }
+      : phase === 'result' && outcome === 'win'
+        ? {
+            backgroundColor: RPS_COLORS.tableMat,
+            borderColor: RPS_COLORS.panelBorder,
+            opacity: 0.72,
+          }
+        : phase === 'result' && outcome === 'draw'
+          ? {
+              backgroundColor: RPS_COLORS.drawBg,
+              borderColor: RPS_COLORS.drawBorder,
+            }
+          : {
+              backgroundColor: RPS_COLORS.cardBg,
+              borderColor: RPS_COLORS.cardBorder,
+            }
 
-        {/* Streak badge */}
-        {streak >= 2 && !matchOver && (
-          <div
-            className="text-center text-sm font-bold text-accent"
-            data-testid="rps-streak"
-          >
-            🔥 {streak} win streak
-          </div>
-        )}
+  const outcomeTextColor =
+    outcome === 'win'
+      ? RPS_COLORS.winInk
+      : outcome === 'lose'
+        ? RPS_COLORS.loseInk
+        : outcome === 'draw'
+          ? RPS_COLORS.drawInk
+          : RPS_COLORS.inkSoft
 
-        {/* Choice buttons */}
-        <div className="grid grid-cols-3 gap-3" role="group" aria-label="Choose your throw">
-          {MOVES.map((m) => {
-            const isPick = pending === m && phase !== 'idle'
-            return (
-              <button
-                key={m}
-                type="button"
-                data-testid="rps-choice"
-                data-move={m}
-                aria-label={LABEL[m]}
-                disabled={choicesDisabled}
-                onClick={() => pick(m)}
-                className={`btn-press flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border text-4xl transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-                  isPick
-                    ? 'border-accent bg-accent/15 shadow-[0_0_18px_rgba(251,191,36,0.5)]'
-                    : 'border-border bg-white/[0.04] enabled:hover:border-neon-cyan/60 enabled:hover:bg-white/[0.08]'
-                }`}
-              >
-                <span aria-hidden="true">{EMOJI[m]}</span>
-                <span className="text-xs font-semibold text-fg-muted">{LABEL[m]}</span>
-              </button>
-            )
-          })}
-        </div>
+  const confirmHeading =
+    confirmAction?.kind === 'mode'
+      ? `Switch to ${confirmAction.target === 0 ? 'Endless' : `First to ${confirmAction.target}`}?`
+      : confirmAction?.kind === 'ai'
+        ? `Switch opponent to ${AI_PERSONALITIES.find((p) => p.id === confirmAction.personality)?.label ?? 'AI'}?`
+        : 'Start a fresh match?'
 
-        {overlay && (
-          <GameOverlay show variant={overlay.variant} title={overlay.title} testId={overlay.testId}>
-            <p className="text-sm text-fg-muted" data-testid="rps-match-score">
-              {match.p} — {match.c}
-            </p>
-            <GameButton onClick={newMatch} className="px-4 py-2">
-              Play again
-            </GameButton>
-          </GameOverlay>
-        )}
-      </div>
-    </GameShell>
-  )
-}
+  const confirmBody =
+    session.target > 0
+      ? `Current match (${session.match.p}–${session.match.c}) and streak will reset. All-time totals stay saved.`
+      : `Current session streak and round history will reset. All-time totals stay saved.`
 
-function Hand({
-  heading,
-  emoji,
-  animate,
-  testId,
-}: {
-  heading: string
-  emoji: string
-  animate?: string
-  testId: string
-}) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="text-xs font-bold uppercase tracking-wide text-fg-muted">{heading}</span>
-      <div
-        data-testid={testId}
-        className="flex aspect-square w-full max-w-24 items-center justify-center rounded-2xl border border-border bg-bg-2/60 text-5xl"
+    <div
+      data-rps-root=""
+      data-overlay-guard={overlayShielded ? 'true' : 'false'}
+      style={{ color: RPS_COLORS.inkDeep }}
+    >
+      <style>{SCOPED_CSS}</style>
+      <GameShell
+        compactHeader
+        stats={stats}
+        headerActions={headerActions}
+        onNewGame={requestNewMatch}
+        newGameLabel="New"
+        newGameVariant="ghost"
+        newGameDisabled={!state || matchOver}
+        muted={muted}
+        onToggleMute={toggleMuted}
+        maxWidthClassName="max-w-[34rem] lg:max-w-[47.5rem]"
       >
-        <span
-          // Re-key on emoji change so pop/shake restart per reveal.
-          key={emoji + (animate ?? '')}
-          aria-hidden="true"
-          style={animate ? { animation: `${animate} 0.32s ease-out both` } : undefined}
-          className="inline-block"
+        <div
+          className="grid grid-cols-1 gap-1.5 lg:grid-cols-[minmax(0,444px)_minmax(0,276px)] lg:items-start lg:gap-4"
+          onMouseDown={preventPointerFocus}
+          onClick={blurAfterPointerClick}
         >
-          {emoji}
-        </span>
-      </div>
+          {/* Controls Deck: top strip on mobile, top-right card on desktop (single DOM instance!) */}
+          <section
+            aria-label="Match rules and opponent"
+            className="rps-controls-card flex flex-col gap-1.5 lg:col-start-2 lg:row-start-1 lg:rounded-2xl lg:border lg:p-3"
+            style={{
+              borderColor: RPS_COLORS.panelBorder,
+            }}
+          >
+            <div className="hidden items-center justify-between lg:flex">
+              <span
+                className="text-[11px] font-extrabold uppercase tracking-wider"
+                style={{ color: RPS_COLORS.inkSoft }}
+              >
+                Match Mode
+              </span>
+              <span className="text-[11px] font-bold" style={{ color: RPS_COLORS.inkSoft }}>
+                {session.target === 0 ? 'Open Play' : `Best of ${session.target * 2 - 1}`}
+              </span>
+            </div>
+
+            {/* 1-Line Mode Segmented Control (>= 44px height, whitespace-nowrap) */}
+            <div
+              role="group"
+              aria-label="Match length"
+              className="grid grid-cols-3 gap-1.5"
+            >
+              {MATCH_MODES.map((m) => (
+                <button
+                  key={m.target}
+                  type="button"
+                  data-testid={`rps-mode-btn-${m.target}`}
+                  aria-pressed={session.target === m.target}
+                  onClick={() => requestModeChange(m.target)}
+                  className="rps-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-extrabold sm:text-[13px]"
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="hidden items-center justify-between pt-1 lg:flex">
+              <span
+                className="text-[11px] font-extrabold uppercase tracking-wider"
+                style={{ color: RPS_COLORS.inkSoft }}
+              >
+                Gardener AI Style
+              </span>
+            </div>
+
+            {/* 1-Line AI Personality Selector (>= 44px height, whitespace-nowrap) */}
+            <div
+              role="group"
+              aria-label="Opponent personality"
+              className="grid grid-cols-3 gap-1.5"
+            >
+              {AI_PERSONALITIES.map((ai) => (
+                <button
+                  key={ai.id}
+                  type="button"
+                  data-testid={`rps-ai-btn-${ai.id}`}
+                  aria-pressed={session.personality === ai.id}
+                  onClick={() => requestAiChange(ai.id)}
+                  className="rps-btn btn-press inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-extrabold sm:text-[13px]"
+                >
+                  {ai.label}
+                </button>
+              ))}
+            </div>
+
+            <p
+              className="hidden text-[11px] leading-snug lg:block"
+              style={{ color: RPS_COLORS.inkSoft }}
+            >
+              {activeAi.tagline}
+            </p>
+          </section>
+
+          {/* Primary Botanical Duel Table Arena (left column on desktop, full width on mobile) */}
+          <div
+            data-testid="rps-board"
+            className="rps-wood-frame relative rounded-2xl p-2 sm:p-3 lg:col-start-1 lg:row-start-1 lg:row-span-2"
+          >
+            <div
+              className="flex flex-col gap-1.5 rounded-xl border p-2 sm:gap-2.5 sm:p-3"
+              style={{
+                backgroundColor: RPS_COLORS.tableMat,
+                borderColor: RPS_COLORS.panelBorder,
+              }}
+            >
+              {/* Fixed-Height Match Pips / Mode Header Bar (32px, zero shift across all modes) */}
+              <div
+                data-testid="rps-match"
+                className="flex h-8 items-center justify-between gap-2 rounded-lg border px-2.5"
+                style={{
+                  backgroundColor: RPS_COLORS.panelBg,
+                  borderColor: RPS_COLORS.panelBorder,
+                }}
+              >
+                {session.target > 0 ? (
+                  <>
+                    {/* Player Win Pips */}
+                    <div
+                      className="flex items-center gap-1"
+                      aria-label={`You ${session.match.p} of ${session.target}`}
+                    >
+                      <span
+                        className="mr-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+                        style={{ color: RPS_COLORS.inkDeep }}
+                      >
+                        You
+                      </span>
+                      {Array.from({ length: session.target }, (_, idx) => {
+                        const filled = idx < session.match.p
+                        return (
+                          <span
+                            key={idx}
+                            data-testid="rps-player-pip"
+                            data-filled={filled ? 'true' : 'false'}
+                            className="inline-block h-3.5 w-3.5 rounded-full border-2"
+                            style={{
+                              backgroundColor: filled
+                                ? RPS_COLORS.pipPlayerFill
+                                : RPS_COLORS.pipEmptyBg,
+                              borderColor: filled
+                                ? RPS_COLORS.winBorder
+                                : RPS_COLORS.pipEmptyBorder,
+                            }}
+                          />
+                        )
+                      })}
+                    </div>
+
+                    {/* Center Status Pill (Match Point tension or Target) */}
+                    {matchPoint !== null ? (
+                      <span
+                        data-testid="rps-match-point"
+                        className="rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{
+                          backgroundColor: RPS_COLORS.matchPointBg,
+                          borderColor: RPS_COLORS.matchPointBorder,
+                          color: RPS_COLORS.matchPointInk,
+                        }}
+                      >
+                        {matchPoint === 'both' ? 'Final Point' : 'Match Point'}
+                      </span>
+                    ) : (
+                      <span
+                        className="text-[11px] font-extrabold tabular-nums"
+                        style={{ color: RPS_COLORS.inkSoft }}
+                      >
+                        {session.match.p} – {session.match.c}
+                      </span>
+                    )}
+
+                    {/* AI Win Pips */}
+                    <div
+                      className="flex items-center gap-1"
+                      aria-label={`Gardener AI ${session.match.c} of ${session.target}`}
+                    >
+                      {Array.from({ length: session.target }, (_, idx) => {
+                        const filled = idx < session.match.c
+                        return (
+                          <span
+                            key={idx}
+                            data-testid="rps-ai-pip"
+                            data-filled={filled ? 'true' : 'false'}
+                            className="inline-block h-3.5 w-3.5 rounded-full border-2"
+                            style={{
+                              backgroundColor: filled
+                                ? RPS_COLORS.pipAiFill
+                                : RPS_COLORS.pipEmptyBg,
+                              borderColor: filled
+                                ? RPS_COLORS.loseBorder
+                                : RPS_COLORS.pipEmptyBorder,
+                            }}
+                          />
+                        )
+                      })}
+                      <span
+                        className="ml-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+                        style={{ color: RPS_COLORS.inkDeep }}
+                      >
+                        AI
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="text-[11px] font-extrabold uppercase tracking-wider"
+                      style={{ color: RPS_COLORS.inkDeep }}
+                    >
+                      Endless Duel
+                    </span>
+                    <span
+                      className="text-xs font-bold tabular-nums"
+                      style={{ color: RPS_COLORS.inkSoft }}
+                    >
+                      Run {session.match.p}W – {session.match.c}L
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* Symmetrical Facing Duel Stage (Fixed Height: 132px mobile / 156px sm / 192px lg) */}
+              <div className="grid h-[132px] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:h-[156px] sm:gap-3 lg:h-[192px]">
+                {/* Player Duel Card (Facing Right) */}
+                <div
+                  data-testid="rps-player-hand"
+                  data-move={playerCardMove}
+                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
+                  style={playerCardStyle}
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span
+                      className="text-[11px] font-extrabold uppercase tracking-wide"
+                      style={{ color: RPS_COLORS.inkDeep }}
+                    >
+                      You
+                    </span>
+                    {phase === 'result' && outcome === 'win' && (
+                      <span
+                        data-testid="rps-player-badge"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: RPS_COLORS.winBadgeBg,
+                          color: RPS_COLORS.winBadgeInk,
+                        }}
+                      >
+                        <OutcomeBadgeIcon kind="win" />
+                        <span>Win</span>
+                      </span>
+                    )}
+                    {phase === 'result' && outcome === 'draw' && (
+                      <span
+                        data-testid="rps-player-badge"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: RPS_COLORS.drawBadgeBg,
+                          color: RPS_COLORS.drawBadgeInk,
+                        }}
+                      >
+                        <OutcomeBadgeIcon kind="draw" />
+                        <span>Tie</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    key={`p-${session.roundSeq}-${phase}`}
+                    className={
+                      reduced
+                        ? 'flex items-center justify-center'
+                        : phase === 'suspense'
+                          ? 'rps-pump-left flex items-center justify-center'
+                          : phase === 'result'
+                            ? 'rps-reveal-pop flex items-center justify-center'
+                            : 'flex items-center justify-center'
+                    }
+                  >
+                    <HandSvg
+                      move={playerCardMove}
+                      facing="right"
+                      sizeClass="h-[58px] w-[58px] sm:h-[82px] sm:w-[82px] lg:h-[104px] lg:w-[104px]"
+                    />
+                  </div>
+
+                  <span
+                    className="text-[11px] font-bold"
+                    style={{ color: RPS_COLORS.inkSoft }}
+                  >
+                    {phase === 'result' && last
+                      ? MOVE_META[last.player].label
+                      : phase === 'suspense'
+                        ? 'Ready…'
+                        : 'Your Throw'}
+                  </span>
+                </div>
+
+                {/* Center VS & 1-2-3 Shoot Beat Indicator */}
+                <div className="flex w-10 flex-col items-center justify-center gap-1.5 sm:w-12">
+                  <span
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-black tracking-tight sm:h-9 sm:w-9"
+                    style={{
+                      backgroundColor: RPS_COLORS.paper,
+                      borderColor: RPS_COLORS.panelBorder,
+                      color: RPS_COLORS.inkDeep,
+                    }}
+                  >
+                    VS
+                  </span>
+                  <div
+                    data-testid="rps-shoot-dots"
+                    aria-hidden="true"
+                    className="flex items-center gap-1"
+                  >
+                    {[0, 1, 2].map((dot) => {
+                      const lit = phase === 'suspense' && beatIndex >= dot
+                      return (
+                        <span
+                          key={dot}
+                          className="h-2 w-2 rounded-full border"
+                          style={{
+                            backgroundColor: lit
+                              ? RPS_COLORS.inkDeep
+                              : RPS_COLORS.pipEmptyBg,
+                            borderColor: RPS_COLORS.panelBorder,
+                          }}
+                        />
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Gardener AI Duel Card (Facing Left + Expressive Avatar) */}
+                <div
+                  data-testid="rps-computer-hand"
+                  data-move={computerCardMove}
+                  className="relative flex h-full flex-col items-center justify-between rounded-xl border-2 px-2 py-1.5 sm:py-2"
+                  style={aiCardStyle}
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    {phase === 'result' && outcome === 'lose' ? (
+                      <span
+                        data-testid="rps-ai-badge"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: RPS_COLORS.loseBadgeBg,
+                          color: RPS_COLORS.loseBadgeInk,
+                        }}
+                      >
+                        <OutcomeBadgeIcon kind="win" />
+                        <span>Win</span>
+                      </span>
+                    ) : phase === 'result' && outcome === 'draw' ? (
+                      <span
+                        data-testid="rps-ai-badge"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: RPS_COLORS.drawBadgeBg,
+                          color: RPS_COLORS.drawBadgeInk,
+                        }}
+                      >
+                        <OutcomeBadgeIcon kind="draw" />
+                        <span>Tie</span>
+                      </span>
+                    ) : (
+                      <span
+                        className="text-[11px] font-extrabold uppercase tracking-wide"
+                        style={{ color: RPS_COLORS.inkDeep }}
+                      >
+                        {activeAi.label}
+                      </span>
+                    )}
+                    <div
+                      data-testid="rps-gardener-avatar"
+                      data-mood={mood}
+                      className="flex items-center"
+                      aria-label={`Gardener AI (${activeAi.label}, ${mood})`}
+                    >
+                      <GardenerAvatarSvg mood={mood} personality={session.personality} />
+                    </div>
+                  </div>
+
+                  <div
+                    key={`c-${session.roundSeq}-${phase}`}
+                    className={
+                      reduced
+                        ? 'flex items-center justify-center'
+                        : phase === 'suspense'
+                          ? 'rps-pump-right flex items-center justify-center'
+                          : phase === 'result'
+                            ? 'rps-reveal-pop flex items-center justify-center'
+                            : 'flex items-center justify-center'
+                    }
+                  >
+                    <HandSvg
+                      move={computerCardMove}
+                      facing="left"
+                      sizeClass="h-[58px] w-[58px] sm:h-[82px] sm:w-[82px] lg:h-[104px] lg:w-[104px]"
+                    />
+                  </div>
+
+                  <span
+                    className="text-[11px] font-bold"
+                    style={{ color: RPS_COLORS.inkSoft }}
+                  >
+                    {phase === 'result' && last
+                      ? MOVE_META[last.computer].label
+                      : phase === 'suspense'
+                        ? 'Hidden…'
+                        : 'Gardener AI'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Fixed-Height Result & Streak Banner Slot (44px reserved -> 0px button Y shift!) */}
+              <div
+                className="flex h-[44px] flex-col items-center justify-center rounded-lg border px-2 text-center"
+                style={{
+                  backgroundColor: RPS_COLORS.panelBg,
+                  borderColor: RPS_COLORS.panelBorder,
+                }}
+                aria-live="polite"
+              >
+                {phase === 'result' && last && outcome ? (
+                  <p
+                    key={`res-${session.roundSeq}`}
+                    data-testid="rps-result"
+                    data-outcome={outcome}
+                    className={`${reduced ? '' : 'rps-banner-in'} inline-flex items-center gap-1.5 text-sm font-extrabold leading-tight sm:text-base`}
+                    style={{ color: outcomeTextColor }}
+                  >
+                    <OutcomeBadgeIcon kind={outcome} />
+                    <span>{formatOutcomeBanner(last.player, last.computer, outcome)}</span>
+                  </p>
+                ) : phase === 'suspense' ? (
+                  <p
+                    data-testid="rps-countdown-text"
+                    className="text-sm font-extrabold tracking-wide sm:text-base"
+                    style={{ color: RPS_COLORS.inkDeep }}
+                  >
+                    {SHOOT_BEATS[beatIndex] ?? SHOOT_BEATS[0]}
+                  </p>
+                ) : (
+                  <p className="text-xs font-bold sm:text-sm" style={{ color: RPS_COLORS.inkSoft }}>
+                    {session.target > 0
+                      ? `Pick a throw — first to ${session.target} wins the duel`
+                      : 'Pick a throw — build a streak in Endless mode'}
+                  </p>
+                )}
+
+                {/* Reserved 20px sub-line: Streak badge (hidden during suspense) or recent-round pips */}
+                <div className="mt-0.5 flex h-5 items-center justify-center gap-1.5">
+                  {phase !== 'suspense' && session.streak >= 2 && !matchOver ? (
+                    <span
+                      data-testid="rps-streak"
+                      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.2 text-[11px] font-extrabold"
+                      style={{
+                        backgroundColor: RPS_COLORS.streakBg,
+                        borderColor: RPS_COLORS.streakBorder,
+                        color: RPS_COLORS.streakInk,
+                      }}
+                    >
+                      <FlameStreakSvg />
+                      <span>
+                        {session.streak} Win Streak
+                        {outcome === 'draw' ? ' · Streak intact' : ''}
+                      </span>
+                    </span>
+                  ) : phase !== 'suspense' && session.history.length > 0 ? (
+                    <div className="flex items-center gap-1 text-[10px] font-bold" style={{ color: RPS_COLORS.inkSoft }}>
+                      <span>Last {session.history.length}:</span>
+                      {session.history.map((r) => (
+                        <span
+                          key={r.id}
+                          className="inline-flex h-4 w-4 items-center justify-center rounded text-[10px] font-extrabold"
+                          style={{
+                            backgroundColor:
+                              r.outcome === 'win'
+                                ? RPS_COLORS.winBadgeBg
+                                : r.outcome === 'lose'
+                                  ? RPS_COLORS.loseBadgeBg
+                                  : RPS_COLORS.drawBadgeBg,
+                            color:
+                              r.outcome === 'win'
+                                ? RPS_COLORS.winBadgeInk
+                                : r.outcome === 'lose'
+                                  ? RPS_COLORS.loseBadgeInk
+                                  : RPS_COLORS.drawBadgeInk,
+                          }}
+                          title={`${MOVE_META[r.player].label} vs ${MOVE_META[r.computer].label}`}
+                        >
+                          {r.outcome === 'win' ? 'W' : r.outcome === 'lose' ? 'L' : 'D'}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-[11px] font-semibold" style={{ color: RPS_COLORS.inkSoft }}>
+                      Draws keep your streak intact
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 3 Throw Choice Cards (Fixed Height: 84px mobile / 100px sm+, zero residual win-yellow on loss!) */}
+              <div
+                className="grid grid-cols-3 gap-2"
+                role="group"
+                aria-label="Choose your throw"
+              >
+                {MOVES.map((m) => {
+                  const meta = MOVE_META[m]
+                  const isCurrentPick = pending === m && phase !== 'idle'
+                  let cardStyle: { backgroundColor: string; borderColor: string; color: string } = {
+                    backgroundColor: RPS_COLORS.cardBg,
+                    borderColor: RPS_COLORS.btnBorder,
+                    color: RPS_COLORS.inkDeep,
+                  }
+                  if (isCurrentPick && phase === 'suspense') {
+                    cardStyle = {
+                      backgroundColor: RPS_COLORS.pickedBg,
+                      borderColor: RPS_COLORS.pickedBorder,
+                      color: RPS_COLORS.inkDeep,
+                    }
+                  } else if (isCurrentPick && phase === 'result') {
+                    if (outcome === 'win') {
+                      cardStyle = {
+                        backgroundColor: RPS_COLORS.winBg,
+                        borderColor: RPS_COLORS.winBorder,
+                        color: RPS_COLORS.winInk,
+                      }
+                    } else if (outcome === 'lose') {
+                      cardStyle = {
+                        backgroundColor: RPS_COLORS.loseBg,
+                        borderColor: RPS_COLORS.loseBorder,
+                        color: RPS_COLORS.loseInk,
+                      }
+                    } else if (outcome === 'draw') {
+                      cardStyle = {
+                        backgroundColor: RPS_COLORS.drawBg,
+                        borderColor: RPS_COLORS.drawBorder,
+                        color: RPS_COLORS.drawInk,
+                      }
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      data-testid="rps-choice"
+                      data-move={m}
+                      data-picked={isCurrentPick ? 'true' : 'false'}
+                      aria-label={`${meta.label} (Key ${meta.numKey} or ${meta.letterKey})`}
+                      disabled={choicesDisabled}
+                      onClick={() => pick(m)}
+                      style={cardStyle}
+                      className="rps-choice-card btn-press relative flex h-[82px] flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 disabled:cursor-not-allowed sm:h-[100px] lg:h-[116px]"
+                    >
+                      <HandSvg move={m} facing="right" sizeClass="h-11 w-11 sm:h-12 sm:w-12" />
+                      <span className="text-xs font-extrabold leading-tight sm:text-sm">
+                        {meta.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="hidden rounded border px-1.5 py-0.2 text-[10px] font-bold sm:inline-block"
+                        style={{
+                          backgroundColor: RPS_COLORS.choiceKeyBg,
+                          borderColor: RPS_COLORS.choiceKeyBorder,
+                          color: RPS_COLORS.choiceKeyInk,
+                        }}
+                      >
+                        {meta.numKey} / {meta.letterKey}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* UX #8 Mid-Match Reset / Mode Switch Confirmation Modal */}
+            {confirmAction !== null && !showMatchModal && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirm match reset"
+                data-testid="rps-confirm-overlay"
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <div
+                  data-overlay-panel=""
+                  className="flex flex-col items-center gap-2 rounded-2xl p-4 text-center"
+                  style={{
+                    backgroundColor: RPS_COLORS.overlayCardBg,
+                    border: `3px solid ${RPS_COLORS.overlayCardBorder}`,
+                    boxShadow: `0 5px 0 ${RPS_COLORS.overlayCardShadow}`,
+                    color: RPS_COLORS.inkDeep,
+                  }}
+                >
+                  <p className="text-base font-extrabold tracking-tight">{confirmHeading}</p>
+                  <p className="text-xs font-medium leading-snug" style={{ color: RPS_COLORS.inkSoft }}>
+                    {confirmBody}
+                  </p>
+                  <div className="mt-1 grid w-full grid-cols-2 gap-2">
+                    <button
+                      ref={confirmCancelRef}
+                      type="button"
+                      data-testid="rps-confirm-cancel"
+                      onClick={() => {
+                        if (isOverlayShielded()) return
+                        setConfirmAction(null)
+                      }}
+                      className="rps-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
+                    >
+                      Keep Playing
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="rps-confirm-accept"
+                      onClick={confirmPendingAction}
+                      className="rps-accent-btn btn-press inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-bold"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Match Complete Single-Border Opaque Botanical Modal (0 background bleed, 0 Confetti mount under reduced-motion) */}
+            {showMatchModal && matchWinner !== null && (
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-label={matchWinner === 'player' ? 'You Won the Match!' : 'Gardener AI Won'}
+                data-testid={matchWinner === 'player' ? 'match-win' : 'match-lose'}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                {!reduced && matchWinner === 'player' && <Confetti active={showMatchModal} />}
+                <div
+                  data-overlay-panel=""
+                  className="flex flex-col items-center gap-2 rounded-2xl px-4 py-3.5 text-center sm:px-5 sm:py-4"
+                  style={{
+                    backgroundColor: RPS_COLORS.overlayCardBg,
+                    border: `3px solid ${RPS_COLORS.overlayCardBorder}`,
+                    boxShadow: `0 5px 0 ${RPS_COLORS.overlayCardShadow}`,
+                    color: RPS_COLORS.inkDeep,
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider"
+                      style={{
+                        backgroundColor:
+                          matchWinner === 'player'
+                            ? RPS_COLORS.winBadgeBg
+                            : RPS_COLORS.loseBadgeBg,
+                        color:
+                          matchWinner === 'player'
+                            ? RPS_COLORS.winBadgeInk
+                            : RPS_COLORS.loseBadgeInk,
+                      }}
+                    >
+                      <OutcomeBadgeIcon kind={matchWinner === 'player' ? 'win' : 'lose'} />
+                      <span>{matchWinner === 'player' ? 'Victory' : 'Defeat'}</span>
+                    </span>
+                    {session.bestStreakInMatch >= 2 && (
+                      <span
+                        data-testid="rps-best-streak-badge"
+                        className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-extrabold"
+                        style={{
+                          backgroundColor: RPS_COLORS.streakBg,
+                          borderColor: RPS_COLORS.streakBorder,
+                          color: RPS_COLORS.streakInk,
+                        }}
+                      >
+                        <FlameStreakSvg />
+                        <span>Best Streak {session.bestStreakInMatch}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-lg font-extrabold leading-tight tracking-tight sm:text-xl">
+                    {matchWinner === 'player' ? 'You Won the Match!' : 'Gardener AI Won'}
+                  </p>
+
+                  <p
+                    data-testid="rps-match-score"
+                    className="text-xs font-bold tabular-nums sm:text-sm"
+                    style={{ color: RPS_COLORS.inkSoft }}
+                  >
+                    {session.match.p} — {session.match.c} · {session.roundSeq} round
+                    {session.roundSeq === 1 ? '' : 's'} vs {activeAi.label}
+                  </p>
+
+                  {/* Single Primary CTA */}
+                  <button
+                    ref={playAgainBtnRef}
+                    type="button"
+                    data-testid="rps-play-again-btn"
+                    onClick={() => {
+                      if (isOverlayShielded()) return
+                      executeReset(session.target, session.personality)
+                    }}
+                    className="rps-primary-btn btn-press mt-0.5 inline-flex min-h-11 w-full max-w-[210px] items-center justify-center rounded-xl px-5 text-sm font-extrabold"
+                  >
+                    Play Again
+                  </button>
+
+                  {/* Accurate Daily Three Progress Copy (Zero contradictory "— one more?") */}
+                  <p
+                    data-testid="rps-daily-progress"
+                    className="text-[11px] font-semibold leading-snug"
+                    style={{ color: RPS_COLORS.inkSoft }}
+                  >
+                    {formatDailyThreeCopy(dailyPlayed)}
+                  </p>
+
+                  {nav.nextSlug && nav.nextTitle && (
+                    <Link
+                      href={nav.nextHref ?? `/${nav.nextSlug}?ref=next`}
+                      onClick={() => sendHit(nav.slug, 'next_ovl')}
+                      data-testid="overlay-next-game"
+                      className="inline-flex min-h-11 items-center gap-1.5 px-2 text-xs font-semibold underline decoration-dotted underline-offset-2 transition-colors"
+                      style={{ color: RPS_COLORS.inkSoft }}
+                    >
+                      <GardenGlyph name="next" size="md" className="h-4 w-4 shrink-0" />
+                      <span>Next: {nav.nextTitle}</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Right-Bottom Strategy & Read Ledger (hidden < 1024px) */}
+          <aside
+            aria-label="Recent rounds and session tally"
+            className="hidden flex-col gap-2.5 lg:col-start-2 lg:row-start-2 lg:flex"
+          >
+            {/* Recent 5 Rounds Mind-Game Read Strip */}
+            <div
+              data-testid="rps-history"
+              className="rounded-2xl border p-3"
+              style={{
+                backgroundColor: RPS_COLORS.panelBg,
+                borderColor: RPS_COLORS.panelBorder,
+              }}
+            >
+              <div className="mb-2 flex items-center justify-between">
+                <span
+                  className="text-[11px] font-extrabold uppercase tracking-wider"
+                  style={{ color: RPS_COLORS.inkSoft }}
+                >
+                  Recent {MAX_HISTORY} Rounds
+                </span>
+                <span className="text-[11px] font-bold tabular-nums" style={{ color: RPS_COLORS.inkSoft }}>
+                  {session.roundSeq} played
+                </span>
+              </div>
+
+              {session.history.length === 0 ? (
+                <p className="py-2 text-xs font-medium" style={{ color: RPS_COLORS.inkSoft }}>
+                  Throws appear here so you can read {activeAi.label}&apos;s patterns.
+                </p>
+              ) : (
+                <ol className="max-h-[144px] space-y-1 overflow-y-auto text-xs">
+                  {[...session.history].reverse().map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between rounded-lg border px-2 py-0.5"
+                      style={{
+                        backgroundColor: RPS_COLORS.paper,
+                        borderColor: RPS_COLORS.panelBorder,
+                      }}
+                    >
+                      <span className="font-bold tabular-nums" style={{ color: RPS_COLORS.inkDeep }}>
+                        #{r.id} {MOVE_META[r.player].label} vs {MOVE_META[r.computer].label}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-extrabold uppercase"
+                        style={{
+                          backgroundColor:
+                            r.outcome === 'win'
+                              ? RPS_COLORS.winBadgeBg
+                              : r.outcome === 'lose'
+                                ? RPS_COLORS.loseBadgeBg
+                                : RPS_COLORS.drawBadgeBg,
+                          color:
+                            r.outcome === 'win'
+                              ? RPS_COLORS.winBadgeInk
+                              : r.outcome === 'lose'
+                                ? RPS_COLORS.loseBadgeInk
+                                : RPS_COLORS.drawBadgeInk,
+                        }}
+                      >
+                        <OutcomeBadgeIcon kind={r.outcome} />
+                        <span>{r.outcome === 'win' ? 'W' : r.outcome === 'lose' ? 'L' : 'D'}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {/* Session Tally & Keyboard Legend (separated cleanly from match pips) */}
+            <div
+              className="rounded-2xl border px-3 py-2.5 text-[11px] leading-relaxed"
+              style={{
+                backgroundColor: RPS_COLORS.pillBg,
+                borderColor: RPS_COLORS.panelBorder,
+                color: RPS_COLORS.inkSoft,
+              }}
+            >
+              <div className="flex items-center justify-between font-bold" style={{ color: RPS_COLORS.inkDeep }}>
+                <span>All-Time Session</span>
+                <span className="tabular-nums">
+                  {state?.tallies.wins ?? 0}W · {state?.tallies.losses ?? 0}L · {state?.tallies.draws ?? 0}D
+                </span>
+              </div>
+              <p className="mt-1">
+                Keys: <strong>1/R</strong> Rock · <strong>2/P</strong> Paper · <strong>3/S</strong> Scissors ·{' '}
+                <strong>M</strong> Mute · <strong>N</strong> New
+              </p>
+            </div>
+          </aside>
+        </div>
+      </GameShell>
     </div>
   )
 }
-
-// Component-scoped keyframes (unique names avoid clobbering globals.css).
-const RPS_KEYFRAMES = `
-@keyframes rps-shake {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-6px) rotate(-8deg); }
-  75% { transform: translateY(-6px) rotate(8deg); }
-}
-@keyframes rps-pop {
-  0% { transform: scale(0.4); opacity: 0; }
-  60% { transform: scale(1.18); opacity: 1; }
-  100% { transform: scale(1); }
-}
-@keyframes rps-flash {
-  0% { transform: scale(0.85); opacity: 0; }
-  40% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-`

@@ -41,7 +41,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   sudoku: { m: { a: 235, b: 1.4 }, d: 796 },
   'lights-out': { m: { a: 108, b: 1 }, d: 508 },
   pong: { m: 477, d: 613, l: 529 },
-  'rock-paper-scissors': { m: { a: 732, b: -0.622 }, d: 472 },
+  'rock-paper-scissors': { m: 496, d: 570, l: 520 },
   mastermind: { m: 561, d: 614 },
   nonogram: { m: 589, d: 685, l: 482 },
   'bubble-shooter': { m: { a: 109, b: 1.091 }, d: { a: 112, b: 1.092 }, l: 515 },
