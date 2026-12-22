@@ -122,12 +122,17 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     expect(screen.getByTestId('tower-combo-pill')).toBeInTheDocument()
     expect(screen.getByTestId('tower-combo-pill')).toHaveTextContent(/Streak/i)
 
-    // CSS uses solid disabled border (no border-dashed) & single focus-visible ring (clears box-shadow)
+    // CSS uses solid disabled border (no border-dashed), single focus-visible ring, M1 cozy high-contrast overrides & M2 overlay-support >=44px
     const styleText = container.querySelector('style')?.textContent ?? ''
     expect(styleText).toContain('border-style: solid')
     expect(styleText).not.toContain('border-dashed')
     expect(styleText).not.toContain('border-style: dashed')
     expect(styleText).toContain('box-shadow: none')
+    expect(styleText).toContain('[data-testid="overlay-rank"]')
+    expect(styleText).toContain('[data-testid="overlay-submit-rename"]:hover')
+    expect(styleText).toContain('.text-garden-danger-text')
+    expect(styleText).toContain('[data-testid="overlay-submit-done"]')
+    expect(styleText).toContain('[data-testid="overlay-support"]')
 
     // Ready 상태는 0-스핀 rAF
     expect(rafCalls).toBe(0)
@@ -295,18 +300,20 @@ describe('GameTowerStack — Garden Sky Pagoda 리마스터 컴포넌트 검증'
     fireEvent.pointerDown(pz, { pointerType: 'touch', isPrimary: true, button: 0 })
     expect(screen.getByTestId('score')).toHaveTextContent('1')
 
-    // Click New with pointer (detail=1) -> opens dialog, blurs focus, stops rAF
-    const newBtn = screen.getByTestId('tower-new-btn')
+    // Click New with pointer (detail=1) -> opens dialog, blurs focus, disables outside New button (L1), stops rAF
+    const newBtn = screen.getByTestId('tower-new-btn') as HTMLButtonElement
     fireEvent.click(newBtn, { detail: 1 })
     const dialog = screen.getByTestId('tower-confirm-reset')
     expect(dialog).toHaveAttribute('role', 'dialog')
     expect(dialog).toHaveAttribute('aria-modal', 'true')
     expect(dialog).toHaveAttribute('aria-label', 'Restart pagoda?')
+    expect(newBtn.disabled).toBe(true)
     expect(rafQueue.size).toBe(0)
 
-    // Cancel resumes playing
+    // Cancel resumes playing and re-enables New button
     fireEvent.click(screen.getByTestId('tower-confirm-cancel'))
     expect(screen.queryByTestId('tower-confirm-reset')).toBeNull()
+    expect(newBtn.disabled).toBe(false)
     expect(rafQueue.size).toBe(1)
 
     // Keyboard activation (detail=0) focuses Cancel cleanly

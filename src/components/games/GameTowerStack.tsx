@@ -218,8 +218,14 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   gap: 0.175rem;
   width: 100%;
 }
-[data-tower-root] [data-overlay-panel] a:hover {
-  color: ${TOWER_COLORS.badgeBestBg};
+[data-tower-root] [data-overlay-panel] a:hover,
+[data-tower-root] [data-testid="overlay-rank"],
+[data-tower-root] [data-testid="overlay-submit-rename"]:hover,
+[data-tower-root] [data-overlay-panel] .text-garden-danger-text {
+  color: ${TOWER_COLORS.overlayAccentInk};
+}
+[data-tower-root] [data-testid="overlay-submit-done"] {
+  color: ${TOWER_COLORS.overlaySuccessInk};
 }
 [data-tower-root] [data-testid="overlay-goal-hint"],
 [data-tower-root] [data-testid="overlay-run"] {
@@ -251,9 +257,13 @@ main[data-world="garden"]:has([data-tower-root]) [data-testid="objective"] span:
   border-color: ${TOWER_COLORS.submitDisabledBorder};
   color: ${TOWER_COLORS.submitDisabledInk};
 }
-[data-tower-root] [data-testid="overlay-leaderboard"] {
+[data-tower-root] [data-testid="overlay-leaderboard"],
+[data-tower-root] [data-testid="overlay-support"] {
   min-height: 44px;
   padding-inline: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 @media (min-width: 640px) {
   [data-tower-root] [role="alertdialog"] {
@@ -436,6 +446,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
   const effectsRef = useRef<TowerEffectsState>(createTowerEffects(cameraTargetFor(1)))
   const phaseRef = useRef<TowerPhase>('ready')
   const confirmResetRef = useRef(false)
+  const pendingFocusRestoreRef = useRef(false)
   const preConfirmPhaseRef = useRef<TowerPhase>('playing')
   const rafRef = useRef<number>(0)
   const lastTsRef = useRef<number>(0)
@@ -825,13 +836,13 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
         lastInputModalityRef.current = e.detail === 0 ? 'keyboard' : 'pointer'
       }
       confirmResetRef.current = false
+      pendingFocusRestoreRef.current = true
       setConfirmReset(false)
       if (preConfirmPhaseRef.current === 'playing' && phaseRef.current === 'playing') {
         startLoop()
       }
-      restoreFocusAfterModal()
     },
-    [restoreFocusAfterModal, startLoop],
+    [startLoop],
   )
 
   const confirmAndReset = useCallback(
@@ -851,13 +862,19 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
   )
 
   useEffect(() => {
-    if (!confirmReset) return
-    if (lastInputModalityRef.current === 'keyboard') {
-      cancelResetBtnRef.current?.focus()
-    } else {
-      blurActiveInRoot()
+    if (confirmReset) {
+      if (lastInputModalityRef.current === 'keyboard') {
+        cancelResetBtnRef.current?.focus()
+      } else {
+        blurActiveInRoot()
+      }
+      return
     }
-  }, [blurActiveInRoot, confirmReset])
+    if (pendingFocusRestoreRef.current) {
+      pendingFocusRestoreRef.current = false
+      restoreFocusAfterModal()
+    }
+  }, [blurActiveInRoot, confirmReset, restoreFocusAfterModal])
 
   useEffect(() => {
     if (phase !== 'paused' || confirmReset) return
@@ -1155,7 +1172,7 @@ export function GameTowerStack({ storageKey }: { storageKey: string }) {
             type="button"
             data-testid="tower-new-btn"
             onClick={requestReset}
-            disabled={!ready || phase === 'over'}
+            disabled={!ready || phase === 'over' || confirmReset}
             aria-label="New Game"
             className="btn-press ts-hud-btn ts-btn-new ts-focus inline-flex items-center justify-center whitespace-nowrap rounded-lg font-extrabold"
           >

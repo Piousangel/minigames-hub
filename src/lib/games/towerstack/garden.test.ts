@@ -14,6 +14,7 @@ import {
   createTowerEffects,
   drawGardenTower,
   evaluateDropFeedback,
+  feverSkyStyleFor,
   fieldToCanvasW,
   fieldToCanvasX,
   hasActiveEffects,
@@ -58,17 +59,6 @@ function linToSrgb(c: number): number {
 
 function relLum([r, g, b]: [number, number, number]): number {
   return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b)
-}
-
-function rgbaOver(rgbaStr: string, bgHex: string): [number, number, number] {
-  const m = rgbaStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/)
-  if (!m) return hexToRgb(rgbaStr)
-  const r = Number(m[1]) / 255
-  const g = Number(m[2]) / 255
-  const b = Number(m[3]) / 255
-  const a = m[4] === undefined ? 1 : Number(m[4])
-  const [br, bg, bb] = hexToRgb(bgHex)
-  return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)]
 }
 
 function contrastRgb(a: [number, number, number], b: [number, number, number]): number {
@@ -153,10 +143,15 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
       ['badgeWideInk on badgeWideBg', TOWER_COLORS.badgeWideInk, TOWER_COLORS.badgeWideBg],
       ['comboPipGlowInk on comboPipGlowBg', TOWER_COLORS.comboPipGlowInk, TOWER_COLORS.comboPipGlowBg],
       ['overlayGoalInk on modalBg', TOWER_COLORS.overlayGoalInk, TOWER_COLORS.modalBg],
+      ['overlayAccentInk on cozy #f3d9aa', TOWER_COLORS.overlayAccentInk, '#f3d9aa'],
+      ['overlaySuccessInk on cozy #f3d9aa', TOWER_COLORS.overlaySuccessInk, '#f3d9aa'],
       ['submitDisabledInk on submitDisabledBg', TOWER_COLORS.submitDisabledInk, TOWER_COLORS.submitDisabledBg],
     ]
+    const cvdModes: ('normal' | 'protan' | 'deutan' | 'tritan')[] = ['normal', 'protan', 'deutan', 'tritan']
     for (const [label, fg, bg] of textPairs) {
-      expect(contrastRatio(fg, bg), label).toBeGreaterThanOrEqual(4.5)
+      for (const mode of cvdModes) {
+        expect(contrastRgb(simCvd(hexToRgb(fg), mode), simCvd(hexToRgb(bg), mode)), `${label} (${mode})`).toBeGreaterThanOrEqual(4.5)
+      }
     }
 
     const uiPairs: [string, string, string][] = [
@@ -174,22 +169,48 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
     }
     expect(contrastRatio(TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg)).toBeGreaterThanOrEqual(4.4)
 
-    // Bounce wall guides, alpha src-over rulerLine, BEST line/border, wide border & dark block rim across all 4 skies × 4 CVD modes
+    // Bounce wall guides, alpha src-over rulerLine, BEST line/border, wide border, tagBorder & dark block rim
+    // across all 4 skies × 3 stops × 4 CVD modes — BOTH plain AND under Tier 3 max fever aura + sunbeam ray overlap
+    const compRgb = (fg: [number, number, number], a: number, bg: [number, number, number]): [number, number, number] => [
+      fg[0] * a + bg[0] * (1 - a),
+      fg[1] * a + bg[1] * (1 - a),
+      fg[2] * a + bg[2] * (1 - a),
+    ]
+    const rgbaOverRgb = (rgbaStr: string, bgRgb: [number, number, number]): [number, number, number] => {
+      const m = rgbaStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/)
+      if (!m) return hexToRgb(rgbaStr)
+      const fg: [number, number, number] = [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255]
+      const a = m[4] === undefined ? 1 : Number(m[4])
+      return compRgb(fg, a, bgRgb)
+    }
     const modes: ('normal' | 'protan' | 'deutan' | 'tritan')[] = ['normal', 'protan', 'deutan', 'tritan']
     for (const band of ALTITUDE_BANDS) {
       expect(contrastRatio(band.tagInk, band.tagBg), `${band.id} tagInk vs tagBg`).toBeGreaterThanOrEqual(4.5)
+      const fever = feverSkyStyleFor(3, band.isDark)
+      const auraRgb = hexToRgb(fever.auraHex)
+      const rayRgb = hexToRgb(fever.rayHex)
+      const auraA = fever.maxAuraAlpha * fever.auraStopAlpha
+      const rayA = fever.maxAuraAlpha * fever.rayAlphaScale
       for (const skyHex of [band.skyTop, band.skyMid, band.skyBot]) {
-        const skyRgb = hexToRgb(skyHex)
-        const rulerRgb = rgbaOver(band.rulerLine, skyHex)
-        for (const mode of modes) {
-          const bgSim = simCvd(skyRgb, mode)
-          expect(contrastRgb(simCvd(hexToRgb(band.wallGuide), mode), bgSim), `${band.id} wallGuide (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(rulerRgb, mode), bgSim), `${band.id} rulerLine (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.bestLine), mode), bgSim), `${band.id} bestLine (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.bestTagBorder), mode), bgSim), `${band.id} bestTagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.wideCalloutBorder), mode), bgSim), `${band.id} wideCalloutBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
-          if (band.isDark) {
-            expect(contrastRgb(simCvd(hexToRgb(band.darkBlockRim), mode), bgSim), `${band.id} darkBlockRim (${mode})`).toBeGreaterThanOrEqual(5.0)
+        const plainRgb = hexToRgb(skyHex)
+        const auraCompRgb = compRgb(auraRgb, auraA, plainRgb)
+        const feverMaxRgb = compRgb(rayRgb, rayA, auraCompRgb)
+        for (const [stateName, bgRgb] of [
+          ['plain', plainRgb],
+          ['fever3Max', feverMaxRgb],
+        ] as const) {
+          const rulerRgb = rgbaOverRgb(band.rulerLine, bgRgb)
+          for (const mode of modes) {
+            const bgSim = simCvd(bgRgb, mode)
+            expect(contrastRgb(simCvd(hexToRgb(band.wallGuide), mode), bgSim), `${band.id} ${stateName} wallGuide (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(rulerRgb, mode), bgSim), `${band.id} ${stateName} rulerLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.bestLine), mode), bgSim), `${band.id} ${stateName} bestLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.bestTagBorder), mode), bgSim), `${band.id} ${stateName} bestTagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.wideCalloutBorder), mode), bgSim), `${band.id} ${stateName} wideCalloutBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.tagBorder), mode), bgSim), `${band.id} ${stateName} tagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            if (band.isDark) {
+              expect(contrastRgb(simCvd(hexToRgb(band.darkBlockRim), mode), bgSim), `${band.id} ${stateName} darkBlockRim (${mode})`).toBeGreaterThanOrEqual(5.0)
+            }
           }
         }
       }

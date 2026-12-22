@@ -55,6 +55,38 @@ export function streakFeverTier(combo: number): 0 | 1 | 2 | 3 {
   return 0
 }
 
+export interface FeverSkyStyle {
+  readonly auraHex: string
+  readonly auraStopAlpha: number
+  readonly maxAuraAlpha: number
+  readonly rayHex: string
+  readonly rayAlphaScale: number
+}
+
+/**
+ * 고도 스카이(명/암)별 피버 오라·광선 상한 SSOT.
+ * 다크 스카이(twilight/stratosphere)에서는 Tier 3 최대 오라+광선 중첩 시에도
+ * rulerLine/tagBorder ≥ 3.0:1, darkBlockRim ≥ 5.0:1 (4 CVD 전 유형) 유지하도록 알파·명도를 캡핑한다.
+ */
+export function feverSkyStyleFor(tier: 1 | 2 | 3, isDark: boolean): FeverSkyStyle {
+  if (isDark) {
+    return {
+      auraHex: '#b88628',
+      auraStopAlpha: 0.85,
+      maxAuraAlpha: tier === 3 ? 0.06 : tier === 2 ? 0.045 : 0.03,
+      rayHex: '#c99a3c',
+      rayAlphaScale: 0.35,
+    }
+  }
+  return {
+    auraHex: tier === 3 ? '#ffe894' : '#f9d66b',
+    auraStopAlpha: tier === 3 ? 0.95 : 0.9,
+    maxAuraAlpha: tier === 3 ? 0.24 : tier === 2 ? 0.18 : 0.12,
+    rayHex: '#fff5d1',
+    rayAlphaScale: 0.5,
+  }
+}
+
 export function towerOverTitle(score: number, newBest: boolean): string {
   if (newBest) return 'New best!'
   return score >= PAGODA_TITLE_MIN_LEVEL ? 'Pagoda complete' : 'Run complete'
@@ -136,6 +168,8 @@ export const TOWER_COLORS = {
     'linear-gradient(180deg, rgba(30, 19, 10, 0.04) 0%, rgba(30, 19, 10, 0.22) 34%, rgba(30, 19, 10, 0.42) 100%)',
   pausedBackdrop: 'rgba(30, 19, 10, 0.56)',
   overlayGoalInk: '#78350f',
+  overlayAccentInk: '#7a2210',
+  overlaySuccessInk: '#184e3f',
   modalBg: '#fff8ea',
   modalBorder: '#4a2e16',
   modalShadow: '#3a2410',
@@ -354,14 +388,14 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#795a73',
     wallGuide: '#fff3dc',
     wallGuideAccent: '#f2dec0',
-    rulerLine: 'rgba(255, 243, 220, 0.78)',
+    rulerLine: 'rgba(255, 243, 220, 0.86)',
     bestLine: '#ffe27a',
     bestTagBorder: '#fff3dc',
     wideCalloutBorder: '#fff3dc',
     darkBlockRim: '#fff3dc',
     tagBg: '#2a1d12',
     tagInk: '#fff8e8',
-    tagBorder: '#e8cfa3',
+    tagBorder: '#fff3dc',
     celestialFill: '#fff3cc',
     celestialHalo: 'rgba(255, 243, 204, 0.22)',
   },
@@ -377,14 +411,14 @@ export const ALTITUDE_BANDS: readonly AltitudeBand[] = [
     cloudShade: '#323a5c',
     wallGuide: '#f2dec0',
     wallGuideAccent: '#e8cfa3',
-    rulerLine: 'rgba(242, 222, 192, 0.64)',
+    rulerLine: 'rgba(255, 243, 220, 0.82)',
     bestLine: '#ffd966',
     bestTagBorder: '#fff3dc',
     wideCalloutBorder: '#fff3dc',
     darkBlockRim: '#fff3dc',
     tagBg: '#2a1d12',
     tagInk: '#fff8e8',
-    tagBorder: '#e8cfa3',
+    tagBorder: '#fff3dc',
     celestialFill: '#fde9a6',
     celestialHalo: 'rgba(253, 233, 166, 0.2)',
   },
@@ -1316,23 +1350,25 @@ export function drawGardenTower(
   ctx.fillStyle = skyGrad
   ctx.fillRect(0, 0, FIELD_W, VIEW_H)
 
-  // 1b. Tiered Perfect Streak golden sky aura (3/5/8 streak fever — strictly disabled under reduced-motion)
-  if (!opts.reduced && effects.feverTier > 0 && effects.feverGlow > 0.02) {
+  // 1b. Tiered Perfect Streak golden sky aura (3/5/8 streak fever — dark-sky contrast capped, strictly disabled under reduced-motion)
+  if (!opts.reduced && effects.feverTier !== 0 && effects.feverGlow > 0.02) {
     ctx.save()
     const tier = effects.feverTier
+    const style = feverSkyStyleFor(tier, band.isDark)
+    const [ar, ag, ab] = parseHex(style.auraHex)
     const pulse = 0.88 + 0.12 * Math.sin(effects.skyTime * 0.08)
-    const auraAlpha = (tier === 3 ? 0.28 : tier === 2 ? 0.2 : 0.13) * effects.feverGlow * pulse
+    const auraAlpha = style.maxAuraAlpha * effects.feverGlow * pulse
     const auraGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H * 0.65)
-    auraGrad.addColorStop(0, tier === 3 ? 'rgba(255, 232, 148, 0.95)' : 'rgba(249, 214, 107, 0.9)')
-    auraGrad.addColorStop(1, 'rgba(249, 214, 107, 0)')
+    auraGrad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${style.auraStopAlpha})`)
+    auraGrad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`)
     ctx.globalAlpha = auraAlpha
     ctx.fillStyle = auraGrad
     ctx.fillRect(0, 0, FIELD_W, VIEW_H * 0.65)
 
     if (tier >= 2) {
       const rayCount = tier === 3 ? 5 : 3
-      ctx.globalAlpha = auraAlpha * 0.55
-      ctx.fillStyle = '#fff5d1'
+      ctx.globalAlpha = auraAlpha * style.rayAlphaScale
+      ctx.fillStyle = style.rayHex
       for (let i = 0; i < rayCount; i++) {
         const spread = (i - (rayCount - 1) / 2) * 56
         ctx.beginPath()
