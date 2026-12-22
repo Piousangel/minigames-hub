@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { GameNonogram } from './GameNonogram'
 import {
   CURATED_PUZZLES,
+  NONOGRAM_COLORS,
   OVERLAY_SHIELD_MS,
   POINTER_COMPAT_CLICK_MS,
   puzzleToSolution,
@@ -314,10 +315,90 @@ describe('GameNonogram', () => {
     fireEvent.click(screen.getByTestId('nonogram-view-picture'))
     expect(screen.queryByTestId('you-win')).not.toBeInTheDocument()
     expect(screen.getByTestId('nonogram-picture-bar')).toBeInTheDocument()
+    expect(screen.getByTestId('nonogram-board')).toHaveAttribute('data-viewing-picture', 'true')
 
     // Toggle Show result -> brings back summary overlay with Try Medium CTA
     fireEvent.click(screen.getByTestId('nonogram-show-result'))
     expect(screen.getByTestId('you-win')).toBeInTheDocument()
     expect(screen.getByTestId('nonogram-next-difficulty')).toHaveTextContent('Try Medium')
+  })
+
+  it('renders Check toast in the dedicated inline status slot outside the board and dismisses on click', () => {
+    mount()
+    fireEvent.click(screen.getByTestId('nonogram-check'))
+    const toast = screen.getByTestId('nonogram-toast')
+    const statusSlot = screen.getByTestId('nonogram-status-slot')
+    const board = screen.getByTestId('nonogram-board')
+
+    expect(statusSlot.contains(toast)).toBe(true)
+    expect(board.contains(toast)).toBe(false)
+
+    // Clicking/tapping the toast dismisses it immediately and restores the mobile progress slot
+    fireEvent.click(toast)
+    expect(screen.queryByTestId('nonogram-toast')).not.toBeInTheDocument()
+    expect(screen.getByTestId('nonogram-mobile-progress')).toBeInTheDocument()
+  })
+
+  it('applies explicit disabled styles on Fill, Mark, and Auto-X when solved and omits duplicate No checks used copy', () => {
+    const { solution, size } = mount()
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (solution[r][c]) {
+          fireEvent.pointerDown(cellAt(r, c, size), {
+            button: 0,
+            pointerType: 'mouse',
+            isPrimary: true,
+          })
+          fireEvent.pointerUp(screen.getByTestId('nonogram-board'))
+        }
+      }
+    }
+
+    // Clean badge shown without redundant "No checks used" text
+    expect(screen.getByTestId('nonogram-clean-badge')).toHaveTextContent('No checks')
+    expect(screen.queryByText(/no checks used/i)).not.toBeInTheDocument()
+
+    // Tool buttons use explicit disabled palette + cursor: not-allowed + aria-disabled
+    const fillBtn = screen.getByTestId('nonogram-mode-fill')
+    const markBtn = screen.getByTestId('nonogram-mode-mark')
+    const autoXBtn = screen.getByTestId('nonogram-autox-toggle')
+    const autoXBadge = screen.getByTestId('nonogram-autox-badge')
+    for (const btn of [fillBtn, markBtn, autoXBtn]) {
+      expect(btn).toBeDisabled()
+      expect(btn).toHaveAttribute('aria-disabled', 'true')
+      expect(btn).toHaveStyle({
+        backgroundColor: NONOGRAM_COLORS.btnDisabledBg,
+        borderColor: NONOGRAM_COLORS.btnDisabledBorder,
+        color: NONOGRAM_COLORS.btnDisabledInk,
+        cursor: 'not-allowed',
+      })
+    }
+    expect(autoXBadge).toHaveStyle({
+      backgroundColor: NONOGRAM_COLORS.btnDisabledBadgeBg,
+      color: NONOGRAM_COLORS.btnDisabledInk,
+    })
+  })
+
+  it('highlights active row and column clues on touch tap and updates compact mobile progress', () => {
+    const { size } = mount()
+    // Initial mobile progress bar shows 0 filled
+    expect(screen.getByTestId('nonogram-mobile-progress')).toHaveTextContent('0/')
+
+    // Touch tap cell (2, 3) activates row 2 and col 3 clue highlights (and keeps them after pointerLeave)
+    fireEvent.pointerDown(cellAt(2, 3, size), {
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: true,
+    })
+    fireEvent.pointerUp(screen.getByTestId('nonogram-board'), { pointerType: 'touch' })
+    fireEvent.pointerLeave(screen.getByTestId('nonogram-board'), { pointerType: 'touch' })
+
+    const row2Clue = document.querySelector('[data-row-clue="2"]')
+    const col3Clue = document.querySelector('[data-col-clue="3"]')
+    const row0Clue = document.querySelector('[data-row-clue="0"]')
+    expect(row2Clue).toHaveAttribute('data-active-line', 'true')
+    expect(col3Clue).toHaveAttribute('data-active-line', 'true')
+    expect(row0Clue).toHaveAttribute('data-active-line', 'false')
+    expect(screen.getByTestId('nonogram-mobile-progress')).toHaveTextContent('1/')
   })
 })

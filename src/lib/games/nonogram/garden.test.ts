@@ -10,6 +10,7 @@ import {
 } from './engine'
 import {
   applyAutoX,
+  BEGINNER_RULE_COPY,
   contrast,
   countProgress,
   createCuratedGame,
@@ -233,6 +234,9 @@ describe('countProgress / dragSpanLength / copy helpers', () => {
       expect(copy.mobile).not.toMatch(/click|space/i)
       expect(copy.desktop).not.toMatch(/\btap\b/i)
     }
+    expect(BEGINNER_RULE_COPY).toMatch(/consecutive filled runs/i)
+    expect(BEGINNER_RULE_COPY).toMatch(/gap/i)
+    expect(statusHintCopy('fill').mobile).toMatch(/consecutive/i)
   })
 })
 
@@ -261,6 +265,7 @@ describe('WCAG 2.1 contrast math', () => {
     ['autoXOffBadgeInk on autoXOffBadgeBg', NONOGRAM_COLORS.autoXOffBadgeInk, NONOGRAM_COLORS.autoXOffBadgeBg],
     ['btnInk on btnBg', NONOGRAM_COLORS.btnInk, NONOGRAM_COLORS.btnBg],
     ['btnDisabledInk on btnDisabledBg', NONOGRAM_COLORS.btnDisabledInk, NONOGRAM_COLORS.btnDisabledBg],
+    ['btnDisabledInk on btnDisabledBadgeBg', NONOGRAM_COLORS.btnDisabledInk, NONOGRAM_COLORS.btnDisabledBadgeBg],
     ['primaryBtnInk on primaryBtnBg', NONOGRAM_COLORS.primaryBtnInk, NONOGRAM_COLORS.primaryBtnBg],
     ['cellWrongInk on cellWrongBg', NONOGRAM_COLORS.cellWrongInk, NONOGRAM_COLORS.cellWrongBg],
     ['toastOkInk on toastOkBg', NONOGRAM_COLORS.toastOkInk, NONOGRAM_COLORS.toastOkBg],
@@ -292,6 +297,7 @@ describe('WCAG 2.1 contrast math', () => {
     ['focusRing on boardFrameBg', NONOGRAM_COLORS.focusRing, NONOGRAM_COLORS.boardFrameBg],
     ['cellHintRing on cellHintGlowBg', NONOGRAM_COLORS.cellHintRing, NONOGRAM_COLORS.cellHintGlowBg],
     ['boardOuterBorder on paperBg', NONOGRAM_COLORS.boardOuterBorder, NONOGRAM_COLORS.paperBg],
+    ['btnDisabledBorder on paperBg', NONOGRAM_COLORS.btnDisabledBorder, NONOGRAM_COLORS.paperBg],
   ]
 
   it('all non-text UI elements (fills, X-marks, wrong fills, grid/5x5 lines, focus ring) meet WCAG >= 3.0:1', () => {

@@ -43,7 +43,7 @@ export const LOADING_BOX: Record<string, LoadingBox> = {
   pong: { m: { a: 422, b: 0.19 }, d: 516 },
   'rock-paper-scissors': { m: { a: 732, b: -0.622 }, d: 472 },
   mastermind: { m: 561, d: 614 },
-  nonogram: { m: { a: 419, b: 0.57 }, d: 613, l: 627 },
+  nonogram: { m: 589, d: 685, l: 482 },
   'bubble-shooter': { m: { a: 108, b: 1 }, d: 508 },
   sokoban: { m: { a: 375, b: 0.278 }, d: 483 },
   'dots-and-boxes': { m: { a: 459, b: 0.226 }, d: 614 },
