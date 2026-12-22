@@ -23,7 +23,7 @@ export const OBJECTIVES: Record<string, string> = {
   'lights-out': 'Turn off every garden lantern.',
   mastermind: 'Crack the hidden 4-color code.',
   'bubble-shooter': 'Match three or more bubbles to clear the board.',
-  nonogram: 'Fill the right cells from the clues to reveal the picture.',
+  nonogram: 'Follow the row and column clues to reveal the garden picture.',
   sokoban: 'Push every box onto a target square.',
   'dots-and-boxes': 'Complete more boxes than the computer.',
   flappy: 'Fly through as many pipe gaps as you can.',

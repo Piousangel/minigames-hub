@@ -17,13 +17,13 @@ export type Cell = typeof EMPTY | typeof FILLED | typeof MARKED
 export type Solution = boolean[][] // [row][col], true = part of the picture
 export type Clue = number[] // run-lengths; an empty line is [0]
 
-export type Difficulty = 'easy' | 'hard'
+export type Difficulty = 'easy' | 'medium' | 'hard'
 
 /** Grid size per difficulty. */
-export const SIZES: Record<Difficulty, number> = { easy: 5, hard: 10 }
+export const SIZES: Record<Difficulty, number> = { easy: 5, medium: 7, hard: 10 }
 
 /** Fill probability used when generating a random picture. */
-const DENSITY: Record<Difficulty, number> = { easy: 0.55, hard: 0.5 }
+const DENSITY: Record<Difficulty, number> = { easy: 0.55, medium: 0.52, hard: 0.5 }
 
 export interface NonogramState {
   size: number
