@@ -1,0 +1,1385 @@
+{
+  "slug": "dots-and-boxes",
+  "sha": "02ffb65b6a7815b77a2b03e15db2333216d26159",
+  "shortSha": "02ffb65b",
+  "measuredAt": "2026-12-22T07:18:38.442Z",
+  "viewports": [
+    {
+      "viewport": "360x740",
+      "firstReadyMs": 604,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 328,
+        "height": 116,
+        "rowCount": 3,
+        "rowTops": [
+          223,
+          265,
+          307,
+          255
+        ],
+        "exceeds44px": true,
+        "wrapped": true,
+        "statsWidth": 205,
+        "statsHeight": 116,
+        "statsRowCount": 3
+      },
+      "board": {
+        "x": 16,
+        "y": 379,
+        "width": 328,
+        "height": 328,
+        "bottom": 707
+      },
+      "seatHeightBefore": 356,
+      "gardenBoardBottom": 795,
+      "hintBottom": 779,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 39,
+      "gardenBoxFoldClipPx": 55,
+      "foldClipPx": 39,
+      "edgeDims": {
+        "horizontal": {
+          "w": 58.5,
+          "h": 14
+        },
+        "vertical": {
+          "w": 14,
+          "h": 58.5
+        }
+      },
+      "diffBtns": [
+        {
+          "text": "easy",
+          "w": 51.7,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 52.9,
+          "h": 28
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 5619,
+        "playerClicks": 19,
+        "you": 7,
+        "cpu": 9,
+        "resultTestId": "dab-result-lose"
+      },
+      "modal": {
+        "boardHeightAfter": 328,
+        "seatHeightAfter": 356,
+        "overlayH": 356,
+        "panelH": 258,
+        "panelW": 328,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": false,
+        "confettiRect": null,
+        "boardStretchPx": 0
+      }
+    },
+    {
+      "viewport": "360x780",
+      "firstReadyMs": 602,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 328,
+        "height": 116,
+        "rowCount": 3,
+        "rowTops": [
+          223,
+          265,
+          307,
+          255
+        ],
+        "exceeds44px": true,
+        "wrapped": true,
+        "statsWidth": 205,
+        "statsHeight": 116,
+        "statsRowCount": 3
+      },
+      "board": {
+        "x": 16,
+        "y": 379,
+        "width": 328,
+        "height": 328,
+        "bottom": 707
+      },
+      "seatHeightBefore": 356,
+      "gardenBoardBottom": 795,
+      "hintBottom": 779,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 15,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 58.5,
+          "h": 14
+        },
+        "vertical": {
+          "w": 14,
+          "h": 58.5
+        }
+      },
+      "diffBtns": [
+        {
+          "text": "easy",
+          "w": 51.7,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 52.9,
+          "h": 28
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 5184,
+        "playerClicks": 22,
+        "you": 10,
+        "cpu": 6,
+        "resultTestId": "dab-result-win"
+      },
+      "modal": {
+        "boardHeightAfter": 328,
+        "seatHeightAfter": 356,
+        "overlayH": 356,
+        "panelH": 258,
+        "panelW": 328,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": true,
+        "confettiRect": {
+          "w": 328,
+          "h": 356
+        },
+        "boardStretchPx": 0
+      }
+    },
+    {
+      "viewport": "390x844",
+      "firstReadyMs": 610,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 358,
+        "height": 76,
+        "rowCount": 2,
+        "rowTops": [
+          223,
+          265,
+          239
+        ],
+        "exceeds44px": true,
+        "wrapped": true,
+        "statsWidth": 235,
+        "statsHeight": 76,
+        "statsRowCount": 2
+      },
+      "board": {
+        "x": 16,
+        "y": 339,
+        "width": 358,
+        "height": 358,
+        "bottom": 697
+      },
+      "seatHeightBefore": 386,
+      "gardenBoardBottom": 765,
+      "hintBottom": 749,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 66,
+          "h": 14
+        },
+        "vertical": {
+          "w": 14,
+          "h": 66
+        }
+      },
+      "diffBtns": [
+        {
+          "text": "easy",
+          "w": 51.7,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 52.9,
+          "h": 28
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 6016,
+        "playerClicks": 16,
+        "you": 4,
+        "cpu": 12,
+        "resultTestId": "dab-result-lose"
+      },
+      "modal": {
+        "boardHeightAfter": 358,
+        "seatHeightAfter": 386,
+        "overlayH": 386,
+        "panelH": 258,
+        "panelW": 358,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": false,
+        "confettiRect": null,
+        "boardStretchPx": 0
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "firstReadyMs": 606,
+      "overflowX": 0,
+      "cls": 0,
+      "clsEntries": [],
+      "hud": {
+        "width": 448,
+        "height": 74,
+        "rowCount": 2,
+        "rowTops": [
+          217,
+          259,
+          232
+        ],
+        "exceeds44px": true,
+        "wrapped": true,
+        "statsWidth": 325,
+        "statsHeight": 74,
+        "statsRowCount": 2
+      },
+      "board": {
+        "x": 496,
+        "y": 331,
+        "width": 448,
+        "height": 448,
+        "bottom": 779
+      },
+      "seatHeightBefore": 476,
+      "gardenBoardBottom": 847,
+      "hintBottom": 831,
+      "boardFoldClipPx": 0,
+      "hintFoldClipPx": 0,
+      "gardenBoxFoldClipPx": 0,
+      "foldClipPx": 0,
+      "edgeDims": {
+        "horizontal": {
+          "w": 88.5,
+          "h": 14
+        },
+        "vertical": {
+          "w": 14,
+          "h": 88.5
+        }
+      },
+      "diffBtns": [
+        {
+          "text": "easy",
+          "w": 51.7,
+          "h": 28
+        },
+        {
+          "text": "hard",
+          "w": 52.9,
+          "h": 28
+        }
+      ],
+      "gameResult": {
+        "elapsedMs": 5013,
+        "playerClicks": 23,
+        "you": 11,
+        "cpu": 5,
+        "resultTestId": "dab-result-win"
+      },
+      "modal": {
+        "boardHeightAfter": 448,
+        "seatHeightAfter": 476,
+        "overlayH": 476,
+        "panelH": 238,
+        "panelW": 376,
+        "overlayScrollOverflow": false,
+        "panelScrollOverflow": false,
+        "outsidePx": 0,
+        "confettiPresent": true,
+        "confettiRect": {
+          "w": 448,
+          "h": 476
+        },
+        "boardStretchPx": 0
+      }
+    }
+  ],
+  "contrastAndCvd": {
+    "text": {
+      "mainCount": 92,
+      "mainFails": [],
+      "mainMin": 5.01,
+      "boardCount": 16,
+      "boardFails": [],
+      "boardMin": 7.67,
+      "overlayCount": 4,
+      "overlayFails": [],
+      "overlayMin": 8.77
+    },
+    "nonText": {
+      "total": 17,
+      "failCount": 10,
+      "minRatio": 1.06,
+      "items": [
+        {
+          "name": "undrawn-edge-clickable-vs-surface",
+          "fgHex": "#3f365a",
+          "bgHex": "#2e2342",
+          "ratio": 1.31,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "undrawn-edge-disabled-vs-surface",
+          "fgHex": "#362b4d",
+          "bgHex": "#2e2342",
+          "ratio": 1.12,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "drawn-edge-vs-surface",
+          "fgHex": "#a5b4fc",
+          "bgHex": "#2e2342",
+          "ratio": 7.34,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "you-hover-line-vs-surface",
+          "fgHex": "#22d3ee",
+          "bgHex": "#2e2342",
+          "ratio": 8.1,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "dot-vs-surface",
+          "fgHex": "#9e8fb7",
+          "bgHex": "#2e2342",
+          "ratio": 4.92,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "you-box-fill-vs-surface",
+          "fgHex": "#2c4664",
+          "bgHex": "#2e2342",
+          "ratio": 1.51,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "you-box-inset-border-vs-surface",
+          "fgHex": "#2a5b79",
+          "bgHex": "#2e2342",
+          "ratio": 2.01,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "cpu-box-fill-vs-surface",
+          "fgHex": "#533467",
+          "bgHex": "#2e2342",
+          "ratio": 1.43,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "cpu-box-inset-border-vs-surface",
+          "fgHex": "#6a3f7d",
+          "bgHex": "#2e2342",
+          "ratio": 1.81,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "you-box-fill-vs-cpu-box-fill",
+          "fgHex": "#2c4664",
+          "bgHex": "#533467",
+          "ratio": 1.06,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "turn-dot-you-active-vs-bg",
+          "fgHex": "#22d3ee",
+          "bgHex": "#2e2342",
+          "ratio": 8.1,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "turn-dot-you-inactive-vs-bg",
+          "fgHex": "#296987",
+          "bgHex": "#2e2342",
+          "ratio": 2.43,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "turn-dot-cpu-active-vs-bg",
+          "fgHex": "#e879f9",
+          "bgHex": "#2e2342",
+          "ratio": 5.95,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "turn-dot-cpu-inactive-vs-bg",
+          "fgHex": "#78458b",
+          "bgHex": "#2e2342",
+          "ratio": 2.12,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "stat-pill-border-vs-bg",
+          "fgHex": "#514566",
+          "bgHex": "#2e2342",
+          "ratio": 1.67,
+          "need": 3,
+          "pass": false
+        },
+        {
+          "name": "focus-ring-neon-cyan-vs-surface",
+          "fgHex": "#8fd3ff",
+          "bgHex": "#2e2342",
+          "ratio": 9.01,
+          "need": 3,
+          "pass": true
+        },
+        {
+          "name": "focus-ring-neon-cyan-vs-bg",
+          "fgHex": "#8fd3ff",
+          "bgHex": "#241c4a",
+          "ratio": 9.65,
+          "need": 3,
+          "pass": true
+        }
+      ]
+    },
+    "boxEncoding": {
+      "capturedBoxCount": 16,
+      "anyBoxHasText": false,
+      "anyBoxHasSvgOrPattern": false
+    },
+    "cvdPairs": [
+      {
+        "pair": "you-box-fill vs cpu-box-fill",
+        "aHex": "#2c4664",
+        "bHex": "#533467",
+        "normal": {
+          "ratio": 1.06,
+          "rgbDist": 43.6
+        },
+        "protanopia": {
+          "aHex": "#3a4866",
+          "bHex": "#294068",
+          "ratio": 1.13,
+          "rgbDist": 18.9
+        },
+        "deuteranopia": {
+          "aHex": "#334264",
+          "bHex": "#314265",
+          "ratio": 1,
+          "rgbDist": 2.2
+        },
+        "tritanopia": {
+          "aHex": "#0b4d51",
+          "bHex": "#513c48",
+          "ratio": 1.05,
+          "rgbDist": 72.6
+        }
+      },
+      {
+        "pair": "you-box-border vs cpu-box-border",
+        "aHex": "#2a5b79",
+        "bHex": "#6a3f7d",
+        "normal": {
+          "ratio": 1.11,
+          "rgbDist": 69.7
+        },
+        "protanopia": {
+          "aHex": "#4e5b7a",
+          "bHex": "#324d7f",
+          "ratio": 1.24,
+          "rgbDist": 31.7
+        },
+        "deuteranopia": {
+          "aHex": "#435379",
+          "bHex": "#3e517b",
+          "ratio": 1.03,
+          "rgbDist": 5.7
+        },
+        "tritanopia": {
+          "aHex": "#006365",
+          "bHex": "#684857",
+          "ratio": 1.12,
+          "rgbDist": 108.4
+        }
+      },
+      {
+        "pair": "you-line vs cpu-line",
+        "aHex": "#22d3ee",
+        "bHex": "#e879f9",
+        "normal": {
+          "ratio": 1.36,
+          "rgbDist": 217.8
+        },
+        "protanopia": {
+          "aHex": "#becbf0",
+          "bHex": "#659dfd",
+          "ratio": 1.67,
+          "rgbDist": 101
+        },
+        "deuteranopia": {
+          "aHex": "#a4b9ee",
+          "bHex": "#88aaf5",
+          "ratio": 1.18,
+          "rgbDist": 32.5
+        },
+        "tritanopia": {
+          "aHex": "#00dedb",
+          "bHex": "#eb8aae",
+          "ratio": 1.42,
+          "rgbDist": 253.6
+        }
+      },
+      {
+        "pair": "drawn-edge(YOU) vs drawn-edge(CPU)",
+        "aHex": "#a5b4fc",
+        "bHex": "#a5b4fc",
+        "normal": {
+          "ratio": 1,
+          "rgbDist": 0
+        },
+        "protanopia": {
+          "aHex": "#9dbbff",
+          "bHex": "#9dbbff",
+          "ratio": 1,
+          "rgbDist": 0
+        },
+        "deuteranopia": {
+          "aHex": "#97b4fa",
+          "bHex": "#97b4fa",
+          "ratio": 1,
+          "rgbDist": 0
+        },
+        "tritanopia": {
+          "aHex": "#8cc2cd",
+          "bHex": "#8cc2cd",
+          "ratio": 1,
+          "rgbDist": 0
+        }
+      },
+      {
+        "pair": "you-box-fill vs surface",
+        "aHex": "#2c4664",
+        "bHex": "#2e2342",
+        "normal": {
+          "ratio": 1.51,
+          "rgbDist": 49.3
+        },
+        "protanopia": {
+          "aHex": "#3a4866",
+          "bHex": "#1b2943",
+          "ratio": 1.59,
+          "rgbDist": 56.1
+        },
+        "deuteranopia": {
+          "aHex": "#334264",
+          "bHex": "#1d2841",
+          "ratio": 1.47,
+          "rgbDist": 48.8
+        },
+        "tritanopia": {
+          "aHex": "#0b4d51",
+          "bHex": "#2a282f",
+          "ratio": 1.52,
+          "rgbDist": 59
+        }
+      },
+      {
+        "pair": "cpu-box-fill vs surface",
+        "aHex": "#533467",
+        "bHex": "#2e2342",
+        "normal": {
+          "ratio": 1.43,
+          "rgbDist": 54.9
+        },
+        "protanopia": {
+          "aHex": "#294068",
+          "bHex": "#1b2943",
+          "ratio": 1.4,
+          "rgbDist": 45.8
+        },
+        "deuteranopia": {
+          "aHex": "#314265",
+          "bHex": "#1d2841",
+          "ratio": 1.46,
+          "rgbDist": 48.7
+        },
+        "tritanopia": {
+          "aHex": "#513c48",
+          "bHex": "#2a282f",
+          "ratio": 1.45,
+          "rgbDist": 50.5
+        }
+      },
+      {
+        "pair": "undrawn-clickable vs surface",
+        "aHex": "#3f365a",
+        "bHex": "#2e2342",
+        "normal": {
+          "ratio": 1.31,
+          "rgbDist": 35
+        },
+        "protanopia": {
+          "aHex": "#2c3c5c",
+          "bHex": "#1b2943",
+          "ratio": 1.32,
+          "rgbDist": 35.7
+        },
+        "deuteranopia": {
+          "aHex": "#2d3b59",
+          "bHex": "#1d2841",
+          "ratio": 1.31,
+          "rgbDist": 34.5
+        },
+        "tritanopia": {
+          "aHex": "#393c43",
+          "bHex": "#2a282f",
+          "ratio": 1.32,
+          "rgbDist": 32
+        }
+      }
+    ]
+  },
+  "probes": {
+    "hitArea": {
+      "totalEdges": 40,
+      "edgesBelow44px": 40,
+      "hEdgeRect": {
+        "w": 66,
+        "h": 14
+      },
+      "vEdgeRect": {
+        "w": 14,
+        "h": 66
+      },
+      "hOffsetHits": {
+        "dy+0px": true,
+        "dy+7px": true,
+        "dy+8px": false,
+        "dy+10px": false,
+        "dy+14px": false,
+        "dy+21px": false
+      },
+      "vOffsetHits": {
+        "dx+0px": true,
+        "dx+7px": true,
+        "dx+8px": false,
+        "dx+10px": false,
+        "dx+14px": false,
+        "dx+21px": false
+      }
+    },
+    "overlayShield400ms": {
+      "clickedAfterMountMs": 4,
+      "dismissedImmediatelyWithout400msShield": true
+    },
+    "keyboardAndCpu": {
+      "focusedBeforeMove": "Draw horizontal line, row 1, column 1",
+      "duringCpu": {
+        "activeTag": "BODY",
+        "activeLabel": null,
+        "disabledEdgeCount": 40,
+        "hintText": "Computer is thinking…"
+      },
+      "cpuResponseMs": 536,
+      "afterCpu": {
+        "activeTag": "BODY",
+        "activeLabel": null,
+        "drawnEdges": 2
+      },
+      "focusLostToBodyOnCpuTurn": true,
+      "arrowRightMovesFocus": false,
+      "keyRRestarts": false,
+      "modifierCheck": {
+        "ctrlRPrevented": false,
+        "metaAPrevented": false
+      },
+      "thinkingBeforeReset": true,
+      "restartImmediateNoConfirm": true,
+      "cpuTimerRaceAfterReset": false,
+      "boardStateAfterModalClickDrawnCount": 0
+    },
+    "reducedMotionAndAudio": {
+      "audioCreatedBeforeGesture": 0,
+      "audioCreatedAfterMove": 1,
+      "oscAfterPlayerAndCpuMove": 2,
+      "mutedSilencesAudio": true,
+      "reducedCpuDelayMs": 227,
+      "drawnEdgeAnimationNamesUnderReduced": [
+        "none",
+        "none"
+      ]
+    }
+  },
+  "naturalRuns": [
+    {
+      "run": 1,
+      "viewport": "390x844",
+      "difficulty": "easy",
+      "firstReadyMs": 603,
+      "elapsedMs": 3559,
+      "playerClicks": 28,
+      "finalScore": "16-0",
+      "result": "dab-result-win",
+      "storageValue": "{\"w\":1,\"l\":0,\"d\":0}",
+      "consoleErrors": [],
+      "apiStub404Count": 6,
+      "pageErrors": []
+    },
+    {
+      "run": 2,
+      "viewport": "390x844",
+      "difficulty": "hard",
+      "firstReadyMs": 597,
+      "elapsedMs": 4708,
+      "playerClicks": 20,
+      "finalScore": "8-8",
+      "result": "dab-result-tie",
+      "storageValue": "{\"w\":0,\"l\":0,\"d\":1}",
+      "consoleErrors": [],
+      "apiStub404Count": 6,
+      "pageErrors": []
+    },
+    {
+      "run": 3,
+      "viewport": "1440x900",
+      "difficulty": "hard",
+      "firstReadyMs": 600,
+      "elapsedMs": 4093,
+      "playerClicks": 24,
+      "finalScore": "12-4",
+      "result": "dab-result-win",
+      "storageValue": "{\"w\":1,\"l\":0,\"d\":0}",
+      "consoleErrors": [],
+      "apiStub404Count": 6,
+      "pageErrors": []
+    }
+  ],
+  "shots": [
+    {
+      "id": "01",
+      "desc": "Mobile 390x844 initial screen (before scroll)",
+      "file": "01.png",
+      "bytes": 162358,
+      "sha256": "1cd4a5e8ff2ea728c5ae042fab049d58288b6630b1cdd9de23ff187aec84d28b"
+    },
+    {
+      "id": "02",
+      "desc": "Mobile 390x844 full board, HUD, controls composition",
+      "file": "02.png",
+      "bytes": 201730,
+      "sha256": "133ded64c05db8b46695d4b0181517514f5a195e9ff25e42ebac06bf43420aa6"
+    },
+    {
+      "id": "03",
+      "desc": "Mobile 390x844 after first move + CPU response + edge focus",
+      "file": "03.png",
+      "bytes": 167084,
+      "sha256": "25ca5b2148f90f8f7b37a53636f372ad91e5f8cb61467bc537f1730b26e69a41"
+    },
+    {
+      "id": "04",
+      "desc": "Mobile 390x844 mid-game (30 edges, 1 three-sided boxes)",
+      "meta": {
+        "drawnCount": 30,
+        "boxes3": 1,
+        "score": "0-8"
+      },
+      "file": "04.png",
+      "bytes": 181398,
+      "sha256": "d58120dd07b43f1404839bdc126e07a1690c1d5619de950c12c7ea8f6389cf8b"
+    },
+    {
+      "id": "05",
+      "desc": "Mobile 390x844 box capture + bonus turn (1-8)",
+      "meta": {
+        "drawnCount": 31,
+        "score": "1-8",
+        "clickableCount": 9
+      },
+      "file": "05.png",
+      "bytes": 180010,
+      "sha256": "c7fb04a4869e5913db5e0122a380140fafd7d23b50dc6b6502f429dcb22edbfa"
+    },
+    {
+      "id": "06",
+      "desc": "Mobile 390x844 Easy difficulty + late-game close match (4-3, 31/40 edges, over=false)",
+      "meta": {
+        "drawnCount": 31,
+        "score": "4-3",
+        "over": false
+      },
+      "file": "06.png",
+      "bytes": 183236,
+      "sha256": "f667b5c9d22ecaa9a70e9d9ec446cbcc8ea5db9760643fe15480b320e68c6603"
+    },
+    {
+      "id": "07",
+      "desc": "Small mobile 360x740 initial screen",
+      "file": "07.png",
+      "bytes": 123318,
+      "sha256": "0d9ecf271db51b453c3513a7bc9b700359fe6a29bd3b15be53405d285266b641"
+    },
+    {
+      "id": "08",
+      "desc": "Mobile 390x844 game over modal (dab-result-lose, 6-10)",
+      "meta": {
+        "elapsedMs": 2337,
+        "playerClicks": 6,
+        "you": 6,
+        "cpu": 10,
+        "resultTestId": "dab-result-lose"
+      },
+      "file": "08.png",
+      "bytes": 232196,
+      "sha256": "05ce87ead6f5a367fb50221bc9e4add905bb2e5c7ae0cdc48ad86dd8caefc422"
+    },
+    {
+      "id": "09",
+      "desc": "Mobile 390x844 post-game rematch (immediate reset, W/L/D updated)",
+      "file": "09.png",
+      "bytes": 162079,
+      "sha256": "fc098b26d33882549b1d4ca43056e16de44f74d62009884f55f1bdf589ece6d1"
+    },
+    {
+      "id": "10",
+      "desc": "Desktop 1440x900 initial screen",
+      "file": "10.png",
+      "bytes": 83233,
+      "sha256": "4c46f6f06d81a404d3e93f135a766ce2e9801035deb153845b9ebaa752909e2b"
+    },
+    {
+      "id": "11",
+      "desc": "Desktop 1440x900 mid-game capture + hover (7-3)",
+      "meta": {
+        "drawnCount": 35,
+        "score": "7-3"
+      },
+      "file": "11.png",
+      "bytes": 92764,
+      "sha256": "311b0d72e5ad14b1dd4fd498dec2a2554264321fa9d18c674c9695356b67a318"
+    },
+    {
+      "id": "12",
+      "desc": "Desktop 1440x900 game over modal (dab-result-win, 13-3)",
+      "meta": {
+        "elapsedMs": 787,
+        "playerClicks": 5,
+        "you": 13,
+        "cpu": 3,
+        "resultTestId": "dab-result-win"
+      },
+      "file": "12.png",
+      "bytes": 116189,
+      "sha256": "6a6f52860b055ed9e71c7d84a4a0259d3503a4ba3dd08660c3a8a3d88fd31f91"
+    }
+  ],
+  "blindBundleVerification": {
+    "total": 12,
+    "matched": 12,
+    "files": [
+      {
+        "file": "01.png",
+        "rawSha256": "1cd4a5e8ff2ea728c5ae042fab049d58288b6630b1cdd9de23ff187aec84d28b",
+        "blindSha256": "1cd4a5e8ff2ea728c5ae042fab049d58288b6630b1cdd9de23ff187aec84d28b",
+        "match": true
+      },
+      {
+        "file": "02.png",
+        "rawSha256": "133ded64c05db8b46695d4b0181517514f5a195e9ff25e42ebac06bf43420aa6",
+        "blindSha256": "133ded64c05db8b46695d4b0181517514f5a195e9ff25e42ebac06bf43420aa6",
+        "match": true
+      },
+      {
+        "file": "03.png",
+        "rawSha256": "25ca5b2148f90f8f7b37a53636f372ad91e5f8cb61467bc537f1730b26e69a41",
+        "blindSha256": "25ca5b2148f90f8f7b37a53636f372ad91e5f8cb61467bc537f1730b26e69a41",
+        "match": true
+      },
+      {
+        "file": "04.png",
+        "rawSha256": "d58120dd07b43f1404839bdc126e07a1690c1d5619de950c12c7ea8f6389cf8b",
+        "blindSha256": "d58120dd07b43f1404839bdc126e07a1690c1d5619de950c12c7ea8f6389cf8b",
+        "match": true
+      },
+      {
+        "file": "05.png",
+        "rawSha256": "c7fb04a4869e5913db5e0122a380140fafd7d23b50dc6b6502f429dcb22edbfa",
+        "blindSha256": "c7fb04a4869e5913db5e0122a380140fafd7d23b50dc6b6502f429dcb22edbfa",
+        "match": true
+      },
+      {
+        "file": "06.png",
+        "rawSha256": "f667b5c9d22ecaa9a70e9d9ec446cbcc8ea5db9760643fe15480b320e68c6603",
+        "blindSha256": "f667b5c9d22ecaa9a70e9d9ec446cbcc8ea5db9760643fe15480b320e68c6603",
+        "match": true
+      },
+      {
+        "file": "07.png",
+        "rawSha256": "0d9ecf271db51b453c3513a7bc9b700359fe6a29bd3b15be53405d285266b641",
+        "blindSha256": "0d9ecf271db51b453c3513a7bc9b700359fe6a29bd3b15be53405d285266b641",
+        "match": true
+      },
+      {
+        "file": "08.png",
+        "rawSha256": "05ce87ead6f5a367fb50221bc9e4add905bb2e5c7ae0cdc48ad86dd8caefc422",
+        "blindSha256": "05ce87ead6f5a367fb50221bc9e4add905bb2e5c7ae0cdc48ad86dd8caefc422",
+        "match": true
+      },
+      {
+        "file": "09.png",
+        "rawSha256": "fc098b26d33882549b1d4ca43056e16de44f74d62009884f55f1bdf589ece6d1",
+        "blindSha256": "fc098b26d33882549b1d4ca43056e16de44f74d62009884f55f1bdf589ece6d1",
+        "match": true
+      },
+      {
+        "file": "10.png",
+        "rawSha256": "4c46f6f06d81a404d3e93f135a766ce2e9801035deb153845b9ebaa752909e2b",
+        "blindSha256": "4c46f6f06d81a404d3e93f135a766ce2e9801035deb153845b9ebaa752909e2b",
+        "match": true
+      },
+      {
+        "file": "11.png",
+        "rawSha256": "311b0d72e5ad14b1dd4fd498dec2a2554264321fa9d18c674c9695356b67a318",
+        "blindSha256": "311b0d72e5ad14b1dd4fd498dec2a2554264321fa9d18c674c9695356b67a318",
+        "match": true
+      },
+      {
+        "file": "12.png",
+        "rawSha256": "6a6f52860b055ed9e71c7d84a4a0259d3503a4ba3dd08660c3a8a3d88fd31f91",
+        "blindSha256": "6a6f52860b055ed9e71c7d84a4a0259d3503a4ba3dd08660c3a8a3d88fd31f91",
+        "match": true
+      }
+    ]
+  },
+  "uxAudit": {
+    "small": [
+      {
+        "l": "easy",
+        "w": 52,
+        "h": 28,
+        "at": "main",
+        "cls": "btn-press rounded-md px-2.5 py-1 font-semibold capitalize te"
+      },
+      {
+        "l": "hard",
+        "w": 53,
+        "h": 28,
+        "at": "main",
+        "cls": "btn-press rounded-md px-2.5 py-1 font-semibold capitalize bg"
+      },
+      {
+        "l": "Draw horizontal line, row 1, column 1",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 1, column 2",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 1, column 3",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 1, column 4",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw vertical line, row 1, column 1",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 1, column 2",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 1, column 3",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 1, column 4",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 1, column 5",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw horizontal line, row 2, column 1",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 2, column 2",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 2, column 3",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 2, column 4",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw vertical line, row 2, column 1",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 2, column 2",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 2, column 3",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 2, column 4",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 2, column 5",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw horizontal line, row 3, column 1",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 3, column 2",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 3, column 3",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 3, column 4",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw vertical line, row 3, column 1",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 3, column 2",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 3, column 3",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 3, column 4",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 3, column 5",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw horizontal line, row 4, column 1",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 4, column 2",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 4, column 3",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 4, column 4",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw vertical line, row 4, column 1",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 4, column 2",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 4, column 3",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 4, column 4",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw vertical line, row 4, column 5",
+        "w": 14,
+        "h": 66,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-1.5 py-0."
+      },
+      {
+        "l": "Draw horizontal line, row 5, column 1",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 5, column 2",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 5, column 3",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      },
+      {
+        "l": "Draw horizontal line, row 5, column 4",
+        "w": 66,
+        "h": 14,
+        "at": "board",
+        "cls": "group relative flex items-center justify-center px-0.5 py-1."
+      }
+    ],
+    "zoomInputs": [],
+    "meta": "width=device-width, initial-scale=1",
+    "overflowX": 0,
+    "noSelectCallout": 0,
+    "touchNone": [],
+    "noFeedback": [
+      "Draw horizontal line, row 1, column 1",
+      "Draw horizontal line, row 1, column 2",
+      "Draw horizontal line, row 1, column 3",
+      "Draw horizontal line, row 1, column 4",
+      "Draw vertical line, row 1, column 1",
+      "Draw vertical line, row 1, column 2",
+      "Draw vertical line, row 1, column 3",
+      "Draw vertical line, row 1, column 4",
+      "Draw vertical line, row 1, column 5",
+      "Draw horizontal line, row 2, column 1",
+      "Draw horizontal line, row 2, column 2",
+      "Draw horizontal line, row 2, column 3"
+    ]
+  },
+  "aiSimulation500": {
+    "hardP0_vs_easyP1": {
+      "n": 500,
+      "p0Win": 500,
+      "p1Win": 0,
+      "draw": 0,
+      "avgScoreDiff": 14.77
+    },
+    "minChainP0_vs_hardP1": {
+      "n": 500,
+      "p0Win": 440,
+      "p1Win": 31,
+      "draw": 29,
+      "avgScoreDiff": 7.24
+    },
+    "hardP0_vs_hardP1": {
+      "n": 500,
+      "p0Win": 233,
+      "p1Win": 191,
+      "draw": 76,
+      "avgScoreDiff": 1.12
+    }
+  },
+  "metricsUnscoredRank14d": {
+    "script": "scripts/metrics-unscored-rank.mjs",
+    "liveCliStatus": "측정 없음(CF_ACCOUNT_ID·CF_API_TOKEN 없음)",
+    "dailyMetricsHistory": [
+      {
+        "date": "2026-12-20",
+        "rank": 21,
+        "people": 1,
+        "events": 1
+      },
+      {
+        "date": "2026-12-21",
+        "rank": 21,
+        "people": 1,
+        "events": 1
+      },
+      {
+        "date": "2026-12-22",
+        "rank": 21,
+        "people": 1,
+        "events": 1
+      },
+      {
+        "date": "2026-12-23",
+        "rank": 21,
+        "people": 1,
+        "events": 1,
+        "windowUtc": "2026-12-08 01:18 ~ 2026-12-22 01:18 UTC",
+        "totalUnscoredTargets": 90
+      }
+    ],
+    "sampleVerdict": "표본 부족 (n=1 < 30)",
+    "ledgerRow": 33,
+    "ledgerStatus": "미점검"
+  },
+  "automatedChecks": {
+    "vitestEngine": {
+      "file": "src/lib/games/dotsandboxes/engine.test.ts",
+      "passed": 16,
+      "total": 16
+    },
+    "componentTests": {
+      "exists": false
+    },
+    "consistencyStrict": {
+      "pages": 118,
+      "contradictions": 0,
+      "unlinked": 0
+    },
+    "eslintWarningsInGameDotsAndBoxes": [
+      "132:13 Warning: 'completed' is assigned a value but never used. (@typescript-eslint/no-unused-vars)"
+    ]
+  }
+}
