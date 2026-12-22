@@ -16,11 +16,11 @@ vi.mock('@/lib/games/solitaire/engine', async (orig) => {
 })
 
 import { GameSolitaire } from './GameSolitaire'
+import { OVERLAY_SHIELD_MS } from './solitaireArt'
 import {
   FLIP_FACE_FRAMES,
   FLIP_SOUND_MS,
   HIDE_FRAMES,
-  RESULT_ARM_MS,
   SHAKE_FRAMES,
   SLIDE_MS,
   WIN_HOLD_MS,
@@ -220,7 +220,7 @@ describe('자동 마무리·승리 (D2) — 엔진은 누른 순간, 화면은 �
     expect(row.style.minHeight).toBe('70px')
     expect(flyers()).toHaveLength(0)
     expect(recordResult).toHaveBeenCalledTimes(1)
-    tick(RESULT_ARM_MS)
+    tick(OVERLAY_SHIELD_MS)
     fireEvent.click(screen.getAllByRole('button', { name: 'New deal' })[0])
     expect(document.querySelector<HTMLElement>('[data-tableau-row]')!.style.minHeight).toBe('')
   })
@@ -268,7 +268,7 @@ describe('자동 마무리·승리 (D2) — 엔진은 누른 순간, 화면은 �
     expect(sounds()).not.toContain('win')
   })
 
-  it(`장면 중엔 판 안 입력을 받지 않고(Undo 포함), 결과 창이 뜬 뒤 ${RESULT_ARM_MS}ms까지 결과 창 버튼도 삼킨다`, () => {
+  it(`장면 중엔 판 안 입력을 받지 않고(Undo 포함), 결과 창이 뜬 뒤 ${OVERLAY_SHIELD_MS}ms까지 결과 창 버튼도 삼킨다`, () => {
     deals.push(nearWon())
     render(<GameSolitaire storageKey={KEY} />)
     fireEvent.click(screen.getByRole('button', { name: 'Auto-finish' }))
@@ -279,7 +279,7 @@ describe('자동 마무리·승리 (D2) — 엔진은 누른 순간, 화면은 �
     expect(again().textContent).toBe('New deal')
     fireEvent.click(again())
     expect(screen.getByTestId('game-over')).toBeTruthy()
-    tick(RESULT_ARM_MS)
+    tick(OVERLAY_SHIELD_MS)
     fireEvent.click(again())
     expect(screen.queryByTestId('game-over')).toBeNull()
     expect(num('moves')).toBe(0)
@@ -297,6 +297,10 @@ describe('움직임 줄이기 — 예전처럼 바로', () => {
     expect(screen.getByTestId('game-over').textContent).toContain('Score 7200')
     expect(sounds()).toEqual(['error', 'win'])
     expect(recordResult).toHaveBeenCalledTimes(1)
+    // 400ms 오버레이 쉴드는 움직임 줄이기에서도 작동해 오클릭을 막는다
+    fireEvent.click(screen.getAllByRole('button', { name: 'New deal' })[0])
+    expect(screen.getByTestId('game-over')).toBeTruthy()
+    tick(OVERLAY_SHIELD_MS)
     fireEvent.click(screen.getAllByRole('button', { name: 'New deal' })[0])
     fireEvent.click(screen.getByTestId('stock'))
     fireEvent.click(card('8 of H'))

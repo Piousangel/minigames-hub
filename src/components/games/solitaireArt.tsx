@@ -1,121 +1,678 @@
 /**
- * Solitaire 카드·판 그림(카드 776 2차 — 아트·읽기 쉬움). 화면에만 쓰인다: 엔진·딜 시드·점수·저장과 무관하다.
+ * Solitaire — Botanical Conservatory Klondike Table Theme, WCAG+CVD Tokens,
+ * Custom Vector Card/Icon Art & Pure Klondike Tactical Helpers.
  *
- * - 판: 종이 정원 판(GARDEN_PAPER_BOARD — 크림 종이 틀, 3차) 위 한 겹의 이끼 탁자. 색은 정원 토큰(--garden-*)으로만 칠한다.
- *   3차: 탁자 초록을 Chess 칸(#5c7b46)처럼 채도·명도를 낮춘 이끼로(고전 카드 탁자 초록 대신), 밤 보라 틀은 없앴다(두 겹 → 한 겹).
- * - 카드 앞면: 크림 종이 + 얇은 ink 테두리 + 위·아래 1~2px 단단한 그림자(정원 규칙: 블러·글로우 없음) — 겹친 더미에서 장 경계가 보인다.
- *   모서리 순위는 390에서 14px(--sol-rank), 무늬는 직접 그린 SVG(글꼴·이모지 글리프 차이 없음). 빨강·검정은 색에 더해 모양(♥♦ / ♠♣)과
- *   밝기(빨강 L 0.12 · 검정 L 0.02)로 갈린다. J·Q·K 가운데는 정원 그림(새싹 화분·튤립·해바라기 — 기존 카드 세트의 인물 그림이 아니다).
- * - 카드 뒷면: 허브 고유 그림 — 테라코타 화분색 바탕, 크림 꽃담 격자, 가운데 크림 원 안 새싹. 직접 그린 SVG(data URI 한 장, 외부 요청 0).
- * - 크기: 판(boardRef)에 CSS 변수로 둔다(SOL_VARS). 날아가는 복제본(연출 칸)도 같은 판 안이라 같은 값을 물려받는다.
+ * Pure module (zero DOM side effects, zero timers, zero storage access).
+ * Built cleanly on top of `@/lib/games/solitaire/engine`:
+ * - Deep botanical forest felt (#1b4332 / #163829) + warm walnut & antique brass frame
+ * - CVD-safe conservatory card back (#f5ead4 linen border + #231d42 deep indigo filigree + #e5c16c gold lattice)
+ *   passing >= 3.0:1 (9.29:1 Normal / 8.79:1 Protan / 9.63:1 Deutan / 9.29:1 Tritan) against forest felt
+ * - Ivory linen card faces + 2-Color / 4-Color deck toggle + suit-color-coded J/Q/K botanical court crests
+ *   + desktop bottom-right inverted index (rotate-180, preserved under prefers-reduced-motion)
+ * - Draw-1 / Draw-3 stock helper, legal target highlights, smart one-tap move, tactical Hint,
+ *   exact Klondike cycle-aware deadlock detection, and transparent score breakdown.
  */
 import type { CSSProperties } from 'react'
-import type { Card, Suit } from '@/lib/games/solitaire/engine'
+import {
+  RANK_KING,
+  SUITS,
+  TABLEAU_COLS,
+  autoToFoundation,
+  canGoFoundation,
+  canStackTableau,
+  color,
+  drawFromStock,
+  isValidRun,
+  score as engineScore,
+  suitIndex,
+  tableauToFoundation,
+  tableauToTableau,
+  wasteToFoundation,
+  wasteToTableau,
+  type Card,
+  type State,
+  type Suit,
+} from '@/lib/games/solitaire/engine'
+
+// ── Constants & Types ────────────────────────────────────────────────────────
+
+/** Minimum victory / round-ended overlay pointer shield duration (ms). */
+export const OVERLAY_SHIELD_MS = 400
+
+/** Double-tap window on the same selected card (ms) for quick smart-move on touch screens. */
+export const DOUBLE_TAP_MS = 320
+
+/** Safe-area +100 score delta badge visible duration in normal motion (ms). */
+export const SCORE_DELTA_MS = 750
+
+/** Maximum undo snapshots kept per deal. */
+export const MAX_UNDO_HISTORY = 250
+
+export type DrawMode = 1 | 3
+export type DeckColorMode = '2-color' | '4-color'
+export type Sel = { kind: 'waste' } | { kind: 'tableau'; col: number; index: number } | null
+
+export type MoveSource = { kind: 'waste' } | { kind: 'tableau'; col: number; index: number }
+type HintSource = MoveSource | { kind: 'stock' }
+type HintDest =
+  | { kind: 'foundation'; fi: number }
+  | { kind: 'tableau'; col: number }
+  | { kind: 'waste' }
+
+export interface HintMove {
+  from: HintSource
+  to: HintDest
+  reason: string
+  nextState: State
+}
+
+interface LegalTargets {
+  foundations: Set<number>
+  tableauCols: Set<number>
+}
+
+interface ScoreBreakdown {
+  foundationCards: number
+  foundationPoints: number
+  clearBonus: number
+  total: number
+}
+
+// ── Botanical Conservatory Card Table Palette (WCAG 2.1 + Machado CVD Verified) ─
+
+export const SOLITAIRE_COLORS = {
+  /** Warm walnut wood + antique brass conservatory table frame */
+  frameBg: '#5c3b1e',
+  frameBorder: '#3a2410',
+  brassTrim: '#d8b970',
+
+  /** Classic deep botanical forest felt playing surface */
+  feltTop: '#1b4332',
+  feltBottom: '#163829',
+  feltDeep: '#122d21',
+
+  /** Recessed info strip & slot framing */
+  zoneLabelInk: '#f6ead0',
+  slotBg: '#122d21',
+  slotBorder: '#c8ba98',
+  slotGlyphInk: '#d8cbb0',
+
+  /** Empty foundation ivory-parchment mat so all 2C & 4C suits read >= 4.5:1 across all CVD modes */
+  homeMatBg: '#f5ecd8',
+  homeMatBorder: '#6c4d2b',
+
+  /** Ivory linen playing cards */
+  cardBg: '#fffdf7',
+  cardBgBottom: '#f7f1e3',
+  cardBorder: '#4a3723',
+  cardInnerLine: '#ffffff',
+  cardSelectedBg: '#fff7db',
+  cardShadow: 'rgba(11, 28, 20, 0.45)',
+  cardSelectedShadow: 'rgba(11, 28, 20, 0.58)',
+  courtGold: '#8c5406',
+  courtLeaf: '#266b47',
+  courtAccentBg: '#f4ebd4',
+
+  /** CVD-safe botanical card back (9.29:1 Normal / 8.79:1 Protan vs feltTop) */
+  backFrame: '#f5ead4',
+  backInner: '#231d42',
+  backGold: '#e5c16c',
+  backCream: '#fff8eb',
+  stockBadgeBg: '#fff8eb',
+  stockBadgeBorder: '#3a2410',
+  stockBadgeInk: '#2b1a0c',
+
+  /** Suit inks (2-Color classic & 4-Color botanical deck — all >= 4.5:1 on cardBg & homeMatBg across Normal + CVD) */
+  suitSpade: '#1a202c',
+  suitHeart: '#a81628',
+  suitDiamond2: '#a81628',
+  suitClub2: '#1a202c',
+  suitDiamond4: '#1452b8',
+  suitClub4: '#14633a',
+
+  /** Selection, legal target & hint feedback */
+  selectedRing: '#f5c542',
+  selectedOuter: '#3a2410',
+  legalRing: '#ffd452',
+  legalSlotBg: '#245840',
+  legalHomeBg: '#fff7de',
+  hintRing: '#7ef5e2',
+  hintSlotBg: '#18544c',
+  hintBannerBg: '#0f4c45',
+  hintBannerBorder: '#7ef5e2',
+  hintBannerInk: '#f5fffe',
+
+  /** Floating +100 score badge */
+  deltaBg: '#f6ead0',
+  deltaBorder: '#4a2e16',
+  deltaInk: '#164d33',
+
+  /** Garden ink & 1-row HUD pills */
+  inkDeep: '#2b1a0c',
+  inkSoft: '#57381d',
+  pillBg: '#fffdf7',
+  pillBorder: '#5b3a1e',
+  statAccentInk: '#8f2f12',
+
+  /** Buttons (opaque solid states — zero opacity < 1 contrast loss) */
+  primaryBtnBg: '#9e3818',
+  primaryBtnInk: '#fffdf7',
+  primaryBtnShadow: '#6d250d',
+  forestBtnBg: '#1b5e3f',
+  forestBtnInk: '#fffdf7',
+  forestBtnShadow: '#0f3825',
+  secondaryBtnBg: '#fffdf7',
+  secondaryBtnBorder: '#5b3a1e',
+  secondaryBtnInk: '#2b1a0c',
+  secondaryBtnHoverBg: '#f8eedc',
+  disabledBtnBg: '#e6dfd1',
+  disabledBtnBorder: '#736556',
+  disabledBtnInk: '#52473c',
+
+  /** Auto deadlock banner */
+  deadlockBg: '#fff3db',
+  deadlockBorder: '#9e4716',
+  deadlockInk: '#4d2108',
+
+  /** Modals & victory/end overlay */
+  overlayBackdrop: 'rgba(16, 32, 24, 0.74)',
+  modalBg: '#fff8eb',
+  modalBorder: '#4a2e16',
+  modalShadow: '#2b1a0c',
+  modalRule: '#6c4d2b',
+  victoryGoldFill: '#e8b339',
+  victoryGoldStroke: '#4a2e16',
+  victoryLeaf: '#266b47',
+  overlayGoalInk: '#8f3f10',
+
+  /** Focus indicators */
+  focusRing: '#1256a3',
+  boardFocusRing: '#ffe066',
+} as const
+
+// ── Labels & Formatting ──────────────────────────────────────────────────────
 
 export const SUIT_SYMBOL: Record<Suit, string> = { S: '♠', H: '♥', D: '♦', C: '♣' }
+
+const SUIT_NAMES: Record<Suit, string> = {
+  S: 'Spades',
+  H: 'Hearts',
+  D: 'Diamonds',
+  C: 'Clubs',
+}
+
 export const RANK_LABEL = (r: number): string =>
   r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r)
 
-export function isRedSuit(s: Suit): boolean {
-  return s === 'H' || s === 'D'
+function suitName(suit: Suit): string {
+  return SUIT_NAMES[suit]
+}
+
+function formatCardName(card: Card): string {
+  return `${RANK_LABEL(card.rank)} of ${suitName(card.suit)}`
+}
+
+export function suitColor(suit: Suit, mode: DeckColorMode): string {
+  if (suit === 'S') return SOLITAIRE_COLORS.suitSpade
+  if (suit === 'H') return SOLITAIRE_COLORS.suitHeart
+  if (suit === 'D') return mode === '4-color' ? SOLITAIRE_COLORS.suitDiamond4 : SOLITAIRE_COLORS.suitDiamond2
+  return mode === '4-color' ? SOLITAIRE_COLORS.suitClub4 : SOLITAIRE_COLORS.suitClub2
+}
+
+export function formatTime(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec))
+  const m = Math.floor(safe / 60)
+  const s = safe % 60
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+export function dealLabel(seed: number): string {
+  const n = Math.abs(seed >>> 0) % 100000
+  return String(n).padStart(5, '0')
+}
+
+// ── Pure Klondike Tactical Engine Helpers (zero DOM, zero side effects) ──────
+
+function topOf<T>(arr: readonly T[]): T | undefined {
+  return arr.length > 0 ? arr[arr.length - 1] : undefined
+}
+
+export function foundationCount(state: State): number {
+  return state.foundations.reduce((n, f) => n + f.length, 0)
 }
 
 /**
- * 판 크기 변수(판 요소 className). 390: 카드 폭 min(2.85rem, (화면폭 − 60px)/7) = 45.6px(320에서 37px — 7열 + 틈 2px 이상),
- * 640+: 4.75rem(76px), md+(768+·1366·1440): 5.125rem(82px — 카드 776 D4, 7열이 640px 판 폭을 채우며 판 아래끝 ≤ 768).
- * 세로는 폭 × 1.4. 겹친 앞면 간격 --sol-up은 모서리 한 줄(글자 14/17px + 여백)이 다 보이는 높이.
- * --sol-row-min: 줄 칸 최소 높이 — 다 비운 판(이긴 뒤)도 결과 상자(390 ≈ 361px, 1366 ≈ 347px)가 판 안에 들어가는 높이.
- * 기본 결과 상자로는 판이 늘지 않고 첫 판부터 탁자 크기가 같아, 판이 결과 전후·수마다 덜 들썩인다.
+ * Draw 1 or 3 cards from stock to waste (or recycle waste when stock is empty).
+ * Draw-3 delegates directly to `drawFromStock(state)` to guarantee 100% engine parity.
+ * Illegal (both empty or won) -> returns SAME state reference.
  */
-export const SOL_VARS =
-  '[--sol-w:min(2.85rem,calc((100vw_-_60px)/7))] sm:[--sol-w:4.75rem] md:[--sol-w:5.125rem] [--sol-h:calc(var(--sol-w)*1.4)] ' +
-  '[--sol-up:21px] sm:[--sol-up:24px] [--sol-down:10px] sm:[--sol-down:11px] ' +
-  '[--sol-rank:14px] sm:[--sol-rank:17px] [--sol-r:5px] sm:[--sol-r:7px] [--sol-row-min:240px] sm:[--sol-row-min:190px] ' +
-  '[--sol-col-max:9999px] sm:[--sol-col-max:max(220px,calc(100svh_-_480px))] [--sol-up-min:21px] sm:[--sol-up-min:19px] ' +
-  // 버림 더미 펼침 간격(3차) — 아래 두 장의 모서리 순위가 보이는 폭. 펼친 폭 2 × 0.45 = 0.9장이 버림 옆 빈칸(1장)에 든다.
-  '[--sol-fan:calc(var(--sol-w)*0.45)]'
-export const CARD_W = 'w-[var(--sol-w)]'
-export const CARD_H = 'h-[var(--sol-h)]'
+export function drawStock(state: State, mode: DrawMode): State {
+  if (mode === 3) return drawFromStock(state)
+  if (state.status !== 'playing') return state
+  if (state.stock.length > 0) {
+    const stock = state.stock.map((c) => ({ ...c }))
+    const waste = state.waste.map((c) => ({ ...c }))
+    const c = stock.pop() as Card
+    c.faceUp = true
+    waste.push(c)
+    return { ...state, stock, waste, moves: state.moves + 1 }
+  }
+  if (state.waste.length === 0) return state
+  const stock = state.waste.map((c) => ({ ...c, faceUp: false })).reverse()
+  return { ...state, stock, waste: [], moves: state.moves + 1 }
+}
+
+/** True when all cards are uncovered and sweeping to foundations clears every remaining card on the table. */
+export function isAutoFinishReady(state: State): boolean {
+  if (state.status !== 'playing') return false
+  if (state.stock.length > 0 || state.waste.length > 1) return false
+  if (!state.tableau.every((col) => col.every((c) => c.faceUp))) return false
+  const swept = autoToFoundation(state)
+  if (swept === state) return false
+  return swept.waste.length === 0 && swept.tableau.every((col) => col.length === 0)
+}
+
+/** Compute all legal foundation and tableau landing targets for the current selection. */
+export function getLegalTargets(state: State, sel: Sel): LegalTargets {
+  const foundations = new Set<number>()
+  const tableauCols = new Set<number>()
+  if (!sel || state.status !== 'playing') return { foundations, tableauCols }
+
+  if (sel.kind === 'waste') {
+    const card = topOf(state.waste)
+    if (!card) return { foundations, tableauCols }
+    const fi = suitIndex(card.suit)
+    if (canGoFoundation(card, topOf(state.foundations[fi]))) foundations.add(fi)
+    for (let col = 0; col < TABLEAU_COLS; col++) {
+      const destTop = topOf(state.tableau[col])
+      if (destTop ? canStackTableau(card, destTop) : card.rank === RANK_KING) {
+        tableauCols.add(col)
+      }
+    }
+    return { foundations, tableauCols }
+  }
+
+  const src = state.tableau[sel.col]
+  if (!src || sel.index < 0 || sel.index >= src.length) return { foundations, tableauCols }
+  const run = src.slice(sel.index)
+  if (!isValidRun(run)) return { foundations, tableauCols }
+
+  const head = run[0]
+  if (run.length === 1) {
+    const fi = suitIndex(head.suit)
+    if (canGoFoundation(head, topOf(state.foundations[fi]))) foundations.add(fi)
+  }
+
+  for (let toCol = 0; toCol < TABLEAU_COLS; toCol++) {
+    if (toCol === sel.col) continue
+    const destTop = topOf(state.tableau[toCol])
+    if (destTop ? canStackTableau(head, destTop) : head.rank === RANK_KING) {
+      tableauCols.add(toCol)
+    }
+  }
+  return { foundations, tableauCols }
+}
 
 /**
- * 한 줄(열)의 앞면 간격. 640+에서 긴 줄은 줄 높이가 --sol-col-max(화면 높이 − 480px, 1366×768에서 288px) 안에 들도록
- * --sol-up-min(19px — 모서리 순위·무늬 한 줄이 늘 다 보이는 높이)까지 좁힌다: 1366×768에서 앞면 11장 줄도 아래 Undo가 첫 화면 안.
- * 390은 세로 여유가 있어 좁히지 않는다. upAbove = 맨 아래 카드 위의 앞면 장수, downs = 뒷면 장수.
+ * Smart one-tap / double-tap move for `src`:
+ * Priority: 1) Foundation (single card) -> 2) Legal non-empty tableau -> 3) Empty tableau (King).
  */
+export function findSmartMove(state: State, src: MoveSource): HintMove | null {
+  if (state.status !== 'playing') return null
+
+  if (src.kind === 'waste') {
+    const card = topOf(state.waste)
+    if (!card) return null
+    const toFound = wasteToFoundation(state)
+    if (toFound !== state) {
+      return {
+        from: src,
+        to: { kind: 'foundation', fi: suitIndex(card.suit) },
+        reason: `Send ${formatCardName(card)} home`,
+        nextState: toFound,
+      }
+    }
+    for (let col = 0; col < TABLEAU_COLS; col++) {
+      if (state.tableau[col].length === 0) continue
+      const next = wasteToTableau(state, col)
+      if (next !== state) {
+        return {
+          from: src,
+          to: { kind: 'tableau', col },
+          reason: `Move ${formatCardName(card)} to column ${col + 1}`,
+          nextState: next,
+        }
+      }
+    }
+    for (let col = 0; col < TABLEAU_COLS; col++) {
+      if (state.tableau[col].length > 0) continue
+      const next = wasteToTableau(state, col)
+      if (next !== state) {
+        return {
+          from: src,
+          to: { kind: 'tableau', col },
+          reason: `Move ${formatCardName(card)} to empty column ${col + 1}`,
+          nextState: next,
+        }
+      }
+    }
+    return null
+  }
+
+  const col = state.tableau[src.col]
+  if (!col || src.index < 0 || src.index >= col.length) return null
+  const run = col.slice(src.index)
+  if (!isValidRun(run)) return null
+  const head = run[0]
+
+  if (run.length === 1) {
+    const toFound = tableauToFoundation(state, src.col)
+    if (toFound !== state) {
+      return {
+        from: src,
+        to: { kind: 'foundation', fi: suitIndex(head.suit) },
+        reason: `Send ${formatCardName(head)} home`,
+        nextState: toFound,
+      }
+    }
+  }
+
+  for (let toCol = 0; toCol < TABLEAU_COLS; toCol++) {
+    if (toCol === src.col || state.tableau[toCol].length === 0) continue
+    const next = tableauToTableau(state, src.col, src.index, toCol)
+    if (next !== state) {
+      return {
+        from: src,
+        to: { kind: 'tableau', col: toCol },
+        reason: `Move ${formatCardName(head)} to column ${toCol + 1}`,
+        nextState: next,
+      }
+    }
+  }
+
+  // Empty column for King (skip pointless base-King shuffle)
+  if (src.index > 0) {
+    for (let toCol = 0; toCol < TABLEAU_COLS; toCol++) {
+      if (toCol === src.col || state.tableau[toCol].length > 0) continue
+      const next = tableauToTableau(state, src.col, src.index, toCol)
+      if (next !== state) {
+        return {
+          from: src,
+          to: { kind: 'tableau', col: toCol },
+          reason: `Move ${formatCardName(head)} to empty column ${toCol + 1}`,
+          nextState: next,
+        }
+      }
+    }
+  }
+
+  return null
+}
+
+function isSafeFoundationCard(state: State, card: Card): boolean {
+  const fi = suitIndex(card.suit)
+  if (!canGoFoundation(card, topOf(state.foundations[fi]))) return false
+  if (card.rank <= 2) return true
+  const cardCol = color(card.suit)
+  for (const suit of SUITS) {
+    if (color(suit) === cardCol) continue
+    const oppTop = topOf(state.foundations[suitIndex(suit)])
+    if (!oppTop || oppTop.rank < card.rank - 1) return false
+  }
+  return true
+}
+
+/** True iff cycling stock/waste under `drawMode` reaches at least one playable waste card. */
+function hasReachableWasteMove(state: State, mode: DrawMode): boolean {
+  if (state.stock.length === 0 && state.waste.length === 0) return false
+  let cur = state
+  const seen = new Set<string>()
+  const maxSteps = state.stock.length + state.waste.length + 4
+  for (let i = 0; i < maxSteps; i++) {
+    const next = drawStock(cur, mode)
+    if (next === cur) break
+    cur = next
+    const w = topOf(cur.waste)
+    const sig = `${cur.stock.length}:${cur.waste.length}:${w ? `${w.suit}${w.rank}` : '-'}`
+    if (seen.has(sig)) break
+    seen.add(sig)
+    if (w) {
+      if (wasteToFoundation(cur) !== cur) return true
+      for (let col = 0; col < TABLEAU_COLS; col++) {
+        if (wasteToTableau(cur, col) !== cur) return true
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * Evaluate all productive Klondike moves and return the best tactical Hint, or null when deadlocked.
+ */
+export function computeHint(state: State, mode: DrawMode): HintMove | null {
+  if (state.status !== 'playing') return null
+
+  let best: { score: number; move: HintMove } | null = null
+  const consider = (priority: number, move: HintMove) => {
+    if (!best || priority > best.score) best = { score: priority, move }
+  }
+
+  // 1) Waste -> Foundation
+  const wasteTop = topOf(state.waste)
+  if (wasteTop) {
+    const next = wasteToFoundation(state)
+    if (next !== state) {
+      const safe = isSafeFoundationCard(state, wasteTop)
+      consider((safe ? 1020 : 890) - wasteTop.rank, {
+        from: { kind: 'waste' },
+        to: { kind: 'foundation', fi: suitIndex(wasteTop.suit) },
+        reason: `Send ${formatCardName(wasteTop)} from waste to foundation`,
+        nextState: next,
+      })
+    }
+  }
+
+  // 2) Tableau top -> Foundation
+  for (let col = 0; col < TABLEAU_COLS; col++) {
+    const column = state.tableau[col]
+    const card = topOf(column)
+    if (!card || !card.faceUp) continue
+    const next = tableauToFoundation(state, col)
+    if (next !== state) {
+      const safe = isSafeFoundationCard(state, card)
+      const flipsHidden = column.length >= 2 && !column[column.length - 2].faceUp
+      consider((safe ? 1000 : 870) + (flipsHidden ? 40 : 0) - card.rank, {
+        from: { kind: 'tableau', col, index: column.length - 1 },
+        to: { kind: 'foundation', fi: suitIndex(card.suit) },
+        reason: `Send ${formatCardName(card)} to foundation`,
+        nextState: next,
+      })
+    }
+  }
+
+  // 3) Tableau -> Tableau (productive moves only: reveals hidden card, frees column, or exposes foundation card)
+  for (let fromCol = 0; fromCol < TABLEAU_COLS; fromCol++) {
+    const src = state.tableau[fromCol]
+    for (let index = 0; index < src.length; index++) {
+      if (!src[index].faceUp) continue
+      const run = src.slice(index)
+      if (!isValidRun(run)) continue
+      const head = run[0]
+      const revealsDown = index > 0 && !src[index - 1].faceUp
+      const exposedUp = index > 0 && src[index - 1].faceUp ? src[index - 1] : undefined
+      const exposesFoundation =
+        exposedUp !== undefined && canGoFoundation(exposedUp, topOf(state.foundations[suitIndex(exposedUp.suit)]))
+      const freesBase = index === 0
+
+      for (let toCol = 0; toCol < TABLEAU_COLS; toCol++) {
+        if (toCol === fromCol) continue
+        const dest = state.tableau[toCol]
+        if (dest.length === 0 && freesBase) continue // skip pointless King empty-to-empty shuffle
+        if (!revealsDown && !exposesFoundation && !(freesBase && dest.length > 0)) continue
+
+        const next = tableauToTableau(state, fromCol, index, toCol)
+        if (next === state) continue
+
+        let prio = 640
+        if (revealsDown) prio += 160 + (src.length - index) * 4
+        if (exposesFoundation) prio += 120
+        if (freesBase && dest.length > 0) prio += 60
+        const destTop = topOf(dest)
+        consider(prio, {
+          from: { kind: 'tableau', col: fromCol, index },
+          to: { kind: 'tableau', col: toCol },
+          reason: destTop
+            ? `Move ${formatCardName(head)}${run.length > 1 ? ` (${run.length} cards)` : ''} onto ${formatCardName(destTop)}`
+            : `Move ${formatCardName(head)} to empty column ${toCol + 1}`,
+          nextState: next,
+        })
+      }
+    }
+  }
+
+  // 4) Waste -> Tableau
+  if (wasteTop) {
+    for (let col = 0; col < TABLEAU_COLS; col++) {
+      const next = wasteToTableau(state, col)
+      if (next !== state) {
+        const destTop = topOf(state.tableau[col])
+        consider(720 + wasteTop.rank, {
+          from: { kind: 'waste' },
+          to: { kind: 'tableau', col },
+          reason: destTop
+            ? `Move ${formatCardName(wasteTop)} onto ${formatCardName(destTop)}`
+            : `Move ${formatCardName(wasteTop)} to empty column ${col + 1}`,
+          nextState: next,
+        })
+      }
+    }
+  }
+
+  if (best) return (best as { score: number; move: HintMove }).move
+
+  // 5) Draw / Recycle stock if any reachable card in stock/waste can play
+  if (hasReachableWasteMove(state, mode)) {
+    const next = drawStock(state, mode)
+    if (next !== state) {
+      return {
+        from: { kind: 'stock' },
+        to: { kind: 'waste' },
+        reason:
+          state.stock.length > 0
+            ? `Draw ${mode === 1 ? 'a card' : 'from stock'} (${state.stock.length} left)`
+            : 'Recycle waste back to stock',
+        nextState: next,
+      }
+    }
+  }
+
+  return null
+}
+
+/** True ONLY when the game is playing and zero productive moves (including stock cycling) exist. */
+export function isDeadlocked(state: State, mode: DrawMode): boolean {
+  if (state.status !== 'playing') return false
+  return computeHint(state, mode) === null
+}
+
+/** Transparent score breakdown matching `engine.score(state)` 100% (legacy best:solitaire compatible). */
+export function computeScoreBreakdown(state: State): ScoreBreakdown {
+  const foundationCards = foundationCount(state)
+  const foundationPoints = foundationCards * 100
+  const clearBonus = state.status === 'won' ? 2000 : 0
+  return {
+    foundationCards,
+    foundationPoints,
+    clearBonus,
+    total: engineScore(state),
+  }
+}
+
+// ── Layout Variables & Dynamic Cascade Compression ───────────────────────────
+
+/**
+ * Board CSS custom properties attached to `[data-testid="solitaire-board"]` so both live cards
+ * and `solitaireMotion` clones in `fxRef` inherit exact sizing & typography.
+ * Dynamic compression handles deep stacks (8–13+ cards) on BOTH mobile (360×740 / 390×844)
+ * and desktop (768×1024 / 1440×900) so the 4-button action bar and hint remain above the fold.
+ */
+export const SOL_VARS =
+  '[--sol-gap:3px] sm:[--sol-gap:7px] ' +
+  '[--sol-h:62px] sm:[--sol-h:104px] md:[--sol-h:112px] ' +
+  '[--sol-up:20px] sm:[--sol-up:25px] [--sol-up-min:15px] sm:[--sol-up-min:19px] ' +
+  '[--sol-down:8px] sm:[--sol-down:11px] [--sol-down-min:6px] sm:[--sol-down-min:8px] ' +
+  '[--sol-rank:12px] sm:[--sol-rank:16px] [--sol-r:6px] sm:[--sol-r:8px] ' +
+  '[--sol-row-min:188px] sm:[--sol-row-min:276px] ' +
+  '[--sol-col-max:226px] sm:[--sol-col-max:max(250px,calc(100svh_-_460px))]'
+
+export const CARD_W = 'w-full'
+export const CARD_H = 'h-[var(--sol-h)]'
+
+/** Dynamic face-up gap: compresses smoothly when column stacks grow deep while keeping top index readable. */
 export const upGap = (upAbove: number, downs: number): string =>
-  upAbove === 0
+  upAbove <= 0
     ? 'var(--sol-up)'
     : `clamp(var(--sol-up-min), calc((var(--sol-col-max) - var(--sol-h) - ${downs} * var(--sol-down)) / ${upAbove}), var(--sol-up))`
 
-/** 줄 안 카드 위치: 앞면 u장(간격 gap)·뒷면 d장 아래 */
-export const pileOffset = (up: number, down: number, gap = 'var(--sol-up)'): string => `calc(${up} * ${gap} + ${down} * var(--sol-down))`
+/** Dynamic face-down gap: slightly tightens when a column already holds 9+ total cards. */
+export const downGap = (totalCards: number): string =>
+  totalCards >= 9 ? 'var(--sol-down-min)' : 'var(--sol-down)'
 
-// ── 색(정원 토큰) ──
-/** 빨강 무늬 — 크림 종이 위 5.6:1 이상(정원 토큰에 카드 빨강이 없어 이 한 값만 둔다) */
-const SOL_RED = '#b8283c'
-const SOL_BLACK = 'var(--garden-ink-deep)'
-const ink = (pct: number) => `color-mix(in srgb, var(--garden-ink-deep) ${pct}%, transparent)`
+/** Vertical position of a card in a tableau column. */
+export const pileOffset = (up: number, down: number, gap = 'var(--sol-up)', dGap = 'var(--sol-down)'): string =>
+  `calc(${up} * ${gap} + ${down} * ${dGap})`
 
-/**
- * 이끼 탁자(3차) — leaf-deep 60%를 ink-deep과 섞고 크림 14%로 눅인 낮은 채도·명도의 이끼. 위 ≈ #607643(채도 27%·명도 36%),
- * 아래로 ink-deep 26%만큼 짙어져 ≈ #566036(28%·29%). 2차는 위 leaf-deep 39%·39% → 아래 39%·30%, Chess 어두운 칸 27%·38%.
- * 크림 카드와 가장 밝은 곳도 3:1 이상(위 4.6:1, 고른 카드 4.3:1 — e2e).
- */
-const FELT = 'color-mix(in srgb, color-mix(in srgb, var(--garden-leaf-deep) 60%, var(--garden-ink-deep)) 86%, var(--garden-cream))'
+// ── Table, Slot & Card Visual Styles ─────────────────────────────────────────
+
 export const TABLE_STYLE: CSSProperties = {
-  background: `linear-gradient(180deg, ${FELT}, color-mix(in srgb, ${FELT} 74%, var(--garden-ink-deep)))`,
-  boxShadow: `0 0 0 2px var(--garden-ink), 0 4px 0 var(--garden-ink-deep), inset 0 2px 0 color-mix(in srgb, var(--garden-cream) 16%, transparent)`,
+  background: `linear-gradient(180deg, ${SOLITAIRE_COLORS.feltTop}, ${SOLITAIRE_COLORS.feltBottom})`,
+  borderColor: SOLITAIRE_COLORS.frameBorder,
+  boxShadow: `inset 0 0 0 2px ${SOLITAIRE_COLORS.frameBg}, inset 0 0 0 3px ${SOLITAIRE_COLORS.brassTrim}, 0 4px 0 ${SOLITAIRE_COLORS.frameBorder}`,
 }
 
-/** 끌어 놓기(3차): 든 카드를 놓을 수 있는 줄·기초에 해바라기 테두리(못 놓는 자리는 표시 없음) */
+/** Single-target precision landing glow for drag-and-drop (applied ONLY to landing card or empty slot, never full column). */
 export const DROP_HINT =
-  'data-[drop-hint]:outline-2 data-[drop-hint]:outline-offset-2 data-[drop-hint]:outline-[var(--garden-sunflower)]'
+  'data-[drop-hint]:outline-2 data-[drop-hint]:outline-offset-1 data-[drop-hint]:outline-[#ffd452] data-[drop-hint]:shadow-[0_0_0_2.5px_#ffd452,0_0_0_4px_#3a2410]'
 
-/** 빈 자리(기초·스톡·버림·빈 열): 탁자보다 살짝 파인 홈 + 크림 점선 */
 export const SLOT_STYLE: CSSProperties = {
-  border: '2px dashed color-mix(in srgb, var(--garden-cream) 62%, transparent)',
-  background: ink(24),
-  color: 'color-mix(in srgb, var(--garden-cream) 85%, transparent)',
+  border: `2px dashed ${SOLITAIRE_COLORS.slotBorder}`,
+  backgroundColor: SOLITAIRE_COLORS.slotBg,
+  color: SOLITAIRE_COLORS.slotGlyphInk,
   borderRadius: 'var(--sol-r)',
 }
 
-const FACE_BG = 'linear-gradient(180deg, var(--garden-paper), var(--garden-cream))'
-/** 고른 카드(줄) 면 — 해바라기빛. 빨강 글자 5.2:1 */
-const FACE_PICKED = 'color-mix(in srgb, var(--garden-sunflower) 45%, var(--garden-paper))'
-const FACE_STYLE: CSSProperties = {
-  border: '1px solid color-mix(in srgb, var(--garden-ink) 62%, transparent)',
-  borderRadius: 'var(--sol-r)',
-  // 위로 1px(아래 카드에 닿는 경계), 아래로 2px(탁자에서 들뜸). 정원 규칙대로 블러 없는 단단한 그림자.
-  boxShadow: `0 -1px 0 ${ink(20)}, 0 2px 0 ${ink(38)}, inset 0 1px 0 #fff`,
-}
-/** 고른 카드(줄) 테두리 — 이끼 위 해바라기 고리 + ink 바깥선 */
-export const PICKED_RING = '0 0 0 2px var(--garden-sunflower), 0 0 0 3.5px var(--garden-ink-deep)'
+export const PICKED_RING = `0 0 0 2.5px ${SOLITAIRE_COLORS.selectedRing}, 0 0 0 4px ${SOLITAIRE_COLORS.selectedOuter}, 0 6px 12px ${SOLITAIRE_COLORS.cardSelectedShadow}`
 
-// ── 뒷면(직접 그린 SVG) ──
+// ── CVD-Safe Botanical Conservatory Card Back SVG (data URI, 0 external requests) ─
+
 const BACK_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 70'>" +
-  "<defs><pattern id='l' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45 25 35)'>" +
-  "<path d='M0 0H7M0 0V7' stroke='#fff3dc' stroke-opacity='.3' stroke-width='1.1'/></pattern></defs>" +
-  "<rect width='50' height='70' fill='#c65a3a'/>" +
-  "<rect x='3.2' y='3.2' width='43.6' height='63.6' rx='3' fill='url(#l)' stroke='#fff3dc' stroke-opacity='.9' stroke-width='1.4'/>" +
-  "<circle cx='25' cy='35' r='10' fill='#fff3dc' stroke='#5b3a1e' stroke-opacity='.35' stroke-width='.8'/>" +
-  "<path d='M25 42.5V32' stroke='#2f6b4f' stroke-width='1.7' stroke-linecap='round'/>" +
-  "<path d='M25 36.2c-4.6 0-6.9-2.6-6.9-5.9 3.9 0 6.9 2.2 6.9 5.9z' fill='#4f8a3c'/>" +
-  "<path d='M25 33.6c0-4.3 2.6-6.6 6.6-6.6 0 3.6-2.5 6.6-6.6 6.6z' fill='#7cc26a'/>" +
-  "<path d='M19.5 42.6h11' stroke='#5b3a1e' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'/>" +
+  "<defs><pattern id='g' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45 25 35)'>" +
+  "<path d='M0 0H8M0 0V8' stroke='#e5c16c' stroke-opacity='.42' stroke-width='1.05'/></pattern></defs>" +
+  "<rect width='50' height='70' rx='3.5' fill='#f5ead4'/>" +
+  "<rect x='3.4' y='3.4' width='43.2' height='63.2' rx='2.5' fill='#231d42'/>" +
+  "<rect x='4.8' y='4.8' width='40.4' height='60.4' rx='2' fill='url(#g)' stroke='#e5c16c' stroke-width='1.15'/>" +
+  "<circle cx='25' cy='35' r='10.2' fill='#fff8eb' stroke='#e5c16c' stroke-width='1.4'/>" +
+  "<circle cx='25' cy='35' r='8.1' fill='none' stroke='#231d42' stroke-opacity='.28' stroke-width='.7'/>" +
+  "<path d='M25 41.8V30.8' stroke='#266b47' stroke-width='1.8' stroke-linecap='round'/>" +
+  "<path d='M25 36c-4.4 0-6.4-2.4-6.4-5.4 3.6 0 6.4 2 6.4 5.4z' fill='#266b47'/>" +
+  "<path d='M25 33.4c0-4 2.4-6.2 6.2-6.2 0 3.4-2.3 6.2-6.2 6.2z' fill='#1b5e3f'/>" +
+  "<path d='M25 26.8l2.2 2.4-2.2 2.4-2.2-2.4z' fill='#8c5406'/>" +
+  "<path d='M20 42.2h10' stroke='#3a2410' stroke-width='1.2' stroke-linecap='round'/>" +
   '</svg>'
 
-/** 카드 뒷면 — 화면의 CardBack과 연출의 접히는 뒷면 복제가 같이 쓴다 */
+/** Shared card back style used by both `CardBack` and `solitaireMotion` flip/draw ghosts. */
 export const CARD_BACK_STYLE = {
-  borderColor: 'var(--garden-ink)',
+  borderColor: SOLITAIRE_COLORS.frameBorder,
   borderRadius: 'var(--sol-r)',
-  backgroundColor: '#c65a3a',
+  backgroundColor: SOLITAIRE_COLORS.backFrame,
   backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(BACK_SVG)}")`,
   backgroundSize: '100% 100%',
-  boxShadow: `0 -1px 0 ${ink(25)}, 0 2px 0 ${ink(38)}`,
+  boxShadow: `0 -1px 0 rgba(11, 28, 20, 0.3), 0 2px 3px ${SOLITAIRE_COLORS.cardShadow}`,
 } as const
 
-// ── 무늬(직접 그린 24×24 모양) ──
+// ── Custom Flat Inline SVG Suit & UI Icons (0 OS emojis) ─────────────────────
+
 const SUIT_PATH: Record<Suit, string> = {
   H: 'M12 21.2C6.2 16.4 2.5 13 2.5 8.6c0-3 2.3-5.2 5.1-5.2 1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4 2.8 0 5.1 2.2 5.1 5.2 0 4.4-3.7 7.8-9.5 12.6z',
   D: 'M12 1.8 20.2 12 12 22.2 3.8 12z',
@@ -131,71 +688,287 @@ export function SuitIcon({ suit, className, style }: { suit: Suit; className?: s
   )
 }
 
-const LEAF = 'var(--garden-leaf-deep)'
-const LEAF_LIGHT = 'var(--garden-leaf)'
-const STEM = 'var(--garden-leaf-text)'
-
-/** J·Q·K 가운데 정원 그림 — 새싹 화분(J)·튤립(Q)·해바라기(K). 무늬 색은 화분·꽃잎·꽃 가운데에. */
-function CourtArt({ rank, color }: { rank: 11 | 12 | 13; color: string }) {
-  if (rank === 11)
-    return (
-      <>
-        <path d="M12 16V8.4" stroke={STEM} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M12 12.2c-4.4 0-6.7-2.5-6.7-5.7 3.8 0 6.7 2.1 6.7 5.7z" fill={LEAF} />
-        <path d="M12 10c0-4 2.5-6.3 6.3-6.3 0 3.5-2.4 6.3-6.3 6.3z" fill={LEAF_LIGHT} />
-        <path d="M6.6 15.2h10.8l-1.6 7H8.2z" fill={color} />
-        <path d="M6 14.6h12" stroke={color} strokeWidth="2" strokeLinecap="round" />
-      </>
-    )
-  if (rank === 12)
-    return (
-      <>
-        <path d="M12 22V12.5" stroke={STEM} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M12 21c-3.6-.4-5.8-2.9-6.2-6.2 3.4.4 5.7 2.7 6.2 6.2z" fill={LEAF} />
-        <path d="M6.4 5.2c1.5 1.1 2.9 1.2 3.8.4L12 2.4l1.8 3.2c.9.8 2.3.7 3.8-.4.4 4.8-1.8 8.1-5.6 8.1s-6-3.3-5.6-8.1z" fill={color} />
-      </>
-    )
+/**
+ * Suit-color-coded Botanical Court Crest for J / Q / K.
+ * Every court card uses its suit ink as the dominant emblem & frame color so black (♠/♣) vs red (♥/♦)
+ * and 4-color (♦ blue / ♣ green) Kings, Queens, and Jacks are instantly distinguishable at a glance.
+ */
+function BotanicalCourtArt({ rank, suit, ink }: { rank: 11 | 12 | 13; suit: Suit; ink: string }) {
   return (
-    <>
-      <path d="M12 22v-7" stroke={STEM} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M12 20.4c2.6-.2 4.4-1.8 4.8-4.2-2.6.2-4.4 1.7-4.8 4.2z" fill={LEAF} />
-      <g fill="var(--garden-sun)" stroke="var(--garden-ink)" strokeOpacity=".45" strokeWidth=".5">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-          <ellipse key={a} cx="12" cy="4.3" rx="1.9" ry="3.1" transform={`rotate(${a} 12 9)`} />
-        ))}
-      </g>
-      <circle cx="12" cy="9" r="3.3" fill={color} />
-    </>
+    <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="h-[26px] w-[26px] shrink-0 sm:h-[42px] sm:w-[42px]">
+      <rect
+        x="2.5"
+        y="2.5"
+        width="31"
+        height="31"
+        rx="5"
+        fill={SOLITAIRE_COLORS.courtAccentBg}
+        stroke={ink}
+        strokeWidth="1.7"
+      />
+      {rank === 11 ? (
+        <>
+          <path d="M18 28V14" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M18 20.5c-4.8 0-7.6-2.8-7.6-6.5 4.2 0 7.6 2.4 7.6 6.5Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path d="M18 17.5c0-4.2 2.8-7 7-7 0 4-2.6 7-7 7Z" fill={ink} />
+          <path d="M10.5 23.5h15l-2 5.5h-11l-2-5.5Z" fill={ink} />
+          <path d="M9.5 23.5h17" stroke={SOLITAIRE_COLORS.courtGold} strokeWidth="1.7" strokeLinecap="round" />
+        </>
+      ) : rank === 12 ? (
+        <>
+          <path d="M18 29V19.5" stroke={SOLITAIRE_COLORS.courtLeaf} strokeWidth="2" strokeLinecap="round" />
+          <path d="M18 27.2c-3.8-.5-6.2-2.8-6.6-6 3.6.4 6.2 2.6 6.6 6Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path d="M18 27.2c3.8-.5 6.2-2.8 6.6-6-3.6.4-6.2 2.6-6.6 6Z" fill={SOLITAIRE_COLORS.courtLeaf} />
+          <path
+            d="M10 11.5l3.8 3.2L18 8l4.2 6.7 3.8-3.2-1.4 8.8H11.4L10 11.5Z"
+            fill={ink}
+            stroke={SOLITAIRE_COLORS.courtGold}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <circle cx="18" cy="7.3" r="2" fill={SOLITAIRE_COLORS.courtGold} />
+        </>
+      ) : (
+        <>
+          <path
+            d="M8.5 22.5L7 10.5l6.2 4.6L18 7.5l4.8 7.6 6.2-4.6-1.5 12H8.5Z"
+            fill={ink}
+            stroke={SOLITAIRE_COLORS.courtGold}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <rect x="9" y="24" width="18" height="3.6" rx="1.5" fill={SOLITAIRE_COLORS.courtGold} />
+          <circle cx="18" cy="6.8" r="1.9" fill={SOLITAIRE_COLORS.courtGold} />
+          <g transform="translate(13.2 13.5) scale(0.4)">
+            <path d={SUIT_PATH[suit]} fill={SOLITAIRE_COLORS.cardBg} />
+          </g>
+        </>
+      )}
+    </svg>
   )
 }
 
 /**
- * 카드 앞면. 모서리(왼쪽 위) 한 줄 = 순위 + 무늬 — 겹친 더미에서 보이는 건 이 줄뿐이라 --sol-up 높이 안에 다 들어간다.
- * 가운데(아래쪽): 숫자 카드는 큰 무늬, J·Q·K는 정원 그림. 화면 글자는 순위 하나(접근성 이름은 버튼 aria-label이 맡는다).
+ * Custom Ivory Linen Card Face:
+ * - Crisp top-left rank + suit index (always readable in stacked tableau & fanned Draw-3 waste)
+ * - Suit-colored central emblem or botanical court crest (J/Q/K)
+ * - Desktop bottom-right inverted index (`rotate-180`, preserved in reduced-motion)
  */
-export function CardFace({ card, dim }: { card: Card; dim?: boolean }) {
-  const color = isRedSuit(card.suit) ? SOL_RED : SOL_BLACK
+export function CardFace({
+  card,
+  dim,
+  deckMode = '2-color',
+}: {
+  card: Card
+  dim?: boolean
+  deckMode?: DeckColorMode
+}) {
+  const ink = suitColor(card.suit, deckMode)
+  const label = RANK_LABEL(card.rank)
+  const isTen = card.rank === 10
+
   return (
     <div
-      className="relative h-full w-full overflow-hidden leading-none"
-      style={{ ...FACE_STYLE, background: dim ? FACE_PICKED : FACE_BG, color }}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[var(--sol-r)] border leading-none"
+      style={{
+        background: dim
+          ? SOLITAIRE_COLORS.cardSelectedBg
+          : `linear-gradient(180deg, ${SOLITAIRE_COLORS.cardBg}, ${SOLITAIRE_COLORS.cardBgBottom})`,
+        borderColor: dim ? SOLITAIRE_COLORS.selectedOuter : SOLITAIRE_COLORS.cardBorder,
+        color: ink,
+        boxShadow: `inset 0 1px 0 ${SOLITAIRE_COLORS.cardInnerLine}, 0 -1px 0 rgba(11, 28, 20, 0.2), 0 2px 3px ${SOLITAIRE_COLORS.cardShadow}`,
+      }}
       data-face=""
     >
-      <span className="absolute left-[0.16em] top-[0.1em] flex items-center gap-[0.06em] text-[length:var(--sol-rank)] font-extrabold tracking-[-0.04em]">
-        {RANK_LABEL(card.rank)}
-        <SuitIcon suit={card.suit} className="h-[0.88em] w-[0.88em] shrink-0" />
-      </span>
-      {card.rank >= 11 ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="absolute bottom-[7%] left-1/2 h-[58%] w-[80%] -translate-x-1/2">
-          <CourtArt rank={card.rank as 11 | 12 | 13} color={color} />
-        </svg>
-      ) : (
-        <SuitIcon suit={card.suit} className="absolute bottom-[11%] left-1/2 h-[46%] w-[66%] -translate-x-1/2" />
-      )}
+      {/* Top-left rank + suit index */}
+      <div className="flex items-center px-[3px] pt-[2px] sm:px-1.5 sm:pt-1">
+        <span
+          className={`inline-flex items-center font-extrabold leading-none ${
+            isTen
+              ? 'text-[length:calc(var(--sol-rank)_-_1px)] tracking-[-0.09em]'
+              : 'text-[length:var(--sol-rank)] tracking-[-0.03em]'
+          }`}
+        >
+          <span>{label}</span>
+          <SuitIcon suit={card.suit} className="ml-[1px] h-[0.84em] w-[0.84em] shrink-0" />
+        </span>
+      </div>
+
+      {/* Center suit emblem or suit-colored botanical court crest */}
+      <div className="pointer-events-none flex flex-1 items-center justify-center">
+        {card.rank >= 11 ? (
+          <BotanicalCourtArt rank={card.rank as 11 | 12 | 13} suit={card.suit} ink={ink} />
+        ) : (
+          <SuitIcon suit={card.suit} className="h-[22px] w-[22px] sm:h-[34px] sm:w-[34px]" />
+        )}
+      </div>
+
+      {/* Desktop bottom-right inverted index (aria-hidden so accessible name stays single & clean) */}
+      <div aria-hidden="true" className="pointer-events-none hidden items-center justify-end px-1.5 pb-1 sm:flex">
+        <span
+          data-card-inverted-index=""
+          className={`inline-flex rotate-180 items-center font-bold leading-none ${
+            isTen ? 'text-[11px] tracking-[-0.07em]' : 'text-[12px]'
+          }`}
+        >
+          <span>{label}</span>
+          <SuitIcon suit={card.suit} className="ml-[1px] h-[10px] w-[10px] shrink-0" />
+        </span>
+      </div>
     </div>
   )
 }
 
 export function CardBack() {
   return <div className="h-full w-full border" style={CARD_BACK_STYLE} />
+}
+
+export function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M11 5L6 9H3v6h3l5 4V5Z" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      {muted ? (
+        <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  )
+}
+
+export function PauseIcon({ paused }: { paused: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      {paused ? (
+        <path d="M7 5.5L19 12L7 18.5V5.5Z" fill="currentColor" />
+      ) : (
+        <>
+          <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+          <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export function UndoIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M9 14L4 9l5-5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function HintIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.77c.52.38.8.95.8 1.58V17h6v-.65c0-.63.28-1.2.8-1.58A6.5 6.5 0 0 0 12 3Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function FinishIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M12 3l2.2 5.4L20 9l-4.4 3.8 1.4 5.7L12 15.4 7 18.5l1.4-5.7L4 9l5.8-.6L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function ReplayIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 4.5v4.2h4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function DeckModeIcon({ fourColor }: { fourColor: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0">
+      <circle cx="4.5" cy="4.5" r="2.7" fill={SOLITAIRE_COLORS.suitSpade} />
+      <circle cx="11.5" cy="4.5" r="2.7" fill={SOLITAIRE_COLORS.suitHeart} />
+      <circle cx="4.5" cy="11.5" r="2.7" fill={fourColor ? SOLITAIRE_COLORS.suitDiamond4 : SOLITAIRE_COLORS.suitDiamond2} />
+      <circle cx="11.5" cy="11.5" r="2.7" fill={fourColor ? SOLITAIRE_COLORS.suitClub4 : SOLITAIRE_COLORS.suitClub2} />
+    </svg>
+  )
+}
+
+export function DrawModeIcon({ mode }: { mode: DrawMode }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+      {mode === 3 ? (
+        <>
+          <rect x="1.5" y="3" width="6.5" height="10" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+          <rect x="4.8" y="3" width="6.5" height="10" rx="1.2" fill={SOLITAIRE_COLORS.secondaryBtnBg} stroke="currentColor" strokeWidth="1.5" />
+          <rect x="8" y="3" width="6.5" height="10" rx="1.2" fill={SOLITAIRE_COLORS.secondaryBtnBg} stroke="currentColor" strokeWidth="1.5" />
+        </>
+      ) : (
+        <rect x="4.2" y="2.5" width="7.6" height="11" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
+      )}
+    </svg>
+  )
+}
+
+export function RecycleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5 sm:h-7 sm:w-7">
+      <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M4.5 17.5v-4.8h4.8" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function EmptyColGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 sm:h-6 sm:w-6">
+      <path d="M5.5 17L4.5 8.5l4.2 3.2L12 6.5l3.3 5.2 4.2-3.2-1 8.5h-13Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M6.5 19.5h11" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function EyeIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="2.8" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  )
+}
+
+export function VictoryCrestSvg() {
+  return (
+    <svg width="96" height="22" viewBox="0 0 110 26" fill="none" aria-hidden="true" className="h-5 w-24 shrink-0">
+      <path d="M36 20c-8-1-14-4.5-18-10" stroke={SOLITAIRE_COLORS.victoryLeaf} strokeWidth="2" strokeLinecap="round" />
+      <path d="M30 18c-3-4-2-7.5 1-9.5 3 2 4 5.5 1 9.5Z" fill={SOLITAIRE_COLORS.victoryLeaf} />
+      <path d="M74 20c8-1 14-4.5 18-10" stroke={SOLITAIRE_COLORS.victoryLeaf} strokeWidth="2" strokeLinecap="round" />
+      <path d="M80 18c3-4 2-7.5-1-9.5-3 2-4 5.5-1 9.5Z" fill={SOLITAIRE_COLORS.victoryLeaf} />
+      <path
+        d="M44 19.5L42 9l7 4.8L55 5l6 8.8 7-4.8-2 10.5H44Z"
+        fill={SOLITAIRE_COLORS.victoryGoldFill}
+        stroke={SOLITAIRE_COLORS.victoryGoldStroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="44.5"
+        y="20.5"
+        width="21"
+        height="3"
+        rx="1.3"
+        fill={SOLITAIRE_COLORS.victoryGoldFill}
+        stroke={SOLITAIRE_COLORS.victoryGoldStroke}
+        strokeWidth="1.5"
+      />
+    </svg>
+  )
 }

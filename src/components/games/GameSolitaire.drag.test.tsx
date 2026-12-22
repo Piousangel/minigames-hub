@@ -184,12 +184,30 @@ describe('끌어 놓기 — 엔진 이동 함수 그대로', () => {
     render(<GameSolitaire storageKey={KEY} />)
     const dragEvents = (spy: typeof addSpy) =>
       spy.mock.calls.filter(([t]) => t === 'pointermove' || t === 'pointerup' || t === 'pointercancel' || t === 'blur').length
-    // 마운트 직후(끌지 않음)엔 0개
-    expect(dragEvents(addSpy)).toBe(0)
-    // 끌고 놓으면 4개 붙였다가 4개 모두 해제
+    // 마운트 직후에는 자동 일시정지용 blur 1개만 존재(포인터 끌기 리스너 0개)
+    const baseCount = dragEvents(addSpy)
+    expect(addSpy.mock.calls.filter(([t]) => t === 'pointermove' || t === 'pointerup' || t === 'pointercancel')).toHaveLength(0)
+    // 끌고 놓으면 끌기용 4개 붙였다가 4개 모두 해제
     drag(cardBtn('8 of H'), 25, 125, 60, -20)
-    expect(dragEvents(addSpy)).toBe(4)
+    expect(dragEvents(addSpy) - baseCount).toBe(4)
     expect(dragEvents(remSpy)).toBe(4)
+  })
+
+  it('드래그 드롭 힌트는 열 전체 컨테이너가 아니라 착지 가능한 단일 카드/빈 슬롯에만 표시된다', () => {
+    deals.push(deal())
+    render(<GameSolitaire storageKey={KEY} />)
+    const el = cardBtn('8 of H')
+    fireEvent.pointerDown(el, { pointerId: 1, isPrimary: true, button: 0, clientX: 25, clientY: 125 })
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 85, clientY: 105, bubbles: true }))
+    })
+    const col1 = document.querySelector('[data-testid="tableau-col"][data-col="1"]')!
+    expect(col1.hasAttribute('data-drop-hint')).toBe(false)
+    expect(cardBtn('9 of C').hasAttribute('data-drop-hint')).toBe(true)
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, clientX: 85, clientY: 105, bubbles: true }))
+    })
+    expect(cardBtn('9 of C').hasAttribute('data-drop-hint')).toBe(false)
   })
 
   it('못 놓는 곳(8♥7♠ → 빈 줄 2 — 킹이 아님): 판 그대로 · 수 그대로 · 못 놓음 소리 · 복제본 지워지고 진짜 카드 다시 보임', () => {
@@ -304,7 +322,8 @@ describe('탭 이동은 그대로', () => {
   it('엎은 카드는 끌리지 않고(복제본 0) 페이지 스크롤을 막지 않는다(touch-action: manipulation), 앞면 카드는 touch-action: none', () => {
     deals.push(deal())
     render(<GameSolitaire storageKey={KEY} />)
-    const back = cardBtn('Face-down card')
+    const back = screen.getByLabelText('Face-down card')
+    expect(back.tagName).toBe('DIV')
     drag(back, 25, 105, 0, 60)
     expect(document.querySelectorAll('[data-drag-ghost]')).toHaveLength(0)
     expect(back.className).toContain('touch-manipulation')

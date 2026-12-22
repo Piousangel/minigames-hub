@@ -1,21 +1,42 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 vi.mock('@/lib/hit', () => ({ sendHit: vi.fn() }))
-vi.mock('@/lib/sound/useGameSound', () => ({ useGameSound: () => ({ play: vi.fn(), warm: vi.fn(), muted: false, toggleMuted: vi.fn() }) }))
+vi.mock('@/lib/sound/useGameSound', () => ({
+  useGameSound: () => ({ play: vi.fn(), warm: vi.fn(), muted: false, toggleMuted: vi.fn() }),
+}))
+
+const deals: State[] = []
+vi.mock('@/lib/games/solitaire/engine', async (orig) => {
+  const real = await orig<typeof import('@/lib/games/solitaire/engine')>()
+  return { ...real, createGame: (seed: number) => deals.shift() ?? real.createGame(seed) }
+})
 
 import { GameSolitaire } from './GameSolitaire'
-import { CARD_BACK_STYLE, RANK_LABEL } from './solitaireArt'
-import { createGame, type State } from '@/lib/games/solitaire/engine'
+import {
+  CARD_BACK_STYLE,
+  OVERLAY_SHIELD_MS,
+  RANK_LABEL,
+  SOLITAIRE_COLORS,
+  computeHint,
+  computeScoreBreakdown,
+  dealLabel,
+  drawStock,
+  findSmartMove,
+  formatTime,
+  getLegalTargets,
+  isAutoFinishReady,
+  isDeadlocked,
+  suitColor,
+} from './solitaireArt'
+import { createGame, type Card, type State, type Suit } from '@/lib/games/solitaire/engine'
 
-// 카드 776 2차(아트·읽기 쉬움) — 그림만 바뀌고 딜·판정·기록은 그대로인지, 결과 창이 판 안에 드는지.
 const KEY = 'best:solitaire'
 const NOW = 1_766_000_000_000
-
-/** 컴포넌트의 새 판 시드(freshSeed)와 같은 식 — 이 식이 바뀌면 같은 시각·같은 난수에서 다른 딜이 나온다 */
 const seedOf = (now: number, r: number) => (now ^ (r * 2 ** 31)) >>> 0
+const up = (suit: Suit, rank: number): Card => ({ suit, rank, faceUp: true })
+const down = (suit: Suit, rank: number): Card => ({ suit, rank, faceUp: false })
 
-/** 화면에 그려진 판을 엔진 판 모양으로 읽는다(앞면은 이름, 뒷면은 '#') */
 function readBoard() {
   const cols = screen.getAllByTestId('tableau-col').map((col) =>
     within(col)
@@ -25,6 +46,7 @@ function readBoard() {
   const stock = Number(/Stock, (\d+) cards/.exec(screen.getByTestId('stock').getAttribute('aria-label') ?? '')?.[1] ?? 0)
   return { cols, stock }
 }
+
 function expected(s: State) {
   return {
     cols: s.tableau.map((col) => col.map((c) => (c.faceUp ? `${RANK_LABEL(c.rank)} of ${c.suit}` : 'Face-down card'))),
@@ -32,12 +54,54 @@ function expected(s: State) {
   }
 }
 
+function deadlockedDeal(): State {
+  return {
+    foundations: [[up('S', 1), up('S', 2)], [up('H', 1)], [], []],
+    tableau: [
+      [up('C', 9)],
+      [up('S', 9)],
+      [up('C', 7)],
+      [up('S', 7)],
+      [up('C', 5)],
+      [up('S', 5)],
+      [up('C', 3)],
+    ],
+    stock: [],
+    waste: [],
+    status: 'playing',
+    moves: 12,
+  }
+}
+
+function playableDeal(): State {
+  return {
+    foundations: [[], [], [], []],
+    tableau: [
+      [down('S', 2), up('H', 8), up('S', 7)],
+      [up('C', 9)],
+      [up('S', 1)],
+      [],
+      [up('D', 13)],
+      [up('H', 4)],
+      [up('C', 6)],
+    ],
+    stock: [down('D', 5), down('C', 4), down('H', 2), down('S', 10)],
+    waste: [],
+    status: 'playing',
+    moves: 0,
+  }
+}
+
 beforeEach(() => {
   localStorage.clear()
+  deals.length = 0
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
   vi.setSystemTime(NOW)
+  Object.defineProperty(document, 'hidden', { configurable: true, value: false })
 })
+
 afterEach(() => {
+  cleanup()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
@@ -52,53 +116,322 @@ describe('딜 불변 — 같은 시드면 같은 딜(그림만 바뀜)', () => {
     vi.setSystemTime(NOW + 4321)
     fireEvent.click(screen.getByRole('button', { name: 'New deal' }))
     expect(readBoard()).toEqual(expected(createGame(seedOf(NOW + 4321, 0.625))))
-    // 같은 시드를 다시 넣으면 같은 판(엔진 결정성 — 그림 바꿈과 무관)
     expect(createGame(seedOf(NOW, 0.25))).toEqual(createGame(seedOf(NOW, 0.25)))
   })
 })
 
-describe('카드 그림', () => {
-  it('뒷면은 직접 그린 SVG 한 장(data URI, 외부 요청 0) — 화면의 뒷면과 연출의 접히는 뒷면이 같은 값', () => {
+describe('보태니컬 카드 아트 & CVD/4색 덱', () => {
+  it('뒷면은 직접 그린 CVD 안전 SVG 한 장(data URI, 외부 요청 0) + 스톡 잔여 장수 배지 표기', () => {
     expect(CARD_BACK_STYLE.backgroundImage).toMatch(/^url\("data:image\/svg\+xml,/)
     expect(CARD_BACK_STYLE.backgroundImage).not.toMatch(/https?%3A%2F%2F(?!www\.w3\.org)/)
+    expect(CARD_BACK_STYLE.backgroundColor).toBe(SOLITAIRE_COLORS.backFrame)
     render(<GameSolitaire storageKey={KEY} />)
     const back = screen.getByTestId('stock').querySelector<HTMLElement>('div')!
     expect(back.style.backgroundImage).toContain('data:image/svg+xml')
+    expect(screen.getByTestId('stock-count')).toHaveTextContent('24')
   })
 
-  it('앞면 모서리 글자는 순위 하나뿐(무늬는 aria-hidden SVG) — 접근성 이름은 예전 그대로', () => {
-    render(<GameSolitaire storageKey={KEY} />)
+  it('앞면 접근성 이름 유지 + 데스크톱 우하단 역인덱스(rotate-180) + OS 이모지 0건 + 2C/4C 덱 토글', () => {
+    const { container } = render(<GameSolitaire storageKey={KEY} />)
     const top = screen.getAllByTestId('tableau-col')[0].querySelector('[data-testid="tableau-card"]')!
     const label = top.getAttribute('aria-label')!
     expect(label).toMatch(/^(A|[2-9]|10|J|Q|K) of [SHDC]$/)
-    expect(top.textContent).toBe(label.split(' ')[0])
+    const inverted = top.querySelector('[data-card-inverted-index]')!
+    expect(inverted).toHaveClass('rotate-180')
+    expect(inverted.closest('[aria-hidden="true"]')).not.toBeNull()
     for (const svg of top.querySelectorAll('svg')) expect(svg.getAttribute('aria-hidden')).toBe('true')
-    // 빈 기초는 글리프 대신 무늬 그림, 이름은 그대로
+
+    // OS 이모지 0건
+    expect(container.textContent).not.toMatch(/[🔊🔇👆☝️🏆🎉📅🔥]/u)
+
+    // 빈 기초는 SVG 무늬 아이콘, 접근성 이름 유지
     const f = screen.getByRole('button', { name: '♠ foundation, empty' })
     expect(f.textContent).toBe('')
     expect(f.querySelector('svg')).not.toBeNull()
+
+    // 2-Color / 4-Color 토글
+    const toggle = screen.getByTestId('deck-color-toggle')
+    expect(toggle).toHaveTextContent('2-Color')
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveTextContent('4-Color')
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('prefers-reduced-motion: 애니메이션/파티클/Confetti 억제하되 정적 카드 rotate-180은 100% 보존', () => {
+    const { container } = render(<GameSolitaire storageKey={KEY} />)
+    const css = container.querySelector('style')?.textContent ?? ''
+    expect(css).toContain('animation: none !important')
+    expect(css).toContain('transition: none !important')
+    expect(css).toContain('[role="alertdialog"] > canvas')
+    expect(css).not.toMatch(/prefers-reduced-motion[\s\S]*?\*::after\s*\{[^}]*transform:\s*none/)
+    expect(css).toContain('[data-solitaire-root] .sol-card-btn {\n    transform: none !important;')
   })
 })
 
-describe('결과 창 — 들어가면 판 그대로, 자라면 판이 늘어 넘치지 않는다', () => {
-  // jsdom엔 레이아웃이 없다: 판 안 덮개 374px(390 판 높이)와 상자 높이를 흉내 낸다
-  function endWithPanel(panelH: number) {
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.hasAttribute('data-overlay-panel') ? panelH : 0
-    })
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(374)
-    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.closest('[data-testid="solitaire-board"]')
-    })
-    render(<GameSolitaire storageKey={KEY} />)
-    fireEvent.click(screen.getByTestId('end-round'))
-    expect(screen.getByTestId('game-over')).toBeTruthy()
-    return screen.getByTestId('solitaire-board').style.minHeight
-  }
-  it('기본 상자(390 ≈ 361px)는 판 안에 들어 판 최소 높이를 건드리지 않는다', () => {
-    expect(endWithPanel(361)).toBe('')
+describe('순수 Klondike 전술 엔진 헬퍼 (Draw-1/3, Legal, SmartMove, Hint, Deadlock, Score)', () => {
+  it('drawStock: Draw-1은 1장씩, Draw-3은 3장씩 뽑고 소진 시 waste를 뒤집어 재활용한다', () => {
+    const s = playableDeal()
+    const d1 = drawStock(s, 1)
+    expect(d1.stock).toHaveLength(3)
+    expect(d1.waste).toHaveLength(1)
+    expect(d1.waste[0]).toEqual(up('S', 10))
+    expect(d1.moves).toBe(1)
+
+    const d3 = drawStock(s, 3)
+    expect(d3.stock).toHaveLength(1)
+    expect(d3.waste).toHaveLength(3)
+    expect(d3.moves).toBe(1)
+
+    // Recycle waste under Draw-1
+    let cur = s
+    for (let i = 0; i < 4; i++) cur = drawStock(cur, 1)
+    expect(cur.stock).toHaveLength(0)
+    expect(cur.waste).toHaveLength(4)
+    const recycled = drawStock(cur, 1)
+    expect(recycled.stock).toHaveLength(4)
+    expect(recycled.waste).toHaveLength(0)
+    expect(recycled.stock.every((c) => !c.faceUp)).toBe(true)
   })
-  it('점수 제출 칸·넛지로 상자가 판보다 커지면 판이 상자 + 24px로 늘어 상자가 판 밖으로 넘치지 않는다', () => {
-    expect(endWithPanel(500)).toBe('524px')
+
+  it('getLegalTargets, findSmartMove, computeHint, isDeadlocked, isAutoFinishReady, computeScoreBreakdown', () => {
+    const s = playableDeal()
+    // 8♥ on col 0 can stack onto 9♣ on col 1
+    const legal = getLegalTargets(s, { kind: 'tableau', col: 0, index: 1 })
+    expect(legal.tableauCols.has(1)).toBe(true)
+    expect(legal.tableauCols.has(3)).toBe(false)
+
+    // K♦ on col 4 can move to empty col 3
+    const kingLegal = getLegalTargets(s, { kind: 'tableau', col: 4, index: 0 })
+    expect(kingLegal.tableauCols.has(3)).toBe(true)
+
+    // Smart move sends A♠ straight to foundation
+    const smartAce = findSmartMove(s, { kind: 'tableau', col: 2, index: 0 })
+    expect(smartAce?.to).toEqual({ kind: 'foundation', fi: 0 })
+
+    // Hint recommends Ace to foundation first
+    const hint = computeHint(s, 3)
+    expect(hint?.to).toEqual({ kind: 'foundation', fi: 0 })
+    expect(hint?.reason).toContain('A of Spades')
+
+    // Deadlock detection: playableDeal is not deadlocked; deadlockedDeal IS deadlocked
+    expect(isDeadlocked(s, 3)).toBe(false)
+    const dead = deadlockedDeal()
+    expect(isDeadlocked(dead, 3)).toBe(true)
+    expect(computeHint(dead, 3)).toBeNull()
+    expect(isAutoFinishReady(dead)).toBe(false)
+    expect(computeScoreBreakdown(dead)).toEqual({
+      foundationCards: 3,
+      foundationPoints: 300,
+      clearBonus: 0,
+      total: 300,
+    })
+
+    // 4-color suit palette & formatters
+    expect(suitColor('D', '2-color')).toBe(SOLITAIRE_COLORS.suitDiamond2)
+    expect(suitColor('D', '4-color')).toBe(SOLITAIRE_COLORS.suitDiamond4)
+    expect(suitColor('C', '4-color')).toBe(SOLITAIRE_COLORS.suitClub4)
+    expect(formatTime(65)).toBe('1:05')
+    expect(dealLabel(42)).toBe('00042')
+  })
+})
+
+describe('상태·접근성 버그 4종 완전 해소 & 상용 Klondike UX', () => {
+  it('Enter/Space 비하이재킹: 버튼/카드 포커스 시 스톡 드로우 발화 금지 & Ctrl+U 수정키 무시', () => {
+    deals.push(playableDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    // Undo 버튼에 포커스 후 Enter/Space -> 스톡 드로우 발화 금지
+    const undoBtn = screen.getByTestId('solitaire-undo-btn')
+    undoBtn.focus()
+    fireEvent.keyDown(undoBtn, { key: 'Enter' })
+    fireEvent.keyDown(undoBtn, { key: ' ' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+
+    // 카드 버튼에 포커스 후 Space -> 스톡 드로우 발화 금지
+    const aceBtn = screen.getByRole('button', { name: 'A of S' })
+    aceBtn.focus()
+    fireEvent.keyDown(aceBtn, { key: ' ' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+
+    // D 키로 스톡 드로우 정상 작동
+    fireEvent.keyDown(screen.getByTestId('solitaire-board'), { key: 'd' })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+
+    // Ctrl+U 수정키는 Undo를 발동하지 않음
+    fireEvent.keyDown(screen.getByTestId('solitaire-board'), { key: 'u', ctrlKey: true })
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+  })
+
+  it('타이머: 첫 수 전 0:00 유지, 첫 수 이후 증가, blur/visibilitychange/Pause 시 즉시 정지 & 복귀 시 Paused 유지', () => {
+    deals.push(playableDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    act(() => {
+      vi.advanceTimersByTime(3500)
+    })
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+    expect(screen.getByTestId('time')).toHaveTextContent('0:00')
+
+    // 첫 드로우 이후 증가
+    fireEvent.click(screen.getByTestId('stock'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    act(() => {
+      vi.advanceTimersByTime(3100)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('0:03')
+
+    // blur -> 자동 일시정지 & 타이머 정지
+    act(() => {
+      window.dispatchEvent(new Event('blur'))
+    })
+    expect(screen.getByTestId('gate-paused')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(4000)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('0:03')
+
+    // Resume 후 재개
+    fireEvent.click(screen.getByTestId('solitaire-resume-btn'))
+    expect(screen.queryByTestId('gate-paused')).toBeNull()
+    act(() => {
+      vi.advanceTimersByTime(2100)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('0:05')
+
+    // visibilitychange hidden -> Paused, visible 복귀 -> Paused 유지
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(screen.getByTestId('gate-paused')).toBeInTheDocument()
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(screen.getByTestId('gate-paused')).toBeInTheDocument()
+  })
+
+  it('자동 교착 감지 → End round 시 Best HUD/모달/localStorage 실시간 동기화 + 타이머 정지 + 400ms 쉴드 + View board + 접힘 리더보드 토글', () => {
+    deals.push(deadlockedDeal())
+    const { container } = render(<GameSolitaire storageKey={KEY} />)
+
+    // 위험한 상시 No moves left 버튼 제거 확인
+    expect(screen.queryByTestId('end-round')).toBeNull()
+    // 자동 교착 배너 노출 & Hint 비활성
+    expect(screen.getByTestId('solitaire-deadlock-banner')).toBeInTheDocument()
+    expect(screen.getByTestId('solitaire-hint-btn')).toBeDisabled()
+
+    act(() => {
+      vi.advanceTimersByTime(2100)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('0:02')
+
+    // End round 클릭
+    fireEvent.click(screen.getByTestId('solitaire-finish-deadlock-btn'))
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+
+    // HUD Best === Modal Best === localStorage('best:solitaire') === '300' (Best 0 모순 완전 해소!)
+    expect(screen.getByTestId('best')).toHaveTextContent('300')
+    expect(screen.getByTestId('modal-best')).toHaveTextContent('300')
+    expect(localStorage.getItem(KEY)).toBe('300')
+    expect(screen.getByTestId('solitaire-stats-summary')).toHaveTextContent('Record: 0/1 won (0%)')
+
+    // 종료 후 보드/헤더 컨트롤 비활성 & U키 우회 차단
+    expect(screen.getByTestId('solitaire-undo-btn')).toBeDisabled()
+    expect(screen.getByTestId('solitaire-new-btn')).toBeDisabled()
+    fireEvent.keyDown(screen.getByTestId('solitaire-board'), { key: 'u' })
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+
+    // 종료 후 타이머 완전 정지
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(screen.getByTestId('time')).toHaveTextContent('0:02')
+
+    // 리더보드 입력 기본 접힘 -> 토글 확장
+    const root = container.querySelector('[data-solitaire-root]')!
+    expect(root.getAttribute('data-lb-open')).toBe('false')
+    fireEvent.click(screen.getByTestId('solitaire-lb-toggle'))
+    expect(root.getAttribute('data-lb-open')).toBe('true')
+
+    // View board 토글 -> 보드 확인 -> Results 복귀
+    fireEvent.click(screen.getByTestId('solitaire-view-board-btn'))
+    expect(screen.queryByTestId('game-over')).toBeNull()
+    fireEvent.click(screen.getByTestId('solitaire-return-results-btn'))
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+  })
+
+  it('UX#8 확인 모달(New deal / Replay / Draw 1↔3): Tab 트랩, Esc 닫기 & 포커스 복원, 동일 딜 Replay', () => {
+    deals.push(playableDeal(), playableDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+
+    const initialDealText = screen.getByTestId('deal-number').textContent
+    // 0수일 때는 Draw 전환 확인 없이 즉시 전환
+    const drawBtn = screen.getByTestId('draw-mode-toggle')
+    expect(drawBtn).toHaveTextContent('Draw 3')
+    fireEvent.click(drawBtn)
+    expect(drawBtn).toHaveTextContent('Draw 1')
+
+    // 1수 진행 후 Draw 전환 시도 -> UX#8 확인 모달 오픈
+    fireEvent.click(screen.getByTestId('stock'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('1')
+    drawBtn.focus()
+    fireEvent.click(drawBtn, { detail: 0 })
+    const dialog = screen.getByTestId('solitaire-confirm-dialog')
+    expect(dialog).toHaveAttribute('role', 'dialog')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    const cancelBtn = screen.getByTestId('solitaire-confirm-cancel')
+    const okBtn = screen.getByTestId('solitaire-confirm-ok')
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Tab 트랩 확인
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(okBtn)
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelBtn)
+
+    // Esc 닫기 & 트리거 포커스 복원
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('solitaire-confirm-dialog')).toBeNull()
+    act(() => {
+      vi.advanceTimersByTime(10)
+    })
+    expect(document.activeElement).toBe(drawBtn)
+
+    // Replay 확인 -> 같은 Deal #로 초기화
+    fireEvent.click(screen.getByTestId('solitaire-replay-btn'), { detail: 0 })
+    fireEvent.click(screen.getByTestId('solitaire-confirm-ok'))
+    expect(screen.getByTestId('moves')).toHaveTextContent('0')
+    expect(screen.getByTestId('deal-number').textContent).toBe(initialDealText)
+  })
+
+  it('400ms 쉴드: End round 직후 40ms에 New deal 클릭 차단, 400ms 경과 후 허용', () => {
+    deals.push(deadlockedDeal())
+    render(<GameSolitaire storageKey={KEY} />)
+    fireEvent.click(screen.getByTestId('solitaire-finish-deadlock-btn'))
+    act(() => {
+      vi.advanceTimersByTime(40)
+    })
+    fireEvent.click(screen.getByTestId('solitaire-win-new-btn'))
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(OVERLAY_SHIELD_MS)
+    })
+    fireEvent.click(screen.getByTestId('solitaire-win-new-btn'))
+    expect(screen.queryByTestId('game-over')).toBeNull()
+  })
+
+  it('localStorage 접근 예외 시에도 크래시 없이 정상 렌더링한다', () => {
+    const origGet = Storage.prototype.getItem
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key: string) {
+      if (key === KEY) throw new Error('storage disabled')
+      return origGet.call(this, key)
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded')
+    })
+    expect(() => render(<GameSolitaire storageKey={KEY} />)).not.toThrow()
+    expect(screen.getByTestId('best')).toHaveTextContent('0')
   })
 })
