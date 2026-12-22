@@ -9,19 +9,30 @@ import {
   blockMaterialForLevel,
   cameraTargetFor,
   COMBO_PIPS_COUNT,
+  computeSafeCalloutY,
+  computeSafeLaneTagY,
   createTowerEffects,
   drawGardenTower,
   evaluateDropFeedback,
+  feverSkyStyleFor,
+  fieldToCanvasW,
+  fieldToCanvasX,
   hasActiveEffects,
   lerpHex,
+  milestoneTierForLevel,
   nextMilestoneFor,
   OVERLAY_SHIELD_MS,
+  PAGODA_TITLE_MIN_LEVEL,
+  PLAY_INSET,
   skySampleFor,
   spawnLandFeedback,
   spawnSlivers,
   stepTowerEffects,
+  streakFeverTier,
+  TAG_PILL_H,
   TOWER_COLORS,
   towerHintCopy,
+  towerOverTitle,
   VIEW_H,
   worldTopOf,
 } from './garden'
@@ -48,17 +59,6 @@ function linToSrgb(c: number): number {
 
 function relLum([r, g, b]: [number, number, number]): number {
   return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b)
-}
-
-function rgbaOver(rgbaStr: string, bgHex: string): [number, number, number] {
-  const m = rgbaStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/)
-  if (!m) return hexToRgb(rgbaStr)
-  const r = Number(m[1]) / 255
-  const g = Number(m[2]) / 255
-  const b = Number(m[3]) / 255
-  const a = m[4] === undefined ? 1 : Number(m[4])
-  const [br, bg, bb] = hexToRgb(bgHex)
-  return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)]
 }
 
 function contrastRgb(a: [number, number, number], b: [number, number, number]): number {
@@ -143,15 +143,23 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
       ['badgeWideInk on badgeWideBg', TOWER_COLORS.badgeWideInk, TOWER_COLORS.badgeWideBg],
       ['comboPipGlowInk on comboPipGlowBg', TOWER_COLORS.comboPipGlowInk, TOWER_COLORS.comboPipGlowBg],
       ['overlayGoalInk on modalBg', TOWER_COLORS.overlayGoalInk, TOWER_COLORS.modalBg],
+      ['overlayAccentInk on cozy #f3d9aa', TOWER_COLORS.overlayAccentInk, '#f3d9aa'],
+      ['overlaySuccessInk on cozy #f3d9aa', TOWER_COLORS.overlaySuccessInk, '#f3d9aa'],
       ['submitDisabledInk on submitDisabledBg', TOWER_COLORS.submitDisabledInk, TOWER_COLORS.submitDisabledBg],
     ]
+    const cvdModes: ('normal' | 'protan' | 'deutan' | 'tritan')[] = ['normal', 'protan', 'deutan', 'tritan']
     for (const [label, fg, bg] of textPairs) {
-      expect(contrastRatio(fg, bg), label).toBeGreaterThanOrEqual(4.5)
+      for (const mode of cvdModes) {
+        expect(contrastRgb(simCvd(hexToRgb(fg), mode), simCvd(hexToRgb(bg), mode)), `${label} (${mode})`).toBeGreaterThanOrEqual(4.5)
+      }
     }
 
     const uiPairs: [string, string, string][] = [
       ['pillBorder on paperBg', TOWER_COLORS.pillBorder, TOWER_COLORS.paperBg],
+      ['btnDisabledBorder on paperBg', TOWER_COLORS.btnDisabledBorder, TOWER_COLORS.paperBg],
+      ['btnDisabledBorder on btnDisabledBg', TOWER_COLORS.btnDisabledBorder, TOWER_COLORS.btnDisabledBg],
       ['focusRing on paperBg', TOWER_COLORS.focusRing, TOWER_COLORS.paperBg],
+      ['focusRingDark on modalBg', TOWER_COLORS.focusRingDark, TOWER_COLORS.modalBg],
       ['comboPipFilled on pillBg', TOWER_COLORS.comboPipFilled, TOWER_COLORS.pillBg],
       ['cardSubBorder on modalBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg],
       ['cardSubBorder on cardSubBg', TOWER_COLORS.cardSubBorder, TOWER_COLORS.cardSubBg],
@@ -161,22 +169,48 @@ describe('Tower Stack Garden Sky Pagoda — palette, WCAG 2.1 & Machado CVD', ()
     }
     expect(contrastRatio(TOWER_COLORS.cardSubBorder, TOWER_COLORS.modalBg)).toBeGreaterThanOrEqual(4.4)
 
-    // Bounce wall guides, alpha src-over rulerLine, BEST line/border, wide border & dark block rim across all 4 skies × 4 CVD modes
+    // Bounce wall guides, alpha src-over rulerLine, BEST line/border, wide border, tagBorder & dark block rim
+    // across all 4 skies × 3 stops × 4 CVD modes — BOTH plain AND under Tier 3 max fever aura + sunbeam ray overlap
+    const compRgb = (fg: [number, number, number], a: number, bg: [number, number, number]): [number, number, number] => [
+      fg[0] * a + bg[0] * (1 - a),
+      fg[1] * a + bg[1] * (1 - a),
+      fg[2] * a + bg[2] * (1 - a),
+    ]
+    const rgbaOverRgb = (rgbaStr: string, bgRgb: [number, number, number]): [number, number, number] => {
+      const m = rgbaStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/)
+      if (!m) return hexToRgb(rgbaStr)
+      const fg: [number, number, number] = [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255]
+      const a = m[4] === undefined ? 1 : Number(m[4])
+      return compRgb(fg, a, bgRgb)
+    }
     const modes: ('normal' | 'protan' | 'deutan' | 'tritan')[] = ['normal', 'protan', 'deutan', 'tritan']
     for (const band of ALTITUDE_BANDS) {
       expect(contrastRatio(band.tagInk, band.tagBg), `${band.id} tagInk vs tagBg`).toBeGreaterThanOrEqual(4.5)
+      const fever = feverSkyStyleFor(3, band.isDark)
+      const auraRgb = hexToRgb(fever.auraHex)
+      const rayRgb = hexToRgb(fever.rayHex)
+      const auraA = fever.maxAuraAlpha * fever.auraStopAlpha
+      const rayA = fever.maxAuraAlpha * fever.rayAlphaScale
       for (const skyHex of [band.skyTop, band.skyMid, band.skyBot]) {
-        const skyRgb = hexToRgb(skyHex)
-        const rulerRgb = rgbaOver(band.rulerLine, skyHex)
-        for (const mode of modes) {
-          const bgSim = simCvd(skyRgb, mode)
-          expect(contrastRgb(simCvd(hexToRgb(band.wallGuide), mode), bgSim), `${band.id} wallGuide (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(rulerRgb, mode), bgSim), `${band.id} rulerLine (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.bestLine), mode), bgSim), `${band.id} bestLine (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.bestTagBorder), mode), bgSim), `${band.id} bestTagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
-          expect(contrastRgb(simCvd(hexToRgb(band.wideCalloutBorder), mode), bgSim), `${band.id} wideCalloutBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
-          if (band.isDark) {
-            expect(contrastRgb(simCvd(hexToRgb(band.darkBlockRim), mode), bgSim), `${band.id} darkBlockRim (${mode})`).toBeGreaterThanOrEqual(5.0)
+        const plainRgb = hexToRgb(skyHex)
+        const auraCompRgb = compRgb(auraRgb, auraA, plainRgb)
+        const feverMaxRgb = compRgb(rayRgb, rayA, auraCompRgb)
+        for (const [stateName, bgRgb] of [
+          ['plain', plainRgb],
+          ['fever3Max', feverMaxRgb],
+        ] as const) {
+          const rulerRgb = rgbaOverRgb(band.rulerLine, bgRgb)
+          for (const mode of modes) {
+            const bgSim = simCvd(bgRgb, mode)
+            expect(contrastRgb(simCvd(hexToRgb(band.wallGuide), mode), bgSim), `${band.id} ${stateName} wallGuide (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(rulerRgb, mode), bgSim), `${band.id} ${stateName} rulerLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.bestLine), mode), bgSim), `${band.id} ${stateName} bestLine (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.bestTagBorder), mode), bgSim), `${band.id} ${stateName} bestTagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.wideCalloutBorder), mode), bgSim), `${band.id} ${stateName} wideCalloutBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            expect(contrastRgb(simCvd(hexToRgb(band.tagBorder), mode), bgSim), `${band.id} ${stateName} tagBorder (${mode})`).toBeGreaterThanOrEqual(3.0)
+            if (band.isDark) {
+              expect(contrastRgb(simCvd(hexToRgb(band.darkBlockRim), mode), bgSim), `${band.id} ${stateName} darkBlockRim (${mode})`).toBeGreaterThanOrEqual(5.0)
+            }
           }
         }
       }
@@ -374,5 +408,67 @@ describe('Physics slivers, effects lifecycle & renderer smoke', () => {
     )
     expect(strokes).toContain('#ffd966')
     expect(strokes).toContain('#fff3dc')
+  })
+
+  it('enforces safe canvas inset, 0px BEST/callout vs moving-block overlap, milestone tiers, fever tiers & contextual over titles', () => {
+    // 1. Safe horizontal inset keeps ready & bouncing blocks well clear of left/right rails
+    expect(fieldToCanvasX(0)).toBe(PLAY_INSET)
+    expect(fieldToCanvasX(0)).toBeGreaterThanOrEqual(10)
+    expect(fieldToCanvasX(FIELD_W - 130) + fieldToCanvasW(130)).toBeCloseTo(FIELD_W - PLAY_INSET, 5)
+
+    // 2. BEST / 10F tags and callouts never overlap moving block [movingTop, movingTop + BLOCK_H]
+    const movingTop = 180
+    const movingBot = movingTop + BLOCK_H
+    const halfPill = TAG_PILL_H / 2
+    for (const naturalY of [movingTop - 10, movingTop, movingTop + 12, movingBot, movingBot + 10]) {
+      const safeY = computeSafeLaneTagY(naturalY, movingTop)
+      const overlaps = safeY + halfPill > movingTop && safeY - halfPill < movingBot
+      expect(overlaps, `tag naturalY=${naturalY} -> safeY=${safeY}`).toBe(false)
+    }
+
+    const fx = createTowerEffects(cameraTargetFor(5))
+    const fb3 = evaluateDropFeedback({ prevWidth: 110, placedWidth: 116, perfect: true, comboAfter: 3 })
+    expect(fb3.feverTier).toBe(1)
+    spawnLandFeedback(fx, { placed: { x: 100, width: 116 }, level: 5, screenY: 204, feedback: fb3 }, false)
+    // Next moving block is at 204 - 24 = 180; callout bottom must stay strictly above 180
+    expect(fx.callouts[0].y + halfPill).toBeLessThan(180)
+    expect(computeSafeCalloutY(190, 180) + halfPill).toBeLessThan(180)
+
+    // 3. Tiered fever ripples & sparks for 3/5/8 streaks, and strict 0 under reduced-motion
+    expect(streakFeverTier(2)).toBe(0)
+    expect(streakFeverTier(3)).toBe(1)
+    expect(streakFeverTier(5)).toBe(2)
+    expect(streakFeverTier(8)).toBe(3)
+    expect(fx.ripples.length).toBeGreaterThanOrEqual(2)
+    expect(fx.feverGlow).toBe(1)
+
+    const fx8 = createTowerEffects(cameraTargetFor(9))
+    const fb8 = evaluateDropFeedback({ prevWidth: 110, placedWidth: 116, perfect: true, comboAfter: 8 })
+    spawnLandFeedback(fx8, { placed: { x: 100, width: 116 }, level: 9, screenY: 204, feedback: fb8 }, false)
+    expect(fx8.ripples).toHaveLength(3)
+    expect(fx8.feverTier).toBe(3)
+
+    const fxReduced = createTowerEffects(cameraTargetFor(9))
+    spawnLandFeedback(fxReduced, { placed: { x: 100, width: 116 }, level: 9, screenY: 204, feedback: fb8 }, true)
+    expect(fxReduced.ripples).toHaveLength(0)
+    expect(fxReduced.sparks).toHaveLength(0)
+    expect(fxReduced.feverTier).toBe(0)
+    expect(fxReduced.feverGlow).toBe(0)
+
+    // 4. Architectural milestone tiers (5F / 10F / 20F)
+    expect(milestoneTierForLevel(0)).toBe(0)
+    expect(milestoneTierForLevel(4)).toBe(0)
+    expect(milestoneTierForLevel(5)).toBe(5)
+    expect(milestoneTierForLevel(10)).toBe(10)
+    expect(milestoneTierForLevel(15)).toBe(5)
+    expect(milestoneTierForLevel(20)).toBe(20)
+
+    // 5. Contextual game-over title (<10F vs >=10F vs new best)
+    expect(PAGODA_TITLE_MIN_LEVEL).toBe(10)
+    expect(towerOverTitle(0, false)).toBe('Run complete')
+    expect(towerOverTitle(9, false)).toBe('Run complete')
+    expect(towerOverTitle(10, false)).toBe('Pagoda complete')
+    expect(towerOverTitle(24, false)).toBe('Pagoda complete')
+    expect(towerOverTitle(3, true)).toBe('New best!')
   })
 })
