@@ -48,9 +48,9 @@ describe('대상 = 장부 미점검 − plop-landing·acorn-hop', () => {
   it('실제 장부: 제외 2개·점수 있는 게임·장부 밖 slug가 대상에 없다', () => {
     const t = targetSlugs(LEDGER)
     for (const s of EXCLUDED_SLUGS) expect(t).not.toContain(s)
-    for (const s of ['minesweeper', '2048', 'snake', 'tetris', 'memory-game', 'reversi', 'connect-four', 'yahtzee', 'gridlock', 'hangman', 'simon', 'whack-a-mole', 'reaction-time', 'aim-trainer', 'sudoku', 'lights-out', 'mastermind', 'breakout', 'nonogram']) expect(t).not.toContain(s)
+    for (const s of ['minesweeper', '2048', 'snake', 'tetris', 'memory-game', 'reversi', 'connect-four', 'yahtzee', 'gridlock', 'hangman', 'simon', 'whack-a-mole', 'reaction-time', 'aim-trainer', 'sudoku', 'lights-out', 'mastermind', 'breakout', 'nonogram', 'sokoban']) expect(t).not.toContain(s)
     for (const s of ['fence-garden', 'sprout-sums', 'garden-turf', 'slug']) expect(t).not.toContain(s)
-    for (const s of ['sokoban', 'rock-paper-scissors', 'battleship']) expect(t).toContain(s)
+    for (const s of ['dots-and-boxes', 'rock-paper-scissors', 'battleship']) expect(t).toContain(s)
     // 제외 2개는 실제로 장부 미점검이다(목록이 헛돌지 않음).
     for (const s of EXCLUDED_SLUGS) expect(unscoredSlugs(LEDGER)).toContain(s)
     expect(new Set(t).size).toBe(t.length)
