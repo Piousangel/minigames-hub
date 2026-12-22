@@ -50,7 +50,7 @@
     "pnpmBuild": "PASS (325/325 static pages, 0 warnings in space-shooter)",
     "checkRoutes": "PASS (118 games + 54 hub routes in out/)",
     "checkConsistencyStrict": "PASS (118 games, 0 contradictions, 0 unlinked)",
-    "vitest": "PASS (6 files, 161/161 tests: spaceshooter/engine.test.ts 14, arcadeGate.test.tsx 12, gameStats.consistency.test.ts 110, gardenRollout.test.ts 5, mergeRules.test.ts 8, loadingBox.test.ts 8; no dedicated GameSpaceShooter.test.tsx)"
+    "vitest": "PASS (6 files, 161/161 tests: spaceshooter/engine.test.ts 17, arcadeGate.test.tsx 12, gameStats.consistency.test.ts 111, gardenRollout.test.ts 5, mergeRules.test.ts 8, loadingBox.test.ts 8; no dedicated GameSpaceShooter.test.tsx)"
   },
   "blindBaseline": {
     "reviewers": [
@@ -2537,8 +2537,9 @@
       "sha256": "ebb008b583ce003a3a0a5ed836fa3818d1cf234de3933bd1c21f811fa21539ec",
       "scrollY": 0,
       "hud": {
-        "score": 410,
-        "best": 410,
+        "score": 440,
+        "best": 440,
+        "preKillScore": 410,
         "lives": 2,
         "wave": 1,
         "over": false
