@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { GameWhackAMole } from './GameWhackAMole'
 
+const STORAGE_KEY = 'best:whack-a-mole'
+
 const advance = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms)
@@ -9,14 +11,87 @@ const advance = (ms: number) =>
 
 const holes = () => screen.getAllByTestId('whack-hole')
 const isUp = (i: number) => holes()[i].getAttribute('aria-label') === 'Mole up — whack it'
-const shellButton = (name: string) => screen.getByRole('button', { name })
-const statValue = (label: string) => screen.getByText(label).parentElement!.textContent!.replace(label, '').trim()
+const statValue = (label: string) =>
+  screen.getByText(label).parentElement!.textContent!.replace(label, '').trim()
 
 function setHidden(hidden: boolean) {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
   act(() => {
     document.dispatchEvent(new Event('visibilitychange'))
   })
+}
+
+function mockMatchMedia(reduced: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: vi.fn((query: string) => ({
+      matches: reduced && query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
+function installFakeAudioContext() {
+  let createdCount = 0
+  const closeSpy = vi.fn(() => Promise.resolve())
+  const resumeSpy = vi.fn(() => Promise.resolve())
+  const suspendSpy = vi.fn(() => Promise.resolve())
+
+  class FakeAudioContext {
+    constructor() {
+      createdCount += 1
+    }
+    state: AudioContextState = 'running'
+    currentTime = 10
+    destination = {} as AudioDestinationNode
+    createGain() {
+      return {
+        gain: {
+          value: 1,
+          setValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn().mockReturnThis(),
+      }
+    }
+    createOscillator() {
+      return {
+        type: 'square',
+        frequency: {
+          setValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn().mockReturnThis(),
+        start: vi.fn(),
+        stop: vi.fn(),
+      }
+    }
+    resume = resumeSpy
+    suspend = suspendSpy
+    close = closeSpy
+  }
+
+  Object.defineProperty(window, 'AudioContext', {
+    writable: true,
+    configurable: true,
+    value: FakeAudioContext,
+  })
+
+  return {
+    get createdCount() {
+      return createdCount
+    },
+    closeSpy,
+    resumeSpy,
+    suspendSpy,
+  }
 }
 
 /** Runs until hole 0 is up (Math.random is pinned to 0, so hole 0 is always the first pick). */
@@ -34,71 +109,281 @@ function hole0GoesDown(ms: number): boolean {
   return false
 }
 
-/** 탭은 조작 구역(PlayZone)이 받고 좌표로 칸을 찾는다. jsdom은 레이아웃이 없으니 칸 rect를 흉내 낸다. */
-function tapCell(el: HTMLElement) {
-  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-cell]'))
-  all.forEach((c, k) => {
-    c.getBoundingClientRect = () => ({ left: k * 10, right: k * 10 + 10, top: 0, bottom: 10, width: 10, height: 10, x: k * 10, y: 0, toJSON: () => ({}) }) as DOMRect
-  })
-  const k = all.indexOf(el)
-  fireEvent.pointerDown(document.querySelector('[data-play-zone]') as HTMLElement, { clientX: k * 10 + 5, clientY: 5 })
-}
+describe('GameWhackAMole baseline & garden remaster (Ha · Hb · Hc)', () => {
+  let audioSpies: ReturnType<typeof installFakeAudioContext>
 
-describe('GameWhackAMole', () => {
   beforeEach(() => {
     localStorage.clear()
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'performance', 'Date'] })
+    mockMatchMedia(false)
+    vi.useFakeTimers({
+      toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'performance', 'Date'],
+    })
     vi.spyOn(Math, 'random').mockReturnValue(0)
+    audioSpies = installFakeAudioContext()
   })
+
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
     setHidden(false)
   })
 
-  it('Restart mid-round starts a fresh round (score and time reset)', () => {
-    render(<GameWhackAMole storageKey="best:whack-a-mole" />)
-    fireEvent.click(shellButton('Start'))
+  it('renders 9 direct-clickable holes without PlayZone or hamster emoji, and a single Start CTA', () => {
+    const { container } = render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+
+    expect(screen.getByTestId('whack-board')).toBeInTheDocument()
+    expect(holes()).toHaveLength(9)
+    expect(container.querySelector('[data-play-zone]')).toBeNull()
+    expect(container.textContent).not.toContain('🐹')
+    expect(screen.getAllByRole('button', { name: 'Start' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeDisabled()
+  })
+
+  it('supports direct onClick and onPointerDown across all 9 holes without double-firing', () => {
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('whack-start'))
+
+    // Direct onClick on active mole
     untilHole0Up()
-    tapCell(holes()[0])
+    fireEvent.click(holes()[0])
+    expect(screen.getByTestId('score')).toHaveTextContent('1')
+    expect(isUp(0)).toBe(false)
+
+    // PointerDown followed by compat click on hole 8 must only count as ONE miss (not two)
+    fireEvent.pointerDown(holes()[8], { button: 0 })
+    fireEvent.click(holes()[8])
+    expect(statValue('Misses')).toBe('1')
+    expect(statValue('Time')).toBe('29')
+
+    // Every remaining hole button responds to direct click
+    for (let i = 1; i <= 7; i++) {
+      const beforeMiss = Number(statValue('Misses'))
+      const beforeScore = Number(screen.getByTestId('score').textContent)
+      fireEvent.click(holes()[i])
+      const afterMiss = Number(statValue('Misses'))
+      const afterScore = Number(screen.getByTestId('score').textContent)
+      expect(afterMiss + afterScore).toBe(beforeMiss + beforeScore + 1)
+    }
+  })
+
+  it('enforces UX #8 2-tap Restart confirmation mid-round and Escape/Cancel dismissal without stranding moles', () => {
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('whack-start'))
+    untilHole0Up()
+    fireEvent.click(holes()[0])
     expect(screen.getByTestId('score')).toHaveTextContent('1')
     advance(3000)
     expect(Number(statValue('Time'))).toBeLessThan(28)
 
-    fireEvent.click(shellButton('Restart'))
+    // 1st tap on Restart opens confirmation without wiping progress
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(screen.getByTestId('whack-reset-confirm')).toBeInTheDocument()
+    expect(screen.getByTestId('score')).toHaveTextContent('1')
+
+    // Cancel preserves score and time
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByTestId('whack-reset-confirm')).not.toBeInTheDocument()
+    expect(screen.getByTestId('score')).toHaveTextContent('1')
+
+    // Escape closes confirmation bar
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(screen.getByTestId('whack-reset-confirm')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('whack-reset-confirm')).not.toBeInTheDocument()
+    expect(screen.getByTestId('score')).toHaveTextContent('1')
+
+    // Wait for mole to pop, then confirm Restart → resets cleanly and mole does not stay stranded
+    untilHole0Up()
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(screen.queryByTestId('whack-reset-confirm')).not.toBeInTheDocument()
     expect(screen.getByTestId('score')).toHaveTextContent('0')
     expect(statValue('Time')).toBe('30')
-  })
-
-  it('a mole that was up when Restart is pressed does not stay up forever', () => {
-    render(<GameWhackAMole storageKey="best:whack-a-mole" />)
-    fireEvent.click(shellButton('Start'))
-    untilHole0Up()
-    fireEvent.click(shellButton('Restart'))
     expect(hole0GoesDown(4000)).toBe(true)
   })
 
   it('pausing (tab hidden) and resuming does not strand a mole that was up', () => {
-    render(<GameWhackAMole storageKey="best:whack-a-mole" />)
-    fireEvent.click(shellButton('Start'))
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('whack-start'))
     untilHole0Up()
     setHidden(true)
     advance(500)
     setHidden(false)
     const timeAtPause = Number(statValue('Time'))
 
-    fireEvent.click(shellButton('Resume'))
-    // Resume keeps the round going, it does not reset it.
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
     expect(Number(statValue('Time'))).toBe(timeAtPause)
     expect(hole0GoesDown(4000)).toBe(true)
   })
 
-  it('whacking an empty hole costs time and is shown as a miss', () => {
-    render(<GameWhackAMole storageKey="best:whack-a-mole" />)
-    fireEvent.click(shellButton('Start'))
-    expect(statValue('Time')).toBe('30')
-    tapCell(holes()[8])
+  it('persists best:whack-a-mole and stats:whack-a-mole on round end, avoids duplicate Play again and stale press Start', () => {
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+    fireEvent.click(screen.getByTestId('whack-start'))
+
+    // Score 2 hits to also verify combo badge appears at streak >= 2
+    untilHole0Up()
+    fireEvent.click(holes()[0])
+    untilHole0Up()
+    fireEvent.click(holes()[0])
+    expect(screen.getByTestId('score')).toHaveTextContent('2')
+    expect(screen.getByTestId('whack-combo')).toHaveTextContent('×2')
+
+    // Advance into Rush phase (last 10s)
+    advance(21_000)
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-pace', 'rush')
+    expect(screen.getByTestId('whack-phase-badge')).toHaveTextContent('RUSH!')
+
+    // Finish round
+    advance(12_000)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    expect(screen.getByText('New best!')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Play again' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeDisabled()
+    expect(screen.queryByText(/press Start/i)).not.toBeInTheDocument()
+
+    // Exact storage contract (no extra keys)
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('2')
+    expect(JSON.parse(localStorage.getItem('stats:whack-a-mole') ?? 'null')).toEqual({
+      plays: 1,
+      wins: 0,
+    })
+    const gameKeys = Object.keys(localStorage)
+      .filter((k) => k !== 'vid')
+      .sort()
+    expect(gameKeys).toEqual(['best:whack-a-mole', 'stats:whack-a-mole'])
+
+    // Play again resets round and restores Time's up when not beating best
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }))
+    expect(screen.getByTestId('score')).toHaveTextContent('0')
+    advance(31_000)
+    expect(screen.getByText("Time's up!")).toBeInTheDocument()
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('2')
+  })
+
+  it('supports global keyboard controls (Space start/resume/restart, 1-9 and Numpad1-9 whacks)', () => {
+    render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+
+    // Space starts from idle
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' })
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'running')
+
+    // Key '1' whacks hole 0
+    untilHole0Up()
+    fireEvent.keyDown(window, { key: '1', code: 'Digit1' })
+    expect(screen.getByTestId('score')).toHaveTextContent('1')
+
+    // Numpad9 whacks hole 8 (miss)
+    fireEvent.keyDown(window, { key: 'Unidentified', code: 'Numpad9' })
     expect(statValue('Misses')).toBe('1')
-    expect(statValue('Time')).toBe('29')
+
+    // Pause via visibilitychange → Space resumes
+    setHidden(true)
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'paused')
+    setHidden(false)
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' })
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'running')
+
+    // Finish round → Space restarts
+    advance(31_000)
+    expect(screen.getByTestId('game-over')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: ' ', code: 'Space' })
+    expect(screen.getByTestId('whack-card')).toHaveAttribute('data-phase', 'running')
+    expect(screen.getByTestId('score')).toHaveTextContent('0')
+  })
+
+  it('guards global keyboard shortcuts against typing/interactive targets, IME composing, modifiers, defaultPrevented, and key repeat', () => {
+    render(
+      <div>
+        <input data-testid="ext-input" />
+        <textarea data-testid="ext-textarea" />
+        <div data-testid="ext-editable" contentEditable suppressContentEditableWarning />
+        <a href="#test" data-testid="ext-link">
+          <span data-testid="ext-link-child">Link</span>
+        </a>
+        <button type="button" data-testid="ext-button">
+          Other button
+        </button>
+        <div role="button" tabIndex={0} data-testid="ext-role-btn">
+          Role button
+        </div>
+        <details>
+          <summary data-testid="ext-summary">More</summary>
+        </details>
+        <GameWhackAMole storageKey={STORAGE_KEY} />
+      </div>,
+    )
+
+    const card = screen.getByTestId('whack-card')
+    const blockedTargets = [
+      screen.getByTestId('ext-input'),
+      screen.getByTestId('ext-textarea'),
+      screen.getByTestId('ext-editable'),
+      screen.getByTestId('ext-link'),
+      screen.getByTestId('ext-link-child'),
+      screen.getByTestId('ext-button'),
+      screen.getByTestId('ext-role-btn'),
+      screen.getByTestId('ext-summary'),
+    ]
+
+    for (const el of blockedTargets) {
+      fireEvent.keyDown(el, { key: ' ' })
+      fireEvent.keyDown(el, { key: 'Enter' })
+      expect(card).toHaveAttribute('data-phase', 'idle')
+    }
+
+    fireEvent.keyDown(window, { key: ' ', isComposing: true })
+    fireEvent.keyDown(window, { key: ' ', repeat: true })
+    fireEvent.keyDown(window, { key: ' ', metaKey: true })
+    fireEvent.keyDown(window, { key: ' ', ctrlKey: true })
+    fireEvent.keyDown(window, { key: ' ', altKey: true })
+    const prevented = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+    prevented.preventDefault()
+    window.dispatchEvent(prevented)
+    expect(card).toHaveAttribute('data-phase', 'idle')
+
+    // Start and verify number keys are guarded during running
+    fireEvent.keyDown(window, { key: ' ' })
+    expect(card).toHaveAttribute('data-phase', 'running')
+
+    fireEvent.keyDown(window, { key: '9', repeat: true })
+    fireEvent.keyDown(window, { key: '9', isComposing: true })
+    fireEvent.keyDown(window, { key: '9', ctrlKey: true })
+    fireEvent.keyDown(window, { key: '9', metaKey: true })
+    fireEvent.keyDown(window, { key: '9', altKey: true })
+    fireEvent.keyDown(screen.getByTestId('ext-input'), { key: '9' })
+    fireEvent.keyDown(screen.getByTestId('ext-textarea'), { key: '9' })
+    fireEvent.keyDown(screen.getByTestId('ext-editable'), { key: '9' })
+    const preventedNum = new KeyboardEvent('keydown', { key: '9', cancelable: true })
+    preventedNum.preventDefault()
+    window.dispatchEvent(preventedNum)
+    expect(statValue('Misses')).toBe('0')
+  })
+
+  it('has zero stuck .anim-float badges and zero display:none leaks under prefers-reduced-motion, and closes AudioContext on unmount', () => {
+    mockMatchMedia(true)
+    const { container, unmount } = render(<GameWhackAMole storageKey={STORAGE_KEY} />)
+
+    fireEvent.click(screen.getByTestId('whack-start'))
+    untilHole0Up()
+    fireEvent.click(holes()[0])
+    fireEvent.click(holes()[8])
+    fireEvent.click(holes()[7])
+
+    // Zero stuck GameShell .anim-float badges under prefers-reduced-motion
+    expect(container.querySelectorAll('.anim-float')).toHaveLength(0)
+
+    // Feedback badges are visible (not display:none) and cleanly unmount after timer
+    const badgesBefore = screen.getAllByTestId('whack-feedback-badge')
+    expect(badgesBefore.length).toBeGreaterThanOrEqual(2)
+    for (const b of badgesBefore) {
+      expect(b.style.display).not.toBe('none')
+    }
+    advance(500)
+    expect(screen.queryAllByTestId('whack-feedback-badge')).toHaveLength(0)
+
+    // Unmount closes every created AudioContext cleanly
+    unmount()
+    expect(audioSpies.createdCount).toBeGreaterThanOrEqual(1)
+    expect(audioSpies.closeSpy).toHaveBeenCalledTimes(audioSpies.createdCount)
   })
 })
